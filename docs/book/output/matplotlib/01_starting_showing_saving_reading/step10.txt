@@ -1,0 +1,1 @@
+Read 2 scales on 1 chart: x 0.055 to 9.845 (numbers), y 27.65 to 101.35 (numbers).

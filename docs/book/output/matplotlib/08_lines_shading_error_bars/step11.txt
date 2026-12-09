@@ -1,0 +1,1 @@
+Answer bars for 3 questions: the percent of each answer (pandas counts, as table.count_each(columns=, in_order=)); answers below the middle go left of 0, above it right, and the middle answer, "neutral", is split half and half across 0.

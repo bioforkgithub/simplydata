@@ -1,0 +1,2 @@
+A continuous system: output / input = 1 / (s**2 + 2*s + 5). Poles -1 +/- 2i: stable (every pole has a negative real part). Steady gain 0.2: a constant input of 1 settles at 0.2.
+Method: SciPy signal.lti, as R control::tf(num, den).

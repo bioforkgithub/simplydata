@@ -1,3 +1,2 @@
 Kept 2 columns: marks, height.
-The table takes 996 bytes (2 columns; pandas memory_usage(deep=True).sum(), its own count).
 Undone: keep columns marks, height

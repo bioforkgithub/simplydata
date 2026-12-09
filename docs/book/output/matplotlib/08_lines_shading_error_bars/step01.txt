@@ -1,0 +1,4 @@
+   year country  population  forest
+0  2000  Applia        12.0    60.2
+1  2002  Applia        12.6    60.9
+2  2004  Applia        13.4    57.1

@@ -261,7 +261,7 @@ This book teaches 99 packages: 11 Python packages (pandas, Polars, DuckDB, seabo
 
 \unsection{What is in this edition}{start:edition}
 
-The plan of the book has 22 chapters with 116 programs. This edition holds Chapter 0 (Before you start: simplydata's own words), Chapter 1 (simplydata and pandas), Chapter 2 (simplydata and Polars), Chapter 3 (simplydata and DuckDB) and Chapter 4 (simplydata and seaborn). The other chapters come next, in this order: 5 simplydata and matplotlib, 6 simplydata and NumPy, 7 simplydata and xarray, 8 simplydata and SciPy, 9 simplydata and statsmodels (with patsy), 10 simplydata and SymPy, 11 simplydata and R: Tests, pairs and effect sizes, 12 simplydata and R: Mixed models and model averages, 13 simplydata and R: More kinds of models, lines and dose-response, 14 simplydata and R: Bayesian answers, 15 simplydata and R: Agreement, diagnostic tests and questionnaires, 16 simplydata and R: Risks, rates, cause and effect, and combining studies, 17 simplydata and R: Survival and competing risks, 18 simplydata and R: Planning studies, experiments and surveys, 19 simplydata and R: Ecology, communities and resistomes, 20 simplydata and R: Places, directions and extremes and 21 simplydata and R: Time series and signals.
+The plan of the book has 22 chapters with 116 programs. This edition holds Chapter 0 (Before you start: simplydata's own words), Chapter 1 (simplydata and pandas), Chapter 2 (simplydata and Polars), Chapter 3 (simplydata and DuckDB), Chapter 4 (simplydata and seaborn) and Chapter 5 (simplydata and matplotlib). The other chapters come next, in this order: 6 simplydata and NumPy, 7 simplydata and xarray, 8 simplydata and SciPy, 9 simplydata and statsmodels (with patsy), 10 simplydata and SymPy, 11 simplydata and R: Tests, pairs and effect sizes, 12 simplydata and R: Mixed models and model averages, 13 simplydata and R: More kinds of models, lines and dose-response, 14 simplydata and R: Bayesian answers, 15 simplydata and R: Agreement, diagnostic tests and questionnaires, 16 simplydata and R: Risks, rates, cause and effect, and combining studies, 17 simplydata and R: Survival and competing risks, 18 simplydata and R: Planning studies, experiments and surveys, 19 simplydata and R: Ecology, communities and resistomes, 20 simplydata and R: Places, directions and extremes and 21 simplydata and R: Time series and signals.
 
 \tableofcontents
 
@@ -481,11 +481,12 @@ table.count_columns()
 \printedoutput{output/pandas/01_reading_and_looking/step09.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: See how much memory the table takes}\par\nopagebreak
-This keeps two columns of whole numbers and says how much of the computer's memory they take, in bytes. It helps when a table is very big. Then \code{undo()} brings the other columns back.
+This keeps two columns of whole numbers, and \code{find\_\allowbreak{}memory\_\allowbreak{}used()} gives how much of the computer's memory they take, in bytes, which helps when a table is very big. The number differs a little from one computer or pandas version to another, so \code{hide\_\allowbreak{}answer\_\allowbreak{}lines()} keeps it quiet here: in your own script, leave out the with line to see it. Then \code{undo()} brings the other columns back.
 \par\noindent{\sffamily\small\color{inkgrey}pandas job: measuring the memory a table uses.}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.keep_columns("marks", "height")
-table.find_memory_used()
+with sdata.hide_answer_lines():
+    memory = table.find_memory_used()
 table.undo()
 \end{lstlisting}
 \printedoutput{output/pandas/01_reading_and_looking/step10.txt}
@@ -2634,5 +2635,1576 @@ chart.save("inside.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step13_inside.pdf}\end{center}
 
 \begin{learnedbox}You can put the colour bar under, above or left of a chart, hide it and show it again, choose its marks, write the numbers of the y-axis your way, add a second and a third y-axis, name lines at their ends, let the axes cross at 0, break the y-axis, and put a small chart inside a big one.\end{learnedbox}
+
+\setcounter{chapter}{4}
+
+\chapter{simplydata and matplotlib}\label{chapter:matplotlib}
+
+\begin{goodtoknow}What matplotlib is for: matplotlib draws charts. It gives every chart its canvas, its axes, its titles and its legend, and it draws the special charts: pie, polar, contour, 3D, arrows and shapes. You can save the chart as a picture or a PDF.\end{goodtoknow}
+
+matplotlib draws every chart of simplydata. The seaborn chapter drew the charts; this chapter finishes them: the titles and the axes, the ticks and the legend, the size and the look, and the special charts such as pies, maps, 3D and survival curves. Its 13 programs each save their charts as pictures, and the book shows them under the steps.
+
+\section{Starting, showing, saving and reading back a chart}
+
+\noindent{\sffamily\small\color{inkgrey}Program 1 of 13: \code{programs/matplotlib/01\_\allowbreak{}starting\_\allowbreak{}showing\_\allowbreak{}saving\_\allowbreak{}reading.\allowbreak{}py}}\par\medskip
+
+It draws a first chart, shows it, saves it, gives it a size and a look, and then reads back what was drawn: the numbers, the text, the axes and the look.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and their height.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/matplotlib/01_starting_showing_saving_reading/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Draw a chart and show it}\par\nopagebreak
+A chart starts from a table: this draws a dot for each row, with the hours of study along the bottom and the mark up the side. \code{show()} opens the chart in a window. In Jupyter the chart shows by itself, and when the book is built there is no window, so nothing opens here.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: showing a figure in a window.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_dots(x="hours", y="marks")
+chart.show()
+\end{lstlisting}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Save the chart as a picture}\par\nopagebreak
+\code{save()} writes the chart to a file. The end of the file name chooses the kind of file: \code{.\allowbreak{}png} for a picture, \code{.\allowbreak{}pdf} or \code{.\allowbreak{}svg} for a drawing that stays sharp at any size.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: saving a figure to a file.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.save("dots.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_01_starting_showing_saving_reading_step03_dots.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Choose the size}\par\nopagebreak
+\code{set\_\allowbreak{}size()} makes the chart 12 cm wide and 8 cm high. The saved file has exactly this size, which helps when a journal asks for a fixed width.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: setting the size of a figure.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.set_size(width=12, height=8, unit="cm")
+chart.save("small.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_01_starting_showing_saving_reading_step04_small.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Give this chart another look}\par\nopagebreak
+A style changes many things at once: colours, lines and letters. \code{\textquotedbl{}school\textquotedbl{}} is one of the looks that come with simplydata. It changes only this chart.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: choosing a style for one figure.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.use_style("school")
+chart.save("school.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_01_starting_showing_saving_reading_step05_school.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Give every chart the same look}\par\nopagebreak
+\code{sdata.\allowbreak{}use\_\allowbreak{}style()} changes the look of every chart made after it in the script. Here a bar chart gets the \code{\textquotedbl{}presentation\textquotedbl{}} look, with big letters for a screen. The last line goes back to the normal look, \code{\textquotedbl{}paper\textquotedbl{}}, for the rest of the program.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: choosing a style for every figure.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.use_style("presentation")
+bars = sdata.chart(table)
+bars.draw_bars(x="subject", y="marks")
+bars.save("presentation.png")
+sdata.use_style("paper")
+\end{lstlisting}
+\printedoutput{output/matplotlib/01_starting_showing_saving_reading/step06.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_01_starting_showing_saving_reading_step06_presentation.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Ask for the size}\par\nopagebreak
+\code{get\_\allowbreak{}size()} gives back the width and the height of the saved chart, here in centimetres. It is the size that \code{set\_\allowbreak{}size()} asked for, a tiny bit smaller, because a saved picture is made of whole dots.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading the size of a figure.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.get_size(unit="cm")
+\end{lstlisting}
+\printedoutput{output/matplotlib/01_starting_showing_saving_reading/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Read back the numbers drawn}\par\nopagebreak
+\code{get\_\allowbreak{}numbers\_\allowbreak{}drawn()} gives a table with one row for each point on the chart. So you can check that the chart shows what you think it shows. The table is long, so this shows its first 5 rows.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading back the data a figure drew.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+drawn = chart.get_numbers_drawn()
+drawn.show_first_rows(5)
+\end{lstlisting}
+\printedoutput{output/matplotlib/01_starting_showing_saving_reading/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Read back the text drawn}\par\nopagebreak
+\code{get\_\allowbreak{}text\_\allowbreak{}drawn()} gives a table of every piece of text on the chart: the names of the axes, the numbers along them, and the title when there is one.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading back the text of a figure.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.get_text_drawn()
+\end{lstlisting}
+\printedoutput{output/matplotlib/01_starting_showing_saving_reading/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Read back the scales}\par\nopagebreak
+\code{get\_\allowbreak{}scales\_\allowbreak{}drawn()} gives one row for each axis: its name, where it starts and ends, and what kind of scale it is.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading back the axes of a figure.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.get_scales_drawn()
+\end{lstlisting}
+\printedoutput{output/matplotlib/01_starting_showing_saving_reading/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Read back the look}\par\nopagebreak
+\code{get\_\allowbreak{}look\_\allowbreak{}drawn()} gives a table of the look of the chart: its colours, its frame, its shape and the look of each layer. This shows the first 5 rows.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading back the colours and the shape of a figure.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+look = chart.get_look_drawn()
+look.show_first_rows(5)
+\end{lstlisting}
+\printedoutput{output/matplotlib/01_starting_showing_saving_reading/step11.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Say in words what the chart shows}\par\nopagebreak
+\code{say\_\allowbreak{}what\_\allowbreak{}it\_\allowbreak{}shows()} writes a few sentences about the chart: what is drawn, and the name and the range of each axis. You can use them as a caption, or for a reader who cannot see the picture.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: describing a figure in words.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.say_what_it_shows()
+\end{lstlisting}
+\printedoutput{output/matplotlib/01_starting_showing_saving_reading/step12.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 13: Hand the chart to matplotlib}\par\nopagebreak
+Every simplydata chart is a matplotlib figure underneath. \code{as\_\allowbreak{}matplotlib()} gives that figure back, for the rare job no simplydata word does. You do not need it for anything in this book, so nothing more happens with it here.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: giving back the Figure object itself.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+figure = chart.as_matplotlib()
+\end{lstlisting}
+
+\begin{learnedbox}You can show and save a chart, choose its size and its look, read back the numbers, the text, the axes and the look it drew, say in words what it shows, and hand it to matplotlib.\end{learnedbox}
+
+\section{Going back, copies and drawing onto a chart}
+
+\noindent{\sffamily\small\color{inkgrey}Program 2 of 13: \code{programs/matplotlib/02\_\allowbreak{}going\_\allowbreak{}back\_\allowbreak{}copies\_\allowbreak{}drawing.\allowbreak{}py}}\par\medskip
+
+It takes steps back and puts them back, copies a chart, starts it again, draws a line round the page and draws onto a matplotlib figure.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and their height.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/matplotlib/02_going_back_copies_drawing/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Take a step back}\par\nopagebreak
+This draws dots and writes a title. Then \code{undo()} takes back the last step, so the title goes again.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: removing the last thing added to a figure.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_dots(x="hours", y="marks")
+chart.write_title_on_top("Hours and marks")
+chart.undo()
+chart.save("undone.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/02_going_back_copies_drawing/step02.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_02_going_back_copies_drawing_step02_undone.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Put the step back}\par\nopagebreak
+\code{redo()} is the opposite of \code{undo()}, as in every editor: the title comes back.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: adding back what was removed.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.redo()
+chart.save("redone.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/02_going_back_copies_drawing/step03.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_02_going_back_copies_drawing_step03_redone.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Make a copy of the chart}\par\nopagebreak
+\code{make\_\allowbreak{}copy()} gives a second chart that is free of the first. Here the copy gets a new title, and the first chart keeps its own title.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: copying a figure.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+copy = chart.make_copy()
+copy.write_title_on_top("A copy with its own title")
+copy.save("copy.png")
+chart.save("first.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_02_going_back_copies_drawing_step04_copy.pdf}\end{center}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_02_going_back_copies_drawing_step04_first.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Start the chart again}\par\nopagebreak
+\code{start\_\allowbreak{}again()} takes every step off the chart, but keeps its table. Then the same chart can draw something else: here, bars of the average mark of each class.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: clearing a figure.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.start_again()
+chart.draw_bars(x="class", y="marks")
+chart.save("again.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/02_going_back_copies_drawing/step05.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_02_going_back_copies_drawing_step05_again.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Draw a line round the page}\par\nopagebreak
+This draws a black line, 2 points thick, round the whole picture. It helps when the picture sits on a white page or slide.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a border round a figure.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.draw_border_round_page(colour="black", thickness=2)
+chart.save("border.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/02_going_back_copies_drawing/step06.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_02_going_back_copies_drawing_step06_border.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Draw onto a matplotlib figure}\par\nopagebreak
+\code{draw\_\allowbreak{}onto()} is the opposite of \code{as\_\allowbreak{}matplotlib()}: it draws a chart inside a matplotlib figure that already exists. Here that figure comes from a chart of lines, figure.axes[0] is the place inside it where its chart sits, and a new chart of dots is drawn there, on top of the lines. It is only for people who mix simplydata with their own matplotlib code: the words of this book never need it.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing on an Axes object that already exists.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+lines = sdata.chart(table)
+lines.draw_lines(x="hours", y="marks")
+figure = lines.as_matplotlib()
+dots = sdata.chart(table)
+dots.draw_dots(x="hours", y="marks")
+dots.draw_onto(figure.axes[0])
+\end{lstlisting}
+
+\begin{learnedbox}You can undo and redo a step, copy a chart, start it again, draw a border round the page, and draw a chart onto a matplotlib figure that already exists.\end{learnedbox}
+
+\section{Words on a chart}
+
+\noindent{\sffamily\small\color{inkgrey}Program 3 of 13: \code{programs/matplotlib/03\_\allowbreak{}words\_\allowbreak{}on\_\allowbreak{}chart.\allowbreak{}py}}\par\medskip
+
+It writes the words of a chart: the title, a small title, a caption, the names of the axes, a note, names beside dots, numbers on bars and a letter in the corner, and it changes the size and the font of the text.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and their height.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/matplotlib/03_words_on_chart/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Write a title}\par\nopagebreak
+This draws a dot for each mark and writes a title above the chart.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: writing the title of a chart.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_dots(x="hours", y="marks")
+chart.write_title_on_top("More hours, higher marks?")
+chart.save("title.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_03_words_on_chart_step02_title.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Write a small title under it}\par\nopagebreak
+A second, smaller line under the title can say where the data come from or when.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: writing a subtitle.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.write_small_title_under_title("54 marks of 18 students")
+chart.save("small_title.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_03_words_on_chart_step03_small_title.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Hide the title}\par\nopagebreak
+\code{hide\_\allowbreak{}title()} takes the title away. The small title under it stays. \code{write\_\allowbreak{}title\_\allowbreak{}on\_\allowbreak{}top()} would bring a title back.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: removing the title of a chart.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.hide_title()
+chart.save("no_title.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_03_words_on_chart_step04_no_title.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Write a line at the bottom}\par\nopagebreak
+A caption is a small line under the whole chart, often for the source of the data.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: writing a caption under a figure.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.write_caption_at_bottom("Practice data that comes with simplydata")
+chart.save("caption.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_03_words_on_chart_step05_caption.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Name the x-axis}\par\nopagebreak
+The x-axis is the line along the bottom. \code{label\_\allowbreak{}x()} writes a clear name under it, in place of the column name.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: writing the name of the x-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.label_x("Hours of study in a week")
+chart.save("label_x.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_03_words_on_chart_step06_label_x.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Name the y-axis}\par\nopagebreak
+The y-axis is the line up the side. \code{where=\textquotedbl{}top\textquotedbl{}} puts its name at the top end of the axis instead of the middle.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: writing the name of the y-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.label_y("Mark", where="top")
+chart.save("label_y.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_03_words_on_chart_step07_label_y.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Write a note on the chart}\par\nopagebreak
+A note is a few words anywhere on the chart. \code{where=\textquotedbl{}bottom right\textquotedbl{}} puts it in that corner. With \code{x=} and \code{y=} instead, it goes at a place on the chart.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: writing text at a place on a chart (an annotation).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.write_note("Each dot is one mark", where="bottom right")
+chart.save("note.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_03_words_on_chart_step08_note.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Make the letters bigger}\par\nopagebreak
+\code{use\_\allowbreak{}font\_\allowbreak{}size(14)} makes all the text 14 points high, and \code{title=18} makes the title bigger still.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: setting the size of the text.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.use_font_size(14, title=18)
+chart.save("bigger.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_03_words_on_chart_step09_bigger.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Choose the font}\par\nopagebreak
+A font is the shape of the letters. \code{\textquotedbl{}serif\textquotedbl{}} asks for letters with small feet, as in many books. You can also give the name of a font on your computer.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: choosing the font of the text.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.use_font("serif")
+chart.save("serif.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_03_words_on_chart_step10_serif.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Write a name beside each dot}\par\nopagebreak
+This keeps the Maths marks in a copy of the table, so there is one dot for each student. Then \code{write\_\allowbreak{}names\_\allowbreak{}on\_\allowbreak{}dots()} writes each name next to its dot, where it covers nothing else.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: labelling each point with text.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+maths = table.make_copy()
+maths.keep_rows_where("subject", is_equal_to="Maths")
+names = sdata.chart(maths)
+names.draw_dots(x="hours", y="marks")
+names.write_names_on_dots("name")
+names.save("names.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/03_words_on_chart/step11.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_03_words_on_chart_step11_names.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Write the number on each bar}\par\nopagebreak
+This draws the average mark of each subject as a bar and writes the value on each bar, with 1 decimal.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: writing the value on each bar.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+bars = sdata.chart(table)
+bars.draw_bars(x="subject", y="marks")
+bars.write_numbers_on_bars(with_decimals=1)
+bars.save("numbers.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/03_words_on_chart/step12.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_03_words_on_chart_step12_numbers.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 13: Write a letter in the corner}\par\nopagebreak
+Figures in papers often have a letter in the corner, so the text can say \code{\textquotedbl{}see figure 2B\textquotedbl{}}. \code{write\_\allowbreak{}letter()} writes it at the top left.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: writing a panel letter.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+bars.write_letter("B")
+bars.save("letter.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/03_words_on_chart/step13.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_03_words_on_chart_step13_letter.pdf}\end{center}
+
+\begin{learnedbox}You can write and hide a title, write a small title, a caption, the names of the axes and a note, write a name beside each dot and the value on each bar, add a panel letter, and choose the size and the font of the text.\end{learnedbox}
+
+\section{Axes and their ranges}
+
+\noindent{\sffamily\small\color{inkgrey}Program 4 of 13: \code{programs/matplotlib/04\_\allowbreak{}axes\_\allowbreak{}their\_\allowbreak{}ranges.\allowbreak{}py}}\par\medskip
+
+It chooses where each axis starts and ends, turns axes around, uses log scales and other scales, and adds a second y-axis and a second x-axis.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("weather")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/matplotlib/04_axes_their_ranges/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Choose where the x-axis starts and ends}\par\nopagebreak
+This draws the temperature of each city through the year. \code{set\_\allowbreak{}range\_\allowbreak{}x(1,\allowbreak{} 6)} shows only the months 1 to 6.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: setting the limits of the x-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_lines(x="month_number", y="temperature", colour="city")
+chart.set_range_x(1, 6)
+chart.save("first_half.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_04_axes_their_ranges_step02_first_half.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Choose where the y-axis starts and ends}\par\nopagebreak
+This shows the whole year again and lets the y-axis go from -20 to 30 degrees.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: setting the limits of the y-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.set_range_x(1, 12)
+chart.set_range_y(-20, 30)
+chart.save("range_y.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_04_axes_their_ranges_step03_range_y.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Take away the space round the lines}\par\nopagebreak
+Normally a little empty space is left between the data and the edge of the chart. \code{set\_\allowbreak{}space\_\allowbreak{}around\_\allowbreak{}data(0)} lets the lines touch the left and right edges.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: setting the margins round the data.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.set_space_around_data(0)
+chart.save("no_space.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_04_axes_their_ranges_step04_no_space.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Turn the x-axis around}\par\nopagebreak
+\code{flip\_\allowbreak{}x()} makes the months go from right to left. Then \code{undo()} turns the axis back.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: turning the x-axis around.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.flip_x()
+chart.save("flipped_x.png")
+chart.undo()
+\end{lstlisting}
+\printedoutput{output/matplotlib/04_axes_their_ranges/step05.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_04_axes_their_ranges_step05_flipped_x.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Turn the y-axis upside down}\par\nopagebreak
+\code{flip\_\allowbreak{}y()} puts the high numbers at the bottom. It suits depth, which grows as you go down. Then \code{undo()} turns it back.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: turning the y-axis upside down.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.flip_y()
+chart.save("flipped_y.png")
+chart.undo()
+\end{lstlisting}
+\printedoutput{output/matplotlib/04_axes_their_ranges/step06.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_04_axes_their_ranges_step06_flipped_y.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Use a log scale on the y-axis}\par\nopagebreak
+This draws the rain of each month against the wind speed. On a log scale 10, 100 and 1000 are the same distance apart, so small and big amounts of rain both show well.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: using a logarithmic y-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rain = sdata.chart(table)
+rain.draw_dots(x="wind_speed", y="rain", colour="city")
+rain.use_log_scale_y()
+rain.save("log_y.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_04_axes_their_ranges_step07_log_y.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Use a log scale on the x-axis}\par\nopagebreak
+The same for the x-axis: now the wind speeds are on a log scale too.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: using a logarithmic x-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rain.use_log_scale_x()
+rain.save("log_x.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_04_axes_their_ranges_step08_log_x.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Use another scale on the x-axis}\par\nopagebreak
+\code{use\_\allowbreak{}scale\_\allowbreak{}x()} chooses other scales. \code{\textquotedbl{}square root\textquotedbl{}} spreads out the small numbers less than a log scale does. It takes the place of the log scale.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: choosing the scale of the x-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rain.use_scale_x("square root")
+rain.save("root_x.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_04_axes_their_ranges_step09_root_x.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Go back to an even scale}\par\nopagebreak
+\code{\textquotedbl{}even\textquotedbl{}} is the ordinary scale, where equal steps of rain are equal distances. It takes away the log scale of the y-axis.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: choosing the scale of the y-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rain.use_scale_y("even")
+rain.save("even_y.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_04_axes_their_ranges_step10_even_y.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Add a second y-axis on the right}\par\nopagebreak
+The left axis is in degrees Celsius. \code{formula=} writes the same heights in degrees Fahrenheit on a second axis at the right, so readers of both kinds can read the chart.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: adding a second y-axis (a twin axis).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+both = sdata.chart(table)
+both.draw_lines(x="month_number", y="temperature", colour="city")
+both.add_second_y(formula="y * 9 / 5 + 32", labelled="Temperature in Fahrenheit")
+both.save("second_y.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_04_axes_their_ranges_step11_second_y.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Add a second x-axis at the top}\par\nopagebreak
+This time the temperature is along the bottom. \code{add\_\allowbreak{}second\_\allowbreak{}x()} writes the same places in Fahrenheit along the top.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: adding a second x-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+warm = sdata.chart(table)
+warm.draw_dots(x="temperature", y="rain")
+warm.add_second_x(formula="x * 9 / 5 + 32", labelled="Temperature in Fahrenheit")
+warm.save("second_x.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_04_axes_their_ranges_step12_second_x.pdf}\end{center}
+
+\begin{learnedbox}You can choose the range of each axis and the space round the data, turn an axis around, use a log scale or another scale, and add a second axis in other units.\end{learnedbox}
+
+\section{Ticks, labels and the shape of the chart}
+
+\noindent{\sffamily\small\color{inkgrey}Program 5 of 13: \code{programs/matplotlib/05\_\allowbreak{}ticks\_\allowbreak{}labels\_\allowbreak{}shape\_\allowbreak{}chart.\allowbreak{}py}}\par\medskip
+
+It chooses where the ticks go and how their numbers are written, turns the names along the axes, colours the frame, and changes the shape of the chart.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and their height.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/matplotlib/05_ticks_labels_shape_chart/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Choose the ticks of the y-axis}\par\nopagebreak
+Ticks are the small marks with numbers along an axis. \code{put\_\allowbreak{}ticks\_\allowbreak{}y()} puts them exactly at 30, 50, 70 and 90.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: setting the tick positions of the y-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_dots(x="hours", y="marks")
+chart.put_ticks_y(30, 50, 70, 90)
+chart.save("ticks_y.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_05_ticks_labels_shape_chart_step02_ticks_y.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Put a tick every 2 hours}\par\nopagebreak
+\code{every=2} puts a tick on the x-axis every 2 hours.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: setting the tick positions of the x-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.put_ticks_x(every=2)
+chart.save("ticks_x.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_05_ticks_labels_shape_chart_step03_ticks_x.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Write the tick numbers your way}\par\nopagebreak
+\code{write\_\allowbreak{}ticks\_\allowbreak{}x\_\allowbreak{}as()} changes how the numbers under the axis are written. Here each gets 1 decimal and the letter h for hours.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: formatting the tick labels.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.write_ticks_x_as(with_decimals=1, ending_with=" h")
+chart.save("hours.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_05_ticks_labels_shape_chart_step04_hours.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Make the chart square}\par\nopagebreak
+\code{make\_\allowbreak{}square()} gives the chart a square plot area, whatever the numbers on the axes.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: making the plot area square.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.make_square()
+chart.save("square.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_05_ticks_labels_shape_chart_step05_square.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Keep one unit the same length on both axes}\par\nopagebreak
+\code{use\_\allowbreak{}true\_\allowbreak{}shape()} makes 1 unit along x as long as 1 unit along y. It matters for maps and shapes. Here the heights go from about 140 to 160 and the marks from about 30 to 100, so the chart becomes tall and thin.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: using an equal aspect ratio.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+shape = sdata.chart(table)
+shape.draw_dots(x="height", y="marks")
+shape.use_true_shape()
+shape.save("true_shape.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_05_ticks_labels_shape_chart_step06_true_shape.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Turn the names under the x-axis}\par\nopagebreak
+This draws a bar for each student. Eighteen names do not fit side by side, so \code{rotate\_\allowbreak{}labels\_\allowbreak{}x(90)} stands them up.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: rotating the tick labels of the x-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+names = sdata.chart(table)
+names.draw_bars(x="name", y="marks")
+names.rotate_labels_x(90)
+names.save("names_up.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/05_ticks_labels_shape_chart/step07.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_05_ticks_labels_shape_chart_step07_names_up.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Turn the numbers beside the y-axis}\par\nopagebreak
+\code{rotate\_\allowbreak{}labels\_\allowbreak{}y(30)} turns the numbers beside the y-axis by 30 degrees.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: rotating the tick labels of the y-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+names.rotate_labels_y(30)
+names.save("turned_y.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/05_ticks_labels_shape_chart/step08.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_05_ticks_labels_shape_chart_step08_turned_y.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Colour the frame}\par\nopagebreak
+\code{use\_\allowbreak{}frame\_\allowbreak{}colour()} gives one colour to the lines round the chart, the ticks, the numbers and the names of the axes. Here they become navy blue.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: setting the colour of the axes and their labels.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+names.use_frame_colour("navy")
+names.save("navy_frame.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/05_ticks_labels_shape_chart/step09.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_05_ticks_labels_shape_chart_step09_navy_frame.pdf}\end{center}
+
+\begin{learnedbox}You can place the ticks, write their numbers your way, turn the names along the axes, colour the frame, make a chart square, and keep one unit the same length on both axes.\end{learnedbox}
+
+\section{Showing and hiding ticks and the frame}
+
+\noindent{\sffamily\small\color{inkgrey}Program 6 of 13: \code{programs/matplotlib/06\_\allowbreak{}showing\_\allowbreak{}hiding\_\allowbreak{}ticks\_\allowbreak{}frame.\allowbreak{}py}}\par\medskip
+
+It hides and shows the ticks, the small ticks and the frame of a chart. Each word has its opposite.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table marks: the marks of 18 students in 3 subjects, with the hours each studied and their height.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/matplotlib/06_showing_hiding_ticks_frame/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Hide the ticks of the x-axis}\par\nopagebreak
+This draws a dot for each mark, and \code{hide\_\allowbreak{}ticks\_\allowbreak{}x()} takes away the marks and the numbers under the x-axis.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: hiding the ticks of the x-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_dots(x="hours", y="marks")
+chart.hide_ticks_x()
+chart.save("no_ticks_x.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_06_showing_hiding_ticks_frame_step02_no_ticks_x.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Show them again}\par\nopagebreak
+\code{show\_\allowbreak{}ticks\_\allowbreak{}x()} is the opposite: the ticks and their numbers come back.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: showing the ticks of the x-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.show_ticks_x()
+chart.save("ticks_x_again.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_06_showing_hiding_ticks_frame_step03_ticks_x_again.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Hide the ticks of the y-axis}\par\nopagebreak
+The same for the y-axis.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: hiding the ticks of the y-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.hide_ticks_y()
+chart.save("no_ticks_y.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_06_showing_hiding_ticks_frame_step04_no_ticks_y.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Show them again}\par\nopagebreak
+And back again.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: showing the ticks of the y-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.show_ticks_y()
+chart.save("ticks_y_again.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_06_showing_hiding_ticks_frame_step05_ticks_y_again.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Add small ticks on the x-axis}\par\nopagebreak
+Small ticks without numbers sit between the numbered ticks. They help to read a value between two numbers.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: showing the minor ticks of the x-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.show_small_ticks_x()
+chart.save("small_ticks_x.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_06_showing_hiding_ticks_frame_step06_small_ticks_x.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Add small ticks on the y-axis}\par\nopagebreak
+The same for the y-axis.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: showing the minor ticks of the y-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.show_small_ticks_y()
+chart.save("small_ticks_y.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_06_showing_hiding_ticks_frame_step07_small_ticks_y.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Take the small ticks off the x-axis}\par\nopagebreak
+\code{hide\_\allowbreak{}small\_\allowbreak{}ticks\_\allowbreak{}x()} takes them away again.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: hiding the minor ticks of the x-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.hide_small_ticks_x()
+chart.save("no_small_x.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_06_showing_hiding_ticks_frame_step08_no_small_x.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Take the small ticks off the y-axis}\par\nopagebreak
+And the same for the y-axis.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: hiding the minor ticks of the y-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.hide_small_ticks_y()
+chart.save("no_small_y.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_06_showing_hiding_ticks_frame_step09_no_small_y.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Hide the frame}\par\nopagebreak
+\code{hide\_\allowbreak{}frame()} leaves only the dots: no axes, no ticks, no numbers. It suits a small picture or an icon.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: hiding the axes and their frame.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.hide_frame()
+chart.save("no_frame.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_06_showing_hiding_ticks_frame_step10_no_frame.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Show the frame again}\par\nopagebreak
+\code{show\_\allowbreak{}frame()} brings the usual chart back. With the names of sides, such as \code{\textquotedbl{}top\textquotedbl{}} and \code{\textquotedbl{}right\textquotedbl{}}, it also draws those lines, which a simplydata chart normally leaves out.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: showing the axes and their frame.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.show_frame("top", "right")
+chart.save("full_frame.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_06_showing_hiding_ticks_frame_step11_full_frame.pdf}\end{center}
+
+\begin{learnedbox}You can hide and show the ticks of each axis, add and remove small ticks, and hide and show the frame. Each \code{show\_\allowbreak{}} word has a \code{hide\_\allowbreak{}} word, so you can always go back.\end{learnedbox}
+
+\section{Grid lines, legend and background}
+
+\noindent{\sffamily\small\color{inkgrey}Program 7 of 13: \code{programs/matplotlib/07\_\allowbreak{}grid\_\allowbreak{}lines\_\allowbreak{}legend\_\allowbreak{}background.\allowbreak{}py}}\par\medskip
+
+It draws and hides grid lines, names the legend and moves it round the chart, hides it, and colours the background.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("weather")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/matplotlib/07_grid_lines_legend_background/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Draw grid lines}\par\nopagebreak
+This draws the temperature of each city through the year. \code{show\_\allowbreak{}grid()} adds lines across the chart, which help to read a value.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: showing grid lines.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_lines(x="month_number", y="temperature", colour="city")
+chart.show_grid()
+chart.save("grid.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_07_grid_lines_legend_background_step02_grid.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Take the grid lines away}\par\nopagebreak
+\code{hide\_\allowbreak{}grid()} takes them away again.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: hiding grid lines.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.hide_grid()
+chart.save("no_grid.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_07_grid_lines_legend_background_step03_no_grid.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Name the legend}\par\nopagebreak
+The legend says which colour is which city. Normally its name is the column name, city. \code{label\_\allowbreak{}legend()} gives it a name of your own.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: setting the title of the legend.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.label_legend("Made-up city")
+chart.save("legend_name.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_07_grid_lines_legend_background_step04_legend_name.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Put the legend above the chart}\par\nopagebreak
+\code{put\_\allowbreak{}legend\_\allowbreak{}at\_\allowbreak{}top()} puts the legend in one row above the chart, so the chart can be wider.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: placing the legend above the plot.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.put_legend_at_top()
+chart.save("legend_top.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_07_grid_lines_legend_background_step05_legend_top.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Put the legend below the chart}\par\nopagebreak
+\code{put\_\allowbreak{}legend\_\allowbreak{}at\_\allowbreak{}bottom()} puts it under the name of the x-axis.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: placing the legend below the plot.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.put_legend_at_bottom()
+chart.save("legend_bottom.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_07_grid_lines_legend_background_step06_legend_bottom.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Put the legend on the left}\par\nopagebreak
+\code{put\_\allowbreak{}legend\_\allowbreak{}on\_\allowbreak{}left()} puts it to the left of the chart.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: placing the legend left of the plot.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.put_legend_on_left()
+chart.save("legend_left.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_07_grid_lines_legend_background_step07_legend_left.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Put the legend on the right}\par\nopagebreak
+\code{put\_\allowbreak{}legend\_\allowbreak{}on\_\allowbreak{}right()} puts it to the right, outside the chart, so it never covers a line.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: placing the legend right of the plot.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.put_legend_on_right()
+chart.save("legend_right.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_07_grid_lines_legend_background_step08_legend_right.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Hide the legend}\par\nopagebreak
+\code{hide\_\allowbreak{}legend()} takes the legend away, for example when the title already names the groups.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: removing the legend.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.hide_legend()
+chart.save("no_legend.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_07_grid_lines_legend_background_step09_no_legend.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Colour the background}\par\nopagebreak
+\code{use\_\allowbreak{}background\_\allowbreak{}colour()} colours the area behind the lines. The page around the chart stays white.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: setting the background colour of the plot.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.use_background_colour("ivory")
+chart.save("ivory.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_07_grid_lines_legend_background_step10_ivory.pdf}\end{center}
+
+\begin{learnedbox}You can show and hide grid lines, name the legend, put it above, below, left or right of the chart, hide it, and colour the background.\end{learnedbox}
+
+\section{Lines, shading and error bars}
+
+\noindent{\sffamily\small\color{inkgrey}Program 8 of 13: \code{programs/matplotlib/08\_\allowbreak{}lines\_\allowbreak{}shading\_\allowbreak{}error\_\allowbreak{}bars.\allowbreak{}py}}\par\medskip
+
+It adds lines and shaded bands to a chart, draws error bars, a line with a slope, a smooth line and small histograms at the edges, and draws answers on a scale.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table growth: the population and the share of forest in four made-up countries over 25 years.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("growth")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/matplotlib/08_lines_shading_error_bars/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Draw an upright line at one year}\par\nopagebreak
+This draws the population of each country over the years. \code{draw\_\allowbreak{}line\_\allowbreak{}at\_\allowbreak{}x()} adds a dashed line at the year 2010, with a name in the legend.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a vertical line.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_lines(x="year", y="population", colour="country")
+chart.draw_line_at_x(2010, labelled="2010")
+chart.save("line_x.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_08_lines_shading_error_bars_step02_line_x.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Draw a flat line at one value}\par\nopagebreak
+\code{draw\_\allowbreak{}line\_\allowbreak{}at\_\allowbreak{}y()} adds a line across the chart at a population of 20.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a horizontal line.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.draw_line_at_y(20, labelled="20")
+chart.save("line_y.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_08_lines_shading_error_bars_step03_line_y.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Shade a stretch of years}\par\nopagebreak
+\code{shade\_\allowbreak{}between\_\allowbreak{}x()} shades the years 2008 to 2012 behind the lines.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: shading a vertical band.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.shade_between_x(2008, 2012)
+chart.save("shade_x.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_08_lines_shading_error_bars_step04_shade_x.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Shade a band of values}\par\nopagebreak
+\code{shade\_\allowbreak{}between\_\allowbreak{}y()} shades the populations from 10 to 20 behind the lines.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: shading a horizontal band.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.shade_between_y(10, 20)
+chart.save("shade_y.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_08_lines_shading_error_bars_step05_shade_y.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Shade where something is true}\par\nopagebreak
+\code{shade\_\allowbreak{}where()} shades every year in which a country has a population above 46. The condition is written as in \code{keep\_\allowbreak{}rows\_\allowbreak{}where}.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: shading where a condition holds.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.shade_where("population > 46")
+chart.save("shade_where.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_08_lines_shading_error_bars_step06_shade_where.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Draw error bars}\par\nopagebreak
+This draws one dot for the average population of each year. \code{draw\_\allowbreak{}error\_\allowbreak{}bars()} adds a bar that shows the standard error, which says how sure the average is.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing error bars.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+mean = sdata.chart(table)
+mean.draw_dots(x="year", y="population")
+mean.draw_error_bars("standard error")
+mean.save("error_bars.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/08_lines_shading_error_bars/step07.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_08_lines_shading_error_bars_step07_error_bars.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Draw a line with a slope}\par\nopagebreak
+This draws forest against population, a dot for each country and year. \code{draw\_\allowbreak{}line\_\allowbreak{}with\_\allowbreak{}slope(1)} adds the line where both numbers are the same.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a straight line with a given slope.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+dots = sdata.chart(table)
+dots.draw_dots(x="population", y="forest", colour="country")
+dots.draw_line_with_slope(1, labelled="same number")
+dots.save("slope.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_08_lines_shading_error_bars_step08_slope.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Draw a smooth line through the dots}\par\nopagebreak
+\code{draw\_\allowbreak{}smooth\_\allowbreak{}line()} draws a curve that follows the dots of each country, so a trend shows even when it is not straight.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a smoothed line (LOWESS).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+dots.draw_smooth_line()
+dots.save("smooth.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_08_lines_shading_error_bars_step09_smooth.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Add small histograms at the edges}\par\nopagebreak
+\code{draw\_\allowbreak{}side\_\allowbreak{}histograms()} adds a small histogram along the top and the right edge, so you also see how each column spreads.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: adding marginal histograms.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+dots.draw_side_histograms()
+dots.save("side.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_08_lines_shading_error_bars_step10_side.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Draw answers on a scale}\par\nopagebreak
+Answers such as \code{\textquotedbl{}agree\textquotedbl{}} or \code{\textquotedbl{}disagree\textquotedbl{}} need their own chart. This reads the practice table of course feedback and draws one bar for each question, with the middle answer in the centre. \code{in\_\allowbreak{}order=} gives the answers from the lowest to the highest.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing diverging bars of Likert answers.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+feedback = sdata.get_example("course_feedback")
+answers = sdata.chart(feedback)
+answers.draw_answer_bars(columns=["teaching", "materials", "pace"],
+                         in_order=["strongly disagree", "disagree", "neutral", "agree", "strongly agree"])
+answers.save("answers.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/08_lines_shading_error_bars/step11.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_08_lines_shading_error_bars_step11_answers.pdf}\end{center}
+
+\begin{learnedbox}You can draw lines at a value or with a slope, shade bands and the places where a condition is true, draw error bars, a smooth line and side histograms, and draw answers on a scale such as \code{\textquotedbl{}agree\textquotedbl{}}.\end{learnedbox}
+
+\section{More kinds of chart, and shapes}
+
+\noindent{\sffamily\small\color{inkgrey}Program 9 of 13: \code{programs/matplotlib/09\_\allowbreak{}more\_\allowbreak{}kinds\_\allowbreak{}chart\_\allowbreak{}shapes.\allowbreak{}py}}\par\medskip
+
+It draws more kinds of chart: a pie, areas, sticks, event lines, a band, a round chart and a timeline, and it draws shapes and arrows on a chart.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table fruit: how many pieces of each fruit two shops sold each day, and at what price.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("fruit")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/matplotlib/09_more_kinds_chart_shapes/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Draw a pie}\par\nopagebreak
+A pie is a circle cut into slices. Each slice is one fruit, as big as the number sold.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a pie chart.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+pie = sdata.chart(table)
+pie.draw_pie(labels="fruit", values="count")
+pie.save("pie.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_09_more_kinds_chart_shapes_step02_pie.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Draw areas}\par\nopagebreak
+An area is a line with the space under it coloured in. \code{stacked=True} puts the fruits on top of each other, so the top edge is the total sold each day.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a stacked area chart.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+area = sdata.chart(table)
+area.draw_area(x="day", y="count", colour="fruit", stacked=True)
+area.save("area.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_09_more_kinds_chart_shapes_step03_area.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Draw sticks}\par\nopagebreak
+\code{draw\_\allowbreak{}sticks()} draws a thin line from 0 up to each value, with a dot on top. Here each stick is the number of fruits sold at one price.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a stem plot.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sticks = sdata.chart(table)
+sticks.draw_sticks(x="price", y="count")
+sticks.save("sticks.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_09_more_kinds_chart_shapes_step04_sticks.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Draw a short line for each value}\par\nopagebreak
+\code{draw\_\allowbreak{}event\_\allowbreak{}lines()} draws a short upright line at each price, one row for each fruit. You see at once which fruits are cheap.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing an event plot.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+events = sdata.chart(table)
+events.draw_event_lines(x="price", y="fruit")
+events.save("events.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_09_more_kinds_chart_shapes_step05_events.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Draw a band}\par\nopagebreak
+A band is the space between a low and a high column, with one row for each x. So this keeps the apples of the corner shop in a copy, one row for each day, and adds two columns, 5 below and 5 above each count. The band goes between them, and a line shows the count itself.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: filling the area between two lines.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+apples = table.make_copy()
+apples.keep_rows_where("fruit", is_equal_to="apple")
+apples.keep_rows_where("shop", is_equal_to="Corner shop")
+apples.add_column("fewer", "count - 5")
+apples.add_column("more", "count + 5")
+band = sdata.chart(apples)
+band.draw_band(x="day", between=["fewer", "more"])
+band.draw_lines(x="day", y="count")
+band.save("band.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/09_more_kinds_chart_shapes/step06.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_09_more_kinds_chart_shapes_step06_band.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Draw a round chart}\par\nopagebreak
+Some values go round, such as the direction of the wind. This reads the weather table and draws each month as a dot: how far round is the wind direction, and how far out is the wind speed.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing on polar axes.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+wind = sdata.chart(sdata.get_example("weather"))
+wind.draw_polar(angle="wind_direction", distance="wind_speed", colour="city")
+wind.save("polar.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_09_more_kinds_chart_shapes_step07_polar.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Draw bars from a start to an end}\par\nopagebreak
+\code{draw\_\allowbreak{}time\_\allowbreak{}bars()} draws one bar on each row, from its start to its end, as in a work plan. Here the start and the end are typed in as lists.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a timeline (a Gantt chart).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+plan = sdata.chart(table)
+plan.draw_time_bars(start=[1, 3, 6], end=[4, 7, 9], y=["order fruit", "sell fruit", "count money"])
+plan.save("time_bars.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_09_more_kinds_chart_shapes_step08_time_bars.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Mark an area with a rectangle}\par\nopagebreak
+This draws the number sold against the price, and a see-through rectangle over the dear fruits.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a rectangle on a chart.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+shapes = sdata.chart(table)
+shapes.draw_dots(x="price", y="count")
+shapes.draw_rectangle(x_between=[0.3, 0.55], y_between=[5, 50])
+shapes.save("rectangle.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_09_more_kinds_chart_shapes_step09_rectangle.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Mark a place with a circle}\par\nopagebreak
+\code{centre=} and \code{radius=} are in the units of the axes. The two axes have very different units here, so the circle looks flat. \code{use\_\allowbreak{}true\_\allowbreak{}shape()} would make it round.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a circle on a chart.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+shapes.draw_circle(centre=[0.1, 40], radius=0.05)
+shapes.save("circle.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_09_more_kinds_chart_shapes_step10_circle.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Mark a place with an oval}\par\nopagebreak
+An oval has its own width and height, both in the units of the axes.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing an ellipse on a chart.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+shapes.draw_oval(centre=[0.2, 15], width=0.1, height=10)
+shapes.save("oval.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_09_more_kinds_chart_shapes_step11_oval.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Draw a shape with straight sides}\par\nopagebreak
+\code{corners=} gives the corners in order, and the last one joins the first.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a polygon on a chart.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+shapes.draw_polygon(corners=[[0.05, 45], [0.15, 49], [0.1, 30]])
+shapes.save("polygon.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_09_more_kinds_chart_shapes_step12_polygon.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 13: Draw an arrow}\par\nopagebreak
+\code{draw\_\allowbreak{}arrow()} draws an arrow from \code{start=} to \code{end=}, both as [x, y]. \code{labelled=} writes words at its start.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing an arrow on a chart.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+shapes.draw_arrow(start=[0.3, 55], end=[0.5, 55], labelled="dearer")
+shapes.save("arrow.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_09_more_kinds_chart_shapes_step13_arrow.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 14: Join the dots into triangles}\par\nopagebreak
+\code{draw\_\allowbreak{}triangles\_\allowbreak{}between\_\allowbreak{}points()} joins the dots into triangles, so that no dot is inside the circle through the corners of any triangle. Maps are often made from such triangles.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a triangle mesh (Delaunay).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+mesh = sdata.chart(table)
+mesh.draw_triangles_between_points(x="price", y="count")
+mesh.save("triangles.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_09_more_kinds_chart_shapes_step14_triangles.pdf}\end{center}
+
+\begin{learnedbox}You can draw a pie, areas, sticks, short event lines, a band, a round chart and bars from a start to an end, mark places with a rectangle, a circle, an oval or a shape, draw an arrow, and join dots into triangles.\end{learnedbox}
+
+\section{Maps of values and the colour bar}
+
+\noindent{\sffamily\small\color{inkgrey}Program 10 of 13: \code{programs/matplotlib/10\_\allowbreak{}maps\_\allowbreak{}values\_\allowbreak{}colour\_\allowbreak{}bar.\allowbreak{}py}}\par\medskip
+
+It draws maps of heights, changes their colour bar, draws arrows and a landscape, counts dots in hexagons, and draws bands that flow.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("island")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/matplotlib/10_maps_values_colour_bar/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Draw a map of heights}\par\nopagebreak
+\code{draw\_\allowbreak{}contour()} colours each place by its height, in bands. Places in one band have about the same height, and the colour bar says which colour is which height.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a filled contour map.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+land = sdata.chart(table)
+land.draw_contour(x="east", y="north", z="height")
+land.save("contour.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_10_maps_values_colour_bar_step02_contour.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Name the colour bar}\par\nopagebreak
+\code{label\_\allowbreak{}colour\_\allowbreak{}bar()} writes a name beside the colour bar.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: setting the label of the colour bar.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+land.label_colour_bar("Height (m)")
+land.save("bar_name.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_10_maps_values_colour_bar_step03_bar_name.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Put the colour bar inside the map}\par\nopagebreak
+\code{put\_\allowbreak{}colour\_\allowbreak{}bar\_\allowbreak{}inside()} puts a small colour bar in a corner of the map, and the map gets the room back.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: placing the colour bar inside the plot.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+land.put_colour_bar_inside("bottom right")
+land.save("bar_inside.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_10_maps_values_colour_bar_step04_bar_inside.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Count the places of each colour}\par\nopagebreak
+\code{show\_\allowbreak{}counts\_\allowbreak{}on\_\allowbreak{}colour\_\allowbreak{}bar()} draws a small histogram along the colour bar: how many places have each colour.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: adding a histogram to the colour bar.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+land.show_counts_on_colour_bar()
+land.save("bar_counts.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_10_maps_values_colour_bar_step05_bar_counts.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Take the counts away}\par\nopagebreak
+\code{hide\_\allowbreak{}counts\_\allowbreak{}on\_\allowbreak{}colour\_\allowbreak{}bar()} is the opposite.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: removing the histogram from the colour bar.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+land.hide_counts_on_colour_bar()
+land.save("bar_no_counts.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_10_maps_values_colour_bar_step06_bar_no_counts.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Draw arrows that show a direction}\par\nopagebreak
+\code{draw\_\allowbreak{}flow\_\allowbreak{}arrows()} draws an arrow at each place. \code{slope\_\allowbreak{}of=\textquotedbl{}height\textquotedbl{}} makes each arrow point the way the ground goes up, as long as the slope is steep.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a field of arrows (a quiver plot).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+slope = sdata.chart(table)
+slope.draw_contour(x="east", y="north", z="height")
+slope.draw_flow_arrows(x="east", y="north", slope_of="height")
+slope.save("arrows.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_10_maps_values_colour_bar_step07_arrows.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Draw the island as a landscape}\par\nopagebreak
+\code{draw\_\allowbreak{}surface()} draws the heights as a landscape in 3D, coloured by height.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a 3D surface.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+hill = sdata.chart(table)
+hill.draw_surface(x="east", y="north", z="height")
+hill.save("surface.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_10_maps_values_colour_bar_step08_surface.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Count dots in hexagons}\par\nopagebreak
+When many dots fall on each other, \code{draw\_\allowbreak{}hexagon\_\allowbreak{}bins()} counts them in small hexagons: the darker, the more dots. Here the dots are the heights of the island from west to east.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a hexagonal binning plot.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+hexes = sdata.chart(table)
+hexes.draw_hexagon_bins(x="east", y="height", with_bins=10)
+hexes.save("hexagons.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_10_maps_values_colour_bar_step09_hexagons.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Pick colours with sliders}\par\nopagebreak
+In a Jupyter notebook this shows sliders, and the colours change as you move them. Outside Jupyter, as when the book is built, it says what it needs.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: choosing a palette with sliders (seaborn widgets).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.pick_colours_with_sliders(kind="dark")
+\end{lstlisting}
+\printedoutput{output/matplotlib/10_maps_values_colour_bar/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Draw bands that flow}\par\nopagebreak
+A Sankey diagram shows how an amount splits up. This reads the fruit table and keeps the market stall, because the diagram grows from one place. Each band goes from the stall to a fruit and is as wide as the number sold.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a Sankey diagram.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+fruit = sdata.get_example("fruit")
+fruit.keep_rows_where("shop", is_equal_to="Market stall")
+flows = sdata.chart(fruit)
+flows.draw_flow_bands(links_from="shop", links_to="fruit", strength="count")
+flows.save("flow.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/10_maps_values_colour_bar/step11.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_10_maps_values_colour_bar_step11_flow.pdf}\end{center}
+
+\begin{learnedbox}You can draw a map of heights and a landscape, name the colour bar, put it inside the map, count the places of each colour, draw arrows of a direction, count dots in hexagons, and draw a Sankey diagram.\end{learnedbox}
+
+\section{Several charts, moving charts and web pages}
+
+\noindent{\sffamily\small\color{inkgrey}Program 11 of 13: \code{programs/matplotlib/11\_\allowbreak{}several\_\allowbreak{}charts\_\allowbreak{}moving\_\allowbreak{}charts.\allowbreak{}py}}\par\medskip
+
+It puts several charts on one page, adds a close-up box, makes a moving chart, and turns a chart into a web page.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("weather")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/matplotlib/11_several_charts_moving_charts/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Draw one small chart for each city}\par\nopagebreak
+\code{draw\_\allowbreak{}one\_\allowbreak{}chart\_\allowbreak{}for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in()} splits the chart into one small chart for each city, 3 in a row. All of them have the same axes, so they are easy to compare.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing small multiples (facets).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+small = sdata.chart(table)
+small.draw_lines(x="month_number", y="temperature")
+small.draw_one_chart_for_each_group_in("city", per_row=3)
+small.save("small_charts.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_11_several_charts_moving_charts_step02_small_charts.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Put two charts side by side}\par\nopagebreak
+This makes two charts, one of the temperature and one of the rain. \code{sdata.\allowbreak{}put\_\allowbreak{}side\_\allowbreak{}by\_\allowbreak{}side()} puts them on one page, and \code{with\_\allowbreak{}letters=True} writes A and B on them.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: putting figures side by side (subplots in a row).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+warm = sdata.chart(table)
+warm.draw_lines(x="month_number", y="temperature", colour="city")
+wet = sdata.chart(table)
+wet.draw_bars(x="city", y="rain")
+sdata.put_side_by_side(warm, wet, with_letters=True).save("side_by_side.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/11_several_charts_moving_charts/step03.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_11_several_charts_moving_charts_step03_side_by_side.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Put one chart above the other}\par\nopagebreak
+\code{sdata.\allowbreak{}put\_\allowbreak{}one\_\allowbreak{}above\_\allowbreak{}other()} puts the same two charts on top of each other.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: putting figures in a column (subplots in a column).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.put_one_above_other(warm, wet).save("one_above_other.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/11_several_charts_moving_charts/step04.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_11_several_charts_moving_charts_step04_one_above_other.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Put charts in rows and columns}\par\nopagebreak
+Each inner list is one row. The temperature chart is named twice in the first row, so it spans the whole row, and two charts share the second row.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: arranging figures in a grid (subplot mosaic).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+windy = sdata.chart(table)
+windy.draw_dots(x="wind_speed", y="rain")
+sdata.put_in_rows_and_columns([[warm, warm], [wet, windy]]).save("rows_and_columns.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/11_several_charts_moving_charts/step05.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_11_several_charts_moving_charts_step05_rows_and_columns.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Add a close-up box}\par\nopagebreak
+\code{add\_\allowbreak{}zoom\_\allowbreak{}box()} shows a part of the chart bigger, in a small box: here the summer months.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: adding a zoomed inset.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+warm.add_zoom_box(x_between=[6, 8], y_between=[15, 27])
+warm.save("zoom.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_11_several_charts_moving_charts_step06_zoom.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Make a moving chart}\par\nopagebreak
+\code{animate()} makes one picture for each month and plays them one after the other. A \code{.\allowbreak{}gif} file keeps the movement. The book cannot move, so it shows no picture here.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: making an animation.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+moving = sdata.chart(table)
+moving.draw_bars(x="city", y="temperature")
+moving.animate(over="month_number")
+moving.save("months.gif")
+\end{lstlisting}
+\printedoutput{output/matplotlib/11_several_charts_moving_charts/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Choose what a web page shows when you point}\par\nopagebreak
+A chart can also be a web page. Saved with a name that ends in .html, it opens in a web browser with no internet. \code{show\_\allowbreak{}when\_\allowbreak{}pointing()} says which columns appear when the pointer rests on a line.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: setting the hover text of an interactive figure.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+web = sdata.chart(table)
+web.draw_lines(x="month_number", y="temperature", colour="city")
+web.show_when_pointing("month", "rain")
+web.save("temperature.html")
+\end{lstlisting}
+\printedoutput{output/matplotlib/11_several_charts_moving_charts/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Add a bar to choose part of the x-axis}\par\nopagebreak
+\code{add\_\allowbreak{}range\_\allowbreak{}bar\_\allowbreak{}x()} adds a small bar under the x-axis of the web page. You drag its ends to look at a part of the year.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: adding a range slider to an interactive figure.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+web.add_range_bar_x()
+web.save("temperature_bar.html")
+\end{lstlisting}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Open the chart as a web page}\par\nopagebreak
+\code{show\_\allowbreak{}in\_\allowbreak{}web\_\allowbreak{}page()} opens the chart as a web page at once: in Jupyter below the cell, from a script in your web browser. The book cannot open a browser, so the line starts with \#. Take away the \# to try it.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: showing an interactive figure.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+
+\end{lstlisting}
+
+\begin{learnedbox}You can draw one small chart for each group, put charts side by side, one above the other or in rows and columns, add a close-up box, make a moving chart, and save a chart as a web page with what it shows when you point and a bar to choose part of the x-axis.\end{learnedbox}
+
+\section{Charts in 3D}
+
+\noindent{\sffamily\small\color{inkgrey}Program 12 of 13: \code{programs/matplotlib/12\_\allowbreak{}charts\_\allowbreak{}3d.\allowbreak{}py}}\par\medskip
+
+It draws charts in 3D: heights, dots, lines, sticks, bars, cubes and arrows, and it names, ranges and turns the third axis.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("island")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/matplotlib/12_charts_3d/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Draw heights in 3D}\par\nopagebreak
+\code{draw\_\allowbreak{}contour\_\allowbreak{}3d()} draws the bands of equal height at their own height, inside a 3D box.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing contours in 3D.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+hill = sdata.chart(table)
+hill.draw_contour_3d(x="east", y="north", z="height")
+hill.save("contour_3d.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_12_charts_3d_step02_contour_3d.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Name the z-axis}\par\nopagebreak
+A 3D chart has a third axis, z, which goes up. \code{label\_\allowbreak{}z()} names it.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: writing the name of the z-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+hill.label_z("Height (m)")
+hill.save("label_z.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_12_charts_3d_step03_label_z.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Choose where the z-axis starts and ends}\par\nopagebreak
+\code{set\_\allowbreak{}range\_\allowbreak{}z()} lets the z-axis go from -10 to 140 metres.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: setting the limits of the z-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+hill.set_range_z(-10, 140)
+hill.save("range_z.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_12_charts_3d_step04_range_z.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Choose the ticks of the z-axis}\par\nopagebreak
+\code{put\_\allowbreak{}ticks\_\allowbreak{}z()} puts the ticks of the z-axis at 0, 50 and 100.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: setting the tick positions of the z-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+hill.put_ticks_z(0, 50, 100)
+hill.save("ticks_z.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_12_charts_3d_step05_ticks_z.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Look from another place}\par\nopagebreak
+\code{look\_\allowbreak{}from()} chooses where you stand: \code{height=} is how many degrees above the ground, \code{around=} how far you walk round the island.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: setting the viewing angle of a 3D chart.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+hill.look_from(height=20, around=45)
+hill.save("look_from.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_12_charts_3d_step06_look_from.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Turn the z-axis upside down}\par\nopagebreak
+\code{flip\_\allowbreak{}z()} puts the high numbers at the bottom, as for the depth of the sea. Then \code{undo()} turns it back.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: turning the z-axis upside down.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+hill.flip_z()
+hill.save("flipped_z.png")
+hill.undo()
+\end{lstlisting}
+\printedoutput{output/matplotlib/12_charts_3d/step07.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_12_charts_3d_step07_flipped_z.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Draw dots in 3D}\par\nopagebreak
+\code{draw\_\allowbreak{}dots\_\allowbreak{}3d()} draws a dot for each place, floating at its height.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a 3D scatter plot.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+dots = sdata.chart(table)
+dots.draw_dots_3d(x="east", y="north", z="height")
+dots.save("dots_3d.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_12_charts_3d_step08_dots_3d.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Use a log scale on the z-axis}\par\nopagebreak
+Some heights are below 0, and a plain log scale has no 0. \code{through\_\allowbreak{}zero=True} keeps the scale straight near 0 and a log scale further out.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: using a logarithmic z-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+dots.use_log_scale_z(through_zero=True)
+dots.save("log_z.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_12_charts_3d_step09_log_z.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Go back to an even scale}\par\nopagebreak
+\code{use\_\allowbreak{}scale\_\allowbreak{}z(\textquotedbl{}even\textquotedbl{})} takes the log scale away again.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: choosing the scale of the z-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+dots.use_scale_z("even")
+dots.save("even_z.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_12_charts_3d_step10_even_z.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Draw a line in 3D}\par\nopagebreak
+This keeps one line of places, from south to north at east 7, in a copy of the table. \code{draw\_\allowbreak{}lines\_\allowbreak{}3d()} joins them in the order of the table, like a walk across the island.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a line in 3D.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+walk = table.make_copy()
+walk.keep_rows_where("east", is_equal_to=7)
+path = sdata.chart(walk)
+path.draw_lines_3d(x="east", y="north", z="height")
+path.save("lines_3d.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/12_charts_3d/step11.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_12_charts_3d_step11_lines_3d.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Draw sticks in 3D}\par\nopagebreak
+\code{draw\_\allowbreak{}sticks\_\allowbreak{}3d()} draws a stick from the floor up to each place of the walk, with a dot on top.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a 3D stem plot.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sticks = sdata.chart(walk)
+sticks.draw_sticks_3d(x="east", y="north", z="height")
+sticks.save("sticks_3d.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_12_charts_3d_step12_sticks_3d.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 13: Draw bars in 3D}\par\nopagebreak
+This reads the weather table. \code{draw\_\allowbreak{}bars\_\allowbreak{}3d()} stands a bar for each month and city, as high as the rain.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing 3D bars.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+weather = sdata.get_example("weather")
+bars = sdata.chart(weather)
+bars.draw_bars_3d(x="month", y="city", z="rain")
+bars.save("bars_3d.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/12_charts_3d/step13.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_12_charts_3d_step13_bars_3d.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 14: Draw small cubes}\par\nopagebreak
+\code{draw\_\allowbreak{}cubes\_\allowbreak{}3d()} puts a small cube at whole-number places. This adds a column \code{\textquotedbl{}level\textquotedbl{}}, the height in steps of 30 metres, and puts a cube at the level of each place.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing voxels.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_column("level", "height // 30")
+cubes = sdata.chart(table)
+cubes.draw_cubes_3d(x="east", y="north", z="level", colour="level")
+cubes.save("cubes.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/12_charts_3d/step14.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_12_charts_3d_step14_cubes.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 15: Draw arrows in 3D}\par\nopagebreak
+\code{draw\_\allowbreak{}flow\_\allowbreak{}arrows\_\allowbreak{}3d()} draws an arrow at each place from its parts along x, y and z. This adds three columns, so the arrows go round the middle of the island and do not go up or down.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a 3D field of arrows (quiver).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_column("across", "(north - 7) / 7")
+table.add_column("along", "(7 - east) / 7")
+table.add_column("up", "height * 0")
+turning = sdata.chart(table)
+turning.draw_flow_arrows_3d(x="east", y="north", z="height", part_x="across", part_y="along", part_z="up")
+turning.save("arrows_3d.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/12_charts_3d/step15.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_12_charts_3d_step15_arrows_3d.pdf}\end{center}
+
+\begin{learnedbox}You can draw heights, dots, lines, sticks, bars, cubes and arrows in 3D, name the z-axis and choose its range, ticks and scale, turn it upside down, and look from another place.\end{learnedbox}
+
+\section{Charts for survival, studies, time and signals}
+
+\noindent{\sffamily\small\color{inkgrey}Program 13 of 13: \code{programs/matplotlib/13\_\allowbreak{}charts\_\allowbreak{}survival\_\allowbreak{}studies\_\allowbreak{}time.\allowbreak{}py}}\par\medskip
+
+It draws the special charts of other fields: survival curves, a forest plot, a distribution, a series split into trend and season, how a series is like itself, peaks and cycles of a signal, and a system.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table trial: made-up patients on a new medicine or usual care, the days each was followed, and whether they died.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("trial")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/matplotlib/13_charts_survival_studies_time/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Draw survival curves}\par\nopagebreak
+A survival curve shows the share of patients still without the event over time. This draws one curve for each treatment. A small mark shows where a patient left the study without the event.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing Kaplan-Meier curves.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+curves = sdata.chart(table)
+curves.draw_survival_curves(time="days", event="died", colour="treatment")
+curves.save("survival.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_13_charts_survival_studies_time_step02_survival.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Draw a forest plot}\par\nopagebreak
+A forest plot shows many results with their intervals, one line each. This compares the marks of each pair of subjects, and draws each difference as a dot with its 95 \% interval as a line.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a forest plot.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+marks = sdata.get_example("marks")
+pairs = marks.compare_each_pair_of("marks", for_each_group_in="subject")
+forest = pairs.start_chart()
+forest.draw_forest_plot(x="difference", y="group 1")
+forest.save("forest.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/13_charts_survival_studies_time/step03.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_13_charts_survival_studies_time_step03_forest.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Draw a distribution}\par\nopagebreak
+\code{sdata.\allowbreak{}distribution()} makes a named distribution, such as the normal curve. \code{draw\_\allowbreak{}chart()} draws its curve and gives back a chart that you can save.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a probability density.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+dist = sdata.distribution("normal")
+curve = dist.draw_chart()
+curve.save("normal.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_13_charts_survival_studies_time_step04_normal.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Split a series into trend and season}\par\nopagebreak
+This reads the visitors of two museums each month and keeps one museum. \code{draw\_\allowbreak{}trend\_\allowbreak{}and\_\allowbreak{}season()} draws four panels: the visitors, the slow trend, the pattern that comes back every year, and the rest.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: plotting a seasonal decomposition.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+visitors = sdata.get_example("visitors")
+visitors.keep_rows_where("museum", is_equal_to="Harbour Museum")
+season = visitors.start_chart()
+season.draw_trend_and_season(x="month", y="visitors", repeats_every="year")
+season.save("season.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/13_charts_survival_studies_time/step05.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_13_charts_survival_studies_time_step05_season.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Draw how a series is like itself}\par\nopagebreak
+\code{draw\_\allowbreak{}autocorrelation\_\allowbreak{}bars()} draws the correlation of the visitors with the visitors 1, 2, 3 and more months before. A high stick at 12 means that each month is like the same month a year before.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: plotting the autocorrelation function.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+again = visitors.start_chart()
+again.draw_autocorrelation_bars("visitors", sorted_by="month")
+again.save("autocorrelation.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/13_charts_survival_studies_time/step06.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_13_charts_survival_studies_time_step06_autocorrelation.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Draw each value against an earlier one}\par\nopagebreak
+\code{draw\_\allowbreak{}lag\_\allowbreak{}dots()} draws each month against 1 month before and against 12 months before. Dots near the dashed line mean the two are alike.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a lag plot.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+lags = visitors.start_chart()
+lags.draw_lag_dots("visitors", sorted_by="month", rows_back=[1, 12])
+lags.save("lags.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_13_charts_survival_studies_time_step07_lags.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Draw how two series follow each other}\par\nopagebreak
+This reads the practice table of a sensor with two signals. \code{draw\_\allowbreak{}cross\_\allowbreak{}correlation\_\allowbreak{}bars()} shifts the second signal back and forth: a high stick at a shift means the second follows the first that many rows later.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: plotting the cross-correlation function.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sensor = sdata.get_example("sensor")
+follow = sdata.chart(sensor)
+follow.draw_cross_correlation_bars("signal", "vibration", sorted_by="time", rows_back=20)
+follow.save("cross.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/13_charts_survival_studies_time/step08.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_13_charts_survival_studies_time_step08_cross.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Mark the peaks}\par\nopagebreak
+This draws the signal as a line. \code{draw\_\allowbreak{}peak\_\allowbreak{}dots()} puts a dot on each peak that is at least 1 high and at least 0.05 seconds from the next.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: marking the peaks of a signal.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+peaks = sdata.chart(sensor)
+peaks.draw_lines(x="time", y="signal")
+peaks.draw_peak_dots(is_at_least=1, apart=0.05)
+peaks.save("peaks.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/13_charts_survival_studies_time/step09.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_13_charts_survival_studies_time_step09_peaks.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Draw how the cycles change over time}\par\nopagebreak
+\code{draw\_\allowbreak{}spectrum\_\allowbreak{}over\_\allowbreak{}time()} cuts the signal into pieces of 100 readings and finds the strength of each speed of cycle in each piece. The colours show the strength.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: drawing a spectrogram.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+cycles = sdata.chart(sensor)
+cycles.draw_spectrum_over_time("signal", sorted_by="time", window=100)
+cycles.save("spectrum.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/13_charts_survival_studies_time/step10.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_13_charts_survival_studies_time_step10_spectrum.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Draw how a system answers}\par\nopagebreak
+\code{sdata.\allowbreak{}system()} makes a system from a formula, as in control engineering. \code{draw\_\allowbreak{}chart(show=\textquotedbl{}step\textquotedbl{})} draws how its output moves when the input jumps from 0 to 1 and stays there.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: plotting the step response of a system.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+system = sdata.system("1 / (s**2 + 2*s + 5)")
+response = system.draw_chart(show="step")
+response.save("step.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/13_charts_survival_studies_time/step11.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_13_charts_survival_studies_time_step11_step.pdf}\end{center}
+
+\begin{learnedbox}You can draw survival curves, a forest plot, a distribution, the trend and season of a series, its autocorrelation and lag dots, how two series follow each other, the peaks and the cycles of a signal, and how a system answers.\end{learnedbox}
 
 \end{document}

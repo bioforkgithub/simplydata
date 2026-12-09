@@ -1,0 +1,4 @@
+Kept 144 of 288 rows where museum is "Harbour Museum". The table was changed (table.undo() takes it back).
+Split "visitors" into a trend, a season that repeats every 12 readings, and the rest. The season moves visitors from -263 to +457; the trend goes from 1203 to 2248; the rest has a standard deviation of 43.8.
+Method: STL (season and trend by loess, season window 7), statsmodels with R's settings, as R stl(ts(x, frequency = 12), s.window = 7). Added visitors_trend, visitors_season, visitors_rest.
+Drawn by matplotlib: four panels sharing x (the column, its trend, its season and the rest), as inset axes in one chart.

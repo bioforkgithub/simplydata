@@ -85,6 +85,11 @@ CHAPTERS = {
         "seaborn draws the everyday charts of statistics from a table. You name the columns, and it makes the "
         "groups, sums them up and chooses the colours. The 5 programs of this chapter go from a first chart to "
         "colours, legends and extra axes. Every chart is saved as a picture, and the book shows it under the step."),
+    "matplotlib": (
+        "matplotlib draws every chart of simplydata. The seaborn chapter drew the charts; this chapter finishes "
+        "them: the titles and the axes, the ticks and the legend, the size and the look, and the special charts "
+        "such as pies, maps, 3D and survival curves. Its 13 programs each save their charts as pictures, and the "
+        "book shows them under the steps."),
 }
 
 # ------------------------------------------------------------------------------------------------ the steps
@@ -143,10 +148,12 @@ STEPS = {
         "table.count_columns()"),
     "table.find_memory_used": Step(
         "See how much memory the table takes",
-        "This keeps two columns of whole numbers and says how much of the computer's memory they take, in bytes. "
-        "It helps when a table is very big. Then undo() brings the other columns back.",
+        "This keeps two columns of whole numbers, and find_memory_used() gives how much of the computer's memory "
+        "they take, in bytes, which helps when a table is very big. The number differs a little from one computer "
+        "or pandas version to another, so hide_answer_lines() keeps it quiet here: in your own script, leave out "
+        "the with line to see it. Then undo() brings the other columns back.",
         "measuring the memory a table uses.",
-        'table.keep_columns("marks", "height")\ntable.find_memory_used()\ntable.undo()'),
+        'table.keep_columns("marks", "height")\nwith sdata.hide_answer_lines():\n    memory = table.find_memory_used()\ntable.undo()'),
 
     # ---------------------------------------------------------------- 1.2 Taking out one piece, and checking a table
     "table.get_column": Step(
@@ -1329,6 +1336,848 @@ STEPS = {
         'detail = sdata.chart(table)\ndetail.draw_bars(x="city", y="rain", show="total")\n'
         'chart = sdata.chart(table)\nchart.draw_lines(x="month", y="temperature", colour="city")\n'
         'chart.put_chart_inside(detail, where="top right")\nchart.save("inside.png")'),
+
+    # ---------------------------------------------------------------- 5.1 Starting, showing, saving and reading back
+    "show": Step(
+        "Draw a chart and show it",
+        "A chart starts from a table: this draws a dot for each row, with the hours of study along the bottom and "
+        "the mark up the side. show() opens the chart in a window. In Jupyter the chart shows by itself, and when "
+        "the book is built there is no window, so nothing opens here.",
+        "showing a figure in a window.",
+        'chart = sdata.chart(table)\nchart.draw_dots(x="hours", y="marks")\nchart.show()'),
+    "save": Step(
+        "Save the chart as a picture",
+        "save() writes the chart to a file. The end of the file name chooses the kind of file: .png for a picture, "
+        ".pdf or .svg for a drawing that stays sharp at any size.",
+        "saving a figure to a file.",
+        'chart.save("dots.png")'),
+    "set_size": Step(
+        "Choose the size",
+        "set_size() makes the chart 12 cm wide and 8 cm high. The saved file has exactly this size, which helps "
+        "when a journal asks for a fixed width.",
+        "setting the size of a figure.",
+        'chart.set_size(width=12, height=8, unit="cm")\nchart.save("small.png")'),
+    "use_style": Step(
+        "Give this chart another look",
+        "A style changes many things at once: colours, lines and letters. \"school\" is one of the looks that come "
+        "with simplydata. It changes only this chart.",
+        "choosing a style for one figure.",
+        'chart.use_style("school")\nchart.save("school.png")'),
+    "sdata.use_style": Step(
+        "Give every chart the same look",
+        "sdata.use_style() changes the look of every chart made after it in the script. Here a bar chart gets the "
+        "\"presentation\" look, with big letters for a screen. The last line goes back to the normal look, "
+        "\"paper\", for the rest of the program.",
+        "choosing a style for every figure.",
+        'sdata.use_style("presentation")\nbars = sdata.chart(table)\nbars.draw_bars(x="subject", y="marks")\n'
+        'bars.save("presentation.png")\nsdata.use_style("paper")'),
+    "get_size": Step(
+        "Ask for the size",
+        "get_size() gives back the width and the height of the saved chart, here in centimetres. It is the size "
+        "that set_size() asked for, a tiny bit smaller, because a saved picture is made of whole dots.",
+        "reading the size of a figure.",
+        'chart.get_size(unit="cm")'),
+    "get_numbers_drawn": Step(
+        "Read back the numbers drawn",
+        "get_numbers_drawn() gives a table with one row for each point on the chart. So you can check that the "
+        "chart shows what you think it shows. The table is long, so this shows its first 5 rows.",
+        "reading back the data a figure drew.",
+        'drawn = chart.get_numbers_drawn()\ndrawn.show_first_rows(5)'),
+    "get_text_drawn": Step(
+        "Read back the text drawn",
+        "get_text_drawn() gives a table of every piece of text on the chart: the names of the axes, the numbers "
+        "along them, and the title when there is one.",
+        "reading back the text of a figure.",
+        'chart.get_text_drawn()'),
+    "get_scales_drawn": Step(
+        "Read back the scales",
+        "get_scales_drawn() gives one row for each axis: its name, where it starts and ends, and what kind of "
+        "scale it is.",
+        "reading back the axes of a figure.",
+        'chart.get_scales_drawn()'),
+    "get_look_drawn": Step(
+        "Read back the look",
+        "get_look_drawn() gives a table of the look of the chart: its colours, its frame, its shape and the look "
+        "of each layer. This shows the first 5 rows.",
+        "reading back the colours and the shape of a figure.",
+        'look = chart.get_look_drawn()\nlook.show_first_rows(5)'),
+    "say_what_it_shows": Step(
+        "Say in words what the chart shows",
+        "say_what_it_shows() writes a few sentences about the chart: what is drawn, and the name and the range of "
+        "each axis. You can use them as a caption, or for a reader who cannot see the picture.",
+        "describing a figure in words.",
+        'chart.say_what_it_shows()'),
+    "as_matplotlib": Step(
+        "Hand the chart to matplotlib",
+        "Every simplydata chart is a matplotlib figure underneath. as_matplotlib() gives that figure back, for the "
+        "rare job no simplydata word does. You do not need it for anything in this book, so nothing more happens "
+        "with it here.",
+        "giving back the Figure object itself.",
+        'figure = chart.as_matplotlib()'),
+
+    # ---------------------------------------------------------------- 5.2 Going back, copies and drawing onto a chart
+    "undo": Step(
+        "Take a step back",
+        "This draws dots and writes a title. Then undo() takes back the last step, so the title goes again.",
+        "removing the last thing added to a figure.",
+        'chart = sdata.chart(table)\nchart.draw_dots(x="hours", y="marks")\nchart.write_title_on_top("Hours and marks")'
+        '\nchart.undo()\nchart.save("undone.png")'),
+    "redo": Step(
+        "Put the step back",
+        "redo() is the opposite of undo(), as in every editor: the title comes back.",
+        "adding back what was removed.",
+        'chart.redo()\nchart.save("redone.png")'),
+    "make_copy": Step(
+        "Make a copy of the chart",
+        "make_copy() gives a second chart that is free of the first. Here the copy gets a new title, and the first "
+        "chart keeps its own title.",
+        "copying a figure.",
+        'copy = chart.make_copy()\ncopy.write_title_on_top("A copy with its own title")\ncopy.save("copy.png")\n'
+        'chart.save("first.png")'),
+    "start_again": Step(
+        "Start the chart again",
+        "start_again() takes every step off the chart, but keeps its table. Then the same chart can draw "
+        "something else: here, bars of the average mark of each class.",
+        "clearing a figure.",
+        'chart.start_again()\nchart.draw_bars(x="class", y="marks")\nchart.save("again.png")'),
+    "draw_border_round_page": Step(
+        "Draw a line round the page",
+        "This draws a black line, 2 points thick, round the whole picture. It helps when the picture sits on a "
+        "white page or slide.",
+        "drawing a border round a figure.",
+        'chart.draw_border_round_page(colour="black", thickness=2)\nchart.save("border.png")'),
+    "draw_onto": Step(
+        "Draw onto a matplotlib figure",
+        "draw_onto() is the opposite of as_matplotlib(): it draws a chart inside a matplotlib figure that already "
+        "exists. Here that figure comes from a chart of lines, figure.axes[0] is the place inside it where its "
+        "chart sits, and a new chart of dots is drawn there, on top of the lines. It is only for people who mix "
+        "simplydata with their own matplotlib code: the words of this book never need it.",
+        "drawing on an Axes object that already exists.",
+        'lines = sdata.chart(table)\nlines.draw_lines(x="hours", y="marks")\nfigure = lines.as_matplotlib()\n'
+        'dots = sdata.chart(table)\ndots.draw_dots(x="hours", y="marks")\ndots.draw_onto(figure.axes[0])'),
+
+    # ---------------------------------------------------------------- 5.3 Words on a chart
+    "write_title_on_top": Step(
+        "Write a title",
+        "This draws a dot for each mark and writes a title above the chart.",
+        "writing the title of a chart.",
+        'chart = sdata.chart(table)\nchart.draw_dots(x="hours", y="marks")\nchart.write_title_on_top("More hours, higher marks?")'
+        '\nchart.save("title.png")'),
+    "write_small_title_under_title": Step(
+        "Write a small title under it",
+        "A second, smaller line under the title can say where the data come from or when.",
+        "writing a subtitle.",
+        'chart.write_small_title_under_title("54 marks of 18 students")\nchart.save("small_title.png")'),
+    "hide_title": Step(
+        "Hide the title",
+        "hide_title() takes the title away. The small title under it stays. write_title_on_top() would bring a "
+        "title back.",
+        "removing the title of a chart.",
+        'chart.hide_title()\nchart.save("no_title.png")'),
+    "write_caption_at_bottom": Step(
+        "Write a line at the bottom",
+        "A caption is a small line under the whole chart, often for the source of the data.",
+        "writing a caption under a figure.",
+        'chart.write_caption_at_bottom("Practice data that comes with simplydata")\nchart.save("caption.png")'),
+    "label_x": Step(
+        "Name the x-axis",
+        "The x-axis is the line along the bottom. label_x() writes a clear name under it, in place of the column "
+        "name.",
+        "writing the name of the x-axis.",
+        'chart.label_x("Hours of study in a week")\nchart.save("label_x.png")'),
+    "label_y": Step(
+        "Name the y-axis",
+        "The y-axis is the line up the side. where=\"top\" puts its name at the top end of the axis instead of "
+        "the middle.",
+        "writing the name of the y-axis.",
+        'chart.label_y("Mark", where="top")\nchart.save("label_y.png")'),
+    "write_note": Step(
+        "Write a note on the chart",
+        "A note is a few words anywhere on the chart. where=\"bottom right\" puts it in that corner. With x= and "
+        "y= instead, it goes at a place on the chart.",
+        "writing text at a place on a chart (an annotation).",
+        'chart.write_note("Each dot is one mark", where="bottom right")\nchart.save("note.png")'),
+    "use_font_size": Step(
+        "Make the letters bigger",
+        "use_font_size(14) makes all the text 14 points high, and title=18 makes the title bigger still.",
+        "setting the size of the text.",
+        'chart.use_font_size(14, title=18)\nchart.save("bigger.png")'),
+    "use_font": Step(
+        "Choose the font",
+        "A font is the shape of the letters. \"serif\" asks for letters with small feet, as in many books. You can "
+        "also give the name of a font on your computer.",
+        "choosing the font of the text.",
+        'chart.use_font("serif")\nchart.save("serif.png")'),
+    "write_names_on_dots": Step(
+        "Write a name beside each dot",
+        "This keeps the Maths marks in a copy of the table, so there is one dot for each student. Then "
+        "write_names_on_dots() writes each name next to its dot, where it covers nothing else.",
+        "labelling each point with text.",
+        'maths = table.make_copy()\nmaths.keep_rows_where("subject", is_equal_to="Maths")\nnames = sdata.chart(maths)\n'
+        'names.draw_dots(x="hours", y="marks")\nnames.write_names_on_dots("name")\nnames.save("names.png")'),
+    "write_numbers_on_bars": Step(
+        "Write the number on each bar",
+        "This draws the average mark of each subject as a bar and writes the value on each bar, with 1 decimal.",
+        "writing the value on each bar.",
+        'bars = sdata.chart(table)\nbars.draw_bars(x="subject", y="marks")\nbars.write_numbers_on_bars(with_decimals=1)'
+        '\nbars.save("numbers.png")'),
+    "write_letter": Step(
+        "Write a letter in the corner",
+        "Figures in papers often have a letter in the corner, so the text can say \"see figure 2B\". "
+        "write_letter() writes it at the top left.",
+        "writing a panel letter.",
+        'bars.write_letter("B")\nbars.save("letter.png")'),
+
+    # ---------------------------------------------------------------- 5.4 Axes and their ranges
+    "set_range_x": Step(
+        "Choose where the x-axis starts and ends",
+        "This draws the temperature of each city through the year. set_range_x(1, 6) shows only the months 1 to 6.",
+        "setting the limits of the x-axis.",
+        'chart = sdata.chart(table)\nchart.draw_lines(x="month_number", y="temperature", colour="city")\n'
+        'chart.set_range_x(1, 6)\nchart.save("first_half.png")'),
+    "set_range_y": Step(
+        "Choose where the y-axis starts and ends",
+        "This shows the whole year again and lets the y-axis go from -20 to 30 degrees.",
+        "setting the limits of the y-axis.",
+        'chart.set_range_x(1, 12)\nchart.set_range_y(-20, 30)\nchart.save("range_y.png")'),
+    "set_space_around_data": Step(
+        "Take away the space round the lines",
+        "Normally a little empty space is left between the data and the edge of the chart. set_space_around_data(0) "
+        "lets the lines touch the left and right edges.",
+        "setting the margins round the data.",
+        'chart.set_space_around_data(0)\nchart.save("no_space.png")'),
+    "flip_x": Step(
+        "Turn the x-axis around",
+        "flip_x() makes the months go from right to left. Then undo() turns the axis back.",
+        "turning the x-axis around.",
+        'chart.flip_x()\nchart.save("flipped_x.png")\nchart.undo()'),
+    "flip_y": Step(
+        "Turn the y-axis upside down",
+        "flip_y() puts the high numbers at the bottom. It suits depth, which grows as you go down. Then undo() "
+        "turns it back.",
+        "turning the y-axis upside down.",
+        'chart.flip_y()\nchart.save("flipped_y.png")\nchart.undo()'),
+    "use_log_scale_y": Step(
+        "Use a log scale on the y-axis",
+        "This draws the rain of each month against the wind speed. On a log scale 10, 100 and 1000 are the same "
+        "distance apart, so small and big amounts of rain both show well.",
+        "using a logarithmic y-axis.",
+        'rain = sdata.chart(table)\nrain.draw_dots(x="wind_speed", y="rain", colour="city")\nrain.use_log_scale_y()'
+        '\nrain.save("log_y.png")'),
+    "use_log_scale_x": Step(
+        "Use a log scale on the x-axis",
+        "The same for the x-axis: now the wind speeds are on a log scale too.",
+        "using a logarithmic x-axis.",
+        'rain.use_log_scale_x()\nrain.save("log_x.png")'),
+    "use_scale_x": Step(
+        "Use another scale on the x-axis",
+        "use_scale_x() chooses other scales. \"square root\" spreads out the small numbers less than a log scale "
+        "does. It takes the place of the log scale.",
+        "choosing the scale of the x-axis.",
+        'rain.use_scale_x("square root")\nrain.save("root_x.png")'),
+    "use_scale_y": Step(
+        "Go back to an even scale",
+        "\"even\" is the ordinary scale, where equal steps of rain are equal distances. It takes away the log "
+        "scale of the y-axis.",
+        "choosing the scale of the y-axis.",
+        'rain.use_scale_y("even")\nrain.save("even_y.png")'),
+    "add_second_y": Step(
+        "Add a second y-axis on the right",
+        "The left axis is in degrees Celsius. formula= writes the same heights in degrees Fahrenheit on a second "
+        "axis at the right, so readers of both kinds can read the chart.",
+        "adding a second y-axis (a twin axis).",
+        'both = sdata.chart(table)\nboth.draw_lines(x="month_number", y="temperature", colour="city")\n'
+        'both.add_second_y(formula="y * 9 / 5 + 32", labelled="Temperature in Fahrenheit")\nboth.save("second_y.png")'),
+    "add_second_x": Step(
+        "Add a second x-axis at the top",
+        "This time the temperature is along the bottom. add_second_x() writes the same places in Fahrenheit along "
+        "the top.",
+        "adding a second x-axis.",
+        'warm = sdata.chart(table)\nwarm.draw_dots(x="temperature", y="rain")\n'
+        'warm.add_second_x(formula="x * 9 / 5 + 32", labelled="Temperature in Fahrenheit")\nwarm.save("second_x.png")'),
+
+    # ---------------------------------------------------------------- 5.5 Ticks, labels and the shape of the chart
+    "put_ticks_y": Step(
+        "Choose the ticks of the y-axis",
+        "Ticks are the small marks with numbers along an axis. put_ticks_y() puts them exactly at 30, 50, 70 and "
+        "90.",
+        "setting the tick positions of the y-axis.",
+        'chart = sdata.chart(table)\nchart.draw_dots(x="hours", y="marks")\nchart.put_ticks_y(30, 50, 70, 90)\n'
+        'chart.save("ticks_y.png")'),
+    "put_ticks_x": Step(
+        "Put a tick every 2 hours",
+        "every=2 puts a tick on the x-axis every 2 hours.",
+        "setting the tick positions of the x-axis.",
+        'chart.put_ticks_x(every=2)\nchart.save("ticks_x.png")'),
+    "write_ticks_x_as": Step(
+        "Write the tick numbers your way",
+        "write_ticks_x_as() changes how the numbers under the axis are written. Here each gets 1 decimal and the "
+        "letter h for hours.",
+        "formatting the tick labels.",
+        'chart.write_ticks_x_as(with_decimals=1, ending_with=" h")\nchart.save("hours.png")'),
+    "make_square": Step(
+        "Make the chart square",
+        "make_square() gives the chart a square plot area, whatever the numbers on the axes.",
+        "making the plot area square.",
+        'chart.make_square()\nchart.save("square.png")'),
+    "use_true_shape": Step(
+        "Keep one unit the same length on both axes",
+        "use_true_shape() makes 1 unit along x as long as 1 unit along y. It matters for maps and shapes. Here "
+        "the heights go from about 140 to 160 and the marks from about 30 to 100, so the chart becomes tall and "
+        "thin.",
+        "using an equal aspect ratio.",
+        'shape = sdata.chart(table)\nshape.draw_dots(x="height", y="marks")\nshape.use_true_shape()\n'
+        'shape.save("true_shape.png")'),
+    "rotate_labels_x": Step(
+        "Turn the names under the x-axis",
+        "This draws a bar for each student. Eighteen names do not fit side by side, so rotate_labels_x(90) stands "
+        "them up.",
+        "rotating the tick labels of the x-axis.",
+        'names = sdata.chart(table)\nnames.draw_bars(x="name", y="marks")\nnames.rotate_labels_x(90)\n'
+        'names.save("names_up.png")'),
+    "rotate_labels_y": Step(
+        "Turn the numbers beside the y-axis",
+        "rotate_labels_y(30) turns the numbers beside the y-axis by 30 degrees.",
+        "rotating the tick labels of the y-axis.",
+        'names.rotate_labels_y(30)\nnames.save("turned_y.png")'),
+    "use_frame_colour": Step(
+        "Colour the frame",
+        "use_frame_colour() gives one colour to the lines round the chart, the ticks, the numbers and the names "
+        "of the axes. Here they become navy blue.",
+        "setting the colour of the axes and their labels.",
+        'names.use_frame_colour("navy")\nnames.save("navy_frame.png")'),
+
+    # ---------------------------------------------------------------- 5.6 Showing and hiding ticks and the frame
+    "hide_ticks_x": Step(
+        "Hide the ticks of the x-axis",
+        "This draws a dot for each mark, and hide_ticks_x() takes away the marks and the numbers under the x-axis.",
+        "hiding the ticks of the x-axis.",
+        'chart = sdata.chart(table)\nchart.draw_dots(x="hours", y="marks")\nchart.hide_ticks_x()\n'
+        'chart.save("no_ticks_x.png")'),
+    "show_ticks_x": Step(
+        "Show them again",
+        "show_ticks_x() is the opposite: the ticks and their numbers come back.",
+        "showing the ticks of the x-axis.",
+        'chart.show_ticks_x()\nchart.save("ticks_x_again.png")'),
+    "hide_ticks_y": Step(
+        "Hide the ticks of the y-axis",
+        "The same for the y-axis.",
+        "hiding the ticks of the y-axis.",
+        'chart.hide_ticks_y()\nchart.save("no_ticks_y.png")'),
+    "show_ticks_y": Step(
+        "Show them again",
+        "And back again.",
+        "showing the ticks of the y-axis.",
+        'chart.show_ticks_y()\nchart.save("ticks_y_again.png")'),
+    "show_small_ticks_x": Step(
+        "Add small ticks on the x-axis",
+        "Small ticks without numbers sit between the numbered ticks. They help to read a value between two "
+        "numbers.",
+        "showing the minor ticks of the x-axis.",
+        'chart.show_small_ticks_x()\nchart.save("small_ticks_x.png")'),
+    "show_small_ticks_y": Step(
+        "Add small ticks on the y-axis",
+        "The same for the y-axis.",
+        "showing the minor ticks of the y-axis.",
+        'chart.show_small_ticks_y()\nchart.save("small_ticks_y.png")'),
+    "hide_small_ticks_x": Step(
+        "Take the small ticks off the x-axis",
+        "hide_small_ticks_x() takes them away again.",
+        "hiding the minor ticks of the x-axis.",
+        'chart.hide_small_ticks_x()\nchart.save("no_small_x.png")'),
+    "hide_small_ticks_y": Step(
+        "Take the small ticks off the y-axis",
+        "And the same for the y-axis.",
+        "hiding the minor ticks of the y-axis.",
+        'chart.hide_small_ticks_y()\nchart.save("no_small_y.png")'),
+    "hide_frame": Step(
+        "Hide the frame",
+        "hide_frame() leaves only the dots: no axes, no ticks, no numbers. It suits a small picture or an icon.",
+        "hiding the axes and their frame.",
+        'chart.hide_frame()\nchart.save("no_frame.png")'),
+    "show_frame": Step(
+        "Show the frame again",
+        "show_frame() brings the usual chart back. With the names of sides, such as \"top\" and \"right\", it "
+        "also draws those lines, which a simplydata chart normally leaves out.",
+        "showing the axes and their frame.",
+        'chart.show_frame("top", "right")\nchart.save("full_frame.png")'),
+
+    # ---------------------------------------------------------------- 5.7 Grid lines, legend and background
+    "show_grid": Step(
+        "Draw grid lines",
+        "This draws the temperature of each city through the year. show_grid() adds lines across the chart, which "
+        "help to read a value.",
+        "showing grid lines.",
+        'chart = sdata.chart(table)\nchart.draw_lines(x="month_number", y="temperature", colour="city")\n'
+        'chart.show_grid()\nchart.save("grid.png")'),
+    "hide_grid": Step(
+        "Take the grid lines away",
+        "hide_grid() takes them away again.",
+        "hiding grid lines.",
+        'chart.hide_grid()\nchart.save("no_grid.png")'),
+    "label_legend": Step(
+        "Name the legend",
+        "The legend says which colour is which city. Normally its name is the column name, city. label_legend() "
+        "gives it a name of your own.",
+        "setting the title of the legend.",
+        'chart.label_legend("Made-up city")\nchart.save("legend_name.png")'),
+    "put_legend_at_top": Step(
+        "Put the legend above the chart",
+        "put_legend_at_top() puts the legend in one row above the chart, so the chart can be wider.",
+        "placing the legend above the plot.",
+        'chart.put_legend_at_top()\nchart.save("legend_top.png")'),
+    "put_legend_at_bottom": Step(
+        "Put the legend below the chart",
+        "put_legend_at_bottom() puts it under the name of the x-axis.",
+        "placing the legend below the plot.",
+        'chart.put_legend_at_bottom()\nchart.save("legend_bottom.png")'),
+    "put_legend_on_left": Step(
+        "Put the legend on the left",
+        "put_legend_on_left() puts it to the left of the chart.",
+        "placing the legend left of the plot.",
+        'chart.put_legend_on_left()\nchart.save("legend_left.png")'),
+    "put_legend_on_right": Step(
+        "Put the legend on the right",
+        "put_legend_on_right() puts it to the right, outside the chart, so it never covers a line.",
+        "placing the legend right of the plot.",
+        'chart.put_legend_on_right()\nchart.save("legend_right.png")'),
+    "hide_legend": Step(
+        "Hide the legend",
+        "hide_legend() takes the legend away, for example when the title already names the groups.",
+        "removing the legend.",
+        'chart.hide_legend()\nchart.save("no_legend.png")'),
+    "use_background_colour": Step(
+        "Colour the background",
+        "use_background_colour() colours the area behind the lines. The page around the chart stays white.",
+        "setting the background colour of the plot.",
+        'chart.use_background_colour("ivory")\nchart.save("ivory.png")'),
+
+    # ---------------------------------------------------------------- 5.8 Lines, shading and error bars
+    "draw_line_at_x": Step(
+        "Draw an upright line at one year",
+        "This draws the population of each country over the years. draw_line_at_x() adds a dashed line at the "
+        "year 2010, with a name in the legend.",
+        "drawing a vertical line.",
+        'chart = sdata.chart(table)\nchart.draw_lines(x="year", y="population", colour="country")\n'
+        'chart.draw_line_at_x(2010, labelled="2010")\nchart.save("line_x.png")'),
+    "draw_line_at_y": Step(
+        "Draw a flat line at one value",
+        "draw_line_at_y() adds a line across the chart at a population of 20.",
+        "drawing a horizontal line.",
+        'chart.draw_line_at_y(20, labelled="20")\nchart.save("line_y.png")'),
+    "shade_between_x": Step(
+        "Shade a stretch of years",
+        "shade_between_x() shades the years 2008 to 2012 behind the lines.",
+        "shading a vertical band.",
+        'chart.shade_between_x(2008, 2012)\nchart.save("shade_x.png")'),
+    "shade_between_y": Step(
+        "Shade a band of values",
+        "shade_between_y() shades the populations from 10 to 20 behind the lines.",
+        "shading a horizontal band.",
+        'chart.shade_between_y(10, 20)\nchart.save("shade_y.png")'),
+    "shade_where": Step(
+        "Shade where something is true",
+        "shade_where() shades every year in which a country has a population above 46. The condition is written as "
+        "in keep_rows_where.",
+        "shading where a condition holds.",
+        'chart.shade_where("population > 46")\nchart.save("shade_where.png")'),
+    "draw_error_bars": Step(
+        "Draw error bars",
+        "This draws one dot for the average population of each year. draw_error_bars() adds a bar that shows the "
+        "standard error, which says how sure the average is.",
+        "drawing error bars.",
+        'mean = sdata.chart(table)\nmean.draw_dots(x="year", y="population")\nmean.draw_error_bars("standard error")'
+        '\nmean.save("error_bars.png")'),
+    "draw_line_with_slope": Step(
+        "Draw a line with a slope",
+        "This draws forest against population, a dot for each country and year. draw_line_with_slope(1) adds the "
+        "line where both numbers are the same.",
+        "drawing a straight line with a given slope.",
+        'dots = sdata.chart(table)\ndots.draw_dots(x="population", y="forest", colour="country")\n'
+        'dots.draw_line_with_slope(1, labelled="same number")\ndots.save("slope.png")'),
+    "draw_smooth_line": Step(
+        "Draw a smooth line through the dots",
+        "draw_smooth_line() draws a curve that follows the dots of each country, so a trend shows even when it "
+        "is not straight.",
+        "drawing a smoothed line (LOWESS).",
+        'dots.draw_smooth_line()\ndots.save("smooth.png")'),
+    "draw_side_histograms": Step(
+        "Add small histograms at the edges",
+        "draw_side_histograms() adds a small histogram along the top and the right edge, so you also see how each "
+        "column spreads.",
+        "adding marginal histograms.",
+        'dots.draw_side_histograms()\ndots.save("side.png")'),
+    "draw_answer_bars": Step(
+        "Draw answers on a scale",
+        "Answers such as \"agree\" or \"disagree\" need their own chart. This reads the practice table of course "
+        "feedback and draws one bar for each question, with the middle answer in the centre. in_order= gives the "
+        "answers from the lowest to the highest.",
+        "drawing diverging bars of Likert answers.",
+        'feedback = sdata.get_example("course_feedback")\nanswers = sdata.chart(feedback)\n'
+        'answers.draw_answer_bars(columns=["teaching", "materials", "pace"],\n'
+        '                         in_order=["strongly disagree", "disagree", "neutral", "agree", "strongly agree"])\n'
+        'answers.save("answers.png")'),
+
+    # ---------------------------------------------------------------- 5.9 More kinds of chart, and shapes
+    "draw_pie": Step(
+        "Draw a pie",
+        "A pie is a circle cut into slices. Each slice is one fruit, as big as the number sold.",
+        "drawing a pie chart.",
+        'pie = sdata.chart(table)\npie.draw_pie(labels="fruit", values="count")\npie.save("pie.png")'),
+    "draw_area": Step(
+        "Draw areas",
+        "An area is a line with the space under it coloured in. stacked=True puts the fruits on top of each "
+        "other, so the top edge is the total sold each day.",
+        "drawing a stacked area chart.",
+        'area = sdata.chart(table)\narea.draw_area(x="day", y="count", colour="fruit", stacked=True)\narea.save("area.png")'),
+    "draw_sticks": Step(
+        "Draw sticks",
+        "draw_sticks() draws a thin line from 0 up to each value, with a dot on top. Here each stick is the number "
+        "of fruits sold at one price.",
+        "drawing a stem plot.",
+        'sticks = sdata.chart(table)\nsticks.draw_sticks(x="price", y="count")\nsticks.save("sticks.png")'),
+    "draw_event_lines": Step(
+        "Draw a short line for each value",
+        "draw_event_lines() draws a short upright line at each price, one row for each fruit. You see at once "
+        "which fruits are cheap.",
+        "drawing an event plot.",
+        'events = sdata.chart(table)\nevents.draw_event_lines(x="price", y="fruit")\nevents.save("events.png")'),
+    "draw_band": Step(
+        "Draw a band",
+        "A band is the space between a low and a high column, with one row for each x. So this keeps the apples "
+        "of the corner shop in a copy, one row for each day, and adds two columns, 5 below and 5 above each count. "
+        "The band goes between them, and a line shows the count itself.",
+        "filling the area between two lines.",
+        'apples = table.make_copy()\napples.keep_rows_where("fruit", is_equal_to="apple")\n'
+        'apples.keep_rows_where("shop", is_equal_to="Corner shop")\n'
+        'apples.add_column("fewer", "count - 5")\napples.add_column("more", "count + 5")\nband = sdata.chart(apples)\n'
+        'band.draw_band(x="day", between=["fewer", "more"])\nband.draw_lines(x="day", y="count")\nband.save("band.png")'),
+    "draw_polar": Step(
+        "Draw a round chart",
+        "Some values go round, such as the direction of the wind. This reads the weather table and draws each "
+        "month as a dot: how far round is the wind direction, and how far out is the wind speed.",
+        "drawing on polar axes.",
+        'wind = sdata.chart(sdata.get_example("weather"))\n'
+        'wind.draw_polar(angle="wind_direction", distance="wind_speed", colour="city")\nwind.save("polar.png")'),
+    "draw_time_bars": Step(
+        "Draw bars from a start to an end",
+        "draw_time_bars() draws one bar on each row, from its start to its end, as in a work plan. Here the start "
+        "and the end are typed in as lists.",
+        "drawing a timeline (a Gantt chart).",
+        'plan = sdata.chart(table)\n'
+        'plan.draw_time_bars(start=[1, 3, 6], end=[4, 7, 9], y=["order fruit", "sell fruit", "count money"])\n'
+        'plan.save("time_bars.png")'),
+    "draw_rectangle": Step(
+        "Mark an area with a rectangle",
+        "This draws the number sold against the price, and a see-through rectangle over the dear fruits.",
+        "drawing a rectangle on a chart.",
+        'shapes = sdata.chart(table)\nshapes.draw_dots(x="price", y="count")\n'
+        'shapes.draw_rectangle(x_between=[0.3, 0.55], y_between=[5, 50])\nshapes.save("rectangle.png")'),
+    "draw_circle": Step(
+        "Mark a place with a circle",
+        "centre= and radius= are in the units of the axes. The two axes have very different units here, so the "
+        "circle looks flat. use_true_shape() would make it round.",
+        "drawing a circle on a chart.",
+        'shapes.draw_circle(centre=[0.1, 40], radius=0.05)\nshapes.save("circle.png")'),
+    "draw_oval": Step(
+        "Mark a place with an oval",
+        "An oval has its own width and height, both in the units of the axes.",
+        "drawing an ellipse on a chart.",
+        'shapes.draw_oval(centre=[0.2, 15], width=0.1, height=10)\nshapes.save("oval.png")'),
+    "draw_polygon": Step(
+        "Draw a shape with straight sides",
+        "corners= gives the corners in order, and the last one joins the first.",
+        "drawing a polygon on a chart.",
+        'shapes.draw_polygon(corners=[[0.05, 45], [0.15, 49], [0.1, 30]])\nshapes.save("polygon.png")'),
+    "draw_arrow": Step(
+        "Draw an arrow",
+        "draw_arrow() draws an arrow from start= to end=, both as [x, y]. labelled= writes words at its start.",
+        "drawing an arrow on a chart.",
+        'shapes.draw_arrow(start=[0.3, 55], end=[0.5, 55], labelled="dearer")\nshapes.save("arrow.png")'),
+    "draw_triangles_between_points": Step(
+        "Join the dots into triangles",
+        "draw_triangles_between_points() joins the dots into triangles, so that no dot is inside the circle "
+        "through the corners of any triangle. Maps are often made from such triangles.",
+        "drawing a triangle mesh (Delaunay).",
+        'mesh = sdata.chart(table)\nmesh.draw_triangles_between_points(x="price", y="count")\nmesh.save("triangles.png")'),
+
+    # ---------------------------------------------------------------- 5.10 Maps of values and the colour bar
+    "draw_contour": Step(
+        "Draw a map of heights",
+        "draw_contour() colours each place by its height, in bands. Places in one band have about the same height, "
+        "and the colour bar says which colour is which height.",
+        "drawing a filled contour map.",
+        'land = sdata.chart(table)\nland.draw_contour(x="east", y="north", z="height")\nland.save("contour.png")'),
+    "label_colour_bar": Step(
+        "Name the colour bar",
+        "label_colour_bar() writes a name beside the colour bar.",
+        "setting the label of the colour bar.",
+        'land.label_colour_bar("Height (m)")\nland.save("bar_name.png")'),
+    "put_colour_bar_inside": Step(
+        "Put the colour bar inside the map",
+        "put_colour_bar_inside() puts a small colour bar in a corner of the map, and the map gets the room back.",
+        "placing the colour bar inside the plot.",
+        'land.put_colour_bar_inside("bottom right")\nland.save("bar_inside.png")'),
+    "show_counts_on_colour_bar": Step(
+        "Count the places of each colour",
+        "show_counts_on_colour_bar() draws a small histogram along the colour bar: how many places have each "
+        "colour.",
+        "adding a histogram to the colour bar.",
+        'land.show_counts_on_colour_bar()\nland.save("bar_counts.png")'),
+    "hide_counts_on_colour_bar": Step(
+        "Take the counts away",
+        "hide_counts_on_colour_bar() is the opposite.",
+        "removing the histogram from the colour bar.",
+        'land.hide_counts_on_colour_bar()\nland.save("bar_no_counts.png")'),
+    "draw_flow_arrows": Step(
+        "Draw arrows that show a direction",
+        "draw_flow_arrows() draws an arrow at each place. slope_of=\"height\" makes each arrow point the way the "
+        "ground goes up, as long as the slope is steep.",
+        "drawing a field of arrows (a quiver plot).",
+        'slope = sdata.chart(table)\nslope.draw_contour(x="east", y="north", z="height")\n'
+        'slope.draw_flow_arrows(x="east", y="north", slope_of="height")\nslope.save("arrows.png")'),
+    "draw_surface": Step(
+        "Draw the island as a landscape",
+        "draw_surface() draws the heights as a landscape in 3D, coloured by height.",
+        "drawing a 3D surface.",
+        'hill = sdata.chart(table)\nhill.draw_surface(x="east", y="north", z="height")\nhill.save("surface.png")'),
+    "draw_hexagon_bins": Step(
+        "Count dots in hexagons",
+        "When many dots fall on each other, draw_hexagon_bins() counts them in small hexagons: the darker, the more "
+        "dots. Here the dots are the heights of the island from west to east.",
+        "drawing a hexagonal binning plot.",
+        'hexes = sdata.chart(table)\nhexes.draw_hexagon_bins(x="east", y="height", with_bins=10)\nhexes.save("hexagons.png")'),
+    "sdata.pick_colours_with_sliders": Step(
+        "Pick colours with sliders",
+        "In a Jupyter notebook this shows sliders, and the colours change as you move them. Outside Jupyter, as "
+        "when the book is built, it says what it needs.",
+        "choosing a palette with sliders (seaborn widgets).",
+        'sdata.pick_colours_with_sliders(kind="dark")'),
+    "draw_flow_bands": Step(
+        "Draw bands that flow",
+        "A Sankey diagram shows how an amount splits up. This reads the fruit table and keeps the market stall, "
+        "because the diagram grows from one place. Each band goes from the stall to a fruit and is as wide as the "
+        "number sold.",
+        "drawing a Sankey diagram.",
+        'fruit = sdata.get_example("fruit")\nfruit.keep_rows_where("shop", is_equal_to="Market stall")\nflows = sdata.chart(fruit)\n'
+        'flows.draw_flow_bands(links_from="shop", links_to="fruit", strength="count")\nflows.save("flow.png")'),
+
+    # ---------------------------------------------------------------- 5.11 Several charts, moving charts, web pages
+    "draw_one_chart_for_each_group_in": Step(
+        "Draw one small chart for each city",
+        "draw_one_chart_for_each_group_in() splits the chart into one small chart for each city, 3 in a row. All "
+        "of them have the same axes, so they are easy to compare.",
+        "drawing small multiples (facets).",
+        'small = sdata.chart(table)\nsmall.draw_lines(x="month_number", y="temperature")\n'
+        'small.draw_one_chart_for_each_group_in("city", per_row=3)\nsmall.save("small_charts.png")'),
+    "sdata.put_side_by_side": Step(
+        "Put two charts side by side",
+        "This makes two charts, one of the temperature and one of the rain. sdata.put_side_by_side() puts them on "
+        "one page, and with_letters=True writes A and B on them.",
+        "putting figures side by side (subplots in a row).",
+        'warm = sdata.chart(table)\nwarm.draw_lines(x="month_number", y="temperature", colour="city")\n'
+        'wet = sdata.chart(table)\nwet.draw_bars(x="city", y="rain")\n'
+        'sdata.put_side_by_side(warm, wet, with_letters=True).save("side_by_side.png")'),
+    "sdata.put_one_above_other": Step(
+        "Put one chart above the other",
+        "sdata.put_one_above_other() puts the same two charts on top of each other.",
+        "putting figures in a column (subplots in a column).",
+        'sdata.put_one_above_other(warm, wet).save("one_above_other.png")'),
+    "sdata.put_in_rows_and_columns": Step(
+        "Put charts in rows and columns",
+        "Each inner list is one row. The temperature chart is named twice in the first row, so it spans the whole "
+        "row, and two charts share the second row.",
+        "arranging figures in a grid (subplot mosaic).",
+        'windy = sdata.chart(table)\nwindy.draw_dots(x="wind_speed", y="rain")\n'
+        'sdata.put_in_rows_and_columns([[warm, warm], [wet, windy]]).save("rows_and_columns.png")'),
+    "add_zoom_box": Step(
+        "Add a close-up box",
+        "add_zoom_box() shows a part of the chart bigger, in a small box: here the summer months.",
+        "adding a zoomed inset.",
+        'warm.add_zoom_box(x_between=[6, 8], y_between=[15, 27])\nwarm.save("zoom.png")'),
+    "animate": Step(
+        "Make a moving chart",
+        "animate() makes one picture for each month and plays them one after the other. A .gif file keeps the "
+        "movement. The book cannot move, so it shows no picture here.",
+        "making an animation.",
+        'moving = sdata.chart(table)\nmoving.draw_bars(x="city", y="temperature")\nmoving.animate(over="month_number")\n'
+        'moving.save("months.gif")'),
+    "show_when_pointing": Step(
+        "Choose what a web page shows when you point",
+        "A chart can also be a web page. Saved with a name that ends in .html, it opens in a web browser with no "
+        "internet. show_when_pointing() says which columns appear when the pointer rests on a line.",
+        "setting the hover text of an interactive figure.",
+        'web = sdata.chart(table)\nweb.draw_lines(x="month_number", y="temperature", colour="city")\n'
+        'web.show_when_pointing("month", "rain")\nweb.save("temperature.html")'),
+    "add_range_bar_x": Step(
+        "Add a bar to choose part of the x-axis",
+        "add_range_bar_x() adds a small bar under the x-axis of the web page. You drag its ends to look at a part "
+        "of the year.",
+        "adding a range slider to an interactive figure.",
+        'web.add_range_bar_x()\nweb.save("temperature_bar.html")'),
+    "show_in_web_page": Step(
+        "Open the chart as a web page",
+        "show_in_web_page() opens the chart as a web page at once: in Jupyter below the cell, from a script in your "
+        "web browser. The book cannot open a browser, so the line starts with #. Take away the # to try it.",
+        "showing an interactive figure.",
+        '# web.show_in_web_page()'),
+
+    # ---------------------------------------------------------------- 5.12 Charts in 3D
+    "draw_contour_3d": Step(
+        "Draw heights in 3D",
+        "draw_contour_3d() draws the bands of equal height at their own height, inside a 3D box.",
+        "drawing contours in 3D.",
+        'hill = sdata.chart(table)\nhill.draw_contour_3d(x="east", y="north", z="height")\nhill.save("contour_3d.png")'),
+    "label_z": Step(
+        "Name the z-axis",
+        "A 3D chart has a third axis, z, which goes up. label_z() names it.",
+        "writing the name of the z-axis.",
+        'hill.label_z("Height (m)")\nhill.save("label_z.png")'),
+    "set_range_z": Step(
+        "Choose where the z-axis starts and ends",
+        "set_range_z() lets the z-axis go from -10 to 140 metres.",
+        "setting the limits of the z-axis.",
+        'hill.set_range_z(-10, 140)\nhill.save("range_z.png")'),
+    "put_ticks_z": Step(
+        "Choose the ticks of the z-axis",
+        "put_ticks_z() puts the ticks of the z-axis at 0, 50 and 100.",
+        "setting the tick positions of the z-axis.",
+        'hill.put_ticks_z(0, 50, 100)\nhill.save("ticks_z.png")'),
+    "look_from": Step(
+        "Look from another place",
+        "look_from() chooses where you stand: height= is how many degrees above the ground, around= how far you "
+        "walk round the island.",
+        "setting the viewing angle of a 3D chart.",
+        'hill.look_from(height=20, around=45)\nhill.save("look_from.png")'),
+    "flip_z": Step(
+        "Turn the z-axis upside down",
+        "flip_z() puts the high numbers at the bottom, as for the depth of the sea. Then undo() turns it back.",
+        "turning the z-axis upside down.",
+        'hill.flip_z()\nhill.save("flipped_z.png")\nhill.undo()'),
+    "draw_dots_3d": Step(
+        "Draw dots in 3D",
+        "draw_dots_3d() draws a dot for each place, floating at its height.",
+        "drawing a 3D scatter plot.",
+        'dots = sdata.chart(table)\ndots.draw_dots_3d(x="east", y="north", z="height")\ndots.save("dots_3d.png")'),
+    "use_log_scale_z": Step(
+        "Use a log scale on the z-axis",
+        "Some heights are below 0, and a plain log scale has no 0. through_zero=True keeps the scale straight "
+        "near 0 and a log scale further out.",
+        "using a logarithmic z-axis.",
+        'dots.use_log_scale_z(through_zero=True)\ndots.save("log_z.png")'),
+    "use_scale_z": Step(
+        "Go back to an even scale",
+        "use_scale_z(\"even\") takes the log scale away again.",
+        "choosing the scale of the z-axis.",
+        'dots.use_scale_z("even")\ndots.save("even_z.png")'),
+    "draw_lines_3d": Step(
+        "Draw a line in 3D",
+        "This keeps one line of places, from south to north at east 7, in a copy of the table. draw_lines_3d() "
+        "joins them in the order of the table, like a walk across the island.",
+        "drawing a line in 3D.",
+        'walk = table.make_copy()\nwalk.keep_rows_where("east", is_equal_to=7)\npath = sdata.chart(walk)\n'
+        'path.draw_lines_3d(x="east", y="north", z="height")\npath.save("lines_3d.png")'),
+    "draw_sticks_3d": Step(
+        "Draw sticks in 3D",
+        "draw_sticks_3d() draws a stick from the floor up to each place of the walk, with a dot on top.",
+        "drawing a 3D stem plot.",
+        'sticks = sdata.chart(walk)\nsticks.draw_sticks_3d(x="east", y="north", z="height")\nsticks.save("sticks_3d.png")'),
+    "draw_bars_3d": Step(
+        "Draw bars in 3D",
+        "This reads the weather table. draw_bars_3d() stands a bar for each month and city, as high as the rain.",
+        "drawing 3D bars.",
+        'weather = sdata.get_example("weather")\nbars = sdata.chart(weather)\n'
+        'bars.draw_bars_3d(x="month", y="city", z="rain")\nbars.save("bars_3d.png")'),
+    "draw_cubes_3d": Step(
+        "Draw small cubes",
+        "draw_cubes_3d() puts a small cube at whole-number places. This adds a column \"level\", the height in "
+        "steps of 30 metres, and puts a cube at the level of each place.",
+        "drawing voxels.",
+        'table.add_column("level", "height // 30")\ncubes = sdata.chart(table)\n'
+        'cubes.draw_cubes_3d(x="east", y="north", z="level", colour="level")\ncubes.save("cubes.png")'),
+    "draw_flow_arrows_3d": Step(
+        "Draw arrows in 3D",
+        "draw_flow_arrows_3d() draws an arrow at each place from its parts along x, y and z. This adds three "
+        "columns, so the arrows go round the middle of the island and do not go up or down.",
+        "drawing a 3D field of arrows (quiver).",
+        'table.add_column("across", "(north - 7) / 7")\ntable.add_column("along", "(7 - east) / 7")\n'
+        'table.add_column("up", "height * 0")\nturning = sdata.chart(table)\n'
+        'turning.draw_flow_arrows_3d(x="east", y="north", z="height", part_x="across", part_y="along", part_z="up")\n'
+        'turning.save("arrows_3d.png")'),
+
+    # ---------------------------------------------------------------- 5.13 Survival, studies, time and signals
+    "draw_survival_curves": Step(
+        "Draw survival curves",
+        "A survival curve shows the share of patients still without the event over time. This draws one curve for "
+        "each treatment. A small mark shows where a patient left the study without the event.",
+        "drawing Kaplan-Meier curves.",
+        'curves = sdata.chart(table)\ncurves.draw_survival_curves(time="days", event="died", colour="treatment")\n'
+        'curves.save("survival.png")'),
+    "draw_forest_plot": Step(
+        "Draw a forest plot",
+        "A forest plot shows many results with their intervals, one line each. This compares the marks of each "
+        "pair of subjects, and draws each difference as a dot with its 95 % interval as a line.",
+        "drawing a forest plot.",
+        'marks = sdata.get_example("marks")\npairs = marks.compare_each_pair_of("marks", for_each_group_in="subject")\n'
+        'forest = pairs.start_chart()\nforest.draw_forest_plot(x="difference", y="group 1")\nforest.save("forest.png")'),
+    "dist.draw_chart": Step(
+        "Draw a distribution",
+        "sdata.distribution() makes a named distribution, such as the normal curve. draw_chart() draws its curve "
+        "and gives back a chart that you can save.",
+        "drawing a probability density.",
+        'dist = sdata.distribution("normal")\ncurve = dist.draw_chart()\ncurve.save("normal.png")'),
+    "draw_trend_and_season": Step(
+        "Split a series into trend and season",
+        "This reads the visitors of two museums each month and keeps one museum. draw_trend_and_season() draws "
+        "four panels: the visitors, the slow trend, the pattern that comes back every year, and the rest.",
+        "plotting a seasonal decomposition.",
+        'visitors = sdata.get_example("visitors")\nvisitors.keep_rows_where("museum", is_equal_to="Harbour Museum")\n'
+        'season = visitors.start_chart()\nseason.draw_trend_and_season(x="month", y="visitors", repeats_every="year")\n'
+        'season.save("season.png")'),
+    "draw_autocorrelation_bars": Step(
+        "Draw how a series is like itself",
+        "draw_autocorrelation_bars() draws the correlation of the visitors with the visitors 1, 2, 3 and more "
+        "months before. A high stick at 12 means that each month is like the same month a year before.",
+        "plotting the autocorrelation function.",
+        'again = visitors.start_chart()\nagain.draw_autocorrelation_bars("visitors", sorted_by="month")\n'
+        'again.save("autocorrelation.png")'),
+    "draw_lag_dots": Step(
+        "Draw each value against an earlier one",
+        "draw_lag_dots() draws each month against 1 month before and against 12 months before. Dots near the "
+        "dashed line mean the two are alike.",
+        "drawing a lag plot.",
+        'lags = visitors.start_chart()\nlags.draw_lag_dots("visitors", sorted_by="month", rows_back=[1, 12])\n'
+        'lags.save("lags.png")'),
+    "draw_cross_correlation_bars": Step(
+        "Draw how two series follow each other",
+        "This reads the practice table of a sensor with two signals. draw_cross_correlation_bars() shifts the "
+        "second signal back and forth: a high stick at a shift means the second follows the first that many rows "
+        "later.",
+        "plotting the cross-correlation function.",
+        'sensor = sdata.get_example("sensor")\nfollow = sdata.chart(sensor)\n'
+        'follow.draw_cross_correlation_bars("signal", "vibration", sorted_by="time", rows_back=20)\n'
+        'follow.save("cross.png")'),
+    "draw_peak_dots": Step(
+        "Mark the peaks",
+        "This draws the signal as a line. draw_peak_dots() puts a dot on each peak that is at least 1 high and at "
+        "least 0.05 seconds from the next.",
+        "marking the peaks of a signal.",
+        'peaks = sdata.chart(sensor)\npeaks.draw_lines(x="time", y="signal")\npeaks.draw_peak_dots(is_at_least=1, apart=0.05)\n'
+        'peaks.save("peaks.png")'),
+    "draw_spectrum_over_time": Step(
+        "Draw how the cycles change over time",
+        "draw_spectrum_over_time() cuts the signal into pieces of 100 readings and finds the strength of each "
+        "speed of cycle in each piece. The colours show the strength.",
+        "drawing a spectrogram.",
+        'cycles = sdata.chart(sensor)\ncycles.draw_spectrum_over_time("signal", sorted_by="time", window=100)\n'
+        'cycles.save("spectrum.png")'),
+    "system.draw_chart": Step(
+        "Draw how a system answers",
+        "sdata.system() makes a system from a formula, as in control engineering. draw_chart(show=\"step\") draws "
+        "how its output moves when the input jumps from 0 to 1 and stays there.",
+        "plotting the step response of a system.",
+        'system = sdata.system("1 / (s**2 + 2*s + 5)")\nresponse = system.draw_chart(show="step")\n'
+        'response.save("step.png")'),
 }
 
 
@@ -1566,4 +2415,87 @@ PROGRAMS = {
         "You can put the colour bar under, above or left of a chart, hide it and show it again, choose its marks, "
         "write the numbers of the y-axis your way, add a second and a third y-axis, name lines at their ends, let "
         "the axes cross at 0, break the y-axis, and put a small chart inside a big one."),
+    "matplotlib/01_starting_showing_saving_reading": ProgramText(
+        "It draws a first chart, shows it, saves it, gives it a size and a look, and then reads back what was "
+        "drawn: the numbers, the text, the axes and the look.",
+        _read("marks", "the marks of 18 students in 3 subjects, with the hours each studied and their height."),
+        "You can show and save a chart, choose its size and its look, read back the numbers, the text, the axes "
+        "and the look it drew, say in words what it shows, and hand it to matplotlib."),
+    "matplotlib/02_going_back_copies_drawing": ProgramText(
+        "It takes steps back and puts them back, copies a chart, starts it again, draws a line round the page "
+        "and draws onto a matplotlib figure.",
+        _read("marks", "the marks of 18 students in 3 subjects, with the hours each studied and their height."),
+        "You can undo and redo a step, copy a chart, start it again, draw a border round the page, and draw a "
+        "chart onto a matplotlib figure that already exists."),
+    "matplotlib/03_words_on_chart": ProgramText(
+        "It writes the words of a chart: the title, a small title, a caption, the names of the axes, a note, names "
+        "beside dots, numbers on bars and a letter in the corner, and it changes the size and the font of the text.",
+        _read("marks", "the marks of 18 students in 3 subjects, with the hours each studied and their height."),
+        "You can write and hide a title, write a small title, a caption, the names of the axes and a note, write a "
+        "name beside each dot and the value on each bar, add a panel letter, and choose the size and the font of "
+        "the text."),
+    "matplotlib/04_axes_their_ranges": ProgramText(
+        "It chooses where each axis starts and ends, turns axes around, uses log scales and other scales, and adds "
+        "a second y-axis and a second x-axis.",
+        _read("weather", "the temperature, the rain and the wind in three made-up cities in each month."),
+        "You can choose the range of each axis and the space round the data, turn an axis around, use a log scale "
+        "or another scale, and add a second axis in other units."),
+    "matplotlib/05_ticks_labels_shape_chart": ProgramText(
+        "It chooses where the ticks go and how their numbers are written, turns the names along the axes, colours "
+        "the frame, and changes the shape of the chart.",
+        _read("marks", "the marks of 18 students in 3 subjects, with the hours each studied and their height."),
+        "You can place the ticks, write their numbers your way, turn the names along the axes, colour the frame, "
+        "make a chart square, and keep one unit the same length on both axes."),
+    "matplotlib/06_showing_hiding_ticks_frame": ProgramText(
+        "It hides and shows the ticks, the small ticks and the frame of a chart. Each word has its opposite.",
+        _read("marks", "the marks of 18 students in 3 subjects, with the hours each studied and their height."),
+        "You can hide and show the ticks of each axis, add and remove small ticks, and hide and show the frame. "
+        "Each show_ word has a hide_ word, so you can always go back."),
+    "matplotlib/07_grid_lines_legend_background": ProgramText(
+        "It draws and hides grid lines, names the legend and moves it round the chart, hides it, and colours the "
+        "background.",
+        _read("weather", "the temperature, the rain and the wind in three made-up cities in each month."),
+        "You can show and hide grid lines, name the legend, put it above, below, left or right of the chart, hide "
+        "it, and colour the background."),
+    "matplotlib/08_lines_shading_error_bars": ProgramText(
+        "It adds lines and shaded bands to a chart, draws error bars, a line with a slope, a smooth line and "
+        "small histograms at the edges, and draws answers on a scale.",
+        _read("growth", "the population and the share of forest in four made-up countries over 25 years."),
+        "You can draw lines at a value or with a slope, shade bands and the places where a condition is true, "
+        "draw error bars, a smooth line and side histograms, and draw answers on a scale such as \"agree\"."),
+    "matplotlib/09_more_kinds_chart_shapes": ProgramText(
+        "It draws more kinds of chart: a pie, areas, sticks, event lines, a band, a round chart and a timeline, "
+        "and it draws shapes and arrows on a chart.",
+        _read("fruit", "how many pieces of each fruit two shops sold each day, and at what price."),
+        "You can draw a pie, areas, sticks, short event lines, a band, a round chart and bars from a start to an "
+        "end, mark places with a rectangle, a circle, an oval or a shape, draw an arrow, and join dots into "
+        "triangles."),
+    "matplotlib/10_maps_values_colour_bar": ProgramText(
+        "It draws maps of heights, changes their colour bar, draws arrows and a landscape, counts dots in "
+        "hexagons, and draws bands that flow.",
+        _read("island", "the height of a made-up island at each place of a grid, in metres; below 0 is the sea."),
+        "You can draw a map of heights and a landscape, name the colour bar, put it inside the map, count the "
+        "places of each colour, draw arrows of a direction, count dots in hexagons, and draw a Sankey diagram."),
+    "matplotlib/11_several_charts_moving_charts": ProgramText(
+        "It puts several charts on one page, adds a close-up box, makes a moving chart, and turns a chart into a "
+        "web page.",
+        _read("weather", "the temperature, the rain and the wind in three made-up cities in each month."),
+        "You can draw one small chart for each group, put charts side by side, one above the other or in rows "
+        "and columns, add a close-up box, make a moving chart, and save a chart as a web page with what it shows "
+        "when you point and a bar to choose part of the x-axis."),
+    "matplotlib/12_charts_3d": ProgramText(
+        "It draws charts in 3D: heights, dots, lines, sticks, bars, cubes and arrows, and it names, ranges and "
+        "turns the third axis.",
+        _read("island", "the height of a made-up island at each place of a grid, in metres; below 0 is the sea."),
+        "You can draw heights, dots, lines, sticks, bars, cubes and arrows in 3D, name the z-axis and choose its "
+        "range, ticks and scale, turn it upside down, and look from another place."),
+    "matplotlib/13_charts_survival_studies_time": ProgramText(
+        "It draws the special charts of other fields: survival curves, a forest plot, a distribution, "
+        "a series split into trend and season, how a series is like itself, peaks and cycles of a signal, and a "
+        "system.",
+        _read("trial", "made-up patients on a new medicine or usual care, the days each was followed, and whether "
+                       "they died."),
+        "You can draw survival curves, a forest plot, a distribution, the trend and season of a series, "
+        "its autocorrelation and lag dots, how two series follow each other, the peaks and the cycles of a "
+        "signal, and how a system answers."),
 }

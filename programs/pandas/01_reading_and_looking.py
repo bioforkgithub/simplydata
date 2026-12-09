@@ -68,11 +68,14 @@ table.count_rows(for_each_group_in="class")
 table.count_columns()
 
 # ---- Step 10: See how much memory the table takes
-# This keeps two columns of whole numbers and says how much of the computer's memory they take, in bytes. It
-# helps when a table is very big. Then undo() brings the other columns back.
+# This keeps two columns of whole numbers, and find_memory_used() gives how much of the computer's memory they
+# take, in bytes, which helps when a table is very big. The number differs a little from one computer or
+# pandas version to another, so hide_answer_lines() keeps it quiet here: in your own script, leave out the
+# with line to see it. Then undo() brings the other columns back.
 # pandas job: measuring the memory a table uses.
 table.keep_columns("marks", "height")
-table.find_memory_used()
+with sdata.hide_answer_lines():
+    memory = table.find_memory_used()
 table.undo()
 
 
