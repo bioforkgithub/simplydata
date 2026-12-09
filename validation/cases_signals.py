@@ -137,9 +137,9 @@ def _cases(Case):
              SUNSPOTS, "published",
              ours=f"""
                  spectrum = {sun}.find_spectrum_of("sunspots", sorted_by="year")
-                 strongest = sdata.table(spectrum).keep_biggest_rows(n=1, by="power")
-                 {{"strongest cycle (years)": strongest.get_cell_at(row=1, column="repeats every"),
-                  "power of the 11-year cycle": spectrum.get_cell_at(row=29, column="power"),
+                 strongest = sdata.table(spectrum).keep_biggest_rows(how_many=1, by="power")
+                 {{"strongest cycle (years)": strongest.get_cell_at(row=0, column="repeats every"),
+                  "power of the 11-year cycle": spectrum.get_cell_at(row=28, column="power"),
                   "total power": spectrum.get_column("power").find_total()}}
              """,
              published={"strongest cycle (years)": (11.0, 0.5, "Hathaway (2015): 11.0 years on average")},
@@ -160,7 +160,7 @@ def _cases(Case):
              SUNSPOTS, "real data",
              ours=f"""
                  spectrum = {sun}.get_column("sunspots").find_spectrum(time_step=1)
-                 {{"frequencies": len(spectrum), "power at 1 / 103 years": spectrum.get_cell_at(row=4, column="power"),
+                 {{"frequencies": len(spectrum), "power at 1 / 103 years": spectrum.get_cell_at(row=3, column="power"),
                   "total power": spectrum.get_column("power").find_total()}}
              """,
              parent="""
@@ -176,7 +176,7 @@ def _cases(Case):
              ours=f"""
                  drawn = {sun}.start_chart().spectrum("sunspots", sorted_by="year").get_numbers_drawn()
                  power = drawn.get_column("y")
-                 {{"points": power.count(), "first power": power.get_number_at(1), "total power": power.find_total()}}
+                 {{"points": power.count(), "first power": power.get_number_at(0), "total power": power.find_total()}}
              """,
              parent="""
                  from scipy import signal
@@ -192,7 +192,7 @@ def _cases(Case):
              ours=f"""
                  chart = {sun}.start_chart().spectrum_over_time("sunspots", sorted_by="year", window=64)
                  cells = chart.get_numbers_drawn().get_column("value")
-                 {{"cells": cells.count(), "first cell (dB)": cells.get_number_at(1), "total (dB)": cells.find_total()}}
+                 {{"cells": cells.count(), "first cell (dB)": cells.get_number_at(0), "total (dB)": cells.find_total()}}
              """,
              parent="""
                  import numpy as np
@@ -207,7 +207,7 @@ def _cases(Case):
              "real data",
              ours=f"""
                  peaks = {sun}.get_column("sunspots").find_each_peak_that(is_at_least=100)
-                 {{"peaks": len(peaks), "first position": peaks.get_cell_at(row=1, column="position"),
+                 {{"peaks": len(peaks), "first position": peaks.get_cell_at(row=0, column="position"),
                   "sum of positions": peaks.get_column("position").find_total(),
                   "highest": peaks.get_column("value").find_biggest()}}
              """,
@@ -215,20 +215,21 @@ def _cases(Case):
                  from scipy import signal
                  x = data["sunspots"].to_numpy()
                  found, _ = signal.find_peaks(x, height=100)
-                 {"peaks": len(found), "first position": found[0] + 1, "sum of positions": (found + 1).sum(),
+                 {"peaks": len(found), "first position": found[0], "sum of positions": found.sum(),
                   "highest": x[found].max()}
              """, parent_label="SciPy signal.find_peaks", parent_tolerance=0,
              r="""
                  x <- sunspots
                  i <- which(diff(sign(diff(x))) == -2) + 1
                  i <- i[x[i] >= 100]
-                 list(peaks = length(i), `first position` = i[1], `sum of positions` = sum(i), highest = max(x[i]))
+                 # R counts positions from 1; simplydata and SciPy from 0, so 1 is taken off
+                 list(peaks = length(i), `first position` = i[1] - 1, `sum of positions` = sum(i - 1), highest = max(x[i]))
              """, r_tolerance=0, note="R: the readings higher than both neighbours, written out in base R."),
         Case("nums.find_each_dip_that", "the yearly sunspot numbers: the solar minima of at most 5", SUNSPOTS,
              "real data",
              ours=f"""
                  dips = {sun}.get_column("sunspots").find_each_dip_that(is_at_most=5)
-                 {{"dips": len(dips), "first position": dips.get_cell_at(row=1, column="position"),
+                 {{"dips": len(dips), "first position": dips.get_cell_at(row=0, column="position"),
                   "sum of positions": dips.get_column("position").find_total(),
                   "biggest stands out by": dips.get_column("stands out by").find_biggest()}}
              """,
@@ -236,15 +237,15 @@ def _cases(Case):
                  from scipy import signal
                  x = data["sunspots"].to_numpy()
                  found, props = signal.find_peaks(-x, height=-5, prominence=(None, None))
-                 {"dips": len(found), "first position": found[0] + 1, "sum of positions": (found + 1).sum(),
+                 {"dips": len(found), "first position": found[0], "sum of positions": found.sum(),
                   "biggest stands out by": props["prominences"].max()}
              """, parent_label="SciPy signal.find_peaks on minus the numbers", parent_tolerance=1e-12),
         Case("table.find_each_dip_that", "the yearly sunspot numbers: the years of the solar minima of at most 5",
              SUNSPOTS, "real data",
              ours=f"""
                  dips = {sun}.find_each_dip_that("sunspots", sorted_by="year", is_at_most=5)
-                 {{"dips": len(dips), "first year": dips.get_cell_at(row=1, column="year"),
-                  "last year": dips.get_cell_at(row=len(dips), column="year")}}
+                 {{"dips": len(dips), "first year": dips.get_cell_at(row=0, column="year"),
+                  "last year": dips.get_cell_at(row=-1, column="year")}}
              """,
              parent="""
                  from scipy import signal
@@ -256,7 +257,7 @@ def _cases(Case):
              ours=f"""
                  chart = {sun}.start_chart().draw_lines(x="year", y="sunspots").peak_dots(is_at_least=150)
                  dots = sdata.table(chart.get_numbers_drawn()).keep_rows_where("kind", is_equal_to="dot")
-                 {{"dots": len(dots), "first year": dots.get_cell_at(row=1, column="x"),
+                 {{"dots": len(dots), "first year": dots.get_cell_at(row=0, column="x"),
                   "sum of years": dots.get_column("x").find_total(), "highest": dots.get_column("y").find_biggest()}}
              """,
              parent="""
@@ -277,8 +278,8 @@ def _cases(Case):
              SUNSPOTS, "real data",
              ours=f"""
                  waves = {sun}.get_column("sunspots").take_fourier_transform(time_step=1)
-                 {{"size at 28 / 309": waves.get_cell_at(row=29, column="size"),
-                  "phase at 28 / 309": waves.get_cell_at(row=29, column="phase"),
+                 {{"size at 28 / 309": waves.get_cell_at(row=28, column="size"),
+                  "phase at 28 / 309": waves.get_cell_at(row=28, column="phase"),
                   "total of the sizes": waves.get_column("size").find_total()}}
              """,
              parent="""
@@ -296,7 +297,7 @@ def _cases(Case):
              "real data",
              ours=f"""
                  back = sdata.find_inverse_fourier_transform({sun}.get_column("sunspots").take_fourier_transform())
-                 {{"numbers": back.count(), "1957 (position 258)": back.get_number_at(258), "total": back.find_total()}}
+                 {{"numbers": back.count(), "1957 (position 258)": back.get_number_at(257), "total": back.find_total()}}
              """,
              parent="""
                  {"numbers": len(data), "1957 (position 258)": data["sunspots"].to_numpy()[257],
@@ -310,7 +311,7 @@ def _cases(Case):
              "real data",
              ours=f"""
                  envelope = {sun}.get_column("sunspots").find_envelope()
-                 {{"first": envelope.get_number_at(1), "1957 (position 258)": envelope.get_number_at(258),
+                 {{"first": envelope.get_number_at(0), "1957 (position 258)": envelope.get_number_at(257),
                   "total": envelope.find_total()}}
              """,
              parent="""
@@ -330,19 +331,19 @@ def _cases(Case):
                  table = {sun}
                  table.add_envelope_column("envelope", from_column="sunspots", sorted_by="year")
                  envelope = table.get_column("envelope")
-                 {{"1957 (row 258)": envelope.get_number_at(258), "last": envelope.get_number_at(309),
+                 {{"1957 (row 257)": envelope.get_number_at(257), "last": envelope.get_number_at(308),
                   "total": envelope.find_total()}}
              """,
              parent="""
                  import numpy as np
                  from scipy import signal
                  e = np.abs(signal.hilbert(data["sunspots"].to_numpy()))
-                 {"1957 (row 258)": e[257], "last": e[-1], "total": e.sum()}
+                 {"1957 (row 257)": e[257], "last": e[-1], "total": e.sum()}
              """, parent_label="SciPy signal.hilbert", parent_tolerance=1e-9,
              r="""
                  n <- length(sunspots); h <- numeric(n); h[1] <- 1; h[2:((n + 1) / 2)] <- 2   # n is odd
                  e <- Mod(fft(fft(sunspots) * h, inverse = TRUE) / n)
-                 list(`1957 (row 258)` = e[258], last = e[n], total = sum(e))
+                 list(`1957 (row 257)` = e[258], last = e[n], total = sum(e))
              """, r_tolerance=1e-9,
              note="The phase (show=\"phase\") is not compared here: the sunspot phase has a step of exactly half a "
                   "turn, where the last digit of the Fourier transform decides whether unwrapping adds or takes off "
@@ -352,7 +353,7 @@ def _cases(Case):
              "real data",
              ours=f"""
                  out = {sun}.get_column("sunspots").convolve_with([0.5, 0.3, 0.2])
-                 {{"numbers": out.count(), "third": out.get_number_at(3), "total": out.find_total()}}
+                 {{"numbers": out.count(), "third": out.get_number_at(2), "total": out.find_total()}}
              """,
              parent="""
                  import numpy as np
@@ -367,7 +368,7 @@ def _cases(Case):
              SUNSPOTS, "real data",
              ours=f"""
                  out = {sun}.get_column("sunspots").deconvolve_by([1, -0.5])
-                 {{"numbers": out.count(), "last": out.get_number_at(out.count()), "total": out.find_total()}}
+                 {{"numbers": out.count(), "last": out.get_number_at(-1), "total": out.find_total()}}
              """,
              parent="""
                  from scipy import signal
@@ -383,7 +384,7 @@ def _cases(Case):
              SUNSPOTS, "real data",
              ours=f"""
                  out = {sun}.get_column("sunspots").change_time_step(to=2, time_step=1)
-                 {{"numbers": out.count(), "first": out.get_number_at(1), "total": out.find_total()}}
+                 {{"numbers": out.count(), "first": out.get_number_at(0), "total": out.find_total()}}
              """,
              parent="""
                  from scipy import signal
@@ -395,7 +396,7 @@ def _cases(Case):
              SUNSPOTS, "real data",
              ours=f"""
                  slow = {sun}.get_column("sunspots").keep_each_frequency_that(is_below=0.05, time_step=1)
-                 {{"first": slow.get_number_at(1), "1957 (position 258)": slow.get_number_at(258),
+                 {{"first": slow.get_number_at(0), "1957 (position 258)": slow.get_number_at(257),
                   "total": slow.find_total()}}
              """,
              parent="""
@@ -408,7 +409,7 @@ def _cases(Case):
              SUNSPOTS, "real data",
              ours=f"""
                  rest = {sun}.get_column("sunspots").remove_each_frequency_that(is_between=[0.07, 0.11], time_step=1)
-                 {{"first": rest.get_number_at(1), "1957 (position 258)": rest.get_number_at(258),
+                 {{"first": rest.get_number_at(0), "1957 (position 258)": rest.get_number_at(257),
                   "total": rest.find_total()}}
              """,
              parent="""
@@ -424,7 +425,7 @@ def _cases(Case):
                  table.add_filtered_column("slow", from_column="sunspots", keep_below=0.05, sorted_by="year",
                                            both_ways=False)
                  slow = table.get_column("slow")
-                 {{"first": slow.get_number_at(1), "1957 (position 258)": slow.get_number_at(258),
+                 {{"first": slow.get_number_at(0), "1957 (position 258)": slow.get_number_at(257),
                   "total": slow.find_total()}}
              """,
              parent="""
@@ -436,10 +437,10 @@ def _cases(Case):
         Case("sdata.frequency_filter", "the low-pass filter of the sunspot cases (below 0.05 a year): its poles",
              CHECKS, "real data",
              ours="""
-                 poles = sdata.frequency_filter(keep_below=0.05, time_step=1).poles()
+                 poles = sdata.frequency_filter(keep_below=0.05, time_step=1).find_poles()
                  size = poles.get_column("distance from 0")
                  {"poles": len(poles), "smallest distance": size.find_smallest(), "biggest distance": size.find_biggest(),
-                  "steady gain": sdata.frequency_filter(keep_below=0.05, time_step=1).steady_gain()}
+                  "steady gain": sdata.frequency_filter(keep_below=0.05, time_step=1).find_steady_gain()}
              """,
              parent="""
                  import numpy as np
@@ -460,8 +461,8 @@ def _cases(Case):
              ours=f"""
                  chart = {sun}.start_chart().autocorrelation_bars("sunspots", sorted_by="year")
                  bars = sdata.table(chart.get_numbers_drawn()).keep_rows_where("kind", is_equal_to="dot")
-                 {{"bars": len(bars), "1 year back": bars.get_cell_at(row=1, column="y"),
-                  "11 years back": bars.get_cell_at(row=11, column="y"), "24 years back": bars.get_cell_at(row=24, column="y")}}
+                 {{"bars": len(bars), "1 year back": bars.get_cell_at(row=0, column="y"),
+                  "11 years back": bars.get_cell_at(row=10, column="y"), "24 years back": bars.get_cell_at(row=23, column="y")}}
              """,
              parent="""
                  from statsmodels.tsa.stattools import acf
@@ -478,8 +479,8 @@ def _cases(Case):
                  chart = sdata.table(data).start_chart().cross_correlation_bars("infl", "unemp", sorted_by="quarter",
                                                                                  rows_back=4)
                  bars = sdata.table(chart.get_numbers_drawn()).keep_rows_where("kind", is_equal_to="dot")
-                 {"bars": len(bars), "shift -4": bars.get_cell_at(row=1, column="y"),
-                  "shift 0": bars.get_cell_at(row=5, column="y"), "shift 4": bars.get_cell_at(row=9, column="y")}
+                 {"bars": len(bars), "shift -4": bars.get_cell_at(row=0, column="y"),
+                  "shift 0": bars.get_cell_at(row=4, column="y"), "shift 4": bars.get_cell_at(row=8, column="y")}
              """,
              r="""
                  a <- ccf(infl, unemp, lag.max = 4, plot = FALSE)$acf   # R lags -4 to 4; shift s is R's lag -s
@@ -511,10 +512,10 @@ def _cases(Case):
         Case("draw_trend_and_season", "El Nino sea temperatures: the trend panel (season window 7)", ELNINO, "real data",
              ours="""
                  chart = sdata.table(data).start_chart().trend_and_season(x="month", y="temperature", repeats_every=12)
-                 trend = sdata.table(chart.get_numbers_drawn()).keep_rows_where("panel", is_equal_to=2)
-                 season = sdata.table(chart.get_numbers_drawn()).keep_rows_where("panel", is_equal_to=3)
-                 {"trend points": len(trend), "first trend": trend.get_cell_at(row=1, column="y"),
-                  "total trend": trend.get_column("y").find_total(), "first season": season.get_cell_at(row=1, column="y")}
+                 trend = sdata.table(chart.get_numbers_drawn()).keep_rows_where("panel", is_equal_to=1)
+                 season = sdata.table(chart.get_numbers_drawn()).keep_rows_where("panel", is_equal_to=2)
+                 {"trend points": len(trend), "first trend": trend.get_cell_at(row=0, column="y"),
+                  "total trend": trend.get_column("y").find_total(), "first season": season.get_cell_at(row=0, column="y")}
              """,
              r="""
                  s <- stl(ts(temperature, frequency = 12), s.window = 7)$time.series
@@ -528,8 +529,8 @@ def _cases(Case):
                  chart.draw_forecast(steps_ahead=12, repeats_every=12)
                  drawn = sdata.table(chart.get_numbers_drawn()).keep_rows_where("x", is_above=732)
                  line = sdata.table(drawn).keep_rows_where("kind", is_equal_to="line")
-                 {"forecast points": len(line), "first month": line.get_cell_at(row=1, column="y"),
-                  "twelfth month": line.get_cell_at(row=12, column="y")}
+                 {"forecast points": len(line), "first month": line.get_cell_at(row=0, column="y"),
+                  "twelfth month": line.get_cell_at(row=11, column="y")}
              """,
              r="""
                  f <- predict(HoltWinters(ts(temperature, frequency = 12)), n.ahead = 12)
@@ -542,8 +543,8 @@ def _cases(Case):
              "real data",
              ours=f"""
                  found = {sun}.find_values_at("sunspots", at={{"year": [1700.5, 1850.25, 2007.9]}})
-                 {{"1700.5": found.get_cell_at(row=1, column="sunspots"), "1850.25": found.get_cell_at(row=2, column="sunspots"),
-                  "2007.9": found.get_cell_at(row=3, column="sunspots")}}
+                 {{"1700.5": found.get_cell_at(row=0, column="sunspots"), "1850.25": found.get_cell_at(row=1, column="sunspots"),
+                  "2007.9": found.get_cell_at(row=2, column="sunspots")}}
              """,
              parent="""
                  import numpy as np
@@ -557,7 +558,7 @@ def _cases(Case):
         Case("table.make_map_of", "the yearly sunspot numbers at 5 evenly spaced years", SUNSPOTS, "real data",
              ours=f"""
                  found = {sun}.make_map_of("sunspots", across=["year"], steps=5)
-                 {{"places": len(found), "second place": found.get_cell_at(row=2, column="sunspots"),
+                 {{"places": len(found), "second place": found.get_cell_at(row=1, column="sunspots"),
                   "total": found.get_column("sunspots").find_total()}}
              """,
              parent="""
@@ -573,7 +574,7 @@ def _cases(Case):
         Case("sdata.solve", "Newton's cubic x^3 - 2x = 5 between 0 and 3", NEWTON, "published",
              ours="""
                  found = sdata.solve("x**3 - 2*x = 5", between=[0, 3])
-                 {"x": found.get_cell_at(row=1, column="x"), "solutions": len(found)}
+                 {"x": found.get_cell_at(row=0, column="x"), "solutions": len(found)}
              """,
              published={"x": (2.09455148, 5e-9, "Newton (1669), as printed by Ypma (1995)"),
                         "solutions": (1, 0, "exact")},
@@ -588,7 +589,7 @@ def _cases(Case):
              "published",
              ours="""
                  found = sdata.find_where_smallest("100*(y - x**2)**2 + (1 - x)**2", start={"x": -1.2, "y": 1})
-                 {"x": found.get_cell_at(row=1, column="x"), "y": found.get_cell_at(row=1, column="y")}
+                 {"x": found.get_cell_at(row=0, column="x"), "y": found.get_cell_at(row=0, column="y")}
              """,
              published={"x": (1.0, 1e-4, "Rosenbrock (1960)"), "y": (1.0, 1e-4, "Rosenbrock (1960)")},
              parent="""
@@ -609,10 +610,10 @@ def _cases(Case):
              ours="""
                  found = sdata.find_where_biggest("3*x1 + 5*x2", rules=["x1 <= 4", "2*x2 <= 12", "3*x1 + 2*x2 <= 18",
                                                                         "x1 >= 0", "x2 >= 0"])
-                 {"x1": found.get_cell_at(row=1, column="x1"), "x2": found.get_cell_at(row=1, column="x2"),
-                  "profit": found.get_cell_at(row=1, column="biggest value"),
-                  "shadow price of plant 2": found.get_cell_at(row=1, column="value of one more: 2*x2 <= 12"),
-                  "shadow price of plant 3": found.get_cell_at(row=1, column="value of one more: 3*x1 + 2*x2 <= 18")}
+                 {"x1": found.get_cell_at(row=0, column="x1"), "x2": found.get_cell_at(row=0, column="x2"),
+                  "profit": found.get_cell_at(row=0, column="biggest value"),
+                  "shadow price of plant 2": found.get_cell_at(row=0, column="value of one more: 2*x2 <= 12"),
+                  "shadow price of plant 3": found.get_cell_at(row=0, column="value of one more: 3*x1 + 2*x2 <= 18")}
              """,
              published={"x1": (2, 1e-9, "Hillier & Lieberman (2015)"), "x2": (6, 1e-9, "Hillier & Lieberman (2015)"),
                         "profit": (36, 1e-9, "Hillier & Lieberman (2015)"),
@@ -628,7 +629,7 @@ def _cases(Case):
         Case("sdata.make_wave", "a sine wave of 5 cycles per second, 100 readings 0.01 apart", CHECKS, "real data",
              ours="""
                  wave = sdata.make_wave("sine", frequency=5, time_step=0.01, how_many=100)
-                 {"readings": wave.count(), "third": wave.get_number_at(3), "biggest": wave.find_biggest(),
+                 {"readings": wave.count(), "third": wave.get_number_at(2), "biggest": wave.find_biggest(),
                   "total of squares": wave.raise_to_power(2).find_total()}
              """,
              parent="""
@@ -643,7 +644,7 @@ def _cases(Case):
         Case("sdata.make_window_shape", "the symmetric Hann window of 64 weights", CHECKS, "real data",
              ours="""
                  w = sdata.make_window_shape("hann", how_many=64)
-                 {"weights": w.count(), "second": w.get_number_at(2), "total": w.find_total()}
+                 {"weights": w.count(), "second": w.get_number_at(1), "total": w.find_total()}
              """,
              parent="""
                  import numpy as np
@@ -657,11 +658,11 @@ def _cases(Case):
         # ---- linear systems: python-control and base R
         Case("sdata.system", "a system from its poles -1 and -2, zero -3 and gain 2", CHECKS, "real data",
              ours="""
-                 numbers = sdata.system(poles=[-1, -2], zeros=[-3], gain=2).table()
-                 {"numerator, s^0": numbers.get_cell_at(row=3, column="numerator"),
-                  "numerator, s^1": numbers.get_cell_at(row=2, column="numerator"),
-                  "denominator, s^1": numbers.get_cell_at(row=2, column="denominator"),
-                  "denominator, s^0": numbers.get_cell_at(row=3, column="denominator")}
+                 numbers = sdata.system(poles=[-1, -2], zeros=[-3], gain=2).turn_into_table()
+                 {"numerator, s^0": numbers.get_cell_at(row=2, column="numerator"),
+                  "numerator, s^1": numbers.get_cell_at(row=1, column="numerator"),
+                  "denominator, s^1": numbers.get_cell_at(row=1, column="denominator"),
+                  "denominator, s^0": numbers.get_cell_at(row=2, column="denominator")}
              """,
              parent="""
                  import control
@@ -675,11 +676,11 @@ def _cases(Case):
                  list(`numerator, s^0` = num[2], `numerator, s^1` = num[1], `denominator, s^1` = den[2],
                       `denominator, s^0` = den[3])
              """), r_tolerance=1e-12),
-        Case("system.step_response", "1 / (s^2 + 2 s + 5): the answer to a step, 0 to 5 seconds", CHECKS,
+        Case("system.find_step_response", "1 / (s^2 + 2 s + 5): the answer to a step, 0 to 5 seconds", CHECKS,
              "real data",
              ours=f"""
-                 step = sdata.system({G}).step_response(until=5, how_many=11)
-                 {{"at 1.5": step.get_cell_at(row=4, column="output"), "at 5": step.get_cell_at(row=11, column="output"),
+                 step = sdata.system({G}).find_step_response(until=5, how_many=11)
+                 {{"at 1.5": step.get_cell_at(row=3, column="output"), "at 5": step.get_cell_at(row=10, column="output"),
                   "total": step.get_column("output").find_total()}}
              """,
              parent=_with_g("""
@@ -693,11 +694,11 @@ def _cases(Case):
                  list(`at 1.5` = y[4], `at 5` = y[11], total = sum(y))
              """), r_tolerance=1e-8,
              note="R: the step response written out from the poles and residues of the formula."),
-        Case("system.impulse_response", "1 / (s^2 + 2 s + 5): the answer to a kick, 0 to 5 seconds", CHECKS,
+        Case("system.find_impulse_response", "1 / (s^2 + 2 s + 5): the answer to a kick, 0 to 5 seconds", CHECKS,
              "real data",
              ours=f"""
-                 kick = sdata.system({G}).impulse_response(until=5, how_many=11)
-                 {{"at 0.5": kick.get_cell_at(row=2, column="output"), "at 2": kick.get_cell_at(row=5, column="output"),
+                 kick = sdata.system({G}).find_impulse_response(until=5, how_many=11)
+                 {{"at 0.5": kick.get_cell_at(row=1, column="output"), "at 2": kick.get_cell_at(row=4, column="output"),
                   "total": kick.get_column("output").find_total()}}
              """,
              parent=_with_g("""
@@ -710,14 +711,14 @@ def _cases(Case):
                  y <- impulse_at(1, c(1, 2, 5), seq(0, 5, by = 0.5))
                  list(`at 0.5` = y[2], `at 2` = y[5], total = sum(y))
              """), r_tolerance=1e-8),
-        Case("system.response_to", "a first-order system (time constant 5 years) answering the sunspot numbers",
+        Case("system.find_response_to", "a first-order system (time constant 5 years) answering the sunspot numbers",
              SUNSPOTS, "real data",
              ours=f"""
                  table = {sun}
-                 answer = sdata.system("1 / (5*s + 1)").response_to(table.get_column("sunspots"),
+                 answer = sdata.system("1 / (5*s + 1)").find_response_to(table.get_column("sunspots"),
                                                                     time_points=table.get_column("year"))
-                 {{"1957 (row 258)": answer.get_cell_at(row=258, column="output"),
-                  "last": answer.get_cell_at(row=309, column="output"), "total": answer.get_column("output").find_total()}}
+                 {{"1957 (row 257)": answer.get_cell_at(row=257, column="output"),
+                  "last": answer.get_cell_at(row=308, column="output"), "total": answer.get_column("output").find_total()}}
              """,
              parent="""
                  import control
@@ -726,22 +727,22 @@ def _cases(Case):
                  d = control.sample_system(control.tf([1], [5, 1]), 1.0, method="zoh")
                  r = control.forced_response(d, T=np.arange(len(data), dtype=float), U=data["sunspots"].to_numpy())
                  y = np.asarray(r.outputs).reshape(-1)
-                 {"1957 (row 258)": y[257], "last": y[-1], "total": y.sum()}
+                 {"1957 (row 257)": y[257], "last": y[-1], "total": y.sum()}
              """, parent_label="python-control sample_system (zoh) and forced_response", parent_tolerance=1e-9,
              r="""
                  a <- exp(-1 / 5); y <- numeric(length(sunspots))           # the input holds for each year
                  for (i in 2:length(y)) y[i] <- a * y[i - 1] + (1 - a) * sunspots[i - 1]
-                 list(`1957 (row 258)` = y[258], last = y[length(y)], total = sum(y))
+                 list(`1957 (row 257)` = y[258], last = y[length(y)], total = sum(y))
              """, r_tolerance=1e-9,
              note="Each input holds until the next year (zero order hold), as simplydata's response_to does; R "
                   "gives the exact answer of that, written out year by year."),
-        Case("system.frequency_response", "1 / (s^2 + 2 s + 5): gain and phase from 0.1 to 10 radians a second",
+        Case("system.find_frequency_response", "1 / (s^2 + 2 s + 5): gain and phase from 0.1 to 10 radians a second",
              CHECKS, "real data",
              ours=f"""
-                 bode = sdata.system({G}).frequency_response(between=[0.1, 10], how_many=5)
-                 {{"gain at 1": bode.get_cell_at(row=3, column="gain"),
-                  "phase at 3.16 (degrees)": bode.get_cell_at(row=4, column="phase (degrees)"),
-                  "gain at 10 (dB)": bode.get_cell_at(row=5, column="gain (decibels)")}}
+                 bode = sdata.system({G}).find_frequency_response(between=[0.1, 10], how_many=5)
+                 {{"gain at 1": bode.get_cell_at(row=2, column="gain"),
+                  "phase at 3.16 (degrees)": bode.get_cell_at(row=3, column="phase (degrees)"),
+                  "gain at 10 (dB)": bode.get_cell_at(row=4, column="gain (decibels)")}}
              """,
              parent=_with_g("""
                  import numpy as np
@@ -754,10 +755,10 @@ def _cases(Case):
                  list(`gain at 1` = Mod(g[1]), `phase at 3.16 (degrees)` = Arg(g[2]) * 180 / pi,
                       `gain at 10 (dB)` = 20 * log10(Mod(g[3])))
              """), r_tolerance=1e-9),
-        Case("system.poles", "(s^2 + 4 s + 13) / (s^3 + 3 s^2 + 7 s + 5): the poles -1 and -1 +/- 2i", CHECKS,
+        Case("system.find_poles", "(s^2 + 4 s + 13) / (s^3 + 3 s^2 + 7 s + 5): the poles -1 and -1 +/- 2i", CHECKS,
              "real data",
              ours="""
-                 poles = sdata.system("(s**2 + 4*s + 13) / (s**3 + 3*s**2 + 7*s + 5)").poles()
+                 poles = sdata.system("(s**2 + 4*s + 13) / (s**3 + 3*s**2 + 7*s + 5)").find_poles()
                  {"poles": len(poles), "biggest imaginary part": poles.get_column("imaginary part").find_biggest(),
                   "total of the real parts": poles.get_column("real part").find_total(),
                   "smallest damping ratio": poles.get_column("damping ratio").find_smallest()}
@@ -774,12 +775,12 @@ def _cases(Case):
                  list(poles = length(p), `biggest imaginary part` = max(Im(p)), `total of the real parts` = sum(Re(p)),
                       `smallest damping ratio` = min(-Re(p) / Mod(p)))
              """), r_tolerance=1e-9),
-        Case("system.zeros", "(s^2 + 4 s + 13) / (s^3 + 3 s^2 + 7 s + 5): the zeros -2 +/- 3i", CHECKS,
+        Case("system.find_zeros", "(s^2 + 4 s + 13) / (s^3 + 3 s^2 + 7 s + 5): the zeros -2 +/- 3i", CHECKS,
              "real data",
              ours="""
-                 zeros = sdata.system("(s**2 + 4*s + 13) / (s**3 + 3*s**2 + 7*s + 5)").zeros()
+                 zeros = sdata.system("(s**2 + 4*s + 13) / (s**3 + 3*s**2 + 7*s + 5)").find_zeros()
                  {"zeros": len(zeros), "biggest imaginary part": zeros.get_column("imaginary part").find_biggest(),
-                  "distance from 0": zeros.get_cell_at(row=1, column="distance from 0")}
+                  "distance from 0": zeros.get_cell_at(row=0, column="distance from 0")}
              """,
              parent="""
                  import control
@@ -791,10 +792,10 @@ def _cases(Case):
                  z <- roots(c(1, 4, 13))
                  list(zeros = length(z), `biggest imaginary part` = max(Im(z)), `distance from 0` = max(Mod(z)))
              """), r_tolerance=1e-9),
-        Case("system.is_stable", "1 / (s^2 + 2 s + 5) is stable; 1 / (s^2 - s + 2) is not", CHECKS, "real data",
+        Case("system.check_if_stable", "1 / (s^2 + 2 s + 5) is stable; 1 / (s^2 - s + 2) is not", CHECKS, "real data",
              ours=f"""
-                 {{"stable one": float(sdata.system({G}).is_stable()),
-                  "unstable one": float(sdata.system("1 / (s**2 - s + 2)").is_stable())}}
+                 {{"stable one": float(sdata.system({G}).check_if_stable()),
+                  "unstable one": float(sdata.system("1 / (s**2 - s + 2)").check_if_stable())}}
              """,
              parent="""
                  import control
@@ -805,10 +806,10 @@ def _cases(Case):
                  list(`stable one` = as.numeric(all(Re(roots(c(1, 2, 5))) < 0)),
                       `unstable one` = as.numeric(all(Re(roots(c(1, -1, 2))) < 0)))
              """), r_tolerance=0),
-        Case("system.steady_gain", "(s^2 + 4 s + 13) / (s^3 + 3 s^2 + 7 s + 5) settles at 13 / 5", CHECKS,
+        Case("system.find_steady_gain", "(s^2 + 4 s + 13) / (s^3 + 3 s^2 + 7 s + 5) settles at 13 / 5", CHECKS,
              "real data",
              ours="""
-                 {"steady gain": sdata.system("(s**2 + 4*s + 13) / (s**3 + 3*s**2 + 7*s + 5)").steady_gain()}
+                 {"steady gain": sdata.system("(s**2 + 4*s + 13) / (s**3 + 3*s**2 + 7*s + 5)").find_steady_gain()}
              """,
              parent="""
                  import control
@@ -817,13 +818,13 @@ def _cases(Case):
              r=_r("""
                  list(`steady gain` = pv(c(1, 4, 13), 0) / pv(c(1, 3, 7, 5), 0))
              """), r_tolerance=1e-12),
-        Case("system.in_steps", "1 / (s^2 + 2 s + 5) in steps of 0.1 (zero order hold)", CHECKS, "real data",
+        Case("system.turn_into_steps", "1 / (s^2 + 2 s + 5) in steps of 0.1 (zero order hold)", CHECKS, "real data",
              ours=f"""
-                 steps = sdata.system({G}).in_steps(time_step=0.1)
-                 poles = steps.poles()
-                 {{"distance of the poles from 0": poles.get_cell_at(row=1, column="distance from 0"),
-                  "real part of the poles": poles.get_cell_at(row=1, column="real part"),
-                  "steady gain": steps.steady_gain()}}
+                 steps = sdata.system({G}).turn_into_steps(time_step=0.1)
+                 poles = steps.find_poles()
+                 {{"distance of the poles from 0": poles.get_cell_at(row=0, column="distance from 0"),
+                  "real part of the poles": poles.get_cell_at(row=0, column="real part"),
+                  "steady gain": steps.find_steady_gain()}}
              """,
              parent=_with_g("""
                  import numpy as np
@@ -837,13 +838,13 @@ def _cases(Case):
                  list(`distance of the poles from 0` = max(Mod(z)), `real part of the poles` = max(Re(z)),
                       `steady gain` = 1 / 5)
              """), r_tolerance=1e-9),
-        Case("system.then", "1 / (s^2 + 2 s + 5), then 1 / (s + 3)", CHECKS, "real data",
+        Case("system.feed_into", "1 / (s^2 + 2 s + 5), then 1 / (s + 3)", CHECKS, "real data",
              ours=f"""
-                 numbers = sdata.system({G}).then(sdata.system("1 / (s + 3)")).table()
-                 {{"denominator, s^2": numbers.get_cell_at(row=2, column="denominator"),
-                  "denominator, s^1": numbers.get_cell_at(row=3, column="denominator"),
-                  "denominator, s^0": numbers.get_cell_at(row=4, column="denominator"),
-                  "numerator, s^0": numbers.get_cell_at(row=4, column="numerator")}}
+                 numbers = sdata.system({G}).feed_into(sdata.system("1 / (s + 3)")).turn_into_table()
+                 {{"denominator, s^2": numbers.get_cell_at(row=1, column="denominator"),
+                  "denominator, s^1": numbers.get_cell_at(row=2, column="denominator"),
+                  "denominator, s^0": numbers.get_cell_at(row=3, column="denominator"),
+                  "numerator, s^0": numbers.get_cell_at(row=3, column="numerator")}}
              """,
              parent=_with_g("""
                  s = control.series(G, control.tf([1], [1, 3]))
@@ -858,11 +859,11 @@ def _cases(Case):
              """), r_tolerance=1e-12),
         Case("system.add", "1 / (s^2 + 2 s + 5) and 1 / (s + 3) side by side", CHECKS, "real data",
              ours=f"""
-                 numbers = sdata.system({G}).add(sdata.system("1 / (s + 3)")).table()
-                 {{"numerator, s^2": numbers.get_cell_at(row=2, column="numerator"),
-                  "numerator, s^1": numbers.get_cell_at(row=3, column="numerator"),
-                  "numerator, s^0": numbers.get_cell_at(row=4, column="numerator"),
-                  "denominator, s^0": numbers.get_cell_at(row=4, column="denominator")}}
+                 numbers = sdata.system({G}).add(sdata.system("1 / (s + 3)")).turn_into_table()
+                 {{"numerator, s^2": numbers.get_cell_at(row=1, column="numerator"),
+                  "numerator, s^1": numbers.get_cell_at(row=2, column="numerator"),
+                  "numerator, s^0": numbers.get_cell_at(row=3, column="numerator"),
+                  "denominator, s^0": numbers.get_cell_at(row=3, column="denominator")}}
              """,
              parent=_with_g("""
                  s = control.parallel(G, control.tf([1], [1, 3]))
@@ -875,12 +876,12 @@ def _cases(Case):
                  list(`numerator, s^2` = num[1], `numerator, s^1` = num[2], `numerator, s^0` = num[3],
                       `denominator, s^0` = conv(c(1, 2, 5), c(1, 3))[4])
              """), r_tolerance=1e-12),
-        Case("system.with_feedback", "10 / (s + 10) with 1 / (0.1 s + 1) in the feedback path", CHECKS,
+        Case("system.add_feedback", "10 / (s + 10) with 1 / (0.1 s + 1) in the feedback path", CHECKS,
              "real data",
              ours="""
-                 loop = sdata.system("10 / (s + 10)").with_feedback(through=sdata.system("1 / (0.1*s + 1)"))
-                 poles = loop.poles()
-                 {"steady gain": loop.steady_gain(), "poles": len(poles),
+                 loop = sdata.system("10 / (s + 10)").add_feedback(through=sdata.system("1 / (0.1*s + 1)"))
+                 poles = loop.find_poles()
+                 {"steady gain": loop.find_steady_gain(), "poles": len(poles),
                   "biggest distance of a pole from 0": poles.get_column("distance from 0").find_biggest()}
              """,
              parent="""
@@ -898,16 +899,16 @@ def _cases(Case):
                  list(`steady gain` = pv(num, 0) / pv(den, 0), poles = length(p),
                       `biggest distance of a pole from 0` = max(Mod(p)))
              """), r_tolerance=1e-9),
-        Case("system.table", 'form="state space": 1 / (s^2 + 2 s + 5) in controller form', CHECKS, "real data",
+        Case("system.turn_into_table", 'form="state space": 1 / (s^2 + 2 s + 5) in controller form', CHECKS, "real data",
              option='form="state space"',
              ours=f"""
-                 m = sdata.system({G}).table(form="state space")
+                 m = sdata.system({G}).turn_into_table(form="state space")
                  a = sdata.table(m).keep_rows_where("matrix", is_equal_to="A")
                  c = sdata.table(m).keep_rows_where("matrix", is_equal_to="C")
-                 {{"A row 1, column 1": a.get_cell_at(row=1, column="value"),
-                  "A row 1, column 2": a.get_cell_at(row=2, column="value"),
-                  "A row 2, column 1": a.get_cell_at(row=3, column="value"),
-                  "C column 2": c.get_cell_at(row=2, column="value")}}
+                 {{"A row 1, column 1": a.get_cell_at(row=0, column="value"),
+                  "A row 1, column 2": a.get_cell_at(row=1, column="value"),
+                  "A row 2, column 1": a.get_cell_at(row=2, column="value"),
+                  "C column 2": c.get_cell_at(row=1, column="value")}}
              """,
              parent="""
                  from scipy import signal
@@ -920,13 +921,13 @@ def _cases(Case):
                  list(`A row 1, column 1` = -den[2], `A row 1, column 2` = -den[3], `A row 2, column 1` = 1,
                       `C column 2` = 1)
              """, r_tolerance=1e-12),
-        Case("system.chart", 'show="step": 1 / (s^2 + 2 s + 5), the step response drawn from 0 to 5', CHECKS,
+        Case("system.draw_chart", 'show="step": 1 / (s^2 + 2 s + 5), the step response drawn from 0 to 5', CHECKS,
              "real data", option='show="step"',
              ours=f"""
-                 drawn = sdata.system({G}).chart(show="step", until=5).get_numbers_drawn()
-                 line = sdata.table(drawn).keep_rows_where("layer", is_equal_to=1)
+                 drawn = sdata.system({G}).draw_chart(show="step", until=5).get_numbers_drawn()
+                 line = sdata.table(drawn).keep_rows_where("layer", is_equal_to=0)
                  {{"points": len(line), "highest point": line.get_column("y").find_biggest(),
-                  "last point": line.get_cell_at(row=len(line), column="y")}}
+                  "last point": line.get_cell_at(row=-1, column="y")}}
              """,
              parent=_with_g("""
                  import numpy as np

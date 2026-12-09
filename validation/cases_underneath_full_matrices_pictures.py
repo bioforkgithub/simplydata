@@ -31,7 +31,7 @@ AIR_NUMPY = "g = np.asarray(data['passengers'], dtype=float).reshape(12, 12)\n"
 SCIPY_ONLY = ("R's image packages (EBImage, imager) are not installed for the study, so SciPy itself is the "
               "reference.")
 READ = """
-    {"first": grid.get_number_at(row=1, column=1), "corner": grid.get_number_at(row=1, column=4),
+    {"first": grid.get_number_at(row=0, column=0), "corner": grid.get_number_at(row=0, column=3),
      "total": grid.find_total()}
 """
 READ_PARENT = """
@@ -39,8 +39,8 @@ READ_PARENT = """
 """
 READ_R = "list(first = f[1, 1], corner = f[1, 4], total = sum(f))"
 READ_AIR = """
-    {"total": grid.find_total(), "row 3 column 5": grid.get_number_at(row=3, column=5),
-     "row 12 column 12": grid.get_number_at(row=12, column=12)}
+    {"total": grid.find_total(), "row 3 column 5": grid.get_number_at(row=2, column=4),
+     "row 12 column 12": grid.get_number_at(row=11, column=11)}
 """
 READ_AIR_PARENT = """
     {"total": f.sum(), "row 3 column 5": f[2, 4], "row 12 column 12": f[11, 11]}
@@ -66,7 +66,7 @@ def _matrix_function(Case, name, scipy_name, r_function):
 
 def _air(Case, word, title, call, parent_call, option="", tolerance=1e-12):
     return Case(word, f"AirPassengers as a 12 x 12 grid: {title}", "AirPassengers", "real data", option=option,
-                ours=_code(AIR_GRID, call, READ_AIR),
+                ours=_code(AIR_GRID, "grid = " + call if call.startswith("grid.") else call, READ_AIR),
                 parent=_code("from scipy import ndimage, signal", AIR_NUMPY, f"f = np.asarray({parent_call}, "
                                                                             "dtype=float)", READ_AIR_PARENT),
                 parent_label="SciPy (" + parent_call.split("(")[0] + ")", parent_tolerance=tolerance,
@@ -120,7 +120,7 @@ def _cases(Case):
                  y = data[["Petal.Length", "Petal.Width"]].to_numpy()
                  a, b = sdata.number_grid((x - x.mean(0)).tolist()), sdata.number_grid((y - y.mean(0)).tolist())
                  r = a.find_best_rotation_to(b)
-                 {"r11": r.get_number_at(row=1, column=1), "r12": r.get_number_at(row=1, column=2)}
+                 {"r11": r.get_number_at(row=0, column=0), "r12": r.get_number_at(row=0, column=1)}
              """,
              parent="""
                  from scipy import linalg
@@ -142,7 +142,7 @@ def _cases(Case):
                  a = sdata.number_grid(data[["Sepal.Length", "Sepal.Width"]].to_numpy().tolist())
                  b = sdata.number_grid(data[["Petal.Length", "Petal.Width"]].to_numpy().tolist())
                  angles = a.find_angles_to(b)
-                 {"biggest": angles.get_number_at(1), "smallest": angles.get_number_at(2)}
+                 {"biggest": angles.get_number_at(0), "smallest": angles.get_number_at(1)}
              """,
              parent="""
                  from scipy import linalg
@@ -162,7 +162,7 @@ def _cases(Case):
              "correlations and q the identity", "iris", "real data",
              ours=_code(CORR_NUMPY, """
                  x = sdata.solve_matrix_equation("lyapunov", a=(-c).tolist(), q=np.eye(4).tolist())
-                 {"first": x.get_number_at(row=1, column=1), "corner": x.get_number_at(row=1, column=4),
+                 {"first": x.get_number_at(row=0, column=0), "corner": x.get_number_at(row=0, column=3),
                   "total": x.find_total()}
              """),
              parent=_code("from scipy import linalg", CORR_NUMPY, "f = linalg.solve_continuous_lyapunov(-c, np.eye(4))",
@@ -176,7 +176,7 @@ def _cases(Case):
              ours=_code(CORR_NUMPY, """
                  x = sdata.solve_matrix_equation("sylvester", a=c.tolist(), b=(2 * c).tolist(),
                                                  q=np.ones((4, 4)).tolist())
-                 {"first": x.get_number_at(row=1, column=1), "corner": x.get_number_at(row=1, column=4),
+                 {"first": x.get_number_at(row=0, column=0), "corner": x.get_number_at(row=0, column=3),
                   "total": x.find_total()}
              """),
              parent=_code("from scipy import linalg", CORR_NUMPY,
@@ -191,7 +191,7 @@ def _cases(Case):
                  parts = grid.break_down(test_method="rq")
                  back = parts["R"].multiply_as_matrix_by(parts["Q"]) if hasattr(parts["R"], "multiply_as_matrix_by") \\
                      else sdata.number_grid((parts["R"].as_numpy() @ parts["Q"].as_numpy()).tolist())
-                 {"r11": parts["R"].get_number_at(row=1, column=1), "back total": back.find_total()}
+                 {"r11": parts["R"].get_number_at(row=0, column=0), "back total": back.find_total()}
              """),
              parent=_code("from scipy import linalg", CORR_NUMPY, """
                  r, q = linalg.rq(c, mode="economic")
@@ -204,7 +204,7 @@ def _cases(Case):
                  m = data[{IRIS}].to_numpy()
                  k = sdata.number_grid(m[:3].tolist()).make_pair_table_with(sdata.number_grid(m[3:5].tolist()),
                                                                             as_blocks=True, column_by_column=True)
-                 {{"rows": k.count_rows(), "total": k.find_total(), "row 6 column 4": k.get_number_at(row=6, column=4)}}
+                 {{"rows": k.count_rows(), "total": k.find_total(), "row 6 column 4": k.get_number_at(row=5, column=3)}}
              """,
              parent=f"""
                  from scipy import linalg
@@ -227,7 +227,7 @@ def _cases(Case):
              'grid.smooth(test_method="percentile", percentile=90, window=3)',
              'ndimage.percentile_filter(g, 90, size=3, mode="reflect")', option='test_method="percentile"'),
         _air(Case, "grid.smooth", "the second smallest of each window, cells outside 0 (order filter)",
-             'grid.smooth(test_method="rank", rank=2, window=3, ends="zeros")',
+             'grid.smooth(test_method="rank", rank=1, window=3, ends="zeros")',
              "signal.order_filter(g, np.ones((3, 3)), 1)", option='ends="zeros"'),
         _air(Case, "grid.smooth", "the range of each 3 x 3 window", 'grid.smooth(test_method="summary", '
              'summary="range", window=3)', "ndimage.generic_filter(g, np.ptp, size=3)", option='test_method="summary"'),
@@ -260,7 +260,7 @@ def _cases(Case):
         Case("grid.split_touching_patches", "AirPassengers: the months split round the first and the last month "
              "(watershed)", "AirPassengers", "real data",
              ours=_code(AIR_GRID, """
-                 p = grid.split_touching_patches(starting_points=[[1, 1], [12, 12]])
+                 p = grid.split_touching_patches(starting_points=[[0, 0], [11, 11]])
                  {"cells of patch 2": p.count_numbers_that(is_equal_to=2)}
              """),
              parent=_code("from scipy import ndimage", AIR_NUMPY, """
@@ -279,7 +279,7 @@ def _cases(Case):
              parent=_code("from scipy import ndimage", AIR_NUMPY, """
                  labels, n = ndimage.label(g > 400)
                  low, high, wl, wh = ndimage.extrema(g, labels, np.arange(1, n + 1))
-                 {"biggest": max(high), "row": sum(r + 1 for r, c in wh),
+                 {"biggest": max(high), "row": sum(r for r, c in wh),
                   "spread": sum(ndimage.standard_deviation(g, labels, np.arange(1, n + 1)))}
              """), parent_label="SciPy ndimage.extrema and standard_deviation", parent_tolerance=1e-12,
              note=SCIPY_ONLY),
@@ -319,18 +319,18 @@ def _cases(Case):
              ours="""
                  t = sdata.table(data); t.keep_first_rows(5)
                  d = t.find_distances_between_rows(columns=["x", "y"], measure="minkowski", power=3)
-                 {"row 1 to 2": d.get_cell_at(row=1, column="2"), "row 4 to 5": d.get_cell_at(row=4, column="5"),
-                  "total": sum(d.get_column(c).find_total() for c in ["1", "2", "3", "4", "5"])}
+                 {"row 0 to 1": d.get_cell_at(row=0, column="1"), "row 3 to 4": d.get_cell_at(row=3, column="4"),
+                  "total": sum(d.get_column(c).find_total() for c in ["0", "1", "2", "3", "4"])}
              """,
              parent="""
                  from scipy.spatial.distance import cdist
                  xy = data[["x", "y"]].to_numpy(dtype=float)[:5]
                  d = cdist(xy, xy, "minkowski", p=3)
-                 {"row 1 to 2": d[0, 1], "row 4 to 5": d[3, 4], "total": d.sum()}
+                 {"row 0 to 1": d[0, 1], "row 3 to 4": d[3, 4], "total": d.sum()}
              """, parent_label="SciPy spatial.distance.cdist (minkowski)", parent_tolerance=1e-12,
              r="""
                  d <- as.matrix(dist(cbind(x, y)[1:5, ], method = "minkowski", p = 3))
-                 list(`row 1 to 2` = d[1, 2], `row 4 to 5` = d[4, 5], total = sum(d))
+                 list(`row 0 to 1` = d[1, 2], `row 3 to 4` = d[4, 5], total = sum(d))  # R's rows count from 1
              """, r_tolerance=1e-12),
     ]
 
@@ -376,7 +376,7 @@ def more_cases(Case):
              ours=_code(CORR_NUMPY, """
                  from scipy import linalg
                  parts = sdata.number_grid(linalg.qr(c)[0].tolist()).break_down(test_method="cs")
-                 {"cs total": parts["CS"].find_total(), "cs11": parts["CS"].get_number_at(row=1, column=1)}
+                 {"cs total": parts["CS"].find_total(), "cs11": parts["CS"].get_number_at(row=0, column=0)}
              """),
              parent=_code("from scipy import linalg", CORR_NUMPY, QR_NUMPY, """
                  u, cs, vdh = linalg.cossin(q, p=2, q=2)
@@ -407,8 +407,8 @@ def more_cases(Case):
              ours="""
                  p = np.asarray(data["passengers"], dtype=float)
                  parts = sdata.number_grid([[p[0], p[1]], [p[12], p[13]]]).break_down(test_method="jordan")
-                 {"trace": parts["J"].get_number_at(row=1, column=1) + parts["J"].get_number_at(row=2, column=2),
-                  "corner": parts["J"].get_number_at(row=1, column=2)}
+                 {"trace": parts["J"].get_number_at(row=0, column=0) + parts["J"].get_number_at(row=1, column=1),
+                  "corner": parts["J"].get_number_at(row=0, column=1)}
              """,
              parent="""
                  p = np.asarray(data["passengers"], dtype=float)
@@ -455,7 +455,7 @@ def more_cases(Case):
              "Lake Huron", "real data", option="structure=",
              ours=_code(HURON_BAND, """
                  x = sdata.number_grid(a.tolist()).solve_for(y.tolist(), structure="banded")
-                 {"first": x.get_number_at(1), "last": x.get_number_at(n), "total": x.find_total()}
+                 {"first": x.get_number_at(0), "last": x.get_number_at(n - 1), "total": x.find_total()}
              """),
              parent=_code("from scipy import linalg", HURON_BAND, """
                  x = linalg.solve(a, y)
@@ -467,7 +467,7 @@ def more_cases(Case):
              "on its diagonal", "Lake Huron", "real data", option="structure=",
              ours=_code(HURON_TRI, """
                  e = sdata.number_grid(a.tolist()).find_eigenvalues(structure="tridiagonal").get_column("eigenvalue")
-                 {"biggest": e.get_number_at(1), "smallest": e.get_number_at(12), "total": e.find_total()}
+                 {"biggest": e.get_number_at(0), "smallest": e.get_number_at(11), "total": e.find_total()}
              """),
              parent=_code("from scipy import linalg", HURON_TRI, """
                  e = linalg.eigvalsh(a)
@@ -483,7 +483,7 @@ def more_cases(Case):
              "iris", "real data", option='kind="discrete lyapunov"',
              ours=_code(CORR_NUMPY, """
                  x = sdata.solve_matrix_equation("discrete lyapunov", a=(0.2 * c).tolist(), q=np.eye(4).tolist())
-                 {"first": x.get_number_at(row=1, column=1), "corner": x.get_number_at(row=1, column=4),
+                 {"first": x.get_number_at(row=0, column=0), "corner": x.get_number_at(row=0, column=3),
                   "total": x.find_total()}
              """),
              parent=_code("from scipy import linalg", CORR_NUMPY,
@@ -497,7 +497,7 @@ def more_cases(Case):
                ours=_code(CORR_NUMPY, f"""
                    i = np.eye(4).tolist()
                    x = sdata.solve_matrix_equation("{kind}", a=(-c).tolist(), b=i, q=i, r=i)
-                   {{"first": x.get_number_at(row=1, column=1), "corner": x.get_number_at(row=1, column=4),
+                   {{"first": x.get_number_at(row=0, column=0), "corner": x.get_number_at(row=0, column=3),
                     "total": x.find_total()}}
                """),
                parent=_code("from scipy import linalg", CORR_NUMPY,
@@ -520,7 +520,7 @@ def more_cases(Case):
         _binary_air(Case, "match pattern", ", pattern=[[1, 1], [1, 0]]",
                     f"ndimage.binary_hit_or_miss({m}, np.array([[1, 1], [1, 0]]) == 1, "
                     "np.array([[1, 1], [1, 0]]) == 0)"),
-        _binary_air(Case, "keep patches with points", ", starting_points=[[12, 8]]",
+        _binary_air(Case, "keep patches with points", ", starting_points=[[11, 7]]",
                     f"ndimage.binary_propagation(np.arange(144).reshape(12, 12) == 139, mask={m})"),
         *[_grey_air(Case, how, scipy_name) for how, scipy_name in (
             ("grow", "grey_dilation"), ("shrink", "grey_erosion"), ("close", "grey_closing"),
@@ -535,7 +535,7 @@ def more_cases(Case):
              option='test_method="gaussian gradient"'),
         _air(Case, "grid.find_edges", "the Sobel change along the months", 'grid.find_edges(test_method="sobel", '
              'along="columns")', "ndimage.sobel(g, axis=1)", option="along="),
-        _air(Case, "grid.smooth", "the second smallest of each 3 x 3 window", 'grid.smooth(test_method="rank", rank=2, '
+        _air(Case, "grid.smooth", "the second smallest of each 3 x 3 window", 'grid.smooth(test_method="rank", rank=1, '
              "window=3)", "ndimage.rank_filter(g, 1, size=3)", option='test_method="rank"'),
         _air(Case, "grid.smooth", "a square average in the frequencies", 'grid.smooth(test_method="fourier uniform", '
              "window=3)", "np.fft.ifft2(ndimage.fourier_uniform(np.fft.fft2(g), 3)).real",
@@ -562,7 +562,7 @@ def more_cases(Case):
         _air(Case, "grid.move_and_stretch_by", "each month taken from half a month on per year (formulas)",
              'grid.move_and_stretch_by(formulas={"row": "row", "column": "column + 0.5*row"}); '
              "grid.replace_each_number_that(is_empty=True, with_value=0)",
-             "np.nan_to_num(ndimage.geometric_transform(g, lambda p: (p[0], p[1] + 0.5 * (p[0] + 1)), order=1, "
+             "np.nan_to_num(ndimage.geometric_transform(g, lambda p: (p[0], p[1] + 0.5 * p[0]), order=1, "
              "cval=np.nan), nan=0.0)", option="formulas="),
         _air(Case, "grid.move_and_stretch_by", "moved by half a year and one month, wrapping round (Fourier)",
              'grid.move_and_stretch_by(shift=[0.5, 1], test_method="fourier")',
@@ -573,12 +573,12 @@ def more_cases(Case):
              ours="""
                  near = {"x": [179500, 180500], "y": [331500, 332500]}
                  t = sdata.table(data).find_triangles_between_points(x="x", y="y", containing=near)
-                 {"first": t.get_cell_at(row=1, column="triangle"), "second": t.get_cell_at(row=2, column="triangle")}
+                 {"first": t.get_cell_at(row=0, column="triangle"), "second": t.get_cell_at(row=1, column="triangle")}
              """,
              parent="""
                  from scipy.spatial import Delaunay
                  mesh = Delaunay(data[["x", "y"]].to_numpy(dtype=float))
-                 t = mesh.find_simplex(np.array([[179500, 331500], [180500, 332500.0]])) + 1
+                 t = mesh.find_simplex(np.array([[179500, 331500], [180500, 332500.0]]))
                  {"first": float(t[0]), "second": float(t[1])}
              """, parent_label="SciPy Delaunay.find_simplex", parent_tolerance=0.0,
              note="R deldir is not among the R packages the study installs, so SciPy itself is the reference."),

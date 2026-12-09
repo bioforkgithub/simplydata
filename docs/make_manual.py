@@ -99,7 +99,9 @@ GROUP_UNDERNEATH = {
     "Numbers: yes or no": "NumPy (comparisons, logical_and, logical_or, logical_not, where, count_nonzero, any, all, "
                           "array_equal, allclose)",
     "Numbers: rounding, angles and positions": "NumPy (floor, ceil, trunc, sin, cos, tan, deg2rad, rad2deg, "
-                                               "nanargmax, nanargmin, unravel_index, ufunc.outer, kron)",
+                                               "nanargmax, nanargmin, unravel_index, ufunc.outer, kron; dtype, "
+                                               "astype, iinfo, finfo, nbytes, itemsize); pandas memory_usage and "
+                                               "Polars estimated_size for a table",
     "Blocks of numbers": "NumPy (an array with any number of directions: shape, ndim, indexing, take, delete, and the "
                          "nan summaries with axis=)",
     "Blocks: shape and directions": "NumPy (reshape, expand_dims, squeeze, swapaxes, moveaxis, rot90, roll, insert, "
@@ -124,6 +126,8 @@ GROUP_UNDERNEATH = {
 }
 UNDERNEATH = {
     # help
+    "sdata.hide_answer_lines": "plain Python: inside the block sys.stdout is replaced (as contextlib.redirect_stdout), "
+                               "and a line printed by simplydata is left out unless it starts with \"Note:\"",
     "sdata.show_packages_used": "Python's importlib.metadata (versions and home pages) and each package's own "
                                 "requested reference; for R, utils::citation() and packageVersion() through rpy2",
     # start, show and save
@@ -131,6 +135,9 @@ UNDERNEATH = {
     "sdata.get_example": "pandas (read_csv of a small file inside simplydata), as a simplydata table",
     "show": "matplotlib (pyplot.show)",
     "save": "matplotlib (Figure.savefig); Pillow writes .gif animations",
+    # missing-pieces names (approved by Manish 2026-11-30, D1)
+    "make_copy": "plain Python (copy.deepcopy of the steps and settings, as matplotlib copy.deepcopy(fig)); the copy "
+                 "is drawn again with matplotlib and seaborn",
     # charts phase, batch 1
     "get_text_drawn": "matplotlib (the drawn Text artists: Axes.get_title, get_xlabel, get_ylabel, Figure.get_suptitle, "
                       "the legend's texts, Axes.texts, the tick labels, the colour bar's label)",
@@ -138,10 +145,12 @@ UNDERNEATH = {
                         "colour map and norm of a colour scale)",
     "get_size": "matplotlib (Figure.get_size_inches)",
     "undo": "simplydata itself: a chart is a list of steps, drawn only when it is shown or saved",
+    "redo": "simplydata itself: a chart is a list of steps; redo puts back the steps undo took away",
     "as_matplotlib": "matplotlib (the Figure simplydata draws, with its Axes in Figure.axes)",
     # families for 100 %, batches 1-2 (approved by Manish 2026-11-28)
     "draw_dashes": "seaborn (stripplot(jitter=False) places, drawn as matplotlib LineCollection dashes: so.Dash)",
     "table.get_different_values_in": "pandas (Series.unique) or Polars (unique(maintain_order=True))",
+    "table.get_cell_where": "pandas (DataFrame.loc[mask, column].item()) or Polars (DataFrame.filter(...).item())",
     "table.check_if_all_values_in": "pandas (Series.all) or Polars (all, all_horizontal)",
     "table.check_if_any_value_in": "pandas (Series.any) or Polars (any, any_horizontal)",
     "table.check_if_sorted_by": "pandas (is_monotonic_increasing) or Polars (is_sorted)",
@@ -184,6 +193,14 @@ UNDERNEATH = {
     # matplotlib gallery batches 1-2 (approved by Manish 2026-11-29)
     "put_colour_bar_inside": "matplotlib (Axes.inset_axes, Figure.colorbar(cax=))",
     "show_counts_on_colour_bar": "matplotlib (Axes.barh in the colour bar's axes, each bar coloured by the colour map)",
+    # reflex names #7 (approved by Manish 2026-12-02): the opposites take the other word's step away
+    "show_frame": "matplotlib (the frame as drawn by default; with sides, Spine.set_visible(True))",
+    "show_ticks_x": "matplotlib (the ticks and numbers as drawn by default: no Axes.tick_params change)",
+    "show_ticks_y": "matplotlib (the ticks and numbers as drawn by default: no Axes.tick_params change)",
+    "hide_small_ticks_x": "matplotlib (no Axis.minorticks_on: the default, no small ticks)",
+    "hide_small_ticks_y": "matplotlib (no Axis.minorticks_on: the default, no small ticks)",
+    "show_colour_bar": "matplotlib (Figure.colorbar, as drawn by default)",
+    "hide_counts_on_colour_bar": "matplotlib (the colour bar without the Axes.barh histogram, as drawn by default)",
     "shade_where": "matplotlib (Axes.fill_between(where=, transform=Axes.get_xaxis_transform()))",
     "write_names_at_end_of_lines": "matplotlib (Axes.annotate at the last point of each line; the legend removed)",
     "draw_lines_3d": "matplotlib (Axes3D.plot)",
@@ -201,11 +218,20 @@ UNDERNEATH = {
     "break_between_y": "matplotlib (two Axes sharing x, as the gallery's broken axis)",
     "use_scale_x": "matplotlib (Axes.set_xscale: \"function\" with a square root, \"logit\", \"asinh\")",
     "use_scale_y": "matplotlib (Axes.set_yscale: \"function\" with a square root, \"logit\", \"asinh\")",
+    "use_scale_z": "matplotlib (mpl_toolkits.mplot3d Axes3D.set_zscale: \"function\" with a square root, \"logit\", \"asinh\")",
     "use_background_colour": "matplotlib (Axes.set_facecolor)",
     "draw_hexagon_bins": "matplotlib (Axes.hexbin)",
     "draw_time_bars": "matplotlib (Axes.barh with left=)",
     "draw_rectangle": "matplotlib (patches.Rectangle, Axes.add_patch)",
     "draw_circle": "matplotlib (patches.Circle, Axes.add_patch)",
+    # matplotlib gaps (2026-12-05)
+    "start_again": "matplotlib (a new Figure; the chart's steps are cleared, as Axes.clear)",
+    "draw_onto": "matplotlib (the chart's steps drawn on an Axes you made, as pyplot.sca)",
+    "draw_border_round_page": "matplotlib (Figure.patch edgecolor and linewidth, savefig edgecolor)",
+    "get_look_drawn": "matplotlib (the Artist, Axes and Figure getters: get_facecolor, get_zorder, get_alpha ...)",
+    "flip_z": "matplotlib (Axes3D.invert_zaxis)",
+    "draw_oval": "matplotlib (patches.Ellipse, Axes.add_patch)",
+    "draw_polygon": "matplotlib (patches.Polygon or patches.RegularPolygon, Axes.add_patch)",
     "draw_residual_dots": "seaborn (residplot)",
     "draw_event_lines": "matplotlib (Axes.eventplot)",
     "draw_bars_3d": "matplotlib (Axes3D.bar3d)",
@@ -338,7 +364,7 @@ UNDERNEATH = {
                              "(simplydata[r])",
     "table.compare_shapes_of": "SciPy (stats.ks_2samp; stats.anderson_ksamp with a PermutationMethod); R ks.test for "
                             "the exact p-value with tied values (simplydata[r])",
-    "table.check_if_random_order": "statsmodels (sandbox.stats.runs.Runs, runs_test, as runstest_1samp)",
+    "table.check_random_order": "statsmodels (sandbox.stats.runs.Runs, runs_test, as runstest_1samp)",
     "sdata.compare_averages": "SciPy (stats.ttest_ind_from_stats); statsmodels (stats.oneway.anova_generic); R "
                               "BSDA::tsum.test for the interval of the difference (simplydata[r])",
     "sdata.compare_counts": "SciPy (stats.chi2_contingency, fisher_exact; contingency.association), as "
@@ -352,7 +378,7 @@ UNDERNEATH = {
     "table.compare_rates": "statsmodels (stats.rates: confint_poisson, test_poisson_2indep, tost_poisson_2indep); R "
                            "poisson.test for the exact interval of the rate ratio, and epiR::epi.indirectadj for "
                            "standard_rates= (observed / expected; simplydata[r])",
-    "table.rate_of": "narwhals (sums per group); statsmodels (stats.rates.confint_poisson, exact); R "
+    "table.find_rate_of": "narwhals (sums per group); statsmodels (stats.rates.confint_poisson, exact); R "
                      "epiR::epi.directadj for standard_population= (simplydata[r])",
     "table.compare_balanced_groups_of": "R WeightIt (weightit, lm_weightit), MatchIt (matchit, match.data) with "
                                         "sandwich::vcovCL and lmtest, and cobalt::bal.tab (simplydata[r])",
@@ -362,9 +388,9 @@ UNDERNEATH = {
                               "and pROC (roc, ci.auc, coords) for a score column (simplydata[r])",
     "table.compare_accuracy": "R pROC::roc.test (DeLong) and ci.auc (simplydata[r])",
     "sdata.compare_to_truth": "statsmodels (proportion_confint) and R epiR::epi.tests, as table.compare_to_truth",
-    "table.agreement_between": "statsmodels (inter_rater.cohens_kappa, fleiss_kappa); R irr::kappam.fleiss for the p-value of Fleiss' kappa, psych::ICC, icr::krippalpha and DescTools::CCC (simplydata[r])",
-    "table.limits_of_agreement": "R BlandAltmanLeh::bland.altman.stats and DescTools::CCC (simplydata[r])",
-    "table.reliability_of": "R psych::alpha and psych::alpha.ci (simplydata[r])",
+    "table.find_agreement_between": "statsmodels (inter_rater.cohens_kappa, fleiss_kappa); R irr::kappam.fleiss for the p-value of Fleiss' kappa, psych::ICC, icr::krippalpha and DescTools::CCC (simplydata[r])",
+    "table.find_limits_of_agreement": "R BlandAltmanLeh::bland.altman.stats and DescTools::CCC (simplydata[r])",
+    "table.find_reliability_of": "R psych::alpha and psych::alpha.ci (simplydata[r])",
     "table.compare_average_to": "SciPy (stats.ttest_1samp or stats.wilcoxon); statsmodels "
                                 "(DescrStatsW.ttost_mean for same_within=); R BSDA::z.test for test_method=\"z\" (simplydata[r])",
     "table.compare_counts_of": "SciPy (stats.chi2_contingency, or fisher_exact with test_method=\"fisher\", with a seeded "
@@ -423,6 +449,9 @@ UNDERNEATH = {
     "table.fit_distribution_to": "SciPy (scipy.stats .fit and optimize, maximum likelihood; closed forms where they "
                               "exist) and statsmodels (numdiff.approx_hess3, for the standard errors); for \"kernel density\" SciPy "
                               "gaussian_kde with statsmodels bw_silverman",
+    # statsmodels batch 1, 1.1
+    "table.find_likely_values_below_limit_of": "statsmodels (imputation.ros.impute_ros: regression on order statistics, "
+                                               "the values as statsmodels returns them; as R NADA::ros)",
     "table.compare_distributions_for": "SciPy (scipy.stats, maximum likelihood; Anderson-Darling, Kolmogorov-Smirnov and "
                                    "Cramer-von Mises statistics)",
     "nums.find_spectrum": "SciPy (signal.periodogram, signal.welch, signal.spectrogram); R lomb::lsp for uneven times "
@@ -454,7 +483,7 @@ UNDERNEATH = {
                                    "between=)",
     "sdata.find_inverse_fourier_transform": "SciPy (fft.irfft, fft.ifft)",
     "nums.find_envelope": "SciPy (signal.hilbert)",
-    "nums.convolve_with": "SciPy (signal.convolve)",
+    "nums.convolve_with": "SciPy (signal.convolve; signal.correlate for flip=False, as NumPy correlate)",
     "nums.deconvolve_by": "SciPy (signal.deconvolve)",
     "nums.change_time_step": "SciPy (signal.resample, resample_poly, decimate, cspline1d_eval, qspline1d_eval)",
     "sdata.make_wave": "SciPy (signal.square, sawtooth, chirp, sweep_poly, gausspulse, unit_impulse, max_len_seq) and "
@@ -550,12 +579,22 @@ UNDERNEATH = {
     # numbers
     "sdata.make_random_numbers": "NumPy (random.default_rng; of_shape= for a block)",
     "sdata.number_list": "NumPy (arange, linspace); SciPy (io.wavfile) for .wav files; pandas (read_csv with na_values=) for "
-                     "text files",
+                     "text files; NumPy (load, allow_pickle=False) for .npy files",
     "nums.find_percentile": "NumPy (nanpercentile, the usual \"linear\" method, as pandas and R)",
     "sdata.number_block": "NumPy (asarray, full); pandas (reindex on every combination of the labels) for a table; "
                           "an xarray DataArray brings its names and labels; a netCDF file is read with xarray "
                           "(open_dataset, combine_by_coords for several files; h5netcdf or SciPy's netCDF-3 engine); "
-                          "a MATLAB file with SciPy (io.loadmat, whosmat)",
+                          "a MATLAB file with SciPy (io.loadmat, whosmat); a NumPy .npy or .npz file with NumPy "
+                          "(load with allow_pickle=False; mmap_mode=\"r\" for keep_on_disk=True); a tensor with NumPy "
+                          "from_dlpack",
+    "block.find_dot_product_with": "NumPy (einsum, one letter for each direction name, as tensordot)",
+    "block.find_summary": "NumPy (apply_along_axis; moveaxis and reshape first over several directions)",
+    "nums.find_kind_of_numbers": "NumPy (dtype; iinfo and finfo for show=\"biggest and smallest\")",
+    "nums.turn_into_whole_numbers": "NumPy (astype(np.int64), after checking there is nothing after the point)",
+    "nums.turn_into_decimal_numbers": "NumPy (astype(np.float64))",
+    "nums.find_memory_used": "NumPy (nbytes, itemsize)",
+    "table.find_memory_used": "pandas (memory_usage(deep=True)) or Polars (estimated_size), each its own count",
+    "grid.find_summary": "NumPy (apply_along_axis)",
     "block.find_average": "NumPy (the nan summaries with axis=); xarray (groupby, resample) for in_each=\"month\" and "
                           "every=; NumPy reshape (as xarray coarsen) for in_groups_of=",
     "block.rotate": "NumPy (rot90); SciPy (ndimage.rotate) for by_degrees=",
@@ -568,8 +607,8 @@ UNDERNEATH = {
     # NumPy + SciPy phase, batch 2
     "sdata.show_whats_inside": "xarray (open_dataset: names, sizes, units and labels only), NumPy (np.lib.format "
                                "header readers) and openpyxl (read only)",
-    "block.save": "xarray (to_netcdf, h5netcdf engine, zlib) for .nc; SciPy (io.savemat) for .mat; pandas for table "
-                  "files",
+    "block.save": "xarray (to_netcdf, h5netcdf engine, zlib) for .nc; SciPy (io.savemat) for .mat; NumPy (save, "
+                  "savez_compressed) for .npy and .npz; pandas for table files",
     "block.get_labels_of": "xarray (coords)",
     "block.add_labels_to": "xarray (assign_coords)",
     "block.find_values_at": "SciPy (interpolate.interpn, as xarray interp); xarray interp for dates",
@@ -582,13 +621,13 @@ UNDERNEATH = {
                    "fourier_gaussian, fourier_uniform, fourier_ellipsoid; signal.order_filter, spline_filter)",
     "block.change_size_to": "SciPy (ndimage.zoom)",
     "nums.make_random_picks": "NumPy (random.default_rng(seed).choice)",
-    "nums.take_log_odds": "SciPy (special.logit)",
+    "nums.turn_into_log_odds": "SciPy (special.logit)",
     "nums.turn_into_chances": "SciPy (special.expit)",
     "sdata.count_ways_to_choose": "SciPy (special.comb, exact=True)",
     "sdata.count_ways_to_order": "SciPy (special.perm, exact=True)",
     "nums.turn_into_table": "pandas",
     "nums.start_chart": "matplotlib and seaborn, from a pandas table with one column called value",
-    "nums.save": "pandas (to_csv, to_excel ...)",
+    "nums.save": "pandas (to_csv, to_excel ...); NumPy (save, savez_compressed) for .npy and .npz",
     "nums.keep_random_numbers": "NumPy (random.default_rng)",
     "nums.fill_empty_numbers": "NumPy (interp for the line between neighbours)",
     # S3a-2: lines and curves (each also has a tested entry in simplydata._underneath)
@@ -653,6 +692,7 @@ UNDERNEATH = {
     "f.find_limit_as": "SymPy (limit, from both sides)",
     "f.find_taylor_series": "SymPy (series, removeO)",
     "f.undo": "simplydata itself: a formula keeps its earlier forms",
+    "f.redo": "simplydata itself: a formula keeps its earlier forms, and the ones undo took back",
     "sdata.find_area_under": "SciPy (integrate.quad, QUADPACK; fixed_quad for test_method=\"gauss\"); SymPy integrate "
                              "for exactly=True",
     "sdata.find_volume_under": "SciPy (integrate.dblquad, tplquad, nquad); SymPy integrate for exactly=True",
@@ -735,7 +775,8 @@ UNDERNEATH = {
     "sdata.list_ways_to_order": "SymPy (variations)",
     "nums.check_if_prime": "SymPy (isprime)",
     "nums.find_prime_factors": "SymPy (factorint; primefactors, factorrat)",
-    "nums.find_number_fact": "SymPy (sympy.ntheory: divisors, nextprime, primorial, mod_inverse ...)",
+    "nums.find_number_fact": "SymPy (sympy.ntheory: divisors, nextprime, primorial, mod_inverse ...); NumPy "
+                             "(base_repr) for \"written in base\"",
     "grid.find_permanent": "SymPy (Matrix.per)",
     "grid.make_columns_orthogonal": "SymPy (GramSchmidt)",
     # batch 29 (approved by Manish 2026-11-28, M1-M8): SymPy's matrix steps
@@ -760,8 +801,9 @@ UNDERNEATH = {
     # families for 100 %, batches 10-13 (approved by Manish 2026-11-28, plan section 2.4)
     "sdata.number_grid": "NumPy (array, full, reshape; eye, diag, tri, vander, block and fromfunction for kind= and "
                          "from_formula=); SciPy linalg (toeplitz, hankel, circulant, companion, hadamard, hilbert, "
-                         "pascal, leslie, helmert, block_diag ...) and SymPy rot_axis1-3 for kind=",
-    "nums.count_in_bins": "NumPy (histogram, histogram_bin_edges, histogram2d)",
+                         "pascal, leslie, helmert, block_diag ...) and SymPy rot_axis1-3 for kind=; NumPy (load, "
+                         "allow_pickle=False) for .npy files",
+    "nums.count_in_bins": "NumPy (histogram, histogram_bin_edges, histogram2d, histogramdd)",
     "nums.find_size": "NumPy (linalg.vector_norm)",
     "grid.find_size": "NumPy (linalg.matrix_norm)",
     "grid.multiply_as_matrix_by": "NumPy (matmul, matvec, vecmat, linalg.multi_dot)",
@@ -1339,7 +1381,7 @@ def _doc_text(doc: str) -> str:
                 if prose:
                     pieces.append(rich(" ".join(prose)))
                     prose = []
-                m = re.match(r"^(.*?)\s*(\(with sdata\.example\(.*\))?$", stripped)
+                m = re.match(r"^(.*?)\s*(\(with sdata\.get_example\(.*\))?$", stripped)
                 main, with_table = m.group(1), m.group(2)
                 text = r"\codeline{" + esc(main) + "}"
                 if with_table:
@@ -1418,7 +1460,13 @@ _FACT_WORDS = {"bars": "the bars", "bar_colour_groups": "which bars share a colo
                "faces_3d": "the corners of the 3D shapes",
                # matplotlib gallery batches 5-6
                "arrows": "the arrows (where each starts and its parts)", "lines_3d": "the ends of the 3D lines",
-               "tables": "the words of the table in the chart"}
+               "tables": "the words of the table in the chart",
+               # matplotlib gaps (2026-12-05)
+               "polar_origin": "the hole in the middle of a round chart", "colour_norms": "the colour stretch",
+               "text_colours": "the text colours", "layout_pads": "the space between panels",
+               "text_styles": "the bold, italic and edge of the text", "page_edge": "the border round the page",
+               "arrow_styles": "the arrow styles", "z_range": "the z-axis range",
+               "mark_edges": "the edges round the marks"}
 
 
 def _checked(entry) -> str:

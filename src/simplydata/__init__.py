@@ -67,6 +67,8 @@ from .learn import help, show_all_words, show_lesson  # noqa: E402
 from .learn_days import go_to_next_day, show_answers, show_day, show_today, start_30_days  # noqa: E402
 from ._cite import show_packages_used  # noqa: E402
 from ._memory_word import use_memory_up_to  # noqa: E402  memory batch 1: the memory guard's limit
+from ._answer_lines import hide_answer_lines  # noqa: E402  approved by Manish 2026-11-30: answer lines hidden
+from ._script_look import use_colours, use_style  # noqa: E402  missing-pieces names D3 (2026-11-30)
 
 __version__ = "0.2.0"
 
@@ -117,6 +119,14 @@ def __getattr__(name):
     raise missing_sdata_word(name, __all__)
 
 
+def __dir__():
+    """dir(sdata) and tab completion: the words, without the modules they are written in (colours, data,
+    learn ...), which Python lists among the names once imported (Python merge, 2026-12-01)."""
+    import types
+
+    return sorted(n for n, v in globals().items() if not isinstance(v, types.ModuleType))
+
+
 __all__ = [
     "Chart", "NumberBlock", "NumberGrid", "Numbers", "SimplydataError", "System", "Table", "change_colour", "chart",
     "check_solution", "compare_averages",
@@ -131,7 +141,7 @@ __all__ = [
     "curve_through_points",  # families for 100 %, batch 16
     "find_where_biggest", "find_where_smallest", "find_zeros_of", "formula", "frequency_filter", "get_example",
     "go_to_next_day",
-    "help", "hide_stretching_notes", "list_ways_to_choose", "list_ways_to_order", "make_design_table",
+    "help", "hide_answer_lines", "hide_stretching_notes", "list_ways_to_choose", "list_ways_to_order", "make_design_table",
     "make_random_assignments", "make_random_numbers",
     "make_run_of_dates", "make_spread_out_points", "make_wave", "make_window_shape", "number_block", "number_grid",
     "number_list",
@@ -141,7 +151,7 @@ __all__ = [
     "show_colours", "show_packages_used", "show_stretching_notes", "show_whats_inside", "show_today", "solve",
     "solve_matrix_equation",  # families for 100 %, batch 19
     "stack_up", "start_30_days",
-    "stretch_to_same_shape", "system", "table", "use_memory_up_to", "__version__",
+    "stretch_to_same_shape", "system", "table", "use_colours", "use_memory_up_to", "use_style", "__version__",
 ]
 
 # Remember the packages that do the work behind each word (sdata.show_packages_used()), and print the short list

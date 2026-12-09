@@ -176,7 +176,7 @@ def test_keep_on_disk_reads_only_the_part_kept(xr, tmp_path, no_network, capsys)
     assert isinstance(block, FileBlock) and block._on_disk()
     assert block.find_shape() == (24, 3, 4)
     block.keep_where("latitude", is_between=[60, 62])  # written low to high on labels that run downward
-    block.keep_by_position_in("time", 1, to=6)
+    block.keep_by_position_in("time", 0, to=5)
     assert block._on_disk(), "cutting must not read the numbers"
     assert block.find_shape() == (6, 2, 4)
     capsys.readouterr()
@@ -191,7 +191,7 @@ def test_keep_on_disk_reads_only_the_part_kept(xr, tmp_path, no_network, capsys)
 def test_keep_on_disk_undo_and_nearest(xr, tmp_path):
     write_sst(xr, tmp_path / "sst.nc")
     block = sdata.number_block(str(tmp_path / "sst.nc"), values="sst", keep_on_disk=True)
-    block.keep_by_position_in("time", [1, 2])
+    block.keep_by_position_in("time", [0, 1])
     block.undo()
     assert block.find_shape() == (24, 3, 4) and block._on_disk()
     station = block.get_numbers_nearest_to(latitude=60.4, longitude=4.6)
@@ -288,3 +288,31 @@ def test_block_from_a_file_is_an_ordinary_block(xr, tmp_path):
     block = sdata.number_block(str(tmp_path / "sst.nc"), values="sst")
     assert type(block) is NumberBlock
     np.testing.assert_allclose(block.find_average(over="time").as_numpy(), np.nanmean(SST, axis=0), rtol=1e-6)
+
+
+@pytest.mark.parametrize("kind", ["int16", "int32", "float32", "float64"])
+def test_netcdf_kept_on_disk_with_empty_values_says_the_same_kind_before_and_after_reading(xr, kind, tmp_path,
+                                                                                           capsys):
+    path = str(tmp_path / "level.nc")
+    xr.Dataset({"level": (("row", "column"), np.array([[1, -999], [3, 4]], dtype=kind))}).to_netcdf(
+        path, engine="h5netcdf")
+    with xr.open_dataset(path, engine="h5netcdf") as ds:  # the kind xarray gives once the empties are marked
+        expected = ds["level"].where(~ds["level"].isin([-999])).dtype
+    lazy = sdata.number_block(path, values="level", keep_on_disk=True, empty_values=[-999])
+    eager = sdata.number_block(path, values="level", empty_values=[-999])
+    capsys.readouterr()
+
+    def kind_and_memory(block):
+        block.find_kind_of_numbers()
+        block.find_memory_used()
+        return capsys.readouterr().out.replace(". The numbers are still in their file: this is what they will take "
+                                               "once read", "")
+
+    before = kind_and_memory(lazy)
+    numbers = lazy.as_numpy()
+    capsys.readouterr()  # the reading sentences
+    after = kind_and_memory(lazy)
+    assert before == after == kind_and_memory(eager), (before, after)
+    assert f"NumPy dtype {expected}" in before
+    assert numbers.dtype == eager.as_numpy().dtype == expected
+    np.testing.assert_array_equal(numbers, eager.as_numpy())

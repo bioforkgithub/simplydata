@@ -215,14 +215,15 @@ ENTRIES = [
             # find_best_pairing([[4, 1, 3], [2, 0, 5], [3, 2, 2]])
             costs = np.array([[4, 1, 3], [2, 0, 5], [3, 2, 2]], dtype=float)
             rows, columns = optimize.linear_sum_assignment(costs)                  # (1)
-            pd.DataFrame({"row": [str(i + 1) for i in rows], "column": [str(j + 1) for j in columns],
+            pd.DataFrame({"row": [str(i) for i in rows], "column": [str(j) for j in columns],
                           "cost": costs[rows, columns]})                          # (2)
         """},
         compare="table",
         tolerance=1e-12,
         choices=("the exact answer of the linear assignment problem (shortest augmenting path), as R "
                  "lpSolve::lp.assign().",
-                 "rows and columns named 1, 2, 3 ... (or by the table's names), not counted from 0."),
+                 "rows and columns named 0, 1, 2 ... (their positions, counted from 0 as in Python and SciPy), or "
+                 "by the table's names."),
         also="simplydata also prints the pairs and the total, says which rows or columns stay free, and takes empty "
              "cells as pairs that are not allowed.",
     ),
@@ -241,7 +242,7 @@ ENTRIES = [
             flows = [[0, 5, 2], [5, 0, 3], [2, 3, 0]]
             distances = [[0, 8, 15], [8, 0, 13], [15, 13, 0]]
             found = optimize.quadratic_assignment(flows, distances, method="faq")  # (1)
-            pd.DataFrame({"item": ["1", "2", "3"], "place": [str(p + 1) for p in found.col_ind]})
+            pd.DataFrame({"item": ["0", "1", "2"], "place": [str(p) for p in found.col_ind]})
         """},
         compare="table",
         tolerance=1e-12,

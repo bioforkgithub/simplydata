@@ -17,7 +17,7 @@ from .._data import is_listlike
 from .._errors import SimplydataError, column_error, friendly
 from .._style import palette
 from ._helpers import check
-from .charts import set_order
+from .charts import pie_log_error, set_order
 
 SECOND_KINDS = ("lines", "bars", "dots")
 
@@ -28,6 +28,22 @@ def _is_value(v) -> bool:
     if isinstance(v, bool):
         return False
     return isinstance(v, (numbers.Real, _dt.date, np.datetime64, pd.Timestamp))
+
+
+def text_as_date(data, value):
+    """A date written as text, "2025-03-01" (year-month-day, an hour may follow), as a date when the chart's table
+    has a date column, as pandas reads it (pd.Timestamp); anything else is given back as it is (chains 100)."""
+    import re
+
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2})?)?", value.strip()):
+        return value
+    dtypes = getattr(data, "dtypes", None)
+    if dtypes is None or not any(pd.api.types.is_datetime64_any_dtype(t) for t in dtypes):
+        return value
+    try:
+        return pd.Timestamp(value.strip())
+    except ValueError:  # 2025-02-30: no such day, said by the word's own check
+        return value
 
 
 def _check_value(step, name, v, example):
@@ -55,9 +71,29 @@ def tick_position(ax, axis, value):
     )
 
 
+def polar_angle(ax, value):
+    """An angle on a round chart, given in the chart's own turn (degrees, or the turn of draw_polar(full_turn=)),
+    in the radians matplotlib's polar axes take; anything else is given back as it is (bugs B1 and B2)."""
+    to_radians = getattr(ax, "simplydata_to_radians", None)
+    if getattr(ax, "name", "") != "polar" or to_radians is None or isinstance(value, bool) \
+            or not isinstance(value, numbers.Real):
+        return value
+    return float(value) * to_radians
+
+
 # ---------------------------------------------------------------- ranges
+def _space_around(ctx, space):
+    """set_space_around_data(0.2): matplotlib ax.margins(0.2) on every chart of the figure, then the limits worked
+    out again (an end fixed by set_range_x or set_range_y stays)."""
+    for ax in ctx.axes if ctx.axes else [ctx.ax]:
+        ax.margins(space)
+        ax.autoscale_view()
+
+
 def _range(ctx, axis, low, high):
     ax = ctx.ax
+    if axis == "x" and ax.name == "polar":  # the angles of a round chart, in its own turn (bug B2)
+        low, high = polar_angle(ax, low), polar_angle(ax, high)
     get_lim = ax.get_xlim if axis == "x" else ax.get_ylim
     set_lim = ax.set_xlim if axis == "x" else ax.set_ylim
     inverted = ax.xaxis_inverted() if axis == "x" else ax.yaxis_inverted()
@@ -75,6 +111,7 @@ def _range(ctx, axis, low, high):
         set_lim(new_high, new_low)
     else:
         set_lim(new_low, new_high)
+    ctx.store[f"range_{axis}_set"] = True  # read by use_scale_x(sdata.formula(...)) for its advice
 
 
 # ---------------------------------------------------------------- log scales
@@ -88,7 +125,7 @@ def _set_log(ctx, axis, through_zero=False):
         plain_log_ticks(ctx.ax.xaxis if axis == "x" else ctx.ax.yaxis)
 
 
-def _values_on(ctx, axis):
+def _values_on(ctx, axis, step=None):
     """The values that sit on this axis, with a name for the message."""
     ax, last = ctx.ax, ctx.last
     bars = [c for c in ax.containers if isinstance(c, mpl.container.BarContainer)]
@@ -109,8 +146,8 @@ def _values_on(ctx, axis):
     values = table[col]
     if not pd.api.types.is_numeric_dtype(values) or pd.api.types.is_bool_dtype(values):
         raise SimplydataError(
-            f'.log_scale_{axis}() needs numbers, but "{col}" on the {axis}-axis holds words or groups.\n'
-            "Use the log scale on the axis that shows numbers."
+            f'{step or f".log_scale_{axis}()"} needs numbers, but "{col}" on the {axis}-axis holds words or groups.\n'
+            f"Use {'the log scale' if step is None else 'this scale'} on the axis that shows numbers."
         )
     return values.to_numpy(dtype=float), col
 
@@ -153,6 +190,12 @@ def _ticks(ctx, axis, values, labels, where=None):
         return
     names = [v if isinstance(v, str) else None for v in values]
     places = [tick_position(ax, axis, v) for v in values]
+    if axis == "x" and ax.name == "polar" and getattr(ax, "simplydata_to_radians", None) is not None:
+        # the angles of a round chart, in its own turn (bug B1): matplotlib's polar axes take radians and write
+        # degrees; another turn (full_turn=24 hours, "radians") keeps the numbers given as the tick words
+        if labels is None and not any(names) and not np.isclose(ax.simplydata_to_radians, np.pi / 180):
+            labels = [f"{v:g}" for v in places]
+        places = [polar_angle(ax, v) for v in places]
     if labels is None and any(names):
         # keep the names under the bars, not the numbers 0, 1, 2 behind them
         labels = [n if n is not None else f"{v:g}" for n, v in zip(names, places)]
@@ -278,7 +321,9 @@ def _tick_groups(ctx, axis, column):
 # ---------------------------------------------------------------- ticks every / how many
 # put_ticks_x(every="month") and friends: the matplotlib date locator for each time unit
 TIME_UNITS = {"year": "years", "month": "months", "week": "weeks", "day": "days", "hour": "hours",
-              "minute": "minutes"}
+              "minute": "minutes",
+              # matplotlib gaps, batch 2: the time units of add_column(counted_in=) (SecondLocator, MicrosecondLocator)
+              "second": "seconds", "millisecond": "milliseconds", "microsecond": "microseconds"}
 _TOO_MANY_TICKS = 500
 
 
@@ -358,9 +403,13 @@ def _tick_spacing(ctx, axis_name, every, how_many, whole_numbers):
                 "day": lambda: mdates.DayLocator(interval=count),
                 "hour": lambda: mdates.HourLocator(interval=count),
                 "minute": lambda: mdates.MinuteLocator(interval=count),
+                "second": lambda: mdates.SecondLocator(interval=count),
+                "millisecond": lambda: mdates.MicrosecondLocator(interval=1000 * count),
+                "microsecond": lambda: mdates.MicrosecondLocator(interval=count),
             }[unit]()
             low, high = sorted(axis.get_view_interval())
-            per_unit = {"year": 365.25, "month": 30.4, "week": 7, "day": 1, "hour": 1 / 24, "minute": 1 / 1440}
+            per_unit = {"year": 365.25, "month": 30.4, "week": 7, "day": 1, "hour": 1 / 24, "minute": 1 / 1440,
+                        "second": 1 / 86400, "millisecond": 1 / 86400e3, "microsecond": 1 / 86400e6}
             if (high - low) / (per_unit[unit] * count) > _TOO_MANY_TICKS:
                 raise SimplydataError(
                     f'.{step}(every="{unit}") would put more than {_TOO_MANY_TICKS} ticks on the axis. '
@@ -497,9 +546,14 @@ def _tick_format(ctx, axis_name, style, decimals, out_of, date_code, starting_wi
             f".{step}() got a number format, but the {axis_name}-axis shows dates.\n"
             f'Write how a date should look, for example .{step}("Jan 2026") or .{step}("31.01.2026").')
     if _has_group_names(axis):
+        other = "y" if axis_name == "x" else "x"
+        other_axis = ax.yaxis if axis_name == "x" else ax.xaxis
+        example = ""
+        if not _has_group_names(other_axis) and not _is_date_axis(other_axis) and isinstance(style, str):
+            example = f'\nThe {other}-axis has the numbers here: chart.write_ticks_{other}_as("{style}")'
         raise SimplydataError(
             f".{step}() formats numbers, but the {axis_name}-axis shows groups (names).\n"
-            "Use it on the axis with the numbers.")
+            "Use it on the axis with the numbers." + example)
     if style == "percent":
         formatter = ticker.PercentFormatter(xmax=out_of, decimals=decimals)
     elif style == "short numbers":  # 12 k, 3.4 M, 5 µ; ending_with= is the unit after k, M ... (10 kHz)
@@ -759,6 +813,22 @@ class AxesWords:
     def _range_word(self, axis, low, high):
         step = f"range_{axis}"
         example = f"chart.{step}(0, 100), or chart.{step}(0, None) to fix only the low end"
+        if isinstance(low, range) and high is None:  # range(0, 7): the axis from its first to its last number
+            word = f"set_range_{axis}"
+            if len(low) < 2:
+                raise SimplydataError(
+                    f".{word}() needs two ends, but {low!r} holds {len(low)} number{'' if len(low) == 1 else 's'}. "
+                    f"Give the two ends, for example chart.{word}(0, 100).")
+            given = low
+            low, high = min(given), max(given)
+            from ._helpers import _note_once
+
+            _note_once((word, given), f"Note: {given!r} holds the numbers {low} to {high}, as Python counts, so the "
+                                      f"axis runs from {low} to {high}. For {given.start} to {given.stop}, write "
+                                      f"chart.{word}({given.start}, {given.stop}).")
+        if high is None and isinstance(low, (list, tuple)) and len(low) == 2:  # matplotlib set_xlim([0, 6])
+            low, high = low
+        low, high = text_as_date(self._data, low), text_as_date(self._data, high)
         if low is None and high is None:
             raise SimplydataError(f".{step}() needs at least one end.\nFor example: {example}")
         _check_value(step, "low", low, example)
@@ -782,13 +852,34 @@ class AxesWords:
                 "which cannot show 0 or negative numbers.\n"
                 f"Start above 0, for example chart.{step}(1, {high!r}), or use None for the low end."
             )
-        return self._replace(step, "axes", _range, axis=axis, low=low, high=high)
+        self._replace(step, "axes", _range, axis=axis, low=low, high=high)
+        from .mpl_gaps import range_before_formula_scale
+
+        range_before_formula_scale(self._steps, axis)
+        return self
+
+    @friendly
+    def set_space_around_data(self: _Same, amount=None) -> _Same:
+        """Space between the data and the edge of the chart. chart.set_space_around_data(0)
+
+        amount= is a share of the data's range on each side: 0 lets the data touch the edges, 0.2 leaves a fifth of
+        the range on each side (matplotlib ax.margins(0.2); matplotlib's own is 0.05). set_range_x and set_range_y
+        still fix the ends where they are used. Bars and histograms keep their foot on the axis, as in matplotlib.
+        """
+        if amount is None or isinstance(amount, bool) or not isinstance(amount, numbers.Real) \
+                or not np.isfinite(amount) or amount < 0:
+            raise SimplydataError("set_space_around_data() needs a share of the data's range, 0 or more: 0 lets the "
+                                  "data touch the edges and 0.2 leaves a fifth of the range on each side, for "
+                                  f"example chart.set_space_around_data(0.2) (you gave {amount!r}).")
+        return self._replace("space_around_data", "axes", _space_around, space=float(amount))
 
     @friendly
     def set_range_x(self: _Same, low=None, high=None) -> _Same:
         """From where to where the x-axis goes. chart.set_range_x(0, 10)
 
         Use None to fix only one end: chart.set_range_x(0, None) starts at 0 and lets the top choose itself.
+        On a round chart (draw_polar) the ends are angles in the chart's own turn: chart.set_range_x(0, 180) shows
+        half a circle (matplotlib set_thetalim).
         """
         return self._range_word("x", low, high)
 
@@ -805,6 +896,15 @@ class AxesWords:
         if not isinstance(through_zero, bool):
             raise SimplydataError(f".use_log_scale_{axis}() needs through_zero=True or through_zero=False, not "
                                   f"{through_zero!r}.")
+        for s in self._steps:  # a heatmap's rows and columns are groups (chains 100: a raw error when drawn)
+            if s.name == "heatmap" and not s.kwargs.get("true_spacing"):
+                raise SimplydataError(
+                    f".use_log_scale_{axis}() needs an axis of numbers, but a heatmap's {axis}-axis holds its "
+                    f"{'columns' if axis == 'x' else 'rows'} as groups, one square each.\n"
+                    f"Leave out .use_log_scale_{axis}(). For the colours on a log scale: "
+                    "chart.use_colour_scale(log_scale=True)")
+            if s.name == "pie":  # a pie has no axis of numbers (chains check 2026-12-05: a raw MemoryError)
+                raise pie_log_error(axis)
         if through_zero:  # 0 and numbers below it can be shown: no check that every value is above 0
             self._remember_for_undo(f"use_log_scale_{axis}")
             self._steps = [s for s in self._steps if s.name not in (f"log_scale_{axis}_check", f"scale_{axis}")]
@@ -817,6 +917,17 @@ class AxesWords:
                     f"{low}.\nChange the range to start above 0, for example "
                     f"chart.range_{axis}(1, {s.kwargs['high']!r})."
                 )
+            if s.name == f"ticks_{axis}":  # put_ticks_y(0, 50, 100): matplotlib stopped with a raw error when drawn
+                low_ticks = [v for v in (s.kwargs.get("values") or [])
+                             if isinstance(v, numbers.Real) and not isinstance(v, bool) and v <= 0]
+                if low_ticks:
+                    kept = [v for v in s.kwargs["values"] if v not in low_ticks]
+                    kept_text = ", ".join(repr(v) for v in kept) or "1, 10, 100"
+                    raise SimplydataError(
+                        f".use_log_scale_{axis}() cannot show 0 or negative numbers, but .put_ticks_{axis}() puts a "
+                        f"tick at {low_ticks[0]!r}.\nPut the ticks above 0, for example "
+                        f"chart.put_ticks_{axis}({kept_text}).use_log_scale_{axis}(), or use "
+                        f"use_log_scale_{axis}(through_zero=True) to show 0 too.")
         # The scale is set before drawing (so seaborn works in log space and later ticks and
         # ranges are not reset by it); the data are checked after drawing.
         self._remember_for_undo(f"use_log_scale_{axis}")
@@ -940,7 +1051,7 @@ class AxesWords:
 
         labels=["Jan", "Apr", "Jul", "Oct"] writes your own words at those places.
         every=5 puts a tick every 5 units; for dates every="month" (or "year", "week",
-        "day", "hour", "3 months" ...). how_many=5 asks for about 5 ticks at round numbers;
+        "day", "hour", "minute", "second", "millisecond", "microsecond", "3 months", "10 seconds" ...). how_many=5 asks for about 5 ticks at round numbers;
         whole_numbers=True keeps them to whole numbers, for counts.
         labels_between=True writes each name in the middle between its tick and the next, such as month
         names centred in their month: chart.put_ticks_x(every="month", labels_between=True).
@@ -949,6 +1060,8 @@ class AxesWords:
         chart.put_ticks_x(0, 3.1416, 6.2832, labels=["0", "π", "2π"], where="top").
         grouped_by="year" writes a second row of names under the axis for the larger groups, with long
         lines between them (months under their years): chart.put_ticks_x(grouped_by="year").
+        On a round chart (draw_polar) the places are angles in the chart's own turn (degrees, or the turn of
+        full_turn=): chart.put_ticks_x(0, 90, 180, 270, labels=["N", "E", "S", "W"]).
         """
         return self._ticks_word("x", values, labels, every, how_many, whole_numbers, labels_between, where,
                                 grouped_by)
@@ -972,6 +1085,14 @@ class AxesWords:
     # -------------------------------------------------------------- tick labels
     def _tick_format_word(self, axis, style, decimals, out_of, starting_with=None, ending_with=None):
         step = f"tick_format_{axis}"
+        if callable(style) and not isinstance(style, str):  # a Python function from number to text (J6)
+            if decimals is not None or out_of != 100 or starting_with is not None or ending_with is not None:
+                raise SimplydataError(f".write_ticks_{axis}_as(a function) writes each tick as the function gives "
+                                      "it, so it takes no with_decimals=, out_of=, starting_with= or ending_with=; "
+                                      "put them in the function.")
+            from .mpl_gaps import tick_function
+
+            return self._replace(step, "axes", tick_function, axis_name=axis, function=style)
         for name, value in (("starting_with", starting_with), ("ending_with", ending_with)):
             if value is not None and not isinstance(value, str):
                 raise SimplydataError(f'{name}= in .{step}() is the text written with every number, such as '
@@ -1054,6 +1175,8 @@ class AxesWords:
         For dates, write how 31 January 2026 should look: "Jan 2026", "31.01.2026",
         "2026-01-31", "31 Jan" or "13:45" (or a code such as "%d %b"); "short dates" writes each date as short
         as it can be, leaving out what the tick before already says (Jan, Feb ... with the year once).
+        A Python function from a number to its text writes each tick your own way (matplotlib FuncFormatter):
+        chart.write_ticks_x_as(lambda hours: f"{hours:g} h").
         """
         return self._tick_format_word("x", style, with_decimals, out_of, starting_with, ending_with)
 
@@ -1068,7 +1191,8 @@ class AxesWords:
         π/2, π, 3π/2. with_decimals=1 sets the number of decimals.
         starting_with="$" and ending_with=" kr" write a sign or unit before or after every number:
         chart.write_ticks_y_as("thousands", with_decimals=2, starting_with="$").
-        Dates work as in write_ticks_x_as.
+        Dates work as in write_ticks_x_as, and so does a Python function from a number to its text:
+        chart.write_ticks_y_as(lambda marks: f"{marks:g} %").
         """
         return self._tick_format_word("y", style, with_decimals, out_of, starting_with, ending_with)
 
@@ -1135,8 +1259,8 @@ class AxesWords:
         """A second y-axis on the right, for a column measured in other units.
 
         chart.draw_lines(x="month", y="temperature")
+        chart = sdata.chart(sdata.get_example("weather"))
         chart.add_second_y("rain", drawn_as="bars", labelled="Rain (mm)")
-        (with sdata.get_example("weather"))
 
         drawn_as= can be "lines", "bars" or "dots". It shares the x-axis with the chart before it.
         formula= writes the same values in other units on the right instead, with no new column:
@@ -1168,8 +1292,8 @@ class AxesWords:
 
         chart.draw_lines(x="month_number", y="temperature")
         chart.add_second_y("rain")
+        chart = sdata.chart(sdata.get_example("weather"))
         chart.add_third_y("wind_speed", labelled="Wind (m/s)")
-        (with sdata.get_example("weather"))
 
         It comes after add_second_y and takes the same options: drawn_as= "lines", "bars" or "dots", labelled=
         names its axis and colour= colours it (normal: a colour the other two do not use).

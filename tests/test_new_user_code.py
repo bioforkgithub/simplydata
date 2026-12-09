@@ -45,7 +45,7 @@ def test_lesson_14_old_subjects_analysis_gets_the_note(marks, capsys):
 
 def test_lesson_14_new_per_child_analysis_has_no_note(marks, capsys):
     per_child = marks.find_average_of("marks", for_each_group_in=["class", "name"])
-    per_child.compare_averages_of("average of marks", for_each_group_in="class")
+    per_child.compare_averages_of("marks", for_each_group_in="class")  # D7: the column keeps its name
     assert "may not be independent" not in capsys.readouterr().out
 
 

@@ -314,7 +314,9 @@ def numbers_from_web(fig) -> pd.DataFrame:
             for x, y in ((shape.x0, shape.y0), (shape.x1, shape.y1)):
                 add(x=_num(x) if x_data else math.nan, y=_num(y) if y_data else math.nan,
                     colour=colour_code_of(shape.line.color))
-    return pd.DataFrame(rows, columns=list(NUMBER_COLUMNS))
+    frame = pd.DataFrame(rows, columns=list(NUMBER_COLUMNS))
+    frame["panel"], frame["layer"] = frame["panel"] - 1, frame["layer"] - 1  # from 0, as get_numbers_drawn()
+    return frame
 
 
 def _visible_title(axis) -> str:
@@ -414,7 +416,13 @@ def text_from_web(fig) -> pd.DataFrame:
         title = fig.layout[key].title.text
         if title:
             rows.append((panel, "legend title", title))
-    return pd.DataFrame(rows, columns=["panel", "part", "text"])
+    frame = pd.DataFrame(rows, columns=["panel", "part", "text"])
+    frame["panel"] = _from_0(frame["panel"])  # from 0, the whole page empty, as get_text_drawn()
+    return frame
+
+
+def _from_0(column):
+    return pd.array([None if not p else int(p) - 1 for p in column], dtype="Int64")
 
 
 def _colour_panel(fig, trace, panels):
@@ -465,8 +473,10 @@ def scales_from_web(fig) -> pd.DataFrame:
                          kind=_meta(trace).get("scale kind", ""), flipped=False,
                          **{"tick words": ", ".join(bar.ticktext or ()) if bar else ""},
                          colours=_meta(trace).get("colours", "")))  # plotly keeps the colours, not their name
-    return pd.DataFrame(rows, columns=["panel", "scale", "name", "low", "high", "kind", "flipped", "tick words",
-                                       "colours"])
+    frame = pd.DataFrame(rows, columns=["panel", "scale", "name", "low", "high", "kind", "flipped", "tick words",
+                                        "colours"])
+    frame["panel"] = _from_0(frame["panel"])  # from 0, as get_scales_drawn()
+    return frame
 
 
 def _uses(fig, name) -> bool:

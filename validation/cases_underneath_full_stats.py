@@ -22,7 +22,7 @@ def _code(*parts: str) -> str:
     return "\n".join(textwrap.dedent(part).strip("\n") for part in parts if part and part.strip())
 SUMMARY = """
     s = sdata.table(data).find_summary_of("y", show=["{measure}"])
-    {{"value": s.get_cell_at(row=1, column="{measure}")}}
+    {{"value": s.get_cell_at(row=0, column="{measure}")}}
 """
 
 
@@ -104,7 +104,7 @@ def _cumulants(Case):
                     option=f'show="{option}"',
                     ours=f"""
                         s = sdata.table(data).find_summary_of("mpg", show=["{measure}"])
-                        {{"value": s.get_cell_at(row=1, column="{measure}")}}
+                        {{"value": s.get_cell_at(row=0, column="{measure}")}}
                     """,
                     parent="from scipy import stats\ny = data[\"mpg\"].to_numpy(float)\n" + parent,
                     parent_label="SciPy stats.kstat" if "kstatvar" not in parent else "SciPy stats.kstatvar",
@@ -127,8 +127,8 @@ def _circular(Case):
              ours="""
                  s = sdata.table(data).find_summary_of("arrival", show=["circular average in degrees",
                                                                         "circular variance in degrees"])
-                 {"average": s.get_cell_at(row=1, column="circular average in degrees"),
-                  "variance": s.get_cell_at(row=1, column="circular variance in degrees")}
+                 {"average": s.get_cell_at(row=0, column="circular average in degrees"),
+                  "variance": s.get_cell_at(row=0, column="circular variance in degrees")}
              """,
              parent="""
                  from scipy import stats
@@ -149,7 +149,7 @@ def _bins(Case):
              "real data", option="in_bins_of=",
              ours="""
                  s = sdata.table(data).find_summary_of("mpg", show=["average"], in_bins_of={"wt": 1})
-                 {"first": s.get_cell_at(row=1, column="average"), "last": s.get_cell_at(row=5, column="average"),
+                 {"first": s.get_cell_at(row=0, column="average"), "last": s.get_cell_at(row=4, column="average"),
                   "bins": s.count_rows()}
              """,
              parent=_code(MTCARS_BINS, """
@@ -165,7 +165,7 @@ def _bins(Case):
              ours="""
                  s = sdata.table(data).find_summary_of("mpg", show=["average", "count"],
                                                        in_bins_of={"wt": 1, "hp": 100})
-                 {"first": s.get_cell_at(row=1, column="average"), "cells": s.count_rows()}
+                 {"first": s.get_cell_at(row=0, column="average"), "cells": s.count_rows()}
              """,
              parent=_code(MTCARS_BINS, """
                  found = stats.binned_statistic_2d(data["wt"], data["hp"], data["mpg"], "mean",
@@ -181,8 +181,8 @@ def _bins(Case):
              "real data", option='show="running count"',
              ours="""
                  s = sdata.table(data).find_summary_of("wt", show=["running count"], in_bins_of={"wt": 1})
-                 {"after 3 bins": s.get_cell_at(row=3, column="running count"),
-                  "after 5 bins": s.get_cell_at(row=5, column="running count")}
+                 {"after 3 bins": s.get_cell_at(row=2, column="running count"),
+                  "after 5 bins": s.get_cell_at(row=4, column="running count")}
              """,
              parent=_code(MTCARS_BINS, """
                  running = stats.cumfreq(data["wt"], numbins=5, defaultreallimits=(1, 6)).cumcount
@@ -196,8 +196,8 @@ def _bins(Case):
              "real data", option='show="share of values"',
              ours="""
                  s = sdata.table(data).find_summary_of("wt", show=["share of values"], in_bins_of={"wt": 1})
-                 {"bin 2": s.get_cell_at(row=2, column="share of values"),
-                  "bin 3": s.get_cell_at(row=3, column="share of values")}
+                 {"bin 2": s.get_cell_at(row=1, column="share of values"),
+                  "bin 3": s.get_cell_at(row=2, column="share of values")}
              """,
              parent=_code(MTCARS_BINS, """
                  share = stats.relfreq(data["wt"], numbins=5, defaultreallimits=(1, 6)).frequency
@@ -227,7 +227,7 @@ def _tests(Case):
              "Wilcoxon rank-sum test", "iris", "real data", option='test_method="wilcoxon rank sum"',
              ours=_code(TWO_SPECIES, """
                  r = t.compare_averages_of("Sepal.Width", for_each_group_in="Species", test_method="wilcoxon rank sum")
-                 {"z": r.get_cell_at(row=1, column="statistic"), "p-value": r.get_cell_at(row=1, column="p-value")}
+                 {"z": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}
              """),
              parent=_code(TWO_SPECIES_DF, """
                  found = stats.ranksums(a, b)
@@ -246,7 +246,7 @@ def _tests(Case):
              ours=_code(TWO_SPECIES, """
                  r = t.compare_averages_of("Sepal.Width", for_each_group_in="Species",
                                            test_method="baumgartner-weiss-schindler")
-                 {"B": r.get_cell_at(row=1, column="statistic"), "p-value": r.get_cell_at(row=1, column="p-value")}
+                 {"B": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}
              """),
              parent=_code(TWO_SPECIES_DF, """
                  import numpy as np
@@ -258,7 +258,7 @@ def _tests(Case):
              "shape (Cramer-von Mises)?", "iris", "real data", option='test_method="cramer-von mises"',
              ours=_code(TWO_SPECIES, """
                  r = t.compare_shapes_of("Sepal.Width", for_each_group_in="Species", test_method="cramer-von mises")
-                 {"T": r.get_cell_at(row=1, column="statistic"), "p-value": r.get_cell_at(row=1, column="p-value")}
+                 {"T": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}
              """),
              parent=_code(TWO_SPECIES_DF, """
                  found = stats.cramervonmises_2samp(a, b)
@@ -268,7 +268,7 @@ def _tests(Case):
              "real data", option='test_method="epps-singleton"',
              ours=_code(TWO_SPECIES, """
                  r = t.compare_shapes_of("Sepal.Width", for_each_group_in="Species", test_method="epps-singleton")
-                 {"W2": r.get_cell_at(row=1, column="statistic"), "p-value": r.get_cell_at(row=1, column="p-value")}
+                 {"W2": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}
              """),
              parent=_code(TWO_SPECIES_DF, """
                  found = stats.epps_singleton_2samp(a, b)
@@ -278,7 +278,7 @@ def _tests(Case):
              "real data", option='test_method="skewness"',
              ours="""
                  r = sdata.table(data).compare_shape_to("y", "normal", test_method="skewness")
-                 {"z": r.get_cell_at(row=1, column="statistic"), "p-value": r.get_cell_at(row=1, column="p-value")}
+                 {"z": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}
              """,
              parent="""
                  from scipy import stats
@@ -289,7 +289,7 @@ def _tests(Case):
              MICHELSON, "real data", option='test_method="kurtosis"',
              ours="""
                  r = sdata.table(data).compare_shape_to("y", "normal", test_method="kurtosis")
-                 {"z": r.get_cell_at(row=1, column="statistic"), "p-value": r.get_cell_at(row=1, column="p-value")}
+                 {"z": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}
              """,
              parent="""
                  from scipy import stats
@@ -300,7 +300,7 @@ def _tests(Case):
              "mtcars", "real data", option='test_method="g"',
              ours="""
                  r = sdata.table(data).compare_counts_to("gear", test_method="g")
-                 {"G": r.get_cell_at(row=1, column="statistic"), "p-value": r.get_cell_at(row=1, column="p-value")}
+                 {"G": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}
              """,
              parent="""
                  from scipy import stats
@@ -317,7 +317,7 @@ def _tests(Case):
              "(O'Brien's test)?", "warpbreaks", "real data", option='test_method="o\'brien"',
              ours="""
                  r = sdata.table(data).compare_spreads_of("breaks", for_each_group_in="tension", test_method="o'brien")
-                 {"F": r.get_cell_at(row=1, column="statistic"), "p-value": r.get_cell_at(row=1, column="p-value")}
+                 {"F": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}
              """,
              parent="""
                  from scipy import stats
@@ -367,7 +367,7 @@ def _tests(Case):
                  t = sdata.table(data.assign(death=(data["died"] == "yes").astype(int)))
                  r = t.compare_rates("death", time="time", for_each_group_in="sex", against="female",
                                      test_method="e-test")
-                 {"z": r.get_cell_at(row=1, column="statistic"), "p-value": r.get_cell_at(row=1, column="p-value")}
+                 {"z": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}
              """,
              parent="""
                  from scipy import stats
@@ -380,8 +380,8 @@ def _tests(Case):
              MICHELSON, "real data", option='test_method="bayesian"',
              ours="""
                  i = sdata.table(data).find_interval_of("y", "average", test_method="bayesian")
-                 {"low": i.get_cell_at(row=1, column="average of y 95 % CI low"),
-                  "high": i.get_cell_at(row=1, column="average of y 95 % CI high")}
+                 {"low": i.get_cell_at(row=0, column="y 95 % CI low"),
+                  "high": i.get_cell_at(row=0, column="y 95 % CI high")}
              """,
              parent="""
                  from scipy import stats
@@ -398,8 +398,8 @@ def _tests(Case):
              ours="""
                  t = sdata.table(data.head(20).assign(gene=range(20)))
                  r = t.combine_studies(names="gene", p_values="p", test_method="fisher")
-                 {"chi-square": r.get_cell_at(row=1, column="statistic"),
-                  "p-value": r.get_cell_at(row=1, column="p-value")}
+                 {"chi-square": r.get_cell_at(row=0, column="statistic"),
+                  "p-value": r.get_cell_at(row=0, column="p-value")}
              """,
              parent="""
                  from scipy import stats
@@ -419,8 +419,8 @@ def _powers_and_distances(Case):
              "real data", option='show="log-likelihood"',
              ours="""
                  p = sdata.table(data).find_best_power_of("mpg", show="log-likelihood")
-                 {"at 0": p.get_cell_at(row=21, column="log-likelihood"),
-                  "at 1": p.get_cell_at(row=31, column="log-likelihood")}
+                 {"at 0": p.get_cell_at(row=20, column="log-likelihood"),
+                  "at 1": p.get_cell_at(row=30, column="log-likelihood")}
              """,
              parent="""
                  from scipy import stats
@@ -435,8 +435,8 @@ def _powers_and_distances(Case):
              "mtcars", "real data", option='show="normal plot correlation"',
              ours="""
                  p = sdata.table(data).find_best_power_of("mpg", show="normal plot correlation")
-                 {"at -1": p.get_cell_at(row=11, column="normal plot correlation"),
-                  "at 0.5": p.get_cell_at(row=26, column="normal plot correlation")}
+                 {"at -1": p.get_cell_at(row=10, column="normal plot correlation"),
+                  "at 0.5": p.get_cell_at(row=25, column="normal plot correlation")}
              """,
              parent="""
                  from scipy import stats
@@ -447,7 +447,7 @@ def _powers_and_distances(Case):
              "mtcars", "real data", option='show="best by normal plot"',
              ours="""
                  p = sdata.table(data).find_best_power_of("mpg", show="best by normal plot")
-                 {"power": p.get_cell_at(row=1, column="power")}
+                 {"power": p.get_cell_at(row=0, column="power")}
              """,
              parent="""
                  from scipy import stats
@@ -457,7 +457,7 @@ def _powers_and_distances(Case):
              "straightest probability plot", MICHELSON, "real data", option='test_method="tukey lambda"',
              ours="""
                  p = sdata.table(data).find_best_power_of("y", test_method="tukey lambda")
-                 {"lambda": p.get_cell_at(row=1, column="lambda")}
+                 {"lambda": p.get_cell_at(row=0, column="lambda")}
              """,
              parent="""
                  from scipy import stats
@@ -468,8 +468,8 @@ def _powers_and_distances(Case):
              ours="""
                  r = sdata.table(data).compare_distributions_for("Sepal.Length", for_each_group_in="Species",
                                                                  show="wasserstein distance")
-                 {"setosa-versicolor": r.get_cell_at(row=1, column="wasserstein distance"),
-                  "versicolor-virginica": r.get_cell_at(row=3, column="wasserstein distance")}
+                 {"setosa-versicolor": r.get_cell_at(row=0, column="wasserstein distance"),
+                  "versicolor-virginica": r.get_cell_at(row=2, column="wasserstein distance")}
              """,
              parent="""
                  from scipy import stats
@@ -490,7 +490,7 @@ def _powers_and_distances(Case):
              ours="""
                  r = sdata.table(data).compare_distributions_for("Sepal.Length", for_each_group_in="Species",
                                                                  show="energy distance")
-                 {"setosa-versicolor": r.get_cell_at(row=1, column="energy distance")}
+                 {"setosa-versicolor": r.get_cell_at(row=0, column="energy distance")}
              """,
              parent="""
                  from scipy import stats
@@ -514,9 +514,9 @@ def _sensitivity_and_censoring(Case):
                  r = sdata.find_sensitivity_of("sin(x1) + 7*sin(x2)**2 + 0.1*x3**4*sin(x1)",
                                                ranges={n: [-math.pi, math.pi] for n in ("x1", "x2", "x3")},
                                                how_many=16384)
-                 {"S1 x1": r.get_cell_at(row=1, column="first-order index"),
-                  "S1 x2": r.get_cell_at(row=2, column="first-order index"),
-                  "ST x3": r.get_cell_at(row=3, column="total index")}
+                 {"S1 x1": r.get_cell_at(row=0, column="first-order index"),
+                  "S1 x2": r.get_cell_at(row=1, column="first-order index"),
+                  "ST x3": r.get_cell_at(row=2, column="total index")}
              """,
              published={"S1 x1": (0.3139, 0.01, "Saltelli et al. (2010), Ishigami a = 7, b = 0.1"),
                         "S1 x2": (0.4424, 0.01, "Saltelli et al. (2010)"),
@@ -539,8 +539,8 @@ def _sensitivity_and_censoring(Case):
                  ranges = {"wt": [data["wt"].min(), data["wt"].max()], "hp": [data["hp"].min(), data["hp"].max()]}
                  r = sdata.find_sensitivity_of("37.22727012 - 3.877830742*wt - 0.03177294704*hp", ranges=ranges,
                                                how_many=8192)
-                 {"S1 wt": r.get_cell_at(row=1, column="first-order index"),
-                  "S1 hp": r.get_cell_at(row=2, column="first-order index")}
+                 {"S1 wt": r.get_cell_at(row=0, column="first-order index"),
+                  "S1 hp": r.get_cell_at(row=1, column="first-order index")}
              """,
              published={"S1 wt": (0.7399, 0.01, "a straight line: b^2 var(x) / the sum over both, var = range^2 / 12"),
                         "S1 hp": (0.2601, 0.01, "the same formula")},

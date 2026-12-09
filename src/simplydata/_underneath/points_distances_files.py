@@ -153,7 +153,7 @@ ENTRIES = [
             # add_clusters(columns=plants, test_method="hierarchical", measure="bray-curtis", show="tree fit")
             r, heights = hierarchy.cophenet(hierarchy.linkage(d, "average"), d)
             first, second = np.triu_indices(30, k=1)
-            pd.DataFrame({"first row": first + 1, "second row": second + 1, "distance": d,
+            pd.DataFrame({"first row": first, "second row": second, "distance": d,
                           "height in the tree": heights})
         """},
         compare="table", tolerance=1e-12,
@@ -313,7 +313,7 @@ ENTRIES = [
             df = pd.read_csv("marks.csv")
             # add_column_with_part_of_text("last_a", from_column="name", position_of="a", from_the_end=True)
             found = df["name"].str.rfind("a")
-            df.assign(last_a=(found + 1).where(found >= 0))
+            df.assign(last_a=found.where(found >= 0))
         """},
         compare="table",
         also="simplydata also counts characters on both engines (Polars counts bytes) and says how many texts had "

@@ -160,7 +160,10 @@ def _add_to_legend(ctx, entry, colour, drawn_as):
     place = dict(loc=getattr(old, "_loc", "best"))
     anchor = old.get_bbox_to_anchor()
     if anchor is not None and anchor is not holder.bbox:
-        place["bbox_to_anchor"] = anchor
+        # the old anchor is a box in screen units; handed over as it is, matplotlib transforms it a second time and
+        # the legend lands thousands of inches away (a chart too big to save: chain sweep 2026-11-30, cause 9).
+        # Hand over the same place in the axes' own units instead, as bbox_to_anchor=(1.01, 1) was given.
+        place["bbox_to_anchor"] = tuple(anchor.transformed(holder.transAxes.inverted()).bounds)
     old.remove()
     holder.legend(handles + [mark], labels + [entry], title=title, **place)
 
@@ -266,6 +269,10 @@ def _label_legend(ctx, text):
             leg.set_title(text or None)
             found = True
     if not found and not ctx.fig.legends and not ctx.store.get("legend_hidden"):
+        if ctx.store.get("colour_bar") is not None:  # real-chains replay (2026-11-30): colours of numbers
+            raise SimplydataError(
+                ".label_legend() names a legend of groups, but the colours of this chart are numbers, shown on a "
+                f'colour bar.\nName the colour bar instead: chart.label_colour_bar("{text}")')
         raise SimplydataError(
             ".label_legend() names the legend, but this chart has no legend.\n"
             'A legend appears when colour= makes groups, for example chart.draw_dots(x="hours", y="marks", colour="class").'
@@ -357,6 +364,13 @@ class LookWords:
         lists, such as "petroff10", "petroff8", "petroff6" or "okabe_ito", with no names: their colours in order
         (how_many=6 takes the first 6): chart.use_colours(how_many=10, from_colour_list="petroff10").
         """
+        if len(names) == 1 and isinstance(names[0], dict):  # seaborn's palette={group: colour} reflex (chains 100)
+            groups = ", ".join('"' + str(k) + '"' for k in names[0])
+            colours = ", ".join('"' + str(v) + '"' for v in names[0].values())
+            raise SimplydataError(
+                ".use_colours() takes the colours in the order the groups are drawn, not a dict of group: colour.\n"
+                "Put the groups in that order, then give the colours in the same order:\n"
+                f"  chart.order_legend({groups}).use_colours({colours})")
         if len(names) == 1 and is_listlike(names[0]):
             names = tuple(names[0])
         sequence = _matplotlib_colour_list(from_colour_list)
@@ -390,8 +404,8 @@ class LookWords:
 
     use_colors = use_colours  # American spelling, same word
 
-    @friendly
-    def use_colour_scale(self: _Same, *names, middle=None, log=False, steps=None, between=None,
+    @friendly(renamed={"log": "log_scale"})  # reflex names #18 (Manish 2026-12-02): log_scale= as the other chart words
+    def use_colour_scale(self: _Same, *names, middle=None, log_scale=False, steps=None, between=None,
                          from_colour_list=None, colour_for_empty_cells=None, colour_below=None, colour_above=None,
                          stretch=None, log_from=None) -> _Same:
         """The colours for numbers on a heatmap, contour map, surface or dots coloured by a number column.
@@ -403,7 +417,7 @@ class LookWords:
         "rocket"), and two or more colours make your own: chart.use_colour_scale("white", "navy").
         middle=0 puts the middle colour of a two-sided scale at 0 (or middle=1 for ratios);
         the scale goes equally far on both sides, so a step of 1 is the same change of colour.
-        log=True spreads the colours on a log scale (1, 10, 100 ... evenly), for counts
+        log_scale=True spreads the colours on a log scale (1, 10, 100 ... evenly), for counts
         that span many sizes. steps=5 cuts the scale into 5 colours, or steps=[0, 5, 10, 20]
         sets where each colour starts. between=[0, 30] fixes the ends of the scale, so
         several charts can share it; values beyond them get the end colour (the colour bar
@@ -413,7 +427,10 @@ class LookWords:
         colour_above="black" colour the values below and above the ends of between= (the colour bar shows them as
         arrows): chart.use_colour_scale("viridis", between=[0, 30], colour_below="white", colour_above="black").
         stretch="square root" gives more colours to the small numbers (or a number, the power: stretch=0.5 is the
-        square root, matplotlib's PowerNorm). log="both signs" is a log scale for numbers on both sides of 0
+        square root, matplotlib's PowerNorm). stretch="asinh" is like a log scale that also shows 0 and numbers below
+        it, as use_scale_x("asinh") (matplotlib's AsinhNorm); a formula of one letter stretches the colours your own
+        way: stretch=sdata.formula("x**3") (matplotlib's FuncNorm; the way back comes from SymPy solve, so the formula
+        must go one way only over the numbers). log_scale="both signs" is a log scale for numbers on both sides of 0
         (matplotlib's SymLogNorm): straight between -log_from and log_from, log beyond; log_from=1 sets where the
         log part starts (without it, from the smallest size in the numbers, rounded down to a power of 10, but at
         most 6 powers of 10 below the biggest size).
@@ -427,7 +444,7 @@ class LookWords:
                                       'from_colour_list="xkcd").')
             names = tuple(colours_from_list(names, from_colour_list, "use_colour_scale"))
         cmap, shown = resolve_map(names)
-        middle, log, steps, between = check_options(middle, log, steps, between, log_from=log_from)
+        middle, log, steps, between = check_options(middle, log_scale, steps, between, log_from=log_from)
         power = check_stretch(stretch, log, middle, steps)
         extremes = check_extremes(colour_for_empty_cells, colour_below, colour_above)
         self._set(colour_scale=dict(map=cmap, name=shown, middle=middle, log=log, steps=steps, between=between,

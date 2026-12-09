@@ -123,7 +123,7 @@ ENTRIES = [
         tolerance=1e-12,
         choices=("each test_method= is SciPy linalg's own call with its own defaults (lu gives grid = P L U, cholesky "
                  "the upper triangle, schur the real form); qr is the short (economic) form, as R qr(); ldl's row "
-                 "order counts from 1.",),
+                 "order counts from 0, as SciPy's.",),
         also="simplydata also refuses a grid that does not fit the method (cholesky and ldl need a symmetric grid).",
     ),
     Entry(

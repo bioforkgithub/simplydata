@@ -339,12 +339,12 @@ def _cases(Case):
                  r = sdata.table(data).compare_profiles_of(species, for_each_group_in="Management",
                                                            show="contributions").as_pandas()
                  {"first average contribution": r["average contribution"][0], "first ratio": r["ratio"][0],
-                  "first cumulative share": r["cumulative share"][0]}
+                  "first cumulative share": r["cumulative share"][0], "first p": r["p-value"][0]}
              """,
              r=LOAD["dune"] + """
-                 s <- summary(vegan::simper(x, e$dune.env$Management, permutations = 0))[[1]]
+                 set.seed(1); s <- summary(vegan::simper(x, e$dune.env$Management, permutations = 999))[[1]]
                  list(`first average contribution` = s$average[1], `first ratio` = s$ratio[1],
-                      `first cumulative share` = s$cumsum[1])
+                      `first cumulative share` = s$cumsum[1], `first p` = s$p[1])
              """, r_packages=("vegan",), r_tolerance=1e-9),
         Case("table.compare_profiles_of", 'measure="aitchison": mite by microtopography (PERMANOVA)',
              "mite (vegan)", "real data",
@@ -357,15 +357,15 @@ def _cases(Case):
                  a <- vegan::adonis2(vegan::vegdist(r, "aitchison") ~ factor(e$mite.env$Topo), permutations = 999)
                  list(`pseudo-F` = a$F[1], `R squared` = a$R2[1], p = a[1, 5])
              """, r_packages=("vegan", "zCompositions"), r_tolerance=1e-9),
-        Case("table.find_distances_between_rows", 'measure="aitchison": mite, cores 1, 2 and 70',
+        Case("table.find_distances_between_rows", 'measure="aitchison": mite, cores 0, 1 and 69 (from 0)',
              "mite (vegan)", "real data",
              ours=mite + """
                  r = sdata.table(data).find_distances_between_rows(columns=species, measure="aitchison").as_pandas()
-                 {"1 to 2": r["2"][0], "1 to 70": r["70"][0]}
+                 {"0 to 1": r["1"][0], "0 to 69": r["69"][0]}
              """,
              r=LOAD["mite"] + GBM + """
                  d <- as.matrix(vegan::vegdist(r, "aitchison"))
-                 list(`1 to 2` = d[1, 2], `1 to 70` = d[1, 70])
+                 list(`0 to 1` = d[1, 2], `0 to 69` = d[1, 70])  # simplydata names rows from 0, R counts from 1
              """, r_packages=("vegan", "zCompositions"), r_tolerance=1e-9),
         # ---------------------------------------------------------------- clusters
         Case("table.add_clusters", 'how_many="automatic": dune, Bray-Curtis, average linkage', "dune (vegan)",
@@ -416,7 +416,7 @@ def _cases(Case):
                  {"LD1 share of trace": found["trace"][0], "LD2 share of trace": found["trace"][1],
                   "LD3 share of trace": found["trace"][2],
                   "leave-one-out % correct": 100 * float(np.mean(found["loo"] == data["kind"].to_numpy())),
-                  "LD1 row 1 size": abs(table.get_cell_at(row=1, column="LD1"))}
+                  "LD1 row 1 size": abs(table.get_cell_at(row=0, column="LD1"))}
              """,
              r="""
                  d <- MASS::crabs; g <- paste(d$sp, d$sex); x <- as.matrix(d[, c("FL", "RW", "CL", "CW", "BD")])
@@ -448,9 +448,9 @@ def _cases(Case):
              "varespec and varechem (vegan)", "published", option='show="numbers"',
              ours=vare + """
                  numbers = sdata.table(data).add_correspondence_axes(columns=species, show="numbers")
-                 {"CA1 eigenvalue": numbers.get_cell_at(row=1, column="CA1 eigenvalue"),
-                  "CA2 eigenvalue": numbers.get_cell_at(row=1, column="CA2 eigenvalue"),
-                  "total inertia": numbers.get_cell_at(row=1, column="total inertia")}
+                 {"CA1 eigenvalue": numbers.get_cell_at(row=0, column="CA1 eigenvalue"),
+                  "CA2 eigenvalue": numbers.get_cell_at(row=0, column="CA2 eigenvalue"),
+                  "total inertia": numbers.get_cell_at(row=0, column="total inertia")}
              """,
              published={"CA1 eigenvalue": (0.5249, 0.00005, oksanen), "CA2 eigenvalue": (0.3568, 0.00005, oksanen),
                         "total inertia": (2.083, 0.0005, oksanen)},

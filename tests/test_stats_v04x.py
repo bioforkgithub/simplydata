@@ -47,6 +47,11 @@ def school():
     return example_frame("school")
 
 
+def letters(result):
+    """fit_formula's result, one row per letter (reflex names #10): {letter: row}."""
+    return {r["term"]: r for r in result.as_pandas().to_dict("records")}
+
+
 def row(result):
     frame = result._frame.to_pandas()
     assert len(frame) == 1
@@ -412,7 +417,7 @@ def test_percentile_of_matches_r(marks, engine, capsys):
     t = make(marks, engine)
     got = rows(t.find_percentile_of("marks", 90, for_each_group_in="class"))
     # R: tapply(m$marks, m$class, quantile, 0.9)
-    assert got["percentile 90 of marks"].tolist() == pytest.approx([86.3, 78.2, 73.2])
+    assert got["marks"].tolist() == pytest.approx([86.3, 78.2, 73.2])  # D7: the column keeps its name
     assert "The 90th percentile of \"marks\" for each \"class\"" in capsys.readouterr().out
     one = t.find_percentile_of("marks", 50)
     assert one == pytest.approx(float(np.median(marks["marks"])))
@@ -440,8 +445,10 @@ def test_most_common_of(school, engine, capsys):
     assert ties.find_most_common_of("tree") == "ash"
     out = capsys.readouterr().out
     assert '"ash", "oak"' in out and "1 empty cell" in out
+    # a list now gives one row per column (owner, 2026-12-02, rank 15); a value that is not a name still stops
+    assert t.find_most_common_of(["marks"]).get_column_names()[:2] == ["column", "most common"]
     with pytest.raises(SimplydataError, match="one column name"):
-        t.find_most_common_of(["marks"])
+        t.find_most_common_of(3)
 
 
 # ================================================================ special functions in formulas
@@ -512,11 +519,12 @@ def test_fit_formula_with_special_functions(engine, capsys):
     noise = np.sin(np.arange(40) * 1.7) * 0.01
     data = pd.DataFrame({"x": x, "y": 2 * special.jv(1, 1.3 * x) + noise})
     t = make(data, engine)
-    got = row(t.fit_formula("y = a * besselJ(beta * x, 1)", start={"a": 1.5, "beta": 1.2}))
-    assert got["a"] == pytest.approx(2.0, abs=0.02) and got["beta"] == pytest.approx(1.3, abs=0.005)
+    got = letters(t.fit_formula("y = a * besselJ(beta * x, 1)", start={"a": 1.5, "beta": 1.2}))
+    assert got["a"]["estimate"] == pytest.approx(2.0, abs=0.02)
+    assert got["beta"]["estimate"] == pytest.approx(1.3, abs=0.005)
     assert "Values found: a, beta" in capsys.readouterr().out
     wave = make(pd.DataFrame({"x": x, "y": 3 * np.sin(x / math.pi) + noise}), engine)
-    got = row(wave.fit_formula("y = gamma * sin(x / pi)", start={"gamma": 2}))
-    assert got["gamma"] == pytest.approx(3.0, abs=0.01)
+    got = letters(wave.fit_formula("y = gamma * sin(x / pi)", start={"gamma": 2}))
+    assert got["gamma"]["estimate"] == pytest.approx(3.0, abs=0.01)
     with pytest.raises(SimplydataError, match="not allowed in a formula to fit"):
         wave.fit_formula("y = a * besel(x, 1)")

@@ -122,12 +122,13 @@ def test_check_model_for_yes_or_no_matches_plot_glm(school, tmp_path):
 # ---------------------------------------------------------------- show_rows_that_pull (influence)
 def test_rows_that_pull_match_cooks_distance(school, capsys):
     # R: m <- lm(marks ~ hours + breakfast); sort(cooks.distance(m), decreasing = TRUE)[1:3]: rows 48, 15, 69
+    #    (R counts from 1, so rows 47, 14, 68 counting from 0)
     #    rstudent(m)[1:3] = -0.98479607936417 -0.130631603159207 0.804060640550196
     found = school.show_rows_that_pull_model("marks", using=["hours", "breakfast"])
     assert found.get_column_names() == ["row", "Cook's distance", "leverage", "studentised residual"]
     out = capsys.readouterr().out
     first = [line for line in out.splitlines() if line.startswith("  row ")][:3]
-    assert [line.split(":")[0].strip() for line in first] == ["row 48", "row 15", "row 69"]
+    assert [line.split(":")[0].strip() for line in first] == ["row 47", "row 14", "row 68"]
     assert "Cook's distance 0.0459" in first[0]
     assert "above 4 / 180" in out and "rstudent()" in out
     model, _ = school._one_model("show_rows_that_pull", "marks", ["hours", "breakfast"], "numbers")
@@ -140,10 +141,11 @@ def test_rows_that_pull_match_cooks_distance(school, capsys):
 def test_rows_that_pull_for_counts(school, capsys):
     # R: p <- glm(days_absent ~ hours + sleep, family = poisson); sort(cooks.distance(p), TRUE)[1:2]:
     #    row 113 0.119513356660033, row 53 0.108200456643233; rstandard(p, type = "pearson")["113"] 1.83736782001097
+    #    (R counts from 1, so rows 112 and 52 counting from 0)
     school.show_rows_that_pull_model("days_absent", using=["hours", "sleep"], outcome="counts")
     rows = [line for line in capsys.readouterr().out.splitlines() if line.startswith("  row ")]
-    assert rows[0].startswith("  row 113:") and "Cook's distance 0.120" in rows[0]
-    assert "standardised residual 1.84" in rows[0] and rows[1].startswith("  row 53:")
+    assert rows[0].startswith("  row 112:") and "Cook's distance 0.120" in rows[0]
+    assert "standardised residual 1.84" in rows[0] and rows[1].startswith("  row 52:")
 
 
 # ---------------------------------------------------------------- compare_models (R anova(m0, m1))

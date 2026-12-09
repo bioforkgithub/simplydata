@@ -16,8 +16,8 @@ Rules shared by every word (the same as tables):
 * an "empty" value is NaN (missing). Summaries skip empty values and say how many.
 * a calculation with no answer (dividing by 0, the square root of a negative number,
   the log of 0) gives an empty value and a short note, never a crash or "inf".
-* positions count from 1, like people do and like charts do (chart.draw_lines([3, 5, 2])
-  puts the first number at x = 1). Python's [ ] (which counts from 0) is not used.
+* positions count from 0, as in Python: numbers[0] and numbers.get_number_at(0) are the first number,
+  -1 the last, and chart.draw_lines([3, 5, 2]) puts the first number at x = 0 (as matplotlib plot(y)).
 """
 
 from __future__ import annotations
@@ -30,12 +30,19 @@ if TYPE_CHECKING:
     from ..chart import Chart
     from ..table import Table
 
+import decimal
+import io
 import numbers as _nb
 import sys
+from collections.abc import ItemsView, Iterator, KeysView, ValuesView
+from pathlib import Path
 
 import numpy as np
 
 from .._errors import MissingWordError, SimplydataError, friendly, old_word, other_name_error, suggest
+from .._errors import PickingError, SimplydataAttributeError, SimplydataTypeError, SimplydataValueError
+from .._errors import SimplydataIndexError
+from .._errors import _endless, plain_decimal
 
 HISTORY_LIMIT = 30  # how many steps undo() can take back
 
@@ -122,6 +129,7 @@ def _is_pandas(obj) -> bool:
 
 
 def _bad_item(item, step: str, example: str) -> SimplydataError:
+    # Python merge: text that is not a number is a ValueError, as float("a"); another kind a TypeError
     if isinstance(item, (str, bytes, np.str_)):
         text = item.decode() if isinstance(item, bytes) else str(item)
         hint = ""
@@ -130,12 +138,35 @@ def _bad_item(item, step: str, example: str) -> SimplydataError:
             hint = f" Write numbers without quotes: {text.strip()} not \"{text}\"."
         except ValueError:
             pass
-        return SimplydataError(f'{step} needs numbers, but "{text}" is text.{hint}\nFor example:  {example}')
+        return SimplydataValueError(f'{step} needs numbers, but "{text}" is text.{hint}\nFor example:  {example}')
     if isinstance(item, (bool, np.bool_)):
-        return SimplydataError(
+        return SimplydataTypeError(
             f"{step} needs numbers, not True/False. Write 1 for True and 0 for False.\nFor example:  {example}"
         )
-    return SimplydataError(f"{step} needs numbers, but it was given a {type(item).__name__}.\nFor example:  {example}")
+    return SimplydataTypeError(f"{step} needs numbers, but it was given a {type(item).__name__}.\nFor example:  {example}")
+
+
+def _too_big(values, step: str) -> SimplydataError:
+    """A whole number beyond NumPy's whole numbers (int64): a plain message, never a raw OverflowError."""
+    big = next((v for v in (values if isinstance(values, (list, tuple)) else [values])
+                if isinstance(v, int) and not -2**63 <= v < 2**63), None)
+    shown = f" ({big:.3g})" if big is not None else ""
+    return SimplydataValueError(
+        f"{step} holds whole numbers from about -9.2e18 to 9.2e18 (NumPy's int64); one is beyond that{shown}. "
+        f"Write it as a decimal number, such as {float(big) if big is not None else 1e30!r}, to keep it as a decimal "
+        "(about 16 digits are kept).")
+
+
+def _beyond_int64(values, depth: int = 0):
+    """A Python whole number in a list (or a list of rows) that NumPy's whole numbers (int64) cannot hold, or None."""
+    if isinstance(values, (list, tuple)) and depth < 3:
+        for value in values:
+            found = _beyond_int64(value, depth + 1)
+            if found is not None:
+                return found
+    elif isinstance(values, int) and not isinstance(values, bool) and not -2**63 <= values < 2**63:
+        return values
+    return None
 
 
 def to_array(values, step: str, example: str) -> np.ndarray:
@@ -145,22 +176,33 @@ def to_array(values, step: str, example: str) -> np.ndarray:
     """
     if isinstance(values, BaseNumbers):
         return values._values.copy()
-    if isinstance(values, range):
-        values = list(values)
+    if isinstance(values, (range, set, frozenset, KeysView, ValuesView, ItemsView)) or (
+            isinstance(values, Iterator) and not isinstance(values, io.IOBase)):
+        if _endless(values):
+            raise SimplydataValueError(f"{step} was given {type(values).__name__}(), which goes on for ever. Take as "
+                                       "many as you need first, for example list(itertools.islice(values, 10)).")
+        values = list(values)  # Python merge: any collection of numbers, as list() takes it
     if _is_polars(values) or _is_pandas(values):
         if hasattr(values, "collect"):  # Polars LazyFrame
             values = values.collect()
         values = values.to_numpy()
-    if isinstance(values, (str, bytes)) or is_number(values) or isinstance(values, (bool, np.bool_, dict, set)):
-        raise SimplydataError(f"{step} needs a list of numbers in square brackets.\nFor example:  {example}")
+    if isinstance(values, (str, bytes)) or is_number(values) or isinstance(values, (bool, np.bool_, dict)):
+        raise SimplydataTypeError(f"{step} needs a list of numbers in square brackets.\nFor example:  {example}")
+    big = _beyond_int64(values)
+    if big is not None:  # NumPy would make 2**63 an unsigned number and wrap it round when made whole: stop first
+        raise _too_big([big], step)
     try:
         arr = np.asarray(values)
+    except OverflowError:
+        raise _too_big(values, step) from None
     except (ValueError, TypeError):
-        raise SimplydataError(
+        raise SimplydataValueError(
             f"{step} needs rows of the same length (every row needs the same number of numbers).\n"
             f"For example:  {example}"
         ) from None
     kind = arr.dtype.kind
+    if kind == "u" and arr.size and int(arr.max()) >= 2**63:  # NumPy unsigned whole numbers beyond int64
+        raise _too_big([int(arr.max())], step)
     if kind in "iu":
         return arr.astype(np.int64)
     if kind == "f":
@@ -179,12 +221,14 @@ def to_array(values, step: str, example: str) -> np.ndarray:
         for item in arr.ravel():
             if isinstance(item, (str, bytes, bool, np.bool_, np.str_)):
                 raise _bad_item(item, step, example)
+            if isinstance(item, decimal.Decimal):  # Python merge: a Decimal is a number; a whole one keeps its digits
+                item = plain_decimal(item)
             if is_number(item):
                 whole = whole and isinstance(item, _nb.Integral)
                 flat.append(item)
                 continue
             if isinstance(item, (list, tuple, np.ndarray)):
-                raise SimplydataError(
+                raise SimplydataValueError(
                     f"{step} needs rows of the same length (every row needs the same number of numbers).\n"
                     f"For example:  {example}"
                 )
@@ -199,7 +243,10 @@ def to_array(values, step: str, example: str) -> np.ndarray:
             whole = False
             flat.append(np.nan)
         dtype = np.int64 if whole and flat else np.float64
-        return np.array(flat, dtype=dtype).reshape(arr.shape)
+        try:
+            return np.array(flat, dtype=dtype).reshape(arr.shape)
+        except OverflowError:
+            raise _too_big(flat, step) from None
     raise SimplydataError(f"{step} needs numbers.\nFor example:  {example}")
 
 
@@ -218,12 +265,10 @@ def calculate(op: str, a, b):
     a = np.asarray(a)
     b = np.asarray(b)
     with np.errstate(all="ignore"):
-        if op == "add":
-            return a + b, 0, ""
-        if op == "subtract":
-            return a - b, 0, ""
-        if op == "times":
-            return a * b, 0, ""
+        if op in ("add", "subtract", "times"):
+            return _whole_or_decimal(op, a, b), 0, ""
+        if op in COMPARISONS:
+            return _compare_values(op, a, b), 0, ""
         if op == "divide_by":
             result = np.true_divide(a, b)
             zero = np.broadcast_to(b == 0, result.shape)
@@ -232,7 +277,60 @@ def calculate(op: str, a, b):
             return result, n, "dividing by 0 has no answer"
         if op == "power":
             return _power(a, b)
+        if op in ("remainder", "whole_divide"):  # numbers % 2 and numbers // 2 (missing-pieces D5, 2026-11-30)
+            func = np.remainder if op == "remainder" else np.floor_divide
+            result = func(a, b)
+            zero = np.broadcast_to(b == 0, np.shape(result))
+            if not zero.any():
+                return result, 0, ""
+            n = int((zero & _filled(a, b, np.shape(result))).sum())
+            return np.where(zero, np.nan, result), n, "dividing by 0 has no answer"
     raise ValueError(op)  # pragma: no cover
+
+
+WHOLE_LIMIT = "9,223,372,036,854,775,807"  # the biggest NumPy int64
+
+
+def _whole_or_decimal(op, a, b):
+    """a + b, a - b or a * b. Whole numbers that would go past what NumPy whole numbers hold (int64) do not wrap round
+    to wrong ones (9223372036854775807 + 1 is not -9223372036854775808): the answer becomes decimal numbers, with a
+    note, as raise_to_power does."""
+    func = {"add": np.add, "subtract": np.subtract, "times": np.multiply}[op]
+    result = func(a, b)
+    if not (a.dtype.kind in "iu" and b.dtype.kind in "iu" and result.dtype.kind in "iu"):
+        return result
+    a_b, b_b = np.broadcast_to(a, result.shape), np.broadcast_to(b, result.shape)
+    if op == "add":
+        wrapped = ((b_b > 0) & (result < a_b)) | ((b_b < 0) & (result > a_b))
+    elif op == "subtract":
+        wrapped = ((b_b < 0) & (result < a_b)) | ((b_b > 0) & (result > a_b))
+    else:
+        safe_a = np.where(a_b == 0, 1, a_b)
+        wrapped = (a_b != 0) & ((result // safe_a != b_b) | (result % safe_a != 0))
+        smallest = np.iinfo(result.dtype).min
+        wrapped |= ((a_b == -1) & (b_b == smallest)) | ((b_b == -1) & (a_b == smallest))
+    if not wrapped.any():
+        return result
+    print(f"Note: {amount(int(np.count_nonzero(wrapped)))} would be too big for whole numbers (NumPy int64 holds up "
+          f"to {WHOLE_LIMIT}), so the answer is in decimal numbers instead of wrapping round to wrong ones "
+          "(decimal numbers this big keep about 16 digits).")
+    return func(a.astype(float), b.astype(float))
+
+
+# The comparison symbols: ==, !=, <, >, <= and >= give yes or no values, one for each number, as NumPy does and as
+# turn_into_yes_or_no(is_equal_to=...) does. Empty numbers are no (as in turn_into_yes_or_no).
+COMPARISONS = {"is_equal_to": ("==", np.equal), "is_not_equal_to": ("!=", np.not_equal),
+               "is_below": ("<", np.less), "is_above": (">", np.greater), "is_at_most": ("<=", np.less_equal),
+               "is_at_least": (">=", np.greater_equal)}
+
+
+def _compare_values(op, a, b):
+    result = COMPARISONS[op][1](a, b)
+    if op == "is_not_equal_to":
+        shape = np.shape(result)
+        filled = ~np.isnan(np.broadcast_to(a.astype(float), shape)) & ~np.isnan(np.broadcast_to(b.astype(float), shape))
+        result = result & filled
+    return np.asarray(result, dtype=bool)
 
 
 def _power(a, b):
@@ -255,9 +353,21 @@ def _power(a, b):
     return result, n, " and ".join(whys)
 
 
-SYMBOLS = {"add": "+", "subtract": "-", "times": "*", "divide_by": "/", "power": "**"}
+SYMBOLS = {"add": "+", "subtract": "-", "times": "*", "divide_by": "/", "power": "**", "remainder": "%",
+           "whole_divide": "//"}
 UFUNCS = {np.add: "add", np.subtract: "subtract", np.multiply: "times", np.true_divide: "divide_by",
-          np.power: "power"}
+          np.power: "power", np.remainder: "remainder", np.floor_divide: "whole_divide"}
+
+
+class Shape(tuple):
+    """grid.shape and block.shape: the size as NumPy gives it, a tuple such as (3, 4) (Python merge, 2026-12-01).
+    It can still be called, so grid.shape() from older code gives the same tuple."""
+
+    def __call__(self, *args, **kwargs):
+        if args or kwargs:
+            raise SimplydataTypeError("shape is the size, such as (3, 4); it takes nothing in its brackets: write "
+                                      "grid.shape, or grid.shape() as older code did.")
+        return self
 
 
 class BaseNumbers:
@@ -267,6 +377,8 @@ class BaseNumbers:
     _noun = "numbers"
     # Old names that still work for one release (with a note the first time): old -> new.
     _OLD_WORDS = {"count_empty": "count_empty_numbers", "done": "as_numpy",
+                  # reflex names #23 (Manish 2026-12-02): the pair turn_into_log_odds / turn_into_chances
+                  "take_log_odds": "turn_into_log_odds",
                   "number_at": "get_number_at", "power": "raise_to_power", "square_root": "take_square_root",
                   "absolute_value": "take_absolute_value", "log": "take_log", "exp": "take_exp",
                   "replace_numbers": "replace_each_number_that", "average": "find_average",
@@ -278,12 +390,43 @@ class BaseNumbers:
     _OTHER_KIND = "numbers"  # the list of other tools' names in _other_names.py (blocks have their own too)
     _POINTERS: dict = {}  # names that cannot work here -> the whole explanation
 
+    def _ipython_display_(self):
+        """In Jupyter and IPython: the usual view, except right after a show_ word showed it (_shown_once.py)."""
+        from .._shown_once import display_unless_just_shown
+
+        display_unless_just_shown(self)
+
     def __init__(self, values):
         object.__setattr__(self, "_values", values)
         object.__setattr__(self, "_original", values)
         object.__setattr__(self, "_history", [])  # list of (what was done, values before, time step before)
 
     # ------------------------------------------------------------------ helpers for words
+    def _crash_stop(self, word: str, error) -> str | None:
+        """The friendly stop for a word that broke with a Python error on empty numbers or on yes/no values (chain
+        sweep 2026-11-30, causes 6 and 7), or None. Only used when the word itself failed (_errors.friendly)."""
+        values = self.__dict__.get("_values")
+        if values is None:
+            return None
+        values = np.asarray(values)
+        if values.dtype == bool and isinstance(error, TypeError):
+            return (f"The numbers are yes/no values (True and False), and .{word}() needs numbers; NumPy stops on "
+                    f"yes/no values here too.\nThe share of yes: {self._name}.find_average() (yes counts as 1 and no "
+                    f"as 0, as in NumPy mean); the original numbers: {self._name}.undo().")
+        if values.size:
+            return None
+        shape = np.asarray(values).shape
+        if len(shape) == 2:
+            what = (f"The grid is empty ({shape[0]} row{'s' * (shape[0] != 1)} and {shape[1]} column"
+                    f"{'s' * (shape[1] != 1)})")
+        else:
+            what = "There are no numbers"
+        history = self.__dict__.get("_history") or []
+        name = getattr(self, "_name", "numbers")
+        after = f": the numbers are empty after the step \"{history[-1][0]}\"" if history else ""
+        return (f"{what}{after}, so .{word}() has nothing to work on.\n"
+                f"{name}.undo() takes the last step back; {name}.show_steps() lists the steps.")
+
     def _change(self, what: str, values):
         """Replace the numbers with changed ones and remember the old ones (and their time step) for undo()."""
         self._history.append((what, self._values, getattr(self, "_time_step", None)))
@@ -323,7 +466,7 @@ class BaseNumbers:
                     )
                 except ValueError:
                     pass
-            raise SimplydataError(f".{step}() needs a number, or a list of numbers." + self._example(f"{step}(5)"))
+            raise SimplydataTypeError(f".{step}() needs a number, or a list of numbers." + self._example(f"{step}(5)"))
         values = to_array(other, f".{step}()", example)
         mine = self._values.shape
         if values.ndim == 0:
@@ -333,7 +476,7 @@ class BaseNumbers:
                 return values
             if values.ndim == 2 and values.shape[1] == mine[0]:
                 return values  # numbers + grid: added to each row of the grid
-            raise SimplydataError(
+            raise SimplydataValueError(
                 f".{step}() needs one number, or {amount(mine[0])} (one for each of yours), "
                 f"but it was given {_describe(values)}." + self._example(f"{step}(5)")
             )
@@ -374,6 +517,27 @@ class BaseNumbers:
     # ------------------------------------------------------------------ history words
     @friendly
     def undo(self: _Same) -> _Same:
+        """Take the last step back; redo() puts it back again. numbers.undo()
+
+        Undo takes back what the last line of code changed (see show_steps()); redo() is its opposite, as in
+        every editor: numbers.redo(). A new step after undo() starts afresh, so then there is nothing to redo.
+        """
+        from .._redo import undo_with_redo
+
+        return undo_with_redo(self, ('_values', '_time_step'), lambda: BaseNumbers._undo_now(self))
+
+    @friendly
+    def redo(self: _Same) -> _Same:
+        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). numbers.redo()
+
+        As in every editor: numbers.undo() then numbers.redo() gives the state before undo() again. After
+        undo() a new step starts afresh: then redo() says there is nothing to redo.
+        """
+        from .._redo import redo
+
+        return redo(self, ('_values', '_time_step'), "set of numbers")
+
+    def _undo_now(self):  # the undo itself; undo() above remembers what redo() needs
         """Take the last step back. numbers.undo()"""
         if not self._history:
             print(f"Nothing to undo: these {self._noun} have no steps yet.")
@@ -404,10 +568,42 @@ class BaseNumbers:
             object.__setattr__(self, "_time_step", first_step)
         return self
 
+    @friendly
+    def make_copy(self: _Same) -> _Same:
+        """Give back an independent copy of the numbers. backup = numbers.make_copy()
+
+        Steps on one never change the other: after backup = numbers.make_copy(), numbers.add(5) leaves backup as it
+        was. The copy keeps the steps so far (backup.show_steps(), backup.undo()). A plain backup = numbers gives the
+        same numbers a second name, not a copy (NumPy a.copy(), copy.deepcopy(a)). The same word on grids and blocks
+        (grid.make_copy(), block.make_copy()), and on tables and charts.
+        """
+        return self.__copy__()
+
+    def __copy__(self):
+        """copy.copy(numbers) and copy.deepcopy(numbers) give the same independent copy as numbers.make_copy()."""
+        import copy
+
+        new = object.__new__(type(self))
+        for key, value in self.__dict__.items():
+            try:
+                value = copy.deepcopy(value)
+            except Exception:  # an open file behind a block read from a file is shared, as it is only read
+                pass
+            object.__setattr__(new, key, value)
+        return new
+
+    def __deepcopy__(self, memo):
+        return self.__copy__()
+
     # ------------------------------------------------------------------ looking words
     @friendly
     def show(self):
         """Show every number. numbers.show()"""
+        from .._shown_once import SHOWN_ABOVE, repeat_of_shown
+
+        if repeat_of_shown(self, True):  # numbers.show_first_numbers(5).show(): said once
+            print(SHOWN_ABOVE)
+            return None
         print(np.array2string(self._values, threshold=sys.maxsize, separator=", "))
         return None
 
@@ -449,15 +645,46 @@ class BaseNumbers:
         time_step= the time between readings, or the one the numbers remember; bits=32 writes the numbers
         as they are (32-bit floating point), bits=16 writes 16-bit whole numbers: -1 to 1 times 32768,
         rounded, clipped to -32768 to 32767, so a 16-bit file read with sdata.number_list comes back the same;
-        SciPy io.wavfile).
+        SciPy io.wavfile). A grid also saves as a .png picture, one pixel for each cell in matplotlib's normal
+        colour scale: grid.save("heights.png") (matplotlib pyplot.imsave). .npy writes NumPy's own file (NumPy np.save;
+        sdata.number_list("x.npy") reads it back) and .npz a compressed NumPy file of one array named after the numbers
+        (np.savez_compressed).
         """
+        if not isinstance(file_name, (str, Path)):
+            raise SimplydataError(f'.save() needs the file name in quotes, with its type at the end (you gave '
+                                  f'{file_name!r}).\nFor example:  numbers.save("readings.csv")')
         if isinstance(file_name, str) and file_name.lower().endswith(".wav"):
             self._save_wav(file_name, time_step, bits)
             return self
         if time_step is not None or bits != 32:
             raise SimplydataError("time_step= and bits= go with a .wav file, such as numbers.save(\"tone.wav\", time_step=1/44100).")
+        if str(file_name).lower().endswith((".npy", ".npz")):  # NumPy gaps B3 (2026-12-06): NumPy's own files
+            from .block_files import save_npy
+
+            save_npy(self._values, file_name, f"{self._name}.save()", self._name)
+            return self
+        if str(file_name).lower().endswith(".png"):  # matplotlib gaps, batch 2: a grid as a picture (imsave)
+            self._save_picture(file_name)
+            return self
         self.turn_into_table().save(file_name)
         return self
+
+    def _save_picture(self, file_name):
+        """grid.save("heights.png"): one pixel for each cell, coloured by matplotlib's normal colour scale from the
+        smallest number to the biggest, the first row at the top (matplotlib.pyplot.imsave). Empty cells are left
+        see-through."""
+        from matplotlib import image
+
+        values = np.asarray(self._values, dtype=float)
+        if values.ndim != 2:
+            raise SimplydataError("A .png picture is a grid of numbers, one pixel for each cell; these numbers are a "
+                                  "list. Make a grid first (sdata.number_grid([[1, 2], [3, 4]])), or save the list as "
+                                  ".csv, or draw it: numbers.start_chart().")
+        if not np.isfinite(values).any():
+            raise SimplydataError("The grid has no numbers to colour, so it cannot be saved as a picture.")
+        image.imsave(file_name, np.ma.masked_invalid(values))
+        print(f"Saved the grid as a picture of {values.shape[1]} x {values.shape[0]} pixels to {file_name} (one "
+              "pixel for each cell, matplotlib's normal colour scale).")
 
     def _save_wav(self, file_name, time_step, bits):
         from scipy.io import wavfile
@@ -514,7 +741,42 @@ class BaseNumbers:
     def __rpow__(self, other):
         return self._sum_symbol("power", other, reverse=True)
 
+    # numbers % 2 and numbers // 2 (missing-pieces names, D5, approved by Manish 2026-11-30): new numbers, as NumPy
+    # a % 2 and a // 2 (np.remainder, np.floor_divide: the remainder has the sign of the number divided by, and //
+    # rounds down, also for minus numbers); dividing by 0 gives an empty value with a note, as / does
+    def __mod__(self, other):
+        return self._symbol_only("remainder", other)
+
+    def __rmod__(self, other):
+        return self._symbol_only("remainder", other, reverse=True)
+
+    def __floordiv__(self, other):
+        return self._symbol_only("whole_divide", other)
+
+    def __rfloordiv__(self, other):
+        return self._symbol_only("whole_divide", other, reverse=True)
+
+    def _symbol_only(self, op: str, other, reverse: bool = False):
+        """% and //, which have no word of their own: a stop names the symbol, not a word."""
+        symbol = SYMBOLS[op]
+        if isinstance(other, str):
+            raise SimplydataError(f"{self._name} {symbol} other needs a number without quotes, such as "
+                                  f"{self._name} {symbol} 2.")
+        try:
+            return self._sum_symbol(op, other, reverse)
+        except SimplydataError:
+            if getattr(self, "_is_simplydata_block", False):
+                raise  # a block says how the two would line up
+            raise SimplydataValueError(
+                f"{self._name} {symbol} other works with one number, or with numbers of the same shape (one for "
+                f"each), as NumPy {self._name} {symbol} 2; the other side here does not line up.\n"
+                f"For example:  even = {self._name}.keep_numbers_where({self._name} % 2 == 0)") from None
+
     def __neg__(self):
+        if self._values.dtype == bool:  # NumPy's own stop is a raw TypeError: say it plainly (Python merge)
+            raise SimplydataTypeError(
+                f"-{self._name} has no meaning for yes/no values (True and False); NumPy stops here too.\n"
+                f"The opposite yes/no values: {self._name} == False   (each yes becomes no and each no yes).")
         return self._wrap(-self._values)
 
     def __pos__(self):
@@ -532,12 +794,85 @@ class BaseNumbers:
 
     __rmatmul__ = __matmul__
 
+    # ------------------------------------------------------------------ comparison symbols (yes or no values)
+    def _compare(self, op: str, other):
+        """numbers == 3, numbers < other ...: new yes or no values, one for each number (NumPy numbers == 3). Things
+        that are not numbers (text, None) are left to Python, so they are simply not equal."""
+        symbol = COMPARISONS[op][0]
+        if isinstance(other, (bool, np.bool_)) and self._values.dtype.kind == "b":
+            return self._wrap(_compare_values(op, self._values, np.asarray(other)))
+        if not (is_number(other) or isinstance(other, (BaseNumbers, list, tuple, np.ndarray, range))
+                or _is_pandas(other) or _is_polars(other)):
+            return NotImplemented
+        if getattr(other, "_is_simplydata_block", False):
+            return NotImplemented  # the block lines the two up
+        try:
+            b = self._operand(other, op)
+        except SimplydataError:
+            raise SimplydataValueError(
+                f"{self._name} {symbol} other compares each number with one number, or with numbers of the same "
+                f"shape (one for each), and gives yes or no values; the other side here does not line up.\n"
+                f"For example:  {self._name} {symbol} 3   or   {self._name}.turn_into_yes_or_no({op}=3)") from None
+        result, _, _ = calculate(op, self._values, b)
+        return self._wrap(result)
+
+    def __eq__(self, other):
+        return self._compare("is_equal_to", other)
+
+    def __ne__(self, other):
+        return self._compare("is_not_equal_to", other)
+
+    def __lt__(self, other):
+        return self._compare("is_below", other)
+
+    def __gt__(self, other):
+        return self._compare("is_above", other)
+
+    def __le__(self, other):
+        return self._compare("is_at_most", other)
+
+    def __ge__(self, other):
+        return self._compare("is_at_least", other)
+
+    __hash__ = object.__hash__  # still usable in sets and as dict keys (by identity), as before
+
+    def __bool__(self):
+        """Several yes or no values cannot be read as one (NumPy says the same), so `if numbers == other:` stops
+        instead of quietly being true or false."""
+        values = self._values
+        if values.dtype.kind != "b" or values.size == 0:
+            return bool(values.shape[0]) if values.ndim else True  # as before: true when there are numbers
+        if values.size == 1:
+            return bool(values.reshape(-1)[0])
+        raise SimplydataValueError(
+            f"These are {amount(values.size, 'yes or no value')}, one for each number, so they cannot be read as one "
+            "yes or no (in if, and, or, max() or sorted()).\n"
+            f"Are two sets of numbers the same?   {self._name}.check_if_same_as(other)\n"
+            f"Is every one yes?                   yes_no.check_if_all_numbers(is_equal_to=True)\n"
+            f"Is at least one yes?                yes_no.check_if_any_number(is_equal_to=True)\n"
+            f"The biggest number of a grid:       grid.find_biggest()")
+
     # ------------------------------------------------------------------ Python and NumPy details
     def __len__(self):
         return len(self._values)
 
     def __iter__(self):
         return iter(self._values.tolist())
+
+    def __reversed__(self):
+        """reversed(numbers): the numbers from the last to the first, as reversed() of a list (a grid's rows from
+        the last row); the numbers themselves stay as they are."""
+        return reversed(list(self))
+
+    def __format__(self, spec):
+        """f"{numbers}" is the numbers as print shows them. A list takes no format such as :.2f (Python stops with a
+        TypeError), so numbers stop too, with the way to format each number."""
+        if not spec:
+            return str(self)
+        raise SimplydataTypeError(
+            f"{self._name} cannot take the format :{spec} as a whole (a Python list cannot either); one number can.\n"
+            f"Each number formatted:  [f\"{{v:{spec}}}\" for v in {self._name}]\n"
+            f"One number formatted:   f\"{{{self._name}.get_number_at(0):{spec}}}\"")
 
     def __array__(self, dtype=None, copy=None):
         return np.array(self._values, dtype=dtype, copy=True)
@@ -558,7 +893,42 @@ class BaseNumbers:
         return result
 
     def __getitem__(self, position):
-        raise SimplydataError(self._picking_help())
+        mask = _yes_no_key(position)
+        if mask is None:
+            from .numbers import NumberGrid, Numbers
+
+            if isinstance(self, (Numbers, NumberGrid)) and _index_key(position, self._values.ndim):
+                return self._python_index(position)  # numbers[0], numbers[-1], numbers[1:3], grid[0, 1]: as Python
+            raise PickingError(self._picking_help())  # also a TypeError, as table[0]
+        if mask.shape != self._values.shape:
+            raise SimplydataValueError(
+                f"{self._name}[yes_no] needs one yes or no value for each number ({self._values.size}), but there are "
+                f"{mask.size}.\nFor example:  big = {self._name} > 5   then   {self._name}[big]")
+        from .numbers import Numbers
+
+        kept = self._values[mask]
+        flat = "" if self._values.ndim == 1 else (", as a list (NumPy gives a flat list here: the rows would end up "
+                                                   "with different lengths)")
+        print(f"Kept {int(kept.size)} of {amount(self._values.size)} where the yes or no values say yes{flat}; "
+              f"{self._name} itself is unchanged (NumPy {self._name}[yes_no]).")
+        return Numbers(kept)
+
+    def _python_index(self, key):
+        """numbers[0], numbers[-1], numbers[1:3], grid[0], grid[0, 1], grid[:, 2]: positions count from 0, as in Python
+        and NumPy. One number gives a plain Python number; a slice, a row or a column gives new numbers or a new grid
+        (a copy, as a Python list slice is)."""
+        try:
+            found = self._values[key]
+        except IndexError:
+            shape = self._values.shape
+            size = (f"{amount(shape[0])}" if len(shape) == 1 else
+                    f"{amount(shape[0], 'row')} and {amount(shape[1], 'column')}")
+            raise SimplydataIndexError(
+                f"{self._name}[{_key_text(key)}] is out of range: there are {size}, and positions count from 0, as in "
+                "Python (0 is the first, -1 the last).") from None
+        if isinstance(found, np.ndarray):
+            return self._wrap(found.copy())
+        return plain(found)
 
     @classmethod
     def _word_names(cls) -> list[str]:
@@ -591,6 +961,20 @@ class BaseNumbers:
                 f"simplydata has no step called .{name}() for {self._noun}.\n"
                 f"Did you mean {self._name}.{target}()?\nEvery step for {self._noun}: " + ", ".join(known)
             )
+        from .._errors import other_name_target
+        from .._other_names import OTHER_NAMES
+
+        for kind in ("ndarray", "numpy"):  # pointer sweep: NumPy's own names (grid.dtype, numbers.tolist, grid.T)
+            written = OTHER_NAMES[kind].get(name)
+            if written is None:
+                continue
+            word = other_name_target(written)
+            if written.startswith(("numbers.", "grid.", "block.")) and word not in known:
+                continue  # a word of another kind of numbers (grid.swap_rows_and_columns for numbers.T)
+            if written.startswith("numbers."):
+                written = self._name + written[len("numbers"):]
+            raise MissingWordError(f"simplydata has no step called .{name}().\nIn simplydata this is {written}.\n"
+                                   f'Type sdata.help("{word}") to learn more.')
         lines = [f"simplydata has no step called .{name}() for {self._noun}."]
         guesses = suggest(name, known)
         if guesses:
@@ -602,10 +986,41 @@ class BaseNumbers:
         if name.startswith("_"):
             object.__setattr__(self, name, value)
             return
-        raise SimplydataError(
+        raise SimplydataAttributeError(
             f"Steps are written with brackets, not with =.\n"
             f"Instead of {self._name}.{name} = ..., write a step such as {self._name}.add(5)"
         )
+
+
+def _key_text(key) -> str:
+    """0, -1, 1:3 or 0, 2 as written between the brackets."""
+    def one(k):
+        if isinstance(k, slice):
+            text = f"{'' if k.start is None else k.start}:{'' if k.stop is None else k.stop}"
+            return text + (f":{k.step}" if k.step is not None else "")
+        return str(k)
+
+    return ", ".join(one(k) for k in key) if isinstance(key, tuple) else one(key)
+
+
+def _index_key(key, ndim) -> bool:
+    """True for Python's own indexing: a whole number or a slice (on a grid also a pair of them, as NumPy g[0, 1])."""
+    def part(k):
+        return isinstance(k, slice) or (isinstance(k, (int, np.integer)) and not isinstance(k, (bool, np.bool_)))
+
+    return part(key) or (ndim == 2 and isinstance(key, tuple) and len(key) == 2 and all(part(k) for k in key))
+
+
+def _yes_no_key(key):
+    """numbers[yes_no]: the yes or no values as a NumPy bool array, or None for any other key."""
+    if isinstance(key, BaseNumbers):
+        values = key._values
+    elif isinstance(key, np.ndarray) or (isinstance(key, list) and key and all(isinstance(k, (bool, np.bool_))
+                                                                              for k in key)):
+        values = np.asarray(key)
+    else:
+        return None
+    return values if values.dtype.kind == "b" else None
 
 
 def _describe(values: np.ndarray) -> str:

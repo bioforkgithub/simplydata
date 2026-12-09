@@ -48,7 +48,7 @@ def test_weighted_average(weighted, capsys):
     assert ('weighted by "w", is 13.19' in out or 'weighted by "w", is 13.18' in out) and "R weighted.mean(x, w)" in out
     got = weighted.find_average_of("x", weights="w", for_each_group_in="g")._frame.to_pandas()
     # R: sapply(split(data.frame(x, w), g), function(d) weighted.mean(d$x, d$w))
-    assert dict(zip(got["g"], got["weighted average of x"])) == pytest.approx(
+    assert dict(zip(got["g"], got["x"])) == pytest.approx(  # D7: the column keeps its name
         {"a": 13.0416666666667, "b": 13.4}, rel=1e-12)
 
 

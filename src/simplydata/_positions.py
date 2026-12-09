@@ -1,15 +1,18 @@
 """Choosing by position, shared by tables, numbers and grids.
 
-Positions count from 1, both ends included, the way people say "rows 10 to 20" (11 rows):
+Positions count from 0, as in Python (0 is the first), and negative positions count from the end
+(-1 is the last), as in a Python list. A run with to= includes both ends, the way people say
+"rows 10 to 20" (11 rows); to="last" goes to the end:
 
-    keep_rows_by_position(3)               one row
-    keep_rows_by_position(10, to=20)       a run, both ends included
+    keep_rows_by_position(3)               one row, the fourth (as list[3])
+    keep_rows_by_position(10, to=20)       a run, both ends included (as iloc[10:21])
     keep_rows_by_position(10, to="last")   to the end, without knowing how many there are
-    keep_rows_by_position(1, step=10)      every 10th row: 1, 11, 21 ...
-    keep_rows_by_position([1, 5, 9])       exactly these, in this order
+    keep_rows_by_position(0, step=10)      every 10th row: 0, 10, 20 ...
+    keep_rows_by_position([0, 4, 8])       exactly these, in this order
+    keep_rows_by_position(-1)              the last row, as list[-1]
 
-"last" is a position everywhere. Negative numbers, 0, and a start after to= are friendly
-errors: simplydata never counts from 0 and never counts down silently.
+"last" is a position everywhere. A start after to= is a friendly error: simplydata never counts
+down silently.
 """
 
 from __future__ import annotations
@@ -19,6 +22,7 @@ import numbers as _nb
 import numpy as np
 
 from ._errors import SimplydataError
+from ._errors import SimplydataIndexError, SimplydataTypeError
 
 SHOW_AT_MOST = 10  # a list of positions longer than this is printed as its first 10 and "..."
 
@@ -48,7 +52,7 @@ class Picked:
         self.kind = kind  # "one", "run", "every" or "list"
         self.indices = indices  # a range or a list, counting from 0
         self.noun = noun
-        self.start, self.end, self.step = start, end, step  # counting from 1, for the sentence
+        self.start, self.end, self.step = start, end, step  # counting from 0, for the sentence
         self.note = note  # "... so rows 50 to 54 were {verb}." when to= went past the end
 
     def __len__(self):
@@ -58,13 +62,13 @@ class Picked:
         return np.asarray(list(self.indices) if isinstance(self.indices, range) else self.indices, dtype=np.int64)
 
     def words(self) -> str:
-        """rows 10 to 20 / row 3 / every 10th row from row 1 to row 54: rows 1, 11 ... / rows 1, 5, 9"""
+        """rows 10 to 20 / row 3 / every 10th row from row 0 to row 53: rows 0, 10 ... / rows 0, 4, 8"""
         noun = self.noun
         if self.kind == "one":
             return f"{noun} {self.start}"
         if self.kind == "run":
             return f"{noun}s {self.start} to {self.end}"
-        listed = [i + 1 for i in self.indices]
+        listed = [int(i) for i in self.indices]
         if self.kind == "every":
             found = f"{noun} {listed[0]}" if len(listed) == 1 else f"{noun}s {_listed(listed)}"
             return f"every {ordinal(self.step)} {noun} from {noun} {self.start} to {noun} {self.end}: {found}"
@@ -92,74 +96,68 @@ def read_positions(word: str, positions, to, step, total: int, *, noun: str = "r
                    after_hint: str = "", other_hint=None, name: str = "table") -> Picked:
     """Check the positions given to a _by_position word and give them back as a Picked.
 
-    word is the step's name (for messages), total how many rows/columns/numbers there are now.
-    noun is what a position is called in sentences ("row", "column", "position"), count_noun the
-    plural of what is counted ("rows", "numbers"). other_hint(value) may give an extra line for a
-    wrong value (such as a column name given to keep_rows_by_position).
+    Positions count from 0, as in Python; -1 is the last (as list[-1]). word is the step's name (for
+    messages), total how many rows/columns/numbers there are now. noun is what a position is called in
+    sentences ("row", "column", "position"), count_noun the plural of what is counted ("rows",
+    "numbers"). other_hint(value) may give an extra line for a wrong value (such as a column name given
+    to keep_rows_by_position).
     """
     ex = f"\nFor example:  {example}" if example else ""
     call = f"{name}.{word}"
 
     def wrong(value, what=None):
         shown = repr(value)
-        lines = [f"{(what or noun).capitalize()} positions are whole numbers from 1 to {total}, or \"last\" "
-                 f"(you gave {shown})."]
+        said = (what or noun).capitalize()
+        named = "Positions" if said == "Position" else f"{said} positions"
+        lines = [f"{named} are whole numbers from 0 to {total - 1}, counting from 0 "
+                 f"as in Python (0 is the first, -1 the last), or \"last\" (you gave {shown})."]
         extra = other_hint(value) if other_hint else None
         if extra:
             lines.append(extra)
-        return SimplydataError("\n".join(lines) + ex)
+        return SimplydataTypeError("\n".join(lines) + ex)
 
     def one(value, label=None):
-        """One position, checked, counting from 1."""
+        """One position, checked, counting from 0 (negative from the end); gives it counting from 0."""
         if isinstance(value, str):
             if value.strip().lower() == "last":
-                return total
+                return total - 1
             raise wrong(value)
         if isinstance(value, (bool, np.bool_)) or not isinstance(value, _nb.Integral):
             raise wrong(value)
         value = int(value)
-        if value == 0:
-            raise SimplydataError(
-                f"Positions count from 1, so the first {noun} is 1, not 0 "
-                f"(Python's [ ] counts from 0; simplydata does not)." + ex
+        index = value + total if value < 0 else value
+        if index < 0:
+            tail = f" ({last_hint})" if last_hint else ""
+            raise SimplydataIndexError(
+                f"There is no {noun} {value}: there are {_plural(total, noun if noun != 'position' else 'number')}, "
+                f"so -1 is the last and {-total} the first, as in Python{tail}." + ex
             )
-        if value < 0:
-            tail = f' or {last_hint}' if last_hint else ""
-            raise SimplydataError(
-                f'{value} is not a position. For the last {noun}s use to="last"{tail}; '
-                f'"last" on its own is the last {noun}.' + ex
+        if index >= total and label != "to":
+            raise SimplydataIndexError(
+                f"There is no {noun} {value}: positions count from 0, as in Python (0 is the first), so "
+                f"{total - 1} is the last {noun} (or -1); the positions are 0 to {total - 1}, or -{total} to -1." + ex
             )
-        if value > total and label != "to":
-            raise SimplydataError(
-                f"There is no {noun} {value}: positions count from 1, so 1 is the first {noun} and "
-                f"{total} is the last." + ex
-            )
-        return value
+        return index
 
     if positions is None:
-        raise SimplydataError(f".{word}() needs which {noun}s, like 10, to=20 or [1, 5, 9]." + ex)
+        raise SimplydataError(f".{word}() needs which {noun}s, counting from 0, like 10, to=20 or [0, 4, 8]." + ex)
     if total == 0:
-        raise SimplydataError(f"There are no {count_noun} to choose from: {owner.lower()} none.")
+        raise SimplydataIndexError(f"There are no {count_noun} to choose from: {owner.lower()} none.")
 
     many = isinstance(positions, (list, tuple, range, np.ndarray, set))
     if many:
         if to is not None or step is not None:
             raise SimplydataError(
                 f"to= and step= go with one starting {noun}, not with a list. Write either "
-                f"{call}(10, to=20) or {call}([1, 5, 9])." + ex
+                f"{call}(10, to=20) or {call}([0, 4, 8])." + ex
             )
         if isinstance(positions, set):
             raise SimplydataError(
-                f"Give the {noun}s as a list in square brackets, like [1, 5, 9]: a set has no order." + ex
+                f"Give the {noun}s as a list in square brackets, like [0, 4, 8]: a set has no order." + ex
             )
         values = list(positions.ravel()) if isinstance(positions, np.ndarray) else list(positions)
         if not values:
-            raise SimplydataError(f"The list of {noun}s is empty. Write at least one, like [1, 5, 9]." + ex)
-        if isinstance(positions, range) and positions.start == 0 and len(positions):
-            raise SimplydataError(
-                f"range() starts at 0, but positions count from 1, so the first {noun} is 1. Write "
-                f"range(1, {positions.stop + 1}) or {call}(1, to={positions.stop})." + ex
-            )
+            raise SimplydataError(f"The list of {noun}s is empty. Write at least one, like [0, 4, 8]." + ex)
         if len(values) > total:
             raise SimplydataError(
                 f"The list has {len(values)} positions, but there are only {_plural(total, noun)}. "
@@ -174,8 +172,8 @@ def read_positions(word: str, positions, to, step, total: int, *, noun: str = "r
                 )
             seen.add(v)
         if len(checked) == 1:
-            return Picked("one", [checked[0] - 1], noun, start=checked[0])
-        return Picked("list", [v - 1 for v in checked], noun)
+            return Picked("one", [checked[0]], noun, start=checked[0])
+        return Picked("list", checked, noun)
 
     start = one(positions)
     if step is not None:
@@ -187,13 +185,13 @@ def read_positions(word: str, positions, to, step, total: int, *, noun: str = "r
         step = int(step)
     if to is None:
         if step is None:
-            return Picked("one", range(start - 1, start), noun, start=start)
-        to = total
+            return Picked("one", range(start, start + 1), noun, start=start)
+        to = total - 1
     end = one(to, label="to")
     note = ""
-    if end > total:
+    if end > total - 1:
         note = f"{owner} {_plural(total, noun if noun != 'position' else 'number')}, so {{words}} were {{verb}}."
-        end = total
+        end = total - 1
     if start > end:
         hint = f"; {after_hint}" if after_hint else ""
         raise SimplydataError(
@@ -202,9 +200,9 @@ def read_positions(word: str, positions, to, step, total: int, *, noun: str = "r
         )
     if step is None or step == 1:
         kind = "one" if start == end else "run"
-        picked = Picked(kind, range(start - 1, end), noun, start=start, end=end, step=None)
+        picked = Picked(kind, range(start, end + 1), noun, start=start, end=end, step=None)
     else:
-        picked = Picked("every", range(start - 1, end, step), noun, start=start, end=end, step=step)
+        picked = Picked("every", range(start, end + 1, step), noun, start=start, end=end, step=step)
     if note:
         picked.note = note.replace("{words}", picked.words() if picked.kind != "every" else
                                    f"{noun}s {start} to {end}")

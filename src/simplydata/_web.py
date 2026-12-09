@@ -1612,7 +1612,10 @@ def raw_step(chart, step) -> bool:
 
     kw = step.kwargs
     if step.name == "dots":
-        return getattr(step.func, "__name__", "") == "_draw_dots"  # not draw_dots(show=...): averages
+        from .words.mpl_gaps import with_edges
+
+        func = kw.get("draw") if step.func is with_edges else step.func  # draw_dots(edge_colour=): the drawing inside
+        return getattr(func, "__name__", "") == "_draw_dots"  # not draw_dots(show=...): averages
     if step.name != "lines" or kw.get("joined_by", "straight lines") not in RAW_LINE_JOINS or kw.get("error"):
         return False
     data = chart.__dict__.get("_data")
@@ -1670,8 +1673,9 @@ class _Pointing:
                                    g))
             if positions:
                 i = positions.pop(0) if len(positions) > 1 else positions[0]
-                row = self.data.iloc[i]
-                extra = "<br>".join(f"{c}: {html_text.escape(_written(row[c]))}" for c in self.columns)
+                # each cell from its own column: one pandas row (iloc[i]) turns whole numbers into decimals when
+                # every column holds numbers
+                extra = "<br>".join(f"{c}: {html_text.escape(_written(self.data[c].iloc[i]))}" for c in self.columns)
                 text = f"{text}<br>{extra}" if text else extra
             out.append(text)
         return out

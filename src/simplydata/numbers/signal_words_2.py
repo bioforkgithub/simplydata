@@ -34,7 +34,11 @@ class SignalNumberWords2:
         if period is None:
             raise SimplydataError("find_phase_locking_to() needs period=, the length of the cycle, such as "
                                   "event_times.find_phase_locking_to(period=0.1).")
-        periods = np.atleast_1d(np.asarray(period, dtype=float))
+        try:
+            periods = np.atleast_1d(np.asarray(period, dtype=float))
+        except (TypeError, ValueError):
+            raise SimplydataError(f"period= needs a length of time above 0 (or a list of them), not "
+                                  f"{period!r}.") from None
         if periods.ndim != 1 or not len(periods) or np.any(~np.isfinite(periods)) or np.any(periods <= 0):
             raise SimplydataError("period= needs a length of time above 0 (or a list of them).")
         strength, phase = phase_locking(events, periods if len(periods) > 1 else float(periods[0]))

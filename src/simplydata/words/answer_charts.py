@@ -77,11 +77,12 @@ class AnswerChartWords:
     def draw_answer_bars(self: _Same, columns=None, in_order=None) -> _Same:
         """Bars of answers on a scale (Likert items): one bar per question, centred on the middle answer.
 
-        chart.draw_answer_bars(columns=["teaching", "materials", "pace"], in_order=["strongly disagree", "disagree", "neutral", "agree", "strongly agree"])   (with sdata.get_example("course_feedback"))
+        chart = sdata.chart(sdata.get_example("course_feedback"))
+        chart.draw_answer_bars(columns=["teaching", "materials", "pace"], in_order=["strongly disagree", "disagree", "neutral", "agree", "strongly agree"])
         columns= the questions; in_order= the answers from the lowest to the highest. Each bar shows
         the percent of each answer (of the answers given; empty cells are left out): answers below
         the middle go left of 0, answers above it right, and the middle answer is split across 0
-        (diverging stacked bars, Heiberger & Robbins 2014). table.count_each(columns=, in_order=)
+        (diverging stacked bars, Heiberger & Robbins 2014). table.count_each(columns=, in_order=, in_percent=True)
         gives the same numbers as a table.
         """
         from ..table.answers import check_answers

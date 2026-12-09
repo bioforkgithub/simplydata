@@ -120,12 +120,12 @@ def test_more_measures_refuse_what_they_cannot_compare():
     with pytest.raises(SimplydataError, match="cannot be below 0"):
         small.find_distances_between_rows(columns=["a", "b"], measure="dice")
     with pytest.raises(SimplydataError, match="standard deviation 0"):
-        small.find_distances_between_rows(measure="standardized euclidean")
+        small.find_distances_between_rows(columns=["a", "b", "c"], measure="standardized euclidean")
     with pytest.raises(SimplydataError, match="more rows than columns"):
-        small.find_distances_between_rows(measure="mahalanobis")
+        small.find_distances_between_rows(columns=["a", "b", "c"], measure="mahalanobis")
     flat = sdata.table(pd.DataFrame({"a": [1.0, 2.0, 3.0], "b": [1.0, 5.0, 3.0]}))
     with pytest.raises(SimplydataError, match="no correlation"):
-        flat.find_distances_between_rows(measure="correlation")
+        flat.find_distances_between_rows(columns=["a", "b"], measure="correlation")
 
 
 @pytest.mark.parametrize("engine", ENGINES)
@@ -196,7 +196,7 @@ def test_tree_fit_is_scipy_cophenet(engine, capsys):
     np.testing.assert_allclose(fit["distance"], d, rtol=1e-14)
     np.testing.assert_allclose(fit["height in the tree"], heights, rtol=1e-14)
     first, second = np.triu_indices(len(x), k=1)
-    assert fit["first row"].tolist() == (first + 1).tolist() and fit["second row"].tolist() == (second + 1).tolist()
+    assert fit["first row"].tolist() == first.tolist() and fit["second row"].tolist() == second.tolist()
     assert f"Cophenetic correlation {r:.3f}" in capsys.readouterr().out
     with pytest.raises(SimplydataError, match='test_method="hierarchical"'):
         _table("meadow", engine).add_clusters(columns=PLANTS, show="tree fit")
@@ -354,7 +354,7 @@ def test_position_of_from_the_end_is_pandas_rfind(engine):
     table = _frame(engine, {"name": names})
     table.add_column_with_part_of_text("last_an", from_column="name", position_of="an", from_the_end=True)
     found = pd.Series(names, dtype=object).str.rfind("an")
-    expected = [None if pd.isna(v) or v < 0 else v + 1 for v in found]
+    expected = [None if pd.isna(v) or v < 0 else int(v) for v in found]
     assert [None if pd.isna(v) else int(v) for v in table.as_pandas()["last_an"]] == expected
 
 
@@ -476,14 +476,14 @@ def test_show_does_not_say_a_column_was_added(capsys):
 def test_present_absent_measures_refuse_rows_with_nothing_present(measure):
     table = sdata.table(pd.DataFrame({"a": [0.0, 1, 2], "b": [0.0, 3, 0]}))
     with pytest.raises(SimplydataError, match="nothing present"):
-        table.find_distances_between_rows(measure=measure)
+        table.find_distances_between_rows(columns=["a", "b"], measure=measure)
 
 
 def test_yule_says_where_it_has_no_distance(capsys):
     from scipy.spatial.distance import pdist
 
     table = sdata.table(pd.DataFrame({"a": [1.0, 1, 0], "b": [1.0, 0, 1], "c": [1.0, 1, 1]}))
-    found = table.find_distances_between_rows(measure="yule").as_pandas()
+    found = table.find_distances_between_rows(columns=["a", "b", "c"], measure="yule").as_pandas()
     assert found["2"][0] == pdist(np.array([[1, 1, 1], [1, 0, 1]]) > 0, "yule")[0] == 0.0
     assert "no Yule distance" in capsys.readouterr().out
 

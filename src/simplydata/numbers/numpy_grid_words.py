@@ -5,7 +5,7 @@ multiply_as_matrix_by (NumPy matmul, linalg.multi_dot), add_border (pad), the gr
 direction), take_cosine_transform on a grid (dctn, dstn, idctn, idstn), and the grid size words find_rank
 (linalg.matrix_rank), find_condition_number (linalg.cond) and find_column_space (scipy.linalg.orth). The helpers of
 replace_numbers_where(at_positions=, rules=) (NumPy put, select) and of take_inverse(closest_possible=True) (pinv,
-pinvh) and find_determinant(as_log=True) (slogdet) are here too. Rows and columns count from 1.
+pinvh) and find_determinant(as_log=True) (slogdet) are here too. Rows and columns count from 0, as in Python.
 """
 
 from __future__ import annotations
@@ -63,6 +63,19 @@ def _value_or_values(with_value, size: int, step: str, example: str):
     return values, "the numbers given"
 
 
+def _row_or_column(name):
+    """("row", 2) for replace_part("row 2"), ("column", "last") for "column last", else None."""
+    if not isinstance(name, str):
+        return None
+    words = name.strip().lower().split()
+    if len(words) != 2 or words[0] not in ("row", "column"):
+        return None
+    if words[1] == "last":
+        return words[0], "last"
+    text = words[1][1:] if words[1].startswith("-") else words[1]
+    return (words[0], int(words[1])) if text.isdigit() else None
+
+
 def _room_for(values, new):
     """The NumPy type that holds both the grid's numbers and the new ones (whole numbers become decimals when an
     empty value or a decimal comes in)."""
@@ -71,17 +84,17 @@ def _room_for(values, new):
 
 
 def replace_at_positions(owner, at_positions, with_value):
-    """replace_numbers_where(at_positions=): NumPy put at the positions, counting from 1 (on a grid, row and column
+    """replace_numbers_where(at_positions=): NumPy put at the positions, counting from 0 as in Python (on a grid, row and column
     pairs, turned into NumPy's flat positions with ravel_multi_index)."""
-    example = (f"{owner._name}.replace_numbers_where(at_positions=[1, 3], with_value=0)" if owner._values.ndim == 1
+    example = (f"{owner._name}.replace_numbers_where(at_positions=[0, 2], with_value=0)" if owner._values.ndim == 1
                else f"{owner._name}.replace_numbers_where(at_positions=positions, with_value=0)")
     values = owner._values
     if values.ndim == 1:
         found = to_array(at_positions, "at_positions=", example).ravel()
-        if found.dtype.kind not in "iu" or np.any(found < 1) or np.any(found > values.size):
-            raise SimplydataError(f"at_positions= needs whole numbers from 1 to {values.size} (positions count from "
-                                  f"1).\nFor example:  {example}")
-        flat = found.astype(np.int64) - 1
+        if found.dtype.kind not in "iu" or np.any(found < -values.size) or np.any(found >= values.size):
+            raise SimplydataError(f"at_positions= needs whole numbers from 0 to {values.size - 1} (positions count from "
+                                  f"0, as in Python; -1 is the last).\nFor example:  {example}")
+        flat = found.astype(np.int64) % values.size
     elif values.ndim == 2:
         frame = getattr(at_positions, "_frame", None)
         if frame is not None:
@@ -95,13 +108,14 @@ def replace_at_positions(owner, at_positions, with_value):
         else:
             pairs = to_array(at_positions, "at_positions=", example)
             if pairs.ndim != 2 or pairs.shape[1] != 2:
-                raise SimplydataError(f"at_positions= on a grid needs (row, column) pairs, such as [(1, 2), (3, 1)].\n"
+                raise SimplydataError(f"at_positions= on a grid needs (row, column) pairs, such as [(0, 1), (2, 0)].\n"
                                       f"For example:  {example}")
         rows, columns = values.shape
-        if (pairs.dtype.kind not in "iu" or np.any(pairs < 1) or np.any(pairs[:, 0] > rows)
-                or np.any(pairs[:, 1] > columns)):
-            raise SimplydataError(f"at_positions= needs rows from 1 to {rows} and columns from 1 to {columns}.")
-        flat = np.ravel_multi_index((pairs[:, 0] - 1, pairs[:, 1] - 1), values.shape)
+        if (pairs.dtype.kind not in "iu" or np.any(pairs[:, 0] < -rows) or np.any(pairs[:, 0] >= rows)
+                or np.any(pairs[:, 1] < -columns) or np.any(pairs[:, 1] >= columns)):
+            raise SimplydataError(f"at_positions= needs rows from 0 to {rows - 1} and columns from 0 to {columns - 1} "
+                                  "(counting from 0, as in Python; -1 is the last).")
+        flat = np.ravel_multi_index((pairs[:, 0] % rows, pairs[:, 1] % columns), values.shape)
     else:
         raise SimplydataError("at_positions= works on numbers and grids; on a block, use keep_where or "
                               "replace_numbers_where with yes or no values.")
@@ -320,10 +334,15 @@ class NumPyGridWords:
 
         name= "diagonal", "upper triangle" or "lower triangle" (shifted_by= as in get_part). with_value= a number,
         "empty", or one number for each place (row by row). NumPy fill_diagonal for the main diagonal, and assignment
-        at diag_indices, triu_indices or tril_indices otherwise. Undo with grid.undo().
+        at diag_indices, triu_indices or tril_indices otherwise. "row 2" or "column 3" replaces a whole row or column,
+        counting from 0 as get_row and get_column do ("row -1", "row last" and "column last" too; NumPy grid[2] = 0
+        and grid[:, 3] = 0). Undo with grid.undo().
         """
+        line = _row_or_column(name)
+        if line is not None:
+            return self._replace_line(*line, with_value)
         if name not in PARTS:
-            raise choice_error("replace_part", "name", name, list(PARTS))
+            raise choice_error("replace_part", "name", name, list(PARTS) + ["row 2", "column 3"])
         k = _shift(shifted_by)
         values = np.asarray(self._values)
         where = part_positions(values.shape, name, k)
@@ -339,6 +358,30 @@ class NumPyGridWords:
                    "lower triangle": "NumPy tril_indices"}[name]
         print(f"The {name} ({amount(where[0].size)}) replaced with {said} ({how}).")
         return self._change(f"replace {name}", new)
+
+    def _replace_line(self, kind, position, with_value):
+        """replace_part("row 2") and replace_part("column 3") (missing-pieces names, item 11, 2026-11-30)."""
+        values = np.asarray(self._values)
+        if values.ndim != 2:
+            raise SimplydataError(f'replace_part("{kind} ...") works on a grid of rows and columns.')
+        n = values.shape[0 if kind == "row" else 1]
+        if position == "last" or (isinstance(position, int) and -n <= position < n):
+            at = n - 1 if position == "last" else position % n
+        else:
+            raise SimplydataError(f'replace_part("{kind} {position}"): this grid has {amount(n, kind)}, counting '
+                                  f'from 0, as in Python.\nFor example:  grid.replace_part("{kind} 0", with_value=0)')
+        example = f'grid.replace_part("{kind} {position}", with_value=0)'
+        size = values.shape[1] if kind == "row" else values.shape[0]
+        value, said = _value_or_values(with_value, size, "replace_part", example)
+        new = _room_for(values, value)
+        if kind == "row":
+            new[at, :] = value
+            how = f"NumPy grid[{at}] = ..."
+        else:
+            new[:, at] = value
+            how = f"NumPy grid[:, {at}] = ..."
+        print(f"{kind.capitalize()} {at} ({amount(size)}) replaced with {said} ({how}).")
+        return self._change(f"replace {kind} {at}", new)
 
     # ------------------------------------------------------------------ transforms of a grid
     @friendly
@@ -395,8 +438,8 @@ class NumPyGridWords:
             freqs = [fft.fftshift(f) if f is not None else None for f in freqs]
             name += ", then fft.fftshift"
         out_rows, out_columns = z.shape
-        first = freqs[0] if freqs[0] is not None else np.arange(1, out_rows + 1)
-        second = freqs[1] if freqs[1] is not None else np.arange(1, out_columns + 1)
+        first = freqs[0] if freqs[0] is not None else np.arange(out_rows)
+        second = freqs[1] if freqs[1] is not None else np.arange(out_columns)
         a, b = np.meshgrid(first, second, indexing="ij")
         names = ("row frequency" if freqs[0] is not None else "row",
                  "column frequency" if freqs[1] is not None else "column")
@@ -467,7 +510,7 @@ class NumPyGridWords:
         kind="frobenius", "biggest column total", "biggest row total" or "nuclear" use those sizes of the grid and
         its inverse instead. Nothing changes.
         """
-        if kind not in CONDITION_KINDS:
+        if not isinstance(kind, str) or kind not in CONDITION_KINDS:
             raise choice_error("find_condition_number", "kind", kind, list(CONDITION_KINDS))
         values = self._no_empty_cells("find_condition_number")
         if kind != "biggest stretch" and values.shape[0] != values.shape[1]:

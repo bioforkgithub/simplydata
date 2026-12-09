@@ -701,7 +701,7 @@ class _CalculusWords:
     def show_as_code(self, language=None):
         """The formula written as code of another language; also gives the text back. formula.show_as_code("r")
 
-        formula = sdata.formula("sin(x)**2 + exp(-x)"), then formula.show_as_code("r") prints sin(x)^2 + exp(-x)
+        formula = sdata.formula("sin(x)**2"), then formula.show_as_code("r") prints sin(x)^2
         (SymPy rcode). Languages: "c", "c++", "fortran", "glsl", "javascript", "julia", "maple", "mathematica",
         "mathml", "octave" (MATLAB too), "python", "r", "rust", "smt-lib", "sympy" (SymPy code that makes the
         formula again), "text" and "sympy tree" (SymPy's full form, srepr). SymPy's names work too ("rcode",

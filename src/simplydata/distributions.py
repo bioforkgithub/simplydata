@@ -48,7 +48,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from ._errors import MissingWordError, SimplydataError, friendly, old_word, suggest
+from ._errors import (MissingWordError, SimplydataAttributeError, SimplydataError, SimplydataTypeError,
+                      SimplydataValueError, friendly, old_word, suggest)
 from ._memory_guard import keep_fewer, need_memory
 
 REQUIRED = object()
@@ -544,8 +545,11 @@ FAMILIES = [
             Param("concentration", REQUIRED, ("kappa",), "kappa", "positive")],
            _vonmises, None, describe=lambda p: f"{_with(p, FAMILY['von mises'])} (angles in radians)",
            data="angle", fit="score",
-           r_fit="the closed form (average = circular mean; concentration solves A1(kappa) = mean resultant "
-                 "length, as R circular::mle.vonmises())"),
+           # fix batch "silent wrong answers 2": circular::mle.vonmises() uses Best and Fisher's approximation of
+           # A1's inverse (kappa 3.109 for the turtles, where the exact solution is 3.1225), so it is not "as R"
+           r_fit="the exact solution (average = circular mean; concentration solves A1(kappa) = mean resultant "
+                 "length exactly, SciPy vonmises.fit). R circular::mle.vonmises() solves it with Best and Fisher's "
+                 "approximation, so its concentration differs slightly"),
     # ---- counts
     Family("binomial", "binomial", ("binom",), True,
            [Param("tries", REQUIRED, ("size", "n", "trials"), "size", "whole"),
@@ -643,7 +647,7 @@ def _find_family(name, step="distribution"):
         lines.append(f'Did you mean "{guess}"?')
     lines.append("Names you can use: " + ", ".join(f'"{n}"' for n in NAMES) + ", or any SciPy distribution by its "
                  'SciPy name (for example "burr12").')
-    raise SimplydataError("\n".join(lines))
+    raise SimplydataValueError("\n".join(lines))
 
 
 def _example(family) -> str:
@@ -751,12 +755,14 @@ def _read_params(family, given: dict, step="distribution") -> dict:
             continue
         problem = _kind_ok(p.kind, value)
         if problem:
-            raise SimplydataError(f"{p.name}= needs {problem}, not {value!r}.\nFor example:  {_example(family)}")
+            # Python merge: a number that does not fit (-1) is a ValueError, text or another kind a TypeError
+            kind = SimplydataValueError if _is_number(value) else SimplydataTypeError
+            raise kind(f"{p.name}= needs {problem}, not {value!r}.\nFor example:  {_example(family)}")
         out[p.name] = float(value)
     if family.check:
         problem = family.check(out)
         if problem:
-            raise SimplydataError(f"For a {family.title} distribution {problem}.\nFor example:  {_example(family)}")
+            raise SimplydataValueError(f"For a {family.title} distribution {problem}.\nFor example:  {_example(family)}")
     del names
     return {p.name: out[p.name] for p in family.params}
 
@@ -902,6 +908,11 @@ HINT_EXAMPLES = {"find_density_at": "distribution.find_density_at(60)",
                  "draw_chart": "distribution.draw_chart()", "show_parameters": "distribution.show_parameters()"}
 
 
+def _distribution_again(name, params, fit_info, backend):
+    """A pickled distribution made again (Distribution.__reduce_ex__)."""
+    return Distribution(FAMILY[name], params, fit_info=fit_info, backend=backend)
+
+
 class Distribution:
     """A distribution with its parameters. Make one with sdata.distribution("normal", average=50, standard_deviation=10).
 
@@ -937,7 +948,15 @@ class Distribution:
         object.__setattr__(self, "_frozen", frozen)
 
     def __setattr__(self, name, value):
-        raise SimplydataError("A distribution cannot be changed. Make a new one with sdata.distribution(...).")
+        raise SimplydataAttributeError("A distribution cannot be changed. Make a new one with sdata.distribution(...).")
+
+    def __reduce_ex__(self, protocol):
+        """pickle and copy.deepcopy (Python merge, 2026-12-01): a distribution of a named family is made again from
+        its family's name and parameters, since a family's helpers (lambdas) cannot be pickled."""
+        family = self._family
+        if type(self) is Distribution and isinstance(family, Family) and FAMILY.get(family.name) is family:
+            return (_distribution_again, (family.name, self._params, self._fit_info, self._backend))
+        return super().__reduce_ex__(protocol)
 
     # ------------------------------------------------------------------ for other parts of simplydata
     @property
@@ -1315,13 +1334,36 @@ class Distribution:
             out = np.where(shares > 0.5, f.isf(1 - shares), f.ppf(shares)) if not upper else f.isf(shares)
         return np.asarray(out, dtype=float)
 
+    def _percent_or_share(self, ps, many):
+        """find_percentile(0.5): SciPy's ppf(0.5) takes a share (the median), simplydata a percent (the 0.5th
+        percentile). When every value is from 0 to 1 and one is between them, both readings are shown and the word
+        stops (behaviour rule 3), with the words that say each one for certain."""
+        if not (np.all((ps >= 0) & (ps <= 1)) and np.any((ps > 0) & (ps < 1))):
+            return
+        given = _shown_list(_say(p) for p in ps)
+        as_percent = self._quantile(ps / 100, upper=False)
+        as_share = self._quantile(ps, upper=False)
+        listed = "[" + ", ".join(_say(p) for p in ps) + "]" if many else _say(ps[0])
+        hundreds = "[" + ", ".join(_say(p * 100) for p in ps) + "]" if many else _say(ps[0] * 100)
+        raise SimplydataError(
+            f"find_percentile({listed}) could mean two things:\n"
+            f"  a percent, {given} % (simplydata's find_percentile takes percents from 0 to 100): "
+            f"{_shown_list(_answer(v) for v in as_percent)}\n"
+            f"    write  distribution.find_cut_off(with_chance_below={'[' if many else ''}"
+            + ", ".join(_say(p / 100) for p in ps) + f"{']' if many else ''})\n"
+            f"  a share from 0 to 1, as SciPy's ppf({listed}): {_shown_list(_answer(v) for v in as_share)}\n"
+            f"    write  distribution.find_percentile({hundreds})")
+
     @friendly
     def find_percentile(self, percent=None):
         """The value that this percent of the distribution is below: find_percentile(95).
 
         distribution.find_percentile(95)   (R qnorm(0.95, mean = 50, sd = 10)). find_percentile(50) is the median.
         For counts: the smallest count with at least that percent at or below it (R qbinom).
-        A list of percents gives Numbers.
+        A list of percents gives Numbers. Percents run from 0 to 100, not shares from 0 to 1 as SciPy's ppf: when
+        every value given is from 0 to 1 and one lies between them (find_percentile(0.5)), the word stops and shows
+        both readings, with the words that say each for certain (find_cut_off(with_chance_below=0.005) for the
+        0.5th percentile, find_percentile(50) for SciPy's ppf(0.5)).
         """
         example = "distribution.find_percentile(95)"
         if percent is None:
@@ -1330,6 +1372,7 @@ class Distribution:
         if np.any((ps < 0) | (ps > 100)):
             raise SimplydataError("find_percentile() needs a percent from 0 to 100: find_percentile(95) is the value 95 % of "
                                   f"the distribution is below.\nFor example:  {example}")
+        self._percent_or_share(ps, many)
         shares = ps / 100
         values = self._quantile(shares, upper=False)
         code = self._r("q", _r_vector(shares))
@@ -1381,15 +1424,18 @@ class Distribution:
                   f"{_shown_list(_answer(v) for v in values)} ({self._with_r(code)}).")
         return self._give(values, many)
 
-    @friendly
-    def find_middle_range(self, percent=95):
-        """The range that holds the middle percent of the distribution, as Numbers [low, high].
+    @friendly(renamed={"percent": "interval"})  # reflex names #14 (Manish 2026-12-02): interval= is the level everywhere
+    def find_middle_range(self, interval=95):
+        """The range that holds the middle interval % of the distribution, as Numbers [low, high].
 
         distribution.find_middle_range(95)   (R c(qnorm(0.025, mean = 50, sd = 10), qnorm(0.025, mean = 50, sd = 10,
         lower.tail = FALSE)))
-        The top end is the value with (100 - percent) / 2 % above it (SciPy isf), so it keeps its digits near 100 %.
+        The top end is the value with (100 - interval) / 2 % above it (SciPy isf), so it keeps its digits near 100 %.
+        interval= is the level, as everywhere in simplydata (find_middle_range(interval=90)); its old name percent=
+        still works for one release.
         """
         example = "distribution.find_middle_range(95)"
+        percent = interval
         if not _is_number(percent) or not 0 < percent < 100:
             raise SimplydataError(f"find_middle_range() needs a percent above 0 and below 100.\nFor example:  {example}")
         # each end has (100 - percent) / 2 % outside it. The top end is asked of SciPy as the value with that tail
@@ -1501,16 +1547,36 @@ class Distribution:
 
     # ------------------------------------------------------------------ random numbers
     @friendly(renamed={"seed": "with_seed"})
-    def make_random_numbers(self, how_many=None, with_seed=SEED, rows=None, columns=None):
+    def make_random_numbers(self, *given, how_many=None, with_seed=None, rows=None, columns=None):
         """Numbers drawn at random from the distribution; the same seed gives the same numbers.
 
         distribution.make_random_numbers(how_many=100, with_seed=1)   (rows= and columns= give a grid)
+        Without with_seed= every call draws new numbers, as SciPy's rvs() and R's rnorm() do (so a loop of draws is
+        not the same sample again and again); with_seed= gives the same numbers every time.
         R's rnorm() and friends use another random number generator, so their numbers differ.
+        A plain whole number is how many: make_random_numbers(5) draws 5 numbers, with a note that SciPy's
+        rvs(5) would instead move the distribution to 5 (loc=5).
         """
         from .numbers._base import check_seed, check_whole
         from .numbers.numbers import NumberGrid, Numbers
 
         example = "distribution.make_random_numbers(how_many=100, with_seed=1)"
+        note = ""
+        if (len(given) == 1 and how_many is None and isinstance(given[0], (int, np.integer))
+                and not isinstance(given[0], bool)):
+            how_many, given = given[0], ()
+            note = (f"\n(Note: {how_many} is read as how many numbers. SciPy's rvs({how_many}) would instead move the "
+                    f"distribution to {how_many} (loc={how_many}); for that, give the centre when the distribution is "
+                    f"made, such as sdata.distribution(\"normal\", average={how_many}).)")
+        if given:
+            first = given[0]
+            shown = repr(first) if not isinstance(first, (int, float)) else _say(first)
+            raise SimplydataError(
+                f"make_random_numbers({', '.join(repr(g) for g in given)}) could mean two things:\n"
+                f"  {shown} random numbers:  distribution.make_random_numbers(how_many={shown})\n"
+                f"  as SciPy's rvs({shown}), numbers from the distribution moved to {shown} (loc={shown}): give the "
+                f"centre when the distribution is made, such as sdata.distribution(\"normal\", average={shown})"
+                f".make_random_numbers(how_many=1)")
         with_seed = check_seed(with_seed, example)
         if how_many is not None and (rows is not None or columns is not None):
             raise SimplydataError(f"Give how_many= for a list, or rows= and columns= for a grid, not both.\n"
@@ -1529,7 +1595,7 @@ class Distribution:
         code = self._r("r", _r(count))
         seed_text = f"with_seed={with_seed}" if with_seed is not None else "no seed, so different every time"
         r_text = f"; R: {code}, whose numbers differ" if code else ""
-        print(f"Drew {count} random numbers from the {self.label} distribution ({seed_text}{r_text}).")
+        print(f"Drew {count} random numbers from the {self.label} distribution ({seed_text}{r_text}).{note}")
         return NumberGrid(values) if isinstance(size, tuple) else Numbers(values)
 
     # ------------------------------------------------------------------ functions of the values
@@ -2017,11 +2083,11 @@ class KernelDensity(Distribution):
     """The kernel density of some numbers: a smooth curve made of a small bell curve (a Gaussian kernel) on
     each value, as R density(x). table.fit_distribution_to("marks", "kernel density")"""
 
-    def __init__(self, values, column=None, backend=None):
+    def __init__(self, values, column=None, backend=None, bandwidth=None):
         from statsmodels.nonparametric.bandwidths import bw_silverman
 
         x = np.asarray(values, dtype=float)
-        bandwidth = float(bw_silverman(x))
+        bandwidth = float(bw_silverman(x)) if bandwidth is None else float(bandwidth)  # smoothness= (statsmodels batch 5)
         kde = _st().gaussian_kde(x, bw_method=bandwidth / float(np.std(x, ddof=1)))
         object.__setattr__(self, "_family", "kernel density")
         object.__setattr__(self, "_params", {"bandwidth": bandwidth})
@@ -2075,7 +2141,13 @@ class KernelDensity(Distribution):
         return self._table(row)
 
 
-def _fit_kernel(values, say=False, column=None, backend=None):
+def _fit_kernel(values, say=False, column=None, backend=None, smoothness=None, window_shape=None):
+    """The kernel density of one column. smoothness= a number is the bandwidth (statsmodels batch 5, 5.3); window_shape=
+    "gamma" (5.4) gives the gamma kernel of statsmodels pdf_kernel_asym, for values of 0 or more."""
+    if window_shape is not None:
+        from ._kernel_densities import fit_gamma_kernel
+
+        return fit_gamma_kernel(values, smoothness, window_shape, say=say, column=column, backend=backend)
     x = np.asarray(values, dtype=float).ravel()
     x = x[~np.isnan(x)]
     what = f'"{column}"' if column else "the numbers"
@@ -2085,28 +2157,43 @@ def _fit_kernel(values, say=False, column=None, backend=None):
         raise SimplydataError(f"{what[0].upper()}{what[1:]} has infinite values, which no density can follow.")
     if np.ptp(x) == 0:
         raise SimplydataError(f"Every value of {what} is the same, so there is no spread to follow.")
-    dist = KernelDensity(x, column=column, backend=backend)
+    if smoothness is not None:
+        from ._kernel_densities import read_bandwidths
+
+        smoothness = read_bandwidths(smoothness, 1, "table.fit_distribution_to(\"marks\", \"kernel density\", "
+                                                   "smoothness=4)")[0]
+    dist = KernelDensity(x, column=column, backend=backend, bandwidth=smoothness)
     if say:
         bandwidth = _say(dist._params["bandwidth"])
         print(f"The kernel density of {what} ({len(x)} values): a smooth curve with a small bell curve on each value "
               f"(Gaussian kernel), bandwidth {bandwidth}. Ask it chances and percentiles like any distribution.")
-        print(f"Method: SciPy gaussian_kde with Silverman's rule of thumb for the bandwidth (statsmodels "
-              f"bw_silverman: 0.9 x the smaller of the standard deviation and the IQR / 1.349, x n^(-1/5)), as R "
-              f"density(x), whose bw.nrd0 divides the IQR by 1.34; R: density(x, bw = {bandwidth}).")
+        if smoothness is None:
+            print(f"Method: SciPy gaussian_kde with Silverman's rule of thumb for the bandwidth (statsmodels "
+                  f"bw_silverman: 0.9 x the smaller of the standard deviation and the IQR / 1.349, x n^(-1/5)), as R "
+                  f"density(x), whose bw.nrd0 divides the IQR by 1.34; R: density(x, bw = {bandwidth}).")
+        else:
+            print(f"Method: SciPy gaussian_kde with the bandwidth given (smoothness={bandwidth}, the standard deviation "
+                  f"of each small bell curve), as R density(x, bw = {bandwidth}).")
     return dist
 
 
-def fit(values, name="normal", fixed=None, say=False, column=None, backend=None) -> Distribution:
+def fit(values, name="normal", fixed=None, say=False, column=None, backend=None, smoothness=None,
+        window_shape=None) -> Distribution:
     """Fit a distribution to numbers by maximum likelihood; gives back the fitted Distribution.
 
     For other parts of simplydata (chart.fit_distribution) and for the table and numbers
     words. say=True prints the two sentences that table.fit_distribution_to prints.
-    name="kernel density" gives the kernel density instead (no fit by maximum likelihood).
+    name="kernel density" gives the kernel density instead (no fit by maximum likelihood); smoothness= and window_shape=
+    (statsmodels batch 5) go with it.
     """
     if _is_kernel(name):
         if fixed is not None:
             raise SimplydataError("fixed= holds a parameter of a fitted distribution; a kernel density has none.")
-        return _fit_kernel(values, say=say, column=column, backend=backend)
+        return _fit_kernel(values, say=say, column=column, backend=backend, smoothness=smoothness,
+                           window_shape=window_shape)
+    if smoothness is not None or window_shape is not None:
+        raise SimplydataError('smoothness= and window_shape= shape a kernel density, so they go with "kernel density": '
+                              'table.fit_distribution_to("marks", "kernel density", smoothness=4).')
     family = _find_family(name, "fit_distribution")
     if isinstance(family, Distribution):
         family = family._family
@@ -2271,7 +2358,7 @@ def _r_fit_text(dist) -> str:
     family = dist._family
     if not isinstance(family, Family):
         return f"SciPy {family}.fit()"
-    return f"R {family.r_fit}" if family.r_fit.startswith(("MASS", "fitdistrplus")) else family.r_fit
+    return f"R {family.r_fit}" if family.r_fit.startswith(("MASS::", "fitdistrplus::")) else family.r_fit
 
 
 def _say_fit(dist, column=None, check_word="table.compare_shape_to"):

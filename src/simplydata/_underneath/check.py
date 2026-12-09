@@ -287,7 +287,58 @@ def chart_facts(ax) -> dict:
                      for c in ax.collections if c.__class__.__name__ == "Line3DCollection"
                      and len(getattr(c, "_segments3d", [])) and np.ndim(c._segments3d) == 3],
         "tables": [_table_words(t) for t in ax.tables],
+        # matplotlib gaps (2026-12-05): a round chart's origin (set_rorigin), the colour norms (their kind, ends and
+        # the share given to the middle of the range), the colours of the words on the chart, the layout's pads
+        "polar_origin": float(ax.get_rorigin()) if ax.name == "polar" else (),
+        "colour_norms": [(type(m.norm).__name__, float(m.norm.vmin), float(m.norm.vmax),
+                          round(float(m.norm((m.norm.vmin + m.norm.vmax) / 2)), 9))
+                         for m in list(ax.collections) + list(ax.images)
+                         if getattr(m, "get_array", None) is not None and m.get_array() is not None],
+        "text_colours": sorted((_shown(t), _hex(t.get_color())) for t in ax.texts if _shown(t)),
+        "layout_pads": _layout_pads(fig),
+        # batch 3: the look of the words (weight, slope, a line round the letters), the line round the page, the
+        # arrow styles, and the height range of a 3D chart in the order it runs (a flipped z runs high to low)
+        "text_styles": sorted((_shown(t), str(t.get_fontweight()), t.get_fontstyle(),
+                               tuple(type(e).__name__ for e in t.get_path_effects()))
+                              for t in [ax.title, ax.xaxis.label, ax.yaxis.label] + list(ax.texts) if _shown(t)),
+        "page_edge": ((_hex(_root_figure(fig).get_edgecolor()), float(_root_figure(fig).get_linewidth()))
+                      if fig is not None else ()),
+        "arrow_styles": sorted(type(t.arrow_patch.get_arrowstyle()).__name__ for t in ax.texts
+                               if getattr(t, "arrow_patch", None) is not None),
+        "z_range": tuple(map(float, ax.get_zlim())) if ax.name == "3d" else (),
+        "mark_edges": _mark_edges(ax),
     }
+
+
+def _mark_edges(ax) -> list:
+    """The colour and width of the line round the dots (PathCollections) and the bars (Rectangles), each kind once."""
+    from matplotlib.collections import PathCollection
+    from matplotlib.patches import Rectangle
+
+    found = set()
+    for c in ax.collections:
+        if isinstance(c, PathCollection) and len(c.get_offsets()):
+            colours = c.get_edgecolor()
+            found.add(("dots", _hex(colours[0]) if len(colours) else "none", float(np.ravel(c.get_linewidth())[0])))
+    for p in ax.patches:
+        if isinstance(p, Rectangle) and p.get_height() and p.get_width():
+            found.add(("bars", _hex(p.get_edgecolor()), float(p.get_linewidth())))
+    return sorted(found)
+
+
+def _layout_pads(fig) -> tuple:
+    """The constrained layout's pads (w_pad, h_pad in inches; wspace, hspace), of the whole figure."""
+    root = _root_figure(fig)
+    engine = root.get_layout_engine() if root is not None else None
+    if engine is None or not hasattr(engine, "get"):
+        return ()
+    got = engine.get()
+    # a layout engine without these pads (a figure the user made, for draw_onto) gives only those it has
+    return tuple(round(float(got[k]), 9) for k in ("w_pad", "h_pad", "wspace", "hspace") if got.get(k) is not None)
+
+
+def _root_figure(fig):
+    return fig.get_figure(root=True) if fig is not None and hasattr(fig, "get_figure") else fig
 
 
 def _arrows(ax) -> list:
@@ -601,7 +652,8 @@ def compare_tables(ours, theirs, names: dict, tol: float) -> list[str]:
 def compare_result(ours, theirs: dict, fields, tol: float, row_name: str = "") -> list[str]:
     frame = _as_pandas(ours)
     if row_name:
-        found = frame[frame["term"] == row_name]
+        named_by = "term" if "term" in frame.columns else "measure"  # show="how well it fits": one row per measure
+        found = frame[frame[named_by] == row_name]
         if not len(found):
             return [f"no row {row_name!r} in simplydata's result"]
         row = found.iloc[0]
@@ -609,6 +661,16 @@ def compare_result(ours, theirs: dict, fields, tol: float, row_name: str = "") -
         row = frame.iloc[0]
     out = []
     for name in fields:
+        if isinstance(name, tuple):  # (term, column): a result with one row per term, the library dict by term
+            term, column = name
+            found = frame[frame["term"] == term] if "term" in frame.columns else frame.iloc[:0]
+            if not len(found):
+                out.append(f"no row {term!r} in simplydata's result")
+            elif column not in theirs.get(term, {}):
+                out.append(f"{term} {column}: the library code does not give it")
+            elif not _same(found.iloc[0][column], theirs[term][column], tol):
+                out.append(f"{term} {column}: simplydata {found.iloc[0][column]!r} | library {theirs[term][column]!r}")
+            continue
         if name not in theirs:
             out.append(f"{name}: the library code does not give it")
         elif not _same(row[name], theirs[name], tol):

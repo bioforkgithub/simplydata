@@ -65,16 +65,16 @@ def test_linear_model_matches_r_lm(school, engine, capsys):
     before = t._frame.to_pandas().copy()
     got = rows(t.explain("marks", using=["hours", "breakfast", "sleep"]))
     # R: f1 <- lm(marks ~ hours + breakfast + sleep, data = s); summary(f1); confint(f1)
-    check(got["(intercept)"], {"effect": 14.73606572977855, "standard error": 5.857203006036914,
+    check(got["(intercept)"], {"estimate": 14.73606572977855, "standard error": 5.857203006036914,
                                "statistic": 2.51588782471606, "p-value": 1.28782439691068e-02,
                                "95 % CI low": 3.166981826314831, "95 % CI high": 26.30514963324227})
-    check(got["hours"], {"effect": 2.68933256410568, "standard error": 0.274280835897071,
+    check(got["hours"], {"estimate": 2.68933256410568, "standard error": 0.274280835897071,
                          "statistic": 9.80503269690672, "p-value": 5.29245785465905e-18,
                          "95 % CI low": 2.147576029402201, "95 % CI high": 3.23108909880917})
-    check(got["breakfast (yes)"], {"effect": 3.23928543083062, "standard error": 1.390551008712815,
+    check(got["breakfast (yes)"], {"estimate": 3.23928543083062, "standard error": 1.390551008712815,
                                    "p-value": 2.11065939337892e-02, "95 % CI low": 0.492684147715850,
                                    "95 % CI high": 5.98588671394539})
-    check(got["sleep"], {"effect": 2.28935369184562, "p-value": 1.66303770320158e-03,
+    check(got["sleep"], {"estimate": 2.28935369184562, "p-value": 1.66303770320158e-03,
                          "95 % CI low": 0.876264837106532})
     assert got["hours"]["degrees of freedom"] == 157 and got["hours"]["statistic name"] == "t"
     out = capsys.readouterr().out
@@ -112,15 +112,18 @@ def test_model_values_match_r_summary(school):
 def test_interaction_and_whole_column_test_match_r(school, engine, capsys):
     got = rows(make(school, engine).explain("marks", using=["hours * breakfast", "school"]))
     # R: f2 <- lm(marks ~ hours * breakfast + school, data = s); summary(f2); drop1(f2, test = "F")
-    check(got["(intercept)"], {"effect": 25.109385007796540, "standard error": 2.830752226235134})
-    check(got["hours"], {"effect": 2.990964011806588, "p-value": 4.53202163587603e-12})
-    check(got["breakfast (yes)"], {"effect": 4.248909480074885, "p-value": 1.04103649718300e-01})
-    check(got["hours : breakfast (yes)"], {"effect": -0.259859431998816, "standard error": 0.470053024016599,
+    check(got["(intercept)"], {"estimate": 25.109385007796540, "standard error": 2.830752226235134})
+    check(got["hours"], {"estimate": 2.990964011806588, "p-value": 4.53202163587603e-12})
+    check(got["breakfast (yes)"], {"estimate": 4.248909480074885, "p-value": 1.04103649718300e-01})
+    check(got["hours : breakfast (yes)"], {"estimate": -0.259859431998816, "standard error": 0.470053024016599,
                                            "statistic": -0.552830039850225, "p-value": 5.81127983109754e-01})
     check(got["school (whole column)"], {"statistic": 10.46741, "p-value": 1.9926e-14}, rel=1e-4)
     assert got["school (whole column)"]["degrees of freedom"] == 11
     assert list(got)[-2] == "hours : breakfast (yes)"  # main effects first, then the interaction, as R
     out = capsys.readouterr().out
+    # the fit measures are a table of their own, show="how well it fits" (approved 2026-12-01; D2a had them as rows)
+    fit = make(school, engine).explain("marks", using=["hours * breakfast", "school"], show="how well it fits")
+    assert fit.get_column("measure") == ["R squared", "adjusted R squared", "model as a whole", "AIC", "BIC", "rows"]
     assert "school, all groups together: F test (F = 10.5, df = 11 and 165)" in out
     assert "(interaction)" in out and "as R lm(marks ~ hours * breakfast + school)" in out
 
@@ -128,17 +131,17 @@ def test_interaction_and_whole_column_test_match_r(school, engine, capsys):
 def test_interaction_only_uses_r_coding(school):
     got = rows(make_table(school).explain("marks", using="hours : breakfast"))
     # R: summary(lm(marks ~ hours:breakfast, data = s))  (full coding of breakfast, as model.matrix())
-    check(got["hours : breakfast (no)"], {"effect": 2.51249216124761, "standard error": 0.321449628693693})
-    check(got["hours : breakfast (yes)"], {"effect": 2.94112751457657, "statistic": 10.69924515642394})
-    check(got["(intercept)"], {"effect": 34.53434595366022})
+    check(got["hours : breakfast (no)"], {"estimate": 2.51249216124761, "standard error": 0.321449628693693})
+    check(got["hours : breakfast (yes)"], {"estimate": 2.94112751457657, "statistic": 10.69924515642394})
+    check(got["(intercept)"], {"estimate": 34.53434595366022})
 
 
 def test_group_column_with_three_groups_matches_drop1(class_marks, engine, capsys):
     got = rows(make(class_marks, engine).explain("marks", using=["hours", "subject"]))
     # R: l2 <- lm(marks ~ hours + subject, data = mk); summary(l2); drop1(l2, test = "F")
-    check(got["subject (Maths)"], {"effect": -1.26295852168258, "standard error": 2.809245971355325,
+    check(got["subject (Maths)"], {"estimate": -1.26295852168258, "standard error": 2.809245971355325,
                                    "p-value": 6.54961956171916e-01})
-    check(got["subject (Science)"], {"effect": 2.86775332521903, "p-value": 3.16966967965089e-01})
+    check(got["subject (Science)"], {"estimate": 2.86775332521903, "p-value": 3.16966967965089e-01})
     check(got["subject (whole column)"], {"statistic": 1.12392, "p-value": 0.33307}, rel=1e-4)
     assert "hours (whole column)" not in got  # one column: its t-test is the same test
     assert 'subject "Maths" against "English"' in capsys.readouterr().out  # the baseline is the first group
@@ -236,11 +239,11 @@ def test_mixed_model_matches_lme4(school, engine, capsys):
     got = rows(make(school, engine).explain("marks", using=["hours", "breakfast"], grouped_by="school"))
     # R: m1 <- lmer(marks ~ hours + breakfast + (1 | school), data = s, REML = TRUE)
     #    fixef(m1); sqrt(diag(vcov(m1))); confint(m1, method = "Wald")
-    check(got["(intercept)"], {"effect": 32.54247952940091, "standard error": 2.094689297228810,
+    check(got["(intercept)"], {"estimate": 32.54247952940091, "standard error": 2.094689297228810,
                                "95 % CI low": 28.436963948030925, "95 % CI high": 36.64799511077089}, rel=1e-5)
-    check(got["hours"], {"effect": 2.80599100405524, "standard error": 0.216296745071906,
+    check(got["hours"], {"estimate": 2.80599100405524, "standard error": 0.216296745071906,
                          "95 % CI low": 2.382057173741058}, rel=1e-5)
-    check(got["breakfast (yes)"], {"effect": 2.97464502138913, "standard error": 1.100184824074570,
+    check(got["breakfast (yes)"], {"estimate": 2.97464502138913, "standard error": 1.100184824074570,
                                    "95 % CI high": 5.13096765291282}, rel=1e-5)
     assert got["hours"]["statistic name"] == "z"
     out = capsys.readouterr().out
@@ -257,8 +260,8 @@ def test_mixed_model_variances_and_wald_test(class_marks):
     t = make_table(class_marks)
     got = rows(t.explain("marks", using=["hours", "subject"], grouped_by="name"))
     # R: m2 <- lmer(marks ~ hours + subject + (1 | name), data = mk); fixef(m2); sqrt(diag(vcov(m2)))
-    check(got["hours"], {"effect": 5.01289086016590, "standard error": 0.451652669862403}, rel=1e-5)
-    check(got["subject (Maths)"], {"effect": -1.22666240739045, "standard error": 2.319811609351706}, rel=1e-5)
+    check(got["hours"], {"estimate": 5.01289086016590, "standard error": 0.451652669862403}, rel=1e-5)
+    check(got["subject (Maths)"], {"estimate": -1.22666240739045, "standard error": 2.319811609351706}, rel=1e-5)
     # R: b <- fixef(m2)[3:4]; V <- vcov(m2)[3:4, 3:4]; t(b) %*% solve(V) %*% b  -> 3.3995, p 0.18273
     check(got["subject (whole column)"], {"statistic": 3.399526729646236, "p-value": 0.182726758515958}, rel=1e-4)
     # R: as.data.frame(VarCorr(m2))$vcov  22.4282 48.2159
@@ -311,7 +314,7 @@ def test_multiple_imputation_close_to_r_mice(school, engine, capsys, needs_r):
     r = {"(intercept)": (14.85148833370181, 5.684466868992708), "hours": (2.73829190154065, 0.259069287481892),
          "breakfast (yes)": (3.27564860285531, 1.308614226105913), "sleep": (2.24952148173618, 0.701113591071218)}
     for term, (estimate, se) in r.items():
-        assert abs(got[term]["effect"] - estimate) < 0.2 * se, term
+        assert abs(got[term]["estimate"] - estimate) < 0.2 * se, term
         assert got[term]["standard error"] == pytest.approx(se, rel=0.05), term
     # sleep has the empty cells: part of its variance comes from the filling-in, and it uses all 180 rows
     assert got["sleep"]["share of variance from empty cells"] > 0.01
@@ -322,10 +325,10 @@ def test_multiple_imputation_close_to_r_mice(school, engine, capsys, needs_r):
     assert "filled in 20 times" in out and "Rubin's rules" in out and "seed=1" in out
     again = rows(make(school, engine).explain("marks", using=["hours", "breakfast", "sleep"],
                                               empty_cells="multiple imputation"))
-    assert again["sleep"]["effect"] == got["sleep"]["effect"]  # the same seed gives the same answer
+    assert again["sleep"]["estimate"] == got["sleep"]["estimate"]  # the same seed gives the same answer
     other = rows(make(school, engine).explain("marks", using=["hours", "breakfast", "sleep"],
                                               empty_cells="multiple imputation", with_seed=7))
-    assert other["sleep"]["effect"] != got["sleep"]["effect"]
+    assert other["sleep"]["estimate"] != got["sleep"]["estimate"]
 
 
 def test_multiple_imputation_logistic_close_to_r_mice(school, needs_r):
@@ -393,8 +396,10 @@ def test_add_predicted_column_mixed_model(school):
     # R: head(fitted(m1), 3)  (with each school's own level)
     assert t._frame.to_pandas()["predicted marks"][:3].tolist() == pytest.approx(
         [38.6549726182820, 39.1042257360214, 43.0326131416988], rel=1e-5)
-    with pytest.raises(SimplydataError, match="already a column"):
-        t.add_predicted_column("marks", using="hours")
+    t.add_predicted_column("marks", using="hours")  # run again: replaced, as pandas df["x"] = ... (chain fixes)
+    assert t._frame.to_pandas().columns.tolist().count("predicted marks") == 1
+    with pytest.raises(SimplydataError, match="the model reads it"):
+        t.add_predicted_column("marks", using="hours", name="hours")
 
 
 # ---------------------------------------------------------------- friendly errors

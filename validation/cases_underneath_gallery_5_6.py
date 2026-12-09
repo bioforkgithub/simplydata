@@ -63,6 +63,7 @@ COLOURS = '["#0072B2", "#E69F00", "#009E73"]'
 # the scale of z itself, read on both sides (1 when it is the one asked for)
 LOG_Z = '"z on a log scale": float(ax.get_zscale() == "log")'
 SYMLOG_Z = '"z on a log scale straight near 0": float(ax.get_zscale() == "symlog")'
+ASINH_Z = '"z on an asinh scale": float(ax.get_zscale() == "asinh")'
 
 
 def _code(*parts: str) -> str:
@@ -171,6 +172,16 @@ def _three_d_cases(Case):
                 ax.scatter(data["month_of_year"], data["year"], data["rear"], color={BLUE}, depthshade=False)
                 ax.set(xlabel="month_of_year", ylabel="year", zlabel="rear")
               """, "in_3d", extra=SYMLOG_Z), "matplotlib Axes3D.set_zscale(\"symlog\") + scatter", option="through_zero="),
+        _case(Case, "use_scale_z", "Seatbelts: rear-seat casualties on an asinh scale",
+              "Seatbelts", _ours(_code("""
+                chart = sdata.chart(data).draw_dots_3d(x="month_of_year", y="year", z="rear")
+                chart.use_scale_z("asinh")
+              """), "in_3d", extra=ASINH_Z),
+              _library(THREE_D, f"""
+                ax.scatter(data["month_of_year"], data["year"], data["rear"], color={BLUE}, depthshade=False)
+                ax.set(xlabel="month_of_year", ylabel="year", zlabel="rear")
+                ax.set_zscale("asinh")
+              """, "in_3d", extra=ASINH_Z), "matplotlib scatter + Axes3D.set_zscale(\"asinh\")"),
         _case(Case, "draw_surface", "Seatbelts: drivers killed as a surface in one colour", "Seatbelts",
               _ours(f'chart = sdata.chart(data).draw_surface({SB_XYZ}, colour="steelblue")', "faces_3d", "in_3d"),
               _library(THREE_D, SB_GRID + f"""
@@ -256,7 +267,7 @@ def _three_d_cases(Case):
         _case(Case, "draw_bars_3d", "warpbreaks: average breaks for each wool and tension, a flat bar chart for each "
               "wool", "warpbreaks", _ours(_code("""
                 table = sdata.table(data).find_average_of("breaks", for_each_group_in=["tension", "wool"])
-                chart = sdata.chart(table).draw_bars_3d(x="tension", y="wool", z="average of breaks",
+                chart = sdata.chart(table).draw_bars_3d(x="tension", y="wool", z="breaks",
                                                         drawn_as="flat bars")
               """), "in_3d", extra=BAR_TOPS),
               _library(THREE_D, f"""
@@ -486,7 +497,7 @@ def _special_cases(Case):
         _case(Case, "draw_polar", "warpbreaks: average breaks for each tension as a radar chart, one shape per wool",
               "warpbreaks", _ours(_code("""
                 table = sdata.table(data).find_average_of("breaks", for_each_group_in=["wool", "tension"])
-                chart = sdata.chart(table).draw_polar(angle="tension", distance="average of breaks", colour="wool",
+                chart = sdata.chart(table).draw_polar(angle="tension", distance="breaks", colour="wool",
                                                       drawn_as="area")
               """), "lines", "shapes", "polar_start"),
               _library(POLAR, f"""

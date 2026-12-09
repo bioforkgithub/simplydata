@@ -132,7 +132,7 @@ ENTRIES = [
             str(form)
         """},
         compare="value",
-        also="simplydata also prints the pivot columns (counting from 1) and the rank.",
+        also="simplydata also prints the pivot columns (counting from 0, as SymPy rref gives them) and the rank.",
     ),
     Entry(
         word="grid.find_staircase_form", option="together_with=",
@@ -152,32 +152,32 @@ ENTRIES = [
              "reduced=True.",
     ),
     # ------------------------------------------------------------------ M2: row and column steps
-    _row_step("grid.do_row_step", "add", "row=3, times=-7, of_row=1",
+    _row_step("grid.do_row_step", "add", "row=2, times=-7, of_row=0",
               "m.elementary_row_op('n->n+km', row=2, k=-7, row2=0).evalf().tolist()",
               "g[2] = g[2] + -7 * g[0]\ng.tolist()".replace("\n", "\n            "), word_entry=True),
-    _row_step("grid.do_row_step", "swap", "rows=[1, 3]",
+    _row_step("grid.do_row_step", "swap", "rows=[0, 2]",
               "m.elementary_row_op('n<->m', row1=0, row2=2).evalf().tolist()", "g[[2, 1, 0]].tolist()"),
-    _row_step("grid.do_row_step", "multiply", "row=2, by=0.5",
+    _row_step("grid.do_row_step", "multiply", "row=1, by=0.5",
               "m.elementary_row_op('n->kn', row=1, k=sp.Rational(1, 2)).evalf().tolist()",
               "g[1] = g[1] * 0.5\ng.tolist()".replace("\n", "\n            ")),
-    _row_step("grid.do_row_step", "reorder", "order=[3, 1, 2]",
+    _row_step("grid.do_row_step", "reorder", "order=[2, 0, 1]",
               "m.permute_rows([2, 0, 1]).evalf().tolist()", "g[[2, 0, 1]].tolist()"),
-    _row_step("grid.do_column_step", "add", "column=2, times=2, of_column=1",
+    _row_step("grid.do_column_step", "add", "column=1, times=2, of_column=0",
               "m.elementary_col_op('n->n+km', col=1, k=2, col2=0).evalf().tolist()",
               "g[:, 1] = g[:, 1] + 2 * g[:, 0]\ng.tolist()".replace("\n", "\n            "), word_entry=True),
-    _row_step("grid.do_column_step", "swap", "columns=[2, 3]",
+    _row_step("grid.do_column_step", "swap", "columns=[1, 2]",
               "m.elementary_col_op('n<->m', col1=1, col2=2).evalf().tolist()", "g[:, [0, 2, 1]].tolist()"),
-    _row_step("grid.do_column_step", "multiply", "column=3, by=-1",
+    _row_step("grid.do_column_step", "multiply", "column=2, by=-1",
               "m.elementary_col_op('n->kn', col=2, k=-1).evalf().tolist()",
               "g[:, 2] = g[:, 2] * -1\ng.tolist()".replace("\n", "\n            ")),
-    _row_step("grid.do_column_step", "reorder", "order=[2, 3, 1]",
+    _row_step("grid.do_column_step", "reorder", "order=[1, 2, 0]",
               "m.permute_cols([1, 2, 0]).evalf().tolist()", "g[:, [1, 2, 0]].tolist()"),
     # ------------------------------------------------------------------ M3: the facts of a grid
     _fact("adjugate", "", "m.adjugate()", word_entry=True),
     _fact("cofactors", "", "m.cofactor_matrix()"),
-    _fact("cofactor", "row=1, column=2", "m.cofactor(0, 1)"),
-    _fact("minor", "row=2, column=2", "m.minor(1, 1)"),
-    _fact("minor grid", "row=1, column=3", "m.minor_submatrix(0, 2)"),
+    _fact("cofactor", "row=0, column=1", "m.cofactor(0, 1)"),
+    _fact("minor", "row=1, column=1", "m.minor(1, 1)"),
+    _fact("minor grid", "row=0, column=2", "m.minor_submatrix(0, 2)"),
     _fact("characteristic polynomial", "", "m.charpoly(sp.Symbol('x')).as_expr()", rows=TWO,
           choices=("the letter x (SymPy's own lambda is a Python word), or t, s, u or z when the grid has an x.",)),
     _fact("row space", "", "sp.Matrix.vstack(*m.rowspace())"),
@@ -337,12 +337,12 @@ ENTRIES = [
         word="grid.add_rows", option="before_row=",
         ours="""
             grid = sdata.number_grid([[1, 2], [5, 6]], exactly=True)
-            grid.add_rows([[3, "a"]], before_row=2)
+            grid.add_rows([[3, "a"]], before_row=1)
             str(grid.as_sympy())
         """,
         code={"SymPy": """
             import sympy as sp
-            # grid.add_rows([[3, "a"]], before_row=2), on an exact grid
+            # grid.add_rows([[3, "a"]], before_row=1), on an exact grid
             m = sp.Matrix([[1, 2], [5, 6]])
             str(m.row_insert(1, sp.Matrix([[3, sp.Symbol("a")]])))
         """},
@@ -370,12 +370,12 @@ ENTRIES = [
         word="grid.add_columns", option="before_column=",
         ours="""
             grid = sdata.number_grid([[1, 2], [3, 4]], exactly=True)
-            grid.add_columns([["1/2", "b"]], before_column=1)
+            grid.add_columns([["1/2", "b"]], before_column=0)
             str(grid.as_sympy())
         """,
         code={"SymPy": """
             import sympy as sp
-            # grid.add_columns([["1/2", "b"]], before_column=1), on an exact grid
+            # grid.add_columns([["1/2", "b"]], before_column=0), on an exact grid
             m = sp.Matrix([[1, 2], [3, 4]])
             str(m.col_insert(0, sp.Matrix([sp.Rational(1, 2), sp.Symbol("b")])))
         """},

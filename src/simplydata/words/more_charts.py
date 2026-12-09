@@ -224,14 +224,14 @@ def pie_hole(hole):
     return {"width": 1 - hole}, {"pctdistance": 1 - (1 - hole) / 2}
 
 
-def check_hole(hole):
+def check_hole(hole, word="draw_pie"):
     if hole is None:
         return None
     if isinstance(hole, bool) or not isinstance(hole, numbers.Real) or not 0 < hole < 1:
-        raise SimplydataError(f"hole= in .draw_pie() is the share of the circle left empty in the middle, a number "
+        raise SimplydataError(f"hole= in .{word}() is the share of the circle left empty in the middle, a number "
                               f"between 0 and 1 such as hole=0.4, not {hole!r}.")
     if hole > 0.9:
-        raise SimplydataError(f"hole={hole} in .draw_pie() leaves almost no ring to see. Try 0.3 to 0.7.")
+        raise SimplydataError(f"hole={hole} in .{word}() leaves almost no ring to see. Try 0.3 to 0.7.")
     return float(hole)
 
 
@@ -347,8 +347,13 @@ def _chart_inside(ctx, other, where, size):
 
 
 # ====================================================================== arrows
-def _draw_arrow(ctx, start, end, colour, label, thickness):
-    """One arrow from start to end: matplotlib annotate with an arrow and no words (or the words at the start)."""
+# draw_arrow(drawn_as=) (matplotlib gaps, batch 3): matplotlib's arrow style for each value ("->" when left out)
+ARROW_DRAWN_AS = {"two heads": "<->", "filled head": "-|>", "fat": "simple"}
+
+
+def _draw_arrow(ctx, start, end, colour, label, thickness, drawn_as=None):
+    """One arrow from start to end: matplotlib annotate with an arrow and no words (or the words at the start);
+    drawn_as= picks matplotlib's arrowstyle (ARROW_DRAWN_AS)."""
     from .axes import tick_position
 
     ax = ctx.ax
@@ -357,7 +362,8 @@ def _draw_arrow(ctx, start, end, colour, label, thickness):
     finish = (tick_position(ax, "x", end[0]), tick_position(ax, "y", end[1]))
     ax.annotate(label or "", xy=finish, xytext=begin, xycoords="data", textcoords="data",
                 ha="center", va="center", color=colour, fontsize=matplotlib.rcParams["legend.fontsize"],
-                arrowprops=dict(arrowstyle="->", color=colour, linewidth=1.5 if thickness is None else thickness,
+                arrowprops=dict(arrowstyle=ARROW_DRAWN_AS.get(drawn_as, "->"), color=colour,
+                                linewidth=1.5 if thickness is None else thickness,
                                 shrinkA=4 if label else 0, shrinkB=0),
                 zorder=4)
 
@@ -369,6 +375,13 @@ def _hide_frame(ctx):
 
 # hide_frame("top", "right") (matplotlib gallery batch 3): the sides of the frame by name
 FRAME_SIDES = ("top", "bottom", "left", "right")
+
+
+def _show_frame_sides(ctx, sides):
+    """show_frame("top", "right"): those lines of the frame are drawn (matplotlib spines[...].set_visible(True)),
+    the opposite of hide_frame("top", "right")."""
+    for side in sides:
+        ctx.ax.spines[side].set_visible(True)
 
 
 def _hide_frame_sides(ctx, sides, move_out=None):
@@ -703,6 +716,14 @@ def _range_z(ctx, low, high):
     ctx.ax.set_zlim(low, high)
 
 
+def _flip_z(ctx):
+    """flip_z(): the z-axis of a 3D chart turned upside down (matplotlib Axes3D.invert_zaxis), as flip_x and flip_y
+    turn theirs; a second flip_z() keeps it flipped, as they do."""
+    _need_3d(ctx, "flip_z")
+    if not ctx.ax.zaxis_inverted():
+        ctx.ax.invert_zaxis()
+
+
 def _ticks_z(ctx, values, labels):
     _need_3d(ctx, "put_ticks_z")
     ctx.ax.set_zticks(values, labels=labels)
@@ -966,8 +987,9 @@ class MoreChartWords:
     # -------------------------------------------------------------- a chart inside a chart
     @friendly
     def put_chart_inside(self: _Same, other_chart, where="top left", size=0.4) -> _Same:
-        """Draw another chart small, inside this one. chart.put_chart_inside(detail, where="top right")
-        (with sdata.get_example("weather"))
+        """Draw another chart small, inside this one.
+        chart = sdata.chart(sdata.get_example("weather"))
+        chart.put_chart_inside(detail, where="top right")
 
         other_chart is a chart made with sdata.chart(...), such as a close-up or an overview.
         where= is "top left" (normal), "top right", "bottom left" or "bottom right"; size=0.4 makes the
@@ -1035,13 +1057,19 @@ class MoreChartWords:
 
     # -------------------------------------------------------------- arrow
     @friendly
-    def draw_arrow(self: _Same, start=None, end=None, colour=None, labelled=None, thickness=None) -> _Same:
+    def draw_arrow(self: _Same, start=None, end=None, colour=None, labelled=None, thickness=None,
+                   drawn_as=None) -> _Same:
         """An arrow from one place to another. chart.draw_arrow(start=[2, 40], end=[4, 60])
         (with chart.draw_dots(x="hours", y="marks") on sdata.get_example("marks"))
 
         start= and end= are [x, y] places on the chart; on bar charts x can be a name.
         labelled="Fastest" writes words at the start of the arrow. colour= and thickness= as on lines.
+        drawn_as="two heads" draws a head at both ends, "filled head" a filled head, "fat" a wide arrow filled all
+        along (matplotlib arrowstyle "<->", "-|>" and "simple"; left out, a plain "->"):
+          chart.draw_arrow(start=[2, 40], end=[4, 60], drawn_as="two heads")
         """
+        if drawn_as is not None:
+            self._check_choice("draw_arrow", "drawn_as", drawn_as, tuple(ARROW_DRAWN_AS))
         example = "draw_arrow(start=[2, 40], end=[4, 60])"
         for name, place in (("start", start), ("end", end)):
             if place is None or isinstance(place, (str, bytes)) or not is_listlike(place) or len(place) != 2:
@@ -1056,8 +1084,9 @@ class MoreChartWords:
         if colour is not None and not (isinstance(colour, str) and matplotlib.colors.is_color_like(colour)):
             raise SimplydataError(f'.draw_arrow() does not know the colour {colour!r}. Use a name such as "black".')
         thickness = check_thickness("draw_arrow", thickness)
+        more = {} if drawn_as is None else {"drawn_as": drawn_as}
         return self._add("draw_arrow", "extra", _draw_arrow, start=list(start), end=list(end), colour=colour,
-                         label=None if labelled is None else str(labelled), thickness=thickness)
+                         label=None if labelled is None else str(labelled), thickness=thickness, **more)
 
     # -------------------------------------------------------------- frame and ticks
     @friendly
@@ -1088,6 +1117,47 @@ class MoreChartWords:
                 plain.append(name)
         return self._replace("hide_frame", "axes", _hide_frame_sides, sides=tuple(plain),
                              move_out=None if move_out is None else float(move_out))
+
+    def _take_back(self, word: str, *names):
+        """The opposite of a show_/hide_ word (reflex names #7, approved by Manish 2026-12-02): the steps of the
+        word it undoes go, as if it had not been called (undo() brings them back)."""
+        self._remember_for_undo(word)
+        self._steps = [step for step in self._steps if step.name not in names]
+        self._cache = None
+        return self
+
+    @friendly
+    def show_frame(self: _Same, *sides) -> _Same:
+        """The frame, ticks and numbers again, after hide_frame(). chart.show_frame()
+
+        The opposite of hide_frame(): chart.hide_frame() then chart.show_frame() gives the usual chart back,
+        without undo(). With the names of sides ("top", "bottom", "left", "right") those lines of the frame are
+        drawn, also the ones a simplydata chart leaves out (top and right): chart.show_frame("top", "right")
+        (matplotlib spines["top"].set_visible(True)).
+        """
+        if len(sides) == 1 and is_listlike(sides[0]):
+            sides = tuple(sides[0])
+        if not sides:
+            return self._take_back("show_frame", "hide_frame", "show_frame")
+        plain = []
+        for side in sides:
+            name = " ".join(side.strip().lower().split()) if isinstance(side, str) else side
+            self._check_choice("show_frame", "side", name, FRAME_SIDES)
+            if name not in plain:
+                plain.append(name)
+        hidden = [step for step in self._steps if step.name == "hide_frame"]
+        if hidden and "sides" in hidden[-1].kwargs:  # hide_frame("top", "right"): those sides stay hidden no longer
+            left = tuple(side for side in hidden[-1].kwargs["sides"] if side not in plain)
+            self._take_back("show_frame", "hide_frame")
+            if left:
+                self._replace("hide_frame", "axes", _hide_frame_sides, sides=left,
+                              move_out=hidden[-1].kwargs.get("move_out"))
+        elif hidden:  # hide_frame() hid the whole frame: the other sides stay hidden
+            left = tuple(side for side in FRAME_SIDES if side not in plain)
+            self._take_back("show_frame", "hide_frame")
+            if left:
+                self._replace("hide_frame", "axes", _hide_frame_sides, sides=left, move_out=None)
+        return self._replace("show_frame", "axes", _show_frame_sides, sides=tuple(plain))
 
     @friendly(others={"with_arrow": "with_arrows"})
     def put_axes_through_zero(self: _Same, with_arrows=False) -> _Same:
@@ -1126,6 +1196,28 @@ class MoreChartWords:
     def hide_ticks_y(self: _Same) -> _Same:
         """No tick marks and no numbers beside the y-axis. chart.hide_ticks_y()"""
         return self._replace("hide_ticks_y", "text", _hide_ticks, axis="y")
+
+    @friendly
+    def show_ticks_x(self: _Same) -> _Same:
+        """The tick marks and numbers under the x-axis again, after hide_ticks_x(). chart.show_ticks_x()"""
+        return self._take_back("show_ticks_x", "hide_ticks_x")
+
+    @friendly
+    def show_ticks_y(self: _Same) -> _Same:
+        """The tick marks and numbers beside the y-axis again, after hide_ticks_y(). chart.show_ticks_y()"""
+        return self._take_back("show_ticks_y", "hide_ticks_y")
+
+    @friendly
+    def hide_small_ticks_x(self: _Same) -> _Same:
+        """No small ticks between the numbered ticks of the x-axis, after show_small_ticks_x().
+        chart.hide_small_ticks_x()"""
+        return self._take_back("hide_small_ticks_x", "show_small_ticks_x")
+
+    @friendly
+    def hide_small_ticks_y(self: _Same) -> _Same:
+        """No small ticks between the numbered ticks of the y-axis, after show_small_ticks_y().
+        chart.hide_small_ticks_y()"""
+        return self._take_back("hide_small_ticks_y", "show_small_ticks_y")
 
     @friendly
     def show_small_ticks_x(self: _Same) -> _Same:
@@ -1191,6 +1283,15 @@ class MoreChartWords:
     hide_color_bar = hide_colour_bar  # American spelling, same word
 
     @friendly
+    def show_colour_bar(self: _Same) -> _Same:
+        """The colour bar again, after hide_colour_bar(). chart.show_colour_bar()
+        (with chart.draw_heatmap(x="month", y="city", value="rain") on sdata.get_example("weather"))
+        """
+        return self._take_back("show_colour_bar", "hide_colour_bar")
+
+    show_color_bar = show_colour_bar  # American spelling, same word
+
+    @friendly
     def put_ticks_colour_bar(self: _Same, *values, labels=None) -> _Same:
         """Where the marks on the colour bar go. chart.put_ticks_colour_bar(0, 10, 20, 30)
         (with chart.draw_heatmap(x="month", y="city", value="rain") on sdata.get_example("weather"))
@@ -1244,6 +1345,15 @@ class MoreChartWords:
 
     show_counts_on_color_bar = show_counts_on_colour_bar  # American spelling, same word
 
+    @friendly
+    def hide_counts_on_colour_bar(self: _Same) -> _Same:
+        """No histogram along the colour bar, after show_counts_on_colour_bar(). chart.hide_counts_on_colour_bar()
+        (with chart.draw_heatmap(x="month", y="city", value="rain") on sdata.get_example("weather"))
+        """
+        return self._take_back("hide_counts_on_colour_bar", "show_counts_on_colour_bar")
+
+    hide_counts_on_color_bar = hide_counts_on_colour_bar  # American spelling, same word
+
     # -------------------------------------------------------------- what it shows
     @friendly
     def say_what_it_shows(self) -> str:
@@ -1288,7 +1398,8 @@ class MoreChartWords:
     @friendly
     def draw_wind_rose(self: _Same, direction=None, speed=None, every=30, transparency=None) -> _Same:
         """Bars round a compass: how often each direction (and speed) occurs.
-        chart.draw_wind_rose(direction="wind_direction", speed="wind_speed") (with sdata.get_example("weather"))
+        chart = sdata.chart(sdata.get_example("weather"))
+        chart.draw_wind_rose(direction="wind_direction", speed="wind_speed")
 
         direction= holds compass degrees (0 north, 90 east); every=30 makes a bar for every 30 degrees,
         centred on north. speed= stacks the counts in speed bands at round numbers, slowest at the
@@ -1321,7 +1432,8 @@ class MoreChartWords:
     def draw_lines_3d(self: _Same, x=None, y=None, z=None, colour=None, transparency=None, thickness=None,
                       with_band_between=False, filled_down=False, down_to=None) -> _Same:
         """Lines in a 3D box, through the points in the order of the table.
-        chart.draw_lines_3d(x="east", y="north", z="height") (with sdata.get_example("island"))
+        chart = sdata.chart(sdata.get_example("island"))
+        chart.draw_lines_3d(x="east", y="north", z="height")
 
         colour="track" draws one line per group. transparency= and thickness= as on draw_lines.
         A number instead of a column puts the line flat on that wall of the box: chart.draw_lines_3d(x="time",
@@ -1352,6 +1464,15 @@ class MoreChartWords:
         if text is None or isinstance(text, bool):
             raise SimplydataError('.label_z() needs some words, for example chart.label_z("Height (m)").')
         return self._replace("label_z", "text", _label_z, text=str(text))
+
+    @friendly
+    def flip_z(self: _Same) -> _Same:
+        """Turn the z-axis of a 3D chart upside down, for example for depth going down. chart.flip_z()
+        (with chart.draw_dots_3d(x="hours", y="height", z="marks") on sdata.get_example("marks"))
+
+        The z-axis sibling of flip_x and flip_y (matplotlib Axes3D.invert_zaxis).
+        """
+        return self._replace("flip_z", "axes", _flip_z)
 
     @friendly
     def set_range_z(self: _Same, low=None, high=None) -> _Same:

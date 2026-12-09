@@ -123,7 +123,8 @@ class CommunityChartWords:
     def draw_richness_curves(self: _Same, columns=None, names=None, colour=None) -> _Same:
         """Richness curves: how many kinds each row would show at each total count (rarefaction curves).
 
-        chart.draw_richness_curves(columns=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"], colour="site")   (with sdata.get_example("resistome"))
+        chart = sdata.chart(sdata.get_example("resistome"))
+        chart.draw_richness_curves(columns=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"], colour="site")
         One curve per row: the expected number of kinds present (richness) in a sample of each
         size, drawn up to the row's own total (R vegan::rarecurve, the expected values of
         vegan::rarefy). Curves that still climb at their end would find more kinds with more
@@ -180,8 +181,8 @@ class CommunityChartWords:
                           colour=None, order_leaves_best=False) -> _Same:
         """The cluster tree (a dendrogram): which rows join first, and at what distance.
 
+        chart = sdata.chart(sdata.get_example("resistome"))
         chart.draw_cluster_tree(columns=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"], measure="bray-curtis", names="sample")
-        (with sdata.get_example("resistome"))
         Hierarchical clustering joins the two closest rows (or groups of rows) step by step; the
         tree shows each join at the height of its distance. measure= takes the measures of
         table.find_distances_between_rows ("bray-curtis", "aitchison" ...); without it the
@@ -226,7 +227,7 @@ class CommunityChartWords:
         if len(x) < 3:
             raise SimplydataError(f".{word}() needs at least 3 rows without empty cells.")
         labels = ([str(v) for v in data[names][keep]] if names is not None
-                  else [str(i + 1) for i in np.flatnonzero(keep)])
+                  else [str(i) for i in np.flatnonzero(keep)])
         from scipy.cluster.hierarchy import cophenet
         from scipy.cluster.hierarchy import linkage as make_tree
         from scipy.spatial.distance import pdist

@@ -49,7 +49,7 @@ def test_sea_levels_are_made_up_like_the_port_pirie_series(needs_r):
 
     assert EXAMPLES["sea_levels"][0].startswith("MADE-UP DATA") and "Coles" in EXAMPLES["sea_levels"][0]
     made_up = sdata.table(sdata.get_example("sea_levels"))
-    assert len(made_up.get_column("year")) == 65 and made_up.get_cell_at(row=1, column="year") == 1923
+    assert len(made_up.get_column("year")) == 65 and made_up.get_cell_at(row=0, column="year") == 1923
     real = r_table("sea_levels")  # the published series (Coles 2001, section 3.4.1), from R ismev
     assert len(real) == 65 and real["year"].tolist() == list(range(1923, 1988))
     assert real["sea_level"].iloc[:4].tolist() == [4.03, 3.83, 3.65, 3.88]

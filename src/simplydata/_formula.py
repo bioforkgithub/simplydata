@@ -32,7 +32,8 @@ from typing import NamedTuple
 
 import numpy as np
 
-from ._errors import MissingWordError, SimplydataError, choice_error, friendly, suggest
+from ._errors import (MissingWordError, SimplydataAttributeError, SimplydataError, SimplydataValueError,
+                      choice_error, friendly, suggest)
 from ._time_limit import EXACTLY_HINT, FORMULA_HINT, one_deadline
 
 INSTALL_EXACT = 'pip install "simplydata[exact]"   (or: conda install -c conda-forge sympy)'
@@ -66,7 +67,7 @@ MINUS_INFINITY = ("-infinity", "-inf", "-oo", "minus infinity")
 
 # Words of a formula (sdata.help, the dictionary and the tests read this)
 WORDS = ("make_simpler", "turn_into_sum", "turn_into_product", "find_slope_formula", "find_area_formula",
-         "find_value_at", "put_in", "show_as_latex", "find_limit_as", "find_taylor_series", "undo",
+         "find_value_at", "put_in", "show_as_latex", "find_limit_as", "find_taylor_series", "undo", "redo",
          # numbers phase, batch 4 (approved by Manish 2026-11-26)
          "show_as_decimal", "group_by_powers_of", "turn_into_partial_fractions", "as_sympy",
          # families for 100 %, batches 22-23 (plan section 2.10, approved by Manish 2026-11-28, G14)
@@ -77,7 +78,10 @@ WORDS = ("make_simpler", "turn_into_sum", "turn_into_product", "find_slope_formu
          "find_period", "find_fourier_series", "find_residue_at", "list_terms", "find_hessian", "find_wronskian",
          "show_as_code", "show_as_tree")
 # names from SymPy, MATLAB and R -> the formula word (they never run)
-HINTS = {"simplify": "make_simpler()", "expand": "turn_into_sum() (multiplied out)",
+HINTS = {"turn_into_slope_formula": "find_slope_formula()", "turn_into_area_formula": "find_area_formula()",
+         # reflex names #22 (Manish 2026-12-02): on a formula turn_into_ is the same formula written another way, so
+         # the slope, a new formula, is found
+         "simplify": "make_simpler()", "expand": "turn_into_sum() (multiplied out)",
          "factor": "turn_into_product()", "factorise": "turn_into_product()", "factorize": "turn_into_product()",
          "diff": 'find_slope_formula(for_letter="x")', "derivative": "find_slope_formula()",
          "Derivative": "find_slope_formula()", "deriv": "find_slope_formula()", "D": "find_slope_formula()",
@@ -159,8 +163,8 @@ def need_sympy(what: str):
 
 
 # ---------------------------------------------------------------- reading the text
-def _formula_error(problem: str) -> SimplydataError:
-    return SimplydataError(
+def _formula_error(problem: str) -> SimplydataValueError:
+    return SimplydataValueError(
         f"{problem}\nA formula uses numbers, letters (x, y, rate), + - * / and ** (or ^) for a power, brackets, pi, "
         "and the functions exp log sqrt abs sin cos tan arcsin arccos arctan arctan2 erf erfc gamma lgamma digamma "
         "beta besselJ sinc, and the maths functions of numbers.take_function by formula name "
@@ -571,6 +575,17 @@ def _too_many(size: float) -> bool:
     return math.floor(size + 1e-9) + 1 > MAX_DIGITS
 
 
+def _plain_sum(sp, expr) -> bool:
+    """x + y, 2*x + 3, x or 5: a sum of letters and numbers (each letter at most times a number), with no powers,
+    functions, fractions of letters or letters times letters, so nothing could be simpler and make_simpler() says
+    nothing when it gives it back."""
+    def plain(term):
+        if term.is_Symbol or term.is_Number:
+            return True
+        return (term.is_Mul and len(term.args) == 2 and term.args[0].is_Number and term.args[1].is_Symbol)
+    return all(plain(t) for t in sp.Add.make_args(expr))
+
+
 class _Size(NamedTuple):
     """At most about how big (in digits, as log10) the exact numbers in a part of a formula get once SymPy has worked
     it out.
@@ -972,8 +987,9 @@ def parse(text, what: str = "sdata.formula()", letters_known=None, symbols=None)
         local[name] = named[SPELLINGS.get(name, name)]
     local["pi"] = sp.pi
     local.update({name: value for name, value in _formula_names.constants().items()})  # Catalan ... (batches 22-23)
+    # no Python builtins but isinstance, which the code SymPy 1.15 makes for a division with evaluate=False calls
     safe = {"Integer": sp.Integer, "Float": sp.Float, "Rational": sp.Rational, "Symbol": sp.Symbol,
-            "__builtins__": {}}
+            "__builtins__": {"isinstance": isinstance}}
     transformations = standard_transformations + (convert_xor,)
     # first unevaluated: nothing is worked out while the text is read (gamma(abs(-2000)) stays as it is)
     kept = _unevaluated_functions(sp)
@@ -1369,8 +1385,18 @@ class Formula(_AlgebraWords, _CalculusWords):
         object.__setattr__(self, "_history", [])
 
     def __setattr__(self, name, value):
-        raise SimplydataError("A formula is changed with its words, such as formula.make_simpler(); "
-                              "formula.undo() takes a step back.")
+        raise SimplydataAttributeError("A formula is changed with its words, such as formula.make_simpler(); "
+                                       "formula.undo() takes a step back.")
+
+    # Python merge (2026-12-01): two formulas are equal when their text is (formula("x+1") == formula("x+1")).
+    # A formula changes in place (make_simpler), so, equal by value, it is unhashable, as a list or a table
+    # (review 2026-12-02: a hash by the text was lost from a set once the text changed)
+    def __eq__(self, other):
+        if isinstance(other, Formula):
+            return str(self) == str(other)
+        return NotImplemented
+
+    __hash__ = None
 
     @classmethod
     def _word_names(cls) -> list[str]:
@@ -1446,6 +1472,31 @@ class Formula(_AlgebraWords, _CalculusWords):
                                   f"{', '.join(repr(n) for n in letters) or 'none'}.\nFor example:  formula.{example}")
         return self._symbol(for_letter)
 
+    def _unchanged_note(self, sp, call, name, said, step):
+        """make_simpler(), turn_into_sum() or turn_into_product() gave the same formula back: say so, and why when it
+        can be checked on the spot: with every letter positive (SymPy posify) the step does change it, so the letters
+        need letters_are= (sqrt(x**2) is x, and log(x*y) is log(x) + log(y), only for positive letters). Otherwise
+        the other words that rewrite a formula."""
+        shown = _show(self._expr)
+        letters = sorted(str(s) for s in self._expr.free_symbols)
+        hint = ""
+        if letters and not all(getattr(s, "is_positive", None) for s in self._expr.free_symbols):
+            try:
+                positive, back = sp.posify(self._expr)
+                changed = _guarded(call, positive, what=f"SymPy {name}").subs(back)
+                if changed != self._expr:
+                    which = ", ".join(f'"{n}": "positive"' for n in letters)
+                    hint = (f" With every letter positive it becomes {_show(changed)}: SymPy keeps the "
+                            "general form because that step holds only for positive letters. If yours are, say so: "
+                            f'sdata.formula("{shown}", letters_are={{{which}}}).{step}()')
+            except SimplydataError:
+                hint = ""
+        others = [w for w in ("make_simpler", "turn_into_sum", "turn_into_product") if w != step]
+        if not hint:
+            hint = (f" Other ways to rewrite it: formula.{others[0]}(), formula.{others[1]}(), or "
+                    f'formula.{step}(by=...) for one kind of step (sdata.help("{step}") lists them).')
+        print(f"{said}: SymPy {name} gives {shown} back unchanged.{hint}")
+
     def _change(self, what: str, new):
         self._history.append((what, self._expr))
         object.__setattr__(self, "_expr", new)
@@ -1476,7 +1527,10 @@ class Formula(_AlgebraWords, _CalculusWords):
             print(f"{_show(self._expr)} written more simply ({key}): {_show(new)}   (SymPy {name})")
             return self._change(f"make simpler by {key}", new)
         new = _guarded(sp.simplify, self._expr, what="SymPy simplify")
-        print(f"{_show(self._expr)} written more simply: {_show(new)}   (SymPy simplify)")
+        if new == self._expr and not _plain_sum(sp, self._expr):
+            self._unchanged_note(sp, sp.simplify, "simplify", "No simpler form found", "make_simpler")
+        else:
+            print(f"{_show(self._expr)} written more simply: {_show(new)}   (SymPy simplify)")
         return self._change("make simpler", new)
 
     @friendly
@@ -1502,7 +1556,10 @@ class Formula(_AlgebraWords, _CalculusWords):
             print(f"{_show(self._expr)} multiplied out ({key}): {_show(new)}   (SymPy {name})")
             return self._change(f"turn into sum by {key}", new)
         new = _guarded(sp.expand, self._expr, what="SymPy expand")
-        print(f"{_show(self._expr)} multiplied out: {_show(new)}   (SymPy expand)")
+        if new == self._expr:
+            self._unchanged_note(sp, sp.expand, "expand", "Nothing to multiply out", "turn_into_sum")
+        else:
+            print(f"{_show(self._expr)} multiplied out: {_show(new)}   (SymPy expand)")
         return self._change("turn into sum", new)
 
     @friendly
@@ -1529,7 +1586,10 @@ class Formula(_AlgebraWords, _CalculusWords):
             print(f"{_show(self._expr)} as a product ({key}): {_show(new)}   (SymPy {name})")
             return self._change(f"turn into product by {key}", new)
         new = _guarded(sp.factor, self._expr, what="SymPy factor", keep_form=True)  # 2*(x + 2*y) stays a product
-        print(f"{_show(self._expr)} as a product: {_show(new)}   (SymPy factor)")
+        if new == self._expr:
+            self._unchanged_note(sp, sp.factor, "factor", "No factors to take out", "turn_into_product")
+        else:
+            print(f"{_show(self._expr)} as a product: {_show(new)}   (SymPy factor)")
         return self._change("turn into product", new)
 
     @friendly
@@ -1569,6 +1629,27 @@ class Formula(_AlgebraWords, _CalculusWords):
 
     @friendly
     def undo(self):
+        """Take the last step back; redo() puts it back again. formula.undo()
+
+        Undo takes back what the last line of code changed (see show_steps()); redo() is its opposite, as in
+        every editor: formula.redo(). A new step after undo() starts afresh, so then there is nothing to redo.
+        """
+        from ._redo import undo_with_redo
+
+        return undo_with_redo(self, ('_expr',), lambda: Formula._undo_now(self))
+
+    @friendly
+    def redo(self):
+        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). formula.redo()
+
+        As in every editor: formula.undo() then formula.redo() gives the state before undo() again. After
+        undo() a new step starts afresh: then redo() says there is nothing to redo.
+        """
+        from ._redo import redo
+
+        return redo(self, ('_expr',), "formula")
+
+    def _undo_now(self):  # the undo itself; undo() above remembers what redo() needs
         """Take the last change of the formula back. formula.undo()"""
         if not self._history:
             print("Nothing to undo: this formula has not changed.")
@@ -2060,7 +2141,19 @@ def formula(text=None, letters_are=None) -> Formula:
     letters = made._letters()
     print(f"The formula {_show(expr)}, with the letter{'s' if len(letters) != 1 else ''} "
           f"{_said_letters(expr.free_symbols) if letters else '(none)'}.")
+    _constant_letters_note(letters)
     return made
+
+
+def _constant_letters_note(letters):
+    """e and i alone are letters in sdata.formula (as in SymPy, where E and I are the constants), which a reader of
+    e**x or i**2 + 1 may not expect: one line says how they were read (behaviour rule 5)."""
+    names = {str(n) for n in letters}
+    if "e" in names:
+        print('Note: "e" is read as a letter (a number you give), not as Euler\'s number 2.71828...; for Euler\'s '
+              "number write exp(1), and exp(x) for e to the power x.")
+    if "i" in names:
+        print('Note: "i" is read as a letter (a number you give), not as the square root of -1.')
 
 
 # ---------------------------------------------------------------- solve(exactly=True)

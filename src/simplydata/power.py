@@ -47,6 +47,9 @@ TESTS = ("compare_averages", "compare_before_after", "compare_average_to", "comp
          "correlation_between")
 # S3b-2: tests with routes of their own (power_more.py)
 MORE_TESTS = ("explain", "compare_models", "compare_survival", "compare_spreads")
+# statsmodels batch 6 (approved by Manish 2026-12-03): routes of their own (power_statsmodels.py)
+BATCH6_TESTS = ("compare_percent_to", "compare_rates")
+BATCH6_ROUTES = ("percent_same_within", "rates", "oneway_same_within", "normal")
 # for_test= may also name the table word as it is written now (2026-11-16 talking rewrite)
 TEST_WORDS = {"compare_averages_of": "compare_averages", "compare_before_and_after": "compare_before_after",
               "compare_counts_of": "compare_counts", "find_correlation_between": "correlation_between",
@@ -376,15 +379,24 @@ def _equivalence_amount(test, n):
 
 
 def _route(step, test, based_on, drawing_from, by_running, interval_width, percents, same_within, using, against,
-           outcome, method, clusters, values_per_group=None):
+           outcome, method, clusters, values_per_group=None, rates=None, time=None, extra_spread=None, groups=2):
     """Which calculation a call asks for, and a clear error for options that do not go with it."""
     if isinstance(test, str):
         test = TEST_WORDS.get(test, test)
-    if not isinstance(test, str) or test not in TESTS + MORE_TESTS:
-        raise choice_error(step, "for_test", test, TESTS + MORE_TESTS)
+    if test == "compare_risks":  # statsmodels checks of batch 6: "compare_rates" (new) was the did-you-mean
+        example = f"percents={list(percents)!r}" if isinstance(percents, (list, tuple)) else "percents=[30, 45]"
+        raise SimplydataError(f'for_test="compare_risks": the number needed to compare two percents (two risks) is '
+                              f'for_test="compare_counts" with percents= (as R power.prop.test()); "compare_rates" is '
+                              f"for counts per unit of time.\nFor example, sdata.{step}(for_test=\"compare_counts\", "
+                              f"{example})")
+    if not isinstance(test, str) or test not in TESTS + MORE_TESTS + BATCH6_TESTS:
+        raise choice_error(step, "for_test", test, TESTS + MORE_TESTS + BATCH6_TESTS)
     if based_on not in ("averages", "ranks"):
         raise choice_error(step, "based_on", based_on, ("averages", "ranks"))
-    if outcome not in ("numbers", "yes or no"):
+    if test == "compare_rates":  # statsmodels batch 6, 6.3: Poisson or negative binomial counts
+        if outcome not in ("numbers", "counts", "counts that vary a lot"):
+            raise choice_error(step, "outcome", outcome, ["counts", "counts that vary a lot"])
+    elif outcome not in ("numbers", "yes or no"):
         raise SimplydataError("outcome= in power is \"numbers\" (regression, with Cohen's f²) or \"yes or no\" "
                               "(logistic regression), with for_test=\"explain\".")
     if based_on == "ranks" and test not in ("compare_averages", "compare_before_after"):
@@ -396,6 +408,15 @@ def _route(step, test, based_on, drawing_from, by_running, interval_width, perce
         route = "interval"
     elif test == "compare_survival":
         route = "survival"
+    elif test == "compare_percent_to":  # statsmodels batch 6, 6.2
+        route = "percent_same_within"
+    elif test == "compare_rates":  # 6.3
+        route = "rates"
+    elif method in ("cohen's h", "z"):  # 6.5
+        route = "normal"
+    elif (test == "compare_averages" and same_within is not None and isinstance(groups, int)
+          and not isinstance(groups, bool) and groups >= 3):  # 6.4
+        route = "oneway_same_within"
     elif test in ("explain", "compare_models"):
         route = "logistic" if outcome == "yes or no" else "regression"
     elif based_on == "ranks" or drawing_from is not None or test == "compare_spreads":
@@ -407,12 +428,15 @@ def _route(step, test, based_on, drawing_from, by_running, interval_width, perce
     else:
         route = "formula"
     uses = {"using": route in ("regression", "logistic"), "against": route == "regression",
-            "outcome": route in ("regression", "logistic"), "method": route == "survival",
+            "outcome": route in ("regression", "logistic", "rates"),
+            "method": route in ("survival", "percent_same_within", "normal"),
             "clusters": route in ("formula", "percents"), "drawing_from": route == "simulation",
-            "percents": route in ("interval", "survival", "logistic", "percents")}
+            "percents": route in ("interval", "survival", "logistic", "percents", "percent_same_within", "normal"),
+            "rates": route == "rates", "time": route == "rates", "extra_spread": route == "rates"}
     given = {"using": using is not None, "against": against is not None, "outcome": outcome != "numbers",
              "method": method is not None, "clusters": clusters is not None, "drawing_from": drawing_from is not None,
-             "percents": percents is not None}
+             "percents": percents is not None, "rates": rates is not None, "time": time is not None,
+             "extra_spread": extra_spread is not None}
     for option, is_given in given.items():
         if is_given and not uses[option]:
             name = {"clusters": "in_clusters_of= and alike_within_clusters=", "method": "test_method="}.get(option, option + "=")
@@ -421,12 +445,32 @@ def _route(step, test, based_on, drawing_from, by_running, interval_width, perce
                      "clusters": 'the formula routes (compare_averages, compare_counts, compare_average_to, '
                                  'compare_before_and_after)',
                      "drawing_from": 'for_test="compare_averages", "compare_before_and_after" or "compare_spreads_of"',
-                     "percents": 'for_test="compare_counts", for_test="compare_survival", outcome="yes or no" or '
-                                 'interval_width='}[option]
+                     "percents": 'for_test="compare_counts", for_test="compare_survival", for_test='
+                                 '"compare_percent_to", outcome="yes or no" or interval_width=',
+                     "rates": 'for_test="compare_rates"', "time": 'for_test="compare_rates"',
+                     "extra_spread": 'for_test="compare_rates" with outcome="counts that vary a lot"'}[option]
+            if option == "method" and isinstance(method, str) and method not in ("cohen's h", "z"):
+                where = ('for_test="compare_survival" ("schoenfeld", "freedman"), test_method="cohen' "'" 's h" (two '
+                         'percents) or "z" (averages with a known spread)')
+                import difflib
+
+                # statsmodels batch 6 checks: a misspelt value is named, with the call to copy
+                close = difflib.get_close_matches(method.strip().lower(), ["cohen's h", "z", "schoenfeld", "freedman"],
+                                                  n=1, cutoff=0.7)
+                if close and close[0] != method.strip().lower():
+                    call = ", ".join(f"{k}={v!r}" for k, v in (("for_test", test), ("percents", percents))
+                                     if v is not None)
+                    raise SimplydataError(
+                        f"test_method={method!r} is not a value of test_method=. Did you mean test_method="
+                        f"{close[0]!r}?\nFor example, sdata.{step}({call + ', ' if call else ''}test_method="
+                        f"{close[0]!r})".replace("'", '"').replace('"cohen"s h"', '"cohen\'s h"'))
             raise SimplydataError(f"{name} goes with {where}; it does not apply to this call, so leave it out.")
     if route != "simulation" and based_on == "ranks":
         raise SimplydataError('based_on="ranks" goes with for_test="compare_averages" (Mann-Whitney) and '
                               '"compare_before_and_after" (Wilcoxon signed-rank).')
+    if route == "normal" and same_within is not None:
+        raise SimplydataError('test_method="z" and "cohen' "'" 's h" plan a test of a difference; same_within= plans an '
+                              "equivalence test (two one-sided tests): leave out one of them.")
     if route == "simulation" and same_within is not None:
         raise SimplydataError("same_within= is worked out by formula; leave based_on= and drawing_from= out.")
     if clusters is not None and test == "correlation_between":
@@ -517,6 +561,32 @@ def _formula_needed(step, plan, target, clusters):
     return _result(row)
 
 
+def _batch6_plan(step, route, test, effect_size, difference, spread, significance, groups, sides, percents,
+                 same_within, outcome, test_method, rates, time, extra_spread):
+    """The plan of a statsmodels batch 6 route (power_statsmodels.py), with the options each one leaves out named."""
+    from . import power_statsmodels as ps
+
+    if isinstance(sides, bool) or sides not in (1, 2):
+        raise SimplydataError(f"{step}() needs sides=2 (the usual) or sides=1.")
+    unused = {"percent_same_within": [("effect_size=", effect_size), ("spread=", spread)],
+              "rates": [("effect_size=", effect_size), ("spread=", spread), ("percents=", percents)],
+              "oneway_same_within": [("difference=", difference), ("spread=", spread)],
+              "normal": []}[route]
+    if groups != 2 and route != "oneway_same_within":
+        unused.append(("groups=", groups))
+    left = [name for name, value in unused if value is not None]
+    if left:
+        raise SimplydataError(f"{', '.join(left)} {'does' if len(left) == 1 else 'do'} not go with this plan; leave "
+                              f"{'it' if len(left) == 1 else 'them'} out.")
+    if route == "percent_same_within":
+        return ps.percent_plan(step, percents, same_within, difference, significance, test_method, sides)
+    if route == "rates":
+        return ps.rate_plan(step, rates, time, outcome, extra_spread, same_within, difference, significance, sides)
+    if route == "oneway_same_within":
+        return ps.oneway_plan(step, groups, same_within, effect_size, significance, sides)
+    return ps.normal_plan(step, test, test_method, effect_size, difference, spread, percents, significance, sides)
+
+
 def _clusters_of(step, in_clusters_of, alike_within_clusters):
     if in_clusters_of is None and alike_within_clusters is None:
         return None
@@ -530,7 +600,7 @@ def find_how_many_needed(for_test="compare_averages", effect_size=None, differen
                          significance=0.05, groups=2, sides=2, percents=None, same_within=None, interval_width=None,
                          based_on="averages", using=None, against=None, outcome="numbers", test_method=None,
                          in_clusters_of=None, alike_within_clusters=None, drawing_from=None, tries=10000,
-                         with_seed=1):
+                         with_seed=1, rates=None, time=None, extra_spread=None):
     """How many values (in each group) does a study need to find a real difference?
 
     sdata.find_how_many_needed(effect_size=0.5)       (two groups, a medium difference: 64 in each)
@@ -551,7 +621,8 @@ def find_how_many_needed(for_test="compare_averages", effect_size=None, differen
     for_test="compare_counts", percents=[30, 15]: two percents (R power.prop.test()).
     same_within=5, spread=10: show the groups are the same within 5 (R TOSTER::power_t_TOST()).
     interval_width=4, spread=10: a 95 % interval of an average 4 wide (R presize::prec_mean());
-    interval_width=10, percents=[30]: a percent's interval 10 points wide (R presize::prec_prop()).
+    interval_width=10, percents=[30]: a percent's interval 10 points wide (R presize::prec_prop()); a width
+    under 1 stops and shows both readings, because presize's conf.width = 0.1 is a share (10 points).
     for_test="compare_survival", effect_size=0.7 (a hazard ratio), percents=[30, 40]: the events
     first (Schoenfeld, R gsDesign::nEvents()), then the people if 30 % of the first group and
     40 % of the second have the event; test_method="freedman" uses Freedman's formula (R powerSurvEpi).
@@ -566,15 +637,37 @@ def find_how_many_needed(for_test="compare_averages", effect_size=None, differen
     based_on="ranks": rank tests (Mann-Whitney, Wilcoxon) by simulation (SciPy stats.power);
     drawing_from=[dist_a, dist_b]: simulate from your own distributions (sdata.distribution);
     tries=10000, with_seed=1 set the simulation.
+    for_test="compare_percent_to", percents=[50], same_within=10: show that one percent is the same as 50 % within 10
+    percentage points, two one-sided exact binomial tests (statsmodels power_binom_tost; test_method="z" the z-tests,
+    power_ztost_prop); difference=2 is the true difference you expect (0 by default).
+    for_test="compare_rates", rates=[0.3, 0.2], time=1: two rates (events per unit of time, each value followed for
+    time=), the test of their ratio (statsmodels power_poisson_ratio_2indep); same_within=1.25 their equivalence
+    (power_equivalence_poisson_2indep); outcome="counts that vary a lot", extra_spread=0.5 negative binomial counts
+    (power_negbin_ratio_2indep, power_equivalence_neginb_2indep); rates=[0.3], difference=0.1 the test of the
+    difference of the rates (power_poisson_diff_2indep). statsmodels gives the power at each number, so the answer is
+    the first whole number that reaches power=.
+    for_test="compare_averages", groups=3, same_within=0.5: Wellek's equivalence test of 3 or more averages, the
+    margin in standard deviations (Wellek's psi; statsmodels power_equivalence_oneway); effect_size= Cohen's f you
+    expect (0 by default).
+    test_method="cohen's h" with for_test="compare_counts", percents=[30, 15] (as R pwr.2p.test()) and test_method="z"
+    for averages with a known spread (as R pwr.norm.test()): normal (z) power, statsmodels NormalIndPower.
     """
     step = "find_how_many_needed"
     clusters = _clusters_of(step, in_clusters_of, alike_within_clusters)
+    test_method = test_method.strip().lower() if isinstance(test_method, str) else test_method
     for_test, route = _route(step, for_test, based_on, drawing_from, None, interval_width, percents, same_within, using,
-                         against, outcome, test_method, clusters)
+                         against, outcome, test_method, clusters, None, rates, time, extra_spread, groups)
     target = _number(step, "power", power, "power=0.8")
     if not 0 < target < 1:
         raise SimplydataError(f"{step}() needs power= between 0 and 1, for example 0.8 (an 80 % chance).")
     from . import power_more
+
+    if route in BATCH6_ROUTES:
+        from . import power_statsmodels
+
+        plan = _batch6_plan(step, route, for_test, effect_size, difference, spread, significance, groups, sides,
+                            percents, same_within, outcome, test_method, rates, time, extra_spread)
+        return power_statsmodels.needed(step, plan, target)
 
     if route == "interval":
         if percents is not None:
@@ -680,7 +773,7 @@ def find_chance_of_finding(for_test="compare_averages", effect_size=None, differ
                            values_per_group=None, significance=0.05, groups=2, sides=2, percents=None, same_within=None,
                            based_on="averages", using=None, against=None, outcome="numbers", test_method=None,
                            in_clusters_of=None, alike_within_clusters=None, drawing_from=None, tries=10000,
-                           with_seed=1, by_running=None):
+                           with_seed=1, by_running=None, rates=None, time=None, extra_spread=None):
     """What chance does a study have to find a real difference of a given size (its power)?
 
     sdata.find_chance_of_finding(effect_size=0.5, values_per_group=30)   (two groups of 30: about 48 %)
@@ -706,11 +799,16 @@ def find_chance_of_finding(for_test="compare_averages", effect_size=None, differ
             return p_value
     simplydata runs it with seeds 1, 2, ... (so the answer repeats; everything it prints is silenced)
     and counts the p-values below significance=.
+    statsmodels batch 6, as find_how_many_needed(): for_test="compare_percent_to", percents=[50], same_within=10;
+    for_test="compare_rates", rates=[0.3, 0.2], time=1 (same_within=, outcome="counts that vary a lot",
+    extra_spread=, rates=[0.3], difference=0.1); for_test="compare_averages", groups=3, same_within=0.5 (Wellek);
+    test_method="cohen's h" or "z" (statsmodels NormalIndPower).
     """
     step = "find_chance_of_finding"
     clusters = _clusters_of(step, in_clusters_of, alike_within_clusters)
+    test_method = test_method.strip().lower() if isinstance(test_method, str) else test_method
     for_test, route = _route(step, for_test, based_on, drawing_from, by_running, None, percents, same_within, using,
-                         against, outcome, test_method, clusters, values_per_group)
+                         against, outcome, test_method, clusters, values_per_group, rates, time, extra_spread, groups)
     from . import power_more
 
     if route == "by_running":
@@ -732,6 +830,15 @@ def find_chance_of_finding(for_test="compare_averages", effect_size=None, differ
         plan = power_more.survival_plan(step, effect_size, percents, test_method, groups, sides, significance, difference,
                                         spread)
         return power_more.survival_chance(step, plan, n)
+    if route in BATCH6_ROUTES:
+        from . import power_statsmodels
+
+        if not float(n).is_integer():
+            raise SimplydataError(f"{step}() needs values_per_group= as a whole number here, for example "
+                                  "values_per_group=100.")
+        plan = _batch6_plan(step, route, for_test, effect_size, difference, spread, significance, groups, sides,
+                            percents, same_within, outcome, test_method, rates, time, extra_spread)
+        return power_statsmodels.chance(step, plan, int(n))
     if route == "logistic":
         plan = power_more.logistic_plan(step, for_test, effect_size, using, against, percents, significance, sides)
         from . import power_r

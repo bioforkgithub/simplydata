@@ -66,7 +66,7 @@ def test_times_without_a_zone_are_written_as_pandas_writes_them(tmp_path):
     assert lines[4] == "D,1969-12-31 06:00:00,,2024-07-02 08:00:00.120,,2024-07-04,3.25"
     back = sdata.table(str(path), fast=True, separator=",")
     back.turn_into_dates("whole_seconds")  # Polars' own text, 2024-07-01T23:45:00.000000, did not become a date
-    assert back.get_cell_at(row=1, column="whole_seconds") == dt.datetime(2024, 7, 1, 23, 45)
+    assert back.get_cell_at(row=0, column="whole_seconds") == dt.datetime(2024, 7, 1, 23, 45)
 
 
 def test_times_with_a_zone_and_without_one_in_one_csv_file(tmp_path, capsys):
@@ -172,7 +172,7 @@ def test_spread_with_a_pair_that_never_appears_has_no_note(capsys):
     """A child without a Maths mark leaves one empty cell; the rows did merge, so no note."""
     marks = sdata.get_example("marks")
     marks.keep_columns("name", "subject", "marks")
-    marks.keep_rows_by_position(2, to=54)
+    marks.keep_rows_by_position(1, to=53)
     capsys.readouterr()
     marks.spread_into_columns(names_from="subject", values_from="marks")
     assert "Note" not in capsys.readouterr().out

@@ -468,6 +468,9 @@ def _pointer_table():
         # families for 100 %, batch 31: JSON text, a yes or no column and its two values, and short codes
         "raw": ['{"site": {"name": "N1"}}', '{"site": {"name": "N2"}}', '{"site": {"name": "S1"}}', '{"depth": 3}'],
         "took_resit": [True, False, True, False], "resit": [70, 60, 85, 50], "code": ["A1", "B22", "C333", "D4"],
+        # statsmodels deep check: three raters' ratings (Fleiss' kappa)
+        "rater_1": ["mild", "severe", "mild", "moderate"], "rater_2": ["mild", "severe", "moderate", "moderate"],
+        "rater_3": ["mild", "moderate", "mild", "moderate"],
     })
 
 
@@ -555,8 +558,8 @@ CHART_AUDIT_POINTERS = [
     ("fig.get_suptitle", "get_text_drawn"), ("ax.get_lines", "get_numbers_drawn"),
     ("ax.get_xbound", "get_scales_drawn"), ("ax.xaxis_inverted", "get_scales_drawn"),
     ("ax.get_zlim", "get_scales_drawn"), ("plt.cohere", "draw_spectrum"),
-    ("sns.get_dataset_names", "get_example"), ("ax.quiver", "draw_flow_arrows"), ("sns.boxenplot", "as_matplotlib"),
-    ("plt.streamplot", "draw_flow_arrows"), ("ax.margins", "as_matplotlib"),
+    ("sns.get_dataset_names", "get_example"), ("ax.quiver", "draw_flow_arrows"), ("sns.boxenplot", "draw_boxes"),
+    ("plt.streamplot", "draw_flow_arrows"), ("ax.margins", "set_space_around_data"),
     # review of the charts finishing PR
     ("ax.triplot", "draw_triangles_between_points"), ("sns.set", "use_style"), ("plt.style.use", "use_style"),
     ("plt.tight_layout", "set_size"), ("plt.subplots_adjust", "set_size"), ("fig.set_layout_engine", "set_size"),

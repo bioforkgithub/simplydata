@@ -48,20 +48,22 @@ def _cases(Case):
              ours="""
                  found = sdata.table(data).show_rows_that_pull_model("stack_loss",
                                                                     using=["air_flow", "water_temp", "acid_conc"])
-                 {"first row": found.get_cell_at(row=1, column="row"),
-                  "its Cook's distance": found.get_cell_at(row=1, column="Cook's distance"), "rows found": len(found)}
+                 {"first row": found.get_cell_at(row=0, column="row"),
+                  "its Cook's distance": found.get_cell_at(row=0, column="Cook's distance"), "rows found": len(found)}
              """,
-             published={"first row": (21, 0, "Daniel & Wood (1980): observation 21 is the most influential")},
+             # the publication counts observations from 1; simplydata counts rows from 0, so observation 21 is row 20
+             published={"first row": (21 - 1, 0, "Daniel & Wood (1980): observation 21 is the most influential")},
              r="""
                  m <- lm(stack_loss ~ air_flow + water_temp + acid_conc)
                  d <- cooks.distance(m)
-                 list(`first row` = which.max(d), `its Cook's distance` = max(d), `rows found` = sum(d > 4 / length(d)))
+                 # R counts rows from 1; simplydata from 0
+                 list(`first row` = which.max(d) - 1, `its Cook's distance` = max(d), `rows found` = sum(d > 4 / length(d)))
              """, r_tolerance=1e-9),
         Case("sdata.get_example", "lung from R survival: the dataset as R ships it", "lung with weight loss (survival)",
              "real data", option="from_r_package=", ours_r=("survival",),
              ours="""
                  lung = sdata.get_example("lung", from_r_package="survival")
-                 first = lung.get_row(1)
+                 first = lung.get_row(0)
                  {"rows": len(lung), "time of the first row": first["time"], "age of the first row": first["age"]}
              """,
              r="""
@@ -72,7 +74,7 @@ def _cases(Case):
              ours="""
                  numbers = sdata.table(data).check_model_of("mpg", using=["wt", "hp"], show="numbers")
                  bp = sdata.table(numbers).keep_rows_where("check", is_equal_to="Breusch-Pagan test (chi-square)")
-                 {"BP": bp.get_cell_at(row=1, column="value"), "p": bp.get_cell_at(row=1, column="p-value")}
+                 {"BP": bp.get_cell_at(row=0, column="value"), "p": bp.get_cell_at(row=0, column="p-value")}
              """,
              r="""
                  b <- lmtest::bptest(lm(mpg ~ wt + hp))
@@ -81,7 +83,7 @@ def _cases(Case):
         Case("table.find_correlation_between", 'show="result table": mtcars mpg and wt', "mtcars", "real data",
              option='show="result table"',
              ours="""
-                 row = sdata.table(data).find_correlation_between("mpg", "wt", show="result table").get_row(1)
+                 row = sdata.table(data).find_correlation_between("mpg", "wt", show="result table").get_row(0)
                  {"r": row["r"], "low": row["95 % CI low"], "high": row["95 % CI high"], "p": row["p-value"]}
              """,
              r="""
@@ -93,7 +95,7 @@ def _cases(Case):
              "mtcars", "real data", option='allowing_for=, show="result table"', ours_r=("ppcor",),
              ours="""
                  row = sdata.table(data).find_correlation_between("mpg", "wt", allowing_for="hp",
-                                                                  show="result table").get_row(1)
+                                                                  show="result table").get_row(0)
                  {"partial r": row["r"], "t": row["statistic"], "p": row["p-value"], "rows": row["rows"]}
              """,
              r="""
@@ -117,8 +119,8 @@ def _cases(Case):
              ours="""
                  chart = sdata.chart(data).trade_off_curve(score="s100b", truth="outcome", positive="Poor")
                  best = sdata.table(chart.get_numbers_drawn()).keep_rows_where("kind", is_equal_to="dot")
-                 {"best cut-off": best.get_cell_at(row=1, column="value"),
-                  "sensitivity there": best.get_cell_at(row=1, column="y")}
+                 {"best cut-off": best.get_cell_at(row=0, column="value"),
+                  "sensitivity there": best.get_cell_at(row=0, column="y")}
              """,
              r="""
                  r <- pROC::roc(as.numeric(outcome == "Poor"), s100b, levels = c(0, 1), direction = "<", quiet = TRUE)

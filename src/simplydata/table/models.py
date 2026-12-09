@@ -8,9 +8,10 @@ words. It gives back a table with one row per term (the model-level values are p
 Choices (the same defaults as R, so results can be checked there):
 
 * using=: column names. A column of numbers gets a slope. A text (or True/False) column is a
-  group column: each group is compared with the first group in sorted order, the baseline
-  (dummy coding, as R treatment contrasts). "hours * breakfast" means both columns and their
-  interaction, as in an R formula; "hours : breakfast" means the interaction only. The
+  group column: each group is compared with the first group in sorted order (or in the order
+  turn_into_categories gave), the baseline (dummy coding, as R treatment contrasts).
+  "hours * breakfast" means both columns and their interaction, as in an R formula;
+  "hours : breakfast" means the interaction only. The
   coding of a group column inside an interaction follows R's rule (full coding when the rest
   of the term is not in the model), so the columns are the same as R model.matrix().
 * outcome="numbers": linear model by least squares (R lm()), t-based 95 % intervals,
@@ -82,6 +83,8 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, column_error, friendly
+from .._errors import SimplydataTypeError, SimplydataValueError
+from .models_families import FAMILY_COUNTS, FAMILY_OUTCOMES
 from .models_more import MORE_OUTCOMES, ZERO_OUTCOMES
 from .stat_tests import _label, _list_words, _num, _shape_notes, _skipped_note, _whole
 from .summaries import _p_clause
@@ -90,7 +93,8 @@ OUTCOMES = ("numbers", "yes or no", "counts", "counts (overdispersed)", "counts 
 COUNT_OUTCOMES = ("counts", "counts (overdispersed)", "counts that vary a lot")
 OUTCOMES = OUTCOMES + ("yes or no (overdispersed)", "ordered groups", "groups", "shares", "counts with many zeros",
                        "counts with many zeros that vary a lot", "counts in two steps",
-                       "counts in two steps that vary a lot")
+                       "counts in two steps that vary a lot") + FAMILY_OUTCOMES
+COUNT_OUTCOMES = COUNT_OUTCOMES + FAMILY_COUNTS  # time= (statsmodels batch 4: exposure= of the count models)
 # marks a column of a natural spline (with_knots=) in the parts of a model column
 CURVE = "\x00curve"
 # outcomes only explain() fits (not add_predicted_column)
@@ -99,20 +103,42 @@ OUTCOME_SPELLINGS = {"hurdle": "counts in two steps", "hurdle that vary a lot": 
                      "two steps": "counts in two steps", "quasibinomial": "yes or no (overdispersed)",
                      "quasi-binomial": "yes or no (overdispersed)"}
 # link=: the first link of each outcome is the default (R's default for that family)
-LINKS = {"yes or no": ("logit", "probit", "cloglog"), "counts": ("log", "identity", "sqrt"),
-         "positive numbers": ("log", "inverse", "identity")}
+LINKS = {"yes or no": ("logit", "probit", "cloglog", "cauchit", "log-log", "log of one minus"),
+         "counts": ("log", "identity", "sqrt"), "positive numbers": ("log", "inverse", "identity"),
+         "counts that vary a lot": ("log", "negative binomial")}
+# the links of statsmodels batch 4 (4.3, approved by Manish 2026-12-03): statsmodels links.Cauchy, LogLog, LogC and
+# NegativeBinomial; fitted by statsmodels only (not with grouped_by=, robust_errors= or interval_by="profile")
+BATCH4_LINKS = ("cauchit", "log-log", "log of one minus", "negative binomial")
 EMPTY_CELLS = ("leave out", "multiple imputation")
 # options for grouped_by=: p-values of a mixed model, the kind of effects, the correlation within groups (GEE)
 P_VALUE_BY = {"wald": "wald", "wald z": "wald", "z": "wald", "satterthwaite": "satterthwaite",
               "few groups": "satterthwaite", "likelihood ratio": "likelihood ratio",
               "likelihood-ratio": "likelihood ratio", "lr": "likelihood ratio", "lrt": "likelihood ratio"}
+# robust_errors= kinds of sandwich errors (statsmodels cov_type=, R sandwich::vcovHC(type = )); True is "HC3"
+ROBUST_KINDS = ("HC0", "HC1", "HC2", "HC3")
+# robust_errors="in time order" (statsmodels batch 2, 2.8): Newey-West errors; the same phrase as within_groups=
+IN_TIME_ORDER = ("in time order", "newey-west", "newey west", "hac")
 EFFECTS = ("for the average group", "for the whole population")
 EFFECT_SPELLINGS = {"average group": "for the average group", "mixed": "for the average group",
                     "whole population": "for the whole population", "population": "for the whole population",
                     "gee": "for the whole population"}
-WITHIN_GROUPS = {"alike": "exchangeable", "in time order": "ar1", "independent": "independence"}
+WITHIN_GROUPS = {"alike": "exchangeable", "in time order": "ar1", "independent": "independence",
+                 # statsmodels batch 7 (approved by Manish 2026-12-03, 7.1 and 7.2): statsmodels Unstructured and
+                 # Stationary, the rows of each group in table order
+                 "each pair its own": "unstructured", "by gap in time": "stationary"}
 WITHIN_SPELLINGS = {"exchangeable": "alike", "ar1": "in time order", "ar-1": "in time order",
-                    "independence": "independent"}
+                    "independence": "independent", "unstructured": "each pair its own",
+                    "stationary": "by gap in time"}
+
+
+def _other_effects(effects) -> bool:
+    """effects= given as anything but the default (a mixed model), in any of its spellings."""
+    text = effects.strip().lower() if isinstance(effects, str) else effects
+    return EFFECT_SPELLINGS.get(text, text) != EFFECTS[0]
+
+
+# the structures fitted by statsmodels only (statsmodels batch 7): not R geepack, so not with out_of=
+STATSMODELS_ONLY_STRUCTURES = ("unstructured", "stationary", "nested")
 IMPUTATIONS = 20  # filled-in tables for multiple imputation
 PMM_DONORS = 5  # as R mice() predictive mean matching
 BURN_IN, BETWEEN = 10, 3  # imputation cycles before the first filled-in table, and between tables
@@ -121,6 +147,9 @@ ROWS_PER_EFFECT = 10
 OVERDISPERSION = 1.5
 COMMON_YES_SHARE = 0.10  # above this share of yes, the odds ratio note (S3a-L6)
 Z95 = 1.959963984540054
+# explain(interval=) on a path whose interval is not set by it (it keeps its parent's 95 % or has none)
+_EXPLAIN_LEVEL_FIXED = "interval= sets the level of the Wald, profile and bootstrap intervals of the usual models; {} " \
+                       "gives its intervals at 95 % here"
 YES_NO_PAIRS = (("yes", "no"), ("true", "false"), ("1", "0"), ("1.0", "0.0"), ("y", "n"))
 EXAMPLE = 'with sdata.get_example("school"): table.explain("marks", using=["hours", "breakfast"])'
 INTERCEPT = "(intercept)"
@@ -147,6 +176,23 @@ def _sort_key(value):
     return (str(type(value)), value)
 
 
+def category_order(table, name):
+    """The order turn_into_categories gave a column (pandas Categorical, Polars Enum), or None for other columns."""
+    native = table._frame.to_native()
+    try:
+        if table._frame.implementation.is_polars():
+            kind = native.schema[name]
+            categories = getattr(kind, "categories", None)
+            return None if categories is None else list(categories.to_list() if hasattr(categories, "to_list")
+                                                        else categories)
+        column = native[name]
+        if str(column.dtype) == "category":
+            return list(column.cat.categories)
+    except (AttributeError, KeyError, TypeError):
+        return None
+    return None
+
+
 def _quoted(name) -> str:
     return f'"{name}"'
 
@@ -154,6 +200,32 @@ def _quoted(name) -> str:
 def _r_name(name: str) -> str:
     plain = name.replace("_", "").replace(".", "").isalnum() and not name[0].isdigit()
     return name if plain else f"`{name}`"
+
+
+def _r_value(value) -> str:
+    """One group value as R writes it in c(...): text in double quotes, TRUE/FALSE, numbers as they are."""
+    if isinstance(value, (bool, np.bool_)):
+        return "TRUE" if value else "FALSE"
+    if isinstance(value, (int, float, np.integer, np.floating)):
+        return repr(value.item() if hasattr(value, "item") else value)
+    return '"' + str(value).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def _r_pieces(pieces, levels) -> list[str]:
+    """The R formula pieces, with every group column whose baseline order is not R's sorted order written as
+    factor(g, levels = c(...)), so the R line gives the same baseline and the same effects (turn_into_categories)."""
+    named = {}
+    for name, found in (levels or {}).items():
+        if list(found) != sorted(found, key=_sort_key):
+            named[_r_name(name)] = (f"factor({_r_name(name)}, levels = c("
+                                    + ", ".join(_r_value(v) for v in found) + "))")
+    if not named:
+        return list(pieces)
+    out = []
+    for piece in pieces:
+        sign = " * " if " * " in piece else ":"
+        out.append(sign.join(named.get(part, part) for part in piece.split(sign)))
+    return out
 
 
 def _quiet(func, *args):
@@ -241,7 +313,51 @@ def _design(data: dict, kinds: dict, levels: dict, terms: list[tuple], bases: di
     return np.column_stack(columns), labels, np.array(owner), parts_of
 
 
+# ---------------------------------------------------------------------------- the fit measures
+# The numbers of the fit lines of the printout (R squared, AIC, BIC, the model as a whole, the deviance, the variances
+# of a mixed model, the rows used: statsmodels res.rsquared, res.aic, res.bic, res.fvalue, res.nobs, res.deviance,
+# res.scale) travel with the result, and show="how well it fits" gives them back as a table of their own, one row
+# each (R broom::glance(); approved by Manish 2026-12-01). They are not rows of explain()'s table, which has one row
+# per term (statsmodels res.params, R broom::tidy()): D2a of 2026-11-30 put them there and mixed them into the effects.
+def _measure(model, name, value, **test):
+    """One fit measure (a row of the show="how well it fits" table), or a test of the model as a whole (test= its
+    statistic name, value, degrees of freedom and p-value)."""
+    if value is None:
+        return
+    value = float(value)
+    if not np.isfinite(value) and not test:
+        return
+    rows = model.setdefault("fit_rows", [])
+    rows[:] = [r for r in rows if r["term"] != name]  # a refit says it again: one row each
+    rows.append({"term": name, "value": value, **test})
+
+
 # ---------------------------------------------------------------------------- the fits
+# statsmodels batch 5 (approved by Manish 2026-12-03, 5.2): the values of explain(giving_outliers_less_weight=)
+LESS_WEIGHT_VALUES = {"M": "Huber's M-estimation (statsmodels RLM, as R MASS::rlm())",
+                      "S": "the S-estimator (statsmodels RLMDetS)", "MM": "the MM-estimator (statsmodels RLMDetSMM)"}
+
+
+def read_less_weight(value):
+    """giving_outliers_less_weight= on explain(): False, True (the same as "M"), or the field values "M", "S" and "MM"
+    (any capitals). Gives back False or "M", "S" or "MM"."""
+    if value is False or value is None:
+        return False
+    if value is True:
+        return "M"
+    if isinstance(value, str) and value.strip().upper() in LESS_WEIGHT_VALUES:
+        return value.strip().upper()
+    if isinstance(value, str) and value.strip().upper() == "MCD":
+        raise SimplydataError('giving_outliers_less_weight="MCD" is the minimum covariance determinant, a robust '
+                              'covariance table: table.find_correlation_between("x1", "x2", "x3", show="covariance", '
+                              'giving_outliers_less_weight="MCD"). For a robust model, "S" or "MM" also resist outliers '
+                              'in the using= columns: table.explain("marks", using=["hours"], '
+                              'giving_outliers_less_weight="MM").')
+    listed = "; ".join(f'"{k}" {v}' for k, v in LESS_WEIGHT_VALUES.items())
+    raise SimplydataError(f'giving_outliers_less_weight= is True (the same as "M"), False, or one of the robust '
+                          f"estimators: {listed}; not {value!r}.")
+
+
 def _least_squares(X, y, weights=None):
     """Least squares (R lm()) with statsmodels OLS, or WLS with precision weights (R lm(weights =)): beta,
     unscaled covariance, fitted values, RSS (weighted), log-likelihood (as R logLik()).
@@ -283,13 +399,16 @@ def _glm(X, y, kind, scale=None, exposure=None, trials=None, alpha=None, link=No
 
     links = sm.families.links
     chosen = {"probit": links.Probit, "cloglog": links.CLogLog, "identity": links.Identity, "sqrt": links.Sqrt,
-              "inverse": links.InversePower, "log": links.Log, "logit": links.Logit}.get(link)
+              "inverse": links.InversePower, "log": links.Log, "logit": links.Logit, "cauchit": links.Cauchy,
+              "log-log": links.LogLog, "log of one minus": links.LogC}.get(link)
     if kind == "binomial":
         family = sm.families.Binomial(link=chosen()) if chosen else sm.families.Binomial()
     elif kind == "gamma" and chosen:
         family = sm.families.Gamma(link=chosen())
     elif kind == "poisson" and chosen:
         family = sm.families.Poisson(link=chosen())
+    elif kind == "negbin" and link == "negative binomial":  # the link needs the alpha too (statsmodels)
+        family = sm.families.NegativeBinomial(alpha=alpha, link=links.NegativeBinomial(alpha=alpha))
     elif kind == "negbin":
         family = sm.families.NegativeBinomial(alpha=alpha)
     elif kind == "gamma":
@@ -432,28 +551,90 @@ def _variance_parts(out, slopes):
     return {"variances": [float(v) for v in variances], "correlations": correlations}
 
 
-def _gee(X, y, groups, outcome, corr, exposure=None, link=None):
+def _gee(X, y, groups, outcome, corr, exposure=None, link=None, rows_back=None, inner=None):
     """Effects for the whole population: statsmodels GEE with a robust (sandwich) covariance, the
     scale without a degrees-of-freedom correction (ddof_scale=0), as R geepack::geeglm(). exposure= is
-    the time (R offset(log(time))); link= "probit" or "cloglog" for yes or no."""
+    the time (R offset(log(time))); link= "probit" or "cloglog" for yes or no.
+
+    statsmodels batch 7 (approved by Manish 2026-12-03): corr="unstructured" is statsmodels Unstructured with time=
+    the position of each row in its group (0, 1, 2 ... in table order), "stationary" Stationary(max_lag=rows_back,
+    grid=True) (the gap between rows counted in table order) and "nested" Nested() with dep_data= the inner groups."""
     import statsmodels.api as sm
 
     links = {"probit": sm.families.links.Probit, "cloglog": sm.families.links.CLogLog}
     family = {"numbers": sm.families.Gaussian(),
               "yes or no": sm.families.Binomial(links[link]()) if link else sm.families.Binomial(),
               "counts": sm.families.Poisson()}[outcome]
-    structure = sm.cov_struct.Exchangeable() if corr == "exchangeable" else sm.cov_struct.Independence()
+    extra = {}
+    if corr == "unstructured":
+        structure = sm.cov_struct.Unstructured()
+        extra["time"] = _positions(groups)
+    elif corr == "stationary":
+        structure = sm.cov_struct.Stationary(max_lag=rows_back, grid=True)
+    elif corr == "nested":
+        structure = sm.cov_struct.Nested()
+        extra["dep_data"] = np.asarray([_label(v) for v in inner], dtype=object)
+    else:
+        structure = sm.cov_struct.Exchangeable() if corr == "exchangeable" else sm.cov_struct.Independence()
+    failed = None
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        result = sm.GEE(y, X, groups=groups, family=family, cov_struct=structure, exposure=exposure).fit(
-            maxiter=200, ctol=1e-10, ddof_scale=0)
+        try:
+            result = sm.GEE(y, X, groups=groups, family=family, cov_struct=structure, exposure=exposure,
+                            **extra).fit(maxiter=200, ctol=1e-10, ddof_scale=0)
+        except (np.linalg.LinAlgError, ValueError) as error:
+            if corr not in STATSMODELS_ONLY_STRUCTURES:
+                raise
+            failed = f"{type(error).__name__}: {error}"
+    if corr in STATSMODELS_ONLY_STRUCTURES and (failed or not np.all(np.isfinite(np.asarray(result.params)))
+                                                or not np.all(np.isfinite(np.asarray(result.cov_robust)))):
+        # statsmodels batch 7 (chain sweep): statsmodels stops, or gives NaN without a word, when its working
+        # correlation cannot be estimated from the rows (for example rows sorted so that a group's order is lost)
+        name = {"unstructured": 'within_groups="each pair its own"', "stationary": 'within_groups="by gap in time"',
+                "nested": "groups inside groups"}[corr]
+        raise SimplydataError(
+            f"statsmodels GEE could not estimate the working correlation of {name} from these rows"
+            f"{' (' + failed + ')' if failed else ' (it gave no finite estimates)'}. It takes the rows of each group "
+            "in table order, so sort the table into time order within each group first, or use "
+            'within_groups="alike" (one correlation for every pair of rows), which does not depend on the order.')
     alpha = float(np.atleast_1d(structure.dep_params)[0]) if corr == "exchangeable" else 0.0
-    return {"beta": np.asarray(result.params), "cov": np.asarray(result.cov_robust),
-            "fitted": np.asarray(result.fittedvalues), "alpha": alpha, "scale": float(result.scale),
-            "trouble": any("converge" in str(w.message).lower() for w in caught)}
+    out = {"beta": np.asarray(result.params), "cov": np.asarray(result.cov_robust),
+           "fitted": np.asarray(result.fittedvalues), "alpha": alpha, "scale": float(result.scale),
+           "pearson": np.asarray(result.resid_pearson),  # check_model_of(effects=), as R geepack plot.geeglm()
+           "trouble": any("converge" in str(w.message).lower() for w in caught)}
+    if corr == "unstructured":
+        out["pairs"] = np.asarray(structure.dep_params, dtype=float)  # the q x q working correlations
+    elif corr == "stationary":
+        out["gaps"] = np.asarray(structure.dep_params, dtype=float)[1:]  # gap 1 .. rows_back (gap 0 is 1)
+    elif corr == "nested":
+        # as statsmodels Nested.summary(): groups, inner, and the residual from the structure's own scale
+        parts = np.asarray(structure.vcomp_coeff, dtype=float)
+        out.update(between=float(parts[0]), inner=float(parts[1]), within=float(structure.scale - parts.sum()))
+    return out
+
+
+def _positions(groups):
+    """The position of each row in its group (0, 1, 2 ...), the rows in table order: statsmodels Unstructured's
+    time=."""
+    seen = {}
+    positions = np.empty(len(groups), dtype=np.int64)
+    for i, g in enumerate(groups.tolist()):
+        positions[i] = seen.get(g, 0)
+        seen[g] = positions[i] + 1
+    return positions
 
 
 # ---------------------------------------------------------------------------- the words
+def _call_example(column, using, **options):
+    """table.explain(...) written with the user's own column, using= and the options given (None left out), for the
+    "leave out ..." refusals of explain's statsmodels routes: the call without the options that do not go."""
+    parts = [repr(list(column)) if isinstance(column, (list, tuple)) else f'"{column}"']
+    if using is not None:
+        parts.append(f"using={list(using)!r}" if isinstance(using, (list, tuple)) else f"using={using!r}")
+    parts += [f"{name}={value!r}" for name, value in options.items() if value is not None]
+    return "table.explain(" + ", ".join(parts).replace("'", '"') + ")"
+
+
 class ModelWords:
     # ------------------------------------------------------------------ gathering the data
     def _model_parts(self, step, column, using, outcome, grouped_by, empty_cells, time=None, out_of=None, extra=()):
@@ -462,6 +643,20 @@ class ModelWords:
         and the columns of zero_part_using= (which may also be in using=)."""
         self._need_name(step, "the column to explain", column, EXAMPLE)
         self._need_columns(column)
+        if isinstance(outcome, str) and outcome not in OUTCOMES and "log" in outcome.lower() \
+                and "number" in outcome.lower():
+            # coordinator's decision 2026-12-03: a log link on numbers has no route of its own; the nearest model
+            # explain() fits is the Gamma GLM with a log link, and the exact one is statsmodels' (a hand-over)
+            using_shown = (f"using={list(using)!r}" if isinstance(using, (list, tuple)) else
+                           f"using={using!r}").replace("'", '"')
+            raise SimplydataError(
+                f'.{step}() does not know outcome="{outcome}": it has no normal (Gaussian) model with a log link. '
+                f'For positive numbers, outcome="positive numbers" fits a log link (a Gamma GLM: each effect '
+                f'multiplies the average, as R glm(family = Gamma(link = "log"))):\n'
+                f'  table.explain("{column}", {using_shown}, outcome="positive numbers")\n'
+                "The normal model with a log link itself is statsmodels': table.as_pandas() hands the table to "
+                f'pandas (df), then smf.glm("{column} ~ ...", data=df, family=sm.families.Gaussian('
+                "sm.families.links.Log())).fit(), as R glm(family = gaussian(link = \"log\")).")
         self._check_choice(step, "outcome", outcome, OUTCOMES)
         self._check_choice(step, "empty_cells", empty_cells, EMPTY_CELLS)
         terms, pieces = _read_using(step, using, self._columns)
@@ -474,7 +669,9 @@ class ModelWords:
             if grouped_by == column or grouped_by in variables:
                 raise SimplydataError(f'"{grouped_by}" cannot be the grouped_by= column and also be explained or '
                                       "be in using=.")
-            if outcome not in ("numbers", "yes or no", "counts"):
+            # statsmodels batch 7, 7.4: explain() fits ordered groups with GEE (checked in _check_ordinal_gee)
+            ordinal = step == "explain" and outcome in ("ordered groups", "groups")
+            if outcome not in ("numbers", "yes or no", "counts") and not ordinal:
                 raise SimplydataError(
                     f'grouped_by= works with outcome="numbers", "yes or no" or "counts", not "{outcome}". For counts '
                     'that vary more than Poisson allows, use outcome="counts": the groups take up some of that '
@@ -590,10 +787,10 @@ class ModelWords:
     def _fit_one(kind, X, y, groups=None, family="binomial", exposure=None, trials=None, link=None, grouping=None,
                  weights=None, method=None):
         grouping = grouping or {}
-        if kind == "rlm":
-            from .models_extra import fit_huber
+        if kind in ("rlm", "rlm-s", "rlm-mm"):
+            from .models_extra import fit_robust
 
-            return fit_huber(X, y)
+            return fit_robust(X, y, kind)
         if kind in ("riskratio", "logbinomial"):
             from .models_extra import fit_risk_ratios
 
@@ -612,7 +809,8 @@ class ModelWords:
                         "alpha": float(np.atleast_1d(out["alpha"])[0]),
                         "scale": float(np.atleast_1d(out["scale"])[0]) if grouping["outcome"] == "numbers" else 1.0,
                         "trouble": False}
-            return _gee(X, y, groups, grouping["outcome"], grouping["corr"], exposure=exposure, link=link)
+            return _gee(X, y, groups, grouping["outcome"], grouping["corr"], exposure=exposure, link=link,
+                        rows_back=grouping.get("rows_back"), inner=grouping.get("inner_groups"))
         if kind == "mixed" and grouping.get("inner"):
             return _nested_mixed(X, y, groups, grouping["inner_groups"])
         if kind == "mixed" and (grouping.get("slope_cols") or grouping.get("satterthwaite")
@@ -682,8 +880,18 @@ class ModelWords:
         endog, var_weights, glm_trials = y, weights, trials
         if kind == "quasibinomial":  # the shares, with the tries as weights: R's Pearson dispersion (see models_extra)
             endog, var_weights, glm_trials = y / trials, trials, None
-        result = _glm(X, endog, family, scale="X2" if kind in ("quasipoisson", "gamma", "quasibinomial") else None,
-                      exposure=exposure, trials=glm_trials, alpha=alpha, link=link, var_weights=var_weights)
+        try:
+            result = _glm(X, endog, family, scale="X2" if kind in ("quasipoisson", "gamma", "quasibinomial") else None,
+                          exposure=exposure, trials=glm_trials, alpha=alpha, link=link, var_weights=var_weights)
+        except ValueError:  # statsmodels' IRLS left the range of the link (NaN in its working values)
+            if link not in BATCH4_LINKS:
+                raise
+            result = None
+        if link in BATCH4_LINKS and (result is None or not result.converged or not np.isfinite(result.llf)):
+            raise SimplydataError(f'statsmodels GLM could not fit link="{link}" to these rows: its steps left the range '
+                                  "the link allows (some expected values fall outside it, and statsmodels warns that "
+                                  "this link does not respect the range of the family). The outcome's default link "
+                                  "fits them.")
         df = len(y) - X.shape[1]
         out = {"beta": np.asarray(result.params), "cov": np.asarray(result.cov_params()),
                "fitted": np.asarray(result.fittedvalues), "deviance": float(result.deviance),
@@ -699,10 +907,22 @@ class ModelWords:
         if kind == "negbin":  # as R glm.nb: the log-likelihood and AIC count theta as one more value
             # the model with no columns refitted with its own theta, as R glm.nb(y ~ 1) for McFadden's R squared
             null = _negative_binomial(np.ones((len(y), 1)), y, exposure)[1]
-            out.update(alpha=alpha, theta=1 / alpha, loglik=float(full.llf), llnull=float(null.llf),
-                       aic=float(-2 * full.llf + 2 * (X.shape[1] + 1)))
+            # link="negative binomial": the GLM's own log-likelihood at that alpha (the log-link fit gave the alpha)
+            llf = float(result.llf) if link == "negative binomial" else float(full.llf)
+            out.update(alpha=alpha, theta=1 / alpha, loglik=llf, llnull=float(null.llf),
+                       aic=float(-2 * llf + 2 * (X.shape[1] + 1)))
         out.update(exposure=exposure, trials=trials if kind != "quasibinomial" else None, link=link)
         return out
+
+    def _group_levels(self, name, values):
+        """The groups of a group column in a model, the first being the baseline: the order turn_into_categories
+        gave (as R uses the factor's levels and statsmodels a pandas Categorical's), otherwise sorted (as R)."""
+        found = sorted(set(values.tolist()), key=_sort_key)
+        order = category_order(self, name)
+        if not order:
+            return found
+        ordered = [v for v in order if v in found]
+        return ordered + [v for v in found if v not in ordered]
 
     def _fit_model(self, step, column, outcome, grouped_by, terms, variables, raw, kinds, keep, time=None,
                    out_of=None, link=None, grouping=None, weights=None, splines=None, kind=None, fit=True):
@@ -729,7 +949,7 @@ class ModelWords:
         levels = {}
         for name in variables:
             if kinds[name] == "group":
-                found = sorted(set(data[name].tolist()), key=_sort_key)
+                found = self._group_levels(name, data[name])
                 if len(found) < 2:
                     which = f' ("{_label(found[0])}")' if found else ""
                     raise SimplydataError(f'The group column "{name}" has only one group{which} in the rows used, so '
@@ -778,15 +998,102 @@ class ModelWords:
                                                       dtype=object)
             grouping.update(model=model, outcome=outcome, tested=self._tested_terms(terms, owner))
             model["grouping"] = {key: value for key, value in grouping.items() if key != "model"}
+            if kind == "gee" and grouping["corr"] in STATSMODELS_ONLY_STRUCTURES:
+                self._check_gee_structure(model, grouping, grouped_by)
         if kind in ("mixed", "glmm"):
             self._check_group_sizes(grouped_by, groups, grouping.get("inner"), grouping.get("inner_groups"), n)
             if grouping.get("crossed_groups") is not None:
                 self._check_group_sizes(grouping["crossed"], grouping["crossed_groups"], None, None, n)
         if not fit:
             return model
-        model["fit"] = self._fit_one(kind, X, y, groups, family="binomial" if outcome == "yes or no" else "poisson",
-                                     exposure=exposure, trials=trials, link=link, grouping=grouping, weights=weights)
+        try:
+            model["fit"] = self._fit_one(kind, X, y, groups, family="binomial" if outcome == "yes or no" else "poisson",
+                                         exposure=exposure, trials=trials, link=link, grouping=grouping,
+                                         weights=weights)
+        except SimplydataError as error:
+            if kind != "gee" or grouping.get("corr") not in STATSMODELS_ONLY_STRUCTURES or "For example" in str(error):
+                raise
+            raise SimplydataError(str(error) + "\nFor example, " + _call_example(
+                column, variables, outcome=None if outcome == "numbers" else outcome, grouped_by=grouped_by,
+                effects="for the whole population")) from None
         return model
+
+    def _check_ordinal_gee(self, column, using, outcome, grouped_by, inner, grouping, in_order):
+        """statsmodels batch 7, 7.4: outcome="ordered groups" with grouped_by= and effects="for the whole population"
+        is statsmodels OrdinalGEE; the rest of the combinations stop here, each with a call that works."""
+        population = grouping.get("effects") == EFFECTS[1]
+        if in_order is None and outcome == "groups":  # the order to fill in: the groups as found, sorted
+            found = [v for v in self._frame[column].unique().to_list() if not _missing(v)]
+            if found and all(isinstance(v, str) for v in found):
+                in_order = sorted(found)
+        ordered = dict(outcome="ordered groups", in_order=in_order)
+        example = "\nFor example, " + _call_example(column, using, **ordered, grouped_by=grouped_by,
+                                                    effects="for the whole population")
+        if outcome == "groups":
+            raise SimplydataError(
+                'outcome="groups" with grouped_by= cannot be fitted yet. Its GEE, statsmodels NominalGEE, leaves the '
+                "links between the groups out of the derivative it solves and builds its standard errors from (on R "
+                "geepack's koch data they come out less than half the size they should be), so simplydata does not "
+                "give them; and there is no mixed model for groups. When the groups have an order, outcome=\"ordered "
+                'groups" with effects="for the whole population" works (statsmodels OrdinalGEE): give the order, lowest first, in in_order=. Without grouped_by=, '
+                'outcome="groups" is the multinomial model (statsmodels MNLogit).' + example
+                # follow-ups 2026-12-03 (7.4 stays refused): the other way, for groups without an order
+                + '\nFor groups without an order, the multinomial model without grouped_by= (statsmodels MNLogit) '
+                "takes every row as independent: robust_errors= does not go with outcome=\"groups\", so its standard "
+                f'errors do not allow for the "{grouped_by}" groups and may be too small when rows of a group are '
+                "alike.\nFor example, " + _call_example(column, using, outcome="groups"))
+        if not population:
+            raise SimplydataError(
+                'outcome="ordered groups" with grouped_by= is fitted as GEE (statsmodels OrdinalGEE), effects for the '
+                'whole population: add effects="for the whole population" (there is no mixed model for ordered '
+                "groups yet)." + example)
+        if inner is not None:
+            raise SimplydataError(
+                'outcome="ordered groups" with GEE takes one column in grouped_by= (statsmodels OrdinalGEE has no '
+                "groups inside groups)." + "\nFor example, " + _call_example(column, using, **ordered,
+                                                                             grouped_by=grouped_by,
+                                                                             effects="for the whole population"))
+        if grouping["corr"] not in ("exchangeable", "independence"):
+            raise SimplydataError(
+                'outcome="ordered groups" with GEE takes within_groups="alike" (the default: one odds ratio for every '
+                'pair of rows in a group, statsmodels GlobalOddsRatio) or "independent" (statsmodels '
+                "OrdinalIndependence)." + example)
+
+    @staticmethod
+    def _check_gee_structure(model, grouping, grouped_by):
+        """statsmodels batch 7: the GEE structures statsmodels fits on its own (each pair its own, by gap in time,
+        groups inside groups). Checks out_of= (R geepack's cbind(yes, no), which has none of them), rows_back= against
+        the longest group, and the memory the pairs of rows of each group need (the size guard)."""
+        from .._memory_guard import need_memory
+
+        corr, groups = grouping["corr"], model["groups"]
+        sizes = np.unique(groups.astype(str), return_counts=True)[1]
+        longest = int(sizes.max())
+        within = {"unstructured": "each pair its own", "stationary": "by gap in time"}.get(corr)
+        options = dict(grouped_by=[grouped_by, grouping.get("inner")] if corr == "nested" else grouped_by,
+                       effects="for the whole population", within_groups=within)
+        if corr == "stationary":
+            options["rows_back"] = grouping["rows_back"]
+        if model.get("out_of") is not None:
+            what = f'within_groups="{within}"' if within else "groups inside groups (a list in grouped_by=)"
+            raise SimplydataError(
+                f"out_of= with GEE runs R geepack::geeglm(cbind(yes, no) ~ ...), which has no {what}; statsmodels "
+                "fits it from one row per try. Turn the counts into one row per try first, or leave out_of= out.\n"
+                "For example, " + _call_example(model["column"], model["variables"], outcome="yes or no", **options))
+        if corr == "stationary" and grouping["rows_back"] >= longest:
+            raise SimplydataError(
+                f'rows_back={grouping["rows_back"]} with within_groups="by gap in time": the longest group in '
+                f'"{grouped_by}" has {longest} rows, so the longest gap between two of its rows is {longest - 1}; '
+                f"rows_back= is 1 to {longest - 1} here.\nFor example, "
+                + _call_example(model["column"], model["variables"],
+                                outcome=None if model["outcome"] == "numbers" else model["outcome"],
+                                **dict(options, rows_back=1)))
+        # each group's pairs of rows (statsmodels keeps an n x n matrix for every group of Nested, and the q x q
+        # correlations of Unstructured): 8 bytes a pair, three copies
+        pairs = float((sizes.astype(float) ** 2).sum()) if corr == "nested" else float(longest) ** 2
+        need_memory("explain", 24 * pairs, f"the working correlations of the pairs of rows in each group of "
+                                           f'"{grouped_by}" (the longest has {longest} rows)',
+                    'Use within_groups="alike" (one correlation for every pair), which needs no pairs kept.')
 
     @staticmethod
     def _check_group_sizes(grouped_by, groups, inner, inner_groups, n):
@@ -843,15 +1150,18 @@ class ModelWords:
             satt = fit["satt"]
             return dict(beta=beta, se=se, stat=stat, p=satt["p"], low=satt["low"], high=satt["high"], name="t",
                         df=satt["df"])
+        level = model.get("level", 95)  # interval=: the same rule at that level (statsmodels conf_int(alpha=))
+        upper = 0.975 if level == 95 else 0.5 + level / 200
+        z = Z95 if level == 95 else float(stats.norm.ppf(upper))
         if kind == "lm" or (kind in ("quasipoisson", "gamma", "quasibinomial") and not fit.get("robust")):
             df = float(fit["df"])
             p = 2 * stats.t.sf(np.abs(stat), df)
-            q = float(stats.t.ppf(0.975, df)) if kind == "lm" else Z95  # quasi-Poisson: R confint.default()
+            q = float(stats.t.ppf(upper, df)) if kind == "lm" else z  # quasi-Poisson: R confint.default()
             low, high = beta - q * se, beta + q * se
             name, dfs = "t", np.full(len(beta), df)
         else:
             p = 2 * stats.norm.sf(np.abs(stat))
-            low, high = beta - Z95 * se, beta + Z95 * se
+            low, high = beta - z * se, beta + z * se
             name, dfs = "z", np.full(len(beta), math.nan)
         if fit.get("lr_p") is not None:  # p_value_by="likelihood ratio": R drop1(m, test = "LRT") where it gives one
             done = np.isfinite(fit["lr_p"])
@@ -914,7 +1224,7 @@ class ModelWords:
                     out.append(dict(term=label, name="chi-square", stat=chi, df=float(k), p=float(stats.chi2.sf(chi, k)),
                                     test="Wald chi-square test (robust errors)"))
                 continue
-            if kind in ("mixed", "glmm", "gee", "rlm"):
+            if kind in ("mixed", "glmm", "gee", "rlm", "rlm-s", "rlm-mm"):
                 b = fit["beta"][columns]
                 chi = float(b @ np.linalg.solve(fit["cov"][np.ix_(columns, columns)], b))
                 out.append(dict(term=label, name="chi-square", stat=chi, df=float(k), p=float(stats.chi2.sf(chi, k)),
@@ -947,16 +1257,17 @@ class ModelWords:
 
     @staticmethod
     def _effect_name(outcome):
-        return RATIO_WORDS.get(outcome, "effect")
+        return RATIO_WORDS.get(outcome, "estimate")  # the plain number is "estimate" in every model result
 
     def _term_table(self, model, coef, tests, extra=None, more_rows=()):
         """The result table: one row per model column, then one per whole-column test."""
         effect = self._effect_name(model["outcome"])
         if model.get("link"):
-            effect = f"effect ({model['link']} scale)"
+            effect = f"estimate ({model['link']} scale)"
         if model.get("thing") == "the chance of yes":
             effect = "risk ratio"
-        ratio = effect != "effect" and not model.get("link")
+        ratio = effect != "estimate" and not model.get("link")
+        ci = f'{model.get("level", 95):g} % CI'
         rows = []
         for j, label in enumerate(model["labels"]):
             if self._is_curve(model, j):  # with_knots=: the curve's own columns mean little; its whole test is below
@@ -964,10 +1275,10 @@ class ModelWords:
             b, low, high = (float(coef["beta"][j]), float(coef["low"][j]), float(coef["high"][j]))
             row = {"term": label}
             if ratio:
-                row.update({effect: _exp(b), "95 % CI low": _exp(low), "95 % CI high": _exp(high),
+                row.update({effect: _exp(b), f"{ci} low": _exp(low), f"{ci} high": _exp(high),
                             f"log {effect}": b})
             else:
-                row.update({effect: b, "95 % CI low": low, "95 % CI high": high})
+                row.update({effect: b, f"{ci} low": low, f"{ci} high": high})
             row.update({"standard error": float(coef["se"][j]),
                         "statistic name": coef["name"] if isinstance(coef["name"], str) else str(coef["name"][j]),
                         "statistic": float(coef["stat"][j]), "degrees of freedom": float(coef["df"][j]),
@@ -987,6 +1298,30 @@ class ModelWords:
             rows.append(row)
         keys = list(dict.fromkeys(k for r in rows for k in r))
         data = {key: [r.get(key, math.nan) for r in rows] for key in keys}
+        result = self._new_table(nw.from_dict(data, backend=self._frame.implementation))
+        # the fit measures of the printout travel with the result, for show="how well it fits" (not as rows)
+        object.__setattr__(result, "_fit_measures", list(model.get("fit_rows") or ()))
+        return result
+
+    def _fit_measures_table(self, result):
+        """show="how well it fits": the fit measures the printout said, one row each, in the order said (R
+        broom::glance(); statsmodels res.rsquared, res.aic ...): "measure", "value", and for the model as a whole its
+        test (statistic name, statistic, degrees of freedom, p-value)."""
+        measures = getattr(result, "_fit_measures", None)
+        if not measures:
+            raise SimplydataError('This kind of model gives no fit measures (R squared, AIC, BIC ...) to put in a '
+                                  'table, so show="how well it fits" has nothing to give back; the printout says what '
+                                  "there is. Leave show= out for the effects.")
+        tested = any("statistic" in m for m in measures)
+        rows = []
+        for m in measures:
+            row = {"measure": m["term"], "value": float(m["value"])}
+            if tested:
+                row.update({"statistic name": m.get("statistic name"), "statistic": m.get("statistic", math.nan),
+                            "degrees of freedom": m.get("degrees of freedom", math.nan),
+                            "p-value": m.get("p-value", math.nan)})
+            rows.append(row)
+        data = {key: [r[key] for r in rows] for key in rows[0]}
         return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
 
     # ------------------------------------------------------------------ sentences
@@ -996,6 +1331,7 @@ class ModelWords:
         parts = model["parts_of"][j]
         words = _p_clause(p)
         spread = model.get("standardised") or {}
+        ci = f'{model.get("level", 95):g} % CI'
         if spread:  # show="standardised effects": each number column per standard deviation
             return ModelWords._standardised_sentence(model, j, beta, low, high, words)
         has_groups = any(model["kinds"][v] == "group" for v in model["variables"])
@@ -1014,7 +1350,7 @@ class ModelWords:
                 what += f' per 1 of "{model["time"]}"'
             return f"  intercept: {_num(_exp(beta))}, the {what} when every number column is 0{at_base}."
         if outcome == "numbers":
-            interval = f"95 % CI {_num(low)} to {_num(high)}"
+            interval = f"{ci} {_num(low)} to {_num(high)}"
             if len(parts) == 1 and parts[0][1] is None:
                 name = parts[0][0]
                 more = "more" if beta >= 0 else "less"
@@ -1034,9 +1370,12 @@ class ModelWords:
         if model.get("link"):  # another link than the default: effects add on that scale
             scale = {"probit": "the probit of yes", "cloglog": "the complementary log-log of yes",
                      "identity": f'the expected "{column}"', "sqrt": "the square root of the expected count",
-                     "inverse": f'1 / the expected "{column}"', "log": f'the log of the expected "{column}"'}[
-                model["link"]]
-            interval = f"95 % CI {_num(low)} to {_num(high)}"
+                     "inverse": f'1 / the expected "{column}"', "log": f'the log of the expected "{column}"',
+                     "cauchit": "the cauchit (the Cauchy quantile) of the chance of yes",
+                     "log-log": "the log-log of the chance of yes",
+                     "log of one minus": "the log of one minus the chance of yes (the log of the chance of no)",
+                     "negative binomial": "the negative binomial link of the expected count"}[model["link"]]
+            interval = f"{ci} {_num(low)} to {_num(high)}"
             if len(parts) == 1 and parts[0][1] is None:
                 return (f'  {parts[0][0]}: each 1 more "{parts[0][0]}" changes {scale} by {_num(beta)} ({interval}); '
                         f"{words}.")
@@ -1044,7 +1383,7 @@ class ModelWords:
         if model.get("time"):
             thing = "the rate (count per time)"
         ratio = _exp(beta)
-        interval = f"95 % CI {_num(_exp(low))} to {_num(_exp(high))}"
+        interval = f"{ci} {_num(_exp(low))} to {_num(_exp(high))}"
         if len(parts) == 1 and parts[0][1] is None:
             name = parts[0][0]
             return f'  {name}: each 1 more "{name}" multiplies {thing} by {_num(ratio)} ({interval}); {words}.'
@@ -1079,15 +1418,16 @@ class ModelWords:
         else:
             who = f"{model['labels'][j]} (interaction, per standard deviation of each number column)"
         name = parts[0][0] if len(parts) == 1 and parts[0][1] is None else model["labels"][j]
+        ci = f'{model.get("level", 95):g} % CI'
         if numbers:
             more = "more" if beta >= 0 else "less"
             if len(parts) == 1 and parts[0][1] is not None:
                 way = "higher" if beta >= 0 else "lower"
-                return (f'  {who}: "{column}" is {_num(abs(beta))} standard deviations {way} (95 % CI {_num(low)} to '
+                return (f'  {who}: "{column}" is {_num(abs(beta))} standard deviations {way} ({ci} {_num(low)} to '
                         f"{_num(high)}); {words}.")
-            return (f'  {name}: {who} goes with {_num(abs(beta))} standard deviations {more} "{column}" (95 % CI '
+            return (f'  {name}: {who} goes with {_num(abs(beta))} standard deviations {more} "{column}" ({ci} '
                     f"{_num(low)} to {_num(high)}); {words}.")
-        interval = f"95 % CI {_num(_exp(low))} to {_num(_exp(high))}"
+        interval = f"{ci} {_num(_exp(low))} to {_num(_exp(high))}"
         return f"  {name}: {who} multiplies {thing} by {_num(_exp(beta))} ({interval}); {words}."
 
     def _print_terms(self, model, coef, rows_text):
@@ -1095,7 +1435,8 @@ class ModelWords:
                 "quasipoisson": "rate ratio", "negbin": "rate ratio", "gamma": "ratio of averages",
                 "glmm": "odds ratio" if model["outcome"] == "yes or no" else "rate ratio",
                 "gee": RATIO_WORDS.get(model["outcome"], "effect"), "quasibinomial": "odds ratio",
-                "rlm": "effect", "riskratio": "risk ratio", "logbinomial": "risk ratio"}[model["kind"]]
+                "rlm": "effect", "rlm-s": "effect", "rlm-mm": "effect", "riskratio": "risk ratio",
+                "logbinomial": "risk ratio"}[model["kind"]]
         if model.get("link"):
             what = f"effect ({model['link']} scale)"
         if model.get("standardised"):
@@ -1134,12 +1475,15 @@ class ModelWords:
         """The model's Method line with the intervals and tests that interval_by= and p_value_by= chose."""
         options = model.get("options") or {}
         interval = options.get("interval", "wald")
+        level = model.get("level", 95)
+        if level != 95:
+            line = line.replace("95 % intervals", f"{level:g} % intervals")
         if interval == "profile":
-            line = line.replace("Wald 95 % intervals", "profile-likelihood 95 % intervals (R confint())")
+            line = line.replace(f"Wald {level:g} % intervals", f"profile-likelihood {level:g} % intervals (R confint())")
         elif interval == "bootstrap":
-            line = line.replace("Wald 95 % intervals", "95 % bootstrap intervals (BCa)")
+            line = line.replace(f"Wald {level:g} % intervals", f"{level:g} % bootstrap intervals (BCa)")
             if model["kind"] in ("lm",):
-                line = line.rstrip(".") + "; 95 % bootstrap intervals (BCa)."
+                line = line.rstrip(".") + f"; {level:g} % bootstrap intervals (BCa)."
         if interval != "wald":  # the line names only what was used: no confint.default() beside other intervals
             line = line.replace("as R confint.default() and summary()", "as R summary()")
             line = line.replace(" as R confint.default()", "")
@@ -1151,9 +1495,11 @@ class ModelWords:
         """The printing of _report (see there)."""
         from scipy import stats
 
+        model["fit_rows"] = []  # the fit measures of this printout, in the order they are said
         coef = self._coefficients(model)
         tests = self._whole_column_tests(model)
         fit, kind, n, column = model["fit"], model["kind"], model["n"], model["column"]
+        pieces = _r_pieces(pieces, model.get("levels"))
         formula = f"{_r_name(column)} ~ " + " + ".join(pieces)
         offset = f", offset = log({_r_name(model['time'])})" if model.get("time") else ""
         if model.get("out_of"):
@@ -1182,6 +1528,18 @@ class ModelWords:
             formula += f", weights = {_r_name(weights_name)}"
         if kind == "lm":
             print(f"Method: linear model by least squares, as R lm({formula}).")
+        elif kind in ("rlm-s", "rlm-mm"):
+            # statsmodels batch 5 (approved by Manish 2026-12-03, 5.2)
+            which = ("the S-estimator (statsmodels RLMDetS: Tukey's biweight, breakdown point 0.5, deterministic "
+                     "starts on subsets of max(n / 2 + 1, columns + 1) rows)" if kind == "rlm-s" else
+                     "the MM-estimator (statsmodels RLMDetSMM: that S fit first, then an M-step with Tukey's biweight "
+                     "at 95 % efficiency, the scale kept from the S fit)")
+            r_method = ', method = "S"' if kind == "rlm-s" else ""
+            print(f"Method: robust regression by {which}, as R robustbase::lmrob({formula}{r_method}): rows far from the "
+                  "model are given less weight, and up to half of the rows may be outliers, in the column explained or "
+                  "in the using= columns. R lmrob finds its S start from random subsets, statsmodels from fixed ones, so "
+                  "the two agree to about 3 digits; R's standard errors come from another formula (a sandwich), "
+                  "statsmodels' from Huber's H1. Wald 95 % intervals and z-tests.")
         elif kind == "rlm":
             print(f"Method: robust regression by M-estimation with Huber's weights (k = 1.345, the scale by the median "
                   f"absolute deviation), as R MASS::rlm({formula}) (statsmodels RLM): rows far from the model are "
@@ -1203,6 +1561,15 @@ class ModelWords:
                   "standard errors widened for yes counts that vary more than the binomial allows (dispersion "
                   f"{_num(fit['dispersion'])}); {model['yes_words']}. t-tests as R summary(), Wald 95 % intervals as "
                   "R confint.default().")
+        elif kind == "binomial" and model.get("link") == "log-log":
+            print(f"Method: log-log regression, statsmodels GLM(family=Binomial(link=LogLog())); R's binomial() has no "
+                  f'log-log link: it equals R glm(I(1 - y) ~ ..., family = binomial(link = "cloglog")) (the chance '
+                  f"of no) with the sign of every effect turned round; {model['yes_words']}. "
+                  "Wald 95 % intervals and z-tests.")
+        elif kind == "binomial" and model.get("link") == "log of one minus":
+            print(f"Method: regression on the log of one minus the chance of yes, statsmodels "
+                  f"GLM(family=Binomial(link=LogC())); in R this is glm(I(1 - y) ~ ..., family = binomial(link = "
+                  f'"log")), the log of the chance of no; {model["yes_words"]}. Wald 95 % intervals and z-tests.')
         elif kind == "binomial":
             family_text = f'binomial(link = "{model["link"]}")' if model.get("link") else "binomial"
             print(f"Method: {'logistic' if not model.get('link') else model['link']} regression, as R glm({formula}, "
@@ -1213,6 +1580,13 @@ class ModelWords:
             print(f"Method: Poisson regression, as R glm({formula}, family = {family_text}{offset}). Wald 95 % intervals "
                   "and "
                   "z-tests, as R confint.default() and summary().")
+        elif kind == "negbin" and model.get("link") == "negative binomial":
+            print(f"Method: negative binomial regression with the negative binomial link, log(alpha mu / (1 + alpha "
+                  f"mu)), statsmodels GLM(family=NegativeBinomial(alpha), link=links.NegativeBinomial(alpha)){offset}. "
+                  f"The link needs a fixed alpha: alpha = {_num(fit['alpha'])} (theta = {_num(fit['theta'])}) is the one "
+                  "statsmodels NegativeBinomial finds with the usual log link (as R MASS::glm.nb()); the same as R "
+                  'VGAM::vglm(family = negbinomial.size(size = theta, lmu = "nbcanlink")). Wald 95 % intervals and '
+                  "z-tests.")
         elif kind == "negbin":
             print(f"Method: negative binomial regression for counts that vary more than Poisson allows, as R "
                   f"MASS::glm.nb({formula}{offset}) (theta = {_num(fit['theta'])} by maximum likelihood; statsmodels). "
@@ -1247,14 +1621,35 @@ class ModelWords:
                 family = f'{family}(link = "{model["link"]}")'
             words = {"exchangeable": 'rows in the same group alike ("exchangeable")',
                      "ar1": 'neighbouring rows in a group more alike than distant ones ("AR-1", rows in table order)',
-                     "independence": 'rows treated as independent ("independence")'}[corr]
-            how = "R geepack itself" if corr == "ar1" or model.get("out_of") else "statsmodels GEE"
+                     "independence": 'rows treated as independent ("independence")'}.get(corr)
             yes = f"; {model['yes_words']}" if model["yes_words"] else ""
-            gee_offset = f" + offset(log({_r_name(model['time'])}))" if model.get("time") else ""
-            print(f'Method: generalised estimating equations (GEE) for effects for the whole population, with the '
-                  f'rows grouped by "{grouped_by}" and {words}, as R geepack::geeglm({formula}{gee_offset}, id = '
-                  f"{_r_name(grouped_by)}, family = {family}, corstr = \"{corr}\") ({how}){yes}. Robust "
-                  "(sandwich) standard errors, Wald 95 % intervals and z-tests.")
+            if corr in STATSMODELS_ONLY_STRUCTURES:  # statsmodels batch 7: statsmodels' own structures
+                lag = grouping.get("rows_back")
+                words, call = {
+                    "unstructured": ('each pair of positions in a group with its own correlation ("unstructured", '
+                                     "the rows of each group in table order: 1st, 2nd, 3rd ...)",
+                                     "Unstructured(), time= the position of each row in its group"),
+                    "stationary": (f"rows of a group alike by how many rows apart they are, each gap up to {lag} "
+                                   f"row{'s' if lag != 1 else ''} with its own correlation and rows further apart "
+                                   'not alike ("stationary", rows in table order)',
+                                   f"Stationary(max_lag={lag}, grid=True)"),
+                    "nested": (f'rows of the same "{grouped_by}" alike and rows of the same "{grouping.get("inner")}" '
+                               'inside it more alike ("nested")',
+                               f'Nested(), dep_data= "{grouping.get("inner")}"')}[corr]
+                print(f"Method: generalised estimating equations (GEE) for effects for the whole population, with the "
+                      f'rows grouped by "{grouped_by}" and {words}: statsmodels GEE(family={family}, cov_struct='
+                      f"{call}){yes}. Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.")
+                if corr == "unstructured":
+                    print('R geepack::geeglm(corstr = "unstructured") gives slightly different numbers: it scales '
+                          "every pair by one variance for all positions, statsmodels by the variance of each "
+                          "position.")
+            else:
+                how = "R geepack itself" if corr == "ar1" or model.get("out_of") else "statsmodels GEE"
+                gee_offset = f" + offset(log({_r_name(model['time'])}))" if model.get("time") else ""
+                print(f'Method: generalised estimating equations (GEE) for effects for the whole population, with the '
+                      f'rows grouped by "{grouped_by}" and {words}, as R geepack::geeglm({formula}{gee_offset}, id = '
+                      f"{_r_name(grouped_by)}, family = {family}, corstr = \"{corr}\") ({how}){yes}. Robust "
+                      "(sandwich) standard errors, Wald 95 % intervals and z-tests.")
         else:
             random, own = self._random_words(model, grouped_by)
             by_r = " in R" if fit.get("by_r") else ""
@@ -1263,8 +1658,13 @@ class ModelWords:
                   f"{fitter}({formula} + {random}).")
         k = model["X"].shape[1] - 1
         if kind == "rlm":
+            _measure(model, "scale", fit["scale"])
             print(f"Scale (the typical distance of a row from the model, by the median absolute deviation): "
                   f"{_num(fit['scale'])}.")
+        elif kind in ("rlm-s", "rlm-mm"):
+            _measure(model, "scale", fit["scale"])
+            print(f"Scale (the typical distance of a row from the model, the S-estimator's scale as statsmodels gives "
+                  f"it): {_num(fit['scale'])}.")
         elif kind == "riskratio":
             whole = fit.get("robust_whole")
             if k > 0 and whole:
@@ -1274,24 +1674,75 @@ class ModelWords:
             y = model["y"]
             r2 = fit["r2"] if "r2" in fit else 1 - fit["rss"] / float(((y - y.mean()) ** 2).sum())
             adj = 1 - (1 - r2) * (n - 1) / fit["df"]
+            _measure(model, "R squared", r2)
+            _measure(model, "adjusted R squared", adj)
             line = (f"R squared = {r2:.3f} (adjusted {adj:.3f}): the model explains about {round(r2 * 100)} % of the "
                     f'differences in "{column}".')
             if k > 0 and fit.get("robust_whole"):
                 whole = fit["robust_whole"]
+                _measure(model, "model as a whole", whole["stat"], **{
+                    "statistic name": "F", "statistic": float(whole["stat"]), "degrees of freedom": float(k),
+                    "p-value": float(whole["p"])})
                 line += (f" The model as a whole (Wald F with robust errors = {_num(whole['stat'])}, df = {k} and "
                          f"{fit['df']}): {_p_clause(whole['p'], 'none of the columns truly mattered')}.")
             elif k > 0:
-                f = (r2 / k) / ((1 - r2) / fit["df"])
+                exact = 1 - r2 == 0  # NIST Wampler1/2: R squared is 1 to the last digit
+                if not exact:
+                    f = (r2 / k) / ((1 - r2) / fit["df"])
+                elif fit["rss"] > 0:  # statsmodels' F, mse_model / mse_resid (centred_tss - ssr): huge, not infinite
+                    w = np.ones(len(y)) if fit.get("weights") is None else np.asarray(fit["weights"], dtype=float)
+                    tss = float((w * (y - (w * y).sum() / w.sum()) ** 2).sum())
+                    f = ((tss - fit["rss"]) / k) / (fit["rss"] / fit["df"])
+                else:  # nothing left over at all: statsmodels gives an infinite F with p = 0
+                    f = math.inf
                 p = float(stats.f.sf(f, k, fit["df"]))
+                _measure(model, "model as a whole", f, **{"statistic name": "F", "statistic": float(f),
+                                                          "degrees of freedom": float(k), "p-value": p})
                 line += f" The model as a whole (F = {_num(f)}, df = {k} and {fit['df']}): {_p_clause(p, 'none of the columns truly mattered')}."
+                if exact:
+                    line += (" The fit is exact: the model goes through every row (R squared is 1 to the last digit), "
+                             "so F is as big as the rounding allows (infinite when nothing at all is left over), "
+                             "as statsmodels gives it.")
             print(line)
         elif kind == "gee":
             groups = len(set(model["groups"].tolist()))
             corr = model["grouping"]["corr"]
             line = f'{groups} groups in "{grouped_by}".'
-            if corr != "independence":
+            if corr == "unstructured":  # statsmodels batch 7, 7.1: one correlation per pair of positions
+                pairs = fit["pairs"]
+                said = []
+                for a, b in itertools.combinations(range(pairs.shape[0]), 2):
+                    _measure(model, f"working correlation, rows {a + 1} and {b + 1}", pairs[a, b])
+                    said.append(f"{a + 1} and {b + 1}: {_num(pairs[a, b])}")
+                upper = pairs[np.triu_indices(pairs.shape[0], 1)]
+                if len(said) <= 15:
+                    line += f" Working correlation between the rows of a group, by position: {'; '.join(said)}."
+                else:
+                    line += (f" Working correlations between the {len(said)} pairs of positions in a group: from "
+                             f"{_num(upper.min())} to {_num(upper.max())} (each one in show=\"how well it fits\").")
+            elif corr == "stationary":  # 7.2: one correlation per gap
+                said = []
+                for gap, value in enumerate(fit["gaps"], start=1):
+                    _measure(model, f"working correlation, {gap} row{'s' if gap != 1 else ''} apart", value)
+                    said.append(f"{gap} row{'s' if gap != 1 else ''} apart {_num(value)}")
+                line += (f" Working correlation between rows of a group, by gap: {'; '.join(said)}; further apart "
+                         "0.")
+            elif corr == "nested":  # 7.3: statsmodels Nested's variance parts, as its summary() gives them
+                inner = model["grouping"]["inner"]
+                count = len(set(zip(model["groups"].tolist(), model["grouping"]["inner_groups"].tolist())))
+                for name, value in (("variance between groups", fit["between"]),
+                                    ("variance between groups inside groups", fit["inner"]),
+                                    ("variance within groups", fit["within"])):
+                    _measure(model, name, value)
+                line = (f'{groups} groups in "{grouped_by}" and {count} groups of "{inner}" inside them. Working '
+                        f"variance between them {_num(fit['between'])}, between the \"{inner}\" groups inside them "
+                        f"{_num(fit['inner'])}, and within {_num(fit['within'])} (statsmodels Nested, estimated from "
+                        "the rows' Pearson residuals).")
+            elif corr != "independence":
+                _measure(model, "working correlation", fit["alpha"])
                 line += f" Working correlation between rows of a group: {_num(fit['alpha'])}."
             if model["outcome"] == "numbers":
+                _measure(model, "scale", fit["scale"])
                 line += f" Scale (variance) {_num(fit['scale'])}."
             print(line + " The effects are averages over the whole population of groups, not for one group.")
             if groups < 20:
@@ -1330,20 +1781,32 @@ class ModelWords:
                 print("Note: R lme4 warned that the fit did not settle fully; check the results or use fewer columns.")
         elif kind != "mixed":
             null = fit["null_deviance"]
+            _measure(model, "residual deviance", fit["deviance"])
+            _measure(model, "deviance with no columns", null)
+            if fit.get("alpha") is not None and kind == "negbin":
+                _measure(model, "dispersion (alpha)", fit["alpha"])
             line = (f"Residual deviance {_num(fit['deviance'])} on {fit['df']} df (with no columns: {_num(null)} on "
                     f"{n - 1} df).")
             if k > 0 and fit.get("robust_whole"):
                 whole = fit["robust_whole"]
+                _measure(model, "model as a whole", whole["stat"], **{
+                    "statistic name": "chi-square", "statistic": float(whole["stat"]), "degrees of freedom": float(k),
+                    "p-value": float(whole["p"])})
                 line += (f" The model as a whole (Wald chi-square with robust errors = {_num(whole['stat'])}, df = {k}): "
                          f"{_p_clause(whole['p'], 'none of the columns truly mattered')}.")
             elif kind not in ("quasipoisson", "gamma", "quasibinomial") and k > 0:
                 change = null - fit["deviance"]
                 p = float(stats.chi2.sf(change, k))
+                _measure(model, "model as a whole", change, **{
+                    "statistic name": "chi-square", "statistic": float(change), "degrees of freedom": float(k),
+                    "p-value": p})
                 line += (f" The model as a whole (likelihood-ratio chi-square = {_num(change)}, df = {k}): "
                          f"{_p_clause(p, 'none of the columns truly mattered')}.")
             print(line)
         else:
             between, within = fit["between"], fit["within"]
+            _measure(model, "variance between groups", between)
+            _measure(model, "variance within groups", within)
             icc = between / (between + within)
             groups = len(set(model["groups"].tolist()))
             crossed = (model.get("grouping") or {}).get("crossed")
@@ -1394,14 +1857,40 @@ class ModelWords:
                 print("Note: the fit did not settle fully (statsmodels warned about convergence); check the results "
                       "or use fewer columns.")
         print(self._fit_block(model))
+        _measure(model, "rows", n)  # the rows the model used, last of the fit measures (statsmodels res.nobs)
         for line in self._option_lines(model):
             print(line)
         if fit.get("robust") and kind != "riskratio":
-            how = "statsmodels OLS(cov_type=\"HC3\")" if kind == "lm" else "R sandwich itself"
+            sandwich, column, groups = fit.get("robust_how", ("HC3", None, None))
             tests_words = "t-tests" if kind == "lm" else "z-tests"
-            print("Instead of the usual standard errors: robust ones (sandwich, HC3), as R sandwich::vcovHC(m, type = \"HC3\") with "
-                  f"lmtest::coeftest() and coefci() ({how}): {tests_words} and 95 % intervals that stay right when the "
-                  "spread is not the same everywhere. The effects themselves do not change.")
+            if fit.get("robust_statsmodels"):  # the batch 4 links: statsmodels GLM's own sandwich
+                level = f'{model.get("level", 95):g} % intervals'
+                if sandwich == "cluster":
+                    print(f'Instead of the usual standard errors: errors that allow rows of the same "{column}" to be '
+                          f'alike ({groups} groups; statsmodels GLM fit(cov_type="cluster"), the sandwich with its '
+                          f"small-sample correction): z-tests and {level}. The effects themselves do not change.")
+                else:
+                    print('Instead of the usual standard errors: robust (sandwich) errors, statsmodels GLM fit(cov_type='
+                          '"HC0"), the sandwich statsmodels has for a GLM (asked for HC1, HC2 or HC3 it gives these same '
+                          f"numbers): z-tests and {level}. The effects themselves do not change.")
+            elif sandwich in ("HAC", "two-way", "hac-panel"):
+                for line in _time_robust_lines(sandwich, column, groups, fit.get("robust_lag")):
+                    print(line)
+            elif sandwich == "cluster":
+                how = (f"statsmodels {_ls_name(fit)}(cov_type=\"cluster\")" if kind == "lm" else "R sandwich itself")
+                print(f'Instead of the usual standard errors: errors that allow rows of the same "{column}" to be alike '
+                      f"(cluster-robust, {groups} groups), as R sandwich::vcovCL(m, cluster = ~{column}) with "
+                      f"lmtest::coeftest() and coefci() ({how}): {tests_words} and 95 % intervals. The effects "
+                      "themselves do not change.")
+                if groups < 20:
+                    print(f"Note: only {groups} groups in \"{column}\"; cluster-robust errors need many groups (at least "
+                          "20 or so) and can be too small with fewer.")
+            else:
+                how = f"statsmodels {_ls_name(fit)}(cov_type=\"{sandwich}\")" if kind == "lm" else "R sandwich itself"
+                print(f"Instead of the usual standard errors: robust ones (sandwich, {sandwich}), as R "
+                      f"sandwich::vcovHC(m, type = \"{sandwich}\") with lmtest::coeftest() and coefci() ({how}): "
+                      f"{tests_words} and 95 % intervals that stay right when the spread is not the same everywhere. "
+                      "The effects themselves do not change.")
         for note in self._model_notes(model):
             print(note)
         self._closing(coef["p"][1:])
@@ -1429,7 +1918,7 @@ class ModelWords:
             return "Quasi-Poisson has no likelihood, so there is no AIC, BIC or pseudo R squared (as R)."
         if kind == "quasibinomial":
             return "Quasi-binomial has no likelihood, so there is no AIC, BIC or pseudo R squared (as R)."
-        if kind == "rlm":
+        if kind in ("rlm", "rlm-s", "rlm-mm"):
             return "How well it fits: robust regression has no likelihood or R squared to compare (as R MASS::rlm())."
         if kind == "riskratio":
             return ("How well it fits: the Poisson model is used only to find risk ratios; it is not a model of the "
@@ -1478,6 +1967,8 @@ class ModelWords:
                 try:
                     nakagawa = nakagawa_r(model)
                 except RMissing:
+                    _measure(model, "AIC", aic)
+                    _measure(model, "BIC", bic)
                     return (fit_line({"aic": aic, "bic": bic}, which=which) + "\nThe R squared is left out: for "
                             'mixed models it comes from R performance (needs R: pip install "simplydata[r]").')
                 except SimplydataError:  # R itself stopped (the refit or performance): no R squared, said plainly
@@ -1491,6 +1982,13 @@ class ModelWords:
             else:
                 start = "no R squared for this model"
                 method = "R performance::r2_nakagawa() cannot give one for it"
+            if nakagawa is not None and len(nakagawa) == 2 and np.all(np.isfinite(nakagawa)):
+                _measure(model, "R squared from the columns alone", nakagawa[1])
+                _measure(model, "R squared with the groups", nakagawa[0])
+        elif kind != "lm" and fit.get("llnull"):
+            _measure(model, "pseudo R squared", 1 - llf / fit["llnull"])
+        _measure(model, "AIC", aic)
+        _measure(model, "BIC", bic)
         return fit_line({"aic": aic, "bic": bic}, start=start, which=which, method=method)
 
     @staticmethod
@@ -1615,10 +2113,12 @@ class ModelWords:
                 giving_outliers_less_weight=False, with_knots=None, interval_by="wald", resamples=None,
                 crossed_with=None, zero_part_using=None, for_percentile=None, changes_at=None,
                 spread_changes_with=None, neighbours_alike_in_order_of=None, through=None, allowing_for=None,
-                against=None):
+                against=None, interval=95, sides=2, higher=None, lower=None, split_gap_between=None,
+                repeats_every=None, rows_back=None, sorted_by=None, spread_power=None):
         """Explain one column from several others with a model, and say how big each effect is.
 
-        table.explain("marks", using=["hours", "breakfast"])   (with sdata.get_example("school"))
+        table = sdata.get_example("school")
+        table.explain("marks", using=["hours", "breakfast"])
         outcome="numbers" (the default): linear model by least squares (R lm()).
         outcome="yes or no": logistic regression, odds ratios (R glm(family = binomial)).
         outcome="counts": Poisson regression, rate ratios (R glm(family = poisson));
@@ -1648,7 +2148,8 @@ class ModelWords:
         car::Anova(type = 3)) or "in order" (R anova(); the order of using= matters), with partial
         eta-squared for numbers (R effectsize).
         A text column in using= is a group column: each group is compared with the first group
-        in sorted order (the baseline). "hours * breakfast" adds both columns and their
+        in sorted order (the baseline), or the first in the order turn_into_categories gave (as R
+        uses the order of a factor's levels). "hours * breakfast" adds both columns and their
         interaction (does the effect of hours depend on breakfast?).
         weights="precision": each row counts as much as its weight says (precision weights, R
         lm(weights =) and glm(weights =); statsmodels WLS and GLM(var_weights=)); rows with weight 0
@@ -1664,6 +2165,9 @@ class ModelWords:
         giving_outliers_less_weight=True: robust regression (Huber's M-estimation, R MASS::rlm();
         statsmodels RLM), so a few outliers in the column explained pull the effects less. Not the
         same as robust_errors=True, which keeps the effects and only changes their standard errors.
+        For experts, the field term of the robust estimator: giving_outliers_less_weight="M" is the same as True;
+        "S" the S-estimator (statsmodels RLMDetS) and "MM" the MM-estimator (statsmodels RLMDetSMM, as R
+        robustbase::lmrob()), which also resist unusual values in the using= columns, up to half of the rows.
         curve_for="hours" with with_knots=3: "hours" follows a natural cubic spline whose pieces join
         at 3 knots, the points where the pieces of the curve join (R splines::ns(hours, df = 4); patsy
         cr()); the printout gives the test of the whole curve, which asks whether "hours" matters at all
@@ -1687,14 +2191,43 @@ class ModelWords:
         GEE instead (statsmodels, as R geepack::geeglm()): effects averaged over all groups, with
         within_groups="alike" (the default), "in time order" (rows in table order, R geepack) or
         "independent"; GEE takes time=, out_of= (R geepack) and link= for yes or no too.
+        within_groups="each pair its own" gives each pair of positions in a group its own correlation
+        (statsmodels Unstructured; "unstructured" works too), "by gap in time" one correlation for each
+        gap between rows up to rows_back= rows (1 unless given; statsmodels Stationary; "stationary"
+        works too); the rows of each group are taken in table order. grouped_by=["school", "class"]
+        with effects="for the whole population" is GEE with classes inside schools (statsmodels
+        Nested). outcome="ordered groups" with grouped_by= and effects="for the whole population" is
+        ordinal GEE (statsmodels OrdinalGEE): within_groups="alike" one odds ratio for every pair of
+        rows in a group (GlobalOddsRatio), "independent" OrdinalIndependence. interval=90 sets the
+        level of the Wald intervals of the ordered groups, with or without GEE (statsmodels
+        OrderedModel and GEEResults conf_int(alpha=)); the cut-points stay log-odds.
         curve_for="hours" lets "hours" follow a curve instead of a straight line (a generalised
         additive model with a smooth term s(hours), R mgcv::gam(marks ~ s(hours) + ..., method =
         "REML")). robust_errors=True (experts) gives robust standard errors (sandwich, HC3, as R
         sandwich::vcovHC()), which stay right when the spread is not the same everywhere; it does
         not make the model resistant to outliers (giving_outliers_less_weight=True does).
+        repeats_every=12 with curve_for="month" makes the curve cyclic, its end joined to its start (hour of day,
+        month of year): R mgcv's cyclic cubic spline s(month, bs = "cc") with its ends one cycle apart, starting
+        half the smallest gap between the values before the first value (knots = list(month = c(0.5, 12.5)) for
+        months 1 to 12); the printout says the ends.
+        robust_errors="school" (a column) gives errors that allow rows of the same school to be alike
+        (cluster-robust: statsmodels cov_type="cluster" with groups= the school, R sandwich::vcovCL(m, cluster =
+        ~school)); robust_errors="HC0", "HC1", "HC2" or "HC3" chooses the sandwich kind (statsmodels cov_type=).
+        robust_errors="in time order" (outcome="numbers") gives errors that allow rows near each other in table order
+        to be alike (Newey-West, statsmodels cov_type="HAC", as R sandwich::NeweyWest(m, lag = , prewhite = FALSE,
+        adjust = FALSE)); rows_back=4 sets how many rows back they may be alike, and without it Newey and West's
+        rule floor(4 (n / 100) ^ (2 / 9)) is used and printed. Sort the table first (table.sort_by("week")) when
+        its rows are not in time order. A list combines two: robust_errors=["firm", "year"] allows rows of the same
+        firm and rows of the same year to be alike (two-way clusters, statsmodels cov_type="cluster" with both
+        columns, as R sandwich::vcovCL(m, cluster = ~firm + year)); robust_errors=["firm", "in time order"] allows
+        rows of the same firm near each other in table order to be alike (Newey-West within each firm, statsmodels
+        cov_type="hac-panel"); the rows of each firm must then come together in the table. With weights= every kind
+        of robust_errors= is the sandwich of the weighted model (statsmodels WLS(weights=).fit(cov_type=) for
+        least squares, R sandwich of glm(weights =) for the other outcomes).
         empty_cells="multiple imputation"
         fills in empty cells 20 times (R mice()) instead of leaving those rows out; with_seed= fixes
-        the random filling. Prints each effect with its 95 % confidence interval and p-value in
+        the random filling. Prints each effect with its 95 % confidence interval (interval=90 sets the level, see
+        below) and p-value in
         words, and how well the model fits: R squared (numbers), McFadden's pseudo R squared
         (yes or no, counts, groups; for yes or no also Nagelkerke's and Tjur's) or Nakagawa's R
         squared (grouped_by=, R performance, needs R), with AIC and BIC (R AIC(), BIC()). Gives back
@@ -1724,7 +2257,148 @@ class ModelWords:
         (R-hat above 1.01), when there are too few effective draws (below 400) or divergent transitions.
         check_model_of(..., test_method="bayesian") draws the posterior predictive check. Needs R (rstanarm, a large
         optional package).
+        show="how well it fits" gives back the fit measures instead, one row each with "measure" and "value": R
+        squared, adjusted R squared, the model as a whole with its test, AIC, BIC and the rows used (or the deviance
+        and a pseudo R squared, the variances of a mixed model ...), as R broom::glance() and statsmodels
+        res.rsquared, res.aic; the effects table itself has one row per term:
+          table = sdata.get_example("school")
+          table.explain("marks", using=["hours", "breakfast"], show="how well it fits")
+        A list of columns, table.explain(["marks", "hours"], using=["sleep", "class"]), explains them together (a
+        multivariate linear model, statsmodels MultivariateLS): one row for each column and term, with "column"
+        first, then one row for each term with Pillai's trace from its mv_test(), which tests the term on all the
+        columns at once (as R car::Manova() when there is no interaction). It takes using= and no other option.
+        split_gap_between="sex" splits the gap between the averages of two groups into the explained part (the
+        groups differ in the using= columns) and the part not explained (the same values bring a different average):
+        the two-fold Oaxaca-Blinder decomposition, statsmodels OaxacaBlinder(...).two_fold() (the pooled model; the
+        group with the higher average first). It gives back the rows "gap", "explained part" and "part not
+        explained", and takes using= and no other option:
+          table.explain("marks", using=["hours", "sleep"], split_gap_between="breakfast")
+        sorted_by="time" with rows_back=2 explains a column from its own last 2 rows and the using= columns now and in
+        their last 2 rows, the rows taken in time order (an autoregressive distributed lag model, statsmodels ARDL,
+        a constant and least squares); rows_back="automatic" lets statsmodels ardl_select_order choose the rows back
+        by AIC. show="long run" gives the error-correction form instead (statsmodels UECM): the long-run relation
+        and the bounds test of whether there is a long-run link. It takes using= and no other option:
+          table = sdata.get_example("sensor")
+          table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2)
+        GLM families and count models (statsmodels): outcome="positive numbers or zero" is Tweedie regression for
+        amounts that are often exactly 0, otherwise positive (catch, biomass, claims; statsmodels GLM Tweedie, as R
+        glm(family = statmod::tweedie(var.power = 1.5, link.power = 0))), spread_power=1.5 by default (between 1 and
+        2), link= a number for a power link (link=1/3). outcome="positive numbers with a long tail": inverse Gaussian
+        regression (a longer tail than Gamma's "positive numbers"; statsmodels InverseGaussian, R
+        glm(family = inverse.gaussian(link = "log"))), link="inverse squared", "inverse" or "identity".
+        outcome="counts with any spread": generalised Poisson (statsmodels GeneralizedPoisson), for counts that vary
+        less, or more, than Poisson allows. outcome="counts that vary a lot" with spread_power=1 is NB1 (statsmodels
+        NegativeBinomialP(p=1); spread_power=2 is the default). outcome="counts above zero" and "counts above zero
+        that vary a lot": zero-truncated Poisson and negative binomial (statsmodels TruncatedLFPoisson,
+        TruncatedLFNegativeBinomialP), for counts that cannot be 0. outcome="counts with many zeros and any spread":
+        zero-inflated generalised Poisson (statsmodels ZeroInflatedGeneralizedPoisson), with zero_part_using=. These
+        take using=, time= (the counts) and the options named; each says which it takes. interval=90 sets the level
+        of their intervals (statsmodels conf_int(alpha=)); robust_errors=True gives statsmodels' sandwich for these
+        models, cov_type="HC0", and robust_errors="school" errors that allow rows of the same school to be alike
+        (cov_type="cluster"):
+          table = sdata.get_example("school")
+          table.explain("days_absent", using=["hours"], outcome="counts with any spread")
+        link= (experts) also takes "cauchit", "log-log" and "log of one minus" for yes or no (statsmodels links
+        Cauchy, LogLog, LogC) and "negative binomial" for counts that vary a lot; with these, robust_errors=True is
+        statsmodels GLM's sandwich cov_type="HC0" and a column cov_type="cluster". matched_by="set" also works with
+        outcome="counts" (conditional Poisson, statsmodels ConditionalPoisson) and outcome="groups" (conditional
+        multinomial logit, statsmodels ConditionalMNLogit).
         """
+        if repeats_every is not None and (curve_for is None or with_knots is not None):
+            raise SimplydataError('repeats_every= makes the curve of curve_for= join its end to its start (a cyclic '
+                                  'curve); give it with curve_for= and without with_knots=, for example '
+                                  'table.explain("deaths", using=["month"], curve_for="month", repeats_every=12).')
+        if sorted_by is not None:  # statsmodels batch 3 (approved by Manish 2026-12-03, 3.6): ARDL and UECM
+            import inspect
+
+            options = dict(locals())
+            given = [f"{name}=" for name, p in inspect.signature(ModelWords.explain).parameters.items()
+                     if name not in ("self", "column", "using", "sorted_by", "rows_back", "show")
+                     and options[name] is not p.default and options[name] != p.default]
+            if given:
+                raise SimplydataError("sorted_by= with rows_back= explains a column from the past of itself and of the "
+                                      f"using= columns (statsmodels ARDL); leave out {', '.join(given)}.\n"
+                                      f"For example, {_call_example(column, using, sorted_by=sorted_by, rows_back=rows_back)}")
+            if rows_back is None:
+                raise SimplydataError("sorted_by= puts the rows in time order for rows_back=, the rows back of each "
+                                      'column; give both, for example table.explain("signal", using=["vibration"], '
+                                      'sorted_by="time", rows_back=2).')
+            from .checking_more import explain_over_time
+
+            return explain_over_time(self, column, using, sorted_by, rows_back, show)
+        if isinstance(column, (list, tuple)) or split_gap_between is not None:
+            # statsmodels batch 1 (approved by Manish 2026-12-03): 1.13 a list explained together, 1.2 the gap split
+            import inspect
+
+            options = dict(locals())
+            alone = ("self", "column", "using", "split_gap_between") + (("interval",) if split_gap_between is None
+                                                                         else ())
+            given = [f"{name}=" for name, p in inspect.signature(ModelWords.explain).parameters.items()
+                     if name not in alone and options[name] is not p.default and options[name] != p.default]
+            what = ("split_gap_between= splits the gap between two groups (statsmodels OaxacaBlinder)"
+                    if split_gap_between is not None else
+                    "A list of columns to explain fits a multivariate linear model (statsmodels MultivariateLS)")
+            if given and split_gap_between is None and "robust_errors=" in given:
+                raise SimplydataError(f"{what} from using= and interval=: statsmodels MultivariateLS has no robust "
+                                      "(sandwich) errors (its fit() takes no cov_type=), so leave out "
+                                      f"{', '.join(given)}.\nFor example, " + _call_example(column, using))
+            if given and split_gap_between is None:
+                raise SimplydataError(f"{what} from using= and interval= alone; leave out {', '.join(given)}.\n"
+                                      "For example, " + _call_example(column, using))
+            if "interval=" in given:
+                # coordinator's step 0 (b), 2026-12-03: the parent has no interval at a level, so the refusal stays
+                raise SimplydataError(
+                    f"{what} with no interval: the parent, statsmodels OaxacaBlinder.two_fold(std=True), gives only "
+                    "bootstrap standard errors (the spread of the resampled parts after trimming their outer ends, its "
+                    "conf=0.99), not an interval at a level you choose, so leave out "
+                    f"{', '.join(given)}.\nFor example, "
+                    + _call_example(column, using, split_gap_between=split_gap_between))
+            if given:
+                raise SimplydataError(f"{what} from using= alone; leave out {', '.join(given)}.\nFor example, "
+                                      + _call_example(column, using, split_gap_between=split_gap_between))
+            if split_gap_between is not None:
+                if isinstance(column, (list, tuple)):
+                    raise SimplydataError("split_gap_between= splits the gap in the average of one column; give one "
+                                          "column to explain.")
+                from .checking_more import explain_gap
+
+                return explain_gap(self, column, using, split_gap_between)
+            from .checking_more import explain_together
+
+            from .stat_tests import _interval_level
+
+            level = _interval_level("explain", interval, 'table.explain(["marks", "hours"], using=["sleep"], interval=90)')
+            return explain_together(self, list(column), using, level)
+        from .models_families import FAMILY_OPTIONS, route
+
+        family = route(OUTCOME_SPELLINGS.get(outcome.strip().lower(), outcome) if isinstance(outcome, str) else outcome,
+                       spread_power)
+        if family is not None:  # statsmodels batch 4 (approved by Manish 2026-12-03): GLM families and count models
+            import inspect
+
+            options = dict(locals())
+            allowed = ("self", "column", "using", "outcome") + FAMILY_OPTIONS[family]
+            given = [f"{name}=" for name, p in inspect.signature(ModelWords.explain).parameters.items()
+                     if name not in allowed and options[name] is not p.default and options[name] != p.default]
+            if given:
+                takes = _list_words(["using="] + [f"{name}=" for name in FAMILY_OPTIONS[family]])
+                raise SimplydataError(f'outcome="{family}"{" with spread_power=" if family == "counts that vary a lot" else ""} '
+                                      f"takes {takes}; leave out {', '.join(given)}.\nFor example, "
+                                      + _call_example(column, using, outcome=outcome, spread_power=spread_power))
+            return self._explain_family(family, column, using, link, spread_power, time, zero_part_using, interval,
+                                        robust_errors)
+        from .models_extra import asks_for_fit_table
+        if asks_for_fit_table(show):  # the same model and printout; the fit measures come back as the table
+            given = {k: v for k, v in locals().items()
+                     if k not in ("self", "show", "asks_for_fit_table", "FAMILY_OPTIONS", "route", "family")}
+            return self._fit_measures_table(self.explain(**given))
+        from .stat_tests import _interval_level, _no_interval, _no_sides, _side_given
+
+        level = _interval_level("explain", interval, 'table.explain("marks", using=["hours", "breakfast"], interval=90)')
+        _no_sides(_side_given(sides, higher, lower, None),
+                  "explain() fits a model (statsmodels, as R lm() and glm()) whose tests of each effect look either "
+                  "way; for one column at a time, compare_averages_of(..., sides=1, higher=) or "
+                  'find_correlation_between(..., sides=1, higher="positive") ask a one-sided question')
         if self._survey_on():
             self._survey_only("explain", locals(), ("column", "using", "outcome"))
             return self._survey_explain(column, using, outcome)
@@ -1745,7 +2419,8 @@ class ModelWords:
                 ("for_percentile=", for_percentile, None), ("changes_at=", changes_at, None),
                 ("spread_changes_with=", spread_changes_with, None),
                 ("neighbours_alike_in_order_of=", neighbours_alike_in_order_of, None), ("through=", through, None),
-                ("allowing_for=", allowing_for, None), ("against=", against, None)], light=False)
+                ("allowing_for=", allowing_for, None), ("against=", against, None), ("interval=", interval, 95)],
+                light=False)
             if isinstance(outcome, str):
                 outcome = OUTCOME_SPELLINGS.get(outcome.strip().lower(), outcome)
             return bayes_words.explain(self, column, using, outcome, grouped_by, bayes_words.check_seed(with_seed))
@@ -1757,6 +2432,7 @@ class ModelWords:
                                       'For example, table.explain("marks", using=["hours", "breakfast"])')
             from .mediation import explain_through
 
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("through= (the mediation analysis, R mediation::mediate())"))
             if isinstance(outcome, str):
                 outcome = OUTCOME_SPELLINGS.get(outcome.strip().lower(), outcome)
             if isinstance(with_seed, bool) or not isinstance(with_seed, int):
@@ -1784,6 +2460,7 @@ class ModelWords:
         if spread_changes_with is not None or neighbours_alike_in_order_of is not None:
             from .checking_more import explain_gls
 
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("generalised least squares (R nlme::gls())"))
             return explain_gls(self, column, using, spread_changes_with, neighbours_alike_in_order_of, [
                 ("outcome=", outcome, "numbers"), ("grouped_by=", grouped_by, None),
                 ("empty_cells=", empty_cells, "leave out"), ("time=", time, None), ("out_of=", out_of, None),
@@ -1802,6 +2479,7 @@ class ModelWords:
 
             if for_percentile is not None:
                 raise SimplydataError("changes_at= and for_percentile= cannot be used together yet.")
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("changes_at= (a change at a known point)"))
             return explain_changes(self, column, using, changes_at, dict(
                 outcome=outcome, grouped_by=grouped_by, empty_cells=empty_cells, with_seed=with_seed, time=time,
                 out_of=out_of, in_order=in_order, link=link, table_of_tests=table_of_tests, own_slope_for=own_slope_for,
@@ -1813,6 +2491,7 @@ class ModelWords:
         if for_percentile is not None:
             from .lines_more import explain_percentile, read_percentiles
 
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("for_percentile= (statsmodels QuantReg)"))
             return explain_percentile(self, column, using, outcome, read_percentiles(for_percentile), [
                 ("grouped_by=", grouped_by, None), ("empty_cells=", empty_cells, "leave out"), ("time=", time, None),
                 ("out_of=", out_of, None), ("link=", link, None), ("table_of_tests=", table_of_tests, None),
@@ -1823,6 +2502,33 @@ class ModelWords:
                 ("interval_by=", interval_by, "wald"), ("resamples=", resamples, None),
                 ("crossed_with=", crossed_with, None), ("zero_part_using=", zero_part_using, None)])
         robust, smooth_for = robust_errors, curve_for
+        # real-chains names (approved by Manish 2026-11-30, D1): robust_errors="school" (a column) gives errors that
+        # allow rows of the same school to be alike (cluster-robust); "HC0" ... "HC3" are the sandwich kinds
+        robust_how = self._robust_how(robust)
+        robust = bool(robust)
+        within_text = within_groups.strip().lower() if isinstance(within_groups, str) else within_groups
+        by_gap = WITHIN_SPELLINGS.get(within_text, within_text) == "by gap in time"
+        if rows_back is not None and robust_how[0] not in ("HAC", "hac-panel") and not by_gap:
+            raise SimplydataError('rows_back= on explain() goes with robust_errors="in time order" (how many rows back '
+                                  'the errors may be alike), for example table.explain("sales", using=["price"], '
+                                  'robust_errors="in time order", rows_back=4), with sorted_by= (the past rows of '
+                                  'each column, an ARDL model), for example table.explain("signal", '
+                                  'using=["vibration"], sorted_by="time", rows_back=2), or with within_groups="by gap '
+                                  'in time" (GEE: the longest gap between rows of a group that has its own '
+                                  'correlation), for example table.explain("marks", using=["hours"], '
+                                  'grouped_by="school", effects="for the whole population", within_groups="by gap in '
+                                  'time", rows_back=2).')
+        if rows_back is not None and by_gap and (isinstance(rows_back, bool) or not isinstance(rows_back, int)
+                                                 or rows_back < 1):
+            raise SimplydataError(f'rows_back= with within_groups="by gap in time" is the longest gap, in rows, that '
+                                  f"has its own correlation: a whole number of 1 or more, not {rows_back!r} (with no gap "
+                                  'at all, within_groups="independent").\nFor example, '
+                                  + _call_example(column, using, grouped_by=grouped_by,
+                                                  effects="for the whole population", within_groups="by gap in time",
+                                                  rows_back=1))
+        if rows_back is not None and (isinstance(rows_back, bool) or not isinstance(rows_back, int) or rows_back < 0):
+            raise SimplydataError(f"rows_back= is a whole number of rows, 0 or more, such as rows_back=4; not "
+                                  f"{rows_back!r}.")
         if isinstance(with_seed, bool) or not isinstance(with_seed, int):
             raise SimplydataError("with_seed= is a whole number that fixes the random filling-in or resampling, for "
                                   "example with_seed=1.")
@@ -1831,10 +2537,11 @@ class ModelWords:
         options = self._read_options(step, outcome, grouped_by, empty_cells, time, out_of, link, table_of_tests,
                                      own_slope_for, robust, p_value_by, effects, curve_for, weights, show, test_method,
                                      matched_by, giving_outliers_less_weight, with_knots, interval_by, resamples,
-                                     crossed_with, zero_part_using, with_seed)
+                                     crossed_with, zero_part_using, with_seed, column=column, using=using)
         if options["likelihood_ratio"]:
             p_value_by = "wald"
-        grouped_by, inner = self._read_nested(step, grouped_by, own_slope_for, p_value_by, effects, robust, table_of_tests)
+        grouped_by, inner = self._read_nested(step, grouped_by, own_slope_for, p_value_by, effects, robust, table_of_tests,
+                                              column=column, using=using, outcome=outcome)
         terms, pieces, variables, raw, missing, kinds = self._model_parts(
             step, column, using, outcome, grouped_by, empty_cells, time=time, out_of=out_of,
             extra=options["columns"])
@@ -1844,9 +2551,25 @@ class ModelWords:
         names = [column] + variables + ([grouped_by] if grouped_by is not None else [])
         names += [v for v in (time, out_of, inner) if v is not None]
         names += [v for _, v in options["columns"] if v not in names]
+        for group_column in ([robust_how[1]] if robust_how[0] == "cluster" else
+                             list(robust_how[1]) if robust_how[0] in ("two-way", "hac-panel") else []):
+            if group_column not in names:  # a row without its school is left out
+                missing[group_column] = np.asarray(self._frame[group_column].is_null().to_numpy(), dtype=bool)
+                names.append(group_column)
         self._check_link(step, outcome, link, grouped_by, empty_cells)
         grouping = self._check_grouping(step, outcome, grouped_by, own_slope_for, p_value_by, effects, within_groups,
-                                        variables, kinds)
+                                        variables, kinds, column=column, in_order=in_order)
+        if grouping.get("corr") == "stationary":  # statsmodels batch 7, 7.2: statsmodels Stationary(max_lag=1) unless
+            grouping["rows_back"] = 1 if rows_back is None else rows_back  # rows_back= says the longest gap
+        if inner is not None and grouping.get("effects") == EFFECTS[1]:  # statsmodels batch 7, 7.3: GEE, Nested
+            if grouping["corr"] != "exchangeable":
+                raise SimplydataError(
+                    f'Groups inside groups (grouped_by=["{grouped_by}", "{inner}"]) with GEE take statsmodels\' Nested '
+                    f'structure: rows of the same "{grouped_by}" alike, and rows of the same "{inner}" inside it more '
+                    "alike. within_groups= has no other choice here; leave it out.\nFor example, "
+                    + _call_example(column, using, outcome=None if outcome == "numbers" else outcome,
+                                    grouped_by=[grouped_by, inner], effects="for the whole population"))
+            grouping = dict(grouping, corr="nested")
         self._check_robust(robust, outcome, grouped_by, empty_cells, table_of_tests)
         if table_of_tests is not None and smooth_for is None:  # all of test_type='s checks before anything is printed
             from .anova_tables import read_test_type
@@ -1862,26 +2585,74 @@ class ModelWords:
                 raise SimplydataError("table_of_tests= cannot be used with time=, out_of= or link= yet.")
         if matched_by is not None:
             keep = ~np.any([missing[nm] for nm in names], axis=0)
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("matched_by= (conditional logistic regression)"))
             _skipped_note(int((~keep).sum()), names)
-            return self._explain_matched(step, column, matched_by, terms, pieces, variables, raw, kinds, keep)
+            return self._explain_matched(step, column, matched_by, terms, pieces, variables, raw, kinds, keep,
+                                         outcome)
         if smooth_for is not None and options["knots"] is None:
             keep = ~np.any([missing[nm] for nm in names], axis=0)
             smooth = self._check_smooth(smooth_for, outcome, terms, kinds, raw, grouped_by, empty_cells, robust,
                                         table_of_tests, time, out_of, link, in_order, keep)
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("curve_for= (R mgcv::gam())"))
             _skipped_note(int((~keep).sum()), names)
             model = self._fit_model(step, column, outcome, None, terms, variables, raw, kinds, keep)
+            if repeats_every is not None:  # statsmodels batch 1 (owner decision 2026-12-03, 1.6): a cyclic curve
+                model["cyclic"] = self._cyclic_ends(smooth, repeats_every, model)
             return self._explain_gam(model, pieces, smooth)
+        if robust_how[0] in ("HAC", "two-way", "hac-panel") and outcome != "numbers":
+            # statsmodels batch 2 (approved 2026-12-03, 2.8 and 2.9): statsmodels OLS or WLS cov_type=, least squares
+            raise SimplydataError(f"robust_errors={robust_errors!r} works with outcome=\"numbers\" (statsmodels OLS) "
+                                  "for now; robust_errors=True or a column works with the other outcomes.")
+        if robust and link in BATCH4_LINKS:
+            # coordinator's decision 2026-12-03: the batch 4 links take statsmodels GLM's own sandwiches, HC0 (True)
+            # and cluster; asked for HC1, HC2 or HC3 statsmodels GLM gives the HC0 numbers, so those stop
+            if robust_errors is True:
+                robust_how = ("HC0", None)
+            elif robust_how[0] in ("HC1", "HC2", "HC3"):
+                raise SimplydataError(
+                    f'robust_errors="{robust_errors}" with link="{link}": the parent, statsmodels GLM, has only the HC0 '
+                    "sandwich for a GLM (asked for HC1, HC2 or HC3 it gives the HC0 numbers), so simplydata gives HC0.\n"
+                    "For example, " + _call_example(column, using, outcome=outcome, link=link, robust_errors=True))
         if outcome in MORE_OUTCOMES:
+            if outcome == "ordered groups" and in_order is None and kinds[column] != "number":
+                # follow-ups 2026-12-03: the refusal ends with the whole call, the groups as found, to put in order
+                from .models_more import _sort_key
+
+                found = [_label(v) for v in sorted({v for v, m in zip(raw[column], missing[column]) if not m},
+                                                   key=_sort_key)]
+                raise SimplydataError(
+                    f'outcome="ordered groups" needs the order of the groups in "{column}", lowest first, in '
+                    "in_order=; below they are in sorted order, so put them in the right order.\nFor example, "
+                    + _call_example(column, using, outcome="ordered groups", in_order=found,
+                                    grouped_by=grouped_by,  # one column: OrdinalGEE has no groups inside groups
+                                    effects=EFFECTS[1] if grouped_by is not None else None))
+            if grouped_by is not None and outcome in ("ordered groups", "groups") and empty_cells == "leave out":
+                # statsmodels batch 7 (approved by Manish 2026-12-03, 7.4): ordinal GEE
+                self._check_ordinal_gee(column, using, outcome, grouped_by, inner, grouping, in_order)
+                keep = ~np.any([missing[nm] for nm in names], axis=0)
+                _skipped_note(int((~keep).sum()), names)
+                model = self._more_model(step, column, outcome, terms, variables, raw, kinds, keep, in_order)
+                model["groups"] = np.array([_label(g) for g in raw[grouped_by][keep]], dtype=object)
+                if len(set(model["groups"].tolist())) < 2:
+                    raise SimplydataError(f'grouped_by="{grouped_by}" needs at least 2 groups.')
+                # interval= (owner's follow-ups 2026-12-03): statsmodels GEEResults.conf_int(alpha=), Wald at that level
+                model.update(gee=grouping["corr"], grouped_by=grouped_by, level=level)
+                from .models_more import explain_more
+
+                return explain_more(self, step, column, outcome, pieces, model)
             if grouped_by is not None or empty_cells != "leave out":
                 raise SimplydataError(f'outcome="{outcome}" cannot be used with grouped_by= or multiple imputation '
                                       "yet.")
+            if outcome != "ordered groups":  # ordered groups: statsmodels OrderedModel conf_int(alpha=) (follow-ups)
+                _no_interval(level, _EXPLAIN_LEVEL_FIXED.format(f'outcome="{outcome}"'))
             keep = ~np.any([missing[nm] for nm in names], axis=0)
             _skipped_note(int((~keep).sum()), names)
             return self._explain_more(step, column, outcome, terms, pieces, variables, raw, kinds, keep, in_order,
-                                      options)
+                                      options, level)
         if in_order is not None:
             raise SimplydataError('in_order= gives the order of the groups for outcome="ordered groups".')
         if empty_cells == "multiple imputation":
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("multiple imputation (R mice pool())"))
             return self._explain_imputed(step, column, outcome, terms, pieces, variables, raw, missing, kinds, with_seed)
         keep = ~np.any([missing[nm] for nm in names], axis=0)
         _skipped_note(int((~keep).sum()), names)
@@ -1904,7 +2675,7 @@ class ModelWords:
             numbers = [v for v in variables if kinds[v] == "number"]
             raw, spread = standardise(raw, keep, numbers + ([column] if outcome == "numbers" else []))
         if inner is not None:
-            grouping = {"inner": inner}
+            grouping = dict(grouping, inner=inner) if grouping.get("corr") == "nested" else {"inner": inner}
         if crossed_with is not None:
             grouping = dict(grouping or {}, crossed=crossed_with)
             grouping.setdefault("effects", EFFECTS[0])
@@ -1915,12 +2686,28 @@ class ModelWords:
                                 grouping=dict(grouping or {}, knot_values=knot_values) if knot_values else grouping,
                                 weights=w, splines=splines, kind=options["kind"])
         model["options"] = dict(options, weights_name=weights, zero_weights=zero, seed=with_seed, test_type=table_of_tests)
+        if zero and robust_how[0] in ("HAC", "hac-panel"):
+            raise SimplydataError(f'robust_errors={robust_errors!r} takes the rows in table order, and the {zero} rows '
+                                  "with weight 0 would be left out of that order (R keeps them, with no weight). "
+                                  "Remove those rows first, for example with table.remove_rows_where(...).")
         if options["show"] == "standardised effects":
             model["standardised"] = spread
         if options["show"] == "risk ratios":
             model["thing"] = "the chance of yes"
+        if "satt" in model["fit"]:
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format("the Satterthwaite tests of a mixed model (R lmerTest)"))
+        model["level"] = level
+        if options["show"] == "changes in chance":
+            _no_interval(level, _EXPLAIN_LEVEL_FIXED.format('show="changes in chance" (R marginaleffects)'))
+            return self._changes_in_chance(model)
         if robust:
-            self._make_robust(model)
+            groups = None
+            if robust_how[0] == "cluster":
+                groups = np.asarray(self._frame[robust_how[1]].to_list(), dtype=object)[keep]
+            elif robust_how[0] in ("two-way", "hac-panel"):
+                groups = np.column_stack([np.asarray(self._frame[c].to_list(), dtype=object)[keep]
+                                          for c in robust_how[1]])
+            self._make_robust(model, robust_how, groups, rows_back)
         self._after_fit(model, options, with_seed)
         if table_of_tests is not None:
             from .anova_tables import need_r_for
@@ -1932,12 +2719,15 @@ class ModelWords:
             from .anova_tables import report
 
             more = report(model, table_of_tests)
-        return self._term_table(model, coef, tests, more_rows=more)
+        result = self._term_table(model, coef, tests, more_rows=more)
+        # new.add_predicted_column("marks", using=result) predicts from this model (missing-pieces names, item 9)
+        object.__setattr__(result, "_explained", model)
+        return result
 
     # ------------------------------------------------------------------ the S3a options
     def _read_options(self, step, outcome, grouped_by, empty_cells, time, out_of, link, test_type, own_slope_for,
                       robust, p_value_by, effects, curve_for, weights, show, method, matched_by, less_weight,
-                      with_knots, interval_by, resamples, crossed_with, zero_part_using, seed):
+                      with_knots, interval_by, resamples, crossed_with, zero_part_using, seed, column=None, using=None):
         """Check the options added in S3a and how they combine, before anything is fitted or printed. Gives back
         a dict: the kind of model to fit (None: the outcome's own), the extra columns to read, and the choices."""
         from .models_extra import (INTERVAL_BY, INTERVAL_SPELLINGS, LR_SPELLINGS, METHOD_SPELLINGS, METHODS, SHOW,
@@ -1953,8 +2743,7 @@ class ModelWords:
                                'table.explain("passed", using=["hours"], outcome="yes or no", interval_by="profile")')
         likelihood_ratio = isinstance(p_value_by, str) and p_value_by.strip().lower() in LR_SPELLINGS
         knots = check_knots(with_knots, curve_for)
-        if not isinstance(less_weight, bool):
-            raise SimplydataError(f"giving_outliers_less_weight= is True or False, not {less_weight!r}.")
+        less_weight = read_less_weight(less_weight)
         multiple = empty_cells != "leave out"
         nested = isinstance(grouped_by, (list, tuple)) and len(grouped_by) > 1
         basic = ("numbers", "yes or no", "counts", "counts (overdispersed)", "counts that vary a lot",
@@ -1990,6 +2779,17 @@ class ModelWords:
                        "multiple imputation, curve_for=, table_of_tests=, robust_errors= (modified Poisson regression "
                        "already uses robust standard errors), weights=, interval_by= and p_value_by=.")
             kind = "riskratio" if method in (None, "modified poisson") else "logbinomial"
+        if show == "changes in chance":  # real-chains names (approved by Manish 2026-11-30, D2)
+            if outcome != "yes or no":
+                refuse('show="changes in chance" is for outcome="yes or no": how much the chance of yes changes for '
+                       'one more of each column, for example table.explain("passed", using=["hours"], outcome="yes or '
+                       'no", show="changes in chance").')
+            if grouped_by is not None or out_of is not None or link is not None or multiple or curve_for is not None \
+                    or test_type is not None or robust or weights is not None or interval != "wald" or \
+                    likelihood_ratio or less_weight:
+                refuse('show="changes in chance" works on its own for now: leave out grouped_by=, out_of=, link=, '
+                       "multiple imputation, curve_for=, table_of_tests=, robust_errors=, weights=, interval_by= and "
+                       "p_value_by=.")
         if show == "standardised effects":
             if outcome not in basic:
                 refuse(f'show="standardised effects" works with outcome="numbers", "yes or no", the count outcomes '
@@ -2017,29 +2817,41 @@ class ModelWords:
         # ---- weights=
         if weights is not None:
             if grouped_by is not None:
-                refuse('weights= cannot be used with grouped_by= yet (R lme4 reads weights differently); fit without '
-                       "one of them.")
+                # follow-ups 2026-12-03: the message names the parent of the route the model would take
+                p_text = p_value_by.strip().lower() if isinstance(p_value_by, str) else p_value_by
+                if _other_effects(effects):
+                    why = ('and effects="for the whole population" yet: simplydata fits its GEE (statsmodels GEE) '
+                           "without weights")
+                elif outcome != "numbers" or own_slope_for is not None or crossed_with is not None or                         P_VALUE_BY.get(p_text) == "satterthwaite":
+                    why = "yet (R lme4 reads weights differently)"
+                else:
+                    why = "yet: this mixed model is statsmodels MixedLM, which takes no weights"
+                example = "" if column is None else "\nFor example, " + _call_example(
+                    column, using, outcome=None if outcome == "numbers" else outcome, grouped_by=grouped_by,
+                    effects=EFFECTS[1] if _other_effects(effects) else None)
+                refuse(f"weights= cannot be used with grouped_by= {why}; fit without one of them." + example)
             if out_of is not None and outcome.startswith("yes or no"):
                 refuse('weights= cannot be used with out_of=: R would read the weights as the number of tries. Use '
                        "out_of= alone for yes counts out of tries.")
             if outcome not in basic or outcome == "counts that vary a lot":
                 refuse(f'weights= works with outcome="numbers", "yes or no", "counts", "counts (overdispersed)" and '
                        f'"positive numbers", not "{outcome}" yet.')
-            if multiple or (curve_for is not None and knots is None) or test_type is not None or robust or \
+            # robust_errors= with weights= (2026-12-03): the sandwich of the weighted fit, statsmodels WLS for
+            # least squares and R sandwich of glm(weights =) for the GLMs (_make_robust)
+            if multiple or (curve_for is not None and knots is None) or test_type is not None or \
                     less_weight or matched_by is not None or interval == "profile":
                 refuse("weights= cannot be used with multiple imputation, curve_for= (without with_knots=), "
-                       "table_of_tests=, robust_errors=, giving_outliers_less_weight=, matched_by= or "
+                       "table_of_tests=, giving_outliers_less_weight=, matched_by= or "
                        'interval_by="profile" yet.')
         # ---- giving_outliers_less_weight=
         if less_weight:
             if outcome != "numbers":
-                refuse(f'giving_outliers_less_weight=True is for outcome="numbers" (Huber\'s robust regression), not '
-                       f'"{outcome}".')
+                refuse(f'giving_outliers_less_weight= is for outcome="numbers" (robust regression), not "{outcome}".')
             if grouped_by is not None or multiple or curve_for is not None or robust or test_type is not None or \
                     show is not None or interval == "profile" or likelihood_ratio or matched_by is not None:
-                refuse("giving_outliers_less_weight=True cannot be used with grouped_by=, multiple imputation, "
+                refuse("giving_outliers_less_weight= cannot be used with grouped_by=, multiple imputation, "
                        "curve_for=, robust_errors=, table_of_tests=, show=, interval_by=\"profile\" or p_value_by= yet.")
-            kind = "rlm"
+            kind = {"M": "rlm", "S": "rlm-s", "MM": "rlm-mm"}[less_weight]
         # ---- with_knots=
         if knots is not None:
             if outcome not in basic:
@@ -2081,11 +2893,24 @@ class ModelWords:
             if multiple or curve_for is not None or robust or test_type is not None:
                 refuse('p_value_by="likelihood ratio" cannot be used with multiple imputation, curve_for=, '
                        "robust_errors= or table_of_tests= yet.")
+        # ---- the links of statsmodels batch 4 (4.3)
+        # robust_errors= and interval= work with them (coordinator's decision 2026-12-03): statsmodels GLM
+        # fit(cov_type="HC0" | "cluster") and conf_int(alpha=); see _make_robust
+        if link in BATCH4_LINKS and grouped_by is not None:
+            refuse(f'link="{link}" cannot be used with grouped_by= yet: a model with groups is refitted in R (lme4) or '
+                   "by GEE, which do not take this link here.")
+        if link in BATCH4_LINKS and interval == "profile":
+            refuse(f'link="{link}" cannot be used with interval_by="profile": the parent, statsmodels GLM, gives Wald '
+                   "intervals only (its conf_int() has no profile likelihood), and simplydata's profile intervals refit "
+                   "the model in R, which is not done for this link. interval=90 sets the level of the Wald "
+                   f'intervals, for example table.explain(..., outcome="{outcome}", link="{link}", interval=90).')
         # ---- matched_by=
         if matched_by is not None:
-            if outcome != "yes or no":
+            if outcome not in ("yes or no", "counts", "groups"):
                 refuse('matched_by= (rows matched in sets, as in a matched case-control study) goes with outcome="yes '
-                       'or no": table.explain("case", using=["smoking"], outcome="yes or no", matched_by="set").')
+                       'or no" (conditional logistic regression), "counts" (conditional Poisson) or "groups" '
+                       '(conditional multinomial logit): table.explain("case", using=["smoking"], outcome="yes or no", '
+                       'matched_by="set").')
             if grouped_by is not None or weights is not None or out_of is not None or time is not None or \
                     link is not None or show is not None or robust or test_type is not None or curve_for is not None \
                     or interval != "wald" or likelihood_ratio or multiple:
@@ -2134,7 +2959,8 @@ class ModelWords:
         if options["interval"] == "bootstrap":
             from .models_extra import bootstrap_effects
 
-            fit["intervals"] = bootstrap_effects(model, self._refitter(model), options["resamples"], seed)
+            fit["intervals"] = bootstrap_effects(model, self._refitter(model), options["resamples"], seed,
+                                                 model.get("level", 95))
 
     @staticmethod
     def _refitter(model):
@@ -2155,10 +2981,10 @@ class ModelWords:
                 raise LostColumns(lost, labels)
             if kind == "lm":
                 return _least_squares(X[rows], y[rows], pick(w, rows))[0]
-            if kind == "rlm":
-                from .models_extra import fit_huber
+            if kind in ("rlm", "rlm-s", "rlm-mm"):
+                from .models_extra import fit_robust
 
-                return fit_huber(X[rows], y[rows])["beta"]
+                return fit_robust(X[rows], y[rows], kind)["beta"]
             if kind == "riskratio":
                 return _glm(X[rows], y[rows], "poisson").params
             if kind == "quasibinomial":
@@ -2213,7 +3039,7 @@ class ModelWords:
                          "column's whole test above is a likelihood-ratio test; a column inside an interaction is "
                          "not tested alone).")
             lines.append(line)
-        if model["kind"] == "rlm":
+        if model["kind"] in ("rlm", "rlm-s", "rlm-mm"):
             rows = np.flatnonzero(model["keep"])
             lines += extra.huber_lines(model, rows)
         if model.get("splines"):
@@ -2225,31 +3051,56 @@ class ModelWords:
                          "chart.draw_dots(...) with chart.draw_smooth_line().")
         return lines
 
-    def _explain_matched(self, step, column, matched_by, terms, pieces, variables, raw, kinds, keep):
-        """Conditional logistic regression for matched sets (statsmodels ConditionalLogit, R survival::clogit())."""
+    def _explain_matched(self, step, column, matched_by, terms, pieces, variables, raw, kinds, keep,
+                         outcome="yes or no"):
+        """Conditional logistic regression for matched sets (statsmodels ConditionalLogit, R survival::clogit()); with
+        outcome="counts" or "groups" conditional Poisson or multinomial logit (statsmodels batch 4, 4.8)."""
         from scipy import stats
 
         from .models_extra import constant_within_sets, fit_conditional_logit, informative_sets
+        from .models_families import useful_sets
 
         self._need_statsmodels()
-        y_all, yes_words = self._outcome_values(column, "yes or no", raw[column][keep], kinds[column])
         sets_all = np.array([_label(s) for s in raw[matched_by][keep]], dtype=object)
-        useful = informative_sets(y_all, sets_all)
+        groups_of_outcome = None
+        if outcome == "yes or no":
+            y_all, yes_words = self._outcome_values(column, "yes or no", raw[column][keep], kinds[column])
+            useful = informative_sets(y_all, sets_all)
+            why, who = "have no yes or no no", "R clogit() does"
+        else:
+            if outcome == "counts":
+                y_all, yes_words = self._outcome_values(column, "counts", raw[column][keep], kinds[column])
+            else:
+                from .models_more import outcome_codes
+
+                y_all, groups_of_outcome = outcome_codes(column, "groups", raw[column][keep], kinds[column], None)
+                yes_words = None
+            useful = useful_sets(y_all, sets_all)
+            why = f'have the same "{column}" in every row'
+            who = f"statsmodels Conditional{'Poisson' if outcome == 'counts' else 'MNLogit'} does"
         dropped_sets = len(set(sets_all.tolist())) - len(set(sets_all[useful].tolist()))
         if dropped_sets:
-            print(f'Note: {dropped_sets} sets of "{matched_by}" have no yes or no no, so they say nothing about the '
-                  f"effects and were left out ({int((~useful).sum())} rows), as R clogit() does.")
+            print(f'Note: {dropped_sets} sets of "{matched_by}" {why}, so they say nothing about the '
+                  f"effects and were left out ({int((~useful).sum())} rows), as {who}.")
         rows = np.flatnonzero(keep)[useful]
         keep = np.zeros(len(keep), dtype=bool)
         keep[rows] = True
         y, sets = y_all[useful], sets_all[useful]
+        if groups_of_outcome is not None:  # the groups left after the sets that say nothing, coded 0, 1, ... again
+            present = sorted(set(y.tolist()))
+            groups_of_outcome = [groups_of_outcome[int(c)] for c in present]
+            y = np.array([present.index(c) for c in y.tolist()], dtype=float)
+            if len(present) < 3:
+                raise SimplydataError(f'matched_by= with outcome="groups" needs 3 or more groups of "{column}" in the '
+                                      "sets that say something; for 2 groups use outcome=\"yes or no\".")
         if not len(y) or len(set(sets.tolist())) < 2:
-            raise SimplydataError(f'matched_by="{matched_by}" needs at least 2 sets with both a yes and a no.')
+            need = "both a yes and a no" if outcome == "yes or no" else f'more than one "{column}"'
+            raise SimplydataError(f'matched_by="{matched_by}" needs at least 2 sets with {need}.')
         data = {name: raw[name][keep] for name in variables}
         levels = {}
         for name in variables:
             if kinds[name] == "group":
-                found = sorted(set(data[name].tolist()), key=_sort_key)
+                found = self._group_levels(name, data[name])
                 if len(found) < 2:
                     raise SimplydataError(f'The group column "{name}" has only one group in the rows used, so it '
                                           "cannot explain anything. Leave it out of using=.")
@@ -2265,6 +3116,13 @@ class ModelWords:
                                   "allows for it).")
         if np.linalg.matrix_rank(X) < X.shape[1]:
             raise SimplydataError(self._rank_problem(np.column_stack([np.ones(len(y)), X]), [INTERCEPT] + labels))
+        if outcome != "yes or no":
+            from .models_families import explain_matched
+
+            model = dict(kind="conditional", X=X, y=y, sets=sets, labels=labels, owner=owner, parts_of=parts_of,
+                         terms=terms, levels=levels, kinds=kinds, n=len(y), yes_words=None, groups=None, keep=keep,
+                         outcome=outcome, variables=variables, column=column, data=data)
+            return explain_matched(self, model, matched_by, pieces, outcome, groups_of_outcome)
         fit = fit_conditional_logit(X, y, sets)
         model = dict(kind="clogit", X=X, y=y, labels=labels, owner=owner, parts_of=parts_of, terms=terms, levels=levels,
                      kinds=kinds, n=len(y), yes_words=yes_words, groups=None, keep=keep, outcome="yes or no",
@@ -2316,20 +3174,32 @@ class ModelWords:
         return self._term_table(model, coef, tests)
 
     @staticmethod
-    def _read_nested(step, grouped_by, own_slope_for, p_value_by, effects, robust, test_type):
-        """grouped_by=["school", "class"]: classes inside schools, (1 | school/class). Gives (outer, inner)."""
+    def _read_nested(step, grouped_by, own_slope_for, p_value_by, effects, robust, test_type, column=None,
+                     using=None, outcome="numbers"):
+        """grouped_by=["school", "class"]: classes inside schools, (1 | school/class), or with effects="for the whole
+        population" statsmodels GEE with the Nested structure (statsmodels batch 7, 7.3). Gives (outer, inner)."""
         if not isinstance(grouped_by, (list, tuple)):
             return grouped_by, None
         if len(grouped_by) == 1:
             return grouped_by[0], None
         if len(grouped_by) != 2 or not all(isinstance(g, str) for g in grouped_by) or grouped_by[0] == grouped_by[1]:
+            example = ""
+            if column is not None and len(grouped_by) > 2 and all(isinstance(g, str) for g in grouped_by) and                     grouped_by[0] != grouped_by[1]:  # follow-ups 2026-12-03: the first two, outer first, to copy
+                text = str(effects).strip().lower() if isinstance(effects, str) else effects
+                example = "\nFor example, " + _call_example(
+                    column, using, outcome=None if outcome == "numbers" else outcome, grouped_by=list(grouped_by[:2]),
+                    effects=EFFECTS[1] if EFFECT_SPELLINGS.get(text, text) == EFFECTS[1] else None)
             raise SimplydataError('grouped_by= takes one column, or two for groups inside groups, the outer one first: '
-                                  'grouped_by=["school", "class"] (classes inside schools).')
+                                  'grouped_by=["school", "class"] (classes inside schools).' + example)
+        text = str(effects).strip().lower() if isinstance(effects, str) else effects
         if own_slope_for is not None or str(p_value_by).lower() not in ("wald", "wald z", "z") or \
-                str(effects).lower() not in ("for the average group", "average group", "mixed") or robust or \
-                test_type is not None:
-            raise SimplydataError("Groups inside groups (a list in grouped_by=) work with the plain mixed model for "
-                                  "now: leave out own_slope_for=, p_value_by=, effects=, robust_errors= and table_of_tests=.")
+                EFFECT_SPELLINGS.get(text, text) not in EFFECTS or robust or test_type is not None:
+            example = ""
+            if column is not None:
+                example = "\nFor example, " + _call_example(column, using, grouped_by=list(grouped_by))
+            raise SimplydataError("Groups inside groups (a list in grouped_by=) work with the plain mixed model and "
+                                  'with GEE (effects="for the whole population") for now: leave out own_slope_for=, '
+                                  "p_value_by=, robust_errors= and table_of_tests=." + example)
         return grouped_by[0], grouped_by[1]
 
     def _inner_column(self, inner):
@@ -2339,7 +3209,7 @@ class ModelWords:
 
     @staticmethod
     def _check_grouping(step, outcome, grouped_by, own_slope_for, p_value_by, effects, within_groups, variables,
-                        kinds):
+                        kinds, column="marks", in_order=None):
         """Check own_slope_for=, p_value_by=, effects= and within_groups=; a dict for the fit (empty: the usual)."""
         text = str(p_value_by).strip().lower() if isinstance(p_value_by, str) else p_value_by
         if text not in P_VALUE_BY:
@@ -2354,8 +3224,24 @@ class ModelWords:
         text = str(within_groups).strip().lower() if isinstance(within_groups, str) else within_groups
         within = WITHIN_SPELLINGS.get(text, text)
         if within not in WITHIN_GROUPS:
-            raise SimplydataError(f'within_groups= is "alike" (the default), "in time order" or "independent", not '
-                                  f"{within_groups!r}.")
+            # statsmodels batch 7 checks: the field names of the other structures lead to their simplydata form
+            ordinal = outcome == "ordered groups"
+            hint, value, groups = {
+                "nested": (" Groups inside groups are a list in grouped_by=, the outer one first.", None,
+                           [grouped_by or "school", "class"]),
+                "m-dependent": (' Correlations up to a longest gap (m-dependent, statsmodels Stationary) are '
+                                'within_groups="by gap in time" with rows_back=.', "by gap in time", None),
+                "global odds ratio": (' The global odds ratio (statsmodels GlobalOddsRatio) is within_groups="alike" '
+                                      'with outcome="ordered groups".', "alike", None)}.get(text, ("", None, None))
+            value = value or ("independent" if ordinal else "each pair its own")
+            raise SimplydataError(f'within_groups= is "alike" (the default), "in time order", "independent", "each '
+                                  f'pair its own" or "by gap in time", not {within_groups!r}.{hint}\nFor example, '
+                                  + _call_example(column, variables or None,
+                                                  outcome=None if outcome == "numbers" else outcome,
+                                                  in_order=in_order if ordinal else None,
+                                                  grouped_by=groups or grouped_by or "school",
+                                                  effects="for the whole population",
+                                                  within_groups=None if groups or value == "alike" else value))
         slopes = [own_slope_for] if isinstance(own_slope_for, str) else own_slope_for
         given = [name for name, used in (("own_slope_for=", slopes is not None),
                                          ('p_value_by="satterthwaite"', p_value_by != "wald"),
@@ -2368,7 +3254,11 @@ class ModelWords:
             return {}
         if within != "alike" and effects == EFFECTS[0]:
             raise SimplydataError('within_groups= goes with effects="for the whole population" (GEE); a mixed model '
-                                  "takes the likeness of rows in a group from its own starting level.")
+                                  "takes the likeness of rows in a group from its own starting level.\nFor example, "
+                                  + _call_example(column, variables or None,
+                                                  outcome=None if outcome == "numbers" else outcome,
+                                                  in_order=in_order, grouped_by=grouped_by,
+                                                  effects="for the whole population", within_groups=within))
         if effects == EFFECTS[1]:
             if slopes is not None or p_value_by != "wald":
                 raise SimplydataError('own_slope_for= and p_value_by= are for the mixed model (effects="for the '
@@ -2415,12 +3305,34 @@ class ModelWords:
                 raise SimplydataError(f'curve_for="{name}" must be a column of using= on its own (not in an '
                                       "interaction).")
             if kinds[name] != "number":
-                raise SimplydataError(f'curve_for="{name}" needs a column of numbers; "{name}" holds groups.')
+                raise SimplydataTypeError(f'curve_for="{name}" needs a column of numbers; "{name}" holds groups.')
             found = len(set(raw[name][keep].tolist()))  # on the rows the model uses, as R mgcv counts them
             if found < 10:
                 raise SimplydataError(f'curve_for="{name}" needs at least 10 different values to draw a smooth '
                                       f"curve (R mgcv's default); \"{name}\" has {found} in the rows used.")
         return list(dict.fromkeys(smooth))
+
+    @staticmethod
+    def _cyclic_ends(smooth, period, model):
+        """explain(curve_for=, repeats_every=P): the ends of mgcv's cyclic ("cc") curve, one period apart, starting
+        half the smallest gap between the different values before the first value (owner decision 2026-12-03): for
+        months 1 to 12, c(0.5, 12.5), as mgcv documents."""
+        if isinstance(period, bool) or not isinstance(period, (int, float)) or not period > 0:
+            raise SimplydataError("repeats_every= is the length of one cycle in the units of the curve's column, a "
+                                  "number above 0, such as repeats_every=12 for months 1 to 12.")
+        if len(smooth) != 1:
+            raise SimplydataError("repeats_every= makes one curve cyclic; give curve_for= one column.")
+        name = smooth[0]
+        values = np.unique(np.asarray(model["data"][name], dtype=float))
+        if len(values) < 2:
+            raise SimplydataError(f'"{name}" needs at least two different values for a curve.')
+        gap = float(np.diff(values).min())
+        low = float(values[0]) - gap / 2
+        high = low + float(period)
+        if values[-1] >= high:
+            raise SimplydataError(f'"{name}" goes from {_num(values[0])} to {_num(values[-1])}, more than one cycle of '
+                                  f"repeats_every={period:g}; give the length of one cycle in the units of \"{name}\".")
+        return {name: (low, high)}
 
     def _explain_gam(self, model, pieces, smooth):
         """A generalised additive model, R mgcv::gam() itself: the other columns as in explain(), and a smooth
@@ -2464,11 +3376,19 @@ class ModelWords:
             rows.append({"term": f"s({name})", "effective degrees of freedom": float(e),
                          "statistic name": test_name, "statistic": float(s), "p-value": float(pv)})
         family = {"numbers": "gaussian", "yes or no": "binomial", "counts": "poisson"}[model["outcome"]]
-        right = [f"s({_r_name(x)})" if x in smooth else x for x in pieces]
+        cyclic = model.get("cyclic") or {}
+        right = [(f"s({_r_name(x)}, bs = \"cc\")" if x in cyclic else f"s({_r_name(x)})") if x in smooth else x
+                 for x in pieces]
+        for name, (low, high) in cyclic.items():
+            print(f'"{name}" follows a cyclic curve whose end joins its start: its ends are {low:g} and '
+                  f"{high:g}, one cycle of {high - low:g} apart, starting half the smallest gap between its "
+                  f"values before the first value (mgcv knots = list({_r_name(name)} = c({low:g}, {high:g}))).")
         formula = f"{_r_name(column)} ~ " + " + ".join(right)
         yes = f"; {model['yes_words']}" if model.get("yes_words") else ""
         print(f'Method: generalised additive model, run in R: mgcv::gam({formula}, family = {family}, method = '
-              f'"REML") (thin plate regression splines, the smoothness chosen by REML){yes}. The other effects with '
+              f'"REML"{", knots = ..." if cyclic else ""}) ('
+              f'{"cyclic cubic regression splines" if cyclic else "thin plate regression splines"}, the smoothness '
+              f"chosen by REML){yes}. The other effects with "
               f"{'t' if numbers else 'Wald z'}-tests and 95 % intervals, the curves with the approximate tests of "
               "R summary.gam().")
         rsq, dev = float(np.atleast_1d(out["rsq"])[0]), float(np.atleast_1d(out["dev"])[0])
@@ -2500,20 +3420,159 @@ class ModelWords:
         if empty_cells != "leave out" or test_type is not None:
             raise SimplydataError("robust_errors=True cannot be used with multiple imputation or table_of_tests= yet.")
 
-    def _make_robust(self, model):
-        """Robust (sandwich, HC3) standard errors in place of the usual ones: statsmodels OLS(cov_type="HC3")
-        for least squares (= R sandwich::vcovHC(type = "HC3")); R sandwich itself for GLMs, since statsmodels'
-        GLM gives HC0 when HC3 is asked for."""
-        fit = model["fit"]
-        if model["kind"] == "lm":
-            from statsmodels.regression.linear_model import OLS
+    def _changes_in_chance(self, model):
+        """show="changes in chance" (outcome="yes or no"): the average marginal effects of the logistic model, how
+        much the chance of yes changes for one more of each column, averaged over the rows (statsmodels Logit
+        get_margeff(at="overall", dummy=True): a group column's effect is the change from its first group, as R
+        marginaleffects avg_slopes(); standard errors by the delta method)."""
+        import statsmodels.api as sm
 
-            fit["cov"] = np.asarray(OLS(model["y"], model["X"]).fit(method="qr", cov_type="HC3").cov_params())
+        from .risk_words import _rows_table
+
+        labels, owner = model["labels"], model["owner"]
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            fitted = sm.Logit(np.asarray(model["y"], dtype=float), np.asarray(model["X"], dtype=float)).fit(disp=0)
+            margins = fitted.get_margeff(at="overall", method="dydx", dummy=True)
+        frame = margins.summary_frame()
+        rows, lines = [], []
+        names = labels[1:]
+        for i, name in enumerate(names):
+            change, se, z, p, low, high = (float(v) for v in frame.iloc[i, :6])
+            rows.append({"term": name, "change in chance": change, "standard error": se, "statistic": z,
+                         "p-value": p, "95 % CI low": low, "95 % CI high": high})
+            group = "(" in name and name.endswith(")") and " : " not in name
+            what = (f'"{name[:name.index(" (")]}" = {name[name.index("(") + 1:-1]} instead of the first group'
+                    if group else f'one more "{name}"')
+            lines.append(f"  {what}: {'+' if change >= 0 else ''}{_num(change * 100)} percentage points "
+                         f"(95 % CI {_num(low * 100)} to {_num(high * 100)}; p {'< 0.001' if p < 0.001 else '= ' + format(p, '.3f')})")
+        print(f'How much the chance that "{model["column"]}" is yes changes, on average over the {model["n"]} rows '
+              "(average marginal effects):")
+        for line in lines:
+            print(line)
+        print("Method: logistic regression (R glm(family = binomial)), then the change in the chance of yes for each "
+              "row, averaged over the rows, as R marginaleffects avg_slopes() and statsmodels get_margeff(at="
+              '"overall"); a group column changes from its first group; intervals and p-values by the delta method.')
+        backend = self._frame.implementation
+        return _rows_table(lambda d: self._new_table(nw.from_dict(d, backend=backend)), rows)
+
+    def _robust_how(self, robust):
+        """robust_errors= read: (kind, column). True is ("HC3", None); "HC0" ... "HC3" the sandwich kind (statsmodels
+        cov_type, R vcovHC(type = )); a column name ("cluster", column), as statsmodels cov_type="cluster" with
+        groups= that column and R sandwich::vcovCL(m, cluster = ~column)."""
+        if robust is False or robust is True or robust is None:
+            return ("HC3", None) if robust else (None, None)
+        if isinstance(robust, (list, tuple)):
+            return self._robust_pair(list(robust))
+        if isinstance(robust, str):
+            if robust.strip().upper() in ROBUST_KINDS:
+                return robust.strip().upper(), None
+            if robust.strip().lower() in IN_TIME_ORDER and robust not in self._columns:
+                return "HAC", None
+            if robust in self._columns:
+                return "cluster", robust
+            raise SimplydataError(f'robust_errors= is True or False, a column whose rows may be alike (such as '
+                                  f'robust_errors="school": cluster-robust errors), "in time order" (Newey-West), a '
+                                  f'list such as ["firm", "year"], or one of '
+                                  f'{_list_words(repr(k) for k in ROBUST_KINDS)}; "{robust}" is not a column of the '
+                                  f"table. Columns: {', '.join(map(str, self._columns))}.")
+        raise SimplydataError(f"robust_errors= is True or False, a column name such as robust_errors=\"school\", "
+                              f"\"in time order\" or a list of two such as [\"firm\", \"year\"]; not {robust!r}.")
+
+    def _robust_pair(self, items):
+        """robust_errors=["firm", "year"] (two-way clusters) or ["firm", "in time order"] (Newey-West within each
+        firm): statsmodels batch 2 (approved 2026-12-03, 2.9). Each item keeps its meaning: a column = cluster."""
+        example = 'robust_errors=["firm", "year"] or robust_errors=["firm", "in time order"]'
+        if len(items) != 2 or not all(isinstance(i, str) for i in items):
+            raise SimplydataError(f"robust_errors= takes a list of two: two columns, or a column and \"in time order\", "
+                                  f"such as {example}; not {items!r}.")
+        timed = [i for i in items if i.strip().lower() in IN_TIME_ORDER and i not in self._columns]
+        columns = [i for i in items if i not in timed]
+        for name in columns:
+            if name not in self._columns:
+                raise SimplydataError(f'robust_errors= names "{name}", which is not a column of the table. Columns: '
+                                      f"{', '.join(map(str, self._columns))}. For example, {example}.")
+        if len(timed) == 2 or (len(columns) == 2 and columns[0] == columns[1]):
+            raise SimplydataError(f"robust_errors= takes two different items, such as {example}; not {items!r}.")
+        return ("hac-panel", (columns[0],)) if timed else ("two-way", (columns[0], columns[1]))
+
+    def _make_robust(self, model, how=("HC3", None), groups=None, rows_back=None):
+        """Robust (sandwich) standard errors in place of the usual ones. Least squares: statsmodels OLS(cov_type=)
+        ("HC3" by default; "cluster" with groups=, which is R sandwich::vcovCL(m, cluster = ~school, type = "HC1")).
+        GLMs: R sandwich itself (vcovHC(type = ) or vcovCL(cluster = )), since statsmodels' GLM gives HC0 when HC3
+        is asked for."""
+        fit = model["fit"]
+        kind, column = how
+        if kind in ("HAC", "two-way", "hac-panel"):
+            return self._make_time_robust(model, kind, column, groups, rows_back)
+        if kind == "cluster":
+            found = len(set(groups.tolist()))
+            if found < 2:
+                raise SimplydataError(f'robust_errors="{column}" needs at least 2 groups in "{column}"; the rows used '
+                                      f"have {found}.")
+        if fit.get("link") in BATCH4_LINKS:
+            # coordinator's decision 2026-12-03: the parent is statsmodels GLM, refitted with its own sandwich,
+            # cov_type="HC0" or "cluster" (with statsmodels' small-sample correction)
+            options = ({"cov_type": "cluster", "cov_kwds": {"groups": np.unique(groups.astype(str),
+                                                                                 return_inverse=True)[1]}}
+                       if kind == "cluster" else {"cov_type": "HC0"})
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                with np.errstate(all="ignore"):
+                    result = fit["result"].model.fit(method="IRLS", tol=1e-10, maxiter=50, **options)
+            fit["cov"] = np.asarray(result.cov_params())
+            fit["robust_statsmodels"] = True
+        elif model["kind"] == "lm":
+            if kind == "cluster":
+                codes = np.unique(groups.astype(str), return_inverse=True)[1]
+                result = _least_squares_model(model).fit(method="qr", cov_type="cluster", cov_kwds={"groups": codes})
+            else:
+                result = _least_squares_model(model).fit(method="qr", cov_type=kind)
+            fit["cov"] = np.asarray(result.cov_params())
         else:
             from .models_r import robust_cov
 
-            fit["cov"] = robust_cov(model)
+            fit["cov"] = robust_cov(model, kind, None if groups is None else groups.astype(str))
         fit["robust"] = True
+        fit["robust_how"] = (kind, column, None if groups is None else len(set(groups.tolist())))
+
+    @staticmethod
+    def _make_time_robust(model, kind, columns, groups, rows_back):
+        """statsmodels batch 2 (approved 2026-12-03): robust_errors="in time order" (2.8, statsmodels OLS
+        cov_type="HAC", Bartlett weights, no small-sample correction: R sandwich::NeweyWest(prewhite = FALSE, adjust =
+        FALSE)), ["a", "b"] (2.9, cov_type="cluster" with both columns, statsmodels cov_cluster_2groups: R
+        sandwich::vcovCL(cluster = ~a + b)) and ["a", "in time order"] (2.9, cov_type="hac-panel", cov_nw_panel)."""
+        fit, n = model["fit"], model["n"]
+        lag = rows_back
+        if kind != "two-way" and lag is None:
+            # the default of statsmodels sandwich_covariance.S_hac_simple (Newey and West 1994)
+            lag = int(np.floor(4 * (n / 100.0) ** (2.0 / 9.0)))
+        found = None
+        if kind == "HAC":
+            result = _least_squares_model(model).fit(method="qr", cov_type="HAC", cov_kwds={"maxlags": lag})
+        else:
+            codes = np.column_stack([np.unique(groups[:, j].astype(str), return_inverse=True)[1]
+                                     for j in range(groups.shape[1])])
+            found = [len(set(codes[:, j].tolist())) for j in range(codes.shape[1])]
+            for name, count in zip(columns, found):
+                if count < 2:
+                    raise SimplydataError(f'robust_errors= needs at least 2 groups in "{name}"; the rows used have '
+                                          f"{count}.")
+            if kind == "two-way":
+                result = _least_squares_model(model).fit(method="qr", cov_type="cluster",
+                                                         cov_kwds={"groups": codes})
+            else:
+                code = codes[:, 0]
+                if int(np.sum(code[1:] != code[:-1])) + 1 != found[0]:
+                    raise SimplydataError(f'robust_errors=["{columns[0]}", "in time order"] needs the rows of each '
+                                          f'"{columns[0]}" together, in time order; sort the table first, for example '
+                                          f'table.sort_by("{columns[0]}", "week") with your time column.')
+                result = _least_squares_model(model).fit(method="qr", cov_type="hac-panel",
+                                                         cov_kwds={"groups": code, "maxlags": lag})
+        fit["cov"] = np.asarray(result.cov_params())
+        fit["robust"] = True
+        fit["robust_how"] = (kind, columns, found)
+        fit["robust_lag"] = (lag, rows_back is None)
 
     @staticmethod
     def _check_link(step, outcome, link, grouped_by, empty_cells):
@@ -2521,8 +3580,9 @@ class ModelWords:
             return
         allowed = LINKS.get(outcome)
         if not allowed:
-            raise SimplydataError(f'link= works with outcome="yes or no", "counts" or "positive numbers", not '
-                                  f'"{outcome}".')
+            raise SimplydataError(f'link= works with outcome="yes or no", "counts", "counts that vary a lot", '
+                                  f'"positive numbers", "positive numbers with a long tail" or "positive numbers or '
+                                  f'zero", not "{outcome}".')
         if link not in allowed:
             raise SimplydataError(f'link= for outcome="{outcome}" is one of {_list_words(repr(a) for a in allowed)} '
                                   f'("{allowed[0]}" is the default), not {link!r}.')
@@ -2532,11 +3592,14 @@ class ModelWords:
             raise SimplydataError('grouped_by= works with outcome="numbers", "yes or no" or "counts".')
 
     def _explain_more(self, step, column, outcome, terms, pieces, variables, raw, kinds, keep, in_order,
-                      options=None):
-        """Ordered groups, groups, shares, the zero-inflated and two-step counts (table/models_more.py)."""
+                      options=None, level=95):
+        """Ordered groups, groups, shares, the zero-inflated and two-step counts (table/models_more.py). level= is
+        interval= (taken by the ordered groups only)."""
         from .models_more import explain_more
 
         model = self._more_model(step, column, outcome, terms, variables, raw, kinds, keep, in_order)
+        model["level"] = level
+        model["family"] = (options or {}).get("family")
         zero = (options or {}).get("zero_part_using")
         if zero is not None:
             zero_terms, zero_pieces = _read_using(step, zero, self._columns)
@@ -2545,7 +3608,7 @@ class ModelWords:
             levels = {}
             for name in zero_variables:
                 if kinds[name] == "group":
-                    levels[name] = sorted(set(data[name].tolist()), key=_sort_key)
+                    levels[name] = self._group_levels(name, data[name])
                     if len(levels[name]) < 2:
                         raise SimplydataError(f'The group column "{name}" has only one group in the rows used, so it '
                                               "cannot explain anything. Leave it out of zero_part_using=.")
@@ -2556,6 +3619,79 @@ class ModelWords:
                                        variables=zero_variables, kinds=kinds)
             model["zero_pieces"] = zero_pieces
         return explain_more(self, step, column, outcome, pieces, model)
+
+    def _explain_family(self, outcome, column, using, link, spread_power, time, zero_part_using, interval=95,
+                        robust_errors=False):
+        """The GLM families and count models of statsmodels batch 4 (table/models_families.py). interval= and
+        robust_errors= (coordinator's decision 2026-12-03): statsmodels conf_int(alpha=) and fit(cov_type=), "HC0"
+        (True) or "cluster" (a column), the sandwiches statsmodels has for these maximum-likelihood models."""
+        from .models_families import LONG_TAIL, TWEEDIE, read_link, read_power
+        from .stat_tests import _interval_level
+
+        step = "explain"
+        self._need_statsmodels()
+        options = {"link": read_link(outcome, link) if outcome in (TWEEDIE, LONG_TAIL) else None,
+                   "power": read_power(outcome, spread_power), "spread": spread_power, "time": time,
+                   "level": _interval_level(step, interval, f'table.explain("{column}", using=..., outcome="{outcome}", '
+                                                            "interval=90)")}
+        cluster = self._family_robust(outcome, robust_errors, options)
+        extra = [("robust_errors=", cluster)] if cluster is not None else []
+        if zero_part_using is not None:
+            zero_terms, _ = _read_using(step, zero_part_using, self._columns)
+            extra = [("zero_part_using=", name) for name in dict.fromkeys(n for term in zero_terms for n in term)]
+        terms, pieces, variables, raw, missing, kinds = self._model_parts(step, column, using, outcome, None,
+                                                                          "leave out", time=time, extra=extra)
+        names = [column] + variables + ([time] if time is not None else [])
+        names += [v for _, v in extra if v not in names]
+        keep = ~np.any([missing[nm] for nm in names], axis=0)
+        _skipped_note(int((~keep).sum()), names)
+        if cluster is not None:
+            groups = raw[cluster][keep].astype(str)
+            codes = np.unique(groups, return_inverse=True)[1]
+            if len(set(codes.tolist())) < 2:
+                raise SimplydataError(f'robust_errors="{cluster}" needs at least 2 groups in "{cluster}"; the rows used '
+                                      f"have {len(set(codes.tolist()))}.")
+            options["robust"].update(codes=codes, groups=len(set(codes.tolist())))
+        if time is not None:
+            if kinds[time] != "number":
+                raise SimplydataError(f'time= needs "{time}" to hold numbers (the time each row was followed).')
+            options["exposure"] = raw[time][keep].astype(float)
+            if np.any(options["exposure"] <= 0):
+                raise SimplydataError(f'time= needs times above 0 in "{time}"; '
+                                      f"{int((options['exposure'] <= 0).sum())} are 0 or below.")
+        return self._explain_more(step, column, outcome, terms, pieces, variables, raw, kinds, keep, None,
+                                  {"zero_part_using": zero_part_using, "family": options})
+
+    def _family_robust(self, outcome, robust_errors, options):
+        """robust_errors= on the batch 4 models: True or "HC0" is statsmodels cov_type="HC0", a column cov_type=
+        "cluster" (gives back that column, whose empty cells then leave the rows out). statsmodels has no other
+        sandwich for these maximum-likelihood models, so the rest stop and say so."""
+        options["robust"] = None
+        if robust_errors is False or robust_errors is None:
+            return None
+        names = {"positive numbers or zero": "GLM (Tweedie)", "positive numbers with a long tail": "GLM "
+                 "(InverseGaussian)", "counts with any spread": "GeneralizedPoisson", "counts above zero":
+                 "TruncatedLFPoisson", "counts above zero that vary a lot": "TruncatedLFNegativeBinomialP",
+                 "counts with many zeros and any spread": "ZeroInflatedGeneralizedPoisson"}
+        parent = names.get(outcome, "NegativeBinomialP")
+        example = f'robust_errors=True (cov_type="HC0") or a column such as robust_errors="school" (cov_type="cluster")'
+        if robust_errors is True or (isinstance(robust_errors, str) and robust_errors.strip().upper() == "HC0"):
+            options["robust"] = {"kind": "HC0"}
+            return None
+        if isinstance(robust_errors, str) and robust_errors.strip().upper() in ROBUST_KINDS:
+            raise SimplydataError(f'robust_errors="{robust_errors}": statsmodels {parent} has only the HC0 sandwich '
+                                  "(asked for HC1, HC2 or HC3 it gives the HC0 numbers), so simplydata gives HC0: "
+                                  f"{example}.")
+        if isinstance(robust_errors, str) and robust_errors in self._columns:
+            options["robust"] = {"kind": "cluster", "column": robust_errors}
+            return robust_errors
+        if isinstance(robust_errors, (list, tuple)) or (isinstance(robust_errors, str)
+                                                         and robust_errors.strip().lower() in IN_TIME_ORDER):
+            raise SimplydataError(f"robust_errors={robust_errors!r} (Newey-West, or two kinds at once) is the least-squares "
+                                  f'sandwich of outcome="numbers" (statsmodels OLS); for statsmodels {parent} '
+                                  f"simplydata gives the sandwiches statsmodels fits it with: {example}.")
+        self._robust_how(robust_errors)  # the usual message for anything else
+        raise SimplydataError(f"robust_errors= is {example}; not {robust_errors!r}.")
 
     def _more_model(self, step, column, outcome, terms, variables, raw, kinds, keep, in_order):
         """The rows and model matrix of an ordered-groups, groups, shares or many-zeros model (not fitted)."""
@@ -2569,7 +3705,7 @@ class ModelWords:
         levels = {}
         for name in variables:
             if kinds[name] == "group":
-                found = sorted(set(data[name].tolist()), key=_sort_key)
+                found = self._group_levels(name, data[name])
                 if len(found) < 2:
                     raise SimplydataError(f'The group column "{name}" has only one group in the rows used, so it '
                                           "cannot explain anything. Leave it out of using=.")
@@ -2686,7 +3822,7 @@ class ModelWords:
         tq = stats.t.ppf(0.975, df)
         coef = dict(beta=qbar, se=se, stat=stat, p=p, low=qbar - tq * se, high=qbar + tq * se, name="t", df=df)
         self._print_terms(model, coef, f"{model['n']} rows, {rows_with_gaps} of them with empty cells filled in")
-        formula = f"{_r_name(column)} ~ " + " + ".join(pieces)
+        formula = f"{_r_name(column)} ~ " + " + ".join(_r_pieces(pieces, model.get("levels")))
         call = {"numbers": f"lm({formula})", "yes or no": f"glm({formula}, family = binomial)",
                 "counts": f"glm({formula}, family = poisson)",
                 "counts (overdispersed)": f"glm({formula}, family = quasipoisson)",
@@ -2707,14 +3843,19 @@ class ModelWords:
     # ------------------------------------------------------------------ add_predicted_column
     @friendly(renamed={"for_each": "for_each_group_in"})
     def add_predicted_column(self: _Same, column=None, using=None, outcome="numbers", name=None, grouped_by=None,
-                             start=None, between=None, weights=None, for_each_group_in=None, interval=None, for_new_rows=False) -> _Same:
+                             start=None, between=None, weights=None, for_each_group_in=None, interval=None, for_new_rows=False,
+                             show=None, effects="for the average group") -> _Same:
         """Add a column with the value the model predicts for each row.
 
-        table.add_predicted_column("marks", using=["hours", "breakfast"])   (with sdata.get_example("school"))
+        table = sdata.get_example("school")
+        table.add_predicted_column("marks", using=["hours", "breakfast"])
         The same model as explain() with the same options: outcome="numbers" gives the fitted
         value (R fitted(lm(...))), outcome="yes or no" the chance of yes from 0 to 1 and
         outcome="counts" the expected count (R fitted(glm(...))). With grouped_by= the
-        prediction includes each group's own level (R fitted(lmer(...))). Rows with an empty
+        prediction includes each group's own level (R fitted(lmer(...))); with grouped_by= and
+        effects="for the whole population" (GEE, as explain()) it is the average for the whole
+        population, without group levels (statsmodels GEE fittedvalues, within_groups="alike", as R
+        fitted(geepack::geeglm(corstr = "exchangeable"))). Rows with an empty
         cell in a column used stay empty. Undo with table.undo().
         interval=95 adds two more columns, "predicted marks 95 % CI low" and "... high", the ends
         of the 95 % confidence interval of the predicted average (R predict(interval = "confidence"); for yes/no and counts the
@@ -2729,15 +3870,39 @@ class ModelWords:
         whose left-hand column is empty (as R predict(nls(...), newdata)):
         table.add_predicted_column("population = a * exp(b * (year - 2000))", for_each_group_in="country")
         using= a fit_formula() result takes its values instead of fitting again.
+        using= an explain() result predicts from that model for the rows of this table, new rows included, without
+        fitting again (statsmodels res.predict(new) and get_prediction(new).summary_frame(), R predict(m, newdata));
+        interval= and for_new_rows= work as above:
+          result = table.explain("marks", using=["hours"]); new = sdata.table({"hours": [2, 6, 10]})
+          new.add_predicted_column("marks", using=result)
+        show="residuals" adds what is left over after the prediction instead, "residual of marks": the value minus
+        the predicted value (statsmodels res.resid, R residuals(m, type = "response")); "left over" means the same:
+          table.add_predicted_column("marks", using=["hours"], show="residuals")
         """
         step = "add_predicted_column"
+        if show is not None:
+            show = self._prediction_show(show)
+        if getattr(using, "_explained", None) is not None:
+            if show is not None:
+                raise SimplydataError('show="residuals" needs the values of the column itself; with using= an explain() '
+                                      "result, give the columns instead: table.add_predicted_column(\"marks\", "
+                                      'using=["hours"], show="residuals").')
+            return self._predict_from_result(column, using, name, interval, for_new_rows, outcome, grouped_by,
+                                             start, between, weights, for_each_group_in, effects)
+        if hasattr(using, "_frame") and isinstance(column, str) and "=" not in column:
+            raise SimplydataError("using= takes the columns of the model, a fit_formula() result, or an explain() "
+                                  "result of a model with one kind of fit (least squares or a generalised linear "
+                                  "model, no grouped_by=, curves or imputation); this result holds no such model.")
         if isinstance(column, str) and "=" in column:
+            if show is not None:
+                raise SimplydataError('show="residuals" is for a model from explain(); for a formula, '
+                                      "table.fit_formula() gives the residuals.")
             if interval is not None or for_new_rows:
                 raise SimplydataError("interval= and for_new_rows= are for a model from explain(); for a formula, "
                                       "table.fit_formula() prints the uncertainty of its values.")
-            if outcome != "numbers" or grouped_by is not None:
-                raise SimplydataError("outcome= and grouped_by= are for a model from explain(); a formula is fitted "
-                                      "by nonlinear least squares, as table.fit_formula().")
+            if outcome != "numbers" or grouped_by is not None or _other_effects(effects):
+                raise SimplydataError("outcome=, grouped_by= and effects= are for a model from explain(); a formula is "
+                                      "fitted by nonlinear least squares, as table.fit_formula().")
             return self._add_formula_column(column, using, name, start, between, weights, for_each_group_in)
         given = [k for k, v in (("start", start), ("between", between), ("weights", weights),
                                 ("for_each", for_each_group_in)) if v is not None]
@@ -2755,21 +3920,35 @@ class ModelWords:
             step, column, using, outcome, grouped_by, "leave out")
         names = [column] + variables + ([grouped_by] if grouped_by is not None else [])
         if name is None:
-            name = f"predicted {column}"
+            name = f"residual of {column}" if show == "residuals" else f"predicted {column}"
         if not isinstance(name, str) or not name.strip():
             raise SimplydataError(f'{step}() needs the new column\'s name in quotes, for example name="predicted".')
-        if name in self._columns:
-            raise SimplydataError(f'There is already a column called "{name}". Choose another name with name=.')
+        replaced = [name] if name in self._columns else []  # run again: replaced, as pandas df[name] = ... (chain sweep)
+        if name in names:
+            raise SimplydataValueError(f'There is already a column called "{name}", and the model reads it. Choose another '
+                                       "name with name=.")
+        if show == "residuals":
+            if interval is not None or for_new_rows:
+                raise SimplydataError('show="residuals" adds what is left over in each row; interval= and '
+                                      "for_new_rows= are for the predicted values. Leave them out.")
+            if name == f"predicted {column}":
+                name = f"residual of {column}"
+        # effects= as on explain() (follow-ups 2026-12-03): the mixed model, or GEE for the whole population
+        grouping = self._check_grouping(step, outcome, grouped_by, None, "wald", effects, "alike", variables, kinds,
+                                        column=column) or None
         level = self._interval_level(interval, for_new_rows, outcome, grouped_by)
         # "predicted marks 95 % CI low", or "... 95 % prediction low" for one new row: the house pattern "<thing> 95 % CI low"
         kind = "prediction" if for_new_rows else "CI"
         ends = [f"{name} {level * 100:g} % {kind} {end}" for end in ("low", "high")] if level else []
-        for end in ends:
-            if end in self._columns:
-                raise SimplydataError(f'There is already a column called "{end}". Choose another name with name=.')
+        replaced += [end for end in ends if end in self._columns]
         keep = ~np.any([missing[nm] for nm in names], axis=0)
-        model = self._fit_model(step, column, outcome, grouped_by, terms, variables, raw, kinds, keep)
+        model = self._fit_model(step, column, outcome, grouped_by, terms, variables, raw, kinds, keep, grouping=grouping)
         columns = [model["fit"]["fitted"]]
+        if show == "residuals":  # what is left over: the value minus the fitted value (statsmodels res.resid)
+            observed = np.asarray(model["y"], dtype=float)
+            if model.get("fit", {}).get("trials") is not None:  # yes out of tries: on the scale of the shares
+                observed = observed / np.asarray(model["fit"]["trials"], dtype=float)
+            columns = [observed - np.asarray(model["fit"]["fitted"], dtype=float)]
         if level:
             columns += self._prediction_ends(model, level, for_new_rows)
         base = nw.maybe_reset_index(self._frame)
@@ -2785,11 +3964,17 @@ class ModelWords:
         how = {"lm": "least squares", "binomial": "logistic regression", "poisson": "Poisson regression",
                "quasipoisson": "quasi-Poisson regression", "mixed": "linear mixed model",
                "negbin": "negative binomial regression", "gamma": "Gamma regression",
-               "glmm": "generalised linear mixed model"}[model["kind"]]
+               "glmm": "generalised linear mixed model",
+               "gee": "GEE, effects for the whole population (statsmodels GEE, as R geepack::geeglm())"}[model["kind"]]
         empty = len(keep) - model["n"]
         yes = f"; {model['yes_words']}" if model["yes_words"] else ""
+        if show == "residuals":
+            what = (f"what is left over after the prediction (the value minus {what}; statsmodels res.resid, R "
+                    'residuals(type = "response"))')
         print(f'Added "{name}": {what} of "{column}" from {_list_words(_quoted(v) for v in variables)} '
-              f"({how}, {model['n']} rows{yes})." + (f" {empty} rows with an empty cell stay empty." if empty else ""))
+              f"({how}, {model['n']} rows{yes})." + (f" {empty} rows with an empty cell stay empty." if empty else "")
+              + (f" This replaced the column{'s' * (len(replaced) > 1)} {', '.join(chr(34) + c + chr(34) for c in replaced)}."
+                 if replaced else ""))
         if level:
             percent = f"{level * 100:g} %"
             if for_new_rows:
@@ -2804,6 +3989,103 @@ class ModelWords:
                       "varies more: for_new_rows=True gives the prediction interval.")
         return self._change(f'add predicted column "{name}" ({column} from {", ".join(pieces)}, {outcome})',
                             base.with_columns(*new))
+
+    @staticmethod
+    def _prediction_show(show):
+        """show= of add_predicted_column: "residuals" (missing-pieces names, D4), "left over" its everyday name."""
+        plain = " ".join(show.strip().lower().split()) if isinstance(show, str) else show
+        if plain in ("residuals", "residual", "left over"):
+            return "residuals"
+        raise SimplydataError(f'show= in add_predicted_column() is "residuals" (what is left over after the '
+                              f'prediction; "left over" means the same), not {show!r}. Leave it out for the predicted '
+                              "values.")
+
+    def _predict_from_result(self, column, result, name, interval, for_new_rows, outcome, grouped_by, start, between,
+                             weights, for_each_group_in, effects=EFFECTS[0]):
+        """add_predicted_column(using=<explain result>): the model of that result, on the rows of this table
+        (statsmodels res.predict(new) and get_prediction(new), R predict(m, newdata))."""
+        step = "add_predicted_column"
+        model = result._explained
+        given = [k for k, v in (("outcome", outcome != "numbers"), ("grouped_by", grouped_by is not None),
+                                ("start", start is not None), ("between", between is not None),
+                                ("weights", weights is not None), ("for_each_group_in", for_each_group_in is not None),
+                                ("effects", _other_effects(effects))) if v]
+        if given:
+            raise SimplydataError(f"using= an explain() result takes the model as it was fitted, so "
+                                  f"{', '.join(k + '=' for k in given)} cannot change it here.")
+        if column is not None and column != model["column"]:
+            raise SimplydataError(f'This explain() result explains "{model["column"]}", not "{column}": write '
+                                  f'table.add_predicted_column("{model["column"]}", using=result).')
+        column = model["column"]
+        if model["kind"] not in ("lm", "binomial", "poisson", "negbin", "gamma") or model.get("splines") \
+                or model.get("time") is not None or model.get("out_of") is not None \
+                or model.get("weights") is not None or (model.get("fit") or {}).get("robust"):
+            raise SimplydataError("using= an explain() result predicts from a model fitted by least squares or a "
+                                  "generalised linear model without grouped_by=, with_knots=, time=, out_of=, "
+                                  "weights= or robust_errors=; for "
+                                  "this one give the columns again: table.add_predicted_column(\"marks\", "
+                                  'using=["hours"]).')
+        variables, kinds, levels = model["variables"], model["kinds"], model["levels"]
+        missing_columns = [v for v in variables if v not in self._columns]
+        if missing_columns:
+            raise SimplydataError(f"The model reads {_list_words(_quoted(v) for v in missing_columns)}, which "
+                                  f"{'is' if len(missing_columns) == 1 else 'are'} not in this table.")
+        frame = self._frame
+        keep = np.ones(len(frame), dtype=bool)
+        data = {}
+        for v in variables:
+            if kinds[v] == "number":
+                if not frame.schema[v].is_numeric():
+                    raise SimplydataError(f'The model read "{v}" as numbers, but here it holds text.')
+                values = frame[v].cast(nw.Float64).to_numpy().astype(float)
+                keep &= ~np.isnan(values)
+            else:
+                values = np.array(frame[v].to_list(), dtype=object)
+                keep &= np.array([not _missing(x) for x in values], dtype=bool)
+                unseen = sorted({_label(x) for x, k in zip(values, keep) if k} - {_label(x) for x in levels[v]})
+                if unseen:
+                    raise SimplydataError(f'"{v}" has {_list_words(_quoted(u) for u in unseen[:5])} here, which the '
+                                          "model never saw, so it has no effect for "
+                                          f"{'it' if len(unseen) == 1 else 'them'} (statsmodels and R stop too).")
+            data[v] = values
+        kept = {v: data[v][keep] for v in variables}
+        X, labels, _, _ = _design(kept, kinds, levels, model["terms"])
+        if labels != list(model["labels"]):  # pragma: no cover - the same terms and levels give the same columns
+            raise SimplydataError("The new rows do not make the model's columns.")
+        level = self._interval_level(interval, for_new_rows, model["outcome"], None)
+        if name is None:
+            name = f"predicted {column}"
+        if not isinstance(name, str) or not name.strip():
+            raise SimplydataError(f'{step}() needs the new column\'s name in quotes, for example name="predicted".')
+        fitted = self._statsmodels_fit(model)
+        frame_new = fitted.get_prediction(X).summary_frame(alpha=1 - (level or 0.95))
+        columns = [np.asarray(frame_new["mean"], dtype=float)]
+        kind_word = "prediction" if for_new_rows else "CI"
+        ends = [f"{name} {level * 100:g} % {kind_word} {end}" for end in ("low", "high")] if level else []
+        if level:
+            which = "obs" if for_new_rows else "mean"
+            columns += [np.asarray(frame_new[f"{which}_ci_lower"]), np.asarray(frame_new[f"{which}_ci_upper"])]
+        replaced = [c for c in [name] + ends if c in self._columns]
+        base = nw.maybe_reset_index(frame)
+        new = []
+        for label, found in zip([name] + ends, columns):
+            values = [None] * len(keep)
+            for i, value in zip(np.flatnonzero(keep), found):
+                values[i] = float(value)
+            new.append(nw.new_series(label, values, nw.Float64, backend=base.implementation))
+        empty = int((~keep).sum())
+        print(f'Added "{name}": the value of "{column}" the explain() model predicts for each of these '
+              f"{int(keep.sum())} rows, from {_list_words(_quoted(v) for v in variables)} (the model fitted on "
+              f"{model['n']} rows, not fitted again; statsmodels res.predict(new), R predict(m, newdata))."
+              + (f" {empty} rows with an empty cell stay empty." if empty else "")
+              + (f" This replaced the column{'s' * (len(replaced) > 1)} {', '.join(chr(34) + c + chr(34) for c in replaced)}."
+                 if replaced else ""))
+        if level:
+            print(f'Added "{ends[0]}" and "{ends[1]}": the {level * 100:g} % '
+                  + ("prediction interval, where one new row would fall" if for_new_rows else
+                     "confidence interval of the predicted average")
+                  + " (statsmodels get_prediction().summary_frame()).")
+        return self._change(f'add predicted column "{name}" (from an explain() result)', base.with_columns(*new))
 
     @staticmethod
     def _interval_level(interval, for_new_rows, outcome, grouped_by):
@@ -2836,3 +4118,47 @@ class ModelWords:
         frame = self._statsmodels_fit(model).get_prediction(model["X"]).summary_frame(alpha=1 - level)
         which = "obs" if for_new_rows else "mean"
         return [np.asarray(frame[f"{which}_ci_lower"]), np.asarray(frame[f"{which}_ci_upper"])]
+
+
+def _time_robust_lines(kind, columns, groups, lag):
+    """What explain() prints for robust_errors="in time order" and the lists (statsmodels batch 2, 2.8 and 2.9)."""
+    rows, rule = lag if lag else (None, False)
+    said = (f"{rows} rows back (rows_back= not given: Newey and West's rule floor(4 (n / 100) ^ (2 / 9)), "
+            "statsmodels' default)" if rule else f"{rows} rows back (rows_back={rows})")
+    same = "t-tests and 95 % intervals. The effects themselves do not change."
+    if kind == "HAC":
+        return [f"Instead of the usual standard errors: errors that allow rows near each other in table order to be "
+                f"alike, up to {said} (Newey-West, statsmodels OLS(cov_type=\"HAC\"), as R sandwich::NeweyWest(m, "
+                f"lag = {rows}, prewhite = FALSE, adjust = FALSE) with lmtest::coeftest()): {same}",
+                "The rows are taken in table order: sort the table by time first if it is not."]
+    few = _few_groups(columns, groups)
+    if kind == "two-way":
+        a, b = columns
+        return [f'Instead of the usual standard errors: errors that allow rows of the same "{a}" ({groups[0]} groups) '
+                f'and rows of the same "{b}" ({groups[1]} groups) to be alike (two-way clusters, statsmodels '
+                f'OLS(cov_type="cluster") with both columns, as R sandwich::vcovCL(m, cluster = ~{a} + {b})): {same}'] + few
+    return [f'Instead of the usual standard errors: errors that allow rows of the same "{columns[0]}" '
+            f"({groups[0]} groups) near each other in table order to be alike, up to {said} (Newey-West within each "
+            f'group, statsmodels OLS(cov_type="hac-panel")): {same}'] + few
+
+
+def _few_groups(columns, groups):
+    """The note of robust_errors="school" for few groups, for each column of a list on robust_errors=."""
+    return [f'Note: only {count} groups in "{name}"; cluster-robust errors need many groups (at least 20 or so) and '
+            "can be too small with fewer." for name, count in zip(columns, groups) if count < 20]
+
+
+def _least_squares_model(model):
+    """The statsmodels model of a least-squares fit for its robust errors: OLS, or WLS with the precision weights
+    of weights= (R lm(weights =), whose sandwich errors statsmodels WLS(...).fit(cov_type=) gives)."""
+    from statsmodels.regression.linear_model import OLS, WLS
+
+    weights = model["fit"].get("weights")
+    if weights is None:
+        return OLS(model["y"], model["X"])
+    return WLS(model["y"], model["X"], weights=np.asarray(weights, dtype=float))
+
+
+def _ls_name(fit):
+    """OLS, or WLS when weights= was given: the statsmodels model the robust errors came from."""
+    return "OLS" if fit.get("weights") is None else "WLS"

@@ -23,7 +23,7 @@ ENTRIES = [
                 # find_summary_of("rain", show=["product"], for_each_group_in="city")
                 found = df.groupby("city")["rain"].apply(lambda r: r.astype(float).prod())   # (1)
                 found = found.rename("product").reset_index()
-                found.insert(0, "column", "rain")
+                found.insert(1, "column", "rain")
                 found
             """,
             "Polars": """
@@ -32,7 +32,7 @@ ENTRIES = [
                 # find_summary_of("rain", show=["product"], for_each_group_in="city")
                 df.group_by("city").agg(pl.lit("rain").alias("column"),
                                         pl.col("rain").cast(pl.Float64).product().alias("product")).sort(
-                    "city").select("column", "city", "product")                              # (1)
+                    "city").select("city", "column", "product")                              # (1)
             """,
         },
         compare="table",
@@ -56,7 +56,7 @@ ENTRIES = [
                 # find_summary_of("rain", show=["entropy"], for_each_group_in="city")
                 df.group_by("city").agg(pl.lit("rain").alias("column"),
                                         pl.col("rain").drop_nulls().entropy().alias("entropy")).sort(
-                    "city").select("column", "city", "entropy")                              # (1)
+                    "city").select("city", "column", "entropy")                              # (1)
             """,
         },
         compare="table",
@@ -82,7 +82,7 @@ ENTRIES = [
                 # find_summary_of("name", show=["joined text"], separator=", ", for_each_group_in="class")
                 found = df.groupby("class")["name"].agg(lambda s: ", ".join(s.dropna().astype(str)))   # (1)
                 found = found.rename("joined text").reset_index()
-                found.insert(0, "column", "name")
+                found.insert(1, "column", "name")
                 found
             """,
             "Polars": """
@@ -91,7 +91,7 @@ ENTRIES = [
                 # find_summary_of("name", show=["joined text"], separator=", ", for_each_group_in="class")
                 df.group_by("class", maintain_order=True).agg(
                     pl.col("name").drop_nulls().str.join(", ").alias("joined text")).sort("class").select(
-                    pl.lit("name").alias("column"), "class", "joined text")                   # (1)
+                    "class", pl.lit("name").alias("column"), "joined text")                   # (1)
             """,
         },
         compare="table",
@@ -263,11 +263,12 @@ ENTRIES = [
                 df = pd.read_csv("marks.csv")
                 # add_column_with_part_of_text("where_a", from_column="name", position_of="a")
                 found = df["name"].str.find("a")                                          # (1)
-                df.assign(where_a=(found + 1).where(found >= 0))
+                df.assign(where_a=found.where(found >= 0))
             """,
         },
         compare="table",
-        choices=("counted from 1, and an empty cell where it is not found (pandas find() gives -1); characters are "
+        choices=("counted from 0, as pandas find() and Python's str.find, and an empty cell where it is not found "
+                 "(find() gives -1); characters are "
                  "counted on both engines (Polars str.find counts bytes).",),
         also=SAID,
     ),

@@ -75,7 +75,7 @@ _R_COR = ("colnames(X) <- vn; dl <- lapply(seq_len(m), function(i) as.data.frame
           "fmi = r$fmi)")
 
 
-def correlation_imputed(table, step, names, method, seed):
+def correlation_imputed(table, step, names, method, seed, level=95):
     """find_correlation_between(empty_cells="multiple imputation"): r for two columns, a table for more."""
     import narwhals as nw
 
@@ -100,7 +100,7 @@ def correlation_imputed(table, step, names, method, seed):
     stacked = np.vstack([f[[keys[nm] for nm in names]].to_numpy(dtype=float) for f in filled])
     found = r_call(_R_COR, packages=("miceadds",), what="Pooling correlations (R miceadds::micombine.cor())",
                    python_note="leave out empty_cells= to skip the rows with an empty cell", source="miceadds",
-                   X=stacked, vn=[keys[nm] for nm in names], m=float(len(filled)), n=float(len(values[names[0]])), meth=method, level=0.95)
+                   X=stacked, vn=[keys[nm] for nm in names], m=float(len(filled)), n=float(len(values[names[0]])), meth=method, level=level / 100)
     back = {v: k for k, v in keys.items()}
     pairs = {}
     for a, b, r, p, low, high, fmi in zip(*(np.atleast_1d(found[k]) for k in ("a", "b", "r", "p", "low", "high",
@@ -116,11 +116,11 @@ def correlation_imputed(table, step, names, method, seed):
     for i, a in enumerate(names):
         for b in names[i + 1:]:
             r, p, low, high, fmi = pairs[(a, b)]
-            print(f'  "{a}" and "{b}": {_num(r)} (95 % CI {_num(low)} to {_num(high)}).')
+            print(f'  "{a}" and "{b}": {_num(r)} ({level:g} % CI {_num(low)} to {_num(high)}).')
             if len(names) == 2:
                 print("  " + _p_sentence(p, if_none="there were truly no link", this="a link this strong or stronger",
                                          not_shown="that there is no link"))
-            rows.append({"column 1": a, "column 2": b, "r": r, "95 % CI low": low, "95 % CI high": high,
+            rows.append({"column 1": a, "column 2": b, "r": r, f"{level:g} % CI low": low, f"{level:g} % CI high": high,
                          "p-value": p, "share of variance from empty cells": fmi})
     print(_method_line(seed, "the correlation was found in each filled-in table, and Fisher's z values were pooled "
                              "with Rubin's rules and taken back to r, as R miceadds::micombine.cor()"))
@@ -136,7 +136,8 @@ _R_COX = ("dl <- lapply(seq_len(m), function(i) X[((i - 1) * n + 1):(i * n), , d
           "fits <- lapply(dl, function(x) survival::coxph(survival::Surv(time, status) ~ x, ties = \"efron\")); "
           "pooled <- mice::pool(mice::as.mira(fits)); "
           "s <- summary(pooled, conf.int = TRUE, exponentiate = TRUE); "
-          "list(hr = s$estimate, low = s[[\"2.5 %\"]], high = s[[\"97.5 %\"]], p = s$p.value, df = s$df, "
+          "ci <- if (is.null(s$conf.low)) c(\"2.5 %\", \"97.5 %\") else c(\"conf.low\", \"conf.high\"); "  # mice 3.20 renamed them
+          "list(hr = s$estimate, low = s[[ci[1]]], high = s[[ci[2]]], p = s$p.value, df = s$df, "
           "beta = pooled$pooled$estimate, se = s$std.error, lambda = pooled$pooled$lambda)")
 _R_HAZARD = "mice::nelsonaalen(data.frame(time = time, status = status), time, status)"
 

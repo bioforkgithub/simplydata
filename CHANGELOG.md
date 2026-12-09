@@ -5,6 +5,1618 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: a netCDF block kept on disk with empty_values= (2026-12-08)
+
+- A netCDF block kept on its file with `empty_values=` said the file's whole-number kind (for example int16) before it was read
+  and the decimal kind xarray `where` gives (float32 for int16, float64 for int32) after; `find_kind_of_numbers()` and
+  `find_memory_used()` now say xarray's kind before reading too, the same as the block read at once. Test:
+  tests/test_numbers_batch2_files.py (test_netcdf_kept_on_disk_with_empty_values_...), failing before the fix.
+
+### Fixed: review of the NumPy gaps branch (2026-12-06)
+
+Tests: tests/test_numpy_gaps.py (test_fix1_... to test_fix9_...), each failing before the fix.
+
+- `.save("x.npz")` of numbers named "allow_pickle" or "file" (NumPy's own options of `np.savez_compressed`) wrote an
+  empty file or stopped with a raw error; the array is now named "values", and the sentence says so.
+- `.save()` with an upper-case ending (`"UP.NPY"`, `"UP.NPZ"`) wrote `UP.NPY.npy`; the file now has exactly the name
+  given.
+- `turn_into_whole_numbers()` stops with advice for decimals from 2**63 up (2.0**63 wrapped to the smallest int64)
+  and for unsigned 64-bit numbers above the int64 maximum (from a .npy file); they are never wrapped round.
+- A .npy block kept on its file with `empty_values=` gives float64 numbers, as when it is read at once, and
+  `find_kind_of_numbers()` and `find_memory_used()` say the same before and after it is read.
+- `find_summary(by_running=)` keeps the numbers' own kind: NumPy `apply_along_axis` decides the kind of the answers
+  (whole numbers in, whole numbers out), and 2**53 + 1 keeps every digit.
+- `count_in_bins(together_with=[other])` (one list in a list) gives the same grid as `together_with=other`.
+- `find_average(weights=)` with weights of another shape says both shapes.
+- `sdata.number_list("yes_no.npy")` and `number_grid()` of a .npy file of True/False stop with the same advice as
+  a NumPy list of True/False does.
+- `block.find_dot_product_with()`: the help says whole numbers follow NumPy and can wrap round past 64 bits.
+
+### Added: whole numbers written in another base (NumPy gaps, B8, 2026-12-06)
+
+New option value (scored and accepted): `numbers.find_number_fact("written in base", base=2)`. Tests:
+tests/test_numpy_gaps.py (test_b8_...).
+
+- Each whole number written as text in base= 2 to 36 (NumPy `np.base_repr`; base=2 is `np.binary_repr` without
+  `width=`, whose fixed-width two's complement stays with NumPy). A table: number, answer. SymPy is not needed for
+  this fact. Decimals stop ("whole numbers only", as `work_on_bits`); a base outside 2 to 36 stops.
+- Help: `np.base_repr` and `np.binary_repr` name it (they left their LEAVE list, J10).
+
+### Added: kinds of numbers and the memory they take (NumPy gaps, B6 and B7, 2026-12-06)
+
+New words (names scored and accepted under the owner's standing approval, J8): `find_kind_of_numbers`,
+`turn_into_whole_numbers`, `turn_into_decimal_numbers`, `find_memory_used`, and the option value
+`show="biggest and smallest"`. Tests: tests/test_numpy_gaps.py (test_b6_..., test_b7_...).
+
+- `numbers.find_kind_of_numbers()` (numbers, grid, block) says "whole numbers", "decimal numbers" or "yes or no" and
+  NumPy's dtype; `show="biggest and smallest"` gives a table (kind_of_numbers, smallest, biggest) from `np.iinfo` /
+  `np.finfo`: the limits of the kind, not of the numbers.
+  A block kept on its file answers without reading it.
+- `numbers.turn_into_whole_numbers()` is NumPy `astype(np.int64)`; a part after the point stops with the rounding
+  words (it is never guessed which way to round), and so do empty or infinite numbers; yes and no become 1 and 0.
+  `turn_into_decimal_numbers()` is `astype(np.float64)`. Both give the same object back (undo works). No `bits=`
+  option (J7: small whole numbers wrap round on overflow).
+- `numbers.find_memory_used()` (numbers, grid, block) gives the bytes (NumPy `nbytes`) and says the bytes for each
+  number (`itemsize`); a block kept on disk is not read. `table.find_memory_used()` (J11) gives each engine's own
+  count (pandas `memory_usage(deep=True).sum()`, Polars `estimated_size()`), and the sentence says which counted.
+- Help: `ndarray.astype` / `np.astype`, `ndarray.dtype`, `np.int_` / `int64` / `intp` / `longlong`, `np.float64` /
+  `double`, `np.finfo` / `iinfo`, `ndarray.nbytes` / `itemsize`, pandas `memory_usage` and Polars `estimated_size`
+  name these words. Left the 2026-11-28 LEAVE lists (J10): np.astype, np.int_, ndarray.dtype, ndarray.itemsize,
+  ndarray.nbytes, table memory_usage and estimated_size.
+
+### Added: your own summary along directions (NumPy gaps, B5, 2026-12-06)
+
+No new name (J2): the numbers' word `find_summary`, on grids and blocks, with the table's `by_running=` ("runs a
+function you wrote") and the objects' own `in_each=` / `over=`. Tests: tests/test_numpy_gaps.py (test_b5_...).
+
+- `block.find_summary(by_running=spread, over="hour")` runs your function on each line of numbers along "hour" (a
+  NumPy array) and keeps one number for each (NumPy `np.apply_along_axis`); over several directions they are joined
+  first (`np.moveaxis`, reshape), as `np.apply_over_axes` is used. `grid.find_summary(by_running=spread,
+  in_each="row")` for grids; `numbers.find_summary(by_running=spread)` gives one number.
+- J3: one number for each line; a function that gives several numbers or text stops with the advice to use
+  `np.apply_along_axis` on `as_numpy()`. Empty numbers go to the function as they are (NaN), and the sentence says
+  so. `show=` and `by_running=` go one at a time.
+- Help: `np.apply_along_axis` and `np.apply_over_axes` name it (no longer a hand-over).
+
+### Added: blocks multiply and total over named directions (NumPy gaps, B4, 2026-12-06)
+
+No new name (J2): the numbers' word `find_dot_product_with`, on blocks, with the blocks' `over=`. Tests:
+tests/test_numpy_gaps.py (test_b4_...).
+
+- `block.find_dot_product_with(other_block, over="depth")` multiplies where the two blocks' directions match by name
+  and totals over the directions `over=` names; a direction both have that `over=` leaves out is multiplied place by
+  place and kept; without `over=`, every direction both have is totalled. NumPy `np.einsum` with one letter for each
+  direction name (the sentence shows the letters), as `np.tensordot(a, b, axes=...)`. Directions of different sizes
+  stop with `block.show_how_it_lines_up_with(other)` as the advice.
+- Help: `np.einsum`, `np.tensordot` and `np.linalg.tensordot` name it (np.einsum is no longer a hand-over).
+
+### Added: NumPy's own files and tensors (NumPy gaps, B3, 2026-12-06)
+
+No new name: the file types follow the end of the file name, as before; keep_on_disk= and values= keep their meaning.
+Tests: tests/test_numpy_gaps.py (test_b3_...); underneath entries and real-data cases as for B2.
+
+- `sdata.number_list("readings.npy")`, `sdata.number_grid("grid.npy")`, `sdata.number_block("plate.npy")` and
+  `sdata.number_block("plates.npz", values="a")` read NumPy's own files (NumPy `np.load(allow_pickle=False)`: a file of
+  Python objects is refused, as reading it could run code). A file of another shape stops with the word that reads
+  it (J13: `sdata.number_list` of a grid names `sdata.number_grid`; never flattened).
+- `numbers.save("x.npy")`, `grid.save`, `block.save("x.npz")` write them (`np.save`; `.npz` compressed with
+  `np.savez_compressed`, J6). Only the file named is written.
+- `sdata.number_block("big.npy", keep_on_disk=True)` maps the file and reads it only when a word needs the numbers
+  (`np.load(mmap_mode="r")`, NumPy's memory map; the file is never written). Needs simplydata[xarray], as for netCDF.
+- `sdata.number_block(tensor)` takes a PyTorch, JAX or CuPy tensor in the computer's memory (`np.from_dlpack`, then a
+  copy); one on a graphics card stops with `tensor.cpu()` as the advice.
+- Help: `np.load`, `np.save`, `np.savez`, `np.savez_compressed`, `np.memmap` (left its LEAVE list) and
+  `np.from_dlpack` name these. B1 follow-up: `np.timedelta64` names `turn_into_lengths_of_time("seconds",
+  counted_in="seconds")`, `ndarray.choose` and `ndarray.tolist` keep the phrases two earlier pointer tests ask for.
+
+### Added: options a sibling word already has (NumPy gaps, B2, 2026-12-06)
+
+No new name: each option has the name and meaning it already has on a sibling word. Tests:
+tests/test_numpy_gaps.py (test_b2_...); underneath entries in _underneath/numpy_gaps.py; real-data cases in
+validation/cases_underneath_numpy_gaps.py (mtcars, AirPassengers, iris).
+
+- `numbers.find_average(weights=[1, 2, 1])` and `grid.find_average(weights=other_grid, in_each="row")`: the weighted
+  average, as `table.find_average_of(weights=)` (NumPy `np.average(x, weights=w)`); an empty number or weight is
+  left out and said; a weight below 0, or weights adding up to 0, stop with advice.
+- `numbers.convolve_with(other, flip=False)`: a correlation, as `grid.convolve_with(flip=False)` (SciPy
+  `signal.correlate`, equal to `np.correlate`).
+- `numbers.turn_into_yes_or_no(is_equal_to=other_numbers, within=0.001)`: one yes or no for each number (NumPy
+  `np.isclose(rtol=0, atol=)`, as `check_if_same_as(within=)` uses `np.allclose`).
+- J5: `is_above=`, `is_below=`, `is_equal_to=` ... and `with_value=` (on `replace_each_number_that`) take other numbers
+  one for each, compared place by place: `numbers.replace_each_number_that(is_below=other, with_value=other)` is
+  `np.maximum(numbers, other)`.
+- `numbers.check_if_all_numbers(is_="finite")` and `check_if_any_number(is_=)`, the values of
+  `turn_into_yes_or_no(is_=)` (the check of `np.asarray_chkfinite`).
+- `block.change_shape_to(4, 2, fill=0)`: a number for `fill=` fills a shape of any size with it (NumPy
+  `ndarray.resize`); `fill="repeat"` is unchanged.
+- `numbers.count_in_bins(together_with=[second, third], other_edges=[...])`: a block of counts (NumPy
+  `np.histogramdd`); one other list still gives the grid of `np.histogram2d`.
+- Help: `np.average`, `np.correlate`, `np.isclose`, `np.asarray_chkfinite`, `ndarray.resize` / `np.resize`,
+  `np.histogramdd` (left the LATER list), `np.maximum` / `np.minimum` name these options.
+
+### Changed: NumPy names point to the words that do their job (NumPy gaps, B1, 2026-12-06)
+
+No new word, option or result-column name. Tests: tests/test_numpy_gaps.py (test_b1_...).
+
+- `sdata.help(...)` now names a word, not a hand-over, for `ndarray.choose`, `ndarray.tolist` (`list(numbers)`),
+  `np.recarray` / `np.record` (`sdata.table(record_array)`, both engines), `np.iscomplexobj` / `isrealobj` /
+  `sort_complex` (simplydata numbers are real numbers), `np.datetime64`, `np.timedelta64`, `np.datetime_as_string`,
+  `np.trim_zeros` (`find_positions_where(is_not_equal_to=0)` then `keep_numbers_by_position`), `np.bool` /
+  `np.bool_` / `np.True_` / `np.False_`, `np.shape` (answered nothing since 2026-12-01) and `np.histogram2d`
+  (`count_in_bins(together_with=)`, no longer "coming later").
+- Tidied: `np.fliplr` says `reverse(over="column")`, `np.corrcoef` names `numbers.find_correlation_with`,
+  `np.zeros_like` / `ones_like` / `empty_like` show `sdata.number_block(like=block, filled_with=0)`.
+- These names left their 2026-11-28 LEAVE / LATER lists (J10): ndarray.choose, ndarray.tolist, np.trim_zeros,
+  np.datetime64, np.datetime_as_string, np.timedelta64, np.histogram2d, np.iscomplexobj, np.isrealobj,
+  np.sort_complex.
+
+### Fixed: NumPy names that pointed to the wrong word (NumPy gaps, step 0, 2026-12-06)
+
+No new word, option or result-column name. Tests: tests/test_numpy_gaps.py (test_step0_...).
+
+- `sdata.help("np.choose")` named `sdata.count_ways_to_choose` (combinations); it now shows the picking chain
+  `sdata.number_grid([first, second, third]).swap_rows_and_columns().get_numbers_from_each_row_at(columns=picks)`,
+  which equals `np.choose(picks, [first, second, third])`.
+- `np.fromstring` pointed to a file; it now shows `sdata.number_list([float(x) for x in "3 5 2 8".split()])`.
+- `np.roots` pointed to `sdata.solve(..., between=)` (one root in a range); it now shows
+  `sdata.polynomial("from numbers", numbers=[1, 0, -2]).find_roots()` (every root).
+- `np.var`, `np.nanvar`, `ndarray.var` showed the user's own maths (`find_standard_deviation() ** 2`); they now show
+  `numbers.find_summary(show=["variance"])` and say it divides by n - 1 (NumPy `np.var(x, ddof=1)`).
+- `np.linalg.eig` and `eigh` now also show `grid.break_down(test_method="diagonal form")` for the eigenvectors.
+- `np.fromregex`, `np.unravel_index`, `np.ravel_multi_index`, `np.fft.hfft` / `ihfft`, `np.linalg.tensorsolve`
+  pointed to words that do another job; they now show the exact NumPy call and say why it is left to NumPy.
+
+### Fixed: review of the matplotlib gaps (PR #112, 2026-12-05)
+
+No new word, option or result-column name. Tests: tests/test_mpl_gaps.py (test_r1 to test_r4).
+
+- `draw_dots(edge_colour=, thickness=)` on a web page: `show_when_pointing()` shows each dot's row again; the dots
+  were taken for summaries of several rows.
+- `save(..., with_more_pages=[...], marks_as_picture=True)` stores the marks as a picture on every page; the option
+  was left out when the file had more pages.
+- `use_scale_x(sdata.formula(...))` / `use_scale_y` with `set_range_x` / `set_range_y` works in either order: a range
+  written after the scale is used to find the formula's way back. When the range given does not suit the formula,
+  the stop says so instead of advising the range again, and its example formula is never the user's own.
+- `draw_onto` stops with advice on a chart with `draw_border_round_page` (a line round the chart's own page), as it
+  does for the other words that need a figure of the chart's own; the border was left out without a word.
+
+### Fixed: a pie with other drawings (matplotlib gaps follow-up, 2026-12-05)
+
+No new word, option or result-column name. Tests: tests/test_mpl_gaps.py.
+
+- **Changed:** `draw_pie` stops at the word when the chart already has a drawing on x and y axes (`draw_dots`,
+  `draw_bars`, `draw_lines` ...) or another pie, and a drawing after a pie stops the same way; the message gives
+  the working chain (the pie on a chart of its own, then `sdata.put_side_by_side(chart, pie)`). The pie was drawn
+  over the other drawing, and `draw_dots` + `draw_pie` + `use_log_scale_y` ended in a raw MemoryError ("bad
+  allocation") from matplotlib when drawn.
+- `use_log_scale_x` / `use_log_scale_y` and `draw_pie` on one chart stop at the word, in either order: a pie has no
+  axis of numbers.
+- `get_look_drawn()` names its layer kinds as `get_numbers_drawn()` does: a layer drawn with `fill_between`
+  (`draw_area`, violins) is "band" (was "area"), other polygons are "shapes" (was "area").
+- Reliability study: `save(marks_as_picture=True)` has a real-data case (mtcars as a .pdf), compared with matplotlib
+  `Artist.set_rasterized(True)` and `Figure.savefig`.
+
+### Fixed: angles on a round chart (matplotlib gaps, bugs B1-B3, 2026-12-05)
+
+No new word, option or result-column name. Tests: tests/test_mpl_gaps.py.
+
+- `put_ticks_x(0, 90, 180, 270)` on a round chart (`draw_polar`) puts the ticks at those angles in the chart's own
+  turn (degrees, or the turn of `full_turn=`): it took them as radians, so the ticks landed at 5156.6, 10313.2 ...
+  degrees. With `full_turn=24` (hours) the tick words are the hours given.
+- `set_range_x(0, 180)` on a round chart shows half a circle (matplotlib `thetamin` 0, `thetamax` 180): it set the
+  angle limits to 0 to 180 radians.
+- `get_scales_drawn()` on a round chart gives the angle scale in the chart's own turn (0 to 360 degrees, 0 to 24
+  hours ...), read from matplotlib's `get_thetamin`/`get_thetamax`, with kind "angle"; it gave radians (0 to 6.283)
+  with kind "numbers".
+
+### Added: the look read back, and two shapes (matplotlib gaps, batches 4 and 5, 2026-12-05)
+
+- `chart.get_look_drawn()`, a sibling of `get_text_drawn()` and `get_scales_drawn()`: a table (panel, part, look,
+  value) of the look the chart drew, each value read from matplotlib's own getter: the background colour, frame,
+  border round the page, grid under the marks, shape and space around the data of each chart, and for each layer
+  its transparency, drawing order, whether it is shown, its edge, marks as picture and hand drawn; on a round chart
+  where the angle starts, which way it goes, the hole, a flipped distance and where the distance numbers sit.
+  The look values "drawing order", "angle starts at" and "angle goes" were scored with the naming block (J12).
+- `chart.draw_oval(centre=, width=, height=, angle=0)` (matplotlib `patches.Ellipse`; `draw_ellipse` is its other
+  name) and `chart.draw_polygon(corners=[[x, y], ...])` or `draw_polygon(sides=6, centre=, radius=)` (matplotlib
+  `patches.Polygon`, `patches.RegularPolygon`). `sdata.help("Polygon")` now points to `draw_polygon` instead of
+  handing the job to matplotlib.
+
+### Added: small new names (matplotlib gaps, batch 3, 2026-12-05)
+
+Names scored with the naming block and accepted under the owner's standing approval (proposals.md section 11).
+Tests: tests/test_mpl_gaps.py.
+
+- `chart.flip_z()`: the height of a 3D chart upside down, the sibling of `flip_x` and `flip_y` (matplotlib
+  `Axes3D.invert_zaxis`).
+- `same_z=` on `draw_one_chart_for_each_group_in`, the sibling of `same_x=` and `same_y=`: small 3D charts now share
+  their height range (matplotlib `sharez`); `same_z=False` lets each choose its own. **Changed:** small 3D charts
+  used to choose their own height range each.
+- `edge_colour=` (and `edge_color=`) with `thickness=` on `draw_dots` and `draw_bars`: the line round each dot or bar
+  (matplotlib `scatter(edgecolors=, linewidths=)`, `bar(edgecolor=, linewidth=)`).
+- `edge_colour="white"` on `write_title_on_top`, `label_x`, `label_y`, `write_note`,
+  `write_small_title_under_title` and `write_caption_at_bottom`: a line round the letters (matplotlib
+  `patheffects.withStroke`); `bold=` and `italic=` on the same words (`fontweight=`, `fontstyle=`).
+- `save(..., marks_as_picture=True)`: a .pdf, .svg or .eps keeps its text as text and stores the marks as a picture,
+  so files with many dots stay small (matplotlib `Artist.set_rasterized`).
+- `draw_arrow(drawn_as="two heads")`, `"filled head"` and `"fat"` (matplotlib arrowstyle `<->`, `-|>`, `simple`).
+- `draw_pie(with_shadow=True)` (matplotlib `pie(shadow=True)`).
+- `chart.draw_border_round_page(colour="grey", thickness=1)`, on pages too: a line round the whole page (matplotlib
+  `Figure.patch`); it stays with `save(see_through=True)`.
+- `chart.draw_onto(ax)`: the chart drawn on a matplotlib Axes you made, the opposite of `as_matplotlib()` (as
+  `plt.sca(ax)` then drawing); words that need a figure of the chart's own stop with advice.
+
+### Added: options a sibling word already has, and fixes (matplotlib gaps, batch 2, 2026-12-05)
+
+No new name except `chart.start_again()`, the word `table.start_again()` and `numbers.start_again()` already have.
+Tests: tests/test_mpl_gaps.py.
+
+- `chart.start_again()` takes every step off the chart and keeps its table (matplotlib `ax.cla()`, `fig.clf()`);
+  `chart.undo()` brings the steps back.
+- `draw_polar(hole=0.3)` leaves the middle of a round chart empty, as `draw_pie(hole=)` (matplotlib `set_rorigin`).
+- `draw_circle(hole=0.5)` draws a ring (matplotlib `Annulus`); `draw_circle(between=[0, 90])` draws part of the
+  circle, angles in degrees from low to high: a slice (`Wedge`), or with `hollow=True` an arc (`Arc`).
+- `write_note(..., colour="teal")`, as `label_x`, `label_y` and `write_title_on_top` take it.
+- `write_ticks_x_as(lambda hours: f"{hours:g} h")`: a Python function writes each tick (matplotlib
+  `FuncFormatter`); a function that fails or gives no text stops naming the tick value.
+- `put_ticks_x(every="10 seconds")`, and "second", "millisecond", "microsecond" with a number in front (matplotlib
+  `SecondLocator`, `MicrosecondLocator`).
+- `use_colour_scale(stretch="asinh")` (matplotlib `AsinhNorm`, the meaning of `use_scale_x("asinh")`), and
+  `stretch=sdata.formula("x**3")` (matplotlib `FuncNorm`, the way back from SymPy `solve`).
+- `use_scale_x(sdata.formula("x**0.5"))` and `use_scale_y(...)`: a scale of your own from a formula (matplotlib's
+  "function" scale, the way back from SymPy `solve`); a formula that does not go one way only over the data stops
+  with advice.
+- `gap=20` on `sdata.put_side_by_side`, `put_one_above_other`, `put_in_rows_and_columns` and
+  `draw_one_chart_for_each_group_in`: the room between the charts in points (constrained layout pads), as `gap=`
+  on `label_x`. With `with_no_gaps=True` it stops: choose one.
+- `grid.save("heights.png")`: a grid as a picture, one pixel for each cell (matplotlib `pyplot.imsave`).
+- `chart.save("growth.mp4")` saves a moving chart as a video (matplotlib `FFMpegWriter`); without the ffmpeg
+  program it stops and says how to get it (conda install ffmpeg) or to save a .gif.
+
+### Changed: small charts line up their axis names and titles (matplotlib gaps J9)
+
+`draw_one_chart_for_each_group_in` lines up the axis names and titles of its small charts across rows and columns
+(matplotlib `Figure.align_labels` and `align_titles`), whatever the width of their tick numbers, as constrained
+layout always runs. Pictures of small charts with different tick widths move slightly. No option.
+
+### Added: matplotlib names that point to the word that already does it (matplotlib gaps, batch 1, 2026-12-05)
+
+No new word or option. `sdata.help("ax.set_rlim")` and 33 other matplotlib names (polar `set_rgrids`, `set_rlim`,
+`set_rscale`, `set_theta_offset`, `get_rmin` ... `get_thetamax`; 3D `semilogz`, `set_zmargin`, `shareview`,
+`get_w_lims`; `label_outer`, `set_sketch_params`, `set_fc`, `CirclePolygon`, `GridSpecFromSubplotSpec`,
+`ConnectionPatch`, `FancyBboxPatch`, `AnchoredText`, `HTMLWriter`, the asinh, symlog and logit locators, `gci`) now
+say which simplydata word does the job. Tests: tests/test_mpl_gaps.py.
+
+### Fixed: chains 100 %, every chain works or stops at the word with advice (owner's rule, 2026-12-04)
+
+From a fresh chain sweep of main (solo words, pairs, triples, idioms and walk-through rows, both table engines). No
+new word, option, value or result-column name. Tests: tests/test_chains_100.py.
+
+- `write_ticks_x_as` and `write_ticks_y_as` with a number format on an axis of groups (names) stop at the word,
+  not at `save()`, and give the other axis as code when it holds the numbers:
+  `chart.write_ticks_y_as("thousands")`. With no drawing yet the format still waits for it.
+- `draw_smooth_line()` (LOWESS, the spline or loess) given before `draw_lines`, and `fit_distribution` given before
+  `draw_dots`, stop at the drawing word with the message `save()` gave ("works on dots, but the last chart type is
+  lines"), as `fit_line` before `draw_bars` already did. The window smoothers (`test_method="moving average"` ...)
+  still go with lines, and `fit_line().draw_dots(...)` in that order still works.
+- `chart.use_colours({"Sunnyvale": "gold", ...})`, seaborn's `palette={group: colour}`, stops at the word with the
+  chain that does it: `chart.order_legend("Sunnyvale", "Rainbridge", "Frostby").use_colours("gold", "grey",
+  "navy")` (it said it did not know the colour).
+- A chart of numbers, `numbers.start_chart()`, draws `draw_histogram()`, `draw_density()` and
+  `draw_cumulative_share()` of its one column with no x= (as `plt.hist(numbers)` and seaborn `histplot(numbers)`);
+  the same picture as `x="value"`. A chart with several columns still asks which one.
+- `grid.get_numbers_at_pairs(rows=[1, 2], columns=3)`: one whole number on one side goes with every position on the
+  other, as NumPy `g[[1, 2], 3]` (it stopped: "needs as many rows as columns"). Two lists still pair one to one.
+- `set_range_x([0, 6])` and `set_range_y((0, 20))`: the two ends as one pair, as matplotlib `set_xlim([0, 6])`.
+  `set_range_x(range(0, 7))` works too: the axis runs from the range's first to its last number (0 to 6, as Python
+  counts), and a note says so and gives `chart.set_range_x(0, 7)` for 0 to 7.
+- On a chart whose table has a date column, `set_range_x`, `set_range_y`, `shade_between_x`, `shade_between_y`,
+  `draw_line_at_x` and `draw_line_at_y` read a date written as text, "2025-03-01" (year-month-day, an hour may
+  follow), as that date (pandas `pd.Timestamp`): the same chart as `datetime.date(2025, 3, 1)`. Elsewhere text still
+  stops with "needs numbers".
+- A table of one column given as `x=`, `y=` ... (such as `sdata.make_run_of_dates(...)`) gives its values, as
+  `table.get_column(...)` does; a table of several columns stops and names `x=table.get_column("...")`.
+- A column written with a summary's old name, `"average of marks"` after `find_average_of("marks",
+  for_each_group_in="class")`, stops with where the values are: 'A group summary of one column keeps the column's
+  name, as pandas df.groupby(...)["marks"].mean() does ... Write "marks" instead of "average of marks".' The same
+  for the total, median, biggest and smallest value, standard deviation and percentile.
+- `use_log_scale_x` and `use_log_scale_y` after `put_ticks_y(0, 50, 100)` stop and give
+  `chart.put_ticks_y(50, 100).use_log_scale_y()` (it was a raw ValueError at `save()`). A log scale and a heatmap
+  (whose rows and columns are groups) stop at whichever word comes second and point to
+  `chart.use_colour_scale(log_scale=True)` (it was a raw error at `save()`). A log scale on an axis of groups or with
+  zero and negative values is still said when the chart is drawn (tests/test_text_axes.py).
+- `draw_circle` and `add_third_y` on a 3D chart, and `shade_where` on a 3D or round (polar) chart, stop as the other
+  flat-only words do (`draw_circle` was a raw AttributeError at `save()`).
+  `fit_line` and the other words of one kind of layer stop at the drawing word after them when it is
+  `draw_bars_3d`, `draw_sticks`, `draw_spectrum_over_time` or `draw_flow_arrows`, as for `draw_bars`.
+
+### Fixed: statsmodels close-out pointers (2026-12-05)
+
+Tests: tests/test_statsmodels_closeout.py. No new word, option or result column.
+
+- `sdata.help("fstat_to_wellek")` now leads with the word that gives it:
+  `table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5)` with 3 or more groups gives
+  Wellek's psi squared as its "effect size" (statsmodels equivalence_oneway works it out as fstat_to_wellek does); the
+  statsmodels call stays after the word.
+- `sdata.help("add_trend")` now leads with the words that give statsmodels add_trend's trend column, 1, 2, 3 ...:
+  `table.add_row_number_column("trend", for_each_group_in="museum", sorted_by="month").change_column("trend",
+  "trend + 1")` (and `add_column("trend_squared", "trend ** 2")` for trend="ctt"); the statsmodels call stays after
+  the words.
+- The names left to statsmodels on purpose that had no pointer now hand over with the exact statsmodels call: `MI`,
+  `block_jackknife`, `confint_quantile_poisson`, `tolerance_int_poisson` and `nonequivalence_poisson_2indep`.
+- The `BayesGaussMI` pointer's `sm.MI(...)` call now gives `model_args_fn=lambda d: [d]`, without which statsmodels
+  stops when a formula is given.
+
+### Fixed: small fixes left over from the statsmodels work (2026-12-04)
+
+Tests: tests/test_statsmodels_small_fixes.py and tests/test_numbers_batch4.py.
+
+- `explain(outcome="groups", matched_by=)` on matched sets too small for statsmodels ConditionalMNLogit to give
+  standard errors stops with a plain sentence (how many sets, how big the largest, and what to do) instead of
+  statsmodels' raw "need covariance of parameters" error. It is still a ValueError. Whenever statsmodels can give
+  the standard errors, the results are its own, as before.
+- `compare_average_to(test_method="z", sides=1)`: the open end of the one-sided interval is now inf (or -inf), as R
+  t.test() and statsmodels' own one-sided intervals give it, instead of NaN (R BSDA::z.test() leaves it NA); the
+  sentence says "at least ..." or "at most ...".
+- The test of the advice when a sum runs out of time no longer depends on the speed of the computer: the time is up
+  for certain at the sum's own first SymPy call, and the whole message is checked.
+- The 74 "convention" entries of how simplydata chooses (statsmodels batches 1 to 7) now cite the statsmodels (or R
+  forecast, mgcv, SciPy) documentation page of the function they run, and the original paper or book where the
+  method has one (Engle & Granger, Zivot & Andrews, Harvey & Collier, Diebold & Mariano, Newey & West and others);
+  each DOI was checked in Crossref.
+- `get_cell_where` and `use_scale_z` have their "same underneath" entries (pandas loc[...].item() and Polars
+  filter().item(); matplotlib Axes3D.set_zscale), as their siblings get_cell_at and use_scale_x/y.
+
+### Changed: exercise-pilot decisions, Manish 2026-12-03
+
+Tests: tests/test_pilot_fixes.py.
+
+- `keep_columns` and `remove_columns` by name now say what they did in one short sentence, as their other ways
+  (to=, of_kind=, starts_with= ...) and their siblings already did: "Kept 3 columns: month, city, temperature." and
+  "Removed 2 columns: rain, wind_speed. 5 columns left." `with sdata.hide_answer_lines():` hides it.
+- The note after a chain that changed its table now also says that undo() is the lighter way back: "(The table was
+  changed: table.undo() takes back this line. To keep the original, start the chain with table.make_copy(); if you
+  only want to step back, undo() is lighter, because it needs no second copy of the table.)"
+- `get_different_values_in` says its own sentence, 'The 3 different values in "city", in the order they first
+  appear: ...', instead of repeating count_different_values_in's.
+- Weekday names and month names made by `add_column_with_part_of_date(part="weekday name")` and `part="month name"`
+  keep calendar order, in each parent's own ordered type (pandas ordered Categorical, Polars Enum): sort_by,
+  count_each (ties), groups (for_each_group_in=), cross tables (across=) and charts go Monday to Sunday and January
+  to December. sort_by says it: "(Monday to Sunday, the column's own order)". count_each and charts list only the
+  names the table has (pandas value_counts would add the others with 0). get_column still gives plain text, and a
+  saved file holds the names. join_with matches such a column with plain text; a value that is not one of the names
+  (replace_values_in, fill_empty_cells_in, or a join key) stops with the way out: table.turn_into_text("weekday").
+
+### Added: pilot names (standing approval, Manish 2026-12-03; naming research in design_evidence_private)
+
+- `table.get_cell_where('city == "Frostby" and month == "Mar"', column="temperature")`: one cell picked by a
+  written condition, the sibling of get_cell_at (pandas `df.loc[mask, "temperature"].item()`, Polars
+  `df.filter(...).item(0, "temperature")`). When no row or several rows meet the condition it stops, says how many,
+  and gives the code for all of them: `table.keep_rows_where(...).get_column("temperature")`.
+- `chart.use_scale_z("even")`: the z-axis sibling of use_scale_x and use_scale_y on 3D charts, with the same scales
+  ("even" takes back use_log_scale_z; "square root", "logit", "asinh"; matplotlib Axes3D.set_zscale).
+
+### Added: statsmodels batch 1, approved by Manish on 2026-12-03
+
+One-job tasks of statsmodels that had no simplydata word (design_evidence_private/statsmodels_names_2026-12-02.md,
+batch 1). Each result comes from the package named. Tests: tests/test_statsmodels_batch1.py.
+
+- `table.compare_shape_to("marks", "normal", test_method="anderson-darling")`: the Anderson-Darling test of a bell
+  shape with the average and standard deviation taken from the data (statsmodels `normal_ad`, as R
+  `nortest::ad.test()`), for 8 values or more. "anderson" and "ad" are accepted.
+- `table.add_adjusted_p_value_column(test_method="two-stage")`: the two-stage false discovery rate of Benjamini,
+  Krieger and Yekutieli (statsmodels `fdrcorrection_twostage(method="bky")`, at the 0.05 level), in a column called
+  "p-value (two-stage)" unless named. "two-stage benjamini-hochberg" and "bky" are accepted.
+- `table.find_correlation_between("hours", "sleep", test_method="normal scores")` (statsmodels `corr_normal_scores`,
+  "van der waerden" accepted) and `test_method="signs around median"` (the quadrant correlation, statsmodels
+  `corr_quadrant`, "quadrant" accepted): two columns, the measure without a p-value. `sdata.help("corr_rank")` points
+  to `test_method="spearman"`.
+- `table.add_previous_value_column("sales_back", from_column="sales", rows_back=[1, 2, 3])`: a list gives one column
+  for each number, "sales_back_1", "sales_back_2" and "sales_back_3" (named as `add_running_column(across=)` names its
+  columns), each the pandas or Polars shift that one call gives (the values of statsmodels `lagmat` and `add_lag`).
+  The help of `lagmat`, `lagmat2ds` and `add_trend` names the word, and `add_lag` points to it.
+- `table.compare_shapes_of("marks", for_each_group_in="breakfast", test_method="runs")`: the Wald-Wolfowitz runs test
+  of two groups (statsmodels `runstest_2samp` with its defaults; "wald-wolfowitz" accepted). Its "ties detected" print
+  is kept out; the printout says that with tied values statsmodels keeps the larger of its two p-values.
+- `table.compare_each_pair_of("passed", for_each_group_in="class", based_on="percents", value="yes", against="red")`:
+  each group's percent against the control group only (statsmodels `proportions_chisquare_pairscontrol`, the
+  chi-square test without Yates' correction, with `multitest_method="holm"` so the adjusted column is "p-value (Holm)"
+  as for every pair), with the same columns as the comparison of every pair. Before, `against=` was refused with
+  `based_on="percents"`.
+- `table.check_steady_over_time(["price_a", "price_b"], sorted_by="day")`: a list of columns asks whether they wander
+  together (cointegration): the Engle-Granger test of statsmodels `coint` (the first column on the others; trend "c",
+  or "ct" with `around="straight line"`; MacKinnon's p-value), one row with the columns of the one-column result. It
+  needs no R.
+- `table.find_correlation_between(["hours", "sleep"], ["marks", "days_absent"])`: two lists give the canonical
+  correlation of the two sets of columns (statsmodels `CanCorr` and its `corr_test()`, as R `cancor()`), one row per
+  "pair of combinations" with its "correlation" and "p-value". Before, the two lists were joined into one
+  correlation table; one list still gives the correlation table.
+- `table.explain(["marks", "hours"], using=["sleep", "class"])`: a list of columns is explained together (a
+  multivariate linear model, statsmodels `MultivariateLS`): one row for each column and term, with "column" first,
+  then one "(whole column)" row per term with Pillai's trace from `mv_test()`. It takes using= alone.
+- `table.explain("marks", using=["hours", "sleep"], split_gap_between="breakfast")`: the two-fold Oaxaca-Blinder
+  decomposition of the gap between two groups (statsmodels `OaxacaBlinder(...).two_fold()`, the pooled model), with
+  the rows "gap", "explained part" and "part not explained". It takes using= alone.
+- `table.compare_forecasts_for(..., test_method=["average", "last value"])`: with exactly two methods a last row gives
+  the Diebold-Mariano test of their errors on the held-back rows (R `forecast::dm.test()` with its defaults, the
+  package the word already runs; owner's judgement J3), with "statistic name", "statistic" and "p-value".
+- `sdata.help("powerdiscrepancy")` points to `compare_counts_to(..., test_method="cressie-read")`, the same statistic
+  (statsmodels `powerdiscrepancy`, SciPy `power_divergence`).
+- New word `table.find_likely_values_below_limit_of("arsenic", flagged_in="below_limit")`: likely values for the
+  readings reported only as below a detection limit (regression on order statistics, statsmodels `impute_ros` with
+  its defaults, the same values as R `NADA::ros()`). `flagged_in=` is the True/False column that is True for them.
+  It gives back statsmodels' own result, a one-column table in statsmodels' order; the values are not put back into
+  rows (owner decision 2026-12-03, replacing the proposal's fill_values_below_limit_in).
+- `table.explain("temperature", using=["month_number"], curve_for="month_number", repeats_every=12)`: a cyclic curve,
+  its end joined to its start (R mgcv `s(x, bs = "cc")`, J2), with its ends one cycle apart starting half the smallest
+  gap between the values before the first value (`knots = list(x = c(0.5, 12.5))` for months 1 to 12, as mgcv
+  documents; owner decision 2026-12-03). The printout says the ends.
+- `table.compare_counts_to("days_absent", expected=fit)` with `fit = table.fit_distribution_to("days_absent",
+  "poisson")`: the counts against a distribution of counts, one cell per value that turns up (the first and last
+  holding the tails), with the degrees of freedom reduced by the fitted parameters (SciPy `chisquare(ddof=)`; the same
+  as R `fitdistrplus::gofstat(chisqbreaks =)`; owner decision 2026-12-03).
+
+### Added: statsmodels batch 2, approved by Manish on 2026-12-03
+
+Regression checks, robust errors and non-nested models (design_evidence_private/statsmodels_names_2026-12-02.md,
+batch 2). Each result comes from statsmodels. Tests: tests/test_statsmodels_batch2.py.
+
+- `table.explain("sales", using=["customers"], robust_errors="in time order", rows_back=4)`: Newey-West standard
+  errors that allow rows near each other in table order to be alike (statsmodels `cov_type="HAC"`, as R
+  `sandwich::NeweyWest(m, lag = 4, prewhite = FALSE, adjust = FALSE)`). Without rows_back= the lag is Newey and
+  West's rule floor(4 (n / 100) ^ (2 / 9)), and the printout says so. "newey-west" and "hac" are accepted.
+  Least squares only for now (outcome="numbers", no weights=).
+- `robust_errors=["firm", "year"]`: two-way cluster-robust errors (statsmodels `cov_type="cluster"` with both
+  columns, as R `sandwich::vcovCL(m, cluster = ~firm + year)`); `robust_errors=["firm", "in time order"]`:
+  Newey-West errors within each firm (statsmodels `cov_type="hac-panel"`), for a table with the rows of each firm
+  together.
+- `robust_errors=` now works with `weights=` (it was refused): every kind is the sandwich of the weighted model,
+  statsmodels `WLS(weights=).fit(cov_type=)` for least squares (as R `sandwich::vcovHC(lm(..., weights = w))`,
+  `vcovCL` and `NeweyWest`) and R sandwich of `glm(weights = w)` for the other outcomes. "in time order" with rows
+  of weight 0 is refused, since those rows would drop out of the time order.
+- `table.compare_models("marks", using=["hours"], against=["sleep"], test_method="j")`: tests two models when
+  neither holds every column of the other, both ways (does the against= model add to the using= model, and the
+  other way round): "j" (statsmodels `compare_j`), "cox" (`compare_cox`) or "combined model" (`compare_encompassing`),
+  as R `lmtest::jtest()`, `coxtest()` and `encomptest()`. "j test" and "encompassing" are accepted. Without
+  test_method=, two such models print a note naming these tests.
+- `table.check_model_of("marks", using=["hours", "sleep"], show="numbers")` has more rows for a least-squares
+  model: the Durbin-Watson statistic, the Goldfeld-Quandt test, White's specification test and four tests of a
+  straight line (RESET, Harvey-Collier, Rainbow, Lagrange multiplier), on the rows in table order
+  (statsmodels.stats.diagnostic, as R lmtest). New options `sorted_by=` and `rows_back=`: with sorted_by="week"
+  the rows are taken in that order and the tests of time order are added (Breusch-Godfrey, a Lagrange multiplier
+  test of the residuals' own lags, ARCH, the OLS-CUSUM and Hansen's tests), with a recursive CUSUM picture.
+  The picture printout names only the tests that flag a problem (p below 0.05); show="numbers" gives every one,
+  with a line on what each asks. **Check your code:** show="numbers" now gives more rows than before (12 instead
+  of 5 for `check_model_of("marks", using=["hours", "sleep"])` on the school table); the earlier rows are
+  unchanged and come first.
+
+### Added: statsmodels batch 3, approved by Manish on 2026-12-03
+
+Time-series models (design_evidence_private/statsmodels_names_2026-12-02.md, batch 3). Each result comes from the
+package named: R forecast for the one-column forecast jobs (owner's judgement J6), statsmodels for the rest. Tests:
+tests/test_statsmodels_batch3.py.
+
+- `table.check_steady_over_time("signal", sorted_by="time", test_method="one break")`: the Zivot-Andrews test, an ADF
+  test that allows one jump (statsmodels `zivot_andrews`, regression "c", or "ct" with `around="straight line"`; the
+  printout says where the jump is; "zivot-andrews" accepted). `test_method="range"`: the range unit-root test
+  (statsmodels `range_unit_root_test`; `around="level"` only; "range unit root" accepted); `test_method="leybourne"`:
+  the Leybourne-McCabe test, a KPSS-type test that starts from "steady" (statsmodels `leybourne`). Each gives one row
+  in the columns of the ADF and KPSS rows, with no R. A p-value at the end of its table reads "below" or "above".
+- `table.add_rolling_column("beta", from_column="stock", with_column="market", window=60, show="slope")`: the slope
+  of the straight line in each window of rows (statsmodels `RollingOLS` with a constant; a window with an empty cell
+  gives an empty cell); `weight_of_each_row="volume"` weighs each row (statsmodels `RollingWLS`).
+  `table.add_running_column(..., show="slope")` gives the slope of the rows so far (statsmodels `RecursiveLS`; the
+  first rows, its diffuse start, stay empty).
+- `table.forecast("visitors", sorted_by="month", repeats_every="year", trend="automatic", season="automatic")`: R
+  `forecast::ets` chooses the form of exponential smoothing by AICc (added or multiplied errors, trend and season);
+  the printout names the form, such as ETS(A,A,A), and it is the "method" of each row. One "automatic" keeps the
+  other part as given (`trend=True, season="automatic"` is ets model "ZAZ").
+- `table.forecast(..., test_method="season removed first")`: STL takes the season out (s.window = 7, as
+  add_trend_and_season), ets forecasts the rest and the season is put back (R `forecast::stlf()`); it needs
+  `repeats_every=` and is one of the methods of `compare_forecasts_for` too. "stlf" accepted.
+- `table.forecast("signal", sorted_by="time", test_method="arima", order=(1, 0, 0), using=["vibration"])`: outside
+  columns help the ARIMA forecast (R `forecast::Arima(xreg =)`, or `auto.arima(xreg =)` with `order="automatic"`;
+  the model of statsmodels `SARIMAX(exog=)`). The steps forecast are the last rows, whose column is empty and whose
+  using= columns are filled; with `check_on_last=12` the last 12 filled rows are checked. The SARIMAX pointer now
+  names it.
+- `table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2)`: a list of columns is forecast together,
+  each from the past of all of them (statsmodels `VAR`; `rows_back="automatic"` is `fit(ic="aic")`); `order=(1, 0, 1)`
+  fits statsmodels `VARMAX`; `wander_together=True` fits statsmodels `VECM` with the number of links from
+  `select_coint_rank` (Johansen's trace test), and refuses columns that do not wander together;
+  `show="what helps predict"` gives the Granger F test of each ordered pair (statsmodels `grangercausalitytests`).
+  One row per column and step, with "column" first; `show="model"` gives the estimates. `sdata.help("SVAR")` hands over
+  to statsmodels (structural restrictions are an expert's choice, J8).
+- `table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2)`: a column explained from its own last
+  rows and the using= columns now and in their last rows, the rows in time order (an autoregressive distributed lag
+  model, statsmodels `ARDL` with a constant); `rows_back="automatic"` is statsmodels `ardl_select_order(ic="aic")`.
+  `show="long run"` gives the error-correction form (statsmodels `UECM`): the long-run relation (`ci_params`) and the
+  bounds test of a long-run link (`bounds_test(case=3)`), its p-value if every column is steady and if every column
+  wanders. Before, `rows_back=` went only with `robust_errors="in time order"`.
+
+### Added: statsmodels batch 4, approved by Manish on 2026-12-03
+
+GLM families, links and count models (design_evidence_private/statsmodels_names_2026-12-02.md, batch 4). Each
+result comes from statsmodels, checked against R where R has the same model. Tests: tests/test_statsmodels_batch4.py.
+
+- `table.explain("re78", using=["treat"], outcome="positive numbers or zero")`: Tweedie regression for amounts that
+  are often exactly 0, otherwise positive (catch, biomass, claims): statsmodels GLM with family `Tweedie(var_power=1.5)`
+  and a log link, as R `glm(family = statmod::tweedie(var.power = 1.5, link.power = 0))`. The new option
+  `spread_power=` sets the power (above 1 and below 2; the printout names it); `link=1/3` gives a power link
+  (statsmodels `links.Power`). No AIC is printed: R glm gives NA for a Tweedie model.
+- `outcome="positive numbers with a long tail"`: inverse Gaussian regression (statsmodels `InverseGaussian`), a longer
+  tail than Gamma's `"positive numbers"`, with a log link as that sibling has; `link="inverse squared"` (the default
+  of statsmodels and R for this family), `"inverse"` or `"identity"`. AIC and BIC as R `logLik()` of the glm.
+- `link=` takes `"cauchit"`, `"log-log"` and `"log of one minus"` with `outcome="yes or no"` (statsmodels
+  `links.Cauchy`, `LogLog`, `LogC`; R `binomial("cauchit")`, and `cloglog` or `log` on the chance of no), and
+  `"negative binomial"` with `outcome="counts that vary a lot"` (statsmodels `links.NegativeBinomial`, with the alpha
+  that the usual log-link fit finds, as R VGAM `negbinomial.size(lmu = "nbcanlink")`). A fit that leaves the range of
+  its link stops with a message instead of an answer. These links do not go with grouped_by=, robust_errors= or
+  interval_by="profile" yet.
+- `outcome="counts with any spread"`: generalised Poisson regression for counts that vary less, or more, than Poisson
+  allows (statsmodels `GeneralizedPoisson(p=1)`; the same estimates as R VGAM `genpoisson1`).
+- `outcome="counts that vary a lot", spread_power=1`: NB1 (statsmodels `NegativeBinomialP(p=1)`); any other power is
+  statsmodels' p, and `spread_power=2` is the usual negative binomial (R `MASS::glm.nb()`).
+- `outcome="counts above zero"` and `"counts above zero that vary a lot"`: zero-truncated Poisson and negative
+  binomial regression for counts that cannot be 0 (statsmodels `TruncatedLFPoisson`, `TruncatedLFNegativeBinomialP`;
+  R VGAM `pospoisson`, `posnegbinomial`).
+- `outcome="counts with many zeros and any spread"`: zero-inflated generalised Poisson regression (statsmodels
+  `ZeroInflatedGeneralizedPoisson(p=1)`, the generalised Poisson above with an extra-zeros part), with
+  `zero_part_using=`.
+- `matched_by=` also works with `outcome="counts"` (conditional Poisson, statsmodels `ConditionalPoisson`; the same
+  effects as R `glm(family = poisson)` with one level per set) and `outcome="groups"` (conditional multinomial logit,
+  statsmodels `ConditionalMNLogit`, for sets of up to 8 rows: it goes through every ordering of a set's rows).
+- `sdata.help()` for Tweedie, InverseGaussian, GeneralizedPoisson, NegativeBinomialP, the truncated and zero-inflated
+  generalised models, ConditionalPoisson and Power names the word; the hand-overs for the Cauchy, LogLog, LogC,
+  InverseSquared and nbinom links and ConditionalMNLogit name the word that fits them now.
+
+### Added: statsmodels batch 5, approved by Manish on 2026-12-03
+
+Robust, multivariate and kernel methods (design_evidence_private/statsmodels_names_2026-12-02.md, batch 5). Each
+result comes from statsmodels, checked against R where R has the same method. Tests: tests/test_statsmodels_batch5.py.
+
+- `table.find_correlation_between("x1", "x2", "x3", show="covariance", giving_outliers_less_weight=True)`: a robust
+  covariance table that a few outliers pull less, the minimum covariance determinant (statsmodels `CovDetMCD`, its own
+  defaults, reweighted). It has the shape of R `robustbase::covMcd(nsamp = "deterministic")`; its size differs by one
+  factor (statsmodels corrects for the rows left out with the chi-square share, R with the share kept). For experts,
+  the field terms `"MCD"` (the same as True), `"S"` (`CovDetS`), `"MM"` (`CovDetMM`) and `"M"` (`CovM`, which stops
+  with a message when it does not settle from its own start).
+- `table.explain("marks", using=["hours"], giving_outliers_less_weight="MM")`: the MM-estimator, robust regression that
+  also resists unusual values in the using= columns (statsmodels `RLMDetSMM`, as R `robustbase::lmrob()`, which starts
+  from random subsets: the effects agree to about 3 digits); `"S"` the S-estimator (`RLMDetS`, with the subset size
+  that `RLMDetSMM` uses); `"M"` is the same as True (Huber, as before).
+- `table.find_summary_of("marks", show=["huber scale"])`: Huber's proposal 2 scale (statsmodels
+  `robust.scale.huber()`, as R `MASS::hubers()$s`); it works in `find_interval_of(summary=)` too.
+- `table.fit_distribution_to(["east", "north"], "kernel density")`: the kernel density of the columns together
+  (statsmodels `KDEMultivariate`, normal-reference bandwidths, its default); `given="hours"` gives the density for each
+  value of hours (statsmodels `KDEMultivariateConditional`, with the same bandwidth rule). These answer
+  `find_density_at({"east": 4, "north": 7})` and `find_chance_that_value(is_at_most={...})`; the words that need one
+  column (percentiles, the average ...) say so. `smoothness=` sets the bandwidths, also for one column (SciPy
+  `gaussian_kde` with that bandwidth, as R `density(x, bw =)`).
+- `window_shape="gamma"` with `smoothness=` on a one-column kernel density: Chen's gamma kernel for values of 0 or
+  more, which puts no density below 0 (statsmodels `pdf_kernel_asym` and `cdf_kernel_asym`).
+- `table.add_smoothed_column("days_smoothed", from_column="days", test_method="kernel", sorted_by="age")`: kernel
+  regression, a weighted average of nearby values, nearer counting more (statsmodels `KernelReg`: local linear, the
+  bandwidth by least-squares cross-validation, its defaults), for any number column as x, with repeats allowed.
+- `table.compare_spreads_of(["x1", "x2", "x3"], against="no links")` (no groups): a test of the covariance matrix of
+  the columns, statsmodels `test_cov_diagonal` (as R `psych::cortest.bartlett()`); `against="same spread and no links"`
+  (`test_cov_spherical`, the statistic of R `mauchly.test()`, whose p-value adds Box's second-order term),
+  `against=[["x1", "x2"], ["x3"]]` (no links between those blocks, `test_cov_blockdiagonal`) and `against=` a grid
+  (that covariance matrix, `test_cov`).
+- `table.compare_average_to(["marks", "hours"], [60, 5])` adds the interval of each average to Hotelling's test
+  ("average of marks 95 % CI low" and "high", statsmodels `confint_mvmean`, as R `t.test()`), and takes `interval=`.
+- `sdata.help()` for CovDetMCD, CovDetS, CovDetMM, CovM, RLMDetS, RLMDetSMM, lmrob, hubers, KDEMultivariate,
+  KDEMultivariateConditional, KernelReg, the test_cov tests and confint_mvmean names the word; the hand-overs for
+  HuberScale, hubers_scale, pdf_kernel_asym, cdf_kernel_asym and confint_mvmean_fromstats name the word that does the
+  job from a table.
+- Not added: `censored_by=` with `test_method="kernel"` (statsmodels `KernelCensoredReg`), because statsmodels 0.15's
+  KernelCensoredReg stops with an error when there is one x column, the only case of add_smoothed_column.
+
+### Added: statsmodels batch 6, approved by Manish on 2026-12-03
+
+Equivalence, power and rates (design_evidence_private/statsmodels_names_2026-12-02.md, batch 6). Each result comes
+from statsmodels, checked against R where R has the same method. Tests: tests/test_statsmodels_batch6.py.
+
+- `table.compare_percent_to("passed", value="yes", percent=50, same_within=10)`: is the percent the same as 50 %
+  within 10 percentage points (or `same_within=[-5, 10]`)? Two one-sided exact binomial tests (statsmodels
+  `binom_tost`, as two R `binom.test()`), judged by the 90 % exact interval; the answer is one of three, as on the
+  other `same_within=` words. `p_value_by="formula"` gives the z-tests (statsmodels `proportions_ztost`, each with the
+  variance at its margin, as R `prop.test(correct = FALSE)`) with the Wilson interval.
+- `table.compare_percent_to(..., p_value_by="formula")` without `same_within=`: the z-test of one percent (statsmodels
+  `proportions_ztest` with the variance at the percent tested, as R `prop.test(correct = FALSE)`); the exact binomial
+  test stays the default.
+- `sdata.find_how_many_needed(for_test="compare_percent_to", percents=[50], same_within=10)`: the number needed for
+  that equivalence test (statsmodels `power_binom_tost`; `test_method="z"` `power_ztost_prop`).
+- `sdata.find_how_many_needed(for_test="compare_rates", rates=[0.3, 0.2], time=1)`: two rates, the test of their
+  ratio (statsmodels `power_poisson_ratio_2indep`); `same_within=1.25` their equivalence
+  (`power_equivalence_poisson_2indep`); `outcome="counts that vary a lot", extra_spread=0.5` negative binomial counts
+  (`power_negbin_ratio_2indep`, `power_equivalence_neginb_2indep`); `rates=[0.3], difference=0.1` the test of the
+  difference of the rates (`power_poisson_diff_2indep`).
+- statsmodels gives these four powers at a number, not the number needed: simplydata asks the power at each whole
+  number and gives the first that reaches `power=` (up to 1,000,000 a group). `find_chance_of_finding()` takes the
+  same options.
+- `table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5)` with 3 or more groups: Wellek's
+  equivalence test of the averages (statsmodels `equivalence_oneway(margin_type="wellek")`, on Welch's ANOVA, or the
+  usual one with `test_method="anova"`). The margin is Wellek's psi, in standard deviations; above 1 stops and says
+  so. The effect size is Wellek's psi squared. With 2 groups `same_within=` keeps its meaning (the data's units).
+- `table.compare_spreads_of("marks", for_each_group_in="class", same_within=0.5)`: Wellek's equivalence test of the
+  spreads (statsmodels `equivalence_scale_oneway` with its defaults, the margin through `wellek_to_f2`).
+- `sdata.find_how_many_needed(for_test="compare_averages", groups=3, same_within=0.5)`: power of Wellek's test
+  (statsmodels `power_equivalence_oneway`); `effect_size=` is the Cohen's f you expect.
+- `sdata.find_how_many_needed(for_test="compare_counts", percents=[30, 15], test_method="cohen's h")` and
+  `test_method="z"` (averages with a known spread): statsmodels `NormalIndPower`, as R `pwr.2p.test()` and
+  `pwr.norm.test()`.
+- `sdata.help()` for proportions_ztest and NormalIndPower now names these words (they pointed elsewhere); binom_tost,
+  proportions_ztost, equivalence_oneway, equivalence_scale_oneway and the power functions name their word; the hand-over
+  call of simulate_power_equivalence_oneway gives the four groups statsmodels draws.
+- Not added: the simulated power of Wellek's test (statsmodels `simulate_power_equivalence_oneway` draws exactly four
+  groups and is marked experimental); it stays a hand-over, and the formula gives the power for any number of groups.
+
+### Added: statsmodels batch 7, approved by Manish on 2026-12-03
+
+GEE working correlations and ordinal GEE (design_evidence_private/statsmodels_names_2026-12-02.md, batch 7). Each
+result comes from statsmodels, checked against R where an R package simplydata uses has the same method. Tests:
+tests/test_statsmodels_batch7.py.
+
+- `table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population",
+  within_groups="each pair its own")`: each pair of positions in a group gets its own correlation (statsmodels GEE
+  with `Unstructured()`, `time=` the position of each row in its group, the rows in table order); "unstructured"
+  works too. R geepack's `corstr = "unstructured"` scales every pair by one common variance, statsmodels by the
+  variance of each position, so their numbers differ a little; the printout says so.
+- `within_groups="by gap in time"` with `rows_back=2`: one correlation for each gap between the rows of a group, up
+  to 2 rows apart, 0 beyond (statsmodels `Stationary(max_lag=2, grid=True)`); `rows_back=` is 1 unless given
+  (statsmodels' own default), and the printout says it. "stationary" works too.
+- `grouped_by=["school", "class"]` with `effects="for the whole population"`: GEE with classes inside schools
+  (statsmodels `Nested()`); the printout gives its variance between schools, between classes inside them and within.
+- `outcome="ordered groups"` with `grouped_by=` and `effects="for the whole population"`: ordinal GEE (statsmodels
+  `OrdinalGEE`), the same rows as the ordered groups without groups (odds ratios, then the cut-points on R polr's
+  scale). `within_groups="alike"` (the default) is one global odds ratio for every pair of rows in a group
+  (`GlobalOddsRatio("ordinal")`), `"independent"` is `OrdinalIndependence` (the estimates of R `MASS::polr()`).
+- `sdata.help()` for Unstructured, Stationary, Nested, OrdinalGEE, ordinal_gee, GlobalOddsRatio and
+  OrdinalIndependence names the word; max_lag points to `rows_back=`; Equivalence (classes of pairs you define) stays
+  a hand-over.
+- Not added: `outcome="groups"` with GEE. statsmodels 0.15 `NominalGEE` solves with a derivative that leaves out the
+  links between the groups (`mean_deriv`), so its estimates are not the multinomial ones and its robust standard
+  errors are too small (less than half the right size on geepack's koch data). explain() stops and says so; the
+  hand-over names it.
+
+### Added and fixed: follow-ups to the statsmodels words (owner's standing approval of 2026-12-03)
+
+No new words or option names: each option is one a sibling already has, with the same values. Each result comes from
+the package named. Tests: tests/test_statsmodels_followups.py.
+
+- `table.explain(..., outcome="ordered groups", interval=90)` sets the level of the Wald intervals of the odds
+  ratios, without groups (statsmodels OrderedModel `conf_int(alpha=)`, as R `confint.default(polr, level = 0.9)`)
+  and with GEE (statsmodels OrdinalGEE, `GEEResults.conf_int(alpha=)`). The cut-points stay log-odds on polr's scale.
+  Before, `interval=` was refused there.
+- `table.compare_percent_to("passed", value="yes", percent=50, interval=90)` sets the level of the interval it
+  shows, the one `interval_by=` chooses (exact Clopper-Pearson by default, Wilson or Agresti-Coull: SciPy
+  `proportion_ci(confidence_level=)` and statsmodels `proportion_confint(alpha=)`, as R
+  `binom.test(conf.level = 0.9)` and `prop.test(correct = FALSE, conf.level = 0.9)`), with the columns "percent 90 %
+  CI low" and "... high", as `find_percent_of_rows_where(interval=)`. With `same_within=` it says that the interval is
+  the one that goes with the tests.
+- `effects=` on `add_predicted_column`, `check_model_of` and `compare_models`, with explain's values. With
+  `grouped_by=` and `effects="for the whole population"` the model is explain's GEE (`within_groups="alike"`):
+  `add_predicted_column` adds statsmodels GEE's fitted values, the average for the whole population (with
+  `show="residuals"` what is left over); `check_model_of` draws what R geepack `plot.geeglm()` draws, the Pearson
+  residuals against the fitted values with a LOWESS line (statsmodels GEE `resid_pearson`); `compare_models` tests
+  the extra columns with the generalised score test of statsmodels `GEE.compare_score_test()` and prints no AIC or
+  BIC (GEE has no likelihood). Two models where neither holds the other, a list of models or
+  `check_on_left_out_rows=` stop with the reason and a call to copy.
+- The refusal of `weights=` with `grouped_by=` names the parent of the route: statsmodels GEE with
+  `effects="for the whole population"`, R lme4 for yes/no, counts, own slopes, Satterthwaite tests and crossed
+  groups, and statsmodels MixedLM for the plain mixed model of numbers (before, it named lme4 for all three); it ends
+  with a call to copy.
+- `grouped_by=` with three columns and `outcome="ordered groups"` without `in_order=` end with the whole call to
+  copy, written with your columns (the groups in sorted order, to put in the right order).
+- `outcome="groups"` with GEE stays refused (statsmodels NominalGEE's standard errors are wrong); its message now
+  also gives the multinomial model without `grouped_by=` as a call to copy, and says that `robust_errors=` does not go
+  with `outcome="groups"`, so its standard errors take every row as independent.
+
+### Added and checked: finishing the statsmodels work (2026-12-03)
+
+From the re-audit of 2026-12-03 (coverage_statsmodels_judged.csv). Tests: tests/test_statsmodels_finish.py and the
+dev checks of each underneath entry (tests/test_underneath.py runs them all).
+
+- The same underneath: 74 new entries in `src/simplydata/_underneath/statsmodels_batches.py`, one for each new word,
+  option and option value of statsmodels batches 1 to 7 and the follow-ups, keyed as their cases in
+  `validation/cases_statsmodels_1.py` to `_7.py`; each runs the word on a practice table next to the statsmodels (or
+  R) call it makes. `sdata.cite`, the manual's grey boxes and the reliability report now see them: 1435 entries, 718
+  of the 749 words. `table.find_likely_values_below_limit_of` has its entry and its docs/make_manual.py line.
+- Reliability study: 3 cases on real data, `find_likely_values_below_limit_of` on the US EPA manganese samples (read
+  from R EnvStats, against statsmodels `impute_ros`), and `effects="for the whole population"` on
+  `add_predicted_column` and `compare_models` on geepack's ohio (statsmodels GEE `fittedvalues` and
+  `compare_score_test()`); 1635 cases, 109 datasets.
+- `sdata.help` leads with the word: Cauchy, LogC, LogLog, InverseSquared (and their lowercase names), nbinom,
+  ConditionalMNLogit, corr_normal_scores, corr_quadrant, lagmat, lagmat2ds, pdf_kernel_asym and cdf_kernel_asym name
+  the word first, then the statsmodels call. 67 names with no pointer now lead to the word that does the job, among
+  them conditional_poisson, cov_hc0 to cov_hc3 (`robust_errors="HC0"` ...), cov_white_simple (HC1, its default),
+  cov_cluster, probit, cloglog, Gamma, mnlogit, anova_oneway (Welch's ANOVA), test_scale_oneway (equal to
+  `method="equal", trim_frac_mean=0`), etest_poisson_2indep (equal to `method="wald"`), pacf_yw (equal to
+  `method="mle"`) and the power functions; each says where statsmodels' own default differs.
+- The z-test of `compare_average_to(test_method="z", standard_deviation=)` was checked: its statistic, p-value and
+  interval come from the normal curve (R BSDA::z.test()), equal to scipy.stats.norm and to statsmodels ztest on data
+  scaled to the known spread, two-sided, one-sided and with interval=90. No change.
+- CI installs the R packages fitdistrplus, statmod and VGAM (tests/conftest.py and tests.yml), so the R checks of
+  batches 1 and 4 run there too; they are listed among the R packages used only to check (23 now). NADA is archived on
+  CRAN and stays out.
+
+### Fixed: the owner's four checks on the statsmodels words of batches 6 and 7 (2026-12-03)
+
+Chain sweep, reflex check, statsmodels walk-through and real-program replay of the new words. Tests:
+tests/test_statsmodels_checks.py.
+
+- GEE with `within_groups="each pair its own"` or `"by gap in time"`, GEE with groups inside groups and ordinal GEE
+  stop with the reason and a call to copy when statsmodels cannot estimate the working correlation (for example a
+  table sorted so that the rows of each group lose their order); before, statsmodels gave NaN without a word, or a
+  raw LinAlgError or ValueError.
+- Ordinal GEE says that statsmodels' global odds ratio follows the row order (it counts each pair of rows one way
+  round), so another order gives a slightly different odds ratio.
+- `within_groups="nested"`, `"m-dependent"` and `"global odds ratio"` say what they are in simplydata (a list in
+  `grouped_by=`, `"by gap in time"` with `rows_back=`, `"alike"` with ordered groups), with a call to copy;
+  `within_groups=` without `effects="for the whole population"`, `extra_spread=` without its outcome and a misspelt
+  `test_method="cohen's h"` now end with a call to copy; the refusal of `compare_spreads_of([...], same_within=)`
+  writes one column in its call (it wrote the list as text).
+- R and statsmodels names lead to the word: ordgee, ordLORgee, nomLORgee, Exchangeable, Autoregressive, Independence,
+  power.prop.test, tost and TOSTone; so do the options dep_data= (explain), margin=, low=, upp= and prop_var=
+  (compare_percent_to), and the words a programmer guesses (explain_with_gee, fit_gee, explain_ordered,
+  check_percent_is_within, find_power_of).
+
+### Fixed: ordered groups on the fast engine (2026-12-03)
+
+- `table.explain(..., outcome="ordered groups")` on the fast engine (Polars) stopped: the cut-point rows have no
+  statistic name, which became a NaN in a text column. It is now an empty cell, as on the pandas engine.
+
+### Fixed: the owner's four checks on the statsmodels words of batches 1-5 (2026-12-03)
+
+Chain sweep, reflex check, statsmodels walk-through and real-program replay of the new words. Tests:
+tests/test_statsmodels_checks.py.
+
+- `sdata.help("KernelCensoredReg")` wrote a call with one x column, which statsmodels 0.15 stops on; the call now
+  gives it two ("age" and "died") and runs, and the pointer says that one x column without censoring is
+  `add_smoothed_column(..., test_method="kernel")`.
+- `table.add_previous_value_column("next", from_column="visitors", rows_ahead=[1, 2])`: a list of rows ahead gives
+  one column for each number, "next_1" and "next_2", as its opposite `rows_back=[1, 2]` does (pandas and Polars
+  shift(-k)); before, a list was refused.
+- R names lead to the word: `ad.test`, `glm.nb`, `ca.jo` and `mauchly.test`; so do the words a programmer guesses
+  for the new jobs (`fit_kernel_density_to`, `add_lagged_column`, `add_lag_columns`, `check_cointegration_of`,
+  `find_huber_scale_of`, `find_robust_covariance_of`, `find_canonical_correlation_between`).
+- The "leave out ..." refusals of the new routes (kernel smoothing, explain with sorted_by= and rows_back=, a list
+  to explain, split_gap_between=, the outcomes of batch 4, compare_average_to with a list, two lists of columns,
+  forecast with a list, add_rolling_column(show="slope")) end with a call to copy, written with your own columns.
+- `add_smoothed_column(..., test_method="kernel", smoothness=5)`: smoothness= is the bandwidth, statsmodels
+  `KernelReg(bw=[5])`, in the units of sorted_by=, as on the kernel density; the printout says it. Before, it was
+  refused.
+- `explain(..., interval=90)` and `robust_errors=` on the outcomes of batch 4 ("positive numbers or zero", "positive
+  numbers with a long tail", "counts with any spread", `spread_power=` on "counts that vary a lot", "counts above
+  zero", "counts above zero that vary a lot", "counts with many zeros and any spread"): the intervals at that level
+  (statsmodels `conf_int(alpha=)`), `robust_errors=True` statsmodels' sandwich for these models (`cov_type="HC0"`; asked
+  for HC1 to HC3 it gives the same numbers, so those stop and say so) and `robust_errors="school"` cluster-robust
+  errors (`cov_type="cluster"`). Newey-West and two-way errors stay least squares only, and say so.
+- `explain(["marks", "hours"], using=["sleep"], interval=90)`: the intervals of statsmodels MultivariateLS at that
+  level; robust_errors= stops and says that MultivariateLS has no sandwich errors.
+- `find_correlation_between(..., show="covariance", giving_outliers_less_weight="M")` says that statsmodels CovM works
+  with its own default method="S", so on some data "M" and "S" give the same covariances.
+- `explain(..., outcome="numbers with a log link")` (and other spellings asking for a log link on numbers) points to
+  `outcome="positive numbers"`, the Gamma GLM with a log link, with a call to copy, and to statsmodels' Gaussian GLM
+  with a log link for the exact model; before, the did-you-mean offered the inverse Gaussian.
+- `find_correlation_between("hours", "sleep", test_method="normal scores" | "signs around median",
+  for_each_group_in="class")`: statsmodels corr_normal_scores or corr_quadrant on each group's rows, one row per group
+  ("class", "column 1", "column 2", "method", "r", "rows").
+- `check_steady_over_time(["price_a", "price_b"], sorted_by="day", for_each_group_in="region")`: the Engle-Granger
+  test (statsmodels coint) for each group, one row per group with the group column first, as the one-column form.
+
+- `explain(..., outcome="yes or no", link="cauchit", robust_errors=True)` (and "log-log", "log of one minus", and
+  "negative binomial" on counts that vary a lot): statsmodels GLM's own sandwich, `cov_type="HC0"`, and
+  `robust_errors="school"` `cov_type="cluster"`; `interval=90` gives the intervals at that level (`conf_int(alpha=)`).
+  statsmodels builds the sandwich on the observed Hessian, R `sandwich::vcovHC` on the expected information, so for
+  these links the two differ a little (the meat is the same). Before, robust_errors= was refused with these links.
+  `interval_by="profile"` stays refused and says why: statsmodels GLM has Wald intervals only.
+- `explain(..., split_gap_between="breakfast", interval=90)` stays refused, and now says why: statsmodels
+  `OaxacaBlinder.two_fold(std=True)` gives bootstrap standard errors only, not an interval at a level.
+
+### Changed: reflex sweep names, approved by Manish on 2026-12-02 (check your code)
+
+Names a Python programmer guesses from a sibling or an opposite word. Old spellings keep working for one release and
+print a one-line note with the new name. Tests: tests/test_reflex_names.py.
+
+- Every model result calls the plain number for each term **"estimate"**, as fit_curve, combine_studies and
+  draw_forest_plot already did: `explain` (also its Bayesian, lasso and check_model_of rows) gave "effect", and
+  "effect (logit scale)" is now "estimate (logit scale)". "odds ratio", "rate ratio", "risk ratio" and "ratio of
+  averages" stay, because they say what the number is; the printed sentences still say "effect". Asking for the old
+  column ("effect") says its new name. `chart.draw_forest_plot()` now reads the "95 % CI low" and "95 % CI high"
+  columns next to the estimate, so `sdata.chart(table.explain(...)).draw_forest_plot(y="term")` works.
+- `table.fit_line()` gives one row per term, "(intercept)" and the x column, with fit_curve's columns ("term",
+  "estimate", "standard error", "statistic name", "statistic", "degrees of freedom", "p-value", "95 % CI low",
+  "95 % CI high", "R squared", "rows"), as `fit_curve(of_degree=1)` (statsmodels, so the intercept now has its t and
+  p-value too); before it gave one wide row ("slope", "slope 95 % CI low", "intercept" ...). The other lines
+  (test_method="theil-sen", "siegel", "standardised major axis", "major axis", "deming", "passing-bablok") give the
+  same shape, with what their parent gives; with `for_each_group_in=` there are two rows per group. `with_bends=`
+  gives one row per term too ("(intercept)", "bend 1", "slope 1", "slope 2" ..., with "Davies p-value" on each row),
+  and `changes_at=` the rows "(intercept)", "slope before", "level change", "slope change" and "slope after" (owner
+  decision 2026-12-02). The printed sentences are unchanged.
+- `table.compare_averages_of([...], for_each_group_in=)` (a MANOVA) gives the one-column test's columns: "test"
+  ("MANOVA"), "what it compares", "statistic name" (Pillai's trace, Wilks' lambda, Hotelling-Lawley trace, Roy's
+  greatest root, the four rows of statsmodels), "statistic", **"approximate F"** (the F that the p-value comes from;
+  it was "F"), "degrees of freedom 1", "degrees of freedom 2", "p-value", "effect size name" and "effect size"
+  (partial eta-squared from Pillai's trace, R effectsize::eta_squared() on stats::manova(); empty with a note
+  without R). The "term" column, which only repeated the statistic name, is gone.
+- `chart.animate(over=, build_up=True)` is the new name of `keep=True` (each picture keeps the values before it), so
+  that keep= always means "which ones stay". keep= still works.
+- **how_many=** on every "how many rows" word: `keep_first_rows`, `keep_last_rows`, `keep_random_rows`,
+  `keep_biggest_rows`, `keep_smallest_rows`, `show_first_rows` and `show_last_rows` (tables and grids), as
+  `keep_first_numbers(how_many=)`. n= and rows= still work; a number without a name works as before.
+- New on numbers: `numbers.find_most_common()`, `numbers.find_summary(show=)`, `numbers.count_different_values()`
+  and `numbers.find_interval(summary=, interval=)`, the table words without "_of"/"_in" (as find_average_of became
+  find_average), with the same parents. `numbers.find_mode` and `numbers.find_range` point to them.
+- The chart show_/hide_ words come in pairs: new `show_frame()` (also `show_frame("top", "right")`, matplotlib
+  spines set_visible(True)), `show_ticks_x()`, `show_ticks_y()`, `show_colour_bar()`, `hide_small_ticks_x()`,
+  `hide_small_ticks_y()` and `hide_counts_on_colour_bar()`, so a word can be taken back without `undo()`.
+- `chart.use_scale_x("even")` (and `use_scale_y`) is the ordinary, evenly spaced scale: it takes back
+  `use_log_scale_x()` or another scale. "linear" (matplotlib's and ggplot's name) works too, with a note.
+- `table.remove_biggest_rows(how_many, by=)` and `table.remove_smallest_rows(how_many, by=)` (with
+  `for_each_group_in=`), the opposites of `keep_biggest_rows` and `keep_smallest_rows`: the rows those words keep go,
+  the rest keep their order. `remove_random_rows` points to `keep_random_rows`.
+- `table.fit_formula()` gives one row per letter, the columns of fit_curve: "term" (the letter), "estimate",
+  "standard error", "statistic name" ("t"), "statistic", "degrees of freedom", "p-value", "95 % CI low",
+  "95 % CI high", then the fit's own columns on each row ("R squared", "residual standard error", "AIC", "rows",
+  "converged", "method", "formula", "note"). Before it gave one wide row ("a", "standard error of a", "t of a" ...).
+  `add_predicted_column(..., using=fit)` and `known=fit` read the new shape.
+- `chart.write_small_title_under_title("...")`: a smaller line between the title and the chart (a subtitle, as
+  ggplot2 labs(subtitle=)); `write_subtitle` points to it. `chart.hide_title()` takes the title away, also one a
+  draw_ word wrote by itself; `write_title_on_top()` brings one back.
+- New `numbers.find_correlation_with(other_numbers, test_method=, show=)`, the numbers version of
+  `table.find_correlation_between` (SciPy pearsonr, spearmanr, kendalltau), the numbers paired by position.
+- New `numbers.turn_into_z_scores()` (SciPy zscore(ddof=1), as R scale()) and `numbers.turn_into_ranks(biggest_first=,
+  when_tied=)` (pandas rank), the numbers versions of `add_z_score_column` and `add_rank_column`; `undo()` works.
+- `distribution.find_middle_range(interval=95)`: interval= is the level, as everywhere else; percent= still works.
+- The system words start with a verb: `find_step_response`, `find_impulse_response`, `find_frequency_response`,
+  `find_response_to`, `find_poles`, `find_zeros`, `check_if_stable`, `find_steady_gain`, `turn_into_steps`,
+  `feed_into` (was `then`), `add_feedback` (was `with_feedback`), `turn_into_table` and `draw_chart`. The old names
+  still work, with a note; `add` and `move_poles_to` stay.
+- `table.check_random_order(...)` is the runs test's name again: `check_if_` words answer True or False, and the
+  runs test gives a table, as `check_steady_over_time`. `check_if_random_order` still works, with a note.
+- `numbers.take_sin`, `take_cos` and `take_tan` take `full_turn=` (360 or "degrees", "radians", 24 for hours ...),
+  as `draw_polar` and `find_average_direction_of`; `degrees=True` still works. `grid.find_angles_to` takes
+  `full_turn="radians"` (`in_radians=True` still works). The defaults are unchanged (radians for the take_ words,
+  degrees for find_angles_to).
+- `chart.use_colour_scale(..., log_scale=True)` (also `log_scale="both signs"`), as the other chart words; `log=`
+  still works.
+- `numbers.take_fourier_transform(inverse=True)` points to `sdata.find_inverse_fourier_transform(table)` (the
+  transform gives a table), and `sdata.find_inverse_cosine_transform` points to
+  `numbers.take_cosine_transform(inverse=True)`.
+- `find_rate_of`, `find_agreement_between`, `find_limits_of_agreement` and `find_reliability_of`: the noun words start
+  with find_, as their siblings; `rate_of`, `agreement_between`, `limits_of_agreement` and `reliability_of` still work.
+- New `redo()` on tables, charts, numbers, grids, blocks, formulas and exact grids: it puts back what the last
+  `undo()` took back, as in every editor. A new step after `undo()` leaves nothing to redo, and redo() says so.
+- `curve.find_slope_curve` and `curve.find_area_curve` point to `turn_into_slope_curve()` and `turn_into_area_curve()`;
+  `formula.turn_into_slope_formula` and `turn_into_area_formula` point to `find_slope_formula()` and
+  `find_area_formula()`.
+- `numbers.turn_into_log_odds()` is the new name of `take_log_odds()`, so it pairs with `turn_into_chances()`;
+  `take_log_odds` still works.
+
+### Fixed: faults found by the re-measure (2026-12-02)
+- `sdata.table({"date": a_one_column_table, ...})` uses that table's column; the cells were `{'date': ...}`. A table with several columns stops and shows `get_column(...)`.
+- `use_scale_x("square root")` on an axis of words names its own word in the message, not the log scale.
+- `table.explain(..., using=["class"], table_of_tests="type 2")` with one column stopped with a raw `TypeError` when R was on: R effectsize names its column `Eta2` (not `Eta2_partial`) for one term; the value is now read from whichever column R gives.
+- A "column not found" stop suggests the column written with other capitals, spaces or underscores: "nmds 1" gives `Did you mean "NMDS1"?`.
+
+### Fixed: faults found by the exercise-book pilot (2026-12-02)
+- `table.find_total_of("sales", for_each_group_in="shop", every="month")` (and the other words with `every=`) on a table with a date column outside `for_each_group_in=` now names that column first, with code to copy: `for_each_group_in=["shop", "date"], every="month"`. The message led with `turn_into_dates("shop")`, as if "shop" held dates.
+- `rename_column`, `add_column`, `add_group_column(cut_at=...)`, `add_column_with_part_of_date`, `spread_into_columns` and `remove_extra_spaces_in` now say what they did in one short sentence, as their siblings do ("Renamed "marks" to "score".", "Added the column "half"; the table now has 7 columns.", "Replaced the column ..." when the name was taken). `with sdata.hide_answer_lines():` still hides them. `keep_columns` and `remove_columns` with plain names stay quiet (tests/test_table_positions.py asserts it).
+
+### Fixed: what a programmer expects from a sibling word (reflex sweep, letter b, 2026-12-02)
+
+Tests: tests/test_reflex_b.py.
+
+- **Names guessed from a sibling or an opposite point to the word**: `table.add_cumulative_column`,
+  `add_percent_column`, `add_percentile_column`, `remove_first_rows`, `remove_last_rows`, `join_columns`,
+  `chart.draw_scatter`, `set_limits_x`, `set_limits_y`, `numbers.remove_first_numbers`, `remove_last_numbers` and
+  `numbers.as_list` give "In simplydata this is ..." with code to copy.
+- **Defaults said out loud**: `sort_by` says the order and that empty cells go last; `add_rank_column` says that
+  place 1 is the biggest and how ties share; `fill_empty_cells_in(with_the="average")` (and `"median"`) says the
+  value used; `remove_duplicate_rows` says the first copy stayed; `keep_random_rows` and `keep_random_numbers`
+  say that the pick changes each run without `with_seed=`.
+- **`numbers.show_as_fraction()` gives back the numbers**, unchanged, as `show_first_numbers()` does, so a chain
+  goes on.
+- **`numbers.take_function(order=1)` with an option but no function name stops** with an example, instead of
+  printing the list of functions and leaving the option unused.
+- **`for_each_group_in=` where the siblings take it**: `show_first_rows` and `show_last_rows` show (and give back)
+  the rows `keep_first_rows` / `keep_last_rows` keep in each group (pandas `groupby().head()` / `tail()`);
+  `remove_rows_by_position` removes the positions counted inside each group, the opposite of
+  `keep_rows_by_position(for_each_group_in=)`; `add_group_column(into_equal_groups=` or `into_equal_steps=)` cuts
+  each group on its own (pandas `groupby().transform(pd.qcut)` / `pd.cut`).
+- **`grid.find_average(over=...)`** (and the other grid summaries) point to `in_each="column"` or `in_each="row"`.
+- **A list where one column was taken**: `keep_biggest_rows` and `keep_smallest_rows` take `by=["marks", "hours"]`,
+  the next column breaking ties (pandas `nlargest(n, columns=[...])` / `nsmallest`);
+  `show_rows_with_outliers` and `remove_rows_with_outliers` take a list of columns, a row counting when any of them
+  is an outlier, each column judged on its own limits.
+- **`chart.draw_sticks(transparency=0.5)`** makes the sticks and their dots see-through, as the other `draw_` words do.
+- **`sideways=True` on `draw_boxes`, `draw_violins` and `draw_histogram`** lays them down, as on `draw_bars`:
+  seaborn's own boxes, violins and histogram bars, drawn with `orient="h"` (histplot `y=`).
+- **`transparency=` on `draw_curve`, `draw_smooth_line`, `draw_event_lines`, `draw_forest_plot`, `draw_funnel_plot`,
+  `fit_line`, `fit_curve`, `fit_formula`, `fit_distribution` and `fit_dose_response`**, as on the other `draw_` words
+  (matplotlib alpha = 1 - transparency on the lines, curves and marks they draw).
+- **`with_confidence_band=True` on `fit_curve` and `fit_dose_response`**, as on `fit_line`: the 95 % band of
+  statsmodels `get_prediction()` (the same as R `predict(lm(y ~ poly(x, 2, raw = TRUE)), interval = "confidence")`)
+  and of R drc `predict(interval = "confidence")`. `fit_formula` and `fit_distribution` point to the table words with
+  intervals instead, because R `predict()` of `nls()` and `MASS::fitdistr()` give no band.
+- **`colour="red"` on `draw_qq_dots`, `draw_lag_dots`, `draw_peak_dots`, `draw_difference_dots` and `draw_forecast`**:
+  one colour, as on the other `draw_` words (their groups keep coming from `for_each_group_in=`, `rows_back=` or the
+  lines before them). `draw_hexagon_bins(colour=)` points to `chart.use_colour_scale(...)`: a hexagon's colour is its
+  count.
+- **`table.show_differences_from(other)` gives back the differing cells** as a table (row, column, this, other; every
+  cell, as pandas `compare()` gives them), and an empty table with those columns when no cell differs (owner
+  decision 2026-12-02). Tables that cannot be compared cell by cell still give back None.
+- **`chart.draw_count_bars(x="fruit", show="percent")` draws percents instead of counts**, with the same `show=`
+  option as `draw_histogram`: percent of the whole table (all bars together make 100 %, also with `colour=`), drawn by
+  seaborn `countplot(stat="percent")`; the y axis says percent (owner decision 2026-12-02). Counts stay the default.
+- **Charts with colours and `show="percent"` now show shares of the whole table**: `draw_histogram(colour=...,
+  show="percent")` (also `side_by_side=True` and `back_to_back=True`) gives percents of all the rows, so all the
+  groups' bars together make 100 %, as seaborn `histplot(stat="percent")` with its default `common_norm=True` (owner
+  decision 2026-12-02). Before, each group made 100 % on its own. Without `colour=` nothing changes;
+  `show="density"` still works each group out on its own.
+
+### Fixed: reflex sweep, part a (2026-12-02)
+
+What a Python programmer guesses from one word now works on its sibling words too. Tests: tests/test_reflex_a.py.
+
+- `test_method=` values are read without regard to capitals in `find_correlation_between` and
+  `compare_averages_of` (`test_method="Pearson"`, `test_method="ANOVA"`), as in `compare_spreads_of`.
+- Pointers for the `find_` names guessed by analogy: `find_minimum_of` and `find_maximum_of` point to
+  `find_smallest_of` and `find_biggest_of`; `find_first_of` and `find_last_of` to
+  `find_summary_of(show=["first"])` and `keep_first_rows(1, for_each_group_in=)`; `find_skewness_of`,
+  `find_kurtosis_of`, `find_standard_error_of`, `find_quartiles_of`, `find_interquartile_range_of` and
+  `find_coefficient_of_variation_of` to `find_summary_of(show=[...])`.
+- `compare_averages_of("marks", for_each_group_in=["class", "subject"])` now points to the two-way ANOVA:
+  `table.explain("marks", using=["class", "subject"], table_of_tests="type 2")`.
+- `find_standard_deviation_of` and `numbers.find_standard_deviation` say they divide by n - 1 (NumPy `std()`
+  divides by n); `find_percentile_of` and `numbers.find_percentile` say they use the linear rule between two values.
+- `with_totals=True` now works with `across=` on `find_median_of`, `find_smallest_of`, `find_biggest_of`,
+  `find_standard_deviation_of` and `find_percentile_of`, as on `find_average_of` (pandas
+  `pivot_table(margins=True)`).
+- `find_total_of(weights=)` gives the weighted total, each value times its weight added up (statsmodels
+  `DescrStatsW.sum`, as R `sum(x * w)`), as `find_average_of(weights=)` gives the weighted average.
+- `table.fit_line(for_each_group_in=)` fits the least-squares line of each group, one row per group, as
+  `fit_curve(for_each_group_in=)` does (R `lm()` on each group).
+- `find_percent_of_rows_where(interval=90)` sets the level of the interval of each percent, as
+  `find_average_of(interval=)` does (95 by default); the result columns follow it ("percent 90 % CI low").
+- `count_different_values_in(across=)` gives a cross table, one column per value of `across=`, as the other
+  `find_` words do (pandas `pivot_table(aggfunc="nunique")`).
+- With no column, `find_median_of()`, `find_smallest_of()`, `find_biggest_of()`, `find_standard_deviation_of()`
+  and `find_percentile_of(90)` work on every number column, as `find_average_of()` and `find_total_of()` do (pandas
+  `df.median(numeric_only=True)` and so on); `for_each_group_in=` works too. Owner's decision 2026-12-02 (rank 4).
+- `find_summary_of(for_each_group_in=)` puts the group column(s) first, then `"column"`, then the measures
+  (`["class", "column", "average", ...]`), as every grouped result. Owner's decision 2026-12-02 (rank 7).
+- Adding `interval=` to `find_average_of`, `find_median_of`, `find_percentile_of` or `find_standard_deviation_of`
+  no longer renames the value column: `"marks"`, `"marks 95 % CI low"`, `"marks 95 % CI high"` (the level follows
+  `interval=`), with or without `for_each_group_in=`, so the next word in a chain finds `"marks"`. Owner's decision
+  2026-12-02 (rank 26).
+- `count_different_values_in("name", for_each_group_in="class")` gives the count of each group under the
+  column's own name (`["class", "name"]`, was `"different values"`), as `find_average_of` keeps `"marks"` and pandas
+  `groupby()[column].nunique()`. Owner's decision 2026-12-02 (rank 34).
+- `count_each` gives the counts only; `in_percent=True` adds the percent column as before (and, for answers on a
+  scale, the percent of each answer and the percent in the top two). `count_each("fruit", for_each_group_in="shop")`
+  counts within each group, the group column first (pandas `groupby()[column].value_counts()`); with `in_percent=True`
+  each group adds up to 100. `interval=` goes with `in_percent=True`. Owner's decision 2026-12-02 (rank 11).
+- `find_median_of(weights=)` and `find_percentile_of(weights=)` take decimal weights without `weight_kind=`, as
+  `find_average_of` does: they are read as `weight_kind="analytic"` (NumPy `percentile(weights=, method="inverted_cdf")`,
+  as R `survey::svyquantile(qrule = "math")`), with a note; whole-number weights still repeat the rows, so their
+  answers are unchanged. Owner's decision 2026-12-02 (rank 31).
+- `find_correlation_between("hours", "marks", for_each_group_in="class")` gives one row per group, the group column
+  first, then the columns of `show="result table"` (SciPy `pearsonr`, `spearmanr` or `kendalltau` in each group, as R
+  `cor.test()` on each group); `sides=`, `p_value_by=` and `interval_by=` work as without groups; a group with too
+  few rows is left out with a note. Owner's decision 2026-12-02 (rank 36).
+- `find_most_common_of(["marks", "hours"])` and `find_percent_of_rows_where(["marks", "hours"], is_above=5)` take a list
+  of columns and give one row per column (and group): the group columns, then `"column"`, then the measures named as
+  in the one-column result (`"most common"` as in `find_summary_of`). Owner's decision 2026-12-02 (rank 15).
+- `compare_each_pair_of`, `compare_counts_of` and `compare_shape_to` given a list of columns stop
+  and show one call per column, ready to copy (they compare one column at a time). Owner's decision 2026-12-02 (rank 16).
+- `compare_spreads_of(["marks", "sleep"], for_each_group_in="breakfast")` runs Box's M test of equal covariance
+  matrices (statsmodels `test_cov_oneway`; its chi-square and F results, as the MANOVA result of `compare_averages_of`
+  is laid out); rows with an empty cell are left out with a note, and a note says Box's M is very sensitive to values
+  that are not bell-shaped; its "statistic name" says "chi-square" and "F", as everywhere else in simplydata.
+  Owner's decision 2026-12-02 (rank 16, re-asked).
+- `compare_average_to(["marks", "sleep"], [60, 8])` runs the one-sample Hotelling's T-squared test (statsmodels
+  `test_mvmean`): one number for each column; rows with an empty cell are left out with a note; `sides=` and the
+  one-column options stop kindly. Owner's decision 2026-12-02 (Hotelling T2).
+  The printout explains the field term in one line: "Hotelling's T-squared is the several-columns version of the
+  t-test's t." Owner's decision 2026-12-02 (keep the name, with the explanation).
+- `compare_counts_of(test_method="barnard"` or `"boschloo", sides=1)` now stops saying plainly that a one-sided
+  version is not available in simplydata yet (R `Exact::exact.test()` has `alternative=`), with copyable code for
+  the one-sided Fisher's test and `compare_risks(sides=1)`; before, it said wrongly that the test looks either way.
+- Weighted median and percentile now use one rule for all weights (NumPy inverted_cdf, as R survey); answers with
+  whole-number weights can differ slightly from 0.2. `find_median_of(weights=)` and `find_percentile_of(weights=)`
+  read every weight, whole or decimal, with NumPy `percentile(weights=, method="inverted_cdf")` (as R
+  `survey::svyquantile(qrule = "math")`), so weights of 2 and 2.0001 give nearly the same answer;
+  `weight_kind="frequency"`, chosen on purpose, still repeats each row as often as its whole-number weight (and
+  keeps `test_method=`). Owner's decision 2026-12-02 (one weighted rule).
+- `count_different_values_in(["name", "subject"])` takes a list: one row per column (and group), the group columns,
+  then `"column"`, then `"different values"`, each counted as the one-column call counts it (pandas `nunique()`,
+  Polars `n_unique()`). Owner's decision 2026-12-02.
+- `count_each(columns=, in_order=)` (answers on a scale) says in its help and printout that the percents
+  (`"percent <answer>"`, `"percent in top two"`) come only with `in_percent=True`; without it the printout gives the
+  median answers and no percents. Owner's decision 2026-12-02.
+- `find_interval_of("marks", "median")` without groups, the survey summaries (`find_average_of`, `find_total_of`,
+  `find_median_of`, `find_percentile_of` under `use_survey_design`) and `compare_each_pair_of(show="letters")` keep
+  the column's own name for the value column: `"marks"`, `"marks 95 % CI low"`/`"high"` (was `"median of marks"`),
+  as rank 26. Words that give several measures at once are unchanged. Owner's decision 2026-12-02 (rank 26 extended).
+- `find_summary_of([...], for_each_group_in=)` gives its rows group by group, the columns in the order given within
+  each group, as its columns read (groups, then `"column"`); the groups sorted as pandas `groupby(sort=True)` and
+  Polars `sort()`, also for `show=["joined text"]`. Owner's decision 2026-12-02.
+- `interval=90` sets the level of the intervals on `compare_averages_of`, `compare_average_to` and
+  `compare_before_and_after` (as on `compare_risks`): the difference or average (SciPy `confidence_interval(confidence_level=)`; R `BSDA::z.test(conf.level =)`),
+  the effect sizes (R effectsize `ci =`) the Hodges-Lehmann shift (R `wilcox.test(conf.level =)`) and the change in percent
+  (R `exact2x2::mcnemarExactDP(conf.level =)`); the column names follow the level. Tests whose parent gives
+  no interval or fixes its level stop and say why. Default 95 unchanged. Owner's decision 2026-12-02 (rank 19).
+- `find_correlation_between(interval=90)` sets the level of the interval of r, also with `interval_by="bootstrap"`
+  (the two work together) and `for_each_group_in=`: SciPy `pearsonr(...).confidence_interval(confidence_level=)`, R
+  DescTools `conf.level =` (Spearman, Kendall, Somers' d, gamma), SciPy `bootstrap(confidence_level=)` and R
+  `miceadds::micombine.cor(conf.level =)`. Paths without an interval stop and say why. Owner's decision 2026-12-02 (rank 19).
+- `compare_each_pair_of(interval=90)` sets the level of the intervals where the parent takes it: Welch's and the paired
+  t-tests, Tukey and Dunnett (SciPy), Games-Howell (R rstatix), Scheffe and LSD (R DescTools `conf.level =`), the
+  rank-biserial correlation (R effectsize) and Newcombe's interval (statsmodels `alpha=`); Dunn, Conover, Nemenyi, the
+  signed-rank pairs and `show="letters"` stop and say why. Owner's decision 2026-12-02 (rank 19).
+- `compare_each_pair_of(sides=1, higher=/lower=)` asks a one-sided question where the parent has one: with `against=`
+  (Dunnett, SciPy `dunnett(alternative=)`, name the control group: `lower="A"` means every other group higher than A)
+  and with exactly 2 groups (Welch's t-test or Mann-Whitney U, SciPy `alternative=`). Tukey, the R follow-up tests,
+  3 or more groups without `against=`, `matched_by=`, percents and letters stop and point to the word that asks it.
+  Owner's decision 2026-12-02 (rank 29).
+- `compare_spreads_of`: `interval=90` sets the level of the interval of the ratio of the variances (`test_method="f"`,
+  R `var.test(conf.level =)`; rank 19), and `sides=1, higher="B"` (B more spread out) asks a one-sided question with
+  `test_method="f"` (R `var.test(alternative =)`), `"ansari"` and `"mood"` (SciPy `alternative=`; rank 29). Levene,
+  Bartlett, Fligner-Killeen and O'Brien have neither and stop, saying which test has it. Owner's decisions 2026-12-02.
+- `compare_counts_of`: `interval=90` sets the level of the interval of Cramer's V (R effectsize `ci =`; rank 19), and
+  `sides=1, higher="b"` asks whether group b has the higher share of the event value with Fisher's exact test on a
+  2 x 2 table (SciPy `fisher_exact(alternative=)`; rank 29). The chi-square, G and trend tests and `show="cells"`
+  stop and say why. Owner's decisions 2026-12-02.
+- `explain(interval=90)` sets the level of the intervals of the usual models (least squares, the glm families,
+  mixed models, GEE, robust errors): Wald intervals at that level as statsmodels `conf_int(alpha=)` and R
+  `confint.default()`, `interval_by="profile"` from R `confint(level =)` and `interval_by="bootstrap"` from SciPy
+  `bootstrap(confidence_level=)`; the column names follow the level (`"90 % CI low"`). The other routes (mediation,
+  generalised least squares, `changes_at=`, `for_percentile=`, `matched_by=`, `curve_for=`, the other outcomes,
+  multiple imputation, Satterthwaite tests, `show="changes in chance"`, Bayesian) stop and say so (rank 19).
+  `explain(sides=1)` stops kindly: its parents test each effect both ways; it points to `compare_averages_of` and
+  `find_correlation_between`, which ask one-sided questions (rank 29). Owner's decisions 2026-12-02.
+
+### Changed: every position counts from 0, as in Python (2026-12-01)
+
+Decided by Manish on 2026-12-01: "If you know Python, you know simplydata." Two counting rules would cause silent
+off-by-one errors where simplydata meets the Python around it. Tests: tests/test_count_from_0.py.
+
+- **Positions a word takes count from 0, and -1 is the last**: `table.get_row(0)` is the first row,
+  `table.get_cell_at(row=0, column="marks")`, `numbers.get_number_at(0)`, `grid.get_number_at(row=0, column=1)`,
+  the `_by_position` words, grid and block positions, `do_row_step`, `find_fact`, `add_rows(before_row=)`,
+  `insert_numbers(at_position=)`, `add_direction(at_position=0)`, `move_direction(to_position=)`, `rank=`,
+  `starting_points=`, `channel=` and the impulse `at=`. A run with `to=` still includes both ends, and
+  `to="last"` still goes to the end. Code written for counting from 1 now picks the next one: `get_row(1)` is the
+  second row.
+- **Positions a word gives back count from 0**, so they work straight away in Python: `find_where_biggest`,
+  `find_positions_where`, `find_each_peak_that`, `add_row_number_column` (0, 1, 2 ... as `enumerate`),
+  `add_run_number_column`, `position_of=`, the rows that messages and result tables name. `find_bin_of_each`
+  keeps NumPy `digitize`'s bin numbers, and `add_group_column(into_equal_groups=)` numbers groups from 0 as pandas
+  `qcut(labels=False)` does.
+- **Printed tables number their rows from 0**, as pandas does.
+- **Brackets**: `numbers[0]`, `numbers[-1]`, `numbers[1:3]`, `grid[0]`, `grid[0, 1]` and `grid[:, 2]` work as on a
+  Python list and a NumPy array. `table[...]` is pandas syntax and still stops, naming `table.get_row(0)`.
+- `add_column_with_part_of_text(characters=[1, 4])` is the Python slice `text[1:4]`; negative numbers count from the end, as in Python.
+- **Charts**: `chart.get_numbers_drawn()` numbers panels and layers from 0 (panel 0 is the first chart, layer 0 the
+  first thing drawn on it). In `get_text_drawn()` and `get_scales_drawn()` the panel column counts from 0 too, and a
+  row that belongs to the whole chart or page (a page title, a legend outside the charts) has an empty panel cell
+  instead of 0; the column holds whole numbers with empty cells (pandas `Int64`). Keep only those rows with
+  `keep_rows_where("panel", is_empty=True)`. `chart.draw_lines([3, 5, 2])` puts the first number at x = 0, as
+  matplotlib `plot(y)` does.
+- `keep_rows_by_position(-1, for_each_group_in=...)` keeps the last row of each group, as pandas
+  `groupby().nth(-1)`: negative positions count from the end of each group (also as a NumPy whole number, an array
+  or a range). `block.insert_numbers(at_position=-1)` and `make_wave(at=...)` take negative and NumPy whole
+  numbers, as NumPy does.
+
+### Changed: explain() gives one row per term again; the fit measures are show="how well it fits" (2026-12-01)
+
+Approved by Manish on 2026-12-01; reverses D2a of 2026-11-30 below. Tests: tests/test_explain_fit_table.py.
+
+- **explain() gives back one row per term** (statsmodels `res.params`, R `broom::tidy()`), with every show= value
+  and every kind of model. D2a's fit rows under the terms mixed into chains:
+  `keep_rows_where("term", is_not_equal_to="(intercept)").sort_by("p-value")` sorted "model as a whole" among the
+  effects, and a logistic model's residual deviance sat in the column "odds ratio".
+- **show="how well it fits"** gives back the fit measures as a table of their own, one row each, in the order the
+  printout says them: "measure" and "value", and for the model as a whole its test (statistic name, statistic,
+  degrees of freedom, p-value), as R `broom::glance()` and statsmodels `res.rsquared`, `res.aic`, `res.fvalue`,
+  `res.nobs`: `table.explain("marks", using=["hours"], show="how well it fits").get_cell_at("R squared", "value")`.
+  The printout is the same as before. "glance", "fit", "goodness of fit", "fit measures", "model fit" and "fit
+  statistics" as show= say "Did you mean show="how well it fits"?"; a fit measure asked of the effects table
+  (`result.get_cell_at("R squared", "effect")`) and `result.rsquared` / `result.aic` point to it.
+
+### Changed: the owner's last decisions of 2026-11-30
+
+Approved by Manish on 2026-11-30 (design_evidence_private/behaviour_choice_method.md, end of file). Tests:
+tests/test_last_decisions.py.
+
+- **A group summary of several columns keeps each column's name** (D7 extended): `table.find_average_of(["hours",
+  "marks"], for_each_group_in="class")` gives the columns class, hours and marks, as pandas
+  `groupby()[cols].mean()` and dplyr `summarise(across())`, and the sentence says "The columns "hours" and "marks"
+  now hold the averages." The same for find_median_of, find_total_of, find_smallest_of, find_biggest_of,
+  find_standard_deviation_of and find_percentile_of. Words with several measures of a column (find_summary_of,
+  interval=) keep their measure names. Before: "average of hours", "average of marks".
+- **Group median fill:** `fill_empty_cells_in("marks", with_the="median", for_each_group_in="class")` fills each
+  gap with its group's median (pandas `groupby().transform("median")`, Polars `median().over()`), like the average.
+- **Copyable examples in the help pages:** every example in sdata.help() and the manual that named its practice table
+  as `table.word(...)   (with sdata.get_example("marks"))` is now two lines that run as they are:
+  `table = sdata.get_example("marks")` then `table.word(...)` (a chart starts with `chart =
+  sdata.chart(sdata.get_example("marks"))`). Examples on one subject also show the `keep_rows_where` line.
+  Messages were already shown this way.
+
+### Added: the missing pieces from the user-guide walk-throughs (2026-11-30)
+
+The 25 jobs and decisions D1-D6 Manish approved on 2026-11-30 (design_evidence_private/
+missing_pieces_names_2026-11-30.md), each checked against its parent package. Tests: tests/test_names_25.py.
+
+- **New words.** `table.add_columns_from(other)` puts another table's columns beside these, row by row (pandas
+  `pd.concat([a, b], axis=1)`, Polars `hstack`). `table.turn_into_lengths_of_time("wait")` reads "2 hours",
+  "30 minutes" or "01:30:00" as lengths of time, and numbers with `counted_in="seconds"` (pandas `pd.to_timedelta`,
+  Polars `Duration`). `chart.set_space_around_data(0.2)` is matplotlib `ax.margins(0.2)`; 0 lets the data touch the
+  edges.
+- **Existing words on more objects.** `make_copy()` on numbers, grids, blocks, charts and pages (D1; NumPy
+  `a.copy()`, `copy.deepcopy`); `table.turn_into_yes_or_no("passed", is_equal_to="yes")` with the table conditions
+  (an empty cell is no); `sdata.use_style(...)` and `sdata.use_colours(...)` give every chart from now on in the
+  script one look (D3; matplotlib `plt.style.use`, seaborn `set_theme` / `set_palette`); `use_style` also takes a dict
+  of matplotlib settings or a `.mplstyle` file, and `sdata.use_style(None)` goes back to simplydata's look.
+- **New options and values.** `draw_bars` / `draw_lines(error="middle range", interval=50)` (seaborn
+  `errorbar=("pi", 50)`; `interval=99` on `error="confidence interval"`); `smoothness=` on `draw_density` and
+  `draw_violins` (seaborn `bw_adjust`); `gap=`, `colour=` and `size=` on `label_x`, `label_y` and
+  `write_title_on_top` (matplotlib `labelpad` / `pad`, `color`, `fontsize`); `draw_lines(one_line_for_each=
+  "subject")` (seaborn `units=`, `estimator=None`); `add_predicted_column(..., show="residuals")`, "left over" the
+  same, a column "residual of marks" (D4; statsmodels `res.resid`); `add_group_column(into_equal_steps=4)` (pandas
+  `pd.cut(x, 4)`); `fill_empty_cells_in(..., with_the="value above", at_most_in_a_row=1)` (pandas `ffill(limit=1)`);
+  `draw_histogram(side_by_side=True)` (seaborn `multiple="dodge"`); `draw_dots(sizes_between=[15, 200])` (seaborn
+  `sizes=`); `out_of="all rows"` on `draw_histogram` and `draw_density` (seaborn `common_norm=True`);
+  `fit_line(one_line_for_all=True)`; `table.show(with_decimals=1)` rounds what is shown only;
+  `x=` on `numbers.turn_into_running_area` and on `sdata.find_area_under(readings, x=x)` for readings at uneven
+  places (SciPy `cumulative_trapezoid` / `trapezoid` / `simpson` with `x=`); `grid.replace_part("row 2", ...)` and
+  `"column 3"` (NumPy `grid[1] = ...`, `grid[:, 2] = ...`).
+- **explain() results carry their fit measures** (reversed on 2026-12-01: now `show="how well it fits"`, see above)
+  as rows under the terms (D2a): R squared, adjusted R squared, the
+  model as a whole (its F or chi-square test), AIC, BIC, the deviance, a pseudo R squared, the variances of a mixed
+  model and the rows used, so `result.get_cell_at("R squared", "effect")` reads them (statsmodels `res.rsquared`,
+  `res.aic` ...); `get_cell_at` takes a row's name from the first column. An explain() result predicts for new rows:
+  `new.add_predicted_column("marks", using=result)`, with `interval=` (statsmodels `res.predict(new)`,
+  `get_prediction(new)`).
+- **Symbols and counts.** `numbers % 2` and `numbers // 2` make new numbers as NumPy does (D5); dividing by 0 gives
+  an empty value with a note. `table.count_each(["class", "passed"])` counts the combinations (pandas
+  `value_counts` on two columns).
+- The parents' names point to these words and options (`margins`, `hstack`, `to_timedelta`, `resid`, `mod`,
+  `set_theme`, `set_palette`, `labelpad=`, `bw_adjust=`, `units=`, `sizes=`, `common_norm=`, `limit=`,
+  `precision=`, `multiple="dodge"` ...).
+
+### Added and fixed: the real-chains batch (replay of 951 real-world programs, 2026-11-30)
+
+The 10 names and 9 decisions Manish approved on 2026-11-30 (design_evidence_private/real_chains_names_2026-11-30.md),
+the existing words that do the replay's other jobs, and its small faults. Tests: tests/test_real_chains_fixes.py.
+
+- **New words.** `table.run(my_function, 3, limit=5)` hands the table to your own function inside a chain, the other
+  values going on to it, and gives back what the function gives back (pandas `df.pipe(f, *args, **kwargs)`;
+  `sdata.help("pipe")` points to it). The formula function `make_date(year, month, day)` in `add_column` makes a date
+  from columns or whole numbers (pandas `to_datetime(df[["year", "month", "day"]])`, R `lubridate::make_date`,
+  Polars `pl.date`); a day that does not exist stops in words.
+- **New options and values.** `draw_boxes(drawn_as="boxes in boxes")` (seaborn `boxenplot`);
+  `sdata.draw_all_pairs(..., with_fit_lines=True)` (seaborn `pairplot(kind="reg")`, one line per group);
+  `keep_rows_where(col, is_one_of_most_common=5)` and `remove_rows_where(...)`, with every value tied at 5th place
+  kept and said (R `forcats::fct_lump_n`); `replace_values_in(col, is_not_one_of_most_common=10, with_value="Other")`;
+  `explain(..., robust_errors="school")` for errors that allow rows of the same school to be alike
+  (statsmodels `cov_type="cluster"`, R `sandwich::vcovCL`), and `robust_errors="HC0"` ... `"HC3"`;
+  `explain(..., outcome="yes or no", show="changes in chance")`, the average marginal effects (statsmodels
+  `get_margeff(at="overall")`, R `marginaleffects::avg_slopes`); `add_column(..., by_subtracting=[end, start],
+  counted_in="months")`, whole calendar months counted as an age (31 January to 28 February is 0);
+  `with_picture=True` on `compare_averages_of(p_value_by="shuffling")` and `compare_average_to(
+  p_value_by="bootstrap")` gives back a chart of the made-up results with the p-value area in its own colour (R
+  `infer::visualize() + shade_p_value()`).
+- **No column named means every number column** (D9) on `find_average_of`, `find_total_of`, `find_summary_of`,
+  `fill_empty_cells_in` and `find_correlation_between` (pandas `numeric_only=True`); the sentence names the
+  columns. Several number columns one after the other, `find_average_of("marks", "hours",
+  for_each_group_in="class")`, are read as a list (one number column second with no groups named still stops with
+  both readings).
+- **A plain number stays a number** (D7): `r = table.find_correlation_between("hours", "marks")` adds and prints as
+  one, but `r, p = ...` and `r.pvalue` stop and show `show="result table"`.
+- **Existing words do more of the replay's jobs.** `draw_count_bars(stacked="percent")`; `draw_density(filled=True)`;
+  `draw_qq_dots("a", against="b")` (R `qqplot(x, y)`); `every="5 minutes"` (a count and a unit) on the summary
+  words (pandas `resample("5min")`); `compare_averages_of(p_value_by="shuffling")` with 3 or more groups (the
+  permutation F test); `compare_average_to(p_value_by="bootstrap", resamples=)`; `add_change_column` on a date
+  column (whole days); `by_running=` gets NumPy numbers (`values.mean()` works) and `show=my_function` points to it;
+  `write_numbers_on_bars("thousands", ending_with=" kg")` with the styles of `write_ticks_x_as`;
+  `fill_empty_cells_in(..., with_the="average", for_each_group_in=)` fills each gap with its group's average (pandas
+  `groupby().transform("mean")`). Pointers from the parent names: `kind="boxen"`, `kind="reg"`, `fill=`,
+  `position="fill"`, `multiple="fill"`, `norm=LogNorm()`, `cov_type=`, `cluster=`, `fct_lump`, `fct_infreq`,
+  `LogNorm`, `qqplot_2samples`, `get_margeff`, `vcovCL`, `difftime`, `relativedelta`, `linearHypothesis`, `corrplot`,
+  `boxenplot`, `make_date`, `pipe`; `show="matrix"` on `find_correlation_between` says the square table is the default.
+- **Small faults.** `draw_line_at_x(2, 4, 6)` stops and shows one step per line (it said "does not know the colour
+  6"); `label_legend` on a colour scale points to `label_colour_bar`; `replace_text_in(..., capitals_matter=False)`
+  with no match no longer stops with an internal Polars sentence; seaborn's zero-variance warning, pandas' JSON date
+  warning and NumPy's all-empty warning (numbers on bars of one row) are said in words or gone; a measure of
+  `find_summary_of` that is empty in every group stays a number column; a column not found that an earlier step
+  took out of the table names that step.
+- **Examples in messages run when copied.** A message's example is shown as two lines,
+  `table = sdata.get_example("marks")` then `table.word(...)` (a chart example starts with
+  `chart = sdata.chart(sdata.get_example(...))`), instead of `(with sdata.get_example("marks"))` after the code.
+
+### Fixed: chains, from the chaining sweep of 42,516 chains (2026-11-30)
+
+Chains of words now work as freely as pandas and matplotlib chains. No new word, option, value or result-column
+name.
+
+- **A group summary of one column keeps the column's name** (owner's decision D7), as pandas
+  `df.groupby("class")["marks"].mean()` and Polars `group_by().agg(pl.col("marks").mean())` do, so the next word
+  finds it: `table.find_average_of("marks", for_each_group_in="class").sort_by("marks", biggest_first=True)` works.
+  The sentence says what the values are now: `The column "marks" now holds the averages.` This holds for
+  `find_average_of`, `find_median_of`, `find_total_of`, `find_biggest_of`, `find_smallest_of`,
+  `find_standard_deviation_of` and `find_percentile_of`, with or without `weights=`. Words that give several
+  measures of a column (`interval=`, `find_interval_of`, `find_summary_of`, `find_most_common_of`, several columns at
+  once) keep their names; when a column is not found, the message names the columns that hold its values and the
+  `rename_column` that gives the old name back.
+- **The undo reminder is said once per line of code** (owner's refinement of D3): a chain says
+  `(The table was changed: table.undo() takes back this line, or start with table.make_copy() to keep the
+  original.)` once, at its first changing step; a single step on its own line keeps the short reminder.
+  `table.undo()` takes back the whole last line, every step of a chain (a chain written over several lines counts
+  as one line, and each pass of a loop as its own). `start_again()` and `show_steps()` are unchanged.
+- **find_ words only look.** `numbers.find_envelope()`, `grid.find_envelope()` and `grid.find_edges()` give back new
+  numbers and leave the original as it was (as SciPy `signal.hilbert` and `ndimage.sobel` give a new array), as every
+  other find_ word does. `grid.make_columns_orthogonal()` gives back a new grid, as the other make_ words on numbers
+  and grids (`make_number_grid`, `make_pair_table_with`) do.
+- **Chart mistakes are said at the word.** `fit_line`, `fit_curve`, `fit_formula`, `fit_dose_response`,
+  `draw_smooth_line`, `draw_side_histograms`, `draw_error_bars` and `fit_distribution` stop at the word (or at the
+  drawing word that comes after them) when the layer they work on is already of another kind, with the message
+  `save()` used to give: `chart.draw_bars(...).fit_line()` stops at `fit_line`. With no layer yet, the check stays at
+  `save()`, because the layer may still come. Words that only work on flat charts (`shade_between_x`,
+  `shade_between_y`, `draw_rectangle`, `add_second_y`, labelled lines, `draw_line_with_slope`, `use_log_scale_x`,
+  `make_square`) stop at the word on 3D or round (polar) charts, and a 3D or polar drawing word stops when the chart
+  already has one, instead of a raw matplotlib error at `save()`.
+- **No raw Python errors in chains.** Empty numbers or an empty grid (after `keep_each_number_that`, or the null
+  space of a full-rank grid) stop with `There are no numbers: the numbers are empty after the step "keep numbers
+  above 50", so .take_fourier_transform() has nothing to work on.`; yes/no values given to a number word such as
+  `find_percentile` or `round_to` stop in words (NumPy stops on them too) and point to `find_average()` for the share
+  of yes; one reading has a Fourier transform; `columns==` and `columnss` are gone from the position messages;
+  `add_zoom_box` on a part that is not on the chart stops in words instead of a MemoryError, and `add_to_legend` on a
+  legend placed outside the chart keeps it there (the saved picture was thousands of inches wide); `sorted_by=` on a
+  result table that lacks the column says `Column "time" not found`; `swap_rows_and_columns()` writes a column that
+  mixes text and numbers as text on both engines (with a note), so `as_polars()` works; `table + table` says which
+  words join or add tables; a word given a table with no rows left stops in words.
+- **An add_ word run again replaces its column**, as `add_column` and pandas `df["x"] = ...` do, and says so
+  (`Replaced the column "slow".`): `add_envelope_column`, `add_filtered_column`, `add_smoothed_column`,
+  `add_predicted_column`, `add_time_and_event_columns`, `add_trend_and_season` and `spread_into_yes_no_columns`.
+- **The show_ words give back what they show** (owner's decision D8), as pandas `head()`, `tail()`, `describe()` and
+  `df[mask]` do: `show_first_rows`, `show_last_rows`, `describe_columns`, `show_duplicate_rows`,
+  `show_rows_with_empty_cells_in` and `show_rows_with_outliers` give back the rows (or the description) as a new
+  table, and `show_first_numbers`, `show_last_numbers` and `grid.show_first_rows`/`show_last_rows` new numbers, so
+  `table.show_first_rows(5).sort_by("marks")` sorts those 5 rows. The table itself does not change. What was shown
+  is not shown a second time: in Jupyter or IPython the cell's own display of it is skipped in that cell, and at the
+  Python prompt the line's echo is `(shown above)`. `table.show()` still gives back nothing.
+- **Less noise.** The note that rows repeat one person is said once per column and line of code. seaborn's warning
+  that a swarm has no room for every dot, and SciPy's warning that a matrix logarithm may be inaccurate, are said in
+  plain words. A `.csv` file read with commas that fit every line no longer says the comma was guessed; it says what
+  was read (`Read "m.csv": 54 rows and 6 columns.`). A guess that could be wrong is still said.
+
+### Fixed: habits, from the walk-throughs of the user guides (2026-11-30)
+
+What statsmodels, R, SciPy and pandas users type first now works or says exactly what to type instead. No new word,
+option, value or result-column name.
+
+- **A formula where a column name is expected is read, said back and run.** `table.explain("marks ~ hours +
+  C(class)")`, `table.explain("Reaction ~ Days + (Days | Subject)")`, `table.compare_averages_of("mpg ~ am")`,
+  `table.explain_survival("days ~ age + treatment", event="died")`, `table.fit_dose_response("rootl ~ conc")`,
+  `table.compare_to_truth("outcome ~ s100b")`, `table.find_survival_over_time("Surv(time, status) ~ sex")` and the
+  other model words print the simplydata call they mean, for example `In simplydata words: table.explain("Reaction",
+  using="Days", grouped_by="Subject", own_slope_for="Days")`, and run it, so the numbers are that call's numbers.
+  `(1 | g)` is `grouped_by=`, `(x | g)` is `own_slope_for=`, `(1 | a) + (1 | b)` is `crossed_with=`, `(1 | a/b)` is
+  `grouped_by=["a", "b"]`, `cbind(k, n - k)` is `out_of=`, `Error(id/w)` is `matched_by=`, `s(x)` is `curve_for=`,
+  `y ~ x | z` is `zero_part_using=`, `C(x)` and `factor(x)` are the group column, `.` is every other column, and
+  `x * z` and `x:z` stay as they are. `using="hours + breakfast"`, `allowing_for="age + educ"` and one-sided
+  `"~pw"` in `use_survey_design` are read the same way. A part simplydata cannot run (`- 1`, `np.log(x)`,
+  `I(x**2)`, `C(x, Treatment("red"))`, `| 1`, a whole table on the left) stops before anything runs, names the part,
+  and gives the closest simplydata steps (`table.add_column("log_hours", formula="log(hours)")` first, for example).
+- **Result habits point to the column of the result.** `res.params`, `.pvalues`, `.pvalue`, `.bse`, `.conf_int()`,
+  `.tvalues`, `fixef`, `confint`, SciPy's `res.x`, `res.fun`, `sol.t`, `sol.y` and `res.confidence_interval` say
+  which column of the table holds them (`result.get_column("p-value")`); `.summary()` says the table is the summary,
+  `.rsquared` and `VarCorr` that they are printed in the sentence, `.f_test()` points to `compare_models`. `a, b =
+  result` says that a word gives back one table and names its columns. `sol.t` no longer points to the transpose.
+- **Options a model fixes for you say so**: `REML=`/`reml=` (REML, and `compare_models` refits by maximum
+  likelihood), `ddf=` (`p_value_by="satterthwaite"`), `correction=` (Greenhouse-Geisser, Yates), `m=` and
+  `n_imputations=` (20 imputations), `ties=` (Efron), `it=` (3 LOWESS steps), `chains=` and `iter=` (4 chains of
+  2000), `adjust=` on `find_model_averages_of` (Tukey).
+- **pandas guesses** `applymap`, `resample`, `ewm`, `add_columns`, `find_count_of`, `find_range_of`, `set_value`,
+  `set_cell`, `set_cell_at`, `change_cell_at`, `change_value`, `sort_columns` and `sdata.options` point to the word;
+  `sdata.help("pairs")` and `table.pairs` offer both `draw_all_pairs` and `compare_each_pair_of`.
+
+### Fixed: pointer sweep, from the walk-throughs of the user guides (2026-11-30)
+
+The user guides of pandas, Polars, NumPy, SciPy, statsmodels, matplotlib, seaborn and 43 R packages, replicated in
+simplydata, found names and options that users of those packages type first and that got no pointer, a wrong "did you
+mean", or the wrong help page, although simplydata does the job. They now point to the simplydata word or option, with
+an example. No new word, option, value or result-column name.
+
+- **R names with a dot are looked up whole.** `sdata.help("t.test")` (and `lillie.test`, `grubbs.test`, `SIGN.test`,
+  `exact.test`, `davies.test`, `roc.test`, `power.t.test`, `mk.test`, `Box.test`, `cpt.mean`, `return.level`,
+  `kappam.fleiss`, `pairwise.t.test` ...) said '"test=" is now called "test_method="' and showed the planning page:
+  the part after the dot answered for the whole name. It now points to the word (`t.test` to `compare_averages_of`,
+  `compare_average_to` and `compare_before_and_after`), and an R name simplydata does not know never gets the
+  `test=` note.
+- **Option names from R, statsmodels, SciPy, NumPy, matplotlib and seaborn point to the simplydata option** instead
+  of the bare option list or a wrong "did you mean": `mu=` is `value=`, `var_equal=True` is `test_method="student"`,
+  `paired=True` is `matched_by=` or `compare_before_and_after`, `p_adjust=` and `method="bh"` on
+  `compare_each_pair_of` say that Holm's correction is used, `family=` is `outcome=`, `random=`, `groups=` and `id=`
+  are `grouped_by=`, `re_formula=` is `own_slope_for=`, `corstr=` is `within_groups=`, `cov_type="HC3"` is
+  `robust_errors=True`, `typ=2` is `table_of_tests="type 2"`, `q=` and `tau=` are `for_percentile=`, `d=` is
+  `effect_size=`, `sig_level=` and `alpha=` are `significance=`, `axis=0` is `in_each="column"`, `args=` is `known=`,
+  `linewidth=` is `thickness=`, `alpha=` on a chart is `transparency=`, `marker=` is `shape=`, `figsize=` is
+  `chart.set_size()`, and more (the list is in `_option_pointers.py`).
+- **R function names and statsmodels classes point to the word**: `cohens_d`, `hedges_g`, `eta_squared` (it offered
+  `make_square`), `DunnTest`, `games_howell_test`, `ScheffeTest`, `TukeyHSD`, `multcompLetters`, `lme`, `aov_car`,
+  `multinom`, `polr` and `pool` (they offered `poles`), `mice`, `OLS`, `GLM`, `WLS`, `GLS`, `Logit`, `MixedLM`,
+  `PHReg`, `SurvfuncRight`, `AnovaRM`, `TTestIndPower`, `PCA`, `Factor`, `Table2x2`, `TreatmentEffect`, `resid`,
+  `get_forecast`, `add_constant` and more; `table.cohens_d(...)` and `table.mixedlm(...)` point too.
+- **Wrong pointers corrected**: `deming` and `mcreg` point to `fit_line(test_method="deming")` (not the standardised
+  major axis); `icc` names both `agreement_between` and the ICC that `explain(grouped_by=)` prints.
+- **`sdata.<name>` finds every list**: `sdata.fft`, `sdata.glm`, `sdata.cohens_d` and the other names `sdata.help()`
+  already knew point to their word, and `sdata.draw_histogram(...)` or `sdata.keep_rows_where(...)` say that the word
+  belongs to a chart or a table; a name with two meanings (`sdata.vstack`: Polars' tables, NumPy's grids) gives
+  both. NumPy's array names on numbers and grids (`grid.T`, `grid.dtype`, `grid.flat`, `numbers.tolist()`) point
+  to the word too.
+- **pandas and Polars guesses**: `filter_rows`, `select_columns`, `delete_rows`, `sort_rows`, `find_mean_of`,
+  `find_max_of`, `count_missing`, `check_if_empty`, `add_columns_from` and others point to the table word, and chart
+  guesses (`draw_ecdf`, `draw_regression`, `draw_dose_response`, `hide_spines`, `set_range`) to the chart word.
+- simplydata imported again: a line break written inside an f-string (the `make_random_numbers(5)` note) was a
+  `SyntaxError`.
+
+### Fixed: silent wrong answers 2, from the walk-throughs of the R field guides (2026-11-30)
+
+Behaviour rule 3, on the R side: where simplydata gave another answer than the R package its sentence names, without a
+word, it now gives R's answer, stops and shows both readings, or says the difference in the sentence. No new word,
+option, value or result-column name.
+
+- **`sdata.compare_to_truth(670, 202, 74, 640)` stops and shows both readings.** R `epiR::epi.tests()` reads four
+  numbers as a 2 x 2 table row by row (true positives, false positives, false negatives, true negatives:
+  sensitivity 90.1 %); in the order of simplydata's options (found, missed, false alarms, correct negatives) the same
+  numbers gave sensitivity 76.8 % without a word. The message shows the sensitivity and specificity of each reading
+  and the call by name for each; the counts are now given by name only.
+- **`compare_profiles_of`, `add_nmds` and `find_distances_between_rows` need `columns=`**, as the four other
+  community words already did. Without it they took every number column, so after putting vegan's two tables side by
+  side the row-number column and A1 were counted as species (PERMANOVA R squared 0.413 instead of vegan's 0.342, NMDS
+  stress 0.091 instead of 0.118). The message lists the number columns to copy from.
+- **SIMPER honours `permutations=`.** `compare_profiles_of(..., show="contributions")` dropped `permutations=` (the
+  method line said `permutations = 0`); it now runs `vegan::simper(permutations = 999)` by default, as vegan does,
+  after `set.seed(with_seed)`, and gives each column's permutation p-value in a `p-value` column (equal to vegan's).
+- **Defaults that differ from the R package are said in the sentence:** Cramer's V is the unadjusted V (effectsize's
+  default `adjust = TRUE` corrects it for bias); `add_nmds` does not transform the counts, and when the largest value
+  is above 9 a note says that `metaMDS()`'s default would take square roots and Wisconsin-standardise first;
+  `measure="jaccard"` is called presence/absence Jaccard everywhere, with a note that vegan's default Jaccard is
+  quantitative; the von Mises fit no longer says "as R circular::mle.vonmises()" (that uses an approximation and
+  gives kappa 3.109 where the exact solution is 3.12); factor analysis says that `psych::fa()` would keep the rows
+  with an empty cell (pairwise correlations); the balance table says that yes/no columns are standardised
+  (`cobalt::bal.tab(binary = "std")`; cobalt's default shows them raw); `match_within=` says that MatchIt's own
+  `caliper=` is on the score, not its logit; Egger's test is named as `metafor::regtest(model = "lm")` (metafor's
+  default is the mixed-effects version); `check_on_left_out_rows=True` says the number of parts cv.glm really uses
+  (11 for 32 rows, not 10).
+- **`find_how_many_needed(interval_width=0.05, percents=[10])` stops and shows both readings**: 0.05 percentage
+  points (5,531,704 values) or a share of 1, as presize's `conf.width = 0.05` (5 points, 557 values).
+- **The note of `sdata.compare_risks` and `sdata.compare_rates` is true now.** It said "as R takes counts in the
+  order they are given", but R's count functions (`prop.test()`, `poisson.test()`, `epiR::epi.2by2()`) put the first
+  group given on top of the ratio, while simplydata compares against it. The note now says which group is on top
+  and which `against=` gives R's way round (risk ratio 4.01 as epi.2by2, instead of 0.250). The numbers are as
+  before.
+- **R datasets keep R's order of factor levels.** `sdata.get_example(name, from_r_package=)` turned factors into
+  text, so `explain()` and the other words took the first value in A to Z order as the baseline. Factors are now
+  categories in the order of R's levels (as `turn_into_categories` makes them), so `warpbreaks` gives tension "M"
+  and "H" against "L", as R `lm(breaks ~ tension)`.
+
+### Fixed: silent wrong answers, from the walk-throughs of the NumPy, SciPy, pandas, statsmodels and SymPy guides (2026-11-30)
+
+Behaviour rule 3: where simplydata gave a wrong or misleading answer without a word, it now gives the right answer
+(as the parent package does), or stops and shows the possible readings. No new word, option, value or result-column
+name.
+
+- **Comparison symbols give yes or no values** (NumPy). `numbers == 3`, `numbers != 3`, `<`, `>`, `<=` and `>=` on
+  number lists, grids and blocks give one yes or no for each number, the same as `turn_into_yes_or_no(is_equal_to=3)`
+  (empty numbers are no). Before, `==` gave one `False` and `<` a raw Python error. `if numbers == other:` stops
+  with the words that answer it (`numbers.check_if_same_as(other)`, `check_if_all_numbers`, `check_if_any_number`),
+  as NumPy does, instead of quietly being false. A number list compared with text or `None` is simply not equal,
+  as before.
+- **`table == other` and `table == 3` stop with a plain message** pointing to `table.check_if_same_as(other)` and to
+  `table.keep_rows_where("hours", is_equal_to=3)`. pandas compares every cell and gives a table of True/False, which
+  simplydata words do not use, and `if table == other:` would then quietly be true.
+- **`numbers[yes_no]` works as in NumPy**: `numbers[numbers > 25]` gives the numbers where the yes or no values say
+  yes, as new numbers (the original is unchanged); on a grid, a list (`grid[grid < 5]`). Positions in `[ ]` still
+  point to the words, since Python counts from 0.
+- **`max(grid)`, `min(grid)`, `sorted(grid)` and `sum(grid)` stop** with `grid.find_biggest()`,
+  `grid.find_total()` and their `in_each="column"` forms, instead of giving one row (the row with the biggest first
+  number) or a raw error. A loop over a grid still gives each row as a list.
+- **Whole numbers past the NumPy limit no longer wrap round.** `9223372036854775807 + 1` gave
+  `-9223372036854775808`; now `+`, `-`, `*`, `add`, `subtract` and `times` give decimal numbers with a note when a
+  whole-number answer would go past 9,223,372,036,854,775,807, as `raise_to_power` already did.
+- **A file of numbers without a line of names.** When every column name of a CSV or TSV file is a number (`1, 2, 3`),
+  a note says that the first line was read as names, so it is not in the table, and shows
+  `column_names=["a", "b", "c"]` to keep it as a row (pandas reads it the same way; NumPy's `loadtxt` would not).
+- **`grid.break_down()` unpacks in SciPy's order**: `U, s, Vt = grid.break_down()` gives the grids, as
+  `U, s, Vh = linalg.svd(a)`, not the three part names. The result is still a dict by name (`parts["U"]`,
+  `parts.keys()`, `parts.items()`); going through it gives the parts. The same for exact grids.
+- **`distribution.find_percentile(0.5)` stops and shows both readings** when every value given is from 0 to 1 and
+  one lies between them: the 0.5th percentile (`distribution.find_cut_off(with_chance_below=0.005)`) or SciPy's
+  `ppf(0.5)`, the median (`distribution.find_percentile(50)`), each with its value. Before, it quietly gave the 0.5th
+  percentile.
+- **`sdata.count_ways_to_choose(10, 3)` is 120**, read in SciPy's order (`comb(10, 3)`) with a note, when two numbers
+  are given by position and the first is the bigger; it said "0 ways". The same for `count_ways_to_order`. With
+  `out_of=` by name, a number bigger than `out_of` still gives 0, with a note.
+- **Random numbers from a distribution are new on every call unless `with_seed=` is given**, as SciPy's `rvs()` and
+  R's `rnorm()`; before, every draw used seed 1, so a loop of draws repeated one sample. `with_seed=1` still gives
+  the same numbers every time. `distribution.make_random_numbers(5)` stops and shows its two readings (5 numbers,
+  `how_many=5`, or SciPy's `rvs(5)`, a distribution moved to 5).
+- **`compare_shape_to(..., samples=, with_seed=)` is never ignored.** With a test whose p-value comes from a formula
+  or a table (Shapiro-Wilk, D'Agostino-Pearson, Lilliefors, Jarque-Bera, Kolmogorov-Smirnov, Cramer-von Mises,
+  Rayleigh) these options stop with a plain message; they still set the simulated p-value of the Anderson-Darling
+  test of another shape (samples=9999, with_seed=1 when left out).
+- **`explain()` takes the first category as the baseline.** After `table.turn_into_categories("class",
+  in_order=["red", "blue", "green"])`, each group is compared with "red", as R uses the order of a factor's levels;
+  before, the order was ignored and the first group in sorted order was the baseline.
+- **`with_the="mean"` suggests `with_the="average"`**, not the similar-looking "median" (also "ffill", "bfill" and
+  "linear" point to "value above", "value below" and "line between neighbours").
+- **`formula.make_simpler()`, `turn_into_sum()` and `turn_into_product()` say when nothing changed**, and why when it
+  can be checked: `sqrt(x**2)` becomes `x`, and `log(x*y)` becomes `log(x) + log(y)`, only for positive letters, so
+  the line shows `sdata.formula("sqrt(x**2)", letters_are={"x": "positive"})`; otherwise it lists the other words.
+- **`e` and `i` alone in `sdata.formula` are said to be letters**: one line says that `e` is not Euler's number
+  (write `exp(1)`, and `exp(x)` for e to the power x) and `i` not the square root of -1.
+
+### Fixed: silent wrong charts, from the seaborn and matplotlib user-guide maps (2026-11-30)
+
+No new word, option value or result-column name (draw_one_chart_for_each_group_in takes the page words' with_one_legend=).
+
+- **One colour per group in every small chart.** draw_one_chart_for_each_group_in gave each small chart its own group
+  order, so a group could be blue in one chart and orange in the next. Now every small chart takes the order and colours
+  of the whole table (as seaborn's small charts do), also when it lacks a group, and a number column has one colour scale
+  for all of them. `with_one_legend=True` shows one legend for all the small charts.
+- **Colour values are colours.** `colour=(0.1, 0.2, 0.5)` (or four numbers, with how solid it is) is one colour, as in
+  matplotlib; it made three groups. Numbers from 0 to 255 stop and show both readings. Colour names paint those colours
+  (decision D6): `colour="Sky Blue"`, `colour=["red", "green", "blue"]` (no legend, as matplotlib's color=[...]) or a
+  column of colour names (its legend stays), said in a note.
+- **A number column in colour= gives a colour scale.** draw_dots and draw_lines with colour= a column of more
+  different numbers than there are group colours draw a colour scale and a colour bar (as seaborn does), not a legend
+  entry for each number; use_colour_scale(...) now works on lines too. A few numbers (1, 2, 3) stay groups.
+- **y= a list of columns.** `chart.draw_lines(x="year", y=["Jan", "Feb", "Mar"])`, draw_boxes and draw_violins draw one
+  line, box or violin for each column (seaborn's wide table); the names were read as values and drew a meaningless line.
+  Other chart types stop and show table.gather_into_rows(...).
+- **Bars that average rows say so.** draw_bars without show= prints how many rows each bar averages
+  ("1 to 14 rows per bar"), as seaborn's barplot averages too.
+- **draw_lines(with_dots=) takes only True or False**; with_dots="event" was taken and did nothing.
+
+### Changed: usability fix batch F1, from the walk-throughs of the pandas, Polars, matplotlib and seaborn guides (2026-11-30)
+
+Owner's decisions D1 to D3 (2026-11-30) and the safe fixes found by replaying the user guides with simplydata words.
+No new word, option, value or result-column name.
+
+- **The condition as it was read** (D3). Every sentence of `keep_rows_where` and `remove_rows_where` repeats the
+  condition in plain words, and says that the table was changed and how to take it back:
+  `Kept 16 of 54 rows where marks is above 50 and class is "A" (both must be true). The table was changed
+  (table.undo() takes it back).` A written condition is read back word by word ("or" says "either is enough",
+  `40 <= marks < 60` says which ends are included); `is_between=` says "both included". The other words that keep
+  or remove rows add the same undo line. When no row is kept, the sentence says why where the table shows it, and
+  each reason is checked on the table before it is said: the biggest value is not above the one asked for, a text
+  differs only in capitals (`capitals_matter=False`), or two values of one column are joined by "and"
+  (`class == 'A' and class == 'B'` can never both be true; for either, `class in ['A', 'B']` or
+  `is_one_of=["A", "B"]`). For parts joined by "and", each part is counted on its own: a part's reason is given
+  only when that part alone matches no row, and when every part matches some rows the sentence says so ("each part
+  matches some rows, but no row meets both"). Text with double quotes in it is shown with `\"`.
+  When the table had already lost rows to an earlier step (a loop that filters the same table again), a note says
+  so and shows `table.make_copy().keep_rows_where(...)`.
+- **A changed table under a second name** (D1). simplydata words still change the table itself and give it back, so
+  chains keep working. When the result is stored under a new name (`small = table.keep_rows_where(...)`), one note
+  per session says that `small` and `table` are now the same table and shows the pandas way to keep a separate one:
+  `small = table.make_copy().keep_rows_where(...)`. It is found from the code that called the word (the store
+  straight after the call, and exactly one other name of the table), in scripts, functions and notebook cells;
+  when that is not certain, nothing is printed. The call must be the word's own (`list(map(table.keep_rows_where,
+  ...))`, `sorted`, `sum` and `functools.reduce` give no note), and `undo()` never gives it.
+- **Options after the column are named** (D2). `find_average_of("marks", "class")` still works for one release,
+  with a note: `the second value is read as for_each_group_in="class"; write it by name`. When the second value is
+  a number column (`find_average_of("marks", "hours")`, likely meaning two columns) the word stops and shows both
+  readings. The old three-place calls (`find_average_of("sales", "date", "month")`, the third value read as
+  `every=`) also still work for one release, with a note. The same for `find_median_of`, `find_total_of`, `find_smallest_of`, `find_biggest_of`,
+  `find_standard_deviation_of`, `find_most_common_of` and `count_different_values_in`.
+- **Never a raw Python error** (rule 4). A word called with a value missing or one too many now says so in plain
+  words, with an example (still a `TypeError` for Python tools). A new test calls every word of a table, a list,
+  grid and block of numbers and a chart with nothing, a list, a range, None, a number and an unknown object, and
+  allows only simplydata messages; the words it caught were fixed (`save` with a name not in quotes,
+  `count_empty_cells_in`, `find_survival_over_time`, `draw_error_bars`, `draw_one_chart_for_each_group_in`,
+  `fit_dose_response`, `convolve_with`, `deconvolve_by`, `find_phase_locking_to`, the frequency filters,
+  `find_number_fact`, `find_prime_factors`, `find_size`, `break_down`, `find_condition_number`, `find_edges`,
+  `move_and_stretch_by`, `show_first_rows`, `show_last_rows`). `chart.save`, `chart.show` and
+  `chart.get_numbers_drawn` now give the same friendly messages as the other words.
+- **Lists where one value is expected.** `is_equal_to=["A", "B"]` is read as `is_one_of=["A", "B"]` (with a note);
+  `contains=["bla", "tem"]` keeps the rows that contain any of them; `is_not_equal_to=` a list points to
+  `remove_rows_where(..., is_one_of=[...])`; no message suggests a list in quotes any more.
+- **A list of columns** works in `fill_empty_cells_in`, `turn_into_numbers`, `turn_into_dates`, `turn_into_text`,
+  `turn_into_lowercase`, `turn_into_uppercase`, `turn_into_title_case`, `turn_into_categories`,
+  `remove_extra_spaces_in`, `replace_values_in`, `replace_text_in` and `change_column` (with `value=`): the same step
+  on each column, one sentence each, one step for `undo()`. It is one step also when it stops: if a later
+  column cannot be changed, the table and its steps are put back, and the message says that nothing was changed.
+- **Reading files.** A CSV whose lines have one value more than its line of names is told apart from the lines
+  themselves: when every line ends with the separator (a comma after the last value), the empty last value is left
+  out and the first column kept (with a note); otherwise the first value of each line is read as a row label, as R's
+  `write.table` writes row names, and left out with a note that shows how to keep it as a column. No column is
+  lost or moved over, on either engine (`fast=True` too). Spaces
+  around column names (`a, b, c`) are taken off, with a note. `column_names=` on a file that has its own line of
+  names says that the first row looks like names. `describe_columns` works on tables with columns called "b" or
+  "c" (it stopped with a raw DuplicateError).
+- **Whole numbers with empty cells stay whole** in `show`, `show_first_rows`, `show_last_rows`, `get_row` and
+  `get_cell_at` (56, not 56.0), as Polars keeps them; their empty cells are shown as NaN, as in the other number
+  columns.
+- **Dates.** `is_equal_to="2024"` on a date column means the whole year and `"2024-03"` the whole month; the ends of
+  `is_between=` work the same way, and so do written conditions (`date == '2024'`, `date != '2024-03'`). `turn_into_dates` reads times with a UTC offset (`2024-03-01T10:00:00Z`,
+  `+02:00`) as times on the UTC clock instead of emptying them, and on a Polars table gives days (Polars `Date`)
+  when no cell has a time.
+- **Putting values into a table.** `add_column(value=[...])` takes a list, a range or numbers with one value for each
+  row, and `value=None` makes an empty column; `sdata.table()` makes one column for each field from a list of
+  dicts, named tuples, dataclasses or a NumPy record array, and from a list of tuples with `column_names=`.
+- **Counts come back.** `count_empty_cells_in()` gives back a small table ("column", "empty cells") as well as
+  printing. `show()`, `show_first_rows()` and `show_last_rows()` still give back nothing, as `print()` and Polars
+  `show()` do (owner's decision, 2026-11-30), so the Python prompt shows a table once; `show_first_rows(2.7)` and
+  an endless number stop with a plain message.
+- **Stacking tables.** `add_rows_from([first, second])` adds the rows of several tables; tables with different
+  columns are stacked with empty cells where a column is missing, and a note names those columns.
+
+### Added: `with sdata.hide_answer_lines():` hides the answer lines inside a block; notes still show (2026-11-30)
+
+A new word, approved by Manish 2026-11-30, used as a with-block, in a loop for example:
+
+```python
+with sdata.hide_answer_lines():
+    for name in table.get_column_names():
+        counts = table.count_rows(for_each_group_in=name)
+```
+
+Inside the block simplydata's words do not print their answer sentences, "Method:" lines or result tables. Every word
+gives back the same value as outside. Still shown: every line that starts with "Note:" (and the lines of the same word
+right after it that are indented deeper than the note), errors, warnings, your own `print()`, the `show_` words and
+`sdata.help`; charts are still drawn. The sentences come back when the block ends, also when an error stops it. Blocks
+inside blocks work, and a block in one thread never hides another thread's lines (threads started inside a block are
+not quiet). Inside the block `sys.stdout` answers as the real output (encoding, `isatty()`, `fileno()`, `buffer`). Called without `with`, nothing is hidden, and the next word says once that
+it works as a block. `sdata.help("quiet")` (and silent, verbose, suppressMessages, invisible, redirect_stdout,
+capture_output, mute, hush) points to it.
+
+### Added: several rows in `table.show(rows=)` and `table.get_cell_at(row=)` (2026-11-30)
+
+Approved by Manish 2026-11-30, with no new names. `table.show(rows=range(3, 6))` shows rows 3, 4 and 5 (every
+column, each row with its own number, the table unchanged), and `rows=[9, 3]` those rows in that order;
+`table.show(rows=10)` still shows the first 10 rows. `table.get_cell_at(row=range(3, 6), column="marks")` gives
+`[77, 73, 98]` on the marks table: simplydata numbers for a column of numbers, else a plain list; `row=[3, 5, 9]`
+keeps that order and `range(3, 6, 2)` takes rows 3 and 5. Positions count from 1, as everywhere; a row that does not
+exist (60 in a table of 54 rows, or 0) stops with a sentence that names it.
+
+### Added: an error says when an earlier step of the same line changed the table (2026-11-30)
+
+`table.keep_rows_by_position(3, to=5).get_columns("marks")` keeps rows 3 to 5 and then stops (there is no
+get_columns). The error now ends with "Note: an earlier step on this line had already changed the table (keep rows 3
+to 5); table.undo() takes it back." The line is added only when the change was made by an earlier call of the same
+statement in the same run of your code and is still the table's last step; where your source cannot be read
+(`python -c`), nothing is added.
+
+### Changed: `table.run_on_each_group` shows the notes of the words inside your function (2026-11-30)
+
+It uses the same rule as `sdata.hide_answer_lines()`: the answer sentences of the words inside your function are
+still left out, but their notes (a cell that could not become a number, rows left out ...) are now shown, so a
+problem inside one group is no longer hidden. A `show_` word inside your function now shows what it was asked to.
+
+### Changed: notes that did not start with "Note:" now do (2026-11-30)
+
+Lines that warn about something left out or changed now start with "Note:", so they stay visible inside
+`hide_answer_lines()`: an empty sheet left out by `sdata.table(..., sheet="all")`, cells that could not become numbers
+or dates, the count column and the rows with a count of 0 left out by `repeat_each_row_by`, the rows without a match
+left out by `join_with` (nearest), White's test, the Hosmer-Lemeshow test and the variance inflation factors left out,
+trim and fill left out with another test method, the people afex left out of a repeated-measures ANOVA, and the Q-Q
+picture left out for yes/no and counts.
+
+### Fixed: `table.get_row()` keeps whole numbers whole (2026-11-30)
+
+On a pandas table whose kept columns all held numbers, one of them decimals, `table.get_row(3)` gave whole numbers as
+decimals (`{"hours": 7.6, "marks": 77.0, "height": 144.0}`): pandas `df.iloc[2]` puts a row into one kind. Each cell
+is now read from its own column, as Polars `df.row(2, named=True)` does, so `marks` is 77. The same upcast is fixed in
+`describe_columns` (the smallest and biggest values next to the average), the sentence of `find_total_of` and the
+other summaries of several columns, and the web page's pointing box (`show_when_pointing`). Big whole numbers (above
+2^53) stay exact.
+
 ### Added: matplotlib gallery, batches 3 and 4 (axis lines and ticks, text and legend, looks, output, distributions, polar charts, pies, page layout) (2026-11-29)
 
 The jobs of the gallery examples of these families can now be drawn with simplydata words (names approved by Manish

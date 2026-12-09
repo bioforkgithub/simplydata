@@ -133,7 +133,7 @@ def test_summary_of_matches_pandas(engine, gappy, capsys):
                              show=["count", "average", "median", "total", "smallest", "biggest",
                                    "standard deviation", "variance", "standard error", "range",
                                    "interquartile range", "empty cells"]))
-    assert list(got.columns[:2]) == ["column", "class"]
+    assert list(got.columns[:2]) == ["class", "column"]  # group first (owner, 2026-12-02, rank 7)
     for column in ("marks", "hours"):
         part = got[got["column"] == column].reset_index(drop=True)
         groups = gappy.groupby("class", dropna=False, sort=True)[column]
@@ -179,7 +179,7 @@ def test_summary_of_own_measure_and_aliases(engine, marks, capsys):
         return values.max() - values.min()
 
     got = frame(t.find_summary_of("marks", for_each_group_in="class", show=["mean", "sd", spread, lambda v: len(v)]))
-    assert list(got.columns) == ["column", "class", "average", "standard deviation", "spread", "own measure"]
+    assert list(got.columns) == ["class", "column", "average", "standard deviation", "spread", "own measure"]
     want = marks.groupby("class")["marks"].agg(lambda s: s.max() - s.min())
     np.testing.assert_allclose(got["spread"], want.to_numpy())
     assert got["own measure"].tolist() == [12.0, 12.0]
@@ -195,8 +195,15 @@ def test_summary_of_errors(engine, gappy):
         t.find_summary_of("marks", show=["averge"])
     with pytest.raises(SimplydataError, match='"name" has text'):
         t.find_summary_of("name")
-    with pytest.raises(SimplydataError, match="needs the column"):
-        t.find_summary_of()
+    # approved by Manish 2026-11-30 (D9): no column named now means every number column (pandas numeric_only=True),
+    # so find_summary_of() is no longer refused; it summarises "marks" and "hours", checked against pandas
+    got = frame(t.find_summary_of())
+    assert got["column"].tolist() == ["marks", "hours"]
+    want = gappy[["marks", "hours"]]
+    np.testing.assert_allclose(got["count"].astype(float), want.count().to_numpy(dtype=float))
+    np.testing.assert_allclose(got["average"].astype(float), want.mean().to_numpy())
+    np.testing.assert_allclose(got["standard deviation"].astype(float), want.std(ddof=1).to_numpy())
+    np.testing.assert_allclose(got["median"].astype(float), want.median().to_numpy())
     with pytest.raises(SimplydataError, match="at least one measure"):
         t.find_summary_of("marks", show=[])
     with pytest.raises(SimplydataError, match='called "column"'):
@@ -218,9 +225,9 @@ def test_every_matches_pandas_periods(engine, daily, every, period, capsys):
     real = got.dropna(subset=["date"]).reset_index(drop=True)
     assert real["shop"].tolist() == want["shop"].tolist()
     np.testing.assert_array_equal(pd.to_datetime(real["date"]).to_numpy(dtype="datetime64[ns]"), starts)
-    np.testing.assert_allclose(real["total of sold"], want["sold"])
+    np.testing.assert_allclose(real["sold"], want["sold"])  # D7: the column keeps its name
     empty = got[got["date"].isna()]
-    assert empty["total of sold"].tolist() == daily[daily["date"].isna()].groupby("shop")["sold"].sum().tolist()
+    assert empty["sold"].tolist() == daily[daily["date"].isna()].groupby("shop")["sold"].sum().tolist()
     out = capsys.readouterr().out
     assert f'for each "shop" and {every} of "date"' in out
     assert f"Note: in the new table each {every} is shown by" in out
@@ -249,7 +256,7 @@ def test_every_on_other_words(engine, daily):
     summary = frame(t.find_summary_of("sold", for_each_group_in="date", every="month", show=["median"])).dropna(subset=["date"])
     np.testing.assert_allclose(summary["median"], kept.groupby(months)["sold"].median())
     different = frame(t.count_different_values_in("sold", for_each_group_in="date", every="month")).dropna()
-    assert different["different values"].tolist() == kept.groupby(months)["sold"].nunique().tolist()
+    assert different["sold"].tolist() == kept.groupby(months)["sold"].nunique().tolist()  # owner, 2026-12-02, rank 34
     share = frame(t.find_percent_of_rows_where("sold", is_above=25, for_each_group_in="date", every="month")).dropna()
     np.testing.assert_allclose(share["percent"], kept.groupby(months)["sold"].apply(lambda s: (s > 25).mean() * 100))
 
@@ -397,13 +404,15 @@ def test_count_different_values_matches_nunique(engine, gappy, capsys):
     assert out.splitlines() == ['Note: 2 empty cells in "name" were not counted.', '"name" has 6 different values.']
     got = frame(t.count_different_values_in("name", for_each_group_in="class"))
     want = cleaned.groupby(gappy["class"], dropna=False).nunique()
-    assert got["different values"].tolist() == [2, 1, 1, 1, 1] == [want["A"], want["B"], want["C"], want["D"],
+    assert got["name"].tolist() == [2, 1, 1, 1, 1] == [want["A"], want["B"], want["C"], want["D"],
                                                                     want[np.nan]]
-    assert frame(t.count_different_values_in("marks", for_each_group_in="subject"))["different values"].tolist() == [2, 5]
+    assert frame(t.count_different_values_in("marks", for_each_group_in="subject"))["marks"].tolist() == [2, 5]
     assert gappy.groupby("subject")["marks"].nunique().tolist() == [2, 5]
     unchanged(t, before)
+    # a list gives one row per column since the owner's decision of 2026-12-02; a value that is not a name still stops
+    assert frame(t.count_different_values_in(["name"]))["different values"].tolist() == [6]
     with pytest.raises(SimplydataError, match="one column name"):
-        t.count_different_values_in(["name"])
+        t.count_different_values_in(5)
 
 
 # ================================================================ correlation tables

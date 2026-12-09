@@ -554,10 +554,11 @@ UNITS = {
             table = sdata.table(sdata.get_example("fruit"))
             totals = table.find_total_of("count", for_each_group_in="fruit")
             chart = totals.start_chart()
-            chart.draw_bars(x="fruit", y="total of count")
+            chart.draw_bars(x="fruit", y="count")
             chart.write_numbers_on_bars()
             chart.save("fruit_totals.png")'''),
-            'A summary gives back a new table, with a column called "total of count", ready for a chart.')],
+            'A summary gives back a new table: its column "count" keeps its name and now holds the totals, '
+            'ready for a chart.')],
     ),
     "lesson13": dict(
         lessons=[13],
@@ -567,7 +568,7 @@ UNITS = {
             ("Which word gives the middle value of numbers?", "numbers.find_median()"),
             ("How do you make 100 random numbers with average 50 and standard deviation 10, the same every time?",
              "sdata.make_random_numbers(how_many=100, average=50, standard_deviation=10, with_seed=1)"),
-            ("How do you get the number in row 1, column 2 of a grid?", "grid.get_number_at(row=1, column=2)"),
+            ("How do you get the number in the first row, second column of a grid?", "grid.get_number_at(row=0, column=1)"),
         ],
         task=["Make 200 random heights with average 150 and standard deviation 8 (with_seed=1). What is their 90th "
               "percentile? Draw them as a histogram."],
@@ -590,13 +591,13 @@ UNITS = {
             'Read "The null hypothesis and the p-value" and "Effect sizes" in the manual.'],
         recall=[
             ("Which word tests whether the average marks differ between the classes?",
-             'children.compare_averages_of("average of marks", for_each_group_in="class"), on one value per child: '
+             'children.compare_averages_of("marks", for_each_group_in="class"), on one value per child: '
              'children = table.find_average_of("marks", for_each_group_in=["class", "name"])'),
             ("Each child is in the marks table three times. Why can a test not count the 54 rows as 54 children?",
              "The three marks of one child are alike, so the rows are not independent: the test would be too "
              "sure. Use one value per child, or compare the subjects within each child."),
             ("Which word says which pairs of groups differ?",
-             'children.compare_each_pair_of("average of marks", for_each_group_in="class")'),
+             'children.compare_each_pair_of("marks", for_each_group_in="class")'),
             ('A p-value says how often a difference this big would turn up if there were truly none. '
              'What says "how big is it?"',
              "The effect size: the difference in averages, Cohen's d or Hedges' g, omega-squared."),
@@ -808,7 +809,7 @@ UNITS = {
             ("Which word adds the principal components PC1 and PC2?", "table.add_principal_components(how_many=2)"),
             ("Which word puts rows that are alike into groups?", "table.add_clusters(how_many=2)"),
             ("Which word tests whether groups differ in their make-up across many columns (PERMANOVA)?",
-             'table.compare_profiles_of(for_each_group_in="grazed")'),
+             'table.compare_profiles_of(columns=[...], for_each_group_in="grazed")'),
         ],
         task=['Meadow table: add 3 clusters and count the rows of each cluster across "field".'],
         solutions=[(_code('''
@@ -1363,7 +1364,7 @@ UNITS = {
             table.remove_rows_with_empty_cells_in()
             table.find_average_of("marks", for_each_group_in="class")
             children = table.find_average_of("marks", for_each_group_in=["class", "name"])
-            children.compare_averages_of("average of marks", for_each_group_in="class")
+            children.compare_averages_of("marks", for_each_group_in="class")
             a = table.start_chart()
             a.draw_boxes(x="class", y="marks")
             b = table.start_chart()

@@ -30,17 +30,24 @@ import numpy as np
 
 from ._errors import SimplydataError, choice_error
 
-METHODS = ("last value", "same season last time", "average", "straight on", "exponential smoothing", "arima")
+METHODS = ("last value", "same season last time", "average", "straight on", "exponential smoothing", "arima",
+           "season removed first")
 METHOD_ALIASES = {
     "naive": "last value", "seasonal naive": "same season last time", "snaive": "same season last time",
     "mean": "average", "meanf": "average", "drift": "straight on", "rwf": "straight on",
     "line from first to last": "straight on",
     "holt-winters": "exponential smoothing", "holt winters": "exponential smoothing",
     "holtwinters": "exponential smoothing", "hw": "exponential smoothing", "sarima": "arima",
+    "stlf": "season removed first",  # statsmodels batch 3 (approved by Manish 2026-12-03, 3.2): accepted, not taught
 }
 R_NAME = {"last value": "naive", "same season last time": "snaive", "average": "meanf", "straight on": "drift",
-          "exponential smoothing": "hw", "arima": "arima"}
-SEASONAL = ("same season last time",)
+          "exponential smoothing": "hw", "arima": "arima", "season removed first": "stlf"}
+SEASONAL = ("same season last time", "season removed first")
+STL_SEASON_WINDOW = 7  # stlf(s.window = 7): add_trend_and_season's season_window= default, R stl's smallest
+ETS_PARTS = {"error": {"A": "added errors", "M": "multiplied errors"},
+             "trend": {"N": "no trend", "A": "an added trend", "Ad": "an added trend that dies down (damped)",
+                       "M": "a multiplied trend", "Md": "a multiplied trend that dies down (damped)"},
+             "season": {"N": "no season", "A": "an added season", "M": "a multiplied season"}}
 CHANGES = ("average", "average and spread")
 CHANGE_ALIASES = {"mean": "average", "mean and variance": "average and spread", "meanvar": "average and spread"}
 PENALTIES = {"mbic": "MBIC", "bic": "BIC", "aic": "AIC", "hannan-quinn": "Hannan-Quinn"}
@@ -59,14 +66,30 @@ f <- switch(method,
   hw = { fit <- stats::HoltWinters(y, beta = if (with_trend) NULL else FALSE,
                                    gamma = if (m > 1) NULL else FALSE, seasonal = seasonal)
          forecast::forecast(fit, h = h, level = level) },
-  arima = { fit <- if (auto) forecast::auto.arima(y, stepwise = !full, approximation = !full)
+  ets = { fit <- forecast::ets(y, model = ets_model)
+          forecast::forecast(fit, h = h, level = level) },
+  stlf = { s <- forecast::stlf(y, h = h, level = level, s.window = s_window); fit <- s$model; s },
+  arima = { X <- NULL; NX <- NULL
+            if (nx > 0) { X <- matrix(xr, ncol = nx); colnames(X) <- xnames
+                          NX <- matrix(newx, ncol = nx); colnames(NX) <- xnames }
+            fit <- if (auto && nx > 0) forecast::auto.arima(y, xreg = X, stepwise = !full, approximation = !full)
+                   else if (auto) forecast::auto.arima(y, stepwise = !full, approximation = !full)
+                   else if (nx > 0) forecast::Arima(y, order = order, seasonal = list(order = sorder, period = m),
+                                                    xreg = X, method = "ML")
                    else stats::arima(y, order = order, seasonal = list(order = sorder, period = m), method = "ML")
-            forecast::forecast(fit, h = h, level = level) })
+            forecast::forecast(fit, h = h, level = level, xreg = NX) })
 if (auto) fitdf <- sum(fit$arma[1:4])
+if (method %in% c("ets", "stlf")) fitdf <- length(fit$par)  # forecast::checkresiduals' modeldf()
 b <- stats::Box.test(stats::residuals(f), lag = box_lag, type = "Ljung-Box", fitdf = fitdf)
 out <- list(mean = as.numeric(f$mean), low = as.numeric(f$lower), high = as.numeric(f$upper),
             box = c(unname(b$statistic), b$p.value))
 if (auto) out$arma <- fit$arma
+if (method %in% c("ets", "stlf")) {
+  out$form <- fit$method
+  out$terms <- names(fit$par)
+  out$estimates <- unname(fit$par)
+  out$errors <- rep(NA_real_, length(fit$par))
+}
 if (method == "hw") {
   out$terms <- c("alpha", "beta", "gamma", "sum of squared errors")
   out$estimates <- c(fit$alpha, if (isFALSE(fit$beta)) NA else fit$beta,
@@ -146,12 +169,24 @@ def read_order(order, name, step_name):
     return tuple(int(v) for v in order)
 
 
-def check_options(method, period, n, season, order, seasonal_order, step_name):
+def check_options(method, period, n, season, order, seasonal_order, step_name, trend=True):
     """Friendly errors before R is asked."""
     if method in SEASONAL and period is None:
         raise SimplydataError(f'test_method="{method}" needs repeats_every= (how many readings make one cycle, such as 12).')
     if season == "multiplied" and method != "exponential smoothing":
         raise SimplydataError('season="multiplied" is for test_method="exponential smoothing".')
+    if (trend == "automatic" or season == "automatic") and method != "exponential smoothing":
+        raise SimplydataError('trend="automatic" and season="automatic" let R forecast::ets choose the form of '
+                              'test_method="exponential smoothing" (the default); leave out test_method=.')
+    if method == "season removed first":
+        if period is not None and period < 2:
+            raise SimplydataError('test_method="season removed first" needs a season of at least 2 readings.')
+        if trend is not True or season != "added":
+            raise SimplydataError('test_method="season removed first" lets R forecast::ets choose the form of what is '
+                                  "left once the season is removed, so it takes no trend= or season=.")
+        if n < 2 * period:
+            raise SimplydataError(f"Removing the season needs at least two full cycles ({2 * period} readings); there "
+                                  f"are {n}.")
     if method == "arima":
         if order is None:
             raise SimplydataError('test_method="arima" needs order= : how many past values, differences and past errors, '
@@ -178,24 +213,47 @@ def box_lag(n, period):
     return int(max(1, min(2 * period if period and period > 1 else 10, n // 5)))
 
 
+def ets_model(trend, season, period):
+    """The model= of R forecast::ets: Z (ets chooses) for the error, and for trend= and season= when "automatic"."""
+    t = "Z" if trend == "automatic" else "A" if trend else "N"
+    s = "N" if not period or period < 2 else {"automatic": "Z", "multiplied": "M"}.get(season, "A")
+    return "Z" + t + s
+
+
+def ets_words(form):
+    """"ETS(M,Ad,M)" in words."""
+    error, trend, season = form[form.index("(") + 1: form.rindex(")")].split(",")
+    return (f"{ETS_PARTS['error'][error]}, {ETS_PARTS['trend'][trend]} and {ETS_PARTS['season'][season]}")
+
+
 def r_forecast(values, period, method, steps, interval, trend=True, season="added", order=None,
-               seasonal_order=None, test=None):
-    """R's forecast (and its accuracy on test=): dict(mean, low, high, box, terms, estimates, errors, accuracy)."""
+               seasonal_order=None, test=None, xreg=None, new_xreg=None, xnames=()):
+    """R's forecast (and its accuracy on test=): dict(mean, low, high, box, terms, estimates, errors, accuracy).
+    trend= or season= "automatic" (exponential smoothing) runs R forecast::ets(model = "Z.."); xreg= the outside
+    columns of ARIMA, new_xreg= their values in the steps forecast (forecast::Arima(xreg =), statsmodels batch 3)."""
     from ._r import r_call
 
     x = np.asarray(values, dtype=float)
     m = int(period) if period else 1
     auto = order == "automatic"
+    r_method = R_NAME[method]
+    if method == "exponential smoothing" and "automatic" in (trend, season):
+        r_method = "ets"
     if auto:
         order, fitdf = None, 0  # auto.arima chooses; R counts the fitted terms of the order it chose
     else:
         fitdf = sum(order or (0, 0, 0)) - (order[1] if order else 0)
     if seasonal_order:
         fitdf += seasonal_order[0] + seasonal_order[2]
+    nx = 0 if xreg is None else int(np.asarray(xreg).shape[1])
     out = r_call(_R_FORECAST, packages=("forecast",), what=f'The forecast by "{method}" (R forecast and stats)',
                  python_note=("statsmodels SARIMAX and ExponentialSmoothing are the Python alternatives; they give "
                               "slightly different numbers" if method in ("arima", "exponential smoothing") else None),
-                 source="forecast", x=x, m=float(m), h=float(steps), level=float(interval), method=R_NAME[method],
+                 source="forecast", x=x, m=float(m), h=float(steps), level=float(interval), method=r_method,
+                 ets_model=ets_model(trend, season, period), s_window=float(STL_SEASON_WINDOW), nx=float(nx),
+                 xr=np.zeros(1) if nx == 0 else np.asarray(xreg, dtype=float).ravel(order="F"),
+                 newx=np.zeros(1) if nx == 0 else np.asarray(new_xreg, dtype=float).ravel(order="F"),
+                 xnames=list(xnames) if nx else ["none"],
                  with_trend=bool(trend), seasonal="multiplicative" if season == "multiplied" else "additive",
                  order=[float(v) for v in (order or (0, 0, 0))],
                  sorder=[float(v) for v in (seasonal_order or (0, 0, 0))],
@@ -213,6 +271,9 @@ def r_forecast(values, period, method, steps, interval, trend=True, season="adde
             got[key] = np.asarray(out[key], dtype=float)
     if out.get("terms") is not None:
         got["terms"] = [str(t) for t in np.atleast_1d(out["terms"])]
+    if out.get("form") is not None:
+        got["form"] = str(np.atleast_1d(out["form"])[0])
+    got["r method"] = r_method
     return got
 
 
@@ -228,6 +289,15 @@ def method_words(method, period, trend, season, order, seasonal_order):
     if method == "straight on":
         return ("straight on", "the straight line from the first to the last reading, carried on",
                 "forecast::rwf(x, h, drift = TRUE)")
+    if method == "season removed first":
+        return ("the season removed first", f"the season every {period} readings taken out by STL (s.window = "
+                f"{STL_SEASON_WINDOW}), what is left forecast by exponential smoothing whose form R forecast::ets "
+                "chooses, and the season of the last cycle put back",
+                f"forecast::stlf(x, h, s.window = {STL_SEASON_WINDOW})")
+    if method == "exponential smoothing" and "automatic" in (trend, season):
+        model = ets_model(trend, season, period)
+        return ("exponential smoothing with its form chosen by ets", "the form with the smallest AICc",
+                f'forecast::ets(x, model = "{model}") and forecast::forecast(fit, h)')
     if method == "exponential smoothing":
         parts = ["a level"] + (["a trend"] if trend else []) + (
             [f"a season every {period} readings ({'multiplied' if season == 'multiplied' else 'added'})"] if period else [])

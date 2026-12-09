@@ -46,7 +46,8 @@ class TimeStepWords:
                           with_the=None) -> _Same:
         """Add a row for every date that is missing from a regular run of dates (other cells empty).
 
-        table.add_missing_dates("date", every="day", for_each_group_in="station")   (with sdata.get_example("river"))
+        table = sdata.get_example("river")
+        table.add_missing_dates("date", every="day", for_each_group_in="station")
         every= is the step ("day", "week", "month", "hour", "15 minutes" ...); without it, the most
         common step between the dates, printed. for_each_group_in= fills each group's own run (the group's
         value is copied into the new rows). between=["2024-01-01", "2025-12-31"] also adds rows before
@@ -216,14 +217,99 @@ class TimeStepWords:
                 new_rows.append(row)
         return new_rows, counts, shown_every
 
+    def _kernel_smoothed_column(self, step_name, name, from_column, sorted_by, for_each_group_in, others,
+                                smoothness=None):
+        """add_smoothed_column(test_method="kernel", sorted_by="x"): statsmodels KernelReg (local linear, reg_type="ll",
+        its default, and its default bandwidth by least-squares cross-validation, bw="cv_ls"). Each row gets the fitted
+        value at its own "x"; each group of for_each_group_in= is fitted on its own (statsmodels batch 5, 5.5).
+        smoothness= is the bandwidth itself, KernelReg(bw=[smoothness]), in the units of sorted_by=, as on the kernel
+        density of fit_distribution_to (coordinator's decision 2026-12-03, the siblings' option)."""
+        import warnings
+
+        from statsmodels.nonparametric.kernel_regression import KernelReg
+
+        example = ('table.add_smoothed_column("days_smoothed", from_column="days", test_method="kernel", '
+                   'sorted_by="age")')
+        given = [n for n, v in others if v]
+        if given:
+            mine = (f'table.add_smoothed_column("{name}", from_column="{from_column}", test_method="kernel", '
+                    f'sorted_by="{sorted_by}")' if isinstance(sorted_by, str) else example)
+            raise SimplydataError(f'test_method="kernel" takes from_column=, sorted_by=, smoothness= and '
+                                  f'for_each_group_in=; leave '
+                                  f"out {', '.join(given)}.\nFor example:  {mine}")
+        if not isinstance(sorted_by, str):
+            raise SimplydataError('test_method="kernel" smooths "from_column" against the numbers of sorted_by= (its x): '
+                                  f"give sorted_by= a number column.\nFor example:  {example}")
+        if sorted_by == from_column:
+            raise SimplydataError(f'"{sorted_by}" cannot be both sorted_by= and the column to smooth.')
+        if smoothness is not None and (isinstance(smoothness, bool) or not isinstance(smoothness, (int, float))
+                                       or not np.isfinite(smoothness) or smoothness <= 0):
+            raise SimplydataError(f'smoothness= with test_method="kernel" is the bandwidth (how far the weights of '
+                                  f'each row reach, in the units of "{sorted_by}"; bigger is smoother): a number above '
+                                  f"0, not {smoothness!r}.\nFor example:  table.add_smoothed_column(\"{name}\", "
+                                  f'from_column="{from_column}", test_method="kernel", sorted_by="{sorted_by}", '
+                                  "smoothness=5)")
+        self._need_columns(from_column, sorted_by)
+        frame = self._frame
+        for column in (from_column, sorted_by):
+            if not frame.schema[column].is_numeric():
+                raise SimplydataError(f'test_method="kernel" needs numbers in "{column}".\nFor example:  {example}')
+        y = frame[from_column].cast(nw.Float64).to_numpy().astype(float)
+        x = frame[sorted_by].cast(nw.Float64).to_numpy().astype(float)
+        if np.isnan(x).any():
+            raise SimplydataError(f'"{sorted_by}" has empty cells, so those rows have no x. Fill or remove them first.')
+        groups = (self._group_columns(step_name, for_each_group_in, [from_column, sorted_by])
+                  if for_each_group_in is not None else [])
+        keys = [tuple(r) for r in frame.select(groups).rows()] if groups else [()] * len(y)
+        filled = np.full(len(y), np.nan)
+        bandwidths = []
+        for key in sorted(set(keys), key=lambda k: tuple((str(type(v)), v) for v in k)):
+            rows = np.asarray([i for i, k in enumerate(keys) if k == key])
+            rows = rows[~np.isnan(y[rows])]
+            label = f" for {' / '.join(str(v) for v in key)}" if groups else ""
+            if len(rows) < 3 or np.ptp(x[rows]) == 0:
+                raise SimplydataError(f'test_method="kernel" needs at least 3 rows with a value and different values of '
+                                      f'"{sorted_by}"{label}.')
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                with np.errstate(all="ignore"):
+                    model = (KernelReg(y[rows], x[rows], var_type="c") if smoothness is None else
+                             KernelReg(y[rows], x[rows], var_type="c", bw=[float(smoothness)]))
+                    fitted = model.fit(data_predict=x[rows])[0]
+            filled[rows] = np.asarray(fitted, dtype=float)
+            bandwidths.append(float(np.atleast_1d(model.bw)[0]))
+        each = f", for each {', '.join(groups)}" if groups else ""
+        shown_bw = ", ".join(f"{b:.4g}" for b in bandwidths)
+        replaced = f' (replaced the column "{name}")' if name in self._columns else ""
+        print(f'Smoothed "{from_column}" against "{sorted_by}" by kernel regression (a weighted average of nearby '
+              f'values, nearer counting more: a local straight line, statsmodels reg_type="ll"){each}. Added '
+              f'"{name}"{replaced}.')
+        if smoothness is not None:
+            print(f"Method: statsmodels KernelReg, Gaussian kernel, the bandwidth given (smoothness={smoothness}, "
+                  f'statsmodels bw=[{float(smoothness):g}]): {shown_bw} in the units of "{sorted_by}" (R np::npreg(bws =) '
+                  "does the same job). Leave out smoothness= to let cross-validation choose it.")
+        else:
+            print(f"Method: statsmodels KernelReg, Gaussian kernel, the bandwidth chosen by least-squares cross-validation "
+                  f'(bw="cv_ls", its default): {shown_bw} (in the units of "{sorted_by}"; R np::npreg() does the same '
+                  "job). A very large bandwidth means the cross-validation preferred one straight line through all the "
+                  "rows; smoothness= sets the bandwidth yourself.")
+        if smoothness is None and any(b <= 0 for b in bandwidths):
+            print("Note: statsmodels' cross-validation gave a bandwidth of 0 or below, which means it found no smoothing "
+                  "better than following the values; the column is close to the values themselves.")
+        base = nw.maybe_reset_index(self._frame)
+        column = nw.new_series(name, [None if np.isnan(v) else float(v) for v in filled], nw.Float64,
+                               backend=base.implementation)
+        return self._change(f'add smoothed column "{name}"', base.with_columns(column))
+
     @friendly(renamed={"method": "test_method", "for_each": "for_each_group_in", "degree": "of_degree"})
     def add_smoothed_column(self: _Same, name=None, from_column=None, test_method="moving average", window=5, sorted_by=None,
                             for_each_group_in=None, ends=None, weights=None, of_degree=None, newest_weight=None, width=None,
                             smoothness=None, alpha=None, span=None, half_life=None, com=None, interval=None) -> _Same:
         """Add a smoothed copy of a column: each value becomes a summary of its neighbours in time.
 
+        table = sdata.get_example("sensor")
         table.add_smoothed_column("signal_smoothed", from_column="signal", test_method="savitzky-golay", window=11, sorted_by="time")
-        (with sdata.get_example("sensor")). The methods and their options are those of
+        The methods and their options are those of
         numbers.smooth: "moving average" (weights=, ends=), "median" (R runmed, needs simplydata[r]),
         "savitzky-golay" (of_degree=), "exponential" (newest_weight=), "gaussian" (width=), "lowess" and
         "spline" (smoothness=; these two use the sorted_by values as x and allow uneven steps and empty
@@ -232,6 +318,11 @@ class TimeStepWords:
         test_method="loess" is R stats::loess() itself (needs R): a local curve of degree 2 through the
         nearest smoothness=0.75 of the readings (not lowess, which fits local straight lines with
         robustness steps); interval=95 adds two more columns, the ends of its 95 % confidence band.
+        test_method="kernel" is kernel regression, a field term: a weighted average of nearby values, nearer counting
+        more (statsmodels KernelReg: a local straight line with a Gaussian kernel, the bandwidth chosen by
+        cross-validation, or smoothness= the bandwidth itself in the units of sorted_by=). sorted_by= is its x, any
+        number column, with repeats allowed and uneven steps:
+          table.add_smoothed_column("days_smoothed", from_column="days", test_method="kernel", sorted_by="age")
         """
         from .. import _smoothing
         from .._time_axis import need_filled, need_regular, series_of
@@ -239,13 +330,34 @@ class TimeStepWords:
         step_name = "add_smoothed_column"
         example = 'table.add_smoothed_column("signal_smoothed", from_column="signal", window=11, sorted_by="time")'
         self._need_name(step_name, "the column to smooth (from_column=)", from_column, example)
-        chosen = _smoothing.read_method(test_method, step_name)
+        if isinstance(test_method, str) and test_method.strip().lower() == "kernel":  # statsmodels batch 5, 5.5
+            if name is None:
+                name = f"{from_column}_smoothed"
+            if not isinstance(name, str) or not name.strip():
+                raise SimplydataError(f"{step_name}() needs name= as the new column's name.\nFor example, {example}")
+            if name == from_column:
+                raise SimplydataError(f'"{name}" is the column to smooth; give the new column another name.')
+            others = [("window=", window != 5), ("ends=", ends is not None), ("weights=", weights is not None),
+                      ("of_degree=", of_degree is not None), ("newest_weight=", newest_weight is not None),
+                      ("width=", width is not None),
+                      ("alpha=", alpha is not None), ("span=", span is not None), ("half_life=", half_life is not None),
+                      ("com=", com is not None), ("interval=", interval is not None)]
+            return self._kernel_smoothed_column(step_name, name, from_column, sorted_by, for_each_group_in, others,
+                                                smoothness)
+        try:
+            chosen = _smoothing.read_method(test_method, step_name)
+        except SimplydataError:
+            from .._errors import choice_error
+
+            raise choice_error(step_name, "test_method", test_method, [*_smoothing.METHODS, "kernel"]) from None
         if name is None:
             name = f"{from_column}_smoothed"
         if not isinstance(name, str) or not name.strip():
             raise SimplydataError(f"{step_name}() needs name= as the new column's name.\nFor example, {example}")
-        if name in self._columns:
-            raise SimplydataError(f'"{name}" is already a column; give another name.')
+        replaced = [name] if name in self._columns else []  # run again: replaced, as pandas df[name] = ...
+        if name == from_column:
+            raise SimplydataError(f'"{name}" is the column to smooth; give the new column another name (the step reads '
+                                  "that column, so it is never replaced).")
         if interval is not None:
             if chosen != "loess":
                 raise SimplydataError(f'interval= (a confidence band) goes with test_method="loess", not "{chosen}".\n'
@@ -254,9 +366,7 @@ class TimeStepWords:
             if isinstance(interval, bool) or not isinstance(interval, (int, float)) or not 50 <= interval < 100:
                 raise SimplydataError("interval= is the confidence level in percent, for example interval=95.")
             band = [f"{name} {interval:g} % CI low", f"{name} {interval:g} % CI high"]
-            taken = [c for c in band if c in self._columns]
-            if taken:
-                raise SimplydataError(f'"{taken[0]}" is already a column; give another name.')
+            replaced += [c for c in band if c in self._columns]
         series = series_of(self, from_column, sorted_by, for_each_group_in, step_name, example)
         filled = np.full(len(self._frame), np.nan)
         lows, highs = np.full(len(self._frame), np.nan), np.full(len(self._frame), np.nan)
@@ -279,7 +389,9 @@ class TimeStepWords:
         order = f' in order of "{sorted_by}"' if sorted_by else ""
         band_text = "" if interval is None else f' with its {interval:g} % confidence band ("{band[0]}", "{band[1]}")'
         added = f'"{name}"{band_text}'
-        print(f'Smoothed "{from_column}" with {got.sentence}{each}{order}. Added {added}.')
+        again = (f' (replaced the column{"s" * (len(replaced) > 1)} {", ".join(chr(34) + c + chr(34) for c in replaced)})'
+                 if replaced else "")
+        print(f'Smoothed "{from_column}" with {got.sentence}{each}{order}. Added {added}{again}.')
         print(f"Method: as R {got.r_call}" + (f"; the band is predict(m, se = TRUE)$fit +/- t x se.fit, with t from "
                                                "loess's own degrees of freedom (as R's predict.loess intervals)."
                                                if interval is not None else "."))

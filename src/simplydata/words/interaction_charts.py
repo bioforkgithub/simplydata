@@ -20,8 +20,8 @@ class InteractionChartWords:
     def draw_interaction_lines(self, x=None, y=None, colour=None):
         """An interaction picture: one line per colour group through the averages, with 95 % intervals.
 
+        chart = sdata.chart(sdata.get_example("school"))
         chart.draw_interaction_lines(x="class", y="marks", colour="breakfast")
-        (with sdata.get_example("school"))
         Parallel lines: no sign that the effect of x depends on the colour groups. Lines that
         cross or spread apart: the effect of x depends on them, an interaction (test it with
         table.explain("marks", using=["class * breakfast"])). Each dot is a group average with its

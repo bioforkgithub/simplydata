@@ -41,7 +41,7 @@ def _summary(name):
     return textwrap.dedent(f"""
         r = t.get_column("{name}")
         empty = r.count_empty_numbers()
-        last = r.get_number_at(r.count())
+        last = r.get_number_at(-1)
         {{"total": r.remove_empty_numbers().find_total(), "last": last, "empty": empty}}
     """)
 

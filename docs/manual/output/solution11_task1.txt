@@ -7,7 +7,7 @@ Empty cells in each column:
   marks    2
   height   0
 Total: 2 cells empty.
-Filled 2 cells in marks.
+Filled 2 cells in marks. The median used: 68.5.
 Empty cells in each column:
   name     0
   class    0

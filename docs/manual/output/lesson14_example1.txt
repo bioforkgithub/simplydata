@@ -1,5 +1,5 @@
 Note: 19 empty cells in "sleep" were skipped.
-The average of "sleep" for each "passed", with the values that fit the data (95 % confidence interval): no: 7.72 (7.53 to 7.9); yes: 8.2 (7.98 to 8.43).
+The average of "sleep" for each "passed", with the values that fit the data (95 % confidence interval): no: 7.72 (7.53 to 7.9); yes: 8.2 (7.98 to 8.43). The column "sleep" now holds the average of each group.
 Interval: t interval, as R t.test().
 Note: 19 rows with an empty cell in "sleep" or "passed" were skipped.
 The average "sleep" is 7.72 in no and 8.20 in yes: no is 0.485 lower (95 % CI of the difference -0.774 to -0.196; Hedges' g = -0.528 (95 % CI -0.842 to -0.213), a difference of 0.528 standard deviations).

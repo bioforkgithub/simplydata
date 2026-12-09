@@ -7,7 +7,7 @@ find_dot_product_with (dot), find_cross_product_with (cross), find_positions_whe
 find_size (linalg.vector_norm / matrix_norm). The new options of existing words (show="product" of
 turn_into_running_total, show="positions" and then_by= of sort, show= of remove_duplicate_numbers, spacing="log" of
 sdata.number_list, remove_jumps= of change_angles_to) call the helpers below. Every calculation is one NumPy call,
-named in the sentence the word prints; positions count from 1, as everywhere in simplydata.
+named in the sentence the word prints; positions count from 0, as in Python and everywhere in simplydata.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ import numbers as _nb
 import numpy as np
 
 from .._errors import SimplydataError, choice_error, friendly
+from .._errors import SimplydataValueError
 from .._typing import _Same
 from ._base import NOT_GIVEN, amount, is_number, say, to_array
 
@@ -34,6 +35,12 @@ GRID_SIZES = {"frobenius": "fro", "biggest column total": 1, "biggest row total"
 DUPLICATE_SHOWS = ("positions", "which number")
 SORT_SHOWS = ("numbers", "positions")
 RUNNING_SHOWS = ("total", "product")
+
+
+def _several_lists(value) -> bool:
+    """together_with=[second, third]: a list whose items are lists of numbers (NumPy gaps B2)."""
+    return isinstance(value, (list, tuple)) and len(value) > 0 and all(
+        hasattr(v, "_values") or isinstance(v, (list, tuple, np.ndarray)) for v in value)
 
 
 def _other(other, step: str, example: str) -> np.ndarray:
@@ -78,7 +85,7 @@ def running_product(values: np.ndarray) -> tuple[np.ndarray, str]:
 
 
 def sort_positions(values: np.ndarray, biggest_first: bool, then_by=None) -> np.ndarray:
-    """sort(show="positions"): NumPy argsort (stable) or lexsort with then_by=, empty values last; from 1."""
+    """sort(show="positions"): NumPy argsort (stable) or lexsort with then_by=, empty values last; from 0."""
     key = values.astype(float)
     empty = np.isnan(key)
     if then_by is None:
@@ -160,6 +167,55 @@ class NumPyListWords:
         return self._change("changes" if how_many_times == 1 else f"changes, {how_many_times} times", out)
 
     @friendly
+    def turn_into_z_scores(self: _Same) -> _Same:
+        """Each number becomes its z-score: how many standard deviations it lies above the average.
+        numbers.turn_into_z_scores()
+
+        The numbers version of table.add_z_score_column (reflex names #13, approved by Manish 2026-12-02): SciPy
+        stats.zscore(ddof=1), as R scale(). Empty values stay empty. Undo with numbers.undo().
+        """
+        from scipy import stats
+
+        values = np.asarray(self._values, dtype=float)
+        kept = ~np.isnan(values)
+        if kept.sum() < 2:
+            raise SimplydataError("turn_into_z_scores() needs at least 2 numbers (a standard deviation needs two).")
+        out = np.full(values.shape, np.nan)
+        out[kept] = stats.zscore(values[kept], ddof=1)
+        print(f"{amount(int(kept.sum()))} turned into z-scores: how many standard deviations each lies above (or, "
+              "below 0, under) the average (SciPy zscore(ddof=1), as R scale()).")
+        return self._change("z-scores", out)
+
+    @friendly
+    def turn_into_ranks(self: _Same, biggest_first=True, when_tied="share the best place") -> _Same:
+        """Each number becomes its place, where 1 is the best. numbers.turn_into_ranks()
+
+        The numbers version of table.add_rank_column (reflex names #13, approved by Manish 2026-12-02), with its
+        options: the biggest number gets place 1 (biggest_first=False gives 1 to the smallest); when_tied= says what
+        numbers that tie get: "share the best place" (1, 2, 2, 4), "share the average place" (1, 2.5, 2.5, 4),
+        "no gaps" (1, 2, 2, 3) or "in table order" (1, 2, 3, 4). pandas Series.rank(method="min" / "average" /
+        "dense" / "first"). Empty values get no place. Undo with numbers.undo().
+        """
+        import pandas as pd
+
+        from .._errors import choice_error
+        from ..table.columns import WHEN_TIED
+
+        if not isinstance(biggest_first, bool):
+            raise SimplydataError("biggest_first= should be True or False.")
+        if when_tied not in WHEN_TIED:
+            raise choice_error("turn_into_ranks", "when_tied", when_tied, list(WHEN_TIED))
+        method = {"ordinal": "first"}.get(WHEN_TIED[when_tied], WHEN_TIED[when_tied])
+        ranks = pd.Series(np.asarray(self._values, dtype=float)).rank(method=method, ascending=not biggest_first)
+        out = ranks.to_numpy()
+        if not np.isnan(out).any() and method != "average":
+            out = out.astype(np.int64)
+        end = "biggest" if biggest_first else "smallest"
+        print(f"{amount(int(ranks.notna().sum()))} turned into places: 1 is the {end}; numbers that tie: {when_tied} "
+              f'(pandas rank(method="{method}")).')
+        return self._change("ranks", out)
+
+    @friendly
     def turn_into_slopes(self: _Same, time_step=None, at_times=None) -> _Same:
         """Each number becomes the slope at that point (how fast they change). numbers.turn_into_slopes(time_step=0.5)
 
@@ -198,12 +254,20 @@ class NumPyListWords:
         "freedman-diaconis", "scott", "doane", "rice", "square root", "stone"; NumPy histogram_bin_edges), or
         how_many_bins= (10 when nothing is given) with between=[low, high]. together_with= other numbers (one for
         each) counts the pairs in a grid of bins: rows for these numbers, columns for the other ones (NumPy
-        histogram2d; other_edges= their bins). Empty values are left out. Nothing changes.
+        histogram2d; other_edges= their bins). together_with=[second, third] (several lists of other numbers) counts
+        in a block of bins, one direction for each list (NumPy histogramdd; other_edges=[second_edges, third_edges]).
+        Empty values are left out. Nothing changes.
         """
         import pandas as pd
 
         from ..table import Table
 
+        if together_with is not None and _several_lists(together_with) and len(together_with) == 1:
+            together_with = together_with[0]  # one list of other numbers: the same grid as together_with=that list
+            if isinstance(other_edges, (list, tuple)) and len(other_edges) == 1:
+                other_edges = other_edges[0]
+        if together_with is not None and _several_lists(together_with):
+            return self._count_in_bins_of_several(edges, how_many_bins, between, together_with, other_edges)
         if together_with is not None:
             other = _other(together_with, "count_in_bins", "numbers.count_in_bins(edges=5, together_with=other)")
             mine = np.asarray(self._values, dtype=float).ravel()
@@ -236,6 +300,35 @@ class NumPyListWords:
               + "; each bin holds its left edge, the last one its right edge too (NumPy histogram).")
         return Table(pd.DataFrame({"from": found[:-1], "to": found[1:], "count": counts.astype(np.int64)}))
 
+    def _count_in_bins_of_several(self, edges, how_many_bins, between, together_with, other_edges):
+        """count_in_bins(together_with=[second, third, ...]) (NumPy gaps B2, 2026-12-06): NumPy histogramdd."""
+        from .blocks import NumberBlock
+
+        example = "numbers.count_in_bins(edges=5, together_with=[second, third], other_edges=[5, 5])"
+        mine = np.asarray(self._values, dtype=float).ravel()
+        others = [_other(o, "count_in_bins", example).astype(float).ravel() for o in together_with]
+        for o in others:
+            if o.size != mine.size:
+                raise SimplydataError(f"together_with= needs lists of one number for each of yours ({mine.size}); one "
+                                      f"has {o.size}.\nFor example:  {example}")
+        if other_edges is None:
+            other_edges = [None] * len(others)
+        elif not isinstance(other_edges, (list, tuple)) or len(other_edges) != len(others):
+            raise SimplydataError(f"other_edges= needs one set of edges (or a number of bins) for each list in "
+                                  f"together_with= ({len(others)}).\nFor example:  {example}")
+        keep = ~np.isnan(mine)
+        for o in others:
+            keep &= ~np.isnan(o)
+        if (~keep).any():
+            print(f"Note: {amount(int((~keep).sum()), 'set')} with an empty value {'was' if (~keep).sum() == 1 else 'were'} "
+                  "left out (count_in_bins counts sets of numbers, one from each list).")
+        bins = [self._bins(mine[keep], edges, how_many_bins, between, "count_in_bins")[0]]
+        bins += [self._bins(o[keep], e, None, None, "count_in_bins")[0] for o, e in zip(others, other_edges)]
+        counts, found = np.histogramdd(np.column_stack([mine[keep]] + [o[keep] for o in others]), bins=bins)
+        print(f"Counted {int(counts.sum())} of {int(keep.sum())} sets in {' x '.join(map(str, counts.shape))} bins "
+              f"(NumPy histogramdd): edges " + "; ".join(_show_numbers(e) for e in found) + ".")
+        return NumberBlock(counts.astype(np.int64))
+
     def _bins(self, values, edges, how_many_bins, between, step):
         """The bins= of NumPy histogram from edges=, how_many_bins= and between=, and the words for them."""
         if edges is not None and (how_many_bins is not None or between is not None):
@@ -264,9 +357,11 @@ class NumPyListWords:
 
     @friendly
     def find_bin_of_each(self, edges=None, bins_include="left edge"):
-        """For each number, the bin it falls in, counting from 1. bins = numbers.find_bin_of_each(edges=[0, 10, 20, 50])
+        """For each number, the bin it falls in, numbered as NumPy digitize numbers them. bins = numbers.find_bin_of_each(edges=[0, 10, 20, 50])
 
-        Bin 1 is from the first edge to the second, and so on (NumPy digitize, as R findInterval). bins_include="left
+        Bin 1 is from the first edge to the second, and so on, exactly what NumPy digitize gives (as R findInterval):
+        a bin number is a label, not a position, because digitize keeps 0 for "below the first edge". As a position
+        in Python's counting from 0, bin 1 is counts[0] of count_in_bins. bins_include="left
         edge" puts a number on an edge in the bin that starts there; "right edge" in the bin that ends there. The
         outer edge on the other side belongs to the bin next to it, as in count_in_bins (R findInterval with
         rightmost.closed = TRUE). Numbers outside the edges, and empty ones, get an empty bin. Gives new numbers;
@@ -288,8 +383,8 @@ class NumPyListWords:
         outside = (index == 0) | (index == found.size) | np.isnan(values)
         out = np.where(outside, np.nan, index.astype(float))
         n_out = int(np.count_nonzero(outside & ~np.isnan(values)))
-        print(f"The bin of each of the {values.size} numbers among {found.size - 1} bins, counting from 1 (NumPy "
-              f"digitize, right={BIN_EDGES[bins_include]}, with the outer edge in the bin next to it)"
+        print(f"The bin of each of the {values.size} numbers among {found.size - 1} bins, numbered from 1 as NumPy "
+              f"digitize numbers them (right={BIN_EDGES[bins_include]}, with the outer edge in the bin next to it)"
               + (f"; {amount(n_out)} outside the edges {'has' if n_out == 1 else 'have'} an empty bin." if n_out
                  else "."))
         return self._wrap(out if np.isnan(out).any() else out.astype(np.int64))
@@ -354,8 +449,8 @@ class NumPyListWords:
         mine = np.asarray(self._values).ravel()
         theirs = _other(other, "find_dot_product_with", example)
         if mine.size != theirs.size:
-            raise SimplydataError(f"find_dot_product_with() needs two lists of the same length; these have "
-                                  f"{mine.size} and {theirs.size} numbers.")
+            raise SimplydataValueError(f"find_dot_product_with() needs two lists of the same length; these have "
+                                       f"{mine.size} and {theirs.size} numbers.")
         if np.isnan(mine.astype(float)).any() or np.isnan(theirs.astype(float)).any():
             raise SimplydataError("find_dot_product_with() needs no empty values; fill or remove them first.")
         found = np.dot(mine, theirs)
@@ -395,11 +490,11 @@ class NumPySharedWords:
     def find_positions_where(self, *extra, is_above=NOT_GIVEN, is_below=NOT_GIVEN, is_at_least=NOT_GIVEN,
                              is_at_most=NOT_GIVEN, is_equal_to=NOT_GIVEN, is_not_equal_to=NOT_GIVEN,
                              is_between=NOT_GIVEN, is_one_of=NOT_GIVEN, is_empty=NOT_GIVEN, show="positions"):
-        """The positions of the numbers that pass a test, from 1. positions = numbers.find_positions_where(is_above=30)
+        """The positions of the numbers that pass a test, from 0 as in Python. positions = numbers.find_positions_where(is_above=30)
 
         The same tests as count_numbers_that (is_above=, is_between=, is_one_of= ...; on yes or no values, the yes).
-        On numbers it gives the positions (NumPy flatnonzero, plus 1). On a grid, grid.find_positions_where(is_above=4)
-        gives a table with a row and a column for each (NumPy argwhere, plus 1), ready for
+        On numbers it gives the positions (NumPy flatnonzero). On a grid, grid.find_positions_where(is_above=4)
+        gives a table with a row and a column for each (NumPy argwhere), ready for
         grid.replace_numbers_where(at_positions=...); show="position in list" gives each one's position in the
         grid's numbers read row by row instead (NumPy flatnonzero). Nothing changes.
         """
@@ -417,15 +512,15 @@ class NumPySharedWords:
             raise choice_error("find_positions_where", "show", show, ["positions", "position in list"])
         cond, words = self._condition_from("find_positions_where", given)
         if cond.ndim == 1 or show == "position in list":
-            found = np.flatnonzero(cond) + 1
+            found = np.flatnonzero(cond)
             print(f"{amount(found.size, 'number')} {words.replace('are ', 'is ', 1) if found.size == 1 else words}, "
-                  f"at the positions {_show_numbers(found)} (NumPy flatnonzero, plus 1: positions count from 1)")
+                  f"at the positions {_show_numbers(found)} (NumPy flatnonzero: positions count from 0, as in Python)")
             from .numbers import Numbers
 
             return Numbers(found.astype(np.int64))
-        found = np.argwhere(cond) + 1
+        found = np.argwhere(cond)
         print(f"{amount(len(found), 'number')} {words.replace('are ', 'is ', 1) if len(found) == 1 else words}; "
-              "their row and column (NumPy argwhere, plus 1: rows and columns count from 1)")
+              "their row and column (NumPy argwhere: rows and columns count from 0, as in Python)")
         return Table(pd.DataFrame({"row": found[:, 0].astype(np.int64), "column": found[:, 1].astype(np.int64)}))
 
     @friendly
@@ -446,7 +541,7 @@ class NumPySharedWords:
             kind = "length" if kind is None else kind
             if is_number(kind) and not isinstance(kind, bool):
                 order, said = float(kind), f"the {say(kind)}-norm"
-            elif kind in VECTOR_SIZES:
+            elif isinstance(kind, str) and kind in VECTOR_SIZES:
                 order, said = VECTOR_SIZES[kind], f"the {kind}"
             else:
                 raise choice_error("find_size", "kind", kind, list(VECTOR_SIZES))
@@ -455,7 +550,7 @@ class NumPySharedWords:
                   f"ord={order!r})")
             return found
         kind = "frobenius" if kind is None else kind
-        if kind not in GRID_SIZES:
+        if not isinstance(kind, str) or kind not in GRID_SIZES:
             raise choice_error("find_size", "kind", kind, list(GRID_SIZES))
         found = float(np.linalg.matrix_norm(values, ord=GRID_SIZES[kind]))
         print(f"The size of the grid, the {kind}: {found:.10g}   (NumPy linalg.matrix_norm, ord={GRID_SIZES[kind]!r})")

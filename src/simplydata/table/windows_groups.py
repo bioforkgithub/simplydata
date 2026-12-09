@@ -21,16 +21,13 @@ The parent library does every sum: these helpers check the input, hand it to pan
 
 from __future__ import annotations
 
-import contextlib
-import io
 import math
 import numbers
-import os
-import sys
 
 import narwhals as nw
 
-from .._errors import SimplydataError, friendly
+from .._errors import SimplydataError, answer_lines_hidden, friendly
+from .._errors import SimplydataValueError
 from .._typing import _Same
 
 # add_rolling_column(weights="exponential", show=): the summaries pandas ewm() and Polars ewm_* give
@@ -56,20 +53,27 @@ def check_function(function, option, example):
 
 def window_function(function, step, example):
     """by_running= on the running and rolling words: the function pandas rolling().apply(raw=True) calls. It gets the
-    window's filled values as a plain list of numbers (empty cells left out) and must give back one number."""
+    window's filled values as NumPy numbers (empty cells left out; values.mean(), sum(values) and len(values) work,
+    as pandas raw=True hands a NumPy array; real-chains replay, row 199) and must give back one number."""
+    import numpy as np
+
     check_function(function, "by_running", example)
     fname = function_name(function)
 
     def call(window):
-        values = [float(v) for v in window if v == v]
+        window = np.asarray(window, dtype=float)
+        values = window[~np.isnan(window)]
         try:
             result = function(values)
         except Exception as error:  # noqa: BLE001 - the user's own code, said in words
-            raise SimplydataError(f"{fname} stopped on the values {values[:8]}{' ...' if len(values) > 8 else ''}:\n"
+            raise SimplydataError(f"{fname} stopped on the values {values[:8].tolist()}"
+                                  f"{' ...' if len(values) > 8 else ''}:\n"
                                   f"  {type(error).__name__}: {error}\n"
-                                  "It gets the filled values of each window as a list of numbers.") from None
+                                  "It gets the filled values of each window as NumPy numbers.") from None
         if result is None:
             return math.nan
+        if isinstance(result, np.generic) and not isinstance(result, np.bool_):  # values.mean() gives NumPy's own
+            result = result.item()
         if isinstance(result, bool) or not isinstance(result, numbers.Real):
             raise SimplydataError(f"{fname} should give back one number for each window, but it gave back a "
                                   f"{type(result).__name__}.\n{example}")
@@ -207,7 +211,7 @@ def running_across(table, name, across, show, step):
     made = [f"{name}_{c}" for c in across]
     taken = [m for m in made if m in table._frame.columns]
     if taken:
-        raise SimplydataError(f'"{taken[0]}" is already a column; give another name.')
+        raise SimplydataValueError(f'"{taken[0]}" is already a column; give another name.')
     import numpy as np
 
     native = table._frame.to_pandas()[list(across)]
@@ -235,39 +239,59 @@ def running_across(table, name, across, show, step):
     return table._change(f'add running columns {shown} = {show} across {", ".join(across)}', frame)
 
 
-class _OnlyYourOwnPrints(io.TextIOBase):
-    """The output while run_on_each_group runs your function: what simplydata's words print is left out (one sentence
-    for each group would bury the answer), what your own code prints goes through."""
-
-    def __init__(self, real):
-        self._real = real
-
-    def write(self, text):
-        caller = sys._getframe(1).f_code.co_filename  # print() is C code: the frame above is the one that printed
-        if os.path.abspath(caller).startswith(_PACKAGE):
-            return len(text)
-        return self._real.write(text)
-
-    def flush(self):
-        self._real.flush()
-
-
-_PACKAGE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + os.sep
-
-
 class WindowGroupWords:
+    @friendly
+    def run(self: _Same, function=None, *more, **options):
+        """Run a function you wrote on the table, inside a chain.
+        table = sdata.get_example("marks")
+        table.run(keep_top, 3)
+
+          def keep_top(rows, how_many):
+              return rows.keep_biggest_rows(how_many, by="marks")
+          table.run(keep_top, 3).find_average_of("marks")
+        The function gets the table itself (a simplydata table, so it uses simplydata words), and the other things
+        you give run() go on to it: table.run(keep_top, 3) calls keep_top(table, 3), and table.run(f, limit=3)
+        calls f(table, limit=3). You get back what the function gives back, so a function that gives back a table
+        keeps the chain going. Steps inside the function change the table as they always do, and table.undo()
+        takes them back. As pandas df.pipe(f, *args, **kwargs) and R's pipe (table %>% f()).
+        """
+        example = ('For example:\n  def keep_top(rows, how_many):\n      return rows.keep_biggest_rows(how_many, '
+                   'by="marks")\n  table = sdata.get_example("marks")\n  table.run(keep_top, 3)')
+        if function is None:
+            raise SimplydataError(f"run() needs your function: its name without quotes and without brackets.\n{example}")
+        check_function(function, "function", example)
+        fname = function_name(function)
+        try:
+            result = function(self, *more, **options)
+        except SimplydataError as error:
+            raise SimplydataError(f"{fname} stopped:\n{error}") from None
+        except Exception as error:  # noqa: BLE001 - the user's own code, said in words
+            raise SimplydataError(f"{fname} stopped:\n  {type(error).__name__}: {error}\n"
+                                  "It gets the table as a simplydata table (the other things given to run() come "
+                                  "after it).") from None
+        if getattr(result, "_is_simplydata_table", False):
+            what = "this table" if result is self else "a table"
+        elif result is None:
+            what = "nothing (None), so a chain cannot go on after it; give back the table to keep the chain going"
+        else:
+            what = f"a {type(result).__name__}"
+        print(f"Ran {fname} on the table; it gave back {what}.")
+        return result
+
     @friendly
     def run_on_each_group(self: _Same, function=None, for_each_group_in=None):
         """Run a function you wrote on the rows of each group, and join the answers into one new table.
 
           def best_two(rows):
               return rows.keep_biggest_rows(2, by="marks")
-          best = table.run_on_each_group(best_two, for_each_group_in="class")   (with sdata.get_example("marks"))
+          table = sdata.get_example("marks")
+          best = table.run_on_each_group(best_two, for_each_group_in="class")
         The function gets each group's rows as a simplydata table (the group's columns too) and gives back a table,
         a dictionary (one row: {"best": ..., "spread": ...}) or one value (one row, in a column named after the
         function). The group columns come first in the new table, the groups in sorted order (an empty group last);
-        the table itself does not change. The sentences of simplydata's words inside the function are not printed, so
-        the output stays one sentence (what your own code prints is shown). For one summary per group,
+        the table itself does not change. The answer sentences of simplydata's words inside the function are not
+        printed, so the output stays one sentence (as with sdata.hide_answer_lines(): notes, errors and what your own
+        code prints are shown). For one summary per group,
         find_summary_of(show={"marks": my_measure}) takes a function too. As pandas groupby().apply(f) and Polars
         group_by().map_groups(f).
         """
@@ -290,7 +314,7 @@ class WindowGroupWords:
             rows = self._new_table(frame.filter(mask))
             shown = ", ".join(f"{k} = {v}" for k, v in key.items())
             try:
-                with contextlib.redirect_stdout(_OnlyYourOwnPrints(sys.stdout)):
+                with answer_lines_hidden():  # the same rule as sdata.hide_answer_lines(): notes still show
                     result = function(rows)
             except SimplydataError as error:
                 raise SimplydataError(f"{fname} stopped on the group {shown}:\n{error}") from None

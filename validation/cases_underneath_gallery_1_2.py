@@ -101,7 +101,7 @@ SEGMENTS = """
 
 
 def _colour_scale_cases(Case):
-    """use_colour_scale: colour_below= and colour_above=, colour_for_empty_cells=, stretch=, log="both signs"."""
+    """use_colour_scale: colour_below= and colour_above=, colour_for_empty_cells=, stretch=, log_scale="both signs"."""
     return [
         _case(Case, "use_colour_scale", "Seatbelts: drivers killed each month, white below 100 and black above 150",
               "Seatbelts", _ours(_code(TOTALS, SB_HEATMAP, """
@@ -149,7 +149,7 @@ def _colour_scale_cases(Case):
             average = float(table.get_column("DriversKilled").find_average())
             table.add_column("difference", f"DriversKilled - {average!r}")
             chart = table.start_chart().draw_heatmap(x="month_of_year", y="year", value="difference")
-            chart.use_colour_scale(log="both signs")
+            chart.use_colour_scale(log_scale="both signs")
         """), _code(OURS_CODES, """
             # no simplydata word reads where the log part of the scale starts yet
             norm = chart._render().axes[0].collections[0].norm
@@ -171,7 +171,7 @@ def _colour_scale_cases(Case):
         """, _code(LIBRARY_CODES, """
             {"log part from": both.linthresh, "scale high": both.vmax, **colour_totals(codes)}
         """)), "seaborn heatmap with matplotlib SymLogNorm (base 10), the log part from the smallest size rounded "
-            "down to a power of 10, as use_colour_scale's help says", tolerance=1e-12, option="log="),
+            "down to a power of 10, as use_colour_scale's help says", tolerance=1e-12, option="log_scale="),
     ]
 
 
@@ -466,7 +466,7 @@ def _lines_cases(Case):
              "total ozone": sum(row["y"] for row in points if row["y"] == row["y"])}
         """), _library("""
             fig, ax = plt.subplots()
-            line, = ax.plot(np.arange(1, len(data) + 1), data["Ozone"], linewidth=2)
+            line, = ax.plot(np.arange(len(data)), data["Ozone"], linewidth=2)
             y = np.asarray(line.get_ydata(), dtype=float)
         """, """
             {"points": len(y), "empty points": int(np.isnan(y).sum()), "total ozone": np.nansum(y)}
@@ -795,7 +795,7 @@ def _more_option_cases(Case):
             average = float(table.get_column("DriversKilled").find_average())
             table.add_column("difference", f"DriversKilled - {average!r}")
             chart = table.start_chart().draw_heatmap(x="month_of_year", y="year", value="difference")
-            chart.use_colour_scale(log="both signs", log_from=10)
+            chart.use_colour_scale(log_scale="both signs", log_from=10)
         """), _code(OURS_CODES, """
             # no simplydata word reads where the log part of the scale starts yet
             norm = chart._render().axes[0].collections[0].norm
@@ -819,7 +819,7 @@ def _more_option_cases(Case):
             # which edges are long enough to carry their number depends on the size of the letters, so the numbers
             # written are checked against the heights of the edges, not counted
             written = chart.get_text_drawn().keep_rows_where("part", is_equal_to="note").as_list()
-            filled = bands.keep_rows_where("layer", is_equal_to=1)  # the bands; layer 2 holds their edges
+            filled = bands.keep_rows_where("layer", is_equal_to=0)  # the bands; layer 1 holds their edges
             {"bands": filled.count_different_values_in("value"), "some written": float(len(written) > 0),
              "each the height of an edge": float(all(any(abs(float(row["text"]) - h) < 1e-9 for h in heights)
                                                      for row in written))}

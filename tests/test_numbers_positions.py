@@ -19,40 +19,46 @@ A = np.array(VALUES)
 
 
 def test_keep_a_run(nums, capsys):
-    nums.keep_numbers_by_position(3, to=8)
-    assert "Kept the numbers at positions 3 to 8 (6 of 10 numbers)." in capsys.readouterr().out
+    nums.keep_numbers_by_position(2, to=7)
+    assert "Kept the numbers at positions 2 to 7 (6 of 10 numbers)." in capsys.readouterr().out
     assert nums.as_numpy().tolist() == A[2:8].tolist()  # NumPy a[2:8]
 
 
 def test_keep_every_second(nums, capsys):
-    nums.keep_numbers_by_position(1, step=2)
-    assert "every 2nd position from position 1 to position 10: positions 1, 3, 5, 7, 9" in capsys.readouterr().out
+    nums.keep_numbers_by_position(0, step=2)
+    assert "every 2nd position from position 0 to position 9: positions 0, 2, 4, 6, 8" in capsys.readouterr().out
     assert nums.as_numpy().tolist() == A[::2].tolist()  # NumPy a[::2]
 
 
 def test_keep_a_list_and_one(nums):
-    nums.keep_numbers_by_position([1, 4])
+    nums.keep_numbers_by_position([0, 3])
     assert nums.as_numpy().tolist() == np.take(A, [0, 3]).tolist()  # NumPy np.take(a, [0, 3])
     nums.undo()
-    nums.keep_numbers_by_position([4, 1])
+    nums.keep_numbers_by_position([3, 0])
     assert nums.as_numpy().tolist() == A[[3, 0]].tolist()
     nums.undo()
-    nums.keep_numbers_by_position(5)
+    nums.keep_numbers_by_position(4)
     assert nums.as_numpy().tolist() == [A[4]]
+    nums.undo()
+    nums.keep_numbers_by_position(0)  # 0 is the first, as in Python
+    assert nums.as_numpy().tolist() == [A[0]]
+    nums.undo()
+    nums.keep_numbers_by_position(-1)  # -1 is the last, as in Python
+    assert nums.as_numpy().tolist() == [A[-1]]
 
 
 def test_keep_to_the_end_and_beyond(nums, capsys):
-    nums.keep_numbers_by_position(8, to="last")
+    nums.keep_numbers_by_position(7, to="last")
     assert nums.as_numpy().tolist() == A[7:].tolist()
     nums.undo()
     capsys.readouterr()
-    nums.keep_numbers_by_position(8, to=99)
-    assert "There are 10 numbers, so positions 8 to 10 were kept." in capsys.readouterr().out
+    nums.keep_numbers_by_position(7, to=98)
+    assert "There are 10 numbers, so positions 7 to 9 were kept." in capsys.readouterr().out
     assert nums.as_numpy().tolist() == A[7:].tolist()
 
 
 def test_positions_are_not_values(nums):
-    by_position = sdata.number_list(VALUES).keep_numbers_by_position(9, to=12 - 2)
+    by_position = sdata.number_list(VALUES).keep_numbers_by_position(8, to=11 - 2)
     by_value = sdata.number_list(VALUES).keep_each_number_that(is_between=[9, 10])
     assert by_position.as_numpy().tolist() == A[8:10].tolist() == [11, 25]
     assert by_value.as_numpy().tolist() == [9]
@@ -60,22 +66,22 @@ def test_positions_are_not_values(nums):
 
 def test_remove_numbers_by_position(nums, capsys):
     nums.remove_numbers_by_position("last")
-    assert "Removed the number at position 10 (1 of 10 numbers). 9 left." in capsys.readouterr().out
+    assert "Removed the number at position 9 (1 of 10 numbers). 9 left." in capsys.readouterr().out
     assert nums.as_numpy().tolist() == np.delete(A, -1).tolist()  # NumPy np.delete(a, -1)
     nums.undo()
-    nums.remove_numbers_by_position(2, step=2)
+    nums.remove_numbers_by_position(1, step=2)
     assert nums.as_numpy().tolist() == np.delete(A, np.s_[1::2]).tolist()
     nums.undo()
-    nums.remove_numbers_by_position([1, 3])
+    nums.remove_numbers_by_position([0, 2])
     assert nums.as_numpy().tolist() == np.delete(A, [0, 2]).tolist()
 
 
 def test_undo_and_steps(nums, capsys):
-    nums.keep_numbers_by_position(3, to=8)
-    nums.remove_numbers_by_position(1)
+    nums.keep_numbers_by_position(2, to=7)
+    nums.remove_numbers_by_position(0)
     nums.show_steps()
     out = capsys.readouterr().out
-    assert "1. keep the numbers at positions 3 to 8" in out and "2. remove the number at position 1" in out
+    assert "1. keep the numbers at positions 2 to 7" in out and "2. remove the number at position 0" in out
     nums.undo()
     nums.undo()
     assert nums.as_numpy().tolist() == VALUES
@@ -83,26 +89,28 @@ def test_undo_and_steps(nums, capsys):
 
 def test_empty_numbers_keep_their_place():
     nums = sdata.number_list([1, None, 3])
-    nums.keep_numbers_by_position(2, to=3)
+    nums.keep_numbers_by_position(1, to=2)
     assert np.isnan(nums.as_numpy()[0]) and nums.as_numpy()[1] == 3
 
 
 @pytest.mark.parametrize("call, message", [
     (lambda n: n.keep_numbers_by_position(), "needs which positions"),
-    (lambda n: n.keep_numbers_by_position(0), "Positions count from 1, so the first position is 1, not 0"),
-    (lambda n: n.keep_numbers_by_position(-1), 'For the last positions use to="last" or numbers.keep_last_numbers(3)'),
-    (lambda n: n.keep_numbers_by_position(1.5), "whole numbers from 1 to 10"),
-    (lambda n: n.keep_numbers_by_position(True), "whole numbers from 1 to 10"),
-    (lambda n: n.keep_numbers_by_position(8, to=3), "Position 8 comes after position 3. Write the smaller first: "
-                                                    "numbers.keep_numbers_by_position(3, to=8); to turn the order "
+    (lambda n: n.keep_numbers_by_position(10), "There is no position 10: positions count from 0, as in Python (0 is "
+                                               "the first), so 9 is the last position (or -1)"),
+    (lambda n: n.keep_numbers_by_position(-11), "There is no position -11: there are 10 numbers, so -1 is the last and "
+                                                "-10 the first, as in Python (numbers.keep_last_numbers(3))"),
+    (lambda n: n.keep_numbers_by_position(1.5), "whole numbers from 0 to 9, counting from 0 as in Python"),
+    (lambda n: n.keep_numbers_by_position(True), "whole numbers from 0 to 9, counting from 0 as in Python"),
+    (lambda n: n.keep_numbers_by_position(7, to=2), "Position 7 comes after position 2. Write the smaller first: "
+                                                    "numbers.keep_numbers_by_position(2, to=7); to turn the order "
                                                     "round use numbers.reverse()"),
-    (lambda n: n.keep_numbers_by_position([1, 2], step=2), "not with a list"),
-    (lambda n: n.keep_numbers_by_position([2, 2]), "Position 2 is listed twice"),
+    (lambda n: n.keep_numbers_by_position([0, 1], step=2), "not with a list"),
+    (lambda n: n.keep_numbers_by_position([1, 1]), "Position 1 is listed twice"),
     (lambda n: n.keep_numbers_by_position(11), "There is no position 11"),
     (lambda n: n.keep_numbers_by_position(above=5), "numbers.keep_each_number_that(is_above=...)"),
     (lambda n: n.remove_numbers_by_position(below=5), "numbers.remove_each_number_that(is_below=...)"),
-    (lambda n: n.keep_numbers_by_position(1, too=3), "Did you mean to=?"),
-    (lambda n: n.remove_numbers_by_position(1, to="last"), "That would remove every number"),
+    (lambda n: n.keep_numbers_by_position(0, too=3), "Did you mean to=?"),
+    (lambda n: n.remove_numbers_by_position(0, to="last"), "That would remove every number"),
 ])
 def test_position_errors(nums, call, message):
     with pytest.raises(SimplydataError) as info:
@@ -113,7 +121,7 @@ def test_position_errors(nums, call, message):
 
 def test_no_numbers_to_choose_from():
     with pytest.raises(SimplydataError, match="no numbers to choose from"):
-        sdata.number_list([1.0]).remove_empty_numbers().keep_each_number_that(is_above=5).keep_numbers_by_position(1)
+        sdata.number_list([1.0]).remove_empty_numbers().keep_each_number_that(is_above=5).keep_numbers_by_position(0)
 
 
 # ---------------------------------------------------------------- number_at("last")
@@ -196,7 +204,10 @@ def test_other_names_point_to_the_new_words(nums, name, word):
 
 
 def test_brackets_mention_the_new_words(nums):
+    # numbers[2:5] stopped with a pointer to the words until 2026-12-01; positions now count from 0 (owner's
+    # decision), so [ ] indexes and slices like a Python list / NumPy array
+    assert nums[2:5].as_numpy().tolist() == A[2:5].tolist() == list(nums)[2:5]
+    assert nums[0] == list(nums)[0] == A[0] and nums[-1] == list(nums)[-1] == A[-1]
     with pytest.raises(SimplydataError) as info:
-        nums[2:5]
-    assert "numbers.keep_numbers_by_position(3, to=8)" in str(info.value)
-    assert 'numbers.get_number_at("last")' in str(info.value)
+        nums[10]
+    assert "numbers[10] is out of range: there are 10 numbers, and positions count from 0, as in Python" in str(info.value)

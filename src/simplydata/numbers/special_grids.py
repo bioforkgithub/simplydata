@@ -4,8 +4,8 @@ sdata.number_grid(kind=...) makes the special grids of NumPy (eye, diag, tri, va
 hankel, circulant, companion, hadamard, hilbert, invhilbert, pascal, invpascal, leslie, helmert, fiedler,
 fiedler_companion, block_diag, convolution_matrix) and SymPy (rot_axis1-3, under simplydata's one time limit for
 SymPy); sdata.number_grid(from_formula=...) fills a grid from a formula of row and column (NumPy fromfunction, rows and
-columns from 1); sdata.make_coordinate_grids(x=, y=) gives the grids of x and y at every point (NumPy meshgrid), or
-of the row and column numbers (NumPy indices, from 1). Own code is glue only.
+columns from 0, as in Python); sdata.make_coordinate_grids(x=, y=) gives the grids of x and y at every point (NumPy meshgrid), or
+of the row and column numbers (NumPy indices, from 0). Own code is glue only.
 """
 
 from __future__ import annotations
@@ -104,6 +104,8 @@ def special_grid(kind, values=None, rows=None, columns=None, size=None, first_co
         try:
             rows = [[np.atleast_2d(to_array(g, "of=", "of=[[a, b], [c, d]]")) for g in row] for row in of]
             return np.block(rows), how
+        except SimplydataError:
+            raise  # to_array's own stop (text among the numbers ...), which is also a ValueError
         except ValueError as error:
             raise SimplydataError(f"The grids of of= do not fit together ({error}).") from None
     if kind == "block diagonal":
@@ -167,8 +169,8 @@ def _rotation(axis, by_degrees):
 
 
 def grid_from_formula(text, rows, columns) -> np.ndarray:
-    """number_grid(from_formula=, rows=, columns=): the formula of row and column (from 1) at every cell, as NumPy
-    fromfunction with the positions plus 1, worked out with SymPy lambdify (Formula.find_value_at)."""
+    """number_grid(from_formula=, rows=, columns=): the formula of row and column (from 0, as in Python) at every
+    cell, as NumPy fromfunction, worked out with SymPy lambdify (Formula.find_value_at)."""
     import contextlib
     import io
 
@@ -183,7 +185,7 @@ def grid_from_formula(text, rows, columns) -> np.ndarray:
     if not letters <= {"row", "column"}:
         raise SimplydataError("from_formula= uses the letters row and column only; it has "
                               f"{', '.join(sorted(letters))}.")
-    row, column = np.indices((n, m)) + 1
+    row, column = np.indices((n, m))
     given = {name: (row if name == "row" else column).ravel().astype(float) for name in letters}
     with contextlib.redirect_stdout(io.StringIO()):
         found = made.find_value_at(**given) if given else None
@@ -200,7 +202,7 @@ def make_coordinate_grids(x=None, y=None, rows=None, columns=None):
 
     Each row of x_grid is the x values and each column of y_grid the y values, so a grid has a row for each y and a
     column for each x (NumPy meshgrid, as R expand.grid and MATLAB meshgrid). rows= and columns= in place of x= and
-    y= give the row number and the column number of every cell, counting from 1 (NumPy indices, plus 1). Then a
+    y= give the row number and the column number of every cell, counting from 0 as in Python (NumPy indices). Then a
     formula works on both at once: distance = (x_grid ** 2 + y_grid ** 2) ** 0.5.
     """
     from .numbers import NumberGrid
@@ -211,9 +213,9 @@ def make_coordinate_grids(x=None, y=None, rows=None, columns=None):
                               "sdata.make_coordinate_grids(x=[0, 1, 2], y=[10, 20])")
     if rows is not None:
         n, m = _whole(rows, "rows"), _whole(columns, "columns")
-        row, column = np.indices((n, m)) + 1
-        print(f"The row number and the column number of every cell of a {n} x {m} grid, counting from 1 (NumPy "
-              "indices, plus 1).")
+        row, column = np.indices((n, m))
+        print(f"The row number and the column number of every cell of a {n} x {m} grid, counting from 0 as in Python "
+              "(NumPy indices).")
         return NumberGrid(row), NumberGrid(column)
     xs = to_array(x, "x=", "x=[0, 1, 2]").ravel()
     ys = to_array(y, "y=", "y=[10, 20]").ravel()

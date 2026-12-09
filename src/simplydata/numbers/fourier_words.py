@@ -29,6 +29,14 @@ def envelope_values(x, show, step):
     return phase if show == "phase" else np.append(np.diff(phase) / 360.0 / step, np.nan)
 
 
+
+def _other_numbers(step: str, other, example: str):
+    """The other numbers of convolve_with / deconvolve_by as decimals, or a plain message."""
+    try:
+        return np.asarray(getattr(other, "_values", other), dtype=float).ravel()
+    except (TypeError, ValueError):
+        raise SimplydataError(f"{step}() needs a list of numbers, such as {example} (you gave {other!r}).") from None
+
 class FourierNumberWords:
     @friendly(renamed={"nperseg": "window", "fn": "between", "m": "how_many"})
     def take_fourier_transform(self, time_step=None, show="half", sampling_rate=None, fs=None,
@@ -89,9 +97,11 @@ class FourierNumberWords:
             z, freq = fft.fft(x), fft.fftfreq(n, d=step)
         if with_zero_in_middle:
             z, freq = fft.fftshift(z), fft.fftshift(freq)
-        print(f"Fourier transform of {n} readings ({words}): {len(z)} frequencies from {freq.min():g} to "
-              f"{freq.max():g}; the biggest size (after frequency 0) is at "
-              f"{freq[freq != 0][np.argmax(np.abs(z[freq != 0]))]:g}.")
+        others = freq != 0
+        biggest = (f"the biggest size (after frequency 0) is at {freq[others][np.argmax(np.abs(z[others]))]:g}"
+                   if others.any() else "with one reading there is only frequency 0")  # chain sweep: no raw error
+        print(f"Fourier transform of {n} reading{'s' * (n != 1)} ({words}): {len(z)} frequenc"
+              f"{'ies' if len(z) != 1 else 'y'} from {freq.min():g} to {freq.max():g}; {biggest}.")
         print("Method: SciPy fft" + (".rfft" if show == "half" else ".fft")
               + (", then fft.fftshift (0 in the middle)" if with_zero_in_middle else "")
               + ", as R Mod(fft(x)) and Arg(fft(x)).")
@@ -109,7 +119,8 @@ class FourierNumberWords:
         numbers.find_envelope()
         show="envelope" (the size of the analytic signal), "phase" (in degrees, unwrapped) or "frequency"
         (how fast the phase turns, cycles per unit of time; the last value is empty). SciPy
-        signal.hilbert, as R gsignal::hilbert. Undo with numbers.undo().
+        signal.hilbert, as R gsignal::hilbert. Like every find_ word it only looks: it gives back new numbers
+        and the numbers themselves stay as they are (SciPy also gives a new array).
         """
         if show not in ENVELOPE_SHOWS:
             raise choice_error("envelope", "show", show, list(ENVELOPE_SHOWS))
@@ -118,29 +129,42 @@ class FourierNumberWords:
             raise SimplydataError("find_envelope() needs a value at every step; fill the empty ones first.")
         step, _ = read_time_step(time_step, sampling_rate, fs, getattr(self, "_time_step", None), "envelope")
         out = envelope_values(x, show, step)
-        print(f"The {show} of the numbers, from the analytic signal (SciPy signal.hilbert, as R gsignal::hilbert).")
-        return self._change(f"envelope ({show})", out)
+        print(f"The {show} of the numbers, from the analytic signal (SciPy signal.hilbert, as R gsignal::hilbert): "
+              "new numbers; the numbers themselves are unchanged.")
+        found = self._like(out)
+        if getattr(self, "_time_step", None) is not None:
+            found._time_step = self._time_step
+        return found
 
     @friendly
-    def convolve_with(self: _Same, other, keep="all") -> _Same:
+    def convolve_with(self: _Same, other, keep="all", flip=True) -> _Same:
         """Convolve the numbers with other numbers: each result is a sum of products as one list slides along.
 
         numbers.convolve_with([1, 2, 1])
         keep="all" (every overlap, n + m - 1 numbers; R convolve(x, rev(y), type = "open")), "same" (the
         middle n) or "overlap" (only where they overlap fully; R type = "filter"). SciPy signal.convolve.
-        Sliding sums without the flip: numbers.convolve_with(other.reverse()). Undo with numbers.undo().
+        flip=False slides the other numbers without turning them round (a correlation, as grid.convolve_with(
+        flip=False); SciPy signal.correlate, the same as NumPy np.correlate: keep="overlap" is its "valid", "all" its
+        "full"). Undo with numbers.undo().
         """
         from scipy import signal
 
         if keep not in KEEPS:
             raise choice_error("convolve_with", "keep", keep, list(KEEPS))
-        y = np.asarray(getattr(other, "_values", other), dtype=float).ravel()
+        if not isinstance(flip, bool):
+            raise SimplydataError("flip= should be True or False.")
+        y = _other_numbers("convolve_with", other, "[1, 2, 1]")
         x = np.asarray(self._values, dtype=float).ravel()
         if not len(y):
             raise SimplydataError("convolve_with() needs some numbers to convolve with, such as [1, 2, 1].")
-        out = signal.convolve(x, y, mode=KEEPS[keep])
-        print(f"Convolved {len(x)} numbers with {len(y)}: {len(out)} numbers (keep=\"{keep}\").")
-        return self._change("convolve", out)
+        if flip:
+            out = signal.convolve(x, y, mode=KEEPS[keep])
+            print(f"Convolved {len(x)} numbers with {len(y)}: {len(out)} numbers (keep=\"{keep}\").")
+            return self._change("convolve", out)
+        out = signal.correlate(x, y, mode=KEEPS[keep])
+        print(f"Slid {len(y)} numbers along {len(x)} without turning them round (a correlation): {len(out)} numbers "
+              f"(keep=\"{keep}\"). SciPy signal.correlate(numbers, other, mode=\"{KEEPS[keep]}\"), as NumPy np.correlate.")
+        return self._change("correlate", out)
 
     @friendly
     def deconvolve_by(self: _Same, other) -> _Same:
@@ -152,7 +176,7 @@ class FourierNumberWords:
         """
         from scipy import signal
 
-        y = np.asarray(getattr(other, "_values", other), dtype=float).ravel()
+        y = _other_numbers("deconvolve_by", other, "[1, 2, 3]")
         x = np.asarray(self._values, dtype=float).ravel()
         if not len(y) or y[0] == 0:
             raise SimplydataError("deconvolve_by() needs numbers whose first one is not 0.")
@@ -175,7 +199,7 @@ class FourierNumberWords:
         "quadratic spline" (SciPy cspline1d / qspline1d and their _eval: a spline through every reading, ends
         mirrored, read at the new times from the first reading on; no filter, so make the step smaller or take
         the fast cycles out first). Keeping every n-th
-        reading without a filter is keep_numbers_by_position(1, step=n), which can fold fast cycles into
+        reading without a filter is keep_numbers_by_position(0, step=n), which can fold fast cycles into
         slow ones (aliasing). The numbers remember the new time step. Undo with numbers.undo().
         """
         from fractions import Fraction

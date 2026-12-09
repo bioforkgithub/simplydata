@@ -1,5 +1,5 @@
 """Epidemiology in plain words (phase S3d-2): attributable fractions on compare_risks, and standardised rates on
-rate_of (direct: standard_population=) and compare_rates (indirect, observed / expected: standard_rates=).
+find_rate_of (direct: standard_population=) and compare_rates (indirect, observed / expected: standard_rates=).
 
 simplydata counts the rows in each group and band, checks them, and words the answer; every number comes from R
 epiR (table/epi_r.py has the calls).
@@ -183,11 +183,11 @@ def _match_bands(bands, standard, band_column, option):
 
 
 def standardised_rates(table, events, time, for_each, band_column, standard_population, per, level):
-    """rate_of(allowing_for=, standard_population=): directly standardised rates, epiR::epi.directadj."""
+    """find_rate_of(allowing_for=, standard_population=): directly standardised rates, epiR::epi.directadj."""
     from .epi_r import direct
 
-    step = "rate_of"
-    example = (f'table.rate_of("{events}", time="{time}", for_each_group_in="{for_each or "county"}", '
+    step = "find_rate_of"
+    example = (f'table.find_rate_of("{events}", time="{time}", for_each_group_in="{for_each or "county"}", '
                f'allowing_for="{band_column}", standard_population="whole table")')
     groups, bands, e, t = _cells(table, step, events, time, for_each, band_column, example)
     if isinstance(standard_population, str):

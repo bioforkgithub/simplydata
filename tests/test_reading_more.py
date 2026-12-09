@@ -141,7 +141,7 @@ def workbook(tmp_path, marks):
 def test_all_sheets_stacked(workbook, marks, fast, capsys):
     table = sdata.table(workbook, sheet="all", fast=fast)
     out = capsys.readouterr().out
-    assert 'Sheet "notes" is empty' in out and "Read 2 sheets" in out
+    assert 'Note: sheet "notes" is empty' in out and "Read 2 sheets" in out
     assert table._engine == engine_of(fast)
     got = as_pandas(table)
     assert list(got.columns) == ["sheet", *marks.columns]

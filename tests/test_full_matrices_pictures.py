@@ -106,7 +106,7 @@ def test_best_rotation_and_angles_are_scipy():
     c = np.array([[1, 0], [0, 1], [0, 1.0]])
     angles = grid(a[:, :1].tolist()).find_angles_to(grid(c)).as_numpy()
     assert np.allclose(angles, np.degrees(linalg.subspace_angles(a[:, :1], c)))
-    radians = grid(a).find_angles_to(grid(c), in_radians=True).as_numpy()
+    radians = grid(a).find_angles_to(grid(c), full_turn="radians").as_numpy()
     assert np.allclose(radians, linalg.subspace_angles(a, c))
     with pytest.raises(SimplydataError, match="same size"):
         grid(a).find_best_rotation_to(grid(c[:2]))
@@ -208,8 +208,8 @@ G = np.array(RAMP, dtype=float)
     (dict(test_method="smallest", window=3, over="row"), lambda: ndimage.minimum_filter1d(G, 3, axis=0)),
     (dict(test_method="smallest", window=3, ends="nearest"), lambda: ndimage.minimum_filter(G, 3, mode="nearest")),
     (dict(test_method="percentile", window=3, percentile=90), lambda: ndimage.percentile_filter(G, 90, size=3)),
-    (dict(test_method="rank", window=3, rank=2), lambda: ndimage.rank_filter(G, 1, size=3)),
-    (dict(test_method="rank", window=3, rank=2, ends="zeros"), lambda: signal.order_filter(G, np.ones((3, 3)), 1)),
+    (dict(test_method="rank", window=3, rank=1), lambda: ndimage.rank_filter(G, 1, size=3)),
+    (dict(test_method="rank", window=3, rank=1, ends="zeros"), lambda: signal.order_filter(G, np.ones((3, 3)), 1)),
     (dict(test_method="summary", window=3, summary="range"), lambda: ndimage.generic_filter(G, np.ptp, size=3)),
     (dict(test_method="summary", window=3, summary="standard deviation"),
      lambda: ndimage.generic_filter(G, np.std, size=3)),
@@ -242,8 +242,8 @@ def test_smooth_old_values_still_work_and_new_options_are_checked():
         grid(RAMP).smooth(window=3, percentile=90)
     with pytest.raises(SimplydataError, match='ends="zeros"'):
         grid(RAMP).smooth(window=3, ends="zeros")
-    with pytest.raises(SimplydataError, match="rank= as a whole number from 1 to 9"):
-        grid(RAMP).smooth(test_method="rank", window=3, rank=10)
+    with pytest.raises(SimplydataError, match="rank= as a whole number from 0 to 8"):
+        grid(RAMP).smooth(test_method="rank", window=3, rank=9)
 
 
 # ---------------------------------------------------------------- find_edges
@@ -257,7 +257,7 @@ def test_smooth_old_values_still_work_and_new_options_are_checked():
     (dict(test_method="gaussian gradient"), lambda: ndimage.gaussian_gradient_magnitude(G, 1))])
 def test_find_edges_is_scipy(options, theirs):
     g = grid(RAMP)
-    g.find_edges(**options)
+    g = g.find_edges(**options)  # a find_ word gives back a new grid (chain fixes, 2026-11-30)
     assert np.allclose(g.as_numpy(), theirs(), rtol=1e-12, atol=1e-12)
 
 
@@ -287,7 +287,7 @@ M = np.array(RING) == 1
     ("laplace", {}, lambda: ndimage.morphological_laplace(M.astype(np.int16), footprint=SIDES)),
     ("match pattern", {"pattern": [[1, 1], [1, 0]]},
      lambda: ndimage.binary_hit_or_miss(M, np.array([[1, 1], [1, 0]]) == 1, np.array([[1, 1], [1, 0]]) == 0)),
-    ("keep patches with points", {"starting_points": [[2, 2]]},
+    ("keep patches with points", {"starting_points": [[1, 1]]},
      lambda: ndimage.binary_propagation(np.eye(5, dtype=bool) & (np.arange(5) == 1), SIDES, mask=M))])
 def test_patch_shapes_on_patches_are_scipy_binary_morphology(how, extra, theirs):
     g = grid(RING)
@@ -331,8 +331,8 @@ def test_patch_show_values_are_scipy_ndimage():
         "positions", "counts in bins"], bins=3)
     low, high, where_low, where_high = ndimage.extrema(values, labels, index)
     assert np.allclose(column(table, "biggest"), high) and np.allclose(column(table, "smallest"), low)
-    assert np.allclose(column(table, "row of biggest"), [r + 1 for r, _ in where_high])
-    assert np.allclose(column(table, "column of smallest"), [c + 1 for _, c in where_low])
+    assert np.allclose(column(table, "row of biggest"), [r for r, _ in where_high])
+    assert np.allclose(column(table, "column of smallest"), [c for _, c in where_low])
     assert np.allclose(column(table, "median"), ndimage.median(values, labels, index))
     assert np.allclose(column(table, "standard deviation"), ndimage.standard_deviation(values, labels, index))
     assert np.allclose(column(table, "variance"), ndimage.variance(values, labels, index))
@@ -340,7 +340,7 @@ def test_patch_show_values_are_scipy_ndimage():
     inside = values[labels > 0]  # the bins run over the cells of the patches
     counts = ndimage.histogram(values, inside.min(), inside.max(), 3, labels, index)
     assert np.allclose(column(table, "bin 3"), [c[2] for c in counts])
-    assert table.as_pandas()["positions"].iloc[0] == "(2, 2) (2, 3) (3, 2) (3, 3)"
+    assert table.as_pandas()["positions"].iloc[0] == "(1, 1) (1, 2) (2, 1) (2, 2)"
     with pytest.raises(SimplydataError, match="needs bins="):
         grid(PICTURE).find_each_patch_that(is_above=2, show="counts in bins")
 
@@ -367,12 +367,12 @@ def test_distance_cell_size_and_refusals():
 
 def test_split_touching_patches_is_watershed_ift():
     values = [[1, 2, 9, 2, 1], [1, 3, 9, 3, 1], [1, 2, 9, 2, 1]]
-    found = grid(values).split_touching_patches(starting_points=[[2, 1], [2, 5]]).as_numpy()
+    found = grid(values).split_touching_patches(starting_points=[[1, 0], [1, 4]]).as_numpy()
     markers = np.zeros((3, 5), dtype=np.int32)
     markers[1, 0], markers[1, 4] = 1, 2
     assert np.array_equal(found, ndimage.watershed_ift(np.array(values, dtype=np.uint16), markers, structure=SIDES))
     with pytest.raises(SimplydataError, match="whole numbers from 0 to 65535"):
-        grid([[0.5, 1], [2, 3]]).split_touching_patches(starting_points=[[1, 1]])
+        grid([[0.5, 1], [2, 3]]).split_touching_patches(starting_points=[[0, 0]])
 
 
 def test_move_and_stretch_by_is_affine_geometric_or_fourier():
@@ -382,7 +382,7 @@ def test_move_and_stretch_by_is_affine_geometric_or_fourier():
     assert np.allclose(g.as_numpy(), theirs, equal_nan=True)
     g = grid(RAMP)
     g.move_and_stretch_by(formulas={"row": "row", "column": "column + 0.5*row"}, test_method="cubic")
-    theirs = ndimage.geometric_transform(G, lambda p: (p[0], p[1] + 0.5 * (p[0] + 1)), order=3, cval=np.nan)
+    theirs = ndimage.geometric_transform(G, lambda p: (p[0], p[1] + 0.5 * p[0]), order=3, cval=np.nan)
     assert np.allclose(g.as_numpy(), theirs, equal_nan=True)
     g = grid(RAMP)
     g.move_and_stretch_by(shift=[0.5, 1], test_method="fourier")
@@ -403,7 +403,7 @@ def test_convolve_with_and_find_envelope_are_scipy_signal():
     g.convolve_with(row_weights=[1, 2, 1], column_weights=[1, 0, -1])
     assert np.allclose(g.as_numpy(), signal.sepfir2d(G, [1, 2, 1], [1, 0, -1]))
     g = grid(RAMP)
-    g.find_envelope()
+    g = g.find_envelope()  # a find_ word gives back a new grid (chain fixes, 2026-11-30)
     assert np.allclose(g.as_numpy(), np.abs(signal.hilbert2(G)))
     with pytest.raises(SimplydataError, match="odd number of weights"):
         grid(RAMP).convolve_with(row_weights=[1, 1], column_weights=[1, 2, 1])
@@ -416,12 +416,12 @@ def test_triangles_and_regions_are_scipy_spatial():
     xy = frame[["east", "north"]].to_numpy(dtype=float)
     triangles = table.find_triangles_between_points(x="east", y="north")
     mesh = Delaunay(xy)
-    assert np.array_equal(column(triangles, "corner 1"), mesh.simplices[:, 0] + 1)
+    assert np.array_equal(column(triangles, "corner 1"), mesh.simplices[:, 0])
     assert np.allclose(column(triangles, "north 3"), xy[mesh.simplices[:, 2], 1])
     found = table.find_triangles_between_points(x="east", y="north",
                                                 containing={"east": [4000, 99999], "north": [1000, 0]})
     theirs = mesh.find_simplex(np.array([[4000, 1000], [99999, 0]]))
-    assert column(found, "triangle")[0] == theirs[0] + 1 and np.isnan(column(found, "triangle")[1])
+    assert column(found, "triangle")[0] == theirs[0] and np.isnan(column(found, "triangle")[1])
     regions = table.find_regions_around_points(x="east", y="north")
     v = Voronoi(xy)
     areas = [np.nan if -1 in v.regions[i] else ConvexHull(v.vertices[v.regions[i]]).volume for i in v.point_region]
@@ -573,7 +573,7 @@ def test_convolve_overlap_with_a_kernel_too_big_and_a_repeated_starting_point():
     with pytest.raises(SimplydataError, match="never fits"):
         grid(RAMP).convolve_with(np.ones((2, 6)).tolist(), keep="overlap")
     with pytest.raises(SimplydataError, match="more than once"):
-        grid([[1, 2, 9], [1, 2, 9]]).split_touching_patches(starting_points=[[1, 1], [1, 1]])
+        grid([[1, 2, 9], [1, 2, 9]]).split_touching_patches(starting_points=[[0, 0], [0, 0]])
 
 
 def test_triangles_and_minkowski_use_the_current_scipy_calls():

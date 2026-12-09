@@ -556,17 +556,20 @@ ENTRIES = [
         code={
             "R": """
                 # compare_profiles_of(genes, for_each_group_in="site", show="contributions")
-                s <- summary(vegan::simper(x, factor(site), permutations = 0))[[1]]  # (1)
-                list(a = s$average[1], sd = s$sd[1], ratio = s$ratio[1], cum = s$cumsum[1])
+                set.seed(1)
+                s <- summary(vegan::simper(x, factor(site), permutations = 999))[[1]]  # (1)
+                list(a = s$average[1], sd = s$sd[1], ratio = s$ratio[1], cum = s$cumsum[1], p = s$p[1])
             """,
             "Python": """
-                {"average contribution": a, "standard deviation": sd, "ratio": ratio, "cumulative share": cum}
+                {"average contribution": a, "standard deviation": sd, "ratio": ratio, "cumulative share": cum,
+                 "p-value": p}
             """,
         },
         r_inputs=RESISTOME, r_packages=("vegan",), compare="result",
-        fields=("average contribution", "standard deviation", "ratio", "cumulative share"), tolerance=1e-9,
-        choices=("SIMPER without permutation p-values (permutations = 0): Warton et al. 2012 show they mislead; the "
-                 "table is a description, not a test.",),
+        fields=("average contribution", "standard deviation", "ratio", "cumulative share", "p-value"), tolerance=1e-9,
+        choices=("permutations= (999, vegan's own default) shuffles after set.seed(1) give each column its p-value, "
+                 "as vegan::simper does; Warton et al. 2012 show that SIMPER and its p-values can mislead, so the "
+                 "table is a description, which the printout says.",),
         python_note="No Python package simplydata uses has SIMPER, so the numbers come from R vegan.",
         also="simplydata also prints Warton's caveat: large, variable columns rise to the top even when they do not "
              "differ.",
@@ -613,8 +616,8 @@ ENTRIES = [
             """,
             "Python": """
                 import pandas as pd
-                out = pd.DataFrame(d, columns=[str(i) for i in range(1, len(d) + 1)])
-                out.insert(0, "row", [str(i) for i in range(1, len(d) + 1)])
+                out = pd.DataFrame(d, columns=[str(i) for i in range(len(d))])
+                out.insert(0, "row", [str(i) for i in range(len(d))])
                 out
             """,
         },

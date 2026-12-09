@@ -193,7 +193,7 @@ def test_solve_for_one_letter_keeps_the_others(capsys):
     found = sdata.solve("p*V = n*R*T", for_letter="T", exactly=True)
     assert _listed(found, "T exactly") == [str(s[T]) for s in sp.solve([sp.Eq(p * V, n * R * T)], [T],
                                                                                     dict=True)] == ["V*p/(R*n)"]
-    assert found.get_cell_at(row=1, column="T") is None  # an empty decimal
+    assert found.get_cell_at(row=0, column="T") is None  # an empty decimal
     out = capsys.readouterr().out
     assert "T = V*p/(R*n)" in out and "stay letters" in out
     with pytest.raises(sdata.SimplydataError, match="not a letter of the equations"):
@@ -207,7 +207,7 @@ def test_solve_for_one_letter_keeps_the_others(capsys):
 def test_solve_for_letter_without_exactly_needs_the_others_known():
     found = sdata.solve("p*V = n*R*T", for_letter="T", known={"p": 101325, "V": 0.0224, "n": 1, "R": 8.314},
                         between=[0, 1000])
-    assert found.get_cell_at(row=1, column="T") == pytest.approx(101325 * 0.0224 / 8.314)
+    assert found.get_cell_at(row=0, column="T") == pytest.approx(101325 * 0.0224 / 8.314)
     with pytest.raises(sdata.SimplydataError, match="exactly=True"):
         sdata.solve("p*V = n*R*T", for_letter="T", between=[0, 1000])
 
@@ -237,13 +237,13 @@ def test_solve_rules_are_sympy_solveset_over_the_reals(capsys):
     assert _listed(closed, "from") == [-3.0] and _listed(closed, "includes from") == [True]
     several = sdata.solve(["x > 1", "x <= 3"], exactly=True)
     reduced = sp.reduce_inequalities([x > 1, x <= 3], x).as_set()
-    assert (several.get_cell_at(row=1, column="from"), several.get_cell_at(row=1, column="to")) == (
+    assert (several.get_cell_at(row=0, column="from"), several.get_cell_at(row=0, column="to")) == (
         float(reduced.start), float(reduced.end)) == (1.0, 3.0)
     assert "1 < x <= 3" in capsys.readouterr().out
     point = sdata.solve("x**2 <= 0", exactly=True)
     assert _listed(point, "from") == [0.0] == _listed(point, "to")
     never = sdata.solve("x**2 < 0", exactly=True)
-    assert "is never true" in capsys.readouterr().out and never.get_cell_at(row=1, column="from") is None
+    assert "is never true" in capsys.readouterr().out and never.get_cell_at(row=0, column="from") is None
     with pytest.raises(sdata.SimplydataError, match="not both at once"):
         sdata.solve(["x = 1", "x > 0"], exactly=True)
     with pytest.raises(sdata.SimplydataError, match="in one letter"):
@@ -259,7 +259,7 @@ def test_a_formula_means_formula_equals_zero(capsys):
     assert _listed(found, "x") == [-1.0, 1.0]
     assert "3*x**2 - 3 = 0 when x = -1 or x = 1" in capsys.readouterr().out
     numeric = sdata.solve(f.find_slope_formula(), between=[0, 3])
-    assert numeric.get_cell_at(row=1, column="x") == pytest.approx(1.0)
+    assert numeric.get_cell_at(row=0, column="x") == pytest.approx(1.0)
     k = sdata.formula("k**2 - 4", letters_are={"k": "positive"})
     assert _listed(sdata.solve(k, exactly=True), "k") == [2.0]  # the letter keeps what it is
     assert _listed(sdata.solve([sdata.formula("x + y - 3"), "x - y = 1"], exactly=True), "y") == [1.0]
@@ -369,7 +369,7 @@ def test_second_order_in_numbers_is_two_first_order_equations():
     assert np.allclose(path.get_column("x").as_numpy(), s.y[0], rtol=0, atol=1e-12)
     assert np.allclose(path.get_column("dx/dt").as_numpy(), s.y[1], rtol=0, atol=1e-12)
     w = math.sqrt(4 - 0.0625)
-    assert path.get_cell_at(row=21, column="x") == pytest.approx(
+    assert path.get_cell_at(row=20, column="x") == pytest.approx(
         math.exp(-2.5) * (math.cos(10 * w) + 0.25 / w * math.sin(10 * w)), abs=1e-4)
 
 
@@ -436,7 +436,9 @@ def test_matrix_words_exactly_are_sympy_matrix(capsys):
     assert _listed(exact, "times") == [1, 2]
     assert sp.Matrix([[2, 1, 0], [0, 2, 0], [0, 0, 3]]).eigenvals() == {3: 1, 2: 2}
     roots = sdata.number_grid([[1, 1], [1, 0]]).find_eigenvalues(exactly=True)
-    assert _listed(roots, "eigenvalue exactly") == ["1/2 + sqrt(5)/2", "1/2 - sqrt(5)/2"]
+    # SymPy's own text of each exact eigenvalue; SymPy 1.15 writes the sum in another order than 1.14
+    assert _listed(roots, "eigenvalue exactly") == [str(sp.Rational(1, 2) + sp.sqrt(5) / 2),
+                                                    str(sp.Rational(1, 2) - sp.sqrt(5) / 2)]
     null = sdata.number_grid([[1, 2], [2, 4]]).find_null_space(exactly=True)
     assert null.as_numpy().tolist() == [[-2.0], [1.0]]
     assert "not of length 1" in capsys.readouterr().out
@@ -617,9 +619,33 @@ def test_review_1_a_slowly_settling_series_gives_only_sure_digits(capsys):
 
 
 def test_review_1_a_sum_that_runs_out_of_time_gives_advice_for_sums(monkeypatch):
-    monkeypatch.setattr(_time_limit, "TIME_LIMIT", 3.0)
+    # Steady on every runner: before, a 3-second limit was hoped to run out inside the sum, and on slow macOS runners
+    # it sometimes ran out while the helper started or the formula was read, which gives the general advice. Now the
+    # helper is started before the word, and the time is up for certain at the sum's own first SymPy call, through
+    # the real time-limit path (the helper gets the job, and is stopped).
+    import sympy
+
+    from simplydata._calculus import SUM_HINT
+
+    _time_limit.run_with_time_limit(sympy.Integer, 1)  # the helper starts outside the word's deadline
+    real_run, real_wait = _time_limit.run_with_time_limit, _time_limit._wait
+    stopped = []
+
+    def run(call, *values, what="SymPy", hint=_time_limit.FORMULA_HINT, **named):
+        if hint is SUM_HINT:  # a step of the sum: its time is up
+            stopped.append(what)
+            monkeypatch.setattr(_time_limit, "_wait", lambda *args: False)
+        try:
+            return real_run(call, *values, what=what, hint=hint, **named)
+        finally:
+            monkeypatch.setattr(_time_limit, "_wait", real_wait)
+
+    monkeypatch.setattr(_time_limit, "run_with_time_limit", run)
     with pytest.raises(sdata.SimplydataError, match="put the terms in numbers") as info:
         sdata.find_sum_of_series("(-1)**k/log(k)", between=[2, "infinity"])
+    assert stopped == ["SymPy summation"]
+    assert str(info.value) == (f"SymPy summation did not finish in {_time_limit.TIME_LIMIT:g} seconds, so simplydata "
+                               f"stopped it.\n{SUM_HINT}")
     assert "make_simpler" not in str(info.value)
 
 
@@ -806,7 +832,7 @@ def test_review_14_wording(capsys):
     assert "complex number" in capsys.readouterr().out
     path = sdata.find_path_over_time("d2x/dt2 = -x", at_start={"x": 1, "dx/dt": 0}, between=[0, 10],
                                      stop_when="dx/dt > 0.5")
-    assert path.get_cell_at(row=path.count_rows(), column="dx/dt") == pytest.approx(0.5, abs=1e-6)
+    assert path.get_cell_at(row=path.count_rows() - 1, column="dx/dt") == pytest.approx(0.5, abs=1e-6)
     with pytest.raises(Exception, match="show_as_decimal") as info:
         sdata.formula("x").N()
     assert "find_value_at" in str(info.value)
@@ -883,6 +909,43 @@ def test_review_suspected_the_helper_has_a_memory_limit():
         _time_limit.run_with_time_limit(operator.lshift, 1, 2 ** 37, what="SymPy power")  # 16 GB at once
     with pytest.raises(sdata.SimplydataError, match="too big to add up exactly"):
         sdata.find_sum_of_series("2**(2**k)", between=[1, 36])
+
+
+def test_an_answer_too_big_to_send_back_is_a_memory_problem(monkeypatch):
+    # PR #97 macOS 3.11: the helper made 1 << 2**37 between two looks of the parent's memory watch and then could not
+    # send it back ("OverflowError: int too large to pickle"), which reached the user as a RuntimeError instead of
+    # the advice about memory. The helper's loop, run here with stand-in pipes: the answer that cannot be sent back
+    # becomes a MemoryError, which the parent turns into its memory message.
+    from simplydata import _sympy_worker
+
+    for name in ("_watch_parent", "_quiet_output"):
+        monkeypatch.setattr(_sympy_worker, name, lambda: None)
+    monkeypatch.setattr(_sympy_worker, "_limit_memory", lambda: 2 ** 30)
+    import signal
+
+    monkeypatch.setattr(signal, "signal", lambda *args: None)  # leave Ctrl+C to pytest
+
+    class Jobs:
+        def __init__(self):
+            self.waiting = [(operator.add, (1, 2), {}), None]
+
+        def recv(self):
+            return self.waiting.pop(0)
+
+    class Answers:
+        def __init__(self):
+            self.sent = []
+
+        def send(self, answer):
+            if answer[0] == "done":
+                raise OverflowError("int too large to pickle")
+            self.sent.append(answer)
+
+    answers = Answers()
+    _sympy_worker.serve(Jobs(), answers)
+    assert answers.sent[0] == ("ready", 2 ** 30)
+    status, error = answers.sent[1]
+    assert status == "error" and type(error) is MemoryError, answers.sent
 
 
 def test_the_helper_reports_its_memory_limit_when_it_is_ready():
@@ -1136,7 +1199,7 @@ def test_review2_h_a_sum_with_a_condition_works_in_the_other_words(tmp_path):
     sp, _ = _sp()
     geometric = sdata.find_sum_of_series("r**k", between=[0, "infinity"], for_letter="k")
     smallest = sdata.find_where_smallest(geometric, between=[-0.5, 0.5])
-    assert smallest.get_cell_at(row=1, column="smallest value") == pytest.approx(2 / 3, rel=1e-9)
+    assert smallest.get_cell_at(row=0, column="smallest value") == pytest.approx(2 / 3, rel=1e-9)
     assert sdata.find_area_under(geometric, between=[0, 0.5]) == pytest.approx(math.log(2), rel=1e-12)
     assert sdata.find_area_under(geometric, between=[0, 0.5], exactly=True)._expr == sp.log(2)
     chart = sdata.chart()
@@ -1303,8 +1366,9 @@ def test_review3_a_deeper_powers_are_refused_at_once(text):
 
 
 def test_review3_a_ordinary_formulas_are_read_as_before():
+    sp, x = _sp()
     expected = {"2**x": "2**x", "x**2 - 4*x + 1": "x**2 - 4*x + 1", "(x+1)**(1/2)": "sqrt(x + 1)",
-                "exp(-x/2)": "exp(-x/2)", "1/(1+exp(-x))": "1/(1 + exp(-x))", "10**(x/10)": "10**(x/10)",
+                "exp(-x/2)": "exp(-x/2)", "1/(1+exp(-x))": str(1 / (1 + sp.exp(-x))), "10**(x/10)": "10**(x/10)",
                 "x - 1": "x - 1", "2*x/3": "2*x/3", "-x**2": "-x**2", "gamma(x)*2": "2*gamma(x)", "gamma(5)*x": "24*x",
                 "x**0.5": "x**0.5", "(x+1)**0.5": "(x + 1)**0.5", "2**-x": "2**(-x)", "beta(2, 3)*x": "x/12",
                 "sinc(x)": "sinc(pi*x)", "a*exp(-b*t)": "a*exp(-b*t)", "3.5*x": "3.5*x", "0.1*x + 0.2": "0.1*x + 0.2",
@@ -1395,7 +1459,7 @@ def test_review3_h_no_value_on_the_range_is_said(capsys):
         sdata.find_where_smallest("log(x)", between=[-3, -1])
     assert "infinite, at" not in capsys.readouterr().out
     smallest = sdata.find_where_smallest("x - log(x)", between=[-1, 3])  # a value on part of the range: found
-    assert smallest.get_cell_at(row=1, column="smallest value") == pytest.approx(1.0, rel=1e-9)
+    assert smallest.get_cell_at(row=0, column="smallest value") == pytest.approx(1.0, rel=1e-9)
 
 
 # ---- put_in: a letter with a kind takes a number, or one letter of that kind, never a free expression

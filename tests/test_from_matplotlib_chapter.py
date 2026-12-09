@@ -123,7 +123,7 @@ def test_the_topics_come_in_the_order_of_the_guides():
     assert order[-1] == "left-out"
 
 
-@pytest.mark.parametrize("job", ["ax.margins", "Button", "Polygon", "fig.add\\_axes", "Slider", "boxenplot",
+@pytest.mark.parametrize("job", ["ax.margins", "Button", "Polygon", "fig.add\\_axes", "Slider",
                                  "FacetGrid.map", "rcParams", "FuncFormatter", "imread"])
 def test_the_chapter_names_the_jobs_left_to_matplotlib_and_seaborn(job):
     assert job in TEXT, job
@@ -152,7 +152,11 @@ def test_the_pointers_name_the_chapter_that_exists():
 
     named = [w for w in OTHER_NAMES["chart"].values() if "From matplotlib and seaborn" in w]
     assert named and all('"From matplotlib and seaborn to simplydata"' in w for w in named)
-    assert OTHER_NAMES["chart"]["Polygon"] in named and OTHER_NAMES["chart"]["boxenplot"] in named
+    assert OTHER_NAMES["chart"]["fill"] in named
+    # patches.Polygon has its own word since the matplotlib gaps (2026-12-05): its pointer names that word
+    assert OTHER_NAMES["chart"]["Polygon"].startswith("chart.draw_polygon(")
+    # ax.margins has its own word since the 25 names (approved 2026-11-30): its pointer names that word
+    assert OTHER_NAMES["chart"]["margins"].startswith("chart.set_space_around_data(")
 
 
 HAND_OVERS = [p for p in EXAMPLES if ".as_matplotlib()" in p.values[0]]

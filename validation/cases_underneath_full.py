@@ -67,8 +67,8 @@ def _new_table_words(Case):
          "first turn up", "mtcars", "real data",
          ours="""
              v = sdata.table(source).get_different_values_in("cyl")
-             {"different values": v.count(), "first": v.get_number_at(1), "second": v.get_number_at(2),
-              "third": v.get_number_at(3)}
+             {"different values": v.count(), "first": v.get_number_at(0), "second": v.get_number_at(1),
+              "third": v.get_number_at(2)}
          """,
          pandas="""
              v = data["cyl"].dropna().unique()
@@ -150,20 +150,21 @@ def _new_table_words(Case):
          ours="""
              t = sdata.table(source).add_run_number_column("run", from_column="am")
              run = t.get_column("run")
-             {"runs": run.find_biggest(), "sum of row x run": sum(i * run.get_number_at(i) for i in range(1, 33))}
+             {"last run number": run.find_biggest(),
+              "sum of row x run": sum((i + 1) * run.get_number_at(i) for i in range(32))}
          """,
          pandas="""
-             run = (data["am"] != data["am"].shift()).cumsum()
-             {"runs": run.max(), "sum of row x run": sum(i * v for i, v in enumerate(run, 1))}
-         """, pandas_label="pandas (s != s.shift()).cumsum()",
+             run = (data["am"] != data["am"].shift()).cumsum() - 1
+             {"last run number": run.max(), "sum of row x run": sum(i * v for i, v in enumerate(run, 1))}
+         """, pandas_label="pandas (s != s.shift()).cumsum() - 1",
          polars="""
-             run = df.select(pl.col("am").rle_id() + 1)["am"]
-             {"runs": run.max(), "sum of row x run": sum(i * v for i, v in enumerate(run, 1))}
-         """, polars_label="Polars rle_id() + 1",
+             run = df.select(pl.col("am").rle_id())["am"]
+             {"last run number": run.max(), "sum of row x run": sum(i * v for i, v in enumerate(run, 1))}
+         """, polars_label="Polars rle_id()",
          r="""
              r <- rle(am)
-             run <- rep(seq_along(r$lengths), r$lengths)
-             list(runs = max(run), `sum of row x run` = sum(seq_along(run) * run))
+             run <- rep(seq_along(r$lengths), r$lengths) - 1  # runs numbered from 0, as simplydata and Polars
+             list(`last run number` = max(run), `sum of row x run` = sum(seq_along(run) * run))
          """)
     both("table.turn_into_title_case", "mtcars: the 32 car names in small letters, then in Title Case", "mtcars",
          "real data",
@@ -206,7 +207,7 @@ def _new_options(Case):
          "the first)", "AirPassengers", "real data", option='show="product"', setup=growth, tolerance=1e-12,
          ours="""
              r = sdata.table(source).find_summary_of("ratio", show=["product"])
-             {"product": r.get_cell_at(row=1, column="product")}
+             {"product": r.get_cell_at(row=0, column="product")}
          """,
          pandas='{"product": data["ratio"].prod()}', pandas_label="pandas Series.prod()",
          polars='{"product": df["ratio"].drop_nulls().product()}', polars_label="Polars Series.product()",
@@ -215,7 +216,7 @@ def _new_options(Case):
          "real data", option='show="entropy"', tolerance=1e-12,
          ours="""
              r = sdata.table(source).find_summary_of("breaks", show=["entropy"], for_each_group_in="wool")
-             {"wool A": r.get_cell_at(row=1, column="entropy"), "wool B": r.get_cell_at(row=2, column="entropy")}
+             {"wool A": r.get_cell_at(row=0, column="entropy"), "wool B": r.get_cell_at(row=1, column="entropy")}
          """,
          pandas="""
              from scipy import stats
@@ -236,7 +237,7 @@ def _new_options(Case):
              r = sdata.table(source).find_summary_of("model", show=["joined text"], separator=", ",
                                                      for_each_group_in="cyl")
              {f"{c} cylinders: letters": len(r.get_cell_at(row=i, column="joined text"))
-              for i, c in enumerate((4, 6, 8), 1)}
+              for i, c in enumerate((4, 6, 8))}
          """,
          pandas="""
              j = data.groupby("cyl")["model"].agg(", ".join)
@@ -256,7 +257,7 @@ def _new_options(Case):
              r = sdata.table(source).find_summary_of(show={"mpg": ["average"], "hp": ["biggest"]},
                                                      for_each_group_in="cyl")
              found = {}
-             for i, c in enumerate((4, 6, 8), 1):
+             for i, c in enumerate((4, 6, 8)):
                  found[f"{c} cylinders: average mpg"] = r.get_cell_at(row=i, column="mpg average")
                  found[f"{c} cylinders: most hp"] = r.get_cell_at(row=i, column="hp biggest")
              found
@@ -288,7 +289,7 @@ def _new_options(Case):
          ours="""
              t = sdata.table(source).add_previous_value_column("next", from_column="passengers", rows_ahead=1)
              n = t.get_column("next")
-             {"empty": n.count_empty_numbers(), "first": n.get_number_at(1),
+             {"empty": n.count_empty_numbers(), "first": n.get_number_at(0),
               "total of next": n.remove_empty_numbers().find_total()}
          """,
          pandas="""
@@ -307,7 +308,7 @@ def _new_options(Case):
          option="significant_figures=", tolerance=1e-12,
          ours="""
              w = sdata.table(source).round_numbers_in("wt", significant_figures=2).get_column("wt")
-             {"total": w.find_total(), "first": w.get_number_at(1), "heaviest": w.find_biggest()}
+             {"total": w.find_total(), "first": w.get_number_at(0), "heaviest": w.find_biggest()}
          """,
          pandas="""
              from decimal import ROUND_HALF_EVEN, Decimal
@@ -385,16 +386,17 @@ def _new_options(Case):
               "total of the places": p.remove_empty_numbers().find_total()}
          """,
          pandas="""
-             f = data["model"].str.find("a") + 1
-             {"names with an a": (f > 0).sum(), "total of the places": f[f > 0].sum()}
-         """, pandas_label="pandas str.find + 1",
+             f = data["model"].str.find("a")
+             {"names with an a": (f >= 0).sum(), "total of the places": f[f >= 0].sum()}
+         """, pandas_label="pandas str.find",
          polars="""
-             f = df["model"].str.find("a", literal=True) + 1
+             f = df["model"].str.find("a", literal=True)
              {"names with an a": f.drop_nulls().len(), "total of the places": f.sum()}
-         """, polars_label="Polars str.find + 1 (the names are plain letters, so bytes are characters)",
+         """, polars_label="Polars str.find (the names are plain letters, so bytes are characters)",
          r="""
              f <- regexpr("a", model, fixed = TRUE)
-             list(`names with an a` = sum(f > 0), `total of the places` = sum(f[f > 0]))
+             # R counts characters from 1; simplydata, pandas and Polars from 0, so 1 is taken off each place
+             list(`names with an a` = sum(f > 0), `total of the places` = sum(f[f > 0] - 1))
          """)
     months = 'data = data.assign(month=pd.to_datetime(data["month"]))'
     both("table.add_column_with_part_of_date", "AirPassengers: the months that start a month, a quarter and a year",
@@ -446,7 +448,7 @@ def _new_options(Case):
          ours="""
              s = sdata.table(source).add_column_with_part_of_date("s", from_column="month", part="unix time")
              s = s.get_column("s")
-             {"first": s.get_number_at(1), "last": s.get_number_at(144), "total": s.find_total()}
+             {"first": s.get_number_at(0), "last": s.get_number_at(143), "total": s.find_total()}
          """,
          pandas="""
              s = (data["month"] - pd.Timestamp("1970-01-01")) // pd.Timedelta(seconds=1)
@@ -548,7 +550,7 @@ def _new_options(Case):
              t = sdata.table(source).add_rolling_column("link", from_column="drivers", with_column="DriversKilled",
                                                         show="correlation", window=12)
              r = t.get_column("link")
-             {"last": r.get_number_at(192), "empty": r.count_empty_numbers(),
+             {"last": r.get_number_at(191), "empty": r.count_empty_numbers(),
               "total": r.remove_empty_numbers().find_total()}
          """,
          pandas="""

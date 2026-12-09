@@ -116,7 +116,8 @@ class TimeSeriesNumberWords:
         numbers.forecast(steps_ahead=12, repeats_every=12)
         As table.forecast: the numbers are taken in order, one step apart, and called "numbers" in the
         sentences. test_method= "exponential smoothing" (R HoltWinters), "last value", "same season last
-        time", "average", "straight on" or "arima" (with order=); repeats_every= is a whole number of
+        time", "average", "straight on", "arima" (with order=) or "season removed first" (R stlf); trend="automatic"
+        and season="automatic" let R forecast::ets choose the form; repeats_every= is a whole number of
         readings here. Needs simplydata[r] and R with the forecast package. Gives back a table.
         """
         import pandas as pd

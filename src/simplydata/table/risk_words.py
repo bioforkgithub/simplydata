@@ -1,4 +1,4 @@
-"""Risks and rates in plain words: compare_risks, compare_rates and rate_of.
+"""Risks and rates in plain words: compare_risks, compare_rates and find_rate_of.
 
 Like the other tests, these words never change the table: they print the answer in words and give
 back a result table, one row per measure. Every number comes from statsmodels or SciPy, and the
@@ -26,7 +26,7 @@ calls the package and words the answer.
   poisson.test(c(x1, x2), c(t1, t2))) and R's exact interval of the ratio (poisson.test; Python
   has only other intervals). same_within= takes a ratio margin ([0.8, 1.25], or 1.25 for the same):
   statsmodels tost_poisson_2indep("exact-cond"), as two one-sided R poisson.test(r =).
-* rate_of("infections", time="patient_days", for_each_group_in="ward"): the rates and their intervals.
+* find_rate_of("infections", time="patient_days", for_each_group_in="ward"): the rates and their intervals.
 
 Display arithmetic, allowed by the owner and marked [D]: "out of 100" (the difference times 100),
 the number needed for one event fewer or more (1 / the difference, its interval from the
@@ -36,6 +36,7 @@ difference's interval) and rates per 1000 (rate times 1000).
 from __future__ import annotations
 
 import math
+import warnings
 
 import narwhals as nw
 import numpy as np
@@ -307,11 +308,13 @@ def _mantel_haenszel(strata, group, against, level, rows):
         raise SimplydataError(f'allowing_for="{name}" needs at least 2 groups in "{name}" with rows of both '
                               f"{group} and {against}.")
     st = ct.StratifiedTable([t for _, t in used])
-    odds = float(st.oddsratio_pooled)
-    or_low, or_high = (float(v) for v in st.oddsratio_pooled_confint(alpha=alpha))
-    p = float(st.test_null_odds(correction=True).pvalue)
-    bd = float(st.test_equal_odds(adjust=False).pvalue)
-    rr = float(st.riskratio_pooled)
+    with warnings.catch_warnings():  # a group with an empty column divides by 0 inside statsmodels; said below
+        warnings.simplefilter("ignore", RuntimeWarning)
+        odds = float(st.oddsratio_pooled)
+        or_low, or_high = (float(v) for v in st.oddsratio_pooled_confint(alpha=alpha))
+        p = float(st.test_null_odds(correction=True).pvalue)
+        bd = float(st.test_equal_odds(adjust=False).pvalue)
+        rr = float(st.riskratio_pooled)
     crude_or = next(r["estimate"] for r in rows if r["measure"] == "odds ratio")
     crude_rr = next(r["estimate"] for r in rows if r["measure"] == "risk ratio")
     try:
@@ -324,20 +327,38 @@ def _mantel_haenszel(strata, group, against, level, rows):
         rr_low, rr_high = float(np.asarray(found["low"])[0]), float(np.asarray(found["high"])[0])
         rr_text = f"risk ratio {_num(rr)} ({ci} {_num(rr_low)} to {_num(rr_high)}"
         rr_note = ""
-    except RMissing:
-        rr_low = rr_high = math.nan
-        rr_text = f"risk ratio {_num(rr)} (the interval needs R"
-        rr_note = ('Note: the interval of the Mantel-Haenszel risk ratio comes from the R package epiR, which is not '
-                   'ready here; to add it: pip install "simplydata[r]", install R, then in R install.packages("epiR").')
+    except SimplydataError as error:
+        if isinstance(error, RMissing):
+            rr_low = rr_high = math.nan
+            rr_text = f"risk ratio {_num(rr)} (the interval needs R"
+            rr_note = ('Note: the interval of the Mantel-Haenszel risk ratio comes from the R package epiR, which is '
+                       'not ready here; to add it: pip install "simplydata[r]", install R, then in R '
+                       'install.packages("epiR").')
+        else:
+            empty = [key for key, t in used if t[:, 0].sum() == 0 or t[:, 1].sum() == 0]
+            if not empty:
+                raise
+            # R epiR stops on a group with no events (or the event in every row): no interval, never a raw R error
+            rr_low = rr_high = math.nan
+            rr_text = f"risk ratio {_num(rr)} (no interval"
+            first = f'"{empty[0]}"' if isinstance(empty[0], str) else _label(empty[0])
+            rr_note = (f"Note: R epiR could not work out the interval of the Mantel-Haenszel risk ratio: "
+                       f"{_list_words(chr(34) + _label(k) + chr(34) for k in empty)} in \"{name}\" has no events in "
+                       "either group (or the event in every row). To get the interval, leave it out first, for example "
+                       f'table.remove_rows_where("{name}", is_equal_to={first}).')
     print(f'Allowing for "{name}" (Mantel-Haenszel, {len(used)} groups): odds ratio {_num(odds)} ({ci} {_num(or_low)} '
           f"to {_num(or_high)}; {_num(crude_or)} without allowing for it), {rr_text}; {_num(crude_rr)} without).")
     print(_p_sentence(p, f'the risks were truly the same within each "{name}"', "a difference this big or bigger",
                       "that the risks are the same"))
-    same = bd >= 0.05
-    print(f'The odds ratio is {"about the same in every" if same else "different between the groups of"} "{name}" '
-          f"(Breslow-Day test, p = {_num(bd)})" + (": report each group's odds ratio." if not same else ".")
-          + " Method: statsmodels StratifiedTable, the test with continuity correction as R mantelhaen.test(), "
-            "Breslow-Day as R DescTools::BreslowDayTest(), the risk ratio as R epiR::epi.2by2().")
+    method_line = (" Method: statsmodels StratifiedTable, the test with continuity correction as R mantelhaen.test(), "
+                   "Breslow-Day as R DescTools::BreslowDayTest(), the risk ratio as R epiR::epi.2by2().")
+    if math.isnan(bd):  # statsmodels gives nan and R DescTools::BreslowDayTest() stops: never a verdict
+        print(_breslow_day_not_done(name, used) + method_line)
+    else:
+        same = bd >= 0.05
+        print(f'The odds ratio is {"about the same in every" if same else "different between the groups of"} "{name}" '
+              f"(Breslow-Day test, p = {_num(bd)})" + (": report each group's odds ratio." if not same else ".")
+              + method_line)
     if rr_note:
         print(rr_note)
     method = "Mantel-Haenszel (statsmodels StratifiedTable, as R mantelhaen.test())"
@@ -350,6 +371,26 @@ def _mantel_haenszel(strata, group, against, level, rows):
         {"measure": f"same odds ratio in each {name} (Breslow-Day)", "group": group, "against": against,
          "estimate": None, "p-value": bd, "method": "Breslow-Day test (statsmodels, as R DescTools::BreslowDayTest())"},
     ]
+
+
+def _breslow_day_not_done(name, used):
+    """The sentence when the Breslow-Day p-value is nan: the test could not be done, why, and what to do."""
+    # a group with no events, or with the event in every row, gives an expected count of 0 (statsmodels divides by it)
+    empty = [(key, "no events in either group" if t[:, 0].sum() == 0 else "the event in every row")
+             for key, t in used if t[:, 0].sum() == 0 or t[:, 1].sum() == 0]
+    empty = empty or [(key, "a count of 0 in its table") for key, t in used if (t == 0).any()]
+    if not empty:
+        return (f'Whether the odds ratio is the same in every group of "{name}" could not be tested: the Breslow-Day '
+                "test gave no p-value. This says nothing either way about the odds ratios; the Mantel-Haenszel "
+                "numbers above still stand.")
+    where = _list_words(f'"{_label(k)}" has {why}' for k, why in empty)
+    key = empty[0][0]
+    first = f'"{key}"' if isinstance(key, str) else _label(key)
+    return (f'Whether the odds ratio is the same in every group of "{name}" could not be tested (Breslow-Day test): '
+            f"{where}, so its table has an empty cell and the test cannot be worked out. This says nothing either "
+            "way about the odds ratios; the Mantel-Haenszel numbers above still stand. To run the test, leave that "
+            f'group out first, for example table.remove_rows_where("{name}", is_equal_to={first}), and run '
+            "compare_risks again.")
 
 
 def _say_margin(same_within, low, high, scale):
@@ -637,12 +678,25 @@ def _rate_equivalence(group, against, counts, same_within, up, claim=None):
 
 def pick_against(step, groups, against, example, order="sorted"):
     """The reference group: against=, or the first group. order="sorted": the groups of a column, sorted, as R
-    takes the first level of a factor; order="given": counts given as lists (sdata.compare_rates), in the order
-    given, as R poisson.test(), prop.test() and epitools take the counts in the order they are given."""
+    takes the first level of a factor; order="given": counts given as lists (sdata.compare_risks, compare_rates),
+    the first given. R's count functions (poisson.test(), prop.test(), fisher.test(), epiR::epi.2by2()) put the
+    first group given on top of the ratio instead, so the note says which group is on top and how to get R's way
+    round (fix batch "silent wrong answers 2": the note said "as R", which was not true)."""
     if against is None:
-        how = ("the first in sorted order, as R" if order == "sorted" else
-               "the first given, as R takes counts in the order they are given")
-        print(f'Note: compared against "{groups[0]}" ({how}); choose another with against=.')
+        if order == "sorted":
+            print(f'Note: compared against "{groups[0]}" (the first in sorted order, as R); choose another with '
+                  "against=.")
+            return groups[0]
+        first = f'"{groups[0]}"'
+        if len(groups) == 2:
+            other = f'"{groups[1]}"'
+            print(f"Note: compared against {first} (the first given), so each ratio is {other} over {first}. R's "
+                  "count functions (poisson.test(), prop.test(), epiR::epi.2by2()) put the first group given on "
+                  f"top instead ({first} over {other}); for that, give against={other}.")
+        else:
+            print(f"Note: compared against {first} (the first given), so each ratio is another group over {first}. "
+                  "R's count functions for two groups (poisson.test(), prop.test(), epiR::epi.2by2()) put the first "
+                  "group given on top instead; choose another reference with against=.")
         return groups[0]
     for g in groups:
         if g == against or str(g) == str(against):
@@ -699,7 +753,8 @@ class RiskWords:
                       lower=None, alternative=None, show=None):
         """How much more (or less) often does something happen in one group than in another?
 
-        table.compare_risks("died", for_each_group_in="treatment", against="usual care")   (with sdata.get_example("trial"))
+        table = sdata.get_example("trial")
+        table.compare_risks("died", for_each_group_in="treatment", against="usual care")
         column: a column with two values (an event or not, such as "yes"/"no"); value= says
         which value is the event when it is not clear (positive= is accepted too). against= is the
         group the others are compared with (default: the first in sorted order, as R).
@@ -825,11 +880,12 @@ class RiskWords:
         return {_label(g): (float(ev[keys == g].sum()), float(tm[keys == g].sum())) for g in groups}, groups
 
     @friendly(renamed={"for_each": "for_each_group_in"})
-    def rate_of(self, events=None, time=None, for_each_group_in=None, per=1000, interval=95, allowing_for=None,
+    def find_rate_of(self, events=None, time=None, for_each_group_in=None, per=1000, interval=95, allowing_for=None,
                 standard_population=None):
         """How often do events happen per unit of time, such as infections per 1000 patient-days?
 
-        table.rate_of("infections", time="patient_days", for_each_group_in="ward")   (with sdata.get_example("clinic"))
+        table = sdata.get_example("clinic")
+        table.find_rate_of("infections", time="patient_days", for_each_group_in="ward")
         Adds up the events and the time (in each group), and gives the rate per 1000 units of
         time (per= changes it) with its exact 95 % interval (statsmodels confint_poisson
         "exact-c", as R poisson.test()). Gives back one row per group, with the columns "rate",
@@ -839,8 +895,8 @@ class RiskWords:
         with the standard population's make-up in age_band, with Fay & Feuer's interval, beside the
         crude rate (R epiR::epi.directadj(), as epitools::ageadjust.direct()).
         """
-        step = "rate_of"
-        example = 'table.rate_of("infections", time="patient_days", for_each_group_in="ward")'
+        step = "find_rate_of"
+        example = 'table.find_rate_of("infections", time="patient_days", for_each_group_in="ward")'
         level = _level(step, interval, example)
         if isinstance(per, bool) or not isinstance(per, (int, float)) or per <= 0:
             raise SimplydataError(f"per= is the amount of time the rate is given for, such as per=1000.\n"
@@ -848,7 +904,7 @@ class RiskWords:
         if (allowing_for is None) != (standard_population is None):
             raise SimplydataError("allowing_for= and standard_population= go together: the rates are standardised "
                                   "for the column of allowing_for= to the standard population.\nFor example, "
-                                  'table.rate_of("deaths", time="person_years", for_each_group_in="county", '
+                                  'table.find_rate_of("deaths", time="person_years", for_each_group_in="county", '
                                   'allowing_for="age_band", standard_population="whole table")')
         if allowing_for is not None:
             from .epi_words import standardised_rates
@@ -868,8 +924,9 @@ class RiskWords:
                       alternative=None, allowing_for=None, standard_rates=None, test_method=None):
         """Do events happen more often per unit of time in one group than in another?
 
+        table = sdata.get_example("clinic")
         table.compare_rates("infections", time="patient_days", for_each_group_in="ward", against="ward A")
-        (with sdata.get_example("clinic")). events: a column of counts; time=: the time each row was
+        events: a column of counts; time=: the time each row was
         followed (days, years). Adds them up per group and prints each rate per 1000 units of time
         (per=) with its exact interval, then the rate ratio with the exact conditional test
         (statsmodels test_poisson_2indep, as R poisson.test()) and R's exact interval of the ratio
@@ -920,7 +977,7 @@ class RiskWords:
             return self._many_rows_table(standardised_ratios(self, events, time, for_each_group_in, allowing_for,
                                                              standard_rates, per, level))
         if for_each_group_in is None:
-            raise SimplydataError(f"{step}() compares groups, so it needs for_each_group_in=; for one rate use rate_of().\n"
+            raise SimplydataError(f"{step}() compares groups, so it needs for_each_group_in=; for one rate use find_rate_of().\n"
                                   f"For example, {example}")
         counts, groups = self._rate_counts(step, events, time, for_each_group_in, example)
         if len(groups) < 2:

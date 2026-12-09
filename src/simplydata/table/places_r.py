@@ -201,11 +201,39 @@ def _extremes_result(found):
     return out
 
 
+def _extremes_error(error, values: str):
+    """An error of R extRemes in plain words, with what extRemes said in one line (cross-talk sweep 2026-12-01,
+    C7). values: what the curve was fitted to ("10 block maxima")."""
+    from .._errors import SimplydataError
+
+    said = str(error)
+    if not said.startswith("R stopped with:"):
+        return error
+    lines = [line.strip() for line in said[len("R stopped with:"):].splitlines() if line.strip()]
+    fact = lines[-1] if lines else said
+    if fact.startswith("ci: ") or (fact.startswith("Error") and ": " in fact):  # R's own "where" part left out
+        fact = fact.split(": ", 1)[1]
+    fact = fact.split("  Maybe try a different method.")[0].strip()  # extRemes's own option, not one of this word
+    if "covariance matrix" in said:
+        return SimplydataError(
+            f"find_return_levels_of() cannot say how sure the return levels are: from {values}, R extRemes could not "
+            "estimate how uncertain the fitted curve is, so it gives no intervals. More data make this possible "
+            "(usually 20 or more yearly largest values, or more values above the threshold).\n"
+            f"R extRemes said: {fact}")
+    return SimplydataError(f"find_return_levels_of() stopped in R extRemes, fitting the curve to {values}.\n"
+                           f"R extRemes said: {fact}")
+
+
 def block_maxima(x, once_in):
     """extRemes::fevd(x, type = "GEV", method = "MLE"): the GEV and its return levels."""
+    from .._errors import SimplydataError
+
     code = _extremes_code('extRemes::fevd(x, type = "GEV", method = "MLE")', _periods_r(once_in))
-    found = _call(code, "Return levels (R extRemes::fevd())", ("extRemes",), "extRemes::fevd",
-                  x=np.asarray(x, dtype=float))
+    try:
+        found = _call(code, "Return levels (R extRemes::fevd())", ("extRemes",), "extRemes::fevd",
+                      x=np.asarray(x, dtype=float))
+    except SimplydataError as error:
+        raise _extremes_error(error, f"{len(x)} block maxima") from None
     return _extremes_result(found)
 
 
@@ -222,8 +250,14 @@ def over_threshold(x, threshold, time_units, once_in):
     extra = (", extremal_index = e[[1]], clusters = e[[2]], above = sum(x > "
              f"{float(threshold)!r})")
     code = (f"e <- extRemes::extremalindex(x, {float(threshold)!r}); " + _extremes_code(fit, _periods_r(once_in), extra))
-    found = _call(code, "Return levels above a threshold (R extRemes::fevd())", ("extRemes",), "extRemes::fevd",
-                  x=np.asarray(x, dtype=float))
+    from .._errors import SimplydataError
+
+    try:
+        found = _call(code, "Return levels above a threshold (R extRemes::fevd())", ("extRemes",), "extRemes::fevd",
+                      x=np.asarray(x, dtype=float))
+    except SimplydataError as error:
+        above = int(np.sum(np.asarray(x, dtype=float) > float(threshold)))
+        raise _extremes_error(error, f"the {above} values above {float(threshold):g}") from None
     return _extremes_result(found)
 
 

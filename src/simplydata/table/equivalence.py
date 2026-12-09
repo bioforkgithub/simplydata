@@ -107,7 +107,11 @@ def say(result, low, high, unit_words, names, method, if_far):
     lo95, hi95 = result["ci95"]
     span = f"{low:g} to {high:g}"
     within = f"{high:g}" if low == -high else span
-    if result["p"] < 0.05:
+    if np.isnan(result["p"]):  # statsmodels gives nan (every value in a group the same): never a verdict from it
+        verdict = "the data cannot tell"
+        answer = ("but the test cannot be worked out with these numbers (its p-value is NaN, for example when every "
+                  "value in a group is the same), so it gives no answer about the margin")
+    elif result["p"] < 0.05:
         verdict = "the same within the margin"
         answer = f"so {names} are the same within {within} {unit_words}".rstrip()
     elif lo95 > 0 or hi95 < 0:
@@ -126,4 +130,75 @@ def say(result, low, high, unit_words, names, method, if_far):
     third = (f"Method: two one-sided tests (TOST, {method}); the larger of the two p-values counts (p = "
              f"{_num(result['p_low'])} against {low:g}, p = {_num(result['p_high'])} against {high:g}). "
              "The 90 % interval goes with the two 5 % tests.")
+    return [first, second, third], verdict
+
+
+def percent_tost(hits, n, percent, low, high, by):
+    """compare_percent_to(same_within=) (statsmodels batch 6, 6.1): is one percent the same as percent= within the
+    margin, in percentage points? by="exact": statsmodels binom_tost (two one-sided exact binomial tests), with the
+    exact Clopper-Pearson intervals that go with them (SciPy binomtest proportion_ci); by="formula": statsmodels
+    proportions_ztost(prop_var="limits"), each one-sided z-test with the variance at its own margin (the score test, as
+    R prop.test(correct = FALSE) at each margin), with the Wilson intervals that go with score tests (statsmodels
+    proportion_confint(method="wilson")). Gives back the dict say() reads, in percentage points."""
+    from scipy import stats
+    from statsmodels.stats.proportion import binom_tost, proportion_confint, proportions_ztost
+
+    lo, hi = (percent + low) / 100.0, (percent + high) / 100.0
+    if by == "exact":
+        p, p_low, p_high = (float(v) for v in binom_tost(hits, n, lo, hi))
+        found = stats.binomtest(hits, n)
+        ci90 = found.proportion_ci(confidence_level=0.90, method="exact")
+        ci95 = found.proportion_ci(confidence_level=0.95, method="exact")
+        ci90, ci95 = (ci90.low, ci90.high), (ci95.low, ci95.high)
+    else:
+        p, (_, p_low), (_, p_high) = proportions_ztost(hits, n, lo, hi, prop_var="limits")
+        p, p_low, p_high = float(p), float(p_low), float(p_high)
+        ci90 = proportion_confint(hits, n, alpha=0.10, method="wilson")
+        ci95 = proportion_confint(hits, n, alpha=0.05, method="wilson")
+    shift = [(float(a) * 100 - percent, float(b) * 100 - percent) for a, b in (ci90, ci95)]
+    return {"difference": hits / n * 100 - percent, "p_low": p_low, "p_high": p_high, "p": p,
+            "ci90": shift[0], "ci95": shift[1]}
+
+
+def several(arrays, psi, use_var, spreads=False):
+    """same_within= with 3 or more groups (statsmodels batch 6, 6.4): Wellek's equivalence test of several averages,
+    statsmodels equivalence_oneway(margin_type="wellek") on the Welch ANOVA (use_var="unequal", the default of
+    compare_averages_of) or the usual one (use_var="equal"); spreads=True: of several spreads, statsmodels
+    equivalence_scale_oneway (its defaults: the absolute distances from each group's median, Brown-Forsythe's ANOVA),
+    which takes its margin as Cohen's f squared, so Wellek's psi is turned into it by statsmodels wellek_to_f2.
+    Gives back the statsmodels result."""
+    import warnings
+
+    from statsmodels.stats.oneway import equivalence_oneway, equivalence_scale_oneway, wellek_to_f2
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        if spreads:
+            return equivalence_scale_oneway([np.asarray(a, dtype=float) for a in arrays],
+                                            float(wellek_to_f2(psi, len(arrays))))
+        return equivalence_oneway([np.asarray(a, dtype=float) for a in arrays], psi, use_var=use_var,
+                                  margin_type="wellek")
+
+
+def say_several(result, psi, what, method):
+    """The sentences of Wellek's test of several groups: (lines, verdict). Never "no difference": a large p-value
+    says the data cannot tell."""
+    from .stat_tests import _num, _whole
+    from .summaries import _p_sentence
+
+    p = float(result.pvalue)
+    df1, df2 = (float(v) for v in result.df)
+    if np.isnan(p):
+        verdict, answer = "the data cannot tell", "the test cannot be worked out with these numbers (its p-value is NaN)"
+    elif p < 0.05:
+        verdict, answer = "the same within the margin", f"so the {what} are the same within Wellek's psi = {psi:g}"
+    else:
+        verdict, answer = ("the data cannot tell", f"so the data cannot tell whether the {what} are the same within "
+                                                  f"Wellek's psi = {psi:g}; more data would tell more")
+    first = (f"{result.type_effectsize.replace('_', ' ')} is {_num(float(result.effectsize))} (it must be below "
+             f"{_num(float(result.crit_es))} for the 5 % test to call them the same), {answer}.")
+    second = _p_sentence(p, f"the {what} truly differed by Wellek's psi = {psi:g} or more",
+                         f"{what} this close", f"that the {what} differ by more than the margin")
+    third = (f"Method: Wellek's equivalence test ({method}): the F statistic, {_num(float(result.statistic))} with df = "
+             f"{_whole(df1)} and {_num(df2)}, against the noncentral F at the margin.")
     return [first, second, third], verdict

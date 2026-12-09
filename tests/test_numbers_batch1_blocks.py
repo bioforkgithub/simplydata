@@ -68,13 +68,17 @@ def test_shape_words_and_numpy_shape(capsys):
     assert block.count() == PLATE.size
 
 
-def test_get_number_at_counts_from_one():
+def test_get_number_at_counts_from_zero():
     block = plate()
-    assert block.get_number_at(hour=3, row=2, column=5) == PLATE[2, 1, 4]
-    assert block.get_number_at(3, 2, 5) == PLATE[2, 1, 4]
-    assert block.get_number_at(hour="last", row=1, column=1) == PLATE[-1, 0, 0]
-    with pytest.raises(sdata.SimplydataError, match="from 1 to 24"):
-        block.get_number_at(hour=0, row=1, column=1)
+    assert block.get_number_at(hour=2, row=1, column=4) == PLATE[2, 1, 4]
+    assert block.get_number_at(2, 1, 4) == PLATE[2, 1, 4]
+    assert block.get_number_at(hour="last", row=0, column=0) == PLATE[-1, 0, 0]
+    assert block.get_number_at(hour=0, row=0, column=0) == PLATE[0, 0, 0]
+    assert block.get_number_at(hour=-1, row=-1, column=-1) == PLATE[-1, -1, -1]
+    with pytest.raises(sdata.SimplydataError, match="from 0 to 23"):
+        block.get_number_at(hour=24, row=0, column=0)
+    with pytest.raises(sdata.SimplydataError, match="from 0 to 23"):
+        block.get_number_at(hour=-25, row=0, column=0)
     np.testing.assert_array_equal(block.get_all_numbers().as_numpy(), PLATE.ravel())
 
 
@@ -137,14 +141,14 @@ def test_change_shape_to_equals_reshape(capsys):
 
 def test_direction_words_equal_numpy():
     block = plate()
-    block.add_direction("plate", at_position=1)
+    block.add_direction("plate", at_position=0)
     np.testing.assert_array_equal(block.as_numpy(), np.expand_dims(PLATE, 0))
     block.remove_directions_of_size_one()
     np.testing.assert_array_equal(block.as_numpy(), PLATE)
     block.swap_directions("row", "column")
     np.testing.assert_array_equal(block.as_numpy(), np.swapaxes(PLATE, 1, 2))
     assert block.find_direction_names() == ["hour", "column", "row"]
-    block.move_direction("hour", to_position=3)
+    block.move_direction("hour", to_position=2)
     np.testing.assert_array_equal(block.as_numpy(), np.moveaxis(np.swapaxes(PLATE, 1, 2), 0, 2))
 
 
@@ -161,18 +165,21 @@ def test_order_words_equal_numpy():
     whole.undo()
     np.testing.assert_array_equal(whole.move_round_by(3, over="column").as_numpy(), np.roll(WHOLE, 3, axis=3))
     whole.undo()
-    np.testing.assert_array_equal(whole.insert_numbers(0, at_position=2, over="page").as_numpy(),
+    np.testing.assert_array_equal(whole.insert_numbers(0, at_position=1, over="page").as_numpy(),
                                   np.insert(WHOLE, 1, 0, axis=1))
 
 
 def test_keep_and_remove_by_position_in():
     block = plate()
-    block.keep_by_position_in("hour", [1, 3])
+    block.keep_by_position_in("hour", [0, 2])
     np.testing.assert_array_equal(block.as_numpy(), np.take(PLATE, [0, 2], axis=0))
-    block = plate().remove_by_position_in("column", 1, to=3)
+    block = plate().remove_by_position_in("column", 0, to=2)
     np.testing.assert_array_equal(block.as_numpy(), np.delete(PLATE, [0, 1, 2], axis=2))
-    with pytest.raises(sdata.SimplydataError, match="count from 1"):
-        plate().keep_by_position_in("hour", 0)
+    np.testing.assert_array_equal(plate().keep_by_position_in("hour", 0).as_numpy(), PLATE[[0]])
+    with pytest.raises(sdata.SimplydataError, match="There is no hour 24: positions count from 0"):
+        plate().keep_by_position_in("hour", 24)
+    with pytest.raises(sdata.SimplydataError, match="There is no hour -25"):
+        plate().keep_by_position_in("hour", -25)
 
 
 def test_repeat_stack_join_and_split_equal_numpy():
@@ -322,4 +329,4 @@ def test_long_table_has_one_column_per_direction():
     frame = table.as_pandas()
     assert list(frame.columns) == ["site", "day", "value"]
     np.testing.assert_array_equal(frame["value"].to_numpy(), np.arange(6))
-    np.testing.assert_array_equal(frame["day"].to_numpy(), [1, 2, 3, 1, 2, 3])
+    np.testing.assert_array_equal(frame["day"].to_numpy(), [0, 1, 2, 0, 1, 2])

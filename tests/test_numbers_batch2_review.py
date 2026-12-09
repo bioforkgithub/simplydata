@@ -232,7 +232,7 @@ def test_a_file_kept_on_disk_is_closed_once_read_and_can_be_saved_over(xr, tmp_p
     xr.DataArray(np.arange(6.0).reshape(2, 3), dims=["r", "c"], name="v", attrs={"units": "K"}).to_netcdf(
         tmp_path / "k.nc", engine="h5netcdf")
     block = sdata.number_block(str(tmp_path / "k.nc"), values="v", keep_on_disk=True)
-    block.keep_by_position_in("r", 1)
+    block.keep_by_position_in("r", 0)
     block.save(str(tmp_path / "k.nc"))  # reads the numbers, closes the file, then writes over it
     with xr.open_dataset(tmp_path / "k.nc", engine="h5netcdf") as ds:
         np.testing.assert_array_equal(ds["v"].values, [[0.0, 1.0, 2.0]])
@@ -270,7 +270,7 @@ def test_start_again_reads_a_closed_file_again(xr, tmp_path):
     xr.DataArray(np.arange(6.0).reshape(2, 3), dims=["r", "c"], name="v").to_netcdf(tmp_path / "k2.nc",
                                                                                    engine="h5netcdf")
     block = sdata.number_block(str(tmp_path / "k2.nc"), values="v", keep_on_disk=True)
-    block.keep_by_position_in("r", 2)
+    block.keep_by_position_in("r", 1)
     block.add(1)
     np.testing.assert_array_equal(block.as_numpy(), [[4.0, 5.0, 6.0]])
     block.start_again()

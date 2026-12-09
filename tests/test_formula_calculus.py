@@ -207,7 +207,9 @@ def test_show_as_code_is_the_sympy_printer(language):
 def test_show_as_code_r_by_hand_and_tree_and_latex_options():
     sp = _sp()
     x = sp.Symbol("x")
-    assert _quiet(_formula("sin(x)**2 + exp(-x)").show_as_code, "r") == "sin(x)^2 + exp(-x)"
+    # SymPy rcode's own text of this exact expression; SymPy 1.15 writes the sum in another order than 1.14
+    assert _quiet(_formula("sin(x)**2 + exp(-x)").show_as_code, "r") == sp.rcode(sp.sin(x) ** 2 + sp.exp(-x))
+    assert _quiet(_formula("sin(x)**2").show_as_code, "r") == "sin(x)^2"  # by hand: R writes a power with ^
     from sympy.printing.tree import tree
 
     assert _quiet(_formula("x**2 + 1").show_as_tree) == tree(x ** 2 + 1, assumptions=False).rstrip("\n")
@@ -396,11 +398,11 @@ def test_permanent_and_orthogonal_columns_on_a_grid_of_numbers():
     ones = _quiet(sdata.number_grid([[1] * 5] * 5).find_permanent)
     assert ones == 120.0  # the permanent of the n x n grid of 1s is n! (OEIS A000142)
     grid = sdata.number_grid([[1, 1], [1, 0]])
-    _quiet(grid.make_columns_orthogonal)
+    grid = _quiet(grid.make_columns_orthogonal)  # a make_ word gives back a new grid (chain fixes, 2026-11-30)
     expected = sp.Matrix.hstack(*sp.GramSchmidt([sp.Matrix([1, 1]), sp.Matrix([1, 0])]))
     assert grid.as_numpy().tolist() == [[float(v) for v in expected.row(i)] for i in range(2)]
     unit = sdata.number_grid([[3, 1], [4, 2]])
-    _quiet(unit.make_columns_orthogonal, of_length_1=True)
+    unit = _quiet(unit.make_columns_orthogonal, of_length_1=True)
     values = unit.as_numpy()
     assert (values.T @ values).ravel().tolist() == pytest.approx([1.0, 0.0, 0.0, 1.0])
     with pytest.raises(sdata.SimplydataError, match="depend on each other"):

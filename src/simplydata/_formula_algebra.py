@@ -171,6 +171,8 @@ def _value(table: dict, spellings: dict, value, step: str, option: str):
     from ._errors import choice_error
 
     key = value.strip().lower() if isinstance(value, str) else value
+    if not isinstance(key, (str, int, float, bool, type(None))):  # a list or another value that is never a choice
+        raise choice_error(step, option, value, list(table))
     key = spellings.get(key, key)
     if key not in table:
         raise choice_error(step, option, value, list(table))
@@ -325,7 +327,18 @@ class _AlgebraWords:
             if real_only or fractions_only:
                 raise SimplydataError("exactly=False gives every root in decimals; real_only= and fractions_only= "
                                       "go with exact roots.")
-            found = self._poly("find_roots", sp.nroots, self._expr, n=15, what="SymPy nroots")
+            from mpmath.libmp.libhyper import NoConvergence
+
+            try:
+                found = self._poly("find_roots", sp.nroots, self._expr, n=15, what="SymPy nroots")
+            except NoConvergence as problem:  # a repeated root, as in x**3 (cross-talk sweep 2026-12-01, C1)
+                fact = str(problem).split(";")[0].strip()  # its advice names nroots' own settings, not options here
+                raise SimplydataError(
+                    f"formula.find_roots(exactly=False) found no roots of {shown}: SymPy nroots did not settle on them "
+                    "from its starting points in its 50 steps, as happens when a root repeats. Leave out "
+                    "exactly=False: formula.find_roots() gives each root exactly, with its decimals and how many "
+                    'times it repeats; or formula.find_roots(show="intervals", between=[-10, 10]) gives a narrow '
+                    f"range round each real root between two values.\nSymPy said: {fact}") from None
             rows = []
             for root in found:
                 value = complex(root)

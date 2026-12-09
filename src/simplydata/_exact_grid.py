@@ -19,7 +19,7 @@ from ._time_limit import one_deadline
 
 EXACT_WORDS = ("count_rows", "count_columns", "find_shape", "swap_rows_and_columns", "find_determinant",
                "take_inverse", "find_eigenvalues", "find_null_space", "solve_for", "find_permanent",
-               "make_columns_orthogonal", "find_value_at", "show_as_latex", "as_sympy", "undo",
+               "make_columns_orthogonal", "find_value_at", "show_as_latex", "as_sympy", "undo", "redo",
                # batch 29 (approved by Manish 2026-11-28, M1-M8): SymPy's matrix steps, and grid words that now work
                # on an exact grid too
                "find_staircase_form", "do_row_step", "do_column_step", "find_fact", "check_if_grid_is", "break_down",
@@ -62,7 +62,7 @@ def exact_grid(values):
     if max(len(values), width) > MAX_EXACT_CELLS:
         raise SimplydataError(f"An exact grid has up to {MAX_EXACT_CELLS} rows and {MAX_EXACT_CELLS} columns; this one "
                               f"is {len(values)} x {width}. Leave out exactly=True for a grid of decimals.")
-    matrix = sp.Matrix([[_cell(sp, v, i + 1, j + 1) for j, v in enumerate(r)] for i, r in enumerate(values)])
+    matrix = sp.Matrix([[_cell(sp, v, i, j) for j, v in enumerate(r)] for i, r in enumerate(values)])
     return ExactGrid(matrix)
 
 
@@ -196,6 +196,27 @@ class ExactGrid(ExactGridSteps):
 
     @friendly
     def undo(self):
+        """Take the last step back; redo() puts it back again. grid.undo()
+
+        Undo takes back what the last line of code changed (see show_steps()); redo() is its opposite, as in
+        every editor: grid.redo(). A new step after undo() starts afresh, so then there is nothing to redo.
+        """
+        from ._redo import undo_with_redo
+
+        return undo_with_redo(self, ('_matrix',), lambda: ExactGrid._undo_now(self))
+
+    @friendly
+    def redo(self):
+        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). grid.redo()
+
+        As in every editor: grid.undo() then grid.redo() gives the state before undo() again. After
+        undo() a new step starts afresh: then redo() says there is nothing to redo.
+        """
+        from ._redo import redo
+
+        return redo(self, ('_matrix',), "exact grid")
+
+    def _undo_now(self):  # the undo itself; undo() above remembers what redo() needs
         """Take back the last step that changed the exact grid. grid.undo()"""
         if not self._history:
             raise SimplydataError("There is no step to undo.")
@@ -228,9 +249,12 @@ class ExactGrid(ExactGridSteps):
     @friendly
     @one_deadline
     def make_columns_orthogonal(self, of_length_1=False):
-        """Make the columns at right angles to each other (Gram-Schmidt), exactly. grid.make_columns_orthogonal()"""
+        """A new exact grid whose columns are at right angles to each other (Gram-Schmidt). grid.make_columns_orthogonal()
+
+        As every make_ word on a grid (make_number_grid, make_pair_table_with), it gives back a new grid and leaves
+        this one as it is (SymPy GramSchmidt also gives new columns)."""
         new = _gram_schmidt(self._matrix, of_length_1)
-        return self._change("columns made orthogonal", new)
+        return type(self)(new)
 
     # ------------------------------------------------------------------------------------------- answers
     @friendly
@@ -294,7 +318,7 @@ class ExactGrid(ExactGridSteps):
         if not isinstance(right_side, (list, tuple)) or len(right_side) != n:
             raise SimplydataError(f"grid.solve_for() needs the right side: a list of {n} numbers or formula texts, "
                                   "such as grid.solve_for([5, 10]).")
-        b = sp.Matrix([_cell(sp, v, i + 1, 1) for i, v in enumerate(right_side)])
+        b = sp.Matrix([_cell(sp, v, i, 0) for i, v in enumerate(right_side)])
         if _run(self._matrix.det, what="SymPy det") == 0:
             raise SimplydataError(f"The {n} x {n} grid has determinant 0, so grid times x = right side has no single "
                                   "answer (SymPy det).")
@@ -383,13 +407,14 @@ class GridWords26:
         sdata.number_grid([[1, 1], [1, 0]]).make_columns_orthogonal() turns the columns (1, 1) and (1, 0) into (1, 1)
         and (1/2, -1/2): each column has the parts along the columns before it taken away (Gram-Schmidt, SymPy
         GramSchmidt on the numbers as exact fractions). of_length_1=True also makes each column of length 1
-        (orthonormal). The columns must not depend on each other. The exact columns are printed; the grid keeps
-        their decimals. Undo with grid.undo(). As SymPy GramSchmidt; R pracma::gramSchmidt.
+        (orthonormal). The columns must not depend on each other. The exact columns are printed, and a new grid
+        holds their decimals; the grid itself stays as it is, as with every make_ word on a grid (make_number_grid,
+        make_pair_table_with). As SymPy GramSchmidt; R pracma::gramSchmidt.
         """
         from ._formula import MAX_EXACT_GRID, exact_matrix
 
         matrix = exact_matrix(self._values, "make_columns_orthogonal", MAX_EXACT_GRID)
         new = _gram_schmidt(matrix, of_length_1)
         out = np.array(_run(new.evalf, what="SymPy evalf").tolist(), dtype=float)
-        print("The grid now holds these columns as decimals.")
-        return self._change("columns made orthogonal", out)
+        print("A new grid holds these columns as decimals; the grid itself is unchanged.")
+        return self._like(out)

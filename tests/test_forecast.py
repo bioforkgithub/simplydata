@@ -242,19 +242,20 @@ def test_change_points_match_r(needs_r, capsys):
     y = np.concatenate([np.full(40, 10.0), np.full(40, 14.0), np.full(40, 9.0)]) + np.sin(np.arange(1, 121)) * 1.5
     result = make_table({"y": y}).find_change_points_in("y")
     # R: cm <- cpt.mean(y / (mad(diff(y)) / sqrt(2)), method = "PELT", penalty = "MBIC"); cpts(cm) = 40, 80
-    assert result._frame["from"].to_list() == [1, 41, 81]
-    assert result._frame["to"].to_list() == [40, 80, 120]
+    # R counts readings from 1; simplydata gives Python positions from 0 (R value - 1)
+    assert result._frame["from"].to_list() == [1 - 1, 41 - 1, 81 - 1]
+    assert result._frame["to"].to_list() == [40 - 1, 80 - 1, 120 - 1]
     # R: mean(y[1:40]), mean(y[41:80]), mean(y[81:120])
     assert col(result, "average") == pytest.approx([10.0711829277848, 13.9482919765078, 8.99778917013476], rel=1e-12)
     out = capsys.readouterr().out
-    assert '"y" changes twice: the average is 10.1 up to reading 40, then 13.9 from 41 to 80, then 9.00 from ' \
-           "reading 81 on." in out
+    assert '"y" changes twice: the average is 10.1 up to reading 39, then 13.9 from 40 to 79, then 9.00 from ' \
+           "reading 80 on." in out
     assert "Dividing by s is simplydata's choice, not part of changepoint" in out
     # R: cpts(cpt.meanvar(y, method = "PELT", penalty = "MBIC")) = 40, 80
     result = make_table({"y": y}).find_change_points_in("y", change="average and spread")
-    assert result._frame["to"].to_list() == [40, 80, 120]
+    assert result._frame["to"].to_list() == [40 - 1, 80 - 1, 120 - 1]
     # R: cpts(cpt.mean(y / s, method = "PELT", penalty = "AIC")) = 40, 80
-    assert make_table({"y": y}).find_change_points_in("y", penalty="aic")._frame["to"].to_list() == [40, 80, 120]
+    assert make_table({"y": y}).find_change_points_in("y", penalty="aic")._frame["to"].to_list() == [40 - 1, 80 - 1, 120 - 1]
 
 
 def test_change_points_on_river_match_r(engine, needs_r, capsys):

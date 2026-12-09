@@ -33,7 +33,7 @@ from matplotlib.colors import is_color_like
 
 from .._core import chart_note
 from .._errors import SimplydataError, choice_error, friendly
-from ._helpers import check_thickness, palette_for
+from ._helpers import check_thickness, check_transparency, opacity, palette_for
 
 CURVE_SHOW = ("density", "cumulative")
 CURVE_STEPS_MOST = 100_000
@@ -152,7 +152,14 @@ def quantiles(dist, shares):
         return np.asarray(inner.ppf(shares), dtype=float)
     if hasattr(dist, "ppf"):
         return np.asarray(dist.ppf(shares), dtype=float)
-    out = dist.find_percentile(list(shares * 100))
+    if hasattr(dist, "_quantile"):  # a simplydata distribution: its own quantile, silent
+        return np.asarray(dist._quantile(shares, upper=False), dtype=float)
+    # shares as chances, never as percents: find_percentile([0.1, 0.5]) would stop (a percent or a share?)
+    import contextlib
+    import io
+
+    with contextlib.redirect_stdout(io.StringIO()):
+        out = dist.find_cut_off(with_chance_below=[float(v) for v in shares.ravel()])
     return np.asarray(list(out) if not np.isscalar(out) else [out], dtype=float)
 
 
@@ -244,11 +251,11 @@ def _histogram_layer_error(found):
 
 
 # ====================================================================== drawing
-def _draw_curve(ctx, thing, between, steps, dashed, colour, label, thickness, show, said):
+def _draw_curve(ctx, thing, between, steps, dashed, colour, label, thickness, show, said, transparency=None):
     ax = ctx.ax
     colour = colour or rcParams["text.color"]
     style = dict(color=colour, linestyle="--" if dashed else "-", zorder=3,
-                 linewidth=2 if thickness is None else thickness)
+                 linewidth=2 if thickness is None else thickness, alpha=opacity(transparency))
     if isinstance(thing, tuple):  # a formula
         formula, left, name, text = thing
         span = between or _x_range_of_chart(ctx)
@@ -278,13 +285,13 @@ def _draw_curve(ctx, thing, between, steps, dashed, colour, label, thickness, sh
         ks = np.arange(math.ceil(span[0]), math.floor(span[1]) + 1)
         heights = (_cumulative(dist, ks) if cumulative else _chance_of(dist, ks)) * factor
         if ctx.last is None and not cumulative:
-            bars = ax.bar(ks, heights, width=0.8, color=colour, alpha=0.7, zorder=2.5)
+            bars = ax.bar(ks, heights, width=0.8, color=colour, alpha=opacity(transparency, 0.7), zorder=2.5)
             handle = bars
         elif cumulative:
             handle, = ax.plot(ks, heights, drawstyle="steps-post", **style)
         else:
-            ax.vlines(ks, 0, heights, color=colour, linewidth=style["linewidth"], zorder=3)
-            handle, = ax.plot(ks, heights, "o", color=colour, zorder=3.1)
+            ax.vlines(ks, 0, heights, color=colour, linewidth=style["linewidth"], zorder=3, alpha=style["alpha"])
+            handle, = ax.plot(ks, heights, "o", color=colour, zorder=3.1, alpha=style["alpha"])
         _legend_entry(ctx, handle, label)
         if ctx.last is None:
             ax.set_ylabel("chance at or below" if cumulative else "chance")
@@ -312,7 +319,7 @@ def _colour_groups(ctx, table, group, fixed):
     yield from _groups(ctx, table, group, fixed)
 
 
-def _draw_fit_formula(ctx, formula, start, between, show_equation, colour, thickness, said):
+def _draw_fit_formula(ctx, formula, start, between, show_equation, colour, thickness, said, transparency=None):
     from ..table import fitting
     from .stats import _layer, _numeric_xy, _write_equation
 
@@ -345,7 +352,7 @@ def _draw_fit_formula(ctx, formula, start, between, show_equation, colour, thick
             notes.append(f'Note: .fit_formula() could not fit the group "{name}": {str(error).splitlines()[0]}')
             continue
         xs = np.linspace(xv.min(), xv.max(), 200)
-        ctx.ax.plot(xs, fit.predict({x: xs}), color=col, zorder=3, linewidth=thickness)
+        ctx.ax.plot(xs, fit.predict({x: xs}), color=col, zorder=3, linewidth=thickness, alpha=opacity(transparency))
         drawn += 1
         low, high = fit.intervals
         found = ", ".join(f"{k} = {_num(v)} (95 % CI {_num(lo)} to {_num(hi)})"
@@ -363,7 +370,7 @@ def _draw_fit_formula(ctx, formula, start, between, show_equation, colour, thick
     _say_once(said, "fit", "\n".join(lines + [method] + [n for n in notes if n]))
 
 
-def _draw_fit_distribution(ctx, distribution, colour, thickness, said):
+def _draw_fit_distribution(ctx, distribution, colour, thickness, said, transparency=None):
     last = ctx.last
     if not last or last.get("kind") not in ("histogram", "density"):
         raise _histogram_layer_error(last.get("kind") if last else None)
@@ -381,11 +388,12 @@ def _draw_fit_distribution(ctx, distribution, colour, thickness, said):
         if dist.is_discrete:  # counts: the chance of each whole number, as dots on thin lines
             ks = np.arange(math.ceil(span[0]), math.floor(span[1]) + 1)
             heights = _chance_of(dist, ks) * factor
-            ctx.ax.vlines(ks, 0, heights, color=col, linewidth=width, zorder=3)
-            ctx.ax.plot(ks, heights, "o", color=col, zorder=3.1)
+            ctx.ax.vlines(ks, 0, heights, color=col, linewidth=width, zorder=3, alpha=opacity(transparency))
+            ctx.ax.plot(ks, heights, "o", color=col, zorder=3.1, alpha=opacity(transparency))
         else:
             xs = np.linspace(span[0], span[1], 200)
-            ctx.ax.plot(xs, _density(dist, xs) * factor, color=col, zorder=3, linewidth=width)
+            ctx.ax.plot(xs, _density(dist, xs) * factor, color=col, zorder=3, linewidth=width,
+                        alpha=opacity(transparency))
         where = f'"{x}"' if name is None else f'"{x}" in "{name}"'
         lines.append(printed or f"Fitted {_label_of(dist)} to {where} ({len(values)} values), by maximum "
                                  "likelihood (as R MASS::fitdistr()).")
@@ -400,7 +408,7 @@ def _draw_fit_distribution(ctx, distribution, colour, thickness, said):
 class CurveWords:
     @friendly(renamed={"label": "labelled"})
     def draw_curve(self: _Same, formula_or_distribution=None, between=None, steps=200, dashed=False, colour=None, labelled=None,
-                   thickness=None, show="density") -> _Same:
+                   thickness=None, show="density", transparency=None) -> _Same:
         """Draw a formula, or a distribution, as a curve. chart.draw_curve("y = 100 * exp(-0.3 * x)", between=[0, 10])
 
         The formula uses one name (x, or any other) and the functions of table.add_column; a formula made with
@@ -413,9 +421,11 @@ class CurveWords:
         a value at or below x instead (on a cumulative histogram it is scaled the same way).
         steps= is how many points make the curve (normally 200); dashed=True, colour="red",
         thickness=3 and labelled="model" (shown in the legend) change how it looks.
+        transparency=0.5 makes the curve half see-through (0 is solid), as the other draw_ words do.
         """
         word = "draw_curve"  # for messages; the step keeps its inner name, curve
         thickness = check_thickness(word, thickness)
+        transparency = check_transparency(word, transparency)
         _check_colour(word, colour)
         span = _check_between(word, between, 'draw_curve("y = 100 * exp(-0.3 * x)", between=[0, 10])')
         if isinstance(steps, bool) or not isinstance(steps, (int, np.integer)) or not 2 <= steps <= CURVE_STEPS_MOST:
@@ -436,7 +446,7 @@ class CurveWords:
                 check_range_fits(formula_or_distribution, thing[2], span[0], span[1], word)
         self._add("curve", "extra", _draw_curve, thing=thing, between=span, steps=int(steps), dashed=bool(dashed),
                   colour=colour, label=None if labelled is None else str(labelled), thickness=thickness, show=show,
-                  said={})
+                  said={}, **({} if transparency is None else {"transparency": transparency}))
         if labelled is not None:
             from .stats import _slope_legend
 
@@ -444,7 +454,8 @@ class CurveWords:
         return self
 
     @friendly
-    def fit_formula(self: _Same, formula=None, start=None, between=None, show_equation=False, colour=None, thickness=None) -> _Same:
+    def fit_formula(self: _Same, formula=None, start=None, between=None, show_equation=False, colour=None, thickness=None,
+                    transparency=None) -> _Same:
         """The curve of a formula fitted to the dots. chart.fit_formula("population = a * exp(b * (year - 2000))")
 
         After dots, for example chart.draw_dots(x="year", y="population", colour="country") (with
@@ -455,9 +466,11 @@ class CurveWords:
         between= work as there. Each colour group gets its own curve, and the values found
         are printed (once). show_equation=True writes the formula with the values found on
         the chart. colour="red" makes every curve red; thickness=3 draws thicker curves.
+        transparency=0.5 makes the curves half see-through (0 is solid), as the draw_ words do.
         """
         word = "fit_formula"
         thickness = check_thickness(word, thickness)
+        transparency = check_transparency(word, transparency)
         _check_colour(word, colour)
         if not isinstance(formula, str) or formula.count("=") != 1:
             raise SimplydataError(
@@ -465,23 +478,27 @@ class CurveWords:
                 'chart.draw_dots(x="year", y="population").fit_formula("population = a * exp(b * (year - 2000))")')
         self._check_layer_now(word, {"dots"})
         return self._add(word, "extra", _draw_fit_formula, formula=formula, start=start, between=between,
-                         show_equation=bool(show_equation), colour=colour, thickness=thickness, said={})
+                         show_equation=bool(show_equation), colour=colour, thickness=thickness, said={},
+                         **({} if transparency is None else {"transparency": transparency}))
 
     @friendly
-    def fit_distribution(self: _Same, distribution="normal", colour=None, thickness=None) -> _Same:
+    def fit_distribution(self: _Same, distribution="normal", colour=None, thickness=None, transparency=None) -> _Same:
         """The best-fitting distribution's curve over a histogram or density chart. chart.fit_distribution("normal")
 
-        After a histogram or density, for example chart.draw_histogram(x="marks", show="density")
-        (with sdata.get_example("marks")).
+        After a histogram or density, for example:
+          chart = sdata.chart(sdata.get_example("marks"))
+          chart.draw_histogram(x="marks", show="density")
 
         The parameters are found by maximum likelihood, as table.fit_distribution_to (R
         MASS::fitdistr()), and printed (once). Each colour group gets its own curve. Over a
         histogram the curve is scaled to what the bars show (count, percent or density).
         distribution= is any name of sdata.distribution, such as "gamma" or "lognormal".
         colour="red" makes every curve red; thickness=3 draws thicker curves.
+        transparency=0.5 makes the curves half see-through (0 is solid), as the draw_ words do.
         """
         word = "fit_distribution"
         thickness = check_thickness(word, thickness)
+        transparency = check_transparency(word, transparency)
         _check_colour(word, colour)
         if not isinstance(distribution, str):
             raise SimplydataError('.fit_distribution() needs the name of a distribution, such as "normal" or "gamma".')
@@ -491,7 +508,7 @@ class CurveWords:
         if draws and draws[-1] not in ("histogram", "density"):
             raise _histogram_layer_error(draws[-1])
         return self._add(word, "extra", _draw_fit_distribution, distribution=distribution, colour=colour,
-                         thickness=thickness, said={})
+                         thickness=thickness, said={}, **({} if transparency is None else {"transparency": transparency}))
 
 
 # ====================================================================== helpers for lines() and draw_qq_dots()

@@ -12,11 +12,14 @@ Choices (the same defaults as R, so results can be checked there):
   loses digits in the standard errors (NIST Filip: none left). t-based 95 % intervals,
   R squared and adjusted R squared as R summary.lm(). weights= as R lm(weights =).
 * fit_formula("y = a * exp(b * x)"): nonlinear least squares, as R nls().
-  - Without between=: Levenberg-Marquardt (SciPy curve_fit method "lm"; R nls() uses
-    Gauss-Newton and minpack.lm::nlsLM() uses Levenberg-Marquardt: both land on the same
-    least-squares answer).
-  - With between=: trust region reflective, which keeps every value inside its limits
-    (curve_fit method "trf"), as R nls(algorithm = "port", lower =, upper =).
+  - Trust region reflective (SciPy least_squares method "trf", through curve_fit), with or
+    without between= (it keeps every value inside its limits). The default since 2026-12-01
+    (Manish): on the 27 NIST StRD nonlinear problems from both NIST starts (54 fits) it gave at
+    least 6 correct digits (LRE >= 6) in 54 fits for the estimates and in 52 for the estimates,
+    standard errors and residual SD together; Levenberg-Marquardt in 45 and 36 (simplydata's own
+    comparison, 2026-12-02).
+  - test_method="levenberg-marquardt" is SciPy curve_fit method "lm" (as minpack.lm::nlsLM();
+    R nls() uses Gauss-Newton: both land on the same least-squares answer when they converge).
   - test_method= lets an expert choose "levenberg-marquardt", "trust region" or "dogbox".
   - weights=: weighted least squares (curve_fit sigma = 1 / sqrt(weights)), as R
     nls(weights =).
@@ -51,6 +54,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, choice_error, friendly
+from .._errors import SimplydataValueError
 
 DEFAULT_START = 1.0
 MAX_DEGREE = 10  # as chart.fit_curve
@@ -116,7 +120,9 @@ def read_fit_formula(formula, columns, step="fit_formula") -> ParsedFormula:
             raise st._fit_error(
                 f'The right side of the formula has no column in it, so there is nothing to fit "{left}" to.'
             ) from None
-        raise SimplydataError(str(error).replace(st.FORMULA_HELP, st.FIT_HELP)) from None
+        from .._errors import raw_message
+
+        raise SimplydataError(raw_message(error).replace(st.FORMULA_HELP, st.FIT_HELP)) from None
     names = list(reader.values_to_find)
     if not names:
         raise st._fit_error("The formula has no value to find. Use a name that is not a column, such as a or b.")
@@ -199,10 +205,12 @@ def _read_search(step, search) -> str:
 
 
 def _read_method(step, method, search, low, high) -> str:
-    """The curve_fit method: test_method= if given, else Levenberg-Marquardt, or trust region with limits."""
+    """The curve_fit method: test_method= if given, else trust region (with or without limits; NIST StRD, 54 fits:
+    estimates to 6 digits or more in 54 against 45 for Levenberg-Marquardt, and with their standard errors in 52
+    against 36, so trust region is the default since 2026-12-01)."""
     limited = bool(np.any(np.isfinite(low)) or np.any(np.isfinite(high)))
     if method is None:
-        return "trf" if limited or search == "whole range" else "lm"
+        return "trf"
     key = method.strip().lower() if isinstance(method, str) else method
     key = METHOD_SPELLINGS.get(key, key)
     if key not in METHODS:
@@ -210,7 +218,8 @@ def _read_method(step, method, search, low, high) -> str:
     if METHODS[key] == "lm" and (limited or search == "whole range"):
         raise SimplydataError(
             "Levenberg-Marquardt cannot keep values between limits. With between= use test_method=\"trust region\" "
-            "(or leave test_method= out), or leave out between= to use Levenberg-Marquardt."
+            "(or leave test_method= out), or leave out between= to use Levenberg-Marquardt "
+            "(test_method=\"levenberg-marquardt\")."
         )
     return METHODS[key]
 
@@ -437,7 +446,10 @@ def fit_formula_core(formula, data, columns, start=None, between=None, weights=N
                               f"Try other start values, for example {start_hint}, or limits with between=.")
     df = n - p
     sigma = math.sqrt(rss / df)
-    centre = float(np.sum(weight * y) / np.sum(weight))
+    through_zero = _no_constant_term(parsed)
+    # a formula with no constant term (y = B1*x, a line through 0) gets the uncentred R squared, measured from 0, as R
+    # summary(lm(y ~ 0 + x)) and statsmodels without a constant (NIST NoInt1: 0.99937; centred it was -0.157)
+    centre = 0.0 if through_zero else float(np.sum(weight * y) / np.sum(weight))
     tss = float(np.sum(weight * (y - centre) ** 2))
     r2 = 1 - rss / tss if tss > 0 else math.nan
     # R logLik.nls: -N/2 (log(2 pi) + 1 - log(N) - sum(log(w)) / N + log(sum(w r^2))), with p + 1 values
@@ -461,7 +473,8 @@ def fit_formula_core(formula, data, columns, start=None, between=None, weights=N
                      f"{other_start}.")
     elif flat:
         than = "worse than" if r2 < 0 else "no better than"
-        notes.append(f"Note: R squared is {st._num(r2)}: the curve follows the data {than} a flat line at the average. "
+        flat_line = "the line y = 0" if through_zero else "a flat line at the average"
+        notes.append(f"Note: R squared is {st._num(r2)}: the curve follows the data {than} {flat_line}. "
                      "The formula may not suit the data; if it should, the search may have stopped in a flat region: "
                      f"try {other_start}{whole_range}.")
     at_limit = [f"{k} ended at its limit ({(lo if abs(v - lo) <= LIMIT_SHARE * max(1, abs(lo)) else hi):g})"
@@ -473,8 +486,50 @@ def fit_formula_core(formula, data, columns, start=None, between=None, weights=N
                      "and interval there are only a rough guide. Widen between= if the limit is not a real one.")
     sentence = _method_sentence(key, search, limited, weights_name)
     name = "differential evolution, then " + METHOD_WORDS[key] if search == "whole range" else METHOD_WORDS[key]
-    return FitResult(parsed, found, errors, cov, n, df, sigma, rss, r2, aic, converged, sentence, name, notes,
-                     skipped)
+    fit = FitResult(parsed, found, errors, cov, n, df, sigma, rss, r2, aic, converged, sentence, name, notes,
+                    skipped)
+    fit.uncentred = through_zero
+    return fit
+
+
+def _no_constant_term(parsed) -> bool:
+    """True when the right side is a sum of terms that each are one value to find times columns (and numbers), such
+    as "B1*x" or "a*hours + b*sleep": a straight line or plane through 0, a model with no constant term (R lm(y ~ 0 +
+    x)). Read with Python's ast, never run; a formula that cannot be read this way counts as having a constant."""
+    import ast
+
+    try:
+        tree = ast.parse(parsed.text.split("=", 1)[1].strip(), mode="eval").body
+    except (SyntaxError, IndexError, ValueError):
+        return False
+    values, columns = set(parsed.names), set(parsed.used)
+    terms = []
+
+    def split(node):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Sub)):
+            split(node.left)
+            split(node.right)
+        elif isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+            split(node.operand)
+        else:
+            terms.append(node)
+
+    def factors(node):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mult):
+            return factors(node.left) + factors(node.right)
+        return [node]
+
+    def names_in(node):
+        return {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
+
+    split(tree)
+    for term in terms:
+        with_values = [f for f in factors(term) if names_in(f) & values]
+        if len(with_values) != 1 or not (isinstance(with_values[0], ast.Name) and with_values[0].id in values):
+            return False
+        if not names_in(term) & columns:
+            return False
+    return True
 
 
 
@@ -545,7 +600,11 @@ def fit_curve_core(x, y, degree, weights=None) -> dict:
         return {"beta": np.asarray(raw.effect).ravel(), "se": np.asarray(raw.sd).ravel(),
                 "t": np.asarray(raw.tvalue).ravel(), "p": np.asarray(raw.pvalue).ravel(), "low": low, "high": high,
                 "df": int(result.df_resid), "r2": float(result.rsquared), "adjusted": float(result.rsquared_adj),
-                "n": len(y), "sigma": math.sqrt(result.scale), "fitted": np.asarray(result.fittedvalues)}
+                "n": len(y), "sigma": math.sqrt(result.scale), "fitted": np.asarray(result.fittedvalues),
+                # the 95 % confidence band of the curve at new x (statsmodels get_prediction on the same design)
+                "band": lambda at: result.get_prediction(np.vander(polyutils.mapdomain(np.asarray(at, dtype=float),
+                                                                                       domain, window),
+                                                                   degree + 1, increasing=True)).conf_int(alpha=0.05)}
 
 
 def _curve_text(y, x, beta) -> str:
@@ -560,6 +619,58 @@ def _curve_text(y, x, beta) -> str:
         else:
             parts.append(("- " if b < 0 else "+ ") + term)
     return f"{y} = " + " ".join(parts)
+
+
+def _least_squares_row(step, x, y, xs, ys, where=""):
+    """The one-row result of the least-squares line through (xs, ys): SciPy linregress, as R lm(y ~ x)."""
+    from scipy import stats
+
+    if len(xs) < 3:
+        raise SimplydataError(f'{step}() needs at least 3 rows with a number in both "{x}" and "{y}"{where}.')
+    if np.ptp(xs) == 0:
+        raise SimplydataError(f'Every number in "{x}"{where} is the same, so no line can be fitted.')
+    fit = stats.linregress(xs, ys)
+    n = len(xs)
+    df = n - 2
+    tq = float(stats.t.ppf(0.975, df))
+    slope, intercept = float(fit.slope), float(fit.intercept)
+    se_s, se_i = float(fit.stderr), float(fit.intercept_stderr)
+    return {"test": "straight-line fit (least squares)", "what it compares": f'"{y}" against "{x}"',
+            "slope": slope, "slope 95 % CI low": slope - tq * se_s, "slope 95 % CI high": slope + tq * se_s,
+            "slope standard error": se_s, "intercept": intercept,
+            "intercept 95 % CI low": intercept - tq * se_i, "intercept 95 % CI high": intercept + tq * se_i,
+            "intercept standard error": se_i, "statistic name": "t",
+            "statistic": slope / se_s if se_s > 0 else math.inf, "degrees of freedom": float(df),
+            "p-value": float(fit.pvalue), "R squared": float(fit.rvalue) ** 2, "rows": n}
+
+
+_WIDE_LINE = ("test", "what it compares", "slope", "slope 95 % CI low", "slope 95 % CI high", "slope standard error",
+              "intercept", "intercept 95 % CI low", "intercept 95 % CI high", "intercept standard error", "p-value",
+              "statistic name", "statistic", "degrees of freedom", "R squared", "rows")
+
+
+def line_term_rows(x, row, xs=None, ys=None, group=None):
+    """fit_line's result: one row per term, "(intercept)" and x, with fit_curve's columns (reflex names #2, approved
+    by Manish 2026-12-02). With xs and ys (least squares) the rows come from fit_curve_core(of_degree=1), the parent
+    of fit_curve, so both terms have their standard error, t and p-value; the other lines give what their parent
+    gives (empty cells for the rest)."""
+    nan = math.nan
+    extra = {k: v for k, v in row.items() if k not in _WIDE_LINE}  # deming's "y error over x error"
+    first = {} if group is None else dict([group])
+    if xs is not None:
+        fit = fit_curve_core(xs, ys, 1)
+        return [{**first, "term": term, "estimate": float(fit["beta"][j]), "standard error": float(fit["se"][j]),
+                 "statistic name": "t", "statistic": float(fit["t"][j]), "degrees of freedom": float(fit["df"]),
+                 "p-value": float(fit["p"][j]), "95 % CI low": float(fit["low"][j]),
+                 "95 % CI high": float(fit["high"][j]), "R squared": fit["r2"], "rows": fit["n"], **extra}
+                for j, term in enumerate(["(intercept)", x])]
+    out = []
+    for term, part, p in (("(intercept)", "intercept", nan), (x, "slope", row.get("p-value", nan))):
+        out.append({**first, "term": term, "estimate": row[part], "standard error": row.get(f"{part} standard error", nan),
+                    "statistic name": None, "statistic": nan, "degrees of freedom": nan, "p-value": p,
+                    "95 % CI low": row[f"{part} 95 % CI low"], "95 % CI high": row[f"{part} 95 % CI high"],
+                    "R squared": row.get("R squared", nan), "rows": row["rows"], **extra})
+    return out
 
 
 # ---------------------------------------------------------------------------- the words
@@ -606,18 +717,23 @@ class FittingWords:
         return [(st._label(k), k, {c: a[keys == k] for c, a in arrays.items()}) for k in order]
 
     # ------------------------------------------------------------------ fit_line
-    @friendly(renamed={"method": "test_method"})
+    @friendly(renamed={"method": "test_method", "for_each": "for_each_group_in"})
     def fit_line(self, x=None, y=None, test_method="least squares", y_error_over_x_error=None, with_bends=None,
-                 changes_at=None):
+                 changes_at=None, for_each_group_in=None):
         """Fit the straight line y = slope * x + intercept that best follows the points.
 
-        table.fit_line(x="hours", y="marks")   (with sdata.get_example("marks"), one subject)
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
+        table.fit_line(x="hours", y="marks")
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
         Ordinary least squares (the same as R lm(y ~ x)). Prints how much y goes up for each
         1 more of x, with its 95 % confidence interval and p-value, and R squared: the share
         of the differences in y that the line explains. Rows with an empty cell in x or y
-        are skipped. A link does not show that x causes y. Gives back a one-row table.
+        are skipped. A link does not show that x causes y. Gives back one row per term ("(intercept)" and x) with
+        its estimate, standard error, t, p-value and 95 % confidence interval, R squared and rows, the same columns
+        as fit_curve(of_degree=1); with_bends= gives the rows "(intercept)", "bend 1", "slope 1", "slope 2" ... and
+        changes_at= the rows "(intercept)", "slope before", "level change", "slope change" and "slope after".
         The same line as chart.fit_line(); its old name fit_straight_line still works.
         For a curve use fit_curve(), for any formula fit_formula().
         test_method= (experts) other lines, each answering its own question: "theil-sen" or
@@ -628,6 +744,8 @@ class FittingWords:
         with_bends=1 lets the line bend (1 to 3 times) where the data say (R
         segmented::segmented(), with Davies' test of "no bend at all"). changes_at=37 lets the
         line jump and change its slope at a point you know (an interrupted time series).
+        for_each_group_in="class" fits a least-squares line in each group on its own, as fit_curve() does: two rows
+        per group, the group column first (R lm(marks ~ hours) on each group).
         """
         if test_method is None:
             test_method = "least squares"
@@ -658,6 +776,11 @@ class FittingWords:
         self._need_name(step, "y=", y, example)
         if x == y:
             raise SimplydataError(f"{step}() needs two different columns, for example {example}.")
+        if for_each_group_in is not None:
+            if test_method != "least squares" or with_bends is not None or changes_at is not None:
+                raise SimplydataError("for_each_group_in= works with the least-squares line; leave out test_method=, "
+                                      "with_bends= and changes_at=.")
+            return self._fit_line_groups(x, y, for_each_group_in, example)
         if test_method != "least squares":
             return self._fit_line_other(x, y, test_method, 1.0 if y_error_over_x_error is None else
                                         float(y_error_over_x_error))
@@ -666,27 +789,8 @@ class FittingWords:
         if changes_at is not None:
             return self._fit_line_changes(x, y, changes_at)
         xs, ys = self._number_values(step, [x, y])
-        if len(xs) < 3:
-            raise SimplydataError(f'{step}() needs at least 3 rows with a number in both "{x}" and "{y}".')
-        if np.ptp(xs) == 0:
-            raise SimplydataError(f'Every number in "{x}" is the same, so no line can be fitted.')
-        from scipy import stats
-
-        fit = stats.linregress(xs, ys)
-        n = len(xs)
-        df = n - 2
-        tq = float(stats.t.ppf(0.975, df))
-        slope, intercept = float(fit.slope), float(fit.intercept)
-        se_s, se_i = float(fit.stderr), float(fit.intercept_stderr)
-        r2 = float(fit.rvalue) ** 2
-        p = float(fit.pvalue)
-        row = {"test": "straight-line fit (least squares)", "what it compares": f'"{y}" against "{x}"',
-               "slope": slope, "slope 95 % CI low": slope - tq * se_s, "slope 95 % CI high": slope + tq * se_s,
-               "slope standard error": se_s, "intercept": intercept,
-               "intercept 95 % CI low": intercept - tq * se_i, "intercept 95 % CI high": intercept + tq * se_i,
-               "intercept standard error": se_i, "statistic name": "t",
-               "statistic": slope / se_s if se_s > 0 else math.inf, "degrees of freedom": float(df),
-               "p-value": p, "R squared": r2, "rows": n}
+        row = _least_squares_row(step, x, y, xs, ys)
+        slope, intercept, r2, p, n = row["slope"], row["intercept"], row["R squared"], row["p-value"], row["rows"]
         direction = "up" if slope >= 0 else "down"
         num = st._num
         print(f'"{y}" goes {direction} by {num(abs(slope))} for each 1 more "{x}" (95 % CI '
@@ -699,7 +803,7 @@ class FittingWords:
         for note in st._shape_notes([(None, residuals)], what="the distances from the line"):
             print(note.replace('a safer test here: based_on="ranks".',
                                "the p-value and confidence intervals may be off."))
-        return self._result_table(row)
+        return self._rows_table(line_term_rows(x, row, xs, ys))
 
     # ------------------------------------------------------------------ fit_curve(always=)
     def _fit_always(self, x, y, always, weights, for_each_group_in):
@@ -753,14 +857,17 @@ class FittingWords:
                   always=None) -> _Same:
         """Fit a curve y = b0 + b1 * x + b2 * x**2 ... that best follows the points.
 
-        table.fit_curve(x="hours", y="marks", of_degree=2)   (with sdata.get_example("marks"), one subject)
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
+        table.fit_curve(x="hours", y="marks", of_degree=2)
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
         of_degree=2 is a curve with one bend, of_degree=3 can bend twice, and so on (up to 10), the
         same curve as chart.fit_curve(of_degree=). Least squares on the powers of x, as R
-        lm(y ~ poly(x, 2, raw = TRUE)). Prints the curve and R squared; gives back one row
-        per term (the intercept, x, x**2 ...) with its estimate, standard error, t, p-value
-        and 95 % confidence interval. weights="column" counts some rows more (as R
+        lm(y ~ poly(x, 2, raw = TRUE)). Prints the curve, R squared and the residual standard
+        error (R sigma()); gives back one row per term (the intercept, x, x**2 ...) with its
+        estimate, standard error, t, p-value and 95 % confidence interval, and the fit's R squared
+        and residual standard error. weights="column" counts some rows more (as R
         lm(weights =)); for_each_group_in="column" fits each group on its own. Rows with an empty
         cell are skipped.
         of_kind="logistic growth" fits a named curve instead of powers of x, by nonlinear least
@@ -829,7 +936,8 @@ class FittingWords:
                             "statistic": float(fit["t"][j]), "degrees of freedom": float(fit["df"]),
                             "p-value": float(fit["p"][j]), "95 % CI low": float(fit["low"][j]),
                             "95 % CI high": float(fit["high"][j]), "R squared": fit["r2"],
-                            "adjusted R squared": fit["adjusted"], "rows": fit["n"]})
+                            "adjusted R squared": fit["adjusted"], "residual standard error": fit["sigma"],
+                            "rows": fit["n"]})
                 rows.append(row)
             lines.append((label, fit))
         if not rows:
@@ -839,6 +947,7 @@ class FittingWords:
             fit = lines[0][1]
             print(f"Curve: {_curve_text(y, x, fit['beta'])} (each with its 95 % CI in the table); "
                   f"R squared = {fit['r2']:.2f}, adjusted {fit['adjusted']:.2f}.")
+            print(f"Residual standard error {st._num(fit['sigma'])} on {fit['df']} degrees of freedom (R sigma()).")
         else:
             print(f'Curves of degree {of_degree} for each "{for_each_group_in}" (each value with its 95 % CI in the table):')
             for label, fit in lines[:st.GROUPS_SHOWN]:
@@ -854,6 +963,42 @@ class FittingWords:
             print('Note: high degrees wiggle between points; a smooth curve (find_values_at(..., smoothness="auto")) '
                   "or a formula (fit_formula) may describe the data better.")
         return self._rows_table(rows)
+
+    def _fit_line_groups(self, x, y, for_each, example):
+        """fit_line(for_each_group_in=): the least-squares line of each group on its own (SciPy linregress, as R
+        lm(y ~ x) on each group), one row per group with the group column first, as fit_curve(for_each_group_in=)."""
+        st = _st()
+        step = "fit_line"
+        rows, failed = [], []
+        for label, key, arrays in self._fit_data(step, [x, y], for_each, None, example):
+            try:
+                row = _least_squares_row(step, x, y, arrays[x], arrays[y], f' in group "{label}"')
+            except SimplydataError as error:
+                failed.append((label, str(error).split("\n")[0]))
+                continue
+            rows.append({for_each: key, **row, "_values": (arrays[x], arrays[y])})
+        if not rows:
+            raise SimplydataError(f"{step}() could not fit a line in any group: {failed[0][1]}")
+        num = st._num
+        print(f'Straight lines of "{y}" against "{x}" for each "{for_each}" (each slope with its 95 % CI and '
+              "p-value in the table):")
+        for row in rows[:st.GROUPS_SHOWN]:
+            print(f'  {st._label(row[for_each])} ({row["rows"]} rows): {y} = {num(row["slope"])} * {x} + '
+                  f'{num(row["intercept"])}; slope 95 % CI {num(row["slope 95 % CI low"])} to '
+                  f'{num(row["slope 95 % CI high"])}, {st._p_shown(row["p-value"])}; '
+                  f'R squared = {row["R squared"]:.2f}.')
+        if len(rows) > st.GROUPS_SHOWN:
+            print(f"  ... and {len(rows) - st.GROUPS_SHOWN} more groups (the table has them all)")
+        print(f"Method: least squares in each group, as R lm({y} ~ {x}) on each group. A link does not show that one "
+              "thing causes the other.")
+        for label, problem in failed:
+            print(f'Note: group "{label}" was not fitted: {problem}')
+        terms = []  # two rows per group, the group column first, as fit_curve(for_each_group_in=)
+        for row in rows:
+            xs, ys = row.pop("_values")
+            terms += line_term_rows(x, {k: v for k, v in row.items() if k != for_each}, xs, ys,
+                                    group=(for_each, row[for_each]))
+        return self._rows_table(terms)
 
     # ------------------------------------------------------------------ fit_formula
     def _fit_formula_groups(self, step, formula, start, between, weights, for_each, search, method, example):
@@ -881,10 +1026,11 @@ class FittingWords:
                     search="from start", test_method=None) -> _Same:
         """Find the values in a formula that make it follow the data best.
 
-        table.fit_formula("population = a * exp(b * (year - 2000))")   (with sdata.get_example("growth"))
+        table = sdata.get_example("growth")
+        table.fit_formula("population = a * exp(b * (year - 2000))")
         Write the column to fit on the left of =. On the right, names that are columns are
         data; any other name (such as a, b or rate) is a value to find. Uses nonlinear least
-        squares, as R nls() (Levenberg-Marquardt). Every value to find starts at 1; give
+        squares (trust region reflective, SciPy least_squares method="trf"). Every value to find starts at 1; give
         better start values with start={"a": 10, "b": 0.03} if the fit fails.
         between={"b": [0, None]} keeps a value between limits (None: no limit), as R
         nls(algorithm = "port"); search="whole range" searches the whole range of between=
@@ -893,9 +1039,10 @@ class FittingWords:
         fits each group on its own. test_method= lets an expert choose "levenberg-marquardt",
         "trust region" or "dogbox".
         Prints each value with its 95 % confidence interval, the residual standard error and
-        R squared (only a rough guide for a curve). Gives back one row (one per group) with
-        each value, its standard error, t, p-value and 95 % CI, the residual standard error,
-        degrees of freedom, R squared, AIC, rows, whether the fit converged, and a note: "converged" or
+        R squared (only a rough guide for a curve). Gives back one row per letter (and group), the columns of
+        fit_curve: "term" (the letter), "estimate", its standard error, t, degrees of freedom, p-value and 95 % CI;
+        then, the same on each row, R squared, the residual standard error, AIC, rows, whether the fit converged,
+        the method, the formula and a note: "converged" or
         "did not converge", followed by the warnings the fit printed (SciPy's and simplydata's). Residuals:
         add_predicted_column with the same formula, then add_column("y - predicted y").
         Rows with an empty cell are skipped.
@@ -907,29 +1054,27 @@ class FittingWords:
                                                 example)
         rows = []
         num = st._num
-        for label, key, fit in fits:
-            row = {} if label is None else {for_each_group_in: key}
-            row.update({"test": "formula fit (nonlinear least squares)", "formula": parsed.text})
+        for label, key, fit in fits:  # one row per letter, the columns of fit_curve (reflex names #10, Manish
+            first = {} if label is None else {for_each_group_in: key}  # 2026-12-02); the fit's own columns repeat
             if isinstance(fit, str):
                 for name in parsed.names:
-                    row.update({name: math.nan, f"standard error of {name}": math.nan, f"t of {name}": math.nan,
-                                f"p-value of {name}": math.nan, f"95 % CI low of {name}": math.nan,
-                                f"95 % CI high of {name}": math.nan})
-                row.update({"residual standard error": math.nan, "degrees of freedom": math.nan,
-                            "R squared": math.nan, "AIC": math.nan, "rows": 0, "converged": "no",
-                            "method": "", "note": "not fitted: " + fit.strip().splitlines()[0]})
-                rows.append(row)
+                    rows.append({**first, "term": name, "estimate": math.nan, "standard error": math.nan,
+                                 "statistic name": "t", "statistic": math.nan, "degrees of freedom": math.nan,
+                                 "p-value": math.nan, "95 % CI low": math.nan, "95 % CI high": math.nan,
+                                 "R squared": math.nan, "residual standard error": math.nan, "AIC": math.nan,
+                                 "rows": 0, "converged": "no", "method": "", "formula": parsed.text,
+                                 "note": "not fitted: " + fit.strip().splitlines()[0]})
                 continue
             low, high = fit.intervals
             for j, name in enumerate(fit.names):
-                row.update({name: float(fit.values[j]), f"standard error of {name}": float(fit.standard_errors[j]),
-                            f"t of {name}": float(fit.t[j]), f"p-value of {name}": float(fit.p_values[j]),
-                            f"95 % CI low of {name}": float(low[j]), f"95 % CI high of {name}": float(high[j])})
-            row.update({"residual standard error": fit.sigma, "degrees of freedom": float(fit.df),
-                        "R squared": fit.r2, "AIC": fit.aic, "rows": fit.n,
-                        "converged": "yes" if fit.converged else "no", "method": fit.method_name,
-                        "note": _note_text(fit)})
-            rows.append(row)
+                rows.append({**first, "term": name, "estimate": float(fit.values[j]),
+                             "standard error": float(fit.standard_errors[j]), "statistic name": "t",
+                             "statistic": float(fit.t[j]), "degrees of freedom": float(fit.df),
+                             "p-value": float(fit.p_values[j]), "95 % CI low": float(low[j]),
+                             "95 % CI high": float(high[j]), "R squared": fit.r2,
+                             "residual standard error": fit.sigma, "AIC": fit.aic, "rows": fit.n,
+                             "converged": "yes" if fit.converged else "no", "method": fit.method_name,
+                             "formula": parsed.text, "note": _note_text(fit)})
 
         def values_text(fit):
             low, high = fit.intervals
@@ -937,6 +1082,10 @@ class FittingWords:
                              for k, v, lo, hi in zip(fit.names, fit.values, low, high))
 
         def quality(fit):
+            if getattr(fit, "uncentred", False):  # no constant term: measured from 0, as R and statsmodels
+                return (f"Residual standard error {num(fit.sigma)} on {fit.df} degrees of freedom; "
+                        f"R squared = {fit.r2:.2f} (uncentred: the formula has no constant term, so it is measured "
+                        "from 0, not from the average, as R summary(lm(y ~ 0 + x)) and statsmodels give it).")
             return (f"Residual standard error {num(fit.sigma)} on {fit.df} degrees of freedom; "
                     f"R squared = {fit.r2:.2f} (only a rough guide for a curve).")
 
@@ -974,7 +1123,7 @@ class FittingWords:
         if not isinstance(name, str) or not name.strip():
             raise SimplydataError(f'{step}() needs the new column\'s name in quotes, for example name="predicted".')
         if name in self._columns:
-            raise SimplydataError(f'There is already a column called "{name}". Choose another name with name=.')
+            raise SimplydataValueError(f'There is already a column called "{name}". Choose another name with name=.')
         if for_each is not None:
             self._need_name(step, "for_each_group_in=", for_each, example)
             self._need_columns(for_each)
@@ -1040,7 +1189,9 @@ class FittingWords:
                 'table.add_predicted_column("population = a * exp(b * (year - 2000))", using=fit)'
             )
         result = using._frame
-        missing = [k for k in parsed.names if k not in result.columns]
+        letters = (set(result["term"].to_list()) if "term" in result.columns and "estimate" in result.columns
+                   else set())
+        missing = [k for k in parsed.names if k not in letters]
         if missing:
             raise SimplydataError(f"using= has no column for {_st()._list_words(repr(k) for k in missing)}: give the "
                                   "result of fit_formula() with the same formula.")
@@ -1049,18 +1200,27 @@ class FittingWords:
             if texts and texts != {parsed.text}:
                 raise SimplydataError(f"using= is the fit of {sorted(texts)[0]!r}, not of {parsed.text!r}. "
                                       "Give the same formula as in the fit.")
-        records = result.rows(named=True)
+        records = result.rows(named=True)  # one row per letter (and group): term, estimate
         if for_each is None:
-            if len(records) != 1:
-                raise SimplydataError(f"using= has {len(records)} rows (one per group?). Say which column holds the "
-                                      "groups with for_each_group_in=.")
-            found = {None: {k: float(records[0][k]) for k in parsed.names}}
+            if len(records) != len(parsed.names):
+                raise SimplydataError(f"using= has {len(records)} rows, {len(records) // max(len(parsed.names), 1)} "
+                                      "fits (one per group?). Say which column holds the groups with "
+                                      "for_each_group_in=.")
+            found = {None: {r["term"]: float(r["estimate"]) for r in records}}
         else:
             if for_each not in result.columns:
                 raise SimplydataError(f'using= has no "{for_each}" column: give the fit_formula(..., '
                                       f'for_each_group_in="{for_each}") result.')
-            found = {r[for_each]: {k: float(r[k]) for k in parsed.names} for r in records
-                     if all(r[k] is not None and math.isfinite(float(r[k])) for k in parsed.names)}
-        rows = [r.get("rows") for r in records if r.get("rows") is not None]
+            by_group = {}
+            for r in records:
+                by_group.setdefault(r[for_each], {})[r["term"]] = r["estimate"]
+            found = {g: {k: float(v[k]) for k in parsed.names} for g, v in by_group.items()
+                     if all(v.get(k) is not None and math.isfinite(float(v[k])) for k in parsed.names)}
+        seen, rows = set(), []
+        for r in records:  # the rows of each fit once (each letter repeats them)
+            group = r.get(for_each) if for_each is not None else None
+            if group not in seen and r.get("rows") is not None:
+                seen.add(group)
+                rows.append(r["rows"])
         how = "values from using=" + (f", fitted to {int(sum(rows))} rows" if rows else "")
         return found, how

@@ -24,7 +24,7 @@ import re
 
 import narwhals as nw
 
-from .._errors import SimplydataError, column_error
+from .._errors import SimplydataError, column_error, raw_message
 from .columns import CONSTANTS, FORMULA_HELP, TEXT_FUNCTIONS, _FormulaReader
 
 
@@ -94,6 +94,31 @@ def _empty_in(frame, column):
     return empty
 
 
+def _period(value):
+    """(year, month or None) for a date written as a year ("2024") or a year and month ("2024-03"), else None."""
+    if not isinstance(value, str):
+        return None
+    found = re.fullmatch(r"\s*(\d{4})(?:-(\d{1,2}))?\s*", value)
+    if not found:
+        return None
+    month = int(found.group(2)) if found.group(2) else None
+    if month is not None and not 1 <= month <= 12:
+        return None
+    return int(found.group(1)), month
+
+
+def period_ends(frame, column: str, period: tuple):
+    """(first moment, first moment after) of a year or a month, on the column's own kind and clock."""
+    year, month = period
+    start = _dt.datetime(year, month or 1, 1)
+    stop = _dt.datetime(year + 1, 1, 1) if not month or month == 12 else _dt.datetime(year, month + 1, 1)
+    dtype = frame.schema[column]
+    if dtype == nw.Datetime:
+        polars = frame.implementation.is_polars()
+        return _on_clock_of(start, dtype, polars), _on_clock_of(stop, dtype, polars)
+    return start.date(), stop.date()
+
+
 def _count_in(frame, expr) -> int:
     """How many rows an expression is true for."""
     if len(frame) == 0:
@@ -102,9 +127,10 @@ def _count_in(frame, expr) -> int:
 
 
 def _say(value) -> str:
-    """A value written the way show_steps() shows it."""
+    """A value written the way show_steps() shows it. Text goes in double quotes, with a backslash before each
+    double quote inside it (as Python writes it), so a text never reads two ways."""
     if isinstance(value, str):
-        return f'"{value}"'
+        return '"' + value.replace('"', '\\"') + '"'
     if hasattr(value, "to_pydatetime"):  # pandas Timestamp
         value = value.to_pydatetime()
     if isinstance(value, _dt.datetime):
@@ -216,7 +242,7 @@ class _ConditionReader(_FormulaReader):
         try:
             result = super().read()
         except SimplydataError as error:
-            message = str(error)
+            message = raw_message(error)  # as written, before its examples are made copyable
             if CONDITION_HELP in message and "cannot read" in message:
                 hint = self._hint()
                 if hint:
@@ -240,7 +266,7 @@ class _ConditionReader(_FormulaReader):
 
     def _from_formula(self, error):
         """A formula-reader message, if one slips through, with the condition help instead."""
-        message = str(error)
+        message = raw_message(error)
         if FORMULA_HELP not in message:
             return error
         message = message.replace("\n\n" + FORMULA_HELP, "")
@@ -441,6 +467,12 @@ class _ConditionReader(_FormulaReader):
                 f'{sign} compares numbers or dates, but "{left.label}" is a {left.kind} column. '
                 f"For text use == or !=, or keep_rows_where(\"{left.label}\", starts_with=\"A\")."
             )
+        if (right.is_value and left.kind == "date" and left.column and sign in ("==", "!=")
+                and _period(right.literal)):  # d == '2024': the whole year, as is_equal_to="2024"
+            start, stop = period_ends(self.frame, left.column, _period(right.literal))
+            inside = (left.expr >= start) & (left.expr < stop)
+            cond = inside if sign == "==" else ~inside
+            return cond.fill_null(False) & left.known, (~cond).fill_null(False) & left.known
         if right.is_value:
             other, known = self._fit(left, right.literal, sign), left.known
         else:

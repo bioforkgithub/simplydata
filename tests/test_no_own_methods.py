@@ -85,6 +85,11 @@ ALLOWED = {
     "table/models.py::ModelWords._model_notes": "variance inflation factors from the correlation matrix",
     # S3a-3
     "table/checking_more.py::manova": "matrix_rank: refuses columns that repeat others before statsmodels MANOVA",
+    # reflex sweep (approved by Manish 2026-12-02): the same check before Box's M and Hotelling's T-squared
+    "table/checking_more.py::box_m": "matrix_rank: refuses columns that repeat others before statsmodels "
+                                     "test_cov_oneway (Box's M)",
+    "table/checking_more.py::hotelling_one": "matrix_rank: refuses columns that repeat others before statsmodels "
+                                             "test_mvmean (Hotelling's T-squared)",
     "table/checking_r.py::left_out_rows": "the error on the rows each model was fitted to, mean((y - fitted)^2), "
                                           "next to cv.glm's error on left-out rows (cv.glm's own cost function)",
     "table/checking_r.py::group_levels": "the 95 % interval of each group level, level +/- qnorm(0.975) * the "

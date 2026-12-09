@@ -39,7 +39,9 @@ from ._errors import SimplydataError, choice_error, friendly
 WORDS = ("find_value_at", "find_slope_at", "find_area_between", "find_zeros", "turn_into_slope_curve",
          "turn_into_area_curve", "show_pieces", "show_knots", "as_scipy")
 # names from SciPy and R -> the curve word (they never run)
-HINTS = {"splev": "find_value_at(...)", "ev": "find_value_at(...)", "predict": "find_value_at(...)",
+HINTS = {"find_slope_curve": "turn_into_slope_curve()", "find_area_curve": "turn_into_area_curve()",  # reflex
+         # names #22 (Manish 2026-12-02): a curve is data, like numbers (turn_into_slopes), so it is turned into
+         "splev": "find_value_at(...)", "ev": "find_value_at(...)", "predict": "find_value_at(...)",
          "derivative": "turn_into_slope_curve() or find_slope_at(...)", "splder": "turn_into_slope_curve()",
          "antiderivative": "turn_into_area_curve()", "splantider": "turn_into_area_curve()",
          "integrate": "find_area_between(low, high)", "integral": "find_area_between(low, high)",

@@ -17,7 +17,8 @@ the result. Each choice is checked against R in tests/test_s3a_explain.py.
   test_method="log-binomial": statsmodels GLM(Binomial(link=Log())), as R glm(family = binomial(link =
   "log")).
 * giving_outliers_less_weight=True: Huber M-estimation, statsmodels RLM(HuberT(), scale_est="mad",
-  cov="H1"), as R MASS::rlm() (k = 1.345, MAD scale).
+  cov="H1"), as R MASS::rlm() (k = 1.345, MAD scale); "S" and "MM" (statsmodels batch 5): statsmodels RLMDetS and
+  RLMDetSMM, the S- and MM-estimators with deterministic starts (as R robustbase::lmrob(), which starts at random).
 * with_knots=3 with curve_for="hours": a natural cubic spline with 3 inner knots at the quantiles,
   the patsy basis cr(x, knots=..., constraints="center") with the knots placed as R ns() places them
   (quantiles of all the values), the same curves as R splines::ns(x, df = 4).
@@ -46,11 +47,45 @@ from .summaries import _p_clause
 Z95 = 1.959963984540054
 
 # show=: which result to show. "odds ratios" is the usual yes/no result.
-SHOW = ("odds ratios", "risk ratios", "standardised effects")
+SHOW = ("odds ratios", "risk ratios", "standardised effects", "changes in chance")
 SHOW_SPELLINGS = {"standardized effects": "standardised effects", "standardised": "standardised effects",
                   "standardized": "standardised effects", "odds ratio": "odds ratios", "risk ratio": "risk ratios",
                   "relative risks": "risk ratios", "relative risk": "risk ratios",
-                  "effects per standard deviation": "standardised effects"}
+                  "effects per standard deviation": "standardised effects",
+                  # real-chains names (approved by Manish 2026-11-30): average marginal effects (R marginaleffects
+                  # avg_slopes, statsmodels get_margeff)
+                  "change in chance": "changes in chance", "average slopes": "changes in chance",
+                  "marginal effects": "changes in chance", "average marginal effects": "changes in chance"}
+# show="how well it fits" (approved by Manish 2026-12-01, reverses D2a of 2026-11-30): the fit measures of the model as
+# a table of their own, one row per measure (R broom::glance(); statsmodels res.rsquared, res.aic ...), while
+# explain() itself gives one row per term (broom::tidy(); statsmodels res.params)
+FIT_SHOW = "how well it fits"
+SHOW += (FIT_SHOW,)
+# other tools' and fields' names for it: pointed to ("Did you mean ...?"), not run
+FIT_SHOW_GUESSES = ("glance", "fit", "goodness of fit", "fit measures", "model fit", "fit statistics")
+# the names of the fit measures (the rows of that table), as the printout says them
+FIT_MEASURES = ("scale", "R squared", "adjusted R squared", "model as a whole", "working correlation",
+                "residual deviance", "deviance with no columns", "dispersion (alpha)", "variance between groups",
+                "variance within groups", "rows", "R squared from the columns alone", "R squared with the groups",
+                "pseudo R squared", "AIC", "BIC")
+
+
+def asks_for_fit_table(show) -> bool:
+    """show="how well it fits" on explain(): True. One of its other names: a "Did you mean" error. Else False."""
+    if not isinstance(show, str):
+        return False
+    text = " ".join(show.strip().lower().replace("-", " ").replace("_", " ").split())
+    if text == FIT_SHOW:
+        return True
+    if text in FIT_SHOW_GUESSES:
+        raise SimplydataError(f'show="{show}" is not a choice of explain(). Did you mean show="{FIT_SHOW}"? It gives '
+                              "back the fit measures of the model (R squared, AIC, BIC ...) as a table, one row each, "
+                              "as R broom::glance():\n"
+                              '  table = sdata.get_example("school")\n'
+                              f'  table.explain("marks", using=["hours", "breakfast"], show="{FIT_SHOW}")')
+    return False
+
+
 # method=: how the model is worked out (for now: how risk ratios are found)
 METHODS = ("modified poisson", "log-binomial")
 METHOD_SPELLINGS = {"modified poisson": "modified poisson", "log binomial": "log-binomial",
@@ -177,14 +212,45 @@ def fit_huber(X, y):
             "weights": np.asarray(result.weights, dtype=float), "df": len(y) - X.shape[1]}
 
 
+# statsmodels batch 5 (approved by Manish 2026-12-03, 5.2): giving_outliers_less_weight="S" or "MM" on explain()
+ROBUST_KINDS = {"rlm": "M", "rlm-s": "S", "rlm-mm": "MM"}  # the model kind of each value of the option
+
+
+def fit_robust(X, y, kind):
+    """giving_outliers_less_weight= on explain(): "M" (True) Huber's M-estimation (fit_huber); "S" the S-estimator
+    with deterministic starts, statsmodels RLMDetS (Tukey's biweight, breakdown point 0.5), whose fit(h=) gets
+    max(n // 2 + 1, columns + 1), the subset size RLMDetSMM.fit() uses by default; "MM" statsmodels RLMDetSMM with its
+    defaults (that S fit first, then an M-step with 95 % efficiency). Standard errors are statsmodels RLM's H1."""
+    if kind == "rlm":
+        return fit_huber(X, y)
+    from statsmodels.robust import RLMDetS, RLMDetSMM
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        with np.errstate(all="ignore"):
+            if kind == "rlm-s":
+                n, k = X.shape
+                result = RLMDetS(y, X).fit(h=max(n // 2 + 1, k + 1))
+            else:
+                result = RLMDetSMM(y, X).fit()
+    beta = np.asarray(result.params, dtype=float)
+    cov = np.asarray(result.cov_params(), dtype=float)
+    if not (np.all(np.isfinite(beta)) and np.all(np.isfinite(cov)) and math.isfinite(float(result.scale))):
+        raise SimplydataError(f"statsmodels {'RLMDetS' if kind == 'rlm-s' else 'RLMDetSMM'} found no robust fit for "
+                              "these rows (its answer has empty values); giving_outliers_less_weight=True (Huber's "
+                              "M-estimation) may still fit them.")
+    return {"beta": beta, "cov": cov, "fitted": np.asarray(result.fittedvalues, dtype=float),
+            "scale": float(result.scale), "weights": np.asarray(result.weights, dtype=float), "df": len(y) - X.shape[1]}
+
+
 def huber_lines(model, rows):
-    """The rows given less weight, by their row number in the whole table (from 1)."""
+    """The rows given less weight, by their row number in the whole table (from 0, as in Python)."""
     weights = model["fit"]["weights"]
     low = np.flatnonzero(weights < WEIGHT_BELOW - 1e-9)
     if not len(low):
         return ["No row was given less weight: no value is far from the model."]
     order = low[np.argsort(weights[low])]
-    shown = ", ".join(f"row {rows[i] + 1} (weight {weights[i]:.2f})" for i in order[:8])
+    shown = ", ".join(f"row {rows[i]} (weight {weights[i]:.2f})" for i in order[:8])
     more = f", and {len(order) - 8} more" if len(order) > 8 else ""
     return [f"Rows given less weight ({len(order)} of {len(weights)}; 1 is full weight): {shown}{more}."]
 
@@ -294,7 +360,7 @@ def lr_p_values(model, refit):
 
 
 # ---------------------------------------------------------------------------- bootstrap intervals
-def bootstrap_effects(model, refit, resamples, seed):
+def bootstrap_effects(model, refit, resamples, seed, level=95):
     """BCa 95 % intervals of every effect from SciPy stats.bootstrap: the rows are drawn again whole (with
     replacement) resamples times, and refit(rows) fits the same statsmodels model to them. Small and medium tables
     go to SciPy in one batch (bit for bit as without batch=); big ones in batches of about 256 MB (the same draws;
@@ -319,7 +385,7 @@ def bootstrap_effects(model, refit, resamples, seed):
             warnings.simplefilter("ignore")
             with np.errstate(all="ignore"):
                 result = stats.bootstrap((np.arange(n),), statistic, n_resamples=int(resamples),
-                                         confidence_level=0.95, method="BCa", vectorized=False,
+                                         confidence_level=level / 100, method="BCa", vectorized=False,
                                          batch=batch, rng=np.random.default_rng(int(seed)))
     except LostColumns as lost:
         X = model["X"]
@@ -367,6 +433,6 @@ def p_words(p, null):
 
 
 __all__ = ["LostColumns", "lost_columns", "SHOW", "METHODS", "INTERVAL_BY", "read_choice", "read_weights", "weights_line", "spline_basis",
-           "check_knots", "standardise", "standardised_lines", "fit_huber", "huber_lines", "fit_conditional_logit",
+           "check_knots", "standardise", "standardised_lines", "fit_huber", "ROBUST_KINDS", "fit_robust", "huber_lines", "fit_conditional_logit",
            "informative_sets", "constant_within_sets", "fit_risk_ratios", "common_yes_note", "other_pseudo",
            "lr_p_values", "bootstrap_effects", "bootstrap_line"]

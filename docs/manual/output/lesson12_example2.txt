@@ -1,1 +1,2 @@
-The total of "count" for each "fruit": apple 337, banana 205, cherry 59, grape 117, orange 73, pear 20.
+The total of "count" for each "fruit": apple 337, banana 205, cherry 59, grape 117, orange 73, pear 20. The column "count" now holds the totals.
+Sorted by count, biggest first. Empty cells go last; rows that tie keep their order.

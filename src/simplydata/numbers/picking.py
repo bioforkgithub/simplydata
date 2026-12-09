@@ -12,7 +12,7 @@ The names follow tables, with "numbers" in place of "rows", so they can be guess
 Conditions are the same as keep_rows_where (without the text ones), and empty values never
 match a condition except is_empty=True.
 
-Positions count from 1: numbers.get_number_at(1) is the first number.
+Positions count from 0, as in Python: numbers.get_number_at(0) is the first number, -1 the last.
 """
 
 from __future__ import annotations
@@ -23,7 +23,8 @@ import sys
 
 import numpy as np
 
-from .._errors import SimplydataError, choice_error, friendly, option_error
+from .._errors import (SimplydataError, SimplydataIndexError, SimplydataTypeError, choice_error, friendly,
+                       option_error)
 from .._positions import read_positions
 from ._base import NOT_GIVEN, amount, check_seed, check_whole, is_number, plain, say, to_array
 
@@ -36,6 +37,24 @@ FILL_CHOICES = ("average", "median", "value above", "value below", "line between
 def _is(key: str) -> str:
     """The condition option as it is written now: above -> is_above (the old names still work)."""
     return key if key.startswith("is_") or key in ("contains", "starts_with", "ends_with") else f"is_{key}"
+
+def _one_for_each(x, values, option, example):
+    """Numbers given one for each number (a list, NumPy array or simplydata numbers of the same shape) as an array of
+    decimals; None for anything else (one number, which the caller checks). NumPy gaps J5 (2026-12-06): the is_ options
+    and with_value= take one number for each, compared place by place, as NumPy does (np.maximum(a, b) is
+    a.replace_each_number_that(is_below=b, with_value=b))."""
+    if isinstance(x, (str, bytes, bool)) or is_number(x) or x is None:
+        return None
+    if not isinstance(x, (list, tuple, np.ndarray)) and not hasattr(x, "_values"):
+        return None
+    found = to_array(x, f"{option}=", example)
+    if found.shape != np.shape(values):
+        has = (f"{found.size}" if found.size != np.size(values) else
+               f"the shape {tuple(found.shape)} against your {tuple(np.shape(values))}")
+        raise SimplydataError(f"{option}= takes one number, or one number for each of yours ({np.size(values)}); it has "
+                              f"{has}." + example)
+    return found.astype(float)
+
 
 class ReplacingWords:
     """Shared by numbers and grids: one condition on the numbers, and replace_each_number_that()."""
@@ -81,11 +100,16 @@ class ReplacingWords:
                     pass
             raise SimplydataError(f"{_is(option)}= needs a number (you gave {x!r}).{hint}" + self._example(example_code))
 
+        def number_or_each(x, example_code=example):
+            """One number, or (NumPy gaps J5, 2026-12-06) numbers one for each, compared place by place."""
+            each = _one_for_each(x, v, _is(option), self._example(example_code))
+            return (number(x, example_code), None) if each is None else (each, "the other numbers (one for each)")
+
         with np.errstate(invalid="ignore"):
             if option in ("above", "below", "at_least", "at_most"):
-                x = number(value)
+                x, each_words = number_or_each(value)
                 cond = {"above": v > x, "below": v < x, "at_least": v >= x, "at_most": v <= x}[option]
-                words = f"{option.replace('_', ' ')} {say(x)}"
+                words = f"{option.replace('_', ' ')} {each_words or say(x)}"
             elif option == "between":
                 ex = f"{step}(is_between=[40, 60])"
                 if isinstance(value, (str, bytes)) or not isinstance(value, (list, tuple)) or len(value) != 2:
@@ -105,11 +129,11 @@ class ReplacingWords:
                 values = [number(x, ex) for x in value]
                 cond, words = np.isin(v, values), "one of " + ", ".join(say(x) for x in values)
             else:  # equal_to, not_equal_to
-                x = number(value, f"{step}(is_equal_to=5)")
+                x, each_words = number_or_each(value, f"{step}(is_equal_to=5)")
                 if option == "equal_to":
-                    cond, words = v == x, f"equal to {say(x)}"
+                    cond, words = v == x, f"equal to {each_words or say(x)}"
                 else:
-                    cond, words = v != x, f"not equal to {say(x)}"
+                    cond, words = v != x, f"not equal to {each_words or say(x)}"
         return cond & ~empty, words
 
     @friendly(renamed={"above": "is_above", "below": "is_below", "at_least": "is_at_least", "at_most": "is_at_most",
@@ -149,10 +173,12 @@ class ReplacingWords:
             )
         if isinstance(with_value, str) and with_value.strip().lower() == "empty":
             with_value = None  # P37: "empty" says the same as None
-        if with_value is not None and not is_number(with_value):
+        each_value = None if with_value is None else _one_for_each(with_value, self._values, "with_value",
+                                                                   f"\nFor example:  {example}")
+        if with_value is not None and each_value is None and not is_number(with_value):
             raise SimplydataError(
-                f"with_value= needs a number, or None to make the numbers empty (you gave {with_value!r})."
-                + f"\nFor example:  {example}"
+                f"with_value= needs a number, or None to make the numbers empty, or one number for each of yours (you "
+                f"gave {with_value!r})." + f"\nFor example:  {example}"
             )
         if old is not NOT_GIVEN:
             if old is None or (is_number(old) and old != old):
@@ -174,6 +200,8 @@ class ReplacingWords:
         values = self._values
         if with_value is None:
             new, said = np.where(cond, np.nan, values.astype(float)), "empty"
+        elif each_value is not None:
+            new, said = np.where(cond, each_value, values), "the other numbers at the same places"
         else:
             new, said = np.where(cond, with_value, values), say(with_value)
         if with_value is None:
@@ -195,44 +223,54 @@ class PickingWords(ReplacingWords):
         return self._change(what, new)
 
     def _check_position(self, step, position, option="position"):
-        example = f"{step}(1)" if option == "position" else f"{step}(row=1, column=2)"
+        example = f"{step}(0)" if option == "position" else f"{step}(row=0, column=1)"
         n = self._values.size if option == "position" else self._values.shape[0 if option == "row" else 1]
         if isinstance(position, str) and position.strip().lower() == "last" and n:
             return n - 1
-        if not isinstance(position, (int, np.integer)) or isinstance(position, bool) or not 1 <= position <= n:
+        if not isinstance(position, (int, np.integer)) or isinstance(position, bool) or not -n <= position < n:
             if n == 0:
-                raise SimplydataError(f"There are no {option}s to pick from: these {self._noun} are empty.")
-            raise SimplydataError(
-                f"{option} needs a whole number from 1 to {n}, or \"last\": positions count from 1, so 1 is "
-                f"the first and {n} is the last." + self._example(example)
+                raise SimplydataIndexError(f"There are no {option}s to pick from: these {self._noun} are empty.")
+            # Python merge: a position of the wrong kind is a TypeError, one that is not there an IndexError
+            whole = isinstance(position, (int, np.integer)) and not isinstance(position, bool)
+            raise (SimplydataIndexError if whole else SimplydataTypeError)(
+                f"{option} needs a whole number from 0 to {n - 1} (or from -{n} to -1, from the end), or \"last\": "
+                f"positions count from 0, as in Python (0 is the first), so {n - 1} is the last (or -1)." + self._example(example)
             )
-        return int(position) - 1
+        return int(position) % n
 
     # ================================================================== looking
     @friendly
     def get_number_at(self, position=None):
-        """The number at a position, counting from 1: get_number_at(1) is the first number.
+        """The number at a position, counting from 0 as in Python: get_number_at(0) is the first number.
 
-        numbers.get_number_at(1)
-        Positions count from 1, the way people count and the way charts number the x axis.
-        get_number_at("last") is the last number.
+        numbers.get_number_at(0)
+        Positions count from 0, as in Python and NumPy a[0]; -1 is the last, as a[-1].
+        get_number_at("last") is the last number too.
         """
         return plain(self._values[self._check_position("get_number_at", position)])
 
     @friendly
     def show_first_numbers(self, how_many=5):
-        """Show the first numbers. numbers.show_first_numbers(5)"""
+        """Show the first numbers and give them back as new numbers (as NumPy x[:5]). numbers.show_first_numbers(5)"""
         n = check_whole("show_first_numbers", "show_first_numbers()", how_many, "numbers.show_first_numbers(5)")
-        print(np.array2string(self._values[:n], threshold=sys.maxsize, separator=", "))
-        return None
+        from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # D8: they give back what they show
+
+        print(SHOWN_ABOVE if repeat_of_shown(self, n >= self._values.size)
+              else np.array2string(self._values[:n], threshold=sys.maxsize, separator=", "))
+
+        return mark_shown(self._like(np.array(self._values[:n])))
 
     @friendly
     def show_last_numbers(self, how_many=5):
-        """Show the last numbers. numbers.show_last_numbers(5)"""
+        """Show the last numbers and give them back as new numbers (as NumPy x[-5:]). numbers.show_last_numbers(5)"""
         n = check_whole("show_last_numbers", "show_last_numbers()", how_many, "numbers.show_last_numbers(5)")
-        print(np.array2string(self._values[self._values.size - min(n, self._values.size):],
-                              threshold=sys.maxsize, separator=", "))
-        return None
+        last = np.array(self._values[self._values.size - min(n, self._values.size):])
+        from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # D8: they give back what they show
+
+        print(SHOWN_ABOVE if repeat_of_shown(self, n >= self._values.size)
+              else np.array2string(last, threshold=sys.maxsize, separator=", "))
+
+        return mark_shown(self._like(last))
 
     # ================================================================== by position
     def _positions_picked(self, step: str, positions, to, step_size, example: str):
@@ -259,11 +297,12 @@ class PickingWords(ReplacingWords):
 
     @friendly
     def keep_numbers_by_position(self: _Same, positions=None, to=None, step=None, **conditions) -> _Same:
-        """Keep numbers by their position, counting from 1: a run, every n-th number, or a list.
+        """Keep numbers by their position, counting from 0 as in Python: a run, every n-th number, or a list.
 
-        numbers.keep_numbers_by_position(2, to=4)
-        Both ends are included. to="last" goes to the end; step=2 keeps every 2nd number; a list
-        such as [1, 4] keeps those numbers in that order. As NumPy a[1:4] (positions, not values:
+        numbers.keep_numbers_by_position(1, to=3)
+        Both ends are included, so (1, to=3) keeps 3 numbers, as NumPy a[1:4]. to="last" goes to the end;
+        step=2 keeps every 2nd number; -1 is the last; a list such as [0, 3] keeps those numbers in that
+        order (positions, not values:
         keep_each_number_that(is_between=[2, 4]) keeps the values from 2 to 4).
         """
         example = "numbers.keep_numbers_by_position(3, to=8)"
@@ -279,7 +318,7 @@ class PickingWords(ReplacingWords):
 
     @friendly
     def remove_numbers_by_position(self: _Same, positions=None, to=None, step=None, **conditions) -> _Same:
-        """Remove numbers by their position, counting from 1: a run, every n-th number, or a list.
+        """Remove numbers by their position, counting from 0 as in Python: a run, every n-th number, or a list.
 
         numbers.remove_numbers_by_position("last")
         The opposite of keep_numbers_by_position, with the same positions. As NumPy np.delete(a, -1).
@@ -362,7 +401,10 @@ class PickingWords(ReplacingWords):
         mask = np.zeros(size, dtype=bool)
         mask[picked] = True
         what = f"keep {n} random numbers" + (f" (seed {with_seed})" if with_seed is not None else "")
-        return self._keep(what, mask)
+        kept = self._keep(what, mask)
+        if with_seed is None:  # reflex sweep (2026-12-02): without a seed the pick changes each run, said out loud
+            print("Other numbers each run; with_seed=1 picks the same numbers every time.")
+        return kept
 
     @friendly
     def remove_empty_numbers(self: _Same) -> _Same:
@@ -376,7 +418,7 @@ class PickingWords(ReplacingWords):
         numbers.remove_duplicate_numbers()
         show="positions" changes nothing and gives a table instead: each different number (smallest first), the
         position where it first comes and how many times it comes (NumPy unique_all). show="which number" gives, for
-        each number, which of those different numbers it is, counting from 1 (NumPy unique_inverse).
+        each number, which of those different numbers it is, counting from 0 (NumPy unique_inverse).
         """
         import pandas as pd
 
@@ -394,13 +436,13 @@ class PickingWords(ReplacingWords):
                                                       return_counts=True, equal_nan=True)
             if show == "positions":
                 print(f"{amount(found.size, 'different number')}, smallest first (empty last), with where each first "
-                      "comes (from 1) and how many times (NumPy unique_all, empty values counted once); the numbers do "
+                      "comes (from 0) and how many times (NumPy unique_all, empty values counted once); the numbers do "
                       "not change.")
-                return Table(pd.DataFrame({"number": found, "first position": first + 1,
+                return Table(pd.DataFrame({"number": found, "first position": first,
                                            "count": counts.astype(np.int64)}))
-            print(f"Which of the {amount(found.size, 'different number')} (smallest first, counting from 1) each "
+            print(f"Which of the {amount(found.size, 'different number')} (smallest first, counting from 0) each "
                   "number is (NumPy unique_inverse, empty values counted once); the numbers do not change.")
-            return self._wrap((inverse.ravel() + 1).astype(np.int64))
+            return self._wrap(inverse.ravel().astype(np.int64))
         mask = ~pd.Series(self._values).duplicated().to_numpy()
         return self._keep("remove duplicate numbers", mask, kept_word=False)
 
@@ -463,7 +505,7 @@ class PickingWords(ReplacingWords):
 
         then_by= other numbers (one for each) puts numbers that are the same in the order of those (NumPy lexsort).
         show="positions" changes nothing and gives new numbers instead: which number comes first, second ... in the
-        sorted order, by its position (from 1) in the list: the first is where the smallest number is (NumPy argsort,
+        sorted order, by its position (from 0) in the list: the first is where the smallest number is (NumPy argsort,
         stable; R order(x)).
         """
         from .numpy_list_words import SORT_SHOWS, sort_positions
@@ -483,8 +525,8 @@ class PickingWords(ReplacingWords):
             how = "NumPy lexsort, then_by= for the ties" if second is not None else "NumPy argsort, stable"
             if show == "positions":
                 print(f"Which number comes first, second ... in {'biggest' if biggest_first else 'smallest'}-first "
-                      f"order, by its position counting from 1 ({how}); the numbers do not change.")
-                return self._wrap((order + 1).astype(np.int64))
+                      f"order, by its position counting from 0 ({how}); the numbers do not change.")
+                return self._wrap(order.astype(np.int64))
             print(f"Sorted, {'biggest' if biggest_first else 'smallest'} first, ties in the order of then_by= ({how}).")
             return self._change("sort, then by other numbers", self._values[order])
         empty = self._empty_mask()

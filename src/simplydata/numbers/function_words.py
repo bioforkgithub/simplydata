@@ -16,6 +16,7 @@ import textwrap
 import numpy as np
 
 from .._errors import SimplydataError, friendly, suggest
+from .._errors import SimplydataTypeError, SimplydataValueError
 from .._typing import _Same
 from ._base import BaseNumbers, amount, note_empty, to_array
 
@@ -110,6 +111,12 @@ class FunctionWords:
         from .. import _maths_functions as table
 
         if name is None:
+            if options or part is not None:  # reflex sweep (2026-12-02): an option is never silently left unused
+                given = ", ".join(f"{k}=" for k in [*(["part"] if part is not None else []), *options])
+                raise SimplydataTypeError(f"take_function() was given {given} but no function name, so there is no "
+                                          "function for the option. Name the function first; "
+                                          "numbers.take_function() with no name lists every function."
+                                          + self._example('take_function("bessel J", order=1)'))
             print(maths_function_list())
             return None
         if not isinstance(name, str):
@@ -234,9 +241,9 @@ class FunctionWords:
         try:
             np.broadcast_shapes(array.shape, shape)
         except ValueError:
-            raise SimplydataError(f"{key}= has {array.size} numbers, which do not line up with the "
-                                  f"{amount(int(np.prod(shape)))} here: give one number, or one for each number."
-                                  + example) from None
+            raise SimplydataValueError(f"{key}= has {array.size} numbers, which do not line up with the "
+                                       f"{amount(int(np.prod(shape)))} here: give one number, or one for each number."
+                                       + example) from None
         return array
 
     # ------------------------------------------------------------------ bits (G10)
@@ -340,8 +347,8 @@ class FunctionWords:
         try:
             np.broadcast_shapes(array.shape, self._values.shape)
         except ValueError:
-            raise SimplydataError(f"{option}= has {array.size} numbers, which do not line up with these: give one "
-                                  "number, or one for each number.") from None
+            raise SimplydataValueError(f"{option}= has {array.size} numbers, which do not line up with these: give one "
+                                       "number, or one for each number.") from None
         return floats.astype(np.int64)
 
     def _pack(self, function_name, values, key):

@@ -49,9 +49,10 @@ from .. import _style
 from .._core import PHASES, BaseChart
 from .._data import is_listlike
 from .._errors import SimplydataError, column_error, friendly
-from .._stats import ERROR_LONG, error_code, say_error, t_interval
+from .._errors import choice_error
+from .._stats import ERROR_LONG, ERROR_NAMES, error_code, say_error, t_interval
 from ..table.between import MIN_SMOOTHING_POINTS
-from ._helpers import check_thickness, colour_role, default_colour, palette_for
+from ._helpers import check_thickness, check_transparency, colour_role, default_colour, opacity, palette_for
 from .look import LookWords
 from .read_back import ReadBackWords
 from .text import TextWords
@@ -128,7 +129,7 @@ def poly_fit(x, y, degree: int) -> dict:
     from ..table.fitting import fit_curve_core
 
     fit = fit_curve_core(x, y, degree)
-    return dict(coefs=fit["beta"][::-1], r2=fit["r2"], n=fit["n"])
+    return dict(coefs=fit["beta"][::-1], r2=fit["r2"], n=fit["n"], band=fit["band"], df=fit["df"])
 
 
 def lowess(x, y, frac: float = 2 / 3, iterations: int = 3, delta: float = 0.0):
@@ -230,7 +231,12 @@ def _groups(ctx, table, group, fixed=None):
     if group is None:
         yield None, table, fixed or rcParams["text.color"]
         return
-    if _sns_order is not None:
+    from ._helpers import present_levels
+
+    found = present_levels(table, group)  # one small chart: the whole table's order and colours
+    if found is not None:
+        levels = found
+    elif _sns_order is not None:
         levels = _sns_order(table[group])
     else:  # pragma: no cover
         levels = list(pd.unique(table[group].dropna()))
@@ -522,13 +528,17 @@ def _dodge(ax, last, bars):
     return [xs + off for xs, off in zip(numbers, offsets)]
 
 
-def _draw_fit(ctx, word, how, colour, show_equation, band=False, degree=1, thickness=None, smoothness="auto"):
+def _draw_fit(ctx, word, how, colour, show_equation, band=False, degree=1, thickness=None, smoothness="auto",
+              all_rows=False, transparency=None):
     last = _layer(ctx, word, {"dots"})
     table, x, y, group = last["table"], last["x"], last["y"], last["colour"]
+    if all_rows:  # fit_line(one_line_for_all=True): one line through every dot, whatever its colour group
+        group = None
     _numeric_xy(word, table, x, y)
     ax = ctx.ax
     drawn = 0
     need = {"line": 2, "curve": degree + 1, "smooth": 3, "spline": MIN_SMOOTHING_POINTS}[how]
+    alpha = opacity(transparency)  # transparency=: matplotlib alpha = 1 - transparency (None: solid)
     for name, part, col in _groups(ctx, table, group, colour):
         xv, yv = _numeric_xy(word, part, x, y)
         if len(np.unique(xv)) < need:
@@ -536,22 +546,26 @@ def _draw_fit(ctx, word, how, colour, show_equation, band=False, degree=1, thick
         xs = np.linspace(xv.min(), xv.max(), 200)  # only over the x range of the data
         if how == "line":
             fit = linear_fit(xv, yv)
-            ax.plot(xs, fit["intercept"] + fit["slope"] * xs, color=col, zorder=3, linewidth=thickness)
+            ax.plot(xs, fit["intercept"] + fit["slope"] * xs, color=col, zorder=3, linewidth=thickness, alpha=alpha)
             if band and "ols" in fit:
                 low, high = line_band(fit, xs)
                 ax.fill_between(xs, low, high, color=col, alpha=0.2, linewidth=0, zorder=2.5)
             coefs, r2 = [fit["slope"], fit["intercept"]], fit["r2"]
         elif how == "curve":
             fit = poly_fit(xv, yv, degree)
-            ax.plot(xs, np.polyval(fit["coefs"], xs), color=col, zorder=3, linewidth=thickness)
+            ax.plot(xs, np.polyval(fit["coefs"], xs), color=col, zorder=3, linewidth=thickness, alpha=alpha)
+            if band and fit["df"] > 0:  # as fit_line: the 95 % band of statsmodels get_prediction(), shaded
+                low, high = fit["band"](xs).T
+                ax.fill_between(xs, low, high, color=col, alpha=0.2, linewidth=0, zorder=2.5)
             coefs, r2 = fit["coefs"], fit["r2"]
         elif how == "spline":
             from ..table.between import smoothing_spline
 
-            ax.plot(xs, smoothing_spline(xv, yv, smoothness)(xs), color=col, zorder=3, linewidth=thickness)
+            ax.plot(xs, smoothing_spline(xv, yv, smoothness)(xs), color=col, zorder=3, linewidth=thickness,
+                    alpha=alpha)
         else:
             xs, ys = lowess(xv, yv, delta=0.01 * np.ptp(xv))  # R lowess()'s default delta
-            ax.plot(xs, ys, color=col, zorder=3, linewidth=thickness)
+            ax.plot(xs, ys, color=col, zorder=3, linewidth=thickness, alpha=alpha)
         drawn += 1
         if show_equation and how not in ("smooth", "spline"):
             text = equation_text(coefs, r2)
@@ -563,19 +577,22 @@ def _draw_fit(ctx, word, how, colour, show_equation, band=False, degree=1, thick
         )
 
 
-def _draw_fit_line(ctx, band, show_equation, colour, thickness=None):
-    _draw_fit(ctx, "fit_line", "line", colour, show_equation, band=band, thickness=thickness)
+def _draw_fit_line(ctx, band, show_equation, colour, thickness=None, one_line_for_all=False, transparency=None):
+    _draw_fit(ctx, "fit_line", "line", colour, show_equation, band=band, thickness=thickness,
+              all_rows=one_line_for_all, transparency=transparency)
 
 
-def _draw_fit_curve(ctx, degree, show_equation, colour, thickness=None):
-    _draw_fit(ctx, "fit_curve", "curve", colour, show_equation, degree=degree, thickness=thickness)
+def _draw_fit_curve(ctx, degree, show_equation, colour, thickness=None, transparency=None, band=False):
+    _draw_fit(ctx, "fit_curve", "curve", colour, show_equation, degree=degree, thickness=thickness,
+              transparency=transparency, band=band)
 
 
 def _draw_smooth_line(ctx, colour, thickness=None, method="lowess", smoothness="auto", window=5, ends=None,
-                      options=None):
+                      options=None, transparency=None):
     if method in ("lowess", "spline"):
         how = "spline" if method == "spline" else "smooth"
-        _draw_fit(ctx, "smooth_line", how, colour, False, thickness=thickness, smoothness=smoothness)
+        _draw_fit(ctx, "smooth_line", how, colour, False, thickness=thickness, smoothness=smoothness,
+                  transparency=transparency)
         return
     from .. import _smoothing
 
@@ -591,10 +608,10 @@ def _draw_smooth_line(ctx, colour, thickness=None, method="lowess", smoothness="
             raise SimplydataError(f'chart.draw_smooth_line(test_method="{method}") needs evenly spaced x values, one dot per '
                                   'step (a window counts readings). For uneven x use test_method="lowess" or "spline".')
         got = _smoothing.smooth(yv, method, window, ends, step_name="smooth_line", **(options or {}))
-        ctx.ax.plot(xv, got.values, color=col, zorder=3, linewidth=thickness)
+        ctx.ax.plot(xv, got.values, color=col, zorder=3, linewidth=thickness, alpha=opacity(transparency))
 
 
-def _draw_loess(ctx, colour, thickness=None, span=0.75, band=False):
+def _draw_loess(ctx, colour, thickness=None, span=0.75, band=False, transparency=None):
     """R stats::loess(degree = 2) through each colour group's dots, over 200 points of its x range, with the 95 %
     confidence band of predict(se = TRUE) when band=True."""
     from ..table.lines_r import loess
@@ -609,7 +626,8 @@ def _draw_loess(ctx, colour, thickness=None, span=0.75, band=False):
             continue
         xs = np.linspace(xv.min(), xv.max(), 200)
         got = loess(xv, yv, span, xs)
-        ctx.ax.plot(xs, np.asarray(got["fit"], dtype=float), color=col, zorder=3, linewidth=thickness)
+        ctx.ax.plot(xs, np.asarray(got["fit"], dtype=float), color=col, zorder=3, linewidth=thickness,
+                    alpha=opacity(transparency))
         if band:
             ctx.ax.fill_between(xs, np.asarray(got["low"], dtype=float), np.asarray(got["high"], dtype=float),
                                 color=col, alpha=0.2, linewidth=0, zorder=2.5)
@@ -619,7 +637,7 @@ def _draw_loess(ctx, colour, thickness=None, span=0.75, band=False):
                               + (" in at least one colour group." if group else "."))
 
 
-def _draw_dose_response(ctx, kind, colour, thickness=None):
+def _draw_dose_response(ctx, kind, colour, thickness=None, transparency=None, band=False):
     """R drc::drm() through each colour group's dots, drawn over 300 doses from the smallest to the largest
     (spaced evenly on a log scale, plus dose 0 when there is one); the ED50 and its interval in the legend."""
     from ..table.lines_r import dose_response_curve
@@ -639,12 +657,15 @@ def _draw_dose_response(ctx, kind, colour, thickness=None):
         xs = np.geomspace(positive.min(), xv.max(), 300) if len(positive) else np.linspace(0, xv.max(), 300)
         if np.any(xv == 0):
             xs = np.concatenate([[0.0], xs])
-        got = dose_response_curve(xv, yv, kind, xs)
+        got = dose_response_curve(xv, yv, kind, xs, band=band)
+        if band:  # as fit_line: the 95 % band, here from R drc predict(interval = "confidence"), shaded
+            low, high = (np.asarray(got[k], dtype=float) for k in ("band_low", "band_high"))
+            ctx.ax.fill_between(xs, low, high, color=col, alpha=0.2, linewidth=0, zorder=2.5)
         ed = (float(np.atleast_1d(got[k])[0]) for k in ("ed50", "ed50_low", "ed50_high"))
         est, low, high = ed
         label = f"ED50 {_num(est)} ({_ci(low, high)})"
         ctx.ax.plot(xs, np.asarray(got["fitted"], dtype=float), color=col, zorder=3, linewidth=thickness,
-                    label=label if name is None else f"{name}: {label}")
+                    alpha=opacity(transparency), label=label if name is None else f"{name}: {label}")
         drawn += 1
     if not drawn:
         raise SimplydataError(f".fit_dose_response() needs dots at {DOSE_VALUES[kind] + 1} or more different doses"
@@ -685,8 +706,50 @@ def _draw_side_histograms(ctx, drawn_as="bars"):
     right.tick_params(labelleft=False, left=False, bottom=False, labelbottom=False)
 
 
+def _far_outside_check(ctx, axis, value, labelled):
+    """draw_line_at_x / draw_line_at_y: once the panel is drawn (its ranges set by every step, set_range_y too),
+    stop when the value lies far outside the axis: more than the axis's own length beyond either end (on a log
+    axis, in powers of ten). Such a line cannot be seen, and its label, written outside the plot, stretched the
+    saved chart to metres (a survival chart runs 0 to 1, draw_line_at_y(50); cross-talk sweep 2026-12-01, C5).
+    A line just beyond the data is drawn as before: the axis grows to show it, unless a range was fixed."""
+    import numbers
+
+    if isinstance(value, bool) or not isinstance(value, numbers.Real):
+        return  # dates and group names: their axis says where they are
+    ax = ctx.ax
+    if ax.name != "rectilinear":
+        return
+
+    def check():
+        low, high = sorted(ax.get_xlim() if axis == "x" else ax.get_ylim())
+        scale = ax.get_xscale() if axis == "x" else ax.get_yscale()
+        v, lo, hi = float(value), float(low), float(high)
+        if scale == "log":
+            if v <= 0 or lo <= 0:
+                return
+            v, lo, hi = math.log10(v), math.log10(lo), math.log10(hi)
+        elif scale != "linear":
+            return
+        if not all(math.isfinite(n) for n in (v, lo, hi)) or hi <= lo or lo - (hi - lo) <= v <= hi + (hi - lo):
+            return
+        said = f"{float(value):g}"
+        word = f".draw_line_at_{axis}({said})"
+        stretch = ", and its label would stretch the saved chart far beyond its size" if labelled else ""
+        if 0 <= low and high <= 1.1 and 1 < float(value) <= 100:  # a percent on an axis of shares
+            how = (f"If {said} means {said} %, write it as a share on this 0 to 1 axis: "
+                   f"chart.draw_line_at_{axis}({float(value) / 100:g}).")
+        else:
+            how = (f"Give a value inside that range, or widen the axis first: "
+                   f"chart.set_range_{axis}({min(float(low), float(value)):g}, {max(float(high), float(value)):g}).")
+        raise SimplydataError(f"{word} is far outside the {axis}-axis, which runs from {float(low):.3g} to "
+                              f"{float(high):.3g}: the line could not be seen{stretch}.\n{how}")
+
+    ctx.store.setdefault("after_panel", []).append(check)
+
+
 def _draw_line_at(ctx, axis, value, dashed, colour, label, thickness=None, between=None):
     ax = ctx.ax
+    _far_outside_check(ctx, axis, value, bool(label))
     style = dict(color=colour, linestyle="--" if dashed else "-",
                  linewidth=1.5 if thickness is None else thickness, zorder=2.5)
     size = rcParams["legend.fontsize"]
@@ -890,6 +953,8 @@ class StatsWords:
         column_z="depth error" draws error bars up and down a 3D chart, after draw_dots_3d (matplotlib
         Axes3D.errorbar zerr=; two columns for the size below and above).
         """
+        if of_kind is None:
+            raise choice_error("draw_error_bars", "of_kind", of_kind, list(ERROR_NAMES))
         of_kind = error_code("draw_error_bars", of_kind, option="kind")
         draws = [s for s in self._steps if s.phase == PHASES["draw"] and s.name in _CHART_KINDS]
         on_3d = bool(draws) and draws[-1].name == "dots_3d"
@@ -948,7 +1013,8 @@ class StatsWords:
                          dodge=bool(dodge), **extra)
 
     @friendly(renamed={"band": "with_confidence_band", "confidence_band": "with_confidence_band"})
-    def fit_line(self: _Same, with_confidence_band=False, show_equation=False, colour=None, thickness=None) -> _Same:
+    def fit_line(self: _Same, with_confidence_band=False, show_equation=False, colour=None, thickness=None,
+                 one_line_for_all=False, transparency=None) -> _Same:
         """A straight line that fits the dots best (linear regression). chart.fit_line()
 
         The line is found by least squares: it makes the squared distances from the dots
@@ -957,23 +1023,41 @@ class StatsWords:
         likely is.
         show_equation=True writes the equation and R² on the chart.
         Each colour group gets its own line. colour="red" makes every line red.
+        one_line_for_all=True fits one line through all the dots, whatever their colour group (seaborn regplot on
+        all the rows over a coloured scatterplot):
+          chart.draw_dots(x="total_bill", y="tip", colour="time").fit_line(one_line_for_all=True)
         thickness=3 draws a thicker line (normal is 2).
+        transparency=0.5 makes the line half see-through (0 is solid), as the draw_ words do.
         """
         _fixed_colour("fit_line", colour)
         thickness = check_thickness("fit_line", thickness)
+        transparency = check_transparency("fit_line", transparency)
+        if not isinstance(one_line_for_all, bool):
+            raise SimplydataError(f"one_line_for_all= in .fit_line() should be True or False, not {one_line_for_all!r}.")
         self._check_layer_now("fit_line", {"dots"})
+        extra = {"one_line_for_all": True} if one_line_for_all else {}
+        if transparency is not None:
+            extra["transparency"] = transparency
         return self._add("fit_line", "extra", _draw_fit_line, band=bool(with_confidence_band),
-                         show_equation=bool(show_equation), colour=colour, thickness=thickness)
+                         show_equation=bool(show_equation), colour=colour, thickness=thickness, **extra)
 
     @friendly(renamed={"degree": "of_degree"})
-    def fit_curve(self: _Same, of_degree=2, show_equation=False, colour=None, thickness=None) -> _Same:
+    def fit_curve(self: _Same, of_degree=2, show_equation=False, colour=None, thickness=None,
+                  transparency=None, with_confidence_band=False) -> _Same:
         """A curve that fits the dots best. chart.fit_curve(of_degree=2)
 
         of_degree=2 is a curve with one bend (x²), of_degree=3 can bend twice (x³), and so on.
         show_equation=True writes the equation and R² on the chart.
         thickness=3 draws a thicker curve (normal is 2).
+        transparency=0.5 makes the curve half see-through (0 is solid), as the draw_ words do.
+        with_confidence_band=True shades the 95 % confidence band of the curve, as fit_line does (statsmodels
+        get_prediction(), the same band as R predict(lm(y ~ poly(x, 2, raw = TRUE)), interval = "confidence")).
         """
+        if not isinstance(with_confidence_band, bool):
+            raise SimplydataError("with_confidence_band= in .fit_curve() should be True or False, not "
+                                  f"{with_confidence_band!r}.")
         thickness = check_thickness("fit_curve", thickness)
+        transparency = check_transparency("fit_curve", transparency)
         if isinstance(of_degree, bool) or not isinstance(of_degree, (int, np.integer)) or not 1 <= of_degree <= 10:
             raise SimplydataError(
                 f"of_degree= should be a whole number from 1 to 10, not {of_degree!r}.\n"
@@ -982,10 +1066,13 @@ class StatsWords:
         _fixed_colour("fit_curve", colour)
         self._check_layer_now("fit_curve", {"dots"})
         return self._add("fit_curve", "extra", _draw_fit_curve, degree=int(of_degree),
-                         show_equation=bool(show_equation), colour=colour, thickness=thickness)
+                         show_equation=bool(show_equation), colour=colour, thickness=thickness,
+                         **({} if transparency is None else {"transparency": transparency}),
+                         **({"band": True} if with_confidence_band else {}))
 
     @friendly
-    def fit_dose_response(self: _Same, of_kind=None, colour=None, thickness=None) -> _Same:
+    def fit_dose_response(self: _Same, of_kind=None, colour=None, thickness=None, transparency=None,
+                          with_confidence_band=False) -> _Same:
         """A dose-response curve through the dots, with its ED50 in the legend. chart.fit_dose_response()
 
         The same curve as table.fit_dose_response(): a 4 parameter log-logistic curve by R
@@ -994,19 +1081,29 @@ class StatsWords:
         Each colour group gets its own curve, fitted to that group alone (table.fit_dose_response(...,
         for_each_group_in=) fits all groups in one model, so its intervals can differ a little).
         Add .use_log_scale_x() for a log dose axis (dots at dose 0 then fall off the axis).
+        transparency=0.5 makes the curve half see-through (0 is solid), as the draw_ words do.
+        with_confidence_band=True shades the 95 % confidence band of the curve, as fit_line does (R drc
+        predict(interval = "confidence")).
         """
         from ..table.lines_more import read_dose_kind
 
+        if not isinstance(with_confidence_band, bool):
+            raise SimplydataError("with_confidence_band= in .fit_dose_response() should be True or False, not "
+                                  f"{with_confidence_band!r}.")
+
         kind = read_dose_kind(of_kind, "numbers")
         thickness = check_thickness("fit_dose_response", thickness)
+        transparency = check_transparency("fit_dose_response", transparency)
         _fixed_colour("fit_dose_response", colour)
         self._check_layer_now("fit_dose_response", {"dots"})
         return self._add("fit_dose_response", "extra", _draw_dose_response, kind=kind, colour=colour,
-                         thickness=thickness)
+                         thickness=thickness, **({} if transparency is None else {"transparency": transparency}),
+                         **({"band": True} if with_confidence_band else {}))
 
     @friendly(renamed={"method": "test_method", "degree": "of_degree"})
     def draw_smooth_line(self: _Same, colour=None, thickness=None, test_method="lowess", smoothness="auto", window=5, ends=None,
-                         weights=None, of_degree=None, newest_weight=None, width=None, with_confidence_band=False) -> _Same:
+                         weights=None, of_degree=None, newest_weight=None, width=None, with_confidence_band=False,
+                         transparency=None) -> _Same:
         """A smooth line that follows the dots (LOWESS). chart.draw_smooth_line()
 
         Good for seeing a trend that is not straight. Each colour group gets its own line.
@@ -1025,12 +1122,15 @@ class StatsWords:
         nearest smoothness=0.75 of the dots, without robustness steps (lowess fits local straight
         lines with 3 robustness steps, so the two lines differ); with_confidence_band=True shades
         its 95 % confidence band (R predict(se = TRUE)).
+        transparency=0.5 makes the line half see-through (0 is solid), as the draw_ words do.
         """
         from .. import _smoothing
         from .._errors import choice_error
 
         _fixed_colour("smooth_line", colour)
         thickness = check_thickness("draw_smooth_line", thickness)
+        transparency = check_transparency("draw_smooth_line", transparency)
+        see_through = {} if transparency is None else {"transparency": transparency}
         if not isinstance(with_confidence_band, bool):
             raise SimplydataError("with_confidence_band= is True or False.")
         key = test_method.strip().lower() if isinstance(test_method, str) else test_method
@@ -1054,7 +1154,7 @@ class StatsWords:
             span = _smoothing.loess_span(smoothness, "draw_smooth_line")
             self._check_layer_now("draw_smooth_line", {"dots"})
             return self._add("smooth_line", "extra", _draw_loess, colour=colour, thickness=thickness, span=span,
-                             band=with_confidence_band)
+                             band=with_confidence_band, **see_through)
         if test_method not in ("lowess", "spline"):
             if test_method == "whittaker" and smoothness != "auto":
                 options["smoothness"] = smoothness
@@ -1066,7 +1166,7 @@ class StatsWords:
                 _smoothing._odd_window(window, "smooth_line", test_method)
             self._check_layer_now("draw_smooth_line", {"dots", "lines"})
             return self._add("smooth_line", "extra", _draw_smooth_line, colour=colour, thickness=thickness,
-                             method=test_method, window=window, ends=ends, options=options)
+                             method=test_method, window=window, ends=ends, options=options, **see_through)
         if options or ends is not None or window != 5:
             raise SimplydataError(f'window=, ends=, weights=, of_degree=, newest_weight= and width= go with the window '
                                   f'methods (such as test_method="moving average"), not with test_method="{test_method}".')
@@ -1082,7 +1182,7 @@ class StatsWords:
                                   'or chart.draw_lines(..., joined_by="smooth curve") to join the dots.')
         self._check_layer_now("draw_smooth_line", {"dots"})
         return self._add("smooth_line", "extra", _draw_smooth_line, colour=colour, thickness=thickness,
-                         method=test_method, smoothness=smoothness)
+                         method=test_method, smoothness=smoothness, **see_through)
 
     @friendly
     def draw_side_histograms(self: _Same, drawn_as="bars") -> _Same:
@@ -1107,7 +1207,11 @@ class StatsWords:
         """
         from .more_charts import check_between
 
+        from .axes import text_as_date
+
+        value = text_as_date(self._data, value)  # "2025-06-01" on a chart of dates (chains 100)
         _check_position("draw_line_at_x", "value", value, "draw_line_at_x(10)")
+        _one_line_each("draw_line_at_x", value, dashed, colour)
         _fixed_colour("draw_line_at_x", colour)
         thickness = check_thickness("draw_line_at_x", thickness)
         between = check_between("draw_line_at_x", between, "draw_line_at_x(10, between=[20, 60])")
@@ -1125,7 +1229,11 @@ class StatsWords:
         """
         from .more_charts import check_between
 
+        from .axes import text_as_date
+
+        value = text_as_date(self._data, value)  # "2025-06-01" on a chart of dates (chains 100)
         _check_position("draw_line_at_y", "value", value, "draw_line_at_y(50)")
+        _one_line_each("draw_line_at_y", value, dashed, colour)
         _fixed_colour("draw_line_at_y", colour)
         thickness = check_thickness("draw_line_at_y", thickness)
         between = check_between("draw_line_at_y", between, "draw_line_at_y(50, between=[2, 6])")
@@ -1175,6 +1283,9 @@ class StatsWords:
     def _shade(self, axis, low, high, colour):
         word = f"shade_between_{axis}"
         example = f"{word}(40, 60)"
+        from .axes import text_as_date
+
+        low, high = text_as_date(self._data, low), text_as_date(self._data, high)  # dates as text (chains 100)
         _check_position(word, "low", low, example)
         _check_position(word, "high", high, example)
         _fixed_colour(word, colour)
@@ -1214,12 +1325,32 @@ class StatsWords:
         return self._add("shade_where", "extra", _draw_shade_where, condition=condition, colour=colour)
 
 
+def _one_line_each(word, value, dashed, colour):
+    """draw_line_at_x(2, 4, 6) (real-chains replay, 2026-11-30): the numbers after the first would be read as dashed=
+    and colour=; each line is a step of its own, so the word stops and shows the chain."""
+    extra = [v for v in (dashed, colour) if isinstance(v, (int, float)) and not isinstance(v, bool)]
+    if not extra:
+        return
+    values = [value, *extra]
+    chain = "".join(f".{word}({_plain_number(v)})" for v in values)
+    raise SimplydataError(f".{word}() draws one line, at the first number; {_plain_number(extra[0])} would be read "
+                          f"as dashed= and the next as colour=. Draw one line in each step:\n  chart{chain}")
+
+
+def _plain_number(v):
+    return f"{v:g}" if isinstance(v, float) else str(v)
+
+
 # ====================================================================== sdata.draw_all_pairs
 class PairsChart(TextWords, LookWords, BaseChart):
     """Every number column against every other. Make one with sdata.draw_all_pairs(table)."""
 
-    def __init__(self, data, colour=None, columns=None):
+    def __init__(self, data, colour=None, columns=None, with_fit_lines=False):
         super().__init__(data)
+        if with_fit_lines not in (True, False) or not isinstance(with_fit_lines, (bool, int)):
+            raise SimplydataError("with_fit_lines= takes True or False, for example "
+                                  'sdata.draw_all_pairs(table, colour="class", with_fit_lines=True).')
+        self._fit_lines = bool(with_fit_lines)
         table = self._data
         if not len(table.columns):
             raise SimplydataError('sdata.draw_all_pairs() needs a table, for example sdata.draw_all_pairs(sdata.get_example("marks")).')
@@ -1266,6 +1397,23 @@ class PairsChart(TextWords, LookWords, BaseChart):
     def __repr__(self):
         return f"<simplydata pairs chart: {', '.join(map(str, self._columns))}>"
 
+    @staticmethod
+    def _fit_lines_in(ax, table, x, y, group, settings):
+        """with_fit_lines=True: the least-squares line of each group (or of all the dots) in its own colour, seaborn
+        regplot(scatter=False, ci=None), as pairplot(kind="reg") draws them, without the band (as fit_line)."""
+        if group:
+            pairs = zip(_sns_order(table[group]), palette_for(table, group, settings))  # seaborn's hue order
+            for g, colour in pairs:
+                part = table[table[group] == g][[x, y]].dropna()
+                if len(part) >= 2 and part[x].nunique() > 1:
+                    sns.regplot(data=part, x=x, y=y, ax=ax, scatter=False, ci=None, color=colour,
+                                line_kws={"linewidth": 1.5})
+        else:
+            part = table[[x, y]].dropna()
+            if len(part) >= 2 and part[x].nunique() > 1:
+                sns.regplot(data=part, x=x, y=y, ax=ax, scatter=False, ci=None, color=default_colour(settings, None),
+                            line_kws={"linewidth": 1.5})
+
     def _render(self) -> Figure:
         if self._cache is not None:
             return self._cache
@@ -1302,6 +1450,8 @@ class PairsChart(TextWords, LookWords, BaseChart):
                         if want_legend and ax.get_legend() is not None:
                             handles = ax.get_legend_handles_labels()
                             ax.get_legend().remove()
+                        if self._fit_lines:  # with_fit_lines=True: seaborn regplot, as pairplot(kind="reg")
+                            self._fit_lines_in(ax, table, col, row_col, group, s)
                     ax.set_xlabel(str(col) if i == k - 1 else "")
                     ax.set_ylabel(str(row_col) if j == 0 else "")
             if handles:
@@ -1312,12 +1462,15 @@ class PairsChart(TextWords, LookWords, BaseChart):
 
 
 @friendly
-def draw_all_pairs(data, colour=None, columns=None):
+def draw_all_pairs(data, colour=None, columns=None, with_fit_lines=False):
     """Every number column against every other. sdata.draw_all_pairs(sdata.get_example("marks"), colour="class")
 
     Histograms on the diagonal (density curves when colour= makes groups), dots
     everywhere else. colour="class" colours each group. columns=["hours", "marks"] chooses
     the columns. Empty cells are skipped. Then use it like any chart:
     .write_title_on_top("..."), .save("pairs.png").
+    with_fit_lines=True also draws the straight line of best fit (least squares) on each panel of dots, one for each
+    group with colour= (seaborn pairplot(kind="reg") without the band, as chart.fit_line()):
+      sdata.draw_all_pairs(sdata.get_example("marks"), colour="class", with_fit_lines=True)
     """
-    return PairsChart(data, colour=colour, columns=columns)
+    return PairsChart(data, colour=colour, columns=columns, with_fit_lines=with_fit_lines)

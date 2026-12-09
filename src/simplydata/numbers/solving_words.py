@@ -79,7 +79,7 @@ PARTS = {
               "P": "a symmetric grid with no negative eigenvalues (the stretch)"},
     "ldl": {"L": "a lower triangle with its rows in another order (row order puts it back)",
             "D": "a diagonal grid, with a 2 x 2 square where needed",
-            "row order": "the order of L's rows that makes it a lower triangle (positions from 1)"},
+            "row order": "the order of L's rows that makes it a lower triangle (positions from 0)"},
     "hessenberg": {"H": "zeros below the first diagonal under the main one",
                    "Q": "columns of length 1 at right angles"},
     "qz": {"AA": "almost an upper triangle, from the grid", "BB": "an upper triangle, from the other grid",
@@ -273,6 +273,19 @@ def _solve_banded(values, right):
                    f"and {above} above")
 
 
+
+# Names for unpacking the parts (a dict key with spaces cannot be a Python name).
+_SHORT_NAMES = {"singular values": "s", "row order": "order", "eigenvalue blocks": "blocks"}
+
+
+class _Parts(dict):
+    """The parts of break_down: a dict (parts["U"]), which also unpacks the parts themselves in SciPy's order, so
+    U, s, Vt = grid.break_down() gives the grids as SciPy's U, s, Vh = linalg.svd(a) does (a plain dict would give
+    the names). Going through it with for, or list(parts), gives the parts too; parts.keys() gives the names."""
+
+    def __iter__(self):
+        return iter(self.values())
+
 class SolvingWords:
     @friendly
     def solve_for(self, b=None, between=None, with_best_fit=False, exactly=False, structure=None):
@@ -427,7 +440,7 @@ class SolvingWords:
 
         if isinstance(test_method, str):
             test_method = BREAK_DOWN_SPELLINGS.get(test_method.strip().lower(), test_method)
-        if test_method not in BREAK_DOWN:
+        if not isinstance(test_method, str) or test_method not in BREAK_DOWN:
             raise choice_error("break_down", "test_method", test_method, list(BREAK_DOWN))
         if split_at is not None and test_method != "cs":
             raise SimplydataError('split_at= goes with test_method="cs" only: where the grid is cut into four blocks.')
@@ -468,7 +481,7 @@ class SolvingWords:
             parts = {"U": u, "P": p}
         elif test_method == "ldl":
             low, d, order = linalg.ldl(values)
-            parts = {"L": low, "D": d, "row order": order + 1}
+            parts = {"L": low, "D": d, "row order": order}
         elif test_method == "hessenberg":
             h, q = linalg.hessenberg(values, calc_q=True)
             parts = {"H": h, "Q": q}
@@ -520,6 +533,11 @@ class SolvingWords:
         print(f"The {rows} x {columns} grid broken down by {name} ({how}): {back}.")
         for part, what in PARTS[test_method].items():
             print(f"  {part}: {what}")
-        print("Each part is in the dict this gives back, for example parts[\"" + next(iter(parts)) + "\"].")
-        return {part: (Numbers(np.asarray(v)) if np.ndim(v) == 1 else NumberGrid(np.asarray(v)))
-                for part, v in parts.items()}
+        names = list(parts)
+        short = [_SHORT_NAMES.get(n, n) for n in names]
+        print("Each part is in the dict this gives back, for example parts[\"" + names[0] + "\"]"
+              + (f"; or unpack them in SciPy's order: {', '.join(short)} = {self._name}.break_down("
+                 + (f'test_method="{test_method}"' if test_method != "svd" else "") + ")" if len(names) > 1 else "")
+              + ".")
+        return _Parts({part: (Numbers(np.asarray(v)) if np.ndim(v) == 1 else NumberGrid(np.asarray(v)))
+                       for part, v in parts.items()})

@@ -120,7 +120,7 @@ def test_the_default_is_the_short_svd():
     a = np.array(TALL)
     parts = sdata.number_grid(TALL).break_down()
     u, s, vt = linalg.svd(a, full_matrices=False)
-    assert list(parts) == ["U", "singular values", "Vt"]
+    assert list(parts.keys()) == ["U", "singular values", "Vt"]
     assert type(parts["singular values"]).__name__ == "Numbers"
     assert np.allclose(parts["U"].as_numpy(), u) and np.allclose(parts["singular values"].as_numpy(), s)
     assert np.allclose(parts["Vt"].as_numpy(), vt)
@@ -143,11 +143,11 @@ def test_each_method_is_scipy_linalg(method, call, names, capsys):
     assert "SciPy linalg." in out and all(f"  {n}:" in out for n in names)
 
 
-def test_ldl_gives_its_row_order_counted_from_1():
+def test_ldl_gives_its_row_order_counted_from_0():
     low, d, order = linalg.ldl(np.array(SQUARE))
     parts = _parts("ldl")
     assert np.allclose(parts["L"], low) and np.allclose(parts["D"], d)
-    assert np.array_equal(parts["row order"], order + 1)
+    assert np.array_equal(parts["row order"], order)
 
 
 def test_qz_needs_the_other_grid():

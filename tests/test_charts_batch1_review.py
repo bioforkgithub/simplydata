@@ -126,10 +126,10 @@ def test_black_and_white_boxes_violins_and_density_get_a_second_cue(capsys):
 def test_black_and_white_colour_maps_are_grey(capsys):
     heat = sdata.chart(sdata.get_example("weather")).draw_heatmap(x="month", y="city", value="rain")
     heat.use_style("black and white")
-    assert _rows(heat.get_scales_drawn(), "scale", "colour").get_cell_at(row=1, column="colours") == "Greys"
+    assert _rows(heat.get_scales_drawn(), "scale", "colour").get_cell_at(row=0, column="colours") == "Greys"
     contour = sdata.chart(sdata.get_example("island")).draw_contour(x="east", y="north", z="height")
     contour.use_style("greyscale")
-    assert _rows(contour.get_scales_drawn(), "scale", "colour").get_cell_at(row=1, column="colours") == "Greys"
+    assert _rows(contour.get_scales_drawn(), "scale", "colour").get_cell_at(row=0, column="colours") == "Greys"
     surface = sdata.chart(sdata.get_example("island")).draw_surface(x="east", y="north", z="height")
     surface.use_style("black and white")
     assert surface._render().axes[0].collections[0].get_cmap().name == "Greys"
@@ -154,14 +154,14 @@ def test_the_middle_asked_for_is_read_back(between, capsys):
     chart = sdata.chart(sdata.get_example("weather")).draw_heatmap(x="month", y="city", value="rain")
     chart.use_colour_scale("blue to red", middle=50, between=between)
     colour = _rows(chart.get_scales_drawn(), "scale", "colour")
-    assert colour.get_cell_at(row=1, column="middle") == 50
+    assert colour.get_cell_at(row=0, column="middle") == 50
 
 
 # ---------------------------------------------------------------- 5. log axes: the words as shown
 def test_log_tick_words_are_plain_text_with_the_small_ticks(capsys):
     chart = _marks().draw_dots(x="hours", y="marks").use_log_scale_y()
     y = _rows(chart.get_scales_drawn(), "scale", "y")
-    words = y.get_cell_at(row=1, column="tick words").split(", ")
+    words = y.get_cell_at(row=0, column="tick words").split(", ")
     assert "$" not in ", ".join(words)
     assert "10²" in words
     assert {"30", "40", "60"} <= set(words) or {"3×10¹", "4×10¹", "6×10¹"} <= set(words)
@@ -217,7 +217,7 @@ def test_heat_map_axes_are_groups(capsys):
     chart = sdata.chart(sdata.get_example("weather")).draw_heatmap(x="month", y="city", value="rain")
     scales = chart.get_scales_drawn()
     x, y = _rows(scales, "scale", "x"), _rows(scales, "scale", "y")
-    assert x.get_cell_at(row=1, column="kind") == "groups"
-    assert x.get_cell_at(row=1, column="tick words") == ", ".join(df["month"].unique())
-    assert y.get_cell_at(row=1, column="kind") == "groups"
-    assert y.get_cell_at(row=1, column="tick words") == ", ".join(df["city"].unique())
+    assert x.get_cell_at(row=0, column="kind") == "groups"
+    assert x.get_cell_at(row=0, column="tick words") == ", ".join(df["month"].unique())
+    assert y.get_cell_at(row=0, column="kind") == "groups"
+    assert y.get_cell_at(row=0, column="tick words") == ", ".join(df["city"].unique())

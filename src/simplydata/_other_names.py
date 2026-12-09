@@ -125,7 +125,10 @@ _SDATA = [
     ("sdata.number_grid([[2, 1], [1, 2]]), then grid.find_determinant()", "det"),
     ("sdata.number_grid([[2, 1], [1, 2]]), then grid.take_inverse()", "inv"),
     ("sdata.number_grid([[2, 1], [1, 2]]), then grid.find_eigenvalues()", "eig eigvals eigvalsh eigen eigenvals"),
-    ("sdata.number_list(0, to=10, how_many=50)", "linspace arange seq seq_len array"),
+    ("sdata.number_list(0, to=10, how_many=50)", "linspace seq seq_len array"),
+    # B1 fixes (cause A04): NumPy's arange counts in steps and leaves its end out; number_list includes to=
+    ("sdata.number_list(0, to=9): 0, 1 ... 9, as NumPy arange(10) (to= is included, so it is one less than "
+     "arange's end); sdata.number_list(0, to=8, step=2) counts in steps", "arange"),
     # NumPy + SciPy phase, batch 2 (approved by Manish 2026-11-25)
     ('sdata.number_block("sst.nc", values="sst")',
      "open_dataset open_mfdataset open_dataarray Dataset nc_open ncvar_get rast read_stars ncread"),
@@ -135,10 +138,17 @@ _SDATA = [
     ("sdata.count_ways_to_order(3, out_of=10)", "perm perms"),
     # NumPy + SciPy phase, batch 1 (approved by Manish 2026-11-25)
     ("sdata.number_block(of_shape=(24, 8, 12), filled_with=0)",
-     "ndarray tensor zeros_like ones_like full_like empty_like empty DataArray"),
-    ('sdata.stack_up([a, b, c], as_new_direction="image")', "stack dstack column_stack"),
+     "ndarray tensor full_like empty DataArray"),
+    ("sdata.number_block(like=block, filled_with=0) makes a block of the same shape", "zeros_like ones_like empty_like"),
+    ('sdata.stack_up([a, b, c], as_new_direction="image")', "stack dstack"),
+    # B1 fixes (cause A04): column_stack puts lists side by side as the columns of a grid
+    ("sdata.number_grid([a, b]).swap_rows_and_columns(): each list becomes a column, as NumPy column_stack((a, b))",
+     "column_stack"),
     ("sdata.stretch_to_same_shape(a, b)", "broadcast_arrays"),
-    ("sdata.number_grid(rows=2, columns=3, filled_with=0)", "zeros ones matrix full"),
+    ("sdata.number_grid(rows=2, columns=3, filled_with=0)", "zeros matrix"),
+    # B1 fixes (cause A04): ones and full were pointed to a grid of 0s
+    ("sdata.number_grid(rows=2, columns=3, filled_with=1)", "ones"),
+    ("sdata.number_grid(rows=2, columns=3, filled_with=7), as NumPy full((2, 3), 7)", "full"),
     ('sdata.chart(table), then chart.draw_lines(x="year", y="population")', "plot figure subplots ggplot"),
     ('table.compare_averages_of("marks", for_each_group_in="class"), on one subject (one row per child), on a table',
      "ttest ttest_ind t_test anova aov f_oneway"),
@@ -163,6 +173,11 @@ _SDATA = [
     ('sdata.start_30_days(track="python") once, then sdata.show_today() each day', "course tutorial"),
     ('sdata.show_packages_used(), or sdata.show_packages_used(save_as="references.bib") for BibTeX',
      "cite citation citations references cite_packages sessionInfo session_info bibtex"),
+    # approved by Manish 2026-11-30: the answer lines hidden inside a block (notes still show)
+    ("sdata.hide_answer_lines(), as a block: with sdata.hide_answer_lines(): and the words inside it (notes, errors "
+     "and your own print() still show)",
+     "quiet quietly silent verbose suppressMessages suppress_messages invisible redirect_stdout capture_output mute "
+     "hush"),
 ]
 
 # table.<name>
@@ -259,8 +274,8 @@ _TABLE = [
      'in_rows_where="marks < 0") to replace values (pandas where and mask), or table.keep_rows_where("marks", '
      "is_above=50) to keep rows (SQL WHERE)", "where"),
     ("table.keep_rows_by_position(10, to=20)", "iloc slice take gather_every nth"),
-    ("table.remove_rows_by_position([12, 40])", "drop_index"),
-    ('table.get_cell_at(row=3, column="marks")', "at iat item get_value"),
+    ("table.remove_rows_by_position([11, 39])", "drop_index"),
+    ('table.get_cell_at(row=2, column="marks")', "at iat item get_value"),
     ('table.keep_columns(of_kind="number")', "select_dtypes"),
     ('table.reverse_rows() to turn the table upside down, or table.sort_by("marks", biggest_first=True) for an '
      "order by a column", "reverse flip flipud"),
@@ -326,7 +341,8 @@ _TABLE = [
     ('table.add_change_column("growth", from_column="population")', "diff pct_change"),
     ('table.add_rolling_column("smooth", from_column="temperature")', "rolling rollmean"),
     ('table.add_rank_column("rank", from_column="marks")', "rank"),
-    ('table.add_group_column("result", from_column="marks", cut_at=[60], names=["below 60", "60 or more"])', "cut"),
+    ('table.add_group_column("result", from_column="marks", cut_at=[60], names=["below 60", "60 or more"]); '
+     'pd.cut(marks, bins=4) is table.add_group_column("band", from_column="marks", into_equal_steps=4)', "cut"),
     ('table.add_is_empty_column("no_price", from_column="price")', "isna isnull is_na is_null"),
     ("table.keep_random_rows(5, with_seed=1)", "sample sample_n slice_sample"),
     ('table.keep_biggest_rows(3, by="marks")', "nlargest top_n slice_max"),
@@ -338,7 +354,9 @@ _TABLE = [
      '"breakfast"]) for several', "linregress lm ols"),
     ('table.explain("passed", using=["hours"], outcome="yes or no")', "glm logit lmer glmer"),
     ('table.explain("marks", using=["hours", "breakfast"]), which prints R squared (or a pseudo R squared), AIC '
-     'and BIC; table.compare_models(...) compares two models', "r2 r_squared rsquared pseudo_r2 r2_nakagawa aic bic"),
+     'and BIC; table.explain("marks", using=["hours", "breakfast"], show="how well it fits") gives them back as a '
+     'table, one row each: fit.get_cell_at("R squared", "value"); table.compare_models(...) compares two models',
+     "r2 r_squared rsquared pseudo_r2 r2_nakagawa aic bic glance"),
     ('table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population")',
      "gee geeglm"),
     ('table.explain("marks", using=["hours", "breakfast"], curve_for="hours")',
@@ -348,11 +366,11 @@ _TABLE = [
     ('table.find_model_averages_of("marks", for_each_group_in="school", using=["hours"])',
      "marginal_means_of adjusted_averages_of emmeans lsmeans marginal_means estimated_marginal_means"),
     ('table.check_model_of("marks", using=["hours", "breakfast"])',
-     "diagnostics model_diagnostics residual_plots plot_regress_exog"),
+     "diagnostics model_diagnostics residual_plots"),
     ('table.show_rows_that_pull_model("marks", using=["hours", "breakfast"])',
      "show_influential_rows influence influence_measures cooks_distance outlier_test"),
     ('table.compare_models("marks", using=["hours"], against=["hours", "breakfast"])',
-     "lrtest compare_lr_test compare_f_test anova_lm"),
+     "lrtest compare_lr_test compare_f_test"),
     ('table.explain("marks", using=["hours", "breakfast"], robust_errors=True)',
      "vcovHC sandwich coeftest robust_standard_errors heteroskedasticity_robust"),
     ('table.explain("price", using=["shop"], weights="count")', "wls weighted_least_squares var_weights"),
@@ -363,7 +381,7 @@ _TABLE = [
     ('table.explain("case", using=["smoker"], outcome="yes or no", matched_by="pair")',
      "clogit conditional_logit ConditionalLogit"),
     ('table.explain("marks", using=["hours"], giving_outliers_less_weight=True)',
-     "rlm RLM huber robust_regression lmrob"),
+     "rlm RLM huber robust_regression"),
     ('table.explain("marks", using=["hours", "breakfast"], show="standardised effects")',
      "standardize_parameters standardise_parameters lm_beta standardized_coefficients"),
     ('table.explain("marks", using=["hours", "breakfast"], curve_for="hours", with_knots=3)',
@@ -379,7 +397,8 @@ _TABLE = [
     ('table.explain("thistle", using=["grazed"], outcome="counts with many zeros that vary a lot")',
      "zeroinfl zinb ZeroInflatedNegativeBinomialP"),
     ('table.explain("thistle", using=["grazed"], outcome="counts in two steps")', "hurdle HurdleCountModel"),
-    ('table.add_predicted_column("marks", using=["hours"], interval=95, for_new_rows=True)',
+    ('table.add_predicted_column("marks", using=["hours"], interval=95, for_new_rows=True); for new rows from an '
+     'explain() result: new.add_predicted_column("marks", using=result)',
      "predict get_prediction prediction_interval confidence_band"),
     ('table.fit_distribution_to("days", "gamma")', "fit fitdistr fitdist"),
     ('table.compare_averages_of("marks", for_each_group_in="class"), on one subject (one row per child)', "ttest ttest_ind t_test anova aov f_oneway"),
@@ -388,7 +407,7 @@ _TABLE = [
     ('table.compare_matched_columns("week_0", "week_4", "week_8")', "friedman friedman_test friedmanchisquare cochrans_q "
                                                            "quade_test"),
     ('table.compare_shapes_of("marks", for_each_group_in="class"), on one subject (one row per child)', "ks_2samp anderson_ksamp"),
-    ('table.check_if_random_order("marks")', "runs_test runstest_1samp"),
+    ('table.check_random_order("marks")', "runs_test runstest_1samp"),
     ('table.find_average_of("marks", weights="people"), or find_standard_deviation_of(..., weights=)',
      "weighted_mean wtd_mean wtd_var DescrStatsW"),
     ('table.fit_distribution_to("marks", "kernel density")', "gaussian_kde KDEUnivariate"),
@@ -396,7 +415,7 @@ _TABLE = [
     ('table.find_correlation_between("hours", "marks", allowing_for="height"), on one subject (one row per child)', "pcor pcor_test partial_corr partial_cor"),
     ('table.find_correlation_between("hours", "marks", test_method="somers") or test_method="gamma", on one subject (one row per child)',
      "somersd SomersDelta GoodmanKruskalGamma goodman_kruskal_gamma"),
-    ('table.compare_average_to("marks", 60, test_method="z", standard_deviation=10), on one subject (one row per child)', "z_test ztest"),
+    ('table.compare_average_to("marks", 60, test_method="z", standard_deviation=10), on one subject (one row per child)', "z_test"),
     ('table.compare_counts_of("passed", for_each_group_in="age_group", test_method="trend", in_order=[...])',
      "prop_trend_test cochran_armitage"),
     ('table.compare_averages_of("marks", for_each_group_in="class", test_method="jonckheere", in_order=["A", "B", "C"]), on one subject (one row per child)',
@@ -404,7 +423,7 @@ _TABLE = [
     ('table.compare_matched_columns("week_0", "week_4", "week_8", test_method="page")', "page_trend_test page_test"),
     ('table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", based_on="ranks")',
      "pairwise_wilcox_test pairwise_t_test"),
-    ('table.count_each("fruit", interval=95)', "MultinomCI multinomial_proportions_confint"),
+    ('table.count_each("fruit", in_percent=True, interval=95)', "MultinomCI multinomial_proportions_confint"),
     ('table.show_rows_with_outliers("marks", test_method="grubbs"), on one subject (one row per child)', "grubbs_test dixon_test rosnerTest rosner_test"),
     ('table.compare_counts_of("result", for_each_group_in="class")', "chi2_contingency chisq_test fisher_exact"),
     ('table.compare_shape_to("marks", "normal"), on one subject (one row per child)', "shapiro shapiro_test normaltest"),
@@ -413,14 +432,14 @@ _TABLE = [
      "mantel_haenszel nnt"),
     ('table.compare_rates("infections", time="patient_days", for_each_group_in="ward")',
      "poisson_test rateratio rate_ratio test_poisson_2indep"),
-    ('table.rate_of("infections", time="patient_days")', "incidence_rate person_time"),
+    ('table.find_rate_of("infections", time="patient_days")', "incidence_rate person_time"),
     ('table.compare_to_truth("rapid_test", truth="infected"), or with a score column the ROC analysis',
      "epi_tests sensitivity specificity ppv npv likelihood_ratio roc roc_auc_score auc youden diagnostic"),
     ('table.compare_accuracy("crp", "procalcitonin", truth="infected")', "roc_test delong"),
-    ('table.agreement_between("nurse_rating", "doctor_rating")',
-     "cohen_kappa cohens_kappa kappa kappa2 fleiss_kappa kappam_fleiss icc intraclass kripp_alpha krippendorff ccc concordance"),
-    ('table.limits_of_agreement("device_a", "device_b")', "bland_altman_stats limits_agreement"),
-    ('table.reliability_of(["item_1", "item_2", "item_3"])', "cronbach_alpha cronbach alpha internal_consistency"),
+    ('table.find_agreement_between("nurse_rating", "doctor_rating")',
+     "cohen_kappa cohens_kappa kappa kappa2 intraclass kripp_alpha krippendorff ccc concordance"),
+    ('table.find_limits_of_agreement("device_a", "device_b")', "bland_altman_stats limits_agreement"),
+    ('table.find_reliability_of(["item_1", "item_2", "item_3"])', "cronbach_alpha cronbach alpha internal_consistency"),
     ('table.add_adjusted_p_value_column("p_adjusted", test_method="benjamini-hochberg")', "p_adjust multipletests fdr"),
     ('table.find_survival_over_time(time="days", event="died")', "survfit kaplan_meier"),
     ('table.compare_survival(time="days", event="died", for_each_group_in="treatment")', "survdiff logrank_test"),
@@ -447,15 +466,15 @@ _TABLE = [
      "delayed_entry left_truncation counting_process"),
     ('table.find_principal_components_of()', "pca prcomp"),
     ('table.add_clusters(how_many=3)', "kmeans hclust"),
-    ('table.find_distances_between_rows(measure="bray-curtis")', "pdist vegdist"),
-    ('table.add_nmds()', "metaMDS nmds"),
-    ('table.compare_profiles_of(for_each_group_in="grazed")', "adonis adonis2 permanova"),
+    ('table.find_distances_between_rows(columns=[...], measure="bray-curtis")', "pdist vegdist"),
+    ('table.add_nmds(columns=[...])', "metaMDS nmds"),
+    ('table.compare_profiles_of(columns=[...], for_each_group_in="grazed")', "adonis adonis2 permanova"),
     ('table.find_spectrum_of("signal", sorted_by="time")',
      "periodogram welch psd spec_pgram lombscargle lsp power_spectrum frequencies_of cycles_of"),
     ('table.check_steady_over_time("signal", sorted_by="time")',
      "adfuller adf_test kpss kpss_test unit_root stationarity is_stationary compare_to_steady"),
     ('table.find_autocorrelation_of("signal", sorted_by="time")',
-     "acf pacf acovf autocorrelation autocorr partial_autocorrelation ljung_box Box.test"),
+     "acf acovf autocorrelation autocorr ljung_box Box.test"),
     ('table.add_trend_and_season("visitors", sorted_by="month", repeats_every="year")',
      "stl STL decompose seasonal_decompose decomposition split_trend_and_season deseasonalise"),
     ('table.find_trend_of("visitors", sorted_by="month")',
@@ -467,7 +486,7 @@ _TABLE = [
      "rolling_smooth savgol smooth_column add_smooth_column"),
     ('table.forecast("visitors", sorted_by="month", repeats_every="year")',
      "predict_future naive snaive meanf rwf HoltWinters holt_winters ExponentialSmoothing exponential_smoothing "
-     "arima ARIMA SARIMAX"),
+     "arima ARIMA"),
     ('table.compare_forecasts_for("visitors", sorted_by="month", repeats_every="year")',
      "accuracy forecast_accuracy mase backtest"),
     ('table.find_change_points_in("nitrate", sorted_by="date")',
@@ -476,7 +495,7 @@ _TABLE = [
     ('table.fit_dose_response(x="concentration", y="root_length")', "drm drc dose_response ec50 ed50 ld50 lc50"),
     ('table.find_best_power_of("days")', "boxcox box_cox powerTransform yeojohnson yeo_johnson"),
     ('table.fit_line(x="hours", y="marks", test_method="standardised major axis"), on one subject (one row per child)',
-     "sma lmodel2 model_ii deming mcreg passing_bablok siegelslopes"),
+     "sma lmodel2 model_ii siegelslopes"),
     ('table.fit_line(x="hours", y="marks", with_bends=1), on one subject (one row per child)', "segmented piecewise_regression davies.test"),
     ('table.explain("marks", using=["hours"], for_percentile=90), on one subject (one row per child)', "quantreg rq quantile_regression QuantReg"),
     ('table.fit_curve(x="hour", y="density", of_kind="logistic growth")',
@@ -485,7 +504,7 @@ _TABLE = [
     ('table.find_columns_that_predict("marks", using=["hours", "sleep", "breakfast"])',
      "lasso glmnet cv.glmnet cv_glmnet elastic_net elasticnet LassoCV ElasticNetCV"),
     ('table.find_group_levels_of("marks", using=["hours"], grouped_by="school")', "ranef blup blups random_effects levels group_levels"),
-    ('table.explain("marks", using=["hours"], spread_changes_with="school")', "gls varIdent varPower corAR1 corCAR1 GLSAR"),
+    ('table.explain("marks", using=["hours"], spread_changes_with="school")', "gls varIdent varPower"),
     ('table.compare_models("marks", using=[["hours"], ["hours", "breakfast"]])', "aictab model.sel AICc aicc akaike_weights"),
     ('table.compare_models("marks", using=["hours"], check_on_left_out_rows=True)',
      "cv.glm cross_validation cross_validate k_fold kfold cross_val_score"),
@@ -586,7 +605,7 @@ _TABLE = [
      "mediation mediate mediation_analysis acme indirect_effect"),
     ('table.compare_risks("infected", for_each_group_in="ward", against="ward A", show="attributable fractions")',
      "attributable_fraction attributable_fractions paf population_attributable_fraction preventable_fraction"),
-    ('table.rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band", '
+    ('table.find_rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band", '
      'standard_population="whole table")',
      "ageadjust ageadjust_direct age_adjust age_standardise age_standardize direct_standardisation "
      "direct_standardization epi_directadj standardised_rate standardized_rate"),
@@ -665,8 +684,8 @@ _TABLE = [
      "rolling_quantile rolling_quantile_by"),
     ('table.add_column("name_and_class", by_joining_text=["name", "class"], separator=" ")',
      "concat_str format paste paste0 str_c unite"),
-    ('table.add_column("when", by_joining_text=["year", "month", "day"], separator="-"), then '
-     'table.turn_into_dates("when")', "date make_date"),
+    ('table.add_column("when", "make_date(year, month, day)"): the date of a year, month and day column (R '
+     "lubridate make_date, Polars pl.date)", "date make_date make_datetime"),
     ('table.find_nearest_rows_to({"east": 4000, "north": 1000}, how_many=3)',
      "KDTree cKDTree query_ball_point NearestNeighbors knnsearch rangesearch nn2 get.knnx nearest_neighbours"),
     ('table.find_distances_to_rows_of(other, using=["east", "north"])', "cdist pdist2"),
@@ -718,8 +737,11 @@ _TABLE = [
     ('table.describe_columns() shows the kind of each column; turn_into_numbers, turn_into_text, turn_into_dates '
      "and turn_into_categories change them (memory and types are left to pandas: " + "table.as_pandas())",
      "convert_dtypes infer_objects"),
-    ("table.count_rows() and table.count_columns(); the memory a table takes is left to pandas and Polars: "
-     "table.as_pandas() or table.as_polars()", "memory_usage estimated_size shrink_to_fit shrink_dtype"),
+    ("table.count_rows() and table.count_columns(); the memory a table takes: table.find_memory_used(); the "
+     "storage is left to pandas and Polars: table.as_pandas() or table.as_polars()", "shrink_to_fit shrink_dtype"),
+    # NumPy gaps B7 (J11): each engine's own count
+    ("table.find_memory_used() gives the bytes the table takes, as its own library counts them (pandas "
+     "memory_usage(deep=True).sum(), Polars estimated_size())", "memory_usage estimated_size"),
     ("table.save(\"table_1.html\") for a web page table; table.save(\"report.html\", colour_scale_on=[\"marks\"]) "
      "colours the cells by their value (other formats of the cells are left to pandas: table.as_pandas(), then "
      "df.style)", "style"),
@@ -728,16 +750,18 @@ _TABLE = [
     ("sdata.number_grid(table) makes a grid of the table's numbers, then grid.multiply_as_matrix_by(other)", "dot"),
     # G12 (approved): simplydata tables have no row index, keep one value in each cell, run no lazy plans and chain
     # words without pipe; these jobs are left to pandas and Polars
-    ("table.as_pandas(), then pandas: simplydata tables have no row index (rows are counted from 1: "
-     "table.get_row(3), table.keep_rows_by_position(...)); give the result to sdata.table to come back",
+    ("table.as_pandas(), then pandas: simplydata tables have no row index (rows are counted from 0, as "
+     "in Python: table.get_row(2), table.keep_rows_by_position(...)); give the result to sdata.table to come back",
      "set_index reset_index sort_index reindex_like rename_axis reorder_levels swaplevel droplevel xs index "
      "first_valid_index last_valid_index align"),
     ('table.split_into_rows("genes", separator=";"): simplydata keeps one value in each cell; list columns are left '
      "to Polars: table.as_polars()", "list arr explode_list"),
     ("table.as_polars(), then Polars: every word already runs at once (fast=True runs Polars underneath), so "
      "simplydata has no lazy plans", "lazy collect"),
-    ("table.as_pandas(), then df.pipe(my_function): simplydata words chain one after the other already",
-     "pipe pipe_with_dtype"),
+    # real-chains names (approved by Manish 2026-11-30): pandas df.pipe(my_function) is table.run(my_function)
+    ("table.run(my_function): your own function gets the table and the chain goes on with what it gives back (as "
+     "pandas df.pipe(my_function); table.run(my_function, 3) gives it 3 too)", "pipe"),
+    ("table.as_pandas(), then Polars or pandas: Polars pipe_with_dtype is left to them", "pipe_with_dtype"),
 ]
 
 # chart.<name>
@@ -760,7 +784,10 @@ _CHART = [
     ('chart.draw_bars(x="class", y="marks")', "barplot geom_bar geom_col bar"),
     ('chart.draw_bars(x="class", y="marks", sideways=True)', "barh"),
     ('chart.draw_histogram(x="marks")', "hist geom_histogram histplot"),
-    ('chart.draw_boxes(x="class", y="marks")', "boxplot geom_boxplot box"),
+    ('chart.draw_boxes(x="class", y="marks")', "boxplot geom_boxplot"),
+    # B1 fixes (cause A04): matplotlib's plt.box(False) takes the frame away; plotly's px.box draws boxes
+    ('chart.draw_boxes(x="class", y="marks") draws boxes of values (plotly px.box); matplotlib plt.box(False), '
+     "which takes the frame around the chart away, is chart.hide_frame()", "box"),
     ('chart.draw_violins(x="class", y="marks")', "violinplot geom_violin violin"),
     ('chart.draw_density(x="marks")', "kdeplot geom_density kde"),
     ('chart.draw_cumulative_share(x="marks")', "ecdfplot ecdf stat_ecdf"),
@@ -807,7 +834,7 @@ _CHART = [
     ('chart.use_colour_scale("magma")', "cmap colormap scale_fill_viridis_c"),
     ('chart.set_size(width=17, height=8, unit="cm")', "figsize set_size_inches"),
     ('chart.draw_sticks(x="rows back", y="correlation")', "stem stems stemplot lollipop"),
-    ('chart.draw_autocorrelation_bars("visitors", sorted_by="month")', "plot_acf plot_pacf acorr"),
+    ('chart.draw_autocorrelation_bars("visitors", sorted_by="month")', "plot_acf acorr"),
     ('chart.draw_cross_correlation_bars("signal", "vibration", sorted_by="time")', "plot_ccf xcorr"),
     ('chart.draw_lag_dots("visitors", sorted_by="month", rows_back=1)', "lag_plot lagplot"),
     ('chart.draw_trend_and_season(x="month", y="visitors", repeats_every="year")', "plot_stl plot_decompose"),
@@ -891,7 +918,7 @@ _CHART_4 = [
     # not covered: the hand-over, as the manual's chapter "From matplotlib and seaborn to simplydata" shows
     ("chart.as_matplotlib() gives the matplotlib Figure (fig = chart.as_matplotlib()); then the matplotlib or seaborn "
      "code works on fig.axes[0]: simplydata has no word for this job (the manual's chapter \"From matplotlib and "
-     'seaborn to simplydata\" shows how)', "fill Polygon margins boxenplot"),
+     'seaborn to simplydata\" shows how)', "fill"),
     # matplotlib gallery batches 3-4 (approved by Manish 2026-11-29): jobs that now have a word or an option
     ('chart.draw_lines(x="month_number", y="temperature"), then chart.put_axes_through_zero(with_arrows=True)',
      "SubplotZero axisartist"),
@@ -935,7 +962,7 @@ _CHART_4 = [
     ('chart.draw_spectrum("signal", "vibration", sorted_by="time", show="cross power")', "csd"),
     ('chart.draw_spectrum("signal", "vibration", sorted_by="time", show="coherence")', "cohere"),
     ('chart.draw_lines(x="month_number", y="temperature", colour_changes_with="rain")', "LineCollection"),
-    ('chart.draw_heatmap(x="east", y="north", value="height"), then chart.use_colour_scale(log="both signs", '
+    ('chart.draw_heatmap(x="east", y="north", value="height"), then chart.use_colour_scale(log_scale="both signs", '
      "log_from=1)", "SymLogNorm"),
     ('chart.draw_heatmap(x="east", y="north", value="height"), then chart.use_colour_scale(stretch="square root")',
      "PowerNorm"),
@@ -1002,9 +1029,9 @@ _CHART_4 = [
      "title=...) is label_x, label_y, write_title_on_top and the other words, one for each", "set"),
     # the spacing between parts needs nothing: simplydata always draws with matplotlib's constrained layout
     ('chart.set_size(width=17, height=12, unit="cm") gives more room; the spacing itself needs nothing, as '
-     "simplydata always uses matplotlib's constrained layout, so labels do not overlap (spacing of your own: "
-     "chart.as_matplotlib())", "tight_layout subplots_adjust set_tight_layout set_constrained_layout "
-                               "set_layout_engine"),
+     "simplydata always uses matplotlib's constrained layout, so labels do not overlap; the room between charts: "
+     "sdata.put_side_by_side(chart_a, chart_b, gap=20)", "tight_layout subplots_adjust set_tight_layout "
+                                                         "set_constrained_layout set_layout_engine"),
     ("chart.use_style(\"presentation\") for bigger text and lines (seaborn's \"talk\"), or chart.use_font_size(14)",
      "set_context plotting_context"),
     ('chart.use_style("school"), chart.use_font("DejaVu Serif") or chart.use_font_size(14) set the look; any other '
@@ -1030,8 +1057,11 @@ _CHART_4 = [
 # nums.<name> (numbers). Older ones (mean, sum, min ...) are in numbers/_base.py HINTS.
 _NUMBERS = [
     ('numbers.fit_distribution("gamma")', "fit fitdistr fitdist"),
+    # B1 fixes (cause A04): find_variance got "Did you mean .find_median()?"
+    ("numbers.find_standard_deviation() ** 2 for the variance (sample, n - 1, as R var())", "find_variance variance"),
     ("numbers.find_spectrum(time_step=0.01)", "fft_power spectral_density"),
-    ("numbers.find_autocorrelation(rows_back=10)", "acf pacf"),
+    ("numbers.find_autocorrelation(rows_back=10)", "acf"),
+    ('numbers.find_autocorrelation(rows_back=5, show="partial")', "pacf"),
     ('numbers.smooth(test_method="median", window=5)',
      "runmed medfilt median_filter savgol_filter sgolayfilt ewm ewma gaussian_filter1d whittaker_henderson wiener "
      "moving_average convolve1d"),
@@ -1045,14 +1075,17 @@ _NUMBERS = [
     ("numbers.find_each_dip_that(is_at_most=-1)", "argrelmin find_valleys find_troughs"),
     ("numbers.take_fourier_transform()", "fft rfft dft fft2"),
     ("numbers.find_envelope()", "hilbert analytic_signal"),
-    ("numbers.convolve_with([1, 2, 1])", "convolve correlate"),
+    ("numbers.convolve_with([1, 2, 1])", "convolve"),
+    # NumPy gaps B2 (2026-12-06): flip=False, as grid.convolve_with
+    ('numbers.convolve_with([1, 2, 1], flip=False, keep="overlap") slides the other numbers without turning them round '
+     '(NumPy np.correlate; keep="overlap" is its "valid", keep="all" its "full")', "correlate"),
     ("numbers.deconvolve_by([1, 2, 3])", "deconvolve deconv"),
     ("numbers.change_time_step(to=0.01, time_step=0.005)", "resample resample_poly decimate downsample"),
     ("numbers.start_chart()", "plot hist"),
     ("numbers.keep_random_numbers(3, with_seed=1)", "sample"),
     # NumPy + SciPy phase, batch 2: NumPy's choice puts back by default, as make_random_picks does
     ("numbers.make_random_picks(how_many=40, with_seed=1)", "choice choices randsample datasample"),
-    ("numbers.take_log_odds()", "logit qlogis"),
+    ("numbers.turn_into_log_odds()", "logit qlogis"),
     ("numbers.turn_into_chances()", "expit sigmoid plogis logsig logistic"),
     ("numbers.count_each()", "value_counts tabulate"),
     # NumPy + SciPy phase, batch 1 (approved by Manish 2026-11-25): words on numbers, grids and blocks alike
@@ -1063,16 +1096,20 @@ _NUMBERS = [
     ("numbers.count_numbers_that(is_above=25)", "count_nonzero nnz"),
     ("numbers.check_if_any_number(is_above=30)", "any sometrue"),
     ("numbers.check_if_all_numbers(is_at_least=0)", "all alltrue"),
-    ("numbers.check_if_same_as(other, within=0.001)", "isclose allclose array_equal array_equiv is_same_as"),
+    ("numbers.check_if_same_as(other, within=0.001)", "allclose array_equal array_equiv is_same_as"),
+    # NumPy gaps B2: one yes or no for each number
+    ("numbers.turn_into_yes_or_no(is_equal_to=other, within=0.001) gives one yes or no for each number (NumPy "
+     "np.isclose(numbers, other, rtol=0, atol=0.001)); numbers.check_if_same_as(other, within=0.001) one answer for all",
+     "isclose"),
     ("numbers.find_where_biggest()", "argmax nanargmax"),
     ("numbers.find_where_smallest()", "argmin nanargmin"),
     ("numbers.make_pair_table_with(other, by_subtracting=True)", "outer kron times_table_with bsxfun"),
     ("numbers.round_down()", "floor"),
     ("numbers.round_up()", "ceil ceiling"),
     ("numbers.take_whole_part()", "trunc fix modf"),
-    ("numbers.take_sin(degrees=True)", "sin sind"),
-    ("numbers.take_cos(degrees=True)", "cos cosd"),
-    ("numbers.take_tan(degrees=True)", "tan tand"),
+    ("numbers.take_sin(full_turn=360)", "sin sind"),
+    ("numbers.take_cos(full_turn=360)", "cos cosd"),
+    ("numbers.take_tan(full_turn=360)", "tan tand"),
     ('numbers.change_angles_to("degrees")', "deg2rad rad2deg degrees radians"),
     ("numbers.divide_by(7, rounding_down=True)", "floor_divide floordiv"),
     ("numbers.take_fourier_transform(with_zero_in_middle=True)", "fftshift ifftshift"),
@@ -1107,15 +1144,19 @@ _NUMBERS = [
 
 # block.<name> (blocks of numbers, NumPy + SciPy phase batch 1). The words of numbers above work on blocks too.
 _BLOCKS = [
-    ('block.change_shape_to(8, "rest")', "reshape flatten_to resize"),
-    ('block.add_direction("image", at_position=1)', "expand_dims newaxis atleast_1d atleast_2d atleast_3d unsqueeze"),
+    ('block.change_shape_to(8, "rest")', "reshape flatten_to"),
+    # NumPy gaps B2: ndarray.resize fills with zeros, np.resize repeats
+    ('block.change_shape_to(4, 2, fill=0) gives a new shape of any size, filled with 0 after the numbers run out '
+     '(NumPy ndarray.resize); fill="repeat" repeats the numbers (np.resize)', "resize"),
+    ('block.add_direction("image", at_position=0)', "expand_dims newaxis atleast_1d atleast_2d atleast_3d unsqueeze"),
     ("block.remove_directions_of_size_one()", "squeeze"),
     ('block.swap_directions("row", "column")', "swapaxes permute_dims permute"),
-    ('block.move_direction("colour", to_position=1)', "moveaxis movedim rollaxis"),
-    ('block.reverse(over="row")', "flip fliplr flipud"),
+    ('block.move_direction("colour", to_position=0)', "moveaxis movedim rollaxis"),
+    ('block.reverse(over="row")', "flip flipud"),
+    ('block.reverse(over="column") turns the order of the columns round', "fliplr"),
     ("block.rotate(by_quarter_turns=1)", "rot90"),
     ('block.move_round_by(3, over="hour")', "roll circshift"),
-    ('block.insert_numbers(0, at_position=2, over="row")', "insert"),
+    ('block.insert_numbers(0, at_position=1, over="row")', "insert"),
     ('block.repeat_each_number(3, over="hour")', "repeat repeat_interleave"),
     ('block.repeat_whole_block(24, over="hour")', "tile repmat"),
     ('block.add_numbers_from(other, over="row")', "concatenate hstack vstack append cat"),
@@ -1124,11 +1165,11 @@ _BLOCKS = [
     ("block.stretch_to((24, 8, 12))", "broadcast_to expand expand_as"),
     ("block.show_how_it_lines_up_with(other)", "broadcast_shapes broadcast"),
     ('block.keep_where("latitude", is_between=[60, 80])', "sel crop"),
-    ('block.keep_by_position_in("image", [1, 3])', "isel take take_along"),
-    ('block.remove_by_position_in("image", 40)', "delete drop_isel"),
+    ('block.keep_by_position_in("image", [0, 2])', "isel take take_along"),
+    ('block.remove_by_position_in("image", 39)', "delete drop_isel"),
     ("block.count_directions()", "ndim dim"),
     ("block.find_direction_names()", "dims dim_names"),
-    ("block.find_shape()", "shape size_of"),
+    ("block.find_shape()", "size_of"),  # block.shape is the size itself, as NumPy (2026-12-01)
     # NumPy + SciPy phase, batch 2 (approved by Manish 2026-11-25)
     ('block.save("out.nc")', "to_netcdf"),
     ('block.find_average(in_each="month") for all Januaries together, or block.find_average(every="month") for each '
@@ -1164,7 +1205,7 @@ _TEXT = [
     ('table.replace_text_in("name", "Mr ", with_value="")', "replace replace_all replace_many"),
     ('table.replace_text_in("name", matches_pattern="^Dr ", with_value="")',
      "removeprefix removesuffix strip_prefix strip_suffix"),
-    ('table.add_column_with_part_of_text("code", from_column="sample_id", characters=[2, 4])', "slice get"),
+    ('table.add_column_with_part_of_text("code", from_column="sample_id", characters=[1, 4])', "slice get"),
     ('table.add_column_with_part_of_text("initial", from_column="name", first_characters=1)', "head"),
     ('table.add_column_with_part_of_text("last_two", from_column="name", last_characters=2)', "tail"),
     ('table.add_column_with_part_of_text("number", from_column="sample_id", matches_pattern="[0-9]+")',
@@ -1393,15 +1434,19 @@ _NUMPY = [
     ('sdata.make_run_of_dates("2026-12-01", to="2026-12-31", every="working day", skipping_dates=["2026-12-25", '
      '"2026-12-26"]): Monday to Friday without those dates (count_working_days and add_working_days take '
      "skipping_dates= too)", "busdaycalendar"),
-    ("numbers.find_average()", "mean average nanmean"),
+    ("numbers.find_average()", "mean nanmean"),
+    # NumPy gaps B2 (2026-12-06): find_average takes weights=, as table.find_average_of
+    ("numbers.find_average(), as np.average(x); with weights, numbers.find_average(weights=other) (one weight for "
+     'each number), as np.average(x, weights=w) (in a table: table.find_average_of("marks", weights="people"))', "average"),
     ("numbers.find_median()", "median nanmedian"),
     ("numbers.find_total()", "sum nansum"),
     ("numbers.find_smallest()", "min amin nanmin"),
     ("numbers.find_biggest()", "max amax nanmax"),
     ("numbers.find_biggest() - numbers.find_smallest()", "ptp"),
     ("numbers.find_standard_deviation()", "std nanstd"),
-    ("numbers.find_standard_deviation() ** 2 for the variance (or sdata.distribution(...).find_variance())",
-     "var nanvar"),
+    # NumPy gaps step 0 (2026-12-06): the variance has its own word; n - 1 as pandas and R (J4)
+    ('numbers.find_summary(show=["variance"]) gives the variance, dividing by n - 1 as pandas and R do (the same as '
+     "NumPy np.var(x, ddof=1); empty numbers are left out, as np.nanvar)", "var nanvar"),
     ("numbers.find_percentile(90)", "percentile nanpercentile quantile nanquantile"),
     ("numbers.turn_into_running_total()", "cumsum nancumsum cumulative_sum"),
     ("numbers.take_square_root()", "sqrt"),
@@ -1422,9 +1467,12 @@ _NUMPY = [
     ("numbers.turn_into_yes_or_no(is_empty=True)", "isnan"),
     ("numbers.fill_empty_numbers(with_value=0)", "nan_to_num"),
     ("numbers.replace_each_number_that(is_above=100, with_value=100)", "clip"),
-    ("numbers.replace_each_number_that(is_below=0, with_value=0) to keep every number at 0 or above",
+    # NumPy gaps B2 (J5): is_below= and with_value= take other numbers too, one for each
+    ("numbers.replace_each_number_that(is_below=other, with_value=other) keeps the bigger of each pair (NumPy "
+     "np.maximum(numbers, other)); with one number, is_below=0, with_value=0 keeps every number at 0 or above",
      "maximum fmax"),
-    ("numbers.replace_each_number_that(is_above=100, with_value=100) to keep every number at 100 or below",
+    ("numbers.replace_each_number_that(is_above=other, with_value=other) keeps the smaller of each pair (NumPy "
+     "np.minimum(numbers, other)); with one number, is_above=100, with_value=100 keeps every number at 100 or below",
      "minimum fmin"),
     ('numbers.replace_each_number_that(is_above=100, with_value=100), or numbers.replace_numbers_where(yes_no, '
      'with_value=0) with a yes or no list', "where"),
@@ -1436,21 +1484,48 @@ _NUMPY = [
     (_NUMPY_HAND_OVER + ": np.logical_xor(first_yes_no.as_numpy(), second_yes_no.as_numpy())", "logical_xor"),
     ("grid.swap_rows_and_columns()", "transpose matrix_transpose"),
     ("grid.get_all_numbers()", "ravel"),
-    ("grid.get_numbers_from_each_row_at(columns=[2, 1, 3])", "take_along_axis"),
+    ("grid.get_numbers_from_each_row_at(columns=[1, 0, 2])", "take_along_axis"),
     ("numbers.turn_into_running_area(time_step=1), whose last number is the whole area", "trapezoid trapz"),
     ('table.find_correlation_between("hours", "marks", "height", show="covariance") on the columns of a table',
      "cov"),
-    ('table.find_correlation_between("hours", "marks") on the columns of a table', "corrcoef"),
-    ('numbers.save("numbers.csv")', "save savetxt savez savez_compressed tofile"),
-    ('sdata.number_list("readings.txt")', "load fromfile fromregex fromstring"),
+    ('numbers.find_correlation_with(other_numbers), or table.find_correlation_between("hours", "marks") on the '
+     "columns of a table", "corrcoef"),
+    ('numbers.save("numbers.csv")', "savetxt tofile"),
+    ('sdata.number_list("readings.txt")', "fromfile"),
+    # NumPy gaps B3 (2026-12-06): NumPy's own files
+    ('numbers.save("readings.npy") writes NumPy\'s own file (np.save); grid.save and block.save too; '
+     'numbers.save("numbers.csv") writes a table file', "save"),
+    ('block.save("plate.npz") writes a compressed NumPy file of one array (np.savez_compressed, read back with '
+     'sdata.number_block("plate.npz", values="values"))', "savez savez_compressed"),
+    ('sdata.number_list("readings.npy") reads a NumPy file of one list (np.load, never Python objects); '
+     'sdata.number_grid("grid.npy") a grid, sdata.number_block("plate.npz", values="a") one array of a .npz file',
+     "load"),
+    ("sdata.number_block(tensor) takes a PyTorch, JAX or CuPy tensor in the computer's memory (NumPy np.from_dlpack, "
+     "then a copy)", "from_dlpack"),
+    # NumPy gaps step 0 (2026-12-06): np.fromstring reads numbers written in a text, not a file
+    ('sdata.number_list([float(x) for x in "3 5 2 8".split()]) for numbers written in a text (NumPy '
+     'np.fromstring("3 5 2 8", sep=" ")); numbers in a file: sdata.number_list("readings.txt")', "fromstring"),
+    (_NUMPY_HAND_OVER + ': sdata.number_list(np.fromregex("log.txt", r"value=([0-9.]+)", [("v", float)])["v"]) '
+     "pulls numbers out of a text file with a pattern", "fromregex"),
+    # NumPy gaps step 0: np.choose picks, position by position, from one of several lists (not combinations)
+    ("sdata.number_grid([first, second, third]).swap_rows_and_columns().get_numbers_from_each_row_at(columns=picks) "
+     "picks, for each position, the number from the list that picks names (NumPy np.choose(picks, [first, second, "
+     "third]))", "choose"),
+    # NumPy gaps step 0: np.roots gives every root of a polynomial's numbers
+    ('sdata.polynomial("from numbers", numbers=[1, 0, -2]).find_roots() gives every root of the polynomial with '
+     "these numbers, highest power first (as NumPy np.roots([1, 0, -2]))", "roots"),
     # families for 100 %, batches 10-13 (approved by Manish 2026-11-28, plan section 2.4): lists and grids
     ("numbers.turn_into_changes() (rows_back=12 for a lag, how_many_times=2 for the changes of the changes)",
      "diff ediff1d"),
     ("numbers.turn_into_slopes(time_step=1)", "gradient"),
     ('numbers.count_in_bins(edges=[0, 10, 20, 50]), or numbers.count_in_bins(edges="sturges") for the edges by a rule',
      "histogram histogram_bin_edges"),
-    ("numbers.count_in_bins(edges=5, together_with=other_numbers): the pairs counted in a grid of bins (more than two "
-     "lists are left to NumPy: numbers.as_numpy())", "histogram2d histogramdd"),
+    # NumPy gaps B2: several other lists give a block of counts
+    ("numbers.count_in_bins(edges=5, together_with=[second, third], other_edges=[5, 5]) counts the sets in a block of "
+     "bins, one direction for each list (NumPy np.histogramdd)", "histogramdd"),
+    # NumPy gaps B1: count_in_bins(together_with=) is np.histogram2d
+    ("numbers.count_in_bins(edges=5, together_with=other_numbers) counts the pairs in a grid of bins (NumPy "
+     "np.histogram2d)", "histogram2d"),
     ("numbers.find_bin_of_each(edges=[0, 10, 20, 50])", "digitize"),
     ('numbers.find_bin_of_each(edges=sorted_numbers, bins_include="right edge"): NumPy searchsorted(a, v) is the bin '
      "of each v among the edges a", "searchsorted"),
@@ -1458,10 +1533,18 @@ _NUMPY = [
     ('numbers.turn_into_running_total(show="product")', "cumprod nancumprod cumulative_prod"),
     ("numbers.find_dot_product_with(other_numbers)", "dot vdot inner vecdot"),
     ("grid.multiply_as_matrix_by(other_grid) (other numbers: NumPy matvec; other_first=True: vecmat; a list of "
-     "grids: multi_dot)", "matmul matvec vecmat tensordot"),
+     "grids: multi_dot)", "matmul matvec vecmat"),
+    # NumPy gaps B4 (2026-12-06): blocks multiply and total over named directions
+    ('block.find_dot_product_with(other_block, over=["row", "column"]) multiplies where the directions match by name '
+     "and totals over those named (NumPy np.tensordot; without over=, every direction both have)", "tensordot"),
     ("numbers.find_cross_product_with(other_numbers)", "cross"),
-    (_NUMPY_HAND_OVER + ": np.einsum(\"ij,jk->ik\", grid.as_numpy(), other.as_numpy()) (its own notation, left to "
-     "NumPy; grid.multiply_as_matrix_by(other_grid) covers the usual uses)", "einsum einsum_path"),
+    (_NUMPY_HAND_OVER + ": np.einsum_path(...) plans the order of an einsum (block.find_dot_product_with runs one)",
+     "einsum_path"),
+    # NumPy gaps B4: einsum by direction names
+    ('block.find_dot_product_with(other_block, over="depth") multiplies where the directions match by name and totals '
+     'over "depth" (NumPy np.einsum, one letter for each direction name; the sentence shows the letters); '
+     "grid.multiply_as_matrix_by(other_grid) is matmul, numbers.make_pair_table_with(other, by_multiplying=True) the "
+     'outer product, grid.get_part("diagonal") the diagonal', "einsum"),
     ('grid.get_part("diagonal").find_total()', "trace"),
     ('grid.get_part("diagonal")', "diagonal diag"),
     ('sdata.number_grid([1, 2, 3], kind="diagonal")', "diagflat"),
@@ -1479,7 +1562,7 @@ _NUMPY = [
     ("numbers.sort(): NumPy partition puts only some numbers in their place, a faster part of a sort; "
      'numbers.sort(show="positions") gives the positions', "partition argpartition"),
     ("sdata.make_coordinate_grids(x=[0, 1, 2], y=[10, 20]) gives the x grid and the y grid", "meshgrid mgrid ogrid"),
-    ("sdata.make_coordinate_grids(rows=2, columns=3) gives the row and column numbers (from 1)", "indices"),
+    ("sdata.make_coordinate_grids(rows=2, columns=3) gives the row and column numbers (from 0)", "indices"),
     ('sdata.polynomial("from numbers", numbers=[1, 0, -2]), then formula.find_value_at(x=numbers)', "polyval poly1d"),
     ('sdata.polynomial("from numbers", numbers=[1, 0, -2]), then formula.find_slope_formula()', "polyder"),
     ('sdata.polynomial("from numbers", numbers=[1, 0, -2]), then formula.find_area_formula()', "polyint"),
@@ -1488,13 +1571,19 @@ _NUMPY = [
      "polyadd polysub polymul"),
     ("formula.as_sympy() hands the formula to SymPy, where sp.div(first, second) divides one polynomial by another",
      "polydiv"),
-    ("grid.find_positions_where(is_above=30)", "argwhere nonzero unravel_index"),
+    ("grid.find_positions_where(is_above=30)", "argwhere nonzero"),
     ("numbers.find_positions_where(is_above=30), or grid.find_positions_where(is_above=30, show=\"position in list\")",
-     "flatnonzero ravel_multi_index"),
-    ("grid.keep_rows_by_position(1, to=2).keep_columns_by_position(2, to=3) for a block of rows and columns, or "
-     "grid.get_numbers_at_pairs(rows=[1, 2], columns=[3, 3])", "ix_"),
+     "flatnonzero"),
+    # NumPy gaps step 0: these turn given positions into one another (find_positions_where finds positions)
+    (_NUMPY_HAND_OVER + ": np.unravel_index(position, grid.shape) turns a position in the list into (row, column)",
+     "unravel_index"),
+    (_NUMPY_HAND_OVER + ": np.ravel_multi_index((rows, columns), grid.shape) turns (row, column) pairs into "
+     'positions in the list (grid.find_positions_where(is_above=30, show="position in list") gives those directly)',
+     "ravel_multi_index"),
+    ("grid.keep_rows_by_position(0, to=1).keep_columns_by_position(1, to=2) for a block of rows and columns, or "
+     "grid.get_numbers_at_pairs(rows=[0, 1], columns=[2, 2])", "ix_"),
     ("grid.add_border(width=2, with_value=0)", "pad"),
-    ("numbers.replace_numbers_where(at_positions=[1, 3], with_value=0)", "put put_along_axis"),
+    ("numbers.replace_numbers_where(at_positions=[0, 2], with_value=0)", "put put_along_axis"),
     ("numbers.replace_numbers_where(yes_no, with_value=other_numbers): each from its own place",
      "copyto putmask place"),
     ("numbers.replace_numbers_where(rules=[(cold, -1), (warm, 1)])", "select piecewise"),
@@ -1511,10 +1600,35 @@ _NUMPY = [
     ('sdata.make_window_shape("bartlett", how_many=64)', "bartlett"),
     ('sdata.make_window_shape(("kaiser", 5), how_many=64)', "kaiser"),
     ("sdata.number_list([3, 5, 2]) for a list, sdata.number_grid([[1, 2], [3, 4]]) for a grid (a copy of numbers: "
-     "sdata.number_list(numbers))", "asarray asanyarray asarray_chkfinite asmatrix copy fromiter frombuffer"),
-    (_NUMPY_HAND_OVER + ": numbers.as_numpy().astype(int) (simplydata keeps whole numbers and decimals itself; to "
-     "change the values, numbers.round_to() or numbers.take_whole_part())", "astype"),
-    (_NUMPY_HAND_OVER + ": np.trim_zeros(numbers.as_numpy())", "trim_zeros"),
+     "sdata.number_list(numbers))", "asarray asanyarray asmatrix copy fromiter frombuffer"),
+    # NumPy gaps B2: the check of asarray_chkfinite
+    ('numbers.check_if_all_numbers(is_="finite") says whether every number is finite (none empty or infinite), the '
+     "check NumPy asarray_chkfinite makes", "asarray_chkfinite"),
+    # NumPy gaps B6 (2026-12-06): kinds of numbers
+    ("numbers.turn_into_whole_numbers() (NumPy astype(int), that is astype(np.int64)) or "
+     "numbers.turn_into_decimal_numbers() (astype("
+     'np.float64)); numbers.turn_into_yes_or_no(is_above=0) for yes or no; numbers.find_kind_of_numbers() says the kind',
+     "astype"),
+    ("numbers.turn_into_whole_numbers() makes 64-bit whole numbers (NumPy int64, simplydata's whole numbers); round "
+     "first: numbers.round_to().turn_into_whole_numbers()", "int64 intp longlong"),
+    ("numbers.turn_into_decimal_numbers() makes 64-bit decimal numbers (NumPy float64, simplydata's decimal numbers)",
+     "float64 double"),
+    ('numbers.find_kind_of_numbers(show="biggest and smallest") gives the smallest and biggest number of their kind '
+     "(NumPy np.iinfo for whole numbers, np.finfo for decimal numbers)", "finfo iinfo"),
+    ('numbers.find_kind_of_numbers(show="biggest and smallest") gives step_at_one, the step from 1 to the next '
+     "decimal number (NumPy np.finfo eps), and digits_it_keeps (finfo precision)", "machine_epsilon"),
+    # NumPy gaps B1 (2026-12-06): pointers to words that do the job
+    ("numbers.find_positions_where(is_not_equal_to=0) gives inside, the positions of the numbers that are not 0; then "
+     "numbers.keep_numbers_by_position(inside[0], to=inside[-1]) removes the zeros at both ends (NumPy np.trim_zeros)",
+     "trim_zeros"),
+    ("sdata.table(record_array): each field of a NumPy record array becomes a column", "recarray record"),
+    ("numbers.turn_into_yes_or_no(is_above=20) gives yes or no values (NumPy bool); Python's True and False are "
+     "yes and no", "bool bool_ True_ False_"),
+    ('block.change_shape_to(4, 2, fill="repeat") gives a new shape of any size, repeating the numbers (NumPy '
+     "np.resize); fill=0 fills with 0 instead (ndarray.resize)", "resize"),
+    ("block.find_shape() says the shape in words; numbers.shape, grid.shape or block.shape gives NumPy's shape (a "
+     "tuple)",
+     "shape"),
     # numpy.polynomial (np.polynomial.Legendre ...): the same polynomials as sdata.polynomial
     ('sdata.polynomial("legendre", degree=3)', "Legendre legval legfromroots"),
     ('sdata.polynomial("chebyshev", degree=3)', "Chebyshev chebval chebfromroots"),
@@ -1530,7 +1644,10 @@ _GRID = "sdata.number_grid([[4, 2, 1], [2, 3, 0.5], [1, 0.5, 2]])"
 _LINALG = [
     (f"grid.solve_for([1, 2, 3]), on a grid made with {_GRID}",
      "solve solve_triangular solve_banded solveh_banded solve_toeplitz solve_circulant lu_solve cho_solve "
-     "tensorsolve mldivide"),
+     "mldivide"),
+    # NumPy gaps step 0: solve_for is 2-D; an n-D block is left to NumPy
+    (_NUMPY_HAND_OVER + ": np.linalg.tensorsolve(block.as_numpy(), b) solves with a block of more than two "
+     "directions (a grid: grid.solve_for([1, 2, 3]))", "tensorsolve"),
     ("grid.solve_for([6, 5, 7, 10]), on a grid that is not square (least squares)", "lstsq"),
     ('grid.break_down(test_method="svd")', "svd svdvals diagsvd"),
     ('grid.break_down(test_method="qr")', "qr"),
@@ -1543,7 +1660,10 @@ _LINALG = [
     (f'grid.break_down(test_method="qz", together_with={_GRID})', "qz ordqz"),
     ("grid.find_determinant()", "det"),
     ("grid.take_inverse()", "inv"),
-    ("grid.find_eigenvalues()", "eig eigh eigvals eigvalsh"),
+    ("grid.find_eigenvalues()", "eigvals eigvalsh"),
+    # NumPy gaps step 0: eig and eigh give the eigenvectors too
+    ('grid.find_eigenvalues() for the eigenvalues; grid.break_down(test_method="diagonal form") for the '
+     "eigenvectors (P, as columns) and the eigenvalues (D)", "eig eigh"),
     ("grid.find_null_space()", "null_space"),
     ("grid.take_matrix_exp()", "expm"),
     # families for 100 %, batches 11-12 (approved by Manish 2026-11-28, plan section 2.4)
@@ -1555,7 +1675,9 @@ _LINALG = [
     ("grid.take_inverse(closest_possible=True)", "pinv pinvh"),
     ("grid.find_determinant(as_log=True)", "slogdet"),
     ("grid.multiply_as_matrix_by([second_grid, third_grid])", "multi_dot"),
-    ("grid.multiply_as_matrix_by(other_grid)", "matmul tensordot"),
+    ("grid.multiply_as_matrix_by(other_grid)", "matmul"),
+    ('block.find_dot_product_with(other_block, over=["row", "column"]) totals over the named directions (NumPy '
+     "linalg.tensordot; without over=, every direction both blocks have)", "tensordot"),
     ("numbers.find_dot_product_with(other_numbers)", "vecdot"),
     ("numbers.find_cross_product_with(other_numbers)", "cross"),
     ('grid.get_part("diagonal")', "diagonal"),
@@ -1694,9 +1816,10 @@ _FFT = [
      "fft2 rfft2 fftn rfftn"),
     ("sdata.find_inverse_fourier_transform(table), on the table grid.take_fourier_transform gives",
      "ifft2 irfft2 ifftn irfftn"),
-    ("numbers.take_fourier_transform(): NumPy ihfft of real numbers is the conjugate of rfft divided by their count, "
-     "and hfft the real spectrum of a signal given by its half spectrum (sdata.find_inverse_fourier_transform turns "
-     "a half spectrum back)", "hfft ihfft hfft2 hfftn ihfft2 ihfftn"),
+    # NumPy gaps step 0: the Hermitian transforms are left to NumPy with the exact call
+    (_NUMPY_HAND_OVER + ": np.fft.hfft(half_spectrum) gives the real signal of a signal given by its half spectrum, "
+     "np.fft.ihfft(numbers.as_numpy()) the half spectrum (numbers.take_fourier_transform() and "
+     "sdata.find_inverse_fourier_transform cover the usual uses)", "hfft ihfft hfft2 hfftn ihfft2 ihfftn"),
     ('numbers.take_cosine_transform(inverse=True) (kind="sine" for idst)', "idct idst"),
     ("grid.take_cosine_transform() (kind=\"sine\" for dstn, inverse=True for idctn and idstn)",
      "dctn dstn idctn idstn"),
@@ -1738,7 +1861,7 @@ _STATS = [
     ('table.compare_survival(time="days", event="died", for_each_group_in="treatment")', "logrank"),
     ('table.add_adjusted_p_value_column("p_adjusted", test_method="benjamini-hochberg")', "false_discovery_control"),
     ('table.add_rank_column("rank", from_column="marks")', "rankdata"),
-    ('table.compare_shape_to("marks", "normal"), on one subject (one row per child)', "kstest ks_1samp jarque_bera"),
+    ('table.compare_shape_to("marks", "normal"), on one subject (one row per child)', "kstest ks_1samp"),
     ('chart.draw_cumulative_share(x="marks")', "ecdf"),
     # families for 100 %, batches 3-4 (approved by Manish 2026-11-28): the scipy.stats tests and summaries of plan
     # section 2.2, each to the word and the option value that runs it
@@ -1913,7 +2036,7 @@ _SPECIAL = [
     ("sdata.count_ways_to_choose(3, out_of=10)", "comb binom"),
     ("sdata.count_ways_to_order(3, out_of=10)", "perm"),
     ("sdata.count_ways_to_order(5, out_of=5) for 5! (every order of 5 things)", "factorial"),
-    ("numbers.take_log_odds()", "logit"),
+    ("numbers.turn_into_log_odds()", "logit"),
     ("numbers.turn_into_chances()", "expit"),
     ('sdata.formula("gamma(x)"), then formula.find_value_at(x=4.5): a formula can use gamma, lgamma, digamma, beta, '
      "erf, erfc and besselJ", "gamma gammaln loggamma digamma psi beta erf erfc"),
@@ -1990,8 +2113,8 @@ _SIGNAL_HAND_OVER = ("numbers.as_numpy() hands the numbers to NumPy (a grid too:
                      "signal call works")
 _SCIPY = [
     ("numbers.find_envelope()", "envelope"),
-    ('sdata.system("1 / (s**2 + 2*s + 5)"), then system.step_response() (impulse_response, response_to and '
-     "frequency_response for the others)", "step impulse lsim bode freqresp dstep dimpulse dlsim dbode"),
+    ('sdata.system("1 / (s**2 + 2*s + 5)"), then system.find_step_response() (find_impulse_response, find_response_to and '
+     "find_frequency_response for the others)", "step impulse lsim bode freqresp dstep dimpulse dlsim dbode"),
     ("grid.solve_for([4, 1, 2, 5], between=[0, None]) for answers of 0 or above, on a grid of 4 rows",
      "nnls lsqnonneg"),
     ("grid.solve_for([4, 1, 2, 5], between=[0, 1]) for answers between limits, on a grid of 4 rows", "lsq_linear"),
@@ -2014,37 +2137,37 @@ _SCIPY = [
     ('sdata.frequency_filter(keep_below=10, time_step=0.005, test_method="fir", find_steepness_for={"loss_at": 20}): '
      "the number of weights and the Kaiser window (SciPy kaiserord, which uses kaiser_beta)", "kaiserord kaiser_beta"),
     ('sdata.frequency_filter(keep_below=10, time_step=0.005, test_method="fir", how_many_weights=31), then '
-     "system.frequency_response() shows how much the filter removes at each frequency", "kaiser_atten"),
+     "system.find_frequency_response() shows how much the filter removes at each frequency", "kaiser_atten"),
     ("sdata.frequency_filter(keep_between=[1, 5], continuous_time=True): the analog (continuous) filter, which SciPy "
      "makes from its prototype (buttap, cheb1ap, cheb2ap, ellipap, besselap) moved to the cutoff (lp2lp, lp2hp, "
      "lp2bp, lp2bs)",
      "buttap cheb1ap cheb2ap ellipap besselap lp2lp lp2hp lp2bp lp2bs lp2lp_zpk lp2hp_zpk lp2bp_zpk lp2bs_zpk"),
-    ('sdata.system("1 / (s + 1)"), then system.in_steps(time_step=0.1, test_method="bilinear") (SciPy cont2discrete '
+    ('sdata.system("1 / (s + 1)"), then system.turn_into_steps(time_step=0.1, test_method="bilinear") (SciPy cont2discrete '
      "with the bilinear transform)", "bilinear bilinear_zpk"),
-    ('sdata.system("1 / (s + 1)"), then system.in_steps(time_step=0.1) (SciPy cont2discrete; zero order hold unless '
+    ('sdata.system("1 / (s + 1)"), then system.turn_into_steps(time_step=0.1) (SciPy cont2discrete; zero order hold unless '
      "test_method= says otherwise)", "cont2discrete"),
-    ('sdata.system("1 / (s**2 + 2*s + 5)"), then system.table(form="state space") (SciPy tf2ss)', "tf2ss"),
+    ('sdata.system("1 / (s**2 + 2*s + 5)"), then system.turn_into_table(form="state space") (SciPy tf2ss)', "tf2ss"),
     ("sdata.system(a=[[0, 1], [-5, -2]], b=[[0], [1]], c=[[1, 0]]) (SciPy ss2tf; d= is 0 when left out, and the "
      "matrices are checked to fit)", "ss2tf abcd_normalize"),
-    ('sdata.system(a=[[0, 1], [-5, -2]], b=[[0], [1]], c=[[1, 0]]), then system.table(form="poles and zeros")',
+    ('sdata.system(a=[[0, 1], [-5, -2]], b=[[0], [1]], c=[[1, 0]]), then system.turn_into_table(form="poles and zeros")',
      "ss2zpk"),
-    ('sdata.system("1 / (s**2 + 2*s + 5)"), then system.table(form="poles and zeros") (SciPy tf2zpk)', "tf2zpk"),
+    ('sdata.system("1 / (s**2 + 2*s + 5)"), then system.turn_into_table(form="poles and zeros") (SciPy tf2zpk)', "tf2zpk"),
     ("sdata.system(poles=[-1, -2], zeros=[0], gain=2) (SciPy zpk2tf)", "zpk2tf"),
-    ('sdata.system(poles=[-1, -2], zeros=[0], gain=2), then system.table(form="state space")', "zpk2ss"),
-    ('sdata.frequency_filter(keep_below=10, time_step=0.005), then system.table(form="sections") (for any system: '
+    ('sdata.system(poles=[-1, -2], zeros=[0], gain=2), then system.turn_into_table(form="state space")', "zpk2ss"),
+    ('sdata.frequency_filter(keep_below=10, time_step=0.005), then system.turn_into_table(form="sections") (for any system: '
      "SciPy tf2sos)", "tf2sos zpk2sos"),
     ("sdata.system(sections=[[1, 2, 1, 1, -0.5, 0.1]], time_step=0.01) (SciPy sos2tf), then "
-     'system.table(form="poles and zeros") for the poles and zeros', "sos2tf sos2zpk"),
+     'system.turn_into_table(form="poles and zeros") for the poles and zeros', "sos2tf sos2zpk"),
     ("sdata.system(numerator=[2, 4], denominator=[2, 4, 10]): the formula is written with the first number of the "
      "bottom 1 (SciPy normalize)", "normalize"),
-    ('sdata.system("(s + 1) / (s**2 + 3*s + 2)"), then system.table(form="partial fractions") (SciPy residue; '
+    ('sdata.system("(s + 1) / (s**2 + 3*s + 2)"), then system.turn_into_table(form="partial fractions") (SciPy residue; '
      "residuez for a system in steps)", "residue residuez"),
     ("sdata.system(residues=[0, 1], poles=[-1, -2]) (SciPy invres; invresz with time_step=)", "invres invresz"),
     ('sdata.system("1 / (s**2 + 2*s + 5)"), then system.move_poles_to([-2, -3]) (SciPy place_poles)', "place_poles"),
-    ('sdata.system("1 / (s**2 + 2*s + 5)"), then system.frequency_response() (SciPy freqresp; freqz or sosfreqz in '
+    ('sdata.system("1 / (s**2 + 2*s + 5)"), then system.find_frequency_response() (SciPy freqresp; freqz or sosfreqz in '
      "steps; findfreqs picks the frequencies when between= is left out)",
      "freqs freqs_zpk freqz_zpk freqz_sos dfreqresp findfreqs"),
-    ("sdata.frequency_filter(keep_below=10, time_step=0.005), then system.frequency_response(with_delay=True) (SciPy "
+    ("sdata.frequency_filter(keep_below=10, time_step=0.005), then system.find_frequency_response(with_delay=True) (SciPy "
      "group_delay)", "group_delay"),
     ("numbers.take_fourier_transform(time_step=0.01, over_time=True) (SciPy ShortTimeFFT.stft; "
      "sdata.find_inverse_fourier_transform(table) gives the numbers back with ShortTimeFFT.istft)",
@@ -2300,8 +2423,8 @@ _SCIPY += [
     ('grid.smooth(test_method="smallest", window=3) (along one direction with over="row": minimum_filter1d)',
      "minimum_filter minimum_filter1d"),
     ('grid.smooth(test_method="percentile", percentile=90, window=3)', "percentile_filter"),
-    ('grid.smooth(test_method="rank", rank=2, window=3)', "rank_filter"),
-    ('grid.smooth(test_method="rank", rank=2, window=3, ends="zeros"): the cells outside count as 0',
+    ('grid.smooth(test_method="rank", rank=1, window=3)', "rank_filter"),
+    ('grid.smooth(test_method="rank", rank=1, window=3, ends="zeros"): the cells outside count as 0',
      "order_filter"),
     ('grid.smooth(test_method="summary", summary="range", window=3): any NumPy summary of each window',
      "generic_filter generic_filter1d vectorized_filter"),
@@ -2340,7 +2463,7 @@ _SCIPY += [
     ('grid.change_patch_shapes("outline", by=1)', "morphological_gradient"),
     ('grid.change_patch_shapes("laplace", by=1)', "morphological_laplace"),
     ('grid.change_patch_shapes("match pattern", is_above=0, pattern=[[1, 1], [1, 0]])', "binary_hit_or_miss"),
-    ('grid.change_patch_shapes("keep patches with points", is_above=0, starting_points=[[1, 1]])',
+    ('grid.change_patch_shapes("keep patches with points", is_above=0, starting_points=[[0, 0]])',
      "binary_propagation"),
     ('grid.change_patch_shapes("grow", by=2): by= grows the neighbourhood (iterate_structure)', "iterate_structure"),
     ('grid.find_each_patch_that(is_above=0.5, touching="corners"): touching= gives the neighbours '
@@ -2359,7 +2482,7 @@ _SCIPY += [
     ('grid.find_distance_to_nearest(is_above=0.5, test_method="city block") ("chessboard" too)',
      "distance_transform_cdt"),
     ('grid.find_distance_to_nearest(is_above=0.5, test_method="brute force")', "distance_transform_bf"),
-    ("grid.split_touching_patches(starting_points=[[1, 1], [2, 2]])", "watershed_ift"),
+    ("grid.split_touching_patches(starting_points=[[0, 0], [1, 1]])", "watershed_ift"),
     ("grid.move_and_stretch_by(matrix=[[1, 0.5], [0, 1]])", "affine_transform"),
     ('grid.move_and_stretch_by(formulas={"row": "row", "column": "column + 0.5*row"})', "geometric_transform"),
     ('table.find_triangles_between_points(x="east", y="north"), on a table', "Delaunay"),
@@ -2993,7 +3116,7 @@ _TABLE_FINAL = [
      "bitwise_leading_zeros bitwise_trailing_ones bitwise_trailing_zeros"),
     # building and joining columns
     ('table.add_column("year_2", "year") adds a column, the same as pandas assign and Polars with_columns; the order '
-     "of steps is the order you write them", "with_columns_seq select_seq replace_column isetitem hstack"),
+     "of steps is the order you write them", "with_columns_seq select_seq replace_column isetitem"),
     ('table.split_column("raw", written_as="json") gives one column for each field of the JSON text in a column; a '
      'record (struct) column splits the same way without written_as=, as Polars unnest', "struct unnest"),
     (_POLARS_HAND_OVER + " packing columns into one record (struct) column works; simplydata keeps one value in each "
@@ -3012,7 +3135,7 @@ _TABLE_FINAL = [
      "keys schema collect_schema get_column_index"),
     ('table.get_column("marks") gives the values of one column; table.as_list() gives every row',
      "items get_columns iter_columns iter_slices to_frame"),
-    ("table.get_row(3) gives one row (counting from 1); table.as_list() gives every row",
+    ("table.get_row(2) gives one row (counting from 0, as in Python); table.as_list() gives every row",
      "rows rows_by_key new_from_index"),
     ('table.count_rows() for the rows, or table.count_columns() for the columns', "ndim is_empty"),
     ("table.count_rows() is how many values a column has (empty ones too); table.count_empty_cells_in() counts the "
@@ -3106,8 +3229,7 @@ _SDATA_FINAL = [
     ('sdata.table("sheet.ods") reads an OpenDocument sheet by the end of the name (Polars read_ods with fastexcel; '
      'pip install "simplydata[files]")', "read_ods"),
     ('sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day") makes a run of dates or times',
-     "date_ranges datetime_ranges time_range time_ranges timedelta_range interval_range datetime duration "
-     "to_timedelta infer_freq"),
+     "date_ranges datetime_ranges time_range time_ranges timedelta_range interval_range datetime infer_freq"),
     ("sdata.number_list(0, to=1, how_many=11) makes a run of numbers", "linear_space linear_spaces int_range "
      "int_ranges"),
     ('sdata.table({"name": ["Asha", "Ben"], "marks": [61, 73]}) makes a table; Polars expressions (col, lit, '
@@ -3128,14 +3250,19 @@ _SDATA_FINAL = [
 _NUMPY_FINAL = [
     ('block.add_numbers_from(other, over="row") joins numbers in their order (the r_ and c_ shorthands of NumPy)',
      "r_ c_"),
-    ('sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day") makes dates, and '
-     'table.add_column("days", by_subtracting=["end", "start"], counted_in="days") gives time spans; the date '
-     "types of NumPy are left to NumPy: " + _NUMPY_HAND_OVER, "datetime64 timedelta64"),
+    # NumPy gaps B1 (2026-12-06): dates and time spans have words
+    ('sdata.make_run_of_dates("2026-01-01", how_many=1) makes a date (sdata.make_run_of_dates("2026-01-01", '
+     'to="2026-12-31", every="day") a run of them); dates on a block: sdata.number_block(..., '
+     'directions_named=["time", "place"], with_labels={"time": dates})', "datetime64"),
+    ('table.add_column("days", by_subtracting=["end", "start"], counted_in="days") gives time spans in days, or '
+     'table.turn_into_lengths_of_time("seconds", counted_in="seconds") turns a column into lengths of time', "timedelta64"),
     ("numbers.round_to(with_decimals=2), then numbers.show() shows the numbers as you want them written",
      "array2string array_str array_repr format_float_positional format_float_scientific"),
     ('sdata.help("find_average") explains a word, with an example you can run', "info"),
-    ('sdata.number_block("big_file.nc") reads a big file of numbers; memory-mapped arrays are left to NumPy: '
-     + _NUMPY_HAND_OVER, "memmap"),
+    # NumPy gaps B3: a .npy file kept on disk is a memory map
+    ('sdata.number_block("big.npy", keep_on_disk=True) maps the file and reads it only when a word needs the numbers '
+     '(NumPy np.load(mmap_mode="r"), a memory map); a netCDF file too: sdata.number_block("big_file.nc", values="sst", '
+     "keep_on_disk=True)", "memmap"),
     ('numbers.take_function("hyperbolic sine") takes a function of every number; a formula of your own: '
      'sdata.formula("x**2 + 1"), then formula.find_value_at(x=[0, 1, 2])', "frompyfunc"),
     ('sdata.formula("pi * r**2"): pi is written in a formula',
@@ -3145,18 +3272,31 @@ _NUMPY_FINAL = [
     ('sdata.find_area_under("exp(-x**2)", between=[0, "infinity"]): infinity is written "infinity"', "inf"),
     ("numbers.count_empty_numbers(): an empty number is written None or float(\"nan\")", "nan"),
     ('block.add_numbers_from(other, over="row") joins numbers in their order, as concatenate does', "concat"),
-    ('block.find_average(over="month") works along a named direction; a function of your own along one: '
-     + _NUMPY_HAND_OVER, "apply_along_axis apply_over_axes"),
+    # NumPy gaps B5 (2026-12-06): your own function along a direction
+    ('block.find_summary(by_running=spread, over="hour") runs a function you wrote on each line along "hour" and '
+     "keeps one number for each (NumPy np.apply_along_axis); over=[\"hour\", \"row\"] joins several directions first "
+     '(as np.apply_over_axes is used); grid.find_summary(by_running=spread, in_each="row") for a grid',
+     "apply_along_axis apply_over_axes"),
     ('numbers.take_function("hyperbolic sine") takes a function of every number; a formula of your own: '
      'sdata.formula("x**2 + 1"), then formula.find_value_at(x=[0, 1, 2])', "vectorize"),
-    ('numbers.work_on_bits("and", with_numbers=1) works on the bits; writing them as text is left to NumPy: '
-     + _NUMPY_HAND_OVER, "base_repr binary_repr"),
+    # NumPy gaps B8 (2026-12-06): whole numbers written in another base
+    ('numbers.find_number_fact("written in base", base=2) writes each whole number as text in that base (NumPy '
+     "np.base_repr; base=2 is np.binary_repr without width=, whose two's complement of a fixed width is left to "
+     "NumPy); numbers.work_on_bits works on the bits", "base_repr binary_repr"),
     ('sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day") makes dates; dates in arrays are left to '
-     "NumPy: " + _NUMPY_HAND_OVER, "datetime_as_string datetime_data"),
+     "NumPy: " + _NUMPY_HAND_OVER, "datetime_data"),
+    # NumPy gaps B1: dates written as text
+    ('block.get_labels_of("time").turn_into_text("time", written_like="31.12.2026") writes the dates along a direction '
+     'of a block as text (NumPy np.datetime_as_string)', "datetime_as_string"),
     ('numbers.turn_into_yes_or_no(is_="complex") checks every number; simplydata numbers are real numbers, so '
-     "complex arrays are left to NumPy: " + _NUMPY_HAND_OVER, "iscomplexobj isrealobj real_if_close sort_complex"),
-    ("numbers.round_to(with_decimals=0) gives whole numbers; NumPy's number types are left to NumPy: "
-     + _NUMPY_HAND_OVER, "int_"),
+     "complex arrays are left to NumPy: " + _NUMPY_HAND_OVER, "real_if_close"),
+    # NumPy gaps B1: simplydata numbers are always real numbers
+    ('numbers.turn_into_yes_or_no(is_="complex") checks each number; simplydata numbers are always real numbers, so '
+     "NumPy iscomplexobj is always False and isrealobj always True", "iscomplexobj isrealobj"),
+    ("numbers.sort() (simplydata numbers are real numbers, so the order is the same as NumPy sort_complex)",
+     "sort_complex"),
+    ("numbers.turn_into_whole_numbers() makes 64-bit whole numbers (NumPy int64, what np.int_ is); round first: "
+     "numbers.round_to().turn_into_whole_numbers()", "int_"),
 ]
 _RANDOM_FINAL = [
     ('sdata.distribution("rayleigh").make_random_numbers(how_many=100)', "rayleigh"),
@@ -3254,8 +3394,8 @@ _SCIPY_HAND_OVER = ("numbers.as_numpy() hands the numbers to NumPy (a grid too: 
 _TABLE_REVIEW = [
     ('table.get_column("marks") gives one column (a pandas Series is one column)',
      'Series'),
-    ('table.as_pandas(), then pandas: simplydata tables have no row index (rows are counted from 1: '
-     'table.get_row(3)); give the result to sdata.table to come back',
+    ('table.as_pandas(), then pandas: simplydata tables have no row index (rows are counted from 0: '
+     'table.get_row(2)); give the result to sdata.table to come back',
      'Index RangeIndex MultiIndex CategoricalIndex DatetimeIndex IntervalIndex PeriodIndex TimedeltaIndex'),
     ('table.describe_columns() shows the kind of each column, and table.turn_into_numbers("price") '
      '(or turn_into_text, turn_into_dates, turn_into_categories) changes it; simplydata chooses the '
@@ -3313,21 +3453,32 @@ _NDARRAY = [
      'T mT'),
     ('grid.get_all_numbers() gives every number of a grid in one list',
      'flatten flat'),
-    ('numbers.get_number_at(1) gives one number (counting from 1)',
+    ('numbers.get_number_at(0) or numbers[0] gives one number (counting from 0)',
      'item'),
-    ('numbers.as_numpy() gives the numbers to NumPy, where .tolist() makes a Python list',
+    # NumPy gaps B1 (2026-12-06): a Python list is list(numbers)
+    ('sdata.number_list([1.5, 2.0]) works as a Python list already: list(numbers) gives a Python list of its '
+     'numbers (list(grid) a list of rows), the same as NumPy numbers.as_numpy().tolist()',
      'tolist'),
     ('numbers.save("numbers.csv") writes the numbers to a file',
      'dump dumps tobytes'),
     ('sdata.number_grid(rows=2, columns=3, filled_with=0) makes a grid of one number',
      'fill'),
-    (_NUMPY_HAND_OVER
-     + ' choose works (a value from one of several lists, by position); a yes or no list picks from '
-     'two: numbers.replace_numbers_where(yes_no, with_value=0)',
+    # NumPy gaps B2: ndarray.resize fills with zeros (np.resize repeats)
+    ('block.change_shape_to(4, 2, fill=0) gives a new shape of any size, filled with 0 after the numbers run out, as '
+     'NumPy a.resize((4, 2)); fill="repeat" repeats them (np.resize)', 'resize'),
+    # NumPy gaps B1: choose picks, position by position, from one of several lists
+    ("sdata.number_grid([first, second, third]).swap_rows_and_columns().get_numbers_from_each_row_at(columns=picks) "
+     "picks, for each position, the number from the list that picks names (NumPy choose works the same: "
+     "picks.choose([first, second, third])); a yes or no list picks from two: numbers.replace_numbers_where(yes_no, "
+     "with_value=0)",
      'choose'),
     (_NUMPY_HAND_OVER + ': its memory, types and devices (simplydata keeps plain decimals)',
-     'base byteswap ctypes data device dtype flags getfield itemsize nbytes setfield setflags strides '
-     'to_device view'),
+     'base byteswap ctypes data device flags getfield setfield setflags strides to_device view'),
+    # NumPy gaps B6-B7: the kind and the memory have words
+    ('numbers.find_kind_of_numbers() says "whole numbers", "decimal numbers" or "yes or no" (NumPy dtype; the '
+     'name NumPy gives: numbers.as_numpy().dtype, a grid too: grid.as_numpy().dtype)', 'dtype'),
+    ("numbers.find_memory_used() gives the bytes the numbers take (NumPy nbytes) and says the bytes for each number "
+     "(itemsize)", 'nbytes itemsize'),
 ]
 _RANDOM_REVIEW = [
     ('sdata.make_random_numbers(how_many=100, between=[0, 1], with_seed=1)',
@@ -3390,7 +3541,7 @@ _NPSTRINGS = [
      'rjust ljust center'),
     ('table.add_column("name_length", "length(name)")',
      'str_len'),
-    ('table.add_column_with_part_of_text("code", from_column="sample_id", characters=[2, 4])',
+    ('table.add_column_with_part_of_text("code", from_column="sample_id", characters=[1, 4])',
      'slice'),
     ('table.add_column_with_part_of_text("where_an", from_column="name", position_of="an") (the '
      'first match)',
@@ -3523,32 +3674,32 @@ _SCIPY_REVIEW = [
      'quecto quetta ronna ronto short_ton sigma slinch slug speed_of_light speed_of_sound stone '
      'survey_foot survey_mile tebi tera ton_TNT torr troy_ounce troy_pound u unit value week yard year '
      'yobi yocto yotta zebi zepto zero_Celsius zetta'),
-    ('table.find_distances_between_rows(measure="bray-curtis") (also "euclidean", "manhattan", '
+    ('table.find_distances_between_rows(columns=["clover", "daisy", "moss"], measure="bray-curtis") (also "euclidean", "manhattan", '
      '"jaccard", "minkowski" with power=, "hellinger", "aitchison")',
      'braycurtis euclidean cityblock jaccard minkowski squareform'),
     ('table.find_distances_to_rows_of(other, using=["east", "north"]) (measure= "chebyshev", '
      '"canberra" or "cosine" too)',
      'chebyshev canberra cosine'),
     # batch 32 (S2, approved by Manish 2026-11-28): the other distances are measures of find_distances_between_rows
-    ('table.find_distances_between_rows(measure="correlation") (1 minus the correlation of two rows)',
+    ('table.find_distances_between_rows(columns=["clover", "daisy", "moss"], measure="correlation") (1 minus the correlation of two rows)',
      'correlation'),
-    ('table.find_distances_between_rows(measure="dice") (on present / absent)',
+    ('table.find_distances_between_rows(columns=["clover", "daisy", "moss"], measure="dice") (on present / absent)',
      'dice'),
-    ('table.find_distances_between_rows(measure="jensen-shannon")',
+    ('table.find_distances_between_rows(columns=["clover", "daisy", "moss"], measure="jensen-shannon")',
      'jensenshannon'),
-    ('table.find_distances_between_rows(measure="mahalanobis")',
+    ('table.find_distances_between_rows(columns=["clover", "daisy", "moss"], measure="mahalanobis")',
      'mahalanobis'),
-    ('table.find_distances_between_rows(measure="rogers-tanimoto") (on present / absent)',
+    ('table.find_distances_between_rows(columns=["clover", "daisy", "moss"], measure="rogers-tanimoto") (on present / absent)',
      'rogerstanimoto'),
-    ('table.find_distances_between_rows(measure="russell-rao") (on present / absent)',
+    ('table.find_distances_between_rows(columns=["clover", "daisy", "moss"], measure="russell-rao") (on present / absent)',
      'russellrao'),
-    ('table.find_distances_between_rows(measure="standardized euclidean")',
+    ('table.find_distances_between_rows(columns=["clover", "daisy", "moss"], measure="standardized euclidean")',
      'seuclidean'),
-    ('table.find_distances_between_rows(measure="sokal-sneath") (on present / absent)',
+    ('table.find_distances_between_rows(columns=["clover", "daisy", "moss"], measure="sokal-sneath") (on present / absent)',
      'sokalsneath'),
-    ('table.find_distances_between_rows(measure="squared euclidean")',
+    ('table.find_distances_between_rows(columns=["clover", "daisy", "moss"], measure="squared euclidean")',
      'sqeuclidean'),
-    ('table.find_distances_between_rows(measure="yule") (on present / absent)',
+    ('table.find_distances_between_rows(columns=["clover", "daisy", "moss"], measure="yule") (on present / absent)',
      'yule'),
     ('table.find_distances_to_rows_of(other, using=["east", "north"], test_method="hausdorff") (the Hausdorff '
      'distance between two sets of points, each way)',
@@ -3682,9 +3833,9 @@ _MATRIX = [
      'orthogonalize'),
     ('grid.get_part("diagonal")',
      'diagonal'),
-    ('grid.get_row(1)',
+    ('grid.get_row(0)',
      'row'),
-    ('grid.get_column(1)',
+    ('grid.get_column(0)',
      'col'),
     ('grid.find_shape() gives the rows and columns',
      'shape'),
@@ -3705,31 +3856,31 @@ _MATRIX = [
      'echelon_form rref'),
     ('grid.find_staircase_form(reduced=True, together_with=[5, 10]) carries a right side through the same row steps',
      'rref_rhs'),
-    ('grid.do_row_step("swap", rows=[1, 2]) (and "multiply" with row= and by=, "add" with row=, times= and of_row=, '
+    ('grid.do_row_step("swap", rows=[0, 1]) (and "multiply" with row= and by=, "add" with row=, times= and of_row=, '
      '"reorder" with order=)',
      'elementary_row_op row_swap'),
-    ('grid.do_row_step("add", row=2, times=-2, of_row=1) does the elementary row steps; a row made by a function of '
+    ('grid.do_row_step("add", row=1, times=-2, of_row=0) does the elementary row steps; a row made by a function of '
      'your own (of its cells, or of two rows) is left to SymPy: as_sympy() of an exact grid gives the Matrix',
      'row_op zip_row_op'),
-    ('grid.do_row_step("multiply", row=2, by=3)',
+    ('grid.do_row_step("multiply", row=1, by=3)',
      'row_mult'),
-    ('grid.do_row_step("add", row=2, times=-2, of_row=1)',
+    ('grid.do_row_step("add", row=1, times=-2, of_row=0)',
      'row_add'),
-    ('grid.do_row_step("reorder", order=[2, 1]) puts the rows in a new order',
+    ('grid.do_row_step("reorder", order=[1, 0]) puts the rows in a new order',
      'permute permuteBkwd permuteFwd permute_rows'),
-    ('grid.do_column_step("swap", columns=[1, 2]) (and "multiply", "add" with of_column=, "reorder")',
+    ('grid.do_column_step("swap", columns=[0, 1]) (and "multiply", "add" with of_column=, "reorder")',
      'col_op col_swap elementary_col_op'),
-    ('grid.do_column_step("reorder", order=[2, 1]) puts the columns in a new order',
+    ('grid.do_column_step("reorder", order=[1, 0]) puts the columns in a new order',
      'permute_cols'),
     ('grid.find_fact("adjugate")',
      'adjugate'),
     ('grid.find_fact("cofactors")',
      'cofactor_matrix cofactorMatrix'),
-    ('grid.find_fact("cofactor", row=1, column=2)',
+    ('grid.find_fact("cofactor", row=0, column=1)',
      'cofactor'),
-    ('grid.find_fact("minor", row=1, column=2)',
+    ('grid.find_fact("minor", row=0, column=1)',
      'minor minorEntry'),
-    ('grid.find_fact("minor grid", row=1, column=2)',
+    ('grid.find_fact("minor grid", row=0, column=1)',
      'minor_submatrix minorMatrix'),
     ('grid.find_fact("characteristic polynomial") (SymPy works it out by the Berkowitz method)',
      'charpoly berkowitz berkowitz_charpoly berkowitz_minors'),
@@ -3783,15 +3934,15 @@ _MATRIX = [
      'bidiagonal_decomposition bidiagonalize'),
     ('grid.take_inverse(modulo=26) on a grid of whole numbers',
      'inv_mod'),
-    ('grid.add_rows([[3, 4]], before_row=2)',
+    ('grid.add_rows([[3, 4]], before_row=1)',
      'row_insert'),
-    ('grid.add_columns([[9, 9]], before_column=2)',
+    ('grid.add_columns([[9, 9]], before_column=1)',
      'col_insert'),
-    ('grid.remove_rows_by_position(1) (also on an exact grid)',
+    ('grid.remove_rows_by_position(0) (also on an exact grid)',
      'row_del'),
-    ('grid.remove_columns_by_position(1) (also on an exact grid)',
+    ('grid.remove_columns_by_position(0) (also on an exact grid)',
      'col_del'),
-    ('grid.keep_rows_by_position(1, to=2), then keep_columns_by_position (also on an exact grid)',
+    ('grid.keep_rows_by_position(0, to=1), then keep_columns_by_position (also on an exact grid)',
      'extract'),
     ('grid.replace_part("diagonal", with_value=0) replaces the diagonal or a triangle (also on an exact grid); a '
      'block copied into any other place is left to SymPy: as_sympy() of an exact grid gives the Matrix',
@@ -4135,6 +4286,969 @@ _RESAMPLE = [
      'a ax binner get_group groups indices ndim ngroups pipe'),
 ]
 
+# pointer sweep (2026-11-30): the R function names, statsmodels classes and other tools' names that the replication
+# of their user guides typed first and found no pointer for (or a wrong one). R names with a dot (t.test,
+# kappam.fleiss) are looked up whole: sdata.help("t.test") never reads the part after the dot.
+_SWEEP_TABLE = [
+    # R tests and effect sizes
+    ('table.compare_averages_of("marks", for_each_group_in="breakfast") for two groups, '
+     'table.compare_average_to("marks", 60) for one group, or table.compare_before_and_after("Maths", "Science") for '
+     "pairs", "t.test"),
+    ('table.compare_averages_of("marks", for_each_group_in="breakfast"), which prints Hedges\' g (the difference in '
+     "standard deviations) next to the test", "cohens_d cohen.d hedges_g hedges glass_delta"),
+    ('table.explain("marks", using=["class", "breakfast"], table_of_tests="type 2"), which prints partial '
+     'eta-squared; table.compare_averages_of("marks", for_each_group_in="class") prints omega-squared',
+     "eta_squared etaSquared omega_squared epsilon_squared"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class", based_on="ranks", test_method="dunn")',
+     "DunnTest dunnTest dunn_test dunn.test kwAllPairsDunnTest"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class", test_method="games-howell")',
+     "games_howell_test GamesHowellTest gamesHowellTest"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class", test_method="scheffe")',
+     "ScheffeTest scheffe_test scheffe.test"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class", test_method="tukey")',
+     "TukeyHSD tukey_hsd HSD.test pairwise_tukeyhsd"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class")', "pairwise.t.test"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class", based_on="ranks")', "pairwise.wilcox.test"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class", show="letters")',
+     "multcompLetters cld multcompView"),
+    ('table.compare_shape_to("marks", "normal", test_method="lilliefors")', "lillie.test lilliefors"),
+    ('table.compare_shape_to("marks", "normal", test_method="jarque-bera")', "jarque.bera.test"),
+    ('table.compare_shape_to("marks", "normal")', "shapiro.test"),
+    ('table.show_rows_with_outliers("marks", test_method="grubbs")', "grubbs.test"),
+    ('table.compare_before_and_after("Maths", "Science")', "exact2x2 mcnemar.test SIGN.test"),
+    ('table.compare_averages_of("marks", for_each_group_in="class", based_on="ranks")', "kruskal.test wilcox.test"),
+    ('table.compare_averages_of("marks", for_each_group_in="breakfast", same_within=[-5, 5])',
+     "t_TOST tsum_TOST TOSTtwo tost"),
+    ('table.compare_matched_columns("week_0", "week_4", "week_8")', "friedman.test"),
+    ('table.compare_counts_of("passed", for_each_group_in="breakfast")', "chisq.test fisher.test"),
+    ('table.find_correlation_between("hours", "marks")', "cor.test"),
+    ('table.compare_spreads_of("marks", for_each_group_in="class")', "leveneTest var.test bartlett.test fligner.test"),
+    ('table.find_correlation_between("device_a", "device_b"), or table.find_agreement_between("device_a", "device_b", '
+     'test_method="lin") for agreement', "CCC lin.test"),
+    # mixed models, other models, imputation (R lme4, nlme, afex, nnet, MASS, mice)
+    ('table.explain("marks", using=["hours"], grouped_by="school")', "lme mixedlm MixedLM lmer4"),
+    ('table.compare_averages_of("density", for_each_group_in="hour", matched_by="flask")',
+     "aov_car aov_ez aov_4 AnovaRM ezANOVA anova_test"),
+    ('table.explain("class", using=["hours"], outcome="groups")', "multinom MNLogit mlogit"),
+    ('table.explain("class", using=["hours"], outcome="ordered groups", in_order=["A", "B", "C"])',
+     "polr clm OrderedModel ologit"),
+    ('table.explain("marks", using=["hours", "sleep"], empty_cells="multiple imputation")',
+     "mice pool MICE MICEData"),
+    ('table.find_agreement_between("nurse_rating", "doctor_rating") for raters, or table.explain("marks", using=["hours"], '
+     'grouped_by="school"), which prints the intraclass correlation (ICC) of a mixed model', "ICC icc icc_mixed"),
+    ('table.fit_line(x="device_a", y="device_b", test_method="deming"), or test_method="passing-bablok"',
+     "deming mcreg passing_bablok PaBa"),
+    # statsmodels classes and formula names
+    ('table.explain("marks", using=["hours", "breakfast"])', "OLS GLM dmatrices add_constant"),
+    ('table.explain("passed", using=["hours"], outcome="yes or no")', "Logit Probit"),
+    ('table.explain("days_absent", using=["hours"], outcome="counts")', "Poisson"),
+    ('table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population")',
+     "GEE fit_gee explain_with_gee"),
+    ('table.explain("price", using=["shop"], weights="count")', "WLS"),
+    ('table.explain("marks", using=["hours"], spread_changes_with="school")', "GLS"),
+    ('table.add_predicted_column("marks", using=["hours"])', "fittedvalues"),
+    ('table.add_predicted_column("marks", using=["hours"], show="residuals"): what is left over after the '
+     "prediction (statsmodels res.resid); Pearson and deviance residuals: table.check_model_of(...)",
+     "resid resid_pearson resid_deviance resid_response"),
+    ('table.show_rows_that_pull_model("marks", using=["hours", "breakfast"])', "influence_plot"),
+    ('table.compare_to_truth("rapid_test", truth="infected")', "pred_table"),
+    ('table.find_columns_that_predict("marks", using=["hours", "sleep", "breakfast"])', "fit_regularized"),
+    ('table.find_survival_over_time(time="days", event="died")', "SurvfuncRight survfunc"),
+    ('table.explain_survival(time="days", event="died", using=["age"])', "PHReg phreg cox.zph"),
+    ('table.compare_percent_to("passed", value="yes", percent=50)', "proportion_confint binom.test "
+                                                                    "prop.test"),
+    ('table.compare_risks("died", for_each_group_in="treatment", against="usual care")',
+     "Table2x2 epi.2by2 riskratio.wald"),
+    ('table.compare_balanced_groups_of("re78", for_each_group_in="treat", allowing_for=["age", "educ"])',
+     "TreatmentEffect bal.tab love.plot"),
+    ('table.find_principal_components_of()', "PCA principal princomp"),
+    ('table.find_hidden_factors_behind(["q1", "q2", "q3", "q4", "q5", "q6"])',
+     "Factor fa.parallel KMO omega"),
+    ('table.find_hidden_factors_behind(["q1", "q2", "q3", "q4", "q5", "q6"], rotation="varimax")',
+     "Varimax GPForth"),
+    ('table.find_hidden_factors_behind(["q1", "q2", "q3", "q4", "q5", "q6"], rotation="oblimin")',
+     "GPFoblq quartimin"),
+    ('table.check_hidden_factors(measured_by={"visual": ["x1", "x2", "x3"], "speed": ["x7", "x8", "x9"]})',
+     "fitMeasures parameterEstimates"),
+    ('table.find_reliability_of(["item_1", "item_2", "item_3"])', "scoreItems"),
+    # R agreement, diagnostic tests, survival and planning names
+    ('table.find_agreement_between("nurse_rating", "doctor_rating")', "kappam.light"),
+    ('table.find_agreement_between("nurse_rating", "doctor_rating", test_method="krippendorff")', "kripp.alpha krippalpha"),
+    ('table.find_limits_of_agreement("device_a", "device_b")', "bland.altman.stats"),
+    ('table.compare_to_truth("rapid_test", truth="infected")', "epi.tests"),
+    ('table.compare_accuracy("crp", "procalcitonin", truth="infected")', "roc.test"),
+    ('table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment", allowing_for=["age"])',
+     "adjustedsurv"),
+    ('table.explain_survival(time="months", event="outcome", value="relapse", competing_with="death", using=["age"], '
+     'test_method="fine-gray")', "FGR"),
+    ('table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"], out_of=["vaccinated", '
+     '"unvaccinated"])', "rma.uni rma.mh"),
+    # R vegan, clusters, places, extremes and time series
+    ('table.add_nmds(columns=[...])', "isoMDS stressplot"),
+    ('table.add_diversity_columns(columns=["blaTEM", "sul1"])', "fisher.alpha"),
+    ('table.add_clusters(how_many=3)', "pam agnes diana clara fanny cutree"),
+    ('table.add_clusters(how_many="automatic")', "clusGap"),
+    ('table.find_distances_between_rows(columns=[...], measure="bray-curtis")', "daisy"),
+    ('table.find_autocorrelation_of("zinc", x="east", y="north")', "moran.plot moran.test lm.morantest"),
+    ('table.find_average_direction_of("current_direction", full_turn=360)', "mean.circular"),
+    ('table.compare_shape_to("current_direction", shape="even around the circle", full_turn=360)', "rayleigh.test"),
+    ('table.find_return_levels_of("sea_level", once_in=[10, 100])', "return.level gev gpd"),
+    ('table.check_steady_over_time("signal", sorted_by="time")', "adf.test kpss.test PP.test ur.df ndiffs nsdiffs"),
+    ('table.forecast("visitors", sorted_by="month", repeats_every="year")',
+     "Arima auto.arima ses holt get_forecast"),
+    ('table.compare_forecasts_for("visitors", sorted_by="month", repeats_every="year")', "tsCV"),
+    ('table.find_best_power_of("days")', "BoxCox.lambda"),
+    ('table.find_change_points_in("nitrate", sorted_by="date")', "cpt.var cpt.np pettitt.test"),
+    ('table.find_spectrum_of("signal", sorted_by="time")', "spectrum randlsp"),
+    # statsmodels result attributes on the table a model word gives back
+    ("table.show(): the table a model word gives back has one row for each term, with its estimate, interval and "
+     "p-value", "params pvalues bse conf_int tvalues"),
+    ("table.count_rows()", "nobs"),
+    # pandas and Polars names a beginner guesses
+    ('table.keep_rows_where("marks", is_above=60)', "filter_rows select_rows show_rows_where"),
+    ('table.keep_columns("name", "marks")', "select_columns"),
+    ('table.remove_columns("height")', "delete_columns drop_columns"),
+    ('table.remove_rows_where("marks", is_below=50)', "delete_rows drop_rows remove_row"),
+    ('table.sort_by("marks")', "sort_rows"),
+    ('table.rename_column("marks", "score")', "rename_col"),
+    ('table.find_average_of("marks")', "find_mean_of"),
+    ('table.find_total_of("marks")', "find_sum_of"),
+    ('table.find_biggest_of("marks")', "find_max_of"),
+    ('table.find_smallest_of("marks")', "find_min_of"),
+    ('table.find_most_common_of("class")', "find_mode_of"),
+    ('table.find_summary_of("marks", show=["variance", "standard error", "skewness", "kurtosis"])',
+     "find_variance_of"),
+    ('table.find_percent_of_rows_where("marks", is_above=60), which gives the matching rows too',
+     "count_rows_where"),
+    ('table.fill_empty_cells_in("price", with_the="value above")', "fill_missing"),
+    ('table.remove_rows_with_empty_cells_in("price")', "drop_missing"),
+    ('table.count_empty_cells_in()', "count_missing"),
+    ('table.show_duplicate_rows()', "count_duplicate_rows add_is_duplicate_column"),
+    ('table.add_rows_from(other_table)', "add_row add_rows"),
+    ('table.save("results.csv")', "export write to_file"),
+    ('sdata.table("my_file.csv")', "load"),
+    ('table.get_column_names()', "show_columns"),
+    ('table.show_first_rows(5)', "show_rows"),
+    ('table.get_row(0)', "show_row get_rows"),
+    ('table.get_column("marks")', "show_column"),
+    ('table.count_rows(), which is 0 for an empty table', "check_if_empty empty"),
+    ('table.count_different_values_in("name"), the same as table.count_rows() when every value is different',
+     "check_if_unique"),
+    ('table.show_rows_with_empty_cells_in("price")', "keep_rows_with_empty_cells_in"),
+    ('table.turn_into_numbers("marks")', "turn_into_whole_numbers"),
+    ('table.keep_biggest_rows(1, by="marks")', "find_row_with_biggest"),
+    ('table.start_chart().draw_bars(x="class", y="marks")', "plot_bar"),
+]
+
+# habits batch (2026-11-30): the pandas names a beginner guesses that the pointer sweep left without a pointer, each
+# target checked against the word's options; and R's pairs(), which means two jobs (emmeans pairs() and graphics
+# pairs())
+_HABITS_TABLE = [
+    ('table.change_column("marks", by_running=my_function): your own function, given each row (row["marks"] is its '
+     "value), one column at a time", "applymap"),
+    ('table.find_total_of("visitors", for_each_group_in="month", every="year") (or find_average_of ... the same way): '
+     "dates grouped into months, weeks or years", "resample"),
+    ('table.add_smoothed_column("smooth", from_column="visitors", test_method="exponential", half_life=3, '
+     'sorted_by="month", for_each_group_in="museum"), or table.add_rolling_column(..., weights="exponential", '
+     'show="standard deviation")', "ewm"),
+    ('table.add_column("total", "marks + hours"), one column at a time', "add_columns"),
+    ('table.count_rows(for_each_group_in="class"), or table.count_each("class")', "find_count_of"),
+    ('table.find_summary_of("marks", show=["range"])', "find_range_of"),
+    ('table.change_column("marks", value=75, in_rows_where="name == \'Asha\'"): a value in the rows that meet a '
+     "condition (pandas df.loc[...] = 75)", "set_cell set_cell_at set_value change_cell_at change_value"),
+    ('table.move_columns("marks", "hours", to="start") puts columns in the order you list them; in name order: '
+     "table.keep_columns(*sorted(table.get_column_names()))", "sort_columns"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class") compares each pair of groups (R emmeans '
+     "pairs()); sdata.draw_all_pairs(table) draws every pair of number columns (R pairs())", "pairs"),
+    # reflex sweep (2026-12-02): the names a programmer guesses by analogy with the find_ words
+    ('table.find_smallest_of("marks", for_each_group_in="class")', "find_minimum_of"),
+    ('table.find_biggest_of("marks", for_each_group_in="class")', "find_maximum_of"),
+    ('table.find_summary_of("marks", show=["first"], for_each_group_in="class") gives the first value in each group; '
+     'table.keep_first_rows(1, for_each_group_in="class") keeps the whole first row of each group', "find_first_of"),
+    ('table.find_summary_of("marks", show=["last"], for_each_group_in="class") gives the last value in each group; '
+     'table.keep_last_rows(1, for_each_group_in="class") keeps the whole last row of each group', "find_last_of"),
+    ('table.find_summary_of("marks", show=["skewness"])', "find_skewness_of"),
+    ('table.find_summary_of("marks", show=["kurtosis"])', "find_kurtosis_of"),
+    ('table.find_summary_of("marks", show=["standard error"])', "find_standard_error_of"),
+    ('table.find_summary_of("marks", show=["percentile 25", "median", "percentile 75"])', "find_quartiles_of"),
+    ('table.find_summary_of("marks", show=["interquartile range"])', "find_interquartile_range_of"),
+    ('table.find_summary_of("marks", show=["coefficient of variation"])', "find_coefficient_of_variation_of"),
+]
+
+# real-chains names (approved by Manish 2026-11-30): the parent names of the jobs the real-chains replay found, each
+# pointing to the new or existing word and option that does the job
+_REAL_CHAINS_TABLE = [
+    ('table.replace_values_in("country", is_not_one_of_most_common=10, with_value="Other") puts every value that is '
+     'not one of the 10 most common under "Other"; table.keep_rows_where("country", is_one_of_most_common=5) keeps '
+     "the rows of the 5 most common", "fct_lump fct_lump_n fct_other"),
+    ('chart.draw_count_bars(x="name").order_x(biggest_first=True): the bars in order of how often each value occurs',
+     "fct_infreq"),
+    ('table.add_column("days", by_subtracting=["end", "start"]): the whole days between two date columns '
+     '(counted_in="hours", "weeks" or "months" for other units)', "difftime timedelta relativedelta"),
+    ('table.explain("passed", using=["hours"], outcome="yes or no", show="changes in chance"): how much the chance '
+     "of yes changes for one more of each column (average marginal effects)",
+     "get_margeff margeff avg_slopes marginaleffects"),
+    ('table.explain("marks", using=["hours"], robust_errors="school"): errors that allow rows of the same school to '
+     "be alike (cluster-robust)", "vcovCL"),
+    ('table.compare_models("marks", using=["hours"], against=["hours", "sleep"]): an F test of whether the extra '
+     "columns help", "linearHypothesis"),
+    ('table.find_correlation_between("hours", "marks", "height") gives the square table of correlations, then '
+     ".start_chart().draw_heatmap(with_numbers=True) draws it", "corrplot ggcorrplot"),
+]
+_REAL_CHAINS_CHART = [
+    ('chart.draw_boxes(x="class", y="marks", drawn_as="boxes in boxes")', "boxenplot lvplot geom_lv"),
+    ('chart.draw_heatmap(x="shop", y="fruit", value="count").use_colour_scale("viridis", log_scale=True)',
+     "LogNorm scale_fill_log10 scale_colour_log10 use_log_scale_colour log_colour"),
+    ('chart.draw_qq_dots("marks", against="hours"): the values of one column against those of another',
+     "qqplot_2samples"),
+]
+
+# missing-pieces names (approved by Manish 2026-11-30, design_evidence_private/missing_pieces_names_2026-11-30.md):
+# the parent names of the 25 jobs, each pointing to the new or existing word and option that does it
+_MISSING_PIECES_SDATA = [
+    ('sdata.use_style("presentation"): one look for every chart from now on in this script (matplotlib '
+     "plt.style.use, seaborn set_theme); a dict of matplotlib settings or a .mplstyle file works too",
+     "set_theme set_style rcParams rc style use_style_everywhere use_style_for_every_chart"),
+    ('sdata.use_colours("Set2"): the colours of every chart from now on in this script (seaborn set_palette)',
+     "set_palette"),
+    ('table.turn_into_lengths_of_time("seconds", counted_in="seconds") turns a column of numbers, or of text such '
+     'as "2 hours", into lengths of time, on a table', "to_timedelta duration"),
+]
+_MISSING_PIECES_TABLE = [
+    ("table.add_columns_from(marks): the columns of another table beside these, row by row (pandas "
+     "pd.concat([names, marks], axis=1), Polars hstack)", "hstack add_columns_side_by_side put_columns_beside"),
+    ('table.turn_into_lengths_of_time("seconds", counted_in="seconds"): numbers, or text such as "2 hours", '
+     "become lengths of time", "to_timedelta duration turn_into_durations turn_into_time_spans"),
+    ('table.add_predicted_column("marks", using=["hours"], show="residuals")', "add_residual_column"),
+    ('table.get_different_values_in("class"): the different values of a column, to loop over the groups (for c in '
+     "...)", "find_unique_values_in split_into_groups"),
+]
+_MISSING_PIECES_CHART = [
+    ("chart.make_copy(), as in backup = chart.make_copy(): one chart as the start of two", "copy deepcopy clone"),
+    ("chart.set_space_around_data(0.2): a fifth of the data's range on each side; 0 lets the data touch the edges "
+     "(matplotlib ax.margins)", "margins set_xmargin set_ymargin set_margins add_space_around hide_margins"),
+]
+_MISSING_PIECES_NUMBERS = [
+    ("numbers.make_copy(), as in backup = numbers.make_copy() (grid.make_copy() and block.make_copy() the same)",
+     "copy deepcopy clone"),
+    ("numbers.keep_numbers_where(numbers % 2 == 0) keeps the even ones: numbers % 2 gives the remainders and "
+     "numbers // 2 the whole parts, rounded down, as new numbers (NumPy a % 2, a // 2)", "mod remainder"),
+]
+
+_HABITS_SDATA = [
+    ("table.show(rows=50) shows 50 rows; table.show() shows them all (up to 1000)", "options"),
+]
+
+_SWEEP_SDATA = [
+    ('sdata.find_how_many_needed(effect_size=0.5, power=0.8)',
+     "pwr.t.test power.t.test pwr.anova.test pwr.r.test pwr.chisq.test cohen.ES TTestIndPower "
+     "TTestPower FTestAnovaPower GofChisquarePower pwrss.t.2means"),
+    ("sdata.find_how_many_needed(effect_size=0.5, power=0.8, same_within=[-0.5, 0.5])", "power_t_TOST"),
+    ('sdata.compare_counts(counts=[[20, 5], [12, 30]], test_method="barnard")', "exact.test"),
+    ('sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3, with_seed=1)',
+     "agricolae design.bib"),
+]
+
+_SWEEP_CHART = [
+    ('chart.fit_dose_response()', "draw_dose_response plot_dose_response"),
+    ("chart.fit_line()", "draw_regression draw_fitted_line draw_trend_line draw_regression_line abline_plot"),
+    ('chart.draw_cumulative_share(x="marks")', "draw_ecdf"),
+    ('chart.draw_dots(x="hours", y="marks")', "draw_points"),
+    ('chart.label_x("Hours") and chart.label_y("Marks")', "set_axis_labels"),
+    ('chart.hide_frame("top", "right")', "hide_spines"),
+    ("chart.set_range_x(0, 6) and chart.set_range_y(0, 20)", "set_range"),
+    ('chart.draw_forest_plot(x="estimate", y="measure")', "forest"),
+]
+
+# statsmodels deep check (2026-12-01): the pointers that led to a word doing another job, each now to the word and
+# option that does the parent's job (checked by running it: tests/test_statsmodels_fixes.py), or to an honest
+# hand-over where simplydata has no word for it
+_SM = "statsmodels (sm = statsmodels.api, smf = statsmodels.formula.api)"
+_SM_HAND_OVER = f"table.as_pandas() hands the table to pandas (df below), where {_SM} does it:"
+_STATSMODELS_TABLE = [
+    ('table.explain("marks", using=["class", "breakfast"], table_of_tests="type 2") prints the ANOVA table of one '
+     'model, as statsmodels anova_lm(model, typ=2) (table_of_tests="type 3" as typ=3 with sum-to-zero coding, '
+     '"in order" as typ=1); two models compared, anova_lm(small, big), is table.compare_models("marks", '
+     'using=["hours"], against=["hours", "breakfast"])', "anova_lm"),
+    ('table.explain("days_absent", using=["hours"], outcome="counts that vary a lot") fits negative binomial '
+     "regression, as statsmodels sm.NegativeBinomial and smf.negativebinomial (NB2); outcome=\"counts\" is Poisson "
+     "regression. The negative binomial GLM family and link with a fixed alpha are left to statsmodels: "
+     'table.as_pandas(), then smf.glm("days_absent ~ hours", data=df, '
+     "family=sm.families.NegativeBinomial(alpha=1.0)).fit()", "NegativeBinomial negativebinomial glm.nb"),
+    ('table.explain("days_absent", using=["hours"], outcome="counts") fits Poisson regression, as statsmodels '
+     'smf.poisson and sm.Poisson; the Poisson distribution itself is sdata.distribution("poisson", average=3)',
+     "poisson"),
+    ('table.explain("passed", using=["hours"], outcome="yes or no") fits the binomial model, logistic regression, as '
+     "statsmodels sm.GLM(y, X, family=sm.families.Binomial()); the binomial distribution itself is "
+     'sdata.distribution("binomial", tries=10, chance=0.3)', "Binomial"),
+    ('table.explain("sea_level", using=["year"], neighbours_alike_in_order_of="year") fits a regression whose errors '
+     "are alike in time order, AR(1) (R nlme::gls() with corAR1, or corCAR1 when the gaps are uneven). statsmodels "
+     "sm.GLSAR(y, X, rho=1).iterative_fit() fits the same model by iterated least squares instead of REML, so its "
+     "numbers differ a little", "GLSAR glsar corAR1 corCAR1"),
+    ('table.compare_average_to("marks", 60) gives the statistic of statsmodels ztest(x1, value=60), made with the '
+     "sample's own standard deviation, and takes its p-value from the t curve (the one-sample t-test), the right "
+     "curve when the standard deviation is estimated; ztest takes it from the normal curve, so its p-value is a "
+     'little smaller. test_method="z" with standard_deviation=10 is the z-test with a known standard deviation. '
+     "For ztest's own p-value: table.as_pandas(), then "
+     'statsmodels.stats.weightstats.ztest(df["marks"], value=60)', "ztest"),
+    # statsmodels batch 6 (approved by Manish 2026-12-03, 6.1): the z-test is a value of p_value_by=
+    ('table.compare_percent_to("passed", value="yes", percent=50, p_value_by="formula") gives the z-test of one '
+     "percent (statsmodels proportions_ztest with prop_var=0.5, the variance at the percent tested, as R "
+     "prop.test(correct = FALSE)); without p_value_by= it is the exact binomial test (statsmodels binom_test), the "
+     "safer test for small counts. statsmodels' own default prop_var=False takes the variance at the data's percent "
+     "instead: table.as_pandas(), then statsmodels.stats.proportion.proportions_ztest(count=78, nobs=180, value=0.5) "
+     "(two groups: count=[53, 25], nobs=[115, 65]; the word is compare_risks)", "proportions_ztest"),
+    ('table.explain("days_absent", using=["hours"], outcome="counts", link="identity") uses the identity link '
+     "(statsmodels sm.families.links.Identity()); a grid with 1 on the diagonal is "
+     'sdata.number_grid(kind="identity", size=3) (NumPy identity, SymPy Identity)', "Identity identity"),
+    ('table.explain("days_absent", using=["hours"], outcome="counts", link="log") uses the log link, the default '
+     "for counts (statsmodels sm.families.links.Log()); the log of numbers is numbers.take_log()", "Log log"),
+    ('table.explain("days_absent", using=["hours"], outcome="counts", link="sqrt") uses the square-root link '
+     "(statsmodels sm.families.links.Sqrt())", "Sqrt"),
+    ("numbers.take_square_root() takes the square root of numbers (NumPy sqrt; in a formula, sqrt(x)); the "
+     "square-root link of a model (statsmodels sm.families.links.Sqrt()) is "
+     'table.explain("days_absent", using=["hours"], outcome="counts", link="sqrt")', "sqrt"),
+    ('table.find_agreement_between("rater_1", "rater_2", "rater_3"): three or more columns of ratings, one for each '
+     "rater, give Fleiss' kappa (statsmodels fleiss_kappa); two columns give Cohen's kappa",
+     "fleiss_kappa kappam_fleiss kappam.fleiss"),
+    (f'{_SM_HAND_OVER} sm.graphics.plot_regress_exog(smf.ols("marks ~ hours + breakfast", data=df).fit(), '
+     '"hours") draws the four pictures of one column in a fitted model; simplydata has no word for it. '
+     'table.check_model_of("marks", using=["hours", "breakfast"]) draws the checking pictures of the whole model',
+     "plot_regress_exog"),
+    ('table.find_autocorrelation_of("sea_level", sorted_by="year", rows_back=5, show="partial") gives the partial '
+     'autocorrelation, as statsmodels pacf(x, nlags=5, method="ldb") and R pacf()',
+     "pacf partial_autocorrelation"),
+    (f"{_SM_HAND_OVER} R forecast's thetaf() has its nearest statsmodels model, and simplydata's forecast does not "
+     "offer it (its ets() and stlf() are table.forecast(..., trend=\"automatic\", season=\"automatic\") and "
+     'test_method="season removed first"). thetaf(): '
+     'statsmodels.tsa.forecasting.theta.ThetaModel(df["visitors"], period=12).fit().forecast(12) (one museum, with '
+     "the month as the index); tbats() has no statsmodels version (R forecast::tbats())", "thetaf tbats"),
+    ('table.add_smoothed_column("smooth", from_column="sea_level", sorted_by="year", test_method="lowess", '
+     "smoothness=0.3) adds the LOWESS line as a column, as statsmodels lowess(y, x, frac=0.3, it=3, delta=0.01 * "
+     "the range of x) and R lowess(); chart.draw_smooth_line() draws it", "lowess"),
+]
+# statsmodels batch 1 (approved by Manish 2026-12-03): the one-job tasks now done by a word
+_STATSMODELS_BATCH_1_TABLE = [
+    ('table.compare_shape_to("marks", "normal", test_method="anderson-darling") runs statsmodels normal_ad (as R '
+     "nortest::ad.test())", "normal_ad ad.test"),
+    ('table.add_adjusted_p_value_column(test_method="two-stage") runs statsmodels fdrcorrection_twostage(method='
+     '"bky"), the two-stage false discovery rate', "fdrcorrection_twostage"),
+    ('table.add_previous_value_column("sales_back", from_column="sales", rows_back=[1, 2, 3]) adds the values 1, 2 '
+     'and 3 rows back as "sales_back_1", "sales_back_2" and "sales_back_3" (the values of statsmodels add_lag)',
+     "add_lag add_lag_column add_lag_columns add_lagged_column add_lagged_columns"),
+    ('table.find_correlation_between("marks", "hours", test_method="spearman") is the rank correlation of '
+     "statsmodels corr_rank (SciPy spearmanr)", "corr_rank"),
+    ('table.compare_shapes_of("marks", for_each_group_in="breakfast", test_method="runs") runs statsmodels '
+     "runstest_2samp, the Wald-Wolfowitz runs test of two groups", "runstest_2samp"),
+    ('table.compare_each_pair_of("passed", for_each_group_in="class", based_on="percents", value="yes", '
+     'against="red") runs statsmodels proportions_chisquare_pairscontrol (each percent against the control group, '
+     "Holm's correction)", "proportions_chisquare_pairscontrol"),
+    ('table.check_steady_over_time(["signal", "vibration"], sorted_by="time") runs statsmodels coint, the '
+     "Engle-Granger test of whether columns wander together", "coint check_cointegration_of"),
+    ('table.find_correlation_between(["hours", "sleep"], ["marks", "days_absent"]) gives the canonical correlation '
+     "of the two sets of columns (statsmodels CanCorr, as R cancor())", "CanCorr cancor find_canonical_correlation_between"),
+    ('table.explain(["marks", "hours"], using=["sleep", "class"]) explains the columns together (statsmodels '
+     "MultivariateLS, with Pillai's trace of each term)", "MultivariateLS"),
+    ('table.explain("marks", using=["hours", "sleep"], split_gap_between="breakfast") splits the gap between two '
+     "groups (statsmodels OaxacaBlinder(...).two_fold())", "OaxacaBlinder oaxaca"),
+    ('table.compare_forecasts_for("visitors", sorted_by="month", test_method=["average", "last value"]) with two '
+     "methods adds the Diebold-Mariano test of their errors (R forecast::dm.test(); statsmodels "
+     "diebold_mariano_test is the same test)", "diebold_mariano_test dm.test"),
+    ('table.compare_counts_to("breakfast", expected={"yes": 0.6, "no": 0.4}, test_method="cressie-read") is the '
+     "Cressie-Read power divergence of statsmodels powerdiscrepancy (SciPy power_divergence, lambda 2/3)",
+     "powerdiscrepancy"),
+    ('table.find_likely_values_below_limit_of("arsenic", flagged_in=flag_column) runs statsmodels impute_ros '
+     "(regression on order statistics, as R NADA::ros()); flag_column is the name of the True/False column that is "
+     "True for the values below the limit", "impute_ros ros"),
+    ('table.compare_counts_to("days_absent", expected=table.fit_distribution_to("days_absent", "poisson")) compares '
+     "the counts with a fitted distribution, the degrees of freedom reduced by the fitted parameters (as statsmodels "
+     "gof_chisquare_discrete, R fitdistrplus::gofstat())", "gof_chisquare_discrete gofstat"),
+]
+
+# statsmodels batch 2 (approved by Manish 2026-12-03): regression checks, robust errors, non-nested models
+_STATSMODELS_BATCH_2_TABLE = [
+    ('table.explain("sales", using=["customers"], robust_errors="in time order") gives Newey-West errors that allow '
+     "rows near each other in table order to be alike (statsmodels cov_type=\"HAC\", R sandwich::NeweyWest); "
+     "rows_back= sets the lag", "cov_hac NeweyWest newey_west hac"),
+    ('table.explain("sales", using=["customers"], robust_errors=["shop", "in time order"]) gives Newey-West errors '
+     'within each shop (statsmodels cov_type="hac-panel")', "cov_nw_panel"),
+    ('table.explain("forest", using=["population"], robust_errors=["country", "year"]) gives two-way cluster-robust '
+     "errors (statsmodels cov_type=\"cluster\" with two columns, R sandwich::vcovCL(cluster = ~country + year))",
+     "cov_cluster_2groups"),
+    ('table.compare_models("marks", using=["hours"], against=["sleep"], test_method="j") runs the J test of two '
+     "non-nested models both ways (statsmodels compare_j, R lmtest::jtest())", "compare_j jtest"),
+    ('table.compare_models("marks", using=["hours"], against=["sleep"], test_method="cox") runs the Cox test of two '
+     "non-nested models both ways (statsmodels compare_cox, R lmtest::coxtest())", "compare_cox coxtest"),
+    ('table.compare_models("marks", using=["hours"], against=["sleep"], test_method="combined model") tests each '
+     "model against one with the columns of both (statsmodels compare_encompassing, R lmtest::encomptest())",
+     "compare_encompassing encomptest"),
+    ('table.check_model_of("marks", using=["hours", "sleep"], show="numbers") gives the Durbin-Watson statistic, the '
+     "Goldfeld-Quandt test, White's specification test and the RESET, Harvey-Collier, Rainbow and Lagrange "
+     "multiplier tests of a straight line as rows (statsmodels.stats.diagnostic, as R lmtest)",
+     "durbin_watson dwtest het_goldfeldquandt gqtest spec_white linear_reset resettest linear_harvey_collier "
+     "harvtest linear_rainbow raintest linear_lm"),
+    ('table.check_model_of("signal", using=["vibration"], sorted_by="time", rows_back=4, show="numbers") adds the '
+     "tests of time order: Breusch-Godfrey, ARCH, the OLS-CUSUM and Hansen's tests, and a recursive CUSUM picture",
+     "acorr_breusch_godfrey bgtest acorr_lm het_arch ArchTest breaks_cusumolsresid breaks_hansen "
+     "recursive_olsresiduals"),
+]
+
+# statsmodels batch 6 (approved by Manish 2026-12-03): equivalence, power and rates
+_STATSMODELS_BATCH_6_TABLE = [
+    ('table.compare_percent_to("passed", value="yes", percent=50, same_within=10) asks whether one percent is the same '
+     "as 50 % within 10 percentage points: two one-sided exact binomial tests (statsmodels binom_tost); "
+     'p_value_by="formula" gives the z-tests (statsmodels proportions_ztost)', "binom_tost proportions_ztost check_percent_is_within"),
+    ('table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5) with 3 or more groups runs '
+     "Wellek's equivalence test of the averages, the margin in standard deviations (statsmodels "
+     'equivalence_oneway(margin_type="wellek")); the effect size is Wellek' "'s psi squared",
+     "equivalence_oneway equivalence_oneway_generic"),
+    ('table.compare_spreads_of("marks", for_each_group_in="class", same_within=0.5) runs Wellek' "'s equivalence test "
+     "of the spreads (statsmodels equivalence_scale_oneway)", "equivalence_scale_oneway"),
+]
+
+# statsmodels batch 7 (approved by Manish 2026-12-03): GEE working correlations and ordinal GEE
+_GEE = 'grouped_by="school", effects="for the whole population"'
+_AGREE = '["strongly disagree", "disagree", "neutral", "agree", "strongly agree"]'
+_STATSMODELS_BATCH_7_TABLE = [
+    (f'table.explain("marks", using=["hours"], {_GEE}, within_groups="each pair its own") gives each pair of '
+     "positions in a group its own correlation, the rows of each group in table order (statsmodels GEE with "
+     'cov_struct=Unstructured() and time= the position of each row in its group); "unstructured" works too',
+     "Unstructured"),
+    (f'table.explain("marks", using=["hours"], {_GEE}, within_groups="by gap in time", rows_back=2) gives one '
+     "correlation for each gap between rows of a group, up to 2 rows apart (statsmodels GEE with "
+     'cov_struct=Stationary(max_lag=2, grid=True)); "stationary" works too', "Stationary"),
+    ('table.explain("marks", using=["hours"], grouped_by=["school", "class"], effects="for the whole population") '
+     "is GEE with classes inside schools (statsmodels GEE with cov_struct=Nested() and dep_data= the class)",
+     "Nested"),
+    (f'table.explain("teaching", using=["workload"], outcome="ordered groups", in_order={_AGREE}, '
+     'grouped_by="programme", effects="for the whole population") is ordinal GEE (statsmodels OrdinalGEE): '
+     'within_groups="alike" (the default) one odds ratio for every pair of rows in a group (GlobalOddsRatio), '
+     '"independent" OrdinalIndependence',
+     "OrdinalGEE ordinal_gee GlobalOddsRatio OrdinalIndependence CategoricalCovStruct ordgee ordLORgee "
+     "explain_ordered"),
+    # the statsmodels checks of batches 6 and 7: the names of the other working correlations, and TOSTER's one-sample test
+    (f'table.explain("marks", using=["hours"], {_GEE}) has rows of a group alike (statsmodels Exchangeable, the '
+     'default); within_groups="in time order" statsmodels Autoregressive (run in R geepack), "independent" '
+     "Independence", "Exchangeable Autoregressive Independence"),
+    ('table.compare_average_to("marks", 60, same_within=5) asks whether the average is 60 within 5 marks either way '
+     "(two one-sided t-tests, as R TOSTER TOSTone and tsum_TOST with one sample)", "TOSTone"),
+]
+
+# statsmodels batch 5 (approved by Manish 2026-12-03): robust, multivariate and kernel methods
+_STATSMODELS_BATCH_5_TABLE = [
+    ('table.find_correlation_between("x1", "x2", "x3", show="covariance", giving_outliers_less_weight=True) gives a '
+     "robust covariance table, the minimum covariance determinant (statsmodels CovDetMCD, as R "
+     'robustbase::covMcd()); giving_outliers_less_weight="S", "MM" or "M" gives statsmodels CovDetS, CovDetMM or CovM',
+     "CovDetMCD CovDetS CovDetMM CovM covMcd CovMcd CovSest CovMMest MinCovDet find_robust_covariance_of"),
+    ('table.explain("marks", using=["hours"], giving_outliers_less_weight="MM") fits the MM-estimator, robust '
+     'regression that also resists unusual values in the using= columns (statsmodels RLMDetSMM, as R '
+     'robustbase::lmrob()); giving_outliers_less_weight="S" fits the S-estimator (statsmodels RLMDetS)',
+     "RLMDetS RLMDetSMM lmrob"),
+    ('table.find_summary_of("marks", show=["huber scale"]) gives Huber' "'s proposal 2 scale, a spread that gives "
+     "values far out less weight (statsmodels robust.scale.huber(), as R MASS::hubers())", "hubers find_huber_scale_of"),
+    ('table.fit_distribution_to(["east", "north"], "kernel density") gives the kernel density of the columns together '
+     "(statsmodels KDEMultivariate); smoothness= sets the bandwidths", "KDEMultivariate npudens fit_kernel_density_to"),
+    ('table.fit_distribution_to("marks", "kernel density", given="hours") gives the density of "marks" for each value '
+     'of "hours" (statsmodels KDEMultivariateConditional)', "KDEMultivariateConditional npcdens"),
+    ('table.add_smoothed_column("days_smoothed", from_column="days", test_method="kernel", sorted_by="age") adds the '
+     "kernel regression of days on age, a weighted average of nearby values, nearer counting more (statsmodels "
+     "KernelReg, local linear, the bandwidth by cross-validation)", "KernelReg npreg"),
+    ('table.compare_spreads_of(["x1", "x2", "x3"], against="no links") tests whether the columns have no links (a '
+     'diagonal covariance matrix, statsmodels test_cov_diagonal, as R psych::cortest.bartlett()); against="same spread '
+     'and no links" (test_cov_spherical), against=[["x1", "x2"], ["x3"]] (test_cov_blockdiagonal) or against= a grid '
+     "(test_cov)", "test_cov test_cov_diagonal test_cov_spherical test_cov_blockdiagonal cortest.bartlett mauchly.test"),
+    ('table.compare_average_to(["marks", "hours"], [60, 5]) gives the interval of each average with Hotelling' "'s "
+     "test (statsmodels confint_mvmean, as R t.test() for each column)", "confint_mvmean"),
+]
+
+# statsmodels batch 4 (approved by Manish 2026-12-03): GLM families, links and count models
+_STATSMODELS_BATCH_4_TABLE = [
+    ('table.explain("re78", using=["treat"], outcome="positive numbers or zero") fits Tweedie regression for amounts '
+     "that are often exactly 0, otherwise positive (statsmodels GLM family Tweedie(var_power=1.5), as R "
+     "statmod::tweedie); spread_power=1.3 sets the power", "Tweedie tweedie"),
+    ('table.explain("marks", using=["hours"], outcome="positive numbers with a long tail") fits inverse Gaussian '
+     'regression with a log link (statsmodels GLM family InverseGaussian, as R glm(family = inverse.gaussian(link = '
+     '"log"))); link="inverse squared" is the default link of statsmodels and R for this family', "InverseGaussian inverse.gaussian"),
+    ('table.explain("days_absent", using=["hours"], outcome="counts with any spread") fits generalised Poisson '
+     "regression, for counts that vary less or more than Poisson allows (statsmodels GeneralizedPoisson(p=1))",
+     "GeneralizedPoisson genpoisson1"),
+    ('table.explain("days_absent", using=["hours"], outcome="counts that vary a lot", spread_power=1) fits NB1 '
+     "(statsmodels NegativeBinomialP(p=1)); spread_power= is the p of NegativeBinomialP, 2 (NB2) by default",
+     "NegativeBinomialP"),
+    ('table.explain("count", using=["price"], outcome="counts above zero") fits zero-truncated Poisson regression, for '
+     "counts that cannot be 0 (statsmodels TruncatedLFPoisson, as R VGAM pospoisson)", "TruncatedLFPoisson pospoisson"),
+    ('table.explain("count", using=["price"], outcome="counts above zero that vary a lot") fits zero-truncated '
+     "negative binomial regression (statsmodels TruncatedLFNegativeBinomialP, as R VGAM posnegbinomial)",
+     "TruncatedLFNegativeBinomialP posnegbinomial"),
+    ('table.explain("thistle", using=["grazed"], outcome="counts with many zeros and any spread") fits zero-inflated '
+     "generalised Poisson regression (statsmodels ZeroInflatedGeneralizedPoisson); zero_part_using= gives the "
+     "extra-zeros part its own columns", "ZeroInflatedGeneralizedPoisson"),
+    ('table.explain("deaths", using=["age_band"], outcome="counts", matched_by="county") fits conditional Poisson '
+     "regression, each set compared only with itself (statsmodels ConditionalPoisson; the same effects as R "
+     "glm(family = poisson) with one level per set)", "ConditionalPoisson conditional_poisson"),
+    ('table.explain("re78", using=["treat"], outcome="positive numbers or zero", link=1/3) uses a power link, the '
+     "expected value to the power 1/3 (statsmodels links.Power(power=1/3), as R statmod::tweedie(link.power = 1/3))",
+     "Power"),
+]
+
+# statsmodels batch 3 (approved by Manish 2026-12-03): time-series models
+_STATSMODELS_BATCH_3_TABLE = [
+    ('table.check_steady_over_time("signal", sorted_by="time", test_method="one break") runs the Zivot-Andrews test, '
+     "an ADF test that allows one jump (statsmodels zivot_andrews, as R urca::ur.za())", "zivot_andrews ur.za"),
+    ('table.check_steady_over_time("signal", sorted_by="time", test_method="range") runs the range unit-root test '
+     "(statsmodels range_unit_root_test)", "range_unit_root_test"),
+    ('table.check_steady_over_time("signal", sorted_by="time", test_method="leybourne") runs the Leybourne-McCabe '
+     "test (statsmodels leybourne)", "leybourne"),
+    ('table.add_rolling_column("beta", from_column="signal", with_column="vibration", window=50, show="slope") gives '
+     'the slope in each window of rows (statsmodels RollingOLS); weight_of_each_row="w" weighs the rows (RollingWLS)',
+     "RollingOLS RollingWLS"),
+    ('table.add_running_column("beta", from_column="signal", with_column="vibration", show="slope") gives the slope '
+     "of the rows so far (statsmodels RecursiveLS)", "RecursiveLS"),
+    ('table.forecast("visitors", sorted_by="month", repeats_every="year", trend="automatic", season="automatic", '
+     'for_each_group_in="museum") lets R forecast::ets choose the form of exponential smoothing by AICc (the job of '
+     "statsmodels ETSModel)", "ets ETSModel"),
+    ('table.forecast("visitors", sorted_by="month", repeats_every="year", test_method="season removed first", '
+     'for_each_group_in="museum") takes the season out first, forecasts the rest and puts the season back (R '
+     "forecast::stlf(), the job of statsmodels STLForecast)", "stlf STLForecast"),
+    ('table.forecast("signal", sorted_by="time", test_method="arima", order=(1, 0, 0), using=["vibration"], '
+     "check_on_last=12) lets outside columns help an ARIMA forecast (R forecast::Arima(xreg =), the model of "
+     "statsmodels SARIMAX(exog=)); without check_on_last= the steps forecast are the last rows, whose column is "
+     "empty and whose using= columns are filled", "SARIMAX"),
+    ('table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2) forecasts the columns together, a vector '
+     "autoregression (statsmodels VAR)", "VAR"),
+    ('table.forecast(["signal", "vibration"], sorted_by="time", order=(1, 0, 1)) forecasts the columns together with '
+     "past values and past errors (statsmodels VARMAX)", "VARMAX"),
+    ('table.forecast(["temperature", "oxygen"], sorted_by="time_utc", rows_back=2, wander_together=True) fits the '
+     "error-correction model of columns that wander together (statsmodels VECM, the links counted by "
+     "select_coint_rank)", "VECM select_coint_rank coint_johansen ca.jo"),
+    ('table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2, show="what helps predict") runs the '
+     "Granger tests: does the past of one column help predict another? (statsmodels grangercausalitytests, as R "
+     "lmtest::grangertest())", "grangercausalitytests grangertest"),
+    ('table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2) explains a column from its own '
+     "past and the past of the using= columns, an autoregressive distributed lag model (statsmodels ARDL); "
+     'rows_back="automatic" chooses the rows back by AIC (statsmodels ardl_select_order)', "ARDL ardl_select_order"),
+    ('table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2, show="long run") gives the '
+     "error-correction form: the long-run relation and the bounds test (statsmodels UECM)", "UECM bounds_test"),
+    (f'{_SM_HAND_OVER} sm.tsa.SVAR(df[["signal", "vibration"]], svar_type="A", A=A).fit(maxlags=2) fits a structural '
+     "VAR, whose restrictions (the grid A of which links are fixed at 0 or estimated) are an expert's choice; "
+     'simplydata has no word for it. table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2) fits the '
+     "VAR itself", "SVAR"),
+]
+
+_STATSMODELS_STATS = [
+    ('table.compare_shape_to("marks", "normal", test_method="jarque-bera")', "jarque_bera"),
+]
+
+_STATSMODELS_SDATA = [
+    # statsmodels batch 6 (approved by Manish 2026-12-03, 6.5): NormalIndPower is test_method="cohen's h" and "z"
+    ('sdata.find_how_many_needed(for_test="compare_counts", percents=[30, 15], test_method="cohen' "'" 's h") plans a '
+     "study that compares two percents with Cohen's h, the normal (z) power of statsmodels NormalIndPower (as R "
+     "pwr.2p.test()): 119 in each group for 30 % against 15 %, the same as "
+     "sm.stats.NormalIndPower().solve_power(effect_size=sm.stats.proportion_effectsize(0.30, 0.15), alpha=0.05, "
+     'power=0.8). Without test_method= it is R power.prop.test() (121). test_method="z" gives NormalIndPower for '
+     "averages with a known spread (as R pwr.norm.test()): "
+     'sdata.find_how_many_needed(effect_size=0.5, test_method="z")',
+     "NormalIndPower pwr.2p.test ES.h zt_ind_solve_power pwr.norm.test power.prop.test"),
+    # statsmodels batch 6, 6.2 to 6.4: the power functions are values of find_how_many_needed's options
+    ('sdata.find_how_many_needed(for_test="compare_percent_to", percents=[50], same_within=10) plans the equivalence '
+     "test of one percent, two one-sided exact binomial tests (statsmodels power_binom_tost); test_method=\"z\" the "
+     "z-tests (power_ztost_prop); find_chance_of_finding(..., values_per_group=300) gives the power",
+     "power_binom_tost power_ztost_prop find_power_of"),
+    ('sdata.find_how_many_needed(for_test="compare_rates", rates=[0.3, 0.2], time=1) plans the comparison of two rates '
+     "(statsmodels power_poisson_ratio_2indep); same_within=1.25 their equivalence (power_equivalence_poisson_2indep); "
+     'outcome="counts that vary a lot", extra_spread=0.5 negative binomial counts (power_negbin_ratio_2indep, '
+     "power_equivalence_neginb_2indep); rates=[0.3], difference=0.1 the difference of the rates "
+     "(power_poisson_diff_2indep)",
+     "power_poisson_ratio_2indep power_equivalence_poisson_2indep power_negbin_ratio_2indep "
+     "power_equivalence_neginb_2indep power_poisson_diff_2indep"),
+    ('sdata.find_how_many_needed(for_test="compare_averages", groups=3, same_within=0.5) plans Wellek' "'s "
+     "equivalence test of 3 or more averages, the margin in standard deviations (statsmodels "
+     'power_equivalence_oneway(margin_type="wellek"))', "power_equivalence_oneway"),
+]
+
+_STATSMODELS_CHART = [
+    ('chart.draw_autocorrelation_bars("sea_level", sorted_by="year", rows_back=5, show="partial")', "plot_pacf"),
+]
+
+# statsmodels deep check (2026-12-01): the names it judged fine to leave to statsmodels. No word: each hands over
+# with the exact statsmodels call
+_YES = 'I(passed == "yes") ~ hours'
+_STATSMODELS_HAND_OVERS = [(f"{_SM_HAND_OVER} {call}: {what}", names) for names, call, what in [
+    ("QIF", 'sm.QIF(df["marks"], sm.add_constant(df[["hours"]]), groups=df["school"]).fit()',
+     "quadratic inference functions for grouped rows (the nearest simplydata model is GEE: explain(..., "
+     'grouped_by=, effects="for the whole population"))'),
+    ("BayesGaussMI", 'sm.BayesGaussMI(df[["marks", "hours", "sleep"]])',
+     "fills empty cells by Bayesian draws from a normal model (combine the fits with sm.MI(imp, sm.OLS, "
+     'model_args_fn=lambda d: [d], formula="marks ~ hours + sleep").fit()); simplydata\'s explain(..., empty_cells="multiple imputation") uses '
+     "chained equations instead, as R mice"),
+    ("yule_walker", 'sm.regression.yule_walker(df["sea_level"], order=1)',
+     "the AR coefficients and the noise standard deviation by Yule-Walker"),
+    ("cov_nearest", 'sm.stats.cov_nearest(df[["marks", "hours", "sleep"]].cov().values)',
+     "the nearest covariance grid that is positive semi-definite"),
+    ("cov_nearest_factor_homog", 'sm.stats.cov_nearest_factor_homog(df[["marks", "hours", "sleep"]].cov().values, '
+                                 "rank=1)", "the nearest covariance grid made of one factor and an equal spread"),
+    ("corr_nearest", 'sm.stats.corr_nearest(df[["marks", "hours", "sleep"]].corr().values)',
+     "the nearest correlation grid that is positive semi-definite"),
+    ("corr_clipped", 'sm.stats.corr_clipped(df[["marks", "hours", "sleep"]].corr().values)',
+     "a correlation grid made positive semi-definite by clipping its eigenvalues"),
+    ("corr_nearest_factor", 'sm.stats.corr_nearest_factor(df[["marks", "hours", "sleep"]].corr().values, rank=1)',
+     "the nearest correlation grid made of one factor"),
+    ("corr_thresholded", 'sm.stats.corr_thresholded(df[["marks", "hours", "sleep"]].values, minabs=0.1)',
+     "the correlations of size 0.1 or more, as a sparse grid"),
+    ("transform_corr_normal",
+     'sm.stats.transform_corr_normal(df[["marks", "hours"]].corr(method="spearman").values, method="spearman")',
+     "turns a Spearman, Kendall or quadrant correlation into the matching Pearson correlation of a normal shape"),
+    ("NullDistribution", 'sm.stats.NullDistribution(df["z"])',
+     "the null distribution of many z-scores, for local false discovery rates"),
+    ("local_fdr_correction", 'sm.stats.local_fdr_correction(df["p"].values)',
+     "local and tail false discovery rates of many p-values (add_adjusted_p_value_column adjusts p-values)"),
+    ("RegressionFDR", 'sm.stats.RegressionFDR(df["marks"], df[["hours", "sleep"]], '
+                      "statsmodels.stats.knockoff_regeffects.CorrelationEffects())",
+     "chooses columns with the knockoff filter, keeping the false discovery rate low"),
+    ("binom_test_reject_interval", "sm.stats.binom_test_reject_interval(0.5, 180)",
+     "the counts at which the binomial test of 50 % rejects, for planning (compare_percent_to tests one percent)"),
+    ("binom_tost_reject_interval", "sm.stats.binom_tost_reject_interval(0.4, 0.6, 180)",
+     "the counts at which the equivalence test of a percent between 40 % and 60 % rejects; the word "
+     'table.compare_percent_to("passed", value="yes", percent=50, same_within=10) runs that test itself (statsmodels '
+     "binom_tost, statsmodels batch 6)"),
+    ("confint_mvmean_fromstats", 'sm.stats.confint_mvmean_fromstats(df[["marks", "hours"]].mean().values, '
+                                 'df[["marks", "hours"]].cov().values, len(df))',
+     "intervals for several averages at once, from the averages and covariances alone; from the rows, the word "
+     'table.compare_average_to(["marks", "hours"], [60, 5]) gives them (statsmodels batch 5)'),
+    ("f2_to_wellek", "sm.stats.f2_to_wellek(0.05, 3)",
+     "turns Cohen's f squared into Wellek's effect size, for the equivalence test of several groups; the word "
+     'table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5) runs that test and gives '
+     "Wellek's psi squared (statsmodels batch 6)"),
+    ("wellek_to_f2", "sm.stats.wellek_to_f2(0.3, 3)",
+     "turns Wellek's effect size into Cohen's f squared; the word table.compare_spreads_of(\"marks\", "
+     'for_each_group_in="class", same_within=0.5) uses it for its margin (statsmodels batch 6)'),
+    ("simulate_power_equivalence_oneway",
+     "sm.stats.simulate_power_equivalence_oneway(np.array([60, 61, 62, 60]), np.array([60, 60, 60, 60]), 0.5)",
+     "the power of the equivalence test of several groups, by simulation (statsmodels draws exactly four groups); "
+     'by formula, for any number of groups, the word sdata.find_how_many_needed(for_test="compare_averages", '
+     "groups=3, same_within=0.5) gives it (statsmodels power_equivalence_oneway, statsmodels batch 6)"),
+    ("pesaran_timmermann", 'sm.stats.pesaran_timmermann(df["actual"], df["predicted"])',
+     "tests whether forecasts get the direction of change right"),
+    ("ArmaProcess", "sm.tsa.ArmaProcess(ar=[1, -0.5], ma=[1]).generate_sample(nsample=100)",
+     "an ARMA process, its properties and simulated values"),
+    # statsmodels batch 7 (J16, approved by Manish 2026-12-03): the Equivalence structure needs classes of pairs the
+    # user makes, so it stays with statsmodels
+    ("Equivalence", 'sm.GEE(df["marks"], sm.add_constant(df[["hours"]]), groups=df["school"], '
+                    'cov_struct=sm.cov_struct.Equivalence(labels=df["class"].values)).fit()',
+     "GEE whose rows share a correlation by classes of pairs you define (here, by the classes of the two pupils); "
+     'the word table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population") has '
+     'the ready-made structures, within_groups="alike", "in time order", "independent", "each pair its own" and "by '
+     'gap in time" (statsmodels batch 7)'),
+    # statsmodels batch 7, 7.4 (coordinator's check 2026-12-03): NominalGEE is not given; its standard errors are wrong
+    ("NominalGEE nominal_gee NominalIndependence nomLORgee",
+     'sm.NominalGEE(df["class"].astype("category").cat.codes, sm.add_constant(df[["hours"]]), '
+     'groups=df["school"]).fit()',
+     "GEE for groups without an order. simplydata does not give it: statsmodels 0.15 NominalGEE leaves the links "
+     "between the groups out of the derivative it solves (mean_deriv), so its estimates are not the multinomial ones "
+     "even with NominalIndependence, and its robust standard errors come out too small (on R geepack's koch data "
+     "less than half the right size). For groups with an order, the word is table.explain(..., outcome=\"ordered "
+     'groups", grouped_by=, effects="for the whole population") (statsmodels OrdinalGEE); without grouped_by=, '
+     'outcome="groups" (statsmodels MNLogit)'),
+    ("arma_generate_sample", "sm.tsa.arma_generate_sample(ar=[1, -0.5], ma=[1], nsample=100)",
+     "simulated values of an ARMA process"),
+    ("DynamicFactor", 'sm.tsa.DynamicFactor(df[["a", "b", "c"]], k_factors=1, factor_order=1).fit()',
+     "one hidden factor behind several series in time order (find_hidden_factors_behind is for rows that are "
+     "not in time order)"),
+    ("DynamicFactorMQ", 'sm.tsa.DynamicFactorMQ(df[["a", "b", "c"]], factors=1).fit()',
+     "hidden factors behind monthly and quarterly series"),
+    ("LocalProjections", 'sm.tsa.LocalProjections(df[["a", "b"]], lags=1, horizons=12).fit()',
+     "impulse responses by local projections"),
+    ("MarkovRegression", 'sm.tsa.MarkovRegression(df["visitors"], k_regimes=2).fit()',
+     "regime switching: the average jumps between two hidden states"),
+    ("MarkovAutoregression", 'sm.tsa.MarkovAutoregression(df["visitors"], k_regimes=2, order=1).fit()',
+     "regime switching with an AR(1) part"),
+    ("UnobservedComponents",
+     'sm.tsa.UnobservedComponents(df["visitors"], level="local linear trend", seasonal=12).fit()',
+     "a structural time-series model (add_trend_and_season splits trend and season with STL)"),
+    ("bds", 'sm.tsa.bds(df["visitors"], max_dim=2)', "the BDS test of independence, for nonlinear structure"),
+    ("breakvar_heteroskedasticity_test", 'sm.tsa.breakvar_heteroskedasticity_test(df["residual"])',
+     "tests whether the spread differs between the first and the last third of the residuals"),
+    ("hamilton_filter", 'sm.tsa.filters.hamilton_filter(df["visitors"], h=8, p=4)', "Hamilton's trend and cycle"),
+    ("pacf_burg", 'sm.tsa.pacf_burg(df["sea_level"], nlags=5)',
+     'the partial autocorrelation by Burg\'s method (find_autocorrelation_of(..., show="partial") gives R\'s)'),
+    ("pacf_ols", 'sm.tsa.pacf_ols(df["sea_level"], nlags=5)',
+     'the partial autocorrelation by least squares (find_autocorrelation_of(..., show="partial") gives R\'s)'),
+    ("pccf", 'sm.tsa.pccf(df["signal"], df["vibration"], nlags=5)',
+     "the partial cross-correlation (find_correlation_between(..., rows_back=) gives the cross-correlation)"),
+    ("x13_arima_analysis", 'sm.tsa.x13_arima_analysis(df["visitors"])',
+     "seasonal adjustment by X-13ARIMA-SEATS, which needs the X-13 program of the US Census Bureau"),
+    ("x13_arima_select_order", 'sm.tsa.x13_arima_select_order(df["visitors"])',
+     "the ARIMA order X-13ARIMA-SEATS chooses, which needs the X-13 program of the US Census Bureau"),
+    ("HuberScale", 'sm.robust.scale.HuberScale()(df_resid, nobs, df["residual"])',
+     "Huber's scale of the residuals of a robust fit (explain(..., giving_outliers_less_weight=True) fits robust "
+     'regression); for a column of numbers the word find_summary_of(..., show=["huber scale"]) gives Huber' "'s "
+     "scale (statsmodels batch 5)"),
+    ("hubers_scale", 'sm.robust.scale.hubers_scale(df_resid, nobs, df["residual"])',
+     "Huber's scale of the residuals of a robust fit; for a column of numbers the word find_summary_of(..., "
+     'show=["huber scale"]) gives it (statsmodels batch 5)'),
+    ("MScale", 'sm.robust.scale.MScale(sm.robust.norms.TukeyBiweight(c=1.547).rho, 0.199)(df["residual"])',
+     "an M-estimate of scale"),
+    # statsmodels close-out (2026-12-05): the names left out on purpose that had no pointer (proposal 2026-12-02,
+    # "partly covered and not proposed"); each hands over with the exact statsmodels call
+    ("MI", 'sm.MI(sm.BayesGaussMI(df[["marks", "hours", "sleep"]]), sm.OLS, model_args_fn=lambda d: [d], '
+           'formula="marks ~ hours + sleep").fit()',
+     "fits a model on many filled-in copies of the table and combines the fits by Rubin's rules, here with "
+     "Bayesian draws from a normal model; the word table.explain(\"marks\", using=[\"hours\", \"sleep\"], "
+     'empty_cells="multiple imputation") does multiple imputation by chained equations instead, as R mice'),
+    ("block_jackknife", 'sm.tsa.block_jackknife(df["sea_level"].values, np.mean, n_blocks=10)',
+     "the jackknife estimate and standard error, leaving out one block of rows in time order at a time; for an "
+     'interval of a summary the word is table.find_interval_of("sea_level", "average") (the bootstrap, which '
+     "draws single rows)"),
+    ("confint_quantile_poisson", 'sm.stats.confint_quantile_poisson(df["infections"].sum(), '
+                                 'df["patient_days"].sum(), 0.95, method="exact-c")',
+     "an interval for a percentile of Poisson counts; the word table.find_rate_of(\"infections\", "
+     'time="patient_days") gives the rate with its exact interval'),
+    ("tolerance_int_poisson", 'sm.stats.tolerance_int_poisson(df["infections"].sum(), df["patient_days"].sum(), '
+                              'prob=0.95, method="exact-c")',
+     "the range that holds 95 % of new Poisson counts; the word table.find_rate_of(\"infections\", "
+     'time="patient_days") gives the rate with its exact interval'),
+    ("nonequivalence_poisson_2indep", "sm.stats.nonequivalence_poisson_2indep(30, 1000, 20, 1000, 0.8, 1.25)",
+     "tests whether two rates differ by more than a ratio of 0.8 to 1.25 (the reverse of the equivalence test); "
+     'the word table.compare_rates("infections", time="patient_days", for_each_group_in="ward", against="ward A", '
+     "same_within=1.25) runs the equivalence test itself"),
+    ("KernelCensoredReg", 'sm.nonparametric.KernelCensoredReg(df["days"], df[["age"]].assign(died=df["died"] == '
+                          '"yes").astype(float), var_type="cu", reg_type="ll", censor_val=0).fit()',
+     "kernel regression of a censored outcome; statsmodels 0.15 needs two or more x columns here (with one it stops), "
+     'so the call gives it "age" and "died" (for one x column without censoring, the word '
+     'table.add_smoothed_column("days_smoothed", from_column="days", test_method="kernel", sorted_by="age") runs '
+     "statsmodels KernelReg)"),
+]]
+
+# statsmodels finishing (2026-12-03): the names the re-audit found handing over although a word now does the job. The
+# word comes first; the statsmodels call stays after it, so a statsmodels user still finds the exact call
+_WORD_FIRST = 'table.as_pandas() hands the table to pandas (df below) for the same job in statsmodels:'
+_STATSMODELS_WORD_FIRST = [(f"{word} {what}. Or {_WORD_FIRST} {call}", names) for names, word, what, call in [
+    ("ConditionalMNLogit conditional_mnlogit",
+     'table.explain(..., outcome="groups", matched_by="person")',
+     "fits a matched logit with more than two outcomes, each set of rows compared only with itself (statsmodels "
+     'ConditionalMNLogit; two outcomes: outcome="yes or no")',
+     'sm.ConditionalMNLogit(df["choice"], df[["price"]], groups=df["person"]).fit(), or '
+     'smf.conditional_mnlogit("choice ~ 0 + price", groups="person", data=df).fit()'),
+    ("Cauchy",
+     'table.explain("passed", using=["hours"], outcome="yes or no", link="cauchit")',
+     "uses the Cauchy link (statsmodels links.Cauchy())",
+     f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.Cauchy())).fit()"),
+    ("cauchy",
+     'table.explain("passed", using=["hours"], outcome="yes or no", link="cauchit")',
+     "uses the Cauchy link (statsmodels links.Cauchy()); the Cauchy distribution itself is "
+     'sdata.distribution("cauchy", location=0, scale=1)',
+     f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.Cauchy())).fit()"),
+    ("LogLog loglog",
+     'table.explain("passed", using=["hours"], outcome="yes or no", link="log-log")',
+     "uses the log-log link (statsmodels links.LogLog())",
+     f"smf.glm('{_YES}', data=df, family=sm.families.Binomial(link=sm.families.links.LogLog())).fit()"),
+    ("LogC logc",
+     'table.explain("died", using=["age"], outcome="yes or no", link="log of one minus")',
+     "uses the log-complement link, log(1 - p) (statsmodels links.LogC()); on many tables it cannot be fitted, and "
+     "the word then says so",
+     'smf.glm(\'I(died == "yes") ~ age\', data=df, family=sm.families.Binomial(link=sm.families.links.LogC())).fit()'),
+    ("InverseSquared inverse_squared",
+     'table.explain("marks", using=["hours"], outcome="positive numbers with a long tail", link="inverse squared")',
+     "uses the inverse-squared link with the inverse Gaussian family (statsmodels links.InverseSquared(); the Gamma "
+     "family of statsmodels takes no inverse-squared link)",
+     'smf.glm("marks ~ hours", data=df, family=sm.families.InverseGaussian(link=sm.families.links.InverseSquared()))'
+     ".fit()"),
+    ("nbinom",
+     'table.explain("days_absent", using=["hours"], outcome="counts that vary a lot", link="negative binomial")',
+     "uses the negative binomial link, with the alpha of the log-link fit (statsmodels links.NegativeBinomial(alpha)); "
+     'the negative binomial distribution itself is sdata.distribution("negative binomial", size=3, chance=0.4)',
+     'smf.glm("days_absent ~ hours", data=df, family=sm.families.NegativeBinomial(alpha=1.0, '
+     "link=sm.families.links.NegativeBinomial(alpha=1.0))).fit()"),
+    ("corr_normal_scores",
+     'table.find_correlation_between("marks", "hours", test_method="normal scores")',
+     "gives the correlation of normal scores (statsmodels corr_normal_scores)",
+     'sm.stats.corr_normal_scores(df[["marks", "hours"]].values)'),
+    ("corr_quadrant",
+     'table.find_correlation_between("marks", "hours", test_method="signs around median")',
+     "gives the quadrant correlation (statsmodels corr_quadrant)",
+     'sm.stats.corr_quadrant(df[["marks", "hours"]].values)'),
+    ("lagmat",
+     'table.add_previous_value_column("visitors_back", from_column="visitors", rows_back=[1, 2, 3])',
+     "adds the values 1 to 3 rows back as columns (the grid of statsmodels lagmat)",
+     'sm.tsa.lagmat(df["visitors"].values, maxlag=3)'),
+    ("lagmat2ds",
+     'table.add_previous_value_column("visitors_back", from_column="visitors", rows_back=[1, 2, 3])',
+     "adds the values 1 to 3 rows back as columns, one call for each column (the grid of statsmodels lagmat2ds)",
+     'sm.tsa.lagmat2ds(df[["visitors", "price"]].values, maxlag0=3)'),
+    ("pdf_kernel_asym",
+     'table.fit_distribution_to("days", "kernel density", window_shape="gamma", smoothness=20)',
+     "gives the density with the gamma kernel, for values above 0 (statsmodels pdf_kernel_asym)",
+     'sm.nonparametric.pdf_kernel_asym(points, df["days"].values, bw=0.1, kernel_type="gamma")'),
+    ("cdf_kernel_asym",
+     'table.fit_distribution_to("days", "kernel density", window_shape="gamma", smoothness=20)',
+     "gives the density with the gamma kernel, whose find_chance_that_value gives the cumulative share (statsmodels "
+     "cdf_kernel_asym)",
+     'sm.nonparametric.cdf_kernel_asym(points, df["days"].values, bw=0.1, kernel_type="gamma")'),
+    # statsmodels close-out (2026-12-05): the Wellek effect size and add_trend, which words already give
+    ("fstat_to_wellek",
+     'table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5)',
+     "with 3 or more groups gives Wellek's effect size, psi squared, from the F statistic of the groups' averages "
+     "(the \"effect size\" of its result, worked out in statsmodels equivalence_oneway as fstat_to_wellek works "
+     "it out: F times the number of groups minus 1, over the average group size)",
+     "sm.stats.fstat_to_wellek(2.5, 3, 60)"),
+    ("add_trend",
+     'table.add_row_number_column("trend", for_each_group_in="museum", sorted_by="month").change_column("trend", '
+     '"trend + 1")',
+     "adds the time trend 1, 2, 3 ... of each museum, the trend column of statsmodels add_trend(trend=\"t\") "
+     "(row numbers start at 0, so the formula adds 1); explain() adds the constant column itself; "
+     'then table.add_column("trend_squared", "trend ** 2") adds the squared trend of trend="ctt"',
+     'sm.tsa.add_trend(df[["visitors"]], trend="ct")'),
+]]
+
+# they stay in the list of hand-overs (their statsmodels calls are checked with the others), the word first
+_STATSMODELS_HAND_OVERS += _STATSMODELS_WORD_FIRST
+
+# statsmodels finishing (2026-12-03): statsmodels names that had no pointer although a word does the job (the re-audit's
+# judged list); each names the parent the word runs, and says where statsmodels' own default differs
+_STATSMODELS_FINISH_TABLE = [
+    ('table.explain("passed", using=["hours"], outcome="yes or no", grouped_by="school", test_method="bayesian") fits '
+     "a Bayesian mixed logistic model (R rstanarm stan_glmer, by MCMC); outcome=\"counts\" a Poisson one. statsmodels "
+     "BinomialBayesMixedGLM and PoissonBayesMixedGLM fit the same models by a variational approximation, so their "
+     "numbers differ a little", "BinomialBayesMixedGLM PoissonBayesMixedGLM"),
+    ('table.explain("thistle", using=["grazed"], outcome="counts with many zeros") fits zero-inflated Poisson '
+     "regression with the same columns in both parts (R pscl::zeroinfl(); statsmodels ZeroInflatedPoisson takes "
+     "them for the zero part with exog_infl=)", "ZeroInflatedPoisson"),
+    ('table.explain("class", using=["hours"], outcome="groups") fits multinomial logistic regression (statsmodels '
+     "MNLogit, as R nnet::multinom())", "mnlogit"),
+    ('table.explain("passed", using=["hours"], outcome="yes or no", link="probit") fits probit regression (as '
+     'statsmodels smf.probit and R glm(family = binomial(link = "probit")))', "probit"),
+    ('table.explain("passed", using=["hours"], outcome="yes or no", link="cloglog") uses the complementary log-log '
+     "link (statsmodels links.CLogLog())", "CLogLog cloglog"),
+    ('table.explain("days", using=["age"], outcome="positive numbers", link="inverse") uses the inverse link with '
+     "the Gamma family (statsmodels links.InversePower())", "InversePower inverse_power"),
+    ('table.explain("days", using=["age"], outcome="positive numbers") fits Gamma regression with a log link (R '
+     'glm(family = Gamma(link = "log"))); statsmodels\' Gamma family has the inverse link by default, which is '
+     'link="inverse"', "Gamma"),
+    ('table.explain("marks", using=["hours"]) fits the linear model by least squares, the Gaussian family with the '
+     "identity link (statsmodels OLS, as GLM with family Gaussian)", "Gaussian"),
+    ('table.explain("marks", using=["hours", "breakfast"], curve_for="hours") lets "hours" follow a smooth curve (R '
+     "mgcv's penalised spline, the job of statsmodels glmgam/GLMGam); with_knots=3 gives a natural cubic spline "
+     "instead. statsmodels BSplines is another basis for that curve, so its numbers differ a little",
+     "glmgam BSplines"),
+    ('table.explain("temperature", using=["month_number"], curve_for="month_number", repeats_every=12) makes the curve '
+     'cyclic, its end joined to its start (R mgcv s(bs = "cc"), the job of statsmodels CyclicCubicSplines)',
+     "CyclicCubicSplines"),
+    ('table.add_column("share", "forest / 100"), then table.explain("share", using=["population"], outcome="shares") '
+     "fits beta regression for shares between 0 and 1 (R betareg, the model of statsmodels BetaModel: logit link, "
+     "one precision)", "BetaModel"),
+    ('table.explain("marks", using=["hours"], giving_outliers_less_weight=True) fits robust regression with Huber\'s '
+     "weights (statsmodels RLM with norms.HuberT(), as R MASS::rlm())", "Huber"),
+    ('table.explain("depress2", using="treat", through="job_seek", allowing_for=["econ_hard", "sex", "age"]) splits '
+     "the effect of treat into the part that goes through job_seek and the rest (statsmodels Mediation)",
+     "Mediation"),
+] + [(f'table.explain("marks", using=["hours"], robust_errors="{kind}") gives the {kind} sandwich errors (statsmodels '
+       f'cov_type="{kind}", the matrix of cov_{kind.lower()}, as R sandwich::vcovHC(type = "{kind}"))', f"cov_{kind.lower()}")
+      for kind in ("HC0", "HC1", "HC2", "HC3")] + [
+    ('table.explain("marks", using=["hours"], robust_errors="HC1") gives White\'s errors with the n / (n - k) '
+     "correction, the matrix of statsmodels cov_white_simple() with its default use_correction=True (False is "
+     'robust_errors="HC0")', "cov_white_simple"),
+    ('table.explain("marks", using=["hours"], robust_errors="school") gives cluster-robust errors, rows of the same '
+     'school alike (statsmodels cov_type="cluster", the matrix of cov_cluster)', "cov_cluster"),
+    ('table.find_summary_of("marks", show=["median absolute deviation"]) gives the median absolute deviation scaled '
+     "to the standard deviation of a bell shape (statsmodels robust.scale.mad, as R mad())", "mad"),
+    ('table.compare_averages_of("marks", for_each_group_in="breakfast") runs Welch\'s t-test (statsmodels '
+     'CompareMeans.ttest_ind(usevar="unequal"), as R t.test()); weights are not taken here', "CompareMeans"),
+    ('table.compare_averages_of("marks", for_each_group_in="class") with 3 or more groups runs Welch\'s one-way ANOVA, '
+     'the default of statsmodels anova_oneway (use_var="unequal"), as R oneway.test(), from the rows themselves; its '
+     "effect size is omega-squared with its interval", "anova_oneway anova_generic"),
+    ('table.compare_averages_of("marks", for_each_group_in="breakfast") gives Hedges\' g, the difference in standard '
+     "deviations, with its interval from the noncentral t (the jobs of statsmodels effectsize_smd and "
+     "confint_noncentrality)", "effectsize_smd confint_noncentrality"),
+    ('table.compare_averages_of("marks", for_each_group_in="breakfast", same_within=5) asks whether two averages are '
+     "the same within 5 (two one-sided Welch tests, statsmodels ttost_ind, as R TOSTER::t_TOST())", "ttost_ind"),
+    ('table.compare_before_and_after("pain_week_0", "pain_week_4", same_within=1) asks whether the changes are 0 '
+     "within 1 (two one-sided paired tests, the job of statsmodels ttost_paired, as R TOSTER::t_TOST(paired = TRUE))",
+     "ttost_paired"),
+    ('table.compare_before_and_after("nurse_rating", "doctor_rating") on columns of 3 or more categories runs '
+     "Bowker's test of symmetry (statsmodels SquareTable.symmetry(), as R mcnemar.test())", "SquareTable"),
+    ('table.compare_risks("passed", for_each_group_in="breakfast", allowing_for="class") gives the Mantel-Haenszel '
+     "odds ratio and risk ratio, which allow for a third column (statsmodels StratifiedTable)", "StratifiedTable"),
+    ('table.compare_risks("died", for_each_group_in="treatment", against="usual care") gives the risk difference with '
+     "Newcombe's interval (statsmodels confint_proportions_2indep), the risk ratio and the odds ratio (the measures "
+     "of effectsize_2proportions) and the chi-square test of the two percents (as R prop.test(); statsmodels "
+     "test_proportions_2indep has other tests)",
+     "confint_proportions_2indep effectsize_2proportions test_proportions_2indep"),
+    ('table.compare_risks("died", for_each_group_in="treatment", against="usual care", same_within=10) asks whether two '
+     "risks are the same within 10 percentage points (statsmodels tost_proportions_2indep)", "tost_proportions_2indep"),
+    ('table.compare_counts_of("passed", for_each_group_in="class") compares the percent of "passed" in the groups '
+     "with the chi-square test, the job of statsmodels proportions_chisquare (R chisq.test(): with 2 groups it adds "
+     "Yates' correction, which proportions_chisquare does not)", "proportions_chisquare"),
+    ('table.compare_each_pair_of("passed", for_each_group_in="class", based_on="percents", value="yes") compares the '
+     "percents of each pair of groups (the job of statsmodels proportions_chisquare_allpairs, as R "
+     "pairwise.prop.test())", "proportions_chisquare_allpairs"),
+    ('table.compare_counts_to("breakfast", expected={"yes": 0.6, "no": 0.4}) gives Cohen\'s w with the test (statsmodels '
+     "chisquare_effectsize)", "chisquare_effectsize"),
+    ('table.find_rate_of("infections", time="patient_days", for_each_group_in="ward") gives each rate with its exact '
+     'interval (statsmodels confint_poisson(method="exact-c"), as R poisson.test())', "confint_poisson"),
+    ('table.compare_rates("infections", time="patient_days", for_each_group_in="ward", against="ward A") gives the '
+     "rate ratio with R poisson.test()'s exact interval and the exact conditional test (statsmodels "
+     "test_poisson_2indep); statsmodels confint_poisson_2indep has other intervals", "confint_poisson_2indep"),
+    ('table.compare_rates("infections", time="patient_days", for_each_group_in="ward", against="ward A", '
+     'test_method="e-test") runs the E-test (SciPy poisson_means_test, equal to statsmodels '
+     'etest_poisson_2indep(method="wald"); its default method="score" differs a little)', "etest_poisson_2indep"),
+    ('table.compare_rates("infections", time="patient_days", for_each_group_in="ward", against="ward A", '
+     'same_within=1.25) asks whether two rates are the same within a ratio of 0.8 to 1.25 (statsmodels '
+     'tost_poisson_2indep(method="exact-cond"))', "tost_poisson_2indep"),
+    ('table.compare_spreads_of(["x1", "x2", "x3"], for_each_group_in="school") runs Box\'s M test of the covariance '
+     "matrices of the groups (statsmodels test_cov_oneway)", "test_cov_oneway"),
+    ('table.compare_average_to(["x1", "x2"], [5, 6]) runs Hotelling\'s test of several averages at once (statsmodels '
+     "test_mvmean)", "test_mvmean"),
+    ('table.compare_averages_of(["x1", "x2"], for_each_group_in="school") runs a MANOVA; with two groups its F test is '
+     "Hotelling's two-sample test (the same F and p-value as statsmodels test_mvmean_2indep)", "test_mvmean_2indep"),
+    ('table.compare_spreads_of("marks", for_each_group_in="class") runs Levene\'s test around the median '
+     '(Brown-Forsythe, equal to statsmodels test_scale_oneway(method="equal", trim_frac_mean=0); its defaults differ '
+     "a little)", "test_scale_oneway"),
+    ('table.compare_shape_to("marks", "normal", test_method="d\'agostino") runs the D\'Agostino-Pearson test (statsmodels '
+     "omni_normtest, SciPy normaltest)", "omni_normtest"),
+    ('table.compare_each_pair_of("marks", for_each_group_in="class", test_method="tukey") runs Tukey\'s HSD '
+     "(statsmodels pairwise_tukeyhsd and tukeyhsd, as R TukeyHSD())", "tukeyhsd"),
+    ('table.add_adjusted_p_value_column("p_adjusted", test_method="benjamini-hochberg") adjusts p-values for the false '
+     'discovery rate (statsmodels fdrcorrection, as R p.adjust(method = "BH"))', "fdrcorrection"),
+    ('table.find_autocorrelation_of("signal", sorted_by="time") gives the autocorrelations with the Ljung-Box test '
+     '(statsmodels acorr_ljungbox and q_stat, as R Box.test(type = "Ljung-Box"))', "acorr_ljungbox q_stat"),
+    ('table.find_autocorrelation_of("sea_level", sorted_by="year", rows_back=5, show="partial") gives the partial '
+     'autocorrelation, equal to statsmodels pacf_yw(x, nlags=5, method="mle") (its default method="adjusted" differs '
+     "a little)", "pacf_yw"),
+    ('table.forecast("sea_level", sorted_by="year") forecasts by exponential smoothing with a level and a trend (R '
+     "HoltWinters(gamma = FALSE), the model of statsmodels Holt); trend=False keeps only the level (simple exponential "
+     "smoothing, statsmodels SimpleExpSmoothing). statsmodels starts and fits them its own way, so the weights differ "
+     "a little", "Holt SimpleExpSmoothing"),
+    ('table.forecast("visitors", sorted_by="month", repeats_every="year", test_method="arima", order="automatic", '
+     'for_each_group_in="museum") chooses the ARIMA order itself (R forecast::auto.arima by AICc; statsmodels '
+     "arma_order_select_ic compares a grid of ARMA orders by AIC or BIC)", "arma_order_select_ic"),
+]
+
+_STATSMODELS_FINISH_SDATA = [
+    ('sdata.find_how_many_needed(effect_size=0.5) gives the size of each group for the two-sample t-test (as R '
+     'power.t.test() and statsmodels tt_ind_solve_power); for_test="compare_average_to" for one sample '
+     "(tt_solve_power)", "tt_ind_solve_power tt_solve_power"),
+    ('sdata.find_how_many_needed(for_test="explain", effect_size=0.15, using=["temperature", "salinity", "depth"]) '
+     "plans a regression with Cohen's f squared (statsmodels FTestPowerF2; FTestPower takes f, its square root)",
+     "FTestPower"),
+    ('sdata.find_chance_of_finding(for_test="compare_counts", percents=[30, 15], values_per_group=100) gives the power '
+     "for two percents (statsmodels power_proportions_2indep); find_how_many_needed(..., sides=1) the number for a "
+     "one-sided test (the job of samplesize_proportions_2indep_onetail, as R power.prop.test())",
+     "power_proportions_2indep samplesize_proportions_2indep_onetail"),
+    ('sdata.find_how_many_needed(for_test="compare_counts", percents=[30, 15], test_method="cohen\'s h") plans with '
+     "Cohen's h, the difference of two percents on the arcsine scale (statsmodels proportion_effectsize)",
+     "proportion_effectsize"),
+    ('sdata.find_how_many_needed(interval_width=10, percents=[30]) gives the number of values for an interval of a '
+     "percent 10 points wide (R presize::prec_prop(), Wilson's interval; statsmodels samplesize_confint_proportion "
+     "uses the plain normal interval)", "samplesize_confint_proportion"),
+]
+
+_STATSMODELS_FINISH_CHART = [
+    ('chart.draw_qq_dots("marks") draws the normal Q-Q dots with the straight line that fits them best (SciPy '
+     'probplot; statsmodels ProbPlot, and qqline(ax, line="r") for that line; line="q" is the line through the '
+     "quartiles, as R qqline())", "ProbPlot qqline"),
+]
+
+
 # families for 100 %, batches 7-9 (plan section 2.3, approved by Manish 2026-11-28): the pointers of the maths family,
 # made from its one name table (_maths_functions.py): numbers.take_function, work_on_bits, turn_into_yes_or_no(is_=),
 # sdata.find_zeros_of and sdata.find_area_points. A name a list above already points keeps that pointer.
@@ -4149,10 +5263,178 @@ def _maths_family() -> dict:
 
 _MATHS = _maths_family()
 
-OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL), "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW),
-               "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6),
-               "chart3d": _build(_CHART_3D + _CHART_3D_5_6),
-               "numbers": _build(_NUMBERS), "block": _build(_BLOCKS),
+# reflex sweep (2026-12-02): names a programmer guesses from a sibling word, or from the opposite of a word,
+# point to the word that does the job
+_REFLEX_TABLE = [
+    ('table.add_running_column("so_far", from_column="marks", show="total") gives the running total (also '
+     'show="biggest", "smallest", "product" or "count")', "add_cumulative_column add_cumulative_sum_column"),
+    ('table.add_column("share", "marks / total(marks) * 100") gives each value as a percent of the column total',
+     "add_percent_column add_share_column"),
+    ('table.add_rank_column("place", from_column="marks", biggest_first=False) gives each row its place (1 is the '
+     'smallest), and table.add_group_column("quarter", from_column="marks", into_equal_groups=4) puts the rows '
+     "into equal groups by their value", "add_percentile_column add_quantile_column"),
+    ('table.remove_rows_by_position(0, to=1) removes the first 2 rows; table.keep_last_rows(3) keeps the rest '
+     "from the other end", "remove_first_rows"),
+    ('table.remove_rows_by_position(-2, to=-1) removes the last 2 rows; table.keep_first_rows(3) keeps the rest '
+     "from the other end", "remove_last_rows"),
+    ('table.add_column("name_and_class", by_joining_text=["name", "class"], separator=" ") joins the text of '
+     "columns into a new column", "join_columns combine_columns"),
+]
+_REFLEX_NAMES_SDATA = [  # reflex names #19 (Manish 2026-12-02): the cosine transform goes back with inverse=True
+    ("numbers.take_cosine_transform(inverse=True), on the numbers the cosine transform gave (as SciPy idct)",
+     "find_inverse_cosine_transform"),
+]
+_REFLEX_NAMES_TABLE = [  # reflex names #9 (Manish 2026-12-02): removing a random part is keeping a random part
+    ("table.keep_random_rows(10, with_seed=1) keeps 10 rows picked at random (the others go)", "remove_random_rows"),
+]
+_REFLEX_NAMES_CHART = [  # reflex names #11 (Manish 2026-12-02)
+    ('chart.write_small_title_under_title("Class 2A, 2026"), under chart.write_title_on_top("Marks")',
+     "write_subtitle subtitle add_subtitle set_subtitle"),
+]
+# matplotlib gaps, batch 1 (2026-12-05): matplotlib names an existing word already does (pointers only)
+_MPL_GAPS_CHART = [
+    ('chart.get_text_drawn(): the rows with part "legend entry" are the labels', "get_label"),
+    ('chart.get_scales_drawn(), its column "shared with" (the other charts with the same scale)',
+     "get_shared_x_axes get_shared_y_axes"),
+    ('chart.get_scales_drawn() on a round chart: x is the angle (in degrees, or the turn of full_turn=), y the '
+     'distance; chart.draw_polar(angle="wind_direction", distance="wind_speed"), then chart.get_scales_drawn()',
+     "get_rmin get_rmax get_thetamin get_thetamax"),
+    ('chart.use_style("hand drawn")', "set_sketch_params"),
+    ("chart.draw_circle(centre=[5, 70], radius=1)", "CirclePolygon"),
+    ('chart.draw_one_chart_for_each_group_in("class", per_row=2): the small charts share their axes (same_x=True, '
+     "same_y=True), so only the outer ones write tick numbers", "label_outer"),
+    ('chart.use_background_colour("ivory")', "set_fc"),
+    ('chart.save("logo.png", see_through=True): the page has no background', "set_frameon"),
+    ("sdata.put_side_by_side(sdata.put_one_above_other(chart_a, chart_b), chart_c): a page can be one cell of "
+     "another page", "GridSpecFromSubplotSpec"),
+    ("chart.as_matplotlib() gives the chart's matplotlib Figure: a picture coloured through a colour map (a heat map) "
+     "is fig.axes[0].images[0]", "gci"),
+    ('chart.put_ticks_y(2, 4, 6) on a round chart puts the rings: chart.draw_polar(angle="wind_direction", '
+     'distance="wind_speed"), then chart.put_ticks_y(2, 4, 6)', "set_rgrids set_rticks rgrids"),
+    ('chart.set_range_y(0, 10) on a round chart says how far out it goes: chart.draw_polar(angle="wind_direction", '
+     'distance="wind_speed"), then chart.set_range_y(0, 10)', "set_rlim set_rmax set_rmin"),
+    ('chart.use_log_scale_y() on a round chart puts the distance on a log scale: chart.draw_polar('
+     'angle="wind_direction", distance="wind_speed"), then chart.use_log_scale_y()', "set_rscale"),
+    ('chart.draw_polar(angle="wind_direction", distance="wind_speed", full_turn=360): a compass, 0 at the top and '
+     "going round clockwise", "set_theta_offset"),
+    ('chart.use_scale_x("asinh"): like a log scale that also shows 0 and numbers below it', "AsinhLocator"),
+    ("chart.use_log_scale_x(through_zero=True)", "SymmetricalLogLocator"),
+    ('chart.use_scale_x("logit"), for shares between 0 and 1', "LogitFormatter LogitLocator"),
+    ('chart.animate(over="year"), then chart.draw_lines(x="year", y="population", colour="country"), then '
+     'chart.save("growth.html"): a moving chart as a web page', "HTMLWriter"),
+    ("sdata.put_one_above_other(chart_a, chart_b, with_close_up_lines=True), or "
+     "chart.add_zoom_box(x_between=[2, 4], y_between=[40, 60])", "ConnectionPatch"),
+    ('chart.write_note("n = 30", where="top left", with_box=True)', "FancyBboxPatch AnchoredText"),
+]
+# matplotlib gaps, batch 2 (2026-12-05): fixes and options a sibling already has (no new name)
+_MPL_GAPS_CHART_2 = [
+    ('chart.put_ticks_x(0, 90, 180, 270, labels=["N", "E", "S", "W"]) on a round chart: the angles in its own turn '
+     '(degrees, or full_turn=); chart.draw_polar(angle="wind_direction", distance="wind_speed"), then '
+     'chart.put_ticks_x(0, 90, 180, 270, labels=["N", "E", "S", "W"])', "set_thetagrids thetagrids"),
+    ("chart.set_range_x(0, 180) on a round chart shows half a circle (the angles in its own turn): "
+     'chart.draw_polar(angle="wind_direction", distance="wind_speed"), then chart.set_range_x(0, 180)',
+     "set_thetalim set_thetamin set_thetamax"),
+    ('chart.draw_polar(angle="wind_direction", distance="wind_speed", hole=0.3): the middle left empty',
+     "set_rorigin"),
+    ("chart.draw_circle(centre=[5, 70], radius=1, hole=0.5): a ring", "Annulus"),
+    ("chart.draw_circle(centre=[5, 70], radius=1, between=[0, 90], hollow=True): an arc (filled: a slice)",
+     "Arc"),
+    ("chart.start_again(): the chart's table with no steps (chart.undo() brings them back)", "cla clf clear"),
+    ('chart.write_ticks_x_as(lambda hours: f"{hours:g} h"): your own Python function writes each tick',
+     "FuncFormatter"),
+    ('chart.put_ticks_x(every=) with "10 seconds", "100 milliseconds" or "100 microseconds", on an axis of dates '
+     "and times", "SecondLocator MicrosecondLocator"),
+    ('chart.use_colour_scale("viridis", stretch="asinh"): like a log scale that also shows 0 and numbers below it',
+     "AsinhNorm"),
+    ('chart.use_colour_scale("viridis", stretch=sdata.formula("x**3")): the colours stretched by a formula',
+     "FuncNorm"),
+    ('chart.use_scale_x(sdata.formula("x**0.5")): a scale of your own from a formula', "function"),
+    ('chart.draw_one_chart_for_each_group_in("class"): the small charts line up their axis names and titles by '
+     "themselves", "align_labels align_titles align_xlabels align_ylabels"),
+    ("sdata.put_side_by_side(chart_a, chart_b, gap=20): 20 points between the charts (also on "
+     "put_one_above_other, put_in_rows_and_columns and draw_one_chart_for_each_group_in)",
+     "set_constrained_layout_pads SubplotParams"),
+    ('grid.save("heights.png"): one pixel for each cell, in the normal colour scale of matplotlib', "imsave"),
+    ('chart.animate(over="year"), then chart.draw_lines(x="year", y="population", colour="country"), then '
+     'chart.save("growth.mp4"): a video (it needs the ffmpeg program)', "FFMpegWriter FFMpegFileWriter"),
+]
+# matplotlib gaps, batch 3 (2026-12-05): the small new names (scored with the naming block, accepted)
+_MPL_GAPS_CHART_3 = [
+    ('chart.draw_one_chart_for_each_group_in("class"): the small 3D charts share their height (same_z=True; '
+     "same_z=False lets each choose its own)", "sharez"),
+    ('chart.draw_dots(x="hours", y="marks", edge_colour="black", thickness=0.5): the line round each dot (on '
+     "draw_bars too)", "markeredgecolor markeredgewidth mec mew"),
+    ('chart.write_note("Peak", x=3, y=90, edge_colour="white"): a line round the letters (also on '
+     "write_title_on_top, label_x and label_y)", "set_path_effects withStroke patheffects"),
+    ('chart.write_title_on_top("Marks", bold=True, italic=True): bold or sloping letters (also on label_x, '
+     "label_y, write_note and the other words that write text)", "fontweight fontstyle set_fontweight "
+                                                               "set_fontstyle"),
+    ('chart.save("cloud.pdf", marks_as_picture=True): the dots and lines stored as a picture, the text as text',
+     "set_rasterized rasterized"),
+    ('chart.draw_pie(labels="fruit", values="count", with_shadow=True)', "Shadow"),
+    ('chart.draw_border_round_page(colour="grey", thickness=1): the line round the whole page; the line round '
+     'dots or bars: chart.draw_dots(x="hours", y="marks", edge_colour="black")', "set_edgecolor set_linewidth"),
+    ("chart.draw_onto(ax): the chart drawn on a matplotlib Axes you made (figure, (left, right) = "
+     "matplotlib.pyplot.subplots(1, 2), then chart.draw_onto(left))", "sca"),
+]
+# matplotlib gaps, batch 4 (2026-12-05): the look read back from matplotlib's own getters
+_MPL_GAPS_CHART_4 = [
+    ('chart.get_look_drawn(): the look the chart drew, one row for each look (look.keep_rows_where("look", '
+     'is_equal_to="background colour"))',
+     "get_facecolor get_fc get_frame_on get_frameon get_edgecolor get_linewidth get_axisbelow get_aspect "
+     "get_box_aspect get_xmargin get_ymargin get_zmargin get_alpha get_zorder get_visible get_path_effects "
+     "get_rasterized get_sketch_params get_theta_offset get_theta_direction get_rorigin get_rsign "
+     "get_rlabel_position"),
+]
+# matplotlib gaps, batch 5 (2026-12-05): shapes
+_MPL_GAPS_CHART_5 = [
+    ("chart.draw_oval(centre=[5, 70], width=2, height=10, angle=30): an oval (an ellipse)", "Ellipse ellipse draw_ellipse"),
+    ("chart.draw_polygon(corners=[[1, 40], [3, 80], [5, 50]]): a shape with straight sides", "Polygon polygon"),
+    ("chart.draw_polygon(sides=6, centre=[5, 70], radius=1): a shape whose sides are all the same length",
+     "RegularPolygon"),
+]
+_MPL_GAPS_CHART_3D = [
+    ('chart.draw_dots_3d(x="hours", y="height", z="marks"), then chart.flip_z(): the height upside down',
+     "invert_zaxis set_zinverted"),
+    ('chart.get_scales_drawn() on a 3D chart gives the low and high ends of x, y and z: chart.draw_dots_3d('
+     'x="hours", y="height", z="marks"), then chart.get_scales_drawn()', "get_w_lims"),
+    ('chart.set_space_around_data(0.2) works on a 3D chart too: chart.draw_dots_3d(x="hours", y="height", '
+     'z="marks"), then chart.set_space_around_data(0.2)', "set_zmargin"),
+    ('chart.draw_dots_3d(x="hours", y="height", z="marks"), then chart.use_log_scale_z(): a log scale on z',
+     "semilogz"),
+    ('chart.draw_dots_3d(x="hours", y="height", z="marks"), then chart.look_from(height=10, around=20), then '
+     'chart.draw_one_chart_for_each_group_in("class"): look_from turns every small chart', "shareview"),
+]
+_REFLEX_CHART = [
+    ('chart.draw_dots(x="hours", y="marks")', "draw_scatter draw_scatter_plot"),
+    ("chart.set_range_x(0, 10)", "set_limits_x set_limit_x"),
+    ("chart.set_range_y(0, 100)", "set_limits_y set_limit_y"),
+]
+_REFLEX_NUMBERS = [
+    ("numbers.remove_numbers_by_position(0, to=1) removes the first 2 numbers", "remove_first_numbers"),
+    ("numbers.remove_numbers_by_position(-2, to=-1) removes the last 2 numbers", "remove_last_numbers"),
+    ("numbers.as_numpy() hands the numbers to NumPy, where .tolist() makes a Python list; list(numbers) "
+     "makes one too", "as_list to_list"),
+    # reflex names #6 (Manish 2026-12-02): as the table's find_mode_of and find_range_of point
+    ("numbers.find_most_common()", "find_mode"),
+    ('numbers.find_summary(show=["range"])', "find_range"),
+]
+
+OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL + _SWEEP_SDATA + _HABITS_SDATA + _MISSING_PIECES_SDATA
+                               + _STATSMODELS_SDATA + _REFLEX_NAMES_SDATA + _STATSMODELS_FINISH_SDATA),
+               "table": _build(_TABLE + _TABLE_FINAL + _TABLE_REVIEW + _SWEEP_TABLE + _HABITS_TABLE
+                               + _REAL_CHAINS_TABLE + _MISSING_PIECES_TABLE + _STATSMODELS_TABLE
+                               + _STATSMODELS_HAND_OVERS + _REFLEX_TABLE + _REFLEX_NAMES_TABLE
+                               + _STATSMODELS_BATCH_1_TABLE + _STATSMODELS_BATCH_2_TABLE
+                               + _STATSMODELS_BATCH_3_TABLE + _STATSMODELS_BATCH_4_TABLE
+                               + _STATSMODELS_BATCH_5_TABLE + _STATSMODELS_BATCH_6_TABLE
+                               + _STATSMODELS_BATCH_7_TABLE + _STATSMODELS_FINISH_TABLE),
+               "chart": _build(_CHART + _CHART_2 + _CHART_3 + _CHART_4 + _SEABORN_MORE + _CHART_5_6 + _SWEEP_CHART
+                               + _REAL_CHAINS_CHART + _MISSING_PIECES_CHART + _STATSMODELS_CHART + _REFLEX_CHART
+                               + _REFLEX_NAMES_CHART + _STATSMODELS_FINISH_CHART + _MPL_GAPS_CHART + _MPL_GAPS_CHART_2 + _MPL_GAPS_CHART_3
+                               + _MPL_GAPS_CHART_4 + _MPL_GAPS_CHART_5),
+               "chart3d": _build(_CHART_3D + _CHART_3D_5_6 + _MPL_GAPS_CHART_3D),
+               "numbers": _build(_NUMBERS + _MISSING_PIECES_NUMBERS + _REFLEX_NUMBERS), "block": _build(_BLOCKS),
                "text": _build(_TEXT + _TEXT_FINAL), "dates": _build(_DATES + _DATES_FINAL),
                "groups": _build(_GROUPS + _GROUPS_FINAL),
                # numbers finishing PR: NumPy's, SciPy's and SymPy's names
@@ -4160,7 +5442,7 @@ OTHER_NAMES = {"sdata": _build(_SDATA + _SDATA_FINAL), "table": _build(_TABLE + 
                "linalg": _build(_LINALG),
                "random": _build(_RANDOM + _RANDOM_FINAL + _RANDOM_REVIEW),
                "fft": _build(_FFT + _FFT_FINAL),
-               "stats": _build(_STATS + _STATS_REVIEW), "special": _build(_SPECIAL + _MATHS["special"]),
+               "stats": _build(_STATS + _STATS_REVIEW + _STATSMODELS_STATS),"special": _build(_SPECIAL + _MATHS["special"]),
                "scipy": _build(_SCIPY + _SCIPY_FINAL + _SCIPY_REVIEW + _MATHS["scipy"]),
                "sympy": _build(_SYMPY + _SYMPY_FINAL + _MATHS["sympy"]),
                "so": _build(_SEABORN_OBJECTS + _SEABORN_OBJECTS_FINAL),

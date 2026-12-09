@@ -78,7 +78,8 @@ def test_with_one_legend_shows_each_group_once(capsys):
     assert all(ax.get_legend() is None for sub in fig.subfigs for ax in sub.axes)
     text = page.get_text_drawn()
     assert _rows(text, "part", "legend entry").get_column("text") == ["A", "B", "C"]
-    assert set(_rows(text, "part", "legend entry").get_column("panel")) == {0}
+    panels = list(_rows(text, "part", "legend entry").get_column("panel"))
+    assert len(panels) == 3 and all(p != p for p in panels)  # empty: the legend belongs to the whole page
 
 
 # ---------------------------------------------------------------- pages with rows as lists
@@ -106,7 +107,7 @@ def test_rows_as_lists_span_cells(capsys):
     fig.draw_without_rendering()
     ours = [tuple(np.round(sub.bbox.bounds, 3)) for sub in fig.subfigs]
     assert ours == _plain_layout(widths=[2, 1], heights=[2, 1])
-    assert page.get_numbers_drawn().get_column("panel").find_biggest() == 3
+    assert page.get_numbers_drawn().get_column("panel").find_biggest() == 2
 
 
 def test_rows_as_lists_are_checked(capsys):
@@ -314,7 +315,7 @@ def test_undo_takes_the_last_word_back(capsys):
     assert chart._settings["style"] == "paper"
     assert "Undone: chart.use_style()" in capsys.readouterr().out
     chart.undo()
-    assert chart.get_scales_drawn().get_cell_at(row=2, column="kind") == "numbers"
+    assert chart.get_scales_drawn().get_cell_at(row=1, column="kind") == "numbers"
     chart.undo()
     assert chart.get_numbers_drawn().count_rows() == 0
     chart.undo()

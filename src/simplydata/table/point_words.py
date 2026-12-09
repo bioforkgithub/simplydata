@@ -31,11 +31,12 @@ def _two_columns(step: str, x, y, example: str, names=("x", "y")):
 class PointWords:
     @friendly(renamed={"points": "containing"})
     def find_triangles_between_points(self: _Same, x=None, y=None, containing=None) -> _Same:
-        """Join the points into triangles with no point inside any of them (Delaunay). triangles = table.find_triangles_between_points(x="east", y="north")
+        """Join the points into triangles with no point inside any of them (Delaunay).
 
-        (with sdata.get_example("stations"))
+        table = sdata.get_example("stations")
+        triangles = table.find_triangles_between_points(x="east", y="north")
 
-        Gives back one row for each triangle: its corners as the numbers of the table's rows (from 1), and the x
+        Gives back one row for each triangle: its corners as the positions of the table's rows (from 0, as in Python), and the x
         and y of each corner. Of all ways to join the points into triangles, this one avoids thin slivers: no
         point lies inside the circle through any triangle's corners. Used for maps of values between stations and
         for meshes. containing={"east": [4000, 5200], "north": [1000, 2500]} instead gives the triangle that holds
@@ -67,32 +68,33 @@ class PointWords:
             found = mesh.find_simplex(np.column_stack([xs, ys]))
             inside = found >= 0
             data = {x: xs.tolist(), y: ys.tolist(),
-                    "triangle": [int(t) + 1 if t >= 0 else None for t in found]}
+                    "triangle": [int(t) if t >= 0 else None for t in found]}
             for k in range(3):
-                data[f"corner {k + 1}"] = [int(rows[corners[t, k]]) + 1 if t >= 0 else None for t in found]
+                data[f"corner {k + 1}"] = [int(rows[corners[t, k]]) if t >= 0 else None for t in found]
             print(f"{int(inside.sum())} of {len(found)} points lie inside a triangle (SciPy Delaunay.find_simplex, "
-                  f"the triangulation of {len(points)} points); the corners are the table's rows, from 1.")
+                  f"the triangulation of {len(points)} points); the corners are the table's rows, from 0.")
             # a point outside every triangle has empty cells, so the numbers are decimals (pandas' whole numbers
             # cannot be empty)
             schema = {name: nw.Float64 for name in data}
             return self._new_table(nw.from_dict(data, schema=schema, backend=backend))
-        data = {"triangle": list(range(1, len(corners) + 1))}
+        data = {"triangle": list(range(len(corners)))}
         for k in range(3):
-            data[f"corner {k + 1}"] = [int(rows[c]) + 1 for c in corners[:, k]]
+            data[f"corner {k + 1}"] = [int(rows[c]) for c in corners[:, k]]
         for k in range(3):
             data[f"{x} {k + 1}"] = [float(v) for v in points[corners[:, k], 0]]
             data[f"{y} {k + 1}"] = [float(v) for v in points[corners[:, k], 1]]
         print(f"{len(points)} points joined into {len(corners)} triangles with no point inside any triangle's circle "
-              "(SciPy spatial.Delaunay); the corners are the table's rows, from 1.")
+              "(SciPy spatial.Delaunay); the corners are the table's rows, from 0.")
         return self._new_table(nw.from_dict(data, backend=backend))
 
     @friendly
     def find_regions_around_points(self: _Same, x=None, y=None, longitude=None, latitude=None) -> _Same:
-        """The region round each point that is nearer to it than to any other point (Voronoi). regions = table.find_regions_around_points(x="east", y="north")
+        """The region round each point that is nearer to it than to any other point (Voronoi).
 
-        (with sdata.get_example("stations"))
+        table = sdata.get_example("stations")
+        regions = table.find_regions_around_points(x="east", y="north")
 
-        Gives back one row for each point: its row in the table (from 1), how many corners its region has, its
+        Gives back one row for each point: its row in the table (from 0, as in Python), how many corners its region has, its
         area, whether the region is open (it reaches out without end at the edge of the points, so it has no area)
         and its corners as text. As the area each rain gauge or station stands for (Thiessen polygons). SciPy
         spatial.Voronoi (Qhull), the areas from spatial.ConvexHull of each region's corners. longitude= and
@@ -160,7 +162,7 @@ class PointWords:
                 opened.append("yes" if is_open else "no")
                 areas.append(None if is_open else float(ConvexHull(regions.vertices[region]).volume))
             how = "SciPy spatial.Voronoi; each closed region's area from spatial.ConvexHull of its corners"
-        data = {"row": [int(r) + 1 for r in rows], "corners": counts, "area": areas, "open": opened,
+        data = {"row": [int(r) for r in rows], "corners": counts, "area": areas, "open": opened,
                 "corner places": corners}
         closed = opened.count("no")
         print(f"The region round each of {len(points)} points ({how}): {closed} closed, {len(points) - closed} open "

@@ -96,14 +96,19 @@ def picture_tables(chart):
         return numbers_drawn(fig), text_drawn(fig), scales_drawn(fig)
 
 
+def _panel(p):
+    """A panel number as text for sorting; the whole page (an empty panel cell) as \"\"."""
+    return "" if pd.isna(p) else str(int(p))
+
+
 def assert_same_on_web(chart):
     numbers, text, scales = picture_tables(chart)
     web = _web(chart)
     three_d = chart._settings.get("projection") == "3d"
     assert _row_keys(numbers_from_web(web), three_d) == _row_keys(numbers, three_d)
-    picture_text = sorted((int(p), part, t) for p, part, t in zip(text["panel"], text["part"], text["text"]))
+    picture_text = sorted((_panel(p), part, t) for p, part, t in zip(text["panel"], text["part"], text["text"]))
     web_text = text_from_web(web)
-    assert sorted((int(p), part, t) for p, part, t in zip(web_text["panel"], web_text["part"], web_text["text"])) \
+    assert sorted((_panel(p), part, t) for p, part, t in zip(web_text["panel"], web_text["part"], web_text["text"])) \
         == picture_text
     if not three_d and chart._settings.get("projection") != "polar":
         columns = ["panel", "scale", "name", "flipped", "tick words"]

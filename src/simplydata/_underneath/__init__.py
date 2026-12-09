@@ -1,7 +1,12 @@
-"""The same work in the packages underneath: tested entries for 716 of simplydata's 716 words.
+"""The same work in the packages underneath: tested entries for 736 of simplydata's 766 words.
 
-Every word has an entry. There are 1359 entries: one for each of 716 words, plus one for each option of those
-words that changes what the word calls underneath (the two options listed as words, show= and error=, among them).
+There are 1487 entries: one for each of 736 words (the other 30 words have none yet: f.redo, hide_counts_on_colour_bar, hide_small_ticks_x,
+hide_small_ticks_y, hide_title, make_copy, nums.count_different_values, nums.find_correlation_with, nums.find_interval,
+nums.find_most_common, nums.make_copy, nums.redo, nums.turn_into_ranks, nums.turn_into_z_scores, redo,
+sdata.use_colours, sdata.use_style, set_space_around_data, show_colour_bar, show_frame, show_ticks_x, show_ticks_y,
+table.add_columns_from, table.redo, table.remove_biggest_rows, table.remove_smallest_rows, table.run,
+table.turn_into_lengths_of_time, table.turn_into_yes_or_no, write_small_title_under_title), plus
+one for each option of those words that changes what the word calls underneath (the two options listed as words, show= and error=, among them).
 Each word is also checked by its own tests
 (tests/) and, for many statistics words, by the cases of the reliability study (validation/). The counts are kept
 true by tests/test_data_and_fixes.py. Each entry keeps, once, the code that does a word's job in the package simplydata uses: pandas and
@@ -48,6 +53,10 @@ charts_gallery_1_2.py (matplotlib gallery, batches 1-2: the colour scale and the
 shading, lines and bands, the hat graph, error bars and spectra).
 charts_gallery_5_6.py (matplotlib gallery, batches 5-6: 3D charts, triangle meshes, flow arrows, Sankey bands and
 specialty charts).
+mpl_gaps.py (matplotlib gaps, 2026-12-05: options of existing chart words with a sibling's name and meaning, and the
+new words and options of the matplotlib gaps batches).
+numpy_gaps.py (NumPy gaps, 2026-12-06: options of existing number words with a sibling's name and meaning, NumPy's own
+files, and the new words and options of the NumPy gaps batches).
 charts_seaborn.py (seaborn's colour tools: show_colours, change_colour, the sliders, from_colour_list= and
 one_letter_colours=).
 full_tables.py (families for 100 %, batches 1-2: the table words and options for the pandas and Polars gaps, and the
@@ -77,6 +86,8 @@ put in).
 points_distances_files.py (batch 32: spread-out points, more distances and the Hausdorff distance, three more
 linkages, the tree fit and the best leaf order, MATLAB files, working days without given dates and text from the end).
 signals.py (U3, batch 7): time series, cycles, waves and systems (spectra, filters, forecasts and sdata.system).
+statsmodels_batches.py (statsmodels batches 1 to 7 and their follow-ups: each new word, option and option value
+that changes what a word calls, keyed as the reliability study's cases of validation/cases_statsmodels_*.py).
 windows_groups.py (batch 30: the new show= values, by_running=, window_shape=, weights="exponential",
 needs_at_least= and across= of the running and rolling words, every= on add_column, with_the="nearest" on
 add_missing_dates, run_on_each_group, and the value above inside each group).
@@ -109,7 +120,9 @@ CHART_FACTS = ("bars", "bar_colour_groups", "dots", "dot_size_shares", "dot_colo
                "colours", "tick_angles", "shapes", "cells", "every_panel", "line_styles", "text_places",
                "shape_colours", "panel_styles", "grid", "fonts", "polar_start", "in_3d", "segments", "insets",
                "colour_bars", "ax_lines", "tick_places", "background", "hexagons", "faces_3d",
-               "arrows", "lines_3d", "tables")  # matplotlib gallery batches 5-6
+               "arrows", "lines_3d", "tables",  # matplotlib gallery batches 5-6
+               "polar_origin", "colour_norms", "text_colours", "layout_pads",  # matplotlib gaps
+               "text_styles", "page_edge", "arrow_styles", "z_range", "mark_edges")
 
 R_LABEL = "R (simplydata runs this in R for you, through rpy2)"
 
@@ -195,14 +208,14 @@ class Entry:
 
 def _join() -> dict[str, Entry]:
     from . import (bayesian, causal, charts, charts_batch1, charts_batch3, charts_gallery_1_2, charts_gallery_3_4,
-                   charts_gallery_3_4_types, charts_gallery_5_6, charts_more,
+                   charts_gallery_3_4_types, charts_gallery_5_6, charts_more, mpl_gaps, numpy_gaps,
                    charts_seaborn, checking,
                    combining, communities, formula_algebra, formula_calculus, full_distributions, full_matrices,
                    full_numpy, full_optimize, full_options, full_pictures, full_polynomial, full_signals, full_stats,
                    full_tables, full_text_files, maths_functions, hidden_factors, lines, matrix_steps, models,
                    more_words, numbers, numbers_2, numbers_3, numbers_4, numbers_5, numbers_batch1, places, planning,
                    planning_surveys, points_distances_files, signals, small_additions, starting, statistics,
-                   survival, tables, windows_groups)
+                   statsmodels_batches, survival, tables, windows_groups)
 
     found: dict[str, Entry] = {}
     for module in (charts, charts_more, tables, numbers, statistics, models, lines, checking, survival, combining, planning,
@@ -212,7 +225,7 @@ def _join() -> dict[str, Entry]:
                    full_distributions, maths_functions, full_numpy, full_polynomial, full_optimize,
                    full_signals, full_matrices, full_pictures, formula_algebra, formula_calculus, matrix_steps,
                    windows_groups, points_distances_files, charts_gallery_1_2, charts_gallery_3_4,
-                   charts_gallery_3_4_types, charts_gallery_5_6):
+                   charts_gallery_3_4_types, charts_gallery_5_6, statsmodels_batches, mpl_gaps, numpy_gaps):
         for entry in module.ENTRIES:
             if entry.key in found:
                 raise ValueError(f"{entry.key} has two underneath entries")

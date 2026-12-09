@@ -22,6 +22,11 @@ from .summaries import _p_sentence
 METHODS = ("weighting", "matching")
 SHOW = ("balance", "propensity scores")
 GUIDE = 0.1  # the usual guide for a standardised difference (Austin 2009)
+# fix batch "silent wrong answers 2": the balance table standardises yes/no columns too, where cobalt's own default
+# (binary = "raw") gives them as raw differences in proportion; the method line says so
+BALANCE_FROM = ('balance from R cobalt::bal.tab(binary = "std"), so yes/no columns and the values of text columns '
+                'are standardised too (the default of cobalt, binary = "raw", gives them as raw differences in '
+                'proportion)')
 BIG_WEIGHT = 20  # a weight above this gets a note (extreme weights)
 EXAMPLE = ('table.compare_balanced_groups_of("re78", for_each_group_in="treat", allowing_for=["age", "educ", "race", '
            '"married", "nodegree", "re74", "re75"])   (with sdata.get_example("job_training"))')
@@ -55,8 +60,9 @@ class CausalWords:
                                    effect_for=None, against=None, match_within=None, show=None, interval=95):
         """Make two groups alike in other columns, then compare them (propensity scores, weighting, matching).
 
+        table = sdata.get_example("job_training")
         table.compare_balanced_groups_of("re78", for_each_group_in="treat", allowing_for=["age", "educ", "race",
-        "married", "nodegree", "re74", "re75"])   (with sdata.get_example("job_training"))
+        "married", "nodegree", "re74", "re75"])
         In observational data the groups often differ before anything happens (older, sicker ...). This word
         first models each row's chance of being in a group from the columns of allowing_for= (the propensity
         score, R glm), then makes the groups alike in those columns and compares the column:
@@ -239,15 +245,18 @@ class CausalWords:
         if test_method == "weighting":
             print(f"Method: inverse probability weighting (R WeightIt::weightit(method = \"glm\", estimand = "
                   f"\"{'ATE' if effect == 'everyone' else 'ATT'}\")), the effect from WeightIt::glm_weightit(family = gaussian), as lm_weightit(), with "
-                  "standard errors that allow for the estimated weights (M-estimation, z test); balance from R "
-                  "cobalt::bal.tab().")
+                  f"standard errors that allow for the estimated weights (M-estimation, z test); {BALANCE_FROM}.")
         else:
             caliper = ("" if match_within is None else f", caliper {_num(match_within)} standard deviations of the "
                        "logit of the score (link = \"linear.logit\")")
             print(f"Method: 1:1 nearest-neighbour matching on the propensity score without replacement (R "
                   f"MatchIt::matchit(method = \"nearest\", distance = \"glm\"{caliper})), the effect from lm() on the "
                   "matched rows with standard errors clustered on the pairs (sandwich::vcovCL, t test), as the "
-                  "MatchIt vignette does; balance from R cobalt::bal.tab().")
+                  f"MatchIt vignette does; {BALANCE_FROM}.")
+            if match_within is not None:  # fix batch "silent wrong answers 2": MatchIt's caliper= is on the score
+                print(f"Note: match_within= (caliper= in MatchIt) is on the logit of the score. MatchIt's own caliper = "
+                      f"{_num(match_within)} without link = \"linear.logit\" is in standard deviations of the score "
+                      "itself, so it matches other rows and gives another effect.")
         row = {"term": f"{_label(focal)} against {_label(ref)}", "estimate": est,
                "standard error": float(found["se"][0]), f"estimate {ci} low": low, f"estimate {ci} high": high,
                "p-value": p, "effect for": "everyone (ATE)" if effect == "everyone" else f"{_label(focal)} (ATT)",

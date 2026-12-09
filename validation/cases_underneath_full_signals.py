@@ -26,7 +26,7 @@ def cases(Case):
              ours=f"""
                  s = {LEVEL}.keep_each_frequency_that(is_below=0.1, time_step=1, test_method="fir least squares",
                                                        how_many_weights=21, transition_width=0.1)
-                 {{"year 50": s.get_number_at(50), "year 40": s.get_number_at(40)}}
+                 {{"year 50": s.get_number_at(49), "year 40": s.get_number_at(39)}}
              """,
              parent="""
                  from scipy import signal
@@ -47,7 +47,7 @@ def cases(Case):
              ours=f"""
                  s = {LEVEL}.keep_each_frequency_that(is_below=0.1, time_step=1, test_method="fir equiripple",
                                                        how_many_weights=21, transition_width=0.1)
-                 {{"year 50": s.get_number_at(50), "year 45": s.get_number_at(45)}}
+                 {{"year 50": s.get_number_at(49), "year 45": s.get_number_at(44)}}
              """,
              parent="""
                  from scipy import signal
@@ -66,7 +66,7 @@ def cases(Case):
              ours=f"""
                  s = {LEVEL}.keep_each_frequency_that(is_below=0.1, time_step=1, test_method="fir",
                                                        how_many_weights=21)
-                 {{"first year": s.get_number_at(1), "year 50": s.get_number_at(50)}}
+                 {{"first year": s.get_number_at(0), "year 50": s.get_number_at(49)}}
              """,
              parent="""
                  from scipy import signal
@@ -90,7 +90,7 @@ def cases(Case):
                  s = {DRIVERS}.keep_each_frequency_that(is_below=1, time_step=1 / 12,
                                                          test_method="fir frequency sampling", how_many_weights=51,
                                                          transition_width=0.24)
-                 {{"month 96": s.get_number_at(96), "month 100": s.get_number_at(100)}}
+                 {{"month 96": s.get_number_at(95), "month 100": s.get_number_at(99)}}
              """,
              parent="""
                  from scipy import signal
@@ -111,7 +111,7 @@ def cases(Case):
                  s = {DRIVERS}.keep_each_frequency_that(is_below=1, time_step=1 / 12,
                                                         find_steepness_for={{"loss_at": 2}})
                  f = sdata.frequency_filter(keep_below=1, time_step=1 / 12, find_steepness_for={{"loss_at": 2}})
-                 {{"steepness": f.poles().count_rows(), "month 96": s.get_number_at(96)}}
+                 {{"steepness": f.find_poles().count_rows(), "month 96": s.get_number_at(95)}}
              """,
              parent="""
                  from scipy import signal
@@ -130,7 +130,7 @@ def cases(Case):
              ours=f"""
                  s = {LEVEL}.keep_each_frequency_that(is_below=0.1, time_step=1, both_ways=False,
                                                        start_from="first value")
-                 {{"first year": s.get_number_at(1), "year 20": s.get_number_at(20)}}
+                 {{"first year": s.get_number_at(0), "year 20": s.get_number_at(19)}}
              """,
              parent="""
                  from scipy import signal
@@ -151,7 +151,7 @@ def cases(Case):
              ours=f"""
                  s = {LEVEL}.keep_each_frequency_that(is_below=0.1, time_step=1, test_method="fir", how_many_weights=21,
                                                        both_ways=False, with_least_delay=True)
-                 {{"year 30": s.get_number_at(30), "last year": s.get_number_at(98)}}
+                 {{"year 30": s.get_number_at(29), "last year": s.get_number_at(97)}}
              """,
              parent="""
                  from scipy import signal
@@ -163,7 +163,7 @@ def cases(Case):
              "gammatone filter", "Seatbelts", "real data", option='test_method="gammatone"',
              ours=f"""
                  s = {DRIVERS}.keep_each_frequency_that(is_equal_to=1, time_step=1 / 12, test_method="gammatone")
-                 {{"month 96": s.get_number_at(96)}}
+                 {{"month 96": s.get_number_at(95)}}
              """,
              parent="""
                  from scipy import signal
@@ -176,10 +176,10 @@ def cases(Case):
              "power at its cutoff", "closed form (no data)", "closed form", option="continuous_time=",
              ours="""
                  f = sdata.frequency_filter(keep_below=3, continuous_time=True)
-                 g = f.frequency_response(between=[3, 6], how_many=2, unit="cycles per second")
-                 t = f.table()
-                 {"gain at 3": g.get_cell_at(row=1, column="gain"), "a1": t.get_cell_at(row=2, column="denominator"),
-                  "b4": t.get_cell_at(row=5, column="numerator")}
+                 g = f.find_frequency_response(between=[3, 6], how_many=2, unit="cycles per second")
+                 t = f.turn_into_table()
+                 {"gain at 3": g.get_cell_at(row=0, column="gain"), "a1": t.get_cell_at(row=1, column="denominator"),
+                  "b4": t.get_cell_at(row=4, column="numerator")}
              """,
              published={"gain at 3": (0.5 ** 0.5, 1e-12, "exact: a Butterworth filter passes 1 / sqrt(2) at its "
                                                           "cutoff")},
@@ -200,8 +200,8 @@ def cases(Case):
              ours=f"""
                  f = sdata.frequency_filter(keep_below=1, time_step=1 / 12, test_method="elliptic",
                                             find_steepness_for={{"loss_at": 2}})
-                 out = f.response_to({DRIVERS})
-                 {{"steepness": f.poles().count_rows(), "month 96": out.get_cell_at(row=96, column="output")}}
+                 out = f.find_response_to({DRIVERS})
+                 {{"steepness": f.find_poles().count_rows(), "month 96": out.get_cell_at(row=95, column="output")}}
              """,
              parent="""
                  from scipy import signal
@@ -217,7 +217,7 @@ def cases(Case):
              ours=f"""
                  s = {LEVEL}.keep_each_frequency_that(is_below=0.1, time_step=1, test_method="fir", how_many_weights=31,
                                                        window_shape="blackman")
-                 {{"year 50": s.get_number_at(50)}}
+                 {{"year 50": s.get_number_at(49)}}
              """,
              parent="""
                  from scipy import signal
@@ -237,7 +237,7 @@ def cases(Case):
                  t = sdata.table(data)
                  t.add_filtered_column("slow", from_column="level", keep_below=0.1, sorted_by="year",
                                        test_method="fir equiripple", how_many_weights=21, transition_width=0.1)
-                 {"1924": t.get_cell_at(row=50, column="slow")}
+                 {"1924": t.get_cell_at(row=49, column="slow")}
              """,
              parent="""
                  from scipy import signal
@@ -249,12 +249,12 @@ def cases(Case):
                  s <- signal::filtfilt(signal::remez(20, c(0, 0.05, 0.15, 0.5) / 0.5, c(1, 1, 0, 0)), level)
                  list(`1924` = s[50])
              """, r_packages=("signal",), r_tolerance=1e-9),
-        Case("system.table", "the drivers killed or seriously injured run through the sections of the filter that "
+        Case("system.turn_into_table", "the drivers killed or seriously injured run through the sections of the filter that "
              "keeps the cycles slower than a year", "Seatbelts", "real data", option='form="sections"',
              ours=f"""
-                 rows = sdata.frequency_filter(keep_below=1, time_step=1 / 12).table(form="sections")
-                 out = sdata.system(sections=rows, time_step=1 / 12).response_to({DRIVERS})
-                 {{"sections": rows.count_rows(), "month 96": out.get_cell_at(row=96, column="output")}}
+                 rows = sdata.frequency_filter(keep_below=1, time_step=1 / 12).turn_into_table(form="sections")
+                 out = sdata.system(sections=rows, time_step=1 / 12).find_response_to({DRIVERS})
+                 {{"sections": rows.count_rows(), "month 96": out.get_cell_at(row=95, column="output")}}
              """,
              parent="""
                  from scipy import signal
@@ -266,13 +266,13 @@ def cases(Case):
                  list(`month 96` = gsignal::filter(f, drivers)[96])
              """, r_packages=("gsignal",), r_tolerance=1e-8,
              note="R runs the same filter as one numerator and denominator: it agrees to rounding."),
-        Case("system.table", "(s + 3) / (s^2 + 3 s + 2) = 2 / (s + 1) - 1 / (s + 2)", "closed form (no data)",
+        Case("system.turn_into_table", "(s + 3) / (s^2 + 3 s + 2) = 2 / (s + 1) - 1 / (s + 2)", "closed form (no data)",
              "closed form", option='form="partial fractions"',
              ours="""
-                 t = sdata.system("(s + 3) / (s**2 + 3*s + 2)").table(form="partial fractions")
+                 t = sdata.system("(s + 3) / (s**2 + 3*s + 2)").turn_into_table(form="partial fractions")
                  t.sort_by("pole (real part)")
-                 {"residue at -2": t.get_cell_at(row=1, column="residue (real part)"),
-                  "residue at -1": t.get_cell_at(row=2, column="residue (real part)")}
+                 {"residue at -2": t.get_cell_at(row=0, column="residue (real part)"),
+                  "residue at -1": t.get_cell_at(row=1, column="residue (real part)")}
              """,
              published={"residue at -2": (-1.0, 1e-12, "exact: (s + 3) / (s + 1) at s = -2"),
                         "residue at -1": (2.0, 1e-12, "exact: (s + 3) / (s + 2) at s = -1")},
@@ -283,9 +283,9 @@ def cases(Case):
         Case("sdata.system", "the fractions -1 / (s + 1) + 2 / (s + 2) added up: s / (s^2 + 3 s + 2)",
              "closed form (no data)", "closed form", option="residues=",
              ours="""
-                 t = sdata.system(residues=[-1, 2], poles=[-1, -2]).table()
-                 {"s": t.get_cell_at(row=2, column="numerator"), "1": t.get_cell_at(row=3, column="numerator"),
-                  "bottom s": t.get_cell_at(row=2, column="denominator")}
+                 t = sdata.system(residues=[-1, 2], poles=[-1, -2]).turn_into_table()
+                 {"s": t.get_cell_at(row=1, column="numerator"), "1": t.get_cell_at(row=2, column="numerator"),
+                  "bottom s": t.get_cell_at(row=1, column="denominator")}
              """,
              published={"s": (1.0, 1e-12, "exact"), "1": (0.0, 1e-12, "exact"), "bottom s": (3.0, 1e-12, "exact")},
              r="""
@@ -295,9 +295,9 @@ def cases(Case):
         Case("sdata.system", "two second-order sections multiplied out", "closed form (no data)", "closed form",
              option="sections=",
              ours="""
-                 t = sdata.system(sections=[[1, 2, 1, 1, -0.5, 0.1], [1, 0, -1, 1, 0.2, 0.3]], time_step=0.01).table()
-                 {"b1": t.get_cell_at(row=2, column="numerator"), "a2": t.get_cell_at(row=3, column="denominator"),
-                  "a4": t.get_cell_at(row=5, column="denominator")}
+                 t = sdata.system(sections=[[1, 2, 1, 1, -0.5, 0.1], [1, 0, -1, 1, 0.2, 0.3]], time_step=0.01).turn_into_table()
+                 {"b1": t.get_cell_at(row=1, column="numerator"), "a2": t.get_cell_at(row=2, column="denominator"),
+                  "a4": t.get_cell_at(row=4, column="denominator")}
              """,
              published={"b1": (2.0, 1e-12, "exact: (1 + 2 z + z^2)(1 - z^2), the z^3 term"),
                         "a2": (0.3, 1e-12, "exact: 0.3 + 0.1 - 0.5 x 0.2"),
@@ -309,8 +309,8 @@ def cases(Case):
         Case("system.move_poles_to", "1 / (s^2 + 2 s + 5) with its poles moved to -2 and -3: 1 / (s^2 + 5 s + 6)",
              "closed form (no data)", "closed form",
              ours="""
-                 t = sdata.system("1 / (s**2 + 2*s + 5)").move_poles_to([-2, -3]).table()
-                 {"s": t.get_cell_at(row=2, column="denominator"), "1": t.get_cell_at(row=3, column="denominator")}
+                 t = sdata.system("1 / (s**2 + 2*s + 5)").move_poles_to([-2, -3]).turn_into_table()
+                 {"s": t.get_cell_at(row=1, column="denominator"), "1": t.get_cell_at(row=2, column="denominator")}
              """,
              published={"s": (5.0, 1e-10, "exact: (s + 2)(s + 3)"), "1": (6.0, 1e-10, "exact: (s + 2)(s + 3)")},
              parent="""
@@ -322,19 +322,19 @@ def cases(Case):
              """, parent_label="SciPy signal.place_poles", parent_tolerance=1e-10,
              note="R control::place gives other gains for this system (it warns that its poles are more than 10 % "
                   "off), so the closed form is the reference."),
-        Case("system.frequency_response", "the delay of z / (z - 0.5), worked out by hand, and of the Butterworth "
+        Case("system.find_frequency_response", "the delay of z / (z - 0.5), worked out by hand, and of the Butterworth "
              "filter that keeps 10 at 200 readings a second", "closed form (no data)", "closed form",
              option="with_delay=",
              ours="""
                  one = sdata.system("z / (z - 0.5)", time_step=1)
-                 d = one.frequency_response(between=[0.125, 0.25], how_many=2, unit="cycles per second",
+                 d = one.find_frequency_response(between=[0.125, 0.25], how_many=2, unit="cycles per second",
                                             with_delay=True)
                  f = sdata.frequency_filter(keep_below=10, time_step=0.005)
-                 g = f.frequency_response(between=[1.5625, 25], how_many=2, with_delay=True)
-                 {"first order at 1/8": d.get_cell_at(row=1, column="delay"),
-                  "first order at 1/4": d.get_cell_at(row=2, column="delay"),
-                  "delay at 1.5625": g.get_cell_at(row=1, column="delay"),
-                  "delay at 25": g.get_cell_at(row=2, column="delay")}
+                 g = f.find_frequency_response(between=[1.5625, 25], how_many=2, with_delay=True)
+                 {"first order at 1/8": d.get_cell_at(row=0, column="delay"),
+                  "first order at 1/4": d.get_cell_at(row=1, column="delay"),
+                  "delay at 1.5625": g.get_cell_at(row=0, column="delay"),
+                  "delay at 25": g.get_cell_at(row=1, column="delay")}
              """,
              published={"first order at 1/8": ((0.5 * 0.5 ** 0.5 - 0.25) / (1.25 - 0.5 ** 0.5), 1e-12,
                                                "exact: (a cos w - a^2) / (1 - 2 a cos w + a^2), a = 0.5, w = pi / 4"),
@@ -360,8 +360,8 @@ def cases(Case):
                  n = {DRIVERS}
                  t = n.take_fourier_transform(time_step=1 / 12, over_time=True, window=48)
                  back = sdata.find_inverse_fourier_transform(t)
-                 {{"rows": t.count_rows(), "size of row 30": t.get_cell_at(row=30, column="size"),
-                  "month 100 back": back.get_number_at(100)}}
+                 {{"rows": t.count_rows(), "size of row 30": t.get_cell_at(row=29, column="size"),
+                  "month 100 back": back.get_number_at(99)}}
              """,
              parent="""
                  import numpy as np
@@ -374,9 +374,9 @@ def cases(Case):
              "fft there", "Lake Huron", "real data", option="between=",
              ours=f"""
                  t = {LEVEL}.take_fourier_transform(time_step=1, between=[0, 49 / 98], how_many=50)
-                 {{"size at 0": t.get_cell_at(row=1, column="size"),
-                  "size at 1/98": t.get_cell_at(row=2, column="size"),
-                  "size at 10/98": t.get_cell_at(row=11, column="size")}}
+                 {{"size at 0": t.get_cell_at(row=0, column="size"),
+                  "size at 1/98": t.get_cell_at(row=1, column="size"),
+                  "size at 10/98": t.get_cell_at(row=10, column="size")}}
              """,
              parent="""
                  import numpy as np
@@ -394,7 +394,7 @@ def cases(Case):
              "Seatbelts", "real data", option="over_time=",
              ours=f"""
                  t = {DRIVERS}.find_spectrum(time_step=1 / 12, over_time=True, window=48)
-                 {{"rows": t.count_rows(), "power of row 26": t.get_cell_at(row=26, column="power")}}
+                 {{"rows": t.count_rows(), "power of row 26": t.get_cell_at(row=25, column="power")}}
              """,
              parent="""
                  from scipy import signal
@@ -420,7 +420,7 @@ def cases(Case):
              "closed form", option='sweep="polynomial"',
              ours="""
                  w = sdata.make_wave("chirp", sweep="polynomial", frequency=[2, 1], time_step=0.01, how_many=300)
-                 {"t = 1.37": w.get_number_at(138), "t = 2.99": w.get_number_at(300)}
+                 {"t = 1.37": w.get_number_at(137), "t = 2.99": w.get_number_at(299)}
              """,
              published={"t = 1.37": (0.019476642864966826, 1e-11, "exact: cos(2 pi (1.37^2 + 1.37))"),
                         "t = 2.99": (0.9050943988616084, 1e-11, "exact: cos(2 pi (2.99^2 + 2.99))")},
@@ -432,7 +432,7 @@ def cases(Case):
              "readings", "Lake Huron", "real data", option='test_method="cubic spline"',
              ours=f"""
                  s = {LEVEL}.change_time_step(to=0.5, time_step=1, test_method="cubic spline")
-                 {{"readings": s.count(), "1876": s.get_number_at(3), "mid 1900": s.get_number_at(52)}}
+                 {{"readings": s.count(), "1876": s.get_number_at(2), "mid 1900": s.get_number_at(51)}}
              """,
              published={"readings": (195.0, 0, "exact: 97 years in steps of half a year, both ends included")},
              parent="""

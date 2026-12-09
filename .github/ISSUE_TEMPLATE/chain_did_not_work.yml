@@ -1,0 +1,43 @@
+name: A chain that didn't work
+description: Words joined one after another (a chain) stopped, or gave a different answer from pandas.
+title: "Chain: "
+labels: ["chain"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Chains of words should work as freely as pandas chains. Each chain you report is fixed and then kept in the tests for good. **Please never paste real sensitive or personal data here.** Use a practice table (`sdata.get_example(...)`) or a few made-up rows instead.
+  - type: textarea
+    id: chain
+    attributes:
+      label: The chain
+      description: The simplydata lines you ran, from the table to the last word.
+      render: python
+      placeholder: |
+        import simplydata as sdata
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths").find_average_of("marks", for_each_group_in="class").sort_by("marks", biggest_first=True)
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: The answer you expected. If you know the same job in pandas, Polars or R, paste that code or its answer too.
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: The message or the answer you got (copy it in).
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: simplydata version
+      description: The output of `print(sdata.__version__)`.
+      placeholder: "0.2.0"
+    validations:
+      required: true

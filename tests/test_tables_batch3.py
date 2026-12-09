@@ -209,14 +209,15 @@ def test_move_columns(engine, capsys):
 def test_show_rows_with_empty_cells_in(engine, capsys):
     t = example("shop", engine)
     before = plain(t)
-    assert t.show_rows_with_empty_cells_in() is None
+    shown = t.show_rows_with_empty_cells_in()  # decision D8: the rows shown, as a new table
     out = capsys.readouterr().out
     df = raw("shop")
     holes = df[df.isna().any(axis=1)]
     polars = pl.from_pandas(df).filter(pl.any_horizontal(pl.all().is_null()))
     assert len(holes) == polars.height
+    assert len(shown) == len(holes)
     assert f"{len(holes)} rows of {len(df)} have an empty cell:" in out
-    first = int(holes.index[0]) + 1
+    first = int(holes.index[0])
     assert f"\n{first} " in out or f"\n{first}  " in out
     t.show_rows_with_empty_cells_in(columns=["sales"])
     out = capsys.readouterr().out
@@ -246,12 +247,13 @@ def test_check_if_same_as_and_show_differences_from(engine, capsys):
     changed = original.copy()
     changed.loc[changed["marks"] > 90, "marks"] = 90
     cells = changed.compare(original, result_names=("this", "other"))
-    first = int(cells.index[0]) + 1
+    first = int(cells.index[0])
     assert f"the first difference is in row {first}, column \"marks\"" in out
     t.show_differences_from(original)
     out = capsys.readouterr().out
     assert f"{len(cells)} cells differ, in {len(cells)} rows" in out
-    assert t.show_differences_from(changed) is None
+    nothing = t.show_differences_from(changed)  # owner decision 2026-12-02 (rank 63): an empty table, not None
+    assert nothing.as_pandas().empty and nothing.get_column_names() == ["row", "column", "this", "other"]
     assert "No cell differs" in capsys.readouterr().out
 
 
@@ -259,7 +261,7 @@ def test_two_empty_cells_are_the_same_and_shapes_are_explained(engine, capsys):
     a = build({"x": [1.0, None], "y": ["a", None]}, engine)
     assert a.check_if_same_as({"x": [1.0, None], "y": ["a", None]}) is True
     assert a.check_if_same_as({"x": [1.0, 2.0], "y": ["a", None]}) is False
-    assert "row 2, column \"x\": None here, 2.0 in the other table" in capsys.readouterr().out
+    assert "row 1, column \"x\": None here, 2.0 in the other table" in capsys.readouterr().out
     assert a.check_if_same_as({"y": ["a", None], "x": [1.0, None]}) is False
     assert "another order" in capsys.readouterr().out
     a.show_differences_from({"x": [1.0, None, 3.0], "y": ["a", None, "c"]})

@@ -326,11 +326,16 @@ def gam_r(model, smooth):
 
     safe = {}
     values, code = r_data(model, safe)
-    rhs = " + ".join(f"s({safe[term[0]]})" if len(term) == 1 and term[0] in smooth else ":".join(safe[v] for v in term)
+    cyclic = model.get("cyclic") or {}  # statsmodels batch 1 (1.6): {column: (low end, high end)}, a cyclic curve
+    rhs = " + ".join((f"s({safe[term[0]]}, bs = 'cc')" if term[0] in cyclic else f"s({safe[term[0]]})")
+                     if len(term) == 1 and term[0] in smooth else ":".join(safe[v] for v in term)
                      for term in model["terms"])
+    knots = ""
+    if cyclic:
+        knots = ", knots = list(" + ", ".join(f"{safe[v]} = c({lo!r}, {hi!r})" for v, (lo, hi) in cyclic.items()) + ")"
     # stats:: so that an attached package with its own gaussian() (drc) cannot take its place
     family = {"numbers": "stats::gaussian", "yes or no": "stats::binomial", "counts": "stats::poisson"}[model["outcome"]]
-    code += (f"m <- mgcv::gam(y ~ {rhs}, data = d, family = {family}, method = 'REML'); s <- summary(m); "
+    code += (f"m <- mgcv::gam(y ~ {rhs}, data = d, family = {family}, method = 'REML'{knots}); s <- summary(m); "
              "list(beta = unname(s$p.table[, 1]), se = unname(s$p.table[, 2]), stat = unname(s$p.table[, 3]), "
              "p = unname(s$p.table[, 4]), edf = unname(s$s.table[, 1]), sstat = unname(s$s.table[, 3]), "
              "sp = unname(s$s.table[, 4]), sname = rownames(s$s.table), rsq = s$r.sq, dev = s$dev.expl, "
@@ -365,30 +370,40 @@ def vif_r(model):
     return out
 
 
-def robust_cov(model):
+def robust_cov(model, kind="HC3", groups=None):
     """R sandwich::vcovHC(m, type = "HC3") of the GLM explain() fitted (refitted in R on the same model
-    matrix, offset and tries); statsmodels' GLM gives HC0 when HC3 is asked for."""
+    matrix, offset and tries); statsmodels' GLM gives HC0 when HC3 is asked for. kind="HC0" ... "HC2" another
+    type; kind="cluster" with groups (one text per row) is R sandwich::vcovCL(m, cluster = g), its own defaults
+    (HC0 with the G / (G - 1) adjustment for a GLM)."""
     from .._r import r_call
 
-    fit, kind = model["fit"], model["kind"]
+    fit, model_kind = model["fit"], model["kind"]  # kind= stays the sandwich type
     values = {"y": np.asarray(model["y"], dtype=float), "X": np.asarray(model["X"], dtype=float)}
     left, offset = "y", ""
     if fit.get("trials") is not None:
         left, values["n"] = "cbind(y, n - y)", np.asarray(fit["trials"], dtype=float)
     if fit.get("exposure") is not None:
         offset, values["t"] = " + offset(log(t))", np.asarray(fit["exposure"], dtype=float)
+    weighted = ""
+    if fit.get("weights") is not None:  # weights= (R glm(weights =)): the sandwich of the weighted model
+        weighted, values["w"] = ", weights = w", np.asarray(fit["weights"], dtype=float)
     link = fit.get("link")
     family = {"binomial": f"binomial(link = '{link or 'logit'}')", "poisson": f"poisson(link = '{link or 'log'}')",
               "quasipoisson": "quasipoisson", "gamma": f"Gamma(link = '{link or 'log'}')"}
-    if kind == "negbin":
-        code = f"m <- MASS::glm.nb({left} ~ 0 + X{offset}); "
+    if model_kind == "negbin":
+        code = f"m <- MASS::glm.nb({left} ~ 0 + X{offset}{weighted}); "
         packages = ("sandwich", "MASS")
     else:
-        code = f"m <- stats::glm({left} ~ 0 + X{offset}, family = {family[kind]}); "
+        code = f"m <- stats::glm({left} ~ 0 + X{offset}, family = {family[model_kind]}{weighted}); "
         packages = ("sandwich",)
-    code += "unname(as.matrix(sandwich::vcovHC(m, type = 'HC3')))"
-    out = r_call(code, packages=packages, source="sandwich::vcovHC",
-                 what="Robust standard errors for a GLM (R sandwich::vcovHC(type = \"HC3\"))",
+    if kind == "cluster":
+        values["g"] = np.asarray(groups, dtype=str)
+        code += "unname(as.matrix(sandwich::vcovCL(m, cluster = g)))"
+    else:
+        code += f"unname(as.matrix(sandwich::vcovHC(m, type = '{kind}')))"
+    out = r_call(code, packages=packages, source="sandwich::vcovCL" if kind == "cluster" else "sandwich::vcovHC",
+                 what="Robust standard errors for a GLM (R sandwich::vcovCL(cluster = ))" if kind == "cluster" else
+                 f"Robust standard errors for a GLM (R sandwich::vcovHC(type = \"{kind}\"))",
                  python_note="robust_errors=True works without R for outcome=\"numbers\" (statsmodels); statsmodels' GLM "
                              "gives only HC0, which is smaller with few rows", **values)
     k = model["X"].shape[1]
@@ -416,10 +431,11 @@ def profile_intervals(model):
     else:
         code = f"m <- stats::glm({left} ~ 0 + X{offset}, family = {family[kind]}); "
         packages = ()
-    code += "unname(as.matrix(suppressMessages(stats::confint(m, level = 0.95))))"
+    code += "unname(as.matrix(suppressMessages(stats::confint(m, level = lv))))"
     out = r_call(code, packages=packages, source="stats::confint",
                  what="Profile-likelihood intervals (R stats::confint() of a glm)",
-                 python_note="statsmodels gives Wald intervals only (the default interval_by=\"wald\")", **values)
+                 python_note="statsmodels gives Wald intervals only (the default interval_by=\"wald\")",
+                 lv=model.get("level", 95) / 100, **values)
     k = model["X"].shape[1]
     out = np.asarray(out, dtype=float).reshape(k, 2)
     return out[:, 0], out[:, 1]

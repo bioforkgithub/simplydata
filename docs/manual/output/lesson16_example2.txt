@@ -20,10 +20,10 @@ Method: McFadden's pseudo R squared (1 - log-likelihood / log-likelihood with no
 A link does not show that one thing causes the other.
 Added "predicted marks": the fitted value of "marks" from "hours" and "breakfast" (least squares, 180 rows).
      school pupil  class  ... passed  days_absent  predicted marks
-1  School A  P001    red  ...     no            2        44.451206
-2  School A  P002   blue  ...     no            3        45.126707
-3  School A  P003  green  ...    yes            3        49.068830
-4  School A  P004    red  ...     no            2        48.393329
-5  School A  P005   blue  ...    yes            1        68.216285
+0  School A  P001    red  ...     no            2        44.451206
+1  School A  P002   blue  ...     no            3        45.126707
+2  School A  P003  green  ...    yes            3        49.068830
+3  School A  P004    red  ...     no            2        48.393329
+4  School A  P005   blue  ...    yes            1        68.216285
 
 [5 rows x 10 columns]

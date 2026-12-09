@@ -340,8 +340,26 @@ def peak():
             if line.startswith("VmHWM:"):
                 return int(line.split()[1]) * 1024
         raise OSError("no VmHWM in /proc/self/status")
-    import resource
-    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  # macOS: bytes
+    # macOS: the peak of the process's physical footprint (proc_pid_rusage, rusage_info_v4), the figure macOS itself
+    # counts as a process's memory. The peak resident set (ru_maxrss) leaves out the pages macOS compresses or swaps
+    # out when the runner is short of memory (macOS runners have 7 GB for two test workers), so it can read less
+    # than the word took. The footprint keeps those pages.
+    import ctypes, os
+    names = ("user_time system_time pkg_idle_wkups interrupt_wkups pageins wired_size resident_size phys_footprint "
+             "proc_start_abstime proc_exit_abstime child_user_time child_system_time child_pkg_idle_wkups "
+             "child_interrupt_wkups child_pageins child_elapsed_abstime diskio_bytesread diskio_byteswritten "
+             "cpu_time_qos_default cpu_time_qos_maintenance cpu_time_qos_background cpu_time_qos_utility "
+             "cpu_time_qos_legacy cpu_time_qos_user_initiated cpu_time_qos_user_interactive billed_system_time "
+             "serviced_system_time logical_writes lifetime_max_phys_footprint instructions cycles billed_energy "
+             "serviced_energy interval_max_phys_footprint runnable_time").split()
+    class Info(ctypes.Structure):
+        _fields_ = [("uuid", ctypes.c_uint8 * 16)] + [(n, ctypes.c_uint64) for n in names]
+    info = Info()
+    if ctypes.CDLL("/usr/lib/libSystem.B.dylib").proc_pid_rusage(os.getpid(), 4, ctypes.byref(info)) != 0:
+        raise OSError("proc_pid_rusage failed")
+    if not 0 < info.phys_footprint <= info.lifetime_max_phys_footprint < 2 ** 40:  # the fields were read right
+        raise OSError("unexpected rusage_info_v4: %d, %d" % (info.phys_footprint, info.lifetime_max_phys_footprint))
+    return info.lifetime_max_phys_footprint
 
 def reset_peak():
     # Linux keeps the peak from R's start-up, which is above a word's own work: write 5 to clear_refs to start the
@@ -368,11 +386,34 @@ print(json.dumps({{"before": before, "grew": peak() - before}}))
 """
 
 
-def _grew(call, rows):
-    """The growth of the peak memory of a fresh process while the word runs once on `rows` rows."""
+FRESH_PROCESS = 5 * 10 ** 8  # room for the fresh process itself (Python, R and vegan) before the word asks
+WAIT_FOR_FREE_MEMORY = 900  # seconds; other tests run on the other workers at the same time and finish
+TOO_LITTLE_FREE = "more than half of the memory this computer has free now"
+
+
+def _grew(call, rows, per):
+    """The growth of the peak memory of a fresh process while the word runs once on `rows` rows.
+
+    The word's own guard refuses when its estimate is above half of the free memory, and then nothing is measured.
+    So the free memory the guard needs (twice the estimate, and room for the process) is a precondition of the
+    measurement: wait while other tests hold the memory, and run again when the guard refused for want of free
+    memory only. When the runner never has that memory, the test fails and says so; any other refusal or error
+    fails at once."""
     code = textwrap.dedent(PEAK_CODE).format(call=call, rows=rows)
-    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=1800,
-                          env={**__import__("os").environ, "MPLBACKEND": "Agg", "SIMPLYDATA_NO_CITE_LIST": "1"})
+    needed = 2 * guard.pair_bytes(rows, bytes_per_pair=per) + FRESH_PROCESS
+    deadline = time.monotonic() + WAIT_FOR_FREE_MEMORY
+    while True:
+        free = guard._ask_free_memory()  # None where the computer cannot be asked (macOS): the guard does not ask
+        if free is None or free >= needed:
+            done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=1800,
+                                  env={**__import__("os").environ, "MPLBACKEND": "Agg",
+                                       "SIMPLYDATA_NO_CITE_LIST": "1"})
+            if done.returncode == 0 or TOO_LITTLE_FREE not in done.stderr or time.monotonic() > deadline:
+                break
+        elif time.monotonic() > deadline:
+            pytest.fail(f"the runner never had the {needed / GB:.2f} GB free that a measurement at {rows:,} rows "
+                        f"needs in {WAIT_FOR_FREE_MEMORY} s ({free / GB:.2f} GB free), so nothing was measured")
+        time.sleep(10)
     assert done.returncode == 0, done.stderr[-2000:]
     found = json.loads(done.stdout.strip().splitlines()[-1])
     assert found["before"] > 0, found  # the peak could be read (it reads 0 when the call fails)
@@ -382,16 +423,19 @@ def _grew(call, rows):
 # review of memory batch 3: two sizes, so the fixed overhead of the allocator cancels, and the growth per pair of
 # rows between them must stay below the estimate; at the larger size the estimate is several times the margin
 @pytest.mark.parametrize("call, rows, per_pair", [
-    ('t.add_principal_coordinates(columns=list("abcdef"))', (1500, 3000), "principal coordinates"),
-    ('t.compare_profiles_of(list("abcdef"), for_each_group_in="group", permutations=99)', (1200, 2500),
+    # the big sizes keep each estimate (0.65 and 0.77 GB) under the guard's limit on a CI runner with 1.7 GB free
+    # (3,000 and 2,500 rows went over it, so the guard stopped the word before anything was measured)
+    ('t.add_principal_coordinates(columns=list("abcdef"))', (1500, 2600), "principal coordinates"),
+    ('t.compare_profiles_of(list("abcdef"), for_each_group_in="group", permutations=99)', (1200, 2000),
      "permanova"),
     ('t.add_clusters(columns=list("abcdef"), how_many=3, test_method="hierarchical", show="silhouette")',
      (2500, 5000), "silhouette"),
 ])
+@pytest.mark.xdist_group("r-memory-peak")  # one measurement at a time, so the three do not take each other's memory
 def test_the_memory_a_word_takes_stays_below_its_estimate(needs_r, call, rows, per_pair):
     small, big = rows
-    grew_small, grew_big = _grew(call, small), _grew(call, big)
     per = community_r.R_BYTES_PER_PAIR[per_pair]
+    grew_small, grew_big = _grew(call, small, per), _grew(call, big, per)
     estimate = guard.pair_bytes(big, bytes_per_pair=per)
     assert estimate > 3 * 150 * 10 ** 6, estimate  # the margin below is small next to the estimate
     assert grew_big < estimate + 150 * 10 ** 6, (grew_big, estimate)  # 150 MB for the allocator and Python's copies

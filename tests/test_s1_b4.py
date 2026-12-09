@@ -32,7 +32,7 @@ def make(engine, data):
 
 
 def test_count_each_interval(engine, capsys):
-    got = make(engine, example_frame("fruit")).count_each("fruit", interval=95)._frame.to_pandas().set_index("fruit")
+    got = make(engine, example_frame("fruit")).count_each("fruit", in_percent=True, interval=95)._frame.to_pandas().set_index("fruit")
     # R: DescTools::MultinomCI(table): apple 0.1212121212121 to 0.447361627938; pear 0 to 0.265543446120
     assert got.loc["apple", "percent 95 % CI low"] == pytest.approx(12.12121212121, rel=1e-9)
     assert got.loc["apple", "percent 95 % CI high"] == pytest.approx(44.7361627938, rel=1e-9)
@@ -40,7 +40,8 @@ def test_count_each_interval(engine, capsys):
     assert "Sison and Glaz" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("rule, flagged", [("grubbs", [10]), ("dixon", [10]), ("rosner", [10, 11])])
+# positions count from 0 (2026-12-01): 25.6 is X[9] and 3.0 is X[10]
+@pytest.mark.parametrize("rule, flagged", [("grubbs", [9]), ("dixon", [9]), ("rosner", [9, 10])])
 def test_outlier_tests(engine, needs_r, capsys, rule, flagged):
     t = make(engine, pd.DataFrame({"v": X}))
     t.show_rows_with_outliers("v", test_method=rule)

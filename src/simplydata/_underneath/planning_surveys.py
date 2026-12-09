@@ -302,7 +302,7 @@ ENTRIES = [
         ours=f"""
             table = sdata.get_example("course_feedback")
             table.count_each(columns={QUESTIONS},
-                             in_order={LEVELS})
+                             in_order={LEVELS}, in_percent=True)
         """,
         code={"pandas and NumPy": f"""
             import numpy as np
@@ -362,8 +362,8 @@ ENTRIES = [
                 ci <- confint(m, df = survey::degf(d))                         # (1)
                 list(est = coef(m), se = survey::SE(m), low = ci[1], high = ci[2])
             """,
-            {"average of score_2000": "est", "standard error": "se", "average of score_2000 95 % CI low": "low",
-             "average of score_2000 95 % CI high": "high"},
+            {"score_2000": "est", "standard error": "se", "score_2000 95 % CI low": "low",
+             "score_2000 95 % CI high": "high"},
             '    y = df["score_2000"].to_numpy(dtype=float)\n', (DF_CHOICE,),
             "simplydata also prints that the numbers describe the population, and leaves out empty cells as survey "
             "does (na.rm = TRUE) while keeping the design."),
@@ -375,8 +375,8 @@ ENTRIES = [
                 ci <- confint(m, df = survey::degf(d))                         # (1)
                 list(est = coef(m), se = survey::SE(m), low = ci[1], high = ci[2])
             """,
-            {"total of pupils": "est", "standard error": "se", "total of pupils 95 % CI low": "low",
-             "total of pupils 95 % CI high": "high"},
+            {"pupils": "est", "standard error": "se", "pupils 95 % CI low": "low",
+             "pupils 95 % CI high": "high"},
             '    y = df["pupils"].to_numpy(dtype=float)\n', (DF_CHOICE,), "As find_average_of."),
     _survey("table.find_median_of", "after use_survey_design()", 'table.find_median_of("score_2000")',
             f"""
@@ -386,8 +386,8 @@ ENTRIES = [
                                          df = survey::degf(d))$y                # (1)
                 list(est = q[1, 1], se = q[1, 4], low = q[1, 2], high = q[1, 3])
             """,
-            {"median of score_2000": "est", "standard error": "se", "median of score_2000 95 % CI low": "low",
-             "median of score_2000 95 % CI high": "high"},
+            {"score_2000": "est", "standard error": "se", "score_2000 95 % CI low": "low",
+             "score_2000 95 % CI high": "high"},
             '    y = df["score_2000"].to_numpy(dtype=float)\n',
             ('the population median by the weighted inverted CDF (qrule = "math", as find_percentile_of('
              'weight_kind="analytic")), with Woodruff\'s interval on the design\'s degrees of freedom.',),
@@ -400,8 +400,8 @@ ENTRIES = [
                                          df = survey::degf(d))$y                # (1)
                 list(est = q[1, 1], se = q[1, 4], low = q[1, 2], high = q[1, 3])
             """,
-            {"percentile 90 of score_2000": "est", "standard error": "se",
-             "percentile 90 of score_2000 95 % CI low": "low", "percentile 90 of score_2000 95 % CI high": "high"},
+            {"score_2000": "est", "standard error": "se",
+             "score_2000 95 % CI low": "low", "score_2000 95 % CI high": "high"},
             '    y = df["score_2000"].to_numpy(dtype=float)\n',
             ('as find_median_of under a survey design: qrule = "math" and Woodruff\'s interval on the design\'s degrees '
              "of freedom.",), "As find_average_of."),

@@ -46,10 +46,10 @@ ENTRIES = [
             # explain("price", using=["shop"], weights="count")
             X = sm.add_constant((df["shop"] == "Market stall").astype(float))
             fit = sm.WLS(df["price"], X, weights=df["count"]).fit()     # (1)
-            {"effect": fit.params.iloc[1], "standard error": fit.bse.iloc[1],
+            {"estimate": fit.params.iloc[1], "standard error": fit.bse.iloc[1],
              "p-value": fit.pvalues.iloc[1]}
         """},
-        compare="result", row="shop (Market stall)", fields=("effect", "standard error", "p-value"),
+        compare="result", row="shop (Market stall)", fields=("estimate", "standard error", "p-value"),
         tolerance=1e-9,
         choices=("precision weights, as R lm(weights =): statsmodels WLS; for the other outcomes GLM(var_weights=). "
                  "Not freq_weights, which would change the degrees of freedom.",),
@@ -178,10 +178,10 @@ ENTRIES = [
             huber = sm.robust.norms.HuberT()                          # (1)
             fit = sm.RLM(df["marks"], X, M=huber).fit(scale_est="mad", cov="H1",
                                                        maxiter=200, tol=1e-10)   # (2)
-            {"effect": fit.params.iloc[1], "standard error": fit.bse.iloc[1],
+            {"estimate": fit.params.iloc[1], "standard error": fit.bse.iloc[1],
              "p-value": fit.pvalues.iloc[1]}
         """},
-        compare="result", row="hours", fields=("effect", "standard error", "p-value"), tolerance=1e-9,
+        compare="result", row="hours", fields=("estimate", "standard error", "p-value"), tolerance=1e-9,
         choices=("Huber's weights with k = 1.345, the default of statsmodels and of R MASS::rlm().",
                  "the scale by the median absolute deviation and Huber's H1 covariance; R's summary(rlm) uses a "
                  "slightly different small-sample correction, so its standard errors differ in the third digit.",),
@@ -207,9 +207,9 @@ ENTRIES = [
             curve = dmatrix("cr(hours, knots=knots, constraints='center') - 1", df)   # (2)
             X = sm.add_constant(np.column_stack([curve, df["breakfast"] == "yes"]))
             fit = sm.OLS(df["marks"], X.astype(float)).fit()
-            {"effect": fit.params.iloc[-1], "standard error": fit.bse.iloc[-1]}
+            {"estimate": fit.params.iloc[-1], "standard error": fit.bse.iloc[-1]}
         """},
-        compare="result", row="breakfast (yes)", fields=("effect", "standard error"), tolerance=1e-9,
+        compare="result", row="breakfast (yes)", fields=("estimate", "standard error"), tolerance=1e-9,
         choices=("the knots at the quantiles of all the values, as R splines::ns() places them; patsy's own df= "
                  "would take the quantiles of the distinct values (mgcv's rule) and give another curve.",
                  "a natural cubic spline without its constant (constraints=\"center\"): the same curves as R "
@@ -234,15 +234,37 @@ ENTRIES = [
                 return (v - v.mean()) / v.std()                       # (1)
             X = sm.add_constant(df[["hours"]].apply(z).assign(b=(df["breakfast"] == "yes") * 1.0))
             fit = sm.OLS(z(df["marks"]), X).fit()                     # (2)
-            {"effect": fit.params.iloc[1], "standard error": fit.bse.iloc[1]}
+            {"estimate": fit.params.iloc[1], "standard error": fit.bse.iloc[1]}
         """},
-        compare="result", row="hours", fields=("effect", "standard error"), tolerance=1e-9,
+        compare="result", row="hours", fields=("estimate", "standard error"), tolerance=1e-9,
         choices=("z-scores with the standard deviation of n - 1 (pandas' std(), R's sd()), on the rows the model "
                  "uses.",
                  "the model fitted again on the z-scores, as R effectsize::standardize_parameters(method = "
                  "\"refit\"); group columns stay as they are, and the outcome is standardised only for numbers.",),
         also="simplydata also prints what one standard deviation is in each column and the warning that "
              "standardised effects depend on the sample's spread (Greenland et al. 1986). " + SENTENCE,
+    ),
+    Entry(
+        word="table.explain", option='show="how well it fits"',
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.explain("marks", using=["hours", "breakfast"], show="how well it fits")
+        """,
+        code={"statsmodels": """
+            import statsmodels.formula.api as smf
+            import pandas as pd
+            df = pd.read_csv("school.csv")
+            # explain("marks", using=["hours", "breakfast"], show="how well it fits")
+            fit = smf.ols("marks ~ hours + breakfast", data=df).fit()
+            {"value": fit.rsquared}                                   # (1)
+        """},
+        compare="result", row="R squared", fields=("value",), tolerance=1e-9,
+        choices=("one row per fit measure, in the order the printout says them, as R broom::glance(); the effects "
+                 "stay in explain()'s own table, one row per term (broom::tidy()). AIC and BIC are R's AIC() and "
+                 "BIC(), which count the standard deviation too (statsmodels' fit.aic + 2).",),
+        also="simplydata also gives the adjusted R squared, the F test of the model as a whole (fit.fvalue, "
+             "fit.f_pvalue), AIC, BIC and the rows used (fit.nobs) in the same table, and prints them in words.",
     ),
     Entry(
         word="table.explain", option='interval_by="bootstrap"',
@@ -348,7 +370,7 @@ ENTRIES = [
                 list(b = lme4::fixef(m)[2], se = sqrt(diag(as.matrix(vcov(m))))[2])
             """,
             "Python": """
-                {"effect": b, "standard error": se}
+                {"estimate": b, "standard error": se}
             """,
         },
         r_inputs="""
@@ -360,7 +382,7 @@ ENTRIES = [
             class_ = df["class"].to_numpy(dtype=object)  # "class" is a word R keeps for itself
         """,
         r_packages=("lme4",),
-        compare="result", row="hours", fields=("effect", "standard error"), tolerance=1e-6,
+        compare="result", row="hours", fields=("estimate", "standard error"), tolerance=1e-6,
         choices=("two groupings crossed with each other, (1 | school) + (1 | class), fitted by REML as lme4's "
                  "default; statsmodels MixedLM takes one grouping (or groups inside groups), so R fits it.",),
         python_note="statsmodels MixedLM fits one grouping or groups inside groups, not two crossed ones.",

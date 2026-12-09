@@ -11,16 +11,16 @@ from .._time_axis import read_time_step
 
 
 def peak_columns(values, step, dips, at_least, at_most, apart, stands_out_by, wide_at_least, experts, step_name):
-    """(got, columns dict) for one series; positions count from 1."""
+    """(got, columns dict) for one series; positions count from 0, as in Python."""
     if dips and at_least is not None:
         raise SimplydataError("find_each_dip_that() takes is_at_most= (how low a dip must reach), not is_at_least=.")
     if not dips and at_most is not None:
         raise SimplydataError("find_each_peak_that() takes is_at_least= (how high a peak must reach), not is_at_most=.")
     got = _peaks.find(values, at_least if not dips else at_most, apart, stands_out_by, wide_at_least, step, dips,
                       step_name, experts)
-    columns = {"position": [int(p) + 1 for p in got["positions"]], "value": got["heights"].astype(float),
+    columns = {"position": [int(p) for p in got["positions"]], "value": got["heights"].astype(float),
                "stands out by": got["prominences"].astype(float), "width": got["widths"].astype(float),
-               "left base": [int(p) + 1 for p in got["left"]], "right base": [int(p) + 1 for p in got["right"]]}
+               "left base": [int(p) for p in got["left"]], "right base": [int(p) for p in got["right"]]}
     return got, columns
 
 
@@ -73,7 +73,7 @@ class PeakNumberWords:
         step, _ = read_time_step(time_step, None, None, getattr(self, "_time_step", None), step_name)
         got, columns = peak_columns(np.asarray(self._values, dtype=float).ravel(), step, dips, at_least, at_most,
                                     apart, stands_out_by, wide_at_least, _experts(experts), step_name)
-        print(peak_sentence(got, "the numbers", dips, at_least, at_most, apart, lambda p: f"position {p + 1}"))
+        print(peak_sentence(got, "the numbers", dips, at_least, at_most, apart, lambda p: f"position {p}"))
         print(_method_line(dips, at_least, at_most, None if apart is None else apart / step))
         return Table(pd.DataFrame(columns))
 
@@ -84,7 +84,7 @@ class PeakNumberWords:
         is_at_least= the lowest height that counts; apart= the smallest distance between peaks (in readings,
         or in units of time with time_step=); stands_out_by= how far a peak rises above the higher of the
         two lowest points that part it from higher ground (prominence); wide_at_least= its width at half
-        that height. Gives back one row per peak: position (from 1), value, stands out by, width, left
+        that height. Gives back one row per peak: position (from 0, as in Python), value, stands out by, width, left
         and right base. SciPy signal.find_peaks (SciPy's height=, distance=, prominence= ... work too);
         the positions are those of R pracma::findpeaks. A flat top counts once, at its middle.
         """

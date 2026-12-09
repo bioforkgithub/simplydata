@@ -150,21 +150,24 @@ BROKEN = pd.DataFrame({"x": [1, 2, 3, 4, 5], "y": [10, 12, 30, 95, 100]})
 
 
 def test_a_break_that_would_hide_values_is_refused():
-    chart = sdata.chart(BROKEN).draw_dots(x="x", y="y").break_between_y(20, 80)
+    chart = sdata.chart(BROKEN).draw_dots(x="x", y="y")
+    # at the word (cross-talk sweep C6), before the web page or get_numbers_drawn() can be asked for
     with pytest.raises(SimplydataError, match=r"would hide 1 drawn value between 20 and 80 \(from 30 to 30\)"):
-        web(chart)
-    with pytest.raises(SimplydataError, match="would hide"):
+        chart.break_between_y(20, 80)
+    with pytest.raises(SimplydataError, match="would hide"):  # the break given before the dots: said when drawn
         quiet = io.StringIO()
         with contextlib.redirect_stdout(quiet):
-            chart.get_numbers_drawn()
+            sdata.chart(BROKEN).break_between_y(20, 80).draw_dots(x="x", y="y").get_numbers_drawn()
 
 
 def test_a_break_with_an_empty_part_is_refused_on_the_data():
     for low, high, words in ((5, 9, "lower part would be empty"), (100, 120, "upper part would be empty")):
-        chart = sdata.chart(BROKEN).draw_dots(x="x", y="y").break_between_y(low, high)
-        with pytest.raises(SimplydataError, match=words):
+        chart = sdata.chart(BROKEN).draw_dots(x="x", y="y")
+        with pytest.raises(SimplydataError, match=words):  # at the word (cross-talk sweep C6)
+            chart.break_between_y(low, high)
+        with pytest.raises(SimplydataError, match=words):  # given before the dots: said when the chart is drawn
             with contextlib.redirect_stdout(io.StringIO()):
-                chart.get_numbers_drawn()
+                sdata.chart(BROKEN).break_between_y(low, high).draw_dots(x="x", y="y").get_numbers_drawn()
 
 
 def test_a_broken_chart_reads_each_point_once_on_its_part():
@@ -172,8 +175,8 @@ def test_a_broken_chart_reads_each_point_once_on_its_part():
     with contextlib.redirect_stdout(io.StringIO()):
         table = chart.get_numbers_drawn().as_pandas()
     assert sorted(table["y"]) == sorted(BROKEN["y"])  # once each
-    assert set(table.loc[table["panel"] == 1, "y"]) == {95, 100}  # the upper part
-    assert set(table.loc[table["panel"] == 2, "y"]) == {10, 12, 30}  # the lower part
+    assert set(table.loc[table["panel"] == 0, "y"]) == {95, 100}  # the upper part
+    assert set(table.loc[table["panel"] == 1, "y"]) == {10, 12, 30}  # the lower part
 
 
 # ---------------------------------------------------------------- 4. nothing is left out without a word

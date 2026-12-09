@@ -1,6 +1,6 @@
 """Epidemiology and cause and effect (phase S3d-2): compare_balanced_groups_of and its matching option, and one
 entry for each new option that changes what a word calls (keyed by word and option): attributable fractions on
-compare_risks, direct standardisation on rate_of, observed / expected on compare_rates, mediation on explain, the 2 x 2
+compare_risks, direct standardisation on find_rate_of, observed / expected on compare_rates, mediation on explain, the 2 x 2
 crossover on compare_averages_of, and multiple imputation on find_correlation_between and explain_survival.
 Practice tables: "job_training", "job_search", "drug_levels" (made up after real studies), "deaths_by_age", "clinic", "school", "trial"
 (made up).
@@ -165,16 +165,16 @@ ENTRIES = [
     ),
     # ------------------------------------------------------------------ S07: standardisation
     Entry(
-        word="table.rate_of", option="standard_population=",
+        word="table.find_rate_of", option="standard_population=",
         data="deaths_by_age",
         ours="""
             table = sdata.get_example("deaths_by_age")
-            table.rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band",
+            table.find_rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band",
                           standard_population="whole table")
         """,
         code={
             "R": """
-                # rate_of(..., allowing_for="age_band", standard_population="whole table")
+                # find_rate_of(..., allowing_for="age_band", standard_population="whole table")
                 obs <- matrix(o, nrow = length(g), dimnames = list(g, b))
                 tar <- matrix(t, nrow = length(g), dimnames = list(g, b))
                 std <- matrix(colSums(tar), nrow = 1, dimnames = list("", b))   # (1)

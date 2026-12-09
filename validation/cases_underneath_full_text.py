@@ -315,7 +315,7 @@ def cases(Case):
                         t = sdata.table(data).keep_columns("mpg", "wt", "hp")
                         grid = sdata.number_grid(t)
                         cross = grid.swap_rows_and_columns().multiply_as_matrix_by(sdata.number_grid(t))
-                        {"mpg x mpg": cross.get_number_at(1, 1), "wt x hp": cross.get_number_at(2, 3)}
+                        {"mpg x mpg": cross.get_number_at(0, 0), "wt x hp": cross.get_number_at(1, 2)}
                     """,
                     parent="""
                         x = data[["mpg", "wt", "hp"]]

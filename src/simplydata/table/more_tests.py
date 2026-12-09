@@ -16,10 +16,12 @@ statsmodels or R (through simplydata[r]); simplydata only checks the input and w
   p-value, which SciPy does not give, comes from R). Three or more: the Anderson-Darling
   k-sample test (SciPy anderson_ksamp, the midrank version for ties, as R kSamples::ad.test()
   version 2), with a p-value from shuffling the group labels (shuffles=9999, with_seed=1).
-* check_if_random_order("marks"): the runs test. Each value is above or below the median; a
+* check_random_order("marks"): the runs test. Each value is above or below the median; a
   random order gives a usual number of runs (unbroken stretches on one side). Values equal to
-  the median are left out, as R randtests::runs.test() does (printed); then statsmodels
-  runstest_1samp(correction=False) gives R's numbers.
+  the median are left out, as R randtests::runs.test() does (printed), and the normal approximation has no
+  continuity correction, as R (counted with statsmodels' Runs). statsmodels runstest_1samp(x, cutoff="median")
+  differs: it counts values equal to the median as below it, and corrects for continuity below 50 values. Its
+  numbers equal R's only on the values left: runstest_1samp(x_left, cutoff=median, correction=False).
 """
 
 from __future__ import annotations
@@ -44,13 +46,17 @@ MATCHED_ALIASES = {"cochran's q": "cochran", "cochran q": "cochran", "cochrans q
 SHUFFLES = 9999  # compare_shapes_of, 3 or more groups: the group labels are shuffled this often
 # compare_shapes_of(test_method=): families for 100 %, batches 3-4 (approved by Manish 2026-11-28); the last two
 # compare 2 groups (SciPy cramervonmises_2samp, epps_singleton_2samp)
-SHAPES_TESTS = ("kolmogorov-smirnov", "anderson-darling", "cramer-von mises", "epps-singleton")
+SHAPES_TESTS = ("kolmogorov-smirnov", "anderson-darling", "cramer-von mises", "epps-singleton",
+                # statsmodels batch 1 (approved by Manish 2026-12-03, 1.5): the Wald-Wolfowitz two-sample runs test,
+                # statsmodels runstest_2samp
+                "runs")
 SHAPES_ALIASES = {"ks": "kolmogorov-smirnov", "ks_2samp": "kolmogorov-smirnov", "kolmogorov smirnov":
                   "kolmogorov-smirnov", "anderson_ksamp": "anderson-darling", "anderson darling": "anderson-darling",
                   "ad": "anderson-darling", "cramervonmises_2samp": "cramer-von mises",
                   "cramer von mises": "cramer-von mises", "cramer-von-mises": "cramer-von mises",
                   "cvm": "cramer-von mises", "epps_singleton_2samp": "epps-singleton",
-                  "epps singleton": "epps-singleton", "es": "epps-singleton"}
+                  "epps singleton": "epps-singleton", "es": "epps-singleton",
+                  "wald-wolfowitz": "runs", "wald wolfowitz": "runs", "runstest_2samp": "runs", "runs test": "runs"}
 
 
 def _yes_no(column, values):
@@ -267,7 +273,9 @@ class MoreTestWords:
                           test_method=None) -> _Same:
         """Do the groups differ in the whole shape of their values, not only in the average?
 
-        table.compare_shapes_of("marks", for_each_group_in="class")   (with sdata.get_example("marks"), one subject)
+        table = sdata.get_example("marks")
+        table.keep_rows_where("subject", is_equal_to="Maths")
+        table.compare_shapes_of("marks", for_each_group_in="class")
         One subject (table.keep_rows_where("subject", is_equal_to="Maths")) gives one row per child: each
         child is in the marks table three times, and a test needs rows that are independent.
         Two groups: the two-sample Kolmogorov-Smirnov test, which looks for the biggest gap
@@ -282,7 +290,10 @@ class MoreTestWords:
         (the default for 3 or more; for 2 groups too), "cramer-von mises" (2 groups: the squared gaps between the
         cumulative shares added up, SciPy cramervonmises_2samp, exact for small groups)
         or "epps-singleton" (2 groups: compares the groups' characteristic functions, so it also works for counts
-        with many ties; SciPy epps_singleton_2samp).
+        with many ties; SciPy epps_singleton_2samp), or "runs" (2 groups, the Wald-Wolfowitz runs test,
+        "wald-wolfowitz" accepted: put all the values in order and count the runs, the unbroken stretches of one
+        group; too few runs means the groups do not mix like random draws; statsmodels runstest_2samp, with its
+        continuity correction below 50 values and, for tied values, the larger of its two p-values).
         """
         step = "compare_shapes_of"
         example = 'table.compare_shapes_of("marks", for_each_group_in="class")'
@@ -299,7 +310,7 @@ class MoreTestWords:
             if chosen != "anderson-darling" and len(groups) != 2:
                 raise SimplydataError(f'test_method="{chosen}" compares 2 groups; "{for_each_group_in}" has '
                                       f'{len(groups)}. test_method="anderson-darling" compares them all at once.')
-        if chosen in ("cramer-von mises", "epps-singleton"):
+        if chosen in ("cramer-von mises", "epps-singleton", "runs"):
             return self._two_shapes(column, for_each_group_in, groups, chosen)
         if len(groups) == 2 and chosen != "anderson-darling":
             return self._ks_two(column, for_each_group_in, groups)
@@ -311,6 +322,8 @@ class MoreTestWords:
         from scipy import stats
 
         (name_a, a), (name_b, b) = groups
+        if test == "runs":
+            return self._runs_two(column, for_each, groups)
         if test == "cramer-von mises":
             result = stats.cramervonmises_2samp(a, b)
             title, stat_name = "two-sample Cramer-von Mises test", "T"
@@ -338,6 +351,38 @@ class MoreTestWords:
         print(_p_sentence(p, "the two groups truly had the same shape", "differences in shape this big or bigger",
                           "that the groups have the same shape"))
         print(f"Test: {title} ({stat_name} = {_num(stat)}), which compares the whole shapes: {said}.")
+        return self._result_table(row)
+
+    def _runs_two(self, column, for_each, groups):
+        """compare_shapes_of(test_method="runs"): the Wald-Wolfowitz two-sample runs test, statsmodels runstest_2samp
+        with its defaults (statsmodels batch 1, 1.5). Its "ties detected" print is kept out of the printout; the
+        sentence says what it does with ties instead."""
+        import contextlib
+        import io
+
+        from statsmodels.sandbox.stats.runs import runstest_2samp
+
+        (name_a, a), (name_b, b) = groups
+        with contextlib.redirect_stdout(io.StringIO()):
+            z, p = runstest_2samp(a, b)
+        z, p = float(z), float(p)
+        ties = len(np.unique(np.concatenate([a, b]))) < len(a) + len(b)
+        row = {"test": "Wald-Wolfowitz runs test", "what it compares":
+               f'the shape of "{column}" in each "{for_each}" ({name_a}, {name_b})', "statistic name": "z",
+               "statistic": z, "p-value": p}
+        parts = []
+        for n, v in ((name_a, a), (name_b, b)):
+            row[f"median in {n}"], row[f"count in {n}"] = float(np.median(v)), len(v)
+            parts.append(f"{_num(float(np.median(v)))} in {n}")
+        print(f'The median "{column}" is {_list_words(parts)}.')
+        print(_p_sentence(p, "the two groups truly came from the same shape", "runs this far from the expected number",
+                          "that the groups have the same shape"))
+        tie_words = (" Some values are tied: statsmodels breaks the ties both ways and keeps the larger p-value."
+                     if ties else "")
+        print(f"Test: Wald-Wolfowitz runs test (z = {_num(z)}): all the values put in order, and the runs (unbroken "
+              f"stretches of one group) counted; too few runs means the groups do not mix like random draws. "
+              f"statsmodels runstest_2samp, normal approximation"
+              f"{' with a continuity correction (fewer than 50 values)' if len(a) + len(b) < 50 else ''}.{tie_words}")
         return self._result_table(row)
 
     def _ks_two(self, column, for_each, groups):
@@ -400,30 +445,35 @@ class MoreTestWords:
               f"the group labels {shuffles} times (seed {seed}); the same seed gives the same p-value.")
         return self._result_table(row)
 
-    # ------------------------------------------------------------------ check_if_random_order
+    # ------------------------------------------------------------------ check_random_order
     @friendly
-    def check_if_random_order(self: _Same, column=None, sorted_by=None) -> _Same:
+    def check_random_order(self: _Same, column=None, sorted_by=None) -> _Same:
         """Do the values come in a random order, or in clumps or waves?
 
-        table.check_if_random_order("marks")   (the rows in table order)
-        table.check_if_random_order("weight", sorted_by="date")
+        table.check_random_order("marks")   (the rows in table order)
+        table.check_random_order("weight", sorted_by="date")
         The runs test: each value is above or below the median, and a run is an unbroken
         stretch on one side. Too few runs means values clump together (a trend or waves); too
-        many means they flip back and forth. Values equal to the median are left out, as R
-        randtests::runs.test() does (printed). statsmodels runstest_1samp(correction=False),
-        the same numbers as R. Empty cells are skipped. Gives back a one-row table.
+        many means they flip back and forth. Values equal to the median are left out and there is no
+        continuity correction, as R randtests::runs.test() (printed). statsmodels
+        runstest_1samp(x, cutoff="median") counts values equal to the median as below it and corrects for
+        continuity below 50 values, so with such values its numbers differ; on the values left,
+        runstest_1samp(x_left, cutoff=median, correction=False) gives R's. Empty cells are skipped. Gives back a
+        one-row table.
         """
-        step = "check_if_random_order"
-        example = 'table.check_if_random_order("marks")'
+        step = "check_random_order"
+        example = 'table.check_random_order("marks")'
         self._need_name(step, "the column", column, example)
         frame = self._number_frame(step, [column])
         if sorted_by is not None:
-            self._need_name(step, "sorted_by=", sorted_by, f'table.check_if_random_order("{column}", '
+            self._need_name(step, "sorted_by=", sorted_by, f'table.check_random_order("{column}", '
                                                             'sorted_by="date")')
             self._need_columns(sorted_by)
             if sorted_by == column:
                 raise SimplydataError(f'sorted_by= should be another column than "{column}" (the order to test).')
-            frame = frame.sort(sorted_by, nulls_last=True)
+            from ._base import stable_sort  # tied rows keep their order: pandas kind="stable", Polars maintain_order
+
+            frame = stable_sort(frame, sorted_by)
         values = frame[column].to_numpy().astype(float)
         keep = ~np.isnan(values)
         _skipped_note(int((~keep).sum()), [column])
@@ -438,7 +488,8 @@ class MoreTestWords:
         from statsmodels.sandbox.stats.runs import Runs
 
         runs = Runs((x > median).astype(int))
-        z, p = (float(v) for v in runs.runs_test(correction=False))
+        with np.errstate(invalid="ignore", divide="ignore"):  # too few values: statsmodels' z is 0 / 0 (NaN), said below
+            z, p = (float(v) for v in runs.runs_test(correction=False))
         n_runs, above = int(runs.n_runs), int((x > median).sum())
         order = "table order" if sorted_by is None else f'order of "{sorted_by}"'
         row = {"test": "runs test", "what it compares": f'the order of "{column}" ({order}) with a random order',
@@ -448,6 +499,8 @@ class MoreTestWords:
         lean = ("fewer runs than a random order usually gives: values on one side of the median tend to come "
                 "together" if z < 0 else "more runs than a random order usually gives: values tend to flip from "
                 "one side of the median to the other")
+        if math.isnan(z):
+            lean = "too few values for the runs test to compare with a random order"
         print(f'"{column}" in {order}: {n_runs} runs above and below the median ({_num(median)}) among {len(x)} '
               f"values, {lean}.")
         print(_p_sentence(p, "the order were truly random", "a number of runs this far from the usual or further",
@@ -456,5 +509,7 @@ class MoreTestWords:
         if left_out:
             dropped = (f" {left_out} value{' was' if left_out == 1 else 's were'} equal to the median and left out, "
                        "as R does.")
-        print(f"Test: runs test (z = {_num(z)}), as R randtests::runs.test() and statsmodels runstest_1samp().{dropped}")
+        print(f"Test: runs test (z = {_num(z)}), as R randtests::runs.test(): values equal to the median left out, no "
+              'continuity correction. statsmodels runstest_1samp(x, cutoff="median") counts them as below the median '
+              f"and corrects below 50 values, so its numbers can differ.{dropped}")
         return self._result_table(row)

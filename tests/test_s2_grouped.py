@@ -54,8 +54,8 @@ def test_own_slopes_match_lmer(farms, capsys, needs_r):
     # R: m <- lme4::lmer(growth ~ feed + organic + (1 + feed | farm), data = d, REML = TRUE)
     #    fixef(m); sqrt(diag(vcov(m))); as.data.frame(VarCorr(m))
     got = by_term(farms.explain("growth", using=["feed", "organic"], grouped_by="farm", own_slope_for="feed"))
-    assert got["(intercept)"]["effect"] == pytest.approx(20.6735862366696, rel=1e-6)
-    assert got["feed"]["effect"] == pytest.approx(1.80493702584345, rel=1e-6)
+    assert got["(intercept)"]["estimate"] == pytest.approx(20.6735862366696, rel=1e-6)
+    assert got["feed"]["estimate"] == pytest.approx(1.80493702584345, rel=1e-6)
     assert got["organic (yes)"]["standard error"] == pytest.approx(0.294430956834481, rel=1e-5)
     assert got["feed"]["standard error"] == pytest.approx(0.273455220565582, rel=1e-5)
     out = capsys.readouterr().out
@@ -135,7 +135,7 @@ def test_p_value_by_checks(farms):
 def test_gee_matches_geeglm(farms, within, outcome, column, coef, se):
     got = farms.explain(column, using=["feed", "organic"], outcome=outcome, grouped_by="farm",
                         effects="for the whole population", within_groups=within).as_pandas()
-    estimates = got["effect"] if outcome == "numbers" else got["log odds ratio"]
+    estimates = got["estimate"] if outcome == "numbers" else got["log odds ratio"]
     assert estimates[:3].tolist() == pytest.approx(coef, rel=2e-6)
     assert got["standard error"][:3].tolist() == pytest.approx(se, rel=2e-5)
 
@@ -169,6 +169,17 @@ def test_gee_checks(farms):
                       own_slope_for="feed")
     with pytest.raises(SimplydataError, match='effects= is "for the average group"'):
         farms.explain("growth", using=["feed"], grouped_by="farm", effects="marginal")
+    # statsmodels batch 7 (approved by Manish 2026-12-03, 7.1): "unstructured" is now a spelling of "each pair its
+    # own" (statsmodels Unstructured, checked in test_statsmodels_batch7.py); a value that is no structure still stops
     with pytest.raises(SimplydataError, match='within_groups= is "alike"'):
         farms.explain("growth", using=["feed"], grouped_by="farm", effects="for the whole population",
-                      within_groups="unstructured")
+                      within_groups="free")
+    import statsmodels.api as sm
+
+    got = farms.explain("growth", using=["feed"], grouped_by="farm", effects="for the whole population",
+                        within_groups="unstructured").as_pandas()
+    parent = sm.GEE(FARMS["growth"], sm.add_constant(FARMS[["feed"]]), groups=FARMS["farm"],
+                    cov_struct=sm.cov_struct.Unstructured(),
+                    time=FARMS.groupby("farm").cumcount().to_numpy()).fit(maxiter=200, ctol=1e-10, ddof_scale=0)
+    assert list(got["estimate"]) == pytest.approx(list(parent.params), rel=1e-9)
+    assert list(got["standard error"]) == pytest.approx(list(parent.bse), rel=1e-9)

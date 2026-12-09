@@ -1,12 +1,12 @@
 Rows for each "shop" (rows) and each "fruit" (columns):
   Corner shop: apple 5, banana 3, cherry 2, grape 1, orange 2, pear 1
   Market stall: apple 4, banana 5, cherry 2, grape 4, orange 2, pear 2
-Different values of "fruit" for each "shop": Corner shop 6, Market stall 6.
+Different values of "fruit" for each "shop": Corner shop 6, Market stall 6. The column "fruit" now holds the number of different values in each group.
 The average of "marks" for each "class" (rows) and each "subject" (columns): a new table with 3 rows and 3 columns of numbers.
   A: English 68, Maths 68.33, Science 79.17
   B: English 59.67, Maths 65.67, Science 67.5
   C: English 59.17, Maths 54.33, Science 62.33
-Kept 18 of 54 rows.
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
 Correlations between 3 columns (Pearson, 3 pairs; each pair uses the rows where both columns have a number). The strongest:
   "hours" and "marks": r = 0.88 (18 rows), very strong, going up; fewer than 1 in 1000 studies would show this much if there were truly no link (p < 0.0001).
   "hours" and "height": r = -0.08 (18 rows), very weak, going down; about 75 of 100 studies would show this much if there were truly no link (p = 0.746).

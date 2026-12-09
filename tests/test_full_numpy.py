@@ -101,10 +101,10 @@ def test_sort_positions_and_then_by_match_argsort_and_lexsort():
     x = np.array([30, 10, 20, np.nan, 10])
     numbers = sdata.number_list(x.tolist())
     positions = numbers.sort(show="positions")
-    assert values(positions).tolist() == (np.argsort(x, kind="stable") + 1).tolist()
+    assert values(positions).tolist() == np.argsort(x, kind="stable").tolist()
     assert np.allclose(values(numbers), x, equal_nan=True)  # show="positions" changes nothing
     biggest = values(sdata.number_list([3, 1, 2]).sort(show="positions", biggest_first=True)).tolist()
-    assert biggest == [1, 3, 2]
+    assert biggest == [0, 2, 1]
     a, b = np.array([2, 1, 2, 1]), np.array([9, 8, 7, 6])
     assert values(sdata.number_list(a).sort(then_by=b)).tolist() == a[np.lexsort((b, a))].tolist()
     with pytest.raises(SimplydataError, match="then_by"):
@@ -116,10 +116,10 @@ def test_remove_duplicate_numbers_show_matches_unique_all_and_unique_inverse():
     table = sdata.number_list(x).remove_duplicate_numbers(show="positions").as_pandas()
     found = np.unique_all(x)
     assert table["number"].tolist() == found.values.tolist()
-    assert table["first position"].tolist() == (found.indices + 1).tolist()
+    assert table["first position"].tolist() == found.indices.tolist()
     assert table["count"].tolist() == found.counts.tolist()
     which = sdata.number_list(x).remove_duplicate_numbers(show="which number")
-    assert values(which).tolist() == (np.unique_inverse(x).inverse_indices + 1).tolist()
+    assert values(which).tolist() == np.unique_inverse(x).inverse_indices.tolist()
     plain = sdata.number_list(x).remove_duplicate_numbers()
     assert values(plain).tolist() == [3, 5, 8]  # without show=, the first place of each, as before
 
@@ -158,12 +158,12 @@ def test_dot_and_cross_products_match_numpy():
 def test_find_positions_where_on_numbers_and_grids():
     x = np.array([12, 35, 9, 41, 30, 33])
     assert values(sdata.number_list(x).find_positions_where(is_above=30)).tolist() == \
-        (np.flatnonzero(x > 30) + 1).tolist()
+        np.flatnonzero(x > 30).tolist()
     g = np.array([[3, 5, 2], [8, 6, 4]])
     table = sdata.number_grid(g).find_positions_where(is_above=4).as_pandas()
-    assert table[["row", "column"]].to_numpy().tolist() == (np.argwhere(g > 4) + 1).tolist()
+    assert table[["row", "column"]].to_numpy().tolist() == np.argwhere(g > 4).tolist()
     flat = sdata.number_grid(g).find_positions_where(is_above=4, show="position in list")
-    assert values(flat).tolist() == (np.flatnonzero(g > 4) + 1).tolist()
+    assert values(flat).tolist() == np.flatnonzero(g > 4).tolist()
 
 
 def test_find_size_matches_numpy_norms():
@@ -205,12 +205,12 @@ def test_change_angles_to_remove_jumps_matches_unwrap():
 def test_replace_numbers_where_at_positions_rules_and_other_numbers():
     x = np.array([4, 8, 15, 16, 23])
     numbers = sdata.number_list(x)
-    numbers.replace_numbers_where(at_positions=[1, 4], with_value=0)
+    numbers.replace_numbers_where(at_positions=[0, 3], with_value=0)
     expected = x.copy()
     np.put(expected, [0, 3], 0)
     assert values(numbers).tolist() == expected.tolist()
     numbers.undo()
-    numbers.replace_numbers_where(at_positions=[2, 3], with_value=[1.5, 2.5])
+    numbers.replace_numbers_where(at_positions=[1, 2], with_value=[1.5, 2.5])
     assert values(numbers).tolist() == [4, 1.5, 2.5, 16, 23]
     numbers.undo()
     cold, warm = numbers.turn_into_yes_or_no(is_below=10), numbers.turn_into_yes_or_no(is_above=20)
@@ -225,9 +225,13 @@ def test_replace_numbers_where_at_positions_rules_and_other_numbers():
     np.copyto(copied, [10, 20, 30, 40, 50], where=x < 10)
     assert values(numbers).tolist() == copied.tolist()
     with pytest.raises(SimplydataError, match="one of them"):
-        numbers.replace_numbers_where(cold, at_positions=[1], with_value=0)
-    with pytest.raises(SimplydataError, match="from 1 to 5"):
-        numbers.replace_numbers_where(at_positions=[0], with_value=0)
+        numbers.replace_numbers_where(cold, at_positions=[0], with_value=0)
+    with pytest.raises(SimplydataError, match="from 0 to 4"):
+        numbers.replace_numbers_where(at_positions=[5], with_value=0)
+    with pytest.raises(SimplydataError, match="from 0 to 4"):
+        numbers.replace_numbers_where(at_positions=[-6], with_value=0)
+    numbers.replace_numbers_where(at_positions=[-1], with_value=0)  # -1 is the last, as in Python
+    assert values(numbers).tolist() == copied.tolist()[:-1] + [0]
 
 
 def test_grid_replace_numbers_at_the_positions_find_positions_where_gives():
@@ -236,7 +240,7 @@ def test_grid_replace_numbers_at_the_positions_find_positions_where_gives():
     grid.replace_numbers_where(at_positions=grid.find_positions_where(is_above=4), with_value=0)
     assert values(grid).tolist() == np.where(g > 4, 0, g).tolist()
     grid.undo()
-    grid.replace_numbers_where(at_positions=[(1, 3), (2, 1)], with_value=-1)
+    grid.replace_numbers_where(at_positions=[(0, 2), (1, 0)], with_value=-1)
     assert values(grid).tolist() == [[3, 5, -1], [-1, 6, 4]]
 
 
@@ -443,7 +447,7 @@ def test_number_grid_rotation_matches_sympy(axis, n):
 def test_number_grid_from_formula_matches_fromfunction():
     pytest.importorskip("sympy")
     got = sdata.number_grid(from_formula="row * column + 1", rows=3, columns=4)
-    assert np.allclose(values(got), np.fromfunction(lambda i, j: (i + 1) * (j + 1) + 1, (3, 4)))
+    assert np.allclose(values(got), np.fromfunction(lambda i, j: i * j + 1, (3, 4)))
     with pytest.raises(SimplydataError, match="row and column only"):
         sdata.number_grid(from_formula="row * k", rows=2, columns=2)
 
@@ -464,7 +468,7 @@ def test_make_coordinate_grids_matches_meshgrid_and_indices():
     mx, my = np.meshgrid([0, 1, 2], [10, 20])
     assert values(x_grid).tolist() == mx.tolist() and values(y_grid).tolist() == my.tolist()
     row_grid, column_grid = sdata.make_coordinate_grids(rows=2, columns=3)
-    r, c = np.indices((2, 3)) + 1
+    r, c = np.indices((2, 3))
     assert values(row_grid).tolist() == r.tolist() and values(column_grid).tolist() == c.tolist()
     with pytest.raises(SimplydataError, match="x= and y="):
         sdata.make_coordinate_grids(x=[1, 2])
@@ -540,9 +544,9 @@ def test_sort_positions_sentence_says_which_comes_first(capsys):
 
 def test_remove_duplicate_numbers_show_counts_empty_values_once():
     table = sdata.number_list([3, None, 3, None]).remove_duplicate_numbers(show="positions").as_pandas()
-    assert len(table) == 2 and table["count"].tolist() == [2, 2] and table["first position"].tolist() == [1, 2]
+    assert len(table) == 2 and table["count"].tolist() == [2, 2] and table["first position"].tolist() == [0, 1]
     which = values(sdata.number_list([3, None, 3, None]).remove_duplicate_numbers(show="which number"))
-    assert which.tolist() == [1, 2, 1, 2]
+    assert which.tolist() == [0, 1, 0, 1]
 
 
 def test_changes_from_further_back_and_two_number_cross_product_call_libraries(capsys):

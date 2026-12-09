@@ -57,7 +57,7 @@ def test_weights_numbers_match_statsmodels_wls(capsys):
 
     X = X_of(s.hours, s.breakfast == "yes")
     fit = sm.WLS(s.marks.to_numpy(float), X, weights=s.w.to_numpy(float)).fit()
-    assert got["hours"]["effect"] == pytest.approx(fit.params[1], rel=1e-10)
+    assert got["hours"]["estimate"] == pytest.approx(fit.params[1], rel=1e-10)
     assert got["hours"]["standard error"] == pytest.approx(fit.bse[1], rel=1e-10)
     assert got["breakfast (yes)"]["p-value"] == pytest.approx(fit.pvalues[2], rel=1e-8)
     assert f"R squared = {fit.rsquared:.3f}" in out
@@ -83,7 +83,7 @@ def test_weights_match_r_lm_and_glm(needs_r, capsys):
               "se4 = sqrt(diag(vcov(glm(a ~ h, data = d, family = quasipoisson, weights = w)))))",
               m=s.marks.to_numpy(float), h=s.hours.to_numpy(float), b=s.breakfast.astype(str).to_numpy(object),
               a=s.days_absent.to_numpy(float), s=s.school.astype(str).to_numpy(object), w=s.w.to_numpy(float))
-    assert lm["hours"]["effect"] == pytest.approx(found["b1"][1], rel=1e-9)
+    assert lm["hours"]["estimate"] == pytest.approx(found["b1"][1], rel=1e-9)
     assert lm["breakfast (yes)"]["standard error"] == pytest.approx(found["se1"][2], rel=1e-9)
     assert f"AIC {round(float(found['aic1'][0]))}" in out
     assert pois["hours"]["log rate ratio"] == pytest.approx(found["b2"][1], rel=1e-7)
@@ -255,9 +255,10 @@ def test_huber_matches_statsmodels_rlm(capsys):
     fit = sm.RLM(s.stack_loss.to_numpy(float), X_of(s.air_flow, s.water_temp, s.acid_conc),
                  M=sm.robust.norms.HuberT()).fit(scale_est="mad", cov="H1", tol=1e-10, maxiter=200)
     for j, label in enumerate(["(intercept)", "air_flow", "water_temp", "acid_conc"]):
-        assert got[label]["effect"] == pytest.approx(fit.params[j], rel=1e-9)
+        assert got[label]["estimate"] == pytest.approx(fit.params[j], rel=1e-9)
         assert got[label]["standard error"] == pytest.approx(fit.bse[j], rel=1e-9)
-    assert "row 21 (weight 0.37)" in out and "row 4 (weight 0.50)" in out and "MASS::rlm(" in out
+    # rows count from 0 (2026-12-01): the 21st and 4th rows, as statsmodels RLM weights[20] and weights[3]
+    assert "row 20 (weight 0.37)" in out and "row 3 (weight 0.50)" in out and "MASS::rlm(" in out
     assert "Huber" in out and "show_rows_that_pull_model" in out
 
 
@@ -269,7 +270,7 @@ def test_huber_matches_r_mass_rlm(needs_r):
               packages=("MASS",), y=s.stack_loss.to_numpy(float), a=s.air_flow.to_numpy(float),
               w=s.water_temp.to_numpy(float), c=s.acid_conc.to_numpy(float))
     for j, label in enumerate(["(intercept)", "air_flow", "water_temp", "acid_conc"]):
-        assert got[label]["effect"] == pytest.approx(found["b"][j], rel=1e-5)
+        assert got[label]["estimate"] == pytest.approx(found["b"][j], rel=1e-5)
         # summary.rlm's small-sample correction differs a little from Huber's H1 (said in the printout)
         assert got[label]["standard error"] == pytest.approx(found["se"][j], rel=5e-3)
 
@@ -278,7 +279,10 @@ def test_huber_refusals():
     t = sdata.table(sdata.get_example("school"))
     with pytest.raises(SimplydataError, match='is for outcome="numbers"'):
         t.explain("passed", using=["hours"], outcome="yes or no", giving_outliers_less_weight=True)
-    with pytest.raises(SimplydataError, match="True or False"):
+    # statsmodels batch 5 (approved 2026-12-03, 5.2): the option also takes the field values "M", "S" and "MM", and
+    # the refusal names them all
+    with pytest.raises(SimplydataError, match=r'is True \(the same as "M"\), False, or one of the robust estimators: '
+                                              r""""M" .*"S" .*"MM" .*not 'yes'"""):
         t.explain("marks", using=["hours"], giving_outliers_less_weight="yes")
 
 
@@ -291,7 +295,7 @@ def test_knots_give_the_curves_of_r_ns(needs_r, capsys):
               "g <- lm(m ~ b, data = d); a <- anova(g, f); "
               "list(b = coef(f), se = sqrt(diag(vcov(f))), F = a$F[2], p = a[2, 'Pr(>F)'])",
               m=s.marks.to_numpy(float), h=s.hours.to_numpy(float), b=s.breakfast.astype(str).to_numpy(object))
-    assert got["breakfast (yes)"]["effect"] == pytest.approx(found["b"][-1], rel=1e-9)
+    assert got["breakfast (yes)"]["estimate"] == pytest.approx(found["b"][-1], rel=1e-9)
     assert got["breakfast (yes)"]["standard error"] == pytest.approx(found["se"][-1], rel=1e-9)
     assert got["hours (whole curve)"]["statistic"] == pytest.approx(found["F"][0], rel=1e-9)
     assert got["hours (whole curve)"]["p-value"] == pytest.approx(found["p"][0], rel=1e-7)
@@ -326,7 +330,7 @@ def test_standardised_effects_match_effectsize(needs_r, capsys):
               "lo = e$CI_low, hi = e$CI_high)", packages=("effectsize",),
               mpg=m.mpg.to_numpy(float), wt=m.wt.to_numpy(float), hp=m.hp.to_numpy(float), am=m.am.to_numpy(float))
     for j, label in enumerate(["(intercept)", "wt", "hp", "am"]):
-        assert got[label]["effect"] == pytest.approx(found["v"][j], rel=1e-8, abs=1e-12)
+        assert got[label]["estimate"] == pytest.approx(found["v"][j], rel=1e-8, abs=1e-12)
         assert got[label]["95 % CI low"] == pytest.approx(found["lo"][j], rel=1e-8, abs=1e-12)
     assert "standard deviations" in out and "Greenland" in out and f'"wt" {m.wt.std():.3g}' in out
 
@@ -444,7 +448,7 @@ def test_crossed_groups_match_lme4(needs_r, capsys):
               packages=("lme4", "lmerTest"), y=s.marks[keep].to_numpy(float), x=s.hours[keep].to_numpy(float),
               g=s.school[keep].astype(str).to_numpy(object), c=s["class"][keep].astype(str).to_numpy(object))
     variances = dict(zip([str(g) for g in found["g"]], np.asarray(found["v"], dtype=float)))
-    assert got["hours"]["effect"] == pytest.approx(found["b"][1], rel=1e-6)
+    assert got["hours"]["estimate"] == pytest.approx(found["b"][1], rel=1e-6)
     assert got["hours"]["standard error"] == pytest.approx(found["se"][1], rel=1e-5)
     assert satt["hours"]["degrees of freedom"] == pytest.approx(found["df"][1], rel=1e-4)
     assert f"{variances['c']:.3g}" in out and f"{variances['g']:.3g}" in out
@@ -643,7 +647,7 @@ def test_knots_with_zero_weight_rows_are_placed_as_r_ns(needs_r):
     found = r("d <- data.frame(m = m, h = h, b = b, w = w); f <- lm(m ~ splines::ns(h, df = 4) + b, data = d, "
               "weights = w); list(b = coef(f), se = sqrt(diag(vcov(f))))",
               m=s.marks.to_numpy(float), h=s.hours.to_numpy(float), b=s.breakfast.astype(str).to_numpy(object), w=w)
-    assert got["breakfast (yes)"]["effect"] == pytest.approx(found["b"][-1], rel=1e-9)
+    assert got["breakfast (yes)"]["estimate"] == pytest.approx(found["b"][-1], rel=1e-9)
     assert got["breakfast (yes)"]["standard error"] == pytest.approx(found["se"][-1], rel=1e-9)
 
 

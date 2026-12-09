@@ -240,7 +240,7 @@ def test_glmer_with_time_out_of_and_link(needs_r):
     # R: glmer(y ~ hours + breakfast + (1 | school), family = binomial(link = "probit"))
     got = by_term(s.explain("passed", using=["hours", "breakfast"], outcome="yes or no", link="probit",
                             grouped_by="school"))
-    assert got["breakfast (yes)"]["effect (probit scale)"] == pytest.approx(0.306483958285557, rel=1e-4)
+    assert got["breakfast (yes)"]["estimate (probit scale)"] == pytest.approx(0.306483958285557, rel=1e-4)
     assert got["hours"]["standard error"] == pytest.approx(0.0650073290575004, rel=1e-4)
     # R: glmer(days_absent ~ hours + offset(log(enrolled)) + (1 + hours | school), family = poisson)
     got = by_term(s.explain("days_absent", using=["hours"], outcome="counts", time="enrolled", grouped_by="school",
@@ -351,7 +351,7 @@ def test_groups_inside_groups_match_lmer(capsys):
     # R: m <- lmer(marks ~ hours + breakfast + (1 | school/class), data = s3); fixef(m); sqrt(diag(vcov(m)));
     #    VarCorr(m): class:school 1.95399695536127, school 29.57986256345465, Residual 45.40780385987338
     got = by_term(make_table(school3()).explain("marks", using=["hours", "breakfast"], grouped_by=["school", "class"]))
-    assert got["hours"]["effect"] == pytest.approx(2.78907088839001, rel=1e-6)
+    assert got["hours"]["estimate"] == pytest.approx(2.78907088839001, rel=1e-6)
     assert got["breakfast (yes)"]["standard error"] == pytest.approx(1.100876180289312, rel=1e-5)
     assert got["(intercept)"]["standard error"] == pytest.approx(2.098714858344615, rel=1e-5)
     out = capsys.readouterr().out
@@ -480,7 +480,7 @@ def test_gee_with_a_link_matches_geeglm():
     # R: geeglm(y ~ hours + breakfast, id = g, family = binomial(link = "probit"), corstr = "exchangeable"):
     #    coef -1.80173799511293 0.297052181163462 0.233197120156732; se 0.284568095276144 0.0448261710007466
     #    0.125653550297156
-    assert got["hours"]["effect (probit scale)"] == pytest.approx(0.297052181163462, rel=1e-5)
+    assert got["hours"]["estimate (probit scale)"] == pytest.approx(0.297052181163462, rel=1e-5)
     assert got["breakfast (yes)"]["standard error"] == pytest.approx(0.125653550297156, rel=1e-4)
 
 
@@ -498,7 +498,7 @@ def test_gee_out_of_and_in_time_order_run_geepack(capsys, needs_r):
                             within_groups="in time order", **pop))
     # R: geeglm(y ~ hours + breakfast, id = g, family = binomial(link = "cloglog"), corstr = "ar1"):
     #    coef -2.50648994506536 0.335809523590286 0.267568503533754; se 0.450105964061854 0.0603892808025738
-    assert got["hours"]["effect (cloglog scale)"] == pytest.approx(0.335809523590286, rel=1e-6)
+    assert got["hours"]["estimate (cloglog scale)"] == pytest.approx(0.335809523590286, rel=1e-6)
     assert got["hours"]["standard error"] == pytest.approx(0.0603892808025738, rel=1e-6)
     got = by_term(s.explain("days_absent", using=["hours"], outcome="counts", time="enrolled",
                             within_groups="in time order", **pop))

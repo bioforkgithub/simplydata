@@ -20,6 +20,7 @@ import math
 import numpy as np
 
 from ._errors import SimplydataError, friendly
+from ._errors import SimplydataValueError
 
 
 def _table():
@@ -82,6 +83,9 @@ def compare_risks(events=None, out_of=None, names=None, against=None, interval=9
     risk difference, number needed for one event fewer or more, risk ratio, odds ratio, p-value;
     same_within= for equivalence, with not_lower= or not_higher= for non-inferiority). Gives back
     one row per measure.
+    Without against=, the first group given is the reference: each ratio is the other group over
+    it. R's prop.test() and epiR::epi.2by2() put the first group given on top instead; against=
+    with the second group gives R's way round (the note says which).
     """
     from .table.risk_words import _level, pick_against, risk_engine
 
@@ -90,8 +94,8 @@ def compare_risks(events=None, out_of=None, names=None, against=None, interval=9
     ev = _counts(step, "events=", events, example)
     tot = _counts(step, "out_of=", out_of, example)
     if len(ev) != len(tot) or len(ev) < 2:
-        raise SimplydataError(f"{step}() needs events= and out_of= of the same length, 2 or more groups.\n"
-                              f"For example, {example}")
+        raise SimplydataValueError(f"{step}() needs events= and out_of= of the same length, 2 or more groups.\n"
+                                   f"For example, {example}")
     if any(e > t or t == 0 for e, t in zip(ev, tot)):
         raise SimplydataError(f"Each of events= must be at most its out_of= (and out_of= above 0).\nFor example, {example}")
     level = _level(step, interval, example)
@@ -121,6 +125,9 @@ def compare_rates(events=None, time=None, names=None, against=None, per=1000, in
     names: the groups. Prints the same answer as table.compare_rates (same_within=[0.8, 1.25] for
     equivalence of the rate ratio, with not_lower= or not_higher= for non-inferiority). Gives back
     one row per measure.
+    Without against=, the first group given is the reference: the rate ratio is the other group
+    over it. R's poisson.test() puts the first group given on top instead; against= with the
+    second group gives R's way round (the note says which).
     """
     from .table.risk_words import _level, pick_against, rate_engine
 
@@ -129,8 +136,8 @@ def compare_rates(events=None, time=None, names=None, against=None, per=1000, in
     ev = _counts(step, "events=", events, example)
     tm = _counts(step, "time=", time, example, whole=False, above_zero=True)
     if len(ev) != len(tm) or len(ev) < 2:
-        raise SimplydataError(f"{step}() needs events= and time= of the same length, 2 or more groups.\n"
-                              f"For example, {example}")
+        raise SimplydataValueError(f"{step}() needs events= and time= of the same length, 2 or more groups.\n"
+                                   f"For example, {example}")
     level = _level(step, interval, example)
     if isinstance(per, bool) or not isinstance(per, (int, float)) or per <= 0:
         raise SimplydataError(f"per= is the amount of time the rate is given for, such as per=1000.\nFor example, {example}")
@@ -151,8 +158,42 @@ COUNT_OTHERS = {"tp": "found", "fn": "missed", "fp": "false_alarms", "tn": "corr
                 "true_negatives": "correct_negatives"}
 
 
+def _share_text(top, bottom):
+    return f"{100 * top / bottom:.1f} %" if bottom else "none (divides by 0)"
+
+
+def _unnamed_counts(given):
+    """Counts given without names stop (behaviour rule 3): R epiR::epi.tests() reads four numbers as a 2 x 2 table
+    row by row (true positives, false positives, false negatives, true negatives), the options here are in another
+    order (found, missed, false alarms, correct negatives), so four numbers in their places would be read in one
+    order without a word. The message shows both readings and the call by name for each."""
+    shown = ", ".join(_say_number(g) for g in given)
+    if len(given) == 4 and all(not isinstance(g, bool) and isinstance(g, (int, float, np.integer, np.floating))
+                               and math.isfinite(g) for g in given):
+        a, b, c, d = (_say_number(g) for g in given)
+        w, x, y, z = (float(g) for g in given)
+        return SimplydataError(
+            f"compare_to_truth({shown}) could mean two things, so it stops: four counts without names.\n"
+            f"  As R epiR::epi.tests() reads them (a 2 x 2 table row by row: true positives, false positives, false "
+            f"negatives, true negatives): sensitivity {_share_text(w, w + y)}, specificity {_share_text(z, z + x)}\n"
+            f"    sdata.compare_to_truth(found={a}, false_alarms={b}, missed={c}, correct_negatives={d})\n"
+            f"  In the order of simplydata's options (found, missed, false alarms, correct negatives): sensitivity "
+            f"{_share_text(w, w + x)}, specificity {_share_text(z, z + y)}\n"
+            f"    sdata.compare_to_truth(found={a}, missed={b}, false_alarms={c}, correct_negatives={d})\n"
+            "Give the four counts by name (found=, missed=, false_alarms=, correct_negatives=).")
+    return SimplydataError(f"compare_to_truth() takes the counts by name, not in its brackets (it got {shown}).\n"
+                           "For example, sdata.compare_to_truth(found=45, missed=5, false_alarms=30, "
+                           "correct_negatives=920)")
+
+
+def _say_number(value):
+    if isinstance(value, (float, np.floating)) and math.isfinite(value) and float(value).is_integer():
+        return str(int(value))
+    return repr(value) if not isinstance(value, (np.integer, np.floating)) else str(value)
+
+
 @friendly(others=COUNT_OTHERS)
-def compare_to_truth(found=None, missed=None, false_alarms=None, correct_negatives=None, sensitivity=None,
+def compare_to_truth(*extra, found=None, missed=None, false_alarms=None, correct_negatives=None, sensitivity=None,
                      specificity=None, prevalence=None, interval=95):
     """How well does a test find what is really there? From the four counts, or from percents.
 
@@ -164,8 +205,15 @@ def compare_to_truth(found=None, missed=None, false_alarms=None, correct_negativ
     sdata.compare_to_truth(sensitivity=90, specificity=95, prevalence=1): no counts, so no
     intervals; it prints how many of 1000 people like these test positive, and how many of those
     really have it (display arithmetic). Gives back one row per measure.
+    The counts are given by name. Four numbers without names stop and show both readings: R
+    epiR::epi.tests() reads them as true positives, false positives, false negatives, true
+    negatives, while the options here are in the order found, missed, false_alarms,
+    correct_negatives, so read in their places they would give another sensitivity without a word.
     """
     from .table.accuracy_words import _check_prevalence, _natural_sentence, accuracy_engine, at_prevalence
+
+    if extra:
+        raise _unnamed_counts(extra)
     from .table.risk_words import _level
 
     step = "compare_to_truth"

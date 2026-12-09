@@ -16,11 +16,11 @@ jobs:
   oldest-versions:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
       - name: Install the oldest allowed versions (no R, no rpy2)
         run: uv pip install --system --resolution lowest-direct -e ".[test,systems,files,sql,web,xarray,exact]"
       - name: Show the versions installed
@@ -29,6 +29,13 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           uv pip list --system | grep -iE '^(pandas|numpy|scipy|statsmodels|matplotlib|seaborn|narwhals|openpyxl|polars|pyarrow|python-docx|pyreadstat|control|plotly|xarray|h5netcdf|h5py|sympy|pytest) ' | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
+      # The ffmpeg program for .mp4 videos (chart.save("growth.mp4") uses matplotlib's FFMpegWriter); pip does not
+      # install it with matplotlib. imageio-ffmpeg carries a ready-made ffmpeg for each system; it is copied under the
+      # name matplotlib looks for and put on PATH, so the video is really written and checked on every job.
+      - name: Install ffmpeg for the video tests
+        run: |
+          python -m pip install "imageio-ffmpeg<1"
+          python -c "import imageio_ffmpeg, os, shutil, subprocess; d = os.path.join(os.environ['RUNNER_TEMP'], 'ffmpeg'); os.makedirs(d, exist_ok=True); exe = os.path.join(d, 'ffmpeg.exe' if os.name == 'nt' else 'ffmpeg'); shutil.copy(imageio_ffmpeg.get_ffmpeg_exe(), exe); os.chmod(exe, 0o755); subprocess.run([exe, '-version'], check=True, stdout=subprocess.DEVNULL); open(os.environ['GITHUB_PATH'], 'a').write(d + chr(10))"
       # In parallel inside the job (pytest-xdist, one worker per processor; tests.yml explains --dist loadgroup)
       - name: Run tests
         run: python -m pytest -q -n auto --dist loadgroup

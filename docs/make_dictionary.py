@@ -277,7 +277,20 @@ CHAINED = {"sdata.distribution": "dist", "sdata.number_grid": "grid", "sdata.num
            "table.as_pandas": None, "table.as_polars": None, "formula.as_sympy": None, "grid.as_sympy": None,
            "block.as_numpy": None, "chart.as_matplotlib": None,
            # a block of numbers with three directions starts a 3D chart (matplotlib gallery batches 5-6)
-           "block.start_chart": "chart"}
+           "block.start_chart": "chart",
+           # a table starts a chart too (pointer sweep 2026-11-30: 'table.start_chart().draw_bars(...)')
+           "table.start_chart": "chart",
+           # real-chains names (2026-11-30): chart words give back the chart, table.run what the function gives back
+           # (a table in the examples)
+           "chart.draw_count_bars": "chart", "chart.draw_heatmap": "chart", "table.run": "table",
+           # missing-pieces names (2026-11-30): the drawing word, then fit_line(one_line_for_all=True)
+           "chart.draw_dots": "chart",
+           # statsmodels close-out (2026-12-05): add_trend is the row-number column, then the formula adds 1
+           "table.add_row_number_column": "table",
+           # NumPy gaps (2026-12-06): np.roots is the polynomial's find_roots; np.datetime_as_string writes the labels
+           "sdata.polynomial": "formula", "block.get_labels_of": "table",
+           # np.int64 and its kin: round first, then turn into whole numbers (decimals with a part stop otherwise)
+           "numbers.round_to": "nums"}
 
 
 def _calls(written: str) -> list[str]:
@@ -297,8 +310,8 @@ def _calls(written: str) -> list[str]:
             if CHAINED[base] is not None:
                 name = f"{CHAINED[base]}.{chained.group(1)}"
         key = learn._lookup(name)
-        if key is None and name.startswith("grid."):  # grid.as_numpy: a grid has the words of numbers too
-            key = learn._lookup("nums." + name[len("grid."):])
+        if key is None and name.startswith(("grid.", "block.")):  # grid.as_numpy: a grid has the words of numbers
+            key = learn._lookup("nums." + name.partition(".")[2])  # too, and so has a block (block.make_copy)
         if key is None:
             raise ValueError(f"{name} in simplydata/_other_names.py is not a word")
         found.append(key)

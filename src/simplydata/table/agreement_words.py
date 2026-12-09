@@ -1,10 +1,10 @@
-"""Agreement and reliability in plain words: agreement_between, limits_of_agreement, reliability_of.
+"""Agreement and reliability in plain words: find_agreement_between, find_limits_of_agreement, find_reliability_of.
 
 Agreement is not correlation: two raters (or devices) can rise and fall together and still disagree on
 every row. These words measure agreement itself. Every number comes from statsmodels or from R
 (simplydata[r]); simplydata only builds the table the package wants and words the answer.
 
-* agreement_between("nurse_rating", "doctor_rating"): two columns of categories give Cohen's kappa with
+* find_agreement_between("nurse_rating", "doctor_rating"): two columns of categories give Cohen's kappa with
   its interval, z and p (statsmodels cohens_kappa, as R irr::kappa2() and psych::cohen.kappa());
   near_misses="linear" / "quadratic" for ordered categories (in_order= gives the order), as R
   kappa2(weight = "equal" / "squared"). The raw agreement is shown beside kappa, because kappa can be low
@@ -14,11 +14,11 @@ every row. These words measure agreement itself. Every number comes from statsmo
   raters="a sample" (McGraw and Wong's "random"), "these only" ("fixed") or "different per row" ("different")).
   test_method="krippendorff": R icr::krippalpha(); test_method="lin": Lin's concordance correlation, R
   DescTools::CCC().
-* limits_of_agreement("device_a", "device_b"): Bland-Altman: the average difference and the limits within
+* find_limits_of_agreement("device_a", "device_b"): Bland-Altman: the average difference and the limits within
   which 95 % of differences lie, each with its interval (R BlandAltmanLeh::bland.altman.stats()), and
   Lin's concordance correlation (R DescTools::CCC()). Python has no function that gives the limits with
   their intervals (statsmodels mean_diff_plot only draws them).
-* reliability_of(["item_1", "item_2", "item_3", "item_4", "item_5"]): Cronbach's alpha with Feldt's interval and the alpha
+* find_reliability_of(["item_1", "item_2", "item_3", "item_4", "item_5"]): Cronbach's alpha with Feldt's interval and the alpha
   without each item (R psych::alpha(), psych::alpha.ci()).
 
 Display arithmetic, allowed by the owner and marked [D]: the raw agreement (a count of rows where the
@@ -81,14 +81,15 @@ class AgreementWords:
             raise SimplydataError(f"{step}() needs at least 2 rows with a value in every column.")
         return names, kept
 
-    # ------------------------------------------------------------------ agreement_between
+    # ------------------------------------------------------------------ find_agreement_between
     @friendly(renamed={"method": "test_method", "weights": "near_misses", "kind": "checking_for"},
               others={"weight": "near_misses", "wt": "near_misses"})
-    def agreement_between(self: _Same, *columns, test_method=None, near_misses=None, in_order=None, interval=95,
+    def find_agreement_between(self: _Same, *columns, test_method=None, near_misses=None, in_order=None, interval=95,
                           raters="a sample", checking_for="agreement", of="one rater") -> _Same:
         """How well do two or more raters (or devices) agree on the same rows?
 
-        table.agreement_between("nurse_rating", "doctor_rating")   (with sdata.get_example("clinic"))
+        table = sdata.get_example("clinic")
+        table.find_agreement_between("nurse_rating", "doctor_rating")
         Each column holds one rater's answers for the same rows. The kind of column decides, and
         the sentence says which:
         categories, 2 columns: Cohen's kappa (statsmodels, as R irr::kappa2()), with the raw
@@ -103,8 +104,8 @@ class AgreementWords:
         concordance correlation for two columns of numbers (R DescTools::CCC()).
         Rows with an empty cell are skipped. Gives back a one-row table.
         """
-        step = "agreement_between"
-        example = 'table.agreement_between("nurse_rating", "doctor_rating")'
+        step = "find_agreement_between"
+        example = 'table.find_agreement_between("nurse_rating", "doctor_rating")'
         names, kept = self._agreement_columns(step, columns, example)
         level = _level(step, interval, example)
         if test_method is not None:
@@ -332,12 +333,13 @@ class AgreementWords:
                                    f"estimate {ci} low": low, f"estimate {ci} high": high,
                                    "method": "R DescTools::CCC()"})
 
-    # ------------------------------------------------------------------ limits_of_agreement
+    # ------------------------------------------------------------------ find_limits_of_agreement
     @friendly
-    def limits_of_agreement(self: _Same, first=None, second=None, interval=95) -> _Same:
+    def find_limits_of_agreement(self: _Same, first=None, second=None, interval=95) -> _Same:
         """How far apart are two ways of measuring the same thing (Bland-Altman limits of agreement)?
 
-        table.limits_of_agreement("device_a", "device_b")   (with sdata.get_example("clinic"))
+        table = sdata.get_example("clinic")
+        table.find_limits_of_agreement("device_a", "device_b")
         Each row is one thing measured both ways. Prints how much the first reads higher or lower
         on average, and the limits within which 95 % of the differences lie (average difference
         plus and minus 1.96 standard deviations), each with its interval (R
@@ -348,8 +350,8 @@ class AgreementWords:
         """
         from .._r import r_call
 
-        step = "limits_of_agreement"
-        example = 'table.limits_of_agreement("device_a", "device_b")'
+        step = "find_limits_of_agreement"
+        example = 'table.find_limits_of_agreement("device_a", "device_b")'
         names, kept = self._agreement_columns(step, [first, second], example)
         for n in names:
             if not self._frame.schema[n].is_numeric():
@@ -385,12 +387,13 @@ class AgreementWords:
             f"concordance correlation {ci} low": c_low, f"concordance correlation {ci} high": c_high,
             "method": "R BlandAltmanLeh::bland.altman.stats(), DescTools::CCC()"})
 
-    # ------------------------------------------------------------------ reliability_of
+    # ------------------------------------------------------------------ find_reliability_of
     @friendly
-    def reliability_of(self, *columns, interval=95):
+    def find_reliability_of(self, *columns, interval=95):
         """Do the items of a questionnaire hang together (Cronbach's alpha)?
 
-        table.reliability_of(["item_1", "item_2", "item_3", "item_4", "item_5"])   (with sdata.get_example("clinic"))
+        table = sdata.get_example("clinic")
+        table.find_reliability_of(["item_1", "item_2", "item_3", "item_4", "item_5"])
         Each column is one item (question), each row one person. Prints Cronbach's alpha with
         Feldt's interval and what alpha would be without each item (R psych::alpha() and
         psych::alpha.ci(), simplydata[r]). Alpha rises with the number of items and does not
@@ -398,8 +401,8 @@ class AgreementWords:
         """
         from .._r import r_call
 
-        step = "reliability_of"
-        example = 'table.reliability_of(["item_1", "item_2", "item_3", "item_4", "item_5"])'
+        step = "find_reliability_of"
+        example = 'table.find_reliability_of(["item_1", "item_2", "item_3", "item_4", "item_5"])'
         names, kept = self._agreement_columns(step, columns, example, at_least=2)
         for n in names:
             if not self._frame.schema[n].is_numeric():

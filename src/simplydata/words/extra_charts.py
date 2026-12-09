@@ -177,9 +177,13 @@ def _set_other_scale(ctx, axis, scale):
 
     if scale == LEAVE_OUT_DATES:
         return _leave_out_missing_dates(ctx, axis)
+    if axis == "z":  # use_scale_z (pilot fixes, 2026-12-03): matplotlib Axes3D.set_zscale
+        from .more_charts import _need_3d
+
+        _need_3d(ctx, "use_scale_z")
     ax = ctx.ax
-    axis_obj = ax.xaxis if axis == "x" else ax.yaxis
-    values, name = _values_on(ctx, axis)
+    axis_obj = {"x": ax.xaxis, "y": ax.yaxis}.get(axis) or ax.zaxis
+    values, name = _values_on(ctx, axis, step=f'.use_scale_{axis}("{scale}")')
     if values is not None:
         values = values[~np.isnan(values)]
         if scale == "square root" and (values < 0).any():
@@ -189,11 +193,11 @@ def _set_other_scale(ctx, axis, scale):
         if scale == "logit" and ((values <= 0) | (values >= 1)).any():
             raise SimplydataError(f'.use_scale_{axis}("logit") shows shares between 0 and 1 (not 0 or 1 '
                                   f'themselves), and "{name}" has values outside that.')
-    setter = ax.set_xscale if axis == "x" else ax.set_yscale
+    setter = getattr(ax, f"set_{axis}scale")
     if scale == "square root":
-        low, high = sorted(ax.get_xlim() if axis == "x" else ax.get_ylim())
+        low, high = sorted(getattr(ax, f"get_{axis}lim")())
         setter("function", functions=(lambda v: np.sqrt(np.clip(v, 0, None)), np.square))
-        (ax.set_xlim if axis == "x" else ax.set_ylim)(max(low, 0), high)
+        getattr(ax, f"set_{axis}lim")(max(low, 0), high)
     else:
         setter(scale)
     axis_obj.simplydata_scale = scale  # read back by get_scales_drawn() as "square root" rather than "function"
@@ -307,13 +311,53 @@ def _draw_rectangle(ctx, x_between, y_between, colour, transparency, hollow):
     ax.autoscale_view()
 
 
-def _draw_circle(ctx, centre, radius, colour, transparency, hollow):
-    """matplotlib patches.Circle, added with add_patch (the radius in the units of the axes)."""
-    from matplotlib.patches import Circle
+def _draw_circle(ctx, centre, radius, colour, transparency, hollow, hole=None, between=None):
+    """matplotlib patches.Circle, added with add_patch (the radius in the units of the axes). hole= gives a ring
+    (patches.Annulus, or a Wedge of that width with between=); between=[low, high] gives part of the circle, angles
+    in degrees going round from the right: a slice (patches.Wedge), or with hollow=True an arc (patches.Arc)."""
+    from matplotlib.patches import Annulus, Arc, Circle, Wedge
 
     ax = ctx.ax
-    ax.add_patch(Circle((float(centre[0]), float(centre[1])), float(radius),
-                        **_shape_colours(ctx, colour, transparency, hollow)))
+    xy = (float(centre[0]), float(centre[1]))
+    look = _shape_colours(ctx, colour, transparency, hollow)
+    if between is not None and hollow and hole is None:
+        shape = Arc(xy, 2 * radius, 2 * radius, theta1=between[0], theta2=between[1], edgecolor=look["edgecolor"],
+                    linewidth=look["linewidth"], zorder=look["zorder"])
+    elif between is not None:
+        width = None if hole is None else radius * (1 - hole)
+        shape = Wedge(xy, radius, between[0], between[1], width=width, **look)
+    elif hole is not None:
+        shape = Annulus(xy, radius, radius * (1 - hole), **look)
+    else:
+        shape = Circle(xy, float(radius), **look)
+    ax.add_patch(shape)
+    ax.autoscale_view()
+
+
+def _draw_oval(ctx, centre, width, height, angle, colour, transparency, hollow):
+    """draw_oval (matplotlib gaps, batch 5): matplotlib patches.Ellipse(centre, width, height, angle=), added with
+    add_patch (in the units of the axes; the angle in degrees, anticlockwise)."""
+    from matplotlib.patches import Ellipse
+
+    ax = ctx.ax
+    ax.add_patch(Ellipse((float(centre[0]), float(centre[1])), float(width), float(height), angle=float(angle),
+                         **_shape_colours(ctx, colour, transparency, hollow)))
+    ax.autoscale_view()
+
+
+def _draw_polygon(ctx, corners, sides, centre, radius, colour, transparency, hollow):
+    """draw_polygon (matplotlib gaps, batch 5): patches.Polygon through the corners given (closed), or
+    patches.RegularPolygon(centre, numVertices=sides, radius=) for a shape with sides of the same length."""
+    from matplotlib.patches import Polygon, RegularPolygon
+
+    ax = ctx.ax
+    look = _shape_colours(ctx, colour, transparency, hollow)
+    if corners is not None:
+        shape = Polygon([[float(x), float(y)] for x, y in corners], closed=True, **look)
+    else:
+        shape = RegularPolygon((float(centre[0]), float(centre[1])), numVertices=int(sides), radius=float(radius),
+                               **look)
+    ax.add_patch(shape)
     ax.autoscale_view()
 
 
@@ -332,7 +376,7 @@ def _draw_residual_dots(ctx, x, y, colour, transparency=None):
     _remember(ctx, "residual_dots", table, n)
 
 
-def _draw_event_lines(ctx, x, y, colour, thickness=None):
+def _draw_event_lines(ctx, x, y, colour, thickness=None, transparency=None):
     """matplotlib eventplot: a short upright line at each value; with y= one row of lines for each group."""
     from .charts import _frame, _remember
 
@@ -353,7 +397,7 @@ def _draw_event_lines(ctx, x, y, colour, thickness=None):
     else:
         colours = [default_colour(ctx.settings, fixed)] * len(names)
     ax.eventplot(positions, lineoffsets=list(range(len(names))), linelengths=EVENT_LINE_LENGTH, colors=colours,
-                 linewidths=1.5 if thickness is None else thickness)
+                 linewidths=1.5 if thickness is None else thickness, alpha=opacity(transparency))
     if n["y"] is not None:
         ax.set_yticks(range(len(names)), labels=[str(g) for g in names])
         ax.set_ylabel(n["y"])
@@ -439,12 +483,33 @@ class ExtraChartWords:
 
     def _scale_word(self, axis, scale):
         word = f"use_scale_{axis}"
+        from .mpl_gaps import formula_scale, is_formula
+
+        if is_formula(scale):  # use_scale_x(sdata.formula("x**0.5")): matplotlib's "function" scale
+            if axis == "z":
+                raise SimplydataError('use_scale_z takes "square root", "logit" or "asinh"; a formula scale is for '
+                                      'x and y: chart.use_scale_y(sdata.formula("x**0.5")).')
+            self._remember_for_undo(word)
+            self._steps = [s for s in self._steps if s.name not in (f"log_scale_{axis}", f"log_scale_{axis}_check")]
+            return self._replace(f"scale_{axis}", "axes", formula_scale, axis=axis, formula=scale)
+        plain = " ".join(scale.strip().lower().split()) if isinstance(scale, str) else None
+        if plain in ("even", "linear"):  # reflex names #8 (Manish 2026-12-02): the way back to an evenly spaced scale
+            if plain == "linear":  # matplotlib's and ggplot's name
+                from .._errors import other_value_note
+
+                other_value_note("scale", "linear", "even")
+            self._remember_for_undo(word)
+            self._steps = [s for s in self._steps
+                           if s.name not in (f"log_scale_{axis}", f"log_scale_{axis}_check", f"scale_{axis}")]
+            self._cache = None
+            return self
         if isinstance(scale, str) and " ".join(scale.strip().lower().split()) in OTHER_SCALES + (LEAVE_OUT_DATES,):
             scale = " ".join(scale.strip().lower().split())
         elif isinstance(scale, str) and scale.strip().lower() in ("log", "logarithmic"):
             raise SimplydataError(f"For a log scale, use chart.use_log_scale_{axis}() (and through_zero=True for "
                                   "a log scale that also shows 0 and numbers below it).")
-        self._check_choice(word, "scale", scale, OTHER_SCALES + (LEAVE_OUT_DATES,))
+        dates = (LEAVE_OUT_DATES,) if axis != "z" else ()  # a 3D height of dates is not drawn
+        self._check_choice(word, "scale", scale, ("even",) + OTHER_SCALES + dates)
         self._remember_for_undo(word)
         # one scale for an axis: this one replaces a log scale
         self._steps = [s for s in self._steps if s.name not in (f"log_scale_{axis}", f"log_scale_{axis}_check")]
@@ -455,8 +520,13 @@ class ExtraChartWords:
         """Another scale on the x-axis: "square root", "logit" or "asinh". chart.use_scale_x("square root")
         (with chart.draw_dots(x="hours", y="marks") on sdata.get_example("marks"))
 
+        "even" is the ordinary, evenly spaced scale: chart.use_scale_x("even") takes back a log scale or another
+        scale ("linear", matplotlib's name, works too).
+
         "square root" spreads out small numbers (counts); "logit" spreads out shares near 0 and 1;
-        "asinh" is like a log scale that also shows 0 and numbers below it. Pictures only.
+        "asinh" is like a log scale that also shows 0 and numbers below it (matplotlib asinh scale). Pictures only.
+        A formula of one letter is a scale of your own: chart.use_scale_x(sdata.formula("x**0.5")) (matplotlib's
+        "function" scale; the way back comes from SymPy solve, so the formula must go one way only over the data).
         "leave out missing dates" sets the dates of the rows one step apart, so days with no rows (weekends,
         closed days) leave no empty stretch: chart.use_scale_x("leave out missing dates") after
         chart.draw_lines(x="date", y="price").
@@ -468,8 +538,12 @@ class ExtraChartWords:
         """Another scale on the y-axis: "square root", "logit" or "asinh". chart.use_scale_y("square root")
         (with chart.draw_dots(x="hours", y="marks") on sdata.get_example("marks"))
 
+        "even" is the ordinary, evenly spaced scale: chart.use_scale_y("even") takes back a log scale or another
+        scale ("linear", matplotlib's name, works too).
+
         "square root" spreads out small numbers (counts); "logit" spreads out shares near 0 and 1;
         "asinh" is like a log scale that also shows 0 and numbers below it. Pictures only.
+        A formula of one letter is a scale of your own, as on use_scale_x: chart.use_scale_y(sdata.formula("x**0.5")).
         "leave out missing dates" works on a y-axis of dates as on use_scale_x.
         """
         return self._scale_word("y", scale)
@@ -491,8 +565,9 @@ class ExtraChartWords:
     # -------------------------------------------------------------- chart types
     @friendly(others={"gridsize": "with_bins"})
     def draw_hexagon_bins(self: _Same, x=None, y=None, with_bins=HEXAGONS_ACROSS, transparency=None) -> _Same:
-        """Many dots counted in hexagons: the darker, the more dots. chart.draw_hexagon_bins(x="hours", y="height")
-        (with sdata.get_example("marks"))
+        """Many dots counted in hexagons: the darker, the more dots.
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_hexagon_bins(x="hours", y="height")
 
         with_bins=20 makes about 20 hexagons across; hexagons with no dots are left out. A colour bar
         says how many dots each colour stands for. Use it when dots would cover each other.
@@ -581,12 +656,17 @@ class ExtraChartWords:
                          colour=colour, transparency=transparency, hollow=hollow)
 
     @friendly(others={"center": "centre", "r": "radius"})
-    def draw_circle(self: _Same, centre=None, radius=None, colour=None, transparency=None, hollow=False) -> _Same:
+    def draw_circle(self: _Same, centre=None, radius=None, colour=None, transparency=None, hollow=False, hole=None,
+                    between=None) -> _Same:
         """A circle on the chart, to mark a place. chart.draw_circle(centre=[5, 70], radius=1)
         (with chart.draw_dots(x="hours", y="marks") on sdata.get_example("marks"))
 
         centre=[x, y] and radius= are in the units of the axes, so the circle looks round only when one
         unit is as long on both axes (chart.use_true_shape()). hollow=True draws only its outline.
+        hole=0.5 leaves the middle empty (0.5 of the radius), a ring, as draw_pie(hole=) (matplotlib Annulus).
+        between=[0, 90] draws only that part of the circle, the angles in degrees from low to high, going round
+        from the right: a slice (matplotlib Wedge), or with hollow=True an arc (matplotlib Arc):
+          chart.draw_circle(centre=[5, 70], radius=1, between=[0, 90], hollow=True)
         """
         example = "draw_circle(centre=[5, 70], radius=1)"
         if (centre is None or isinstance(centre, (str, bytes)) or not is_listlike(centre) or len(centre) != 2
@@ -599,13 +679,99 @@ class ExtraChartWords:
         _check_colour_name("draw_circle", colour)
         transparency = check_transparency("draw_circle", transparency)
         cues.check_switch("draw_circle", "hollow", hollow)
+        from .more_charts import check_hole
+
+        hole = check_hole(hole, "draw_circle")
+        more = {} if hole is None else {"hole": hole}
+        if between is not None:
+            if (isinstance(between, (str, bytes)) or not is_listlike(between) or len(between) != 2
+                    or not all(_is_number(v) for v in between) or not between[0] < between[1]):
+                raise SimplydataError(".draw_circle() needs between= as [low, high], two angles in degrees with low "
+                                      f"below high, such as between=[0, 90], not {between!r}.\n"
+                                      "For example chart.draw_circle(centre=[5, 70], radius=1, between=[0, 90])")
+            if between[1] - between[0] > 360:
+                raise SimplydataError(f"between={list(between)!r} in .draw_circle() goes round more than once (more "
+                                      "than 360 degrees). Leave out between= for the whole circle.")
+            more["between"] = [float(v) for v in between]
         return self._add("draw_circle", "extra", _draw_circle, centre=[float(v) for v in centre],
-                         radius=float(radius), colour=colour, transparency=transparency, hollow=hollow)
+                         radius=float(radius), colour=colour, transparency=transparency, hollow=hollow, **more)
+
+    @friendly
+    def draw_oval(self: _Same, centre=None, width=None, height=None, angle=0, colour=None, transparency=None,
+                  hollow=False) -> _Same:
+        """An oval (an ellipse) on the chart, to mark a place. chart.draw_oval(centre=[5, 70], width=2, height=10)
+        (with chart.draw_dots(x="hours", y="marks") on sdata.get_example("marks"))
+
+        centre=[x, y], width= (across) and height= (up) are in the units of the axes; angle=30 turns it 30 degrees
+        anticlockwise. colour=, transparency= and hollow=True as on draw_circle (matplotlib patches.Ellipse):
+          chart.draw_oval(centre=[5, 70], width=2, height=10, angle=30)
+        """
+        example = "draw_oval(centre=[5, 70], width=2, height=10)"
+        if (centre is None or isinstance(centre, (str, bytes)) or not is_listlike(centre) or len(centre) != 2
+                or not all(_is_number(v) for v in centre)):
+            raise SimplydataError(f".draw_oval() needs centre=[x, y], two numbers, not {centre!r}.\n"
+                                  f"For example chart.{example}")
+        for name, value in (("width", width), ("height", height)):
+            if not _is_number(value) or value <= 0:
+                raise SimplydataError(f".draw_oval() needs {name}=, a number bigger than 0, not {value!r}.\n"
+                                      f"For example chart.{example}")
+        if not _is_number(angle):
+            raise SimplydataError(f".draw_oval() needs angle= in degrees, such as angle=30, not {angle!r}.")
+        _check_colour_name("draw_oval", colour)
+        transparency = check_transparency("draw_oval", transparency)
+        cues.check_switch("draw_oval", "hollow", hollow)
+        return self._add("draw_oval", "extra", _draw_oval, centre=[float(v) for v in centre], width=float(width),
+                         height=float(height), angle=float(angle), colour=colour, transparency=transparency,
+                         hollow=hollow)
+
+    @friendly
+    def draw_polygon(self: _Same, corners=None, sides=None, centre=None, radius=None, colour=None, transparency=None,
+                     hollow=False) -> _Same:
+        """A shape with straight sides (a polygon) on the chart. chart.draw_polygon(corners=[[1, 40], [3, 80], [5, 50]])
+        (with chart.draw_dots(x="hours", y="marks") on sdata.get_example("marks"))
+
+        corners=[[x, y], ...] are its corners in order, three or more, in the units of the axes; the last joins the
+        first (matplotlib patches.Polygon). Or sides=6 with centre=[x, y] and radius= draws a shape whose sides are
+        all the same length, its corners radius away from the centre (matplotlib patches.RegularPolygon):
+          chart.draw_polygon(sides=6, centre=[5, 70], radius=1)
+        colour=, transparency= and hollow=True as on draw_circle.
+        """
+        if corners is not None and (sides is not None or centre is not None or radius is not None):
+            raise SimplydataError(".draw_polygon() takes corners=, or sides= with centre= and radius=, not both. "
+                                  "For example chart.draw_polygon(corners=[[1, 40], [3, 80], [5, 50]]) or "
+                                  "chart.draw_polygon(sides=6, centre=[5, 70], radius=1).")
+        if corners is not None:
+            if (isinstance(corners, (str, bytes)) or not is_listlike(corners) or len(corners) < 3
+                    or not all(is_listlike(c) and not isinstance(c, (str, bytes)) and len(c) == 2
+                               and all(_is_number(v) for v in c) for c in corners)):
+                raise SimplydataError(".draw_polygon() needs corners= as a list of three or more [x, y] places, "
+                                      "such as corners=[[1, 40], [3, 80], [5, 50]].")
+            corners = [[float(x), float(y)] for x, y in corners]
+        else:
+            if sides is None:
+                raise SimplydataError(".draw_polygon() needs corners=[[x, y], ...], or sides= with centre= and "
+                                      "radius=, for example chart.draw_polygon(sides=6, centre=[5, 70], radius=1).")
+            if isinstance(sides, bool) or not isinstance(sides, int) or sides < 3:
+                raise SimplydataError(f".draw_polygon() needs sides= a whole number, 3 or more, not {sides!r}.")
+            if (centre is None or isinstance(centre, (str, bytes)) or not is_listlike(centre) or len(centre) != 2
+                    or not all(_is_number(v) for v in centre)):
+                raise SimplydataError(".draw_polygon(sides=...) needs centre=[x, y], two numbers, such as "
+                                      "chart.draw_polygon(sides=6, centre=[5, 70], radius=1).")
+            if not _is_number(radius) or radius <= 0:
+                raise SimplydataError(".draw_polygon(sides=...) needs radius=, a number bigger than 0, such as "
+                                      "chart.draw_polygon(sides=6, centre=[5, 70], radius=1).")
+            centre, radius = [float(v) for v in centre], float(radius)
+        _check_colour_name("draw_polygon", colour)
+        transparency = check_transparency("draw_polygon", transparency)
+        cues.check_switch("draw_polygon", "hollow", hollow)
+        return self._add("draw_polygon", "extra", _draw_polygon, corners=corners, sides=sides, centre=centre,
+                         radius=radius, colour=colour, transparency=transparency, hollow=hollow)
 
     @friendly
     def draw_residual_dots(self: _Same, x=None, y=None, colour=None, transparency=None) -> _Same:
         """What is left of y after a straight line on x, as dots round a line at 0.
-        chart.draw_residual_dots(x="hours", y="marks") (with sdata.get_example("marks"))
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_residual_dots(x="hours", y="marks")
 
         If the dots show a pattern (a curve, a fan), a straight line does not fit well. colour= one
         colour name.
@@ -624,26 +790,31 @@ class ExtraChartWords:
                          transparency=transparency)
 
     @friendly
-    def draw_event_lines(self: _Same, x=None, y=None, colour=None, thickness=None) -> _Same:
+    def draw_event_lines(self: _Same, x=None, y=None, colour=None, thickness=None, transparency=None) -> _Same:
         """A short upright line at each value, so every time something happened shows.
-        chart.draw_event_lines(x="hours", y="class") (with sdata.get_example("marks"))
+        chart = sdata.chart(sdata.get_example("marks"))
+        chart.draw_event_lines(x="hours", y="class")
 
         y="class" draws one row of lines for each group; without y= all lines are on one row.
         colour= the same column as y= (each row its own colour) or one colour name.
+        transparency=0.5 makes the lines half see-through (0 is solid), as the other draw_ words do.
         """
         thickness = check_thickness("draw_event_lines", thickness)
+        transparency = check_transparency("draw_event_lines", transparency)
         if x is None:
             raise SimplydataError('.draw_event_lines() needs x=, for example chart.draw_event_lines(x="hours").')
         group, _ = colour_role(self._data, colour)
         check(self._data, x=x, y=y, colour=group)
         self._need_axes("draw_event_lines")
-        return self._add("draw_event_lines", "draw", _draw_event_lines, x=x, y=y, colour=colour, thickness=thickness)
+        return self._add("draw_event_lines", "draw", _draw_event_lines, x=x, y=y, colour=colour, thickness=thickness,
+                         **({} if transparency is None else {"transparency": transparency}))
 
     @friendly
     def draw_bars_3d(self: _Same, x=None, y=None, z=None, colour=None, transparency=None, drawn_as="bars",
                      with_bins=None) -> _Same:
         """Bars standing in a 3D box: one bar for each row, as high as z.
-        chart.draw_bars_3d(x="month", y="city", z="rain") (with sdata.get_example("weather"))
+        chart = sdata.chart(sdata.get_example("weather"))
+        chart.draw_bars_3d(x="month", y="city", z="rain")
 
         x= and y= are where each bar stands (numbers, or names along the axis), z= its height. Each
         place needs one row. 3D bars hide each other: a heat map is often clearer.

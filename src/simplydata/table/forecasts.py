@@ -71,6 +71,10 @@ def _box_words(box, lag) -> str:
 
 
 def _model_words(method, got) -> str:
+    if got.get("r method") in ("ets", "stlf"):
+        weights = {"alpha": "level", "beta": "trend", "gamma": "season", "phi": "damping"}
+        parts = [f"{weights[t]} {_num(e)}" for t, e in zip(got["terms"], got["estimates"]) if t in weights]
+        return (": weights " + ", ".join(parts)) if parts else ""
     if method == "exponential smoothing":
         alpha, beta, gamma = got["estimates"][:3]
         parts = [f"weight on the newest level {_num(alpha)}"]
@@ -93,6 +97,56 @@ def _accuracy_words(accuracy, scale_words) -> str:
             f"better than {scale_words})")
 
 
+def _diebold_mariano(results, held, what, groups, label):
+    """compare_forecasts_for with exactly two methods: R forecast::dm.test(e1, e2) with its defaults (h = 1, power =
+    2, two-sided) on the two methods' errors on the held-back readings (statsmodels batch 1, approved by Manish
+    2026-12-03, 1.10; J3: R forecast, the package the word already runs). Gives back the test row."""
+    from .._r import r_call
+
+    (first, _, e1), (second, _, e2) = results
+    found = r_call("d <- forecast::dm.test(e1, e2); list(s = unname(d$statistic), p = d$p.value)",
+                   packages=("forecast",), what="the Diebold-Mariano test (R forecast::dm.test())", e1=e1, e2=e2)
+    statistic, p = float(np.asarray(found["s"])[0]), float(np.asarray(found["p"])[0])
+    print(f"Are the errors of {first} and {second} on the last {held} readings of {what} really different? "
+          f"Diebold-Mariano test, DM = {_num(statistic)}, {_p_shown(p)} (R forecast::dm.test(), squared errors, "
+          "one step ahead, both directions). With few readings it rarely finds a difference.")
+    row = {", ".join(groups): label} if groups else {}
+    row.update({"method": f"{first} against {second} (Diebold-Mariano test)", "statistic name": "DM",
+                "statistic": statistic, "p-value": p})
+    return row
+
+
+def _with_outside(one, column, outside, frame, held, steps_ahead, step_name):
+    """forecast(using=): the readings to fit, the outside columns beside them, their values in the steps forecast, and
+    the rows of those steps (statsmodels batch 3, 3.3). The steps are the last rows of the series whose column is
+    empty and whose outside columns are filled; with check_on_last= there are none, and the last rows are checked."""
+    x = frame[outside].to_numpy(dtype=float, na_value=np.nan)[one.rows]
+    values = np.asarray(one.values, dtype=float)
+    future = 0
+    while future < len(values) and np.isnan(values[len(values) - 1 - future]):
+        future += 1
+    what = f'"{column}"' + (f" for {one.label}" if one.label else "")
+    if held is not None:
+        if future:
+            raise SimplydataError(f"check_on_last= checks the forecast on the last filled rows of {what}; remove the "
+                                  f"{future} rows at the end whose {column} is empty first.")
+        if np.isnan(x).any():
+            raise SimplydataError(f"using= needs every value of {', '.join(outside)} filled in.")
+        return values, x[: len(values) - held], x[len(values) - held:], []
+    if future == 0:
+        raise SimplydataError(f"using= needs the values of {', '.join(outside)} in the steps to forecast: add rows at "
+                              f"the end with {', '.join(outside)} filled and {column} empty, one for each step (or "
+                              "give check_on_last= to check the forecast on the last rows).")
+    if steps_ahead != 12 and steps_ahead != future:
+        raise SimplydataError(f"With using=, the steps forecast are the {future} rows at the end of {what} whose "
+                              f"{column} is empty; steps_ahead={steps_ahead} does not match. Leave out steps_ahead=.")
+    if np.isnan(x).any():
+        raise SimplydataError(f"using= needs every value of {', '.join(outside)} filled in, in the fitted rows and "
+                              "in the rows to forecast.")
+    n = len(values) - future
+    return values[:n], x[:n], x[n:], list(one.rows[n:])
+
+
 class ForecastWords:
     def _forecast_series(self, step_name, column, sorted_by, for_each, method, example):
         """Each series, checked: filled (ARIMA may have empty cells) and evenly spaced."""
@@ -107,11 +161,13 @@ class ForecastWords:
     @friendly(renamed={"method": "test_method", "for_each": "for_each_group_in"})
     def forecast(self: _Same, column=None, sorted_by=None, steps_ahead=12, test_method="exponential smoothing",
                  repeats_every=None, trend=True, season="added", order=None, seasonal_order=None, interval=95,
-                 check_on_last=None, show="forecast", for_each_group_in=None) -> _Same:
+                 check_on_last=None, show="forecast", for_each_group_in=None, using=None, rows_back=None,
+                 wander_together=False) -> _Same:
         """Forecast the next values of a column, with an interval for each.
 
+        table = sdata.get_example("visitors")
         table.forecast("visitors", sorted_by="month", steps_ahead=12, repeats_every="year", for_each_group_in="museum")
-        (with sdata.get_example("visitors")). Gives back one row per future step: the sorted_by column carried
+        Gives back one row per future step: the sorted_by column carried
         on (months stay months), the forecast and its interval= (95 %) low and high. test_method=
         "exponential smoothing" (the default: Holt-Winters, a level, a trend unless trend=False, and a
         season with repeats_every=, season "added" or "multiplied"; R HoltWinters), "last value" (R
@@ -125,19 +181,74 @@ class ForecastWords:
         and says how far off it was (R forecast::accuracy: MAE, RMSE, MAPE, MASE); the table gains the
         actual values and the errors. show="model" gives the fitted weights or estimates instead. All in
         R itself: needs simplydata[r] and R with the forecast package.
+        trend="automatic" and season="automatic" let R forecast::ets choose the form of exponential smoothing (added
+        or multiplied errors, no trend, an added or a damped trend, no season, an added or a multiplied season) by
+        AICc; the printout names the form it chose, such as ETS(M,Ad,M). test_method="season removed first" takes the
+        season out first (STL, as add_trend_and_season), forecasts what is left by exponential smoothing whose form
+        ets chooses, and puts the season back (R forecast::stlf(s.window = 7)); it needs repeats_every=.
+        using=["temperature"] with test_method="arima" lets outside columns help (ARIMA with regressors, R
+        forecast::Arima(xreg =) or auto.arima(xreg =), as statsmodels SARIMAX(exog=)): the steps forecast are the
+        last rows, whose column is empty and whose using= columns are filled (or the last check_on_last= rows).
+        A list of columns forecasts them together, each from the past of all of them (statsmodels):
+          table = sdata.get_example("sensor")
+          table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2)
+        fits a vector autoregression with rows_back= past values (statsmodels VAR; rows_back="automatic" chooses it
+        by AIC); order=(1, 0, 1) fits VARMAX (past values and past errors; the middle number must be 0);
+        wander_together=True fits the error-correction model (statsmodels VECM) for columns that wander together,
+        with the number of links chosen by statsmodels select_coint_rank; show="what helps predict" gives the Granger
+        tests (statsmodels grangercausalitytests): does the past of one column help predict another? One row per
+        column and step, with "column" first.
         """
         step_name = "forecast"
         example = 'table.forecast("visitors", sorted_by="month", repeats_every="year")'
+        if isinstance(column, (list, tuple)):  # statsmodels batch 3 (approved by Manish 2026-12-03, 3.4)
+            import inspect
+
+            from .forecasts_together import forecast_together
+
+            options = dict(locals())
+            allowed = ("self", "column", "sorted_by", "steps_ahead", "interval", "show", "order", "rows_back",
+                       "wander_together")
+            given = [f"{name}=" for name, p in inspect.signature(ForecastWords.forecast).parameters.items()
+                     if name not in allowed and options[name] is not p.default and options[name] != p.default]
+            if given:
+                raise SimplydataError("A list of columns forecasts them together (statsmodels VAR, VARMAX or VECM) from "
+                                      f"sorted_by=, rows_back=, order=, wander_together=, steps_ahead=, interval= and "
+                                      f"show=; leave out {', '.join(given)}.\nFor example, table.forecast("
+                                      f"{list(column)!r}, sorted_by={sorted_by!r}, rows_back=2)".replace("'", '"'))
+            return forecast_together(self, list(column), sorted_by, steps_ahead, interval, show, order, rows_back,
+                                     wander_together)
+        for option, value in (("rows_back", rows_back), ("wander_together", wander_together)):
+            if value not in (None, False):
+                raise SimplydataError(f"{option}= is for forecasting a list of columns together, such as "
+                                      'table.forecast(["signal", "vibration"], sorted_by="time", rows_back=2).')
         self._need_name(step_name, "the column", column, example)
         chosen = fc.read_method(test_method, step_name)
         if show not in SHOWS:
             raise choice_error(step_name, "show", show, list(SHOWS))
-        if show == "model" and chosen not in ("exponential smoothing", "arima"):
-            raise SimplydataError('show="model" is for test_method="exponential smoothing" or "arima" (the other methods '
-                                  "have nothing fitted to show).")
+        if show == "model" and chosen not in ("exponential smoothing", "arima", "season removed first"):
+            raise SimplydataError('show="model" is for test_method="exponential smoothing", "arima" or "season removed '
+                                  'first" (the other methods have nothing fitted to show).')
         kind = {"additive": "added", "multiplicative": "multiplied"}.get(season, season)
-        if kind not in ("added", "multiplied"):
-            raise choice_error(step_name, "season", season, ["added", "multiplied"])
+        if kind not in ("added", "multiplied", "automatic"):
+            raise choice_error(step_name, "season", season, ["added", "multiplied", "automatic"])
+        if not (isinstance(trend, bool) or trend == "automatic"):
+            raise SimplydataError('trend= is True (a trend, the default), False (none) or "automatic" (R forecast::ets '
+                                  "chooses).")
+        automatic_form = chosen == "exponential smoothing" and "automatic" in (trend, kind)
+        outside = []
+        if using is not None:  # statsmodels batch 3 (approved by Manish 2026-12-03, 3.3)
+            outside = [using] if isinstance(using, str) else list(using) if isinstance(using, (list, tuple)) else None
+            if not outside or not all(isinstance(c, str) for c in outside):
+                raise SimplydataError('using= is a list of column names, such as using=["temperature"].')
+            if chosen != "arima":
+                raise SimplydataError('using= lets outside columns help an ARIMA forecast; give test_method="arima" '
+                                      'with order= (or order="automatic").\nFor example:  table.forecast("visitors", '
+                                      'sorted_by="month", test_method="arima", order="automatic", using=["temperature"])')
+            if column in outside:
+                raise SimplydataError(f'"{column}" is the column forecast; using= names the other columns that help.')
+            self._need_columns(*outside)
+            self._need_numbers(*outside, step=step_name)
         steps = fc.read_whole(steps_ahead, "steps_ahead", step_name)
         level = fc.read_interval(interval, step_name)
         order = fc.read_order(order, "order", step_name)
@@ -146,28 +257,55 @@ class ForecastWords:
         groups = self._group_columns(step_name, for_each_group_in, [column]) if for_each_group_in is not None else []
         from .. import _trend_season as ts
 
-        rows, how, chosen_orders, all_positive, period = [], None, [], True, None
+        rows, how, chosen_orders, all_positive, period, forms = [], None, [], True, None, []
+        outside_frame = None if not outside else self._frame.select(outside).to_pandas()
         for one in self._forecast_series(step_name, column, sorted_by, for_each_group_in, chosen, example):
             period = ts.read_repeats_every(repeats_every, one, step_name, needed=False)
-            n = len(one.values)
+            values = one.values
+            xreg = new_xreg = None
+            if outside:
+                values, xreg, new_xreg, future = _with_outside(one, column, outside, outside_frame, held, steps_ahead,
+                                                               step_name)
+            n = len(values)
             if held is not None and held > n - 3:
                 raise SimplydataError(f"check_on_last={held} leaves too few readings to fit ({n} in all).")
-            fit_values = one.values if held is None else one.values[: n - held]
-            fc.check_options(chosen, period, len(fit_values), kind, order, seasonal_order, step_name)
+            fit_values = values if held is None else values[: n - held]
+            fc.check_options(chosen, period, len(fit_values), kind, order, seasonal_order, step_name, trend)
             if chosen == "arima" and np.isnan(fit_values).any():
                 print(f"Note: {int(np.isnan(fit_values).sum())} empty cells are left as gaps; ARIMA handles them, "
                       "as R arima.")
-            ahead = steps if held is None else held
-            got = fc.r_forecast(fit_values, period, chosen, ahead, level, bool(trend), kind, order, seasonal_order,
-                                test=None if held is None else one.values[n - held:])
+            ahead = (steps if not outside else len(future)) if held is None else held
+            got = fc.r_forecast(fit_values, period, chosen, ahead, level, trend, kind, order, seasonal_order,
+                                test=None if held is None else values[n - held:], xreg=xreg, new_xreg=new_xreg,
+                                xnames=outside)
             what = f'"{column}"' + (f" for {one.label}" if one.label else "")
+            if outside:
+                print(f"For {what}, {', '.join(chr(34) + c + chr(34) for c in outside)} help"
+                      f"{'s' if len(outside) == 1 else ''}: ARIMA with "
+                      f"{'it as a regressor' if len(outside) == 1 else 'them as regressors'} (R forecast::"
+                      f"{'auto.arima' if order == 'automatic' else 'Arima'}(xreg =)), and "
+                      + (f"the {ahead} rows after the fitted ones give their values in the steps forecast."
+                         if held is None else f"their values in the last {held} rows are used to check it."))
+            if automatic_form or chosen == "season removed first":
+                form = got["form"]
+                forms.append(form)
+                inner = form.split("+")[-1].strip()
+                said = (f"ets chose {form}: {fc.ets_words(form)}" if automatic_form else
+                        f"once the season was removed, ets chose {inner} for what is left: {fc.ets_words(inner)}")
+                print(f"For {what}, {said} (the smallest AICc). The form was chosen from the data, so the intervals "
+                      "are a little too narrow.")
             if order == "automatic":
                 all_positive = all_positive and bool(np.nanmin(fit_values) > 0)
                 name, words, call, choice = fc.chosen_words(got, period, got.get("terms", ()))
                 print(f"For {what}, {choice[0].lower() + choice[1:]}")
                 chosen_orders.append(name)
             else:
-                name, words, call = fc.method_words(chosen, period, bool(trend), kind, order, seasonal_order)
+                name, words, call = fc.method_words(chosen, period, trend, kind, order, seasonal_order)
+            if outside:
+                call = (call.replace("auto.arima(x", "auto.arima(x, xreg = the using= columns") if order == "automatic"
+                        else call.replace("arima(x, ", "forecast::Arima(x, ").replace(
+                            'method = "ML")', 'xreg = the using= columns, method = "ML")'))
+                call = call.replace("forecast::forecast(fit, h)", "forecast::forecast(fit, xreg = their values ahead)")
             how = (name, words, call)
             label = {", ".join(groups): one.label} if groups else {}
             if show == "model":
@@ -177,7 +315,15 @@ class ForecastWords:
                 continue
             lag = fc.box_lag(int((~np.isnan(fit_values)).sum()), period)
             mean, low, high = got["mean"], got["low"], got["high"]
-            if held is None:
+            if held is None and outside:
+                raw = self._frame[sorted_by].to_numpy() if sorted_by is not None else None
+                times = [_time_value(raw[r]) for r in future] if raw is not None else None
+                print(f"Forecast of {what} for the {ahead} rows after the fitted ones by {name}"
+                      f"{_model_words(chosen, got)}: first {_num(mean[0])} ({level:g} % prediction interval "
+                      f"{_num(low[0])} to {_num(high[0])})" + (f"; last {_num(mean[-1])} ({_num(low[-1])} to "
+                                                               f"{_num(high[-1])})" if ahead > 1 else "")
+                      + "." + _box_words(got["box"], lag))
+            elif held is None:
                 times = future_times(self, one, sorted_by, ahead) if sorted_by is not None else None
                 first, last = _ahead_words(one, 1, True), _ahead_words(one, ahead, False)
                 text = (f"Forecast of {what} for {_next_words(one, ahead)} by {name} ({words})"
@@ -200,13 +346,15 @@ class ForecastWords:
                             f"forecast {level:g} % prediction low": float(low[j]),
                             f"forecast {level:g} % prediction high": float(high[j])})
                 if held is not None:
-                    actual = float(one.values[n - held + j])
+                    actual = float(values[n - held + j])
                     row.update({"actual": actual, "error": actual - float(mean[j])})
-                row["method"] = chosen if order != "automatic" else name
+                row["method"] = (name if order == "automatic" else got["form"] if automatic_form else chosen)
                 rows.append(row)
         name, words, call = how
         extra = "; accuracy as R forecast::accuracy(f, held-back readings)" if held is not None else ""
         interval_words = f"; {level:g} % intervals" if show == "forecast" else ""
+        if automatic_form and len(set(forms)) > 1:
+            name = "exponential smoothing, each form chosen by ets"
         if order == "automatic":
             name = "ARIMA, each order chosen by auto.arima" if len(set(chosen_orders)) > 1 else name
             print(f"Method: {name}, as R {call}{interval_words}{extra} (run in R).")
@@ -223,16 +371,20 @@ class ForecastWords:
                               order=None, seasonal_order=None, for_each_group_in=None) -> _Same:
         """Which forecast method would have done best on the last rows? (R forecast::accuracy)
 
+        table = sdata.get_example("visitors")
         table.compare_forecasts_for("visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum")
-        (with sdata.get_example("visitors")). Each method in test_method= is fitted on all but the last
+        Each method in test_method= is fitted on all but the last
         check_on_last= rows (12) and forecasts them; the methods are ranked by MASE, the average error
         divided by the average error of the simplest forecast inside the fitted rows (the same season
         last time with repeats_every=, otherwise the last value): below 1 is better than that. Also MAE
         (the average size of the errors), RMSE and MAPE (the average error in % of the actual values).
         test_method= defaults to "last value", "same season last time" (with repeats_every=; else "average"),
-        "straight on" and "exponential smoothing"; "arima" needs order= (three numbers, or "automatic":
+        "straight on" and "exponential smoothing"; "season removed first" (R forecast::stlf) can be given too;
+        "arima" needs order= (three numbers, or "automatic":
         R forecast::auto.arima chooses the order on the fitted rows only). Runs in R itself (simplydata[r]).
-        Gives back one row per method.
+        Gives back one row per method. With exactly two methods a last row asks whether their errors on the
+        held-back rows really differ: the Diebold-Mariano test (R forecast::dm.test(), its defaults: squared errors,
+        one step ahead, two-sided), with "statistic name", "statistic" and "p-value".
         """
         step_name = "compare_forecasts_for"
         example = 'table.compare_forecasts_for("visitors", sorted_by="month", repeats_every="year")'
@@ -279,31 +431,35 @@ class ForecastWords:
                     print(f"For {where}, auto.arima chose {label} on the readings before the last {held} (the "
                           "smallest AICc among the orders it tried).")
                     method = f"arima ({label}, chosen by auto.arima)"
-                results.append((method, got["accuracy"]))
+                results.append((method, got["accuracy"], np.asarray(test, dtype=float) - got["mean"]))
             ranked = sorted(results, key=lambda item: (math.isnan(item[1][3]), item[1][3]))
             what = f'"{column}"' + (f" for {one.label}" if one.label else "")
             best, *others = ranked
-            then = ", ".join(f"{m} ({_num(a[3])})" for m, a in others)
+            then = ", ".join(f"{m} ({_num(a[3])})" for m, a, _ in others)
             print(f"Best on the last {held} readings of {what}: {best[0]} (MASE {_num(best[1][3])}), then {then}. "
                   f"Below 1 means better than {scale}.")
-            for rank, (method, accuracy) in enumerate(ranked, start=1):
+            for rank, (method, accuracy, _) in enumerate(ranked, start=1):
                 row = {", ".join(groups): one.label} if groups else {}
                 row.update({"method": method, "MAE": float(accuracy[0]), "RMSE": float(accuracy[1]),
                             "MAPE": float(accuracy[2]), "MASE": float(accuracy[3]), "rank": rank})
                 rows.append(row)
+            if len(results) == 2:  # statsmodels batch 1 (approved by Manish 2026-12-03, 1.10, J3: R forecast)
+                rows.append(_diebold_mariano(results, held, what, groups, one.label))
         print(f"Method: each method fitted on all but the last {held} readings and checked on them, as R "
               "forecast::accuracy(f, held-back readings) (MASE scaled by the in-sample error of "
               f"{'forecast::snaive' if scale.startswith('the same') else 'forecast::naive'}); run in R.")
-        data = {key: [r[key] for r in rows] for key in rows[0]}
+        keys = list(dict.fromkeys(k for r in rows for k in r))
+        data = {key: [r.get(key) for r in rows] for key in keys}  # an empty cell where a row has no value
         return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
 
     @friendly(renamed={"for_each": "for_each_group_in"})
     def find_change_points_in(self: _Same, column=None, sorted_by=None, change="average", penalty="mbic", for_each_group_in=None) -> _Same:
         """Find the points where the average of a column jumps to a new level (R changepoint, PELT).
 
-        table.find_change_points_in("nitrate", sorted_by="date", for_each_group_in="station")   (with sdata.get_example("river"))
+        table = sdata.get_example("river")
+        table.find_change_points_in("nitrate", sorted_by="date", for_each_group_in="station")
         Splits the readings, in the order of sorted_by=, into pieces with their own average, and gives
-        back one row per piece: where it starts and ends, how many readings, its average (and its
+        back one row per piece: where it starts and ends (positions from 0 without sorted_by=), how many readings, its average (and its
         standard deviation). change="average" (R changepoint::cpt.mean, after dividing the readings by
         mad(diff(x)) / sqrt(2): simplydata's choice of noise size, because cpt.mean assumes noise with
         standard deviation 1 and changepoint itself does not scale) or "average and spread"
@@ -331,7 +487,7 @@ class ForecastWords:
                 last = [_time_value(raw[one.rows[e - 1]]) for e in ends]
                 before, after = "up to", "from"
             else:
-                first, last = [int(s) for s in starts], [int(e) for e in ends]
+                first, last = [int(s) - 1 for s in starts], [int(e) - 1 for e in ends]  # R counts from 1; Python from 0
                 before, after = "up to reading", "from reading"
             what = f'"{column}"' + (f" for {one.label}" if one.label else "")
             count = len(starts) - 1

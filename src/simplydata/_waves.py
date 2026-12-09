@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numbers as _nb
+
 import numpy as np
 
 from ._errors import SimplydataError, choice_error, friendly
@@ -15,7 +17,7 @@ SWEEPS = ("linear", "quadratic", "logarithmic", "hyperbolic", "polynomial")
 
 @friendly
 def make_wave(shape="sine", frequency=1, time_step=None, how_many=None, high_share=0.5, rising_share=1.0,
-              sweep="linear", bandwidth=0.5, at=1, sampling_rate=None, fs=None):
+              sweep="linear", bandwidth=0.5, at=0, sampling_rate=None, fs=None):
     """Numbers that make a wave: a sine, square, sawtooth, chirp, pulse or impulse. sdata.make_wave("sine", frequency=5, time_step=0.01, how_many=100)
 
     frequency= is cycles per unit of time (for "chirp", [start, end] with sweep= "linear",
@@ -26,7 +28,7 @@ def make_wave(shape="sine", frequency=1, time_step=None, how_many=None, high_sha
     time_step= the time between readings (sampling_rate= or
     fs= instead); how_many= the number of readings. "square" is high for high_share= of each cycle;
     "sawtooth" rises for rising_share= of each cycle (1: rises then drops); "pulse" is a Gaussian pulse
-    with bandwidth= (centred in the middle); "impulse" is 1 at position at= (from 1) and 0 elsewhere.
+    with bandwidth= (centred in the middle); "impulse" is 1 at position at= (from 0, as SciPy unit_impulse) and 0 elsewhere.
     SciPy signal.square, sawtooth, chirp, gausspulse, unit_impulse; R gsignal gives the same. The
     numbers remember their time step.
     """
@@ -45,9 +47,9 @@ def make_wave(shape="sine", frequency=1, time_step=None, how_many=None, high_sha
     step, words = read_time_step(time_step, sampling_rate, fs, None, "wave")
     t = np.arange(how_many) * step
     if shape == "impulse":
-        if isinstance(at, bool) or not isinstance(at, int) or not 1 <= at <= how_many:
-            raise SimplydataError(f"at= needs a position from 1 to {how_many}.")
-        values = signal.unit_impulse(how_many, at - 1)
+        if isinstance(at, (bool, np.bool_)) or not isinstance(at, _nb.Integral) or not -how_many <= at < how_many:
+            raise SimplydataError(f"at= needs a position from 0 to {how_many - 1} (counting from 0, as in Python).")
+        values = signal.unit_impulse(how_many, int(at) % how_many)
     elif shape == "maximum length sequence":
         bits = max(2, int(np.ceil(np.log2(how_many + 1))))
         if bits > 32:

@@ -138,18 +138,18 @@ ENTRIES = [
         word="nums.get_number_at",
         ours="""
             numbers = sdata.number_list([12, 15, 9, 20, 14])
-            numbers.get_number_at(2)
+            numbers.get_number_at(1)
         """,
         code={"NumPy": """
             import numpy as np
             values = np.array([12, 15, 9, 20, 14])
-            # get_number_at(position=2)
-            values[2 - 1]                        # (1)
+            # get_number_at(position=1)
+            values[1]                            # (1)
         """},
         compare="value",
         tolerance=0.0,
-        choices=("positions count from 1, the way people count and the way charts number the x axis: 2 is the "
-                 "second number. NumPy's [ ] counts from 0, so the same number is values[1].",),
+        choices=("positions count from 0, as in Python and NumPy: 1 is the second number, values[1]; "
+                 "numbers[1] gives it too.",),
         also="get_number_at(\"last\") is the last number (NumPy values[-1]). A position that is not there stops "
              "with a message that says how many numbers there are. The number comes back as a plain Python number.",
     ),
@@ -506,37 +506,37 @@ ENTRIES = [
         word="nums.keep_numbers_by_position",
         ours="""
             numbers = sdata.number_list([12, 15, 9, 20, 14])
-            numbers.keep_numbers_by_position(2, to=4)
+            numbers.keep_numbers_by_position(1, to=3)
         """,
         code={"NumPy": """
             import numpy as np
             values = np.array([12, 15, 9, 20, 14])
-            # keep_numbers_by_position(2, to=4)
-            values[2 - 1:4]                      # (1)
+            # keep_numbers_by_position(1, to=3)
+            values[1:4]                          # (1)
         """},
         compare="value",
         tolerance=0.0,
-        choices=("positions count from 1 and both ends are kept: positions 2 to 4 are three numbers. NumPy counts "
-                 "from 0 and leaves out the end, so the same numbers are values[1:4].",),
-        also="to=\"last\" goes to the end, step=2 keeps every 2nd number (values[1::2]) and a list such as [4, 1] "
+        choices=("positions count from 0, as in NumPy, and both ends are kept: positions 1 to 3 are three "
+                 "numbers. NumPy's slice leaves out its end, so the same numbers are values[1:4].",),
+        also="to=\"last\" goes to the end, step=2 keeps every 2nd number (values[1::2]) and a list such as [3, 0] "
              "keeps those numbers in that order (values[[3, 0]]).",
     ),
     Entry(
         word="nums.remove_numbers_by_position",
         ours="""
             numbers = sdata.number_list([12, 15, 9, 20, 14])
-            numbers.remove_numbers_by_position(2, to=3)
+            numbers.remove_numbers_by_position(1, to=2)
         """,
         code={"NumPy": """
             import numpy as np
             values = np.array([12, 15, 9, 20, 14])
-            # remove_numbers_by_position(2, to=3)
-            np.delete(values, np.arange(2 - 1, 3))    # (1)
+            # remove_numbers_by_position(1, to=2)
+            np.delete(values, np.arange(1, 3))        # (1)
         """},
         compare="value",
         tolerance=0.0,
-        choices=("positions count from 1 and both ends go: positions 2 and 3 are removed. NumPy counts from 0, so "
-                 "they are places 1 and 2.",),
+        choices=("positions count from 0, as in NumPy, and both ends go: positions 1 and 2 are removed, "
+                 "np.arange(1, 3).",),
         also="remove_numbers_by_position(\"last\") removes the last number (np.delete(values, -1)). Removing every "
              "number stops with a message.",
     ),
@@ -718,17 +718,17 @@ ENTRIES = [
             import pandas as pd
             s = pd.Series([3, np.nan, 5, 3, np.nan, 8, 5], name="number")
             # count_each()
-            counts = s.value_counts(dropna=False).rename("count").reset_index()   # (1)
+            counts = s.value_counts(dropna=False).rename("count").reset_index()   # (1) (3)
             counts["percent"] = (counts["count"] * 100.0 / len(s)).round(1)        # (2)
-            counts.sort_values(["count", "number"], ascending=[False, True],
-                               na_position="last", kind="stable")                  # (3)
+            counts
         """},
         compare="table",
         choices=("empty values are counted as a value of their own (dropna=False), so the percents are out of all "
                  "the numbers; pandas' value_counts() leaves them out by default.",
                  "percents are rounded to 1 decimal place.",
-                 "the biggest count comes first; equal counts go smallest number first, with the empty values last, "
-                 "so the order is the same every time.",),
+                 "the biggest count comes first and equal counts keep pandas' value_counts() order (the order they "
+                 "first appear), the same every time (owner's decision of 2026-12-01: the parent package orders "
+                 "ties).",),
         also="simplydata also lists the counts in a sentence. The result is a simplydata table (number, count, "
              "percent), so table words work on it.",
     ),
@@ -807,7 +807,7 @@ ENTRIES = [
             import sys
             import numpy as np
             g = np.arange(1, 13).reshape(-1, 3)
-            # show_first_rows(rows=2)
+            # show_first_rows(how_many=2)
             print(np.array2string(g[:2], threshold=sys.maxsize, separator=", "))   # (1)
         """},
         compare="printed",
@@ -825,7 +825,7 @@ ENTRIES = [
             import sys
             import numpy as np
             g = np.arange(1, 13).reshape(-1, 3)
-            # show_last_rows(rows=2)
+            # show_last_rows(how_many=2)
             print(np.array2string(g[-2:], threshold=sys.maxsize, separator=", "))   # (1)
         """},
         compare="printed",
@@ -837,35 +837,35 @@ ENTRIES = [
         word="grid.get_number_at",
         ours="""
             grid = sdata.number_grid([[3, 5, 2], [8, 6, 4]])
-            grid.get_number_at(row=2, column=3)
+            grid.get_number_at(row=1, column=2)
         """,
         code={"NumPy": """
             import numpy as np
             g = np.array([[3, 5, 2], [8, 6, 4]])
-            # get_number_at(row=2, column=3)
-            g[2 - 1, 3 - 1]                      # (1)
+            # get_number_at(row=1, column=2)
+            g[1, 2]                              # (1)
         """},
         compare="value",
         tolerance=0.0,
-        choices=("rows and columns count from 1: row 2, column 3 is the bottom right number here. NumPy counts from "
-                 "0, so it is g[1, 2].",),
+        choices=("rows and columns count from 0, as in NumPy: row 1, column 2 is the bottom right number here, "
+                 "g[1, 2].",),
         also="row=\"last\" and column=\"last\" are the last row and column (NumPy g[-1, -1]).",
     ),
     Entry(
         word="grid.get_row",
         ours="""
             grid = sdata.number_grid([[3, 5, 2], [8, 6, 4]])
-            grid.get_row(2)
+            grid.get_row(1)
         """,
         code={"NumPy": """
             import numpy as np
             g = np.array([[3, 5, 2], [8, 6, 4]])
-            # get_row(position=2)
-            g[2 - 1].copy()                      # (1)
+            # get_row(position=1)
+            g[1].copy()                          # (1)
         """},
         compare="value",
         tolerance=0.0,
-        choices=("rows count from 1: get_row(2) is the second row from the top, NumPy g[1]. It comes back as new "
+        choices=("rows count from 0, as in NumPy: get_row(1) is the second row from the top, g[1]. It comes back as new "
                  "numbers (a copy), so changing them leaves the grid as it was.",),
         also="get_row(\"last\") is the bottom row.",
     ),
@@ -873,17 +873,17 @@ ENTRIES = [
         word="grid.get_column",
         ours="""
             grid = sdata.number_grid([[3, 5, 2], [8, 6, 4]])
-            grid.get_column(2)
+            grid.get_column(1)
         """,
         code={"NumPy": """
             import numpy as np
             g = np.array([[3, 5, 2], [8, 6, 4]])
-            # get_column(position=2)
-            g[:, 2 - 1].copy()                   # (1)
+            # get_column(position=1)
+            g[:, 1].copy()                       # (1)
         """},
         compare="value",
         tolerance=0.0,
-        choices=("columns count from 1 at the left: get_column(2) is NumPy g[:, 1]. It comes back as new numbers "
+        choices=("columns count from 0 at the left, as in NumPy: get_column(1) is g[:, 1]. It comes back as new numbers "
                  "(a copy), so changing them leaves the grid as it was.",),
         also="get_column(\"last\") is the right-hand column.",
     ),
@@ -910,19 +910,19 @@ ENTRIES = [
         word="grid.keep_rows_by_position",
         ours="""
             grid = sdata.number_list(1, to=24).make_number_grid(columns=6)
-            grid.keep_rows_by_position(2, to=3)
+            grid.keep_rows_by_position(1, to=2)
         """,
         code={"NumPy": """
             import numpy as np
             g = np.arange(1, 25).reshape(-1, 6)
-            # keep_rows_by_position(2, to=3)
-            g[2 - 1:3]                           # (1)
+            # keep_rows_by_position(1, to=2)
+            g[1:3]                               # (1)
         """},
         compare="value",
         tolerance=0.0,
-        choices=("rows count from 1 and both ends are kept: rows 2 to 3 are two rows. NumPy counts from 0 and "
-                 "leaves out the end, so the same rows are g[1:3].",),
-        also="step=2 keeps every 2nd row and a list such as [3, 1] keeps those rows in that order. A grid always "
+        choices=("rows count from 0, as in NumPy, and both ends are kept: rows 1 to 2 are two rows. NumPy's slice "
+                 "leaves out its end, so the same rows are g[1:3].",),
+        also="step=2 keeps every 2nd row and a list such as [2, 0] keeps those rows in that order. A grid always "
              "stays a grid, even with one row left (get_row gives it as numbers). simplydata also says the new "
              "size.",
     ),
@@ -930,36 +930,36 @@ ENTRIES = [
         word="grid.keep_columns_by_position",
         ours="""
             grid = sdata.number_list(1, to=24).make_number_grid(columns=6)
-            grid.keep_columns_by_position(2, to=4)
+            grid.keep_columns_by_position(1, to=3)
         """,
         code={"NumPy": """
             import numpy as np
             g = np.arange(1, 25).reshape(-1, 6)
-            # keep_columns_by_position(2, to=4)
-            g[:, 2 - 1:4]                        # (1)
+            # keep_columns_by_position(1, to=3)
+            g[:, 1:4]                            # (1)
         """},
         compare="value",
         tolerance=0.0,
-        choices=("columns count from 1 at the left and both ends are kept: columns 2 to 4 are three columns, "
-                 "NumPy g[:, 1:4].",),
-        also="A block is two steps: keep_rows_by_position(2, to=3) then keep_columns_by_position(2, to=4), as "
+        choices=("columns count from 0 at the left, as in NumPy, and both ends are kept: columns 1 to 3 are three "
+                 "columns, g[:, 1:4].",),
+        also="A block is two steps: keep_rows_by_position(1, to=2) then keep_columns_by_position(1, to=3), as "
              "NumPy g[1:3, 1:4].",
     ),
     Entry(
         word="grid.remove_rows_by_position",
         ours="""
             grid = sdata.number_list(1, to=24).make_number_grid(columns=6)
-            grid.remove_rows_by_position(1)
+            grid.remove_rows_by_position(0)
         """,
         code={"NumPy": """
             import numpy as np
             g = np.arange(1, 25).reshape(-1, 6)
-            # remove_rows_by_position(positions=1)
-            np.delete(g, 1 - 1, axis=0)          # (1)
+            # remove_rows_by_position(positions=0)
+            np.delete(g, 0, axis=0)              # (1)
         """},
         compare="value",
         tolerance=0.0,
-        choices=("rows count from 1: row 1 is the top row, NumPy's row 0.",),
+        choices=("rows count from 0, as in NumPy: row 0 is the top row.",),
         also="The same positions as keep_rows_by_position (to=, step= or a list). Removing every row stops with a "
              "message.",
     ),
@@ -967,18 +967,18 @@ ENTRIES = [
         word="grid.remove_columns_by_position",
         ours="""
             grid = sdata.number_list(1, to=24).make_number_grid(columns=6)
-            grid.remove_columns_by_position(1, step=2)
+            grid.remove_columns_by_position(0, step=2)
         """,
         code={"NumPy": """
             import numpy as np
             g = np.arange(1, 25).reshape(-1, 6)
-            # remove_columns_by_position(1, step=2)
-            np.delete(g, np.s_[1 - 1::2], axis=1)    # (1)
+            # remove_columns_by_position(0, step=2)
+            np.delete(g, np.s_[0::2], axis=1)        # (1)
         """},
         compare="value",
         tolerance=0.0,
-        choices=("columns count from 1 at the left: from column 1 with step=2 removes columns 1, 3 and 5, NumPy's "
-                 "columns 0, 2 and 4.",),
+        choices=("columns count from 0 at the left, as in NumPy: from column 0 with step=2 removes columns 0, 2 "
+                 "and 4.",),
         also="The same positions as keep_columns_by_position (to=, step= or a list).",
     ),
     Entry(
@@ -1076,7 +1076,7 @@ ENTRIES = [
         check=("bars", "ticks", "limits"),
         choices=("the numbers become a table with one column called \"value\", so chart words name it: "
                  "draw_histogram(x=\"value\").",),
-        also="A grid's chart has columns called \"1\", \"2\" ... and rows numbered from 1, ready for "
+        also="A grid's chart has columns called \"0\", \"1\" ... and rows numbered from 0, ready for "
              "draw_heatmap(). simplydata writes the y label in small letters (count) and gives the chart its paper look; "
              "both are left out here.",
     ),

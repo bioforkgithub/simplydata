@@ -1,2 +1,4 @@
-Kept 144 of 288 rows.
-Note: there are 12 groups but 8 different colours, so some groups share a colour. Show fewer groups, or label them on the chart; more than about 8 colours are hard to tell apart even when they differ. For a column of numbers, a colour scale shows it better.
+Kept 144 of 288 rows where museum is "Harbour Museum". The table was changed (table.undo() takes it back).
+Added the column "month_name" (part="month" of "month"); the table now has 4 columns.
+Added the column "year" (part="year" of "month"); the table now has 5 columns.
+Note: colour="year" holds 12 different numbers, more than the 8 colours for groups, so .draw_lines() colours them along a colour scale, with a colour bar (as seaborn does). chart.use_colour_scale(...) chooses the colours.

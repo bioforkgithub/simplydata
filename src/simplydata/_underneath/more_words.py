@@ -77,12 +77,13 @@ ENTRIES = [
             influence = OLSInfluence(fit)
             cooks, hat = np.asarray(influence.cooks_distance[0]), np.asarray(influence.hat_matrix_diag)
             above = [i for i in np.argsort(-cooks, kind="stable") if cooks[i] > 4 / len(df)]   # (1)
-            pd.DataFrame({"row": df.index.to_numpy()[above] + 1, "Cook's distance": cooks[above],
+            pd.DataFrame({"row": df.index.to_numpy()[above], "Cook's distance": cooks[above],
                           "leverage": hat[above]})
         """},
         compare="table",
         choices=("rows with a Cook's distance above 4 / (number of rows), a rule of thumb (Bollen & Jackman 1985), "
-                 "biggest first, numbered from 1 in the whole table (empty cells included).",),
+                 "biggest first, numbered from 0 in the whole table, as pandas' row labels (empty cells "
+                 "included).",),
         also="simplydata also prints the ten biggest with their values and studentised residual (rstudent), says "
              "which rows pull very strongly (Cook's distance above 1), and with grouped_by= checks whole groups "
              "(R lme4 influence()).",
@@ -112,7 +113,7 @@ ENTRIES = [
         r_packages=("survival",),
         ours_r=("survival",),
         choices=("R itself loads the dataset (utils::data, from the data file that holds it: lung is kept in "
-                 "\"cancer\"); groups (factors) become text and R's NA empty cells; row names that carry information "
+                 "\"cancer\"); groups (factors) become categories in the order of R's levels and R's NA empty cells; row names that carry information "
                  "become a first column \"row name\".",),
         also="simplydata also checks that the package is installed and has that dataset (suggesting the nearest "
              "name), never downloads or installs anything, and lists the R package for sdata.show_packages_used().",

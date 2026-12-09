@@ -253,9 +253,9 @@ def check_entry(values, times, column: str, time: str, rows):
     entries = np.asarray(values, dtype=float)
     bad = np.flatnonzero(entries >= times)
     if len(bad):
-        shown = ", ".join(str(rows[i] + 1) for i in bad[:8]) + (" ..." if len(bad) > 8 else "")
+        shown = ", ".join(str(rows[i]) for i in bad[:8]) + (" ..." if len(bad) > 8 else "")
         raise SimplydataError(f'"{column}" (followed_from=) must be before "{time}" in every row; it is not in '
-                              f"{len(bad)} {'row' if len(bad) == 1 else 'rows'} (row {shown}, counting from 1).")
+                              f"{len(bad)} {'row' if len(bad) == 1 else 'rows'} (row {shown}, counting from 0).")
     return entries
 
 
@@ -597,7 +597,8 @@ class SurvivalWords:
                                 average_time_up_to=None, value=None, show=None) -> _Same:
         """The share still without the event over time (Kaplan-Meier), with the median time.
 
-        table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment")   (with sdata.get_example("trial"))
+        table = sdata.get_example("trial")
+        table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment")
         time= is the time until the event or the end of follow-up; event= says whether the
         event happened (yes/no, True/False or 1/0; value="relapse" names the value that is the event).
         for_each_group_in= gives one curve per group.
@@ -631,6 +632,9 @@ class SurvivalWords:
                                       "at_time_points=, test_method=, allowing_for= and average_time_up_to=.")
         example = EXAMPLE.format(word=step, more=', for_each_group_in="treatment"')
         test_method = _choice(step, "test_method", test_method, METHODS, METHOD_SPELLINGS)
+        for option, given in (("time=", time), ("event=", event)):
+            if given is not None:
+                _need(step, option, given, example)
         if for_each_group_in is not None:
             self._check_for_each(step, for_each_group_in, time, event, example)
         points = time_points(step, at_time_points) if at_time_points is not None else None
@@ -883,7 +887,8 @@ class SurvivalWords:
                          average_time_up_to=None, value=None, competing_with=None) -> _Same:
         """Do the groups really differ in the time until the event? (log-rank test)
 
-        table.compare_survival(time="days", event="died", for_each_group_in="treatment")   (with sdata.get_example("trial"))
+        table = sdata.get_example("trial")
+        table.compare_survival(time="days", event="died", for_each_group_in="treatment")
         The log-rank test, as R survdiff(Surv(days, died == "yes") ~ treatment): at each event
         time the events are shared out over the groups by how many rows are at risk in each,
         and the observed events are compared with these expected ones over the whole
@@ -1097,7 +1102,8 @@ class SurvivalWords:
                          competing_with=None, test_method="cox", distribution=None, empty_cells="leave out", with_seed=1):
         """Which columns go with a higher or lower risk of the event? (Cox model, hazard ratios)
 
-        table.explain_survival(time="days", event="died", using=["treatment", "age"])   (with sdata.get_example("trial"))
+        table = sdata.get_example("trial")
+        table.explain_survival(time="days", event="died", using=["treatment", "age"])
         The Cox proportional hazards model, as R coxph(Surv(days, died == "yes") ~ treatment +
         age), with Efron's method for tied times. A hazard ratio above 1 means a higher risk
         of the event at any moment (2 = twice the risk), below 1 a lower risk. Numbers count

@@ -37,6 +37,7 @@ import narwhals as nw
 from .. import _zone_clock
 from .._data import load_native
 from .._errors import SimplydataError, choice_error, column_error, friendly, suggest
+from .._errors import SimplydataTypeError
 
 # ---------------------------------------------------------------------------- formulas
 
@@ -66,6 +67,7 @@ FORMULA_HELP = (
     "  add_working_days(d, 10)    the date 10 working days (Monday to Friday) after a date column\n"
     "  count_working_days(a, b)   working days from date a up to (not counting) date b\n"
     "                             (both take skipping_dates=['2026-12-25'] to leave out holidays too)\n"
+    "  make_date(y, m, d)         the date of a year, month and day (columns or whole numbers)\n"
     "  length(x)                  how many characters the text in a column has\n"
     "  count_text(x, \";\")         how many times a piece of text is in the text of a column\n"
     "  is_a_finite_number(x)      True for a number that is not inf, -inf or empty, False otherwise\n"
@@ -90,6 +92,8 @@ SPECIAL_FUNCTIONS = ("tan", "erf", "erfc", "gamma", "lgamma", "digamma", "beta",
 # dt.add_business_days(10, roll="forward") (NumPy busday_offset(roll="forward")); count_working_days(start, end) is
 # Polars business_day_count (NumPy busday_count): Monday to Friday, the end date not counted
 DATE_FUNCTIONS = {"add_working_days": 2, "count_working_days": 2}
+# real-chains names (approved by Manish 2026-11-30): make_date(year, month, day) is Polars pl.date(y, m, d) (R lubridate
+# make_date, pandas to_datetime(df[["year", "month", "day"]])), worked out by Polars on both engines
 FUNCTION_SPELLINGS = {"besselj": "besselJ"}  # both spellings work
 # families for 100 %, batches 7-9 (plan section 2.3, approved by Manish 2026-11-28): every maths function of
 # numbers.take_function by its formula name, its library name or SymPy's name (bessel_j(1, x), erfinv(x), Ei(x)),
@@ -115,6 +119,7 @@ OTHER_TOOL_NAMES = {"mean": "average", "avg": "average", "sum": "total", "min": 
                     "count_matches": "count_text", "busday_offset": "add_working_days",
                     "add_business_days": "add_working_days", "busday_count": "count_working_days",
                     "business_day_count": "count_working_days", "is_finite": "is_a_finite_number",
+                    "date": "make_date", "make_datetime": "make_date", "ISOdate": "make_date",
                     "isfinite": "is_a_finite_number",
                     "gammaln": "lgamma", "loggamma": "lgamma", "psi": "digamma", "jv": "bessel_j",
                     "power": "**", "pow": "**"}
@@ -220,6 +225,23 @@ def special_function(name: str, *values):
                  "lgamma": special.gammaln, "digamma": special.digamma}[name]
         return found(values[0])
 
+
+
+
+def _names_said(names) -> str:
+    """"marks" or the columns "marks", "hours": column names in a sentence."""
+    quoted = ", ".join(f'"{n}"' for n in names)
+    return f"the column {quoted}" if len(names) == 1 else f"the columns {quoted}"
+
+
+class _NoValue:
+    """value= not given (None is a value: an empty column)."""
+
+    def __repr__(self):
+        return "not given"
+
+
+_NO_VALUE = _NoValue()
 
 class _FormulaReader:
     """Turns formula text into a narwhals expression. The text is never run.
@@ -425,6 +447,8 @@ class _FormulaReader:
             return self._text_function(node)
         if isinstance(node.func, ast.Name) and node.func.id in DATE_FUNCTIONS:
             return self._working_days(node)
+        if isinstance(node.func, ast.Name) and node.func.id == "make_date":
+            return self._make_date(node)
         if isinstance(node.func, ast.Name) and node.func.id in FUNCTION_SPELLINGS:
             node.func.id = FUNCTION_SPELLINGS[node.func.id]
         if not isinstance(node.func, ast.Name) or node.func.id not in FUNCTIONS:
@@ -557,6 +581,30 @@ class _FormulaReader:
         self.steps.append(("working_days", key, inside, name))
         return nw.col(key)
 
+    def _make_date(self, node):
+        """make_date(year, month, day): the date from three columns or whole numbers (Polars pl.date, as R lubridate
+        make_date and pandas to_datetime(df[["year", "month", "day"]])); an empty part gives an empty date."""
+        example = "make_date(year, month, day)"
+        if node.keywords or any(isinstance(a, ast.Starred) for a in node.args) or len(node.args) != 3:
+            raise self._error(f"make_date() takes the year, the month and the day, each a column or a whole number, "
+                              f"for example {example} or make_date(year, month, 1).")
+        inside = []
+        for what, arg in zip(("year", "month", "day"), node.args):
+            column = self._column_name(arg)
+            if column is not None:
+                self._column(column, needs_number=False)
+                inside.append(column)
+            elif isinstance(arg, ast.Constant) and isinstance(arg.value, int) and not isinstance(arg.value, bool):
+                inside.append(arg.value)
+            else:
+                raise self._error(f"The {what} in make_date() is a column or a whole number, for example {example}.")
+        if not any(isinstance(item, str) for item in inside):
+            raise self._error(f"make_date() needs at least one column, for example {example}.")
+        key = f"_simplydata_special_{len(self.steps)}_"
+        self.specials.append((key, [], "make_date"))
+        self.steps.append(("make_date", key, inside, "make_date"))
+        return nw.col(key)
+
     def _summary(self, node):
         """average(marks), total(marks) ...: one value for the whole column (or each group)."""
         name = node.func.id
@@ -594,6 +642,10 @@ def _apply_summaries(frame, reader, keys):
     for kind, key, inner, word in reader.steps:
         if kind == "working_days":  # add_working_days(sent, 10), count_working_days(start, end)
             frame = _working_days(frame, key, inner, word)
+            temporary.append(key)
+            continue
+        if kind == "make_date":  # make_date(year, month, day)
+            frame = _make_date(frame, key, inner)
             temporary.append(key)
             continue
         if kind == "count_text":  # count_text(notes, ";"): word is the piece of text
@@ -642,6 +694,86 @@ def _working_days(frame, key, inside, word):
         expr = pl.business_day_count(pl.col(inside[0]).cast(pl.Date), pl.col(inside[1]).cast(pl.Date),
                                      holidays=holidays).cast(pl.Int64)
     values = data.select(expr.alias(key))[key]
+    if not polars:
+        values = _zone_clock._back_to_pandas(values, native.index)
+    return frame.with_columns(nw.from_native(values, series_only=True).alias(key))
+
+
+def _whole_months(frame, name, end, start):
+    """add_column(by_subtracting=[end, start], counted_in="months"): whole calendar months from start to end, counted
+    as an age is (R lubridate interval(start, end) %/% months(1)): the months between the two dates, one less when
+    the day and time of the end come before those of the start (31 January to 28 February is 0). Counted towards
+    zero, so end before start gives minus the months from end to start. Worked out by Polars on both engines."""
+    import polars as pl
+
+    native = frame.to_native()
+    polars = frame.implementation.is_polars()
+    data = native.select([end, start]) if polars else pl.from_pandas(native[[end, start]])
+
+    def parts(column):
+        c = pl.col(column)
+        if data.schema[column] == pl.Date:
+            c = c.cast(pl.Datetime("us"))
+        within = (c.dt.day().cast(pl.Int64) * 86_400_000_000 + c.dt.hour().cast(pl.Int64) * 3_600_000_000
+                  + c.dt.minute().cast(pl.Int64) * 60_000_000 + c.dt.second().cast(pl.Int64) * 1_000_000
+                  + c.dt.microsecond().cast(pl.Int64))
+        return c.dt.year().cast(pl.Int64) * 12 + c.dt.month().cast(pl.Int64), within
+
+    (e_month, e_rest), (s_month, s_rest) = parts(end), parts(start)
+    raw = e_month - s_month
+    forward = pl.col(end).cast(pl.Datetime("us")) >= pl.col(start).cast(pl.Datetime("us"))
+    months = pl.when(forward).then(raw - (e_rest < s_rest).cast(pl.Int64)).otherwise(
+        raw + (s_rest < e_rest).cast(pl.Int64))
+    values = data.select(months.alias(name))[name]
+    if not polars:
+        values = _zone_clock._back_to_pandas(values, native.index)
+    frame = frame.with_columns(nw.from_native(values, series_only=True).alias(name))
+    if frame[name].null_count() == 0:
+        frame = frame.with_columns(nw.col(name).cast(nw.Int64))
+    return frame
+
+
+def _make_date(frame, key, inside):
+    """make_date(year, month, day): Polars pl.date(y, m, d) on both engines (a pandas table gets the dates back as
+    pandas dates). A part that is empty gives an empty date; a day that does not exist (31 April) stops in words, as
+    pandas to_datetime does."""
+    import datetime as _dt
+
+    import polars as pl
+
+    native = frame.to_native()
+    polars = frame.implementation.is_polars()
+    columns = list(dict.fromkeys(c for c in inside if isinstance(c, str)))
+    data = native.select(columns) if polars else pl.from_pandas(native[columns])
+    parts = []
+    for what, item in zip(("year", "month", "day"), inside):
+        if not isinstance(item, str):
+            parts.append(pl.lit(item, dtype=pl.Int64))
+            continue
+        kind = data.schema[item]
+        if kind.is_float():
+            values = data[item].drop_nulls().drop_nans()
+            if len(values) and not (values == values.round(0)).all():
+                raise SimplydataError(f'make_date() needs whole numbers for the {what}, but "{item}" has numbers with '
+                                      "decimals.")
+            parts.append(pl.col(item).fill_nan(None).cast(pl.Int64))
+        elif kind.is_integer():
+            parts.append(pl.col(item).cast(pl.Int64))
+        else:
+            raise SimplydataError(f'make_date() needs whole numbers for the {what}, but "{item}" holds '
+                                  f'{"text" if kind == pl.String else kind}. If it holds numbers written as text, first '
+                                  f'write table.turn_into_numbers("{item}").')
+    whole = data.select([p.alias(n) for p, n in zip(parts, ("y", "m", "d"))])
+    for i, row in enumerate(whole.iter_rows()):  # a date that does not exist stops in words (pandas to_datetime)
+        if None in row:
+            continue
+        try:
+            _dt.date(*row)
+        except (ValueError, OverflowError):
+            raise SimplydataError(f"make_date() was given a date that does not exist (row {i}: year {row[0]}, "
+                                  f"month {row[1]}, day {row[2]}). The month is 1 to 12 and the day must be in that "
+                                  "month.") from None
+    values = data.select(pl.date(*parts).alias(key))[key]
     if not polars:
         values = _zone_clock._back_to_pandas(values, native.index)
     return frame.with_columns(nw.from_native(values, series_only=True).alias(key))
@@ -724,8 +856,33 @@ def _whole_number(value):
     return isinstance(value, numbers.Integral) and not isinstance(value, bool)
 
 
+def _slope_example(name, from_column, with_column, window):
+    """add_rolling_column(show="slope") written with the user's own columns, for its "leave out ..." refusal."""
+    parts = [f'"{name}"' if isinstance(name, str) else '"slope"']
+    if isinstance(from_column, (list, tuple)):
+        parts.append("from_column=[" + ", ".join(f'"{c}"' for c in from_column) + "]")
+    else:
+        parts.append(f'from_column="{from_column}"')
+        if isinstance(with_column, str):
+            parts.append(f'with_column="{with_column}"')
+    parts.append(f"window={window}" if _whole_number(window) and window >= 2 else "window=60")
+    return "table.add_rolling_column(" + ", ".join(parts) + ', show="slope")'
+
+
 def _rows_word(n):
     return f"{n} row" if n == 1 else f"{n} rows"
+
+
+def _say_groups_in(frame, name, labels):
+    """'Groups in "grade": D: 3 rows, C: 10 rows ...' for add_group_column (rules= and cut_at=)."""
+    counts = []
+    for label in dict.fromkeys(labels):
+        n = int(frame.select((nw.col(name) == label).fill_null(False).cast(nw.Int64).sum()).item() or 0)
+        counts.append(f"{_plain(label)}: {_rows_word(n)}")
+    unmatched = frame[name].null_count()
+    if unmatched:
+        counts.append(f"no group (empty): {_rows_word(unmatched)}")
+    print(f'Groups in "{name}": ' + ", ".join(counts) + ".")
 
 
 def _ordinal(p) -> str:
@@ -778,6 +935,52 @@ def _roll_with_pandas(frame, keys, columns, kind, window, offset, order, show, c
         else:
             values = getattr(rolled[columns[0]], ROLLING_PANDAS[show])()
         out[rows] = np.asarray(values, dtype=float)
+    return out
+
+
+def _slope_with_statsmodels(frame, keys, columns, window, weights=None):
+    """show="slope" (statsmodels batch 3, approved by Manish 2026-12-03, 3.7): the slope of columns[0] on columns[1]
+    with a constant, group by group, the frame being in calculation order. window= a whole number: statsmodels
+    RollingOLS(y, add_constant(x), window) (RollingWLS(weights=) with weight_of_each_row=) on each stretch of filled rows,
+    so a window with an empty cell gives an empty cell, as the other rolling summaries; window=None (add_running_column): statsmodels
+    RecursiveLS(y, add_constant(x)) on the filled rows so far, its recursive_coefficients.filtered, from the first row
+    statsmodels itself reports (nobs_diffuse: before it the slope rests on its diffuse start)."""
+    import numpy as np
+    import statsmodels.api as sm
+    from statsmodels.regression.rolling import RollingOLS, RollingWLS
+
+    positions = list(frame.groupby(keys, sort=False, dropna=False).indices.values()) if keys else [np.arange(len(frame))]
+    out = np.full(len(frame), np.nan)
+    for rows in positions:
+        part = frame.iloc[rows]
+        y = part[columns[0]].to_numpy(dtype=float, na_value=np.nan)
+        x = part[columns[1]].to_numpy(dtype=float, na_value=np.nan)
+        filled = ~(np.isnan(y) | np.isnan(x))
+        if window is not None:
+            w = None if weights is None else part[weights].to_numpy(dtype=float, na_value=np.nan)
+            if w is not None:
+                filled &= ~np.isnan(w)
+            # each stretch of filled rows on its own, so no window holds an empty cell (statsmodels' missing="skip"
+            # leaves the oldest row of a window out of its check)
+            edges = np.flatnonzero(np.diff(np.concatenate([[0], filled.astype(int), [0]])))
+            for start, stop in zip(edges[::2], edges[1::2]):
+                if stop - start < window:
+                    continue
+                X = sm.add_constant(x[start:stop], has_constant="add")
+                if w is None:
+                    fit = RollingOLS(y[start:stop], X, window=window).fit()
+                else:
+                    fit = RollingWLS(y[start:stop], X, window=window, weights=w[start:stop]).fit()
+                out[np.asarray(rows)[start:stop]] = np.asarray(fit.params)[:, 1]
+            continue
+        if filled.sum() < 2:
+            continue
+        X = sm.add_constant(x[filled], has_constant="add")
+        fit = sm.RecursiveLS(y[filled], X).fit()
+        slopes = np.asarray(fit.recursive_coefficients.filtered[1], dtype=float)
+        slopes[: int(fit.nobs_diffuse)] = np.nan
+        where = np.asarray(rows)[filled]
+        out[where] = slopes
     return out
 
 
@@ -886,13 +1089,15 @@ ROLLING_SHOWS = ("average", "total", "median", "smallest", "biggest", "standard 
                  "kurtosis", "percentile", "count", "correlation", "covariance",
                  # batch 30 (approved by Manish 2026-11-28): pandas rolling().sem(), nunique(), rank(), first(), last()
                  # (Polars rolling_rank, rolling_rank_by); one list for running and rolling (add_running_column)
-                 "standard error", "count of different values", "rank", "first", "last")
+                 "standard error", "count of different values", "rank", "first", "last",
+                 # statsmodels batch 3 (approved by Manish 2026-12-03, 3.7): statsmodels RollingOLS / RecursiveLS
+                 "slope")
 ROLLING_PANDAS = {"average": "mean", "total": "sum", "median": "median", "smallest": "min", "biggest": "max",
                   "standard deviation": "std", "variance": "var", "skewness": "skew", "kurtosis": "kurt",
                   "count": "count", "standard error": "sem", "count of different values": "nunique", "rank": "rank",
                   "first": "first", "last": "last"}
 ROLLING_LEAST = {"standard deviation": 2, "variance": 2, "skewness": 3, "kurtosis": 4, "correlation": 2,
-                 "covariance": 2, "standard error": 2}
+                 "covariance": 2, "standard error": 2, "slope": 2}
 
 
 class _DefaultText(str):
@@ -913,7 +1118,7 @@ BY_RUNNING_WINDOW_EXAMPLE = ('For example:\n  def my_range(values):\n      retur
 TEXT_PART_WAYS = (
     '  first_characters=3      the first 3 characters     table.add_column_with_part_of_text("initial", from_column="name", first_characters=1)\n'
     "  last_characters=3       the last 3 characters\n"
-    "  characters=[2, 4]       characters 2 to 4 (counting from 1)\n"
+    "  characters=[1, 4]       characters 1, 2 and 3 (from 0, the end left out, as Python text[1:4])\n"
     '  before=" "              the text before the first " "\n'
     '  after=" "               the text after the first " "\n'
     r'  matches_pattern=r"\d+"          the first piece that fits a regular expression' "\n"
@@ -998,7 +1203,9 @@ class ColumnWords:
         index, step = "_simplydata_row_", "_simplydata_step_"
         frame = self._frame.with_row_index(index)
         if order:
-            frame = nw.maybe_reset_index(frame.sort([*order, index], nulls_last=True))
+            from ._base import stable_sort  # tied rows keep their order: the parent's stable sort
+
+            frame = nw.maybe_reset_index(stable_sort(frame, order))
         frame = frame.with_row_index(step)
 
         def over(expr):
@@ -1045,8 +1252,11 @@ class ColumnWords:
         """Put the rows in order of one or more columns; empty cells go last.
 
         Numbers go smallest first and text goes A to Z. biggest_first=True turns this round:
-        biggest number first, and text Z to A. Rows that tie keep the order they had.
-        table.sort_by("marks", biggest_first=True)   (with sdata.get_example("marks"))
+        biggest number first, and text Z to A. Rows that tie keep the order they came in (pandas
+        sort_values(kind="stable"), Polars sort(maintain_order=True)); pandas' default sort does not promise an
+        order for ties.
+        table = sdata.get_example("marks")
+        table.sort_by("marks", biggest_first=True)
         With several columns, a list gives each its own direction:
           table.sort_by("class", "marks", biggest_first=[False, True])
         puts the classes A to Z and, inside each class, the best marks first (pandas
@@ -1071,12 +1281,21 @@ class ColumnWords:
         else:
             raise SimplydataError("biggest_first= should be True or False, or a list with one for each column.")
         self._need_columns(*names)
-        order_column = "_simplydata_order_"
-        frame = (
-            self._frame.with_row_index(order_column)
-            .sort([*names, order_column], descending=directions + [False], nulls_last=True)
-            .drop(order_column)
-        )
+        from ._base import stable_sort  # the parent's own stable sort: pandas kind="stable", Polars maintain_order
+
+        frame = stable_sort(self._frame, names, directions)
+        texts = (nw.String, nw.Categorical, nw.Enum)
+
+        def _order(n, d):  # an ordered column (weekday and month names) sorts in its own order, as the parents do
+            dtype = self._frame.schema[n]
+            if isinstance(dtype, nw.Enum) and len(dtype.categories) > 1:
+                ends = [dtype.categories[0], dtype.categories[-1]]
+                return " ({} to {}, the column's own order)".format(*(ends[::-1] if d else ends))
+            return (" (Z to A)" if d else " (A to Z)") if dtype in texts else ""
+
+        said = [f"{n}, {'biggest first' if d else 'smallest first'}" + _order(n, d) for n, d in zip(names, directions)]
+        # reflex sweep (2026-12-02): the order said out loud, as stable_sort gives it
+        print(f"Sorted by {'; then '.join(said)}. Empty cells go last; rows that tie keep their order.")
         if len(set(directions)) == 1:
             order = "biggest first" if directions[0] else "smallest first"
             return self._change(f"sort by {', '.join(map(str, names))} ({order})", frame)
@@ -1084,9 +1303,41 @@ class ColumnWords:
         return self._change(f"sort by {words}", frame)
 
     # ------------------------------------------------------------------ new columns
+    def _value_column(self, step: str, name: str, value):
+        """value= of add_column / change_column: one value for every row, None for an empty column (pandas
+        df["E"] = None), or one value for each row: a list, a range, numbers from simplydata or NumPy, as many as
+        the table has rows (pandas df["id"] = [...], Polars with_columns(pl.Series(...)))."""
+        rows = len(self._frame)
+        example = (f'table.{step}("school", value="Hill School"), or one value for each row: value=[...] with '
+                   f"{rows} values")
+        if value is None:  # an empty column of numbers (pandas df["E"] = np.nan); turn_into_text() makes it text
+            return self._frame.with_columns(nw.lit(None, dtype=nw.Float64).alias(name)), "empty in every row"
+        if isinstance(value, (str, int, float, bool)) or hasattr(value, "isoformat"):
+            return self._frame.with_columns(nw.lit(value).alias(name)), f"{_plain(value)} in every row"
+        values = getattr(value, "_values", value)  # simplydata numbers
+        if hasattr(values, "to_list") and not isinstance(values, (list, tuple)):  # a pandas or Polars column
+            values = values.to_list()
+        elif hasattr(values, "tolist"):  # NumPy
+            values = values.tolist()
+        if isinstance(values, (range, tuple, set)) and not isinstance(values, set):
+            values = list(values)
+        if not isinstance(values, list):
+            raise SimplydataError(f"value= takes one value, or a list with one value for each row (not "
+                                  f"{type(value).__name__}).\nFor example:  {example}")
+        if values and isinstance(values[0], list):
+            raise SimplydataError(f"value= takes a flat list, one value for each row; this one holds lists.\n"
+                                  f"For example:  {example}")
+        if len(values) != rows:
+            raise SimplydataError(f"value= got {len(values)} value{'s' if len(values) != 1 else ''}, but the table "
+                                  f"has {rows} row{'s' if rows != 1 else ''}: give one value for each row, in order.\n"
+                                  f"For example:  {example}")
+        values = [None if isinstance(v, float) and v != v else v for v in values]  # NaN is an empty cell
+        column = nw.new_series(name, values, backend=self._frame.implementation)
+        return self._frame.with_columns(column), f"the {rows} values given"
+
     def _work_out(self, step, name, formula=None, by_adding=None, by_subtracting=None, by_multiplying=None,
                   by_dividing=None, by_joining_text=None, separator=None, by_running=None, for_each=None,
-                  from_column=None, plus=None, minus=None, times=None, divide_by=None, value=None, counted_in=None,
+                  from_column=None, plus=None, minus=None, times=None, divide_by=None, value=_NO_VALUE, counted_in=None,
                   every=None):
         """The new values for add_column() and change_column(): (frame with the column, words for show_steps())."""
         if counted_in is not None and (by_subtracting is None or not isinstance(by_subtracting, (list, tuple)) or not
@@ -1101,7 +1352,7 @@ class ColumnWords:
         numbers_given = {"plus": plus, "minus": minus, "times": times, "divide_by": divide_by}
         given_numbers = [k for k, v in numbers_given.items() if v is not None]
         ways = (["a formula"] if formula is not None else []) + [f"{k}=" for k, v in lists.items() if v is not None]
-        ways += (["from_column="] if from_column is not None else []) + (["value="] if value is not None else [])
+        ways += (["from_column="] if from_column is not None else []) + (["value="] if value is not _NO_VALUE else [])
         ways += (["by_joining_text="] if by_joining_text is not None else [])
         ways += (["by_running="] if by_running is not None else [])
         if not ways and given_numbers:
@@ -1194,12 +1445,7 @@ class ColumnWords:
             return frame, words
 
         if way == "value=":
-            if not isinstance(value, (str, int, float, bool)):
-                raise SimplydataError(
-                    f"value= should be one number or one piece of text, not {type(value).__name__}.\n"
-                    'For example: table.add_column("school", value="Hill School")'
-                )
-            return self._frame.with_columns(nw.lit(value).alias(name)), f"{_plain(value)} in every row"
+            return self._value_column(step, name, value)
 
         if way == "by_running=":
             return self._run_function(step, name, by_running)
@@ -1293,8 +1539,14 @@ class ColumnWords:
             from .text_date_words import sub_second_difference
 
             return sub_second_difference(self, name, end, start, unit)
+        if unit == "months":  # real-chains names (approved by Manish 2026-11-30, D6): whole calendar months
+            frame = _whole_months(self._frame, name, end, start)
+            print(f'"{name}" is the number of whole calendar months from {start} to {end}, counted as an age is '
+                  f"(31 January to 28 February is 0 months; negative when {end} is earlier).")
+            return frame, f"{end} - {start} (whole months)"
         if unit not in COUNTED_IN:
-            raise choice_error("add_column", "counted_in", counted_in, [*COUNTED_IN, *COUNTED_IN_BELOW_A_SECOND])
+            raise choice_error("add_column", "counted_in", counted_in,
+                               [*COUNTED_IN, "months", *COUNTED_IN_BELOW_A_SECOND])
         size = COUNTED_IN[unit]
         seconds = (a - b).dt.total_seconds()
         # whole units, counted towards zero: 1 day 23 hours is 1 day, and -1 day 23 hours is -1 day (as Polars
@@ -1347,7 +1599,7 @@ class ColumnWords:
             except Exception as error:
                 shown = ", ".join(f"{k}={_plain(v)}" for k, v in list(row.items())[:8])
                 raise SimplydataError(
-                    f"{fname} stopped at row {i + 1} ({shown}):\n  {type(error).__name__}: {error}\n"
+                    f"{fname} stopped at row {i} ({shown}):\n  {type(error).__name__}: {error}\n"
                     "An empty cell reaches the function as None. A function can check for it:\n"
                     '  if row["hours"] is None: return None'
                 ) from None
@@ -1361,10 +1613,10 @@ class ColumnWords:
             i = first["other"]
             raise SimplydataError(
                 f"{fname} should give back one number, text, True/False or date for each row, "
-                f"but for row {i + 1} it gave back a {type(values[i]).__name__}.\n{example}"
+                f"but for row {i} it gave back a {type(values[i]).__name__}.\n{example}"
             )
         if len(first) > 1:
-            mix = ", ".join(f"{kind} (row {i + 1})" for kind, i in first.items())
+            mix = ", ".join(f"{kind} (row {i})" for kind, i in first.items())
             raise SimplydataError(f"{fname} gave back a mix of kinds: {mix}. A column holds one kind of value.")
         values = [None if _value_kind(v) is None else v for v in values]
         if "number" in first and any(isinstance(v, float) for v in values):
@@ -1394,40 +1646,47 @@ class ColumnWords:
         minus=None,
         times=None,
         divide_by=None,
-        value=None,
+        value=_NO_VALUE,
         counted_in=None,
         every=None,
     ) -> _Same:
         """Add a new column, worked out from other columns in plain words or with a formula.
 
         Choose one way:
+          table = sdata.get_example("marks")
           table.add_column("study_and_marks", by_adding=["hours", "marks"])
           table.add_column("half", from_column="marks", divide_by=2)
           table.add_column("school", value="Hill School")         same value in every row
+          table.add_column("id", value=[1, 2, 3])                 one value for each row (a list, a range or numbers)
+          table.add_column("notes", value=None)                   an empty column
           table.add_column("marks_per_hour", "marks / hours")     calculator style
           table.add_column("name_and_class", by_joining_text=["name", "class"], separator=" ")
-        (all with sdata.get_example("marks")). by_subtracting=["a", "b"] means a - b and
+        by_subtracting=["a", "b"] means a - b and
         by_dividing=["a", "b"] means a / b, in the order written. Dividing by zero gives an
         empty cell. In a formula, a column name with spaces goes in backticks: "`max temp` - 2".
 
         Days between two dates: by_subtracting=["end", "start"] with two date columns gives
         the number of whole days from start to end (a part of a day is not counted).
         counted_in="hours" (or "minutes", "weeks") counts whole hours instead, as Polars
-        (end - start).dt.total_hours() and pandas (end - start) / pd.Timedelta(hours=1); "milliseconds",
+        (end - start).dt.total_hours() and pandas (end - start) / pd.Timedelta(hours=1); counted_in="months" counts
+        whole calendar months, as an age is counted (31 January to 28 February is 0; R lubridate
+        interval(start, end) %/% months(1); for a decimal number of months, divide the days by 30.44); "milliseconds",
         "microseconds" and "nanoseconds" count the parts of a second (Polars dt.total_milliseconds() ..., on both
         engines, in whole numbers):
           table.add_column("hours", by_subtracting=["end", "start"], counted_in="hours")
         A date some time later or earlier: from_column= a date column with plus= or minus= a number
         and a unit, "30 days", "2 weeks", "1 month", "1 year" or "12 hours" (pandas + pd.DateOffset(months=1),
         Polars dt.offset_by("1mo")). A month after 31 January is 28 (or 29) February:
-          table.add_column("check_on", from_column="date", plus="1 month")   (with sdata.get_example("shop"))
+          table = sdata.get_example("shop")
+          table.add_column("check_on", from_column="date", plus="1 month")
         Dates with a time zone are counted on their own clock by Polars, on both engines: local clock
         times before 1970 follow the main world time-zone data (IANA), the same on every computer.
 
         Summary words in a formula, average() median() total() smallest() biggest() count(),
         give one value for the whole column, or for each group with for_each_group_in=:
+          table = sdata.get_example("marks")
           table.add_column("share", "marks / total(marks) * 100", for_each_group_in="class")
-        gives each mark as a percent of its class total (with sdata.get_example("marks")).
+        gives each mark as a percent of its class total.
         every="month" (or "hour", "day", "week", "quarter", "year") groups a date column in for_each_group_in= by its
         month, as find_summary_of(every=) does, and gives each row a value from its own month (pandas
         resample("MS").transform, Polars over(dt.truncate("1mo"))):
@@ -1438,14 +1697,25 @@ class ColumnWords:
         and gives back the new value.
           def per_hour(row):
               return row["marks"] / row["hours"]
-          table.add_column("per_hour", by_running=per_hour)   (with sdata.get_example("marks"))
+          table = sdata.get_example("marks")
+          table.add_column("per_hour", by_running=per_hour)
         """
         self._check_new_name(name, "add_column")
+        had = name in self._columns
         frame, words = self._work_out(
             "add_column", name, formula, by_adding, by_subtracting, by_multiplying, by_dividing, by_joining_text,
             separator, by_running, for_each_group_in, from_column, plus, minus, times, divide_by, value,
             counted_in=counted_in, every=every)
-        return self._finish(name, frame, f'add column "{name}" = {words}')
+        self._finish(name, frame, f'add column "{name}" = {words}')
+        return self._say_new_column(name, had)
+
+    def _say_new_column(self, name, had, detail=""):
+        """The sentence of a word that adds a column: each step says what it did (exercise-book pilot, 2026-12-02)."""
+        if had:
+            print(f'Replaced the column "{name}"{detail}.')
+        else:
+            print(f'Added the column "{name}"{detail}; the table now has {len(self._columns)} columns.')
+        return self
 
     @friendly(renamed={"for_each": "for_each_group_in"}, others={"units": "counted_in"})
     def change_column(
@@ -1465,22 +1735,35 @@ class ColumnWords:
         minus=None,
         times=None,
         divide_by=None,
-        value=None,
+        value=_NO_VALUE,
         in_rows_where=None,
         counted_in=None,
     ) -> _Same:
         """Change the values of a column in place, with the same ways as add_column().
 
         The column keeps its name and its place in the table; undo() brings the old values back.
-          table.change_column("marks", "marks / 10")              (with sdata.get_example("marks"))
+          table = sdata.get_example("marks")
+          table.change_column("marks", "marks / 10")
           table.change_column("marks", from_column="marks", plus=5)
           table.change_column("marks", "marks - average(marks)", for_each_group_in="class")
         in_rows_where= changes only the rows that meet a written condition (the keep_rows_where
         conditions); the other rows keep their value. As pandas df.loc[df["marks"] >= 50, "passed"] = "yes",
         the one safe way in pandas, and Polars pl.when(...).then(...).otherwise(pl.col("passed")):
-          table.change_column("passed", value="yes", in_rows_where="marks >= 50")   (with sdata.get_example("school"))
+          table = sdata.get_example("school")
+          table.change_column("passed", value="yes", in_rows_where="marks >= 50")
         A row whose condition cannot be checked (an empty cell) keeps its value too, and a note says so.
         """
+        if isinstance(column, (list, tuple)):  # several columns: one meaning only, the same value in each
+            given = {k: v for k, v in locals().items() if k not in ("self", "column", "__class__")}
+            ways = [k for k in ("formula", "by_adding", "by_subtracting", "by_multiplying", "by_dividing",
+                                "by_joining_text", "by_running", "from_column", "plus", "minus", "times", "divide_by",
+                                "for_each_group_in") if given[k] is not None]
+            if ways:
+                raise SimplydataError(
+                    f"change_column() with a list of columns sets each of them to one value= (you gave {ways[0]}=, "
+                    "which works out one column from others). Change the columns one at a time:  "
+                    'table.change_column("marks", "marks / 10")')
+            return self._each_column("change_column", column, given)
         example = 'For example: table.change_column("marks", "marks / 10")   (with sdata.get_example("marks"))'
         if not isinstance(column, str):
             raise SimplydataError(f".change_column() needs the name of the column to change first.\n{example}")
@@ -1499,32 +1782,55 @@ class ColumnWords:
 
     @friendly(others={"q": "into_equal_groups"})
     def add_group_column(self: _Same, name=None, from_column=None, cut_at=None, names=None, rules=None, otherwise=None,
-                         into_equal_groups=None) -> _Same:
+                         into_equal_groups=None, into_equal_steps=None, for_each_group_in=None) -> _Same:
         """Add a column that puts each row into a group, like turning marks into grades.
 
         Two ways. With numbers: cut_at= says where one group ends and the next begins; names=
         has one more name than cut_at= has numbers. A value exactly on a cut goes into the
         higher group: with cut_at=[40, 60, 80], a mark of 60 is a "B". Empty cells stay empty.
+          table = sdata.get_example("marks")
           table.add_group_column("grade", from_column="marks", cut_at=[40, 60, 80], names=["D", "C", "B", "A"])
         With rules: each rule is a condition and the group name for rows that meet it. The
         first rule a row meets wins; rows that meet no rule get otherwise= (or stay empty).
         An empty cell never meets a rule.
+          table = sdata.get_example("marks")
           table.add_group_column("result", rules={"marks >= 80": "top", "marks >= 50": "pass"}, otherwise="fail")
-        (both with sdata.get_example("marks")). Rules can also be a list of pairs:
+        Rules can also be a list of pairs:
         rules=[("marks >= 80", "top"), ("marks >= 50", "pass")].
         into_equal_groups=4 makes 4 groups with about the same number of rows each (quarters): the
         cut points are the 25th, 50th and 75th percentiles, printed in the sentence. The groups are
-        1 (the smallest values) to 4, or the names in names=. As pandas pd.qcut(marks, 4) and Polars
+        0 (the smallest values) to 3, counted from 0 as pandas pd.qcut(marks, 4, labels=False) numbers them, or
+        the names in names=. As pandas pd.qcut(marks, 4) and Polars
         qcut(4); a value on a cut point goes into the lower group, as both do.
           table.add_group_column("quarter", from_column="marks", into_equal_groups=4)
+        into_equal_steps=4 cuts the range of the values into 4 steps of the same width instead (pandas
+        pd.cut(marks, 4), Polars cut with those edges): the edges are printed, and a value on an edge goes into the
+        lower group, as pandas does. The groups are 0 to 3 (pandas labels=False), or the names in names=:
+          table.add_group_column("band", from_column="marks", into_equal_steps=4)
+        for_each_group_in= makes the equal groups (or steps) inside each group, as the other add_ words do (pandas
+        df.groupby("subject")["marks"].transform(lambda s: pd.qcut(s, 4, labels=False))):
+          table.add_group_column("quarter", from_column="marks", into_equal_groups=4, for_each_group_in="subject")
         """
         step = "add_group_column"
+        if for_each_group_in is not None and into_equal_groups is None and into_equal_steps is None:
+            raise SimplydataError("for_each_group_in= goes with into_equal_groups= or into_equal_steps=, which cut each "
+                                  "group on its own; cut_at= and rules= are the same in every group.\nFor example: "
+                                  'table.add_group_column("quarter", from_column="marks", into_equal_groups=4, '
+                                  'for_each_group_in="subject")   (with sdata.get_example("marks"))')
+        if into_equal_steps is not None:
+            if into_equal_groups is not None or rules is not None or cut_at is not None or otherwise is not None:
+                raise SimplydataError("into_equal_steps= makes its own cut points, so leave out into_equal_groups=, "
+                                      "cut_at=, rules= and otherwise=.\nFor example: table.add_group_column(\"band\", "
+                                      "from_column=\"marks\", into_equal_steps=4)   (with sdata.get_example(\"marks\"))")
+            return self._equal_groups(name, from_column, into_equal_steps, names, same_width=True,
+                                      for_each_group_in=for_each_group_in)
         if into_equal_groups is not None:
             if rules is not None or cut_at is not None or otherwise is not None:
                 raise SimplydataError("into_equal_groups= makes its own cut points, so leave out cut_at=, rules= and "
                                       "otherwise=.\nFor example: table.add_group_column(\"quarter\", from_column="
                                       "\"marks\", into_equal_groups=4)   (with sdata.get_example(\"marks\"))")
-            return self._equal_groups(name, from_column, into_equal_groups, names)
+            return self._equal_groups(name, from_column, into_equal_groups, names,
+                                      for_each_group_in=for_each_group_in)
         example = ('For example: table.add_group_column("grade", from_column="marks", '
                    'cut_at=[40, 60, 80], names=["D", "C", "B", "A"])   (with sdata.get_example("marks"))')
         self._check_new_name(name, step)
@@ -1563,42 +1869,69 @@ class ColumnWords:
         for cut, label in reversed(list(zip(cut_at, names[:-1]))):
             expr = nw.when(col < cut).then(nw.lit(label)).otherwise(expr)
         expr = nw.when(~col.is_null()).then(expr)
+        _say_groups_in(self._frame.with_columns(expr.alias(name)), name, names)
         return self._put_column(name, expr, f'add group column "{name}" from {from_column} (cut at {list(cut_at)})')
 
-    def _equal_groups(self, name, from_column, n, names):
-        """add_group_column(into_equal_groups=n): pandas pd.qcut(x, n) / Polars qcut(n); groups 1..n or names=."""
+    def _equal_groups(self, name, from_column, n, names, same_width=False, for_each_group_in=None):
+        """add_group_column(into_equal_groups=n): pandas pd.qcut(x, n) / Polars qcut(n); groups 0..n-1 or names=.
+        same_width=True: into_equal_steps=n, pandas pd.cut(x, n), steps of the same width.
+        for_each_group_in= (reflex sweep, 2026-12-02): the same cut inside each group, as pandas
+        df.groupby(keys)[column].transform(lambda s: pd.qcut(s, n, labels=False))."""
         step = "add_group_column"
-        example = ('For example: table.add_group_column("quarter", from_column="marks", into_equal_groups=4)'
-                   '   (with sdata.get_example("marks"))')
+        option = "into_equal_steps" if same_width else "into_equal_groups"
+        example = (f'For example: table.add_group_column("{"band" if same_width else "quarter"}", from_column="marks", '
+                   f'{option}=4)   (with sdata.get_example("marks"))')
         self._check_new_name(name, step)
         if not isinstance(from_column, str):
-            raise SimplydataError(f"into_equal_groups= needs from_column= with one column name.\n{example}")
+            raise SimplydataError(f"{option}= needs from_column= with one column name.\n{example}")
         self._need_columns(from_column)
         self._need_numbers(from_column, step=step)
+        keys = self._group_keys(for_each_group_in, example)
+        if from_column in keys:
+            raise SimplydataError(f'"{from_column}" is the column to cut, so it cannot also make the groups.')
         if isinstance(n, bool) or not isinstance(n, int) or n < 2:
-            raise SimplydataError(f"into_equal_groups= is how many groups to make: a whole number, 2 or more.\n{example}")
+            raise SimplydataError(f"{option}= is how many groups to make: a whole number, 2 or more.\n{example}")
         if names is not None and (not isinstance(names, (list, tuple)) or len(names) != n
                                   or not all(isinstance(v, str) for v in names)):
             raise SimplydataError(f"names= needs {n} group names in quotes, one for each group, smallest values "
                                   f"first.\n{example}")
-        values = self._frame[from_column].to_native()
-        filled = int(len(values) - self._frame[from_column].null_count())
-        if filled < n:
-            raise SimplydataError(f'"{from_column}" has {filled} filled cells, too few for {n} groups.')
-        labels = list(names) if names is not None else list(range(1, n + 1))
+        labels = list(names) if names is not None else list(range(n))  # pandas labels=False: from 0
         # one parent for both engines: pandas qcut (Polars qcut makes empty groups where pandas refuses, and its
         # replacement bin_quantiles cuts at data values), so a Polars table gets the very same groups and cut points
         import pandas as pd
 
         series = self._frame[from_column].to_pandas().astype("float64")
-        try:
-            found, edges = pd.qcut(series, n, labels=labels, retbins=True)  # pandas pd.qcut(marks, 4)
-        except ValueError as error:  # duplicate edges: the parent's refusal, said in words below
-            raise SimplydataError(
-                f'"{from_column}" has too many equal values to cut it into {n} groups of about equal size (two cut '
-                f"points would be the same value). Make fewer groups, such as into_equal_groups={max(2, n - 1)}, or "
-                f"give cut_at= yourself.\n({str(error).splitlines()[0]})") from None
-        cuts = list(edges[1:-1])
+
+        def cut(part, where=""):
+            """pandas pd.cut / pd.qcut of one part of the column: (the group of each row, the cut points)."""
+            filled = int(part.notna().sum())
+            if filled < n:
+                raise SimplydataError(f'"{from_column}"{where} has {filled} filled cells, too few for {n} groups.')
+            if same_width:  # pandas pd.cut(marks, 4): 4 steps of the same width over the range
+                if part.dropna().nunique() < 2:
+                    raise SimplydataError(f'"{from_column}"{where} has one value only, so it has no range to cut into '
+                                          "steps.")
+                return pd.cut(part, n, labels=labels, retbins=True)
+            try:
+                return pd.qcut(part, n, labels=labels, retbins=True)  # pandas pd.qcut(marks, 4)
+            except ValueError as error:  # duplicate edges: the parent's refusal, said in words below
+                raise SimplydataError(
+                    f'"{from_column}"{where} has too many equal values to cut it into {n} groups of about equal size '
+                    f"(two cut points would be the same value). Make fewer groups, such as into_equal_groups="
+                    f"{max(2, n - 1)}, or give cut_at= yourself.\n({str(error).splitlines()[0]})") from None
+
+        if keys:
+            found = pd.Series([None] * len(series), dtype=object)
+            per_group = []
+            parts = self._frame.select(*keys).to_pandas().reset_index(drop=True)
+            for key, rows in parts.groupby(keys, sort=False, dropna=False).indices.items():
+                key = key if isinstance(key, tuple) else (key,)
+                said = ", ".join("(empty)" if pd.isna(k) else str(k) for k in key)
+                got, edges = cut(series.iloc[rows].reset_index(drop=True), f" in the group {said}")
+                found.iloc[rows] = got.astype(object).to_numpy()
+                per_group.append((said, edges))
+        else:
+            found, edges = cut(series)
         values = [None if pd.isna(v) else (int(v) if names is None else str(v)) for v in found.astype(object)]
         if self._frame.implementation.is_polars():
             import polars as pl
@@ -1609,10 +1942,29 @@ class ColumnWords:
             if names is None and not groups.isna().any():
                 groups = groups.astype("int64")
         frame = self._frame.with_columns(nw.from_native(groups, series_only=True).alias(name))
-        shown = ", ".join(f"{float(c):g}" for c in cuts)
-        print(f'"{name}" puts each row into one of {n} groups with about the same number of rows, by "{from_column}", '
-              f"cut at {shown} (a value on a cut point goes into the lower group).")
-        return self._finish(name, frame, f'add group column "{name}" from {from_column} ({n} equal groups)')
+        what = f"{n} equal steps" if same_width else f"{n} equal groups"
+        if keys:
+            label = ", ".join(keys)
+            kind = "steps of the same width" if same_width else "groups with about the same number of rows"
+            parent = "pd.cut" if same_width else "pd.qcut"
+            print(f'"{name}" puts each row into one of {n} {kind} by "{from_column}", within each group of {label} '
+                  f"(pandas groupby().transform({parent}); a value on a cut point goes into the lower group). The cut "
+                  "points:")
+            for said, edges in per_group[:10]:
+                print(f"  {said}: " + ", ".join(f"{float(c):g}" for c in edges[1:-1]))
+            if len(per_group) > 10:
+                print(f"  ... and {len(per_group) - 10} more groups")
+            return self._finish(name, frame, f'add group column "{name}" from {from_column} ({what} in each {label})')
+        shown = ", ".join(f"{float(c):g}" for c in edges[1:-1])
+        if same_width:
+            low, high = float(series.min()), float(series.max())
+            print(f'"{name}" puts each row into one of {n} steps of the same width ({(high - low) / n:g}) from '
+                  f'{low:g} to {high:g} of "{from_column}", cut at {shown} (a value on a cut point goes into the lower '
+                  "group; pandas pd.cut, which also widens the range by 0.1 % so the smallest value is inside).")
+        else:
+            print(f'"{name}" puts each row into one of {n} groups with about the same number of rows, by '
+                  f'"{from_column}", cut at {shown} (a value on a cut point goes into the lower group).')
+        return self._finish(name, frame, f'add group column "{name}" from {from_column} ({what})')
 
     def _group_by_rules(self, name, rules, otherwise):
         example = ('For example: table.add_group_column("result", rules={"marks >= 80": "top", "marks >= 50": "pass"}, '
@@ -1651,14 +2003,7 @@ class ColumnWords:
             result = (nw.when(cond).then(nw.lit(label)) if result is None
                       else nw.when(cond).then(nw.lit(label)).otherwise(result))
         frame = self._frame.with_columns(result.alias(name))
-        counts = []
-        for label in dict.fromkeys(labels):
-            n = int(frame.select((nw.col(name) == label).fill_null(False).cast(nw.Int64).sum()).item() or 0)
-            counts.append(f"{_plain(label)}: {_rows_word(n)}")
-        unmatched = frame[name].null_count()
-        if unmatched:
-            counts.append(f"no group (empty): {_rows_word(unmatched)}")
-        print(f'Groups in "{name}": ' + ", ".join(counts) + ".")
+        _say_groups_in(frame, name, labels)
         # rows where a rule could not be checked (an empty cell) before an earlier rule matched
         met, unknown = nw.lit(False), nw.lit(False)
         for true, false in conditions:
@@ -1682,7 +2027,8 @@ class ColumnWords:
         The biggest value gets place 1 (biggest_first=False gives 1 to the smallest). Rows that
         tie share the best place and the next place is skipped, as in sports tables: 1, 2, 2, 4.
         Empty cells get no place.
-        table.add_rank_column("place", from_column="marks")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.add_rank_column("place", from_column="marks")
         for_each_group_in= starts the places again at 1 in each group. when_tied= says what rows
         that tie get: "share the best place" (1, 2, 2, 4), "share the average place" (1, 2.5, 2.5, 4),
         "no gaps" (1, 2, 2, 3) or "in table order" (1, 2, 3, 4). As pandas
@@ -1715,6 +2061,10 @@ class ColumnWords:
             print(f'"{name}" is each row\'s place by {from_column}{group} ({order}); rows that tie: {when_tied}.')
             more = (f", for each {', '.join(keys)}" if keys else "") + (
                 f", {when_tied}" if when_tied != "share the best place" else "")
+        else:  # reflex sweep (2026-12-02): the defaults said out loud, as pandas rank(method="min") gives them
+            end = "biggest" if biggest_first else "smallest"
+            print(f"\"{name}\" is each row's place by {from_column}: 1 is the {end}; "
+                  "rows that tie share the best place (1, 2, 2, 4); empty cells get no place.")
         return self._put_column(name, expr, f'add rank column "{name}" from {from_column} ({order}{more})')
 
     @friendly(renamed={"for_each": "for_each_group_in"})
@@ -1724,7 +2074,8 @@ class ColumnWords:
         A z-score of 2 is two standard deviations above the average, -1 one below. It puts
         columns measured in different units on one scale. SciPy stats.zscore(ddof=1), as R
         scale(). for_each_group_in= works it out within each group. Empty cells stay empty.
-        table.add_z_score_column("marks_z", from_column="marks", for_each_group_in="subject")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.add_z_score_column("marks_z", from_column="marks", for_each_group_in="subject")
         """
         import numpy as np
         from scipy import stats
@@ -1736,7 +2087,7 @@ class ColumnWords:
             raise SimplydataError(f"{step}() needs from_column= with one column name, for example\n{example}")
         self._need_columns(from_column)
         if not self._frame.schema[from_column].is_numeric():
-            raise SimplydataError(f'{step}() needs a column of numbers; "{from_column}" is not one.')
+            raise SimplydataTypeError(f'{step}() needs a column of numbers; "{from_column}" is not one.')
         keys = [for_each_group_in] if isinstance(for_each_group_in, str) else list(for_each_group_in or [])
         self._need_columns(*keys)
         values = self._frame[from_column].cast(nw.Float64).to_numpy().astype(float)
@@ -1758,7 +2109,8 @@ class ColumnWords:
         """Add a true/false column: True where a cell of from_column is empty.
 
         Add it before filling empty cells, to keep track of which values were filled in.
-        table.add_is_empty_column("sales_was_empty", from_column="sales")   (with sdata.get_example("shop"))
+        table = sdata.get_example("shop")
+        table.add_is_empty_column("sales_was_empty", from_column="sales")
         """
         from .conditions import _empty_in  # what counts as empty: missing, NaN or blank text
 
@@ -1784,8 +2136,10 @@ class ColumnWords:
         "week" (the ISO week number, 1 to 53), "day" (day of the month), "weekday" (1 is
         Monday ... 7 is Sunday, as in the ISO 8601 standard), "weekday name" ("Monday"),
         "day of year" (1 to 366), "hour" or "minute". Empty dates give empty cells.
-          table.add_column_with_part_of_date("weekday", from_column="date", part="weekday name")
-        (with sdata.get_example("shop"): which weekday was each day?)
+        Weekday and month names keep calendar order (pandas ordered Categorical, Polars Enum): sort_by, groups and
+        charts go Monday to Sunday and January to December; table.turn_into_text("weekday") makes them plain text.
+          table = sdata.get_example("shop")
+          table.add_column_with_part_of_date("weekday", from_column="date", part="weekday name")  # which weekday was each day?
         More parts: "date" (the day, without the time), "time" (the time of day), "second",
         "is weekend" (True on Saturday and Sunday), "days in month" (28 to 31), "is month end" (True
         on the last day of a month), "is leap year", and "year and month" (text such as "2026-03", to
@@ -1803,6 +2157,11 @@ class ColumnWords:
         A column with a time zone is read on its own clock by Polars, on a pandas table too: local
         clock times before 1970 follow the main world time-zone data (IANA), the same on every computer.
         """
+        had = isinstance(name, str) and name in self._columns
+        self._part_of_date(name, from_column, part)
+        return self._say_new_column(name, had, f' (part="{part}" of "{from_column}")')
+
+    def _part_of_date(self, name, from_column, part):
         step = "add_column_with_part_of_date"
         example = ('For example: table.add_column_with_part_of_date("weekday", from_column="date", part="weekday name")'
                    '   (with sdata.get_example("shop"))')
@@ -1853,11 +2212,18 @@ class ColumnWords:
             "is weekend": lambda: nw.when(~col.is_null()).then(col.dt.weekday() >= 6),  # 6 and 7: Sat and Sun (ISO)
             "year and month": lambda: col.dt.to_string("%Y-%m"),  # pandas dt.strftime, Polars dt.to_string
         }.get(part, lambda: None)()
+        # owner, 2026-12-03 (pilot finding 6): weekday and month names keep calendar order, in each parent's own
+        # ordered type (pandas ordered Categorical, Polars Enum), so sorting, counting, groups and charts follow it
+        calendar = {"month name": MONTH_NAMES, "weekday name": WEEKDAY_NAMES}.get(part)
         if zoned:  # the clock of a time zone: Polars' rules on both engines (simplydata._zone_clock)
             frame = self._frame.with_columns(self._zoned_date_part(name, from_column, part, expr))
             if frame[name].null_count() == 0 and part not in _NOT_WHOLE_NUMBER_PARTS:
                 frame = frame.with_columns(nw.col(name).cast(nw.Int64))
+            if calendar:
+                frame = frame.with_columns(nw.col(name).cast(nw.Enum(list(calendar))))
             return self._finish(name, frame, f'add date part column "{name}" = {part} of {from_column}')
+        if calendar:
+            expr = expr.cast(nw.Enum(list(calendar)))
         if part not in ("month name", "weekday name", "date", "is weekend", "year and month") and \
                 self._frame[from_column].null_count() == 0:
             expr = expr.cast(nw.Int64)
@@ -1929,7 +2295,8 @@ class ColumnWords:
         the old column. The last new
         column keeps the rest of the text when there are more pieces. Spaces at the ends of
         each piece are removed, and missing pieces give empty cells.
-          table.split_column("shop", separator=" ", into=["shop_kind", "shop_word"])   (with sdata.get_example("fruit"))
+          table = sdata.get_example("fruit")
+          table.split_column("shop", separator=" ", into=["shop_kind", "shop_word"])
         written_as="json" reads JSON text in each cell ({"site": "N1", "depth": 12}) into one column for each field,
         named after it; a record inside a record gives "site.name" columns (as sdata.table names them for a .json
         file), and a list its values joined with ";". A record (struct) column, as Parquet files and Polars keep
@@ -2019,7 +2386,8 @@ class ColumnWords:
         """Replace a piece of text inside the cells of a text column, wherever it appears.
 
         The old text is plain text and capitals matter. with_value="" removes it.
-          table.replace_text_in("shop", " shop", with_value="")   (with sdata.get_example("fruit"))
+          table = sdata.get_example("fruit")
+          table.replace_text_in("shop", " shop", with_value="")
         matches_pattern= takes a regular expression instead of plain text (a pattern language for
         text: \\d means a digit, \\s a space, + "one or more"):
           table.replace_text_in("shop", matches_pattern=r"\\s+", with_value="_")
@@ -2027,6 +2395,9 @@ class ColumnWords:
         str.replace(case=False) and Polars str.replace_all("(?i)..."):
           table.replace_text_in("shop", " SHOP", with_value="", capitals_matter=False)
         """
+        if isinstance(column, (list, tuple)):  # several columns, one after the other (one step for undo)
+            given = {k: v for k, v in locals().items() if k not in ("self", "column", "__class__")}
+            return self._each_column("replace_text_in", column, given)
         step = "replace_text_in"
         example = 'For example: table.replace_text_in("shop", " shop", with_value="")   (with sdata.get_example("fruit"))'
         if not isinstance(column, str):
@@ -2132,26 +2503,27 @@ class ColumnWords:
         Choose one way:
           first_characters=3   the first 3 characters (letters, digits, spaces and signs)
           last_characters=3    the last 3 characters
-          characters=[2, 4]    characters 2 to 4, counting from 1
+          characters=[1, 4]    characters 1, 2 and 3: counting from 0 with the end left out, as Python text[1:4]
           before=" "           the text before the first " "
           after=" "            the text after the first " "
           matches_pattern=r"\\d+"       the first piece that fits a regular expression; with
                                brackets ( ) in it, only the part inside the first brackets
         Cells where the mark or pattern is not found give empty cells.
-          table.add_column_with_part_of_text("initial", from_column="name", first_characters=1)   (with sdata.get_example("marks"))
+          table = sdata.get_example("marks")
+          table.add_column_with_part_of_text("initial", from_column="name", first_characters=1)
         every_match=True with matches_pattern= keeps every piece that fits, not only the first, joined with ";"
         (separator= for another mark), as pandas str.findall and Polars str.extract_all; split_into_rows then
         gives one row for each piece:
           table.add_column_with_part_of_text("genes", from_column="note", matches_pattern=r"bla[A-Z]+\\d*",
                                              every_match=True)
-        position_of="an" gives where a piece of text starts, counting from 1, and an empty cell where it is not
-        found (pandas str.find, plus 1; capital letters matter):
+        position_of="an" gives where a piece of text starts, counting from 0 as in Python, and an empty cell where
+        it is not found (pandas str.find and Python str.find, which give -1 there; capital letters matter):
           table.add_column_with_part_of_text("where_an", from_column="name", position_of="an")
         from_json_path="site.name" gives one value out of JSON text in each cell (the field names joined with dots),
         as text, and an empty cell where there is no such value (Polars str.json_path_match("$.site.name"), on both
         engines):
           table.add_column_with_part_of_text("site", from_column="raw", from_json_path="site.name")
-        from_the_end=True with position_of= gives where the last one starts (pandas str.rfind, plus 1):
+        from_the_end=True with position_of= gives where the last one starts (pandas str.rfind):
           table.add_column_with_part_of_text("last_an", from_column="name", position_of="an", from_the_end=True)
         """
         step = "add_column_with_part_of_text"
@@ -2197,14 +2569,23 @@ class ColumnWords:
             return self._finish(name, frame, f'add text part column "{name}" = {words}')
         if option == "characters":
             if (not isinstance(value, (list, tuple)) or len(value) != 2 or not all(_whole_number(v) for v in value)
-                    or value[0] < 1 or value[1] < value[0]):
+                    or ((value[0] < 0) == (value[1] < 0) and value[1] <= value[0])):  # [2, 1] keeps nothing: a slip
                 raise SimplydataError(
-                    "characters= needs two whole numbers: the first and the last character to keep, counting "
-                    "from 1. characters=[2, 4] keeps characters 2, 3 and 4."
+                    "characters= needs two whole numbers, as a Python slice text[start:stop]: the first character "
+                    "to keep, counting from 0, and the one after the last. characters=[1, 4] keeps characters 1, 2 "
+                    "and 3, as \"Ahmed\"[1:4] is \"hme\"; negative numbers count from the end, as [-3, ...] does "
+                    "in Python."
                 )
-            part = text.str.slice(int(value[0]) - 1, int(value[1]) - int(value[0]) + 1)
-            frame = self._frame.with_columns(_blank_to_empty(part).alias(name))
-            words = f"characters {value[0]} to {value[1]} of {from_column}"
+            start, stop = int(value[0]), int(value[1])
+            if start >= 0 and stop >= 0:
+                part = text.str.slice(start, max(stop - start, 0))
+                frame = self._frame.with_columns(_blank_to_empty(part).alias(name))
+            else:  # from the end of each text, as Python's own slice text[start:stop]
+                cells = [None if c is None else str(c)[start:stop] for c in self._frame[from_column].to_list()]
+                frame = self._frame.with_columns(nw.new_series(name, cells, nw.String,
+                                                               backend=self._frame.implementation))
+                frame = frame.with_columns(_blank_to_empty(nw.col(name)).alias(name))
+            words = f"characters [{start}:{stop}] of {from_column} (as Python text[{start}:{stop}])"
             return self._finish(name, frame, f'add text part column "{name}" = {words}')
         if option in ("before", "after"):
             if not isinstance(value, str) or value == "":
@@ -2237,15 +2618,15 @@ class ColumnWords:
         return self._finish(name, frame, f'add text part column "{name}" = {words}')
 
     def _text_position(self, name, from_column, piece, from_the_end=False):
-        """position_of="an": where the piece starts, counting from 1, or empty (pandas str.find + 1, on both engines:
-        it counts characters, where Polars str.find counts bytes). from_the_end=True (batch 32, S6): the last one
-        (pandas str.rfind + 1)."""
+        """position_of="an": where the piece starts, counting from 0 as in Python, or empty (pandas str.find, on both
+        engines: it counts characters, where Polars str.find counts bytes). from_the_end=True (batch 32, S6): the last
+        one (pandas str.rfind)."""
         if not isinstance(piece, str) or piece == "":
             raise SimplydataError('position_of= is a piece of text in quotes, such as position_of="an".')
         native = self._frame[from_column].to_pandas()
         # pandas str.find / str.rfind: -1 where it is not there
         found = native.str.rfind(piece) if from_the_end else native.str.find(piece)
-        values = (found + 1).where((found >= 0) & native.notna())
+        values = found.where((found >= 0) & native.notna())
         cells = [None if v != v else float(v) for v in values.to_numpy(dtype=float)]  # empty, not NaN, on Polars
         column = nw.new_series(name, cells, nw.Float64, backend=self._frame.implementation)
         frame = self._frame.with_columns(column)
@@ -2313,7 +2694,7 @@ class ColumnWords:
                            centre=False, percent=None, center=None, with_column=None, by_running=None,
                            window_shape=None,
                            weights=None, half_life=None, span=None, alpha=None, needs_at_least=None,
-                           start_from_first_value=True, empty_cells="keep") -> _Same:
+                           start_from_first_value=True, empty_cells="keep", weight_of_each_row=None) -> _Same:
         """Add a rolling (moving) summary: for each row, the average of this row and the rows just before it.
 
         window= is how many rows go into each summary (this row and the window - 1 rows
@@ -2325,8 +2706,9 @@ class ColumnWords:
         "covariance" (from_column= and with_column=, or from_column= two columns: pandas rolling().corr() and
         rolling().cov(), Polars rolling_corr and rolling_cov). sorted_by= works it out in the order of a column such
         as a date (the rows themselves keep their place).
+          table = sdata.get_example("weather")
           table.add_rolling_column("rain_3_months", from_column="rain", window=3, show="total",
-                                   for_each_group_in="city", sorted_by="month_number")   (with sdata.get_example("weather"))
+                                   for_each_group_in="city", sorted_by="month_number")
         window="7 days" (or "12 hours", "2 weeks") is a window of time ending at this row's date: this
         day and the 6 days before, with whatever readings fall in it (sorted_by= a date column; empty
         cells are left out), as pandas rolling("7D"). centre=True puts the window's middle on the row (an odd window such as 7), as R
@@ -2335,8 +2717,8 @@ class ColumnWords:
         the smallest, ties sharing the average place) and "standard error" (pandas rolling().first(), last(),
         nunique(), rank(), sem(); Polars rolling_rank and, with window="7 days", rolling_rank_by):
           table.add_rolling_column("rank_in_week", from_column="sales", window="7 days", show="rank", sorted_by="date")
-        by_running= runs a function you wrote on each window: it gets the window's filled values as a list of numbers
-        and gives back one number (pandas rolling().apply(f), Polars rolling_map):
+        by_running= runs a function you wrote on each window: it gets the window's filled values as NumPy numbers
+        (values.mean() works) and gives back one number (pandas rolling().apply(f, raw=True), Polars rolling_map):
           def my_range(values):
               return max(values) - min(values)
           table.add_rolling_column("range_3", from_column="sales", window=3, by_running=my_range)
@@ -2358,6 +2740,11 @@ class ColumnWords:
                                    show="standard deviation", sorted_by="date")
         needs_at_least=3 gives an answer once a window holds 3 filled values (pandas min_periods, Polars min_samples);
         without it a window of rows must be full, and a window of time or exponential weights needs one value.
+        show="slope" (with from_column= and with_column=) gives the slope of the straight line of from_column on
+        with_column in each window of rows, how much from_column changes for one more of with_column, as fit_line
+        (statsmodels RollingOLS with a constant; a window with an empty cell gives an empty cell); weight_of_each_row="w"
+        lets each row count as much as its weight in the column "w" (statsmodels RollingWLS, precision weights):
+          table.add_rolling_column("beta", from_column="stock", with_column="market", window=60, show="slope")
         """
         from .windows_groups import (check_needs_at_least, check_time_half_life, read_exponential, read_window_shape,
                                      window_function)
@@ -2393,11 +2780,32 @@ class ColumnWords:
                                       "window_shape=.")
             function, fname = window_function(by_running, step, BY_RUNNING_WINDOW_EXAMPLE)
         else:
+            if callable(show):  # real-chains replay (row 12): pandas rolling(7).apply(f) is by_running=
+                own = getattr(show, "__name__", "my_function")
+                own = "my_function" if own == "<lambda>" else own
+                raise SimplydataError(f"show= takes the name of a summary, such as \"average\"; your own function goes in "
+                                      f"by_running=, which gets each window's filled values as NumPy numbers:\n"
+                                      f'  table.add_rolling_column("{name}", from_column="{from_column}", window={window!r}, '
+                                      f"by_running={own})")
             self._check_choice(step, "show", show, ROLLING_SHOWS)
-        pair = show in ("correlation", "covariance")
+        pair = show in ("correlation", "covariance", "slope")
+        if weight_of_each_row is not None and show != "slope":
+            raise SimplydataError('weight_of_each_row= goes with show="slope" (each row counts as much as its weight, statsmodels '
+                                  'RollingWLS); a window weighted high in the middle is window_shape="hann", and '
+                                  'weights="exponential" weighs the rows so far.')
+        if show == "slope":  # statsmodels batch 3 (approved by Manish 2026-12-03, 3.7)
+            given = [f"{o}=" for o, v in (("centre", centre), ("percent", percent), ("by_running", by_running),
+                                          ("window_shape", window_shape), ("weights", weights),
+                                          ("needs_at_least", needs_at_least)) if v not in (None, False)]
+            if given:
+                raise SimplydataError(f'show="slope" fits a straight line in each window of rows (statsmodels RollingOLS); '
+                                      f"leave out {', '.join(given)}.\nFor example, "
+                                      + _slope_example(name, from_column, with_column, window))
+            if isinstance(window, str) or not _whole_number(window) or window < 2:
+                raise SimplydataError('show="slope" needs window= a whole number of rows, at least 2, such as window=60.')
         if with_column is not None:  # families for 100 %, batches 1-2: from_column="temp", with_column="oxygen"
             if not pair:
-                raise SimplydataError('with_column= goes with show="correlation" or show="covariance".')
+                raise SimplydataError('with_column= goes with show="correlation", "covariance" or "slope".')
             if not isinstance(from_column, str) or not isinstance(with_column, str):
                 raise SimplydataError('from_column= and with_column= are one column name each, such as '
                                       'from_column="temperature", with_column="rain".')
@@ -2484,7 +2892,16 @@ class ColumnWords:
         simple = (kind == "rows" and not centre and least is None and function is None and shape is None
                   and show in ("average", "total", "median", "smallest", "biggest", "standard deviation"))
 
+        if weight_of_each_row is not None:
+            if not isinstance(weight_of_each_row, str):
+                raise SimplydataError('weight_of_each_row= is the name of a column of weights, such as weight_of_each_row="volume".')
+            self._need_columns(weight_of_each_row)
+            self._need_numbers(weight_of_each_row, step=step)
+
         def make(frame, over):
+            if show == "slope":
+                values = _slope_with_statsmodels(frame.to_pandas(), keys, columns, window, weight_of_each_row)
+                return frame.with_columns(nw.new_series(name, values, nw.Float64, backend=frame.implementation))
             if polars_time is not None:  # Polars ewm_sum_by on both engines: weights by time
                 import polars as pl
 
@@ -2539,6 +2956,8 @@ class ColumnWords:
 
         group, how = self._order_words(keys, order)
         what = (f"{fname.replace('()', '')}(values) of {from_column}" if function is not None else
+                f"slope of {columns[0]} on {columns[1]} (statsmodels Rolling{'WLS' if weight_of_each_row else 'OLS'}, with "
+                f"a constant{', each row weighted by ' + weight_of_each_row if weight_of_each_row else ''})" if show == "slope" else
                 f"{show} of {columns[0]} and {columns[1]}" if pair else
                 f"{_ordinal(percent)} percentile of {from_column}" if show == "percentile" else
                 f"number of readings of {from_column}" if show == "count" else
@@ -2577,16 +2996,29 @@ class ColumnWords:
         """Add a column with the value from the row before (or rows_back= rows before).
 
         The first row of each group has no row before it, so it gets an empty cell.
+          table = sdata.get_example("weather")
           table.add_previous_value_column("last_month", from_column="temperature", for_each_group_in="city",
-                                          sorted_by="month_number")   (with sdata.get_example("weather"))
+                                          sorted_by="month_number")
         rows_ahead=1 takes the value from the row after instead (the next value, a lead: pandas and Polars
         shift(-1), R dplyr lead()); the last row of each group then gets the empty cell:
           table.add_previous_value_column("next_month", from_column="temperature", rows_ahead=1,
                                           for_each_group_in="city", sorted_by="month_number")
+        A list, rows_back=[1, 2, 3], adds one column for each number, named "last_month_1", "last_month_2" and
+        "last_month_3" (the name, then _ and the number, as add_running_column(across=) names its columns): the
+        values of statsmodels lagmat and add_lag, each column the same as one call with that number would give.
+        rows_ahead=[1, 2] does the same with the values after ("next_1", "next_2").
         """
         step = "add_previous_value_column"
         example = ('For example: table.add_previous_value_column("last_month", from_column="temperature", '
                    'for_each_group_in="city", sorted_by="month_number")   (with sdata.get_example("weather"))')
+        if isinstance(rows_back, (list, tuple)):  # statsmodels batch 1 (approved by Manish 2026-12-03, 1.9)
+            return self._previous_values(step, name, from_column, rows_back, for_each_group_in, sorted_by,
+                                         rows_ahead, example)
+        if isinstance(rows_ahead, (list, tuple)):  # its opposite, rows_ahead=[1, 2] (pandas and Polars shift(-k))
+            if rows_back != 1:
+                raise SimplydataError("Give rows_back= for values before, or rows_ahead= for values after, not both.")
+            return self._previous_values(step, name, from_column, rows_ahead, for_each_group_in, sorted_by, None,
+                                         example, ahead=True)
         keys, order = self._sequence_checks(step, name, from_column, for_each_group_in, sorted_by, example, numbers_only=False)
         if rows_ahead is not None:  # families for 100 %, batches 1-2: the next value (pandas and Polars shift(-1))
             if rows_back != 1:
@@ -2609,35 +3041,88 @@ class ColumnWords:
         return self._row_after_row(
             name, keys, order, make, f'add previous value column "{name}" = {from_column} from {back}{group}')
 
+    def _previous_values(self, step, name, from_column, rows_back, for_each_group_in, sorted_by, rows_ahead, example,
+                         ahead=False):
+        """add_previous_value_column(rows_back=[1, 2, 3]): one column for each number of rows back, named
+        "<name>_1", "<name>_2" ... as add_running_column(across=) names its columns; each is the shift of pandas or
+        Polars, as with one number (the values of statsmodels lagmat and add_lag). Each column is the column one
+        call with that number would add. ahead=True: the list was given as rows_ahead=, the values after (shift(-k))."""
+        option = "rows_ahead" if ahead else "rows_back"
+        if rows_ahead is not None:
+            raise SimplydataError("Give rows_back= for values before, or rows_ahead= for a value after, not both.")
+        lags = [self._check_rows_back(k, option=option) for k in rows_back]
+        if not lags or len(set(lags)) < len(lags):
+            raise SimplydataError(f"{option}= takes one whole number, or a list of different whole numbers such as "
+                                  f"{option}=[1, 2, 3] (one column for each).\n" + example)
+        if not isinstance(name, str):
+            self._check_new_name(name, step)
+        names = [f"{name}_{k}" for k in lags]
+        keys, order = self._sequence_checks(step, names[0], from_column, for_each_group_in, sorted_by, example,
+                                            numbers_only=False)
+        for made in names[1:]:
+            self._check_new_name(made, step)
+        decimals = self._frame.schema[from_column].is_float()
+
+        def make(frame, over):
+            new = []
+            for k, made in zip(lags, names):
+                shifted = over(nw.col(from_column).shift(-k if ahead else k))
+                if decimals:  # as one call does (_finish): an impossible value becomes an empty cell
+                    shifted = nw.when(shifted.is_finite()).then(shifted)
+                new.append(shifted.alias(made))
+            return frame.with_columns(new)
+
+        group, how = self._order_words(keys, order)
+        listed = ", ".join(f'"{m}"' for m in names[:-1]) + f' and "{names[-1]}"' if len(names) > 1 else f'"{names[0]}"'
+        backs = ", ".join(str(k) for k in lags[:-1]) + f" and {lags[-1]}" if len(lags) > 1 else str(lags[0])
+        where = "after" if ahead else "before"
+        print(f"{listed} are {from_column} from {backs} rows {where}{group}, {how} (one column for each number in "
+              f"{option}=).")
+        return self._row_after_row(names[-1], keys, order, make,
+                                   f"add previous value columns {', '.join(names)} = {from_column} from {backs} rows "
+                                   f"{where}{group}")
+
     @friendly(renamed={"for_each": "for_each_group_in"})
     def add_change_column(self: _Same, name=None, from_column=None, in_percent=False, rows_back=1, for_each_group_in=None,
                           sorted_by=None) -> _Same:
         """Add a column with the change from the row before: this value minus the previous one.
 
+        A date column gives the whole days since the row before (as add_column(by_subtracting=[...]), pandas
+        diff() of dates).
         in_percent=True gives the change as a percent of the previous value,
         (this - previous) / previous * 100; a previous value of 0 gives an empty cell.
         The first row of each group has nothing to compare with, so it is empty.
+          table = sdata.get_example("growth")
           table.add_change_column("growth", from_column="population", in_percent=True,
-                                  for_each_group_in="country", sorted_by="year")   (with sdata.get_example("growth"))
+                                  for_each_group_in="country", sorted_by="year")
         """
         step = "add_change_column"
         example = ('For example: table.add_change_column("growth", from_column="population", in_percent=True, '
                    'for_each_group_in="country", sorted_by="year")   (with sdata.get_example("growth"))')
-        keys, order = self._sequence_checks(step, name, from_column, for_each_group_in, sorted_by, example)
+        dates = isinstance(from_column, str) and from_column in self._columns and self._kind(from_column) == "date"
+        keys, order = self._sequence_checks(step, name, from_column, for_each_group_in, sorted_by, example,
+                                            numbers_only=not dates)
         if not isinstance(in_percent, bool):
             raise SimplydataError("in_percent= should be True or False.")
         rows_back = self._check_rows_back(rows_back)
 
+        if dates and in_percent:
+            raise SimplydataError("in_percent=True needs numbers; the change between dates is a number of days.")
+
         def make(frame, over):
             col = nw.col(from_column)
             previous = over(col.shift(rows_back))
+            if dates:  # real-chains replay (row 120): whole days from the row before, as add_column(by_subtracting=)
+                seconds = (col - previous).dt.total_seconds()
+                days = nw.when(seconds >= 0).then(seconds // 86400).otherwise(-((-seconds) // 86400))
+                return frame.with_columns(days.alias(name))
             change = col - previous
             expr = _divide(change, previous) * 100 if in_percent else change
             return frame.with_columns(expr.alias(name))
 
         group, how = self._order_words(keys, order)
         back = "the row before" if rows_back == 1 else f"{_rows_word(rows_back)} before"
-        unit = " in percent" if in_percent else ""
+        unit = " in percent" if in_percent else (" in whole days" if dates else "")
         print(f'Each "{name}" is the change in {from_column} from {back}{unit}{group}, {how}.')
         return self._row_after_row(
             name, keys, order, make, f'add change column "{name}" = change in {from_column} from {back}{unit}{group}')
@@ -2680,7 +3165,9 @@ class ColumnWords:
                     lines.append('When the other table names it differently, pair the names: using={"' + k
                                  + '": "its name there"}.')
                 raise SimplydataError("\n".join(lines))
-            left_text, right_text = self._frame.schema[k] == nw.String, right.schema[o] == nw.String
+            left_text, right_text = self._kind(k) == "text", _dtype_kind(right.schema[o]) == "text"
+            if left_text and right_text and self._frame.schema[k] != right.schema[o]:
+                right = self._other_text_key_alike(k, right, o)
             if left_text != right_text:
                 there = "" if k == o else f' ("{o}" there)'
                 raise SimplydataError(
@@ -2707,6 +3194,24 @@ class ColumnWords:
             right = right.rename(rename)
         said = ", ".join(k if k == o else f"{k} = {o}" for k, o in zip(keys, other_keys))
         return right, keys, said
+
+    def _other_text_key_alike(self, column, right, other_column):
+        """Text in an ordered type (weekday and month names, owner 2026-12-03) on one side and plain text on the
+        other: the other table's key takes this table's type, one type on both sides as Polars joins need (pandas
+        merge matches them too). When this table holds the names in order and the other table has values that are
+        not among them, it stops with the way out, on both engines."""
+        dtype = self._frame.schema[column]
+        if not isinstance(dtype, nw.Enum):
+            return right.with_columns(nw.col(other_column).cast(dtype))
+        values = right[other_column].drop_nulls().unique().to_list()
+        if all(v in dtype.categories for v in values):
+            return right.with_columns(nw.col(other_column).cast(dtype))
+        names = ", ".join(f'"{v}"' for v in dtype.categories[:3])
+        raise SimplydataError(
+            f'"{column}" holds names in a fixed order here ({names} ...), and the other table has other values in '
+            f'"{other_column}" too. To match them as text, turn it into plain text first: '
+            f'table.turn_into_text("{column}")'
+        )
 
     def _check_join(self, right, keys, check_that, said):
         """check_that=: pandas merge(validate=) or Polars join(validate=) on the key columns; their refusal in words."""
@@ -2754,7 +3259,8 @@ class ColumnWords:
         The rows keep the order of this table, each followed by its matches in the order of the other
         table; with "all rows from both" the rows are sorted by using= instead. That is the order of pandas
         merge(), and Polars tables are joined in the same order (join(maintain_order="left_right")).
-        table.join_with({"name": ["Asha", "Ben"], "age": [12, 13]}, using="name")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.join_with({"name": ["Asha", "Ben"], "age": [12, 13]}, using="name")
         When the two tables name the column differently, pair the names, this table's first:
           table.join_with({"student": ["Asha"], "age": [12]}, using={"name": "student"})
         check_that= stops the join before rows are repeated by mistake (pandas merge(validate=)):
@@ -2880,36 +3386,88 @@ class ColumnWords:
     def add_rows_from(self: _Same, other=None) -> _Same:
         """Put the rows of another table under this one; columns are matched by their names.
 
-        table.add_rows_from(sdata.get_example("marks"))   (with sdata.get_example("marks"): the class twice)
+        table = sdata.get_example("marks")
+        table.add_rows_from(sdata.get_example("marks"))  # the class twice
+        table.add_rows_from([first, second]) adds the rows of several tables, in order (pandas
+        concat([table, first, second]), Polars concat). A column that only one of the tables has is kept,
+        and the rows of the others get empty cells in it, with a note that names it (pandas concat and Polars
+        concat(how="diagonal") do the same). One undo() takes all the added rows back.
         """
-        bottom = self._other_frame(other, "add_rows_from")
-        only_here = [c for c in self._columns if c not in bottom.columns]
-        only_there = [c for c in bottom.columns if c not in self._columns]
-        if only_here or only_there:
-            lines = ["The two tables need the same column names to stack their rows."]
-            if only_here:
-                lines.append("Only in this table: " + ", ".join(map(str, only_here)))
-            if only_there:
-                lines.append("Only in the other table: " + ", ".join(map(str, only_there)))
-            lines.append("Give the columns the same names first.")
-            raise SimplydataError("\n".join(lines))
-        bottom = bottom.select(self._columns)
+        others = list(other) if isinstance(other, (list, tuple)) and other and all(
+            getattr(o, "_is_simplydata_table", False) or hasattr(o, "columns") for o in other) else [other]
+        frames = [self._other_frame(o, "add_rows_from") for o in others]
+        several = len(frames) > 1
+        missing = [c for c in self._columns if any(c not in f.columns for f in frames)]
+        new = []
+        for f in frames:
+            new += [c for c in f.columns if c not in self._columns and c not in new]
+        other_tables = "every other table" if several else "the other table"
+        if missing:
+            print(f"Note: {_names_said(missing)} {'is' if len(missing) == 1 else 'are'} not in {other_tables}, so "
+                  "the added rows have empty cells there.")
+        if new:
+            print(f"Note: {_names_said(new)} {'is' if len(new) == 1 else 'are'} not in this table, so "
+                  f"{'it was' if len(new) == 1 else 'they were'} added, with empty cells in the rows already here.")
+        frame, added = self._frame, 0
+        for bottom in frames:
+            frame = self._stack(frame, bottom)
+            added += len(bottom)
+        which = "another table" if not several else f"{len(frames)} other tables"
+        return self._change(f"add {added} rows from {which}", frame)
+
+    @friendly
+    def add_columns_from(self: _Same, other=None) -> _Same:
+        """Put the columns of another table beside this one, row by row. table.add_columns_from(other_table)
+
+        Row 1 goes with row 1, row 2 with row 2 ..., so both tables need the same number of rows (pandas
+        pd.concat([table, other], axis=1) with both tables numbered from 0, Polars table.hstack(other)). With a table
+        of names and one of marks: names.add_columns_from(marks). The other
+        table's columns come after this table's; a name in both stops, so rename one first. To match rows by a
+        column instead, table.join_with(other, using="name"). Undo with table.undo().
+        """
+        step = "add_columns_from"
+        if other is None:
+            raise SimplydataError("add_columns_from() needs the other table, for example names.add_columns_from(marks).")
+        right = self._other_frame(other, step)
+        if len(right) != len(self._frame):
+            raise SimplydataError(f"add_columns_from() puts row 1 beside row 1 and so on, so the tables need the same "
+                                  f"number of rows; this one has {len(self._frame)} and the other {len(right)}. To match "
+                                  'rows by a column, use table.join_with(other, using="name").')
+        both = [c for c in right.columns if c in self._columns]
+        if both:
+            raise SimplydataError(f"{_names_said(both)} {'is' if len(both) == 1 else 'are'} in both tables. Rename "
+                                  f'first, for example other.rename_column("{both[0]}", to="{both[0]}_2").')
+        new = nw.concat([nw.maybe_reset_index(self._frame), nw.maybe_reset_index(right)], how="horizontal")
+        print(f"Added {len(right.columns)} column{'s' if len(right.columns) != 1 else ''} beside the "
+              f"{len(self._columns)} here ({_names_said(list(right.columns))}), row by row.")
+        return self._change(f"add {len(right.columns)} columns from another table", new)
+
+    def _stack(self, top, bottom):
+        """The rows of bottom under top; columns matched by name, a column of only one of them kept."""
+        only_here = [c for c in top.columns if c not in bottom.columns]
+        only_there = [c for c in bottom.columns if c not in top.columns]
+        shared = [c for c in top.columns if c in bottom.columns]
         try:
-            if self._frame.implementation.is_polars():
+            if top.implementation.is_polars():
                 import polars as pl
 
-                native = pl.concat([self._frame.to_native(), bottom.to_native()], how="vertical_relaxed")
+                if only_here or only_there:
+                    native = pl.concat([top.to_native(), bottom.to_native()], how="diagonal_relaxed")
+                else:  # the same columns, in this table's order
+                    native = pl.concat([top.to_native(), bottom.select(top.columns).to_native()],
+                                       how="vertical_relaxed")
             else:
                 import pandas as pd
 
-                native = pd.concat([self._frame.to_native(), bottom.to_native()], ignore_index=True)
+                native = pd.concat([top.to_native(), bottom.select([*shared, *only_there]).to_native()],
+                                   ignore_index=True)
         except Exception:
-            different = [str(c) for c in self._columns if self._frame.schema[c] != bottom.schema[c]]
+            different = [str(c) for c in shared if top.schema[c] != bottom.schema[c]]
             raise SimplydataError(
                 "The rows could not be stacked because some columns hold different kinds of values "
                 "(for example numbers in one table and text in the other): " + ", ".join(different)
             ) from None
-        return self._change(f"add {len(bottom)} rows from another table", nw.from_native(native, eager_only=True))
+        return nw.from_native(native, eager_only=True)
 
     # ------------------------------------------------------------------ reshaping
     @friendly(renamed={"pattern": "matches_pattern"})
@@ -2919,7 +3477,8 @@ class ColumnWords:
 
         This makes a "long" table, which most charts like. The new column names_to= holds the
         old column names and values_to= holds the values.
-        table.gather_into_rows(["temperature", "rain"])   (with sdata.get_example("weather"))
+        table = sdata.get_example("weather")
+        table.gather_into_rows(["temperature", "rain"])
         Instead of a list, starts_with=, ends_with= or matches_pattern= (a regular expression) choose
         the columns by their names, as in keep_columns:
           table.gather_into_rows(starts_with="pain_week_", names_to="week", values_to="pain")
@@ -2967,7 +3526,8 @@ class ColumnWords:
     def spread_into_columns(self: _Same, names_from=None, values_from=None, show=None) -> _Same:
         """Turn rows into columns: each different value in names_from= becomes a new column, filled from values_from=.
 
-        table.spread_into_columns(names_from="city", values_from="temperature")   (with sdata.get_example("weather"))
+        table = sdata.get_example("weather")
+        table.spread_into_columns(names_from="city", values_from="temperature")
         This makes a "wide" table, the opposite of gather_into_rows(): one column for each city,
         filled with its temperatures. As pandas df.pivot() and Polars df.pivot().
         Every other column says which row is which: rows become one row only when all the other
@@ -3074,6 +3634,9 @@ class ColumnWords:
         frame = frame.rename({c: str(c) for c in frame.columns if not isinstance(c, str)})
         if frame.implementation.is_pandas_like():  # remove the leftover name pandas puts on the columns
             frame = nw.from_native(frame.to_native().rename_axis(columns=None), eager_only=True)
+        made = len(frame.columns) - len(index)
+        print(f'Spread "{names_from}" into {made} new column{"" if made == 1 else "s"}, filled from "{values_from}": '
+              f"the table now has {_rows_word(len(frame))} and {len(frame.columns)} columns.")
         if show is None:
             self._staircase_note(frame, index, names_from, values_from)
         else:
@@ -3168,11 +3731,17 @@ class ColumnWords:
                   '"1", "2", ... instead, and the old column names are in the column "column".')
             what = "swap rows and columns"
         flipped = flipped.infer_objects()
+        mixed = [c for c in flipped.columns[1:] if flipped[c].dtype == object
+                 and len({type(v) for v in flipped[c] if not (v is None or v != v)}) > 1]
+        for c in flipped.columns:  # a column that mixes text and numbers holds text, on both engines (chain sweep:
+            if flipped[c].dtype == object:  # as_polars() of a mixed column was a raw ArrowTypeError)
+                flipped[c] = [None if v is None or v != v else str(v) for v in flipped[c]]
+        flipped = flipped.infer_objects()
+        if mixed:
+            print(f"Note: {len(mixed)} new column{'s mix' if len(mixed) != 1 else ' mixes'} text and numbers, so "
+                  f"{'they hold' if len(mixed) != 1 else 'it holds'} text (the numbers written as text).")
         if self._frame.implementation.is_polars():
             import polars as pl
 
-            for c in flipped.columns:  # a column that mixes text and numbers goes to Polars as text
-                if flipped[c].dtype == object:
-                    flipped[c] = [None if v is None or v != v else str(v) for v in flipped[c]]
             flipped = pl.from_pandas(flipped)
         return self._change(what, nw.from_native(flipped, eager_only=True))

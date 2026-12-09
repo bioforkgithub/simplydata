@@ -122,7 +122,8 @@ class MoreTableWordsThree:
     def add_zeros_in_front_of(self: _Same, column=None, to_length=None) -> _Same:
         """Add zeros in front of the text in a column until it has a length: "7" becomes "007".
 
-        table.add_zeros_in_front_of("sample_id", to_length=3)   (with sdata.get_example("fjord_samples"))
+        table = sdata.get_example("fjord_samples")
+        table.add_zeros_in_front_of("sample_id", to_length=3)
         Sample IDs typed as 7 in one file and 007 in another then match in a join. A longer text
         is never cut ("1234" stays "1234"), the sentence says how many there were, and an empty
         cell stays empty. A minus or plus sign stays in front ("-7" becomes "-07"). It works on
@@ -159,7 +160,8 @@ class MoreTableWordsThree:
     def move_columns(self: _Same, *names, to=None, after=None) -> _Same:
         """Move columns to the start or the end of the table, or after another column.
 
-        table.move_columns("marks", to="start")   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.move_columns("marks", to="start")
         to="start" (also without to=) puts them first, in the order you list them; to="end" puts
         them last; after="name" puts them just after that column. The other columns keep their
         order, and no value changes. As pandas df[[...new order...]] and Polars df.select([...]);
@@ -200,7 +202,8 @@ class MoreTableWordsThree:
     def show_rows_with_empty_cells_in(self, columns=None):
         """Show the rows that have an empty cell, each with its row number (the table does not change).
 
-        table.show_rows_with_empty_cells_in()   (with sdata.get_example("shop"))
+        table = sdata.get_example("shop")
+        table.show_rows_with_empty_cells_in()
         Without columns= a row is shown when any of its cells is empty; with columns= only an empty
         cell in those columns counts: table.show_rows_with_empty_cells_in(columns=["sales"]). An empty
         cell is a missing value or text of only spaces, as everywhere in simplydata (pandas
@@ -220,9 +223,11 @@ class MoreTableWordsThree:
         any_empty = nw.any_horizontal(*[self._empty(c) for c in names], ignore_nulls=True).fill_null(False)
         place = "_simplydata_place_"
         found = self._frame.with_row_index(place).filter(any_empty)
+        from .._shown_once import mark_shown  # decision D8: the rows shown, as a new table (pandas df[mask])
+
         if not len(found):
             print(f"No row has an empty cell{within} ({_rows(len(self._frame))}).")
-            return None
+            return mark_shown(self._new_table(found.drop(place)))
         positions = found[place].to_list()
         found = found.drop(place)
         print(f"{_rows(len(found))} of {len(self._frame)} {'has' if len(found) == 1 else 'have'} an empty "
@@ -233,7 +238,7 @@ class MoreTableWordsThree:
             print(f"Showing the first {shown}.")
         code = "" if columns is None else f"columns={names!r}".replace("'", '"')
         print(f"table.remove_rows_with_empty_cells_in({code}) removes them; fill_empty_cells_in fills a column.")
-        return None
+        return mark_shown(self._new_table(nw.maybe_reset_index(found)))
 
     # ================================================================== two tables side by side
     def _two_pandas(self, other, step):
@@ -263,7 +268,7 @@ class MoreTableWordsThree:
 
     @staticmethod
     def _cell_differences(here, there):
-        """pandas compare(): every cell that differs, as (row from 1, column, this value, other value)."""
+        """pandas compare(): every cell that differs, as (row from 0, column, this value, other value)."""
         # pandas DataFrame.compare(other, result_names=("this", "other")): differing cells only; two empty cells
         # are the same
         found = here.reset_index(drop=True).compare(there.reset_index(drop=True), result_names=("this", "other"))
@@ -275,19 +280,25 @@ class MoreTableWordsThree:
             for column in columns:
                 this, that = _cell(found.at[row, (column, "this")]), _cell(found.at[row, (column, "other")])
                 if this is not None or that is not None:
-                    cells.append((int(row) + 1, column, this, that))
+                    cells.append((int(row), column, this, that))
         return cells
 
     @friendly(others={"other_table": "other"})
     def show_differences_from(self, other=None):
         """Show the cells that differ between this table and another one, as row, column, this, other.
 
-        table.show_differences_from(sdata.get_example("marks"))   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.show_differences_from(sdata.get_example("marks"))
         Handy after cleaning: cleaned.show_differences_from(original) lists every cell that a step
         changed, and nothing else. Rows are compared in order (row 3 with row 3), so both tables
         need the same columns and the same number of rows; when they differ, simplydata says how.
         Two empty cells count as the same. As pandas this.compare(other) (Polars tables go through
         pandas compare). The table does not change. check_if_same_as() only answers same or not.
+        Gives back the differing cells as a new table with the columns row, column, this and other (every one, also
+        when the printout shows only the first ones; an empty table with those columns when no cell differs), so
+        the list can be kept: changed = cleaned.show_differences_from(original).
+        When the tables cannot be compared cell by cell (other columns or another number of rows), it says how and
+        gives back None.
         """
         step = "show_differences_from"
         here, there, _ = self._two_pandas(other, step)
@@ -296,27 +307,55 @@ class MoreTableWordsThree:
             print(f"The tables cannot be compared cell by cell: {shape}")
             return None
         cells = self._cell_differences(here, there)
+        from .._shown_once import mark_shown  # owner decision 2026-12-02 (reflex rank 63): the list, as a table
+
         if not cells:
             print(f"No cell differs: both tables have the same {_rows(len(here))} and "
                   f"{counted(len(here.columns), 'column')}, "
                   "with the same values.")
-            return None
+            return mark_shown(self._differences_table(cells))
         import pandas as pd
 
         rows = len({c[0] for c in cells})
         print(f"{len(cells)} {'cell differs' if len(cells) == 1 else 'cells differ'}, in {_rows(rows)} "
-              f"(rows counted from 1; empty cells shown as None):")
+              f"(rows counted from 0, as in Python; empty cells shown as None):")
         shown = pd.DataFrame(cells[:DIFFERENCES_SHOWN], columns=["row", "column", "this", "other"], dtype=object)
         _show_native(shown.set_index("row"))
         if len(cells) > DIFFERENCES_SHOWN:
             print(f"Showing the first {DIFFERENCES_SHOWN} of {len(cells)}.")
-        return None
+        return mark_shown(self._differences_table(cells))
+
+    def _differences_table(self, cells):
+        """The cells of _cell_differences as a table on this table's engine: row, column, this, other, the values as
+        pandas compare() gives them. A Polars column cannot hold numbers and words together, so there this or
+        other is kept as Python objects (pl.Object) when the differing cells mix kinds."""
+        names = ["row", "column", "this", "other"]
+        values = {name: [cell[i] for cell in cells] for i, name in enumerate(names)}
+        if self._frame.implementation.is_polars():
+            import polars as pl
+
+            columns = []
+            for name, found in values.items():
+                kind = {"row": pl.Int64, "column": pl.String}.get(name)
+                try:
+                    columns.append(pl.Series(name, found, dtype=kind, strict=True))
+                except (TypeError, ValueError, pl.exceptions.PolarsError):
+                    columns.append(pl.Series(name, found, dtype=pl.Object))
+            native = pl.DataFrame(columns)
+        else:
+            import pandas as pd
+
+            native = pd.DataFrame(values, columns=names)
+            native["row"] = native["row"].astype("int64")
+            native["column"] = native["column"].astype(object)
+        return self._new_table(nw.from_native(native, eager_only=True))
 
     @friendly(others={"other_table": "other"})
     def check_if_same_as(self, other=None) -> bool:
         """Check whether this table and another one are the same: it says so, or names the first difference.
 
-        table.check_if_same_as(sdata.get_example("marks"))   (with sdata.get_example("marks"))
+        table = sdata.get_example("marks")
+        table.check_if_same_as(sdata.get_example("marks"))
         Gives back True or False, so it also works in an if. The same means the same columns in
         the same order, the same rows in the same order, the same values (two empty cells count as
         the same) and the same kinds (whole numbers and decimals are different kinds). As pandas
@@ -362,7 +401,8 @@ class MoreTableWordsThree:
     def run_sql(self, query=None) -> Table:
         """Run an SQL query on the table, which the query calls data, and give back its answer as a new table.
 
-        table.run_sql("SELECT station, avg(nitrate) AS nitrate FROM data GROUP BY station")   (with sdata.get_example("river"))
+        table = sdata.get_example("river")
+        table.run_sql("SELECT station, avg(nitrate) AS nitrate FROM data GROUP BY station")
         Inside the query the table is called data; a column with spaces goes in double quotes
         ("max temp"). The table itself does not change. The query runs in DuckDB, an optional extra
         (pip install "simplydata[sql]", or conda install -c conda-forge python-duckdb): DuckDB
@@ -387,6 +427,7 @@ class MoreTableWordsThree:
         rows, cols = result._frame.shape
         print(f"Ran the query with DuckDB on this table (called data in the query): {_rows(rows)}, "
               f"{cols} column{'s' if cols != 1 else ''}.")
+        _sql.order_note(query)
         return result
 
     # ================================================================== one table for each group
@@ -394,7 +435,8 @@ class MoreTableWordsThree:
     def make_one_table_for_each_group_in(self, column=None) -> dict:
         """Make one table for each group of a column, and give them back together: tables["Station A"].
 
-        tables = table.make_one_table_for_each_group_in("station")   (with sdata.get_example("river"))
+        table = sdata.get_example("river")
+        tables = table.make_one_table_for_each_group_in("station")
         Each table has the rows of one group, in their order, and every column; the first table
         is the group seen first. Get one with tables["Station A"], and go through them with
         for name, part in tables.items(). With two columns, make_one_table_for_each_group_in(
@@ -576,7 +618,7 @@ class MoreTableWordsThree:
         if keep == "matching rows":
             frame = frame.filter(found)
             if matched < len(self._frame):
-                print(f'{_rows(len(self._frame) - matched)} without one {"was" if len(self._frame) - matched == 1 else "were"}'
+                print(f'Note: {_rows(len(self._frame) - matched)} without one {"was" if len(self._frame) - matched == 1 else "were"}'
                       ' left out; keep="all rows from this table" keeps them, with empty cells.')
         frame = frame.drop([index, mark])
         what = f"join with another table using the {match} {said}{limit} (keep {keep})"

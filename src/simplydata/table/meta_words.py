@@ -210,8 +210,9 @@ class MetaWords:
                         estimates_are_ratios=None, p_values=None):
         """Combine the results of several studies into one (a meta-analysis), with how much they differ.
 
+        table = sdata.get_example("bcg")
         table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"],
-        out_of=["vaccinated", "unvaccinated"])   (with sdata.get_example("bcg"))
+        out_of=["vaccinated", "unvaccinated"])
         One row per study. Give one way in, each as columns of the table:
         counts: events=[first, second] and out_of=[first, second], the events and the people in
           the two groups of each study; show="risk ratios" (default), "odds ratios" or "risk
@@ -725,7 +726,11 @@ class MetaWords:
         info["small_ran"] = True
         info["trimfill_ran"] = out.get("trimfill") is not None
         test = "Peters' test, for risk and odds ratios from counts" if info["peters"] else "Egger's regression test"
-        print(f"Small-study effects ({test}): "
+        # fix batch "silent wrong answers 2": which Egger test; metafor's own regtest() default is another variant
+        said = test if info["peters"] else (
+            "Egger's regression test, the classic weighted regression, as R metafor::regtest(model = \"lm\"); "
+            "metafor's default regtest() is the mixed-effects version and gives another p-value")
+        print(f"Small-study effects ({said}): "
               + _p_meta(_value(e["p"]), if_none="small and large studies truly showed the same effect",
                         this="a link between study size and effect this strong or stronger",
                         not_shown="that there are no small-study effects",
@@ -737,7 +742,7 @@ class MetaWords:
                  "estimate": _value(e["stat"]), "p-value": _value(e["p"])}]
         t = out.get("trimfill")
         if t is None:
-            print("Trim and fill needs an inverse-variance model (the default test_method=\"reml\"), so it is left out with "
+            print("Note: trim and fill needs an inverse-variance model (the default test_method=\"reml\"), so it is left out with "
                   f'test_method="{info["method_name"]}".')
             return rows
         k0 = int(_value(t["k0"]))

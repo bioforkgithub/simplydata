@@ -116,38 +116,140 @@ _FIGURE_PLACES = {"left": (0.02, "left"), "bottom": (0.02, "left"), "middle": (0
                   "right": (0.98, "right"), "top": (0.98, "right")}
 
 
-def _title_top(ctx, text, where="middle"):
-    size, weight = _title_size()
-    text = wrapped(text, _room(ctx.fig), size, weight)
+def _look(gap=None, colour=None, size=None, panel=True):
+    """gap=, colour= and size= of a title or an axis name (missing-pieces names, item 15): matplotlib's pad= (titles)
+    or labelpad= (axis names), color= and fontsize=. A name shared by small charts has no gap of its own."""
+    found = {}
+    if colour is not None:
+        found["color"] = colour
+    if size is not None:
+        found["fontsize"] = size
+    if gap is not None and panel:
+        found["gap"] = gap
+    return found
+
+
+def _check_look(step, gap, colour, size, bold=None, italic=None, edge_colour=None):
+    """The checked gap=, colour= and size= of write_title_on_top, label_x and label_y (and bold=, italic=,
+    edge_colour=: matplotlib gaps, batch 3)."""
+    from .look import check_colour
+    from .mpl_gaps import check_text_style
+
+    style = check_text_style(step, bold, italic, edge_colour)
+
+    if gap is not None and (isinstance(gap, bool) or not isinstance(gap, numbers.Real) or not np.isfinite(gap)
+                            or gap < 0):
+        raise SimplydataError(f".{step}() needs gap= to be a number of points, 0 or more (such as gap=20), not "
+                              f"{gap!r}.")
+    if size is not None and (isinstance(size, bool) or not isinstance(size, numbers.Real) or not np.isfinite(size)
+                             or size <= 0):
+        raise SimplydataError(f".{step}() needs size= to be a font size in points above 0 (such as size=14), not "
+                              f"{size!r}.")
+    if colour is not None:
+        check_colour(colour, step)
+    return {**{k: (float(v) if k != "colour" else v) for k, v in (("gap", gap), ("colour", colour), ("size", size))
+               if v is not None}, **style}
+
+
+def _shared_gap_note(gap):
+    if gap is not None:
+        line = ("Note: gap= sets the space of the name of one chart; with small charts the shared name keeps its "
+                "place.")
+        chart_note(line, lambda _count, line=line: line)
+
+
+def _title_top(ctx, text, where="middle", gap=None, colour=None, size=None, **style):
+    from .mpl_gaps import style_text
+
+    title_size, weight = _title_size()
+    text = wrapped(text, _room(ctx.fig), title_size if size is None else size, weight)
     if len(ctx.axes) == 1:
-        ctx.ax.set_title(text, loc=TITLE_PLACES[where])
+        look = _look(gap, colour, size)
+        if "gap" in look:
+            look["pad"] = look.pop("gap")
+        written = ctx.ax.set_title(text, loc=TITLE_PLACES[where], **look)
     else:
+        _shared_gap_note(gap)
         x, ha = _FIGURE_PLACES[where]
-        ctx.fig.suptitle(text, fontweight="bold", x=x, ha=ha)
+        written = ctx.fig.suptitle(text, fontweight="bold", x=x, ha=ha,
+                                   **_look(colour=colour, size=size, panel=False))
+    style_text(written, **style)  # bold=, italic=, edge_colour= (matplotlib gaps, batch 3)
 
 
-def _label_x(ctx, text, where="middle"):
+def _label_x(ctx, text, where="middle", gap=None, colour=None, size=None, **style):
+    from .mpl_gaps import style_text
+
     if len(ctx.axes) == 1:
-        ctx.ax.set_xlabel(text, loc=LABEL_X_PLACES[where])
+        look = _look(gap, colour, size)
+        if "gap" in look:
+            look["labelpad"] = look.pop("gap")
+        written = ctx.ax.set_xlabel(text, loc=LABEL_X_PLACES[where], **look)
     else:
+        _shared_gap_note(gap)
         for ax in ctx.axes:
             ax.set_xlabel("")
         x, ha = _FIGURE_PLACES[where]
-        ctx.fig.supxlabel(text, fontweight="bold", x=x, ha=ha)
+        written = ctx.fig.supxlabel(text, fontweight="bold", x=x, ha=ha,
+                                    **_look(colour=colour, size=size, panel=False))
+    style_text(written, **style)  # bold=, italic=, edge_colour= (matplotlib gaps, batch 3)
 
 
-def _label_y(ctx, text, where="middle"):
+def _label_y(ctx, text, where="middle", gap=None, colour=None, size=None, **style):
+    from .mpl_gaps import style_text
+
     if len(ctx.axes) == 1:
-        ctx.ax.set_ylabel(text, loc=LABEL_Y_PLACES[where])
+        look = _look(gap, colour, size)
+        if "gap" in look:
+            look["labelpad"] = look.pop("gap")
+        written = ctx.ax.set_ylabel(text, loc=LABEL_Y_PLACES[where], **look)
     else:
+        _shared_gap_note(gap)
         for ax in ctx.axes:
             ax.set_ylabel("")
         y, _ = _FIGURE_PLACES[where]
-        ctx.fig.supylabel(text, fontweight="bold", y=y, va={"bottom": "bottom", "middle": "center",
-                                                            "top": "top"}[where])
+        written = ctx.fig.supylabel(text, fontweight="bold", y=y, va={"bottom": "bottom", "middle": "center",
+                                                                      "top": "top"}[where],
+                                    **_look(colour=colour, size=size, panel=False))
+    style_text(written, **style)  # bold=, italic=, edge_colour= (matplotlib gaps, batch 3)
 
 
 # ---------------------------------------------------------------- caption
+def _small_title_under_title(ctx, text, gap=None):
+    """write_small_title_under_title (reflex names #11, approved by Manish 2026-12-02): a smaller line under the
+    title, as ggplot2 labs(subtitle=). One chart: the line hangs just above the plot area (an Annotation of the axes,
+    so constrained layout makes room) and the title moves up by the line's height (its pad, as
+    Axes.set_title(pad=)). Several panels: the line sits under Figure.suptitle."""
+    style = dict(fontsize=0.85 * mpl.rcParams["font.size"], fontweight="normal")
+    text = wrapped(text, _room(ctx.fig), style["fontsize"])
+    lines = text.count(chr(10)) + 1
+    if len(ctx.axes) == 1:
+        ax = ctx.ax
+        line = ax.annotate(text, xy=(0.5, 1), xycoords="axes fraction", xytext=(0, 4), textcoords="offset points",
+                           ha="center", va="bottom", annotation_clip=False, **style)
+        line.simplydata_part = "small title"
+        base = mpl.rcParams["axes.titlepad"] if gap is None else gap
+        ax._set_title_offset_trans(float(base) + 4 + 1.25 * style["fontsize"] * lines)
+        return
+    title = ctx.fig.get_suptitle()
+    if not title:
+        ctx.fig.suptitle(text, **style).simplydata_part = "small title"
+        return
+    found = ctx.fig._suptitle
+    found.set_text(title + chr(10) * lines)  # an empty line under the title, where the small title sits
+    line = Annotation(text, xy=(0.5, 0), xycoords=found, ha="center", va="bottom", annotation_clip=False, **style)
+    line.simplydata_part = "small title"
+    ctx.fig.add_artist(line)
+
+
+def _hide_title(ctx):
+    """hide_title: no title above the chart (Axes.set_title("") at each place, and Figure.suptitle emptied)."""
+    for ax in ctx.axes:
+        for loc in ("left", "center", "right"):
+            ax.set_title("", loc=loc)
+    if ctx.fig._suptitle is not None:
+        ctx.fig._suptitle.set_text("")
+
+
 def _caption_bottom(ctx, text):
     style = dict(fontsize=0.8 * mpl.rcParams["font.size"], fontweight="normal", alpha=0.8)
     text = wrapped(text, _room(ctx.fig), style["fontsize"])
@@ -186,7 +288,24 @@ NOTE_PLACES = {"top left": (0.02, 0.98, "left", "top"), "top right": (0.98, 0.98
                "middle": (0.5, 0.5, "center", "center")}
 
 
-def _note(ctx, text, x, y, arrow, where=None, box=False, curved=False, across=False, z=None):
+def _note(ctx, text, x, y, arrow, where=None, box=False, curved=False, across=False, z=None, colour=None,
+          style=None):
+    """write_note's step; colour= (as on label_x, label_y and write_title_on_top) colours the note's words
+    (matplotlib Text.set_color), not its box or arrow."""
+    ax = ctx.ax
+    before = {id(t) for t in ax.texts}
+    _note_drawn(ctx, text, x, y, arrow, where, box, curved, across, z)
+    for t in ax.texts:
+        if id(t) not in before:
+            if colour is not None:
+                t.set_color(colour)
+            if style:  # bold=, italic=, edge_colour= (matplotlib gaps, batch 3)
+                from .mpl_gaps import style_text
+
+                style_text(t, **style)
+
+
+def _note_drawn(ctx, text, x, y, arrow, where=None, box=False, curved=False, across=False, z=None):
     ax = ctx.ax
     if across:  # across_chart=True: big, faint, slanted text over the middle of the chart (a watermark)
         put = ax.text2D if ax.name == "3d" else ax.text  # a 3D chart's text takes x, y and z
@@ -239,7 +358,11 @@ def _text_colour_on(face):
     return "black" if 0.299 * r + 0.587 * g + 0.114 * b > 0.55 else "white"
 
 
-def _numbers_on_bars(ctx, decimals):
+# write_numbers_on_bars(style): the formats of write_ticks_x_as that suit a number on a bar (real-chains replay)
+BAR_NUMBER_FORMATS = ("thousands", "percent", "short numbers")
+
+
+def _numbers_on_bars(ctx, decimals, style=None, starting_with="", ending_with=""):
     ax = ctx.ax
     bars = [c for c in ax.containers if isinstance(c, mpl.container.BarContainer)]
     if not bars:
@@ -261,7 +384,14 @@ def _numbers_on_bars(ctx, decimals):
     def text(v):
         if v is None or np.isnan(v) or (stacked and v == 0):
             return ""
-        return f"{v:,.{decimals}f}"
+        if style == "percent":  # as write_ticks_x_as("percent"): matplotlib PercentFormatter
+            shown = mpl.ticker.PercentFormatter(xmax=100, decimals=decimals)(v)
+        elif style == "short numbers":  # 12.5 k: matplotlib EngFormatter, ending_with= is the unit after k, M ...
+            return (starting_with or "") + mpl.ticker.EngFormatter(unit=(ending_with or "").strip(),
+                                                                   places=decimals)(v)
+        else:
+            shown = f"{v:,.{decimals}f}"
+        return f"{starting_with or ''}{shown}{ending_with or ''}"
 
     if stacked:
         for c in bars:
@@ -293,6 +423,8 @@ def _numbers_on_bars(ctx, decimals):
         for patch, v in zip(c.patches, np.ravel(c.datavalues)):
             lab = text(v)
             span = error_ends(patch)
+            if span is not None and np.all(np.isnan(span)):  # a bar of one row has no error bar (real-chains
+                span = None  # replay, row 737: NumPy warned "All-NaN slice")
             if span is None or not lab:
                 plain.append(lab)
                 continue
@@ -518,47 +650,107 @@ def _check_text(step, text, example):
 
 class TextWords:
     @friendly
-    def write_title_on_top(self: _Same, text, where="middle") -> _Same:
+    def write_title_on_top(self: _Same, text, where="middle", gap=None, colour=None, size=None, bold=None,
+                           italic=None, edge_colour=None) -> _Same:
         """A title above the chart. chart.write_title_on_top("My class marks")
 
         where="left" puts it at the left end of the chart, where="right" at the right ("middle" is normal).
         A title longer than the chart goes onto more lines by itself.
+        gap=20 leaves 20 points between the title and the chart (matplotlib set_title(pad=20)); colour="red" and
+        size=14 (in points) change the title alone: chart.write_title_on_top("Marks", gap=20, colour="red", size=14).
+        bold=False writes it in plain letters (bold=True bold), italic=True in sloping letters (matplotlib
+        fontweight= and fontstyle="italic"); edge_colour="white" draws a line of that colour round the letters, so
+        they stand out on any background (matplotlib patheffects.withStroke).
         """
         where = place_choice("write_title_on_top", where, TITLE_PLACES)
-        return self._replace("title_top", "text", _title_top, scope="figure", text=str(text), where=where)
+        look = _check_look("write_title_on_top", gap, colour, size, bold, italic, edge_colour)
+        self._steps = [step for step in self._steps if step.name != "hide_title"]  # the title is wanted again
+        return self._replace("title_top", "text", _title_top, scope="figure", text=str(text), where=where, **look)
 
     @friendly
-    def label_x(self: _Same, text, where="middle") -> _Same:
+    def write_small_title_under_title(self: _Same, text, bold=None, italic=None, edge_colour=None) -> _Same:
+        """A smaller line of text under the title (a subtitle). chart.write_small_title_under_title("Class 2A, 2026")
+
+        chart.write_title_on_top("Marks")
+        chart.write_small_title_under_title("Class 2A, 2026")
+        It goes between the title and the chart, as ggplot2 labs(subtitle=); the title moves up to make room. A line
+        longer than the chart goes onto more lines by itself. bold=True, italic=True and edge_colour="white" as in
+        write_title_on_top.
+        """
+        from .mpl_gaps import check_text_style, styled
+
+        style = check_text_style("write_small_title_under_title", bold, italic, edge_colour)
+        text = _check_text("write_small_title_under_title", text,
+                           'chart.write_small_title_under_title("Class 2A, 2026")')
+        titles = [step for step in self._steps if step.name == "title_top"]
+        gap = titles[-1].kwargs.get("gap") if titles else None
+        # "finish": after write_title_on_top, so the title it moves up is there
+        if style:
+            return self._replace("small_title_under_title", "finish", styled, scope="figure",
+                                 draw=_small_title_under_title, part="small title", style=style, text=text, gap=gap)
+        return self._replace("small_title_under_title", "finish", _small_title_under_title, scope="figure",
+                             text=text, gap=gap)
+
+    @friendly
+    def hide_title(self: _Same) -> _Same:
+        """No title above the chart, also one a draw_ word wrote by itself. chart.hide_title()
+
+        The opposite of write_title_on_top(), as hide_legend() is of a legend; write_title_on_top() brings a title
+        back. A small title under the title (write_small_title_under_title) stays.
+        """
+        self._steps = [step for step in self._steps if step.name != "title_top"]
+        return self._replace("hide_title", "finish", _hide_title, scope="figure")
+
+    @friendly
+    def label_x(self: _Same, text, where="middle", gap=None, colour=None, size=None, bold=None, italic=None,
+                edge_colour=None) -> _Same:
         """The name under the x-axis. chart.label_x("Student")
 
         where="right" puts it at the right end of the axis, where="left" at the left ("middle" is normal):
         chart.label_x("Time (s)", where="right").
+        gap=20 leaves 20 points between the name and the axis (matplotlib set_xlabel(labelpad=20)); colour="red"
+        and size=14 (in points) change this name alone: chart.label_x("hours", gap=20, colour="red").
+        bold=True, italic=True and edge_colour="white" as in write_title_on_top: chart.label_x("hours", italic=True).
         """
         where = place_choice("label_x", where, LABEL_X_PLACES)
-        return self._replace("label_x", "text", _label_x, scope="figure", text=str(text), where=where)
+        look = _check_look("label_x", gap, colour, size, bold, italic, edge_colour)
+        return self._replace("label_x", "text", _label_x, scope="figure", text=str(text), where=where, **look)
 
     @friendly
-    def label_y(self: _Same, text, where="middle") -> _Same:
+    def label_y(self: _Same, text, where="middle", gap=None, colour=None, size=None, bold=None, italic=None,
+                edge_colour=None) -> _Same:
         """The name beside the y-axis. chart.label_y("Marks")
 
         where="top" puts it at the top end of the axis, where="bottom" at the bottom ("middle" is normal).
+        gap=20 leaves 20 points between the name and the axis (matplotlib set_ylabel(labelpad=20)); colour= and
+        size= (in points) change this name alone: chart.label_y("Marks", gap=20, colour="red", size=14).
+        bold=True, italic=True and edge_colour="white" as in write_title_on_top: chart.label_y("Marks", bold=True).
         """
         where = place_choice("label_y", where, LABEL_Y_PLACES)
-        return self._replace("label_y", "text", _label_y, scope="figure", text=str(text), where=where)
+        look = _check_look("label_y", gap, colour, size, bold, italic, edge_colour)
+        return self._replace("label_y", "text", _label_y, scope="figure", text=str(text), where=where, **look)
 
     @friendly
-    def write_caption_at_bottom(self: _Same, text) -> _Same:
+    def write_caption_at_bottom(self: _Same, text, bold=None, italic=None, edge_colour=None) -> _Same:
         """A small line of text under the whole chart. chart.write_caption_at_bottom("Data from 2026")
 
-        A caption longer than the chart goes onto more lines by itself.
+        A caption longer than the chart goes onto more lines by itself. bold=True, italic=True and
+        edge_colour="white" as in write_title_on_top: chart.write_caption_at_bottom("Data from 2026", italic=True).
         """
+        from .mpl_gaps import check_text_style, styled
+
+        style = check_text_style("write_caption_at_bottom", bold, italic, edge_colour)
         text = _check_text("write_caption_at_bottom", text, 'chart.write_caption_at_bottom("Data from 2026")')
         # "finish": runs after label_x, so it knows whether there is a shared x label to go under
+        if style:
+            return self._replace("caption_bottom", "finish", styled, scope="figure", draw=_caption_bottom,
+                                 part="caption", style=style, text=text)
         return self._replace("caption_bottom", "finish", _caption_bottom, scope="figure", text=text)
 
     @friendly(renamed={"arrow": "with_arrow"})
     def write_note(self: _Same, text, x=None, y=None, with_arrow=False, where=None, with_box=False,
-                   with_curved_arrow=False, across_chart=False, z=None) -> _Same:
+                   with_curved_arrow=False, across_chart=False, z=None, colour=None, bold=None, italic=None,
+                   edge_colour=None) -> _Same:
         """A note on the chart at a place x, y. chart.write_note("Biggest", x=2024, y=49)
 
         with_arrow=True puts the note a little away, with an arrow pointing at x, y;
@@ -573,8 +765,21 @@ class TextWords:
         On a round chart (draw_polar), x is the angle, in the chart's own turn (degrees, hours ...), and y the
         distance from the middle. A note longer than the chart goes onto more lines by itself.
         On a 3D chart give the height too: chart.write_note("top", x=0, y=0, z=1).
+        colour="teal" writes the note in that colour, as on label_x: chart.write_note("Peak", x=3, y=9,
+        colour="teal") (matplotlib text(color=)). bold=True, italic=True and edge_colour="white" as in
+        write_title_on_top: chart.write_note("Peak", x=3, y=9, edge_colour="white").
         """
         text = _check_text("write_note", text, 'chart.write_note("Highest!", x=5, y=98)')
+        if colour is not None:
+            from .look import check_colour
+
+            check_colour(colour, "write_note")
+        tint = {} if colour is None else {"colour": colour}
+        from .mpl_gaps import check_text_style
+
+        style = check_text_style("write_note", bold, italic, edge_colour)
+        if style:
+            tint["style"] = style
         for name, value in (("with_box", with_box), ("with_curved_arrow", with_curved_arrow),
                             ("across_chart", across_chart)):
             if not isinstance(value, bool):
@@ -587,7 +792,7 @@ class TextWords:
                 if v is None or isinstance(v, bool) or not isinstance(v, numbers.Real):
                     raise SimplydataError(f'.write_note(z=) needs numbers for x=, y= and z=, for example '
                                           f'chart.write_note("top", x=0, y=0, z=1); {name}= is {v!r}.')
-            return self._add("note", "extra", _note, text=text, x=x, y=y, arrow=False, box=with_box, z=z)
+            return self._add("note", "extra", _note, **tint, text=text, x=x, y=y, arrow=False, box=with_box, z=z)
         if across_chart:
             if x is not None or y is not None or where is not None:
                 raise SimplydataError(".write_note(across_chart=True) writes the note across the middle of the "
@@ -595,7 +800,7 @@ class TextWords:
             if with_arrow or with_curved_arrow or with_box:
                 raise SimplydataError(".write_note(across_chart=True) writes big, faint text with no arrow and no "
                                       "frame: leave out with_arrow=, with_curved_arrow= and with_box=.")
-            return self._add("note", "extra", _note, text=text, x=None, y=None, arrow=False, across=True)
+            return self._add("note", "extra", _note, **tint, text=text, x=None, y=None, arrow=False, across=True)
         if where is None and self._settings.get("projection") == "3d":
             raise SimplydataError('write_note on a 3D chart needs the height too: x=, y= and z=, for example '
                                   'chart.write_note("top", x=0, y=0, z=1); or where="top left" for a fixed place.')
@@ -607,7 +812,7 @@ class TextWords:
                 raise SimplydataError(".write_note() draws an arrow to a point x, y; a note at where= has no point "
                                       "to point at. Give x= and y= for an arrow.")
             self._check_choice("write_note", "where", where, list(NOTE_PLACES))
-            return self._add("note", "extra", _note, text=text, x=None, y=None, arrow=False, where=where,
+            return self._add("note", "extra", _note, **tint, text=text, x=None, y=None, arrow=False, where=where,
                              box=with_box)
         if x is None or y is None:
             raise SimplydataError(
@@ -619,17 +824,37 @@ class TextWords:
                     f'.write_note() needs a number for {name}=, not {v!r}. For example chart.write_note("Highest!", x=5, y=98).')
         if not isinstance(with_arrow, bool):
             raise SimplydataError(".write_note() needs with_arrow=True or with_arrow=False.")
-        return self._add("note", "extra", _note, text=text, x=x, y=y, arrow=with_arrow or with_curved_arrow,
+        return self._add("note", "extra", _note, **tint, text=text, x=x, y=y, arrow=with_arrow or with_curved_arrow,
                          box=with_box, curved=with_curved_arrow)
 
     @friendly(renamed={"decimals": "with_decimals"})
-    def write_numbers_on_bars(self: _Same, with_decimals=0) -> _Same:
-        """Write the value of each bar on it. chart.write_numbers_on_bars() · with_decimals=1 shows 12.5"""
+    def write_numbers_on_bars(self: _Same, style=None, with_decimals=0, starting_with=None,
+                              ending_with=None) -> _Same:
+        """Write the value of each bar on it. chart.write_numbers_on_bars() · with_decimals=1 shows 12.5
+
+        The numbers are written as the ticks are (write_ticks_x_as): "thousands" (12,500, the normal), "percent"
+        (25 %, for values that are percents) or "short numbers" (12.5 k, 3.4 M); starting_with="$" and
+        ending_with=" kg" write a sign or unit with every number (matplotlib bar_label(fmt=)):
+          chart.write_numbers_on_bars("thousands", ending_with=" kg")
+        """
+        if isinstance(style, numbers.Integral) and not isinstance(style, bool):  # write_numbers_on_bars(1): decimals
+            style, with_decimals = None, style
         if isinstance(with_decimals, bool) or not isinstance(with_decimals, numbers.Integral) or not 0 <= with_decimals <= 6:
             raise SimplydataError(
                 ".write_numbers_on_bars() needs a whole number from 0 to 6 for with_decimals=, "
                 "for example chart.write_numbers_on_bars(with_decimals=1).")
-        return self._replace("numbers_on_bars", "extra", _numbers_on_bars, decimals=int(with_decimals))
+        if style is not None:
+            plain = " ".join(str(style).strip().lower().split())
+            plain = {"engineering": "short numbers"}.get(plain, plain)
+            self._check_choice("write_numbers_on_bars", "style", plain, list(BAR_NUMBER_FORMATS))
+            style = plain
+        for name, value in (("starting_with", starting_with), ("ending_with", ending_with)):
+            if value is not None and not isinstance(value, str):
+                raise SimplydataError(f'{name}= is the text written with every number, such as {name}="$", not '
+                                      f"{value!r}.")
+        more = {k: v for k, v in (("style", style), ("starting_with", starting_with), ("ending_with", ending_with))
+                if v is not None}
+        return self._replace("numbers_on_bars", "extra", _numbers_on_bars, decimals=int(with_decimals), **more)
 
     @friendly
     def write_names_on_dots(self: _Same, column, colour=None) -> _Same:

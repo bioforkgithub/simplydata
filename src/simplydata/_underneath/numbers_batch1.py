@@ -102,22 +102,22 @@ ENTRIES = [
              "same. A difference names how many differ and where the first is."),
     _e("grid.keep_rows_where", """
             grid = sdata.number_grid([[3, 5, 2], [8, 6, 4], [1, 9, 7]])
-            grid.keep_rows_where(column=3, is_above=3)
+            grid.keep_rows_where(column=2, is_above=3)
         """, """
             import numpy as np
             g = np.array([[3, 5, 2], [8, 6, 4], [1, 9, 7]])
-            # keep_rows_where(column=3, is_above=3)
+            # keep_rows_where(column=2, is_above=3)
             g[g[:, 2] > 3]
-        """, "column= counts from 1, as positions do everywhere in simplydata. The step can be undone."),
+        """, "column= counts from 0, as positions do everywhere in simplydata and in NumPy. The step can be undone."),
     _e("grid.remove_rows_where", """
             grid = sdata.number_grid([[3, 5, 2], [8, 6, 4], [1, 9, 7]])
-            grid.remove_rows_where(column=1, is_below=2)
+            grid.remove_rows_where(column=0, is_below=2)
         """, """
             import numpy as np
             g = np.array([[3, 5, 2], [8, 6, 4], [1, 9, 7]])
-            # remove_rows_where(column=1, is_below=2)
+            # remove_rows_where(column=0, is_below=2)
             g[~(g[:, 0] < 2)]
-        """, "column= counts from 1. The step can be undone."),
+        """, "column= counts from 0, as in NumPy. The step can be undone."),
     # ---- rounding, angles and positions
     _e("nums.round_down", """
             numbers = sdata.number_list([2.7, -2.3, 0.5])
@@ -148,31 +148,31 @@ ENTRIES = [
         """, "The decimals go: 2.7 becomes 2 and -2.7 becomes -2 (towards 0)."),
     _e("nums.take_sin", """
             numbers = sdata.number_list([0, 30, 90])
-            numbers.take_sin(degrees=True)
+            numbers.take_sin(full_turn=360)
         """, """
             import numpy as np
             values = np.array([0, 30, 90])
-            # take_sin(degrees=True)
+            # take_sin(full_turn=360)
             np.sin(np.deg2rad(values))           # (1)
         """, "The sentence says which unit the angles were in.", tolerance=1e-15,
        choices=("angles are in radians unless degrees=True, as in NumPy, so the code is the same as NumPy's "
                 "(np.sin(values) without degrees=True).",)),
     _e("nums.take_cos", """
             numbers = sdata.number_list([0, 60, 90])
-            numbers.take_cos(degrees=True)
+            numbers.take_cos(full_turn=360)
         """, """
             import numpy as np
             values = np.array([0, 60, 90])
-            # take_cos(degrees=True)
+            # take_cos(full_turn=360)
             np.cos(np.deg2rad(values))
         """, "Angles are in radians unless degrees=True, as in NumPy.", tolerance=1e-15),
     _e("nums.take_tan", """
             numbers = sdata.number_list([0, 45, 60])
-            numbers.take_tan(degrees=True)
+            numbers.take_tan(full_turn=360)
         """, """
             import numpy as np
             values = np.array([0, 45, 60])
-            # take_tan(degrees=True)
+            # take_tan(full_turn=360)
             np.tan(np.deg2rad(values))
         """, "Angles are in radians unless degrees=True. At 90 degrees NumPy gives a very big number.",
        tolerance=1e-15),
@@ -192,10 +192,10 @@ ENTRIES = [
             import numpy as np
             values = np.array([12, 15, np.nan, 20, 14])
             # find_where_biggest()
-            int(np.nanargmax(values)) + 1        # (1)
-        """, "The sentence gives the NumPy index too (position 4, NumPy index 3). Grids and blocks give a position in "
+            int(np.nanargmax(values))            # (1)
+        """, "The sentence gives the position, counting from 0 as NumPy does (3 here). Grids and blocks give a position in "
              "every direction (np.unravel_index); over= gives one per position of the other directions.",
-       choices=("positions count from 1 (NumPy's argmax counts from 0); empty values are skipped (np.nanargmax); "
+       choices=("positions count from 0, as NumPy's argmax gives them; empty values are skipped (np.nanargmax); "
                 "on a tie, the first.",)),
     _e("nums.find_where_smallest", """
             numbers = sdata.number_list([12, 15, None, 9, 14])
@@ -204,8 +204,8 @@ ENTRIES = [
             import numpy as np
             values = np.array([12, 15, np.nan, 9, 14])
             # find_where_smallest()
-            int(np.nanargmin(values)) + 1
-        """, "Positions count from 1; empty values are skipped; on a tie, the first."),
+            int(np.nanargmin(values))
+        """, "Positions count from 0, as in NumPy; empty values are skipped; on a tie, the first."),
     _e("nums.make_pair_table_with", """
             numbers = sdata.number_list([0, 10, 50])
             numbers.make_pair_table_with([0, 10, 50], by_subtracting=True)
@@ -255,12 +255,12 @@ ENTRIES = [
                "names; xarray's DataArray.dims holds them)."),
     _e("block.get_number_at", f"""
             {_PLATE_OURS}
-            block.get_number_at(hour=2, row=1, column=3)
+            block.get_number_at(hour=1, row=0, column=2)
         """, f"""
             {_PLATE_NUMPY}
-            # get_number_at(hour=2, row=1, column=3)
+            # get_number_at(hour=1, row=0, column=2)
             a[1, 0, 2]
-        """, "Positions count from 1 and are given by direction name; \"last\" is the last one."),
+        """, "Positions count from 0, as in NumPy, and are given by direction name; \"last\" is the last one."),
     _e("block.find_average", f"""
             {_PLATE_OURS}
             block.find_average(over="hour")
@@ -274,20 +274,20 @@ ENTRIES = [
                 "(np.nanmean).",)),
     _e("block.keep_by_position_in", f"""
             {_PLATE_OURS}
-            block.keep_by_position_in("column", [1, 3])
+            block.keep_by_position_in("column", [0, 2])
         """, f"""
             {_PLATE_NUMPY}
-            # keep_by_position_in("column", [1, 3])
+            # keep_by_position_in("column", [0, 2])
             np.take(a, [0, 2], axis=2)
-        """, "Positions count from 1, both ends of a run included (1, to=3). The step can be undone."),
+        """, "Positions count from 0, as in NumPy, both ends of a run included (0, to=2). The step can be undone."),
     _e("block.remove_by_position_in", f"""
             {_PLATE_OURS}
-            block.remove_by_position_in("row", 2)
+            block.remove_by_position_in("row", 1)
         """, f"""
             {_PLATE_NUMPY}
-            # remove_by_position_in("row", 2)
+            # remove_by_position_in("row", 1)
             np.delete(a, [1], axis=1)
-        """, "Positions count from 1. The step can be undone."),
+        """, "Positions count from 0, as in NumPy. The step can be undone."),
     Entry(word="block.keep_where", ours="""
             block = sdata.number_block(sdata.get_example("island"), directions_named=["east", "north"], values="height")
             block.keep_where("east", is_between=[5, 2])
@@ -325,10 +325,10 @@ ENTRIES = [
                 "so a reshape cannot mix up directions (move_direction first otherwise).",)),
     _e("block.add_direction", f"""
             {_PLATE_OURS}
-            block.add_direction("plate", at_position=1)
+            block.add_direction("plate", at_position=0)
         """, f"""
             {_PLATE_NUMPY}
-            # add_direction("plate", at_position=1)
+            # add_direction("plate", at_position=0)
             np.expand_dims(a, 0)
         """, "The new direction has size 1 and a name, so the block lines up by name with others."),
     _e("block.remove_directions_of_size_one", """
@@ -350,12 +350,12 @@ ENTRIES = [
         """, "The names swap with the numbers."),
     _e("block.move_direction", f"""
             {_PLATE_OURS}
-            block.move_direction("column", to_position=1)
+            block.move_direction("column", to_position=0)
         """, f"""
             {_PLATE_NUMPY}
-            # move_direction("column", to_position=1)
+            # move_direction("column", to_position=0)
             np.moveaxis(a, 2, 0)
-        """, "to_position= counts from 1."),
+        """, "to_position= counts from 0, as NumPy's axis numbers do."),
     _e("block.rotate", f"""
             {_PLATE_OURS}
             block.rotate(by_quarter_turns=1)
@@ -382,12 +382,12 @@ ENTRIES = [
         """, "The numbers that fall off the end come round to the start."),
     _e("block.insert_numbers", f"""
             {_PLATE_OURS}
-            block.insert_numbers(0, at_position=2, over="row")
+            block.insert_numbers(0, at_position=1, over="row")
         """, f"""
             {_PLATE_NUMPY}
-            # insert_numbers(0, at_position=2, over="row")
+            # insert_numbers(0, at_position=1, over="row")
             np.insert(a, 1, 0, axis=1)
-        """, "at_position= counts from 1: the new numbers come before that position."),
+        """, "at_position= counts from 0, as in NumPy insert: the new numbers come before that position."),
     _e("block.repeat_each_number", f"""
             {_PLATE_OURS}
             block.repeat_each_number(2, over="column")

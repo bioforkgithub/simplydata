@@ -195,7 +195,7 @@ def cases(Case):
         Case("block.smooth", "El Nino grid: the average of each 3 x 3 neighbourhood of years and months", **nino,
              ours=_code(NINO_GRID_OURS, """
                  block.smooth(over=["year", "month"], window=3)
-                 block.keep_by_position_in("year", 2, to=60).keep_by_position_in("month", 2, to=11)
+                 block.keep_by_position_in("year", 1, to=59).keep_by_position_in("month", 1, to=10)
              """, _ours_flat("block.get_all_numbers()")),
              parent=_code(NINO_GRID_NP, """
                  from scipy import ndimage
@@ -240,10 +240,10 @@ def cases(Case):
                  import numpy as np
                  x = np.random.default_rng(2026).choice(data["y"].to_numpy(), size=100, replace=True)
              """, NP_FLAT), parent_label="NumPy random.default_rng(2026).choice", parent_tolerance=0.0),
-        Case("nums.take_log_odds", "iris: the log-odds of each flower's sepal width as a share of its length",
+        Case("nums.turn_into_log_odds", "iris: the log-odds of each flower's sepal width as a share of its length",
              **iris,
              ours=_code("""
-                 share = sdata.number_list((data["Sepal.Width"] / data["Sepal.Length"]).tolist()).take_log_odds()
+                 share = sdata.number_list((data["Sepal.Width"] / data["Sepal.Length"]).tolist()).turn_into_log_odds()
              """, _ours_flat("share")),
              parent=_code("""
                  import numpy as np

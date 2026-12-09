@@ -22,8 +22,8 @@ jobs:
   upcoming-versions:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
           cache: pip
@@ -40,6 +40,13 @@ jobs:
           python -m pip list 2>/dev/null | grep -iE '^(pandas|numpy|scipy|statsmodels|matplotlib|seaborn|polars|narwhals|pyarrow|plotly|sympy) ' > versions.txt
           cat versions.txt
           { echo '### Versions tried'; echo '```'; cat versions.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      # The ffmpeg program for .mp4 videos (chart.save("growth.mp4") uses matplotlib's FFMpegWriter); pip does not
+      # install it with matplotlib. imageio-ffmpeg carries a ready-made ffmpeg for each system; it is copied under the
+      # name matplotlib looks for and put on PATH, so the video is really written and checked on every job.
+      - name: Install ffmpeg for the video tests
+        run: |
+          python -m pip install "imageio-ffmpeg<1"
+          python -c "import imageio_ffmpeg, os, shutil, subprocess; d = os.path.join(os.environ['RUNNER_TEMP'], 'ffmpeg'); os.makedirs(d, exist_ok=True); exe = os.path.join(d, 'ffmpeg.exe' if os.name == 'nt' else 'ffmpeg'); shutil.copy(imageio_ffmpeg.get_ffmpeg_exe(), exe); os.chmod(exe, 0o755); subprocess.run([exe, '-version'], check=True, stdout=subprocess.DEVNULL); open(os.environ['GITHUB_PATH'], 'a').write(d + chr(10))"
       - name: Run tests
         id: tests
         shell: bash
@@ -54,7 +61,7 @@ jobs:
           SIMPLYDATA_REQUIRE_SYMPY: "1"
       - name: Open or update the warning issue
         if: failure() && github.event_name != 'pull_request'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const fs = require('fs');
@@ -85,7 +92,7 @@ jobs:
             }
       - name: Close the warning issue
         if: success() && github.event_name != 'pull_request'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const title = process.env.ISSUE_TITLE;

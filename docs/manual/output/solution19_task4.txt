@@ -1,4 +1,4 @@
-Kept 24 of 48 rows.
+Kept 24 of 48 rows where chemical is "B". The table was changed (table.undo() takes it back).
 Fitted a 4 parameter log-logistic (R LL.4) dose-response curve of "root_length" against the dose "concentration" (24 rows).
 The dose for 10 % of the effect (ED10) is 3.32 (95 % CI 2.37 to 4.26); the dose for 50 % of the effect (ED50) is 9.35 (95 % CI 7.29 to 11.4).
 The curve: upper limit 39.9 (95 % CI 38.3 to 41.5), lower limit 2.86 (95 % CI -2.48 to 8.20), steepness b = 2.12.

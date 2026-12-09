@@ -67,7 +67,9 @@ LINKAGES = {"ward": "ward.D2", "average": "average", "complete": "complete", "si
             # batch 32 (S3): SciPy centroid, median and weighted; R hclust calls weighted "mcquitty", and its centroid
             # and median take squared distances (the heights are their square roots)
             "centroid": "centroid", "median": "median", "weighted": "mcquitty"}
-MEASURES = {"bray-curtis": "Bray-Curtis", "euclidean": "Euclidean", "jaccard": "Jaccard",
+# "jaccard" is said as presence / absence in every sentence: vegan's vegdist(x, "jaccard") is the quantitative one
+# (fix batch "silent wrong answers 2")
+MEASURES = {"bray-curtis": "Bray-Curtis", "euclidean": "Euclidean", "jaccard": "presence/absence Jaccard",
             "manhattan": "Manhattan", "aitchison": "Aitchison", "robust aitchison": "robust Aitchison",
             "hellinger": "Hellinger"}
 MEASURE_R = {"bray-curtis": 'vegdist(x, "bray")', "euclidean": 'vegdist(x, "euclidean")',
@@ -106,6 +108,9 @@ SHOW_SPELLINGS = {"cophenetic correlation": "tree fit"}  # the field's name for 
 AUTOMATIC = "automatic"
 MOST_AUTOMATIC = 10  # how_many="automatic" tries 2 to 10 clusters
 PROFILE_METHODS = ("permanova", "anosim")
+# the plant columns of sdata.get_example("meadow"), for the examples of the words that need columns=
+MEADOW_PLANTS = ('["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", '
+                 '"yarrow"]')
 PROFILE_SHOW = ("contributions",)
 DEPTH_FOLD = 2  # row totals more than two-fold apart: the depth note
 KMEANS_STARTS = 25
@@ -202,7 +207,13 @@ def _sum_squares(x, labels):
 
 
 def _depth_note(measure, x):
-    """Bray-Curtis on raw counts whose row totals differ more than two-fold partly measures sequencing depth."""
+    """Bray-Curtis on raw counts whose row totals differ more than two-fold partly measures sequencing depth.
+    Also the note of measure="jaccard": presence / absence, where vegan's own default is the quantitative Jaccard
+    (fix batch "silent wrong answers 2"); every word that reports distances calls this."""
+    if measure == "jaccard":
+        print('Note: measure="jaccard" uses presence / absence (a count above 0 is present), as R '
+              'vegan::vegdist(x, "jaccard", binary = TRUE). The default of vegan, vegdist(x, "jaccard") without '
+              "binary = TRUE, is the quantitative Jaccard and gives other distances.")
     if measure != "bray-curtis" or not comp.whole_numbers(x):
         return
     totals = x.sum(axis=1)
@@ -362,10 +373,10 @@ class PatternWords:
 
     def _numbers_table(self, named_values, keep, constants):
         """show="numbers" of the add_ words that draw rows on a map: one row per row used (its number in the whole
-        table, counting from 1), the coordinates, and each number that belongs to the whole map (stress, the share
+        table, counting from 0, as in Python), the coordinates, and each number that belongs to the whole map (stress, the share
         of each axis) repeated on every row. The table itself does not change."""
         rows = np.flatnonzero(keep)
-        data = {"row": [int(i) + 1 for i in rows]}
+        data = {"row": [int(i) for i in rows]}
         for name, values in named_values:
             data[name] = [float(v) for v in values]
         for name, value in constants:
@@ -450,7 +461,8 @@ class PatternWords:
     def add_principal_components(self: _Same, columns=None, how_many=2, same_scale=True) -> _Same:
         """Add principal components: a few new columns that hold most of the spread of many columns.
 
-        table.add_principal_components(how_many=2)   (with sdata.get_example("meadow"))
+        table = sdata.get_example("meadow")
+        table.add_principal_components(how_many=2)
         Principal component analysis turns many related columns into new columns PC1, PC2 ...
         that do not overlap: PC1 holds the most spread, PC2 the most of what is left, and so
         on. The new columns are the scores of each row. columns=None uses every number
@@ -492,7 +504,8 @@ class PatternWords:
     def find_principal_components_of(self: _Same, columns=None, same_scale=True) -> _Same:
         """A table of the principal components: how much spread each explains and the weight of each column.
 
-        table.find_principal_components_of()   (with sdata.get_example("meadow"))
+        table = sdata.get_example("meadow")
+        table.find_principal_components_of()
         One row per component (PC1, PC2 ...) with its standard deviation, the share of the
         spread it explains, the cumulative share, and one column of weights per original
         column, "weight of hours" and so on (the loadings, R prcomp()$rotation). A large
@@ -555,7 +568,8 @@ class PatternWords:
                      linkage=None, measure=None, show=None) -> _Same:
         """Sort the rows into groups of similar rows (clusters), in a new column.
 
-        table.add_clusters(how_many=3)   (with sdata.get_example("meadow"))
+        table = sdata.get_example("meadow")
+        table.add_clusters(how_many=3)
         test_method="k-means" (the default) finds how_many clusters whose rows are as close as
         possible to their cluster's average, from 25 random starts (as R kmeans(nstart = 25));
         with_seed= makes the result the same every time. test_method="hierarchical" joins the closest
@@ -737,7 +751,7 @@ class PatternWords:
                   "as chart.draw_cluster_tree).")
         print(f"Method: {how}." + (f' Added the column "{name}".' if show is None else ""))
         if show == "silhouette":
-            rows = np.flatnonzero(keep) + 1
+            rows = np.flatnonzero(keep)
             data = {"row": [int(r) for r in rows], name: [int(v) for v in labels],
                     "next best cluster": [int(v) for v in sil["neighbour"]],
                     "silhouette width": [float(v) for v in sil["width"]]}
@@ -760,7 +774,7 @@ class PatternWords:
                     f"To go on, {keep_fewer(PAIR_BYTES['tree fit'])}.")
         d = pdist(values, "euclidean") if plain else _distances(values, measure, "add_clusters")
         r, heights = cophenet(tree, d)
-        rows = np.flatnonzero(keep) + 1
+        rows = np.flatnonzero(keep)
         first, second = np.triu_indices(len(rows), k=1)  # the order of SciPy's condensed distances
         name = MEASURES[measure or "euclidean"]
         print(f"Cophenetic correlation {r:.3f} between the {name} distances and the heights at which the tree "
@@ -779,7 +793,7 @@ class PatternWords:
     # ------------------------------------------------------------------ distances
     def _labels(self, step, names, keep, example):
         if names is None:
-            return "row", [str(i) for i in np.flatnonzero(keep) + 1]
+            return "row", [str(i) for i in np.flatnonzero(keep)]
         if not isinstance(names, str):
             raise SimplydataError(f"{step}() needs names= as one column name in quotes.\nFor example, {example}")
         self._need_columns(names)
@@ -798,7 +812,11 @@ class PatternWords:
                                     power=None) -> _Same:
         """How different each row is from every other row: a square table of distances.
 
-        table.find_distances_between_rows(names="plot")   (with sdata.get_example("meadow"))
+        table = sdata.get_example("meadow")
+        plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
+        table.find_distances_between_rows(columns=plants, names="plot")
+        columns= is required: the columns to compare the rows on, so that a row number, a temperature or a
+        read total is never counted in the distances (it would change every distance without a word).
         measure="bray-curtis" (the default, as R vegan::vegdist()) is the usual measure for
         counts of species: 0 when two rows have the same counts, 1 when they share nothing.
         "jaccard" uses only present / absent (a count above 0 is present), as
@@ -821,7 +839,10 @@ class PatternWords:
         names= is a column whose values label the rows and columns.
         """
         step = "find_distances_between_rows"
-        example = 'with sdata.get_example("meadow"): table.find_distances_between_rows(names="plot")'
+        example = (f'with sdata.get_example("meadow"): table.find_distances_between_rows(columns={MEADOW_PLANTS}, '
+                   'names="plot")')
+        leave = (names,) if isinstance(names, str) else ()
+        columns = self._required_columns(step, columns, example, at_least=1, leave_out=leave, counts=False)
         if isinstance(measure, str):
             measure = MORE_SPELLINGS.get(measure.strip().lower(), measure)
         if (power is not None) != (measure == "minkowski"):
@@ -835,8 +856,6 @@ class PatternWords:
                 or not power >= 1 or not np.isfinite(power):
             raise SimplydataError("power= needs a number of 1 or more (below 1 it is not a distance), such as "
                                   "power=3.")
-        columns = self._pattern_columns(step, columns, example,
-                                        leave_out=(names,) if isinstance(names, str) else ())
         x, keep = self._pattern_matrix(step, columns, least_rows=2)
         if measure != "minkowski":
             self._check_measure(measure, x, columns, step)
@@ -868,8 +887,6 @@ class PatternWords:
         from scipy.spatial.distance import pdist
 
         metric, words, present = MORE_MEASURES[measure]
-        columns = self._pattern_columns(step, columns, example,
-                                        leave_out=(names,) if isinstance(names, str) else ())
         x, keep = self._pattern_matrix(step, columns, least_rows=2)
         if present or measure == "jensen-shannon":
             if (x < 0).any():
@@ -935,7 +952,11 @@ class PatternWords:
     def add_nmds(self: _Same, columns=None, measure="bray-curtis", dimensions=2, tries=20, with_seed=1, show=None) -> _Same:
         """Draw the rows as points on a map where close points are similar rows (NMDS), in new columns.
 
-        table.add_nmds()   (with sdata.get_example("meadow"))
+        table = sdata.get_example("meadow")
+        plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
+        table.add_nmds(columns=plants)
+        columns= is required (the counts of each kind), so that a row number or a temperature is never
+        counted as a species.
         Non-metric multidimensional scaling puts each row on a map with dimensions= axes
         (NMDS1, NMDS2) so that the order of the distances on the map follows the order of
         the distances between the rows (measure="bray-curtis", as R vegan::metaMDS). It tries
@@ -951,12 +972,12 @@ class PatternWords:
         step = "add_nmds"
         if show is not None:
             self._check_choice(step, "show", show, ("numbers",))
-        example = 'with sdata.get_example("meadow"): table.add_nmds()'
+        example = f'with sdata.get_example("meadow"): table.add_nmds(columns={MEADOW_PLANTS})'
         self._check_choice(step, "measure", measure, list(MEASURES))
         self._check_whole(step, "dimensions=", dimensions, 1, 10, example)
         self._check_whole(step, "tries=", tries, 0, None, example)
         self._check_whole(step, "with_seed=", with_seed, 0, R_SEED_MAX, example)
-        columns = self._pattern_columns(step, columns, example)
+        columns = self._required_columns(step, columns, example, at_least=1)
         x, keep = self._pattern_matrix(step, columns, least_rows=dimensions + 3)
         self._check_measure(measure, x, columns, step)
         # review of memory batch 3: the NMDS size first, before the distances (R vegdist for "hellinger",
@@ -983,6 +1004,13 @@ class PatternWords:
               f"vegdist(x, {R_DISTANCE[measure]}), k = {dimensions}, try = {first}, trymax = {most}, "
               f"autotransform = FALSE) (Kruskal's stress-1). Added {_list_words(names)}; the axes have no units and "
               "their rotation and signs are arbitrary.")
+        biggest = float(np.nanmax(x)) if x.size else 0.0
+        if biggest > 9 and not (x < 0).any():  # fix batch "silent wrong answers 2": say what R's default would do
+            first_step = "takes square roots and then Wisconsin-standardises" if biggest > 50 else \
+                "Wisconsin-standardises"
+            print(f"Note: simplydata does not transform the counts (autotransform = FALSE). R vegan::metaMDS(x) "
+                  f"with its default autotransform = TRUE first {first_step} them here (the largest value is "
+                  f"{_num(biggest)}, above {50 if biggest > 50 else 9}), so its map and stress differ from these.")
         _depth_note(measure, x)
         if not repeated:
             print('Note: the best map was found only once (R: "Best solution was not repeated"), so a better map '
@@ -998,7 +1026,11 @@ class PatternWords:
                             with_seed=1, test_method="permanova", show=None) -> _Same:
         """Do the groups really differ in their make-up across many columns (PERMANOVA)?
 
-        table.compare_profiles_of(for_each_group_in="grazed")   (with sdata.get_example("meadow"))
+        table = sdata.get_example("meadow")
+        plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
+        table.compare_profiles_of(columns=plants, for_each_group_in="grazed")
+        columns= is required (the counts of each kind), so that a row number or a temperature is never
+        counted as a species.
         Compares whole profiles, such as the counts of all plant species in a plot, between
         the groups in for_each_group_in=. PERMANOVA, as R vegan::adonis2(distances ~ group): R squared
         is the share of the differences between rows (measure= distances, Bray-Curtis by
@@ -1011,11 +1043,13 @@ class PatternWords:
         (vegan::anosim: 0 = groups as different as rows within them, 1 = completely apart), with
         the same spread check. show="contributions" gives SIMPER (vegan::simper): how much each
         column adds to the Bray-Curtis difference between each pair of groups, one row per pair
-        and column, and no test: columns with large and variable counts rise to the top even
-        when they do not differ.
+        and column, with the permutation p-value of each column from permutations= shuffles (as
+        vegan::simper's default): columns with large and variable counts rise to the top even
+        when they do not differ, so read it as a description.
         """
         step = "compare_profiles_of"
-        example = 'with sdata.get_example("meadow"): table.compare_profiles_of(for_each_group_in="grazed")'
+        example = (f'with sdata.get_example("meadow"): table.compare_profiles_of(columns={MEADOW_PLANTS}, '
+                   'for_each_group_in="grazed")')
         self._check_choice(step, "measure", measure, list(MEASURES))
         self._check_choice(step, "test_method", test_method, PROFILE_METHODS)
         if show is not None:
@@ -1023,8 +1057,9 @@ class PatternWords:
             if test_method != "permanova":
                 raise SimplydataError(f'show="contributions" (SIMPER) is a description, not a test, so it does not go '
                                       f'with test_method="{test_method}". Run them one at a time:\n'
-                                      f'  table.compare_profiles_of(for_each_group_in=..., test_method="{test_method}")\n'
-                                      '  table.compare_profiles_of(for_each_group_in=..., show="contributions")')
+                                      f'  table.compare_profiles_of(columns=[...], for_each_group_in=..., test_method="{test_method}")\n'
+                                      '  table.compare_profiles_of(columns=[...], for_each_group_in=..., '
+                                      'show="contributions")')
             if measure != "bray-curtis":
                 raise SimplydataError('show="contributions" (SIMPER, R vegan::simper) splits the Bray-Curtis difference '
                                       f'between groups into its columns; it has no version for measure="{measure}".')
@@ -1032,7 +1067,7 @@ class PatternWords:
         self._need_columns(for_each_group_in)
         self._check_whole(step, "permutations=", permutations, 1, None, example)
         self._check_whole(step, "with_seed=", with_seed, 0, R_SEED_MAX, example)
-        columns = self._pattern_columns(step, columns, example, leave_out=(for_each_group_in,))
+        columns = self._required_columns(step, columns, example, at_least=1, leave_out=(for_each_group_in,))
         if for_each_group_in in columns:
             raise SimplydataError(f'"{for_each_group_in}" cannot be both a column to compare and the for_each_group_in= column.\n'
                                   f"For example, {example}")
@@ -1057,7 +1092,7 @@ class PatternWords:
         labels = np.array(group_names, dtype=object)[codes]
         if show == "contributions":
             _depth_note(measure, x)
-            return self._simper(x, columns, labels, group_names, for_each_group_in)
+            return self._simper(x, columns, labels, group_names, for_each_group_in, permutations, with_seed)
         groups_text = ", ".join(group_names)
         what = (f'the make-up of {len(columns)} columns ({", ".join(map(str, columns))}) in each "{for_each_group_in}" '
                 f"({groups_text})")
@@ -1096,7 +1131,7 @@ class PatternWords:
               f"permutest: F = {_num(spread_f)}, {_p_shown(spread_p)}).")
         if spread_p < 0.05:
             print(f"Note: the groups differ in spread, and {'ANOSIM' if test_method == 'anosim' else 'PERMANOVA'} can then "
-                  "mistake a difference in spread for a difference in make-up. Look at a picture (table.add_nmds()) "
+                  "mistake a difference in spread for a difference in make-up. Look at a picture (table.add_nmds(columns=[...])) "
                   "before reading the result.")
         _depth_note(measure, x)
         if test_method == "anosim":
@@ -1113,17 +1148,20 @@ class PatternWords:
             row[f"distance to centre in {g}"] = s
         return self._result_table(row)
 
-    def _simper(self, x, columns, labels, group_names, group_column):
-        """SIMPER (R vegan::simper, permutations = 0): one row per pair of groups and column, largest first."""
+    def _simper(self, x, columns, labels, group_names, group_column, permutations, with_seed):
+        """SIMPER (R vegan::simper(permutations = permutations), as vegan's default 999 gives a p-value for each
+        column; fix batch "silent wrong answers 2": permutations= was dropped before): one row per pair of groups
+        and column, largest first."""
         from .community_r import simper
 
-        found = simper(x, labels, columns)
+        found = simper(x, labels, columns, permutations, with_seed)
         data = {"first group": [], "second group": [], "column": [], "average contribution": [],
                 "standard deviation": [], "ratio": [], "average in first group": [], "average in second group": [],
-                "cumulative share": []}
+                "cumulative share": [], "p-value": []}
         print(f'SIMPER: how much each column adds to the average Bray-Curtis difference between each pair of '
-              f'groups of "{group_column}" (R vegan::simper(x, {group_column}, permutations = 0)); the columns that '
-              "add most, with what each adds to the average difference (out of 1):")
+              f'groups of "{group_column}" (R set.seed({with_seed}); vegan::simper(x, {group_column}, permutations = '
+              f"{permutations})); the columns that add most, with what each adds to the average difference (out of "
+              "1) and its permutation p-value:")
         for pair, t in found.items():
             # vegan names each pair "first_second"; group names may hold "_" themselves
             first, _, second = pair.partition("_")
@@ -1131,7 +1169,8 @@ class PatternWords:
                 if pair.startswith(f"{g}_") and pair[len(g) + 1:] in group_names:
                     first, second = g, pair[len(g) + 1:]
                     break
-            top = ", ".join(f'"{c}" ({a:.3f})' for c, a in zip(t["column"][:3], t["average"][:3]))
+            top = ", ".join(f'"{c}" ({a:.3f}, {_p_shown(p)})'
+                            for c, a, p in zip(t["column"][:3], t["average"][:3], t["p"][:3]))
             print(f"  {first} and {second}: {top}")
             for i, c in enumerate(t["column"]):
                 data["first group"].append(first)
@@ -1143,9 +1182,13 @@ class PatternWords:
                 data["average in first group"].append(float(t["ava"][i]))
                 data["average in second group"].append(float(t["avb"][i]))
                 data["cumulative share"].append(float(t["cumsum"][i]))
+                data["p-value"].append(float(t["p"][i]))
+        print(f"The p-value of a column is the share of {permutations} shuffles of the groups in which its average "
+              "contribution was as big or bigger (vegan::simper's p).")
         print("Note: SIMPER mixes a difference between groups with how variable a column is: columns with large and "
-              "variable counts rise to the top even when they do not differ (Warton, Wright & Wang 2012). Check them "
-              "one by one (compare_averages_of), and use compare_profiles_of without show= for the test.")
+              "variable counts rise to the top even when they do not differ, and its p-values can mislead for the "
+              "same reason (Warton, Wright & Wang 2012). Check them one by one (compare_averages_of), and use "
+              "compare_profiles_of without show= for the test.")
         print("The ratio is the average contribution over its standard deviation; a column that adds steadily has a "
               "ratio above 1.")
         return self._new_table(nw.from_dict(data, backend=self._frame.implementation))

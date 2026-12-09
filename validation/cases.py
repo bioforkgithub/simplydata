@@ -287,9 +287,10 @@ CASES = [
     # ---- fit_line: NIST Norris (certified to 15 digits) and Anscombe (1973)
     Case("table.fit_line", "straight line through 36 ozone calibration points", "NIST Norris", "published",
          ours="""
-             r = sdata.table(data).fit_line(x="x", y="y").as_pandas().iloc[0]
-             {"slope": r["slope"], "intercept": r["intercept"], "slope standard error": r["slope standard error"],
-              "intercept standard error": r["intercept standard error"], "R squared": r["R squared"]}
+             r = sdata.table(data).fit_line(x="x", y="y").as_pandas().set_index("term")
+             {"slope": r.loc["x", "estimate"], "intercept": r.loc["(intercept)", "estimate"],
+              "slope standard error": r.loc["x", "standard error"],
+              "intercept standard error": r.loc["(intercept)", "standard error"], "R squared": r.loc["x", "R squared"]}
          """,
          published={n: _cert("NIST Norris", n, "lre") for n in
                     ("slope", "intercept", "slope standard error", "intercept standard error", "R squared")},
@@ -307,9 +308,9 @@ CASES = [
     *[Case("table.fit_line", f"Anscombe's set {i}: the same line through four different patterns",
            "Anscombe's quartet", "published",
            ours=f"""
-               r = sdata.table(data).fit_line(x="x{i}", y="y{i}").as_pandas().iloc[0]
-               {{"slope": r["slope"], "intercept": r["intercept"], "slope standard error": r["slope standard error"],
-                "R squared": r["R squared"]}}
+               r = sdata.table(data).fit_line(x="x{i}", y="y{i}").as_pandas().set_index("term")
+               {{"slope": r.loc["x{i}", "estimate"], "intercept": r.loc["(intercept)", "estimate"],
+                "slope standard error": r.loc["x{i}", "standard error"], "R squared": r.loc["x{i}", "R squared"]}}
            """,
            # Anscombe (1973) prints: y = 3 + 0.5 x, standard error of the slope 0.118, multiple R squared 0.667
            published={"slope": (0.5, 0.001, "Anscombe (1973)"),
@@ -523,8 +524,9 @@ CASES = [
     Case("table.fit_line", "points exactly on y = 2 x + 1", "made-up", "made-up",
          ours="""
              data = pd.DataFrame({"x": [1.0, 2, 3, 4], "y": [3.0, 5, 7, 9]})
-             r = sdata.table(data).fit_line(x="x", y="y").as_pandas().iloc[0]
-             {"slope": r["slope"], "intercept": r["intercept"], "R squared": r["R squared"]}
+             r = sdata.table(data).fit_line(x="x", y="y").as_pandas().set_index("term")
+             {"slope": r.loc["x", "estimate"], "intercept": r.loc["(intercept)", "estimate"],
+              "R squared": r.loc["x", "R squared"]}
          """,
          published={"slope": (2.0, 1e-12, "exact"), "intercept": (1.0, 1e-12, "exact"),
                     "R squared": (1.0, 1e-12, "exact")}),
@@ -549,7 +551,7 @@ CASES = [
 
 # ---------------------------------------------------------------- S3a-1: explain() grows (one case per option)
 def _rows(result, part=None):
-    """The rows of explain()'s result table by their term (and part, for the two-part models): r["hours"]["effect"].
+    """The rows of explain()'s result table by their term (and part, for the two-part models): r["hours"]["estimate"].
     The cases run with it as _rows."""
     frame = result.as_pandas()
     if part is not None:
@@ -563,8 +565,8 @@ CASES += [
          ours="""
              r = _rows(sdata.table(data.assign(w=1 / data["sd"] ** 2)).explain("progeny", using=["parent"],
                                                                                          weights="w"))
-             {"slope": r["parent"]["effect"], "slope standard error": r["parent"]["standard error"],
-              "intercept": r["(intercept)"]["effect"]}
+             {"slope": r["parent"]["estimate"], "slope standard error": r["parent"]["standard error"],
+              "intercept": r["(intercept)"]["estimate"]}
          """,
          parent="""
              import statsmodels.api as sm
@@ -667,8 +669,8 @@ CASES += [
          ours="""
              r = _rows(sdata.table(data).explain("stack_loss", using=["air_flow", "water_temp", "acid_conc"],
                                                          giving_outliers_less_weight=True))
-             {"air flow": r["air_flow"]["effect"], "water temperature": r["water_temp"]["effect"],
-              "acid concentration": r["acid_conc"]["effect"], "intercept": r["(intercept)"]["effect"],
+             {"air flow": r["air_flow"]["estimate"], "water temperature": r["water_temp"]["estimate"],
+              "acid concentration": r["acid_conc"]["estimate"], "intercept": r["(intercept)"]["estimate"],
               "air flow standard error": r["air_flow"]["standard error"]}
          """,
          parent="""
@@ -691,7 +693,7 @@ CASES += [
          "real data", option="with_knots=",
          ours="""
              r = _rows(sdata.table(data).explain("y", using=["x"], curve_for="x", with_knots=3))
-             {"F of the whole curve": r["x (whole curve)"]["statistic"], "intercept": r["(intercept)"]["effect"]}
+             {"F of the whole curve": r["x (whole curve)"]["statistic"], "intercept": r["(intercept)"]["estimate"]}
          """,
          parent="""
              import statsmodels.api as sm
@@ -711,7 +713,7 @@ CASES += [
          option='show="standardised effects"',
          ours="""
              r = _rows(sdata.table(data).explain("mpg", using=["wt", "hp", "am"], show="standardised effects"))
-             {"weight": r["wt"]["effect"], "horsepower": r["hp"]["effect"], "gearbox": r["am"]["effect"],
+             {"weight": r["wt"]["estimate"], "horsepower": r["hp"]["estimate"], "gearbox": r["am"]["estimate"],
               "weight 95 % CI low": r["wt"]["95 % CI low"]}
          """,
          parent="""
@@ -726,6 +728,33 @@ CASES += [
              list(weight = e$Std_Coefficient[2], horsepower = e$Std_Coefficient[3], gearbox = e$Std_Coefficient[4],
                   `weight 95 % CI low` = e$CI_low[2])
          """, r_packages=("effectsize",), r_tolerance=1e-8),
+    Case("table.explain", "how well a line of fuel use from weight and horsepower fits: R squared, F, AIC and BIC",
+         "mtcars", "real data", option='show="how well it fits"',
+         ours="""
+             fit = sdata.table(data).explain("mpg", using=["wt", "hp"], show="how well it fits")
+             {"R squared": fit.get_cell_at("R squared", "value"),
+              "adjusted R squared": fit.get_cell_at("adjusted R squared", "value"),
+              "F": fit.get_cell_at("model as a whole", "statistic"),
+              "p-value of F": fit.get_cell_at("model as a whole", "p-value"),
+              "AIC": fit.get_cell_at("AIC", "value"), "BIC": fit.get_cell_at("BIC", "value"),
+              "rows": fit.get_cell_at("rows", "value")}
+         """,
+         parent="""
+             import statsmodels.api as sm
+             from statsmodels.tools import eval_measures
+             f = sm.OLS(data["mpg"], sm.add_constant(data[["wt", "hp"]])).fit()
+             k = f.df_model + 2  # R's AIC() counts the intercept, the slopes and the standard deviation
+             {"R squared": f.rsquared, "adjusted R squared": f.rsquared_adj, "F": f.fvalue, "p-value of F": f.f_pvalue,
+              "AIC": eval_measures.aic(f.llf, f.nobs, k), "BIC": eval_measures.bic(f.llf, f.nobs, k), "rows": f.nobs}
+         """, parent_label="statsmodels OLS",
+         r="""
+             m <- lm(mpg ~ wt + hp)
+             s <- summary(m)
+             list(`R squared` = s$r.squared, `adjusted R squared` = s$adj.r.squared, F = unname(s$fstatistic[1]),
+                  `p-value of F` = unname(pf(s$fstatistic[1], s$fstatistic[2], s$fstatistic[3], lower.tail = FALSE)),
+                  AIC = AIC(m), BIC = BIC(m), rows = nobs(m))
+         """, r_tolerance=1e-8,
+         note='The table of show="how well it fits" is R broom::glance(m): the same numbers, one row each.'),
     Case("table.explain", "bootstrap intervals of the air-flow effect on stack loss", "stackloss", "real data",
          option='interval_by="bootstrap"',
          ours="""
@@ -1110,6 +1139,97 @@ def _add_signals():
 _add_underneath()
 _add_more_words()
 _add_signals()
+
+
+# ---------------------------------------------------------------- 2026-12-03: statsmodels batch 1 (validation/cases_statsmodels_1.py)
+def _add_statsmodels_batch_1():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("simplydata_validation_statsmodels_1", HERE / "cases_statsmodels_1.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.add_to(globals())
+
+
+_add_statsmodels_batch_1()
+
+
+# ---------------------------------------------------------------- 2026-12-03: statsmodels batch 2 (validation/cases_statsmodels_2.py)
+def _add_statsmodels_batch_2():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("simplydata_validation_statsmodels_2", HERE / "cases_statsmodels_2.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.add_to(globals())
+
+
+_add_statsmodels_batch_2()
+
+
+# ---------------------------------------------------------------- 2026-12-03: statsmodels batch 3 (validation/cases_statsmodels_3.py)
+def _add_statsmodels_batch_3():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("simplydata_validation_statsmodels_3", HERE / "cases_statsmodels_3.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.add_to(globals())
+
+
+_add_statsmodels_batch_3()
+
+
+# ---------------------------------------------------------------- 2026-12-03: statsmodels batch 4 (validation/cases_statsmodels_4.py)
+def _add_statsmodels_batch_4():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("simplydata_validation_statsmodels_4", HERE / "cases_statsmodels_4.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.add_to(globals())
+
+
+_add_statsmodels_batch_4()
+
+
+# ---------------------------------------------------------------- 2026-12-03: statsmodels batch 5 (validation/cases_statsmodels_5.py)
+def _add_statsmodels_batch_5():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("simplydata_validation_statsmodels_5", HERE / "cases_statsmodels_5.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.add_to(globals())
+
+
+_add_statsmodels_batch_5()
+
+
+# ---------------------------------------------------------------- 2026-12-03: statsmodels batch 6 (validation/cases_statsmodels_6.py)
+def _add_statsmodels_batch_6():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("simplydata_validation_statsmodels_6", HERE / "cases_statsmodels_6.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.add_to(globals())
+
+
+_add_statsmodels_batch_6()
+
+
+# ---------------------------------------------------------------- 2026-12-03: statsmodels batch 7 (validation/cases_statsmodels_7.py)
+def _add_statsmodels_batch_7():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("simplydata_validation_statsmodels_7", HERE / "cases_statsmodels_7.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.add_to(globals())
+
+
+_add_statsmodels_batch_7()
 
 
 # ---------------------------------------------------------------- tables read from R packages (DATA_LICENSES.md)

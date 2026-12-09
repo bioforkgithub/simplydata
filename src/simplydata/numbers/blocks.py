@@ -9,7 +9,7 @@ find_shape, get_number_at, get_all_numbers, find_average(over=, in_each=) ... an
 (change_shape_to, add_direction, keep_by_position_in, stretch_to, repeat_each_number, split_into_pieces ...).
 
 Every calculation is one NumPy call (named in the sentence each word prints); xarray lines up named directions when
-the extra simplydata[xarray] is installed. Positions count from 1, both ends included.
+the extra simplydata[xarray] is installed. Positions count from 0, as in Python; a run with to= includes both ends.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ import numpy as np
 from .._errors import SimplydataError, choice_error, friendly, suggest
 from .._positions import read_positions
 from ._base import (HISTORY_LIMIT, BaseNumbers, amount, calculate, check_whole, is_number, note_empty, plain, say,
-                    to_array)
+                    Shape, to_array)
 from ._directions import (SETTINGS, check_names, default_names, line_up, numpy_shape, plural, say_shape, say_size,
                           xarray_or_none)
 from .maths import MathsWords
@@ -63,7 +63,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
     _OTHER_KIND = "block"
     _OLD_WORDS: dict = {}  # blocks were never released, so they have no old names
     _HINTS = {"reshape": "change_shape_to", "flatten": "get_all_numbers", "ravel": "get_all_numbers",
-              "shape": "find_shape", "ndim": "count_directions", "transpose": "swap_directions",
+              "ndim": "count_directions", "transpose": "swap_directions",
               "T": "swap_directions", "squeeze": "remove_directions_of_size_one", "expand_dims": "add_direction",
               "flip": "reverse", "roll": "move_round_by", "rot90": "rotate", "insert": "insert_numbers",
               "repeat": "repeat_each_number", "tile": "repeat_whole_block", "concatenate": "add_numbers_from",
@@ -105,7 +105,28 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     @friendly
     def undo(self: _Same) -> _Same:
-        """Take the last step back; the directions come back with the numbers. block.undo()"""
+        """Take the last step back; redo() puts it back again. block.undo()
+
+        Undo takes back what the last line of code changed (see show_steps()); redo() is its opposite, as in
+        every editor: block.redo(). A new step after undo() starts afresh, so then there is nothing to redo.
+        """
+        from .._redo import undo_with_redo
+
+        return undo_with_redo(self, ('_values', '_names', '_named', '_labels', '_lazy', '_loaded'), lambda: NumberBlock._undo_now(self))
+
+    @friendly
+    def redo(self: _Same) -> _Same:
+        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). block.redo()
+
+        As in every editor: block.undo() then block.redo() gives the state before undo() again. After
+        undo() a new step starts afresh: then redo() says there is nothing to redo.
+        """
+        from .._redo import redo
+
+        return redo(self, ('_values', '_names', '_named', '_labels', '_lazy', '_loaded'), "block")
+
+    def _undo_now(self):  # the undo itself; undo() above remembers what redo() needs
+        """Take the last step back; the directions come back with the numbers."""
         if not self._history:
             print("Nothing to undo: this block has no steps yet.")
             return self
@@ -141,7 +162,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         return say_shape(self._values.shape if shape is None else shape, self._names if names is None else names)
 
     def _axis(self, step: str, direction, option: str = "over") -> int:
-        """The NumPy axis of a direction given by name (or by its position, counting from 1)."""
+        """The NumPy axis of a direction given by name (or by its position, counting from 0 as NumPy axes do)."""
         names = self._names
         if isinstance(direction, str):
             if direction in names:
@@ -151,13 +172,13 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
             raise SimplydataError(
                 f'This block has no direction called "{direction}".{hint} Its directions are: '
                 + ", ".join(f'"{n}"' for n in names) + f".\nFor example:  {self._name}.{step}({option}=\"{names[0]}\")")
-        if isinstance(direction, _nb.Integral) and not isinstance(direction, bool) and 1 <= direction <= len(names):
-            axis = int(direction) - 1
+        if isinstance(direction, _nb.Integral) and not isinstance(direction, bool) and -len(names) <= direction < len(names):
+            axis = int(direction) % len(names)
             print(f"Note: direction {direction} is {names[axis]} (NumPy axis {axis}).")
             return axis
         raise SimplydataError(
             f"{option}= needs the name of a direction in quotes: " + ", ".join(f'"{n}"' for n in names)
-            + f" (or its position, from 1 to {len(names)}).\nFor example:  {self._name}.{step}({option}=\"{names[0]}\")")
+            + f" (or its position, from 0 to {len(names) - 1}, as NumPy axis=).\nFor example:  {self._name}.{step}({option}=\"{names[0]}\")")
 
     def _axes(self, step: str, directions, option: str = "over") -> list[int]:
         if isinstance(directions, (list, tuple)):
@@ -203,7 +224,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
             if limit is not None and count >= limit:
                 out.append(f"... and {total - limit} more (block.show() shows every one)")
                 break
-            where = ", ".join(f"{name} {i + 1} of {size}" for name, i, size in zip(names, index, lead_shape))
+            where = ", ".join(f"{name} {i} of {size}" for name, i, size in zip(names, index, lead_shape))
             out.append(f"{where} ({say_shape(values.shape[-2:], names[-2:])})")
             out.append(np.array2string(values[index], separator=", ", threshold=sys.maxsize))
         return out
@@ -222,13 +243,13 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         return None
 
     def _picking_help(self) -> str:
-        args = ", ".join(f"{n}=1" for n in self._names if n.isidentifier())
+        args = ", ".join(f"{n}=0" for n in self._names if n.isidentifier())
         return (
-            "Numbers in a block are picked with words, and positions count from 1:\n"
+            "Numbers in a block are picked with words, and positions count from 0, as in Python (0 is the first):\n"
             f"    block.get_number_at({args})   one number\n"
-            f'    block.keep_by_position_in("{self._names[0]}", 1, to=3)   keep part of one direction\n'
+            f'    block.keep_by_position_in("{self._names[0]}", 0, to=2)   keep part of one direction\n'
             "    block.get_all_numbers()             every number in one list\n"
-            "Python's [ ] counts from 0, so simplydata does not use it. For a NumPy array, use block.as_numpy()."
+            "A block's directions have names, so it is picked with words. For a NumPy array, use block.as_numpy()."
         )
 
     @friendly
@@ -236,6 +257,12 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         """The size of each direction, in words and as NumPy's shape: (24, 8, 12). block.find_shape()"""
         print(f"{self._shape_words()} (NumPy shape {numpy_shape(self._values.shape)}).")
         return tuple(int(n) for n in self._values.shape)
+
+    @property
+    def shape(self):
+        """The size of each direction as NumPy gives it, such as (24, 8, 12): block.shape (Python merge,
+        2026-12-01); a block still in its file is not read for it. block.shape() works too."""
+        return Shape(int(n) for n in (self._shape() if hasattr(type(self), "_shape") else self._values.shape))
 
     @friendly
     def count_directions(self):
@@ -254,13 +281,13 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     @friendly
     def get_number_at(self, *positions, **by_name):
-        """The number at one position in every direction, counting from 1. block.get_number_at(hour=1, row=2, column=3)
+        """The number at one position in every direction, counting from 0. block.get_number_at(hour=0, row=1, column=2)
 
-        Give a position for each direction, by name (hour=1) or in order (block.get_number_at(1, 2, 3)); "last" is
-        the last one. As NumPy block[0, 1, 2].
+        Give a position for each direction, by name (hour=0) or in order (block.get_number_at(0, 1, 2)); -1 and "last"
+        are the last one. As NumPy block[0, 1, 2].
         """
         names, shape = self._names, self._values.shape
-        example = f"{self._name}.get_number_at(" + ", ".join(f"{n}=1" for n in names if n.isidentifier()) + ")"
+        example = f"{self._name}.get_number_at(" + ", ".join(f"{n}=0" for n in names if n.isidentifier()) + ")"
         if positions and by_name:
             raise SimplydataError(f"Give the positions by name or in order, not both.\nFor example:  {example}")
         if by_name:
@@ -281,11 +308,11 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
             if isinstance(value, str) and value.strip().lower() == "last":
                 index.append(size - 1)
                 continue
-            if not isinstance(value, _nb.Integral) or isinstance(value, bool) or not 1 <= value <= size:
+            if not isinstance(value, _nb.Integral) or isinstance(value, bool) or not -size <= value < size:
                 raise SimplydataError(
-                    f"{name} needs a whole number from 1 to {size}, or \"last\"; positions count from 1."
-                    f"\nFor example:  {example}")
-            index.append(int(value) - 1)
+                    f"{name} needs a whole number from 0 to {size - 1} (or from -{size} to -1), or \"last\"; positions count from 0, as in "
+                    f"Python (-1 is the last).\nFor example:  {example}")
+            index.append(int(value) % size)
         return plain(self._values[tuple(index)])
 
     @friendly
@@ -297,15 +324,15 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     @friendly
     def turn_into_table(self) -> Table:
-        """The block as a long table: one column per direction (positions from 1) and a column "value". block.turn_into_table()"""
+        """The block as a long table: one column per direction (positions from 0) and a column "value". block.turn_into_table()"""
         import pandas as pd
 
         from ..table import Table
 
-        index = pd.MultiIndex.from_product([range(1, n + 1) for n in self._values.shape], names=self._names)
+        index = pd.MultiIndex.from_product([range(n) for n in self._values.shape], names=self._names)
         frame = pd.DataFrame({"value": self._values.ravel()}, index=index).reset_index()
         for name, labels in self._labels.items():
-            frame[name] = np.asarray(labels)[frame[name].to_numpy() - 1]
+            frame[name] = np.asarray(labels)[frame[name].to_numpy()]  # the positions count from 0
         return Table(frame)
 
     @friendly
@@ -324,7 +351,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         if self._values.ndim == 3:  # three directions: cubes in a 3D grid (matplotlib gallery batches 5-6)
             import pandas as pd
 
-            index = pd.MultiIndex.from_product([range(1, n + 1) for n in self._values.shape], names=self._names)
+            index = pd.MultiIndex.from_product([range(n) for n in self._values.shape], names=self._names)
             frame = pd.DataFrame({"value": self._values.ravel()}, index=index).reset_index()
             made = chart(frame)
             made._settings["block_directions"] = tuple(self._names)
@@ -332,7 +359,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         raise SimplydataError(
             f"A chart is drawn from one, two or three directions, and this block has {self._values.ndim} "
             f"({self._shape_words()}). Keep one page first:  "
-            f'block.keep_by_position_in("{self._names[0]}", 1).remove_directions_of_size_one().start_chart()')
+            f'block.keep_by_position_in("{self._names[0]}", 0).remove_directions_of_size_one().start_chart()')
 
     # ------------------------------------------------------------------ lining up and sums
     def _other_parts(self, other, step: str):
@@ -416,6 +443,18 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
                     f"every pair, use {self._name}.make_pair_table_with(other, by_{_BY.get(op, 'multiplying')}=True).")
         return NumberBlock(result, lined.names, lined.named)
 
+    def _compare(self, op: str, other):
+        """block > 5, block == other: yes or no values, one for each number, lined up as the sums are."""
+        from ._base import COMPARISONS, _compare_values
+
+        if isinstance(other, (bool, np.bool_)) and self._values.dtype.kind == "b":
+            return self._like(_compare_values(op, self._values, np.asarray(other)))
+        if not (is_number(other) or isinstance(other, (BaseNumbers, list, tuple, np.ndarray, range))):
+            return NotImplemented
+        lined, _, _ = self._lined_up(other, f"{self._name} {COMPARISONS[op][0]} other")
+        result, _, _ = calculate(op, lined.a, lined.b)
+        return NumberBlock(result, lined.names, lined.named)
+
     # the maths words take over= on blocks: plate.subtract(blank, over="row")
     @friendly
     def add(self: _Same, number=None, over=None) -> _Same:
@@ -485,6 +524,86 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         return NumberBlock(result, lined.names, lined.named)
 
     # ------------------------------------------------------------------ stretching (P04, B2-B6)
+    @friendly
+    def find_summary(self, by_running=None, over=None, in_each=None, show=None):
+        """Your own summary along named directions: a function you wrote gives one number for each line.
+
+        def spread(x): return x.max() - x.min()
+        block.find_summary(by_running=spread, over="hour")
+        The numbers' word with the block's over= (the directions that go) or in_each= (the ones kept), as
+        block.find_average(over=) (NumPy gaps B5): the function gets each line as a NumPy array (empty numbers as
+        they are, NaN) and gives back one number (NumPy apply_along_axis; over several directions they are joined
+        first, as np.apply_over_axes is used). For the usual measures: block.get_all_numbers().find_summary().
+        """
+        from .summaries import own_summary
+
+        if by_running is None:
+            raise SimplydataError(f"block.find_summary() needs by_running=, a function you wrote. For the usual "
+                                  f"measures of every number:  {self._name}.get_all_numbers().find_summary()")
+        return own_summary(self, by_running, over, in_each, show)
+
+    @friendly
+    def find_dot_product_with(self, other=None, over=None):
+        """Multiply two blocks where their directions match by name, and total over the directions named in over=.
+
+        block.find_dot_product_with(weights, over=["row", "column"])
+        The numbers' word with the blocks' over= (NumPy gaps B4, 2026-12-06): a direction both blocks have and over=
+        names is multiplied and totalled (it goes); a direction both have that over= leaves out is multiplied place by
+        place (it stays); a direction only one has stays. Without over=, every direction both have is totalled (NumPy
+        tensordot over all of them). NumPy einsum, with one letter for each direction name (the sentence shows it), as
+        np.tensordot(a, b, axes=...) and np.einsum("tdc,dc->t", a, b). Gives a block, numbers when one direction is
+        left, or one number when none is. Empty values stop it. Nothing changes. Whole numbers follow NumPy: their
+        answer stays whole numbers (int64) and can wrap round past 64 bits, as NumPy's does; turn_into_decimal_numbers()
+        first to avoid that.
+        """
+        example = f'{self._name}.find_dot_product_with(other_block, over="{self._names[-1]}")'
+        if other is None:
+            raise SimplydataError(f"find_dot_product_with() needs the other block.\nFor example:  {example}")
+        b, b_names, _ = self._other_parts(other, "find_dot_product_with")
+        a, names = self._values, list(self._names)
+        b = np.asarray(b)
+        b_names = list(b_names)
+        shared = [n for n in names if n in b_names]
+        if not shared:
+            raise SimplydataError(f"The blocks share no direction by name (this one: {', '.join(names)}; the other: "
+                                  f"{', '.join(b_names)}), so nothing is multiplied together. Name the directions to "
+                                  f"match:  other = sdata.number_block(numbers, directions_named=[...])")
+        totalled = shared if over is None else [names[i] for i in self._axes("find_dot_product_with", over)]
+        for name in totalled:
+            if name not in b_names:
+                raise SimplydataError(f'The other block has no direction "{name}", so it cannot be totalled over. '
+                                      f"The directions both have: {', '.join(shared)}.\nFor example:  {example}")
+        sizes_b = dict(zip(b_names, b.shape))
+        for name in shared:
+            if a.shape[names.index(name)] != sizes_b[name]:
+                raise SimplydataError(f'"{name}" has {a.shape[names.index(name)]} in this block and {sizes_b[name]} in '
+                                      "the other, so they do not line up. See how they line up:  "
+                                      f"{self._name}.show_how_it_lines_up_with(other)")
+        if np.isnan(np.asarray(a, dtype=float)).any() or np.isnan(np.asarray(b, dtype=float)).any():
+            raise SimplydataError("find_dot_product_with() needs no empty values; fill or remove them first "
+                                  f"({self._name}.fill_empty_numbers(with_value=0)).")
+        letters = {}
+        for name in names + [n for n in b_names if n not in names]:
+            letters[name] = "abcdefghijklmnopqrstuvwxyz"[len(letters)]
+        kept = [n for n in names if n not in totalled] + [n for n in b_names if n not in names]
+        plan = (f"{''.join(letters[n] for n in names)},{''.join(letters[n] for n in b_names)}->"
+                f"{''.join(letters[n] for n in kept)}")
+        found = np.einsum(plan, a, b)
+        print(f"Multiplied where the directions match and totalled over {', '.join(totalled)}"
+              + (f"; {', '.join(kept)} remain" if kept else "") + f'. NumPy einsum("{plan}", block, other)')
+        if not kept:
+            return plain(found)
+        if len(kept) == 1:
+            from .numbers import Numbers
+
+            return Numbers(np.asarray(found))
+        labels = {n: v for n, v in self._labels.items() if n in kept}
+        if hasattr(other, "_labels"):
+            labels.update({n: v for n, v in other._labels.items() if n in kept and n not in labels})
+        named_by = dict(zip(names, self._named))
+        named_by.update({n: True for n in b_names if n not in named_by})
+        return NumberBlock(np.asarray(found), kept, [named_by.get(n, True) for n in kept], labels)
+
     @friendly
     def show_how_it_lines_up_with(self, other=None):
         """Show how this block and another line up before combining them; nothing changes. block.show_how_it_lines_up_with(other)
@@ -641,7 +760,9 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
         block.change_shape_to(8, "rest") makes 8 rows and as many columns as the numbers fill. one_row_per="image"
         keeps one row for each hour (the first direction) and puts the rest of its numbers in that row, as
-        scikit-learn needs. fill="repeat" fills a new shape of any size by repeating the numbers (NumPy resize).
+        scikit-learn needs. fill="repeat" fills a new shape of any size by repeating the numbers (NumPy resize);
+        a number for fill= fills it with that number after the numbers run out, and cuts the numbers when the shape is
+        smaller (fill=0 is NumPy ndarray.resize: the numbers row by row, then zeros).
         only_show_new_shape=True only says what the shape would be.
         """
         example = f'{self._name}.change_shape_to(8, "rest")'
@@ -653,7 +774,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
             if axis != 0:
                 raise SimplydataError(
                     f'{one_row_per} is not the first direction, so a new shape would mix it up with the others. Move it '
-                    f'first:  {self._name}.move_direction("{one_row_per}", to_position=1)')
+                    f'first:  {self._name}.move_direction("{one_row_per}", to_position=0)')
             target = (a.shape[0], -1)
             call = f"block.reshape({a.shape[0]}, -1)"
         else:
@@ -673,16 +794,28 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
             target = tuple(target)
             call = f"block.reshape{target}" if len(target) > 1 else f"block.reshape({target[0]})"
         if fill is not None:
-            if fill != "repeat":
-                raise choice_error("change_shape_to", "fill", fill, ["repeat"])
+            with_number = is_number(fill)
+            if not with_number and fill != "repeat":
+                raise SimplydataError(f'fill= takes "repeat" (repeat the numbers) or a number to fill with, such as '
+                                      f"fill=0 (you gave {fill!r}).\nFor example:  {self._name}.change_shape_to(4, 2, "
+                                      f"fill=0)")
             if -1 in target:
-                raise SimplydataError('fill="repeat" needs every size; "rest" cannot be worked out.')
-            new_shape = np.resize(self._stand_in(), target).shape
-            call = f"np.resize(block, {numpy_shape(target)})"
+                raise SimplydataError(f'fill={fill!r} needs every size; "rest" cannot be worked out.')
+            new_shape = tuple(int(n) for n in target)
+            call = (f"np.pad(block.ravel(), (0, more), constant_values={say(fill)}).reshape({numpy_shape(target)}) (as "
+                    f"block.resize({numpy_shape(target)}) for fill=0)" if with_number
+                    else f"np.resize(block, {numpy_shape(target)})")
             if only_show_new_shape:
                 self._preview(new_shape, default_names(len(new_shape)), call)
                 return self
-            new = np.resize(a, target)
+            if with_number:  # NumPy gaps B2 (2026-12-06): ndarray.resize pads with zeros
+                flat, wanted = a.ravel(), int(np.prod(target))
+                kind = np.result_type(a, np.asarray(fill))
+                flat = flat[:wanted] if wanted <= flat.size else np.pad(
+                    flat.astype(kind), (0, wanted - flat.size), constant_values=fill)
+                new = flat.astype(kind).reshape(target)
+            else:
+                new = np.resize(a, target)
         else:
             try:
                 new_shape = np.reshape(self._stand_in(), target).shape
@@ -701,20 +834,21 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         return self._change(f"change shape to {say_shape(new.shape, names)}", new, names, [False] * new.ndim, {})
 
     @friendly
-    def add_direction(self: _Same, name=None, at_position=1, only_show_new_shape=False) -> _Same:
-        """Add a direction of size 1, with a name (NumPy expand_dims). block.add_direction("plate", at_position=1)
+    def add_direction(self: _Same, name=None, at_position=0, only_show_new_shape=False) -> _Same:
+        """Add a direction of size 1, with a name (NumPy expand_dims). block.add_direction("plate", at_position=0)
 
-        at_position=1 puts it first (the default); a direction of size 1 is used again along it when combining.
+        at_position=0 puts it first (the default; positions count from 0, as NumPy axis=); a direction of size 1 is used again along it when combining.
         """
-        example = f'{self._name}.add_direction("image", at_position=1)'
+        example = f'{self._name}.add_direction("image", at_position=0)'
         if not isinstance(name, str) or not name.strip():
             raise SimplydataError(f"add_direction() needs a name for the new direction, in quotes.\nFor example:  {example}")
         if name in self._names:
             raise SimplydataError(f'The block already has a direction called "{name}".\nFor example:  {example}')
         n = self._values.ndim
-        if not isinstance(at_position, _nb.Integral) or isinstance(at_position, bool) or not 1 <= at_position <= n + 1:
-            raise SimplydataError(f"at_position= needs a whole number from 1 to {n + 1}.\nFor example:  {example}")
-        axis = int(at_position) - 1
+        if not isinstance(at_position, _nb.Integral) or isinstance(at_position, bool) or not 0 <= at_position <= n:
+            raise SimplydataError(f"at_position= needs a whole number from 0 to {n} (counting from 0).\nFor example:  "
+                                  f"{example}")
+        axis = int(at_position)
         names = self._names[:axis] + [name] + self._names[axis:]
         named = self._named[:axis] + [True] + self._named[axis:]
         call = f"np.expand_dims(block, axis={axis})"
@@ -763,13 +897,13 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     @friendly
     def move_direction(self: _Same, name=None, to_position=None, only_show_new_shape=False) -> _Same:
-        """Move one direction to another place (NumPy moveaxis). block.move_direction("column", to_position=1)"""
+        """Move one direction to another place (NumPy moveaxis). block.move_direction("column", to_position=0)"""
         i = self._axis("move_direction", name, "name")
         n = self._values.ndim
-        if not isinstance(to_position, _nb.Integral) or isinstance(to_position, bool) or not 1 <= to_position <= n:
-            raise SimplydataError(f"to_position= needs a whole number from 1 to {n}.\nFor example:  "
-                                  f'{self._name}.move_direction("{self._names[-1]}", to_position=1)')
-        j = int(to_position) - 1
+        if not isinstance(to_position, _nb.Integral) or isinstance(to_position, bool) or not -n <= to_position < n:
+            raise SimplydataError(f"to_position= needs a whole number from 0 to {n - 1} (counting from 0, -1 the last)."
+                                  f'\nFor example:  {self._name}.move_direction("{self._names[-1]}", to_position=0)')
+        j = int(to_position) % n
         order = [k for k in range(n) if k != i]
         order.insert(j, i)
         names = [self._names[k] for k in order]
@@ -917,7 +1051,8 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
     def insert_numbers(self: _Same, values=None, at_position=None, over=None) -> _Same:
         """Put new numbers in before a position along a direction (NumPy insert). block.insert_numbers(0, at_position=2, over="row")
 
-        at_position counts from 1; one more than the size adds them at the end. The numbers are one number, or one
+        at_position counts from 0, as in Python (NumPy insert); the size itself adds them at the end, and -1 puts them
+        before the last. The numbers are one number, or one
         for each position of the other directions.
         """
         example = f'{self._name}.insert_numbers(0, at_position=2, over="{self._names[0]}")'
@@ -925,19 +1060,20 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
             raise SimplydataError(f"insert_numbers() needs over=, the direction to insert along.\nFor example:  {example}")
         axis = 0 if over is None else self._axis("insert_numbers", over)
         size = self._values.shape[axis]
-        if not isinstance(at_position, _nb.Integral) or isinstance(at_position, bool) or not 1 <= at_position <= size + 1:
-            raise SimplydataError(f"at_position= needs a whole number from 1 to {size + 1}.\nFor example:  {example}")
+        if not isinstance(at_position, _nb.Integral) or isinstance(at_position, bool) or not -size <= at_position <= size:
+            raise SimplydataError(f"at_position= needs a whole number from 0 to {size} (counting from 0; {size} adds at "
+                                  f"the end; -1 puts them before the last, as NumPy insert).\nFor example:  {example}")
         if values is None:
             raise SimplydataError(f"insert_numbers() needs the numbers to put in.\nFor example:  {example}")
         new_values = np.asarray(values) if is_number(values) else to_array(values, ".insert_numbers()", example)
         try:
-            new = np.insert(self._values, int(at_position) - 1, new_values, axis=axis)
+            new = np.insert(self._values, int(at_position), new_values, axis=axis)
         except ValueError:
             raise SimplydataError(f"The numbers to insert do not fit: give one number, or one for each position of "
                                   f"the other directions.\nFor example:  {example}") from None
         labels = self._labels_after(axis, "drop")
         print(f"{self._shape_words()} -> {say_shape(new.shape, self._names)}. "
-              f"NumPy: np.insert(block, {int(at_position) - 1}, values, axis={axis})")
+              f"NumPy: np.insert(block, {int(at_position)}, values, axis={axis})")
         return self._change(f"insert numbers at position {at_position} over {self._names[axis]}", new, labels=labels)
 
     def _by_position(self, step, direction, positions, to, step_size, keep):
@@ -945,7 +1081,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         name = self._names[axis]
         total = self._values.shape[axis]
         picked = read_positions(step, positions, to, step_size, total, noun=name, count_noun=plural(name),
-                                owner="The block has", example=f'{self._name}.{step}("{name}", 1, to=2)',
+                                owner="The block has", example=f'{self._name}.{step}("{name}", 0, to=1)',
                                 last_hint=f'{self._name}.{step}("{name}", "last")', name=self._name)
         if keep:
             index = picked.array()
@@ -964,7 +1100,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     @friendly
     def keep_by_position_in(self: _Same, direction=None, positions=None, to=None, step=None) -> _Same:
-        """Keep some positions along one direction, counting from 1, both ends included. block.keep_by_position_in("hour", [1, 3])
+        """Keep some positions along one direction, counting from 0, both ends included. block.keep_by_position_in("hour", [0, 2])
 
         As keep_rows_by_position: a run (to=), every n-th (step=) or a list. NumPy np.take(block, ..., axis=).
         """
@@ -972,7 +1108,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
 
     @friendly
     def remove_by_position_in(self: _Same, direction=None, positions=None, to=None, step=None) -> _Same:
-        """Remove some positions along one direction, counting from 1. block.remove_by_position_in("hour", 24)"""
+        """Remove some positions along one direction, counting from 0. block.remove_by_position_in("hour", 23)"""
         return self._by_position("remove_by_position_in", direction, positions, to, step, keep=False)
 
     # ------------------------------------------------------------------ labels (P25)
@@ -982,7 +1118,7 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         if name not in self._labels:
             raise SimplydataError(
                 f'{name} has no labels (only positions), so {step}() has nothing to compare. By position:  '
-                f'{self._name}.keep_by_position_in("{name}", 1, to=3)')
+                f'{self._name}.keep_by_position_in("{name}", 0, to=2)')
         given = [x for x in (is_between, is_one_of) if x is not None]
         if len(given) != 1:
             raise SimplydataError(f'.{step}() needs is_between=[low, high] or is_one_of=[...].\nFor example:  '
@@ -1259,8 +1395,16 @@ class NumberBlock(BlockLabelWords, SmoothOverWords, ChanceWords, MoreNumberWords
         .csv, .xlsx, .parquet and the other table types write the block's long table (turn_into_table()).
         .mat writes a MATLAB file (compressed) with one variable, named as in the file the block came from (or
         "values"); SciPy io.savemat. MATLAB arrays have no direction names or labels, so those are not kept.
+        .npy writes NumPy's own file (np.save) and .npz a compressed one (np.savez_compressed), the numbers only.
         """
-        from .block_files import MAT_ENDINGS, NETCDF_ENDINGS, is_file_name, save_block, save_mat
+        from .block_files import MAT_ENDINGS, NETCDF_ENDINGS, NPY_ENDINGS, is_file_name, save_block, save_mat, save_npy
+
+        if is_file_name(file_name) and str(file_name).lower().endswith(NPY_ENDINGS):
+            if time_step is not None or bits != 32:
+                raise SimplydataError("time_step= and bits= go with a .wav file, not a .npy or .npz file.")
+            save_npy(self._values, file_name, f"{self._name}.save()",
+                     (getattr(self, "_about", None) or {}).get("name") or "values")
+            return self
 
         if is_file_name(file_name) and str(file_name).lower().endswith(NETCDF_ENDINGS + MAT_ENDINGS):
             if time_step is not None or bits != 32:
@@ -1364,15 +1508,57 @@ class FileBlock(NumberBlock):
 
     # the numbers: read from the file the first time a word needs them
     def _read(self, lazy):
-        print(f"Reading {say_shape(lazy.shape, self._names)} from {self._source.name} now (xarray load).")
-        found = lazy.load()
+        if self._source.suffix.lower() == ".npy":  # a .npy file kept on disk (NumPy gaps B3): a copy, so the
+            print(f"Reading {say_shape(lazy.shape, self._names)} from {self._source.name} now (NumPy memory map, "
+                  "copied).")  # file itself is never written
+            found = lazy.copy(data=np.array(lazy.values))
+        else:
+            print(f"Reading {say_shape(lazy.shape, self._names)} from {self._source.name} now (xarray load).")
+            found = lazy.load()
         markers = object.__getattribute__(self, "_markers")
-        if markers is not None:
+        if markers is not None and self._npy_with_markers(lazy):  # as the .npy file read at once: NumPy where, float64
+            values = np.asarray(found.values)
+            hits = np.isin(values, markers)
+            found = found.copy(data=np.where(hits, np.nan, values.astype(float)))
+            count = int(hits.sum())
+            print(f"{count} value{'' if count == 1 else 's'} equal to {', '.join(f'{m:g}' for m in markers)} "
+                  f"{'is' if count == 1 else 'are'} now empty (NumPy where).")
+        elif markers is not None:
             hits = int(found.isin(markers).sum())
             found = found.where(~found.isin(markers))
             print(f"{hits} value{'' if hits == 1 else 's'} equal to {', '.join(f'{m:g}' for m in markers)} "
                   f"{'is' if hits == 1 else 'are'} now empty (xarray where).")
         return np.asarray(found.values)
+
+    def _npy_with_markers(self, lazy):
+        """A .npy file kept on disk with empty_values=: read, its numbers become decimal numbers (float64)."""
+        source = object.__getattribute__(self, "_source")  # the file's own ending, not how xarray wraps the map
+        return (lazy is not None and object.__getattribute__(self, "_markers") is not None
+                and source is not None and source.suffix.lower() == ".npy")
+
+    def _lazy_dtype(self):
+        """find_kind_of_numbers on a block kept on disk: the kind from the file, without reading it (NumPy gaps B6);
+        float64 for a .npy file with empty_values=, the kind it has once read; for a netCDF file with empty_values=,
+        the kind xarray where gives (asked on an empty cut of the variable, so nothing is read)."""
+        lazy = object.__getattribute__(self, "_lazy")
+        if lazy is None:
+            return np.asarray(self._values).dtype
+        if self._npy_with_markers(lazy):
+            return np.dtype(np.float64)
+        markers = object.__getattribute__(self, "_markers")
+        if markers is not None:
+            empty = lazy.isel({d: slice(0, 0) for d in lazy.dims})
+            return np.dtype(empty.where(~empty.isin(markers)).dtype)
+        return np.dtype(lazy.dtype)
+
+    def _lazy_size(self):
+        """find_memory_used on a block kept on disk: (how many numbers, bytes each, still in the file) (NumPy gaps
+        B7)."""
+        lazy = object.__getattribute__(self, "_lazy")
+        if lazy is None:
+            values = np.asarray(self._values)
+            return values.size, values.itemsize, False
+        return int(np.prod(lazy.shape)), self._lazy_dtype().itemsize, True
 
     def _close_file(self):
         """Close the file once the numbers are read: the steps that cut it in the file can no longer be undone
@@ -1462,14 +1648,14 @@ class FileBlock(NumberBlock):
 
     @friendly
     def keep_by_position_in(self: _Same, direction=None, positions=None, to=None, step=None) -> _Same:
-        """Keep some positions along one direction, counting from 1, both ends included. block.keep_by_position_in("hour", [1, 3])"""
+        """Keep some positions along one direction, counting from 0, both ends included. block.keep_by_position_in("hour", [0, 2])"""
         if not self._on_disk():
             return NumberBlock.keep_by_position_in(self, direction, positions, to, step)
         axis = self._axis("keep_by_position_in", direction, "direction")
         name = self._names[axis]
         total = self._shape()[axis]
         picked = read_positions("keep_by_position_in", positions, to, step, total, noun=name, count_noun=plural(name),
-                                owner="The block has", example=f'{self._name}.keep_by_position_in("{name}", 1, to=2)',
+                                owner="The block has", example=f'{self._name}.keep_by_position_in("{name}", 0, to=1)',
                                 last_hint=f'{self._name}.keep_by_position_in("{name}", "last")', name=self._name)
         index = picked.array()
         self._cut(f"keep {picked.short_words()}", axis, index)
@@ -1519,7 +1705,28 @@ class FileBlock(NumberBlock):
 
     @friendly
     def undo(self: _Same) -> _Same:
-        """Take the last step back; the directions come back with the numbers. block.undo()"""
+        """Take the last step back; redo() puts it back again. block.undo()
+
+        Undo takes back what the last line of code changed (see show_steps()); redo() is its opposite, as in
+        every editor: block.redo(). A new step after undo() starts afresh, so then there is nothing to redo.
+        """
+        from .._redo import undo_with_redo
+
+        return undo_with_redo(self, ('_values', '_names', '_named', '_labels', '_lazy', '_loaded'), lambda: FileBlock._undo_now(self))
+
+    @friendly
+    def redo(self: _Same) -> _Same:
+        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). block.redo()
+
+        As in every editor: block.undo() then block.redo() gives the state before undo() again. After
+        undo() a new step starts afresh: then redo() says there is nothing to redo.
+        """
+        from .._redo import redo
+
+        return redo(self, ('_values', '_names', '_named', '_labels', '_lazy', '_loaded'), "block")
+
+    def _undo_now(self):  # the undo itself; undo() above remembers what redo() needs
+        """Take the last step back; the directions come back with the numbers."""
         if self._history and _is_xarray(self._history[-1][1]):
             what, before, _, (names, named, labels) = self._history.pop()
             object.__setattr__(self, "_lazy", before)
@@ -1529,7 +1736,7 @@ class FileBlock(NumberBlock):
             object.__setattr__(self, "_labels", dict(labels))
             print(f"Undone: {what}")
             return self
-        return NumberBlock.undo(self)
+        return NumberBlock._undo_now(self)
 
     @friendly
     def start_again(self: _Same) -> _Same:
@@ -1632,10 +1839,37 @@ number_block.__doc__ = """Make a block of numbers with any number of directions 
     sdata.number_block("experiment.mat", values="signals")    one variable of a MATLAB file (SciPy io.loadmat; the
         variables are listed when there are several and values= is left out; values=["a", "b"] stacks two of the
         same shape as a new direction "variable"). block.save("out.mat") writes one back (io.savemat).
+    sdata.number_block("plate.npy")                            a NumPy file (np.load, never Python objects); a .npz file:
+        sdata.number_block("plates.npz", values="a") (one array of it); keep_on_disk=True maps a .npy file and reads
+        it only when a word needs the numbers (np.load(mmap_mode="r")). block.save("plate.npz") writes one
+        (np.savez_compressed).
+    sdata.number_block(tensor)                                 a PyTorch, JAX or CuPy tensor in the computer's memory
+        (NumPy np.from_dlpack, then a copy: the tensor never changes)
     with_labels={"time": dates} gives directions labels (block.add_labels_to does it later).
     Without names the directions are called row and column (the last two), page, book, then direction a, b ...
     filled_with=None makes every number empty.
     """
+
+
+def _is_dlpack_tensor(source) -> bool:
+    """A tensor of PyTorch, JAX, CuPy ... that hands its numbers over by DLPack (NumPy gaps B3, 2026-12-06)."""
+    return hasattr(source, "__dlpack__") and not isinstance(source, (np.ndarray, BaseNumbers, list, tuple))
+
+
+def _from_dlpack(source):
+    """NumPy np.from_dlpack, then a copy, so the tensor itself never changes; a tensor on a graphics card stops with
+    the line that moves it to the computer's memory first."""
+    try:
+        found = np.from_dlpack(source)
+    except (RuntimeError, BufferError, TypeError, ValueError) as error:
+        raise SimplydataError("sdata.number_block() reads a tensor in the computer's memory (its CPU). This one is "
+                              f"elsewhere, such as on a graphics card ({str(error).splitlines()[0][:120]}). Move it to "
+                              "the computer's memory first:  sdata.number_block(tensor.cpu())") from None
+    if found.dtype.kind not in "biuf":
+        raise SimplydataError(f"The tensor holds {found.dtype} values; simplydata blocks hold real numbers.")
+    print(f"Read a tensor of shape {tuple(found.shape)} ({found.dtype}) by DLPack (NumPy np.from_dlpack), and copied "
+          "it: the tensor itself does not change.")
+    return np.array(found)
 
 
 def _number_block(source=None, of_shape=None, filled_with=0, like=None, directions_named=None,
@@ -1683,6 +1917,8 @@ def _number_block(source=None, of_shape=None, filled_with=0, like=None, directio
         elif _is_block(source):
             arr, names, named, labels = (source._values.copy(), list(source._names), list(source._named),
                                          dict(source._labels))
+        elif _is_dlpack_tensor(source):
+            arr = _from_dlpack(source)
         else:
             raw = np.asarray(source._values if isinstance(source, BaseNumbers) else source)                 if not isinstance(source, (list, tuple)) else None
             if raw is not None and raw.dtype.kind == "b":
@@ -1727,7 +1963,7 @@ def stack_up(blocks=None, as_new_direction=None, only_show_new_shape=False) -> N
                     f"{', '.join(block._names)}), so they cannot be stacked.")
             # the same names in another order: put the directions in the first block's order (lined up by name)
             arrays[index] = np.transpose(arr, [block._names.index(n) for n in names])
-            turned.append(index + 1)
+            turned.append(index)
     if turned:
         print(f"Block{'s' if len(turned) > 1 else ''} {', '.join(map(str, turned))} named the directions in another "
               f"order; lined up by name first ({', '.join(names)}; NumPy transpose).")

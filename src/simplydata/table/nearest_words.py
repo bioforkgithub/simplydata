@@ -68,9 +68,10 @@ class NearestWords:
 
     @friendly
     def find_nearest_rows_to(self: _Same, point=None, using=None, how_many=None, within=None) -> _Same:
-        """The rows nearest to a point, with their distance. table.find_nearest_rows_to({"east": 4000, "north": 1000}, how_many=3)
+        """The rows nearest to a point, with their distance.
 
-        (with sdata.get_example("stations"))
+        table = sdata.get_example("stations")
+        table.find_nearest_rows_to({"east": 4000, "north": 1000}, how_many=3)
 
         point= gives a value for each column, as {"east": 5.3, "north": 60.4} (using= is then those columns), or as
         a list with using= the columns in the same order. how_many= rows (1 unless within= is given); within=2.0
@@ -139,9 +140,11 @@ class NearestWords:
 
     @friendly(renamed={"method": "test_method", "measure": "test_method"})
     def find_distances_to_rows_of(self: _Same, other=None, using=None, test_method="euclidean", names=None) -> _Same:
-        """How far each row is from each row of another table: a table of distances. table.find_distances_to_rows_of(other, using=["east", "north"])
+        """How far each row is from each row of another table: a table of distances.
 
-        (with sdata.get_example("stations"))
+        table = sdata.get_example("stations")
+        other = sdata.get_example("stations")
+        table.find_distances_to_rows_of(other, using=["east", "north"])
 
         One row for each row of this table, one column for each row of the other. using= the columns both tables
         have; test_method="euclidean" (the default, straight-line), "manhattan", "chebyshev", "bray-curtis",
@@ -216,9 +219,10 @@ class NearestWords:
 
     @friendly
     def find_fence_around(self: _Same, x=None, y=None) -> _Same:
-        """The shortest fence around all the points (the convex hull): its corner rows, in order. table.find_fence_around(x="east", y="north")
+        """The shortest fence around all the points (the convex hull): its corner rows, in order.
 
-        (with sdata.get_example("stations"))
+        table = sdata.get_example("stations")
+        table.find_fence_around(x="east", y="north")
 
         Gives back the rows at the corners, in order going round anticlockwise, and prints how many corners,
         the area inside and the length of the fence, in the units of x and y. SciPy spatial.ConvexHull, as R
@@ -250,7 +254,7 @@ class NearestWords:
 
 def _labels(table, name, rows, step: str) -> list[str]:
     if name is None:
-        return [str(int(r) + 1) for r in rows]
+        return [str(int(r)) for r in rows]
     if not isinstance(name, str):
         raise SimplydataError(f"{step}() needs names= as a column name in quotes (or a list of two).")
     table._need_columns(name)

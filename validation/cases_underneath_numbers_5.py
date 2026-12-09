@@ -39,7 +39,7 @@ def cases(Case):
              ours="""
                  grid = sdata.number_grid([[1.0, x] for x in data["x"]])
                  x = grid.solve_for(data["y"].tolist())
-                 {"intercept": x.get_number_at(1), "slope": x.get_number_at(2)}
+                 {"intercept": x.get_number_at(0), "slope": x.get_number_at(1)}
              """,
              published={"intercept": (NORRIS_INTERCEPT, "lre", "NIST certified"),
                         "slope": (NORRIS_SLOPE, "lre", "NIST certified")},
@@ -58,8 +58,8 @@ def cases(Case):
              ours=f"""
                  c = data[{IRIS}].corr().to_numpy()
                  x = sdata.number_grid(c[:3, :3].tolist()).solve_for(c[:3, 3].tolist())
-                 {{"sepal length": x.get_number_at(1), "sepal width": x.get_number_at(2),
-                  "petal length": x.get_number_at(3)}}
+                 {{"sepal length": x.get_number_at(0), "sepal width": x.get_number_at(1),
+                  "petal length": x.get_number_at(2)}}
              """,
              parent=f"""
                  from scipy import linalg
@@ -78,7 +78,7 @@ def cases(Case):
                  m = data[{IRIS}].head(3).to_numpy()
                  grid = sdata.number_grid((m.T @ m).tolist())
                  x = grid.solve_for((m.T @ np.array([1.0, 2.0, 3.0])).tolist(), with_best_fit=True)
-                 {{"first": x.get_number_at(1), "last": x.get_number_at(4),
+                 {{"first": x.get_number_at(0), "last": x.get_number_at(3),
                   "length": float(np.linalg.norm(x.as_numpy()))}}
              """,
              parent=f"""
@@ -97,8 +97,8 @@ def cases(Case):
              ours=f"""
                  grid = sdata.number_grid(data[{STACK}].to_numpy(dtype=float).tolist())
                  x = grid.solve_for(data["stack_loss"].tolist(), between=[0, None])
-                 {{"air flow": x.get_number_at(1), "water temperature": x.get_number_at(2),
-                  "acid concentration": x.get_number_at(3)}}
+                 {{"air flow": x.get_number_at(0), "water temperature": x.get_number_at(1),
+                  "acid concentration": x.get_number_at(2)}}
              """,
              parent=f"""
                  from scipy import optimize
@@ -114,8 +114,8 @@ def cases(Case):
              ours=f"""
                  grid = sdata.number_grid(data[{STACK}].to_numpy(dtype=float).tolist())
                  x = grid.solve_for(data["stack_loss"].tolist(), between=[0, 1])
-                 {{"air flow": x.get_number_at(1), "water temperature": x.get_number_at(2),
-                  "acid concentration": x.get_number_at(3)}}
+                 {{"air flow": x.get_number_at(0), "water temperature": x.get_number_at(1),
+                  "acid concentration": x.get_number_at(2)}}
              """,
              parent=f"""
                  from scipy import optimize
@@ -250,14 +250,14 @@ def cases(Case):
                  grid = sdata.number_grid(data[{IRIS}].corr().to_numpy().tolist())
                  parts = grid.break_down(test_method="ldl")
                  low, d = parts["L"].as_numpy(), parts["D"].as_numpy()
-                 {{"D total": d.sum(), "first in row order": parts["row order"].get_number_at(1),
+                 {{"D total": d.sum(), "first in row order": parts["row order"].get_number_at(0),
                   "multiplied back": float(np.allclose(low @ d @ low.T, grid.as_numpy()))}}
              """,
              parent=f"""
                  from scipy import linalg
                  c = data[{IRIS}].corr().to_numpy()
                  low, d, order = linalg.ldl(c)
-                 {{"D total": d.sum(), "first in row order": order[0] + 1,
+                 {{"D total": d.sum(), "first in row order": order[0],
                   "multiplied back": float(np.allclose(low @ d @ low.T, c))}}
              """, parent_label="SciPy linalg.ldl", parent_tolerance=1e-12),
         Case("grid.break_down", 'test_method="hessenberg": AirPassengers as 12 x 12, Q times H times Q turned',

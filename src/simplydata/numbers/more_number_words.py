@@ -17,6 +17,7 @@ from .._typing import _Same
 import numpy as np
 
 from .._errors import SimplydataError, choice_error, friendly
+from .._errors import SimplydataValueError
 from ._base import NOT_GIVEN, BaseNumbers, amount, is_number, note_empty, plain, say, to_array
 
 _CONDITION_OPTIONS = ("is_above", "is_below", "is_at_least", "is_at_most", "is_equal_to", "is_not_equal_to",
@@ -55,6 +56,14 @@ def _bool_array(value):
     else:
         return None
     return arr if arr.dtype.kind == "b" else None
+
+
+def _say_bytes(total: int) -> str:
+    """1234567 -> "1.2 MB (1,234,567 bytes)": kB and MB of 1000 bytes, as the computer's own file sizes."""
+    for size, unit in ((1e9, "GB"), (1e6, "MB"), (1e3, "kB")):
+        if total >= size:
+            return f"{total / size:.1f} {unit} ({total:,} bytes)"
+    return f"{total:,} bytes"
 
 
 class MoreNumberWords:
@@ -125,7 +134,7 @@ class MoreNumberWords:
         try:
             return np.broadcast_to(mask, self._values.shape)
         except ValueError:
-            raise SimplydataError(
+            raise SimplydataValueError(
                 f"There are {amount(mask.size, 'yes or no value')} but {amount(self._values.size)}: they need to "
                 f"line up (the same shape).\nFor example:  {self._name}.{step}(yes_no)") from None
 
@@ -150,6 +159,144 @@ class MoreNumberWords:
                 f"{symbol} joins yes or no values. Make them first with a test, such as:\n"
                 f"warm = sst.turn_into_yes_or_no(is_above=20); salty = salt.turn_into_yes_or_no(is_above=35); "
                 f"both = warm {symbol} salty")
+
+    # ------------------------------------------------------------------ kinds of numbers (NumPy gaps B6, 2026-12-06)
+    def _kind_words(self, values=None):
+        kind = np.asarray(self._values if values is None else values).dtype.kind
+        return {"b": "yes or no", "i": "whole numbers", "u": "whole numbers", "f": "decimal numbers"}.get(
+            kind, "numbers")
+
+    @friendly
+    def find_kind_of_numbers(self, show=None):
+        """The kind of numbers these are: "whole numbers", "decimal numbers" or "yes or no" (NumPy dtype). numbers.find_kind_of_numbers()
+
+        It says NumPy's own name for the kind too (int64, float64, bool: ndarray.dtype). show="biggest and smallest"
+        gives a table (columns kind_of_numbers, smallest, biggest, step_at_one, digits_it_keeps) of the smallest and
+        biggest number that kind can hold: the limits of the kind, not of these numbers (NumPy np.iinfo for whole
+        numbers, np.finfo for decimal numbers). For decimal numbers step_at_one is the step from 1 to the next
+        decimal number (finfo eps) and digits_it_keeps about how many digits stay exact (finfo precision); whole
+        numbers leave both empty, as np.iinfo has neither (they go in steps of 1 and keep every digit). Nothing
+        changes.
+        """
+        dtype = self._dtype_without_reading()
+        words = {"b": "yes or no", "i": "whole numbers", "u": "whole numbers", "f": "decimal numbers"}.get(
+            dtype.kind, str(dtype))
+        if show is None:
+            print(f"These are {words} (NumPy dtype {dtype}).")
+            return words
+        if show != "biggest and smallest":
+            raise choice_error("find_kind_of_numbers", "show", show, ["biggest and smallest"])
+        import pandas as pd
+
+        from ..table import Table
+
+        if dtype.kind in "iu":
+            info, call = np.iinfo(dtype), f"np.iinfo(np.{dtype})"
+            smallest, biggest = int(info.min), int(info.max)
+            step, digits = float("nan"), float("nan")  # np.iinfo has no eps and no precision
+            print("Whole numbers go in steps of 1 and keep every digit, so step_at_one and digits_it_keeps are empty "
+                  "(NumPy np.iinfo has no eps or precision).")
+        elif dtype.kind == "f":
+            info, call = np.finfo(dtype), f"np.finfo(np.{dtype})"
+            smallest, biggest = float(info.min), float(info.max)
+            step, digits = float(info.eps), int(info.precision)
+            print(f"The step from 1 to the next decimal number is {info.eps:g} (step_at_one), and they keep about "
+                  f"{info.precision} digits exact (digits_it_keeps): NumPy finfo eps and precision.")
+        else:
+            raise SimplydataError(f"Yes or no values hold only yes and no, so they have no biggest and smallest "
+                                  f"number. {self._name}.turn_into_whole_numbers() makes them 1 and 0.")
+        print(f"{words[0].upper()}{words[1:]} ({dtype}) go from {smallest:,} to {biggest:,} (NumPy {call}).")
+        return Table(pd.DataFrame({"kind_of_numbers": [words], "smallest": [smallest], "biggest": [biggest],
+                                   "step_at_one": [step], "digits_it_keeps": [digits]}))
+
+    def _dtype_without_reading(self):
+        """The dtype, without reading a block kept on disk."""
+        lazy = getattr(type(self), "_lazy_dtype", None)
+        return lazy(self) if lazy is not None else np.asarray(self._values).dtype
+
+    @friendly
+    def turn_into_whole_numbers(self: _Same) -> _Same:
+        """Make the numbers whole numbers, as NumPy astype(np.int64). numbers.turn_into_whole_numbers()
+
+        Round first when they have a part after the point: numbers.round_to().turn_into_whole_numbers(). Decimal numbers with a part after the point stop: it is never guessed which way to round (round_to(),
+        round_down(), round_up() or take_whole_part() first). Empty numbers stop too (fill them first: a whole number
+        cannot be empty in NumPy); yes and no become 1 and 0. simplydata's whole numbers are 64-bit (NumPy int64);
+        numbers beyond them stop, never wrapped round.
+        Undo with numbers.undo().
+        """
+        values = np.asarray(self._values)
+        name = self._name
+        limit = np.iinfo(np.int64)
+        beyond = (f"Some numbers are beyond the 64-bit whole numbers (from {limit.min:,} to {limit.max:,}), so they "
+                  "stay as they are: NumPy astype(np.int64) would wrap them round to other numbers.")
+        if values.dtype.kind == "u" and values.size and values.max() > limit.max:
+            raise SimplydataError(beyond)
+        if values.dtype.kind in "iu":
+            print(f"The numbers are whole numbers already ({values.dtype}).")
+            return self._change("turn into whole numbers", values.astype(np.int64))
+        if values.dtype.kind == "b":
+            new = values.astype(np.int64)
+            print(f"Yes and no became 1 and 0 ({amount(values.size)}, whole numbers now). NumPy: "
+                  f"{name}.astype(np.int64)")
+            return self._change("turn into whole numbers", new)
+        floats = values.astype(float)
+        if np.isnan(floats).any():
+            raise SimplydataError(f"{int(np.isnan(floats).sum())} of the numbers are empty, and a NumPy whole number "
+                                  f"cannot be empty. Fill them first:  {name}.replace_each_number_that(is_empty=True, "
+                                  "with_value=0)")
+        if not np.isfinite(floats).all():
+            raise SimplydataError("Some numbers are infinite, which a whole number cannot be. Replace them first:  "
+                                  f'{name}.replace_numbers_where({name}.turn_into_yes_or_no(is_="infinite"), '
+                                  "with_value=0)")
+        if (floats >= 2.0 ** 63).any() or (floats < -(2.0 ** 63)).any():  # 2.0**63 itself is one past int64's max
+            raise SimplydataError(beyond)
+        parts = floats != np.trunc(floats)
+        if parts.any():
+            raise SimplydataError(f"{int(parts.sum())} of the numbers have a part after the point (such as "
+                                  f"{floats[parts][0]:g}), and which way to round is yours to say. Round first, then "
+                                  f"turn them into whole numbers:  {name}.round_to().turn_into_whole_numbers()  (or "
+                                  "round_down(), round_up(), take_whole_part())")
+        new = floats.astype(np.int64)
+        print(f"{amount(values.size)} are whole numbers now (int64). NumPy: {name}.astype(np.int64)")
+        return self._change("turn into whole numbers", new)
+
+    @friendly
+    def turn_into_decimal_numbers(self: _Same) -> _Same:
+        """Make the numbers decimal numbers, as NumPy astype(np.float64). numbers.turn_into_decimal_numbers()
+
+        Whole numbers and yes or no (1 and 0) become decimal numbers, which can also be empty. simplydata's decimal
+        numbers are 64-bit (NumPy float64). Undo with numbers.undo().
+        """
+        values = np.asarray(self._values)
+        name = self._name
+        if values.dtype.kind == "f":
+            print(f"The numbers are decimal numbers already ({values.dtype}).")
+            return self._change("turn into decimal numbers", values.astype(np.float64))
+        if values.dtype.kind not in "biu":
+            raise SimplydataError(f"These values are {values.dtype}, not numbers.")
+        new = values.astype(np.float64)
+        print(f"{amount(values.size)} are decimal numbers now (float64). NumPy: {name}.astype(np.float64)")
+        return self._change("turn into decimal numbers", new)
+
+    # ------------------------------------------------------------------ memory used (NumPy gaps B7, 2026-12-06)
+    @friendly
+    def find_memory_used(self):
+        """How much of the computer's memory the numbers take, in bytes (NumPy nbytes). numbers.find_memory_used()
+
+        The sentence says it in kB or MB too, with the bytes for each number (NumPy itemsize). A block kept on its
+        file (keep_on_disk=True) is not read: the answer is what it would take once read. Nothing changes.
+        """
+        lazy = getattr(type(self), "_lazy_size", None)
+        if lazy is not None:
+            count, each, on_disk = lazy(self)
+        else:
+            values = np.asarray(self._values)
+            count, each, on_disk = values.size, values.itemsize, False
+        total = int(count) * int(each)
+        print(f"{_say_bytes(total)} ({each} bytes per number, {count:,} numbers; NumPy nbytes)"
+              + (". The numbers are still in their file: this is what they will take once read" if on_disk else "")
+              + ".")
+        return total
 
     # ------------------------------------------------------------------ rounding (decision 4)
     def _whole(self, step, func, what):
@@ -181,34 +328,58 @@ class MoreNumberWords:
         return self._whole("take_whole_part", np.trunc, "take the whole part")
 
     # ------------------------------------------------------------------ angles (decision 5: radians, as NumPy)
-    def _trig(self, func, degrees):
-        if not isinstance(degrees, bool):
-            raise SimplydataError(f"degrees= needs True or False (no quotes).{self._example(f'take_{func.__name__}(degrees=True)')}")
+    def _trig(self, func, full_turn):
+        """full_turn= (reflex names #17, approved by Manish 2026-12-02): how big a full turn of the numbers is,
+        "radians" (2 x pi, NumPy's own, the default), "degrees" (360) or a number such as 24 for hours."""
+        from ..table.places import full_turn_of
+
+        word = f"take_{func.__name__}"
+        turn = full_turn_of(word, full_turn, f"numbers.{word}(full_turn=360)")
         values = self._values.astype(float)
+        radians = np.isclose(turn, 2 * np.pi)
         with np.errstate(all="ignore"):
-            new = func(np.deg2rad(values)) if degrees else func(values)
-        unit = "degrees" if degrees else "radians (degrees=True for degrees)"
-        call = f"np.{func.__name__}(np.deg2rad({self._name}))" if degrees else f"np.{func.__name__}({self._name})"
+            if radians:
+                new = func(values)
+            elif turn == 360:
+                new = func(np.deg2rad(values))
+            else:
+                new = func(values * (2 * np.pi / turn))
+        if radians:
+            unit, call = 'radians (full_turn="degrees" or 360 for degrees)', f"np.{func.__name__}({self._name})"
+        elif turn == 360:
+            unit, call = "degrees", f"np.{func.__name__}(np.deg2rad({self._name}))"
+        else:
+            unit, call = f"a full turn of {turn:g}", f"np.{func.__name__}({self._name} * 2 * np.pi / {turn:g})"
         print(f"The {func.__name__} of every number; angles in {unit}. NumPy: {call}")
-        return self._change(f"take {func.__name__}" + (" (degrees)" if degrees else ""), new)
+        return self._change(f"take {func.__name__}" + ("" if radians else f" (full turn {turn:g})"), new)
 
-    @friendly
-    def take_sin(self: _Same, degrees=False) -> _Same:
-        """The sine of every number; angles in radians, as NumPy, or degrees=True. numbers.take_sin(degrees=True)"""
-        return self._trig(np.sin, degrees)
+    @friendly(renamed={"degrees": ("full_turn", {True: "degrees", False: None})})
+    def take_sin(self: _Same, full_turn="radians") -> _Same:
+        """The sine of every number; angles in radians, as NumPy, or full_turn=360 (or "degrees") for degrees.
+        numbers.take_sin(full_turn=360)
 
-    @friendly
-    def take_cos(self: _Same, degrees=False) -> _Same:
-        """The cosine of every number; angles in radians, as NumPy, or degrees=True. numbers.take_cos(degrees=True)"""
-        return self._trig(np.cos, degrees)
+        full_turn= is how big a full turn of the numbers is, as on draw_polar: 24 for hours, 12 for months. Its old
+        spelling degrees=True still works for one release."""
+        return self._trig(np.sin, full_turn)
 
-    @friendly
-    def take_tan(self: _Same, degrees=False) -> _Same:
-        """The tangent of every number; angles in radians, as NumPy, or degrees=True. numbers.take_tan(degrees=True)
+    @friendly(renamed={"degrees": ("full_turn", {True: "degrees", False: None})})
+    def take_cos(self: _Same, full_turn="radians") -> _Same:
+        """The cosine of every number; angles in radians, as NumPy, or full_turn=360 (or "degrees") for degrees.
+        numbers.take_cos(full_turn=360)
 
-        At 90 degrees the tangent has no finite value; NumPy gives a very big number there.
+        full_turn= is how big a full turn of the numbers is, as on draw_polar: 24 for hours, 12 for months. Its old
+        spelling degrees=True still works for one release."""
+        return self._trig(np.cos, full_turn)
+
+    @friendly(renamed={"degrees": ("full_turn", {True: "degrees", False: None})})
+    def take_tan(self: _Same, full_turn="radians") -> _Same:
+        """The tangent of every number; angles in radians, as NumPy, or full_turn=360 (or "degrees") for degrees.
+        numbers.take_tan(full_turn=360)
+
+        At 90 degrees the tangent has no finite value; NumPy gives a very big number there. full_turn= is how big a
+        full turn of the numbers is, as on draw_polar; its old spelling degrees=True still works for one release.
         """
-        return self._trig(np.tan, degrees)
+        return self._trig(np.tan, full_turn)
 
     @friendly
     def change_angles_to(self: _Same, unit=None, remove_jumps=False) -> _Same:
@@ -257,12 +428,16 @@ class MoreNumberWords:
     @friendly
     def turn_into_yes_or_no(self, *extra, is_above=NOT_GIVEN, is_below=NOT_GIVEN, is_at_least=NOT_GIVEN,
                             is_at_most=NOT_GIVEN, is_equal_to=NOT_GIVEN, is_not_equal_to=NOT_GIVEN,
-                            is_between=NOT_GIVEN, is_one_of=NOT_GIVEN, is_empty=NOT_GIVEN, is_=NOT_GIVEN):
+                            is_between=NOT_GIVEN, is_one_of=NOT_GIVEN, is_empty=NOT_GIVEN, is_=NOT_GIVEN,
+                            within=NOT_GIVEN):
         """New yes or no values, one for each number: yes where the number passes the test. warm = numbers.turn_into_yes_or_no(is_above=20)
 
         The same conditions as keep_each_number_that; empty numbers are no (except is_empty=True). Join tests with
         & (both), | (either) and ~ (not): warm & ~salty. The numbers themselves do not change.
-        NumPy: numbers > 20 (a bool array). is_= asks what kind of number each is (NumPy's is* words): "finite"
+        NumPy: numbers > 20 (a bool array). is_above=, is_below=, is_equal_to= ... take one number, or other numbers
+        one for each, compared place by place. within= (with is_equal_to=, as check_if_same_as(within=)) allows a
+        difference up to that much: numbers.turn_into_yes_or_no(is_equal_to=other_numbers, within=0.001) is NumPy
+        np.isclose(numbers, other, rtol=0, atol=0.001). is_= asks what kind of number each is (NumPy's is* words): "finite"
         (np.isfinite: not empty and not inf), "infinite" (np.isinf), "minus infinity" (np.isneginf), "plus
         infinity" (np.isposinf), "real" (np.isreal) and "complex" (np.iscomplex): simplydata numbers are real
         numbers, so "real" is always yes and "complex" always no; "not a time" (np.isnat) is always no, as numbers
@@ -279,26 +454,58 @@ class MoreNumberWords:
                 raise SimplydataError("turn_into_yes_or_no() takes is_= alone, without the other conditions."
                                       + self._example('turn_into_yes_or_no(is_="infinite")'))
             return self._number_kind(is_)
+        if within is not NOT_GIVEN:
+            return self._close_to(given, within)
         cond, words = self._condition_from("turn_into_yes_or_no", given, allow_none_for_yes_no=False)
         cond = np.asarray(cond, dtype=bool)
         print(f"{amount(cond.size, 'yes or no value')} (NumPy bool): {int(np.count_nonzero(cond))} yes "
               f"(the numbers that {words}).")
         return self._like(cond)
 
-    def _number_kind(self, kind):
-        """turn_into_yes_or_no(is_=...): NumPy's isfinite, isinf, isneginf, isposinf, isreal, iscomplex and isnat
-        (families for 100 %, plan section 2.3)."""
+    def _close_to(self, given, within):
+        """turn_into_yes_or_no(is_equal_to=..., within=) (NumPy gaps B2, 2026-12-06): NumPy np.isclose with rtol=0 and
+        atol=within, as check_if_same_as(within=) uses np.allclose; an empty number on either side is no."""
+        from .picking import _one_for_each
+
+        example = self._example("turn_into_yes_or_no(is_equal_to=other_numbers, within=0.001)")
+        others = [k for k, v in given.items() if v is not NOT_GIVEN and k != "is_equal_to"]
+        if others or given["is_equal_to"] is NOT_GIVEN:
+            raise SimplydataError("within= goes with is_equal_to= alone: the allowed difference from those numbers."
+                                  + example)
+        if not is_number(within) or within < 0:
+            raise SimplydataError("within= needs a number from 0 up, the biggest difference allowed." + example)
+        other = given["is_equal_to"]
+        each = _one_for_each(other, self._values, "is_equal_to", example)
+        if each is None and not is_number(other):
+            raise SimplydataError(f"is_equal_to= needs a number, or one number for each of yours (you gave {other!r})."
+                                  + example)
+        target = other if each is None else each
+        cond = np.isclose(np.asarray(self._values, dtype=float), target, rtol=0, atol=within)
+        cond = np.asarray(cond & ~np.isnan(np.asarray(self._values, dtype=float)), dtype=bool)
+        print(f"{amount(cond.size, 'yes or no value')} (NumPy bool): {int(np.count_nonzero(cond))} yes (the numbers "
+              f"within {say(within)} of {'the other numbers, one for each' if each is not None else say(other)}). "
+              f"NumPy: np.isclose({self._name}, other, rtol=0, atol={say(within)})")
+        return self._like(cond)
+
+    def _number_kind_test(self, kind, step="turn_into_yes_or_no"):
+        """The is_= test (NumPy's isfinite, isinf, isneginf, isposinf, isreal, iscomplex, isnat): (key, NumPy function
+        name, what it means, yes or no for each number)."""
         key = str(kind).strip().lower() if isinstance(kind, str) else None
         key = NUMBER_KIND_SPELLINGS.get(key, key)
         if key not in NUMBER_KINDS:
-            raise choice_error("turn_into_yes_or_no", "is_", kind, list(NUMBER_KINDS))
+            raise choice_error(step, "is_", kind, list(NUMBER_KINDS))
         function_name, about = NUMBER_KINDS[key]
         values = self._values
         if function_name == "isnat":
             cond = np.zeros(values.shape, dtype=bool)
         else:
             cond = getattr(np, function_name)(values.astype(float) if values.dtype.kind == "b" else values)
-        cond = np.asarray(cond, dtype=bool)
+        return key, function_name, about, np.asarray(cond, dtype=bool)
+
+    def _number_kind(self, kind):
+        """turn_into_yes_or_no(is_=...): NumPy's isfinite, isinf, isneginf, isposinf, isreal, iscomplex and isnat
+        (families for 100 %, plan section 2.3)."""
+        key, function_name, about, cond = self._number_kind_test(kind)
         print(f"{amount(cond.size, 'yes or no value')} (NumPy bool): {int(np.count_nonzero(cond))} yes (the numbers "
               f"that are {key}: {about}). NumPy: np.{function_name}({self._name})")
         return self._like(cond)
@@ -383,7 +590,7 @@ class MoreNumberWords:
 
         with_value= a number, "empty" (None works too), or other numbers of the same size (each taken from its own
         place: NumPy copyto). NumPy np.where(land, value, numbers). at_positions= replaces the numbers at these
-        positions instead (from 1; on a grid, the table find_positions_where gives, or (row, column) pairs; NumPy
+        positions instead (from 0, as in Python; on a grid, the table find_positions_where gives, or (row, column) pairs; NumPy
         put). rules=[(cold, -1), (warm, 1)] gives each number the value of the first rule whose yes or no values say
         yes, and leaves the others as they are, or gives them with_value= (NumPy select).
         """
@@ -457,9 +664,17 @@ class MoreNumberWords:
         names = self._direction_names()
         return " and ".join(names[i] for i in axes)
 
-    def _check_all_or_any(self, step, which, given, over):
-        cond, words = self._condition_from(step, given)
+    def _check_all_or_any(self, step, which, given, over, kind=NOT_GIVEN):
         empty = self._empty_mask() if hasattr(self, "_empty_mask") else np.zeros(self._values.shape, dtype=bool)
+        if kind is not NOT_GIVEN:  # is_= (NumPy gaps B2, 2026-12-06): every number, empty ones too, is tested
+            if any(value is not NOT_GIVEN for value in given.values()):
+                raise SimplydataError(f"{step}() takes is_= alone, without the other conditions."
+                                      + self._example(f'{step}(is_="finite")'))
+            key, function_name, _, cond = self._number_kind_test(kind, step)
+            words = f"are {key}"
+            empty = np.zeros(self._values.shape, dtype=bool)
+        else:
+            cond, words = self._condition_from(step, given)
         axes = self._reduce_axes(step, over, None)
         func = np.all if which == "all" else np.any
         # empty numbers are skipped: for "all" they count as passing, for "any" as not passing
@@ -487,30 +702,35 @@ class MoreNumberWords:
     @friendly
     def check_if_all_numbers(self, *extra, is_above=NOT_GIVEN, is_below=NOT_GIVEN, is_at_least=NOT_GIVEN,
                              is_at_most=NOT_GIVEN, is_equal_to=NOT_GIVEN, is_not_equal_to=NOT_GIVEN,
-                             is_between=NOT_GIVEN, is_one_of=NOT_GIVEN, over=None):
+                             is_between=NOT_GIVEN, is_one_of=NOT_GIVEN, over=None, is_=NOT_GIVEN):
         """Check whether every number passes a test: it says so and gives back True or False. numbers.check_if_all_numbers(is_at_least=0)
 
         Empty numbers are skipped. over= gives one answer for each position of the other directions. NumPy np.all.
+        is_= asks what kind of number each is, as turn_into_yes_or_no(is_=): numbers.check_if_all_numbers(
+        is_="finite") says whether none is empty or infinite (NumPy np.isfinite(numbers).all(), the check of
+        np.asarray_chkfinite); here empty numbers are tested too.
         """
         if extra:
             raise SimplydataError("check_if_all_numbers() needs one condition, like is_at_least=0.")
         given = dict(is_above=is_above, is_below=is_below, is_at_least=is_at_least, is_at_most=is_at_most,
                      is_equal_to=is_equal_to, is_not_equal_to=is_not_equal_to, is_between=is_between, is_one_of=is_one_of)
-        return self._check_all_or_any("check_if_all_numbers", "all", given, over)
+        return self._check_all_or_any("check_if_all_numbers", "all", given, over, is_)
 
     @friendly
     def check_if_any_number(self, *extra, is_above=NOT_GIVEN, is_below=NOT_GIVEN, is_at_least=NOT_GIVEN,
                             is_at_most=NOT_GIVEN, is_equal_to=NOT_GIVEN, is_not_equal_to=NOT_GIVEN,
-                            is_between=NOT_GIVEN, is_one_of=NOT_GIVEN, over=None):
+                            is_between=NOT_GIVEN, is_one_of=NOT_GIVEN, over=None, is_=NOT_GIVEN):
         """Check whether at least one number passes a test: it says so and gives back True or False. numbers.check_if_any_number(is_above=30)
 
         Empty numbers are skipped. over= gives one answer for each position of the other directions. NumPy np.any.
+        is_= asks what kind of number each is, as turn_into_yes_or_no(is_=): numbers.check_if_any_number(
+        is_="infinite") (NumPy np.isinf(numbers).any()); here empty numbers are tested too.
         """
         if extra:
             raise SimplydataError("check_if_any_number() needs one condition, like is_above=30.")
         given = dict(is_above=is_above, is_below=is_below, is_at_least=is_at_least, is_at_most=is_at_most,
                      is_equal_to=is_equal_to, is_not_equal_to=is_not_equal_to, is_between=is_between, is_one_of=is_one_of)
-        return self._check_all_or_any("check_if_any_number", "any", given, over)
+        return self._check_all_or_any("check_if_any_number", "any", given, over, is_)
 
     # ------------------------------------------------------------------ comparing (decision 11)
     @friendly
@@ -545,7 +765,7 @@ class MoreNumberWords:
             return True
         differ = int(np.count_nonzero(np.logical_not(close)))
         first = np.argwhere(np.logical_not(close))[0]
-        where = ", ".join(str(int(i) + 1) for i in first)
+        where = ", ".join(str(int(i)) for i in first)
         print(f"No: {differ} of {amount(a.size)} differ" + (f" by more than {say(within)}" if within is not None else "")
               + f"; the first at position {where}. NumPy: {call}")
         return False
@@ -563,13 +783,13 @@ class MoreNumberWords:
             index = np.unravel_index(flat, a.shape)
             value = plain(a[index])
             if a.ndim == 1:
-                print(f"The {word} number, {say(value)}, is at position {flat + 1} (NumPy index {flat}). "
+                print(f"The {word} number, {say(value)}, is at position {flat} (counting from 0, as in Python). "
                       f"NumPy: np.{func.__name__}({self._name})")
-                return flat + 1
-            where = ", ".join(f"{n} {int(i) + 1}" for n, i in zip(names, index))
-            print(f"The {word} number, {say(value)}, is at {where} (NumPy index {tuple(int(i) for i in index)}). "
+                return flat
+            where = ", ".join(f"{n} {int(i)}" for n, i in zip(names, index))
+            print(f"The {word} number, {say(value)}, is at {where} (counting from 0, as in Python). "
                   f"NumPy: np.unravel_index(np.{func.__name__}({self._name}), shape)")
-            return tuple(int(i) + 1 for i in index)
+            return tuple(int(i) for i in index)
         axes = self._reduce_axes(step, over, None)
         if len(axes) != 1:
             raise SimplydataError(f"over= names one direction for {step}().")
@@ -577,13 +797,13 @@ class MoreNumberWords:
             positions = func(a, axis=axes[0])
         except ValueError:
             raise SimplydataError(f"Some {self._say_axes(axes)} has only empty values, so it has no {word} number.") from None
-        print(f"The position (from 1) of the {word} number along {self._say_axes(axes)}, for each position of the "
-              f"other directions. NumPy: np.{func.__name__}({self._name}, axis={axes[0]}) + 1")
-        return self._after_reducing(np.asarray(positions) + 1, axes)
+        print(f"The position (from 0) of the {word} number along {self._say_axes(axes)}, for each position of the "
+              f"other directions. NumPy: np.{func.__name__}({self._name}, axis={axes[0]})")
+        return self._after_reducing(np.asarray(positions), axes)
 
     @friendly
     def find_where_biggest(self, over=None):
-        """Where the biggest number is, counting from 1 (NumPy argmax + 1). numbers.find_where_biggest()
+        """Where the biggest number is, counting from 0 as in Python (NumPy argmax). numbers.find_where_biggest()
 
         Numbers give its position; grids and blocks its position in every direction, said with names. over= gives
         one position for each position of the other directions: scores.find_where_biggest(over="class"). Empty values are skipped; on a tie, the first.
@@ -592,7 +812,7 @@ class MoreNumberWords:
 
     @friendly
     def find_where_smallest(self, over=None):
-        """Where the smallest number is, counting from 1 (NumPy argmin + 1). numbers.find_where_smallest()
+        """Where the smallest number is, counting from 0 as in Python (NumPy argmin). numbers.find_where_smallest()
 
         As find_where_biggest: a position for numbers, one in every direction for grids and blocks, over= for one
         position along a direction.

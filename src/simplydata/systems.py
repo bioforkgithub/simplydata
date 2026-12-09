@@ -4,11 +4,11 @@
 * responses: signal.step, impulse, lsim (continuous) and dstep, dimpulse, dlsim (in steps); a filter made
   by sdata.frequency_filter runs with sosfilt, as the filter words with both_ways=False;
 * frequency response: signal.freqresp (continuous), freqz / sosfreqz (in steps);
-* in_steps: signal.cont2discrete; table(form="state space"): signal.tf2ss.
-* families for 100 %, batches 17-18 (plan 2.7, approved by Manish 2026-11-28): table(form="sections") is
+* turn_into_steps: signal.cont2discrete; turn_into_table(form="state space"): signal.tf2ss.
+* families for 100 %, batches 17-18 (plan 2.7, approved by Manish 2026-11-28): turn_into_table(form="sections") is
   signal.tf2sos (the filter's own sections for sdata.frequency_filter), form="partial fractions" signal.residue
   (residuez in steps); sdata.system(sections=) is sos2tf, sdata.system(residues=, poles=) invres (invresz);
-  move_poles_to is signal.place_poles on the tf2ss matrices; frequency_response(with_delay=True) adds
+  move_poles_to is signal.place_poles on the tf2ss matrices; find_frequency_response(with_delay=True) adds
   signal.group_delay; sdata.frequency_filter(continuous_time=True) is SciPy's analog design (butter(..., analog=True)
   and the others).
 
@@ -47,25 +47,35 @@ FORMS = ("transfer function", "state space", "poles and zeros", "sections", "par
 FORM_SPELLINGS = {"second-order sections": "sections", "sos": "sections", "residues": "partial fractions",
                   "zeros and poles": "poles and zeros", "zpk": "poles and zeros", "ss": "state space",
                   "tf": "transfer function"}
-WORDS = ("step_response", "impulse_response", "response_to", "frequency_response", "poles", "zeros", "is_stable",
-         "steady_gain", "in_steps", "then", "add", "with_feedback", "move_poles_to", "table", "chart")
+WORDS = ("find_step_response", "find_impulse_response", "find_response_to", "find_frequency_response",
+         "find_poles", "find_zeros", "check_if_stable", "find_steady_gain", "turn_into_steps", "feed_into", "add",
+         "add_feedback", "move_poles_to", "turn_into_table", "draw_chart")
+# reflex names #15 (approved by Manish 2026-12-02): every system word starts with a verb; the old names still work
+# for one release, with a note (System._OLD_WORDS)
+OLD_WORDS = {
+    "step_response": "find_step_response", "impulse_response": "find_impulse_response",
+    "frequency_response": "find_frequency_response", "response_to": "find_response_to", "poles": "find_poles",
+    "zeros": "find_zeros", "is_stable": "check_if_stable", "steady_gain": "find_steady_gain",
+    "in_steps": "turn_into_steps", "then": "feed_into", "with_feedback": "add_feedback", "table": "turn_into_table",
+    "chart": "draw_chart"
+}
 # names from R control, SciPy and MATLAB -> the System word (they never run)
-HINTS = {"step": "step_response()", "stepinfo": "step_response()", "impulse": "impulse_response()",
-         "lsim": "response_to(inputs)", "simulate": "response_to(inputs)", "bode": "frequency_response() or .chart()",
-         "freqresp": "frequency_response()", "freqs": "frequency_response()", "freqz": "frequency_response()",
-         "margin": "frequency_response() (it prints the margins)", "nyquist": 'chart(show="nyquist")',
-         "pzmap": 'chart(show="poles and zeros")', "pole": "poles()", "zero": "zeros()", "damp": "poles()",
-         "isstable": "is_stable()", "dcgain": "steady_gain()", "c2d": "in_steps(time_step=0.1)",
-         "cont2discrete": "in_steps(time_step=0.1)", "to_discrete": "in_steps(time_step=0.1)",
-         "series": "then(other)", "parallel": "add(other)", "feedback": "with_feedback()",
-         "tf2ss": 'table(form="state space")', "to_ss": 'table(form="state space")',
-         "tf2zpk": 'table(form="poles and zeros")', "to_zpk": 'table(form="poles and zeros")',
-         "tfdata": "table()", "num": "table()", "den": "table()", "units": "chart(unit=...)",
-         "tf2sos": 'table(form="sections")', "zpk2sos": 'table(form="sections")', "to_sos": 'table(form="sections")',
-         "residue": 'table(form="partial fractions")', "residuez": 'table(form="partial fractions")',
+HINTS = {"step": "find_step_response()", "stepinfo": "find_step_response()", "impulse": "find_impulse_response()",
+         "lsim": "find_response_to(inputs)", "simulate": "find_response_to(inputs)", "bode": "find_frequency_response() or .draw_chart()",
+         "freqresp": "find_frequency_response()", "freqs": "find_frequency_response()", "freqz": "find_frequency_response()",
+         "margin": "find_frequency_response() (it prints the margins)", "nyquist": 'draw_chart(show="nyquist")',
+         "pzmap": 'draw_chart(show="poles and zeros")', "pole": "find_poles()", "zero": "find_zeros()", "damp": "find_poles()",
+         "isstable": "check_if_stable()", "dcgain": "find_steady_gain()", "c2d": "turn_into_steps(time_step=0.1)",
+         "cont2discrete": "turn_into_steps(time_step=0.1)", "to_discrete": "turn_into_steps(time_step=0.1)",
+         "series": "feed_into(other)", "parallel": "add(other)", "feedback": "add_feedback()",
+         "tf2ss": 'turn_into_table(form="state space")', "to_ss": 'turn_into_table(form="state space")',
+         "tf2zpk": 'turn_into_table(form="poles and zeros")', "to_zpk": 'turn_into_table(form="poles and zeros")',
+         "tfdata": "turn_into_table()", "num": "turn_into_table()", "den": "turn_into_table()", "units": "draw_chart(unit=...)",
+         "tf2sos": 'turn_into_table(form="sections")', "zpk2sos": 'turn_into_table(form="sections")', "to_sos": 'turn_into_table(form="sections")',
+         "residue": 'turn_into_table(form="partial fractions")', "residuez": 'turn_into_table(form="partial fractions")',
          "place": "move_poles_to([-2, -3])", "place_poles": "move_poles_to([-2, -3])",
-         "acker": "move_poles_to([-2, -3])", "group_delay": "frequency_response(with_delay=True)",
-         "grpdelay": "frequency_response(with_delay=True)"}
+         "acker": "move_poles_to([-2, -3])", "group_delay": "find_frequency_response(with_delay=True)",
+         "grpdelay": "find_frequency_response(with_delay=True)"}
 
 
 def _g(x, digits=6) -> str:
@@ -193,11 +203,12 @@ def _pole_text(values):
 class System:
     """A linear system with one input and one output. Make one with sdata.system(...).
 
-    Words: step_response, impulse_response, response_to, frequency_response, poles, zeros, is_stable,
-    steady_gain, in_steps, then, add, with_feedback, move_poles_to, table, chart.
+    Words: find_step_response, find_impulse_response, find_response_to, find_frequency_response, find_poles,
+    find_zeros, check_if_stable, find_steady_gain, turn_into_steps, feed_into, add, add_feedback, move_poles_to,
+    turn_into_table, draw_chart.
     """
 
-    _OLD_WORDS: dict = {}  # no old names (sdata.help reads this, as for tables and charts)
+    _OLD_WORDS = OLD_WORDS  # reflex names #15 (sdata.help reads this, as for tables and charts)
 
     def __init__(self, numerator, denominator, time_step=None, sos=None, label=None, units="radians per second",
                  designed=False):
@@ -318,11 +329,16 @@ class System:
 
         if name.startswith("_"):
             raise AttributeError(name)
+        if name in OLD_WORDS:
+            from ._errors import old_word
+
+            return old_word(self, name, OLD_WORDS)
         lines = [f"A system has no word called .{name}()."]
         if name in HINTS:
             lines.append(f"In simplydata this is system.{HINTS[name]}.")
         else:
-            guesses = suggest(name, list(WORDS))
+            # an old name close to the typed one (polls -> poles) suggests its new word (find_poles)
+            guesses = list(dict.fromkeys(OLD_WORDS.get(g, g) for g in suggest(name, list(WORDS) + list(OLD_WORDS))))
             if guesses:
                 lines.append("Did you mean " + " or ".join(f".{g}()" for g in guesses) + "?")
         lines.append("Every word for a system: " + ", ".join(WORDS))
@@ -381,10 +397,10 @@ class System:
         return np.asarray(out[0], dtype=float), np.asarray(out[1][0], dtype=float).ravel()
 
     @friendly(renamed={"steps": "how_many", "times": "time_points"})
-    def step_response(self, until=None, how_many=200, time_points=None):
+    def find_step_response(self, until=None, how_many=200, time_points=None):
         """How the output answers an input that jumps from 0 to 1 and stays there.
 
-        system.step_response(until=10)
+        system.find_step_response(until=10)
         Gives back a table: time, output. until= is the last time (SciPy picks it from the poles when left
         out); how_many= how many time points (200; systems in steps use their own time step); time_points=
         your own evenly spaced times, starting at 0 (for a system in steps, its time step apart). Prints the
@@ -394,7 +410,7 @@ class System:
         (no interpolation between them; needs simplydata[systems]). SciPy signal.step (dstep in steps),
         as R control::step(sys, t).
         """
-        t, y = self._response("step", until, how_many, time_points, "step_response")
+        t, y = self._response("step", until, how_many, time_points, "find_step_response")
         sentence, measured = self._step_sentence(t, y)
         print(sentence)
         print("Method: SciPy signal." + ("step" if self._time_step is None else "dstep") +
@@ -426,14 +442,14 @@ class System:
         return ", ".join(parts) + ".", True
 
     @friendly(renamed={"steps": "how_many", "times": "time_points"})
-    def impulse_response(self, until=None, how_many=200, time_points=None):
+    def find_impulse_response(self, until=None, how_many=200, time_points=None):
         """How the output answers a short kick at time 0 (an impulse of size 1).
 
-        system.impulse_response(until=10)
-        Gives back a table: time, output. Options as step_response. SciPy signal.impulse (dimpulse in
+        system.find_impulse_response(until=10)
+        Gives back a table: time, output. Options as find_step_response. SciPy signal.impulse (dimpulse in
         steps: a 1 at the first step), as R control::impulse(sys, t).
         """
-        t, y = self._response("impulse", until, how_many, time_points, "impulse_response")
+        t, y = self._response("impulse", until, how_many, time_points, "find_impulse_response")
         biggest = int(np.argmax(np.abs(y)))
         print(f"Impulse response over {len(t)} times up to {_g(t[-1], 4)}: the biggest output is {_g(y[biggest], 4)} "
               f"at time {_g(t[biggest], 4)}; at the last time it is {_g(y[-1], 4)}.")
@@ -442,10 +458,10 @@ class System:
         return self._result({"time": t, "output": y})
 
     @friendly(renamed={"times": "time_points"})
-    def response_to(self, inputs=None, time_points=None):
+    def find_response_to(self, inputs=None, time_points=None):
         """How the output answers any input you give: a simulation.
 
-        system.response_to(sdata.make_wave("square", frequency=0.2, time_step=0.05, how_many=400))
+        system.find_response_to(sdata.make_wave("square", frequency=0.2, time_step=0.05, how_many=400))
         inputs= are the input values (Numbers or a list), one per time. time_points= are the times (evenly
         spaced); left out, they come from the time step the numbers remember (or the system's own
         time step). The system starts at rest and each input value holds until the next time (zero order
@@ -455,28 +471,28 @@ class System:
         from scipy import signal
 
         if inputs is None:
-            raise SimplydataError("response_to() needs inputs=, such as system.response_to(sdata.make_wave(\"square\", "
+            raise SimplydataError("find_response_to() needs inputs=, such as system.find_response_to(sdata.make_wave(\"square\", "
                                   "frequency=0.2, time_step=0.05, how_many=400)).")
         u = np.asarray(getattr(inputs, "_values", inputs), dtype=float).ravel()
         if len(u) < 2 or np.isnan(u).any():
-            raise SimplydataError("response_to() needs at least 2 input values and no empty ones.")
+            raise SimplydataError("find_response_to() needs at least 2 input values and no empty ones.")
         remembered = getattr(inputs, "_time_step", None)
         if time_points is None and self._time_step is not None and remembered is not None and                 not np.isclose(remembered, self._time_step, rtol=1e-6, atol=0):
             raise SimplydataError(f"The inputs remember a time step of {_g(remembered)}, but the system works in steps "
                                   f"of {_g(self._time_step)}. Change the inputs' time step first "
                                   f"(inputs.change_time_step(to={_g(self._time_step)})), or make the system for "
-                                  f"steps of {_g(remembered)} (system.in_steps(time_step={_g(remembered)}) from the "
+                                  f"steps of {_g(remembered)} (system.turn_into_steps(time_step={_g(remembered)}) from the "
                                   "continuous system).")
         step = self._time_step if self._time_step is not None else remembered
         if time_points is None:
             if step is None:
-                raise SimplydataError("response_to() needs time_points= (or inputs that remember their time step, "
+                raise SimplydataError("find_response_to() needs time_points= (or inputs that remember their time step, "
                                       "such as sdata.make_wave(...)).")
             t = np.arange(len(u)) * step
         else:
-            t = self._times(None, 2, time_points, "response_to")
+            t = self._times(None, 2, time_points, "find_response_to")
             if len(t) != len(u):
-                raise SimplydataError(f"response_to() needs one time point per input: {len(u)} inputs, {len(t)} time "
+                raise SimplydataError(f"find_response_to() needs one time point per input: {len(u)} inputs, {len(t)} time "
                                       "points.")
             if self._time_step is not None and not np.isclose(t[1] - t[0], self._time_step):
                 raise SimplydataError(f"The time points must be {_g(self._time_step)} apart, the system's time step.")
@@ -495,7 +511,7 @@ class System:
         return self._result({"time": t, "input": u, "output": y})
 
     # ------------------------------------------------------------------ frequencies
-    def _read_units(self, unit, step_name="frequency_response"):
+    def _read_units(self, unit, step_name="find_frequency_response"):
         if unit is None:
             return self._units
         chosen = UNIT_SPELLINGS.get(str(unit).strip().lower(), str(unit).strip().lower())
@@ -526,10 +542,10 @@ class System:
         return np.logspace(np.log10(nyquist) - 3, np.log10(nyquist), int(how_many), endpoint=False)
 
     @friendly(renamed={"steps": "how_many", "units": "unit", "group_delay": "with_delay"})
-    def frequency_response(self, between=None, how_many=200, unit=None, with_delay=False):
+    def find_frequency_response(self, between=None, how_many=200, unit=None, with_delay=False):
         """How much the system passes each frequency (gain) and how much it delays it (phase): the Bode data.
 
-        system.frequency_response(between=[0.1, 100])
+        system.find_frequency_response(between=[0.1, 100])
         Gives back a table: frequency, gain, gain (decibels), phase (degrees, unwrapped). between=[low, high]
         is the range (spaced evenly on a log scale; SciPy picks it from the poles and zeros when left out);
         how_many= how many frequencies (200). unit="radians per second" (the default for sdata.system, as R
@@ -546,10 +562,10 @@ class System:
             raise SimplydataError("with_delay= needs True or False (no quotes).")
         if with_delay and self._time_step is None:
             raise SimplydataError("with_delay=True works on a system in steps (SciPy group_delay is for systems in "
-                                  "steps): system.in_steps(time_step=0.01).frequency_response(with_delay=True).")
+                                  "steps): system.turn_into_steps(time_step=0.01).find_frequency_response(with_delay=True).")
         scale = 1.0 if units == "radians per second" else 2 * np.pi
         if isinstance(how_many, bool) or not isinstance(how_many, (int, np.integer)) or how_many < 2:
-            raise SimplydataError("frequency_response() needs how_many= as a whole number of 2 or more.")
+            raise SimplydataError("find_frequency_response() needs how_many= as a whole number of 2 or more.")
         if between is None:
             w = self._default_w(how_many)
         else:
@@ -663,10 +679,10 @@ class System:
         return self._result(data)
 
     @friendly
-    def poles(self):
+    def find_poles(self):
         """The poles: the values of s (or z) where the bottom of the formula is 0. They set how it moves.
 
-        system.poles()
+        system.find_poles()
         Gives back a table: real part, imaginary part, distance from 0 (the size of the pole, also called its
         magnitude), damping ratio, natural frequency (radians per unit of time; for a system in steps worked
         out from log(pole) / time step, as R control::damp).
@@ -674,17 +690,17 @@ class System:
         return self._pole_table(self._poles(), "poles")
 
     @friendly
-    def zeros(self):
+    def find_zeros(self):
         """The zeros: the values of s (or z) where the top of the formula is 0 (inputs that do not get through).
 
-        system.zeros()
-        Gives back a table as poles().
+        system.find_zeros()
+        Gives back a table as find_poles().
         """
         return self._pole_table(self._zeros(), "zeros")
 
     @friendly
-    def is_stable(self):
-        """True when every response to a bounded input stays bounded (and settles). system.is_stable()
+    def check_if_stable(self):
+        """True when every response to a bounded input stays bounded (and settles). system.check_if_stable()
 
         Continuous: every pole has a negative real part. In steps: every pole lies inside the unit circle
         (distance from 0 below 1). A pole on the edge (real part 0, or distance 1) is not stable: the output
@@ -697,8 +713,8 @@ class System:
         return stable
 
     @friendly
-    def steady_gain(self):
-        """Where the output settles for a constant input of 1 (the DC gain). system.steady_gain()
+    def find_steady_gain(self):
+        """Where the output settles for a constant input of 1 (the DC gain). system.find_steady_gain()
 
         The formula at s = 0 (z = 1 in steps), as R control::dcgain(sys).
         """
@@ -715,10 +731,10 @@ class System:
 
     # ------------------------------------------------------------------ new systems
     @friendly(renamed={"method": "test_method"})
-    def in_steps(self, time_step=None, test_method="zero order hold"):
+    def turn_into_steps(self, time_step=None, test_method="zero order hold"):
         """The same system in steps of time_step (discrete time), for a computer that reads and acts in steps.
 
-        system.in_steps(time_step=0.1)
+        system.turn_into_steps(time_step=0.1)
         test_method="zero order hold" (the input stays constant between steps; R control::c2d(sys, 0.1)),
         "bilinear" ("tustin"; as R signal::bilinear), "forward difference" ("euler") or "backward
         difference". SciPy signal.cont2discrete.
@@ -728,11 +744,11 @@ class System:
         if self._time_step is not None:
             raise SimplydataError("This system is already in steps.")
         if isinstance(time_step, bool) or not isinstance(time_step, (int, float)) or time_step <= 0:
-            raise SimplydataError("in_steps() needs time_step= as the time between steps, such as "
-                                  "system.in_steps(time_step=0.1).")
+            raise SimplydataError("turn_into_steps() needs time_step= as the time between steps, such as "
+                                  "system.turn_into_steps(time_step=0.1).")
         chosen = METHOD_SPELLINGS.get(str(test_method).strip().lower(), str(test_method).strip().lower())
         if chosen not in DISCRETE_METHODS:
-            raise choice_error("in_steps", "test_method", test_method, list(DISCRETE_METHODS))
+            raise choice_error("turn_into_steps", "test_method", test_method, list(DISCRETE_METHODS))
         num, den, _ = signal.cont2discrete((self._num, self._den), float(time_step), method=DISCRETE_METHODS[chosen])
         made = System(np.asarray(num, dtype=float).ravel(), den, time_step=float(time_step))
         print(f"In steps of {_g(time_step)} ({chosen}): output / input = {made._formula()}.")
@@ -748,7 +764,7 @@ class System:
         if (self._time_step is None) != (other._time_step is None) or (
                 self._time_step is not None and not np.isclose(self._time_step, other._time_step)):
             raise SimplydataError(f"{step_name}() needs two systems of the same kind: both continuous, or both in "
-                                  "the same steps (system.in_steps(time_step=...)).")
+                                  "the same steps (system.turn_into_steps(time_step=...)).")
         return other
 
     def _joined(self, num, den, words, r_call):
@@ -758,10 +774,10 @@ class System:
         return made
 
     @friendly
-    def then(self, other):
+    def feed_into(self, other):
         """This system, then another one after it (in series): the output of this one feeds the other.
 
-        system.then(sdata.system("1 / s"))
+        system.feed_into(sdata.system("1 / s"))
         The formulas multiply, as R control::series(sys1, sys2).
         """
         other = self._other(other, "then")
@@ -781,16 +797,16 @@ class System:
                             "Side by side, outputs added (in parallel)", "control::parallel(sys1, sys2)")
 
     @friendly(renamed={"other": "through"})
-    def with_feedback(self, through=1, sign="negative"):
+    def add_feedback(self, through=1, sign="negative"):
         """The closed loop: the output is fed back (through a sensor, say) and taken from the input.
 
-        system.with_feedback()   system.with_feedback(through=sdata.system("1 / (0.1*s + 1)"))
+        system.add_feedback()   system.add_feedback(through=sdata.system("1 / (0.1*s + 1)"))
         through= is the system in the feedback path (1: the output itself). sign="negative" (the usual
         loop, G / (1 + G H)) or "positive" (G / (1 - G H)). As R control::feedback(sys1, sys2).
         """
         if sign not in ("negative", "positive"):
-            raise choice_error("with_feedback", "sign", sign, ["negative", "positive"])
-        other = self._other(through, "with_feedback")
+            raise choice_error("add_feedback", "sign", sign, ["negative", "positive"])
+        other = self._other(through, "add_feedback")
         num = np.polymul(self._num, other._den)
         loop = np.polymul(self._num, other._num)
         den = np.polyadd(np.polymul(self._den, other._den), loop if sign == "negative" else -loop)
@@ -806,7 +822,7 @@ class System:
         The system is written in state space (SciPy tf2ss, controller form) and SciPy signal.place_poles finds the
         gains K of the feedback u = r - K x (x the inner state, r the new input); the new system is
         x' = (A - B K) x + B r, y = (C - D K) x + D r (SciPy ss2tf). Prints the gains, in the order of the state
-        of system.table(form="state space"). Gives back the new System.
+        of system.turn_into_table(form="state space"). Gives back the new System.
         """
         from scipy import signal
 
@@ -837,12 +853,12 @@ class System:
         print(f"Moved the poles to {_pole_text(np.asarray(placed.computed_poles, dtype=complex))} with the gains "
               + ", ".join(_g(v, 6) for v in k.ravel()) + f": output / input = {made._formula()}.")
         print("Method: SciPy signal.place_poles on the state-space form (signal.tf2ss), then signal.ss2tf; the new "
-              "system's steady gain changes too (check it with steady_gain()).")
+              "system's steady gain changes too (check it with find_steady_gain()).")
         return made
 
     # ------------------------------------------------------------------ table and chart
     @friendly
-    def table(self, form="transfer function"):
+    def turn_into_table(self, form="transfer function"):
         """The system as numbers: form="transfer function" (the coefficients of the top and the bottom,
         highest power first: power of s (power of z in steps), numerator, denominator), "state space" (the
         matrices A, B, C, D in controller form: matrix, row, column, value; SciPy tf2ss, as R control::tf2ss),
@@ -850,7 +866,7 @@ class System:
         sections, one row each: numerator 1 to 3 and denominator 1 to 3, highest power first, as SciPy's sos rows;
         SciPy tf2sos, or the filter's own sections, as R gsignal::tf2sos) or "partial fractions" (the formula as
         a sum of residue / (s - pole) terms, plus any direct terms: SciPy residue, residuez in steps, as R
-        gsignal::residue and residuez). system.table()
+        gsignal::residue and residuez). system.turn_into_table()
         """
         from scipy import signal
 
@@ -861,7 +877,7 @@ class System:
         if form == "sections":
             if self._time_step is None:
                 raise SimplydataError('form="sections" is for a system in steps (second-order sections run on '
-                                      "readings): system.in_steps(time_step=0.1).table(form=\"sections\").")
+                                      "readings): system.turn_into_steps(time_step=0.1).turn_into_table(form=\"sections\").")
             delay = 0
             if self._sos is not None:
                 sos = self._sos
@@ -900,7 +916,7 @@ class System:
             for name, m in (("A", a), ("B", b), ("C", c), ("D", d)):
                 for i in range(m.shape[0]):
                     for j in range(m.shape[1]):
-                        rows.append((name, i + 1, j + 1, float(m[i, j])))
+                        rows.append((name, i, j, float(m[i, j])))
             return self._result({"matrix": [r[0] for r in rows], "row": [r[1] for r in rows],
                                  "column": [r[2] for r in rows], "value": [r[3] for r in rows]})
         if self._sos is not None:
@@ -939,14 +955,14 @@ class System:
         return self._result(data)
 
     @friendly(renamed={"units": "unit"})
-    def chart(self, show="bode", between=None, until=None, unit=None):
+    def draw_chart(self, show="bode", between=None, until=None, unit=None):
         """A chart of the system: show="bode" (gain in decibels and phase against frequency on a log scale,
         two panels; "gain and phase" is accepted), "step", "impulse", "poles and zeros" (x for poles, o for
         zeros; the unit circle for a system in steps; "pole-zero" is accepted) or "nyquist" (the frequency
-        response as one curve; a feedback loop is stable when it stays clear of -1). system.chart()
+        response as one curve; a feedback loop is stable when it stays clear of -1). system.draw_chart()
 
-        between= (frequencies, with "bode") and unit= as in frequency_response; until= (the last time, with
-        "step" and "impulse") as in step_response. Gives back a chart (or a page of two charts for "bode"):
+        between= (frequencies, with "bode") and unit= as in find_frequency_response; until= (the last time, with
+        "step" and "impulse") as in find_step_response. Gives back a chart (or a page of two charts for "bode"):
         .save("bode.png") or .show().
         """
         import contextlib
@@ -968,7 +984,7 @@ class System:
         quiet = io.StringIO()
         if show in ("step", "impulse"):
             with contextlib.redirect_stdout(quiet):
-                got = (self.step_response if show == "step" else self.impulse_response)(until=until)
+                got = (self.find_step_response if show == "step" else self.find_impulse_response)(until=until)
             frame = got._frame.to_pandas() if hasattr(got._frame, "to_pandas") else got._frame
             made = Chart(frame).draw_lines(x="time", y="output")
             if show == "step" and self._stable() and np.isfinite(self._steady()):
@@ -977,7 +993,7 @@ class System:
         if show == "bode":
             shown = self._read_units(unit, "chart")
             with contextlib.redirect_stdout(quiet):
-                got = self.frequency_response(between=between, unit=shown)
+                got = self.find_frequency_response(between=between, unit=shown)
             frame = got._frame.to_pandas() if hasattr(got._frame, "to_pandas") else got._frame
             top = Chart(frame).draw_lines(x="frequency", y="gain (decibels)").use_log_scale_x().label_x(
                 f"frequency ({shown})")
@@ -1096,11 +1112,12 @@ def system(formula=None, numerator=None, denominator=None, poles=None, zeros=Non
     as R control::tf and SciPy; num= and den=, as in R and MATLAB, are accepted), poles= and zeros= with
     gain= (the number in front of the formula, not the steady gain), or the state-space matrices a=, b=,
     c=, d= (A= to D= are accepted). sections= (with time_step=) is a filter as second-order sections, one row
-    of six numbers each, as system.table(form="sections") gives them (SciPy sos2tf). residues= with poles=
-    (and direct_terms=) builds the formula back from its partial fractions, as system.table(form="partial
+    of six numbers each, as system.turn_into_table(form="sections") gives them (SciPy sos2tf). residues= with poles=
+    (and direct_terms=) builds the formula back from its partial fractions, as system.turn_into_table(form="partial
     fractions") gives them (SciPy invres; invresz with time_step=). Prints the formula, the poles and whether it
-    is stable. Words on it: step_response, impulse_response, response_to, frequency_response, poles, zeros,
-    is_stable, steady_gain, in_steps, then, add, with_feedback, move_poles_to, table, chart. SciPy signal.lti /
+    is stable. Words on it: find_step_response, find_impulse_response, find_response_to, find_frequency_response, find_poles,
+    find_zeros, check_if_stable, find_steady_gain, turn_into_steps, feed_into, add, add_feedback, move_poles_to,
+    turn_into_table, draw_chart. SciPy signal.lti /
     dlti, as R control::tf.
     """
     from scipy import signal
@@ -1120,7 +1137,7 @@ def system(formula=None, numerator=None, denominator=None, poles=None, zeros=Non
         raise SimplydataError("direct_terms= goes with residues= and poles=.")
     if residues is not None:
         if poles is None or zeros is not None or formula is not None or numerator is not None or sections is not None:
-            raise SimplydataError("residues= goes with poles= (and direct_terms=) only, as system.table(form=\"partial "
+            raise SimplydataError("residues= goes with poles= (and direct_terms=) only, as system.turn_into_table(form=\"partial "
                                   "fractions\") gives them.")
         return _from_partial_fractions(residues, poles, direct_terms, time_step)
     if sections is not None:
@@ -1140,7 +1157,7 @@ def system(formula=None, numerator=None, denominator=None, poles=None, zeros=Non
                                  'sdata.system("0.1 / (z - 0.9)", time_step=0.1).')
         if variable == "s" and time_step is not None:
             raise _formula_error("A formula in s is a continuous system: leave out time_step= (or write the formula "
-                                 "in z), or turn it into steps with system.in_steps(time_step=...).")
+                                 "in z), or turn it into steps with system.turn_into_steps(time_step=...).")
     elif ways[1]:
         if numerator is None or denominator is None:
             raise SimplydataError("sdata.system() needs both numerator= and denominator=, such as numerator=[1], "
@@ -1186,7 +1203,7 @@ def _from_sections(sections, time_step):
         raise SimplydataError("sections= is a filter in steps: give time_step=, such as sdata.system(sections=rows, "
                               "time_step=0.005).")
     frame = getattr(sections, "_frame", None)
-    if frame is not None:  # the table of system.table(form="sections"): its section column is a count, not a number
+    if frame is not None:  # the table of system.turn_into_table(form="sections"): its section column is a count, not a number
         frame = frame.to_pandas() if hasattr(frame, "to_pandas") else frame
         frame = frame.drop(columns=[c for c in ("section",) if c in frame.columns])
         sections = frame.to_numpy()
@@ -1194,7 +1211,7 @@ def _from_sections(sections, time_step):
     sos = np.atleast_2d(np.array(getattr(sections, "_values", sections), dtype=float, order="C"))
     if sos.ndim != 2 or sos.shape[1] != 6:
         raise SimplydataError("sections= needs one row of six numbers for each section (numerator 1 to 3, denominator "
-                              "1 to 3), as system.table(form=\"sections\") gives them.")
+                              "1 to 3), as system.turn_into_table(form=\"sections\") gives them.")
     if np.any(sos[:, 3] == 0):
         raise SimplydataError("The first denominator number of each section (denominator 1) cannot be 0.")
     num, den = signal.sos2tf(sos)
@@ -1243,8 +1260,8 @@ def frequency_filter(keep_below=None, keep_above=None, keep_between=None, remove
     One condition (keep_below=, keep_above=, keep_between=, remove_between=, remove_at=) and the options of
     numbers.keep_each_frequency_that (test_method= with the FIR filters, steepness=, how_many_weights=,
     transition_width=, find_steepness_for={"loss_at": 20}, ...). Gives back a System:
-    .frequency_response() (in cycles per unit of time), .chart() (the Bode chart), .poles(), .table(),
-    .response_to(numbers) (forwards only, from rest, as both_ways=False). continuous_time=True gives the
+    .find_frequency_response() (in cycles per unit of time), .draw_chart() (the Bode chart), .find_poles(), .turn_into_table(),
+    .find_response_to(numbers) (forwards only, from rest, as both_ways=False). continuous_time=True gives the
     continuous (analog) filter instead, with no time_step=: SciPy's design with analog=True (the prototypes buttap,
     cheb1ap, cheb2ap, ellipap, besselap moved to the cutoff by lp2lp, lp2hp, lp2bp or lp2bs).
     """

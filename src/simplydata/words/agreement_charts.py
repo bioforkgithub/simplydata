@@ -109,7 +109,7 @@ def _draw_trade_off(ctx, scores, truth, group, fixed, positive, positive_when, t
 
 
 # ---------------------------------------------------------------- difference_dots
-def _draw_difference_dots(ctx, first, second, transparency=None):
+def _draw_difference_dots(ctx, first, second, transparency=None, fixed=None):
     from statsmodels.graphics.agreement import mean_diff_plot
 
     from .._r import r_call
@@ -119,6 +119,8 @@ def _draw_difference_dots(ctx, first, second, transparency=None):
     rows = ctx.data[[x, y]].apply(pd.to_numeric, errors="coerce").dropna()
     a, b = rows[x].to_numpy(dtype=float), rows[y].to_numpy(dtype=float)
     kwds = {} if transparency is None else {"alpha": opacity(transparency)}
+    if fixed is not None:  # colour="red": the dots, through statsmodels mean_diff_plot(scatter_kwds=)
+        kwds["color"] = fixed
     # the dots and the average difference from statsmodels; its limits use the standard deviation with n in the
     # divisor, so sd_limit=0 leaves them out and the limits (n - 1, as R) and their intervals come from R
     with warnings.catch_warnings():  # mean_diff_plot calls tight_layout itself; simplydata lays out the page later
@@ -151,6 +153,11 @@ def _all_interval_columns(columns, x):
         m = pattern.match(str(c))
         if m and f"{x} {m.group(1)} % CI high" in columns:
             found.append((c, f"{x} {m.group(1)} % CI high", f"{m.group(1)} %"))
+    if not found and x in columns:  # explain's result: "estimate", "95 % CI low", "95 % CI high" side by side
+        at = list(columns).index(x)
+        m = re.match(r"^(\d+(?:\.\d+)?) % CI low$", str(columns[at + 1])) if at + 1 < len(columns) else None
+        if m and f"{m.group(1)} % CI high" in columns:
+            found.append((columns[at + 1], f"{m.group(1)} % CI high", f"{m.group(1)} %"))
     return found
 
 
@@ -177,7 +184,7 @@ COMBINED = ("combined", "combined in subgroup")
 
 
 def _draw_forest(ctx, x, y, low, high, level, line_at, ratios, colour=None, thickness=None, others=(),
-                 line_given=False, size=None):
+                 line_given=False, size=None, transparency=None):
     ax = ctx.ax
     kinds = KIND in ctx.data.columns
     extra = [c for c in ([KIND] if kinds else []) + ([size] if size else []) if c not in (y, x, low, high)]
@@ -193,27 +200,30 @@ def _draw_forest(ctx, x, y, low, high, level, line_at, ratios, colour=None, thic
     hi = pd.to_numeric(rows[high], errors="coerce").to_numpy(dtype=float)
     where = np.arange(len(rows))[::-1]  # the first row at the top, as in a table
     c = default_colour(ctx.settings, colour)
+    alpha = opacity(transparency)  # transparency=: the results, not the line of no effect
     if not kinds and size is None:
         ax.errorbar(est, where, xerr=[est - np.where(np.isnan(lo), est, lo), np.where(np.isnan(hi), est, hi) - est],
-                    fmt="o", color=c, ecolor=c, capsize=3, elinewidth=thickness or 1.5, markersize=6)
+                    fmt="o", color=c, ecolor=c, capsize=3, elinewidth=thickness or 1.5, markersize=6, alpha=alpha)
     else:
         kind = rows[KIND].to_numpy(dtype=object) if kinds else np.array(["study"] * len(rows), dtype=object)
         study = kind == "study"
         both = ~np.isnan(lo) & ~np.isnan(hi)
-        ax.hlines(where[study & both], lo[study & both], hi[study & both], color=c, linewidth=thickness or 1.5)
+        ax.hlines(where[study & both], lo[study & both], hi[study & both], color=c, linewidth=thickness or 1.5,
+                  alpha=alpha)
         if size is not None:
             weight = pd.to_numeric(rows[size], errors="coerce").to_numpy(dtype=float)
             biggest = np.nanmax(weight[study]) if np.any(study & ~np.isnan(weight)) else 1.0
             area = np.where(np.isnan(weight), 20.0, 20.0 + 180.0 * weight / biggest)  # [D] marker size only
         else:
             area = np.full(len(rows), 40.0)
-        ax.scatter(est[study], where[study], s=area[study], marker="s" if kinds else "o", color=c, zorder=3)
+        ax.scatter(est[study], where[study], s=area[study], marker="s" if kinds else "o", color=c, zorder=3,
+                   alpha=alpha)
         for i in np.flatnonzero(np.isin(kind, COMBINED) & both):
             ax.fill([lo[i], est[i], hi[i], est[i]], [where[i], where[i] + 0.3, where[i], where[i] - 0.3], color=c,
-                    zorder=3)
+                    zorder=3, alpha=alpha)
         for i in np.flatnonzero((kind == "prediction interval") & both):
             ax.plot([lo[i], hi[i]], [where[i], where[i]], color=c, linewidth=1, linestyle="-", marker="|",
-                    markersize=8)
+                    markersize=8, alpha=alpha)
     ax.axvline(line_at, color="grey", linestyle="--", linewidth=1)
     ax.set_yticks(where)
     ax.set_yticklabels([str(v) for v in rows[y]])
@@ -236,7 +246,7 @@ def _plain_log_axis(ax):
     ax.xaxis.set_minor_formatter(ticker.FormatStrFormatter("%g"))
 
 
-def _draw_funnel(ctx, x, y, centre, on_log, ratios, colour=None):
+def _draw_funnel(ctx, x, y, centre, on_log, ratios, colour=None, transparency=None):
     from scipy import stats
 
     ax = ctx.ax
@@ -244,7 +254,7 @@ def _draw_funnel(ctx, x, y, centre, on_log, ratios, colour=None):
     est = rows[x].to_numpy(dtype=float)
     se = rows[y].to_numpy(dtype=float)
     c = default_colour(ctx.settings, colour)
-    ax.scatter(est, se, color=c, s=30, zorder=3)
+    ax.scatter(est, se, color=c, s=30, zorder=3, alpha=opacity(transparency))  # transparency=: the studies
     top = float(np.max(se))
     # the pseudo 95 % limits: SciPy's 95 % interval around the combined effect (lognorm when the effects were combined
     # on the log scale); drawn on the axis of the same scale they are straight lines, so the ends are enough
@@ -271,7 +281,8 @@ class AgreementChartWords:
     def draw_trade_off_curve(self: _Same, score=None, truth=None, positive=None, colour=None, positive_when="higher",
                         transparency=None, thickness=None) -> _Same:
         """How a score trades found cases against false alarms, cut-off by cut-off (the ROC curve).
-        chart.draw_trade_off_curve(score="crp", truth="infected") (with sdata.get_example("clinic"))
+        chart = sdata.chart(sdata.get_example("clinic"))
+        chart.draw_trade_off_curve(score="crp", truth="infected")
 
         Each possible cut-off of the score gives a point: along, the share of those without it
         who test positive anyway (false alarms, 1 - specificity); up, the share of those with it
@@ -317,18 +328,20 @@ class AgreementChartWords:
                          thickness=thickness)
 
     @friendly(renamed={"x": "first", "y": "second"})
-    def draw_difference_dots(self: _Same, first=None, second=None, transparency=None) -> _Same:
+    def draw_difference_dots(self: _Same, first=None, second=None, transparency=None, colour=None) -> _Same:
         """Do two ways of measuring agree? The difference of each pair against its average (Bland-Altman).
-        chart.draw_difference_dots(first="device_a", second="device_b") (with sdata.get_example("clinic"))
+        chart = sdata.chart(sdata.get_example("clinic"))
+        chart.draw_difference_dots(first="device_a", second="device_b")
 
         One dot per row: along, the average of the two measurements; up, first minus second. The
-        names are those of table.limits_of_agreement(first, second). The solid
+        names are those of table.find_limits_of_agreement(first, second). The solid
         line is the average difference (does one read higher?), the dashed lines the limits of
         agreement, within which 95 % of the differences lie (average plus and minus 1.96
         standard deviations), each with its 95 % interval shaded. The dots and the average come
         from statsmodels mean_diff_plot, the limits and their intervals from R
         BlandAltmanLeh::bland.altman.stats() (simplydata[r]), the same as
-        table.limits_of_agreement(...).
+        table.find_limits_of_agreement(...).
+        colour="red" draws the dots in that colour (one colour; the lines stay grey).
         """
         from .._r import need_r
 
@@ -345,15 +358,20 @@ class AgreementChartWords:
             if not pd.api.types.is_numeric_dtype(self._data[c]):
                 raise SimplydataError(f'.draw_difference_dots() needs columns of numbers; "{c}" is not.')
         transparency = check_transparency("draw_difference_dots", transparency)
+        group, fixed = colour_role(self._data, colour)
+        if group is not None:
+            raise SimplydataError('colour= in .draw_difference_dots() is one colour, such as colour="red": each dot is '
+                                  "a pair of measurements, not a group.")
         need_r(("BlandAltmanLeh",), "The limits of agreement (R BlandAltmanLeh)",
                "statsmodels mean_diff_plot draws limits from the standard deviation with n in the divisor, which "
                "differ a little from R's")
         self._need_axes("draw_difference_dots")
         return self._add("draw_difference_dots", "draw", _draw_difference_dots, first=x, second=y,
-                         transparency=transparency)
+                         transparency=transparency, **({} if fixed is None else {"fixed": fixed}))
 
     @friendly(renamed={"ratios": "log_scale"})
-    def draw_forest_plot(self: _Same, x="estimate", y=None, line_at=None, log_scale=None, colour=None, thickness=None, size=None) -> _Same:
+    def draw_forest_plot(self: _Same, x="estimate", y=None, line_at=None, log_scale=None, colour=None, thickness=None, size=None,
+                         transparency=None) -> _Same:
         """Many results with their intervals, one line each (a forest plot).
         chart.draw_forest_plot(x="difference", y="group 1")   (on a result table, such as compare_each_pair_of's)
 
@@ -366,6 +384,7 @@ class AgreementChartWords:
         On the result of table.combine_studies (it has a "row kind" column) the studies are squares, the
         combined effects diamonds and the prediction interval a thin line: chart.draw_forest_plot(x="estimate",
         y="study", size="weight %") sizes each square by the study's weight (size= as on draw_dots).
+        transparency=0.5 makes the results half see-through (0 is solid), as the other draw_ words do.
         """
         example = 'chart.draw_forest_plot(x="estimate", y="measure")'
         if not isinstance(x, str) or not isinstance(y, str):
@@ -414,13 +433,16 @@ class AgreementChartWords:
         if isinstance(line_at, bool) or not isinstance(line_at, (int, float)):
             raise SimplydataError("line_at= needs a number, such as line_at=0 or line_at=1.")
         thickness = check_thickness("draw_forest_plot", thickness)
+        transparency = check_transparency("draw_forest_plot", transparency)
         self._need_axes("draw_forest_plot")
         return self._add("draw_forest_plot", "draw", _draw_forest, x=x, y=y, low=low, high=high, level=level,
                          line_at=float(line_at), ratios=ratios, colour=colour, thickness=thickness,
-                         others=others, line_given=line_given, size=size)
+                         others=others, line_given=line_given, size=size,
+                         **({} if transparency is None else {"transparency": transparency}))
 
     @friendly(renamed={"color": "colour"})
-    def draw_funnel_plot(self: _Same, x="estimate", y="standard error", log_scale=None, colour=None) -> _Same:
+    def draw_funnel_plot(self: _Same, x="estimate", y="standard error", log_scale=None, colour=None,
+                         transparency=None) -> _Same:
         """A funnel plot: each study's effect against its standard error, to look for small-study effects.
 
         chart.draw_funnel_plot(x="estimate", y="standard error")   (on the result of table.combine_studies)
@@ -431,8 +453,10 @@ class AgreementChartWords:
         studies and chance are others. Ratios are drawn on a log scale (log_scale= chooses). The
         tests are in combine_studies' printout (Peters' or Egger's test, and trim and fill), from
         10 studies. Other names: funnel, funnel_plot, draw_funnel (R metafor funnel()).
+        transparency=0.5 makes the dots of the studies half see-through (0 is solid), as the other draw_ words do.
         """
         example = 'chart.draw_funnel_plot(x="estimate", y="standard error")'
+        transparency = check_transparency("draw_funnel_plot", transparency)
         data = self._data
         if KIND in data.columns and (data[KIND] == "meta-regression").any():
             raise SimplydataError(".draw_funnel_plot() needs one combined effect; a meta-regression (using=) has none. "
@@ -466,4 +490,4 @@ class AgreementChartWords:
               "corner suggest small-study effects, which are not proof of publication bias.")
         self._need_axes("draw_funnel_plot")
         return self._add("draw_funnel_plot", "draw", _draw_funnel, x=x, y=y, centre=centre, on_log=on_log, ratios=ratios,
-                         colour=colour)
+                         colour=colour, **({} if transparency is None else {"transparency": transparency}))

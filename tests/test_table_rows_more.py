@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 
 import simplydata as sdata
+from simplydata.table._row_sentences import written_reading
 from simplydata import SimplydataError
 from simplydata.table import table as make_table
 from conftest import example_frame
@@ -103,7 +104,8 @@ def test_written_conditions_match_pandas(marks, marks_df, text, mask, capsys):
     marks.keep_rows_where(text)
     same(marks, expected)
     out = capsys.readouterr().out
-    assert f"Kept {len(expected)} of 54 rows." in out
+    # D3: the condition read back in plain words (each reading is checked word by word in test_usability_fix_f1.py)
+    assert f"Kept {len(expected)} of 54 rows where {written_reading(text, marks.get_column_names())}." in out
     marks.show_steps()
     assert f"keep rows where {text}" in capsys.readouterr().out
     marks.undo()
@@ -379,7 +381,7 @@ def test_outliers_tukey_whole_column(engine, wild_df, capsys):
     t = _engine_table(wild_df, engine)
     low, high = _tukey(wild_df["hours"])
     mask = (wild_df["hours"] < low) | (wild_df["hours"] > high)
-    assert t.show_rows_with_outliers("hours") is None
+    assert len(t.show_rows_with_outliers("hours")) == int(mask.sum())  # decision D8: the rows shown, as a table
     out = capsys.readouterr().out
     assert "Tukey's rule" in out and "IQR" in out and "Q3 - Q1" in out
     assert f"below {round(low, 2)} or above {round(high, 2)}" in out
@@ -552,7 +554,7 @@ def test_show_long_table(engine, capsys):
     t = _engine_table(pd.DataFrame({"x": range(1500)}), engine)
     t.show()
     out = capsys.readouterr().out
-    assert out.splitlines()[-2].split() == ["1000", "999"]  # row 1000 (counting from 1) holds the value 999
+    assert out.splitlines()[-2].split() == ["999", "999"]  # row 999 (counting from 0) holds the value 999
     assert "the first 1000 rows of 1500" in out
 
 
@@ -597,12 +599,18 @@ def test_fill_with_the_line_follows_dates_and_groups(engine, capsys):
     assert "in order of date, for each shop on its own" in capsys.readouterr().out
 
 
-def test_fill_with_the_line_errors(marks):
+def test_fill_with_the_line_errors(marks, marks_df, engine):
     with pytest.raises(SimplydataError, match="needs numbers"):
         marks.fill_empty_cells_in("name", with_the="line between neighbours")
     with pytest.raises(SimplydataError, match="numbers or dates"):
         marks.fill_empty_cells_in("marks", with_the="line between neighbours", sorted_by="name")
-    with pytest.raises(SimplydataError, match='go with with_the="line between neighbours"'):
-        marks.fill_empty_cells_in("marks", with_the="average", for_each_group_in="class")
     with pytest.raises(SimplydataError, match="line between neighbours"):
         marks.fill_empty_cells_in("marks", with_the="nearest")
+    # approved by Manish 2026-11-30 (real-chains replay, "Fill with the group average"): with_the="average" with
+    # for_each_group_in= is no longer refused; each gap gets its own group's average, as pandas groupby().transform()
+    data = marks_df.copy()
+    data.loc[[0, 5, 20, 40], "marks"] = np.nan
+    t = _engine_table(data, engine)
+    t.fill_empty_cells_in("marks", with_the="average", for_each_group_in="class")
+    want = data["marks"].fillna(data.groupby("class")["marks"].transform("mean"))
+    assert np.allclose(plain(t)["marks"].astype(float), want.astype(float))

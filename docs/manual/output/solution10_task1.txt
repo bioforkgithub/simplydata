@@ -1,5 +1,6 @@
-Kept 18 of 54 rows.
+Kept 18 of 54 rows where class is "B". The table was changed (table.undo() takes it back).
+Sorted by hours, biggest first. Empty cells go last; rows that tie keep their order.
    name class  subject  hours  marks  height
-1  Jade     B    Maths    9.4     81     146
-2  Kofi     B  Science    8.5     74     146
-3  Kofi     B    Maths    7.5     68     146
+0  Jade     B    Maths    9.4     81     146
+1  Kofi     B  Science    8.5     74     146
+2  Kofi     B    Maths    7.5     68     146

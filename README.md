@@ -10,6 +10,14 @@
 
 ***Easy to do, and you know why you're doing it.***
 
+If you know Python, you know simplydata: it follows [the Zen of Python](docs/zen_of_python.md).
+
+> **If simplydata has helped you**, whether it saved you time, made a hard analysis feel simple, or helped you learn
+> something new, please give it a star. It takes one click and costs nothing, and every star helps another person
+> find a library that could help them too. Thank you for being part of it.
+>
+> ⭐ **Give simplydata a star with the Star button at the top right of this page.**
+
 ## Documents: everything in one click
 
 | Document | What you find there |
@@ -20,6 +28,7 @@
 | **[The cheat sheet (PDF)](https://bioforkgithub.github.io/simplydata/simplydata_cheat_sheet.pdf)** | every word on learning cards, one card for each topic |
 | **[What simplydata handles](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md)** | the packages underneath, the tasks and the fields, in tables |
 | **[How simplydata chooses methods](https://github.com/bioforkgithub/simplydata/blob/main/docs/how_simplydata_chooses.md)** | every default, with the guideline or study behind it |
+| **[simplydata follows the Zen of Python](https://github.com/bioforkgithub/simplydata/blob/main/docs/zen_of_python.md)** | why simplydata feels like Python: the Zen of Python, the Python habits that work, and the two places where it chooses differently |
 | **[The reliability study](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md)** | every word checked against the package underneath and against R, on real data |
 
 All of them are made from the code, so they always match the newest version. The PDF links open on phones too.
@@ -220,10 +229,13 @@ files, since no screen is needed. The tests run every chart without a screen on 
 (the list of words that appears as you type) still works: with VS Code's Remote-SSH extension it is the same as
 on your own computer, and in Jupyter or IPython on the server you press Tab. See [On a server](#on-a-server).
 
+**A chain of words stopped, or gave a different answer from pandas. What do I do?**
+Please tell us with [A chain that didn't work](https://github.com/bioforkgithub/simplydata/issues/new/choose): chains should work as freely as pandas chains, and each one reported is fixed and then kept in the tests.
+
 ## What simplydata handles
 
-**716 words (commands) in 67 groups, with 661 different options, on top of 24 Python packages (10 installed always, 14 with an extra; patsy comes with statsmodels) and
-87 R packages that it runs (plus R's own `stats`, and 20 more used only to check its answers), checked by 49897 reliability checks.** Every word hands the work to
+**766 words (commands) in 67 groups, with 687 different options, on top of 24 Python packages (10 installed always, 14 with an extra; patsy comes with statsmodels) and
+87 R packages that it runs (plus R's own `stats`, and 23 more used only to check its answers), checked by 50581 reliability checks.** Every word hands the work to
 an established package; simplydata chooses the settings, prints the answer in words and names the
 method it used. Words that need an extra say so: `pip install "simplydata[files]"`,
 `[systems]`, `[sql]` or `[r]` (the R words also need R itself; see [Using the words that need R](#using-the-words-that-need-r)).
@@ -241,11 +253,11 @@ lessons one by one, and short examples by area.
 
 Every number comes from an established package, named in
 [What simplydata handles](docs/what_simplydata_handles.md#packages-underneath). How much of that is checked, counted on 2026-11-23: the public
-[reliability study](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md) compares 716 of the
-716 words with the package underneath and with R (49897 checks), and the separate test repository
+[reliability study](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md) compares 736 of the
+766 words with the package underneath and with R (50581 checks), and the separate test repository
 [simplydata_tests](https://github.com/bioforkgithub/simplydata_tests#what-the-comparisons-found) makes 26,718
 comparisons on published reference data in 32 notebooks: 26,265 agree, 422 differ for a reason it explains, 29 are
-simplydata errors being fixed and 2 were skipped. The other 0 words are not compared in the reliability study yet. The
+simplydata errors being fixed and 2 were skipped. The other 30 words are not compared in the reliability study yet. The
 [manual](https://bioforkgithub.github.io/simplydata/manual/simplydata_manual.pdf) has every word, with its
 "same underneath" code for the words that have it.
 
@@ -509,7 +521,7 @@ shows the same job written in the package underneath, in a grey box that a test 
   every entry of the table below, with its references, was read again by automated review passes told to act as
   hostile statistical referees (AI review, not named human reviewers). Their findings were applied.
 
-[How simplydata chooses methods](docs/how_simplydata_chooses.md) gives all 932 defaults: for each, the default,
+[How simplydata chooses methods](docs/how_simplydata_chooses.md) gives all 1020 defaults: for each, the default,
 the alternatives, why it was chosen, what simplydata checks in the data, and its references (each DOI checked in
 Crossref). The manual has the same table as its last part.
 
@@ -556,7 +568,7 @@ The design follows what the research on learning and on programming languages sa
   pandas, Polars, NumPy, SciPy, statsmodels or R code it runs underneath, so you can move on to those libraries
   whenever you want.
 - **Trust comes from checking.** simplydata does not compute statistics itself: every number comes from the
-  established package, and a public reliability study compares most words (716 of the 716 so far) with that
+  established package, and a public reliability study compares most words (736 of the 766 so far) with that
   package, with R and with published certified values.
 
 ### References

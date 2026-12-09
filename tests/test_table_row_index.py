@@ -67,11 +67,11 @@ WORDS = {
     if "mixed" in t.get_column_names() else t.as_polars().to_pandas(),  # Polars holds no column of mixed values
     "get_column flag": lambda t: t.get_column("flag"),
     "get_column sales": lambda t: t.get_column("sales"),
-    "get_row": lambda t: [t.get_row(i) for i in range(1, 7)],
+    "get_row": lambda t: [t.get_row(i) for i in range(0, 6)],
     "number_grid": lambda t: sdata.number_grid(t.keep_columns("flag", "yes", "sales", "score")),
     "keep_rows_where": lambda t: t.keep_rows_where("sales", is_above=15),
     "keep_rows_where flag": lambda t: t.keep_rows_where("flag", is_equal_to=True),
-    "keep_rows_by_position": lambda t: t.keep_rows_by_position([2, 4, 5]),
+    "keep_rows_by_position": lambda t: t.keep_rows_by_position([1, 3, 4]),
     "keep_first_rows": lambda t: t.keep_first_rows(4),
     "sort_by": lambda t: t.sort_by("score"),
     "sort_by flag": lambda t: t.sort_by("flag", "sales"),
@@ -153,7 +153,7 @@ def test_the_reported_case_keeps_the_rows_of_each_column_together(fast):
     df = pd.DataFrame({"flag": pd.Series([True, None, False], dtype=object).to_numpy(), "sales": [10, 20, 30]},
                       index=[2, 1, 0])
     table = sdata.table(df, fast=fast)
-    rows = [table.get_row(i) for i in (1, 2, 3)]
+    rows = [table.get_row(i) for i in (0, 1, 2)]
     assert [(r["flag"], r["sales"]) for r in rows] == [(True, 10), (None, 20), (False, 30)]
     back = table.as_pandas()
     assert back["flag"].tolist() == [True, None, False] and back["sales"].tolist() == [10, 20, 30]

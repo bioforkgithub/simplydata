@@ -81,7 +81,7 @@ def test_example_tables_load_with_the_columns_described(name, capsys):
         assert with_empty == {"grade"} and empty["grade"] == 1
     elif name == "fjord_samples":  # tables phase: most notes are empty; sample_id is stored as a number
         assert with_empty == {"notes"} and _is_dates(table, "sampled_local")
-        assert table.get_cell_at(row=7, column="sample_id") == 7
+        assert table.get_cell_at(row=6, column="sample_id") == 7
     elif name == "fjord_lab":  # messy on purpose: 2 empty rows and an empty column, IDs kept as text ("001")
         assert with_empty == set(columns) and empty["checked_by"] == len(table)
         assert table.get_column("sample_id")[:2] == ["001", "001"] and "141" in table.get_column("sample_id")
@@ -332,6 +332,14 @@ def test_docstring_table_is_the_help_example_table(key):
     if named:
         help_table = learn._TABLE.search(learn.HELP_EXAMPLES[key])
         assert help_table and help_table.group(1) == named.group(1), key
+
+
+def test_the_docstring_table_pattern_still_finds_tables():
+    """The test above checks only the docstrings the pattern finds: after sdata.example became sdata.get_example the
+    pattern found none, and the test checked nothing. Many docstrings name their table, so it must find many."""
+    named = [k for k in KEYS if k not in learn.OPTIONS
+             and learn._TABLE.search(inspect.getdoc(learn._function(k)) or "")]
+    assert len(named) > 100, len(named)
 
 
 @pytest.mark.parametrize("key", KEYS)
@@ -635,8 +643,11 @@ def test_dictionary_lists_every_other_name_and_old_name():
         # as the dictionary shows each namespace: list.contains, np.ma.compressed, rolling.mean, Matrix.rref
         prefix = {"numbers": "nums", "text": "str", "dates": "dt", "groups": "groupby", "lists": "list",
                   **NUMBER_SPACES, **dictionary.SHOWN_WITH_SPACE}.get(kind, kind)
+        # a name that is also a simplydata word is written with its object in front (make_dictionary.other_names:
+        # numbers.find_variance, since distribution.find_variance is a word)
+        written_as = dictionary.WRITTEN.get(kind, prefix)
         for name in names:
-            assert name in listed or f"{prefix}.{name}" in listed, name
+            assert name in listed or f"{prefix}.{name}" in listed or f"{written_as}.{name}" in listed, name
     for old, _, _ in dictionary.old_names():
         assert old in listed, old
     for old in ("fit_straight_line", "all_points", "band=", "big_data="):

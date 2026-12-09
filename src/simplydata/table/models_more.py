@@ -78,6 +78,10 @@ def outcome_codes(column, outcome, values, kind, in_order):
     if kind != "number":
         raise SimplydataError(f'outcome="{outcome}" needs "{column}" to hold numbers; it holds text.')
     y = values.astype(float)
+    from .models_families import FAMILY_OUTCOMES, NB_P, outcome_values
+
+    if outcome in FAMILY_OUTCOMES + (NB_P,):  # statsmodels batch 4 (table/models_families.py)
+        return outcome_values(column, outcome, y), None
     if outcome == "shares":
         if np.any(y <= 0) or np.any(y >= 1):
             hint = (" They look like percents: divide by 100 first, for example with "
@@ -116,6 +120,32 @@ def fit_ordered(X, y):
     return {"beta": params[:k], "cov": np.asarray(result.cov_params(), dtype=float)[:k, :k], "cuts": cuts,
             "loglik": float(result.llf), "aic": float(result.aic), "bic": float(result.bic),
             "pseudo": float(result.prsquared)}
+
+
+def fit_ordered_gee(X, y, groups, corr):
+    """statsmodels batch 7 (approved by Manish 2026-12-03, 7.4): statsmodels OrdinalGEE, the effects for the whole
+    population of an ordered outcome, with GlobalOddsRatio("ordinal") (corr="exchangeable", within_groups="alike") or
+    OrdinalIndependence. statsmodels models the chance of a group above each cut-point, logit P(y > j) = a_j + x b:
+    the slopes are polr's, and the cut-points are given on polr's scale, zeta_j = -a_j."""
+    import statsmodels.api as sm
+
+    structure = (sm.cov_struct.GlobalOddsRatio("ordinal") if corr == "exchangeable"
+                 else sm.cov_struct.OrdinalIndependence())
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        model = sm.OrdinalGEE(np.asarray(y, dtype=float), X[:, 1:], groups=groups, cov_struct=structure)
+        try:
+            result = model.fit(maxiter=200, ctol=1e-10)
+        except (np.linalg.LinAlgError, ValueError) as error:  # statsmodels batch 7 (chain sweep)
+            raise SimplydataError(f"statsmodels OrdinalGEE could not estimate the global odds ratio from these rows "
+                                  f"({type(error).__name__}: {error}): it pairs the rows of each group in table order, "
+                                  "and in this order some pairs of cut-points never disagree (for example a table "
+                                  "sorted by the column explained).") from None
+    cuts = len(np.unique(y)) - 1
+    params, cov = np.asarray(result.params, dtype=float), np.asarray(result.cov_robust, dtype=float)
+    return {"beta": params[cuts:], "cov": cov[cuts:, cuts:], "cuts": -params[:cuts],
+            "odds_ratio": float(structure.dep_params) if corr == "exchangeable" else None,
+            "trouble": any("converge" in str(w.message).lower() for w in caught)}
 
 
 def fit_groups(X, y):
@@ -187,13 +217,14 @@ def _who(model, j):
 NONE = "it truly made no difference"  # the p-value clause of each term (W2)
 
 
-def _sentence(model, j, b, se, thing):
+def _sentence(model, j, b, se, thing, level=95):
     from scipy import stats
 
     p = float(2 * stats.norm.sf(abs(b / se))) if se > 0 else math.nan
-    ratio, low, high = _exp(b), _exp(b - Z95 * se), _exp(b + Z95 * se)
+    q = Z95 if level == 95 else float(stats.norm.ppf(0.5 + level / 200))
+    ratio, low, high = _exp(b), _exp(b - q * se), _exp(b + q * se)
     who, numeric = _who(model, j)
-    interval = f"95 % CI {_num(low)} to {_num(high)}"
+    interval = f"{level:g} % CI {_num(low)} to {_num(high)}"
     if numeric:
         text = f"  {who} multiplies {thing} by {_num(ratio)} ({interval}); {_p_clause(p, NONE)}."
     elif numeric is False:
@@ -205,17 +236,19 @@ def _sentence(model, j, b, se, thing):
     return text, p, ratio, low, high
 
 
-def _rows(model, beta, se, effect, start, extra):
-    """Result rows for terms start..; extra holds fixed columns (part, group)."""
+def _rows(model, beta, se, effect, start, extra, level=95):
+    """Result rows for terms start..; extra holds fixed columns (part, group). level= is interval= (95 unless given:
+    the batch 4 count models take it)."""
     from scipy import stats
 
+    q = Z95 if level == 95 else float(stats.norm.ppf(0.5 + level / 200))
     rows = []
     for j in range(start, len(model["labels"])):
         b, s = float(beta[j - start] if start else beta[j]), float(se[j - start] if start else se[j])
         z = b / s if s > 0 else math.nan
         row = dict(extra)
-        row.update({"term": model["labels"][j], effect: _exp(b), "95 % CI low": _exp(b - Z95 * s),
-                    "95 % CI high": _exp(b + Z95 * s), f"log {effect}": b, "standard error": s,
+        row.update({"term": model["labels"][j], effect: _exp(b), f"{level:g} % CI low": _exp(b - q * s),
+                    f"{level:g} % CI high": _exp(b + q * s), f"log {effect}": b, "standard error": s,
                     "statistic name": "z", "statistic": z, "p-value": float(2 * stats.norm.sf(abs(z)))})
         rows.append(row)
     return rows
@@ -227,22 +260,26 @@ def explain_more(words, step, column, outcome, pieces, model):
     formula = f"{column} ~ " + " + ".join(pieces)
     variables = _list_words(f'"{v}"' for v in model["variables"])
     rows = []
-    if outcome == "ordered groups":
+    if outcome == "ordered groups" and model.get("gee"):
+        rows = _explain_ordered_gee(model, column, formula, variables)
+    elif outcome == "ordered groups":
         fit = fit_ordered(X, y)
         se = np.sqrt(np.diag(fit["cov"]))
         groups = model["groups_of_outcome"]
         thing = f'the odds of a higher "{column}"'
+        level = model.get("level", 95)  # interval= (follow-ups 2026-12-03): statsmodels OrderedModel conf_int(alpha=)
         print(f'Explaining "{column}" ({" < ".join(groups)}) from {variables} ({n} rows). Each odds ratio below '
               "holds the other columns fixed:")
         for j in range(1, len(model["labels"])):
-            print(_sentence(model, j, fit["beta"][j - 1], se[j - 1], thing)[0])
+            print(_sentence(model, j, fit["beta"][j - 1], se[j - 1], thing, level)[0])
         cuts = ", ".join(f"{a} | {b} {_num(c)}" for a, b, c in zip(groups[:-1], groups[1:], fit["cuts"]))
         print(f"Cut-points between the groups (log-odds, when every number column is 0): {cuts}.")
         print(f"Method: proportional-odds (ordered logistic) regression, as R MASS::polr({formula}) (statsmodels "
               "OrderedModel): one odds ratio per column for being in a higher group, the same at every cut-point. "
-              "Wald 95 % intervals and z-tests.")
+              f"Wald {level:g} % intervals and z-tests" + (" (statsmodels conf_int(alpha=), as R confint.default(level "
+                                                           "=))." if level != 95 else "."))
         print(fit_line(fit, "mcfadden"))
-        rows = _rows(model, fit["beta"], se, "odds ratio", 1, {})
+        rows = _rows(model, fit["beta"], se, "odds ratio", 1, {}, level)
         for (a, b), c in zip(zip(groups[:-1], groups[1:]), fit["cuts"]):
             rows.append({"term": f"cut-point {a} | {b}", "log odds ratio": float(c)})
     elif outcome == "groups":
@@ -273,11 +310,68 @@ def explain_more(words, step, column, outcome, pieces, model):
               "link, the same precision for every row). Wald 95 % intervals and z-tests.")
         print(fit_line(fit, "ferrari"))
         rows = _rows(model, fit["beta"], fit["se"], "odds ratio", 0, {})
+    elif model.get("family") is not None:  # statsmodels batch 4: GLM families and count models
+        from .models_families import explain_family
+
+        rows = explain_family(model, outcome, formula, variables, column)
     else:
         rows = _explain_zeros(model, outcome, formula, variables, column, X, y, n)
     keys = list(dict.fromkeys(k for r in rows for k in r))
-    data = {k: [r.get(k, math.nan) if k not in ("term", "group", "part") else r.get(k) for r in rows] for k in keys}
+    # text columns get None where a row has no value (the cut-point rows have no statistic name): Polars builds a
+    # text column only from text and None
+    text = ("term", "group", "part", "statistic name")
+    data = {k: [r.get(k, math.nan) if k not in text else r.get(k) for r in rows] for k in keys}
     return words._new_table(nw.from_dict(data, backend=words._frame.implementation))
+
+
+def _explain_ordered_gee(model, column, formula, variables):
+    """statsmodels batch 7, 7.4: ordered groups with GEE (statsmodels OrdinalGEE); the same rows as the ordered
+    groups without groups (odds ratios, then the cut-points on polr's scale)."""
+    X, y, n, corr = model["X"], model["y"], model["n"], model["gee"]
+    grouped_by, groups = model["grouped_by"], model["groups"]
+    count = len(set(groups.tolist()))
+    names = model["groups_of_outcome"]
+    try:
+        fit = fit_ordered_gee(X, y, groups, corr)
+    except SimplydataError as error:
+        from .models import _call_example
+
+        raise SimplydataError(str(error) + ' Sort the rows back into their order, or use within_groups="independent".'
+                              "\nFor example, " + _call_example(column, model["variables"], outcome="ordered groups",
+                                                                in_order=list(names), grouped_by=grouped_by,
+                                                                effects="for the whole population",
+                                                                within_groups="independent")) from None
+    se = np.sqrt(np.diag(fit["cov"]))
+    thing = f'the odds of a higher "{column}"'
+    level = model.get("level", 95)  # interval= (follow-ups 2026-12-03): statsmodels GEEResults.conf_int(alpha=)
+    print(f'Explaining "{column}" ({" < ".join(names)}) from {variables} ({n} rows in {count} groups of '
+          f'"{grouped_by}"). Each odds ratio below is for the whole population and holds the other columns fixed:')
+    for j in range(1, len(model["labels"])):
+        print(_sentence(model, j, fit["beta"][j - 1], se[j - 1], thing, level)[0])
+    cuts = ", ".join(f"{a} | {b} {_num(c)}" for a, b, c in zip(names[:-1], names[1:], fit["cuts"]))
+    print(f"Cut-points between the groups (log-odds, when every number column is 0): {cuts}. statsmodels gives them "
+          f"as the intercepts of the chance of a group above each cut-point, with the other sign.")
+    if corr == "exchangeable":
+        print(f'Global odds ratio between rows of the same "{grouped_by}" group: {_num(fit["odds_ratio"])} (how much '
+              "more likely two rows of a group are to be on the same side of a cut-point; 1 is no link). statsmodels "
+              "pairs the rows of each group in table order for it, so another row order gives a slightly different "
+              "odds ratio.")
+        how = 'GlobalOddsRatio("ordinal"), one odds ratio for every pair of rows in a group'
+    else:
+        how = "OrdinalIndependence, rows treated as independent"
+    print(f"Method: ordinal GEE for effects for the whole population (statsmodels OrdinalGEE, cov_struct={how}): "
+          "one odds ratio per column for being in a higher group, the same at every cut-point, as R MASS::polr("
+          f"{formula}). Robust (sandwich) standard errors, Wald {level:g} % intervals and z-tests"
+          + (" (statsmodels conf_int(alpha=))." if level != 95 else "."))
+    if count < 20:
+        print(f"Note: only {count} groups; robust standard errors need many groups (at least 20 or so) and may be too "
+              "small with fewer.")
+    if fit["trouble"]:
+        print("Note: statsmodels warned that the fit did not settle fully; check the results.")
+    rows = _rows(model, fit["beta"], se, "odds ratio", 1, {}, level)
+    for (a, b), c in zip(zip(names[:-1], names[1:]), fit["cuts"]):
+        rows.append({"term": f"cut-point {a} | {b}", "log odds ratio": float(c)})
+    return rows
 
 
 def _explain_zeros(model, outcome, formula, variables, column, X, y, n):

@@ -13,7 +13,7 @@ Every number comes from a package; nothing is calculated here but the arithmetic
   model) with two more columns, "after" (0 before, 1 from the change on) and the time since the change; the
   lag-1 autocorrelation of the leftovers by statsmodels acf().
 * fit_curve(of_kind="logistic growth" ...): the formula of R's self-starting model, fitted by the fit_formula
-  engine (SciPy least_squares, Levenberg-Marquardt, as R nls()); start values from R stats::getInitial() when R
+  engine (SciPy least_squares, trust region reflective, as R nls()); start values from R stats::getInitial() when R
   is there, else a search of the whole range (SciPy differential evolution, seed 1) within limits taken from
   the data. The least-squares answer is the same either way.
 * fit_dose_response: R drc::drm(), drc::ED(interval = "delta"), drc::EDcomp() and drc::noEffect().
@@ -185,7 +185,9 @@ class LinesMoreWords:
                   "the intervals are Passing and Bablok's own, from the ranks of the slopes (no standard errors).")
             if n < 30:
                 print(f"Note: Passing-Bablok intervals are wide and rough with fewer than 30 pairs (here {n}).")
-        return self._result_table(row)
+        from .fitting import line_term_rows
+
+        return self._rows_table(line_term_rows(x, row))
 
     def _theil_sen(self, x, y, xs, ys, method):
         from scipy import stats
@@ -224,7 +226,9 @@ class LinesMoreWords:
         else:
             print('Method: SciPy stats.siegelslopes(y, x, method="hierarchical"): for each point the median of its '
                   "slopes to the others, then the median of those; no interval and no p-value.")
-        return self._result_table(row)
+        from .fitting import line_term_rows
+
+        return self._rows_table(line_term_rows(x, row))
 
     # ------------------------------------------------------------------ fit_line(with_bends=)
     def _fit_line_bends(self, x, y, how_many):
@@ -284,7 +288,21 @@ class LinesMoreWords:
               "interval by the delta method (confint), the slopes by segmented::slope(). The data chose where the "
               "bend is, so the ordinary p-value of the bend is not valid; Davies' test (segmented::davies.test) asks "
               "whether there is a bend at all (no bend against at least one).")
-        return self._result_table(row)
+        nan = math.nan  # one row per term, as the rest of fit_line (owner decision 2026-12-02, #2 extended)
+        same = {"Davies p-value": davies_p, "residual standard error": row["residual standard error"],
+                "R squared": r2, "rows": n}
+        blank = {"standard error": nan, "statistic name": None, "statistic": nan, "degrees of freedom": nan,
+                 "p-value": nan}
+        terms = [{"term": "(intercept)", "estimate": float(intercepts[0]), **blank, "95 % CI low": nan,
+                  "95 % CI high": nan, **same}]
+        for i in range(len(psi)):
+            terms.append({"term": f"bend {i + 1}", "estimate": float(psi[i]), **blank,
+                          "95 % CI low": float(psi_low[i]), "95 % CI high": float(psi_high[i]), **same})
+        for i in range(len(slopes)):
+            terms.append({"term": f"slope {i + 1}", "estimate": float(slopes[i]), **blank,
+                          "standard error": float(s_se[i]), "95 % CI low": float(s_low[i]),
+                          "95 % CI high": float(s_high[i]), **same})
+        return self._rows_table(terms)
 
     # ------------------------------------------------------------------ fit_line(changes_at=)
     def _change_column(self, step, column, at, example):
@@ -366,7 +384,22 @@ class LinesMoreWords:
         print(f"Lag-1 autocorrelation of the leftovers (statsmodels acf): {lag1:.2f}. Near 0 is what the intervals "
               "assume; if it is well away from 0, neighbouring rows are alike and the intervals are too narrow "
               f'(look with table.find_autocorrelation_of(...), Bernal et al. 2017).')
-        return self._result_table(row)
+        # one row per term, as the rest of fit_line (owner decision 2026-12-02, #2 extended)
+        t, df = np.asarray(fit.tvalues), float(fit.df_resid)
+        later_t, later_p = float(np.asarray(later.tvalue).ravel()[0]), float(np.asarray(later.pvalue).ravel()[0])
+        same = {"changes at": row["changes at"], "lag-1 autocorrelation of the leftovers": lag1,
+                "R squared": float(fit.rsquared), "rows": n}
+        terms = []
+        for j, name in enumerate(names):
+            terms.append({"term": "(intercept)" if name == "intercept" else name, "estimate": float(b[j]),
+                          "standard error": float(se[j]), "statistic name": "t", "statistic": float(t[j]),
+                          "degrees of freedom": df, "p-value": float(p[j]), "95 % CI low": float(low[j]),
+                          "95 % CI high": float(high[j]), **same})
+        terms.append({"term": "slope after", "estimate": after_slope,
+                      "standard error": float(np.asarray(later.sd).ravel()[0]), "statistic name": "t",
+                      "statistic": later_t, "degrees of freedom": df, "p-value": later_p, "95 % CI low": after_low,
+                      "95 % CI high": after_high, **same})
+        return self._rows_table(terms)
 
     # ------------------------------------------------------------------ fit_curve(of_kind=)
     def _fit_curve_kind(self, x, y, kind, weights, for_each):
@@ -481,7 +514,7 @@ class LinesMoreWords:
                 fit = fit_formula_core(parsed, data, list(data), start=start, weights=w, step="fit_curve",
                                        weights_name=weights_name)
                 return fit, (f"start values from R's self-starting model {model} (stats::getInitial()), then "
-                             f"Levenberg-Marquardt (SciPy least_squares), as R nls() would")
+                             f"trust region reflective (SciPy least_squares), as R nls() would")
             except SimplydataError:
                 pass  # R's start did not lead to a fit: search the whole range instead
         between = _search_limits(kind, xs, ys)
@@ -502,7 +535,8 @@ class LinesMoreWords:
                           for_each_group_in=None):
         """Fit a dose-response curve and find the dose for 50 % of the effect (ED50, EC50, LD50).
 
-        table.fit_dose_response(x="concentration", y="root_length")   (with sdata.get_example("toxicity"))
+        table = sdata.get_example("toxicity")
+        table.fit_dose_response(x="concentration", y="root_length")
         Fits a 4 parameter log-logistic curve (R drc::drm(fct = LL.4()), the usual curve in
         ecotoxicology) and prints the ED50 with its 95 % interval (delta method, R drc::ED()), the
         upper and lower limits and the steepness. doses_for_effect=[10, 50, 90] gives ED10, ED50
@@ -523,7 +557,8 @@ class LinesMoreWords:
     def find_best_power_of(self, column=None, using=None, test_method="box-cox", show="power"):
         """Find the power to raise a column to that brings it closest to a normal shape (Box-Cox).
 
-        table.find_best_power_of("days")   (with sdata.get_example("trial"))
+        table = sdata.get_example("trial")
+        table.find_best_power_of("days")
         Box-Cox finds the power by maximum likelihood (SciPy stats.boxcox), with its 95 %
         interval: power 1 is no change, 0.5 the square root, 0 the log, -1 one over the value.
         It names the simple power inside the interval nearest to the best one, and says whether
@@ -629,8 +664,8 @@ def read_dose_kind(of_kind, outcome) -> str:
     if of_kind is None:
         return "2 parameter log-logistic" if outcome == "yes or no" else "4 parameter log-logistic"
     key = of_kind.strip().lower() if isinstance(of_kind, str) else of_kind
-    key = DOSE_SPELLINGS.get(key, key)
-    if key not in DOSE_KINDS:
+    key = DOSE_SPELLINGS.get(key, key) if isinstance(key, str) else key
+    if not isinstance(key, str) or key not in DOSE_KINDS:
         raise choice_error("fit_dose_response", "of_kind", of_kind, list(DOSE_KINDS))
     if key == "2 parameter log-logistic" and outcome != "yes or no":
         raise SimplydataError('of_kind="2 parameter log-logistic" (limits fixed at 0 and 1) goes with outcome="yes or '

@@ -38,7 +38,7 @@ class ReadBackWords:
         (with chart.draw_dots(x="hours", y="marks", colour="class") on sdata.get_example("marks"))
 
         One row per piece of text, read back from what matplotlib drew:
-          panel   the chart number, as in get_numbers_drawn() (0: the whole chart or page)
+          panel   the chart number from 0, as in get_numbers_drawn() (empty: the whole chart or page)
           part    "title", "page title", "x label", "y label", "second y label", "z label", "legend title",
                   "legend entry", "colour bar label", "note", "caption", "panel letter", "tick x", "tick y",
                   "tick second y", "number on bar" or "name on dot"
@@ -62,12 +62,13 @@ class ReadBackWords:
         (with chart.draw_dots(x="hours", y="marks") on sdata.get_example("marks"))
 
         One row per chart and scale, read back from what matplotlib drew:
-          panel        the chart number, as in get_numbers_drawn()
+          panel        the chart number from 0, as in get_numbers_drawn()
           scale        "x", "y", "second y", "second x", "z" or "colour"
           name         the axis name (or the colour bar's)
           low, high    the ends of the range shown (dates on a date axis)
           kind         "numbers", "log", "dates", "groups", "log through zero", "steps" (a colour scale cut
-                       into steps) ...
+                       into steps), "angle" (the angles of a round chart, in its own turn: degrees, or the
+                       turn of draw_polar(full_turn=)) ...
           flipped      True when the axis runs from high to low (flip_x, flip_y)
           ticks        where the ticks are, and tick words: what is written there
           shared with  the other charts with the same scale over the same range
@@ -81,6 +82,33 @@ class ReadBackWords:
         with look:
             frame = scales_drawn(fig)
         print(scales_summary(frame))
+        return table(frame)
+
+    @friendly
+    def get_look_drawn(self) -> "Table":
+        """A table of the look the chart drew: colours, frame, shape, spacing and each layer's look.
+        look = chart.get_look_drawn() (with chart.draw_dots(x="hours", y="marks") on sdata.get_example("marks"))
+
+        One row per part and look, read back from what matplotlib drew (its own getters), as get_text_drawn() and
+        get_scales_drawn() read theirs:
+          panel   the chart number from 0, as in get_numbers_drawn() (empty: the whole page)
+          part    "page", "chart", "x", "y", "z" (an axis), or "layer 1 (dots)", "layer 2 (line)" ...
+          look    "background colour", "frame", "border round page colour", "border round page thickness",
+                  "grid under marks", "shape", "space around data"; for each layer "transparency", "drawing
+                  order" (higher is drawn on top), "shown", "edge" (a line round the letters or marks), "marks as
+                  picture", "hand drawn"; on a round chart "angle starts at" and "distance numbers at angle" (in
+                  the chart's own turn), "angle goes" (clockwise or anticlockwise), "hole" (the empty share of
+                  the radius) and "distance flipped"
+          value   what matplotlib gives (a colour as its code, such as "#fffff0")
+        Read one look with table words: look.keep_rows_where("look", is_equal_to="background colour").
+        """
+        from .._read_back import looks_drawn, looks_summary
+        from ..table.table import table
+
+        fig, look = self._drawn_figure()
+        with look:
+            frame = looks_drawn(fig)
+        print(looks_summary(frame))
         return table(frame)
 
     @friendly
@@ -122,7 +150,43 @@ class ReadBackWords:
         return fig
 
     @friendly
+    def draw_onto(self: _Same, ax) -> _Same:
+        """Draw the chart on a matplotlib Axes you made (the opposite of as_matplotlib). chart.draw_onto(left)
+
+        figure, (left, right) = matplotlib.pyplot.subplots(1, 2), then chart.draw_onto(left) draws the chart in the
+        left panel of your figure, as seaborn's ax= does (as matplotlib plt.sca(ax) and then drawing). The figure is
+        yours: its size, layout, legend room and saving (figure.savefig) are matplotlib's. Words that need a
+        figure of the chart's own (set_size, draw_one_chart_for_each_group_in, draw_side_histograms, add_third_y,
+        break_between_y, animate, draw_border_round_page) stop with advice; a round or 3D chart needs an Axes made with projection="polar"
+        or "3d".
+        """
+        from .mpl_gaps import draw_onto
+
+        return draw_onto(self, ax)
+
+    @friendly
     def undo(self: _Same) -> _Same:
+        """Take the last step back; redo() puts it back again. chart.undo()
+
+        Undo takes back what the last line of code changed (see show_steps()); redo() is its opposite, as in
+        every editor: chart.redo(). A new step after undo() starts afresh, so then there is nothing to redo.
+        """
+        from .._redo import undo_with_redo
+
+        return undo_with_redo(self, ('_steps', '_settings'), lambda: ReadBackWords._undo_now(self))
+
+    @friendly
+    def redo(self: _Same) -> _Same:
+        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). chart.redo()
+
+        As in every editor: chart.undo() then chart.redo() gives the state before undo() again. After
+        undo() a new step starts afresh: then redo() says there is nothing to redo.
+        """
+        from .._redo import redo
+
+        return redo(self, ('_steps', '_settings'), "chart")
+
+    def _undo_now(self):  # the undo itself; undo() above remembers what redo() needs
         """Take the last step back. chart.undo()
 
         The last word you used on the chart is taken back, whatever it changed (a layer, a title, the style,

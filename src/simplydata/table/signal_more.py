@@ -21,7 +21,8 @@ class SignalMoreTableWords:
                             find_steepness_for=None, with_least_delay=False, start_from="rest") -> _Same:
         """Add a filtered copy of a column: some frequencies kept or removed (low-pass, high-pass, band, notch).
 
-        table.add_filtered_column("slow", from_column="signal", keep_below=10, sorted_by="time")   (with sdata.get_example("sensor"))
+        table = sdata.get_example("sensor")
+        table.add_filtered_column("slow", from_column="signal", keep_below=10, sorted_by="time")
         One condition: keep_below=, keep_above=, keep_between=[low, high], remove_between=[low, high] or
         remove_at= one frequency (a notch, width= how wide). Frequencies are cycles per unit of the
         sorted_by column (per second for seconds, per day for dates). The options are those of
@@ -48,8 +49,10 @@ class SignalMoreTableWords:
             raise SimplydataError(f"{option}= needs two frequencies, the lower first, such as {option}=[1, 5].")
         if name is None:
             name = f"{from_column}_filtered"
-        if name in self._columns:
-            raise SimplydataError(f'"{name}" is already a column; give another name.')
+        replaced = name in self._columns  # run again: the column is replaced, as pandas df[name] = ... (chain sweep)
+        if name == from_column:
+            raise SimplydataError(f'"{name}" is the column of numbers to work on; give the new column another name (the step reads '
+                                  "that column, so it is never replaced).")
         series = series_of(self, from_column, sorted_by, for_each_group_in, step_name, example)
         filled = np.full(len(self._frame), np.nan)
         sentence = method_line = None
@@ -65,7 +68,7 @@ class SignalMoreTableWords:
                                                         with_least_delay=with_least_delay, start_from=start_from)
             filled[one.rows] = out
         print(sentence.replace("in ", f'in "{from_column}": ', 1) if len(series) == 1 else sentence)
-        print(method_line + f' Added "{name}".')
+        print(method_line + (f' Replaced the column "{name}".' if replaced else f' Added "{name}".'))
         if show_filter:
             step = series[-1].step
             show_filter_chart(made, step, show_filter, filter_call(option, value, step, test_method, steepness, ripple,
@@ -80,7 +83,8 @@ class SignalMoreTableWords:
     def add_envelope_column(self: _Same, name=None, from_column=None, show="envelope", sorted_by=None, for_each_group_in=None) -> _Same:
         """Add the envelope of a column: how big its wave is at each moment (from the Hilbert transform).
 
-        table.add_envelope_column("signal_envelope", from_column="signal", sorted_by="time")   (with sdata.get_example("sensor"))
+        table = sdata.get_example("sensor")
+        table.add_envelope_column("signal_envelope", from_column="signal", sorted_by="time")
         show="envelope" (the size of the analytic signal), "phase" (in degrees, unwrapped) or "frequency"
         (how fast the phase turns, in cycles per unit of the sorted_by column; the last value of each
         series is empty). The readings must be evenly spaced and filled in. for_each_group_in= works on each group
@@ -95,8 +99,10 @@ class SignalMoreTableWords:
         self._need_name(step_name, "the column (from_column=)", from_column, example)
         if show not in ENVELOPE_SHOWS:
             raise choice_error(step_name, "show", show, list(ENVELOPE_SHOWS))
-        if name in self._columns:
-            raise SimplydataError(f'"{name}" is already a column; give another name.')
+        replaced = name in self._columns  # run again: the column is replaced, as pandas df[name] = ... (chain sweep)
+        if name == from_column:
+            raise SimplydataError(f'"{name}" is the column of numbers to work on; give the new column another name (the step reads '
+                                  "that column, so it is never replaced).")
         series = series_of(self, from_column, sorted_by, for_each_group_in, step_name, example)
         filled = np.full(len(self._frame), np.nan)
         for one in series:
@@ -112,7 +118,8 @@ class SignalMoreTableWords:
             u = series[0].unit
             unit = (" (cycles per reading)" if u == "rows" else f" (cycles per {u[:-1]})" if u in (
                 "days", "seconds", "months", "quarters", "years") else f' (cycles per unit of "{u}")')
-        print(f'The {show} of "{from_column}"{unit}{each}{order}, from the analytic signal. Added "{name}".')
+        print(f'The {show} of "{from_column}"{unit}{each}{order}, from the analytic signal. '
+              + (f'Replaced the column "{name}".' if replaced else f'Added "{name}".'))
         print("Method: SciPy signal.hilbert, as R gsignal::hilbert(x).")
         base = nw.maybe_reset_index(self._frame)
         new = nw.new_series(name, [None if np.isnan(v) else float(v) for v in filled], nw.Float64,
@@ -126,6 +133,9 @@ class SignalMoreTableWords:
         step_name = "find_each_dip_that" if dips else "find_each_peak_that"
         example = f'table.{step_name}("signal", sorted_by="time", {"is_at_most=-1" if dips else "is_at_least=1"})'
         self._need_name(step_name, "the column", column, example)
+        self._need_columns(column)
+        if isinstance(sorted_by, str):  # checked as the column is (never a raw KeyError: chain sweep, cause 10)
+            self._need_columns(sorted_by)
         groups = self._group_columns(step_name, for_each, [column]) if for_each is not None else []
         raw = self._frame[sorted_by].to_numpy() if sorted_by is not None else None
         parts = []
@@ -143,7 +153,7 @@ class SignalMoreTableWords:
                                                                         for t in times],
                            **{k: v for k, v in columns.items() if k != "position"}}
             what = f'"{column}"' + (f" for {one.label}" if one.label else "")
-            where = (lambda p: f"{sorted_by} {one.shown_times[p]}") if raw is not None else (lambda p: f"row {p + 1}")
+            where = (lambda p: f"{sorted_by} {one.shown_times[p]}") if raw is not None else (lambda p: f"row {p}")
             print(peak_sentence(got, what, dips, at_least, at_most, apart, where))
             if groups:
                 columns = {", ".join(groups): [one.label] * len(got["positions"]), **columns}
@@ -157,7 +167,8 @@ class SignalMoreTableWords:
                             wide_at_least=None, for_each_group_in=None, **experts) -> _Same:
         """Find the peaks of a column: readings higher than both neighbours, with conditions.
 
-        table.find_each_peak_that("signal", sorted_by="time", is_at_least=1, apart=0.05)   (with sdata.get_example("sensor"))
+        table = sdata.get_example("sensor")
+        table.find_each_peak_that("signal", sorted_by="time", is_at_least=1, apart=0.05)
         apart= and wide_at_least= are in units of the sorted_by column (readings without it). The other
         options and the result are those of numbers.find_each_peak_that, with the sorted_by value of each peak.
         Empty cells are never peaks. SciPy signal.find_peaks, as R pracma::findpeaks.
@@ -170,7 +181,8 @@ class SignalMoreTableWords:
                            wide_at_least=None, for_each_group_in=None, **experts) -> _Same:
         """Find the dips of a column: readings lower than both neighbours (find_each_peak_that upside down).
 
-        table.find_each_dip_that("signal", sorted_by="time", is_at_most=-1, apart=0.05)   (with sdata.get_example("sensor"))
+        table = sdata.get_example("sensor")
+        table.find_each_dip_that("signal", sorted_by="time", is_at_most=-1, apart=0.05)
         """
         return self._table_peaks(True, column, sorted_by, None, is_at_most, apart, stands_out_by, wide_at_least,
                                  for_each_group_in, experts)

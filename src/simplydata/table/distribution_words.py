@@ -72,10 +72,11 @@ class DistributionTableWords:
     @friendly(renamed={"for_each": "for_each_group_in"}, others={"censored": "censored_by",
                                                                  "right_censored": "censored_by"})
     def fit_distribution_to(self, column=None, distribution="normal", for_each_group_in=None, fixed=None,
-                            censored_by=None):
+                            censored_by=None, given=None, smoothness=None, window_shape=None):
         """Fit a distribution to a column by maximum likelihood; gives back the fitted distribution.
 
-        fit = table.fit_distribution_to("sales", "lognormal")   (with sdata.get_example("shop"))
+        table = sdata.get_example("shop")
+        fit = table.fit_distribution_to("sales", "lognormal")
         then fit.find_chance_that_value(is_above=600), fit.find_percentile(90), fit.draw_chart(), and fit.turn_into_table() for the
         result table (values, standard errors, log-likelihood, AIC, BIC, rows). As R
         MASS::fitdistr(x, "gamma") (fitdistrplus::fitdist for beta and others); standard
@@ -89,9 +90,45 @@ class DistributionTableWords:
         is only a lower limit (followed until then, the event not seen yet): the fit allows for them (SciPy
         CensoredData, as R fitdistrplus::fitdistcens(); a Weibull as R survival::survreg()).
           fit = table.fit_distribution_to("days", "weibull", censored_by="still_alive")
+        With "kernel density" (statsmodels batch 5): smoothness=4 sets the bandwidth, how far each value's small bell
+        curve reaches (bigger is smoother; R density(x, bw = 4)). A list of columns gives their density together:
+          table = sdata.get_example("island")
+          density = table.fit_distribution_to(["east", "north"], "kernel density")
+          density.find_density_at({"east": 4, "north": 7})
+        (statsmodels KDEMultivariate, the normal-reference bandwidths; find_chance_that_value(is_at_most={...}) gives
+        the chance that every column is at most its value). given="hours" gives the density of the column for each
+        value of "hours" (statsmodels KDEMultivariateConditional): density.find_density_at({"marks": 60, "hours": 5})
+        is the density of marks at 60 when hours is 5. smoothness= then takes one number per column, the given ones
+        last. window_shape="gamma" puts a small gamma curve on each value instead of a bell curve, so no density falls
+        below 0 (Chen's gamma kernel, statsmodels pdf_kernel_asym); it needs smoothness=, as statsmodels has no rule
+        for it: table.fit_distribution_to("days", "kernel density", window_shape="gamma", smoothness=20).
         """
         step = "fit_distribution_to"
         example = 'with sdata.get_example("trial"): table.fit_distribution_to("days", "gamma")'
+        kernel_options = [n for n, v in (("given=", given), ("smoothness=", smoothness),
+                                         ("window_shape=", window_shape)) if v is not None]
+        if (kernel_options or isinstance(column, (list, tuple))) and not _d._is_kernel(distribution):
+            what = "A list of columns" if isinstance(column, (list, tuple)) else ", ".join(kernel_options)
+            raise SimplydataError(f'{what} goes with "kernel density" (statsmodels batch 5): a named distribution '
+                                  'such as "gamma" is fitted to one column.\nFor example:  '
+                                  'table.fit_distribution_to(["east", "north"], "kernel density")   (with '
+                                  'sdata.get_example("island"))')
+        if kernel_options or isinstance(column, (list, tuple)):
+            if censored_by is not None or fixed is not None or for_each_group_in is not None:
+                raise SimplydataError("A kernel density is made for one group at a time, with no fixed parameter and "
+                                      "no censored values; leave out for_each_group_in=, fixed= and censored_by=.")
+            from .._kernel_densities import read_window_shape
+
+            shape = read_window_shape(window_shape)
+            if isinstance(column, (list, tuple)) or given is not None:
+                if shape is not None:
+                    raise SimplydataError('window_shape="gamma" is for one column (statsmodels pdf_kernel_asym); a '
+                                          "density of several columns has Gaussian kernels.")
+                return self._kernel_of_columns(step, column, given, smoothness)
+            groups, parts = self._distribution_groups(step, column, None, example)
+            values = parts[0][2] if parts else np.asarray([])
+            return _d.fit(values, distribution, say=True, column=column, backend=self._frame.implementation,
+                          smoothness=smoothness, window_shape=shape)
         if censored_by is not None:
             return self._fit_censored(step, column, distribution, for_each_group_in, fixed, censored_by)
         if for_each_group_in is not None and _d._is_kernel(distribution):
@@ -127,6 +164,31 @@ class DistributionTableWords:
         if fits[0].name == "normal" and not fits[0]._fit_info["held"].get("standard_deviation"):
             print("Note: the maximum-likelihood standard deviation divides by n, so it is a little smaller than R sd().")
         return self._distribution_rows_table(rows)
+
+    def _kernel_of_columns(self, step, column, given, smoothness):
+        """fit_distribution_to(["east", "north"], "kernel density") and fit_distribution_to("y", "kernel density",
+        given="x"): statsmodels KDEMultivariate or KDEMultivariateConditional (statsmodels batch 5, 5.3)."""
+        from .._kernel_densities import fit_columns
+
+        example = 'table.fit_distribution_to(["east", "north"], "kernel density")'
+        columns = [column] if isinstance(column, str) else list(column) if isinstance(column, (list, tuple)) else None
+        given_list = [] if given is None else [given] if isinstance(given, str) else (
+            list(given) if isinstance(given, (list, tuple)) else None)
+        if not columns or given_list is None or not all(isinstance(c, str) for c in [*columns, *given_list]):
+            raise SimplydataError(f"{step}() needs the columns (and given=) as names in quotes.\nFor example:  "
+                                  f"{example}")
+        names = [*columns, *given_list]
+        if len(set(names)) < len(names):
+            raise SimplydataError("Give each column once: a column cannot be both a column of the density and given=.")
+        if not given_list and len(columns) < 2:
+            raise SimplydataError(f'One column gives the usual kernel density: table.{step}("{columns[0]}", '
+                                  '"kernel density").')
+        frame = self._number_frame(step, names).drop_nulls(subset=names)
+        values = np.column_stack([frame[c].cast(nw.Float64).to_numpy().astype(float) for c in names])
+        keep = ~np.isnan(values).any(axis=1)
+        skipped = len(self._frame) - int(keep.sum())
+        return fit_columns(values[keep], columns, given_list, smoothness, say=True,
+                           backend=self._frame.implementation, skipped=skipped)
 
     def _fit_censored(self, step, column, distribution, for_each, fixed, censored_by):
         from .more_tests import _yes_no
@@ -246,7 +308,8 @@ class DistributionTableWords:
                                   show=None) -> _Same:
         """Fit several distributions to a column and rank them by AIC (smaller is better).
 
-        table.compare_distributions_for("sales")   (with sdata.get_example("shop"))
+        table = sdata.get_example("shop")
+        table.compare_distributions_for("sales")
         distributions=("normal", "lognormal", "gamma", "weibull") by default. Each is fitted by
         maximum likelihood (as fit_distribution_to); the result table has one row per
         distribution with its values, log-likelihood, AIC, BIC, the AIC difference from the
@@ -291,3 +354,76 @@ class DistributionTableWords:
         print("A difference below 2 is too small to choose between them. Method: maximum likelihood for each, "
               "ranked by AIC, as R fitdistrplus::gofstat().")
         return self._distribution_rows_table(rows)
+
+    # ------------------------------------------------------------------ values below a detection limit
+    @friendly
+    def find_likely_values_below_limit_of(self: _Same, column=None, flagged_in=None) -> _Same:
+        """Likely values for the readings reported only as "below the limit" (regression on order statistics, ROS).
+
+        table = sdata.table({"arsenic": [1.0, 1.0, 2.0, 3.1, 2.0, 5.2, 7.4, 1.0, 9.9, 4.3],
+                             "below_limit": [True, True, True, False, True, False, False, True, False, False]})
+        table.find_likely_values_below_limit_of("arsenic", flagged_in="below_limit")
+        Values reported as below a detection limit (<LOD, n.d.) hold the limit itself in the column, and
+        flagged_in= is a True/False column that is True for them. The measured values are fitted on a normal
+        probability plot of their logs, and each value below a limit gets a likely value from that line
+        (Helsel 2005): statsmodels impute_ros with its defaults, as R NADA::ros(). With fewer than 2 measured
+        values or more than 80 % below a limit, statsmodels uses half the limit instead, and the printout says
+        so. A value below a limit that is higher than every measured value is left out by statsmodels.
+        Gives back statsmodels' own result: a new table with one column of the values, in the order statsmodels
+        gives them (the values below a limit first, then the measured ones, each part from small to large; in
+        the order of the rows when it uses half the limit). The values are not put back into the rows of the table, because ROS gives likely values for
+        the set, not for each row. Use them for averages, spreads and tests: for example
+        sdata.table(...).find_average_of("arsenic").
+        """
+        import pandas as pd
+        from statsmodels.imputation.ros import impute_ros
+
+        step = "find_likely_values_below_limit_of"
+        example = 'table.find_likely_values_below_limit_of("arsenic", flagged_in="below_limit")'
+        for name, what in ((column, "the column"), (flagged_in, "flagged_in=")):
+            if not isinstance(name, str):
+                raise SimplydataError(f"{step}() needs {what} as a name in quotes.\nFor example:  {example}")
+        if column == flagged_in:
+            raise SimplydataError("flagged_in= is another column: the True/False column that is True for the values "
+                                  f"below the limit.\nFor example:  {example}")
+        self._need_columns(column, flagged_in)
+        frame = self._number_frame(step, [column]).drop_nulls(subset=[column, flagged_in])
+        skipped = len(self._frame) - len(frame)
+        if skipped:
+            print(f"Note: {skipped} row{'' if skipped == 1 else 's'} with an empty cell in \"{column}\" or "
+                  f"\"{flagged_in}\" {'was' if skipped == 1 else 'were'} skipped.")
+        flags = frame[flagged_in].to_list()
+        if not all(isinstance(f, (bool, np.bool_)) for f in flags):
+            raise SimplydataError(f'flagged_in= needs a True/False column; "{flagged_in}" holds other values. Make '
+                                  f'one first, for example table.add_column("{flagged_in}_flag", ...) with True for '
+                                  "the values below the limit.")
+        values = frame[column].cast(nw.Float64).to_numpy().astype(float)
+        below = np.asarray(flags, dtype=bool)
+        if (values <= 0).any():
+            raise SimplydataError(f'"{column}" needs values above 0: ROS works on their logs (a limit of 0 or a '
+                                  "negative reading cannot be logged).")
+        n, k = len(values), int(below.sum())
+        if k == 0:
+            raise SimplydataError(f'No value of "{column}" is flagged as below the limit in "{flagged_in}", so there '
+                                  "is nothing to estimate.")
+        found = impute_ros(pd.Series(values), pd.Series(below), as_array=False)
+        dropped = n - len(found)
+        substitution = (n - k) < 2 or k / n > 0.8  # statsmodels' own rule (min_uncensored=2, max_fraction_censored)
+        print(f'Likely values for the {k} of {n} values of "{column}" flagged as below the limit in "{flagged_in}".')
+        if substitution:
+            print(f"With {n - k} measured value{'' if n - k == 1 else 's'} ({round(100 * k / n)} % below a limit), statsmodels "
+                  "does not fit a line: each value below a limit becomes half its limit (its "
+                  "substitution_fraction=0.5).")
+        else:
+            print("Method: regression on order statistics (Helsel 2005), statsmodels impute_ros with its defaults: "
+                  "the logs of the measured values fitted against their normal plotting positions (Hirsch-Stedinger), "
+                  "and each value below a limit read from that line, as R NADA::ros().")
+        if dropped:
+            print(f"Note: statsmodels left out {dropped} value{'' if dropped == 1 else 's'} below a limit that is "
+                  "higher than every measured value.")
+        order = ("in the order of the rows" if substitution else
+                 "the values below a limit first, then the measured ones, each part from small to large")
+        print(f"The values come back as statsmodels gives them ({order}), not put back into rows: ROS gives likely "
+              "values for the set, for averages, spreads and tests.")
+        out = nw.from_dict({column: np.asarray(found["final"], dtype=float)}, backend=self._frame.implementation)
+        return self._new_table(out)

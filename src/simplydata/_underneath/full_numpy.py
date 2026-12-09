@@ -1,11 +1,11 @@
 """Families for 100 %, batches 10-12 (approved by Manish 2026-11-28, plan section 2.4): the NumPy and SciPy words for
 lists and grids of numbers, and the new options of existing words, each next to the NumPy or SciPy code that does the
-same job. Positions in simplydata count from 1, so the library code adds or takes away 1 where NumPy counts from 0."""
+same job. Positions in simplydata count from 0, as in Python and NumPy, so the library code uses them as they are."""
 
 from . import Entry
 
 SAID = "simplydata also says in a sentence what it did and which NumPy or SciPy call did it (undo takes a step back)."
-FROM_1 = "simplydata also counts positions from 1, as people do; NumPy counts them from 0."
+FROM_0 = "simplydata counts positions from 0, as Python and NumPy do."
 
 ENTRIES = [
     # ---------------------------------------------------------------- batch 10: lists of numbers
@@ -116,11 +116,11 @@ ENTRIES = [
             import numpy as np
             x = np.array([12, 35, 9, 41, 30, 33])
             # find_positions_where(is_above=30)
-            np.flatnonzero(x > 30) + 1
+            np.flatnonzero(x > 30)
         """},
         compare="value",
         tolerance=1e-12,
-        also=FROM_1,
+        also=FROM_0,
     ),
     Entry(
         word="nums.keep_numbers_also_in",
@@ -237,11 +237,11 @@ ENTRIES = [
             import numpy as np
             x = np.array([30, 10, 20, np.nan, 10])
             # sort(show="positions")
-            np.argsort(x, kind="stable") + 1
+            np.argsort(x, kind="stable")
         """},
         compare="value",
         tolerance=1e-12,
-        also=FROM_1 + " Empty values come last, as NumPy puts NaN last.",
+        also=FROM_0 + " Empty values come last, as NumPy puts NaN last.",
     ),
     Entry(
         word="nums.sort", option="then_by=",
@@ -270,11 +270,11 @@ ENTRIES = [
             import pandas as pd
             # remove_duplicate_numbers(show="positions")
             found = np.unique_all([3, 5, 3, 8, 5, 5])
-            pd.DataFrame({"number": found.values, "first position": found.indices + 1, "count": found.counts})
+            pd.DataFrame({"number": found.values, "first position": found.indices, "count": found.counts})
         """},
         compare="table",
         tolerance=1e-12,
-        also=FROM_1,
+        also=FROM_0,
     ),
     Entry(
         word="nums.remove_duplicate_numbers", option='show="which number"',
@@ -285,11 +285,11 @@ ENTRIES = [
         code={"NumPy": """
             import numpy as np
             # remove_duplicate_numbers(show="which number")
-            np.unique_inverse([3, 5, 3, 8, 5, 5]).inverse_indices + 1
+            np.unique_inverse([3, 5, 3, 8, 5, 5]).inverse_indices
         """},
         compare="value",
         tolerance=1e-12,
-        also=FROM_1,
+        also=FROM_0,
     ),
     Entry(
         word="sdata.number_list", option='spacing="log"',
@@ -324,18 +324,18 @@ ENTRIES = [
         word="nums.replace_numbers_where", option="at_positions=",
         ours="""
             numbers = sdata.number_list([4, 8, 15, 16, 23])
-            numbers.replace_numbers_where(at_positions=[1, 4], with_value=0)
+            numbers.replace_numbers_where(at_positions=[0, 3], with_value=0)
         """,
         code={"NumPy": """
             import numpy as np
             x = np.array([4, 8, 15, 16, 23])
-            # replace_numbers_where(at_positions=[1, 4], with_value=0)
+            # replace_numbers_where(at_positions=[0, 3], with_value=0)
             np.put(x, [0, 3], 0)
             x
         """},
         compare="value",
         tolerance=1e-12,
-        also=FROM_1,
+        also=FROM_0,
     ),
     Entry(
         word="nums.replace_numbers_where", option="rules=",
@@ -430,12 +430,12 @@ ENTRIES = [
             import pandas as pd
             g = np.array([[3, 5, 2], [8, 6, 4]])
             # find_positions_where(is_above=4)
-            found = np.argwhere(g > 4) + 1
+            found = np.argwhere(g > 4)
             pd.DataFrame({"row": found[:, 0], "column": found[:, 1]})
         """},
         compare="table",
         tolerance=1e-12,
-        also=FROM_1,
+        also=FROM_0,
     ),
     Entry(
         word="grid.add_border",
@@ -678,11 +678,11 @@ ENTRIES = [
         code={"NumPy": """
             import numpy as np
             # number_grid(from_formula="row * column + 1", rows=2, columns=3)
-            np.fromfunction(lambda i, j: (i + 1) * (j + 1) + 1, (2, 3))
+            np.fromfunction(lambda i, j: i * j + 1, (2, 3))
         """},
         compare="value",
         tolerance=1e-12,
-        also="row and column count from 1 (NumPy fromfunction gives positions from 0, hence the + 1).",
+        also="row and column count from 0, as NumPy fromfunction gives them.",
     ),
     Entry(
         word="sdata.make_coordinate_grids",
@@ -698,6 +698,6 @@ ENTRIES = [
         """},
         compare="value",
         tolerance=1e-12,
-        also="rows= and columns= give the row and column numbers from 1 (NumPy indices, plus 1).",
+        also="rows= and columns= give the row and column numbers from 0 (NumPy indices).",
     ),
 ]

@@ -44,6 +44,11 @@ def group(df, name, column="marks", by="class"):
     return df.loc[df[by] == name, column].to_numpy(float)
 
 
+def by_term(result):
+    """A result with one row per term, as {term: row}."""
+    return {r["term"]: r for r in result.as_pandas().to_dict("records")}
+
+
 def row(result):
     """The one-row result table as a plain dict."""
     frame = result._frame.to_pandas()
@@ -176,7 +181,7 @@ def _no_r(monkeypatch):
 def test_mann_whitney_with_ties_without_r(marks, monkeypatch, capsys):
     _no_r(monkeypatch)
     ab = marks[marks["class"].isin(["A", "B"])].reset_index(drop=True)
-    got = make_table(ab).compare_averages_of("marks", for_each_group_in="class", based_on="ranks").get_row(1)
+    got = make_table(ab).compare_averages_of("marks", for_each_group_in="class", based_on="ranks").get_row(0)
     # without R: the normal approximation, R: wilcox.test(marks ~ class, data = ab, exact = FALSE)
     assert got["statistic"] == 213.5
     assert got["p-value"] == pytest.approx(0.106305448775518, rel=1e-8)
@@ -234,7 +239,7 @@ def test_each_pair_welch_holm_matches_r(marks, engine, capsys):
 
 
 def _holm_column(result):
-    return [result.get_row(i)["p-value (Holm)"] for i in range(1, len(result) + 1)]
+    return [result.get_row(i)["p-value (Holm)"] for i in range(len(result))]
 
 
 def test_each_pair_on_ranks_matches_r(marks, needs_r_4_6):
@@ -398,19 +403,20 @@ def test_fisher_on_a_bigger_table_uses_seeded_random_tables(marks, capsys):
 
 # ---------------------------------------------------------------- fit_straight_line
 def test_straight_line_matches_r_lm(marks, engine, capsys):
-    got = row(make(marks, engine).fit_straight_line(x="hours", y="marks"))
+    got = by_term(make(marks, engine).fit_straight_line(x="hours", y="marks"))
+    slope, intercept = got["hours"], got["(intercept)"]  # one row per term (reflex names #2)
     # R: fit <- lm(marks ~ hours, data = m); summary(fit)$coefficients; confint(fit)
-    assert got["slope"] == pytest.approx(5.20319382959493, rel=1e-12)
-    assert got["intercept"] == pytest.approx(37.16667586036332, rel=1e-12)
-    assert got["slope standard error"] == pytest.approx(0.482463745779896, rel=1e-10)
-    assert got["intercept standard error"] == pytest.approx(2.816614795937894, rel=1e-10)
-    assert got["statistic"] == pytest.approx(10.7846317471669, rel=1e-10)
-    assert got["p-value"] == pytest.approx(7.17654229238716e-15, rel=1e-6)
-    assert got["slope 95 % CI low"] == pytest.approx(4.23505949556761, rel=1e-10)
-    assert got["slope 95 % CI high"] == pytest.approx(6.17132816362226, rel=1e-10)
-    assert got["intercept 95 % CI low"] == pytest.approx(31.51472477900506, rel=1e-10)
-    assert got["R squared"] == pytest.approx(0.691043129867498, rel=1e-10)
-    assert got["rows"] == 54
+    assert slope["estimate"] == pytest.approx(5.20319382959493, rel=1e-12)
+    assert intercept["estimate"] == pytest.approx(37.16667586036332, rel=1e-12)
+    assert slope["standard error"] == pytest.approx(0.482463745779896, rel=1e-10)
+    assert intercept["standard error"] == pytest.approx(2.816614795937894, rel=1e-10)
+    assert slope["statistic"] == pytest.approx(10.7846317471669, rel=1e-10)
+    assert slope["p-value"] == pytest.approx(7.17654229238716e-15, rel=1e-6)
+    assert slope["95 % CI low"] == pytest.approx(4.23505949556761, rel=1e-10)
+    assert slope["95 % CI high"] == pytest.approx(6.17132816362226, rel=1e-10)
+    assert intercept["95 % CI low"] == pytest.approx(31.51472477900506, rel=1e-10)
+    assert slope["R squared"] == pytest.approx(0.691043129867498, rel=1e-10)
+    assert slope["rows"] == 54
     out = capsys.readouterr().out
     assert '"marks" goes up by 5.20 for each 1 more "hours" (95 % CI 4.24 to 6.17)' in out
     assert ("If there were truly no slope, a slope this steep or steeper would turn up in fewer than 1 in 1000 studies "
@@ -426,41 +432,41 @@ def growth_applia(engine):
 
 def test_fit_formula_matches_r_nls(engine, capsys):
     t = growth_applia(engine)
-    got = row(t.fit_formula("population = a * exp(b * (year - 2000))", start={"a": 10, "b": 0.01}))
+    got = by_term(t.fit_formula("population = a * exp(b * (year - 2000))", start={"a": 10, "b": 0.01}))
     # R: nls(population ~ a * exp(b * (year - 2000)), data = subset(g, country == "Applia"),
     #        start = list(a = 10, b = 0.01))
-    assert got["a"] == pytest.approx(11.9771183381250896, rel=1e-6)
-    assert got["b"] == pytest.approx(0.0297361849443211, rel=1e-6)
-    assert got["standard error of a"] == pytest.approx(0.078701859505909202, rel=1e-4)
-    assert got["standard error of b"] == pytest.approx(0.000391979899616625, rel=1e-4)
-    assert got["rows"] == 13
+    assert got["a"]["estimate"] == pytest.approx(11.9771183381250896, rel=1e-6)
+    assert got["b"]["estimate"] == pytest.approx(0.0297361849443211, rel=1e-6)
+    assert got["a"]["standard error"] == pytest.approx(0.078701859505909202, rel=1e-4)
+    assert got["b"]["standard error"] == pytest.approx(0.000391979899616625, rel=1e-4)
+    assert got["a"]["rows"] == 13
     out = capsys.readouterr().out
     assert "Values found: a, b. Data: year." in out and "rough guide" in out
 
 
 def test_fit_formula_default_start_works_on_the_example(engine):
-    got = row(growth_applia(engine).fit_formula("population = a * exp(b * (year - 2000))"))
-    assert got["a"] == pytest.approx(11.9771183381250896, rel=1e-6)
+    got = by_term(growth_applia(engine).fit_formula("population = a * exp(b * (year - 2000))"))
+    assert got["a"]["estimate"] == pytest.approx(11.9771183381250896, rel=1e-6)
 
 
 def test_fit_formula_straight_line_equals_fit_straight_line(marks, engine, capsys):
     t = make(marks, engine)
-    line = row(t.fit_straight_line(x="hours", y="marks"))
-    curve = row(t.fit_formula("marks = a * hours + b"))
-    assert curve["a"] == pytest.approx(line["slope"], rel=1e-6)
-    assert curve["b"] == pytest.approx(line["intercept"], rel=1e-6)
-    assert curve["standard error of a"] == pytest.approx(line["slope standard error"], rel=1e-5)
-    assert curve["R squared"] == pytest.approx(line["R squared"], rel=1e-8)
+    line = by_term(t.fit_straight_line(x="hours", y="marks"))
+    curve = by_term(t.fit_formula("marks = a * hours + b"))
+    assert curve["a"]["estimate"] == pytest.approx(line["hours"]["estimate"], rel=1e-6)
+    assert curve["b"]["estimate"] == pytest.approx(line["(intercept)"]["estimate"], rel=1e-6)
+    assert curve["a"]["standard error"] == pytest.approx(line["hours"]["standard error"], rel=1e-5)
+    assert curve["a"]["R squared"] == pytest.approx(line["hours"]["R squared"], rel=1e-8)
 
 
 def test_fit_formula_matches_scipy_curve_fit(marks):
     from scipy.optimize import curve_fit
 
-    got = row(make_table(marks).fit_formula("marks = top - k / hours", start={"top": 80, "k": 10}))
+    got = by_term(make_table(marks).fit_formula("marks = top - k / hours", start={"top": 80, "k": 10}))
     x, y = marks["hours"].to_numpy(float), marks["marks"].to_numpy(float)
     found, cov = curve_fit(lambda x, top, k: top - k / x, x, y, p0=[80, 10])
-    assert got["top"] == pytest.approx(found[0], rel=1e-6)
-    assert got["standard error of k"] == pytest.approx(math.sqrt(cov[1, 1]), rel=1e-4)
+    assert got["top"]["estimate"] == pytest.approx(found[0], rel=1e-6)
+    assert got["k"]["standard error"] == pytest.approx(math.sqrt(cov[1, 1]), rel=1e-4)
 
 
 @pytest.mark.parametrize("formula, message", [

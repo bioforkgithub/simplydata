@@ -49,7 +49,7 @@ MPG = [21.0, 21.0, 22.8, 21.4, 18.7, 18.1, 14.3, 24.4, 22.8, 19.2, 17.8, 16.4, 1
 
 
 def rows_of(result):
-    return [result.get_row(i) for i in range(1, len(result) + 1)]
+    return [result.get_row(i) for i in range(len(result))]
 
 
 def pairs_of(result, column):
@@ -69,12 +69,12 @@ def test_a8_percentile_interval_is_thompsons_and_says_so(capsys):
     ozone = [41, 36, 12, 18, None, 28, 23, 19, 8, None, 7, 16, 11, 14, 18, 14, 34, 6, 30, 11, 1, 11, 4, 32, None,
              None, None, 23, 45, 115, 37]
     t = sdata.table(pd.DataFrame({"Ozone": ozone}))
-    got = t.find_percentile_of("Ozone", 25, interval=95).get_row(1)
+    got = t.find_percentile_of("Ozone", 25, interval=95).get_row(0)
     # SciPy quantile_test(x, q=11, p=0.25).confidence_interval(0.95): (4, 16). R DescTools::QuantileCI(x, probs =
     # 0.25, method = "exact") gives (4, 14): another pair of order statistics, both exact
     kept = np.array([v for v in ozone if v is not None], dtype=float)
     ci = stats.quantile_test(kept, q=11, p=0.25).confidence_interval(0.95)
-    assert (got["percentile 25 of Ozone 95 % CI low"], got["percentile 25 of Ozone 95 % CI high"]) == (ci.low, ci.high)
+    assert (got["Ozone 95 % CI low"], got["Ozone 95 % CI high"]) == (ci.low, ci.high)  # owner, 2026-12-02, rank 26
     assert (ci.low, ci.high) == (4, 16)
     out = capsys.readouterr().out
     assert "Thompson's interval" in out and 'DescTools::QuantileCI(method = "exact") picks another pair' in out
@@ -133,10 +133,10 @@ def twins():
     # the two samples (rows); with the outcome as the samples it would be 0.000280 for both (the old answer)
     ("barnard", 0.000347966328249), ("boschloo", 0.000259677487134)])
 def test_a10_barnard_and_boschloo_take_the_groups_as_samples(needs_r, capsys, test, expected):
-    got = sdata.table(twins()).compare_counts_of("convicted", for_each_group_in="twins", test_method=test).get_row(1)
+    got = sdata.table(twins()).compare_counts_of("convicted", for_each_group_in="twins", test_method=test).get_row(0)
     assert got["p-value"] == pytest.approx(expected, rel=1e-8)
     assert 'with the "twins" groups as the two samples' in capsys.readouterr().out
-    got = sdata.compare_counts([[2, 15], [10, 3]], test_method=test).get_row(1)
+    got = sdata.compare_counts([[2, 15], [10, 3]], test_method=test).get_row(0)
     assert got["p-value"] == pytest.approx(expected, rel=1e-8)
     assert "with the rows as the two samples" in capsys.readouterr().out
 
@@ -235,7 +235,7 @@ def test_a13_pairwise_mann_whitney_with_ties_is_exact(needs_r_4_6, capsys):
 
 def test_a13_two_groups_with_ties_is_exact(needs_r_4_6, capsys):
     data = pd.DataFrame({"spray": ["C"] * 12 + ["A"] * 12, "count": INSECT_SPRAYS["C"] + INSECT_SPRAYS["A"]})
-    got = sdata.table(data).compare_averages_of("count", for_each_group_in="spray", based_on="ranks").get_row(1)
+    got = sdata.table(data).compare_averages_of("count", for_each_group_in="spray", based_on="ranks").get_row(0)
     # R 4.6.2: wilcox.test(A, C)$p.value (Wilcoxon rank sum exact test; the groups in sorted order), W = 143.5
     assert got["p-value"] == pytest.approx(1.47920460210136e-06, rel=1e-9)
     assert got["statistic"] == 143.5
@@ -280,14 +280,14 @@ def test_a14_icr_gives_krippendorffs_published_examples(needs_r):
 
 
 def test_a14_krippendorff_three_or_more_raters(needs_r, capsys):
-    got = sdata.table(pd.DataFrame(ANXIETY)).agreement_between("rater1", "rater2", "rater3",
-                                                               test_method="krippendorff").get_row(1)
+    got = sdata.table(pd.DataFrame(ANXIETY)).find_agreement_between("rater1", "rater2", "rater3",
+                                                               test_method="krippendorff").get_row(0)
     # Krippendorff's coincidence-matrix formula written out (reference tests) and R icr::krippalpha: 0.1701;
     # irr::kripp.alpha gave 0.1631 (each pair weighted 1 instead of 1 / (m - 1))
     assert got["estimate"] == pytest.approx(0.170098607888631, rel=1e-9)
     assert "icr::krippalpha" in got["method"]
     data = pd.DataFrame({f"rater{i + 1}": [DIAGNOSIS_NAMES[v] for v in rater] for i, rater in enumerate(DIAGNOSES)})
-    got = sdata.table(data).agreement_between(*data.columns, test_method="krippendorff").get_row(1)
+    got = sdata.table(data).find_agreement_between(*data.columns, test_method="krippendorff").get_row(0)
     # the same two references: 0.4334 (irr: 0.4309)
     assert got["estimate"] == pytest.approx(0.4334098, abs=1e-7)
     assert "Hayes and Krippendorff 2007" in capsys.readouterr().out
@@ -296,7 +296,7 @@ def test_a14_krippendorff_three_or_more_raters(needs_r, capsys):
 # ------------------------------------------------------------------------------------------------ A15
 def test_a15_icc_average_of_raters_agreement_interval(needs_r, capsys):
     t = sdata.table(pd.DataFrame(ANXIETY))
-    got = t.agreement_between("rater1", "rater2", "rater3", of="average of raters").get_row(1)
+    got = t.find_agreement_between("rater1", "rater2", "rater3", of="average of raters").get_row(0)
     # R: psych::ICC(anxiety, lmer = FALSE)$results["Average_random_raters", ] (ICC2k), the same as McGraw and Wong's
     # (1996) formula written out; irr::icc gave (-0.1373, 0.7463)
     assert (got["estimate"], got["estimate 95 % CI low"], got["estimate 95 % CI high"]) == pytest.approx(

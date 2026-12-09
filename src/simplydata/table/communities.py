@@ -61,17 +61,23 @@ def _clean_term(term):
 
 class CommunityWords:
     # ------------------------------------------------------------------ helpers
-    def _required_columns(self, step, columns, example, at_least=2):
+    def _required_columns(self, step, columns, example, at_least=2, leave_out=(), counts=True):
         """columns= must be given on the community words: every number column would count temperature or read
-        totals as a kind, and nothing would fail."""
+        totals as a kind (or a row-number column after a join, fix batch "silent wrong answers 2"), and nothing
+        would fail. counts=False (find_distances_between_rows, which also measures columns that are not counts)
+        says "the columns to compare the rows on"."""
         if columns is None:
-            numbers = [c for c, d in self._frame.schema.items() if d.is_numeric()]
+            numbers = [c for c, d in self._frame.schema.items() if d.is_numeric() and c not in leave_out]
             ready = "[" + ", ".join(f'"{c}"' for c in numbers) + "]"
+            what = ("the columns that hold the counts of each kind (species, genes ...)" if counts else
+                    "the columns to compare the rows on (for a community, the counts of each kind)")
+            counted = "counted as a kind" if counts else "counted in the distances"
             raise SimplydataError(
-                f"{step}() needs columns=: the columns that hold the counts of each kind (species, genes ...). "
-                "simplydata does not take every number column here, because a column such as temperature or the "
-                "read total would then be counted as a kind, and nothing would fail.\n"
-                f"The number columns of this table are {ready}; copy the ones that are counts:\n"
+                f"{step}() needs columns=: {what}. "
+                "simplydata does not take every number column here, because a column such as temperature, the "
+                f"read total or a row number would then be {counted}, and nothing would fail.\n"
+                f"The number columns of this table are {ready}; copy the ones that "
+                f"{'are counts' if counts else 'belong'}:\n"
                 f"  {example}")
         return self._pattern_columns(step, columns, example, at_least=at_least)
 
@@ -80,7 +86,7 @@ class CommunityWords:
             self._need_columns(names)
             values = self._frame[names].to_list()
             return [str(values[i]) for i in np.flatnonzero(keep)]
-        return [f"row {i + 1}" for i in np.flatnonzero(keep)]
+        return [f"row {i}" for i in np.flatnonzero(keep)]
 
     @staticmethod
     def _name_list(step, option, value, example):
@@ -105,7 +111,8 @@ class CommunityWords:
     def add_diversity_columns(self: _Same, columns=None, show=None, at_total_count=None, names=None) -> _Same:
         """Add diversity columns: how many kinds each row holds, and how evenly (richness, Shannon, Simpson).
 
-        table.add_diversity_columns(columns=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"])   (with sdata.get_example("resistome"))
+        table = sdata.get_example("resistome")
+        table.add_diversity_columns(columns=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"])
         Each row is a sample and columns= the counts of each kind in it (species, genes). show= chooses:
         "richness" (the number of kinds present), "shannon" (Shannon diversity, natural log),
         "simpson" (1 - the sum of squared shares: the chance that two counts drawn at random are of
@@ -252,7 +259,8 @@ class CommunityWords:
                               against=None) -> _Same:
         """Add log ratio columns: counts that are parts of a whole, turned into logs of ratios (clr, alr, ilr).
 
-        table.add_log_ratio_columns(columns=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"])   (with sdata.get_example("resistome"))
+        table = sdata.get_example("resistome")
+        table.add_log_ratio_columns(columns=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"])
         Resistome and microbiome counts are compositional: each row's total is set by how deeply the
         sample was sequenced, so raw counts and percentages give false correlations. Log ratios
         fix this (Aitchison 1986; Gloor et al. 2017). test_method="clr" (the default, the centred log
@@ -328,7 +336,8 @@ class CommunityWords:
     def add_principal_coordinates(self: _Same, columns=None, measure="bray-curtis", how_many=2) -> _Same:
         """Add principal coordinates (PCoA): a map of the rows from their distances, in new columns PCo1, PCo2.
 
-        table.add_principal_coordinates(columns=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"])   (with sdata.get_example("resistome"))
+        table = sdata.get_example("resistome")
+        table.add_principal_coordinates(columns=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"])
         Principal coordinate analysis draws the rows as points so that the straight-line distances
         on the map follow the measure= distances between the rows as closely as possible (R
         stats::cmdscale on vegan::vegdist). It is the twin of add_nmds, and with straight-line
@@ -388,7 +397,8 @@ class CommunityWords:
                             permutations=999, with_seed=1) -> _Same:
         """How much of the differences in make-up between rows do other columns explain (RDA, db-RDA, CCA)?
 
-        table.explain_profiles_of(["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"], using=["temperature", "salinity"])   (with sdata.get_example("resistome"))
+        table = sdata.get_example("resistome")
+        table.explain_profiles_of(["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"], using=["temperature", "salinity"])
         The twin of compare_profiles_of for columns of numbers: it explains the profiles in
         columns= (the counts of each kind) with the columns in using=. measure="bray-curtis"
         (the default) gives distance-based redundancy analysis (R vegan::dbrda), the same
@@ -524,7 +534,8 @@ class CommunityWords:
                                           permutations=999, with_seed=1) -> _Same:
         """Do rows that differ in one set of columns also differ in another (Mantel, Procrustes)?
 
-        table.find_correlation_between_profiles(first=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"], second=["temperature", "salinity"])   (with sdata.get_example("resistome"))
+        table = sdata.get_example("resistome")
+        table.find_correlation_between_profiles(first=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"], second=["temperature", "salinity"])
         Compares two sets of columns measured on the same rows, such as the resistome and the
         bacteria, or the genes and the water chemistry. test_method="mantel" (the default) correlates
         the distances between rows in first= with those in second= (R vegan::mantel, Pearson);
@@ -617,7 +628,8 @@ class CommunityWords:
     def add_axes_that_separate_groups(self: _Same, columns=None, for_each_group_in=None, how_many=2) -> _Same:
         """Add the axes that separate groups most (linear discriminant analysis), in new columns LD1, LD2.
 
-        table.add_axes_that_separate_groups(columns=["temperature", "salinity"], for_each_group_in="site")   (with sdata.get_example("resistome"))
+        table = sdata.get_example("resistome")
+        table.add_axes_that_separate_groups(columns=["temperature", "salinity"], for_each_group_in="site")
         Linear discriminant analysis finds the combinations of columns= that separate the groups
         in for_each_group_in= best: LD1 separates them most, LD2 next. New columns LD1, LD2 ... are
         the axes that separate the groups most (not chart axes). Prints each axis's share of the
@@ -694,7 +706,8 @@ class CommunityWords:
     def add_correspondence_axes(self: _Same, columns=None, how_many=2, show=None) -> _Same:
         """Add correspondence axes (CA for counts, MCA for text columns), in new columns CA1, CA2.
 
-        table.add_correspondence_axes(columns=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"])   (with sdata.get_example("resistome"))
+        table = sdata.get_example("resistome")
+        table.add_correspondence_axes(columns=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"])
         Correspondence analysis draws the rows of a table of counts as points, so that rows with
         similar profiles (shares of each column) lie close: R vegan::cca(x) with no explaining
         columns (ter Braak's CA, the ecologists' engine). With text columns (answers such as

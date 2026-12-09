@@ -58,7 +58,7 @@ def _datasets(Dataset):
 
 def _cases(Case):
     needed, chance = "sdata.find_how_many_needed", "sdata.find_chance_of_finding"
-    first = "\n                 r = {call}.get_row(1)"  # the result's first row, as a dict of column: value
+    first = "\n                 r = {call}.get_row(0)"  # the result's first row, as a dict of column: value
     return [
         # ---- the two words themselves (formulas as before S3b-2)
         Case(needed, "two averages, a medium difference (d = 0.5), 80 % power", CHECKS, "real data",
@@ -264,7 +264,7 @@ def _cases(Case):
              ours="""
                  a = sdata.distribution("lognormal", log_average=0, log_standard_deviation=1)
                  b = sdata.distribution("lognormal", log_average=0.5, log_standard_deviation=1)
-                 r = sdata.find_chance_of_finding(drawing_from=[a, b], values_per_group=20).get_row(1)
+                 r = sdata.find_chance_of_finding(drawing_from=[a, b], values_per_group=20).get_row(0)
                  {"power": r["power"]}
              """,
              parent="""
@@ -296,7 +296,7 @@ def _cases(Case):
                      x = rng.standard_normal(150)
                      y = rng.random(150) < 1 / (1 + np.exp(-np.log(1.5) * x))
                      return sm.Logit(y.astype(float), sm.add_constant(x)).fit(disp=0).pvalues[1]
-                 r = sdata.find_chance_of_finding(by_running=one_study, tries=2000).get_row(1)
+                 r = sdata.find_chance_of_finding(by_running=one_study, tries=2000).get_row(0)
                  {"power": r["power"], "power MCSE": np.sqrt(r["power"] * (1 - r["power"]) / 2000)}
              """,
              parent="""

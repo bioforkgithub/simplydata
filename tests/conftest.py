@@ -160,6 +160,17 @@ def fresh_old_name_notes():
     yield
 
 
+@pytest.fixture(autouse=True)
+def fresh_script_look():
+    """Each test starts like a new script: sdata.use_style(...) and sdata.use_colours(...) in one test (or in a help
+    example it runs) never change the charts of the next."""
+    from simplydata import _style
+
+    _style.SCRIPT.clear()
+    yield
+    _style.SCRIPT.clear()
+
+
 def example_frame(name):
     """The practice table read straight from its file by pandas, for the reference side of a comparison.
 
@@ -237,7 +248,11 @@ R_PACKAGES = ("survival", "vegan", "mice", "lme4", "betareg", "pscl", "car", "ef
               "gsignal", "control", "pracma",
               # families for 100 %: reliability study only: signal (FIR filters), nleqslv (system solvers), cubature
               # (areas and volumes) and lpSolve (pairing)
-              "signal", "nleqslv", "cubature", "lpSolve")
+              "signal", "nleqslv", "cubature", "lpSolve",
+              # statsmodels batches 1 and 4: tests only: fitdistrplus (gofstat's chi-square of a fitted distribution),
+              # statmod (tweedie() for the Tweedie GLM) and VGAM (generalised Poisson, truncated and zero-inflated
+              # counts); NADA (ros) is archived on CRAN, so its check runs only where it is installed
+              "fitdistrplus", "statmod", "VGAM")
 # S3d-3: the large optional packages of the Bayesian models (rstanarm with Stan). CI installs them in a step of their
 # own; the needs_r fixture does not ask for them, so without rstanarm only its own tests skip (test_s3d3_bayesian.py)
 R_PACKAGES_HEAVY = ("rstanarm", "rstan", "posterior")
@@ -360,7 +375,7 @@ R_ENTRY_POINTS = {
     ("table/accuracy_words.py", "roc_engine"), ("table/accuracy_words.py", "compare_accuracy"),
     ("table/risk_words.py", "_prop_test_one_sided"), ("table/agreement_words.py", "_icc"),
     ("table/agreement_words.py", "_krippendorff"), ("table/agreement_words.py", "_ccc"),
-    ("table/agreement_words.py", "limits_of_agreement"), ("table/agreement_words.py", "reliability_of"),
+    ("table/agreement_words.py", "find_limits_of_agreement"), ("table/agreement_words.py", "find_reliability_of"),
     ("words/agreement_charts.py", "_roc_points"), ("words/agreement_charts.py", "draw_trade_off_curve"),
     ("words/agreement_charts.py", "_draw_difference_dots"), ("words/agreement_charts.py", "draw_difference_dots"),
     ("table/stat_tests.py", "_z_test"), ("table/stat_tests.py", "_trend_test"), ("table/stat_tests.py", "_counts_engine"),

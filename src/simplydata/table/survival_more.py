@@ -45,9 +45,10 @@ class SurvivalMoreWords:
                             at_time_points=None) -> _Same:
         """The chance of having had the event by each time, when another event can come first (competing risks).
 
+        table = sdata.get_example("admissions")
+        table.add_time_and_event_columns(from_date="admitted", event_date="first_esbl", competing_with="discharged")
         table.find_risk_over_time(time="time", event="event", value="first_esbl", competing_with="discharged", for_each_group_in="ward")
-        (with sdata.get_example("admissions"), after table.add_time_and_event_columns(from_date="admitted",
-        event_date="first_esbl", competing_with="discharged")). time= is the time until the first event or the end of follow-up; event= is the column that says which
+        time= is the time until the first event or the end of follow-up; event= is the column that says which
         event happened; value= is the event you ask about and competing_with= the event (or a list) that can
         come first and stop it from happening. Every other value of event= counts as still followed without
         either event (censored), and the printout says how many rows each such value has. Prints, for each group
@@ -212,13 +213,14 @@ class SurvivalMoreWords:
                                    time="time", event="event", competing_with=None) -> _Same:
         """Add the time followed and whether the event happened, from date columns (person-time).
 
-        table.add_time_and_event_columns(from_date="admitted", to_date="discharged", event_date="first_esbl")   (with sdata.get_example("admissions"))
+        table = sdata.get_example("admissions")
+        table.add_time_and_event_columns(from_date="admitted", to_date="discharged", event_date="first_esbl")
         Follow-up runs from from_date= to the first of event_date=, to_date= and until= (a date for all rows,
         such as the end of the study). Adds two columns: "time" (from from_date= to that first date, in unit=
         "days", "weeks", "months" or "years") and "event": 1 when event_date= came first (on or before the
         others), else 0. An empty to_date= or event_date= means the row was still followed, up to until=.
         time= and event= name the new columns (here they name columns to be made, not columns that are there);
-        give the same names to rate_of, find_survival_over_time and explain_survival next.
+        give the same names to find_rate_of, find_survival_over_time and explain_survival next.
         A week is 7 days, a month 30.4375 days and a year 365.25 days (as R Epi cal.yr() and Stata
         stset scale(365.25)). Rows whose event_date= is before from_date= had the event already (prevalent
         cases): their new cells stay empty, and the note names them.
@@ -260,11 +262,11 @@ class SurvivalMoreWords:
                 raise SimplydataError(f"{option}= is the name of the new column, in quotes, such as {option}=\"{option}\".")
         if time == event:
             raise SimplydataError("time= and event= name two new columns, so they need different names.")
-        for name in (time, event):
-            if name in self._frame.columns:
-                raise SimplydataError(f'The table already has a column "{name}". Name the new one otherwise, for '
-                                      f'example {"time" if name == time else "event"}="{name}_2", or remove the old one '
-                                      f'first with table.remove_columns("{name}").')
+        replaced = [n for n in (time, event) if n in self._frame.columns and n not in dates]  # run again: replaced,
+        for name in (time, event):  # as pandas df[name] = ... (chain sweep); a date column it reads is never replaced
+            if name in dates:
+                raise SimplydataError(f'"{name}" is a column of dates this step reads, so the new column needs another '
+                                      f'name, for example {"time" if name == time else "event"}="{name}_2".')
         end_day = self._until_day(step, until)
         if to_date is None and event_date is None and end_day is None and not competing:
             raise SimplydataError(f"{step}() needs an end of follow-up: to_date=, event_date= or until= (or "
@@ -295,9 +297,9 @@ class SurvivalMoreWords:
         no_end = ~filled.any(axis=0) & ~np.isnan(start)
         if no_end.any():
             rows = np.flatnonzero(no_end)
-            shown = ", ".join(str(i + 1) for i in rows[:8]) + (" ..." if len(rows) > 8 else "")
+            shown = ", ".join(str(i) for i in rows[:8]) + (" ..." if len(rows) > 8 else "")
             raise SimplydataError(f"{len(rows)} {'row has' if len(rows) == 1 else 'rows have'} no end of follow-up "
-                                  f"(row {shown}, counting from 1): every end date is empty. Give until= (the end of "
+                                  f"(row {shown}, counting from 0): every end date is empty. Give until= (the end of "
                                   "the study, for example until=\"2024-12-31\").")
         first = np.where(filled, stacked, np.inf).argmin(axis=0)  # the end that came first (ties: the first listed)
         end = np.where(filled, stacked, np.inf).min(axis=0)
@@ -331,6 +333,9 @@ class SurvivalMoreWords:
                                          event_series)
         self._time_event_sentences(step, time, event, unit, from_date, kinds, event_date, competing, until,
                                    event_values, span, usable, prevalent, start, days)
+        if replaced:
+            print(f"(This replaced the column{'s' * (len(replaced) > 1)} "
+                  f"{' and '.join(chr(34) + n + chr(34) for n in replaced)}.)")
         what = f"add {time} and {event} from {from_date} to the first of {', '.join(kinds)} ({unit})"
         return self._change(what, frame)
 
@@ -363,9 +368,9 @@ class SurvivalMoreWords:
         for name, values in ends:
             bad = np.flatnonzero(values < start)
             if len(bad):
-                shown = ", ".join(str(i + 1) for i in bad[:8]) + (" ..." if len(bad) > 8 else "")
+                shown = ", ".join(str(i) for i in bad[:8]) + (" ..." if len(bad) > 8 else "")
                 raise SimplydataError(f'{name} is before "{from_date}" in {len(bad)} '
-                                      f"{'row' if len(bad) == 1 else 'rows'} (row {shown}, counting from 1). Check "
+                                      f"{'row' if len(bad) == 1 else 'rows'} (row {shown}, counting from 0). Check "
                                       "those dates (or leave those rows out first): follow-up cannot end before it "
                                       "starts.")
 
@@ -396,9 +401,9 @@ class SurvivalMoreWords:
                   "scale(365.25)); other tools may count calendar months or years.")
         if prevalent.any():
             rows = np.flatnonzero(prevalent)
-            shown = ", ".join(str(i + 1) for i in rows[:8]) + (" ..." if len(rows) > 8 else "")
+            shown = ", ".join(str(i) for i in rows[:8]) + (" ..." if len(rows) > 8 else "")
             print(f'Note: {len(rows)} {"row" if len(rows) == 1 else "rows"} had "{event_date}" before "{from_date}" '
-                  f"(row {shown}, counting from 1): they had the event already when follow-up began (prevalent "
+                  f"(row {shown}, counting from 0): they had the event already when follow-up began (prevalent "
                   "cases), so their new cells are left empty.")
         missing = int((np.isnan(start)).sum())
         if missing:

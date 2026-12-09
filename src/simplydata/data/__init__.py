@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, overload
 
 import pandas as pd
 
-from .._errors import SimplydataError, suggest
+from .._errors import SimplydataError, SimplydataKeyError, suggest
 
 # name -> (what it is, what each column means)
 # Columns read as dates (the files keep them as year-month-day text).
@@ -539,8 +539,9 @@ def get_example(name: str | None = None, from_r_package: str | None = None) -> T
     (Up to simplydata 0.2.x it gave back a pandas table; sdata.table(sdata.get_example("marks")) still works.)
     from_r_package="survival" loads a dataset that comes with an installed R package instead, also as a
     simplydata table: sdata.get_example("lung", from_r_package="survival"). R itself loads it
-    (utils::data); groups (factors) become text, R's NA empty cells, and row names that carry
-    information become a first column, "row name". Needs simplydata[r] and the R package already
+    (utils::data); groups (factors) become categories in the order of R's levels (so R's first
+    level is the baseline of explain() and the other words), R's NA empty cells, and row names that
+    carry information become a first column, "row name". Needs simplydata[r] and the R package already
     installed: nothing is downloaded or installed.
     """
     if from_r_package is not None:
@@ -559,7 +560,7 @@ def get_example(name: str | None = None, from_r_package: str | None = None) -> T
         if guess:
             lines.append(f'Did you mean sdata.get_example("{guess[0]}")?')
         lines.append("Tables you can use: " + ", ".join(EXAMPLES))
-        raise SimplydataError("\n".join(lines))
+        raise SimplydataKeyError("\n".join(lines))
     with (files(__name__) / f"{key}.csv").open("r", encoding="utf-8") as fh:
         text = {name: str for name in TEXT_COLUMNS.get(key, [])}
         frame = pd.read_csv(fh, parse_dates=DATE_COLUMNS.get(key, False), dtype=text or None)

@@ -283,9 +283,11 @@ class JointDistribution(Distribution):
                                   f"For example:  distribution.find_density_at({_value_example(self)})")
 
     @friendly(renamed={"seed": "with_seed"})
-    def make_random_numbers(self, how_many=None, with_seed=SEED, rows=None, columns=None):
+    def make_random_numbers(self, how_many=None, with_seed=None, rows=None, columns=None):
         """Values drawn at random: a grid with one row per draw (a block of grids for the matrix ones).
-        distribution.make_random_numbers(how_many=100, with_seed=1)"""
+        distribution.make_random_numbers(how_many=100, with_seed=1)
+
+        Without with_seed= every call draws new values, as SciPy's rvs() does; with_seed= gives the same ones again."""
         from .numbers._base import check_seed, check_whole
         from .numbers.blocks import number_block
         from .numbers.numbers import NumberGrid

@@ -17,14 +17,18 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..chart import Chart
 
+import math
+import sys
 from pathlib import Path
 
 import narwhals as nw
 
 from .. import _zone_clock
 from .._data import load_native
-from .._errors import (MissingWordError, SimplydataError, choice_error, column_error, friendly, missing_word_error,
-                       old_word, other_name_error, suggest)
+from ._same_line import line_run, reminder, where_your_code_is
+from .._errors import (MissingWordError, PickingError, SimplydataError, choice_error, column_error, friendly,
+                       missing_word_error, old_word, other_name_error, suggest)
+from .._errors import _NOTED, SimplydataAttributeError, SimplydataFileNotFoundError, SimplydataTypeError
 
 HISTORY_LIMIT = 30  # how many steps undo() can take back
 SHOW_LIMIT = 1000  # table.show() with no rows= shows at most this many rows
@@ -112,26 +116,92 @@ def counted(n: int, word: str) -> str:
     return f"{n} {word}" if n == 1 else f"{n} {word}s"
 
 
+def stable_sort(frame, columns, descending=False):
+    """Sort a narwhals frame with its own engine's stable sort, empty cells last: pandas sort_values(kind="stable",
+    na_position="last") or Polars sort(maintain_order=True, nulls_last=True). Rows that tie keep the order they came
+    in, from the parent package itself (no tiebreak of ours), and the frame stays in its own engine."""
+    columns = [columns] if isinstance(columns, str) else list(columns)
+    directions = [descending] * len(columns) if isinstance(descending, bool) else list(descending)
+    native = frame.to_native()
+    if frame.implementation.is_polars():
+        native = native.sort(columns, descending=directions, nulls_last=True, maintain_order=True)
+    else:
+        native = native.sort_values(columns, ascending=[not d for d in directions], kind="stable", na_position="last")
+    return nw.from_native(native, eager_only=True)
+
+
 def show(native):
-    """Show a table nicely: a real table in Jupyter/VS Code, text elsewhere."""
-    try:
-        from IPython import get_ipython
+    """Show a table nicely: a real table in Jupyter/VS Code, text elsewhere.
 
-        if get_ipython() is not None:
-            from IPython.display import display
+    IPython is looked up, never imported: when Jupyter or IPython runs the code it is loaded already, and in a plain
+    Python prompt or script there is no IPython to ask."""
+    ipython = sys.modules.get("IPython")
+    if ipython is not None and getattr(ipython, "get_ipython", lambda: None)() is not None:
+        from IPython.display import display
 
-            display(native)
-            return
-    except ImportError:
-        pass
+        display(native)
+        return
     print(native)
 
 
-def numbered(part, first: int = 0):
-    """Rows of a table ready to show, numbered from 1 the way people count (display only).
+WHOLE_LIMIT = 2**53  # decimals above this are not all whole numbers that a decimal can hold exactly
+
+
+def whole_with_gaps(native_column) -> bool:
+    """A pandas column of decimals only because it has empty cells: every filled cell is a whole number and at least
+    one cell is empty (pandas keeps 1, None, 3 as 1.0, NaN, 3.0; Polars keeps whole numbers whole). Such a column is
+    shown and read as whole numbers (Polars and pandas' own nullable whole numbers, Int64, keep them so)."""
+    import numpy as np
+
+    kind = getattr(native_column, "dtype", None)
+    if kind is None or getattr(kind, "kind", None) != "f":
+        return False
+    values = native_column.to_numpy(dtype=float, na_value=np.nan) if hasattr(native_column, "to_numpy") else None
+    if values is None or not len(values):
+        return False
+    empty = np.isnan(values)
+    if not empty.any() or empty.all():
+        return False
+    filled = values[~empty]
+    return bool(np.isfinite(filled).all() and (np.abs(filled) < WHOLE_LIMIT).all()
+                and (filled == np.round(filled)).all())
+
+
+def _whole_shown(shown, whole_from=None):
+    """A pandas table to show, with its whole-number columns that have empty cells shown as whole numbers.
+    whole_from= is the whole table the rows come from (a few rows may have no empty cell).
+
+    Their empty cells are shown as NaN, as in every other number column (pandas Int64 would show <NA>, so one table
+    would show empty cells two ways)."""
+    if whole_from is not None and whole_from.implementation.is_pandas():
+        native = whole_from.to_native()
+        names = [name for name in shown.columns if name in native.columns and whole_with_gaps(native[name])]
+    else:
+        names = [name for name in shown.columns if whole_with_gaps(shown[name])]
+    if not names:
+        return shown
+    import numpy as np
+
+    shown = shown.copy()
+    for name in names:
+        shown[name] = _as_they_are([np.nan if value != value else int(value) for value in shown[name].tolist()],
+                                   shown.index)
+    return shown
+
+
+def _as_they_are(values, index):
+    """A pandas column of plain Python values as they are (dtype object), for showing only."""
+    import pandas as pd
+
+    return pd.Series(values, index=index, dtype=object)
+
+
+def numbered(part, first: int = 0, whole_from=None):
+    """Rows of a table ready to show, numbered with their positions from 0, as in Python and pandas (display only).
 
     part is a narwhals frame of rows taken from a table; first is the position (from 0) of its
-    first row in the whole table, so the last 3 rows of a 54-row table are shown as 52, 53, 54.
+    first row in the whole table, so the last 3 rows of a 54-row table are shown as 51, 52, 53,
+    the positions get_row() and keep_rows_by_position() take.
     The stored table is never changed: pandas tables keep the index 0, 1, 2 ... (as_pandas() gives
     it, as pandas users expect), and Polars tables, which have no row labels, are shown
     through pandas with the same numbers.
@@ -143,16 +213,16 @@ def numbered(part, first: int = 0):
         shown = native.copy(deep=False)
     else:
         shown = part.to_pandas()
-    shown.index = pd.RangeIndex(first + 1, first + 1 + len(shown))
-    return shown
+    shown.index = pd.RangeIndex(first, first + len(shown))
+    return _whole_shown(shown, whole_from)
 
 
-def numbered_at(part, positions):
+def numbered_at(part, positions, whole_from=None):
     """Rows of a table ready to show, each numbered with its own position (from 0) in the whole table."""
     import pandas as pd
 
-    shown = numbered(part)
-    shown.index = pd.Index([int(p) + 1 for p in positions])
+    shown = numbered(part, whole_from=whole_from)
+    shown.index = pd.Index([int(p) for p in positions])
     return shown
 
 
@@ -164,18 +234,37 @@ def _show_whole(native):
         show(native)
 
 
-class PickingError(SimplydataError, TypeError):
-    """table[...] and loops over a table: a friendly error that is still the TypeError Python tools expect."""
+def _how_many_rows(word: str, rows) -> int:
+    """rows= of show_first_rows / show_last_rows: a whole number of rows, 0 or more (5 or 5.0, never 2.7 or an
+    endless number)."""
+    import numbers
+
+    whole = isinstance(rows, numbers.Integral) or (isinstance(rows, numbers.Real) and math.isfinite(rows)
+                                                  and float(rows).is_integer())
+    if isinstance(rows, bool) or not whole or rows < 0:
+        raise SimplydataError(f"{word}() takes how many rows to show, a whole number such as 5 (you gave {rows!r}).\n"
+                              f"For example:  table.{word}(5)")
+    return int(rows)
 
 
 def _slice_text(key: slice) -> str:
     return f"{'' if key.start is None else key.start}:{'' if key.stop is None else key.stop}"
 
 
+LOOP_NOTE_ROWS = 100_000  # a loop over a bigger table gets a note once: words on whole columns are faster
+def _unpacking(frame) -> bool:
+    """True when the code running in frame is unpacking a value (a, b = table)."""
+    import dis
+
+    code = frame.f_code.co_code
+    return 0 <= frame.f_lasti < len(code) and dis.opname[code[frame.f_lasti]] in ("UNPACK_SEQUENCE", "UNPACK_EX")
+
+
 class BaseTable:
     """A table. Make one with sdata.table(...)."""
 
     _is_simplydata_table = True
+    _same_object_kind = "table"  # the note when a changed table is stored under a second name (_same_object_note)
 
     # Old names that still work for one release (with a note the first time): old -> new.
     _OLD_WORDS = {
@@ -185,7 +274,7 @@ class BaseTable:
         "values_at": "find_values_at",
         "show_first": "show_first_rows", "show_last": "show_last_rows", "count_empty": "count_empty_cells_in",
         "remove_empty_rows": "remove_rows_with_empty_cells_in", "fill_empty": "fill_empty_cells_in",
-        "fit_straight_line": "fit_line", "compare_to_random_order": "check_if_random_order",
+        "fit_straight_line": "fit_line", "compare_to_random_order": "check_random_order",
         "column_names": "get_column_names", "column": "get_column", "row": "get_row", "cell_at": "get_cell_at",
         "keep_rows": "keep_rows_where", "remove_rows": "remove_rows_where",
         "count_empty_cells": "count_empty_cells_in",
@@ -202,7 +291,12 @@ class BaseTable:
         "chart": "start_chart", "compare_averages": "compare_averages_of",
         "compare_each_pair": "compare_each_pair_of", "compare_before_after": "compare_before_and_after",
         "compare_counts": "compare_counts_of", "compare_spreads": "compare_spreads_of",
-        "compare_shapes": "compare_shapes_of", "check_random_order": "check_if_random_order",
+        "compare_shapes": "compare_shapes_of",
+        # reflex names #16 (Manish 2026-12-02): check_if_ words answer True or False; the runs test gives a table
+        "check_if_random_order": "check_random_order",
+        # reflex names #20 (Manish 2026-12-02): the noun words start with find_, as their siblings
+        "rate_of": "find_rate_of", "agreement_between": "find_agreement_between",
+        "limits_of_agreement": "find_limits_of_agreement", "reliability_of": "find_reliability_of",
         "compare_matched": "compare_matched_columns", "model_averages_of": "find_model_averages_of",
         "check_model": "check_model_of", "show_rows_that_pull": "show_rows_that_pull_model",
         "principal_components_of": "find_principal_components_of",
@@ -261,11 +355,30 @@ class BaseTable:
         gives back a table that was numbered the same way.
         """
         frame = nw.maybe_reset_index(frame)
-        self._history.append((what, self._frame))
+        self._history.append(_Step((what, self._frame), line_run(self)["number"]))
         if len(self._history) > HISTORY_LIMIT:
             self._history.pop(0)
         object.__setattr__(self, "_frame", frame)
+        # where your code was, so that an error later in the same statement can say the table was changed
+        object.__setattr__(self, "_changed_at", (where_your_code_is(), self._history[-1]))
         return self
+
+    def _crash_stop(self, word: str, error) -> str | None:
+        """The friendly stop for a word that broke with a Python error on a table with no rows (left empty by an
+        earlier step, such as show_rows_with_outliers that found none), or None (_errors.friendly)."""
+        frame = self.__dict__.get("_frame")
+        if frame is None or len(frame):
+            return None
+        history = self.__dict__.get("_history") or []
+        after = f': the table is empty after the step "{history[-1][0]}"' if history else ""
+        return f"The table has no rows{after}, so .{word}() has nothing to work on."
+
+    def _undo_reminder(self) -> str:
+        """A line for an error: an earlier step of the same statement changed the table (table/_same_line.py)."""
+        try:
+            return reminder(self)
+        except Exception:  # noqa: BLE001 - a reminder never hides the error itself
+            return ""
 
     def _new_table(self, frame):
         """A new table (for summaries), using the same engine."""
@@ -278,13 +391,45 @@ class BaseTable:
     # ------------------------------------------------------------------ history words
     @friendly
     def undo(self: _Same) -> _Same:
-        """Take the last step back. table.undo()"""
+        """Take the last step back; redo() puts it back again. table.undo()
+
+        Undo takes back what the last line of code changed (see show_steps()); redo() is its opposite, as in
+        every editor: table.redo(). A new step after undo() starts afresh, so then there is nothing to redo.
+        """
+        from .._redo import undo_with_redo
+
+        return undo_with_redo(self, ('_frame', '_line_run'), lambda: BaseTable._undo_now(self))
+
+    @friendly
+    def redo(self: _Same) -> _Same:
+        """Put back the step the last undo() took back (reflex names #21, approved by Manish 2026-12-02). table.redo()
+
+        As in every editor: table.undo() then table.redo() gives the state before undo() again. After
+        undo() a new step starts afresh: then redo() says there is nothing to redo.
+        """
+        from .._redo import redo
+
+        return redo(self, ('_frame', '_line_run'), "table")
+
+    def _undo_now(self):  # the undo itself; undo() above remembers what redo() needs
+        """Take back the last line of your code: every step it made on the table. table.undo()
+
+        A chain such as table.keep_rows_where(...).sort_by(...) is one line, so one undo() takes back both steps
+        (owner's refinement of D3, 2026-11-30); steps on separate lines are taken back one line at a time.
+        table.show_steps() lists the steps, and table.start_again() goes back to the table as it was at the start."""
         if not self._history:
             print("Nothing to undo: this table has no steps yet.")
             return self
-        what, before = self._history.pop()
-        object.__setattr__(self, "_frame", before)
-        print(f"Undone: {what}")
+        run = getattr(self._history[-1], "run", None)
+        taken = [self._history.pop()]
+        while run is not None and self._history and getattr(self._history[-1], "run", None) == run:
+            taken.append(self._history.pop())
+        object.__setattr__(self, "_frame", taken[-1][1])
+        object.__setattr__(self, "_line_run", None)
+        if len(taken) == 1:
+            print(f"Undone: {taken[0][0]}")
+        else:
+            print(f"Undone, the {len(taken)} steps of the last line: " + "; ".join(w for w, _ in reversed(taken)))
         return self
 
     @friendly
@@ -445,6 +590,9 @@ class BaseTable:
 
             save_one_file_for_each(self, file_name, one_file_for_each)
             return self
+        if not isinstance(file_name, (str, Path)):
+            raise SimplydataError(f'.save() needs the file name in quotes, with its type at the end (you gave '
+                                  f'{file_name!r}).\nFor example:  table.save("clean.xlsx")')
         path = Path(file_name)
         kind = _file_suffix(path.name).lstrip(".")
         if not kind:
@@ -476,7 +624,7 @@ class BaseTable:
                 f'or table.save("{path.name}") without in_sheet=.'
             )
         if path.parent and not path.parent.exists():
-            raise SimplydataError(f'The folder "{path.parent}" does not exist. Create it first.')
+            raise SimplydataFileNotFoundError(f'The folder "{path.parent}" does not exist. Create it first.')
         frame = self._file_frame(kind, path.name)
         if in_sheet is not None:
             self._save_in_sheet(path, in_sheet, frame)
@@ -512,7 +660,15 @@ class BaseTable:
             elif kind == "xlsx":
                 pandas_table.to_excel(path, index=False)
             else:
-                pandas_table.to_json(path, orient="records", indent=2)
+                import warnings
+
+                with warnings.catch_warnings():  # pandas' future-change warning, said in words below
+                    warnings.simplefilter("ignore")
+                    pandas_table.to_json(path, orient="records", indent=2)
+                dates = [c for c in pandas_table.columns if str(pandas_table[c].dtype).startswith("datetime")]
+                if dates:  # real-chains replay (row 649): pandas warned with its file path
+                    print(f"Note: the dates in {', '.join(map(str, dates))} are written as milliseconds since "
+                          "1970-01-01, pandas to_json's way; a .csv or .parquet file keeps them as dates.")
         return self
 
     def _file_frame(self, kind, file_name):
@@ -678,7 +834,7 @@ class BaseTable:
         if not isinstance(in_table, str) or not in_table.strip():
             raise SimplydataError(f"in_table= is the name of a table, in quotes.\nFor example:  {example}")
         if path.parent and not path.parent.exists():
-            raise SimplydataError(f'The folder "{path.parent}" does not exist. Create it first.')
+            raise SimplydataFileNotFoundError(f'The folder "{path.parent}" does not exist. Create it first.')
         pandas_table = self._frame.to_pandas()
         if kind == "duckdb":
             from .. import _sql
@@ -780,29 +936,75 @@ class BaseTable:
                 print(f"This table has {total} rows; showing the first {SHOW_LIMIT}. "
                       f"table.show(rows={total}) shows them all.")
         rows = min(rows, total)
-        _show_whole(numbered(self._frame.head(rows)))
+        _show_whole(numbered(self._frame.head(rows), whole_from=self._frame))
         if rows < total:
             print(f"Showing {rows} of {counted(total, 'row')}, {counted(len(self._columns), 'column')}.")
         else:
             print(f"{counted(total, 'row')}, {counted(len(self._columns), 'column')}.")
         return None
 
-    @friendly
-    def show_first_rows(self, rows=5):
-        """Show the first rows, numbered from 1. table.show_first_rows(5)"""
-        show(numbered(self._frame.head(int(rows))))
-        return None
+    def _show_rows_of_each_group(self, word, rows, for_each_group_in):
+        """show_first_rows / show_last_rows(for_each_group_in=) (reflex sweep, 2026-12-02): the rows keep_first_rows
+        and keep_last_rows keep in each group (pandas groupby().head() / tail()), each shown with its position in the
+        whole table, and given back as a new table; the table itself does not change."""
+        from .._shown_once import mark_shown
 
-    @friendly
-    def show_last_rows(self, rows=5):
+        n = _how_many_rows(word, rows)
+        keep = "keep_first_rows" if word == "show_first_rows" else "keep_last_rows"
+        keys = self._for_each(word, for_each_group_in, None, f'table.{word}(2, for_each_group_in="class")')
+        place = self._place_in_group(keys, from_end=word == "show_last_rows")
+        row = "_simplydata_row_"
+        found = (self._frame.with_row_index(row).with_columns(place)
+                 .filter(nw.col("_simplydata_place_") < n).drop("_simplydata_place_"))
+        positions = found[row].to_list()
+        part = found.drop(row)
+        show(numbered_at(part, positions, whole_from=self._frame))
+        groups = len(self._frame.select(keys).unique())
+        print(f"The {'first' if keep == 'keep_first_rows' else 'last'} {counted(n, 'row')} of each of the "
+              f"{counted(groups, 'group')} of {', '.join(keys)}: {counted(len(part), 'row')}, as table.{keep}() keeps "
+              "them.")
+        return mark_shown(self._new_table(nw.maybe_reset_index(_independent(part))))
+
+    @friendly(renamed={"rows": "how_many", "n": "how_many"})  # reflex names #5 (Manish 2026-12-02): how_many= for every "how many"
+    def show_first_rows(self, how_many=5, for_each_group_in=None):
+        """Show the first rows, numbered from 0 as in Python, and give them back as a new table. table.show_first_rows(5)
+
+        As pandas head(): table.show_first_rows(5).sort_by("marks") goes on with those rows. The table itself does
+        not change, and in a notebook the rows are not shown a second time (owner's decision D8, 2026-11-30).
+        for_each_group_in= shows the first rows of each group, the rows keep_first_rows(2, for_each_group_in="class")
+        keeps (pandas groupby().head()): table.show_first_rows(2, for_each_group_in="class")
+        """
+        if for_each_group_in is not None:
+            return self._show_rows_of_each_group("show_first_rows", how_many, for_each_group_in)
+        part = self._frame.head(_how_many_rows("show_first_rows", how_many))
+        from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown
+
+        if repeat_of_shown(self, len(part) == len(self._frame)):  # the same rows, shown earlier on this line
+            print(SHOWN_ABOVE)
+        else:
+            show(numbered(part, whole_from=self._frame))
+        return mark_shown(self._new_table(nw.maybe_reset_index(_independent(part))))
+
+    @friendly(renamed={"rows": "how_many", "n": "how_many"})  # reflex names #5 (Manish 2026-12-02): how_many= for every "how many"
+    def show_last_rows(self, how_many=5, for_each_group_in=None):
         """Show the last rows, with their row numbers in the whole table. table.show_last_rows(5)
 
-        The last 3 rows of a table of 54 rows are numbered 52, 53 and 54, the numbers that
-        table.keep_rows_by_position(52, to=54) takes.
+        The last 3 rows of a table of 54 rows are numbered 51, 52 and 53 (counting from 0, as in Python), the
+        positions that table.keep_rows_by_position(51, to=53) takes.
+        for_each_group_in= shows the last rows of each group, the rows keep_last_rows(1, for_each_group_in="class")
+        keeps (pandas groupby().tail()): table.show_last_rows(1, for_each_group_in="class")
         """
-        part = self._frame.tail(int(rows))
-        show(numbered(part, len(self._frame) - len(part)))
-        return None
+        if for_each_group_in is not None:
+            return self._show_rows_of_each_group("show_last_rows", how_many, for_each_group_in)
+        part = self._frame.tail(_how_many_rows("show_last_rows", how_many))
+        from .._shown_once import SHOWN_ABOVE, mark_shown, repeat_of_shown  # as pandas tail(): a new table (D8)
+
+        if repeat_of_shown(self, len(part) == len(self._frame)):  # the same rows, shown earlier on this line
+            print(SHOWN_ABOVE)
+        else:
+            show(numbered(part, len(self._frame) - len(part), whole_from=self._frame))
+
+        return mark_shown(self._new_table(nw.maybe_reset_index(_independent(part))))
 
     @friendly
     def get_column_names(self):
@@ -814,14 +1016,25 @@ class BaseTable:
         return len(self._frame)
 
     def __repr__(self):
+        from .._shown_once import echo_of_shown
+
+        echo = echo_of_shown(self)  # the prompt's echo right after a show_ word showed it (decision D8)
+        if echo is not None:
+            return echo
         rows, cols = self._frame.shape
         survey = self.__dict__.get("_survey")
         mode = f" (a survey: {survey['said']})" if survey else ""
         return (f"simplydata table: {counted(rows, 'row')}, {counted(cols, 'column')}{mode}\n"
-                f"{numbered(self._frame.head(10))!r}")
+                f"{numbered(self._frame.head(10), whole_from=self._frame)!r}")
+
+    def _ipython_display_(self):
+        """In Jupyter and IPython: the usual view, except right after a show_ word showed it (_shown_once.py)."""
+        from .._shown_once import display_unless_just_shown
+
+        display_unless_just_shown(self)
 
     def _repr_html_(self):
-        """The table in Jupyter and VS Code, with rows numbered from 1 (as everywhere in simplydata)."""
+        """The table in Jupyter and VS Code, with rows numbered from 0 (as in Python, pandas and everywhere in simplydata)."""
         import pandas as pd
 
         total = len(self._frame)
@@ -829,17 +1042,188 @@ class BaseTable:
             shown = numbered(self._frame)
         else:  # a big Polars table: only the rows a notebook shows are turned into pandas
             k = REPR_ENDS
-            shown = pd.concat([numbered(self._frame.head(k)), numbered(self._frame.tail(k), total - k)])
+            shown = pd.concat([numbered(self._frame.head(k), whole_from=self._frame),
+                               numbered(self._frame.tail(k), total - k, whole_from=self._frame)])
         return shown._repr_html_()
 
     def __getitem__(self, key):
         raise PickingError(self._picking_help(key))
 
+    # ------------------------------------------------------------------ comparison symbols
+    # pandas compares every cell (table == 3 gives a table of True/False), but simplydata words ask about columns and
+    # rows, and `if table == 3:` would then quietly be true. So the symbols stop with the words that answer the
+    # question. table == other_table is one True or False, as list == list (check_if_same_as, Python merge); other
+    # things (None, text) are left to Python: a table is simply not equal to them.
+    def _compare(self, symbol, other):
+        if getattr(other, "_is_simplydata_table", False) or isinstance(other, BaseTable):
+            if symbol in ("==", "!="):  # Python merge (2026-12-01): one True or False, as list == list
+                same = self._same_as(other)
+                return same if symbol == "==" else not same
+            raise SimplydataTypeError(f"table {symbol} other has no meaning for two tables: compare columns instead, "
+                                      f'for example  table.get_column("marks") {symbol} other.get_column("marks")')
+        from ..numbers._base import _is_pandas, _is_polars, is_number
+
+        if (_is_pandas(other) or _is_polars(other)) and hasattr(other, "columns"):
+            raise SimplydataTypeError(
+                f"table {symbol} a pandas or Polars table does not compare them (pandas would compare every cell).\n"
+                "Are the two tables the same?   table.check_if_same_as(other)   (it takes the pandas or Polars "
+                "table as it is)\nOr make it a simplydata table first:   other = sdata.table(df)")
+        if is_number(other) or (isinstance(other, str) and symbol in ("==", "!=")) or isinstance(other, (list, tuple)):
+            schema = self._frame.schema
+            wanted = [n for n in self._columns if schema[n].is_numeric() == (not isinstance(other, str))]
+            column = next(iter(wanted or self._columns), "marks")
+            word = {"==": "is_equal_to", "!=": "is_not_equal_to", "<": "is_below", ">": "is_above",
+                    "<=": "is_at_most", ">=": "is_at_least"}[symbol]
+            if isinstance(other, (list, tuple)) and symbol == "==":
+                word, other = "is_one_of", list(other)
+            value = repr(other) if not isinstance(other, str) else f'"{other}"'
+            raise SimplydataError(
+                f"table {symbol} {value} would compare every cell of every column (pandas gives a table of "
+                "True/False). simplydata asks about one column:\n"
+                f'The rows where it holds:        table.keep_rows_where("{column}", {word}={value})'
+                + (f'\nYes or no for each row:         table.get_column("{column}") {symbol} {value}'
+                   if is_number(other) and wanted else ""))
+        return NotImplemented
+
+    def __eq__(self, other):
+        return self._compare("==", other)
+
+    def __ne__(self, other):
+        return self._compare("!=", other)
+
+    def __lt__(self, other):
+        return self._compare("<", other)
+
+    def __gt__(self, other):
+        return self._compare(">", other)
+
+    def __le__(self, other):
+        return self._compare("<=", other)
+
+    def __ge__(self, other):
+        return self._compare(">=", other)
+
+    # == gives one True or False (check_if_same_as), so a table is unhashable, as a list or a dict (Python merge)
+    __hash__ = None
+
+    def _same_as(self, other) -> bool:
+        """table == other: the answer check_if_same_as gives (pandas and Polars equals, and the same kinds of
+        columns), worked out without its sentence."""
+        there = self._other_frame(other, "check_if_same_as")
+        return bool(self._frame.to_native().equals(there.to_native())) and self._frame.schema == there.schema
+
+    # pandas compares a list-like with every cell; a table is not one: pandas leaves == and the other symbols to the
+    # table (pandas' __pandas_priority__), which stops kindly (review 2026-12-02)
+    __pandas_priority__ = 5000
+
+    def _arithmetic_stop(self, symbol):
+        """table + other, - * / ** and -table: never a raw TypeError (chain sweep 2026-11-30, Python merge
+        2026-12-01); the words that do it. Also a TypeError, as Python's own for a symbol a type does not have."""
+        frame = self.__dict__.get("_frame")
+        numbers = [str(c) for c in frame.columns if frame.schema[c].is_numeric()] if frame is not None else []
+        first, second = (numbers + ["marks", "hours"])[:2] if len(numbers) < 2 else numbers[:2]
+        if symbol == "+":
+            raise SimplydataTypeError(
+                "Tables are not added with +. The words that do it:\n"
+                "  table.add_rows_from(other)                     the rows of another table under these\n"
+                '  table.join_with(other, using="name")           the columns of another table, matched by a column\n'
+                f'  table.add_column("total", by_adding=["{first}", "{second}"])   a new column: two columns added row '
+                "by row\n"
+                "(pandas a + b adds two tables cell by cell; simplydata has no word for that.)")
+        said, way = {"-": ("subtracted with -", f'by_subtracting=["{first}", "{second}"]'),
+                     "*": ("multiplied with *", f'by_multiplying=["{first}", "{second}"]'),
+                     "/": ("divided with /", f'by_dividing=["{first}", "{second}"]'),
+                     "**": ("raised to a power with **", f'"{first} ** 2"'),
+                     "-table": ("turned negative with -", f'"-{first}"')}[symbol]
+        raise SimplydataTypeError(
+            f"Tables are not {said}: simplydata words work on columns.\n"
+            f'  table.add_column("new", {way})   a new column, worked out row by row\n'
+            "(pandas works out every cell of a table this way; simplydata has no word for that.)")
+
+    def __add__(self, other):
+        self._arithmetic_stop("+")
+
+    __radd__ = __add__
+
+    def __sub__(self, other):
+        self._arithmetic_stop("-")
+
+    __rsub__ = __sub__
+
+    def __mul__(self, other):
+        self._arithmetic_stop("*")
+
+    __rmul__ = __mul__
+
+    def __truediv__(self, other):
+        self._arithmetic_stop("/")
+
+    __rtruediv__ = __truediv__
+
+    def __pow__(self, other):
+        self._arithmetic_stop("**")
+
+    __rpow__ = __pow__
+
+    def __neg__(self):
+        self._arithmetic_stop("-table")
+
+    # ------------------------------------------------------------------ a table in Python's own tools (Python merge)
+    # "If you know Python, you know simplydata" (Manish, 2026-12-01): a table works as a list of rows and a dict of
+    # columns do. "marks" in table asks about column names (dict keys); for row in table, list(table) and
+    # reversed(table) give each row as a dict, as get_row gives it; dict(table) is {column: list of values}.
+    def __contains__(self, name):
+        return isinstance(name, str) and name in self._columns
+
+    def _rows_as_dicts(self) -> list:
+        """Every row as get_row gives it (each cell from its own column, empty cells None), read column by column."""
+        from .columns import _plain_cell
+
+        frame = self._frame
+        pandas = frame.implementation.is_pandas()
+        native = frame.to_native() if pandas else None
+        names = list(self._columns)
+        columns = []
+        for name in names:
+            values = [_plain_cell(v) for v in frame[name].to_list()]
+            if pandas and whole_with_gaps(native[name]):
+                values = [int(v) if isinstance(v, float) else v for v in values]
+            columns.append(values)
+        return [dict(zip(names, row)) for row in zip(*columns)] if names else [{} for _ in range(len(frame))]
+
+    def _rows_for_python(self) -> list:
+        """The rows for a loop, with a note once that words on whole columns are faster for a big table."""
+        rows = len(self._frame)
+        if rows > LOOP_NOTE_ROWS and "loop over a big table" not in _NOTED:
+            _NOTED.add("loop over a big table")
+            print(f"Note: a loop goes through the {rows:,} rows one at a time; words on whole columns "
+                  "(keep_rows_where, add_column, find_average_of) do it at once and are much faster.")
+        return self._rows_as_dicts()
+
     def __iter__(self):
-        raise PickingError(
-            "A table is not gone through row by row with a loop: simplydata words work on every row at once.\n"
-            "To look at one row write table.get_row(3) (rows count from 1); for one column, table.get_column(\"marks\")."
-        )
+        caller = sys._getframe(1)
+        if _unpacking(caller):  # habits batch: a, b = <a word's result> (SciPy's val, err = quad(...); la, v = eig(A))
+            frame = self.__dict__.get("_frame")
+            columns = [str(c) for c in frame.columns] if frame is not None else []
+            raise PickingError(
+                "A word gives back one table, so a, b = ... does not split it into values: take each column with "
+                f"table.get_column(...) (its columns: {', '.join(columns)}).\n"
+                "For the rows, each as a dict:  first, second = list(table)   or   for row in table: ...\n"
+                "To look at one row write table.get_row(3) (rows count from 0, as in Python).")
+        return iter(self._rows_for_python())
+
+    def _dict_of_a_table(self):
+        """dict(table) and a_dict.update(table): a table has columns and rows, so a dict of it could mean either.
+        In the face of ambiguity, refuse the temptation to guess (the Zen of Python): stop and show both."""
+        from .._errors import SimplydataTypeError
+
+        raise SimplydataTypeError(
+            "dict(table) could mean the columns or the rows, so simplydata does not guess. Write which one:\n"
+            "  the columns:  {name: list(table.get_column(name)) for name in table.get_column_names()}\n"
+            "  the rows:    table.as_list()   (a list with one dict per row; for row in table: ... goes through them)")
+
+    def __reversed__(self):
+        return reversed(self._rows_for_python())
 
     def _picking_help(self, key) -> str:
         """Why table[...] does not work, and the words that do (with the user's own column or rows)."""
@@ -852,26 +1236,27 @@ class BaseTable:
         elif isinstance(key, (list, tuple)) and key and all(isinstance(k, str) for k in key):
             lines.append("To keep these columns write table.keep_columns("
                          + ", ".join(f'"{k}"' for k in key) + ").")
-        elif isinstance(key, int) and not isinstance(key, bool) and key >= 0:
-            lines.append(f"In Python [{key}] is row {key + 1} counting from 1: table.get_row({key + 1}) shows it.")
-        elif isinstance(key, int) and key == -1:
-            lines.append('In Python [-1] is the last row: table.get_row("last") shows it.')
+        elif isinstance(key, int) and not isinstance(key, bool):
+            lines.append(f"Row [{key}] is table.get_row({key}): positions count from 0, as in Python (0 is the first, "
+                         "-1 the last).")
         elif isinstance(key, slice) and key.step in (None, 1) and all(
                 v is None or (isinstance(v, int) and not isinstance(v, bool) and v >= 0) for v in (key.start, key.stop)):
-            first = (key.start or 0) + 1
-            last = "last" if key.stop is None else key.stop
+            first = key.start or 0
+            last = "last" if key.stop is None else key.stop - 1
             if last == "last" or last >= first:
                 shown = '"last"' if last == "last" else last
-                lines.append(f"In Python [{_slice_text(key)}] means rows {first} to {last} counting from 1: "
+                lines.append(f"Rows [{_slice_text(key)}] are rows {first} to {last}, both included: "
                              f"table.keep_rows_by_position({first}, to={shown}).")
         lines.append(
-            'Parts of a table are chosen with words, and positions count from 1:\n'
+            'Parts of a table are chosen with words (table[...] is pandas syntax), and positions count from 0, as in '
+            'Python (0 is the first):\n'
+            '    table.get_row(0)                              the first row, as a dict\n'
             '    table.get_column("marks")                     one column, as numbers\n'
             '    table.keep_columns("name", "marks")       some columns\n'
             '    table.keep_rows_where("marks > 50")             rows that meet a condition\n'
-            '    table.keep_rows_by_position(10, to=20)    rows 10 to 20\n'
-            '    table.get_cell_at(row=3, column="marks")      one cell\n'
-            "Python's [ ] counts from 0, so simplydata does not use it. For a pandas table, use table.as_pandas()."
+            '    table.keep_rows_by_position(10, to=20)    rows 10 to 20, both included\n'
+            '    table.get_cell_at(row=0, column="marks")      one cell\n'
+            "For a pandas table, use table.as_pandas()."
         )
         return "\n".join(lines)
 
@@ -906,6 +1291,8 @@ class BaseTable:
     def __getattr__(self, name):
         if name.startswith("_"):
             raise AttributeError(name)
+        if name == "keys":  # dict(table) and a_dict.update(table) call keys() first: stop there, never guess
+            return self._dict_of_a_table
         if name in self._OLD_WORDS:
             return old_word(self, name, self._OLD_WORDS)
         frame = self.__dict__.get("_frame")
@@ -918,7 +1305,14 @@ class BaseTable:
                 f'{name} is a column. For {what} write table.get_column("{name}"); to choose rows write {rows}.\n'
                 "Columns are named in quotes inside a word, never after a dot."
             )
-        raise other_name_error("table", name, self._word_names()) or missing_word_error(name, self._word_names())
+        from .._result_pointers import result_attribute_error  # res.pvalue, res.params on a word's result (habits)
+
+        error = (result_attribute_error(frame.columns if frame is not None else [], name)
+                 or other_name_error("table", name, self._word_names()) or missing_word_error(name, self._word_names()))
+        extra = self._undo_reminder()
+        if extra:
+            error.args = (error.args[0] + extra, *error.args[1:])
+        raise error
 
     def __setattr__(self, name, value):
         if name.startswith("_"):
@@ -926,7 +1320,20 @@ class BaseTable:
             return
         guesses = suggest(name, self._word_names())
         hint = f"table.{guesses[0]}(...)" if guesses else 'a step such as table.rename_column("old", to="new")'
-        raise SimplydataError(f"Steps are written with brackets, not with =.\nInstead of table.{name} = ..., write {hint}")
+        raise SimplydataAttributeError(f"Steps are written with brackets, not with =.\nInstead of table.{name} = ..., write {hint}")
+
+
+class _Step(tuple):
+    """One step of a table's history: (what was done, the table before), with the number of the line run that made it
+    (table/_same_line.py line_run), so that undo() takes back the whole last line. It unpacks as the pair."""
+
+    def __new__(cls, pair, run=None):
+        step = super().__new__(cls, pair)
+        step.run = run
+        return step
+
+    def __reduce__(self):
+        return (_Step, (tuple(self), self.run))
 
 
 def _same_but_capitals(path, in_table, there) -> None:

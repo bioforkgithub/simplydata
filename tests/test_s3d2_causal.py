@@ -1,5 +1,5 @@
 """S3d-2, epidemiology and cause and effect: balancing groups (compare_balanced_groups_of), attributable fractions
-(compare_risks(show=)), standardised rates (rate_of(standard_population=), compare_rates(standard_rates=)), mediation
+(compare_risks(show=)), standardised rates (find_rate_of(standard_population=), compare_rates(standard_rates=)), mediation
 (explain(through=)), the 2 x 2 crossover (compare_averages_of(period=)) and multiple imputation for other words
 (find_correlation_between and explain_survival with empty_cells=).
 
@@ -64,7 +64,7 @@ def _flutd(swap=False):
 def test_crossover_gives_the_published_reference_results(name, ratio, low, high):
     """Schütz, Labes & Fuglsang (2014), Table II (R, SAS and WinNonlin agree); needs a local copy of the data."""
     r = sdata.table(_schutz(name)).compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject",
-                                                       period="period", same_within=[0.8, 1.25]).get_row(1)
+                                                       period="period", same_within=[0.8, 1.25]).get_row(0)
     assert round(r["estimate"] * 100, 2) == ratio
     assert round(r["90 % CI low"] * 100, 2) == low and round(r["90 % CI high"] * 100, 2) == high
 
@@ -77,7 +77,7 @@ def test_crossover_is_the_ema_model_of_statsmodels(capsys):
     df = df.assign(sequence=df["subject"].map(first))
     m = smf.ols("np.log(auc) ~ C(sequence) + C(subject) + C(period) + C(formulation)", data=df).fit()
     r = _crossover("A").compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject",
-                                            period="period").get_row(1)
+                                            period="period").get_row(0)
     assert r["estimate"] == pytest.approx(math.exp(m.params["C(formulation)[T.test]"]), rel=1e-12)
     assert r["within-subject CV"] == pytest.approx(math.sqrt(math.exp(m.mse_resid) - 1), rel=1e-12)
     assert r["degrees of freedom"] == 16
@@ -89,11 +89,11 @@ def test_crossover_is_the_ema_model_of_statsmodels(capsys):
 def test_crossover_verdicts_and_margin_spellings(capsys):
     t = _crossover("A")
     a = t.compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject", period="period",
-                              same_within=1.25).get_row(1)
+                              same_within=1.25).get_row(0)
     assert a["answer"] == "same within the margin" and a["margin low"] == pytest.approx(0.8)
     assert "bioequivalent" in capsys.readouterr().out
     b = _crossover("B").compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject",
-                                            period="period", same_within=[0.8, 1.25]).get_row(1)
+                                            period="period", same_within=[0.8, 1.25]).get_row(0)
     assert b["answer"] == "the data cannot tell"
     assert "this does not show that they differ" in capsys.readouterr().out
 
@@ -103,15 +103,15 @@ def test_crossover_against_turns_the_ratio_round():
     usual = t.compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject", period="period")
     turned = t.compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject", period="period",
                                    against="test")
-    assert turned.get_cell_at(row=1, column="estimate") == pytest.approx(
-        1 / usual.get_cell_at(row=1, column="estimate"), rel=1e-12)
+    assert turned.get_cell_at(row=0, column="estimate") == pytest.approx(
+        1 / usual.get_cell_at(row=0, column="estimate"), rel=1e-12)
 
 
 def test_crossover_leaves_out_and_names_subjects_without_both_periods(capsys):
     df = example_frame("drug_levels")
     df = df[~((df["subject"] == 3) & (df["period"] == 2))]
     r = sdata.table(df).compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject",
-                                            period="period").get_row(1)
+                                            period="period").get_row(0)
     assert r["subjects"] == 17
     assert "1 subject without both formulations" in capsys.readouterr().out
 
@@ -338,7 +338,7 @@ def test_attributable_fractions_refusals():
 # ---------------------------------------------------------------- S07: standardised rates (R)
 def test_direct_standardisation_is_epitools_ageadjust_direct(needs_r, capsys):
     data = pd.read_csv(DATA / "down_syndrome.csv")
-    r = sdata.table(data).rate_of("cases", time="births", for_each_group_in="birth_order", allowing_for="mother_age",
+    r = sdata.table(data).find_rate_of("cases", time="births", for_each_group_in="birth_order", allowing_for="mother_age",
                                   standard_population="whole table", per=100000).as_pandas().set_index("group")
     # the epitools help: 92.30 (80.44 to 105.76) per 100,000 for the first born
     assert r.loc["1", "adjusted rate"] == pytest.approx(92.30453, abs=1e-5)
@@ -347,10 +347,30 @@ def test_direct_standardisation_is_epitools_ageadjust_direct(needs_r, capsys):
     assert "Fay & Feuer" in capsys.readouterr().out
 
 
+def test_direct_standardisation_is_the_fay_feuer_formula_in_base_r(needs_r):
+    # independent of epitools (archived on CRAN 2026-11-30) and of epiR: the published gamma interval of Fay & Feuer
+    # (1997, Statistics in Medicine 16:791-801), worked out in base R for the first born
+    data = pd.read_csv(DATA / "down_syndrome.csv")
+    r = sdata.table(data).find_rate_of("cases", time="births", for_each_group_in="birth_order", allowing_for="mother_age",
+                                  standard_population="whole table", per=100000).as_pandas().set_index("group")
+    first = data[data["birth_order"].astype(str) == "1"]
+    std = data.groupby("mother_age")["births"].sum()
+    found = _r("""
+        w <- s / sum(s); y <- sum(w * x / n); v <- sum((w / n)^2 * x); m <- max(w / n)
+        list(rate = y * 1e5,
+             low = v / (2 * y) * stats::qchisq(0.025, 2 * y^2 / v) * 1e5,
+             high = (v + m^2) / (2 * (y + m)) * stats::qchisq(0.975, 2 * (y + m)^2 / (v + m^2)) * 1e5)
+    """, x=first["cases"].astype(float).tolist(), n=first["births"].astype(float).tolist(),
+               s=first["mother_age"].map(std).astype(float).tolist())
+    assert r.loc["1", "adjusted rate"] == pytest.approx(float(np.ravel(found["rate"])[0]), rel=1e-9)
+    assert r.loc["1", "adjusted rate 95 % CI low"] == pytest.approx(float(np.ravel(found["low"])[0]), rel=1e-9)
+    assert r.loc["1", "adjusted rate 95 % CI high"] == pytest.approx(float(np.ravel(found["high"])[0]), rel=1e-9)
+
+
 def test_direct_standardisation_with_a_standard_table(needs_r):
     t = sdata.table(sdata.get_example("deaths_by_age"))
     std = pd.DataFrame({"age_band": list(NATIONAL), "population": [100, 100, 100, 100, 100, 100]})
-    r = t.rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band",
+    r = t.find_rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band",
                   standard_population=std).as_pandas().set_index("group")
     rates = example_frame("deaths_by_age").query("county == 'Eastmere'")
     assert r.loc["Eastmere", "adjusted rate"] == pytest.approx((rates["deaths"] / rates["person_years"]).mean() * 1000,
@@ -380,7 +400,7 @@ def test_indirect_standardisation_is_observed_over_expected(needs_r, capsys):
 ])
 def test_direct_standardisation_refusals(call, message):
     with pytest.raises(SimplydataError, match=message):
-        sdata.table(sdata.get_example("deaths_by_age")).rate_of("deaths", time="person_years",
+        sdata.table(sdata.get_example("deaths_by_age")).find_rate_of("deaths", time="person_years",
                                                                for_each_group_in="county", **call)
 
 
@@ -388,7 +408,7 @@ def test_direct_standardisation_refuses_an_empty_band():
     df = example_frame("deaths_by_age")
     df.loc[(df["county"] == "Eastmere") & (df["age_band"] == "80+"), ["deaths", "person_years"]] = 0
     with pytest.raises(SimplydataError, match="no \"person_years\" for 80\\+ in Eastmere"):
-        sdata.table(df).rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band",
+        sdata.table(df).find_rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band",
                                 standard_population="whole table")
 
 
@@ -496,7 +516,7 @@ def test_standardised_ratios_are_read_back_by_group_name(needs_r):
         expected = (rows["person_years"] * rows["age_band"].map(NATIONAL) / 1000).sum()
         assert r.loc[name, "observed"] == rows["deaths"].sum()
         assert r.loc[name, "expected"] == pytest.approx(expected, rel=1e-12)
-    d = sdata.table(df).rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band",
+    d = sdata.table(df).find_rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band",
                                 standard_population="whole table").as_pandas().set_index("group")
     for name in names.values():
         rows = df[df["county"] == name]
@@ -538,9 +558,9 @@ def test_crossover_period_order_follows_the_values():
     df = example_frame("drug_levels")
     named = df.assign(period=df["period"].map({1: "early", 2: "late"}))
     r = sdata.table(named).compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject",
-                                               period="period").get_row(1)
+                                               period="period").get_row(0)
     plain = _crossover("A").compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject",
-                                                period="period").get_row(1)
+                                                period="period").get_row(0)
     assert r["estimate"] == pytest.approx(plain["estimate"], rel=1e-12)
 
 

@@ -95,8 +95,8 @@ class HiddenFactorWords:
                                    with_seed=1):
         """Find the hidden factors behind many columns: how many there are, and which columns go with which.
 
+        table = sdata.get_example("ability_tests")
         table.find_hidden_factors_behind(["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9"])
-        (with sdata.get_example("ability_tests"))
         Exploratory factor analysis: when many columns (questions, test scores) go together,
         a few hidden factors may lie behind them. Give the columns, as a list. how_many=
         "automatic" (the default) chooses how many factors by parallel analysis: the factors
@@ -146,7 +146,7 @@ class HiddenFactorWords:
             raise SimplydataError(f"{step}() needs with_seed= as a whole number from 0 (for example with_seed=1), "
                                   f"not {with_seed!r}.")
         self._factor_numbers(step, columns, EXPLORE_EXAMPLE)
-        x, _ = self._pattern_matrix(step, columns, least_rows=len(columns) + 2)
+        x, kept = self._pattern_matrix(step, columns, least_rows=len(columns) + 2)
         flat = [c for c, same in zip(columns, (x == x[0]).all(axis=0)) if same]
         if flat:
             raise SimplydataError(f"{_list_words(chr(34) + c + chr(34) for c in flat)} has the same value in every "
@@ -198,6 +198,11 @@ class HiddenFactorWords:
                    "promax": "psych's promax", "none": ""}[rotation_name]
         print(f'Method: R {how}psych::fa(x, nfactors = {k}, fm = "{fm}", rotate = "{rotate}")'
               + (f" (the rotation by {rotated})" if rotated and k > 1 else "") + "; psych::KMO(x) for the KMO.")
+        left_out = int((~np.asarray(kept, dtype=bool)).sum())
+        if left_out:  # fix batch "silent wrong answers 2": psych::fa() keeps those rows (pairwise correlations)
+            print(f"Note: x is the {rows_used} complete rows (the {left_out} with an empty cell are left out). "
+                  'psych::fa() on the whole table keeps them, because its correlations are pairwise (use = "pairwise"), '
+                  "so its loadings differ a little; with the complete rows only, it gives these.")
         chosen, yours = [], []
         (chosen if method_name == "minres" else yours).append(
             "minres (psych's default; it gives an answer where maximum likelihood can fail)" if method_name == "minres"
@@ -256,8 +261,9 @@ class HiddenFactorWords:
     def check_hidden_factors(self, measured_by=None, formula=None):
         """Check a model of hidden factors you wrote down beforehand: does it match the data?
 
+        table = sdata.get_example("ability_tests")
         table.check_hidden_factors(measured_by={"visual": ["x1", "x2", "x3"], "textual": ["x4",
-        "x5", "x6"], "speed": ["x7", "x8", "x9"]})   (with sdata.get_example("ability_tests"))
+        "x5", "x6"], "speed": ["x7", "x8", "x9"]})
         Confirmatory factor analysis: measured_by= names each hidden factor and the columns that
         measure it (lavaan's =~, "is measured by"). Prints the chi-square test of the model (a
         small p-value is expected with many rows even for a useful model), then CFI, TLI,

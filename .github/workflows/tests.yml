@@ -35,7 +35,8 @@ jobs:
         "WeightIt", "MatchIt", "cobalt", "miceadds", "epitools",
         "agricolae", "blockrand", "survey", "BayesFactor",
         "AER", "alr4", "HH", "mediation", "gsignal", "control", "pracma",
-        "signal", "nleqslv", "cubature", "lpSolve"
+        "signal", "nleqslv", "cubature", "lpSolve",
+        "fitdistrplus", "statmod", "VGAM"
       R_HEAVY_PACKAGES: >-
         "rstanarm", "rstan", "posterior"
     strategy:
@@ -46,8 +47,8 @@ jobs:
         os: ${{ fromJSON(github.event.pull_request.draft && '["ubuntu-latest"]' || '["ubuntu-latest", "windows-latest", "macos-latest"]') }}
         python-version: ${{ fromJSON(github.event.pull_request.draft && '["3.12"]' || '["3.11", "3.12", "3.13"]') }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           # pip's downloads are kept between runs (setup-python's cache, keyed on pyproject.toml)
@@ -88,7 +89,7 @@ jobs:
       # installed again. Shared by the three Python versions of one system (R does not depend on Python) and, on
       # Linux, with the docs rebuild (same key). Only public CRAN/Bioconductor packages are in it, nothing secret.
       - name: Keep the installed R packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ env.R_LIBS_USER }}
           key: rlib-${{ runner.os }}-${{ steps.rlist.outputs.rversion }}-${{ steps.rlist.outputs.week }}-${{ steps.rlist.outputs.hash }}
@@ -97,13 +98,16 @@ jobs:
       # packages not already in the kept library are installed; every package is ALWAYS loaded, so the step fails
       # when any package does not load, not later in the tests. The runner's own shell (PowerShell on Windows): on
       # Windows "bash" is Rtools' bash, in which R does not see the repositories setup-r set.
+      # epitools (the reliability study's independent check of standardised rates) was archived on CRAN on
+      # 2026-11-30, so it comes from the CRAN archive, pinned to 0.5-10.1, the version the reference values name.
       - name: Install R packages
         env:
           PKGS: ${{ steps.rlist.outputs.cran }}
         run: >-
           Rscript -e 'pkgs <- strsplit(Sys.getenv("PKGS"), ",")[[1]];
           missing <- setdiff(pkgs, rownames(installed.packages())); cat("installing:", missing, "\n");
-          if (length(missing)) install.packages(missing); for (p in pkgs) library(p, character.only = TRUE)'
+          if (length(missing)) install.packages(missing);
+          if (!requireNamespace("epitools", quietly = TRUE)) install.packages("https://cran.r-project.org/src/contrib/Archive/epitools/epitools_0.5-10.1.tar.gz", repos = NULL, type = "source"); for (p in pkgs) library(p, character.only = TRUE)'
       # S3d-3: Bayesian models (explain(bayesian=True)) run on rstanarm, a large package (about 400 MB with Stan and
       # its other packages). Ready-made builds come from CRAN (Windows, macOS) and Posit's public package manager
       # (Linux), so nothing is compiled here; the posterior package gives R-hat and the effective draws.
@@ -142,6 +146,13 @@ jobs:
       # runners have 7 GB of memory for 3 processors (3 workers, each with R and rstanarm, starved one runner).
       # loadgroup keeps tests marked @pytest.mark.xdist_group(name) on one worker; every other test goes to
       # whichever worker is free.
+      # The ffmpeg program for .mp4 videos (chart.save("growth.mp4") uses matplotlib's FFMpegWriter); pip does not
+      # install it with matplotlib. imageio-ffmpeg carries a ready-made ffmpeg for each system; it is copied under the
+      # name matplotlib looks for and put on PATH, so the video is really written and checked on every job.
+      - name: Install ffmpeg for the video tests
+        run: |
+          python -m pip install "imageio-ffmpeg<1"
+          python -c "import imageio_ffmpeg, os, shutil, subprocess; d = os.path.join(os.environ['RUNNER_TEMP'], 'ffmpeg'); os.makedirs(d, exist_ok=True); exe = os.path.join(d, 'ffmpeg.exe' if os.name == 'nt' else 'ffmpeg'); shutil.copy(imageio_ffmpeg.get_ffmpeg_exe(), exe); os.chmod(exe, 0o755); subprocess.run([exe, '-version'], check=True, stdout=subprocess.DEVNULL); open(os.environ['GITHUB_PATH'], 'a').write(d + chr(10))"
       - name: Run tests
         run: python -m pytest -q -n ${{ runner.os == 'macOS' && '2' || 'auto' }} --dist loadgroup
         env:
@@ -159,7 +170,7 @@ jobs:
           SIMPLYDATA_REQUIRE_R: "1"  # R is installed here: a skipped R part fails the report
       - name: Keep the reliability report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reliability-report-${{ matrix.os }}-python${{ matrix.python-version }}
           path: reliability-report.md
@@ -169,8 +180,8 @@ jobs:
   test-without-r:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -181,6 +192,13 @@ jobs:
           python -m pip install -e ".[test,systems,files,sql,web,xarray,exact]"
       # In parallel inside the job (pytest-xdist): one worker per processor of the runner. loadgroup keeps tests
       # marked @pytest.mark.xdist_group(name) on one worker; every other test goes to whichever worker is free.
+      # The ffmpeg program for .mp4 videos (chart.save("growth.mp4") uses matplotlib's FFMpegWriter); pip does not
+      # install it with matplotlib. imageio-ffmpeg carries a ready-made ffmpeg for each system; it is copied under the
+      # name matplotlib looks for and put on PATH, so the video is really written and checked on every job.
+      - name: Install ffmpeg for the video tests
+        run: |
+          python -m pip install "imageio-ffmpeg<1"
+          python -c "import imageio_ffmpeg, os, shutil, subprocess; d = os.path.join(os.environ['RUNNER_TEMP'], 'ffmpeg'); os.makedirs(d, exist_ok=True); exe = os.path.join(d, 'ffmpeg.exe' if os.name == 'nt' else 'ffmpeg'); shutil.copy(imageio_ffmpeg.get_ffmpeg_exe(), exe); os.chmod(exe, 0o755); subprocess.run([exe, '-version'], check=True, stdout=subprocess.DEVNULL); open(os.environ['GITHUB_PATH'], 'a').write(d + chr(10))"
       - name: Run tests
         run: python -m pytest -q -n auto --dist loadgroup
         env:
