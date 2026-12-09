@@ -1,1 +1,2 @@
-"fruit" has 6 different values, in the order they first turn up: "apple", "banana", "grape", "pear", "cherry", "orange".
+Removed extra spaces in "fruit": 0 cells changed.
+The 6 different values in "fruit", in the order they first appear: "apple", "banana", "grape", "pear", "cherry", "orange".

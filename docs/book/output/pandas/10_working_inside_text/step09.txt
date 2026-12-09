@@ -1,7 +1,7 @@
 The text in "notes" is broken into lines of at most 12 characters: 3 values changed: "bottle cracked, refilled" became "bottle
 cracked,
 refilled".
-Kept 3 of 60 rows.
+Kept 3 of 60 rows where notes is not empty. The table was changed (table.undo() takes it back).
 bottle
 cracked,
 refilled

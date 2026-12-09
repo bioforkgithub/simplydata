@@ -1,1 +1,1 @@
-How many rows have each "subject" (3 different values): English 18, Maths 18, Science 18.
+How many rows have each "subject" (3 different values): Maths 18, Science 18, English 18.

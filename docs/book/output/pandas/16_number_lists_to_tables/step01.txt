@@ -1,4 +1,4 @@
   month  month_number       city  temperature  rain  wind_direction  wind_speed
-1   Jan             1  Sunnyvale          8.3    18             221        21.0
-2   Feb             2  Sunnyvale         10.3    25             191         8.7
-3   Mar             3  Sunnyvale         11.0     9             224         6.7
+0   Jan             1  Sunnyvale          8.3    18             221        21.0
+1   Feb             2  Sunnyvale         10.3    25             191         8.7
+2   Mar             3  Sunnyvale         11.0     9             224         6.7

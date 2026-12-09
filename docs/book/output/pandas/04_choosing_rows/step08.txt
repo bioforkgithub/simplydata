@@ -1,6 +1,6 @@
 Reversed the order of the 54 rows: the last row is now first.
    name class  subject  hours  marks  height
-1  Rosa     C  English    7.9     71     162
-2  Rosa     C  Science    1.6     45     162
-3  Rosa     C    Maths    3.4     55     162
+0  Rosa     C  English    7.9     71     162
+1  Rosa     C  Science    1.6     45     162
+2  Rosa     C    Maths    3.4     55     162
 Undone: reverse the order of the rows

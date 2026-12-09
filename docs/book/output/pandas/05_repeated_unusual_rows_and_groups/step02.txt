@@ -1,2 +1,2 @@
-Removed 168 of 180 rows. 12 rows left.
+Removed 168 of 180 rows. 12 rows left. The first copy of each stayed. The table was changed (table.undo() takes it back).
 Undone: remove rows that repeat school

@@ -1,8 +1,4 @@
-Removed rows 2, 15, 30 (3 of 36 rows). 33 rows left.
-Added 3 rows for the missing combinations of month and city (12 x 3 = 36 combinations); their other cells are empty. The rows are sorted by month, city.
-3 rows of 36 have an empty cell:
-   month        city  temperature
-12   Feb   Sunnyvale          NaN
-19   Jun     Frostby          NaN
-23   Mar  Rainbridge          NaN
-table.remove_rows_with_empty_cells_in() removes them; fill_empty_cells_in fills a column.
+       column   Jan   Feb   Mar   Apr   May   Jun   Jul   Aug   Sep   Oct   Nov   Dec
+0   Sunnyvale   8.3  10.3  11.0  16.5  20.0  24.0  26.5  22.8  21.8  17.5  13.9  10.9
+1  Rainbridge   4.4   3.9   7.0  11.1  13.8  15.3  16.2  15.3  13.0   9.5   6.5   4.9
+2     Frostby -11.6  -9.1  -5.2   0.8   8.6  11.0  12.7  10.5   7.4   1.2  -3.7 -10.4

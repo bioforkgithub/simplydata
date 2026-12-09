@@ -6,7 +6,7 @@ you can read a table from a file, look at it, choose rows and columns, clean it,
 another table and save it again.
 
 What this program does: It reads a table and looks at it: the first and last rows, the whole table, the names
-of the columns, a description of every column, and the number of rows and columns.
+of the columns, a description of every column, the number of rows and columns, and the memory it takes.
 
 Read it from the first line to the last. Each step says in plain words what it does and which pandas job it
 is. You do not need to know pandas to read it. Run it with: python programs/pandas/01_reading_and_looking.py
@@ -29,7 +29,7 @@ table.save("my_marks.csv")
 table = sdata.table("my_marks.csv", separator=",")
 
 # ---- Step 3: Look at the first rows
-# This shows the first 3 rows. The rows are numbered from 1, the way people count.
+# This shows the first 3 rows. The rows are numbered from 0, the way Python counts, so the first row is row 0.
 # pandas job: looking at the top of a table.
 table.show_first_rows(3)
 
@@ -67,7 +67,16 @@ table.count_rows(for_each_group_in="class")
 # pandas job: finding the number of columns.
 table.count_columns()
 
+# ---- Step 10: See how much memory the table takes
+# This keeps two columns of whole numbers and says how much of the computer's memory they take, in bytes. It
+# helps when a table is very big. Then undo() brings the other columns back.
+# pandas job: measuring the memory a table uses.
+table.keep_columns("marks", "height")
+table.find_memory_used()
+table.undo()
+
 
 # ---- What you learned
 # You can get a practice table, read a table from your own file, look at its first rows, its last rows or the
-# whole table, see its column names, describe every column, and count its rows and columns.
+# whole table, see its column names, describe every column, count its rows and columns, and see how much
+# memory it takes.

@@ -1,1 +1,2 @@
+Groups in "grade": "D": 3 rows, "C": 18 rows, "B": 25 rows, "A": 8 rows.
 How many rows have each "grade" (4 different values): B 25, C 18, A 8, D 3.

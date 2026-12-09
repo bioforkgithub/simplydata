@@ -1,2 +1,1 @@
-Yes: the rows are in order of "name", smallest first (values that tie may follow each other).
-No: the rows are not in order of "marks", smallest first: row 4 (73) comes after 77.
+Yes: 1 of the 54 values in "marks" meet "is above 95" (the first in row 4).

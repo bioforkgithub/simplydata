@@ -1,8 +1,8 @@
 Ran best_two() on each of the 3 groups of class and joined the answers: 6 rows in a new table (the table itself did not change).
   class    name  subject  hours  marks  height
-1     A     Ben  Science    9.2     98     152
-2     A  Fatima  Science    8.6     87     158
-3     B    Hana    Maths    6.1     91     144
-4     B    Jade    Maths    9.4     81     146
-5     C     Mia  Science    8.8     87     161
-6     C     Mia  English    9.0     76     161
+0     A     Ben  Science    9.2     98     152
+1     A  Fatima  Science    8.6     87     158
+2     B    Hana    Maths    6.1     91     144
+3     B    Jade    Maths    9.4     81     146
+4     C     Mia  Science    8.8     87     161
+5     C     Mia  English    9.0     76     161

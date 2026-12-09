@@ -1,0 +1,6 @@
+Added 3 yes/no columns: "city: Frostby", "city: Rainbridge", "city: Sunnyvale".
+Removed 2 columns: month, temperature. 4 columns left.
+         city  city: Frostby  city: Rainbridge  city: Sunnyvale
+0     Frostby           True             False            False
+1  Rainbridge          False              True            False
+2   Sunnyvale          False             False             True

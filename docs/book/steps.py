@@ -58,7 +58,7 @@ FRONT = {
         "and a line that names the job of the package underneath in everyday words. Then come the simplydata lines "
         "that do the job. You never see the code of the package itself: the job line tells you what it does for you."),
     "print": (
-        "Most simplydata words print their own answer in a sentence, such as \"Kept 43 of 54 rows.\" A word that only "
+        "Most simplydata words print their own answer in a sentence, such as \"Kept 43 of 54 rows where marks is above 50.\" A word that only "
         "gives back a value, such as a list of column names, has print(...) around it, so you see the value. Under "
         "each step, the book shows what the step printed when the book was made."),
 }
@@ -91,7 +91,7 @@ STEPS = {
         'table.save("my_marks.csv")\ntable = sdata.table("my_marks.csv", separator=",")'),
     "table.show_first_rows": Step(
         "Look at the first rows",
-        "This shows the first 3 rows. The rows are numbered from 1, the way people count.",
+        "This shows the first 3 rows. The rows are numbered from 0, the way Python counts, so the first row is row 0.",
         "looking at the top of a table.",
         "table.show_first_rows(3)"),
     "table.show_last_rows": Step(
@@ -127,6 +127,12 @@ STEPS = {
         "This says how many columns the table has.",
         "finding the number of columns.",
         "table.count_columns()"),
+    "table.find_memory_used": Step(
+        "See how much memory the table takes",
+        "This keeps two columns of whole numbers and says how much of the computer's memory they take, in bytes. "
+        "It helps when a table is very big. Then undo() brings the other columns back.",
+        "measuring the memory a table uses.",
+        'table.keep_columns("marks", "height")\ntable.find_memory_used()\ntable.undo()'),
 
     # ---------------------------------------------------------------- 1.2 Taking out one piece, and checking a table
     "table.get_column": Step(
@@ -137,14 +143,20 @@ STEPS = {
         'marks = table.get_column("marks")\nmarks.find_average()'),
     "table.get_row": Step(
         "Take one row",
-        "This takes row 3 and gives each column name with its value.",
+        "This takes row 2 and gives each column name with its value. Rows count from 0, so row 2 is the third row.",
         "choosing one row by its position.",
-        "table.get_row(3)"),
+        "table.get_row(2)"),
     "table.get_cell_at": Step(
         "Take one cell",
-        "This takes the value in row 3 of the column \"marks\".",
+        "This takes the value in row 2 of the column \"marks\".",
         "choosing one value by its row and its column.",
-        'table.get_cell_at(row=3, column="marks")'),
+        'table.get_cell_at(row=2, column="marks")'),
+    "table.get_cell_where": Step(
+        "Take one cell by a condition",
+        "Often you know the row by its values, not by its place. This takes Ben's mark in Science: the condition "
+        "picks exactly one row, and column= names the column.",
+        "choosing one value by a condition on the rows and the name of the column.",
+        'table.get_cell_where(\'name == "Ben" and subject == "Science"\', column="marks")'),
     "table.check_if_all_values_in": Step(
         "Check that every value meets a condition",
         "This checks whether every mark is above 40. The answer is yes or no, and for no it says how many values "
@@ -190,15 +202,15 @@ STEPS = {
         'table.remove_columns("Fjord")\ntable.show_first_rows(3)\ntable.undo()'),
     "table.keep_columns_by_position": Step(
         "Keep columns by their place",
-        "This keeps columns 1 to 2, counting from 1 at the left. simplydata says which columns they were, so you "
-        "can check.",
+        "This keeps columns 0 to 1, counting from 0 at the left, as Python does. simplydata says which columns they "
+        "were, so you can check.",
         "choosing columns by their position.",
-        "table.keep_columns_by_position(1, to=2)\ntable.undo()"),
+        "table.keep_columns_by_position(0, to=1)\ntable.undo()"),
     "table.remove_columns_by_position": Step(
         "Remove columns by their place",
-        "This removes columns 3 to 4, the latitude and the longitude.",
+        "This removes columns 2 to 3, the latitude and the longitude.",
         "dropping columns by their position.",
-        "table.remove_columns_by_position(3, to=4)\ntable.undo()"),
+        "table.remove_columns_by_position(2, to=3)\ntable.undo()"),
     "table.rename_column": Step(
         "Give one column a new name",
         "This gives the column \"Fjord\" the new name \"Part of fjord\".",
@@ -249,14 +261,14 @@ STEPS = {
         "table.keep_last_rows(4)\ntable.show()\ntable.undo()"),
     "table.keep_rows_by_position": Step(
         "Keep rows by their place",
-        "This keeps rows 10 to 12, counting from 1.",
+        "This keeps rows 10 to 12, counting from 0.",
         "choosing rows by their position.",
         "table.keep_rows_by_position(10, to=12)\ntable.show()\ntable.undo()"),
     "table.remove_rows_by_position": Step(
         "Remove rows by their place",
-        "This removes rows 1 and 2. You give the places in a list.",
+        "This removes the first two rows, rows 0 and 1. You give the places in a list.",
         "dropping rows by their position.",
-        "table.remove_rows_by_position([1, 2])\ntable.undo()"),
+        "table.remove_rows_by_position([0, 1])\ntable.undo()"),
     "table.reverse_rows": Step(
         "Turn the table upside down",
         "This puts the last row first and the first row last.",
@@ -279,6 +291,17 @@ STEPS = {
         "This keeps the row with the lowest mark in each subject.",
         "keeping the rows with the smallest values in a column, for each group.",
         'table.keep_smallest_rows(1, by="marks", for_each_group_in="subject")\ntable.show()\ntable.undo()'),
+    "table.remove_biggest_rows": Step(
+        "Remove the rows with the biggest values",
+        "This is the opposite of keep_biggest_rows(): it removes the 3 rows with the highest marks and keeps the "
+        "rest, in their order.",
+        "dropping the rows with the largest values in a column.",
+        'table.remove_biggest_rows(3, by="marks")\ntable.undo()'),
+    "table.remove_smallest_rows": Step(
+        "Remove the rows with the smallest values, in each group",
+        "This removes the row with the lowest mark in each subject.",
+        "dropping the rows with the smallest values in a column, for each group.",
+        'table.remove_smallest_rows(1, by="marks", for_each_group_in="subject")\ntable.undo()'),
 
     # ---------------------------------------------------------------- 1.5 Repeated rows, unusual rows and whole groups
     "table.remove_duplicate_rows": Step(
@@ -405,6 +428,12 @@ STEPS = {
         "converting a column of text to dates.",
         'days = sdata.table({"when": ["15/03/2026", "16/03/2026", "2026-05-01", "soon"]})\n'
         'days.turn_into_dates("when")\ndays.show()'),
+    "table.turn_into_lengths_of_time": Step(
+        "Turn numbers into lengths of time",
+        "The column \"hours\" holds hours of homework as plain numbers. counted_in=\"hours\" turns them into "
+        "lengths of time, which can be added to dates. Then undo() makes them plain numbers again.",
+        "converting a column to lengths of time (durations).",
+        'table.turn_into_lengths_of_time("hours", counted_in="hours")\ntable.show_first_rows(3)\ntable.undo()'),
     "table.turn_into_categories": Step(
         "Turn text into categories in your order",
         "A category column holds a fixed list of values in an order you give. Here the subjects get the order "
@@ -412,11 +441,18 @@ STEPS = {
         "making an ordered category column.",
         'table.turn_into_categories("subject", in_order=["Maths", "Science", "English"])\n'
         'table.sort_by("subject")\ntable.show_first_rows(4)'),
+    "table.turn_into_yes_or_no": Step(
+        "Turn a column into yes or no",
+        "This turns each mark into True when it is 50 or more and False when it is not. It takes the same "
+        "conditions as keep_rows_where(), but every row stays. Then undo() brings the marks back.",
+        "converting a column to True and False values by a condition.",
+        'table.turn_into_yes_or_no("marks", is_at_least=50)\ntable.show_first_rows(3)\ntable.undo()'),
     "table.replace_values_in": Step(
         "Replace a value",
-        "This replaces the value \"Maths\" with \"Mathematics\" in the column \"subject\".",
+        "This replaces the value \"Maths\" with \"Mathematics\" in the column \"subject\". The subjects are "
+        "categories now, with a fixed list of values, so it first turns them back into plain text.",
         "replacing values in a column.",
-        'table.replace_values_in("subject", "Maths", with_value="Mathematics")\ntable.show_first_rows(3)'),
+        'table.turn_into_text("subject")\ntable.replace_values_in("subject", "Maths", with_value="Mathematics")\ntable.show_first_rows(3)'),
     "table.round_numbers_in": Step(
         "Round numbers",
         "This rounds the hours to whole numbers (0 decimal places).",
@@ -513,8 +549,8 @@ STEPS = {
         "students.show_first_rows(3)"),
     "table.add_row_number_column": Step(
         "Number the rows",
-        "This numbers the rows 1, 2, 3 ... and starts again at 1 in each class. The rows are sorted by mark, so "
-        "the number is the place of each row in its class.",
+        "This numbers the rows 0, 1, 2 ... and starts again at 0 in each class, as Python counts. The rows are "
+        "sorted by mark, so the number is the place of each row in its class, and 0 is the highest mark.",
         "numbering rows, also within each group.",
         'table.add_row_number_column("number", for_each_group_in="class")\ntable.show_first_rows(4)'),
     "order_x": Step(
@@ -589,7 +625,7 @@ STEPS = {
         "fit in a narrow place, such as a chart label.",
         "wrapping long text into lines.",
         'table.break_text_into_lines_in("notes", line_length=12)\n'
-        'table.keep_rows_where("notes", is_empty=False)\ntable.get_cell_at(row=1, column="notes")'),
+        'table.keep_rows_where("notes", is_empty=False)\ntable.get_cell_at(row=0, column="notes")'),
 
     # ---------------------------------------------------------------- 1.11 Dates and times
     "sdata.make_run_of_dates": Step(
@@ -748,6 +784,14 @@ STEPS = {
         "putting two tables one under the other (concatenating).",
         'new_city = sdata.table({"month": ["Jan"], "city": ["Mistvale"], "temperature": [2.5], "rain": [60]})\n'
         "table.add_rows_from(new_city)\ntable.show_last_rows(2)\ntable.undo()"),
+    "table.add_columns_from": Step(
+        "Add columns from another table",
+        "This puts the columns of another table beside this one, row by row: its first row goes with the first "
+        "row here. So both tables need the same number of rows. It numbers the rows of this table in a second "
+        "table and adds that column.",
+        "putting two tables side by side (concatenating columns).",
+        'numbers = table.make_copy()\nnumbers.add_row_number_column("row")\nnumbers.keep_columns("row")\n'
+        'table.add_columns_from(numbers)\ntable.show_first_rows(3)\ntable.undo()'),
     "table.keep_rows_found_in": Step(
         "Keep the rows found in another table",
         "This keeps only the rows whose city is in another table, a list of cities to study. No columns are added.",
@@ -807,11 +851,22 @@ STEPS = {
         "running a function on each group and joining the answers (split, apply, combine).",
         'def best_two(rows):\n    return rows.keep_biggest_rows(2, by="marks")\n\n'
         'best = table.run_on_each_group(best_two, for_each_group_in="class")\nbest.show()'),
+    "table.run": Step(
+        "Run your own function on the whole table",
+        "run() hands the whole table to your function, inside a chain. Here best_two() keeps the two best marks of "
+        "the whole table. undo() then takes that step back, as for any other word.",
+        "running a function on a table inside a chain (piping).",
+        'table.run(best_two)\ntable.show()\ntable.undo()'),
     "table.undo": Step(
         "Take the last step back",
         "Every word that changes the table is remembered. undo() takes the last change back.",
         "going back one change (simplydata keeps every step).",
         'table.keep_rows_where("class", is_equal_to="A")\ntable.undo()', own=True),
+    "table.redo": Step(
+        "Put back the step you took back",
+        "redo() puts back the change that undo() took back, as in a text editor. Then undo() takes it back again.",
+        "going forward again after going back (simplydata keeps every step).",
+        "table.redo()\ntable.undo()", own=True),
     "table.show_steps": Step(
         "See every step you did",
         "This makes two changes and then lists every step done to this table, in order.",
@@ -877,13 +932,6 @@ STEPS = {
         "putting results into a table of one row.",
         'fit = rain.fit_distribution("gamma")\nfit_table = fit.turn_into_table()\n'
         'fit_table.keep_columns("distribution", "shape", "rate", "AIC")\nfit_table.show()'),
-    "sdata.number_block": Step(
-        "Turn a table into a block of numbers",
-        "A block of numbers has directions instead of columns. This turns the temperatures into a block with two "
-        "directions: the city and the month number.",
-        "reading the values of a table into a block of numbers by their labels (unstacking).",
-        'block = sdata.number_block(table, directions_named=["city", "month_number"], values="temperature")\n'
-        "block.find_shape()"),
 }
 
 
@@ -891,15 +939,18 @@ STEPS = {
 PROGRAMS = {
     "pandas/01_reading_and_looking": ProgramText(
         "It reads a table and looks at it: the first and last rows, the whole table, the names of the columns, a "
-        "description of every column, and the number of rows and columns.",
+        "description of every column, the number of rows and columns, and the memory it takes.",
         None,
         "You can get a practice table, read a table from your own file, look at its first rows, its last rows or "
-        "the whole table, see its column names, describe every column, and count its rows and columns."),
+        "the whole table, see its column names, describe every column, count its rows and columns, and see how "
+        "much memory it takes."),
     "pandas/02_taking_out_and_checking": ProgramText(
-        "It takes one column, one row and one cell out of a table, and checks a table: whether every value or any "
+        "It takes one column, one row and one cell (by its place or by a condition) out of a table, and checks a "
+        "table: whether every value or any "
         "value meets a condition, whether the rows are in order, and whether two tables are the same.",
         _read("marks", "the marks of 18 students in three subjects."),
-        "You can take one column, one row or one cell out of a table. A column of numbers is ready for number "
+        "You can take one column, one row or one cell out of a table, a cell also by a condition. A column of "
+        "numbers is ready for number "
         "words. You can check a condition on every value or on any value, check the order of the rows, and "
         "compare two tables. A word prints a sentence for you and gives back a value for your program.",
         extra=(Step(
@@ -922,8 +973,8 @@ PROGRAMS = {
         "and the rows with the biggest or smallest values.",
         _read("marks", "the marks of 18 students in three subjects."),
         "You can keep or remove the rows that match a condition, keep the first or last rows, choose rows by their "
-        "places, turn the table upside down, pick rows at random, and keep the rows with the biggest or smallest "
-        "values, also in each group.",
+        "places, turn the table upside down, pick rows at random, and keep or remove the rows with the biggest or "
+        "smallest values, also in each group.",
         "keep_rows_where() has many conditions, such as is_between=, is_one_of=, contains= and starts_with=. "
         "keep_last_rows() takes for_each_group_in= as keep_first_rows() does."),
     "pandas/05_repeated_unusual_rows_and_groups": ProgramText(
@@ -941,11 +992,12 @@ PROGRAMS = {
         "fill_empty_cells_in() also takes with_value= (a value of your own) and with_the=\"average\", "
         "\"value below\" and more."),
     "pandas/07_changing_kinds_of_values": ProgramText(
-        "It changes the kind of values in a column: text into numbers, numbers into text, text into dates and "
-        "text into categories. Then it replaces values, rounds numbers and changes a column with a formula.",
+        "It changes the kind of values in a column: text into numbers, numbers into text, text into dates, "
+        "numbers into lengths of time, text into categories, and values into yes or no. Then it replaces values, "
+        "rounds numbers and changes a column with a formula.",
         _read("marks", "the marks of 18 students in three subjects."),
-        "You can turn text into numbers, dates or categories in your order, turn numbers into text, replace "
-        "values, round numbers, and change a column with a formula.",
+        "You can turn text into numbers, dates or categories in your order, turn numbers into text or lengths of "
+        "time, turn values into yes or no, replace values, round numbers, and change a column with a formula.",
         "turn_into_text() takes written_like= to write dates the way you want, and round_numbers_in() takes "
         "significant_figures=."),
     "pandas/08_tidying_text": ProgramText(
@@ -1003,7 +1055,8 @@ PROGRAMS = {
         "of rows that meet a condition, the number of different values, the values themselves and the most common "
         "one, for the whole table or for each group."),
     "pandas/14_joining_and_reshaping": ProgramText(
-        "It joins a table with other tables, and changes its shape: columns into rows, rows into columns, rows and "
+        "It joins a table with other tables, puts tables under or beside each other, and changes its shape: "
+        "columns into rows, rows into columns, rows and "
         "columns swapped, missing combinations, and yes/no columns.",
         Step("Read the practice table",
              "This reads the practice table weather: the temperature, the rain and the wind in three made-up cities "
@@ -1011,15 +1064,17 @@ PROGRAMS = {
              "reading a table from a file (here, a file that comes with simplydata).",
              'table = sdata.get_example("weather")\ntable.keep_columns("month", "city", "temperature", "rain")\n'
              "table.show_first_rows(3)"),
-        "You can join another table, add its rows, keep or remove the rows found in it, turn columns into rows "
+        "You can join another table, add its rows or its columns, keep or remove the rows found in it, turn "
+        "columns into rows "
         "and rows into columns, swap rows and columns, add missing combinations, and make yes/no columns.",
         "join_with() takes keep=\"all rows from this table\", using= with two different column names, and "
         "match=\"nearest before\" for dates."),
     "pandas/15_groups_going_back_saving": ProgramText(
-        "It works group by group, goes back to earlier steps, makes a copy, saves the table to files, and hands it "
-        "to plain Python.",
+        "It works group by group, runs your own function, goes back and forward through the steps, makes a copy, "
+        "saves the table to files, and hands it to plain Python.",
         _read("marks", "the marks of 18 students in three subjects."),
-        "You can make one table for each group, run your own function on each group, undo a step, see every step, "
+        "You can make one table for each group, run your own function on each group or on the whole table, undo "
+        "a step and redo it, see every step, "
         "start again, make a copy, save a table to a CSV or Excel file, and turn it into a plain list. With a for "
         "loop you can do the same thing for every column, or go through the rows one by one.",
         extra=(Step(
@@ -1033,17 +1088,16 @@ PROGRAMS = {
             Step(
             "Go through the rows one by one",
             "This takes the rows one at a time: i is the row number, and row is that row, kept in rows "
-            "(rows[1] is row 1). simplydata counts rows from 1, the way people do, but Python's range() starts at 0. So the loop "
-            "says range(1, table.count_rows() + 1): it starts at 1 and stops just before the number after the "
-            "last row.",
+            "(rows[0] is the first row). simplydata counts rows from 0, as Python's range() does, so "
+            "range(table.count_rows()) gives every row number, from 0 to the last row.",
             "choosing one row by its position, for each row in turn (the loop itself is plain Python).",
-            "rows = {}\nfor i in range(1, table.count_rows() + 1):\n    row = table.get_row(i)\n    rows[i] = row\n"
-            "rows[1]"),
+            "rows = {}\nfor i in range(table.count_rows()):\n    row = table.get_row(i)\n    rows[i] = row\n"
+            "rows[0]"),
         )),
     "pandas/16_number_lists_to_tables": ProgramText(
         "It goes between lists of numbers and tables: it fills and counts a list, turns a list into a table, saves "
-        "a list, puts a fitted distribution in a table, and turns a table into a block of numbers.",
+        "a list, and puts a fitted distribution in a table.",
         _read("weather", "the temperature, the rain and the wind in three made-up cities in each month."),
-        "You can fill the gaps in a list of numbers, count each number, turn a list into a table, save a list, put "
-        "a fitted distribution in a table, and turn a table into a block of numbers."),
+        "You can fill the gaps in a list of numbers, count each number, turn a list into a table, save a list, and "
+        "put a fitted distribution in a table."),
 }

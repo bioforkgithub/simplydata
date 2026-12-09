@@ -1,6 +1,6 @@
 36 of 36 rows in this table found a match in the other table.
   month       city  temperature  rain  height_m
-1   Jan  Sunnyvale          8.3    18        20
-2   Feb  Sunnyvale         10.3    25        20
-3   Mar  Sunnyvale         11.0     9        20
+0   Jan  Sunnyvale          8.3    18        20
+1   Feb  Sunnyvale         10.3    25        20
+2   Mar  Sunnyvale         11.0     9        20
 Undone: join with another table using city (keep matching rows)

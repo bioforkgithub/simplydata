@@ -1,2 +1,6 @@
-Kept 18 of 54 rows.
-Undone: keep rows where class is "A"
+Kept the 2 rows with the biggest marks: 2 of 54 rows. The table was changed (table.undo() takes it back).
+Ran best_two() on the table; it gave back this table.
+   name class  subject  hours  marks  height
+0   Ben     A  Science    9.2     98     152
+1  Hana     B    Maths    6.1     91     144
+Undone: keep the 2 rows with the biggest marks

@@ -1,4 +1,4 @@
-Kept 43 of 54 rows.
+Kept 43 of 54 rows where marks is above 50. The table was changed (table.undo() takes it back).
 Undone: keep rows where marks is above 50
-Kept 18 of 54 rows.
+Kept 18 of 54 rows where subject is "maths" (capitals do not matter). The table was changed (table.undo() takes it back).
 Undone: keep rows where subject is "maths" (capitals do not matter)

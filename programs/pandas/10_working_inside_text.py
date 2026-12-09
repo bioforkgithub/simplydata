@@ -83,7 +83,7 @@ table.undo()
 # pandas job: wrapping long text into lines.
 table.break_text_into_lines_in("notes", line_length=12)
 table.keep_rows_where("notes", is_empty=False)
-print(table.get_cell_at(row=1, column="notes"))
+print(table.get_cell_at(row=0, column="notes"))
 
 
 # ---- What you learned

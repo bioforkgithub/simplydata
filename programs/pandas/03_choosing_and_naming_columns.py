@@ -38,16 +38,16 @@ table.show_first_rows(3)
 table.undo()
 
 # ---- Step 4: Keep columns by their place
-# This keeps columns 1 to 2, counting from 1 at the left. simplydata says which columns they were, so you can
-# check.
+# This keeps columns 0 to 1, counting from 0 at the left, as Python does. simplydata says which columns they
+# were, so you can check.
 # pandas job: choosing columns by their position.
-table.keep_columns_by_position(1, to=2)
+table.keep_columns_by_position(0, to=1)
 table.undo()
 
 # ---- Step 5: Remove columns by their place
-# This removes columns 3 to 4, the latitude and the longitude.
+# This removes columns 2 to 3, the latitude and the longitude.
 # pandas job: dropping columns by their position.
-table.remove_columns_by_position(3, to=4)
+table.remove_columns_by_position(2, to=3)
 table.undo()
 
 # ---- Step 6: Give one column a new name

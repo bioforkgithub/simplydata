@@ -53,16 +53,16 @@ table.show()
 table.undo()
 
 # ---- Step 6: Keep rows by their place
-# This keeps rows 10 to 12, counting from 1.
+# This keeps rows 10 to 12, counting from 0.
 # pandas job: choosing rows by their position.
 table.keep_rows_by_position(10, to=12)
 table.show()
 table.undo()
 
 # ---- Step 7: Remove rows by their place
-# This removes rows 1 and 2. You give the places in a list.
+# This removes the first two rows, rows 0 and 1. You give the places in a list.
 # pandas job: dropping rows by their position.
-table.remove_rows_by_position([1, 2])
+table.remove_rows_by_position([0, 1])
 table.undo()
 
 # ---- Step 8: Turn the table upside down
@@ -96,11 +96,24 @@ table.keep_smallest_rows(1, by="marks", for_each_group_in="subject")
 table.show()
 table.undo()
 
+# ---- Step 12: Remove the rows with the biggest values
+# This is the opposite of keep_biggest_rows(): it removes the 3 rows with the highest marks and keeps the
+# rest, in their order.
+# pandas job: dropping the rows with the largest values in a column.
+table.remove_biggest_rows(3, by="marks")
+table.undo()
+
+# ---- Step 13: Remove the rows with the smallest values, in each group
+# This removes the row with the lowest mark in each subject.
+# pandas job: dropping the rows with the smallest values in a column, for each group.
+table.remove_smallest_rows(1, by="marks", for_each_group_in="subject")
+table.undo()
+
 
 # ---- What you learned
 # You can keep or remove the rows that match a condition, keep the first or last rows, choose rows by their
-# places, turn the table upside down, pick rows at random, and keep the rows with the biggest or smallest
-# values, also in each group.
+# places, turn the table upside down, pick rows at random, and keep or remove the rows with the biggest or
+# smallest values, also in each group.
 #
 # More ways to use these words: keep_rows_where() has many conditions, such as is_between=, is_one_of=,
 # contains= and starts_with=. keep_last_rows() takes for_each_group_in= as keep_first_rows() does.

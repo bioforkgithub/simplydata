@@ -1,7 +1,7 @@
 Each "sales_so_far" is the total of sales from the first row up to this one (separately for each shop), in order of date.
         date       shop  sales  sales_so_far
-1 2026-01-01  Northgate  398.0         398.0
-2 2026-01-02  Northgate  387.0         785.0
-3 2026-01-03  Northgate  605.0        1390.0
-4 2026-01-04  Northgate  592.0        1982.0
+0 2026-01-01  Northgate  398.0         398.0
+1 2026-01-02  Northgate  387.0         785.0
+2 2026-01-03  Northgate  605.0        1390.0
+3 2026-01-04  Northgate  592.0        1982.0
 Undone: add running column "sales_so_far" = total of sales (separately for each shop)

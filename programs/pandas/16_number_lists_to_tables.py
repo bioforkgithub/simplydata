@@ -6,7 +6,7 @@ you can read a table from a file, look at it, choose rows and columns, clean it,
 another table and save it again.
 
 What this program does: It goes between lists of numbers and tables: it fills and counts a list, turns a list
-into a table, saves a list, puts a fitted distribution in a table, and turns a table into a block of numbers.
+into a table, saves a list, and puts a fitted distribution in a table.
 
 Read it from the first line to the last. Each step says in plain words what it does and which pandas job it
 is. You do not need to know pandas to read it. Run it with: python
@@ -60,14 +60,7 @@ fit_table = fit.turn_into_table()
 fit_table.keep_columns("distribution", "shape", "rate", "AIC")
 fit_table.show()
 
-# ---- Step 7: Turn a table into a block of numbers
-# A block of numbers has directions instead of columns. This turns the temperatures into a block with two
-# directions: the city and the month number.
-# pandas job: reading the values of a table into a block of numbers by their labels (unstacking).
-block = sdata.number_block(table, directions_named=["city", "month_number"], values="temperature")
-block.find_shape()
-
 
 # ---- What you learned
-# You can fill the gaps in a list of numbers, count each number, turn a list into a table, save a list, put a
-# fitted distribution in a table, and turn a table into a block of numbers.
+# You can fill the gaps in a list of numbers, count each number, turn a list into a table, save a list, and
+# put a fitted distribution in a table.

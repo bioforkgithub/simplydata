@@ -1,1 +1,1 @@
-The total of "hours" for each "class": A 105.3, B 87.6, C 95.
+The total of "hours" for each "class": A 105.3, B 87.6, C 95. The column "hours" now holds the totals.

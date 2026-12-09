@@ -1,2 +1,4 @@
-Kept 18 of 54 rows.
-The table has 54 rows.
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+Sorted by marks, biggest first. Empty cells go last; rows that tie keep their order.
+1. keep rows where subject is "Maths"
+2. sort by marks (biggest first)

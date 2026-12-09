@@ -62,8 +62,8 @@ students.add_row_summary_column("average", columns=["Maths", "Science", "English
 students.show_first_rows(3)
 
 # ---- Step 7: Number the rows
-# This numbers the rows 1, 2, 3 ... and starts again at 1 in each class. The rows are sorted by mark, so the
-# number is the place of each row in its class.
+# This numbers the rows 0, 1, 2 ... and starts again at 0 in each class, as Python counts. The rows are sorted
+# by mark, so the number is the place of each row in its class, and 0 is the highest mark.
 # pandas job: numbering rows, also within each group.
 table.add_row_number_column("number", for_each_group_in="class")
 table.show_first_rows(4)

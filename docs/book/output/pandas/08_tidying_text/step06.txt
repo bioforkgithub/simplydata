@@ -1,2 +1,2 @@
 Each text in "fruit" now starts with a capital letter, and the rest is in small letters: "APPLE" became "Apple".
-"fruit" has 6 different values, in the order they first turn up: "Apple", "Banana", "Grape", "Pear", "Cherry", "Orange".
+The 6 different values in "fruit", in the order they first appear: "Apple", "Banana", "Grape", "Pear", "Cherry", "Orange".

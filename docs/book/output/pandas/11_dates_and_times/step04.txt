@@ -1,6 +1,6 @@
 Rounded the dates in "date" down to the month: 1414 of 1462 rows changed. For example 2024-01-02 00:00:00 became 2024-01-01 00:00:00.
         date    station  level  nitrate
-1 2024-01-01  Station A  2.480     3.15
-2 2024-01-01  Station A  2.385     3.24
-3 2024-01-01  Station A  2.580     3.23
+0 2024-01-01  Station A  2.480     3.15
+1 2024-01-01  Station A  2.385     3.24
+2 2024-01-01  Station A  2.580     3.23
 Undone: round dates in "date" down to the month

@@ -1,7 +1,7 @@
-Kept the 3 rows with the biggest marks: 3 of 54 rows.
+Kept the 3 rows with the biggest marks: 3 of 54 rows. The table was changed (table.undo() takes it back).
 Note: 1 row had the same marks as the last row kept and was left out; rows that tie are kept in table order.
      name class  subject  hours  marks  height
-1     Ben     A  Science    9.2     98     152
-2    Hana     B    Maths    6.1     91     144
-3  Fatima     A  Science    8.6     87     158
+0     Ben     A  Science    9.2     98     152
+1    Hana     B    Maths    6.1     91     144
+2  Fatima     A  Science    8.6     87     158
 Undone: keep the 3 rows with the biggest marks

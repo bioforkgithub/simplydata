@@ -1,5 +1,7 @@
-Replaced 18 cells in subject.
-   name class      subject  hours  marks  height
-1  Asha     A  Mathematics    6.3     61     144
-2   Ben     A  Mathematics    6.4     73     152
-3  Chen     A  Mathematics    7.9     81     151
+"subject" is now categories, in this order: Maths < Science < English. Sorting, summaries for each group and charts follow it.
+Sorted by subject, smallest first (Maths to English, the column's own order). Empty cells go last; rows that tie keep their order.
+   name class subject  hours  marks  height
+0  Asha     A   Maths    6.3     61     144
+1   Ben     A   Maths    6.4     73     152
+2  Chen     A   Maths    7.9     81     151
+3  Dina     A   Maths    6.5     74     155

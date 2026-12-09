@@ -1,6 +1,6 @@
 The day of each date in "date" is now 15, the other parts kept: 1414 dates changed.
         date    station  level  nitrate
-1 2024-01-15  Station A  2.480     3.15
-2 2024-01-15  Station A  2.385     3.24
-3 2024-01-15  Station A  2.580     3.23
+0 2024-01-15  Station A  2.480     3.15
+1 2024-01-15  Station A  2.385     3.24
+2 2024-01-15  Station A  2.580     3.23
 Undone: change the day of "date" to 15

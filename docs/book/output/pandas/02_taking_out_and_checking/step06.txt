@@ -1,1 +1,1 @@
-Yes: 1 of the 54 values in "marks" meet "is above 95" (the first in row 5).
+No: 3 of the 54 values in "marks" do not meet "is above 40" (the first in row 24).

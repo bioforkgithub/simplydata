@@ -1,0 +1,2 @@
+The table has 2 rows.
+{'name': 'Asha', 'class': 'A', 'subject': 'Maths', 'hours': 6.3, 'marks': 61, 'height': 144}

@@ -1,6 +1,6 @@
 The text in "station" is now written 2 times: 60 values changed: "St.1" became "St.1St.1".
   sample_id   station   crew notes first_person people
-1       001  St.1St.1  KL;TO   NaN           KL  KL;TO
-2       002  St.1St.1     AH   NaN           AH     AH
-3       003  St.1St.1  KL;TO   NaN           KL  KL;TO
+0       001  St.1St.1  KL;TO   NaN           KL  KL;TO
+1       002  St.1St.1     AH   NaN           AH     AH
+2       003  St.1St.1  KL;TO   NaN           KL  KL;TO
 Undone: repeat the text in station 2 times

@@ -1,6 +1,6 @@
-"number" numbers the rows from 1 (separately for each class), in the order the rows are in now.
+"number" numbers the rows from 0 (separately for each class), in the order the rows are in now.
      name class  subject  hours  marks  height  place grade   marks_z  number
-1     Ben     A  Science    9.2     98     152    1.0     A  1.901609       1
-2  Fatima     A  Science    8.6     87     158    2.5     A  1.163337       2
-3    Emil     A  Science    8.4     86     141    4.0     A  1.096222       3
-4    Chen     A    Maths    7.9     81     151    2.5     A  1.120364       4
+0     Ben     A  Science    9.2     98     152    1.0     A  1.901609       0
+1  Fatima     A  Science    8.6     87     158    2.5     A  1.163337       1
+2    Emil     A  Science    8.4     86     141    4.0     A  1.096222       2
+3    Chen     A    Maths    7.9     81     151    2.5     A  1.120364       3

@@ -1,5 +1,6 @@
+Sorted by class, smallest first (A to Z); then marks, biggest first. Empty cells go last; rows that tie keep their order.
      name class  subject  hours  marks  height
-1     Ben     A  Science    9.2     98     152
-2  Fatima     A  Science    8.6     87     158
-3    Emil     A  Science    8.4     86     141
-4    Chen     A    Maths    7.9     81     151
+0     Ben     A  Science    9.2     98     152
+1  Fatima     A  Science    8.6     87     158
+2    Emil     A  Science    8.4     86     141
+3    Chen     A    Maths    7.9     81     151

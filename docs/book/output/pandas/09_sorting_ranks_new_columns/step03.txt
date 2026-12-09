@@ -1,6 +1,6 @@
 "place" is each row's place by marks in each subject (biggest first); rows that tie: share the average place.
      name class  subject  hours  marks  height  place
-1     Ben     A  Science    9.2     98     152    1.0
-2  Fatima     A  Science    8.6     87     158    2.5
-3    Emil     A  Science    8.4     86     141    4.0
-4    Chen     A    Maths    7.9     81     151    2.5
+0     Ben     A  Science    9.2     98     152    1.0
+1  Fatima     A  Science    8.6     87     158    2.5
+2    Emil     A  Science    8.4     86     141    4.0
+3    Chen     A    Maths    7.9     81     151    2.5

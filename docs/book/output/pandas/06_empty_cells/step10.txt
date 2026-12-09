@@ -1,13 +1,13 @@
 "sales_was_empty" is True in 10 rows (where sales is empty) and False in the other 170 rows.
-Kept 10 of 180 rows.
-         date       shop  sales  customers  sales_was_empty
-1  2026-01-18  Northgate    NaN       84.0             True
-2  2026-01-19  Northgate    NaN       60.0             True
-3  2026-01-20  Northgate    NaN       66.0             True
-4  2026-02-14  Northgate    NaN       90.0             True
-5  2026-03-13  Northgate    NaN       72.0             True
-6  2026-01-01  Southside    NaN       51.0             True
-7  2026-01-31  Southside    NaN       81.0             True
-8  2026-02-22  Southside    NaN       84.0             True
-9  2026-02-23  Southside    NaN       52.0             True
-10 2026-03-31  Southside    NaN       57.0             True
+Kept 10 of 180 rows where sales_was_empty is True. The table was changed (table.undo() takes it back).
+        date       shop  sales  customers  sales_was_empty
+0 2026-01-18  Northgate    NaN       84.0             True
+1 2026-01-19  Northgate    NaN       60.0             True
+2 2026-01-20  Northgate    NaN       66.0             True
+3 2026-02-14  Northgate    NaN       90.0             True
+4 2026-03-13  Northgate    NaN       72.0             True
+5 2026-01-01  Southside    NaN       51.0             True
+6 2026-01-31  Southside    NaN       81.0             True
+7 2026-02-22  Southside    NaN       84.0             True
+8 2026-02-23  Southside    NaN       52.0             True
+9 2026-03-31  Southside    NaN       57.0             True

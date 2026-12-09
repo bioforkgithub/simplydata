@@ -1,6 +1,2 @@
-  month       city       column  value
-1   Jan  Sunnyvale  temperature    8.3
-2   Feb  Sunnyvale  temperature   10.3
-3   Mar  Sunnyvale  temperature   11.0
-4   Apr  Sunnyvale  temperature   16.5
-Undone: turn columns temperature, rain into rows
+Removed 12 of 36 rows: those whose city is found in the other table. 24 rows left. The table was changed (table.undo() takes it back).
+Undone: remove rows whose city is found in another table

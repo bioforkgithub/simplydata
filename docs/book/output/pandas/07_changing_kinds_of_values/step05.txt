@@ -1,6 +1,6 @@
-"subject" is now categories, in this order: Maths < Science < English. Sorting, summaries for each group and charts follow it.
-   name class subject  hours  marks  height
-1  Asha     A   Maths    6.3     61     144
-2   Ben     A   Maths    6.4     73     152
-3  Chen     A   Maths    7.9     81     151
-4  Dina     A   Maths    6.5     74     155
+hours is now lengths of time, read from numbers of hours (pandas pd.to_timedelta).
+   name class  subject           hours  marks  height
+0  Asha     A    Maths 0 days 06:18:00     61     144
+1  Asha     A  Science 0 days 03:48:00     66     144
+2  Asha     A  English 0 days 07:36:00     77     144
+Undone: turn hours into lengths of time

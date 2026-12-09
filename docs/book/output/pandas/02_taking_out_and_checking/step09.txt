@@ -1,5 +1,2 @@
-2 cells differ, in 2 rows (rows counted from 1; empty cells shown as None):
-    column  this other
-row
-5    marks  98.0  90.0
-22   marks  91.0  90.0
+Replaced 2 values in "marks" that were above 90 with 90.
+The tables are not the same: the first difference is in row 4, column "marks": 98.0 here, 90.0 in the other table (2 cells differ; show_differences_from lists them).

@@ -1,1 +1,2 @@
-The table has 54 rows.
+Redone: keep rows where class is "A"
+Undone: keep rows where class is "A"

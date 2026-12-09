@@ -1,2 +1,2 @@
-Removed columns 3 to 4: Latitude (°N), Longitude (°E). 3 columns left.
-Undone: remove columns 3 to 4 (Latitude (°N), Longitude (°E))
+Removed columns 2 to 3: Latitude (°N), Longitude (°E). 3 columns left.
+Undone: remove columns 2 to 3 (Latitude (°N), Longitude (°E))

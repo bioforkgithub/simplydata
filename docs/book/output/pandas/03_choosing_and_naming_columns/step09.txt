@@ -1,5 +1,5 @@
 Moved "distance_to_outfall_km" to the start. The columns are now: distance_to_outfall_km, station, part_of_fjord, latitude, longitude.
    distance_to_outfall_km station part_of_fjord  latitude  longitude
-1                     0.4    St.1   Inner fjord    60.412      5.318
-2                     1.1    St.2   Inner fjord    60.405      5.301
-3                     2.0    St.3   Inner fjord    60.398      5.287
+0                     0.4    St.1   Inner fjord    60.412      5.318
+1                     1.1    St.2   Inner fjord    60.405      5.301
+2                     2.0    St.3   Inner fjord    60.398      5.287

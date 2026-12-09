@@ -1,3 +1,2 @@
-Kept 18 of 54 rows.
-1. keep rows where subject is "Maths"
-2. sort by marks (biggest first)
+Kept 18 of 54 rows where class is "A". The table was changed (table.undo() takes it back).
+Undone: keep rows where class is "A"

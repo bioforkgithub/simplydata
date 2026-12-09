@@ -1,2 +1,2 @@
-Kept 2 of 18 rows.
-[{'name': 'Asha', 'class': 'A', 'subject': 'Maths', 'hours': 6.3, 'marks': 61, 'height': 144}, {'name': 'Asha', 'class': 'A', 'subject': 'Science', 'hours': 3.8, 'marks': 66, 'height': 144}]
+Kept 18 of 54 rows where class is "A". The table was changed (table.undo() takes it back).
+The table has 54 rows.
