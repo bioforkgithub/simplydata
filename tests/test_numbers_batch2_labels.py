@@ -223,6 +223,27 @@ def test_anomalies_equal_xarray(xr):
                                equal_nan=True)
 
 
+# book finding 2026-12-09: a direction with the name of the part of the dates (a dates direction "month", or another
+# direction "month") clashed with the coordinate xarray groupby("<dates>.month") adds, and xarray raised IndexError
+@pytest.mark.parametrize("names, in_each", [(["month", "latitude", "longitude"], "month"),
+                                            (["season", "latitude", "longitude"], "season"),
+                                            (["time", "month", "longitude"], "month"),
+                                            (["time", "latitude", "year"], "month")])
+def test_anomalies_with_any_direction_names_equal_xarray(xr, names, in_each):
+    labels = dict(zip(names, [TIMES, LATS, LONS]))
+    block = sdata.number_block(VALUES.copy(), directions_named=names, with_labels=labels)
+    block.turn_into_change_from_average(in_each=in_each)
+    da = sea_xr(xr)  # the same numbers with the usual names time, latitude, longitude
+    part = in_each  # "month" and "season" are also the xarray names
+    expected = da.groupby(f"time.{part}") - da.groupby(f"time.{part}").mean()
+    np.testing.assert_allclose(block.as_numpy(), expected.transpose(*da.dims).values, rtol=1e-12, equal_nan=True)
+    block.undo()
+    block.turn_into_change_from_average(in_each=in_each, from_years=["2009", "2010"])
+    usual = da.sel(time=slice("2009", "2010")).groupby(f"time.{part}").mean()
+    np.testing.assert_allclose(block.as_numpy(), (da.groupby(f"time.{part}") - usual).transpose(*da.dims).values,
+                               rtol=1e-12, equal_nan=True)
+
+
 def test_anomalies_over_a_direction_equal_numpy(without_xarray):
     block = sea()
     block.turn_into_change_from_average(over="longitude")
