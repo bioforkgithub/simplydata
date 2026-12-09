@@ -47,19 +47,19 @@ back = sdata.find_inverse_fourier_transform(waves)
 back.show_first_numbers(3)
 
 # ---- Step 6: The cosine transform
-# The cosine transform writes the numbers as a sum of cosine waves. Rounding to 3 decimals hides tiny
-# leftovers of the sums, such as 0.0000000000000005.
+# The cosine transform writes the readings as a sum of cosine waves. The first numbers hold the slow changes.
 # SciPy job: the discrete cosine transform (dct).
-wave.take_cosine_transform()
-wave.round_to(with_decimals=3)
-wave.show_first_numbers(5)
+cosines = table.get_column("signal")
+cosines.take_cosine_transform()
+cosines.show_first_numbers(5)
 
 # ---- Step 7: The Fourier transform of a grid
 # A grid can be a sum of waves across its rows and its columns, as a picture. This small grid has a bump in
-# the middle.
+# the middle. Rounding to 3 decimals hides tiny leftovers of the sums.
 # SciPy job: the two-way fast Fourier transform (rfft2).
 grid = sdata.number_grid([[1, 2, 1], [2, 4, 2], [1, 2, 1]])
 grid_waves = grid.take_fourier_transform()
+grid_waves.round_numbers_in(3)
 grid_waves.show()
 
 # ---- Step 8: The cosine transform of a grid

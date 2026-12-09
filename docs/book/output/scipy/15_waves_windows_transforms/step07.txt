@@ -1,8 +1,9 @@
 Fourier transform of the 3 x 3 grid over rows and columns: 3 x 2 pairs (SciPy fft.rfft2).
-   row frequency  column frequency  size         phase  real part  imaginary part
-0       0.000000          0.000000  16.0  0.000000e+00       16.0    0.000000e+00
-1       0.000000          0.333333   4.0 -1.200000e+02       -2.0   -3.464102e+00
-2       0.333333          0.000000   4.0 -1.200000e+02       -2.0   -3.464102e+00
-3       0.333333          0.333333   1.0  1.200000e+02       -0.5    8.660254e-01
-4      -0.333333          0.000000   4.0  1.200000e+02       -2.0    3.464102e+00
-5      -0.333333          0.333333   1.0  6.361109e-15        1.0    1.110223e-16
+Rounded row frequency, column frequency, size, phase, real part, imaginary part to 3 decimal places.
+   row frequency  column frequency  size  phase  real part  imaginary part
+0          0.000             0.000  16.0    0.0       16.0           0.000
+1          0.000             0.333   4.0 -120.0       -2.0          -3.464
+2          0.333             0.000   4.0 -120.0       -2.0          -3.464
+3          0.333             0.333   1.0  120.0       -0.5           0.866
+4         -0.333             0.000   4.0  120.0       -2.0           3.464
+5         -0.333             0.333   1.0    0.0        1.0           0.000

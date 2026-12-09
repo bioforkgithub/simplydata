@@ -7162,21 +7162,22 @@ back.show_first_numbers(3)
 \printedoutput{output/scipy/15_waves_windows_transforms/step05.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: The cosine transform}\par\nopagebreak
-The cosine transform writes the numbers as a sum of cosine waves. Rounding to 3 decimals hides tiny leftovers of the sums, such as 0.0000000000000005.
+The cosine transform writes the readings as a sum of cosine waves. The first numbers hold the slow changes.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: the discrete cosine transform (dct).}\par\nopagebreak
 \begin{lstlisting}[style=py]
-wave.take_cosine_transform()
-wave.round_to(with_decimals=3)
-wave.show_first_numbers(5)
+cosines = table.get_column("signal")
+cosines.take_cosine_transform()
+cosines.show_first_numbers(5)
 \end{lstlisting}
 \printedoutput{output/scipy/15_waves_windows_transforms/step06.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: The Fourier transform of a grid}\par\nopagebreak
-A grid can be a sum of waves across its rows and its columns, as a picture. This small grid has a bump in the middle.
+A grid can be a sum of waves across its rows and its columns, as a picture. This small grid has a bump in the middle. Rounding to 3 decimals hides tiny leftovers of the sums.
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: the two-way fast Fourier transform (rfft2).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 grid = sdata.number_grid([[1, 2, 1], [2, 4, 2], [1, 2, 1]])
 grid_waves = grid.take_fourier_transform()
+grid_waves.round_numbers_in(3)
 grid_waves.show()
 \end{lstlisting}
 \printedoutput{output/scipy/15_waves_windows_transforms/step07.txt}

@@ -3743,17 +3743,17 @@ STEPS = {
         "back = sdata.find_inverse_fourier_transform(waves)\nback.show_first_numbers(3)"),
     "nums.take_cosine_transform": Step(
         "The cosine transform",
-        "The cosine transform writes the numbers as a sum of cosine waves. Rounding to 3 decimals hides tiny "
-        "leftovers of the sums, such as 0.0000000000000005.",
+        "The cosine transform writes the readings as a sum of cosine waves. The first numbers hold the slow "
+        "changes.",
         "the discrete cosine transform (dct).",
-        "wave.take_cosine_transform()\nwave.round_to(with_decimals=3)\nwave.show_first_numbers(5)"),
+        'cosines = table.get_column("signal")\ncosines.take_cosine_transform()\ncosines.show_first_numbers(5)'),
     "grid.take_fourier_transform": Step(
         "The Fourier transform of a grid",
         "A grid can be a sum of waves across its rows and its columns, as a picture. This small grid has a bump in "
-        "the middle.",
+        "the middle. Rounding to 3 decimals hides tiny leftovers of the sums.",
         "the two-way fast Fourier transform (rfft2).",
         "grid = sdata.number_grid([[1, 2, 1], [2, 4, 2], [1, 2, 1]])\ngrid_waves = grid.take_fourier_transform()\n"
-        "grid_waves.show()"),
+        "grid_waves.round_numbers_in(3)\ngrid_waves.show()"),
     "grid.take_cosine_transform": Step(
         "The cosine transform of a grid",
         "The same with cosine waves, both ways, rounded to 3 decimals.",

@@ -1,2 +1,2 @@
-The cosine transform of 100 numbers (SciPy fft.dct, type 2, orthonormal): number 1 is the average level, the next ones ever faster cosine waves.
-[-0.   ,  0.902,  0.   ,  0.981, -0.   ]
+The cosine transform of 1000 numbers (SciPy fft.dct, type 2, orthonormal): number 1 is the average level, the next ones ever faster cosine waves.
+[ 8.20830515, -3.63874452,  0.17128131,  0.45433986, -0.36380769]
