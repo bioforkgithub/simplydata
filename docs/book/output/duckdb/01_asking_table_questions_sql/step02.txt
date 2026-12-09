@@ -1,0 +1,1 @@
+Ran the query with DuckDB on this table (called data in the query): 2 rows, 2 columns.

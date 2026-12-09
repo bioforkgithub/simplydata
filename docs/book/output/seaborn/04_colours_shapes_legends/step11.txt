@@ -1,0 +1,1 @@
+navy with hue, lightness and colour strength set (seaborn set_hls_values): #3333ff

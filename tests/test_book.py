@@ -122,9 +122,20 @@ def test_every_word_of_a_built_chapter_has_its_step_and_program(chapter):
         offset = 1 if steps.PROGRAMS[key].setup else 0
         for n, item in enumerate(program.items):
             assert item in steps.STEPS, f"{item} ({key}) has no entry in docs/book/steps.py"
-            name = item.rpartition(".")[2]
-            assert re.search(rf"\.{re.escape(name)}\(", blocks[n + offset]), \
-                f"step {n + offset + 1} of {key} does not use {item}"
+            block = blocks[n + offset]
+            if item in LEARN_KEYS:
+                name = item.rpartition(".")[2]
+                # a word such as show= is an option that many chart words share: its step writes it
+                used = rf"\b{re.escape(name)}" if name.endswith("=") else rf"\.{re.escape(name)}\("
+                assert re.search(used, block), f"step {n + offset + 1} of {key} does not use {item}"
+            else:  # an option entry of UNDERNEATH: its step uses the word (when it has one) and writes the option
+                entry = UNDERNEATH[item]
+                if entry.word in LEARN_KEYS:
+                    name = entry.word.rpartition(".")[2]
+                    assert re.search(rf"\.{re.escape(name)}\(", block), \
+                        f"step {n + offset + 1} of {key} does not use {entry.word}"
+                for option in re.findall(r"\b(\w+)=", entry.option or entry.word):
+                    assert re.search(rf"\b{option}=", block), f"step {n + offset + 1} of {key} does not write {option}="
 
 
 def test_steps_has_no_text_for_words_outside_the_built_chapters():

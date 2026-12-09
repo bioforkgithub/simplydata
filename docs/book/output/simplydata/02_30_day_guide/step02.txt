@@ -1,0 +1,40 @@
+Day 1 of 30 (Python track): Your first chart and your first table
+=================================================================
+Goal: Make a bar chart with titles and labels, and a first table you keep rows
+of and sum up. About an hour.
+
+1. Warm-up, 5 minutes: answer from memory, without looking back
+   Nothing to remember yet on day 1: just start.
+
+2. What to do
+   - Work through sdata.show_lesson(1): type each example yourself (do not
+     copy and paste), run it and read what each line does. Then do the
+     lesson's tasks and check them with sdata.show_lesson(1, solutions=True).
+   - Work through sdata.show_lesson(2): type each example yourself (do not
+     copy and paste), run it and read what each line does. Then do the
+     lesson's tasks and check them with sdata.show_lesson(2, solutions=True).
+   - Run the example below: your first table. A table and a chart are separate
+     things: one clean table can feed many charts. Tables get their own
+     lessons tomorrow, on day 2.
+   In the manual (simplydata_manual.pdf): lesson 1, lesson 2, "Welcome".
+   Words to look up: sdata.help("get_example"), sdata.help("chart"),
+     sdata.help("draw_bars"), sdata.help("save"),
+     sdata.help("write_title_on_top"), sdata.help("label_x"),
+     sdata.help("label_y"), sdata.help("rotate_labels_x")
+
+   Example (type it yourself)
+       import simplydata as sdata
+       table = sdata.table(sdata.get_example("marks"))
+       table.keep_rows_where("marks", is_above=50)
+       table.find_average_of("marks", for_each_group_in="class")
+       chart = table.start_chart()
+       chart.draw_bars(x="class", y="marks")
+       chart.save("good_marks.png")
+   What each line does
+       import simplydata as sdata
+           Load simplydata.
+       table = sdata.table(sdata.get_example("marks"))
+           Start a table from the marks practice table.
+       table.keep_rows_where("marks", is_above=50)
+
+... (22 more lines)

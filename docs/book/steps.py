@@ -71,6 +71,20 @@ CHAPTERS = {
         "to cleaning it, summing it up, joining it with another table and saving it. Each program can be read on "
         "its own. Most words that change a table say what they changed, and table.undo() takes the last change back, "
         "so you can try things without fear."),
+    "simplydata": (
+        "These words belong to simplydata itself: no other package does their work. They help you find words, read "
+        "help and lessons, follow the 30-day guide, and see which packages did the work for you. Each step says "
+        "\"simplydata's own job\"."),
+    "polars": (
+        "Polars works with tables, as pandas does, but it is made for speed and for very big tables. simplydata "
+        "uses the same words for a Polars table, so the only new thing is how to choose the fast engine."),
+    "duckdb": (
+        "DuckDB is a small database that runs inside Python, on this computer only. It answers questions written "
+        "in SQL, about a table you have or about files, without a server."),
+    "seaborn": (
+        "seaborn draws the everyday charts of statistics from a table. You name the columns, and it makes the "
+        "groups, sums them up and chooses the colours. The 5 programs of this chapter go from a first chart to "
+        "colours, legends and extra axes. Every chart is saved as a picture, and the book shows it under the step."),
 }
 
 # ------------------------------------------------------------------------------------------------ the steps
@@ -932,6 +946,389 @@ STEPS = {
         "putting results into a table of one row.",
         'fit = rain.fit_distribution("gamma")\nfit_table = fit.turn_into_table()\n'
         'fit_table.keep_columns("distribution", "shape", "rate", "AIC")\nfit_table.show()'),
+    # ---------------------------------------------------------------- 0.1 Getting help and seeing the packages
+    "sdata.show_all_words": Step(
+        "See every word",
+        "This prints every simplydata word with a short example, group by group. The list is long, so the book "
+        "shows only its start.",
+        "listing every word with an example.",
+        "sdata.show_all_words()", own=True),
+    "sdata.help": Step(
+        "Ask about one word",
+        "sdata.help() explains one word: what it does, its options, and an example you can run. Here it explains "
+        "sort_by.",
+        "explaining one word, its options and an example.",
+        'sdata.help("sort_by")', own=True),
+    "sdata.show_lesson": Step(
+        "Open a lesson",
+        "A lesson is a short example to run, with what each line does and a task at the end. sdata.show_lesson() "
+        "on its own lists the lessons; with a number it opens one.",
+        "showing a lesson with an example and a task.",
+        "sdata.show_lesson(1)", own=True),
+    "sdata.show_packages_used": Step(
+        "See which packages did the work",
+        "sdata.show_packages_used() lists the packages that did the work, with their versions and how to cite "
+        "them, and a short list comes at the end of every script. Its versions differ from computer to computer, "
+        "so the book does not print it: here at_end=False only switches the short list off for this program.",
+        "listing the packages used and how to cite them.",
+        "sdata.show_packages_used(at_end=False)", own=True),
+    "sdata.use_memory_up_to": Step(
+        "Let a word use more memory",
+        "A word that needs more than 2 GB of memory stops before it starts, so a big job never freezes your "
+        "computer. This lets each word use up to 4 GB, and then puts back the usual 2 GB.",
+        "setting how much memory one word may use.",
+        "sdata.use_memory_up_to(gigabytes=4)\nsdata.use_memory_up_to()", own=True),
+    "sdata.hide_answer_lines": Step(
+        "Hide the answer lines for a while",
+        "Inside a with block, the words do their work but do not print their sentences. Here two words change "
+        "the table quietly, and count_rows() after the block speaks again.",
+        "keeping the words quiet inside a block.",
+        'with sdata.hide_answer_lines():\n    table.keep_rows_where("marks", is_above=50)\n'
+        '    table.sort_by("marks", biggest_first=True)\ntable.count_rows()', own=True),
+
+    # ---------------------------------------------------------------- 0.2 The 30-day guide
+    "sdata.start_30_days": Step(
+        "Start the 30 days",
+        "The 30-day guide gives you about an hour of work a day: questions on earlier days, lessons and a task. "
+        "This starts it. It keeps the day you started in a small file on your computer, and nothing is sent "
+        "anywhere.",
+        "starting the 30-day guide.",
+        "sdata.start_30_days()", own=True),
+    "sdata.show_today": Step(
+        "See today's day",
+        "This shows the day to do next: warm-up questions, what to do and a task. A day you miss is never lost, "
+        "because it carries on where you stopped.",
+        "showing the next day of the guide.",
+        "sdata.show_today()", own=True),
+    "sdata.show_day": Step(
+        "Look at any day",
+        "This shows day 5 without changing where you are. sdata.show_day() on its own lists all the days, with a "
+        "tick for each day you have opened.",
+        "showing one day of the guide.",
+        "sdata.show_day(5)", own=True),
+    "sdata.show_answers": Step(
+        "See the answers",
+        "This gives the answers to the warm-up questions of day 1, and a worked answer to its task. Try the task "
+        "yourself first.",
+        "showing the answers of one day.",
+        "sdata.show_answers(1)", own=True),
+    "sdata.go_to_next_day": Step(
+        "Go on to the next day now",
+        "You do not have to wait for tomorrow. This opens the next day now, so you can do two days in one go.",
+        "moving on to the next day of the guide.",
+        "sdata.go_to_next_day()", own=True),
+
+    # ---------------------------------------------------------------- 2.1 The same table on a fast engine
+    "table.as_polars": Step(
+        "Hand the table to a Polars tool",
+        "simplydata words never need this. It is for another Python tool that wants a plain Polars table: df is a "
+        "copy, so changes to df never change the table.",
+        "giving back the table as a plain Polars table.",
+        "df = table.as_polars()"),
+    "table.as_pandas": Step(
+        "Hand the table to a pandas tool",
+        "In the same way, as_pandas() gives a copy of the table as a plain pandas table, for a tool that wants "
+        "pandas.",
+        "turning a Polars table into a pandas table (a copy).",
+        "df = table.as_pandas()"),
+    "table.add_column": Step(
+        "Add a column worked out from other columns",
+        "This adds the sales for each customer: the sales divided by the customers. The formula uses the names of "
+        "the columns, and the word is the same on both engines.",
+        "adding a column from an expression on other columns.",
+        'table.add_column("sales_per_customer", "sales / customers")\ntable.show_first_rows(3)'),
+    "table.add_column_with_part_of_date": Step(
+        "Add the weekday of each date",
+        "This adds the name of the weekday of each date. Then count_each() counts the days of each weekday.",
+        "taking a part out of each date.",
+        'table.add_column_with_part_of_date("weekday", from_column="date", part="weekday name")\n'
+        'table.count_each("weekday")'),
+
+    # ---------------------------------------------------------------- 3.1 Asking a table questions in SQL
+    "table.run_sql": Step(
+        "Ask the table a question in SQL",
+        "Inside the query the table is called data. This asks for the average nitrate at each station, and gives "
+        "the answer as a new table. The table itself does not change.",
+        "running an SQL query on a table.",
+        'table.run_sql("SELECT station, avg(nitrate) AS nitrate FROM data GROUP BY station ORDER BY station")'),
+    "sdata.run_sql": Step(
+        "Ask a file a question in SQL",
+        "SQL can also read a file without reading it into a table first. This saves the table as a CSV file, and "
+        "then asks the file for the highest water level at each station. The file name goes in single quotes.",
+        "running an SQL query on a file.",
+        'table.save("river.csv")\n'
+        "sdata.run_sql(\"SELECT station, max(level) AS highest FROM 'river.csv' GROUP BY station ORDER BY station\")"),
+
+    # ---------------------------------------------------------------- 4.1 Your first charts
+    "sdata.chart": Step(
+        "Start a chart",
+        "A chart starts with sdata.chart() and a table. Then a draw word draws on it, and save() keeps the "
+        "picture in a file. Here each dot is one student's hours of homework and mark.",
+        "starting a chart from a table.",
+        'chart = sdata.chart(table)\nchart.draw_dots(x="hours", y="marks")\nchart.save("first_chart.png")'),
+    "table.start_chart": Step(
+        "Start a chart from the table itself",
+        "table.start_chart() does the same as sdata.chart(table). It fits in a chain, after other table words.",
+        "starting a chart from a table.",
+        'chart = table.start_chart()\nchart.draw_boxes(x="class", y="marks")\nchart.save("from_table.png")'),
+    "nums.start_chart": Step(
+        "Start a chart from a list of numbers",
+        "A list of numbers can start a chart too. This takes the marks as a list and draws a histogram of them, "
+        "with no column names needed.",
+        "starting a chart from a list of numbers.",
+        'marks = table.get_column("marks")\nchart = marks.start_chart()\nchart.draw_histogram()\n'
+        'chart.save("from_numbers.png")'),
+    "draw_bars": Step(
+        "Draw bars",
+        "Each bar is the average mark of a subject, and colour= gives each class its own colour, side by side. "
+        "simplydata says that the bars are averages.",
+        "drawing bars of a summary of each group (a bar plot).",
+        'chart = sdata.chart(table)\nchart.draw_bars(x="subject", y="marks", colour="class")\nchart.save("bars.png")'),
+    "draw_lines": Step(
+        "Draw lines",
+        "Lines suit values that follow each other, such as months. So this step reads a second practice table, "
+        "weather, and draws one line of temperatures for each city.",
+        "drawing lines through the values in order (a line plot).",
+        'weather = sdata.get_example("weather")\nchart = sdata.chart(weather)\n'
+        'chart.draw_lines(x="month", y="temperature", colour="city")\nchart.save("lines.png")'),
+    "draw_dots": Step(
+        "Draw dots in groups",
+        "This draws a dot for each row again, now with each class in its own colour.",
+        "drawing dots for two columns, coloured by group (a scatter plot).",
+        'chart = sdata.chart(table)\nchart.draw_dots(x="hours", y="marks", colour="class")\nchart.save("dots.png")'),
+
+    # ---------------------------------------------------------------- 4.2 How values spread
+    "draw_histogram": Step(
+        "Draw a histogram",
+        "A histogram cuts the values into ranges and counts how many fall in each. with_bins= says how many "
+        "ranges.",
+        "counting values in ranges and drawing them as bars (a histogram).",
+        'chart = sdata.chart(table)\nchart.draw_histogram(x="temperature", with_bins=8)\nchart.save("histogram.png")'),
+    "draw_boxes": Step(
+        "Draw boxes",
+        "Each box holds the middle half of the temperatures of a city, and the line in it is the median. The "
+        "whiskers reach the rest of the values.",
+        "drawing the median and quartiles of each group (a box plot).",
+        'chart = sdata.chart(table)\nchart.draw_boxes(x="city", y="temperature")\nchart.save("boxes.png")'),
+    "draw_violins": Step(
+        "Draw violins",
+        "A violin is wide where many values are and thin where few are. Here it shows the rain of each city.",
+        "drawing the shape of the values of each group (a violin plot).",
+        'chart = sdata.chart(table)\nchart.draw_violins(x="city", y="rain")\nchart.save("violins.png")'),
+    "draw_heatmap": Step(
+        "Draw a heatmap",
+        "A heatmap is a grid of coloured squares, one colour for each number. Here each square is the rain of a "
+        "city in a month, with the number written in it.",
+        "drawing a grid of numbers as colours (a heatmap).",
+        'chart = sdata.chart(table)\nchart.draw_heatmap(x="month", y="city", value="rain", with_numbers=True)\n'
+        'chart.save("heatmap.png")'),
+    "draw_dashes": Step(
+        "Draw a dash for each value",
+        "Each value is a short flat line across its city. Values that are the same lie on top of each other, so "
+        "the spread of each city shows at a glance.",
+        "drawing a short line for each value of each group.",
+        'chart = sdata.chart(table)\nchart.draw_dashes(x="city", y="temperature")\nchart.save("dashes.png")'),
+
+    # ---------------------------------------------------------------- 4.3 Charts that sum up the data
+    "show=": Step(
+        "Choose what a bar stands for",
+        "Normally a bar is the average of its rows. show= chooses another summary: here the median mark of each "
+        "class.",
+        "summing up each group before the bars are drawn.",
+        'chart = sdata.chart(table)\nchart.draw_bars(x="class", y="marks", show="median")\nchart.save("medians.png")'),
+    "error=": Step(
+        "Add error bars",
+        "error= adds a line to each bar that shows how spread out its values are. Here it is one standard "
+        "deviation above and below the average.",
+        "drawing error bars on the bars.",
+        'chart = sdata.chart(table)\nchart.draw_bars(x="class", y="marks", error="standard deviation")\n'
+        'chart.save("error_bars.png")'),
+    "draw_count_bars": Step(
+        "Count the rows of each group",
+        "This counts how many rows have a mark of 50 or more in each class. Each bar is a count, so no y= is needed.",
+        "counting the rows of each group and drawing the counts (a count plot).",
+        'passed = table.make_copy()\npassed.keep_rows_where("marks", is_at_least=50)\n'
+        'chart = sdata.chart(passed)\nchart.draw_count_bars(x="class", colour="subject")\nchart.save("counts.png")'),
+    "draw_density": Step(
+        "Draw a smooth curve of the values",
+        "A density curve is high where many values are, like a smooth histogram. Here there is one curve for each "
+        "class.",
+        "drawing a smooth curve of how values spread (a kernel density estimate).",
+        'chart = sdata.chart(table)\nchart.draw_density(x="marks", colour="class")\nchart.save("density.png")'),
+    "draw_cumulative_share": Step(
+        "Draw the share of values up to each point",
+        "Each line climbs from 0 to 1. At a mark of 60, its height is the share of the class that got 60 or less.",
+        "drawing the share of values at or below each value (an empirical cumulative distribution).",
+        'chart = sdata.chart(table)\nchart.draw_cumulative_share(x="marks", colour="class")\n'
+        'chart.save("cumulative.png")'),
+    "draw_all_dots": Step(
+        "Show every value on top of the boxes",
+        "This draws boxes, and then every mark as a dot on top, spread out so no dot hides another.",
+        "drawing every value of each group spread out sideways (a swarm plot).",
+        'chart = sdata.chart(table)\nchart.draw_boxes(x="class", y="marks")\nchart.draw_all_dots(x="class", y="marks")\n'
+        'chart.save("all_dots.png")'),
+    "draw_rug_lines": Step(
+        "Mark each value along the axis",
+        "Under a density curve, a short line at each mark shows where the real values are.",
+        "drawing a short line at each value along an axis (a rug plot).",
+        'chart = sdata.chart(table)\nchart.draw_density(x="marks")\nchart.draw_rug_lines(x="marks")\nchart.save("rug.png")'),
+    "draw_interaction_lines": Step(
+        "Draw the averages of two groupings together",
+        "Each dot is the average mark of one class in one subject, and the lines join the subjects. Lines that "
+        "cross show that the classes differ in a different way in each subject.",
+        "drawing group averages with their intervals, joined by lines (a point plot).",
+        'chart = sdata.chart(table)\nchart.draw_interaction_lines(x="class", y="marks", colour="subject")\n'
+        'chart.save("interaction.png")'),
+    "draw_residual_dots": Step(
+        "Draw what a straight line leaves over",
+        "This fits a straight line of marks on hours, and draws for each row how far its mark is from the line. "
+        "If the dots show a pattern, a straight line does not fit well.",
+        "drawing the residuals of a straight line (a residual plot).",
+        'chart = sdata.chart(table)\nchart.draw_residual_dots(x="hours", y="marks")\nchart.save("residuals.png")'),
+    "sdata.draw_all_pairs": Step(
+        "Draw every pair of number columns",
+        "This draws every number column against every other, with each class in its own colour. On the diagonal "
+        "is the shape of each column on its own.",
+        "drawing every pair of columns in one grid of charts (a pair plot).",
+        'pairs = sdata.draw_all_pairs(table, colour="class")\npairs.save("pairs.png")'),
+
+    # ---------------------------------------------------------------- 4.4 Colours, shapes and legends
+    "use_colour": Step(
+        "Use one colour",
+        "Each dot is one point of the island map. use_colour() gives every dot the same colour.",
+        "choosing the colour of the marks.",
+        'chart = sdata.chart(table)\nchart.draw_dots(x="east", y="north")\nchart.use_colour("teal")\n'
+        'chart.save("one_colour.png")'),
+    "use_colours": Step(
+        "Use your own colours for the groups",
+        "With colour= the groups get colours in order. use_colours() gives your own colours: here blue for the sea "
+        "and green for the land.",
+        "choosing the colours of the groups (a palette).",
+        'chart = sdata.chart(table)\nchart.draw_dots(x="east", y="north", colour="ground")\n'
+        'chart.use_colours("blue", "green")\nchart.save("two_colours.png")'),
+    "sdata.use_colours": Step(
+        "Use the same colours on every chart",
+        "sdata.use_colours() chooses the colours for every chart made after it in the program. Here it is the set "
+        "of colours \"Set2\". Then sdata.use_style(None) goes back to simplydata's own colours.",
+        "setting the colours of every chart from now on.",
+        'sdata.use_colours("Set2")\nchart = sdata.chart(table)\nchart.draw_dots(x="east", y="north", colour="ground")\n'
+        'chart.save("set2.png")\nsdata.use_style(None)'),
+    "use_colour_scale": Step(
+        "Choose the colours for numbers",
+        "On a heatmap each number gets a colour from a scale. This scale goes from blue to red, with white at a "
+        "height of 0. The land is red, and the darker the red, the higher the ground.",
+        "choosing a colour map, here with its centre at 0.",
+        'chart = sdata.chart(table)\nchart.draw_heatmap(x="east", y="north", value="height")\n'
+        'chart.use_colour_scale("blue to red", middle=0)\nchart.save("scale.png")'),
+    "use_shapes": Step(
+        "Use your own shapes for the groups",
+        "Shapes as well as colours help readers who do not see some colours, and charts printed in black and "
+        "white.",
+        "choosing the marker shape of each group.",
+        'chart = sdata.chart(table)\nchart.draw_dots(x="east", y="north", colour="ground")\n'
+        'chart.use_shapes("circle", "triangle")\nchart.save("shapes.png")'),
+    "show_legend": Step(
+        "Show the legend again",
+        "hide_legend() takes the legend away, and show_legend() puts it back in its usual place.",
+        "showing the legend of the groups.",
+        'chart = sdata.chart(table)\nchart.draw_dots(x="east", y="north", colour="ground")\nchart.hide_legend()\n'
+        'chart.show_legend()\nchart.save("legend.png")'),
+    "put_legend_inside": Step(
+        "Put the legend inside the chart",
+        "This puts the legend in the top left corner, inside the chart.",
+        "placing the legend inside the axes.",
+        'chart.put_legend_inside("top left")\nchart.save("legend_inside.png")'),
+    "add_to_legend": Step(
+        "Add your own entry to the legend",
+        "This draws a red line at north 7 and adds it to the legend with a name of your own.",
+        "adding an entry of your own to the legend.",
+        'chart.draw_line_at_y(7, colour="red")\nchart.add_to_legend("Middle line", colour="red")\n'
+        'chart.save("legend_entry.png")'),
+    "sdata.show_colours": Step(
+        "Look at a set of colours",
+        "Before you use a set of colours, you can look at it. This draws the set \"deep\" as a row of squares and "
+        "prints the code of each colour.",
+        "drawing a palette as a row of colours.",
+        'sdata.show_colours("deep", save_as="deep.png")'),
+    "sdata.change_colour": Step(
+        "Make a colour lighter",
+        "This gives a lighter navy blue, as a code that every colour word takes.",
+        "changing the lightness of a colour.",
+        'sdata.change_colour("navy", lightness=0.6)'),
+
+    # ---------------------------------------------------------------- 4.5 The colour bar, extra axes and a chart inside
+    "put_colour_bar_at_bottom": Step(
+        "Put the colour bar under the chart",
+        "A heatmap has a colour bar that says which number each colour stands for. This puts it under the chart.",
+        "placing the colour bar below the chart.",
+        'chart = sdata.chart(table)\nchart.draw_heatmap(x="month", y="city", value="rain")\n'
+        'chart.put_colour_bar_at_bottom()\nchart.save("bar_bottom.png")'),
+    "put_colour_bar_at_top": Step(
+        "Put the colour bar above the chart",
+        "The same chart, with the colour bar above it.",
+        "placing the colour bar above the chart.",
+        'chart.put_colour_bar_at_top()\nchart.save("bar_top.png")'),
+    "put_colour_bar_at_left": Step(
+        "Put the colour bar on the left",
+        "And now on the left of the chart.",
+        "placing the colour bar on the left.",
+        'chart.put_colour_bar_at_left()\nchart.save("bar_left.png")'),
+    "hide_colour_bar": Step(
+        "Hide the colour bar",
+        "This takes the colour bar away. The colours stay, so say in words what they mean.",
+        "leaving out the colour bar.",
+        'chart.hide_colour_bar()\nchart.save("no_bar.png")'),
+    "show_colour_bar": Step(
+        "Show the colour bar again",
+        "show_colour_bar() brings the colour bar back after hide_colour_bar().",
+        "showing the colour bar.",
+        'chart.show_colour_bar()\nchart.save("bar_again.png")'),
+    "put_ticks_colour_bar": Step(
+        "Choose the marks on the colour bar",
+        "This puts marks on the colour bar at 0, 50, 100 and 150 mm of rain.",
+        "setting the ticks of the colour bar.",
+        'chart.put_ticks_colour_bar(0, 50, 100, 150)\nchart.save("bar_ticks.png")'),
+    "write_ticks_y_as": Step(
+        "Write the numbers of the y-axis your way",
+        "This draws the total rain of each city as bars, and writes \" mm\" after every number beside the y-axis.",
+        "formatting the tick labels of the y-axis.",
+        'chart = sdata.chart(table)\nchart.draw_bars(x="city", y="rain", show="total")\n'
+        'chart.write_ticks_y_as("plain", ending_with=" mm")\nchart.save("mm.png")'),
+    "add_third_y": Step(
+        "Add a second and a third y-axis",
+        "Temperature, rain and wind have different units, so each gets its own y-axis. The third axis is set a "
+        "little apart on the right.",
+        "drawing more columns against extra y-axes (twin axes).",
+        'chart = sdata.chart(table)\nchart.draw_lines(x="month_number", y="temperature")\nchart.add_second_y("rain")\n'
+        'chart.add_third_y("wind_speed", labelled="Wind (m/s)")\nchart.save("three_axes.png")'),
+    "write_names_at_end_of_lines": Step(
+        "Name each line at its end",
+        "Instead of a legend, this writes the name of each city at the right end of its line, in the line's colour.",
+        "labelling each line at its end instead of a legend.",
+        'chart = sdata.chart(table)\nchart.draw_lines(x="month", y="temperature", colour="city")\n'
+        'chart.write_names_at_end_of_lines()\nchart.save("line_names.png")'),
+    "put_axes_through_zero": Step(
+        "Let the axes cross at zero",
+        "In school maths the axes cross at 0, in the middle. This chart has no table: it draws a curve from a "
+        "formula, and puts the axes through 0 with arrows.",
+        "moving the axis lines to cross at 0.",
+        'chart = sdata.chart()\nchart.draw_curve("x ** 3 - 3 * x", between=[-3, 3])\n'
+        'chart.put_axes_through_zero(with_arrows=True)\nchart.save("through_zero.png")'),
+    "break_between_y": Step(
+        "Leave out a part of the y-axis",
+        "When one bar is far above the others, the small bars are hard to read. This leaves out the part of the "
+        "y-axis between two values, and marks the break.",
+        "breaking the y-axis into two panels.",
+        'chart = sdata.chart(table)\nchart.draw_bars(x="city", y="rain", show="total")\n'
+        'chart.break_between_y(550, 1250)\nchart.save("broken_axis.png")'),
+    "put_chart_inside": Step(
+        "Put a small chart inside a big one",
+        "This makes a small chart of the total rain of each city, and puts it in the top right corner of the "
+        "temperature chart.",
+        "drawing a small chart inside another (an inset).",
+        'detail = sdata.chart(table)\ndetail.draw_bars(x="city", y="rain", show="total")\n'
+        'chart = sdata.chart(table)\nchart.draw_lines(x="month", y="temperature", colour="city")\n'
+        'chart.put_chart_inside(detail, where="top right")\nchart.save("inside.png")'),
 }
 
 
@@ -1100,4 +1497,73 @@ PROGRAMS = {
         _read("weather", "the temperature, the rain and the wind in three made-up cities in each month."),
         "You can fill the gaps in a list of numbers, count each number, turn a list into a table, save a list, and "
         "put a fitted distribution in a table."),
+    "simplydata/01_getting_help_seeing_packages": ProgramText(
+        "It shows how to find your way in simplydata: every word, help on one word, the lessons, the packages that "
+        "did the work, how much memory a word may use, and how to keep the words quiet for a while.",
+        _read("marks", "the marks of 18 students in three subjects."),
+        "You can list every word, get help on one word, open a lesson, see and cite the packages that did the work, "
+        "let a word use more memory, and hide the answer sentences inside a block."),
+    "simplydata/02_30_day_guide": ProgramText(
+        "It follows the 30-day guide: it starts the guide, shows the next day, looks at any day and its answers, "
+        "and moves on to the next day.",
+        None,
+        "You can start the 30-day guide, see the day to do next, look at any day, see the answers of a day, and go "
+        "on to the next day without waiting.",
+        "sdata.start_30_days(track=\"beginner\") starts with just enough Python, and "
+        "sdata.show_today(follow_calendar=True) jumps to the day of the calendar."),
+    "polars/01_same_table_fast_engine": ProgramText(
+        "It reads a table on the fast engine, Polars, hands the table to other tools as Polars or pandas, and "
+        "adds columns with the same words as on pandas.",
+        Step("Read the table on the fast engine",
+             "This saves the practice table shop as a CSV file, and reads it back with fast=True, so the table runs "
+             "on Polars. A CSV file keeps dates as text, so turn_into_dates() makes them dates again. The words you "
+             "use do not change.",
+             "reading a table from a file into a Polars table.",
+             'table = sdata.get_example("shop")\ntable.save("shop.csv")\ntable = sdata.table("shop.csv", fast=True)\n'
+             'table.turn_into_dates("date")\n'
+             "table.show_first_rows(3)"),
+        "You can read a table on the fast engine with fast=True, hand it to other tools as a Polars or pandas "
+        "table, and use the same words as always, such as add_column() and add_column_with_part_of_date()."),
+    "duckdb/01_asking_table_questions_sql": ProgramText(
+        "It asks questions in SQL, the language of databases: first of a table, then of a file.",
+        _read("river", "the water level and the nitrate of a river, measured every day for two years at two "
+              "stations."),
+        "You can ask a table a question in SQL, where the table is called data, and ask a file a question without "
+        "reading it first. A query may only read: it never writes a file or opens a web address."),
+    "seaborn/01_first_charts_bars_lines": ProgramText(
+        "It makes the first charts: it starts a chart from a table or from a list of numbers, and draws bars, "
+        "lines and dots.",
+        _read("marks", "the marks of 18 students in three subjects."),
+        "You can start a chart from a table, from the table itself or from a list of numbers, draw bars, lines and "
+        "dots, give each group its own colour, and save the picture."),
+    "seaborn/02_charts_how_values_spread": ProgramText(
+        "It draws how the values spread: a histogram, boxes, violins, a heatmap and dashes.",
+        _read("weather", "the temperature, the rain and the wind in three made-up cities in each month."),
+        "You can draw a histogram, boxes, violins, a heatmap with numbers in it, and a dash for each value."),
+    "seaborn/03_charts_sum_up_data": ProgramText(
+        "It draws charts that sum up the data: bars of other summaries and with error bars, counts, smooth "
+        "curves, shares, every value, group averages, what a line leaves over, and every pair of columns.",
+        _read("marks", "the marks of 18 students in three subjects."),
+        "You can choose what a bar stands for, add error bars, count rows, draw density curves, cumulative "
+        "shares, every value, rug lines, group averages, residuals, and every pair of number columns at once."),
+    "seaborn/04_colours_shapes_legends": ProgramText(
+        "It chooses colours and shapes, for one chart or for every chart, and places and adds to the legend.",
+        Step("Read the practice table",
+             "This reads the practice table island: the height of the ground at each point of a map, east and "
+             "north. Then it puts each point into a group, sea below 0 and land from 0, so the charts have groups "
+             "to colour.",
+             "reading a table from a file (here, a file that comes with simplydata).",
+             'table = sdata.get_example("island")\n'
+             'table.add_group_column("ground", from_column="height", cut_at=[0], names=["sea", "land"])\n'
+             "table.show_first_rows(3)"),
+        "You can choose one colour, your own colours for the groups, colours for every chart, a colour scale for "
+        "numbers and the shapes of the dots. You can show the legend, put it inside the chart, add your own entry, "
+        "look at a set of colours and make a colour lighter."),
+    "seaborn/05_colour_bar_extra_axes": ProgramText(
+        "It moves, hides and marks the colour bar, writes the numbers of an axis your way, adds y-axes, names "
+        "lines at their ends, moves or breaks the axes, and puts a small chart inside a big one.",
+        _read("weather", "the temperature, the rain and the wind in three made-up cities in each month."),
+        "You can put the colour bar under, above or left of a chart, hide it and show it again, choose its marks, "
+        "write the numbers of the y-axis your way, add a second and a third y-axis, name lines at their ends, let "
+        "the axes cross at 0, break the y-axis, and put a small chart inside a big one."),
 }

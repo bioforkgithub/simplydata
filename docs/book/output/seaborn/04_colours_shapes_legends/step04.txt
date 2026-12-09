@@ -1,0 +1,2 @@
+Every chart from now on in this script gives its groups these 8 colours in order (#66c2a5, #fc8d62, #8da0cb, #e78ac3, #a6d854, #ffd92f ...), as seaborn set_palette. A chart's own use_style or use_colours still changes that chart; sdata.use_style(None) goes back to simplydata's look.
+Every chart from now on in this script has simplydata's own look and colours again.

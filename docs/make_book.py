@@ -188,8 +188,9 @@ def run_program(chapter: plan.Chapter, program: plan.Program) -> tuple[list[set[
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    # no dates in the pictures; no list of the packages used (it is printed once, when a program ends on its own)
-    settings = {"SOURCE_DATE_EPOCH": "0", "SIMPLYDATA_NO_CITE_LIST": "1"}
+    # no dates in the pictures; no list of the packages used (it is printed once, when a program ends on its own);
+    # the 30-day guide keeps its progress in the program's own folder, never in the home folder of who builds the book
+    settings = {"SOURCE_DATE_EPOCH": "0", "SIMPLYDATA_NO_CITE_LIST": "1", "SIMPLYDATA_PROGRESS_FILE": "progress.json"}
     saved = {name: os.environ.get(name) for name in settings}
     os.environ.update(settings)
     folder = _work_folder() / chapter.folder / program.file

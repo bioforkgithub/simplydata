@@ -1,0 +1,40 @@
+Lesson 1 of 37: Your first chart
+================================
+
+In this lesson you will learn
+  - how to get a table to practise with
+  - how to start a chart and draw bars
+  - how to save your chart as a picture
+
+Example
+-------
+A simplydata program is made of small steps, one step on each line, and each
+step says what it does.
+
+    import simplydata as sdata
+    sdata.get_example()
+    marks = sdata.get_example("marks")
+    print(marks)
+    chart = sdata.chart(marks)
+    chart.draw_bars(x="name", y="marks")
+    chart.save("lesson1.png")
+
+What each line does
+    import simplydata as sdata
+        Load simplydata. From now on we call it by its short name, "sdata".
+    sdata.get_example()
+        List the made-up tables you can practise with, and their columns.
+    marks = sdata.get_example("marks")
+        Get the marks table: test marks of made-up children. We call it marks.
+    print(marks)
+        Look at the table. Each row is one child in one test. The names at the
+        top (name, class, subject ...) are the columns.
+    chart = sdata.chart(marks)
+        Start a new, empty chart that uses the marks table. We call it chart,
+        and every next line starts with that name.
+    chart.draw_bars(x="name", y="marks")
+        Draw bars: one bar for each name (along x, the bottom), as tall as the
+        marks (up y, the side). Each child did three tests, so the bar shows
+        the average: add the three marks up and divide by 3.
+
+... (33 more lines)

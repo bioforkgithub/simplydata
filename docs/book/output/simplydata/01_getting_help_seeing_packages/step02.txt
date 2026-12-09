@@ -1,0 +1,40 @@
+simplydata words. Type sdata.help("draw_bars") to learn more about any of them.
+Chart words are steps on a chart: chart = sdata.chart(table), then chart.draw_bars(...).
+Table words are steps on a table: table = sdata.table(...), then table.keep_rows_where(...).
+Number words are steps on numbers: numbers = sdata.number_list([3, 5, 2]), then numbers.find_average();
+grid words are steps on a grid of numbers: grid = sdata.number_grid([[1, 2], [3, 4]]).
+Distribution words are steps on a distribution: distribution = sdata.distribution("normal"), then distribution.find_chance_that_value(is_above=2).
+System words are steps on a system: system = sdata.system("1 / (s**2 + 2*s + 5)"), then system.find_step_response().
+Formula words are steps on a formula: formula = sdata.formula("(x + 2)**2 - 4"), then formula.turn_into_sum().
+Curve words are steps on a curve: curve = sdata.curve_through_points(x=[0, 5, 10], y=[8, 7, 6]), then curve.find_value_at(2).
+The examples use the practice tables; sdata.help("word") shows which one, ready to run.
+
+Start, show and save
+--------------------
+  sdata.chart                           sdata.chart(sdata.get_example("marks"))
+  sdata.get_example                     sdata.get_example("marks")
+  show                                  chart.show()
+  save                                  chart.save("marks.png")
+  get_numbers_drawn                     chart.get_numbers_drawn()
+  get_text_drawn                        chart.get_text_drawn()
+  get_scales_drawn                      chart.get_scales_drawn()
+  get_size                              chart.get_size(unit="cm")
+  undo                                  chart.undo()
+  redo                                  chart.redo()
+  as_matplotlib                         chart.as_matplotlib()
+  make_copy                             chart.make_copy()
+  start_again                           chart.start_again()
+  draw_onto                             chart.draw_onto(left)
+  draw_border_round_page                chart.draw_border_round_page()
+  get_look_drawn                        chart.get_look_drawn()
+
+Chart types
+-----------
+  draw_bars                             chart.draw_bars(x="name", y="marks")
+  draw_lines                            chart.draw_lines(x="month", y="temperature", colour="city")
+  draw_dots                             chart.draw_dots(x="hours", y="marks")
+  draw_area                             chart.draw_area(x="year", y="population", colour="country")
+  draw_histogram                        chart.draw_histogram(x="marks", with_bins=10)
+  draw_boxes                            chart.draw_boxes(x="class", y="marks")
+
+... (949 more lines)

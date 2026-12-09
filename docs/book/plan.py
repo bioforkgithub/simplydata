@@ -337,7 +337,7 @@ SEABORN = ("seaborn", "simplydata and seaborn",
      ["use_colour", "use_colours", "sdata.use_colours", "use_colour_scale", "use_shapes", "show_legend", "put_legend_inside",
       "add_to_legend", "sdata.show_colours", "sdata.change_colour"]),
     ("The colour bar, extra axes and a chart inside a chart", "weather",
-     ["put_colour_bar_at_bottom", "put_colour_bar_at_top", "put_colour_bar_at_left", "show_colour_bar", "hide_colour_bar",
+     ["put_colour_bar_at_bottom", "put_colour_bar_at_top", "put_colour_bar_at_left", "hide_colour_bar", "show_colour_bar",
       "put_ticks_colour_bar", "write_ticks_y_as", "add_third_y", "write_names_at_end_of_lines",
       "put_axes_through_zero", "break_between_y", "put_chart_inside"]),
 ])
@@ -567,7 +567,7 @@ class Chapter(NamedTuple):
 
 
 # The chapters whose programs are written. The others are pending: the plan is in, the steps come later.
-BUILT = {"pandas"}
+BUILT = {"simplydata", "pandas", "polars", "duckdb", "seaborn"}
 
 # File names of the programs, by hand where a short name reads better than the title (Q6 of the outline).
 FILE_NAMES = {
@@ -576,6 +576,9 @@ FILE_NAMES = {
                "07_changing_kinds_of_values", "08_tidying_text", "09_sorting_ranks_new_columns",
                "10_working_inside_text", "11_dates_and_times", "12_row_after_row", "13_summing_up",
                "14_joining_and_reshaping", "15_groups_going_back_saving", "16_number_lists_to_tables"],
+    "polars": ["01_same_table_fast_engine"],
+    "seaborn": ["01_first_charts_bars_lines", "02_charts_how_values_spread", "03_charts_sum_up_data",
+                "04_colours_shapes_legends", "05_colour_bar_extra_axes"],
 }
 
 _SMALL = {"a", "an", "the", "and", "of", "it", "to", "in", "for", "by", "with", "what", "how", "do", "is", "i"}

@@ -261,13 +261,138 @@ This book teaches 99 packages: 11 Python packages (pandas, Polars, DuckDB, seabo
 
 \unsection{What is in this edition}{start:edition}
 
-The plan of the book has 22 chapters with 116 programs. This edition holds Chapter 1 (simplydata and pandas). The other chapters come next, in this order: 0 Before you start: simplydata's own words, 2 simplydata and Polars, 3 simplydata and DuckDB, 4 simplydata and seaborn, 5 simplydata and matplotlib, 6 simplydata and NumPy, 7 simplydata and xarray, 8 simplydata and SciPy, 9 simplydata and statsmodels (with patsy), 10 simplydata and SymPy, 11 simplydata and R: Tests, pairs and effect sizes, 12 simplydata and R: Mixed models and model averages, 13 simplydata and R: More kinds of models, lines and dose-response, 14 simplydata and R: Bayesian answers, 15 simplydata and R: Agreement, diagnostic tests and questionnaires, 16 simplydata and R: Risks, rates, cause and effect, and combining studies, 17 simplydata and R: Survival and competing risks, 18 simplydata and R: Planning studies, experiments and surveys, 19 simplydata and R: Ecology, communities and resistomes, 20 simplydata and R: Places, directions and extremes and 21 simplydata and R: Time series and signals.
+The plan of the book has 22 chapters with 116 programs. This edition holds Chapter 0 (Before you start: simplydata's own words), Chapter 1 (simplydata and pandas), Chapter 2 (simplydata and Polars), Chapter 3 (simplydata and DuckDB) and Chapter 4 (simplydata and seaborn). The other chapters come next, in this order: 5 simplydata and matplotlib, 6 simplydata and NumPy, 7 simplydata and xarray, 8 simplydata and SciPy, 9 simplydata and statsmodels (with patsy), 10 simplydata and SymPy, 11 simplydata and R: Tests, pairs and effect sizes, 12 simplydata and R: Mixed models and model averages, 13 simplydata and R: More kinds of models, lines and dose-response, 14 simplydata and R: Bayesian answers, 15 simplydata and R: Agreement, diagnostic tests and questionnaires, 16 simplydata and R: Risks, rates, cause and effect, and combining studies, 17 simplydata and R: Survival and competing risks, 18 simplydata and R: Planning studies, experiments and surveys, 19 simplydata and R: Ecology, communities and resistomes, 20 simplydata and R: Places, directions and extremes and 21 simplydata and R: Time series and signals.
 
 \tableofcontents
 
 \mainmatter
 
 \otherchapters
+
+\setcounter{chapter}{-1}
+
+\chapter{Before you start: simplydata's own words}\label{chapter:simplydata}
+
+\begin{goodtoknow}What simplydata is for: These words belong to simplydata itself. They do not hand work to another package. They help you find words, read lessons, follow the 30-day guide and see which packages did the work.\end{goodtoknow}
+
+These words belong to simplydata itself: no other package does their work. They help you find words, read help and lessons, follow the 30-day guide, and see which packages did the work for you. Each step says \code{\textquotedbl{}simplydata's own job\textquotedbl{}}.
+
+\section{Getting help and seeing the packages}
+
+\noindent{\sffamily\small\color{inkgrey}Program 1 of 2: \code{programs/simplydata/01\_\allowbreak{}getting\_\allowbreak{}help\_\allowbreak{}seeing\_\allowbreak{}packages.\allowbreak{}py}}\par\medskip
+
+It shows how to find your way in simplydata: every word, help on one word, the lessons, the packages that did the work, how much memory a word may use, and how to keep the words quiet for a while.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table marks: the marks of 18 students in three subjects.
+\par\noindent{\sffamily\small\color{inkgrey}simplydata job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/simplydata/01_getting_help_seeing_packages/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: See every word}\par\nopagebreak
+This prints every simplydata word with a short example, group by group. The list is long, so the book shows only its start.
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: listing every word with an example.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.show_all_words()
+\end{lstlisting}
+\printedoutput{output/simplydata/01_getting_help_seeing_packages/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Ask about one word}\par\nopagebreak
+\code{sdata.\allowbreak{}help()} explains one word: what it does, its options, and an example you can run. Here it explains \code{sort\_\allowbreak{}by}.
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: explaining one word, its options and an example.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.help("sort_by")
+\end{lstlisting}
+\printedoutput{output/simplydata/01_getting_help_seeing_packages/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Open a lesson}\par\nopagebreak
+A lesson is a short example to run, with what each line does and a task at the end. \code{sdata.\allowbreak{}show\_\allowbreak{}lesson()} on its own lists the lessons; with a number it opens one.
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: showing a lesson with an example and a task.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.show_lesson(1)
+\end{lstlisting}
+\printedoutput{output/simplydata/01_getting_help_seeing_packages/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: See which packages did the work}\par\nopagebreak
+\code{sdata.\allowbreak{}show\_\allowbreak{}packages\_\allowbreak{}used()} lists the packages that did the work, with their versions and how to cite them, and a short list comes at the end of every script. Its versions differ from computer to computer, so the book does not print it: here \code{at\_\allowbreak{}end=False} only switches the short list off for this program.
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: listing the packages used and how to cite them.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.show_packages_used(at_end=False)
+\end{lstlisting}
+\printedoutput{output/simplydata/01_getting_help_seeing_packages/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Let a word use more memory}\par\nopagebreak
+A word that needs more than 2 GB of memory stops before it starts, so a big job never freezes your computer. This lets each word use up to 4 GB, and then puts back the usual 2 GB.
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: setting how much memory one word may use.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.use_memory_up_to(gigabytes=4)
+sdata.use_memory_up_to()
+\end{lstlisting}
+\printedoutput{output/simplydata/01_getting_help_seeing_packages/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Hide the answer lines for a while}\par\nopagebreak
+Inside a with block, the words do their work but do not print their sentences. Here two words change the table quietly, and \code{count\_\allowbreak{}rows()} after the block speaks again.
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: keeping the words quiet inside a block.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+with sdata.hide_answer_lines():
+    table.keep_rows_where("marks", is_above=50)
+    table.sort_by("marks", biggest_first=True)
+table.count_rows()
+\end{lstlisting}
+\printedoutput{output/simplydata/01_getting_help_seeing_packages/step07.txt}
+
+\begin{learnedbox}You can list every word, get help on one word, open a lesson, see and cite the packages that did the work, let a word use more memory, and hide the answer sentences inside a block.\end{learnedbox}
+
+\section{The 30-day guide}
+
+\noindent{\sffamily\small\color{inkgrey}Program 2 of 2: \code{programs/simplydata/02\_\allowbreak{}30\_\allowbreak{}day\_\allowbreak{}guide.\allowbreak{}py}}\par\medskip
+
+It follows the 30-day guide: it starts the guide, shows the next day, looks at any day and its answers, and moves on to the next day.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Start the 30 days}\par\nopagebreak
+The 30-day guide gives you about an hour of work a day: questions on earlier days, lessons and a task. This starts it. It keeps the day you started in a small file on your computer, and nothing is sent anywhere.
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: starting the 30-day guide.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.start_30_days()
+\end{lstlisting}
+\printedoutput{output/simplydata/02_30_day_guide/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: See today's day}\par\nopagebreak
+This shows the day to do next: warm-up questions, what to do and a task. A day you miss is never lost, because it carries on where you stopped.
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: showing the next day of the guide.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.show_today()
+\end{lstlisting}
+\printedoutput{output/simplydata/02_30_day_guide/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Look at any day}\par\nopagebreak
+This shows day 5 without changing where you are. \code{sdata.\allowbreak{}show\_\allowbreak{}day()} on its own lists all the days, with a tick for each day you have opened.
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: showing one day of the guide.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.show_day(5)
+\end{lstlisting}
+\printedoutput{output/simplydata/02_30_day_guide/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: See the answers}\par\nopagebreak
+This gives the answers to the warm-up questions of day 1, and a worked answer to its task. Try the task yourself first.
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: showing the answers of one day.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.show_answers(1)
+\end{lstlisting}
+\printedoutput{output/simplydata/02_30_day_guide/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Go on to the next day now}\par\nopagebreak
+You do not have to wait for tomorrow. This opens the next day now, so you can do two days in one go.
+\par\noindent{\sffamily\small\color{inkgrey}simplydata's own job: moving on to the next day of the guide.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.go_to_next_day()
+\end{lstlisting}
+\printedoutput{output/simplydata/02_30_day_guide/step05.txt}
+
+\begin{learnedbox}You can start the 30-day guide, see the day to do next, look at any day, see the answers of a day, and go on to the next day without waiting.\par\smallskip More ways to use these words: \code{sdata.\allowbreak{}start\_\allowbreak{}30\_\allowbreak{}days(track=\textquotedbl{}beginner\textquotedbl{})} starts with just enough Python, and \code{sdata.\allowbreak{}show\_\allowbreak{}today(follow\_\allowbreak{}calendar=True)} jumps to the day of the calendar.\end{learnedbox}
 
 \setcounter{chapter}{0}
 
@@ -1864,5 +1989,650 @@ fit_table.show()
 \printedoutput{output/pandas/16_number_lists_to_tables/step06.txt}
 
 \begin{learnedbox}You can fill the gaps in a list of numbers, count each number, turn a list into a table, save a list, and put a fitted distribution in a table.\end{learnedbox}
+
+\setcounter{chapter}{1}
+
+\chapter{simplydata and Polars}\label{chapter:polars}
+
+\begin{goodtoknow}What Polars is for: Polars also works with tables, like pandas, but it is built for speed and for very big tables. simplydata uses the same words for a Polars table, so you only need to say that you want the fast engine.\end{goodtoknow}
+
+Polars works with tables, as pandas does, but it is made for speed and for very big tables. simplydata uses the same words for a Polars table, so the only new thing is how to choose the fast engine.
+
+\section{The same table on a fast engine}
+
+\noindent{\sffamily\small\color{inkgrey}Program 1 of 1: \code{programs/polars/01\_\allowbreak{}same\_\allowbreak{}table\_\allowbreak{}fast\_\allowbreak{}engine.\allowbreak{}py}}\par\medskip
+
+It reads a table on the fast engine, Polars, hands the table to other tools as Polars or pandas, and adds columns with the same words as on pandas.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the table on the fast engine}\par\nopagebreak
+This saves the practice table shop as a CSV file, and reads it back with \code{fast=True}, so the table runs on Polars. A CSV file keeps dates as text, so \code{turn\_\allowbreak{}into\_\allowbreak{}dates()} makes them dates again. The words you use do not change.
+\par\noindent{\sffamily\small\color{inkgrey}Polars job: reading a table from a file into a Polars table.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("shop")
+table.save("shop.csv")
+table = sdata.table("shop.csv", fast=True)
+table.turn_into_dates("date")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/polars/01_same_table_fast_engine/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Hand the table to a Polars tool}\par\nopagebreak
+simplydata words never need this. It is for another Python tool that wants a plain Polars table: df is a copy, so changes to df never change the table.
+\par\noindent{\sffamily\small\color{inkgrey}Polars job: giving back the table as a plain Polars table.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+df = table.as_polars()
+\end{lstlisting}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Hand the table to a pandas tool}\par\nopagebreak
+In the same way, \code{as\_\allowbreak{}pandas()} gives a copy of the table as a plain pandas table, for a tool that wants pandas.
+\par\noindent{\sffamily\small\color{inkgrey}Polars job: turning a Polars table into a pandas table (a copy).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+df = table.as_pandas()
+\end{lstlisting}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Add a column worked out from other columns}\par\nopagebreak
+This adds the sales for each customer: the sales divided by the customers. The formula uses the names of the columns, and the word is the same on both engines.
+\par\noindent{\sffamily\small\color{inkgrey}Polars job: adding a column from an expression on other columns.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_column("sales_per_customer", "sales / customers")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/polars/01_same_table_fast_engine/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Add the weekday of each date}\par\nopagebreak
+This adds the name of the weekday of each date. Then \code{count\_\allowbreak{}each()} counts the days of each weekday.
+\par\noindent{\sffamily\small\color{inkgrey}Polars job: taking a part out of each date.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.add_column_with_part_of_date("weekday", from_column="date", part="weekday name")
+table.count_each("weekday")
+\end{lstlisting}
+\printedoutput{output/polars/01_same_table_fast_engine/step05.txt}
+
+\begin{learnedbox}You can read a table on the fast engine with \code{fast=True}, hand it to other tools as a Polars or pandas table, and use the same words as always, such as \code{add\_\allowbreak{}column()} and \code{add\_\allowbreak{}column\_\allowbreak{}with\_\allowbreak{}part\_\allowbreak{}of\_\allowbreak{}date()}.\end{learnedbox}
+
+\setcounter{chapter}{2}
+
+\chapter{simplydata and DuckDB}\label{chapter:duckdb}
+
+\begin{goodtoknow}What DuckDB is for: DuckDB answers questions about tables written in SQL, the language of databases. It works on this computer only, on a table you have or on files.\end{goodtoknow}
+
+DuckDB is a small database that runs inside Python, on this computer only. It answers questions written in SQL, about a table you have or about files, without a server.
+
+\section{Asking a table questions in SQL}
+
+\noindent{\sffamily\small\color{inkgrey}Program 1 of 1: \code{programs/duckdb/01\_\allowbreak{}asking\_\allowbreak{}table\_\allowbreak{}questions\_\allowbreak{}sql.\allowbreak{}py}}\par\medskip
+
+It asks questions in SQL, the language of databases: first of a table, then of a file.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table river: the water level and the nitrate of a river, measured every day for two years at two stations.
+\par\noindent{\sffamily\small\color{inkgrey}DuckDB job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("river")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/duckdb/01_asking_table_questions_sql/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Ask the table a question in SQL}\par\nopagebreak
+Inside the query the table is called data. This asks for the average nitrate at each station, and gives the answer as a new table. The table itself does not change.
+\par\noindent{\sffamily\small\color{inkgrey}DuckDB job: running an SQL query on a table.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.run_sql("SELECT station, avg(nitrate) AS nitrate FROM data GROUP BY station ORDER BY station")
+\end{lstlisting}
+\printedoutput{output/duckdb/01_asking_table_questions_sql/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Ask a file a question in SQL}\par\nopagebreak
+SQL can also read a file without reading it into a table first. This saves the table as a CSV file, and then asks the file for the highest water level at each station. The file name goes in single quotes.
+\par\noindent{\sffamily\small\color{inkgrey}DuckDB job: running an SQL query on a file.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.save("river.csv")
+sdata.run_sql("SELECT station, max(level) AS highest FROM 'river.csv' GROUP BY station ORDER BY station")
+\end{lstlisting}
+\printedoutput{output/duckdb/01_asking_table_questions_sql/step03.txt}
+
+\begin{learnedbox}You can ask a table a question in SQL, where the table is called data, and ask a file a question without reading it first. A query may only read: it never writes a file or opens a web address.\end{learnedbox}
+
+\setcounter{chapter}{3}
+
+\chapter{simplydata and seaborn}\label{chapter:seaborn}
+
+\begin{goodtoknow}What seaborn is for: seaborn draws the everyday charts of statistics: bars, lines, dots, histograms, boxes, violins and heatmaps. It reads the table for you, makes the groups, and chooses good colours.\end{goodtoknow}
+
+seaborn draws the everyday charts of statistics from a table. You name the columns, and it makes the groups, sums them up and chooses the colours. The 5 programs of this chapter go from a first chart to colours, legends and extra axes. Every chart is saved as a picture, and the book shows it under the step.
+
+\section{Your first charts: bars, lines and dots}
+
+\noindent{\sffamily\small\color{inkgrey}Program 1 of 5: \code{programs/seaborn/01\_\allowbreak{}first\_\allowbreak{}charts\_\allowbreak{}bars\_\allowbreak{}lines.\allowbreak{}py}}\par\medskip
+
+It makes the first charts: it starts a chart from a table or from a list of numbers, and draws bars, lines and dots.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table marks: the marks of 18 students in three subjects.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/seaborn/01_first_charts_bars_lines/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Start a chart}\par\nopagebreak
+A chart starts with \code{sdata.\allowbreak{}chart()} and a table. Then a draw word draws on it, and \code{save()} keeps the picture in a file. Here each dot is one student's hours of homework and mark.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: starting a chart from a table.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_dots(x="hours", y="marks")
+chart.save("first_chart.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_01_first_charts_bars_lines_step02_first_chart.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Start a chart from the table itself}\par\nopagebreak
+\code{table.\allowbreak{}start\_\allowbreak{}chart()} does the same as \code{sdata.\allowbreak{}chart(table)}. It fits in a chain, after other table words.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: starting a chart from a table.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = table.start_chart()
+chart.draw_boxes(x="class", y="marks")
+chart.save("from_table.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_01_first_charts_bars_lines_step03_from_table.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Start a chart from a list of numbers}\par\nopagebreak
+A list of numbers can start a chart too. This takes the marks as a list and draws a histogram of them, with no column names needed.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: starting a chart from a list of numbers.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+marks = table.get_column("marks")
+chart = marks.start_chart()
+chart.draw_histogram()
+chart.save("from_numbers.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_01_first_charts_bars_lines_step04_from_numbers.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Draw bars}\par\nopagebreak
+Each bar is the average mark of a subject, and \code{colour=} gives each class its own colour, side by side. simplydata says that the bars are averages.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing bars of a summary of each group (a bar plot).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_bars(x="subject", y="marks", colour="class")
+chart.save("bars.png")
+\end{lstlisting}
+\printedoutput{output/seaborn/01_first_charts_bars_lines/step05.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_01_first_charts_bars_lines_step05_bars.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Draw lines}\par\nopagebreak
+Lines suit values that follow each other, such as months. So this step reads a second practice table, weather, and draws one line of temperatures for each city.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing lines through the values in order (a line plot).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+weather = sdata.get_example("weather")
+chart = sdata.chart(weather)
+chart.draw_lines(x="month", y="temperature", colour="city")
+chart.save("lines.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_01_first_charts_bars_lines_step06_lines.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Draw dots in groups}\par\nopagebreak
+This draws a dot for each row again, now with each class in its own colour.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing dots for two columns, coloured by group (a scatter plot).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_dots(x="hours", y="marks", colour="class")
+chart.save("dots.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_01_first_charts_bars_lines_step07_dots.pdf}\end{center}
+
+\begin{learnedbox}You can start a chart from a table, from the table itself or from a list of numbers, draw bars, lines and dots, give each group its own colour, and save the picture.\end{learnedbox}
+
+\section{Charts of how values spread: histograms, boxes, violins and heatmaps}
+
+\noindent{\sffamily\small\color{inkgrey}Program 2 of 5: \code{programs/seaborn/02\_\allowbreak{}charts\_\allowbreak{}how\_\allowbreak{}values\_\allowbreak{}spread.\allowbreak{}py}}\par\medskip
+
+It draws how the values spread: a histogram, boxes, violins, a heatmap and dashes.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("weather")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/seaborn/02_charts_how_values_spread/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Draw a histogram}\par\nopagebreak
+A histogram cuts the values into ranges and counts how many fall in each. \code{with\_\allowbreak{}bins=} says how many ranges.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: counting values in ranges and drawing them as bars (a histogram).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_histogram(x="temperature", with_bins=8)
+chart.save("histogram.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_02_charts_how_values_spread_step02_histogram.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Draw boxes}\par\nopagebreak
+Each box holds the middle half of the temperatures of a city, and the line in it is the median. The whiskers reach the rest of the values.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing the median and quartiles of each group (a box plot).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_boxes(x="city", y="temperature")
+chart.save("boxes.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_02_charts_how_values_spread_step03_boxes.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Draw violins}\par\nopagebreak
+A violin is wide where many values are and thin where few are. Here it shows the rain of each city.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing the shape of the values of each group (a violin plot).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_violins(x="city", y="rain")
+chart.save("violins.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_02_charts_how_values_spread_step04_violins.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Draw a heatmap}\par\nopagebreak
+A heatmap is a grid of coloured squares, one colour for each number. Here each square is the rain of a city in a month, with the number written in it.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing a grid of numbers as colours (a heatmap).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_heatmap(x="month", y="city", value="rain", with_numbers=True)
+chart.save("heatmap.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_02_charts_how_values_spread_step05_heatmap.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Draw a dash for each value}\par\nopagebreak
+Each value is a short flat line across its city. Values that are the same lie on top of each other, so the spread of each city shows at a glance.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing a short line for each value of each group.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_dashes(x="city", y="temperature")
+chart.save("dashes.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_02_charts_how_values_spread_step06_dashes.pdf}\end{center}
+
+\begin{learnedbox}You can draw a histogram, boxes, violins, a heatmap with numbers in it, and a dash for each value.\end{learnedbox}
+
+\section{Charts that sum up the data}
+
+\noindent{\sffamily\small\color{inkgrey}Program 3 of 5: \code{programs/seaborn/03\_\allowbreak{}charts\_\allowbreak{}sum\_\allowbreak{}up\_\allowbreak{}data.\allowbreak{}py}}\par\medskip
+
+It draws charts that sum up the data: bars of other summaries and with error bars, counts, smooth curves, shares, every value, group averages, what a line leaves over, and every pair of columns.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table marks: the marks of 18 students in three subjects.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/seaborn/03_charts_sum_up_data/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Choose what a bar stands for}\par\nopagebreak
+Normally a bar is the average of its rows. \code{show=} chooses another summary: here the median mark of each class.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: summing up each group before the bars are drawn.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_bars(x="class", y="marks", show="median")
+chart.save("medians.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_03_charts_sum_up_data_step02_medians.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Add error bars}\par\nopagebreak
+\code{error=} adds a line to each bar that shows how spread out its values are. Here it is one standard deviation above and below the average.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing error bars on the bars.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_bars(x="class", y="marks", error="standard deviation")
+chart.save("error_bars.png")
+\end{lstlisting}
+\printedoutput{output/seaborn/03_charts_sum_up_data/step03.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_03_charts_sum_up_data_step03_error_bars.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Count the rows of each group}\par\nopagebreak
+This counts how many rows have a mark of 50 or more in each class. Each bar is a count, so no \code{y=} is needed.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: counting the rows of each group and drawing the counts (a count plot).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+passed = table.make_copy()
+passed.keep_rows_where("marks", is_at_least=50)
+chart = sdata.chart(passed)
+chart.draw_count_bars(x="class", colour="subject")
+chart.save("counts.png")
+\end{lstlisting}
+\printedoutput{output/seaborn/03_charts_sum_up_data/step04.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_03_charts_sum_up_data_step04_counts.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Draw a smooth curve of the values}\par\nopagebreak
+A density curve is high where many values are, like a smooth histogram. Here there is one curve for each class.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing a smooth curve of how values spread (a kernel density estimate).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_density(x="marks", colour="class")
+chart.save("density.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_03_charts_sum_up_data_step05_density.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Draw the share of values up to each point}\par\nopagebreak
+Each line climbs from 0 to 1. At a mark of 60, its height is the share of the class that got 60 or less.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing the share of values at or below each value (an empirical cumulative distribution).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_cumulative_share(x="marks", colour="class")
+chart.save("cumulative.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_03_charts_sum_up_data_step06_cumulative.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Show every value on top of the boxes}\par\nopagebreak
+This draws boxes, and then every mark as a dot on top, spread out so no dot hides another.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing every value of each group spread out sideways (a swarm plot).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_boxes(x="class", y="marks")
+chart.draw_all_dots(x="class", y="marks")
+chart.save("all_dots.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_03_charts_sum_up_data_step07_all_dots.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Mark each value along the axis}\par\nopagebreak
+Under a density curve, a short line at each mark shows where the real values are.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing a short line at each value along an axis (a rug plot).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_density(x="marks")
+chart.draw_rug_lines(x="marks")
+chart.save("rug.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_03_charts_sum_up_data_step08_rug.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Draw the averages of two groupings together}\par\nopagebreak
+Each dot is the average mark of one class in one subject, and the lines join the subjects. Lines that cross show that the classes differ in a different way in each subject.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing group averages with their intervals, joined by lines (a point plot).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_interaction_lines(x="class", y="marks", colour="subject")
+chart.save("interaction.png")
+\end{lstlisting}
+\printedoutput{output/seaborn/03_charts_sum_up_data/step09.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_03_charts_sum_up_data_step09_interaction.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Draw what a straight line leaves over}\par\nopagebreak
+This fits a straight line of marks on hours, and draws for each row how far its mark is from the line. If the dots show a pattern, a straight line does not fit well.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing the residuals of a straight line (a residual plot).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_residual_dots(x="hours", y="marks")
+chart.save("residuals.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_03_charts_sum_up_data_step10_residuals.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Draw every pair of number columns}\par\nopagebreak
+This draws every number column against every other, with each class in its own colour. On the diagonal is the shape of each column on its own.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing every pair of columns in one grid of charts (a pair plot).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+pairs = sdata.draw_all_pairs(table, colour="class")
+pairs.save("pairs.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_03_charts_sum_up_data_step11_pairs.pdf}\end{center}
+
+\begin{learnedbox}You can choose what a bar stands for, add error bars, count rows, draw density curves, cumulative shares, every value, rug lines, group averages, residuals, and every pair of number columns at once.\end{learnedbox}
+
+\section{Colours, shapes and legends}
+
+\noindent{\sffamily\small\color{inkgrey}Program 4 of 5: \code{programs/seaborn/04\_\allowbreak{}colours\_\allowbreak{}shapes\_\allowbreak{}legends.\allowbreak{}py}}\par\medskip
+
+It chooses colours and shapes, for one chart or for every chart, and places and adds to the legend.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table island: the height of the ground at each point of a map, east and north. Then it puts each point into a group, sea below 0 and land from 0, so the charts have groups to colour.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("island")
+table.add_group_column("ground", from_column="height", cut_at=[0], names=["sea", "land"])
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/seaborn/04_colours_shapes_legends/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Use one colour}\par\nopagebreak
+Each dot is one point of the island map. \code{use\_\allowbreak{}colour()} gives every dot the same colour.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: choosing the colour of the marks.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_dots(x="east", y="north")
+chart.use_colour("teal")
+chart.save("one_colour.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_04_colours_shapes_legends_step02_one_colour.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Use your own colours for the groups}\par\nopagebreak
+With \code{colour=} the groups get colours in order. \code{use\_\allowbreak{}colours()} gives your own colours: here blue for the sea and green for the land.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: choosing the colours of the groups (a palette).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_dots(x="east", y="north", colour="ground")
+chart.use_colours("blue", "green")
+chart.save("two_colours.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_04_colours_shapes_legends_step03_two_colours.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Use the same colours on every chart}\par\nopagebreak
+\code{sdata.\allowbreak{}use\_\allowbreak{}colours()} chooses the colours for every chart made after it in the program. Here it is the set of colours \code{\textquotedbl{}Set2\textquotedbl{}}. Then \code{sdata.\allowbreak{}use\_\allowbreak{}style(None)} goes back to simplydata's own colours.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: setting the colours of every chart from now on.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.use_colours("Set2")
+chart = sdata.chart(table)
+chart.draw_dots(x="east", y="north", colour="ground")
+chart.save("set2.png")
+sdata.use_style(None)
+\end{lstlisting}
+\printedoutput{output/seaborn/04_colours_shapes_legends/step04.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_04_colours_shapes_legends_step04_set2.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Choose the colours for numbers}\par\nopagebreak
+On a heatmap each number gets a colour from a scale. This scale goes from blue to red, with white at a height of 0. The land is red, and the darker the red, the higher the ground.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: choosing a colour map, here with its centre at 0.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_heatmap(x="east", y="north", value="height")
+chart.use_colour_scale("blue to red", middle=0)
+chart.save("scale.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_04_colours_shapes_legends_step05_scale.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Use your own shapes for the groups}\par\nopagebreak
+Shapes as well as colours help readers who do not see some colours, and charts printed in black and white.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: choosing the marker shape of each group.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_dots(x="east", y="north", colour="ground")
+chart.use_shapes("circle", "triangle")
+chart.save("shapes.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_04_colours_shapes_legends_step06_shapes.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Show the legend again}\par\nopagebreak
+\code{hide\_\allowbreak{}legend()} takes the legend away, and \code{show\_\allowbreak{}legend()} puts it back in its usual place.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: showing the legend of the groups.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_dots(x="east", y="north", colour="ground")
+chart.hide_legend()
+chart.show_legend()
+chart.save("legend.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_04_colours_shapes_legends_step07_legend.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Put the legend inside the chart}\par\nopagebreak
+This puts the legend in the top left corner, inside the chart.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: placing the legend inside the axes.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.put_legend_inside("top left")
+chart.save("legend_inside.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_04_colours_shapes_legends_step08_legend_inside.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Add your own entry to the legend}\par\nopagebreak
+This draws a red line at north 7 and adds it to the legend with a name of your own.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: adding an entry of your own to the legend.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.draw_line_at_y(7, colour="red")
+chart.add_to_legend("Middle line", colour="red")
+chart.save("legend_entry.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_04_colours_shapes_legends_step09_legend_entry.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Look at a set of colours}\par\nopagebreak
+Before you use a set of colours, you can look at it. This draws the set \code{\textquotedbl{}deep\textquotedbl{}} as a row of squares and prints the code of each colour.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing a palette as a row of colours.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.show_colours("deep", save_as="deep.png")
+\end{lstlisting}
+\printedoutput{output/seaborn/04_colours_shapes_legends/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Make a colour lighter}\par\nopagebreak
+This gives a lighter navy blue, as a code that every colour word takes.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: changing the lightness of a colour.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.change_colour("navy", lightness=0.6)
+\end{lstlisting}
+\printedoutput{output/seaborn/04_colours_shapes_legends/step11.txt}
+
+\begin{learnedbox}You can choose one colour, your own colours for the groups, colours for every chart, a colour scale for numbers and the shapes of the dots. You can show the legend, put it inside the chart, add your own entry, look at a set of colours and make a colour lighter.\end{learnedbox}
+
+\section{The colour bar, extra axes and a chart inside a chart}
+
+\noindent{\sffamily\small\color{inkgrey}Program 5 of 5: \code{programs/seaborn/05\_\allowbreak{}colour\_\allowbreak{}bar\_\allowbreak{}extra\_\allowbreak{}axes.\allowbreak{}py}}\par\medskip
+
+It moves, hides and marks the colour bar, writes the numbers of an axis your way, adds y-axes, names lines at their ends, moves or breaks the axes, and puts a small chart inside a big one.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("weather")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/seaborn/05_colour_bar_extra_axes/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Put the colour bar under the chart}\par\nopagebreak
+A heatmap has a colour bar that says which number each colour stands for. This puts it under the chart.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: placing the colour bar below the chart.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_heatmap(x="month", y="city", value="rain")
+chart.put_colour_bar_at_bottom()
+chart.save("bar_bottom.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step02_bar_bottom.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Put the colour bar above the chart}\par\nopagebreak
+The same chart, with the colour bar above it.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: placing the colour bar above the chart.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.put_colour_bar_at_top()
+chart.save("bar_top.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step03_bar_top.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Put the colour bar on the left}\par\nopagebreak
+And now on the left of the chart.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: placing the colour bar on the left.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.put_colour_bar_at_left()
+chart.save("bar_left.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step04_bar_left.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Hide the colour bar}\par\nopagebreak
+This takes the colour bar away. The colours stay, so say in words what they mean.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: leaving out the colour bar.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.hide_colour_bar()
+chart.save("no_bar.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step05_no_bar.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Show the colour bar again}\par\nopagebreak
+\code{show\_\allowbreak{}colour\_\allowbreak{}bar()} brings the colour bar back after \code{hide\_\allowbreak{}colour\_\allowbreak{}bar()}.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: showing the colour bar.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.show_colour_bar()
+chart.save("bar_again.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step06_bar_again.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Choose the marks on the colour bar}\par\nopagebreak
+This puts marks on the colour bar at 0, 50, 100 and 150 mm of rain.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: setting the ticks of the colour bar.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart.put_ticks_colour_bar(0, 50, 100, 150)
+chart.save("bar_ticks.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step07_bar_ticks.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Write the numbers of the y-axis your way}\par\nopagebreak
+This draws the total rain of each city as bars, and writes \code{\textquotedbl{} mm\textquotedbl{}} after every number beside the y-axis.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: formatting the tick labels of the y-axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_bars(x="city", y="rain", show="total")
+chart.write_ticks_y_as("plain", ending_with=" mm")
+chart.save("mm.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step08_mm.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Add a second and a third y-axis}\par\nopagebreak
+Temperature, rain and wind have different units, so each gets its own y-axis. The third axis is set a little apart on the right.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing more columns against extra y-axes (twin axes).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_lines(x="month_number", y="temperature")
+chart.add_second_y("rain")
+chart.add_third_y("wind_speed", labelled="Wind (m/s)")
+chart.save("three_axes.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step09_three_axes.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Name each line at its end}\par\nopagebreak
+Instead of a legend, this writes the name of each city at the right end of its line, in the line's colour.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: labelling each line at its end instead of a legend.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_lines(x="month", y="temperature", colour="city")
+chart.write_names_at_end_of_lines()
+chart.save("line_names.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step10_line_names.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Let the axes cross at zero}\par\nopagebreak
+In school maths the axes cross at 0, in the middle. This chart has no table: it draws a curve from a formula, and puts the axes through 0 with arrows.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: moving the axis lines to cross at 0.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart()
+chart.draw_curve("x ** 3 - 3 * x", between=[-3, 3])
+chart.put_axes_through_zero(with_arrows=True)
+chart.save("through_zero.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step11_through_zero.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Leave out a part of the y-axis}\par\nopagebreak
+When one bar is far above the others, the small bars are hard to read. This leaves out the part of the y-axis between two values, and marks the break.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: breaking the y-axis into two panels.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_bars(x="city", y="rain", show="total")
+chart.break_between_y(550, 1250)
+chart.save("broken_axis.png")
+\end{lstlisting}
+\printedoutput{output/seaborn/05_colour_bar_extra_axes/step12.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step12_broken_axis.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 13: Put a small chart inside a big one}\par\nopagebreak
+This makes a small chart of the total rain of each city, and puts it in the top right corner of the temperature chart.
+\par\noindent{\sffamily\small\color{inkgrey}seaborn job: drawing a small chart inside another (an inset).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+detail = sdata.chart(table)
+detail.draw_bars(x="city", y="rain", show="total")
+chart = sdata.chart(table)
+chart.draw_lines(x="month", y="temperature", colour="city")
+chart.put_chart_inside(detail, where="top right")
+chart.save("inside.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/seaborn_05_colour_bar_extra_axes_step13_inside.pdf}\end{center}
+
+\begin{learnedbox}You can put the colour bar under, above or left of a chart, hide it and show it again, choose its marks, write the numbers of the y-axis your way, add a second and a third y-axis, name lines at their ends, let the axes cross at 0, break the y-axis, and put a small chart inside a big one.\end{learnedbox}
 
 \end{document}
