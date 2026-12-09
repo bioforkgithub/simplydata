@@ -347,6 +347,26 @@ def test_direct_standardisation_is_epitools_ageadjust_direct(needs_r, capsys):
     assert "Fay & Feuer" in capsys.readouterr().out
 
 
+def test_direct_standardisation_is_the_fay_feuer_formula_in_base_r(needs_r):
+    # independent of epitools (archived on CRAN 2026-11-30) and of epiR: the published gamma interval of Fay & Feuer
+    # (1997, Statistics in Medicine 16:791-801), worked out in base R for the first born
+    data = pd.read_csv(DATA / "down_syndrome.csv")
+    r = sdata.table(data).find_rate_of("cases", time="births", for_each_group_in="birth_order", allowing_for="mother_age",
+                                  standard_population="whole table", per=100000).as_pandas().set_index("group")
+    first = data[data["birth_order"].astype(str) == "1"]
+    std = data.groupby("mother_age")["births"].sum()
+    found = _r("""
+        w <- s / sum(s); y <- sum(w * x / n); v <- sum((w / n)^2 * x); m <- max(w / n)
+        list(rate = y * 1e5,
+             low = v / (2 * y) * stats::qchisq(0.025, 2 * y^2 / v) * 1e5,
+             high = (v + m^2) / (2 * (y + m)) * stats::qchisq(0.975, 2 * (y + m)^2 / (v + m^2)) * 1e5)
+    """, x=first["cases"].astype(float).tolist(), n=first["births"].astype(float).tolist(),
+               s=first["mother_age"].map(std).astype(float).tolist())
+    assert r.loc["1", "adjusted rate"] == pytest.approx(float(np.ravel(found["rate"])[0]), rel=1e-9)
+    assert r.loc["1", "adjusted rate 95 % CI low"] == pytest.approx(float(np.ravel(found["low"])[0]), rel=1e-9)
+    assert r.loc["1", "adjusted rate 95 % CI high"] == pytest.approx(float(np.ravel(found["high"])[0]), rel=1e-9)
+
+
 def test_direct_standardisation_with_a_standard_table(needs_r):
     t = sdata.table(sdata.get_example("deaths_by_age"))
     std = pd.DataFrame({"age_band": list(NATIONAL), "population": [100, 100, 100, 100, 100, 100]})

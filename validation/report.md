@@ -4,13 +4,13 @@ Made by `python validation/make_report.py` on 2026-12-08. Generated: do not edit
 
 Each simplydata word is run on real, published data and compared with the published answer, with the package simplydata uses underneath called directly, and with R. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which in the separate test study (simplydata_tests) and which have nothing to compare: its section "Which words are compared, and where".
 
-**50571 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**50581 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 ## Setup
 
 | | |
 |---|---|
-| system | Linux 7.0.0-1018-aws (x86_64) |
+| system | Linux 7.0.0-1020-azure (x86_64) |
 | Python | 3.12.16 |
 | simplydata | 0.2.0 (imported from src/simplydata of this copy) |
 | pandas | 3.1.2 |
@@ -524,9 +524,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
-| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
+| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
+| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -2109,15 +2109,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528285305593 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735919473145 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774108548704 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193121131031 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877386931442 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215915962388 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.5022083504893 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549611289379 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246625109688 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528112183852 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735300024334 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774396906415 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192947072875 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877333288653 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215932041802 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208400753245 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549823334449 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246827086585 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -2821,6 +2821,18 @@ Note: The definition 1 - risk ratio (Rothman, Greenland & Lash 2008), in base R.
 
 Note: R epitools::ageadjust.direct is a separate package from epiR, which simplydata runs; the epitools help gives 92.3 (80.4 to 105.8) per 100,000 for the first born.
 
+**standard_population=: the published formula in base R, Down syndrome by birth order adjusted for the mother's age** (real data; data: Down syndrome by birth order)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| adjusted, first born | R | 92.3045255331994 | 92.3045255331994 | relative 1e-09 | pass |
+| low, first born | R | 80.4417498507042 | 80.4417498507042 | relative 1e-09 | pass |
+| high, first born | R | 105.763345749261 | 105.763345749261 | relative 1e-09 | pass |
+| adjusted, fifth or later | R | 75.5290074452568 | 75.5290074452568 | relative 1e-09 | pass |
+| crude, fifth or later | R | 167.114186413617 | 167.114186413617 | relative 1e-09 | pass |
+
+Note: Independent of epitools (archived on CRAN 2026-11-30) and of epiR: the published formula in base R (weights from the whole table's births in each age band; the gamma interval of Fay, M. P. & Feuer, E. J. (1997). Confidence intervals for directly standardized rates: a method based on the gamma distribution. Statistics in Medicine 16, 791-801).
+
 ### `table.compare_rates standard_rates=`
 
 **standard_rates=: Down syndrome by birth order against the pooled rates (SMR)** (real data; data: Down syndrome by birth order)
@@ -2834,6 +2846,18 @@ Note: R epitools::ageadjust.direct is a separate package from epiR, which simply
 | observed / expected, fifth or later | R | 1.75926671135108 | 1.75926671135108 | relative 1e-09 | pass |
 
 Note: The ratio and the expected count from R epitools::ageadjust.indirect (a separate package from epiR); its log-normal interval differs, so the exact interval and p-value come from R poisson.test(). The standard rates are the table's own pooled rates, worked out in the case code.
+
+**standard_rates=: the published formula in base R, Down syndrome by birth order against the pooled rates (SMR)** (real data; data: Down syndrome by birth order)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| observed / expected, first born | R | 1.89677486668325 | 1.89677486668325 | relative 1e-09 | pass |
+| expected, first born | R | 217.210807269096 | 217.210807269096 | relative 1e-09 | pass |
+| low, first born | R | 1.7180200935985 | 1.7180200935985 | relative 1e-09 | pass |
+| p, first born | R | 6.870289653213e-32 | 6.8702896532129e-32 | relative 1e-09 | pass |
+| observed / expected, fifth or later | R | 1.75926671135108 | 1.75926671135108 | relative 1e-09 | pass |
+
+Note: Independent of epitools (archived on CRAN 2026-11-30) and of epiR: the published formula in base R (the expected count is the sum over age bands of the group's births times the pooled rate; the ratio is observed / expected; the exact Poisson interval and p-value from R stats::poisson.test(), as in Breslow, N. E. & Day, N. E. (1987). Statistical Methods in Cancer Research, vol. II, IARC).
 
 ### `table.explain through=`
 
@@ -8760,9 +8784,9 @@ Note: R pracma::bvp solves y'' = f y' + g y + h by finite differences on 3001 po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | 1900 | SciPy interpolate.BarycentricInterpolator | 579.549076690674 | 579.549076690674 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037841 | 580.535695037842 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037842 | 580.535695037842 | relative 1e-09 | pass |
 | 1900 | R | 579.549076690674 | 579.549076690674 | relative 1e-08 | pass |
-| 1950 | R | 580.535695037841 | 580.535695037842 | relative 1e-08 | pass |
+| 1950 | R | 580.535695037842 | 580.535695037842 | relative 1e-08 | pass |
 
 ### `table.find_values_at joined_by="rational curve"`
 
