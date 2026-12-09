@@ -3,6 +3,8 @@
 #   docs/manual/: the manual, the dictionary and the 30-day guide, .tex and .pdf, with figures/ and output/
 #                                     (docs/make_manual.py, which calls make_dictionary.py and make_30_days.py)
 #   docs/simplydata_cheat_sheet.tex and .pdf (docs/make_cheat_sheet.py)
+#   the book "Understanding N Packages": programs/ (.py and .ipynb), docs/book/ .tex and .pdf, figures/ and output/
+#                                     (docs/make_book.py; only on a branch that has it, until the book is on main)
 #   validation/report.md              (validation/make_report.py, with R)
 #   the counts in README.md and docs/what_simplydata_handles.md (validation/update_readme_counts.py, from the rebuilt report)
 # GitHub's Linux runners are the one builder of these files: a build on another computer can differ in the last
@@ -17,6 +19,8 @@
 # reliability report; one job then compiles the manual once (3 pdflatex runs, as make_manual.py always does), so
 # the page numbers, contents, cross-references and the dictionary's and the guide's pages into the manual are those
 # of one whole book. Compiling chapters separately would give wrong page numbers, so LaTeX is not split.
+# The book's programs run in the same 4 parts (make_book.py --only-run K/N), and the manual job compiles the book
+# once (make_book.py --no-run).
 name: rebuild docs
 run-name: rebuild docs for ${{ inputs.ref || github.head_ref }} ${{ inputs.request }}
 
@@ -89,6 +93,14 @@ jobs:
         run: python docs/make_manual.py --only-run "${{ matrix.part }}"
         env:
           SIMPLYDATA_REQUIRE_R: "1"
+      # Only this part's programs are kept, so the parts never overwrite each other's files when they are joined
+      - name: Run part ${{ matrix.part }} of the book's programs
+        if: hashFiles('docs/make_book.py') != '' && matrix.part != 'underneath'
+        run: |
+          rm -rf programs docs/book/output docs/book/figures
+          python docs/make_book.py --only-run "${{ matrix.part }}"
+        env:
+          SIMPLYDATA_REQUIRE_R: "1"
       - id: name
         run: echo "name=examples-$(echo '${{ matrix.part }}' | tr '/' '-')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
@@ -97,6 +109,16 @@ jobs:
           path: |
             docs/manual/figures/
             docs/manual/output/
+          if-no-files-found: ignore
+          retention-days: 3
+      - uses: actions/upload-artifact@v7
+        if: hashFiles('docs/make_book.py') != '' && matrix.part != 'underneath'
+        with:
+          name: book-${{ steps.name.outputs.name }}
+          path: |
+            programs/
+            docs/book/output/
+            docs/book/figures/
           if-no-files-found: ignore
           retention-days: 3
 
@@ -175,6 +197,31 @@ jobs:
         run: python docs/make_cheat_sheet.py
         env:
           SIMPLYDATA_LATEX_DIR: ${{ runner.temp }}/latex
+      - uses: actions/download-artifact@v8
+        if: hashFiles('docs/make_book.py') != ''
+        with:
+          pattern: book-examples-*
+          path: ${{ runner.temp }}/book-parts
+      - name: Put the book's programs together and compile the book (docs/make_book.py)
+        if: hashFiles('docs/make_book.py') != ''
+        run: |
+          rm -rf programs docs/book/output docs/book/figures
+          for part in "$RUNNER_TEMP"/book-parts/book-examples-*; do cp -r "$part"/. .; done
+          echo "$(ls programs/*/*.py | wc -l) programs, $(ls docs/book/figures | wc -l) figures"
+          python docs/make_book.py --no-run
+        env:
+          SIMPLYDATA_LATEX_DIR: ${{ runner.temp }}/book-latex
+      - uses: actions/upload-artifact@v7
+        if: hashFiles('docs/make_book.py') != ''
+        with:
+          name: book
+          path: |
+            programs/
+            docs/book/understanding_packages.tex
+            docs/book/understanding_packages.pdf
+            docs/book/output/
+            docs/book/figures/
+          retention-days: 3
       - uses: actions/upload-artifact@v7
         with:
           name: manual
@@ -205,6 +252,11 @@ jobs:
         with:
           name: report
           path: validation
+      - uses: actions/download-artifact@v8
+        if: hashFiles('docs/make_book.py') != ''
+        with:
+          name: book
+          path: ${{ runner.temp }}/book
       # The README's generated numbers (words, options, reliability checks, lines and calls) from the rebuilt report
       - name: Update the counts in README.md and docs/what_simplydata_handles.md
         run: python validation/update_readme_counts.py
@@ -212,6 +264,10 @@ jobs:
         run: |
           rm -f docs/manual/figures/* docs/manual/output/*
           cp -r "$RUNNER_TEMP"/manual/. docs/
+          if [ -d "$RUNNER_TEMP/book" ]; then
+            rm -rf programs docs/book/output docs/book/figures
+            cp -r "$RUNNER_TEMP"/book/. .
+          fi
           git add -A
           mkdir -p "$RUNNER_TEMP/out"
           git diff --cached --binary HEAD > "$RUNNER_TEMP/out/rebuild.patch"
