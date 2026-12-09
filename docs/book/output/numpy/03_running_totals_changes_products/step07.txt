@@ -1,0 +1,1 @@
+The dot product of the two lists of 3 numbers: 32   (NumPy dot)

@@ -1,0 +1,2 @@
+Angles changed from degrees to radians. NumPy: np.deg2rad(numbers)
+[6.02138592, 0.27925268, 0.03490659]

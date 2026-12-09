@@ -90,6 +90,14 @@ CHAPTERS = {
         "them: the titles and the axes, the ticks and the legend, the size and the look, and the special charts "
         "such as pies, maps, 3D and survival curves. Its 13 programs each save their charts as pictures, and the "
         "book shows them under the steps."),
+    "numpy": (
+        "NumPy works with numbers outside a table: a list, a grid of rows and columns, or a block with more "
+        "directions. Its 16 programs go from a first list to grids, blocks, curves and simple systems. A program "
+        "takes its numbers from a practice table, so the numbers are real, and then works on them with NumPy."),
+    "xarray": (
+        "xarray gives the directions of a block names and labels, such as time, depth or place. Its one program "
+        "chooses by label, averages along a named direction, and reads and saves netCDF files, the usual files of "
+        "weather and ocean data."),
 }
 
 # ------------------------------------------------------------------------------------------------ the steps
@@ -2178,6 +2186,967 @@ STEPS = {
         "plotting the step response of a system.",
         'system = sdata.system("1 / (s**2 + 2*s + 5)")\nresponse = system.draw_chart(show="step")\n'
         'response.save("step.png")'),
+
+    # ---------------------------------------------------------------- 6.1 Making a list of numbers and looking at it
+    "sdata.number_list": Step(
+        "Make a list of numbers",
+        "sdata.number_list() makes a list of numbers from a start, an end and a step. Here it counts from 0 to 100 "
+        "in steps of 25, and the end is included.",
+        "making an array of evenly spaced numbers (arange, linspace).",
+        "sdata.number_list(0, to=100, step=25)"),
+    "sdata.make_random_numbers": Step(
+        "Make random numbers",
+        "This throws a dice 10 times: whole numbers from 1 to 6. with_seed=1 gives the same numbers every time, so "
+        "you can check your work.",
+        "making random numbers (random.default_rng).",
+        "dice = sdata.make_random_numbers(how_many=10, between=[1, 6], whole_numbers=True, with_seed=1)"),
+    "nums.show": Step(
+        "Show every number",
+        "show() prints every number of the list.",
+        "printing an array.",
+        "dice.show()"),
+    "nums.show_first_numbers": Step(
+        "Take a column as numbers and show the first",
+        "get_column() takes the temperatures out of the table as a list of numbers. show_first_numbers(5) shows "
+        "the first 5.",
+        "looking at the first items of an array.",
+        'temperatures = table.get_column("temperature")\ntemperatures.show_first_numbers(5)'),
+    "nums.show_last_numbers": Step(
+        "Show the last numbers",
+        "show_last_numbers(3) shows the last 3: the cold end of the year in Frostby.",
+        "looking at the last items of an array.",
+        "temperatures.show_last_numbers(3)"),
+    "nums.get_number_at": Step(
+        "Get the number at a position",
+        "Positions count from 0, as in Python, so get_number_at(0) is the first number.",
+        "taking one item of an array by its index.",
+        "temperatures.get_number_at(0)"),
+    "nums.count": Step(
+        "Count the numbers",
+        "count() says how many numbers the list has: 12 months for each of 3 cities.",
+        "finding the size of an array.",
+        "temperatures.count()"),
+    "nums.count_empty_numbers": Step(
+        "Count the empty numbers",
+        "An empty number is a value that is missing. This list has none.",
+        "counting the missing values (NaN) of an array.",
+        "temperatures.count_empty_numbers()"),
+    "nums.find_kind_of_numbers": Step(
+        "Find the kind of numbers",
+        "Numbers are whole numbers, decimal numbers, or yes or no. The temperatures have decimals.",
+        "reading the data type (dtype) of an array.",
+        "temperatures.find_kind_of_numbers()"),
+    "nums.find_memory_used": Step(
+        "See how much memory the numbers take",
+        "Each decimal number takes 8 bytes of the computer's memory, so the 36 numbers take 288 bytes.",
+        "reading the memory an array uses (nbytes).",
+        "temperatures.find_memory_used()"),
+
+    # ---------------------------------------------------------------- 6.2 Maths on a list, in words
+    "nums.add": Step(
+        "Add a number to every number",
+        "This takes the rain of each month as numbers and adds 5 mm to every one. The list changes, and the first 3 "
+        "show the new values.",
+        "adding a number to every item of an array.",
+        'rain = table.get_column("rain")\nrain.add(5)\nrain.show_first_numbers(3)'),
+    "nums.subtract": Step(
+        "Take a number away",
+        "subtract(5) takes the 5 away again.",
+        "subtracting a number from every item.",
+        "rain.subtract(5)\nrain.show_first_numbers(3)"),
+    "nums.times": Step(
+        "Multiply every number",
+        "times(2) doubles every number.",
+        "multiplying every item by a number.",
+        "rain.times(2)\nrain.show_first_numbers(3)"),
+    "nums.divide_by": Step(
+        "Divide every number",
+        "divide_by(2) halves every number, so the rain is back as it was.",
+        "dividing every item by a number.",
+        "rain.divide_by(2)\nrain.show_first_numbers(3)"),
+    "nums.raise_to_power": Step(
+        "Raise every number to a power",
+        "raise_to_power(2) squares every number: 18 becomes 324.",
+        "raising every item to a power.",
+        "rain.raise_to_power(2)\nrain.show_first_numbers(3)"),
+    "nums.take_square_root": Step(
+        "Take the square root",
+        "The square root undoes the square, so the rain is back again.",
+        "taking the square root of every item.",
+        "rain.take_square_root()\nrain.show_first_numbers(3)"),
+    "nums.take_cube_root": Step(
+        "Take the cube root",
+        "The cube root of 27 is 3, because 3 x 3 x 3 = 27. Unlike the square root, it also works for numbers below 0.",
+        "taking the cube root of every item.",
+        "rain.take_cube_root()\nrain.show_first_numbers(3)"),
+    "nums.take_absolute_value": Step(
+        "Take away the minus signs",
+        "This takes the temperatures again. take_absolute_value() takes away every minus sign, so -10.4 becomes 10.4.",
+        "taking the absolute value of every item.",
+        'temperatures = table.get_column("temperature")\ntemperatures.take_absolute_value()\n'
+        'temperatures.show_last_numbers(3)'),
+    "nums.round_to": Step(
+        "Round every number",
+        "round_to(0) rounds to whole numbers. A number exactly halfway goes to the even neighbour, as in R and NumPy.",
+        "rounding every item.",
+        "temperatures.round_to(0)\ntemperatures.show_last_numbers(3)"),
+    "nums.take_log": Step(
+        "Take the logarithm",
+        "This takes the rain again. take_log() gives the natural logarithm of every number; base=10 or base=2 give "
+        "other logarithms.",
+        "taking the logarithm of every item.",
+        'rain = table.get_column("rain")\nrain.take_log()\nrain.show_first_numbers(3)'),
+    "nums.take_exp": Step(
+        "Undo the logarithm",
+        "take_exp() is the opposite of take_log(), so the rain comes back.",
+        "taking the exponential of every item.",
+        "rain.take_exp()\nrain.show_first_numbers(3)"),
+
+    # ---------------------------------------------------------------- 6.3 Running totals, changes and products
+    "nums.turn_into_running_total": Step(
+        "Make a running total",
+        "This keeps the rain of the first city, one number for each month. turn_into_running_total() makes each "
+        "number the total so far, so the last one is the rain of the whole year.",
+        "taking the cumulative sum (cumsum).",
+        'rain = table.get_column("rain").keep_first_numbers(12)\nrain.turn_into_running_total()\nrain.show_last_numbers(3)'),
+    "nums.turn_into_changes": Step(
+        "Find the change from month to month",
+        "turn_into_changes() makes each number its change from the number before. The list gets one number shorter.",
+        "taking the differences between neighbours (diff).",
+        'warmth = table.get_column("temperature").keep_first_numbers(12)\nwarmth.turn_into_changes()\nwarmth.show()'),
+    "nums.turn_into_slopes": Step(
+        "Find the slope at each month",
+        "turn_into_slopes() says how fast the temperature changes at each month. Unlike the changes, the list keeps "
+        "its length.",
+        "taking the gradient of an array.",
+        'slopes = table.get_column("temperature").keep_first_numbers(12)\nslopes.turn_into_slopes()\nslopes.show()'),
+    "nums.convolve_with": Step(
+        "Slide a small list along the numbers",
+        "convolve_with() slides a small list along the numbers and adds up the products. With three thirds it gives "
+        "the average of each month and its two neighbours; the first and last have only one neighbour, so they come "
+        "out lower.",
+        "convolving two arrays.",
+        'smooth = table.get_column("temperature").keep_first_numbers(12)\n'
+        'smooth.convolve_with([1 / 3, 1 / 3, 1 / 3], keep="same")\nsmooth.show()'),
+    "nums.find_product": Step(
+        "Multiply all the numbers together",
+        "find_product() multiplies every number of the list: 1 x 2 x 3 x 4 x 5 = 120.",
+        "taking the product of an array.",
+        "sdata.number_list(1, to=5).find_product()"),
+    "nums.find_dot_product_with": Step(
+        "Find the dot product",
+        "The dot product multiplies two lists number by number and adds up: 1 x 4 + 2 x 5 + 3 x 6 = 32.",
+        "taking the dot product of two arrays.",
+        "sdata.number_list(1, 2, 3).find_dot_product_with(sdata.number_list(4, 5, 6))"),
+    "nums.find_cross_product_with": Step(
+        "Find the cross product",
+        "The cross product of two lists of 3 numbers is a direction at right angles to both. From east and north, "
+        "it points straight up.",
+        "taking the cross product of two arrays.",
+        "sdata.number_list(1, 0, 0).find_cross_product_with(sdata.number_list(0, 1, 0))"),
+    "nums.find_size": Step(
+        "Find the length of a list",
+        "find_size() gives the length of a list as one number: the square root of the sum of the squares. For 3 and "
+        "4 it is 5, as for the long side of a triangle.",
+        "taking the norm of an array.",
+        "sdata.number_list(3, 4).find_size()"),
+    "nums.work_on_bits": Step(
+        "Work on the bits",
+        "A computer keeps a whole number as bits, ones and zeros. \"count ones\" counts the ones of each number: "
+        "3 is 11 in bits, so it has 2.",
+        "working on the bits of whole numbers (bitwise words).",
+        'bits = sdata.number_list(1, 2, 3, 4)\nbits.work_on_bits("count ones")\nbits.show()'),
+
+    # ---------------------------------------------------------------- 6.4 Rounding, angles and positions
+    "nums.round_down": Step(
+        "Round down",
+        "This takes the depth of each station in tens of metres. round_down() rounds every number down to a whole "
+        "number.",
+        "rounding down (floor).",
+        'tens = table.get_column("depth").divide_by(10)\ndown = tens.make_copy()\ndown.round_down()\n'
+        'down.show_first_numbers(4)'),
+    "nums.round_up": Step(
+        "Round up",
+        "round_up() rounds every number up instead.",
+        "rounding up (ceil).",
+        "up = tens.make_copy()\nup.round_up()\nup.show_first_numbers(4)"),
+    "nums.take_whole_part": Step(
+        "Keep the whole part",
+        "take_whole_part() drops the decimals. For numbers above 0 it is the same as round_down(); for -2.7 it "
+        "gives -2, and round_down() gives -3.",
+        "truncating to the whole part (trunc).",
+        "whole = tens.make_copy()\nwhole.take_whole_part()\nwhole.show_first_numbers(4)"),
+    "nums.turn_into_whole_numbers": Step(
+        "Make them whole numbers",
+        "After rounding, the numbers are still decimal numbers with .0 at the end. turn_into_whole_numbers() makes "
+        "them true whole numbers.",
+        "changing the data type to integers (astype).",
+        "down.turn_into_whole_numbers()\ndown.find_kind_of_numbers()"),
+    "nums.turn_into_decimal_numbers": Step(
+        "Make them decimal numbers again",
+        "turn_into_decimal_numbers() is the opposite, for example before a division.",
+        "changing the data type to floats (astype).",
+        "down.turn_into_decimal_numbers()\ndown.find_kind_of_numbers()"),
+    "nums.change_angles_to": Step(
+        "Change degrees into radians",
+        "The current directions are in degrees. change_angles_to(\"radians\") changes them into radians, the unit of "
+        "angles in maths, where a full turn is about 6.28.",
+        "converting degrees to radians.",
+        'directions = table.get_column("current_direction")\ndirections.change_angles_to("radians")\n'
+        'directions.show_first_numbers(3)'),
+    "nums.take_sin": Step(
+        "Find the east part of each direction",
+        "The sine of a compass direction is how much it goes east. full_turn=360 says the angles are in degrees.",
+        "taking the sine of every item.",
+        'east = table.get_column("current_direction")\neast.take_sin(full_turn=360)\neast.show_first_numbers(3)'),
+    "nums.take_cos": Step(
+        "Find the north part of each direction",
+        "The cosine is how much it goes north.",
+        "taking the cosine of every item.",
+        'north = table.get_column("current_direction")\nnorth.take_cos(full_turn=360)\nnorth.show_first_numbers(3)'),
+    "nums.take_tan": Step(
+        "Find the tangent",
+        "The tangent is the sine divided by the cosine. Near 90 degrees it becomes very big.",
+        "taking the tangent of every item.",
+        'slope = table.get_column("current_direction")\nslope.take_tan(full_turn=360)\nslope.show_first_numbers(3)'),
+    "draw_wind_rose": Step(
+        "Draw a rose of directions",
+        "draw_wind_rose() draws a bar round a compass for each 30 degrees, as long as the number of stations whose "
+        "current goes that way.",
+        "drawing directions as bars round a compass (a polar bar chart).",
+        'rose = sdata.chart(table)\nrose.draw_wind_rose(direction="current_direction")\nrose.save("rose.png")'),
+    "nums.find_where_biggest": Step(
+        "Find where the biggest number is",
+        "find_where_biggest() gives the position of the biggest zinc value, counting from 0.",
+        "finding the index of the biggest item (argmax).",
+        'zinc = table.get_column("zinc")\nzinc.find_where_biggest()'),
+    "nums.find_where_smallest": Step(
+        "Find where the smallest number is",
+        "And the position of the smallest.",
+        "finding the index of the smallest item (argmin).",
+        "zinc.find_where_smallest()"),
+    "nums.make_pair_table_with": Step(
+        "Make a table of every pair",
+        "make_pair_table_with() puts each number with each other number, as in a times table: here 1, 2 and 3 "
+        "times 10 and 20.",
+        "taking the outer product of two arrays.",
+        "pairs = sdata.number_list(1, 2, 3).make_pair_table_with(sdata.number_list(10, 20))\npairs.show_first_rows()"),
+
+    # ---------------------------------------------------------------- 6.5 Choosing numbers from a list
+    "nums.keep_each_number_that": Step(
+        "Keep the numbers that pass a test",
+        "This keeps the months with more than 100 mm of rain.",
+        "choosing the items of an array that pass a test (boolean indexing).",
+        'wet = table.get_column("rain")\nwet.keep_each_number_that(is_above=100)\nwet.show()'),
+    "nums.remove_each_number_that": Step(
+        "Remove the numbers that pass a test",
+        "This removes the temperatures below 0 and counts what is left.",
+        "removing the items of an array that pass a test.",
+        'mild = table.get_column("temperature")\nmild.remove_each_number_that(is_below=0)\nmild.count()'),
+    "nums.keep_first_numbers": Step(
+        "Keep the first numbers",
+        "keep_first_numbers(12) keeps the first 12: the months of the first city.",
+        "taking the first items of an array (slicing).",
+        'first = table.get_column("temperature")\nfirst.keep_first_numbers(12)\nfirst.count()'),
+    "nums.keep_last_numbers": Step(
+        "Keep the last numbers",
+        "keep_last_numbers(12) keeps the last 12: the months of the last city.",
+        "taking the last items of an array (slicing).",
+        'last = table.get_column("temperature")\nlast.keep_last_numbers(12)\nlast.count()'),
+    "nums.keep_random_numbers": Step(
+        "Keep some numbers at random",
+        "keep_random_numbers() keeps 5 numbers picked at random, in their own order. with_seed=1 gives the same pick "
+        "every time.",
+        "taking a random sample of an array.",
+        'some = table.get_column("temperature")\nsome.keep_random_numbers(5, with_seed=1)\nsome.show()'),
+    "nums.keep_numbers_by_position": Step(
+        "Keep numbers by their position",
+        "This keeps the positions 0 to 11 in steps of 3: one month in each season of the first city.",
+        "choosing items by their index (slicing with a step).",
+        'seasons = table.get_column("temperature")\nseasons.keep_numbers_by_position(0, to=11, step=3)\nseasons.show()'),
+    "nums.remove_numbers_by_position": Step(
+        "Remove numbers by their position",
+        "remove_numbers_by_position(\"last\") removes the last number.",
+        "deleting items by their index.",
+        'seasons.remove_numbers_by_position("last")\nseasons.show()'),
+    "nums.remove_duplicate_numbers": Step(
+        "Remove numbers that repeat",
+        "remove_duplicate_numbers() keeps each number once, where it first comes.",
+        "keeping the unique items of an array.",
+        'once = table.get_column("rain")\nonce.remove_duplicate_numbers()\nonce.count()'),
+    "nums.replace_each_number_that": Step(
+        "Replace numbers that pass a test",
+        "Say the rain gauge could not measure more than 100 mm. replace_each_number_that() makes those months empty.",
+        "replacing the items of an array that pass a test.",
+        'gauge = table.get_column("rain")\ngauge.replace_each_number_that(is_above=100, with_value=None)\n'
+        'gauge.count_empty_numbers()'),
+    "nums.remove_empty_numbers": Step(
+        "Remove the empty numbers",
+        "remove_empty_numbers() takes the empty numbers out of the list.",
+        "removing the missing values (NaN) of an array.",
+        "gauge.remove_empty_numbers()\ngauge.count()"),
+
+    # ---------------------------------------------------------------- 6.6 Sorting, bins and two lists together
+    "nums.sort": Step(
+        "Sort the numbers",
+        "sort(biggest_first=True) puts the rain in order, the wettest month first.",
+        "sorting an array.",
+        'rain = table.get_column("rain")\nrain.sort(biggest_first=True)\nrain.show_first_numbers(5)'),
+    "nums.reverse": Step(
+        "Turn the order round",
+        "reverse() turns the order round, so now the driest month comes first.",
+        "reversing an array.",
+        "rain.reverse()\nrain.show_first_numbers(5)"),
+    "nums.turn_into_ranks": Step(
+        "Turn numbers into places",
+        "turn_into_ranks() gives each number its place, where 1 is the biggest. Numbers that tie share the best "
+        "place.",
+        "ranking the items of an array (NumPy has no ranking word with ties, so simplydata uses pandas rank here).",
+        'places = table.get_column("temperature")\nplaces.turn_into_ranks()\nplaces.show_first_numbers(5)'),
+    "nums.count_in_bins": Step(
+        "Count the numbers in bins",
+        "count_in_bins() counts how many temperatures fall between each pair of edges: below 0, 0 to 10, 10 to 20 "
+        "and 20 to 30.",
+        "counting the items of an array in bins (histogram).",
+        'temperatures = table.get_column("temperature")\ncounts = temperatures.count_in_bins(edges=[-20, 0, 10, 20, 30])\ncounts.show()'),
+    "nums.find_bin_of_each": Step(
+        "Find the bin of each number",
+        "find_bin_of_each() gives each temperature the number of its bin, where bin 1 is the first.",
+        "finding the bin of each item (digitize).",
+        "bins = temperatures.find_bin_of_each(edges=[-20, 0, 10, 20, 30])\nbins.show_first_numbers(5)"),
+    "nums.find_positions_where": Step(
+        "Find the positions of numbers that pass a test",
+        "find_positions_where() gives the positions, from 0, of the months warmer than 20 degrees.",
+        "finding the indexes of items that pass a test (flatnonzero).",
+        "warm_months = temperatures.find_positions_where(is_above=20)\nwarm_months.show()"),
+    "nums.keep_numbers_also_in": Step(
+        "Keep the numbers both lists have",
+        "Two short lists: a has 1, 2, 3 and 4, b has 3, 4 and 5. keep_numbers_also_in() keeps the numbers that are "
+        "in both.",
+        "intersecting two arrays as sets (intersect1d).",
+        "a = sdata.number_list(1, 2, 3, 4)\nb = sdata.number_list(3, 4, 5)\nboth = a.make_copy()\n"
+        "both.keep_numbers_also_in(b)\nboth.show()"),
+    "nums.remove_numbers_also_in": Step(
+        "Remove the numbers the other list has",
+        "remove_numbers_also_in() keeps the numbers of a that b does not have.",
+        "taking the set difference of two arrays (setdiff1d).",
+        "only_a = a.make_copy()\nonly_a.remove_numbers_also_in(b)\nonly_a.show()"),
+    "nums.keep_numbers_in_only_one": Step(
+        "Keep the numbers only one list has",
+        "keep_numbers_in_only_one() keeps the numbers that are in one list but not in both.",
+        "taking the symmetric difference of two arrays (setxor1d).",
+        "one_side = a.make_copy()\none_side.keep_numbers_in_only_one(b)\none_side.show()"),
+    "nums.join_numbers_with": Step(
+        "Join the two lists",
+        "join_numbers_with() gives every different number of both lists, each once.",
+        "taking the union of two arrays (union1d).",
+        "all_of_them = a.make_copy()\nall_of_them.join_numbers_with(b)\nall_of_them.show()"),
+
+    # ---------------------------------------------------------------- 6.7 Yes or no for each number
+    "nums.turn_into_yes_or_no": Step(
+        "Say yes or no for each number",
+        "turn_into_yes_or_no() gives a new list with yes (True) where the month is warmer than 20 degrees and no "
+        "(False) where it is not.",
+        "testing every item of an array (a boolean array).",
+        'temperatures = table.get_column("temperature")\nwarm = temperatures.turn_into_yes_or_no(is_above=20)\n'
+        'warm.show_first_numbers(8)'),
+    "nums.keep_numbers_where": Step(
+        "Keep the numbers where it says yes",
+        "keep_numbers_where(warm) keeps the temperatures where warm says yes.",
+        "choosing items with a boolean array (boolean indexing).",
+        "hot = temperatures.make_copy()\nhot.keep_numbers_where(warm)\nhot.show()"),
+    "nums.remove_numbers_where": Step(
+        "Remove the numbers where it says yes",
+        "remove_numbers_where(warm) does the opposite and keeps the other months.",
+        "removing items with a boolean array.",
+        "rest = temperatures.make_copy()\nrest.remove_numbers_where(warm)\nrest.count()"),
+    "nums.replace_numbers_where": Step(
+        "Replace the numbers where it says yes",
+        "replace_numbers_where() puts 20 in place of every temperature above 20, so no month is warmer than 20.",
+        "replacing items with a boolean array (where).",
+        "capped = temperatures.make_copy()\ncapped.replace_numbers_where(warm, with_value=20)\ncapped.find_biggest()"),
+    "nums.count_numbers_that": Step(
+        "Count the numbers that pass a test",
+        "count_numbers_that() counts the months warmer than 20 degrees.",
+        "counting the items that pass a test (count_nonzero).",
+        "temperatures.count_numbers_that(is_above=20)"),
+    "nums.check_if_any_number": Step(
+        "Check if any number passes a test",
+        "check_if_any_number() says whether at least one month is colder than -10 degrees, and gives back True or "
+        "False.",
+        "testing whether any item passes (any).",
+        "temperatures.check_if_any_number(is_below=-10)"),
+    "nums.check_if_all_numbers": Step(
+        "Check if all numbers pass a test",
+        "check_if_all_numbers() says whether every month is at least -20 degrees.",
+        "testing whether all items pass (all).",
+        "temperatures.check_if_all_numbers(is_at_least=-20)"),
+    "nums.check_if_same_as": Step(
+        "Check if two lists are the same",
+        "check_if_same_as() compares two lists number by number. The capped list differs from the temperatures, so "
+        "the answer is False.",
+        "comparing two arrays (array_equal).",
+        "temperatures.check_if_same_as(capped)"),
+
+    # ---------------------------------------------------------------- 6.8 Summing up a list
+    "nums.find_average": Step(
+        "Find the average",
+        "This takes the number of fruits sold in each row and finds their average.",
+        "taking the mean of an array.",
+        'sold = table.get_column("count")\nsold.find_average()'),
+    "nums.find_median": Step(
+        "Find the median",
+        "The median is the middle number once the numbers are sorted.",
+        "taking the median of an array.",
+        "sold.find_median()"),
+    "nums.find_total": Step(
+        "Find the total",
+        "find_total() adds up all the numbers: every fruit sold in the week.",
+        "taking the sum of an array.",
+        "sold.find_total()"),
+    "nums.find_smallest": Step(
+        "Find the smallest number",
+        "The smallest number of fruits sold in one row.",
+        "taking the minimum of an array.",
+        "sold.find_smallest()"),
+    "nums.find_biggest": Step(
+        "Find the biggest number",
+        "And the biggest.",
+        "taking the maximum of an array.",
+        "sold.find_biggest()"),
+    "nums.find_standard_deviation": Step(
+        "Find the standard deviation",
+        "The standard deviation says how far the numbers are from their average, as a rule.",
+        "taking the standard deviation of an array.",
+        "sold.find_standard_deviation()"),
+    "nums.find_percentile": Step(
+        "Find a percentile",
+        "find_percentile(90) gives the number that 90 % of the numbers are below.",
+        "taking a percentile of an array.",
+        "sold.find_percentile(90)"),
+    "nums.count_different_values": Step(
+        "Count the different numbers",
+        "count_different_values() counts each different number once.",
+        "counting the unique items of an array.",
+        "sold.count_different_values()"),
+    "nums.find_most_common": Step(
+        "Find the most common number",
+        "find_most_common() gives the number that comes most often, the mode.",
+        "finding the most common item (the mode).",
+        "sold.find_most_common()"),
+    "nums.find_summary": Step(
+        "Find several measures at once",
+        "find_summary() gives the usual measures together, as a table of one row.",
+        "summing up an array with several measures.",
+        "sold.find_summary()"),
+    "table.find_median_of": Step(
+        "Find the median of a column for each group",
+        "The table words do the same on a column. This finds the median sold by each shop, in a copy of the table, "
+        "because the answer takes the place of the rows.",
+        "taking the median of each group.",
+        'shops = table.make_copy()\nshops.find_median_of("count", for_each_group_in="shop")'),
+    "table.find_percentile_of": Step(
+        "Find a percentile of a column",
+        "find_percentile_of() gives a percentile of a column of the table.",
+        "taking a percentile of a column.",
+        'table.find_percentile_of("count", 90)'),
+
+    # ---------------------------------------------------------------- 6.9 Random picks, going back, and handing over
+    "nums.make_random_picks": Step(
+        "Pick numbers at random",
+        "make_random_picks() picks 5 temperatures at random, putting each one back, so one can come up twice. This "
+        "is how a bootstrap sample is made.",
+        "picking random items from an array (random choice).",
+        'temperatures = table.get_column("temperature")\npicks = temperatures.make_random_picks(how_many=5, with_seed=1)\n'
+        'picks.show()'),
+    "nums.undo": Step(
+        "Take a step back",
+        "This adds 100 to every temperature, and undo() takes that step back.",
+        "going back to the array before the last change.",
+        "temperatures.add(100)\ntemperatures.undo()\ntemperatures.show_first_numbers(3)"),
+    "nums.redo": Step(
+        "Put the step back",
+        "redo() puts back the step that undo() took back.",
+        "doing the last change again.",
+        "temperatures.redo()\ntemperatures.show_first_numbers(3)"),
+    "nums.show_steps": Step(
+        "List the steps",
+        "show_steps() lists every change made to the numbers, in order.",
+        "listing the changes made to an array.",
+        "temperatures.show_steps()"),
+    "nums.start_again": Step(
+        "Start again",
+        "start_again() goes back to the numbers as they were at the start.",
+        "going back to the first array.",
+        "temperatures.start_again()\ntemperatures.show_first_numbers(3)"),
+    "nums.make_copy": Step(
+        "Make a copy",
+        "make_copy() gives a second list that is free of the first: doubling the temperatures leaves the copy as it "
+        "was.",
+        "copying an array.",
+        "backup = temperatures.make_copy()\ntemperatures.times(2)\nbackup.show_first_numbers(3)"),
+    "nums.as_numpy": Step(
+        "Hand the numbers to NumPy",
+        "as_numpy() gives the numbers as a plain NumPy array, for another Python tool. Nothing in this book needs it.",
+        "giving back the ndarray itself.",
+        "array = backup.as_numpy()"),
+
+    # ---------------------------------------------------------------- 6.10 Making a grid of numbers and looking at it
+    "sdata.number_grid": Step(
+        "Make a grid of numbers",
+        "A grid has rows and columns. sdata.number_grid() makes one from lists of rows: here 2 rows of 3 numbers.",
+        "making a 2-D array.",
+        "sdata.number_grid([[1, 2, 3], [4, 5, 6]])"),
+    "nums.make_number_grid": Step(
+        "Turn a list into a grid",
+        "The heights of the island come as one list of 225 numbers. make_number_grid(columns=15) cuts it into rows "
+        "of 15, so each row is one line of the island from south to north.",
+        "reshaping a 1-D array into a 2-D array.",
+        'heights = table.get_column("height")\ngrid = heights.make_number_grid(columns=15)'),
+    "grid.count_rows": Step(
+        "Count the rows",
+        "count_rows() says how many rows the grid has.",
+        "reading the number of rows of a 2-D array.",
+        "grid.count_rows()"),
+    "grid.count_columns": Step(
+        "Count the columns",
+        "count_columns() says how many columns.",
+        "reading the number of columns of a 2-D array.",
+        "grid.count_columns()"),
+    "grid.find_shape": Step(
+        "Find the shape",
+        "find_shape() gives both at once: (rows, columns).",
+        "reading the shape of a 2-D array.",
+        "grid.find_shape()"),
+    "grid.show_first_rows": Step(
+        "Show the first rows",
+        "show_first_rows(3) shows the first 3 rows: the west coast, mostly sea.",
+        "looking at the first rows of a 2-D array.",
+        "grid.show_first_rows(3)"),
+    "grid.show_last_rows": Step(
+        "Show the last rows",
+        "show_last_rows(3) shows the last 3 rows: the east coast.",
+        "looking at the last rows of a 2-D array.",
+        "grid.show_last_rows(3)"),
+    "grid.get_number_at": Step(
+        "Get the number at a row and column",
+        "get_number_at() gives one number. Rows and columns count from 0, so row 7, column 7 is the middle of the "
+        "island.",
+        "taking one item of a 2-D array by its indexes.",
+        "grid.get_number_at(row=7, column=7)"),
+    "grid.get_row": Step(
+        "Get one row",
+        "get_row(7) gives the middle row as a list of numbers.",
+        "taking one row of a 2-D array.",
+        "grid.get_row(7)"),
+    "grid.get_column": Step(
+        "Get one column",
+        "get_column(7) gives the middle column.",
+        "taking one column of a 2-D array.",
+        "grid.get_column(7)"),
+    "grid.get_all_numbers": Step(
+        "Get all the numbers as one list",
+        "get_all_numbers() gives every number of the grid as one list, row by row.",
+        "flattening a 2-D array.",
+        "everything = grid.get_all_numbers()\neverything.count()"),
+
+    # ---------------------------------------------------------------- 6.11 Changing a grid
+    "grid.keep_rows_by_position": Step(
+        "Keep some rows",
+        "This makes the grid of heights again and works on a copy. keep_rows_by_position(5, to=9) keeps the rows 5 "
+        "to 9, both included.",
+        "choosing rows of a 2-D array (slicing).",
+        'grid = table.get_column("height").make_number_grid(columns=15)\nmiddle = grid.make_copy()\n'
+        'middle.keep_rows_by_position(5, to=9)'),
+    "grid.keep_columns_by_position": Step(
+        "Keep some columns",
+        "keep_columns_by_position(5, to=9) keeps the columns 5 to 9 as well: the middle of the island, 5 x 5.",
+        "choosing columns of a 2-D array (slicing).",
+        "middle.keep_columns_by_position(5, to=9)\nmiddle.show_first_rows()"),
+    "grid.remove_rows_by_position": Step(
+        "Remove a row",
+        "remove_rows_by_position(0) removes the first row.",
+        "deleting rows of a 2-D array.",
+        "middle.remove_rows_by_position(0)\nmiddle.find_shape()"),
+    "grid.remove_columns_by_position": Step(
+        "Remove a column",
+        "remove_columns_by_position(0) removes the first column.",
+        "deleting columns of a 2-D array.",
+        "middle.remove_columns_by_position(0)\nmiddle.find_shape()"),
+    "grid.keep_rows_where": Step(
+        "Keep the rows that pass a test",
+        "keep_rows_where() looks at one column, here column 7, and keeps the rows where it is higher than 50.",
+        "choosing rows by a test on one column (boolean indexing).",
+        "high = grid.make_copy()\nhigh.keep_rows_where(column=7, is_above=50)\nhigh.find_shape()"),
+    "grid.remove_rows_where": Step(
+        "Remove the rows that pass a test",
+        "remove_rows_where() removes the rows where column 7 is below 20, near the coast.",
+        "removing rows by a test on one column.",
+        "dry = grid.make_copy()\ndry.remove_rows_where(column=7, is_below=20)\ndry.find_shape()"),
+    "grid.replace_each_number_that": Step(
+        "Replace numbers that pass a test",
+        "replace_each_number_that() puts 0 in place of every height below 0, so the sea is flat at 0.",
+        "replacing the items of a 2-D array that pass a test.",
+        "land = grid.make_copy()\nland.replace_each_number_that(is_below=0, with_value=0)\nland.show_first_rows(2)"),
+    "grid.find_positions_where": Step(
+        "Find the positions of the highest places",
+        "On a grid, find_positions_where() gives a table with the row and the column of each number that passes: "
+        "here the places higher than 125 metres.",
+        "finding the indexes of items that pass a test (argwhere).",
+        "grid.find_positions_where(is_above=125)"),
+    "grid.swap_rows_and_columns": Step(
+        "Swap rows and columns",
+        "swap_rows_and_columns() turns each row into a column, the transpose in maths. A grid of 4 rows and 3 "
+        "columns becomes 3 rows and 4 columns.",
+        "transposing a 2-D array.",
+        "middle.swap_rows_and_columns()\nmiddle.find_shape()"),
+    "grid.add_border": Step(
+        "Add a border",
+        "add_border() puts a border of numbers round the grid, here one row and one column of 0 on each side.",
+        "padding a 2-D array.",
+        "middle.add_border(width=1, with_value=0)\nmiddle.find_shape()"),
+    "grid.get_part": Step(
+        "Get the diagonal",
+        "get_part(\"diagonal\") gives the numbers from the top left corner down to the bottom right: a walk across "
+        "the island from corner to corner.",
+        "taking the diagonal of a 2-D array.",
+        'walk = grid.get_part("diagonal")\nwalk.show()'),
+    "grid.replace_part": Step(
+        "Replace the diagonal",
+        "replace_part() puts new numbers in a part of the grid. Here the diagonal of the copy becomes 0.",
+        "filling the diagonal of a 2-D array.",
+        'road = grid.make_copy()\nroad.replace_part("diagonal", with_value=0)\nroad.get_part("diagonal").show()'),
+    "sdata.make_coordinate_grids": Step(
+        "Make grids of x and y",
+        "sdata.make_coordinate_grids() gives two grids: the x and the y of every point. Here x is 0, 1 or 2 and y "
+        "is 10 or 20, so each grid has 2 rows and 3 columns.",
+        "making coordinate grids (meshgrid).",
+        "x_grid, y_grid = sdata.make_coordinate_grids(x=[0, 1, 2], y=[10, 20])\ny_grid.show_first_rows()"),
+
+    # ---------------------------------------------------------------- 6.12 Grid maths: matrices and pairs
+    "grid.multiply_as_matrix_by": Step(
+        "Multiply two grids as matrices",
+        "This makes a small square grid. multiply_as_matrix_by() multiplies it by itself as matrices: each number of "
+        "the answer is a row times a column, added up.",
+        "multiplying matrices (matmul).",
+        "square = sdata.number_grid([[2, 1], [1, 2]])\nanswer = square.multiply_as_matrix_by(square)\nanswer.show_first_rows()"),
+    "grid.find_determinant": Step(
+        "Find the determinant",
+        "The determinant is one number of a square grid. When it is 0, the grid has no inverse.",
+        "taking the determinant of a matrix.",
+        "square.find_determinant()"),
+    "grid.find_rank": Step(
+        "Find the rank",
+        "The rank says how many rows are not made from the other rows.",
+        "taking the rank of a matrix.",
+        "square.find_rank()"),
+    "grid.find_size": Step(
+        "Find the size of a grid",
+        "find_size() gives the size of the whole grid as one number: the square root of the sum of all the squares.",
+        "taking the norm of a matrix.",
+        "square.find_size()"),
+    "grid.find_condition_number": Step(
+        "Find the condition number",
+        "The condition number says how much the grid can blow up small errors. Near 1 is safe.",
+        "taking the condition number of a matrix.",
+        "square.find_condition_number()"),
+    "grid.find_summary": Step(
+        "Sum up each row with your own measure",
+        "find_summary() runs a small function you write on each row. This one gives the last height of the row "
+        "minus the first, so you see how much higher the north end of each line is than its south end.",
+        "applying a function along each row (apply_along_axis).",
+        'island = table.get_column("height").make_number_grid(columns=15)\n'
+        'def rise(numbers):\n    return numbers[-1] - numbers[0]\n'
+        'island.find_summary(by_running=rise, in_each="row").show()'),
+    "grid.do_row_step": Step(
+        "Swap two rows",
+        "do_row_step(\"swap\") makes two rows change places, as in solving equations by hand.",
+        "doing a row operation.",
+        'square.do_row_step("swap", rows=[0, 1])\nsquare.show_first_rows()'),
+    "grid.do_column_step": Step(
+        "Multiply a column",
+        "do_column_step(\"multiply\") multiplies every number of column 1 by 2.",
+        "doing a column operation.",
+        'square.do_column_step("multiply", column=1, by=2)\nsquare.show_first_rows()'),
+    "grid.add_rows": Step(
+        "Add a row",
+        "add_rows() puts a new row at the end of the grid.",
+        "adding rows to a 2-D array (insert, vstack).",
+        "square.add_rows([[5, 5]])\nsquare.show_first_rows()"),
+    "grid.add_columns": Step(
+        "Add a column",
+        "add_columns() puts a new column at the right. It needs one number for each of the 3 rows.",
+        "adding columns to a 2-D array (insert, hstack).",
+        "square.add_columns([[9, 9, 9]])\nsquare.show_first_rows()"),
+    "grid.get_numbers_at_pairs": Step(
+        "Get numbers at pairs of rows and columns",
+        "get_numbers_at_pairs() gives the heights at three places of the island: row 0 with column 0, row 7 with "
+        "column 7, and row 14 with column 14.",
+        "taking items at pairs of indexes (fancy indexing).",
+        "island.get_numbers_at_pairs(rows=[0, 7, 14], columns=[0, 7, 14]).show()"),
+    "grid.get_numbers_from_each_row_at": Step(
+        "Get one number from each row",
+        "get_numbers_from_each_row_at() takes one number from each row, at its own column. Here every row gives "
+        "its number at column 7.",
+        "taking items along an axis (take_along_axis).",
+        "island.get_numbers_from_each_row_at(columns=[7] * 15).show()"),
+
+    # ---------------------------------------------------------------- 6.13 Blocks of numbers: making, choosing, saving
+    "sdata.number_block": Step(
+        "Make a block of numbers from the table",
+        "A block can have any number of directions, each with a name. sdata.number_block() places each height of the "
+        "table by its east and its north, so the block has two named directions.",
+        "making an n-D array from a table.",
+        'block = sdata.number_block(table, directions_named=["east", "north"], values="height")'),
+    "block.find_shape": Step(
+        "Find the shape",
+        "find_shape() gives the size of each direction, in words and as NumPy's shape.",
+        "reading the shape of an n-D array.",
+        "block.find_shape()"),
+    "block.count_directions": Step(
+        "Count the directions",
+        "count_directions() says how many directions the block has.",
+        "reading the number of dimensions (ndim).",
+        "block.count_directions()"),
+    "block.get_number_at": Step(
+        "Get the number at a place",
+        "get_number_at() takes a position for each direction, by its name. Positions count from 0.",
+        "taking one item of an n-D array by its indexes.",
+        "block.get_number_at(east=7, north=7)"),
+    "block.keep_by_position_in": Step(
+        "Keep some positions of one direction",
+        "keep_by_position_in() keeps the east positions 0 to 4, in a copy of the block.",
+        "choosing positions along an axis (take).",
+        'west = block.make_copy()\nwest.keep_by_position_in("east", 0, to=4)\nwest.find_shape()'),
+    "block.remove_by_position_in": Step(
+        "Remove some positions of one direction",
+        "remove_by_position_in() removes the first north position.",
+        "deleting positions along an axis.",
+        'west.remove_by_position_in("north", 0)\nwest.find_shape()'),
+    "block.change_shape_to": Step(
+        "Give the block a new shape",
+        "change_shape_to() puts the same 225 numbers in a new shape, row by row: 3 pages of 5 rows and 15 columns.",
+        "reshaping an n-D array.",
+        "pages = block.make_copy()\npages.change_shape_to(3, 5, 15)\npages.find_shape()"),
+    "block.add_direction": Step(
+        "Add a direction",
+        "add_direction() adds a direction of size 1 with a name. Some tools need it, for example for one picture of "
+        "a set.",
+        "adding an axis of size one (expand_dims).",
+        'one = block.make_copy()\none.add_direction("picture")\none.find_shape()'),
+    "block.remove_directions_of_size_one": Step(
+        "Remove the directions of size 1",
+        "remove_directions_of_size_one() takes such directions away again.",
+        "removing axes of size one (squeeze).",
+        "one.remove_directions_of_size_one()\none.find_shape()"),
+    "block.save": Step(
+        "Save the block",
+        "save() writes the block to a file. A name that ends in .nc makes a netCDF file, which keeps the names of "
+        "the directions.",
+        "saving an n-D array to a file.",
+        'block.save("island.nc")'),
+
+    # ---------------------------------------------------------------- 6.14 Blocks: turning, moving and joining
+    "block.swap_directions": Step(
+        "Swap two directions",
+        "This makes the block of heights by east and north again. swap_directions() makes east and north change "
+        "places.",
+        "swapping two axes (swapaxes).",
+        'block = sdata.number_block(table, directions_named=["east", "north"], values="height")\nswapped = block.make_copy()\nswapped.swap_directions("east", "north")\nswapped.find_shape()'),
+    "block.move_direction": Step(
+        "Move a direction",
+        "move_direction() moves north to the first place.",
+        "moving an axis (moveaxis).",
+        'moved = block.make_copy()\nmoved.move_direction("north", to_position=0)\nmoved.find_direction_names()'),
+    "block.rotate": Step(
+        "Turn the block a quarter turn",
+        "rotate() turns the block a quarter turn anticlockwise, as you would turn a picture.",
+        "rotating an n-D array (rot90).",
+        "turned = block.make_copy()\nturned.rotate(by_quarter_turns=1)\nturned.find_direction_names()"),
+    "block.reverse": Step(
+        "Turn one direction round",
+        "reverse(over=\"north\") turns the order of north round, so the island is drawn upside down.",
+        "flipping along an axis (flip).",
+        'flipped = block.make_copy()\nflipped.reverse(over="north")\nflipped.get_number_at(east=7, north=0)'),
+    "block.move_round_by": Step(
+        "Move the numbers round",
+        "move_round_by() moves every number 3 places along east; the ones that fall off the end come round to the "
+        "start.",
+        "rolling along an axis (roll).",
+        'rolled = block.make_copy()\nrolled.move_round_by(3, over="east")\nrolled.get_number_at(east=3, north=7)'),
+    "block.insert_numbers": Step(
+        "Put in new numbers",
+        "insert_numbers() puts a line of 0 before the first east position.",
+        "inserting values along an axis (insert).",
+        'wider = block.make_copy()\nwider.insert_numbers(0, at_position=0, over="east")\nwider.find_shape()'),
+    "block.repeat_each_number": Step(
+        "Repeat each number",
+        "repeat_each_number(2) repeats each number along north, so 1, 2 becomes 1, 1, 2, 2.",
+        "repeating each item along an axis (repeat).",
+        'twice = block.make_copy()\ntwice.repeat_each_number(2, over="north")\ntwice.find_shape()'),
+    "block.repeat_whole_block": Step(
+        "Repeat the whole block",
+        "repeat_whole_block(2) repeats the whole block along east, so 1, 2 becomes 1, 2, 1, 2.",
+        "tiling an n-D array (tile).",
+        'tiled = block.make_copy()\ntiled.repeat_whole_block(2, over="east")\ntiled.find_shape()'),
+    "block.add_numbers_from": Step(
+        "Add another block at the end",
+        "add_numbers_from() puts the numbers of another block after the end of one direction. The other directions "
+        "must have the same sizes.",
+        "joining n-D arrays along an axis (concatenate).",
+        'joined = block.make_copy()\njoined.add_numbers_from(block, over="east")\njoined.find_shape()'),
+    "block.split_into_pieces": Step(
+        "Split the block into pieces",
+        "split_into_pieces() cuts the block into 3 pieces along east and gives back a list of new blocks. "
+        "pieces[0] is the first piece.",
+        "splitting an n-D array (array_split).",
+        'pieces = block.split_into_pieces(3, over="east")\npieces[0].find_shape()'),
+    "block.split_into_one_block_per": Step(
+        "Make one block for each position",
+        "split_into_one_block_per(\"east\") gives a block for each east position: 15 lines from south to north.",
+        "unstacking an n-D array (unstack).",
+        'lines = block.split_into_one_block_per("east")\nlines[0].find_shape()'),
+    "sdata.stack_up": Step(
+        "Stack blocks up",
+        "sdata.stack_up() puts blocks of the same shape on top of each other, along a new first direction.",
+        "stacking n-D arrays along a new axis (stack).",
+        'stacked = sdata.stack_up([block, flipped], as_new_direction="version")\nstacked.find_shape()'),
+
+    # ---------------------------------------------------------------- 6.15 Stretching blocks to fit each other
+    "block.show_how_it_lines_up_with": Step(
+        "See how two blocks line up",
+        "This makes the block of heights again, and a small block of 15 numbers along north. "
+        "show_how_it_lines_up_with() shows how they line up before they are combined: the small block is used again "
+        "for every east.",
+        "checking how arrays broadcast.",
+        'block = sdata.number_block(table, directions_named=["east", "north"], values="height")\nweights = sdata.number_block(sdata.number_list(1, to=15), directions_named=["north"])\n'
+        'block.show_how_it_lines_up_with(weights)'),
+    "block.stretch_to": Step(
+        "Stretch a block",
+        "stretch_to() stretches the small block to the shape of the island by using its numbers again.",
+        "broadcasting an array to a shape (broadcast_to).",
+        "stretched = weights.make_copy()\nstretched.stretch_to(block)\nstretched.find_shape()"),
+    "sdata.stretch_to_same_shape": Step(
+        "Stretch two blocks to one shape",
+        "sdata.stretch_to_same_shape() stretches both blocks, as a sum would, and gives back two new blocks.",
+        "broadcasting arrays against each other (broadcast_arrays).",
+        "big, small = sdata.stretch_to_same_shape(block, weights)\nsmall.find_shape()"),
+    "sdata.hide_stretching_notes": Step(
+        "Hide the notes about stretching",
+        "When blocks are combined, a note says which numbers were used again. sdata.hide_stretching_notes() stops "
+        "those notes.",
+        "switching off the broadcasting notes.",
+        "sdata.hide_stretching_notes()"),
+    "sdata.show_stretching_notes": Step(
+        "Show the notes again",
+        "sdata.show_stretching_notes() brings them back. They are on unless you hide them.",
+        "switching on the broadcasting notes.",
+        "sdata.show_stretching_notes()"),
+    "block.find_summary": Step(
+        "Sum up each line with your own measure",
+        "find_summary() runs a function you write along a direction. This one gives the last height along north "
+        "minus the first, one number for each east.",
+        "applying a function along an axis.",
+        'def rise(numbers):\n    return numbers[-1] - numbers[0]\nblock.find_summary(by_running=rise, over="north").show()'),
+    "block.find_dot_product_with": Step(
+        "Multiply and add up by direction name",
+        "find_dot_product_with() multiplies the two blocks where north matches and adds up over north. It gives one "
+        "number for each east.",
+        "multiplying and summing over named axes (einsum).",
+        'block.find_dot_product_with(weights, over=["north"])'),
+
+    # ---------------------------------------------------------------- 6.16 Curves, spectra and joined systems
+    "fit_curve": Step(
+        "Fit a curve through dots",
+        "This draws the temperature of each month and fits the curve with one bend that comes closest to the dots. "
+        "show_equation=True writes its equation on the chart.",
+        "fitting a polynomial (polyfit).",
+        'chart = sdata.chart(table)\nchart.draw_dots(x="month_number", y="temperature")\n'
+        'chart.fit_curve(of_degree=2, show_equation=True)\nchart.save("curve.png")'),
+    "table.find_spectrum_of": Step(
+        "Find the cycles in a column",
+        "find_spectrum_of() finds which cycles a column holds over time, for each city. The strongest one repeats "
+        "every 12 months: the year.",
+        "finding the frequencies of a series (Fourier transform).",
+        'table.find_spectrum_of("temperature", sorted_by="month_number", for_each_group_in="city")'),
+    "system.find_steady_gain": Step(
+        "Find where a system settles",
+        "A system turns an input into an output, as a heater turns power into warmth. find_steady_gain() says where "
+        "the output settles when the input stays at 1.",
+        "finding the steady (DC) gain of a system.",
+        'heater = sdata.system("1 / (s + 1)")\nheater.find_steady_gain()'),
+    "system.feed_into": Step(
+        "Put one system after another",
+        "feed_into() puts a second system after the first, so the output of one is the input of the next.",
+        "joining systems in series.",
+        'room = sdata.system("2 / (s + 3)")\nheater.feed_into(room)'),
+    "system.add": Step(
+        "Put two systems side by side",
+        "add() gives both systems the same input and adds their outputs.",
+        "joining systems in parallel.",
+        "heater.add(room)"),
+    "system.add_feedback": Step(
+        "Close the loop",
+        "add_feedback() feeds the output back and takes it from the input, as a thermostat does. The loop settles at "
+        "0.5 instead of 1.",
+        "closing a feedback loop.",
+        "heater.add_feedback()"),
+
+    # ---------------------------------------------------------------- 7.1 Blocks with named directions
+    "block.find_direction_names": Step(
+        "Find the names of the directions",
+        "This makes a block of the heights, placed by east and north. find_direction_names() gives the names of its "
+        "directions.",
+        "reading the dimension names (dims).",
+        'block = sdata.number_block(table, directions_named=["east", "north"], values="height")\n'
+        'block.find_direction_names()'),
+    "block.add_labels_to": Step(
+        "Give a direction labels",
+        "Each position of a direction can have a label, such as a date or a distance. Here east gets the distance "
+        "in metres: 0, 100, 200 and so on.",
+        "assigning coordinates (assign_coords).",
+        'block.add_labels_to("east", sdata.number_list(0, to=1400, step=100))'),
+    "block.get_labels_of": Step(
+        "Get the labels of a direction",
+        "get_labels_of() gives the labels of one direction back.",
+        "reading coordinates.",
+        'block.get_labels_of("east").show()'),
+    "block.keep_where": Step(
+        "Keep a part by its labels",
+        "keep_where() chooses by label instead of position: here the part from 200 to 500 metres east.",
+        "choosing by coordinate values (sel).",
+        'part = block.make_copy()\npart.keep_where("east", is_between=[200, 500])\npart.find_shape()'),
+    "block.remove_where": Step(
+        "Remove a part by its labels",
+        "remove_where() removes the north labels 0 and 1.",
+        "dropping by coordinate values (drop_sel).",
+        'part.remove_where("north", is_one_of=[0, 1])\npart.find_shape()'),
+    "block.get_numbers_nearest_to": Step(
+        "Get the number nearest to a place",
+        "get_numbers_nearest_to() finds the labels nearest to the ones you give, as for the grid cell nearest a "
+        "station: here 730 metres east and north 6.8.",
+        "choosing the nearest coordinate (sel with method nearest).",
+        "block.get_numbers_nearest_to(east=730, north=6.8)"),
+    "block.find_average": Step(
+        "Find the average along a direction",
+        "find_average(over=\"north\") averages over north, so one number is left for each east.",
+        "taking the mean over a named dimension.",
+        'block.find_average(over="north").show()'),
+    "block.turn_into_change_from_average": Step(
+        "Take away the usual value of each month",
+        "This reads the visitors of two museums each month and makes a block by museum and date. "
+        "turn_into_change_from_average(in_each=\"month\") takes the average of all Januaries from each January, and "
+        "so on, so the numbers say how far each month was from usual.",
+        "computing anomalies (groupby month minus the monthly mean).",
+        'visitors = sdata.get_example("visitors")\nvisitors.rename_column("month", "date")\n'
+        'monthly = sdata.number_block(visitors, directions_named=["museum", "date"], values="visitors")\n'
+        'monthly.turn_into_change_from_average(in_each="month")\nmonthly.get_number_at(museum=0, date=0)'),
+    "sdata.show_whats_inside": Step(
+        "See what a file holds",
+        "This saves the island block as a netCDF file. sdata.show_whats_inside() shows what the file holds without "
+        "reading its numbers: its directions, sizes and labels.",
+        "reading the header of a netCDF file (open_dataset).",
+        'block.save("island.nc")\nsdata.show_whats_inside("island.nc")'),
 }
 
 
@@ -2498,4 +3467,110 @@ PROGRAMS = {
         "You can draw survival curves, a forest plot, a distribution, the trend and season of a series, "
         "its autocorrelation and lag dots, how two series follow each other, the peaks and the cycles of a "
         "signal, and how a system answers."),
+    "numpy/01_making_list_numbers_looking": ProgramText(
+        "It makes lists of numbers, takes a column of the table as numbers, and looks at them: the first and last, "
+        "one by its position, how many, how many are empty, their kind and their memory.",
+        _read("weather", "the temperature, the rain and the wind in three made-up cities in each month."),
+        "You can make a list of numbers or random numbers, take a column as numbers, show them, take one by its "
+        "position, count them and the empty ones, and find their kind and the memory they take."),
+    "numpy/02_maths_on_list_words": ProgramText(
+        "It does maths on every number of a list at once, in words: add, subtract, multiply, divide, powers and "
+        "roots, minus signs, rounding, logarithms and their opposite.",
+        _read("weather", "the temperature, the rain and the wind in three made-up cities in each month."),
+        "You can add, subtract, multiply and divide every number, raise to a power, take square and cube roots, "
+        "take away minus signs, round, and take logarithms and undo them."),
+    "numpy/03_running_totals_changes_products": ProgramText(
+        "It makes running totals, changes and slopes, slides a small list along the numbers, and finds products, "
+        "the length of a list and the bits of whole numbers.",
+        _read("weather", "the temperature, the rain and the wind in three made-up cities in each month."),
+        "You can make a running total, the changes and the slopes, convolve two lists, find the product, the dot "
+        "product, the cross product and the length, and work on bits."),
+    "numpy/04_rounding_angles_positions": ProgramText(
+        "It rounds in different ways, changes the kind of numbers, works with angles, draws directions round a "
+        "compass, finds where the biggest and smallest are, and makes a table of every pair.",
+        _read("stations", "60 made-up sampling stations at sea, with their place, depth, current direction and the "
+                          "zinc in the mud."),
+        "You can round down and up, keep the whole part, change numbers into whole or decimal numbers, change "
+        "degrees into radians, take the sine, cosine and tangent, draw a rose of directions, find where the biggest "
+        "and smallest numbers are, and make a table of every pair."),
+    "numpy/05_choosing_numbers_from_list": ProgramText(
+        "It chooses numbers from a list: by a test, the first and last, at random, by position, once each, and "
+        "without the empty ones.",
+        _read("weather", "the temperature, the rain and the wind in three made-up cities in each month."),
+        "You can keep or remove numbers that pass a test, keep the first, the last or random numbers, keep or remove "
+        "numbers by position, remove repeats, replace numbers that pass a test, and remove empty numbers."),
+    "numpy/06_sorting_bins_two_lists": ProgramText(
+        "It sorts and reverses numbers, turns them into places, counts them in bins, finds the positions that pass a "
+        "test, and works with two lists as sets.",
+        _read("weather", "the temperature, the rain and the wind in three made-up cities in each month."),
+        "You can sort, reverse and rank numbers, count them in bins and find the bin of each, find positions, and "
+        "keep the numbers both lists have, one list has, or either list has."),
+    "numpy/07_yes_or_no_each": ProgramText(
+        "It says yes or no for each number, keeps, removes and replaces numbers with those answers, counts and "
+        "checks them, and compares two lists.",
+        _read("weather", "the temperature, the rain and the wind in three made-up cities in each month."),
+        "You can make yes or no values from a test, use them to keep, remove or replace numbers, count the numbers "
+        "that pass, check whether any or all pass, and check whether two lists are the same."),
+    "numpy/08_summing_up_list": ProgramText(
+        "It sums up a list of numbers with the usual measures, and does the same on a column of the table.",
+        _read("fruit", "how many pieces of each fruit two shops sold each day, and at what price."),
+        "You can find the average, median, total, smallest, biggest, standard deviation, a percentile, the number "
+        "of different values and the most common one, several measures at once, and the median and a percentile "
+        "of a column."),
+    "numpy/09_random_picks_going_back": ProgramText(
+        "It picks numbers at random, takes steps back and puts them back, lists the steps, starts again, copies the "
+        "numbers, and hands them to NumPy.",
+        _read("weather", "the temperature, the rain and the wind in three made-up cities in each month."),
+        "You can pick numbers at random, undo and redo a step, list the steps, start again, make a copy, and get "
+        "the plain NumPy array."),
+    "numpy/10_making_grid_numbers_looking": ProgramText(
+        "It makes grids of numbers, turns the heights of the island into a grid, and looks at it: its size, its "
+        "first and last rows, one number, one row, one column and all the numbers.",
+        _read("island", "the height of a made-up island at each place of a grid, in metres; below 0 is the sea."),
+        "You can make a grid, turn a list into a grid, count its rows and columns, find its shape, show its first "
+        "and last rows, take one number, one row or one column, and take all the numbers as a list."),
+    "numpy/11_changing_grid": ProgramText(
+        "It changes a grid: keeps and removes rows and columns, by position or by a test, replaces numbers, finds "
+        "positions, swaps rows and columns, adds a border, works on the diagonal, and makes grids of x and y.",
+        _read("island", "the height of a made-up island at each place of a grid, in metres; below 0 is the sea."),
+        "You can keep and remove rows and columns by position or by a test, replace numbers, find positions, swap "
+        "rows and columns, add a border, get and replace the diagonal, and make coordinate grids."),
+    "numpy/12_grid_maths_matrices_pairs": ProgramText(
+        "It does grid maths: multiplies grids as matrices, finds the determinant, rank, size and condition number, "
+        "sums up each row with your own measure, does row and column steps, adds rows and columns, and picks "
+        "numbers at pairs.",
+        _read("island", "the height of a made-up island at each place of a grid, in metres; below 0 is the sea."),
+        "You can multiply matrices, find the determinant, rank, size and condition number, run your own measure on "
+        "each row, swap rows and multiply columns, add rows and columns, and take numbers at pairs or one from each "
+        "row."),
+    "numpy/13_blocks_numbers_making_choosing": ProgramText(
+        "It makes a block of numbers with named directions from the table, looks at it, keeps and removes positions, "
+        "changes its shape, adds and removes directions, and saves it.",
+        _read("island", "the height of a made-up island at each place of a grid, in metres; below 0 is the sea."),
+        "You can make a block from a table, find its shape and its number of directions, take one number, keep and "
+        "remove positions of a direction, give it a new shape, add and remove directions of size 1, and save it."),
+    "numpy/14_blocks_numbers_turning_moving": ProgramText(
+        "It turns, moves, repeats, joins and splits blocks of numbers, and stacks them up.",
+        _read("island", "the height of a made-up island at each place of a grid, in metres; below 0 is the sea."),
+        "You can swap and move directions, rotate and reverse a block, move its numbers round, put in new numbers, "
+        "repeat numbers or the whole block, join two blocks, split a block into pieces, and stack blocks up."),
+    "numpy/15_stretching_blocks_fit_each": ProgramText(
+        "It shows how two blocks line up, stretches them to one shape, hides and shows the notes about it, sums up "
+        "each line with your own measure, and multiplies blocks by direction name.",
+        _read("island", "the height of a made-up island at each place of a grid, in metres; below 0 is the sea."),
+        "You can see how blocks line up, stretch one block or two, hide and show the stretching notes, run your own "
+        "measure along a direction, and multiply and add up blocks by direction name."),
+    "numpy/16_curves_spectra_joined_systems": ProgramText(
+        "It fits a curve through dots, finds the cycles in a column, and joins simple systems one after another, "
+        "side by side and in a loop.",
+        _read("weather", "the temperature, the rain and the wind in three made-up cities in each month."),
+        "You can fit a curve, find the cycles of a column, find where a system settles, and put systems after each "
+        "other, side by side or in a feedback loop."),
+    "xarray/01_blocks_named_directions": ProgramText(
+        "It works with directions by name and label: it gives labels, chooses by label, finds the nearest place, "
+        "averages along a direction, takes away the usual value of each month, and shows what a netCDF file holds.",
+        _read("island", "the height of a made-up island at each place of a grid, in metres; below 0 is the sea."),
+        "You can find the names of the directions, give a direction labels and get them back, keep and remove parts "
+        "by label, get the number nearest a place, average along a direction, take away the usual value of each "
+        "month, and see what a netCDF file holds."),
 }

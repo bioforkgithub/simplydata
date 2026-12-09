@@ -214,7 +214,11 @@ def run_program(chapter: plan.Chapter, program: plan.Program) -> tuple[list[set[
                     if isinstance(stmt, ast.Expr):
                         before = out.tell()
                         value = eval(compile(piece, f"<{program.file}>", "eval"), space)
-                        own = any(value is v for v in space.values())
+                        # a word that gives back its own table, chart or numbers prints nothing more; a plain value
+                        # (a number, a word, True or False) is always printed, even when Python shares it with a
+                        # variable (small whole numbers such as 4 are one object in Python)
+                        plain = isinstance(value, (bool, int, float, complex, str, bytes))
+                        own = not plain and any(value is v for v in space.values())
                         if out.tell() == before and value is not None and not own:
                             wrap.add(stmt.lineno)
                             print(value)

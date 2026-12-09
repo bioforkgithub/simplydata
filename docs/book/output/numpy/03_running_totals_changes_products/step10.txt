@@ -1,0 +1,2 @@
+Bits (count ones): how many 1 bits each number has (of its size, for numbers below 0). NumPy: np.bitwise_count(numbers)
+[1, 1, 2, 1]

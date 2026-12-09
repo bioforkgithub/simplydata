@@ -261,7 +261,7 @@ This book teaches 99 packages: 11 Python packages (pandas, Polars, DuckDB, seabo
 
 \unsection{What is in this edition}{start:edition}
 
-The plan of the book has 22 chapters with 116 programs. This edition holds Chapter 0 (Before you start: simplydata's own words), Chapter 1 (simplydata and pandas), Chapter 2 (simplydata and Polars), Chapter 3 (simplydata and DuckDB), Chapter 4 (simplydata and seaborn) and Chapter 5 (simplydata and matplotlib). The other chapters come next, in this order: 6 simplydata and NumPy, 7 simplydata and xarray, 8 simplydata and SciPy, 9 simplydata and statsmodels (with patsy), 10 simplydata and SymPy, 11 simplydata and R: Tests, pairs and effect sizes, 12 simplydata and R: Mixed models and model averages, 13 simplydata and R: More kinds of models, lines and dose-response, 14 simplydata and R: Bayesian answers, 15 simplydata and R: Agreement, diagnostic tests and questionnaires, 16 simplydata and R: Risks, rates, cause and effect, and combining studies, 17 simplydata and R: Survival and competing risks, 18 simplydata and R: Planning studies, experiments and surveys, 19 simplydata and R: Ecology, communities and resistomes, 20 simplydata and R: Places, directions and extremes and 21 simplydata and R: Time series and signals.
+The plan of the book has 22 chapters with 116 programs. This edition holds Chapter 0 (Before you start: simplydata's own words), Chapter 1 (simplydata and pandas), Chapter 2 (simplydata and Polars), Chapter 3 (simplydata and DuckDB), Chapter 4 (simplydata and seaborn), Chapter 5 (simplydata and matplotlib), Chapter 6 (simplydata and NumPy) and Chapter 7 (simplydata and xarray). The other chapters come next, in this order: 8 simplydata and SciPy, 9 simplydata and statsmodels (with patsy), 10 simplydata and SymPy, 11 simplydata and R: Tests, pairs and effect sizes, 12 simplydata and R: Mixed models and model averages, 13 simplydata and R: More kinds of models, lines and dose-response, 14 simplydata and R: Bayesian answers, 15 simplydata and R: Agreement, diagnostic tests and questionnaires, 16 simplydata and R: Risks, rates, cause and effect, and combining studies, 17 simplydata and R: Survival and competing risks, 18 simplydata and R: Planning studies, experiments and surveys, 19 simplydata and R: Ecology, communities and resistomes, 20 simplydata and R: Places, directions and extremes and 21 simplydata and R: Time series and signals.
 
 \tableofcontents
 
@@ -4206,5 +4206,1847 @@ response.save("step.png")
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_13_charts_survival_studies_time_step11_step.pdf}\end{center}
 
 \begin{learnedbox}You can draw survival curves, a forest plot, a distribution, the trend and season of a series, its autocorrelation and lag dots, how two series follow each other, the peaks and the cycles of a signal, and how a system answers.\end{learnedbox}
+
+\setcounter{chapter}{5}
+
+\chapter{simplydata and NumPy}\label{chapter:numpy}
+
+\begin{goodtoknow}What NumPy is for: NumPy works with numbers that are not in a table: a list of numbers, a grid of numbers (rows and columns) or a block of numbers with more directions. It does maths on all the numbers at once, very fast.\end{goodtoknow}
+
+NumPy works with numbers outside a table: a list, a grid of rows and columns, or a block with more directions. Its 16 programs go from a first list to grids, blocks, curves and simple systems. A program takes its numbers from a practice table, so the numbers are real, and then works on them with NumPy.
+
+\section{Making a list of numbers and looking at it}
+
+\noindent{\sffamily\small\color{inkgrey}Program 1 of 16: \code{programs/numpy/01\_\allowbreak{}making\_\allowbreak{}list\_\allowbreak{}numbers\_\allowbreak{}looking.\allowbreak{}py}}\par\medskip
+
+It makes lists of numbers, takes a column of the table as numbers, and looks at them: the first and last, one by its position, how many, how many are empty, their kind and their memory.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("weather")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/numpy/01_making_list_numbers_looking/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Make a list of numbers}\par\nopagebreak
+\code{sdata.\allowbreak{}number\_\allowbreak{}list()} makes a list of numbers from a start, an end and a step. Here it counts from 0 to 100 in steps of 25, and the end is included.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: making an array of evenly spaced numbers (arange, linspace).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+print(sdata.number_list(0, to=100, step=25))
+\end{lstlisting}
+\printedoutput{output/numpy/01_making_list_numbers_looking/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Make random numbers}\par\nopagebreak
+This throws a dice 10 times: whole numbers from 1 to 6. \code{with\_\allowbreak{}seed=1} gives the same numbers every time, so you can check your work.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: making random numbers (random.default\_rng).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+dice = sdata.make_random_numbers(how_many=10, between=[1, 6], whole_numbers=True, with_seed=1)
+\end{lstlisting}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Show every number}\par\nopagebreak
+\code{show()} prints every number of the list.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: printing an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+dice.show()
+\end{lstlisting}
+\printedoutput{output/numpy/01_making_list_numbers_looking/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Take a column as numbers and show the first}\par\nopagebreak
+\code{get\_\allowbreak{}column()} takes the temperatures out of the table as a list of numbers. \code{show\_\allowbreak{}first\_\allowbreak{}numbers(5)} shows the first 5.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: looking at the first items of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+temperatures = table.get_column("temperature")
+temperatures.show_first_numbers(5)
+\end{lstlisting}
+\printedoutput{output/numpy/01_making_list_numbers_looking/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Show the last numbers}\par\nopagebreak
+\code{show\_\allowbreak{}last\_\allowbreak{}numbers(3)} shows the last 3: the cold end of the year in Frostby.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: looking at the last items of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+temperatures.show_last_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/01_making_list_numbers_looking/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Get the number at a position}\par\nopagebreak
+Positions count from 0, as in Python, so \code{get\_\allowbreak{}number\_\allowbreak{}at(0)} is the first number.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking one item of an array by its index.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+print(temperatures.get_number_at(0))
+\end{lstlisting}
+\printedoutput{output/numpy/01_making_list_numbers_looking/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Count the numbers}\par\nopagebreak
+\code{count()} says how many numbers the list has: 12 months for each of 3 cities.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: finding the size of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+print(temperatures.count())
+\end{lstlisting}
+\printedoutput{output/numpy/01_making_list_numbers_looking/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Count the empty numbers}\par\nopagebreak
+An empty number is a value that is missing. This list has none.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: counting the missing values (NaN) of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+print(temperatures.count_empty_numbers())
+\end{lstlisting}
+\printedoutput{output/numpy/01_making_list_numbers_looking/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Find the kind of numbers}\par\nopagebreak
+Numbers are whole numbers, decimal numbers, or yes or no. The temperatures have decimals.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading the data type (dtype) of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+temperatures.find_kind_of_numbers()
+\end{lstlisting}
+\printedoutput{output/numpy/01_making_list_numbers_looking/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: See how much memory the numbers take}\par\nopagebreak
+Each decimal number takes 8 bytes of the computer's memory, so the 36 numbers take 288 bytes.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading the memory an array uses (nbytes).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+temperatures.find_memory_used()
+\end{lstlisting}
+\printedoutput{output/numpy/01_making_list_numbers_looking/step11.txt}
+
+\begin{learnedbox}You can make a list of numbers or random numbers, take a column as numbers, show them, take one by its position, count them and the empty ones, and find their kind and the memory they take.\end{learnedbox}
+
+\section{Maths on a list, in words}
+
+\noindent{\sffamily\small\color{inkgrey}Program 2 of 16: \code{programs/numpy/02\_\allowbreak{}maths\_\allowbreak{}on\_\allowbreak{}list\_\allowbreak{}words.\allowbreak{}py}}\par\medskip
+
+It does maths on every number of a list at once, in words: add, subtract, multiply, divide, powers and roots, minus signs, rounding, logarithms and their opposite.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("weather")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/numpy/02_maths_on_list_words/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Add a number to every number}\par\nopagebreak
+This takes the rain of each month as numbers and adds 5 mm to every one. The list changes, and the first 3 show the new values.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: adding a number to every item of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rain = table.get_column("rain")
+rain.add(5)
+rain.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/02_maths_on_list_words/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Take a number away}\par\nopagebreak
+\code{subtract(5)} takes the 5 away again.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: subtracting a number from every item.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rain.subtract(5)
+rain.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/02_maths_on_list_words/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Multiply every number}\par\nopagebreak
+\code{times(2)} doubles every number.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: multiplying every item by a number.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rain.times(2)
+rain.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/02_maths_on_list_words/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Divide every number}\par\nopagebreak
+\code{divide\_\allowbreak{}by(2)} halves every number, so the rain is back as it was.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: dividing every item by a number.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rain.divide_by(2)
+rain.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/02_maths_on_list_words/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Raise every number to a power}\par\nopagebreak
+\code{raise\_\allowbreak{}to\_\allowbreak{}power(2)} squares every number: 18 becomes 324.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: raising every item to a power.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rain.raise_to_power(2)
+rain.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/02_maths_on_list_words/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Take the square root}\par\nopagebreak
+The square root undoes the square, so the rain is back again.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the square root of every item.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rain.take_square_root()
+rain.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/02_maths_on_list_words/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Take the cube root}\par\nopagebreak
+The cube root of 27 is 3, because 3 x 3 x 3 = 27. Unlike the square root, it also works for numbers below 0.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the cube root of every item.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rain.take_cube_root()
+rain.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/02_maths_on_list_words/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Take away the minus signs}\par\nopagebreak
+This takes the temperatures again. \code{take\_\allowbreak{}absolute\_\allowbreak{}value()} takes away every minus sign, so -10.4 becomes 10.4.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the absolute value of every item.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+temperatures = table.get_column("temperature")
+temperatures.take_absolute_value()
+temperatures.show_last_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/02_maths_on_list_words/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Round every number}\par\nopagebreak
+\code{round\_\allowbreak{}to(0)} rounds to whole numbers. A number exactly halfway goes to the even neighbour, as in R and NumPy.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: rounding every item.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+temperatures.round_to(0)
+temperatures.show_last_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/02_maths_on_list_words/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Take the logarithm}\par\nopagebreak
+This takes the rain again. \code{take\_\allowbreak{}log()} gives the natural logarithm of every number; \code{base=10} or \code{base=2} give other logarithms.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the logarithm of every item.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rain = table.get_column("rain")
+rain.take_log()
+rain.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/02_maths_on_list_words/step11.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Undo the logarithm}\par\nopagebreak
+\code{take\_\allowbreak{}exp()} is the opposite of \code{take\_\allowbreak{}log()}, so the rain comes back.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the exponential of every item.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rain.take_exp()
+rain.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/02_maths_on_list_words/step12.txt}
+
+\begin{learnedbox}You can add, subtract, multiply and divide every number, raise to a power, take square and cube roots, take away minus signs, round, and take logarithms and undo them.\end{learnedbox}
+
+\section{Running totals, changes and products}
+
+\noindent{\sffamily\small\color{inkgrey}Program 3 of 16: \code{programs/numpy/03\_\allowbreak{}running\_\allowbreak{}totals\_\allowbreak{}changes\_\allowbreak{}products.\allowbreak{}py}}\par\medskip
+
+It makes running totals, changes and slopes, slides a small list along the numbers, and finds products, the length of a list and the bits of whole numbers.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("weather")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/numpy/03_running_totals_changes_products/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Make a running total}\par\nopagebreak
+This keeps the rain of the first city, one number for each month. \code{turn\_\allowbreak{}into\_\allowbreak{}running\_\allowbreak{}total()} makes each number the total so far, so the last one is the rain of the whole year.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the cumulative sum (cumsum).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rain = table.get_column("rain").keep_first_numbers(12)
+rain.turn_into_running_total()
+rain.show_last_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/03_running_totals_changes_products/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Find the change from month to month}\par\nopagebreak
+\code{turn\_\allowbreak{}into\_\allowbreak{}changes()} makes each number its change from the number before. The list gets one number shorter.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the differences between neighbours (diff).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+warmth = table.get_column("temperature").keep_first_numbers(12)
+warmth.turn_into_changes()
+warmth.show()
+\end{lstlisting}
+\printedoutput{output/numpy/03_running_totals_changes_products/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Find the slope at each month}\par\nopagebreak
+\code{turn\_\allowbreak{}into\_\allowbreak{}slopes()} says how fast the temperature changes at each month. Unlike the changes, the list keeps its length.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the gradient of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+slopes = table.get_column("temperature").keep_first_numbers(12)
+slopes.turn_into_slopes()
+slopes.show()
+\end{lstlisting}
+\printedoutput{output/numpy/03_running_totals_changes_products/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Slide a small list along the numbers}\par\nopagebreak
+\code{convolve\_\allowbreak{}with()} slides a small list along the numbers and adds up the products. With three thirds it gives the average of each month and its two neighbours; the first and last have only one neighbour, so they come out lower.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: convolving two arrays.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+smooth = table.get_column("temperature").keep_first_numbers(12)
+smooth.convolve_with([1 / 3, 1 / 3, 1 / 3], keep="same")
+smooth.show()
+\end{lstlisting}
+\printedoutput{output/numpy/03_running_totals_changes_products/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Multiply all the numbers together}\par\nopagebreak
+\code{find\_\allowbreak{}product()} multiplies every number of the list: 1 x 2 x 3 x 4 x 5 = 120.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the product of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.number_list(1, to=5).find_product()
+\end{lstlisting}
+\printedoutput{output/numpy/03_running_totals_changes_products/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Find the dot product}\par\nopagebreak
+The dot product multiplies two lists number by number and adds up: 1 x 4 + 2 x 5 + 3 x 6 = 32.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the dot product of two arrays.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.number_list(1, 2, 3).find_dot_product_with(sdata.number_list(4, 5, 6))
+\end{lstlisting}
+\printedoutput{output/numpy/03_running_totals_changes_products/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Find the cross product}\par\nopagebreak
+The cross product of two lists of 3 numbers is a direction at right angles to both. From east and north, it points straight up.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the cross product of two arrays.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.number_list(1, 0, 0).find_cross_product_with(sdata.number_list(0, 1, 0))
+\end{lstlisting}
+\printedoutput{output/numpy/03_running_totals_changes_products/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Find the length of a list}\par\nopagebreak
+\code{find\_\allowbreak{}size()} gives the length of a list as one number: the square root of the sum of the squares. For 3 and 4 it is 5, as for the long side of a triangle.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the norm of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.number_list(3, 4).find_size()
+\end{lstlisting}
+\printedoutput{output/numpy/03_running_totals_changes_products/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Work on the bits}\par\nopagebreak
+A computer keeps a whole number as bits, ones and zeros. \code{\textquotedbl{}count ones\textquotedbl{}} counts the ones of each number: 3 is 11 in bits, so it has 2.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: working on the bits of whole numbers (bitwise words).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+bits = sdata.number_list(1, 2, 3, 4)
+bits.work_on_bits("count ones")
+bits.show()
+\end{lstlisting}
+\printedoutput{output/numpy/03_running_totals_changes_products/step10.txt}
+
+\begin{learnedbox}You can make a running total, the changes and the slopes, convolve two lists, find the product, the dot product, the cross product and the length, and work on bits.\end{learnedbox}
+
+\section{Rounding, angles and positions}
+
+\noindent{\sffamily\small\color{inkgrey}Program 4 of 16: \code{programs/numpy/04\_\allowbreak{}rounding\_\allowbreak{}angles\_\allowbreak{}positions.\allowbreak{}py}}\par\medskip
+
+It rounds in different ways, changes the kind of numbers, works with angles, draws directions round a compass, finds where the biggest and smallest are, and makes a table of every pair.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table stations: 60 made-up sampling stations at sea, with their place, depth, current direction and the zinc in the mud.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("stations")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/numpy/04_rounding_angles_positions/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Round down}\par\nopagebreak
+This takes the depth of each station in tens of metres. \code{round\_\allowbreak{}down()} rounds every number down to a whole number.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: rounding down (floor).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+tens = table.get_column("depth").divide_by(10)
+down = tens.make_copy()
+down.round_down()
+down.show_first_numbers(4)
+\end{lstlisting}
+\printedoutput{output/numpy/04_rounding_angles_positions/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Round up}\par\nopagebreak
+\code{round\_\allowbreak{}up()} rounds every number up instead.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: rounding up (ceil).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+up = tens.make_copy()
+up.round_up()
+up.show_first_numbers(4)
+\end{lstlisting}
+\printedoutput{output/numpy/04_rounding_angles_positions/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Keep the whole part}\par\nopagebreak
+\code{take\_\allowbreak{}whole\_\allowbreak{}part()} drops the decimals. For numbers above 0 it is the same as \code{round\_\allowbreak{}down()}; for -2.7 it gives -2, and \code{round\_\allowbreak{}down()} gives -3.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: truncating to the whole part (trunc).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+whole = tens.make_copy()
+whole.take_whole_part()
+whole.show_first_numbers(4)
+\end{lstlisting}
+\printedoutput{output/numpy/04_rounding_angles_positions/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Make them whole numbers}\par\nopagebreak
+After rounding, the numbers are still decimal numbers with .0 at the end. \code{turn\_\allowbreak{}into\_\allowbreak{}whole\_\allowbreak{}numbers()} makes them true whole numbers.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: changing the data type to integers (astype).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+down.turn_into_whole_numbers()
+down.find_kind_of_numbers()
+\end{lstlisting}
+\printedoutput{output/numpy/04_rounding_angles_positions/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Make them decimal numbers again}\par\nopagebreak
+\code{turn\_\allowbreak{}into\_\allowbreak{}decimal\_\allowbreak{}numbers()} is the opposite, for example before a division.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: changing the data type to floats (astype).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+down.turn_into_decimal_numbers()
+down.find_kind_of_numbers()
+\end{lstlisting}
+\printedoutput{output/numpy/04_rounding_angles_positions/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Change degrees into radians}\par\nopagebreak
+The current directions are in degrees. \code{change\_\allowbreak{}angles\_\allowbreak{}to(\textquotedbl{}radians\textquotedbl{})} changes them into radians, the unit of angles in maths, where a full turn is about 6.28.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: converting degrees to radians.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+directions = table.get_column("current_direction")
+directions.change_angles_to("radians")
+directions.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/04_rounding_angles_positions/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Find the east part of each direction}\par\nopagebreak
+The sine of a compass direction is how much it goes east. \code{full\_\allowbreak{}turn=360} says the angles are in degrees.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the sine of every item.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+east = table.get_column("current_direction")
+east.take_sin(full_turn=360)
+east.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/04_rounding_angles_positions/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Find the north part of each direction}\par\nopagebreak
+The cosine is how much it goes north.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the cosine of every item.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+north = table.get_column("current_direction")
+north.take_cos(full_turn=360)
+north.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/04_rounding_angles_positions/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Find the tangent}\par\nopagebreak
+The tangent is the sine divided by the cosine. Near 90 degrees it becomes very big.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the tangent of every item.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+slope = table.get_column("current_direction")
+slope.take_tan(full_turn=360)
+slope.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/04_rounding_angles_positions/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Draw a rose of directions}\par\nopagebreak
+\code{draw\_\allowbreak{}wind\_\allowbreak{}rose()} draws a bar round a compass for each 30 degrees, as long as the number of stations whose current goes that way.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: drawing directions as bars round a compass (a polar bar chart).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rose = sdata.chart(table)
+rose.draw_wind_rose(direction="current_direction")
+rose.save("rose.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/numpy_04_rounding_angles_positions_step11_rose.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Find where the biggest number is}\par\nopagebreak
+\code{find\_\allowbreak{}where\_\allowbreak{}biggest()} gives the position of the biggest zinc value, counting from 0.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: finding the index of the biggest item (argmax).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+zinc = table.get_column("zinc")
+zinc.find_where_biggest()
+\end{lstlisting}
+\printedoutput{output/numpy/04_rounding_angles_positions/step12.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 13: Find where the smallest number is}\par\nopagebreak
+And the position of the smallest.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: finding the index of the smallest item (argmin).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+zinc.find_where_smallest()
+\end{lstlisting}
+\printedoutput{output/numpy/04_rounding_angles_positions/step13.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 14: Make a table of every pair}\par\nopagebreak
+\code{make\_\allowbreak{}pair\_\allowbreak{}table\_\allowbreak{}with()} puts each number with each other number, as in a times table: here 1, 2 and 3 times 10 and 20.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the outer product of two arrays.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+pairs = sdata.number_list(1, 2, 3).make_pair_table_with(sdata.number_list(10, 20))
+pairs.show_first_rows()
+\end{lstlisting}
+\printedoutput{output/numpy/04_rounding_angles_positions/step14.txt}
+
+\begin{learnedbox}You can round down and up, keep the whole part, change numbers into whole or decimal numbers, change degrees into radians, take the sine, cosine and tangent, draw a rose of directions, find where the biggest and smallest numbers are, and make a table of every pair.\end{learnedbox}
+
+\section{Choosing numbers from a list}
+
+\noindent{\sffamily\small\color{inkgrey}Program 5 of 16: \code{programs/numpy/05\_\allowbreak{}choosing\_\allowbreak{}numbers\_\allowbreak{}from\_\allowbreak{}list.\allowbreak{}py}}\par\medskip
+
+It chooses numbers from a list: by a test, the first and last, at random, by position, once each, and without the empty ones.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("weather")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/numpy/05_choosing_numbers_from_list/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Keep the numbers that pass a test}\par\nopagebreak
+This keeps the months with more than 100 mm of rain.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: choosing the items of an array that pass a test (boolean indexing).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+wet = table.get_column("rain")
+wet.keep_each_number_that(is_above=100)
+wet.show()
+\end{lstlisting}
+\printedoutput{output/numpy/05_choosing_numbers_from_list/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Remove the numbers that pass a test}\par\nopagebreak
+This removes the temperatures below 0 and counts what is left.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: removing the items of an array that pass a test.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+mild = table.get_column("temperature")
+mild.remove_each_number_that(is_below=0)
+print(mild.count())
+\end{lstlisting}
+\printedoutput{output/numpy/05_choosing_numbers_from_list/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Keep the first numbers}\par\nopagebreak
+\code{keep\_\allowbreak{}first\_\allowbreak{}numbers(12)} keeps the first 12: the months of the first city.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the first items of an array (slicing).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+first = table.get_column("temperature")
+first.keep_first_numbers(12)
+print(first.count())
+\end{lstlisting}
+\printedoutput{output/numpy/05_choosing_numbers_from_list/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Keep the last numbers}\par\nopagebreak
+\code{keep\_\allowbreak{}last\_\allowbreak{}numbers(12)} keeps the last 12: the months of the last city.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the last items of an array (slicing).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+last = table.get_column("temperature")
+last.keep_last_numbers(12)
+print(last.count())
+\end{lstlisting}
+\printedoutput{output/numpy/05_choosing_numbers_from_list/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Keep some numbers at random}\par\nopagebreak
+\code{keep\_\allowbreak{}random\_\allowbreak{}numbers()} keeps 5 numbers picked at random, in their own order. \code{with\_\allowbreak{}seed=1} gives the same pick every time.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking a random sample of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+some = table.get_column("temperature")
+some.keep_random_numbers(5, with_seed=1)
+some.show()
+\end{lstlisting}
+\printedoutput{output/numpy/05_choosing_numbers_from_list/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Keep numbers by their position}\par\nopagebreak
+This keeps the positions 0 to 11 in steps of 3: one month in each season of the first city.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: choosing items by their index (slicing with a step).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+seasons = table.get_column("temperature")
+seasons.keep_numbers_by_position(0, to=11, step=3)
+seasons.show()
+\end{lstlisting}
+\printedoutput{output/numpy/05_choosing_numbers_from_list/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Remove numbers by their position}\par\nopagebreak
+\code{remove\_\allowbreak{}numbers\_\allowbreak{}by\_\allowbreak{}position(\textquotedbl{}last\textquotedbl{})} removes the last number.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: deleting items by their index.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+seasons.remove_numbers_by_position("last")
+seasons.show()
+\end{lstlisting}
+\printedoutput{output/numpy/05_choosing_numbers_from_list/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Remove numbers that repeat}\par\nopagebreak
+\code{remove\_\allowbreak{}duplicate\_\allowbreak{}numbers()} keeps each number once, where it first comes.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: keeping the unique items of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+once = table.get_column("rain")
+once.remove_duplicate_numbers()
+print(once.count())
+\end{lstlisting}
+\printedoutput{output/numpy/05_choosing_numbers_from_list/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Replace numbers that pass a test}\par\nopagebreak
+Say the rain gauge could not measure more than 100 mm. \code{replace\_\allowbreak{}each\_\allowbreak{}number\_\allowbreak{}that()} makes those months empty.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: replacing the items of an array that pass a test.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+gauge = table.get_column("rain")
+gauge.replace_each_number_that(is_above=100, with_value=None)
+print(gauge.count_empty_numbers())
+\end{lstlisting}
+\printedoutput{output/numpy/05_choosing_numbers_from_list/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Remove the empty numbers}\par\nopagebreak
+\code{remove\_\allowbreak{}empty\_\allowbreak{}numbers()} takes the empty numbers out of the list.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: removing the missing values (NaN) of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+gauge.remove_empty_numbers()
+print(gauge.count())
+\end{lstlisting}
+\printedoutput{output/numpy/05_choosing_numbers_from_list/step11.txt}
+
+\begin{learnedbox}You can keep or remove numbers that pass a test, keep the first, the last or random numbers, keep or remove numbers by position, remove repeats, replace numbers that pass a test, and remove empty numbers.\end{learnedbox}
+
+\section{Sorting, bins and two lists together}
+
+\noindent{\sffamily\small\color{inkgrey}Program 6 of 16: \code{programs/numpy/06\_\allowbreak{}sorting\_\allowbreak{}bins\_\allowbreak{}two\_\allowbreak{}lists.\allowbreak{}py}}\par\medskip
+
+It sorts and reverses numbers, turns them into places, counts them in bins, finds the positions that pass a test, and works with two lists as sets.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("weather")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/numpy/06_sorting_bins_two_lists/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Sort the numbers}\par\nopagebreak
+\code{sort(biggest\_\allowbreak{}first=True)} puts the rain in order, the wettest month first.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: sorting an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rain = table.get_column("rain")
+rain.sort(biggest_first=True)
+rain.show_first_numbers(5)
+\end{lstlisting}
+\printedoutput{output/numpy/06_sorting_bins_two_lists/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Turn the order round}\par\nopagebreak
+\code{reverse()} turns the order round, so now the driest month comes first.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reversing an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rain.reverse()
+rain.show_first_numbers(5)
+\end{lstlisting}
+\printedoutput{output/numpy/06_sorting_bins_two_lists/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Turn numbers into places}\par\nopagebreak
+\code{turn\_\allowbreak{}into\_\allowbreak{}ranks()} gives each number its place, where 1 is the biggest. Numbers that tie share the best place.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: ranking the items of an array (NumPy has no ranking word with ties, so simplydata uses pandas rank here).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+places = table.get_column("temperature")
+places.turn_into_ranks()
+places.show_first_numbers(5)
+\end{lstlisting}
+\printedoutput{output/numpy/06_sorting_bins_two_lists/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Count the numbers in bins}\par\nopagebreak
+\code{count\_\allowbreak{}in\_\allowbreak{}bins()} counts how many temperatures fall between each pair of edges: below 0, 0 to 10, 10 to 20 and 20 to 30.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: counting the items of an array in bins (histogram).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+temperatures = table.get_column("temperature")
+counts = temperatures.count_in_bins(edges=[-20, 0, 10, 20, 30])
+counts.show()
+\end{lstlisting}
+\printedoutput{output/numpy/06_sorting_bins_two_lists/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Find the bin of each number}\par\nopagebreak
+\code{find\_\allowbreak{}bin\_\allowbreak{}of\_\allowbreak{}each()} gives each temperature the number of its bin, where bin 1 is the first.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: finding the bin of each item (digitize).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+bins = temperatures.find_bin_of_each(edges=[-20, 0, 10, 20, 30])
+bins.show_first_numbers(5)
+\end{lstlisting}
+\printedoutput{output/numpy/06_sorting_bins_two_lists/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Find the positions of numbers that pass a test}\par\nopagebreak
+\code{find\_\allowbreak{}positions\_\allowbreak{}where()} gives the positions, from 0, of the months warmer than 20 degrees.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: finding the indexes of items that pass a test (flatnonzero).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+warm_months = temperatures.find_positions_where(is_above=20)
+warm_months.show()
+\end{lstlisting}
+\printedoutput{output/numpy/06_sorting_bins_two_lists/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Keep the numbers both lists have}\par\nopagebreak
+Two short lists: a has 1, 2, 3 and 4, b has 3, 4 and 5. \code{keep\_\allowbreak{}numbers\_\allowbreak{}also\_\allowbreak{}in()} keeps the numbers that are in both.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: intersecting two arrays as sets (intersect1d).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+a = sdata.number_list(1, 2, 3, 4)
+b = sdata.number_list(3, 4, 5)
+both = a.make_copy()
+both.keep_numbers_also_in(b)
+both.show()
+\end{lstlisting}
+\printedoutput{output/numpy/06_sorting_bins_two_lists/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Remove the numbers the other list has}\par\nopagebreak
+\code{remove\_\allowbreak{}numbers\_\allowbreak{}also\_\allowbreak{}in()} keeps the numbers of a that b does not have.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the set difference of two arrays (setdiff1d).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+only_a = a.make_copy()
+only_a.remove_numbers_also_in(b)
+only_a.show()
+\end{lstlisting}
+\printedoutput{output/numpy/06_sorting_bins_two_lists/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Keep the numbers only one list has}\par\nopagebreak
+\code{keep\_\allowbreak{}numbers\_\allowbreak{}in\_\allowbreak{}only\_\allowbreak{}one()} keeps the numbers that are in one list but not in both.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the symmetric difference of two arrays (setxor1d).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+one_side = a.make_copy()
+one_side.keep_numbers_in_only_one(b)
+one_side.show()
+\end{lstlisting}
+\printedoutput{output/numpy/06_sorting_bins_two_lists/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Join the two lists}\par\nopagebreak
+\code{join\_\allowbreak{}numbers\_\allowbreak{}with()} gives every different number of both lists, each once.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the union of two arrays (union1d).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+all_of_them = a.make_copy()
+all_of_them.join_numbers_with(b)
+all_of_them.show()
+\end{lstlisting}
+\printedoutput{output/numpy/06_sorting_bins_two_lists/step11.txt}
+
+\begin{learnedbox}You can sort, reverse and rank numbers, count them in bins and find the bin of each, find positions, and keep the numbers both lists have, one list has, or either list has.\end{learnedbox}
+
+\section{Yes or no for each number}
+
+\noindent{\sffamily\small\color{inkgrey}Program 7 of 16: \code{programs/numpy/07\_\allowbreak{}yes\_\allowbreak{}or\_\allowbreak{}no\_\allowbreak{}each.\allowbreak{}py}}\par\medskip
+
+It says yes or no for each number, keeps, removes and replaces numbers with those answers, counts and checks them, and compares two lists.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("weather")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/numpy/07_yes_or_no_each/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Say yes or no for each number}\par\nopagebreak
+\code{turn\_\allowbreak{}into\_\allowbreak{}yes\_\allowbreak{}or\_\allowbreak{}no()} gives a new list with yes (True) where the month is warmer than 20 degrees and no (False) where it is not.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: testing every item of an array (a boolean array).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+temperatures = table.get_column("temperature")
+warm = temperatures.turn_into_yes_or_no(is_above=20)
+warm.show_first_numbers(8)
+\end{lstlisting}
+\printedoutput{output/numpy/07_yes_or_no_each/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Keep the numbers where it says yes}\par\nopagebreak
+\code{keep\_\allowbreak{}numbers\_\allowbreak{}where(warm)} keeps the temperatures where warm says yes.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: choosing items with a boolean array (boolean indexing).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+hot = temperatures.make_copy()
+hot.keep_numbers_where(warm)
+hot.show()
+\end{lstlisting}
+\printedoutput{output/numpy/07_yes_or_no_each/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Remove the numbers where it says yes}\par\nopagebreak
+\code{remove\_\allowbreak{}numbers\_\allowbreak{}where(warm)} does the opposite and keeps the other months.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: removing items with a boolean array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rest = temperatures.make_copy()
+rest.remove_numbers_where(warm)
+print(rest.count())
+\end{lstlisting}
+\printedoutput{output/numpy/07_yes_or_no_each/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Replace the numbers where it says yes}\par\nopagebreak
+\code{replace\_\allowbreak{}numbers\_\allowbreak{}where()} puts 20 in place of every temperature above 20, so no month is warmer than 20.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: replacing items with a boolean array (where).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+capped = temperatures.make_copy()
+capped.replace_numbers_where(warm, with_value=20)
+capped.find_biggest()
+\end{lstlisting}
+\printedoutput{output/numpy/07_yes_or_no_each/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Count the numbers that pass a test}\par\nopagebreak
+\code{count\_\allowbreak{}numbers\_\allowbreak{}that()} counts the months warmer than 20 degrees.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: counting the items that pass a test (\code{count\_\allowbreak{}nonzero}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+temperatures.count_numbers_that(is_above=20)
+\end{lstlisting}
+\printedoutput{output/numpy/07_yes_or_no_each/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Check if any number passes a test}\par\nopagebreak
+\code{check\_\allowbreak{}if\_\allowbreak{}any\_\allowbreak{}number()} says whether at least one month is colder than -10 degrees, and gives back True or False.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: testing whether any item passes (any).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+temperatures.check_if_any_number(is_below=-10)
+\end{lstlisting}
+\printedoutput{output/numpy/07_yes_or_no_each/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Check if all numbers pass a test}\par\nopagebreak
+\code{check\_\allowbreak{}if\_\allowbreak{}all\_\allowbreak{}numbers()} says whether every month is at least -20 degrees.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: testing whether all items pass (all).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+temperatures.check_if_all_numbers(is_at_least=-20)
+\end{lstlisting}
+\printedoutput{output/numpy/07_yes_or_no_each/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Check if two lists are the same}\par\nopagebreak
+\code{check\_\allowbreak{}if\_\allowbreak{}same\_\allowbreak{}as()} compares two lists number by number. The capped list differs from the temperatures, so the answer is False.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: comparing two arrays (\code{array\_\allowbreak{}equal}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+temperatures.check_if_same_as(capped)
+\end{lstlisting}
+\printedoutput{output/numpy/07_yes_or_no_each/step09.txt}
+
+\begin{learnedbox}You can make yes or no values from a test, use them to keep, remove or replace numbers, count the numbers that pass, check whether any or all pass, and check whether two lists are the same.\end{learnedbox}
+
+\section{Summing up a list}
+
+\noindent{\sffamily\small\color{inkgrey}Program 8 of 16: \code{programs/numpy/08\_\allowbreak{}summing\_\allowbreak{}up\_\allowbreak{}list.\allowbreak{}py}}\par\medskip
+
+It sums up a list of numbers with the usual measures, and does the same on a column of the table.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table fruit: how many pieces of each fruit two shops sold each day, and at what price.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("fruit")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/numpy/08_summing_up_list/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Find the average}\par\nopagebreak
+This takes the number of fruits sold in each row and finds their average.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the mean of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sold = table.get_column("count")
+sold.find_average()
+\end{lstlisting}
+\printedoutput{output/numpy/08_summing_up_list/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Find the median}\par\nopagebreak
+The median is the middle number once the numbers are sorted.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the median of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sold.find_median()
+\end{lstlisting}
+\printedoutput{output/numpy/08_summing_up_list/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Find the total}\par\nopagebreak
+\code{find\_\allowbreak{}total()} adds up all the numbers: every fruit sold in the week.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the sum of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sold.find_total()
+\end{lstlisting}
+\printedoutput{output/numpy/08_summing_up_list/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Find the smallest number}\par\nopagebreak
+The smallest number of fruits sold in one row.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the minimum of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sold.find_smallest()
+\end{lstlisting}
+\printedoutput{output/numpy/08_summing_up_list/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Find the biggest number}\par\nopagebreak
+And the biggest.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the maximum of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sold.find_biggest()
+\end{lstlisting}
+\printedoutput{output/numpy/08_summing_up_list/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Find the standard deviation}\par\nopagebreak
+The standard deviation says how far the numbers are from their average, as a rule.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the standard deviation of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sold.find_standard_deviation()
+\end{lstlisting}
+\printedoutput{output/numpy/08_summing_up_list/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Find a percentile}\par\nopagebreak
+\code{find\_\allowbreak{}percentile(90)} gives the number that 90 \% of the numbers are below.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking a percentile of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sold.find_percentile(90)
+\end{lstlisting}
+\printedoutput{output/numpy/08_summing_up_list/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Count the different numbers}\par\nopagebreak
+\code{count\_\allowbreak{}different\_\allowbreak{}values()} counts each different number once.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: counting the unique items of an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sold.count_different_values()
+\end{lstlisting}
+\printedoutput{output/numpy/08_summing_up_list/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Find the most common number}\par\nopagebreak
+\code{find\_\allowbreak{}most\_\allowbreak{}common()} gives the number that comes most often, the mode.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: finding the most common item (the mode).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sold.find_most_common()
+\end{lstlisting}
+\printedoutput{output/numpy/08_summing_up_list/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Find several measures at once}\par\nopagebreak
+\code{find\_\allowbreak{}summary()} gives the usual measures together, as a table of one row.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: summing up an array with several measures.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sold.find_summary()
+\end{lstlisting}
+\printedoutput{output/numpy/08_summing_up_list/step11.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Find the median of a column for each group}\par\nopagebreak
+The table words do the same on a column. This finds the median sold by each shop, in a copy of the table, because the answer takes the place of the rows.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the median of each group.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+shops = table.make_copy()
+shops.find_median_of("count", for_each_group_in="shop")
+\end{lstlisting}
+\printedoutput{output/numpy/08_summing_up_list/step12.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 13: Find a percentile of a column}\par\nopagebreak
+\code{find\_\allowbreak{}percentile\_\allowbreak{}of()} gives a percentile of a column of the table.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking a percentile of a column.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_percentile_of("count", 90)
+\end{lstlisting}
+\printedoutput{output/numpy/08_summing_up_list/step13.txt}
+
+\begin{learnedbox}You can find the average, median, total, smallest, biggest, standard deviation, a percentile, the number of different values and the most common one, several measures at once, and the median and a percentile of a column.\end{learnedbox}
+
+\section{Random picks, going back, and handing over}
+
+\noindent{\sffamily\small\color{inkgrey}Program 9 of 16: \code{programs/numpy/09\_\allowbreak{}random\_\allowbreak{}picks\_\allowbreak{}going\_\allowbreak{}back.\allowbreak{}py}}\par\medskip
+
+It picks numbers at random, takes steps back and puts them back, lists the steps, starts again, copies the numbers, and hands them to NumPy.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("weather")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/numpy/09_random_picks_going_back/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Pick numbers at random}\par\nopagebreak
+\code{make\_\allowbreak{}random\_\allowbreak{}picks()} picks 5 temperatures at random, putting each one back, so one can come up twice. This is how a bootstrap sample is made.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: picking random items from an array (random choice).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+temperatures = table.get_column("temperature")
+picks = temperatures.make_random_picks(how_many=5, with_seed=1)
+picks.show()
+\end{lstlisting}
+\printedoutput{output/numpy/09_random_picks_going_back/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Take a step back}\par\nopagebreak
+This adds 100 to every temperature, and \code{undo()} takes that step back.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: going back to the array before the last change.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+temperatures.add(100)
+temperatures.undo()
+temperatures.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/09_random_picks_going_back/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Put the step back}\par\nopagebreak
+\code{redo()} puts back the step that \code{undo()} took back.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: doing the last change again.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+temperatures.redo()
+temperatures.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/09_random_picks_going_back/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: List the steps}\par\nopagebreak
+\code{show\_\allowbreak{}steps()} lists every change made to the numbers, in order.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: listing the changes made to an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+temperatures.show_steps()
+\end{lstlisting}
+\printedoutput{output/numpy/09_random_picks_going_back/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Start again}\par\nopagebreak
+\code{start\_\allowbreak{}again()} goes back to the numbers as they were at the start.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: going back to the first array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+temperatures.start_again()
+temperatures.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/09_random_picks_going_back/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Make a copy}\par\nopagebreak
+\code{make\_\allowbreak{}copy()} gives a second list that is free of the first: doubling the temperatures leaves the copy as it was.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: copying an array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+backup = temperatures.make_copy()
+temperatures.times(2)
+backup.show_first_numbers(3)
+\end{lstlisting}
+\printedoutput{output/numpy/09_random_picks_going_back/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Hand the numbers to NumPy}\par\nopagebreak
+\code{as\_\allowbreak{}numpy()} gives the numbers as a plain NumPy array, for another Python tool. Nothing in this book needs it.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: giving back the ndarray itself.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+array = backup.as_numpy()
+\end{lstlisting}
+
+\begin{learnedbox}You can pick numbers at random, undo and redo a step, list the steps, start again, make a copy, and get the plain NumPy array.\end{learnedbox}
+
+\section{Making a grid of numbers and looking at it}
+
+\noindent{\sffamily\small\color{inkgrey}Program 10 of 16: \code{programs/numpy/10\_\allowbreak{}making\_\allowbreak{}grid\_\allowbreak{}numbers\_\allowbreak{}looking.\allowbreak{}py}}\par\medskip
+
+It makes grids of numbers, turns the heights of the island into a grid, and looks at it: its size, its first and last rows, one number, one row, one column and all the numbers.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("island")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/numpy/10_making_grid_numbers_looking/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Make a grid of numbers}\par\nopagebreak
+A grid has rows and columns. \code{sdata.\allowbreak{}number\_\allowbreak{}grid()} makes one from lists of rows: here 2 rows of 3 numbers.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: making a 2-D array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+print(sdata.number_grid([[1, 2, 3], [4, 5, 6]]))
+\end{lstlisting}
+\printedoutput{output/numpy/10_making_grid_numbers_looking/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Turn a list into a grid}\par\nopagebreak
+The heights of the island come as one list of 225 numbers. \code{make\_\allowbreak{}number\_\allowbreak{}grid(columns=15)} cuts it into rows of 15, so each row is one line of the island from south to north.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reshaping a 1-D array into a 2-D array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+heights = table.get_column("height")
+grid = heights.make_number_grid(columns=15)
+\end{lstlisting}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Count the rows}\par\nopagebreak
+\code{count\_\allowbreak{}rows()} says how many rows the grid has.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading the number of rows of a 2-D array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+print(grid.count_rows())
+\end{lstlisting}
+\printedoutput{output/numpy/10_making_grid_numbers_looking/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Count the columns}\par\nopagebreak
+\code{count\_\allowbreak{}columns()} says how many columns.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading the number of columns of a 2-D array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+print(grid.count_columns())
+\end{lstlisting}
+\printedoutput{output/numpy/10_making_grid_numbers_looking/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Find the shape}\par\nopagebreak
+\code{find\_\allowbreak{}shape()} gives both at once: (rows, columns).
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading the shape of a 2-D array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+print(grid.find_shape())
+\end{lstlisting}
+\printedoutput{output/numpy/10_making_grid_numbers_looking/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Show the first rows}\par\nopagebreak
+\code{show\_\allowbreak{}first\_\allowbreak{}rows(3)} shows the first 3 rows: the west coast, mostly sea.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: looking at the first rows of a 2-D array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+grid.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/numpy/10_making_grid_numbers_looking/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Show the last rows}\par\nopagebreak
+\code{show\_\allowbreak{}last\_\allowbreak{}rows(3)} shows the last 3 rows: the east coast.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: looking at the last rows of a 2-D array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+grid.show_last_rows(3)
+\end{lstlisting}
+\printedoutput{output/numpy/10_making_grid_numbers_looking/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Get the number at a row and column}\par\nopagebreak
+\code{get\_\allowbreak{}number\_\allowbreak{}at()} gives one number. Rows and columns count from 0, so row 7, column 7 is the middle of the island.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking one item of a 2-D array by its indexes.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+print(grid.get_number_at(row=7, column=7))
+\end{lstlisting}
+\printedoutput{output/numpy/10_making_grid_numbers_looking/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Get one row}\par\nopagebreak
+\code{get\_\allowbreak{}row(7)} gives the middle row as a list of numbers.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking one row of a 2-D array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+print(grid.get_row(7))
+\end{lstlisting}
+\printedoutput{output/numpy/10_making_grid_numbers_looking/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Get one column}\par\nopagebreak
+\code{get\_\allowbreak{}column(7)} gives the middle column.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking one column of a 2-D array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+print(grid.get_column(7))
+\end{lstlisting}
+\printedoutput{output/numpy/10_making_grid_numbers_looking/step11.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Get all the numbers as one list}\par\nopagebreak
+\code{get\_\allowbreak{}all\_\allowbreak{}numbers()} gives every number of the grid as one list, row by row.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: flattening a 2-D array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+everything = grid.get_all_numbers()
+print(everything.count())
+\end{lstlisting}
+\printedoutput{output/numpy/10_making_grid_numbers_looking/step12.txt}
+
+\begin{learnedbox}You can make a grid, turn a list into a grid, count its rows and columns, find its shape, show its first and last rows, take one number, one row or one column, and take all the numbers as a list.\end{learnedbox}
+
+\section{Changing a grid}
+
+\noindent{\sffamily\small\color{inkgrey}Program 11 of 16: \code{programs/numpy/11\_\allowbreak{}changing\_\allowbreak{}grid.\allowbreak{}py}}\par\medskip
+
+It changes a grid: keeps and removes rows and columns, by position or by a test, replaces numbers, finds positions, swaps rows and columns, adds a border, works on the diagonal, and makes grids of x and y.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("island")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/numpy/11_changing_grid/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Keep some rows}\par\nopagebreak
+This makes the grid of heights again and works on a copy. \code{keep\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position(5,\allowbreak{} to=9)} keeps the rows 5 to 9, both included.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: choosing rows of a 2-D array (slicing).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+grid = table.get_column("height").make_number_grid(columns=15)
+middle = grid.make_copy()
+middle.keep_rows_by_position(5, to=9)
+\end{lstlisting}
+\printedoutput{output/numpy/11_changing_grid/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Keep some columns}\par\nopagebreak
+\code{keep\_\allowbreak{}columns\_\allowbreak{}by\_\allowbreak{}position(5,\allowbreak{} to=9)} keeps the columns 5 to 9 as well: the middle of the island, 5 x 5.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: choosing columns of a 2-D array (slicing).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+middle.keep_columns_by_position(5, to=9)
+middle.show_first_rows()
+\end{lstlisting}
+\printedoutput{output/numpy/11_changing_grid/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Remove a row}\par\nopagebreak
+\code{remove\_\allowbreak{}rows\_\allowbreak{}by\_\allowbreak{}position(0)} removes the first row.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: deleting rows of a 2-D array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+middle.remove_rows_by_position(0)
+print(middle.find_shape())
+\end{lstlisting}
+\printedoutput{output/numpy/11_changing_grid/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Remove a column}\par\nopagebreak
+\code{remove\_\allowbreak{}columns\_\allowbreak{}by\_\allowbreak{}position(0)} removes the first column.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: deleting columns of a 2-D array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+middle.remove_columns_by_position(0)
+print(middle.find_shape())
+\end{lstlisting}
+\printedoutput{output/numpy/11_changing_grid/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Keep the rows that pass a test}\par\nopagebreak
+\code{keep\_\allowbreak{}rows\_\allowbreak{}where()} looks at one column, here column 7, and keeps the rows where it is higher than 50.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: choosing rows by a test on one column (boolean indexing).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+high = grid.make_copy()
+high.keep_rows_where(column=7, is_above=50)
+print(high.find_shape())
+\end{lstlisting}
+\printedoutput{output/numpy/11_changing_grid/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Remove the rows that pass a test}\par\nopagebreak
+\code{remove\_\allowbreak{}rows\_\allowbreak{}where()} removes the rows where column 7 is below 20, near the coast.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: removing rows by a test on one column.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+dry = grid.make_copy()
+dry.remove_rows_where(column=7, is_below=20)
+print(dry.find_shape())
+\end{lstlisting}
+\printedoutput{output/numpy/11_changing_grid/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Replace numbers that pass a test}\par\nopagebreak
+\code{replace\_\allowbreak{}each\_\allowbreak{}number\_\allowbreak{}that()} puts 0 in place of every height below 0, so the sea is flat at 0.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: replacing the items of a 2-D array that pass a test.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+land = grid.make_copy()
+land.replace_each_number_that(is_below=0, with_value=0)
+land.show_first_rows(2)
+\end{lstlisting}
+\printedoutput{output/numpy/11_changing_grid/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Find the positions of the highest places}\par\nopagebreak
+On a grid, \code{find\_\allowbreak{}positions\_\allowbreak{}where()} gives a table with the row and the column of each number that passes: here the places higher than 125 metres.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: finding the indexes of items that pass a test (argwhere).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+grid.find_positions_where(is_above=125)
+\end{lstlisting}
+\printedoutput{output/numpy/11_changing_grid/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Swap rows and columns}\par\nopagebreak
+\code{swap\_\allowbreak{}rows\_\allowbreak{}and\_\allowbreak{}columns()} turns each row into a column, the transpose in maths. A grid of 4 rows and 3 columns becomes 3 rows and 4 columns.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: transposing a 2-D array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+middle.swap_rows_and_columns()
+print(middle.find_shape())
+\end{lstlisting}
+\printedoutput{output/numpy/11_changing_grid/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Add a border}\par\nopagebreak
+\code{add\_\allowbreak{}border()} puts a border of numbers round the grid, here one row and one column of 0 on each side.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: padding a 2-D array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+middle.add_border(width=1, with_value=0)
+print(middle.find_shape())
+\end{lstlisting}
+\printedoutput{output/numpy/11_changing_grid/step11.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Get the diagonal}\par\nopagebreak
+\code{get\_\allowbreak{}part(\textquotedbl{}diagonal\textquotedbl{})} gives the numbers from the top left corner down to the bottom right: a walk across the island from corner to corner.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the diagonal of a 2-D array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+walk = grid.get_part("diagonal")
+walk.show()
+\end{lstlisting}
+\printedoutput{output/numpy/11_changing_grid/step12.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 13: Replace the diagonal}\par\nopagebreak
+\code{replace\_\allowbreak{}part()} puts new numbers in a part of the grid. Here the diagonal of the copy becomes 0.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: filling the diagonal of a 2-D array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+road = grid.make_copy()
+road.replace_part("diagonal", with_value=0)
+road.get_part("diagonal").show()
+\end{lstlisting}
+\printedoutput{output/numpy/11_changing_grid/step13.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 14: Make grids of x and y}\par\nopagebreak
+\code{sdata.\allowbreak{}make\_\allowbreak{}coordinate\_\allowbreak{}grids()} gives two grids: the x and the y of every point. Here x is 0, 1 or 2 and y is 10 or 20, so each grid has 2 rows and 3 columns.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: making coordinate grids (meshgrid).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+x_grid, y_grid = sdata.make_coordinate_grids(x=[0, 1, 2], y=[10, 20])
+y_grid.show_first_rows()
+\end{lstlisting}
+\printedoutput{output/numpy/11_changing_grid/step14.txt}
+
+\begin{learnedbox}You can keep and remove rows and columns by position or by a test, replace numbers, find positions, swap rows and columns, add a border, get and replace the diagonal, and make coordinate grids.\end{learnedbox}
+
+\section{Grid maths: matrices and pairs}
+
+\noindent{\sffamily\small\color{inkgrey}Program 12 of 16: \code{programs/numpy/12\_\allowbreak{}grid\_\allowbreak{}maths\_\allowbreak{}matrices\_\allowbreak{}pairs.\allowbreak{}py}}\par\medskip
+
+It does grid maths: multiplies grids as matrices, finds the determinant, rank, size and condition number, sums up each row with your own measure, does row and column steps, adds rows and columns, and picks numbers at pairs.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("island")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/numpy/12_grid_maths_matrices_pairs/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Multiply two grids as matrices}\par\nopagebreak
+This makes a small square grid. \code{multiply\_\allowbreak{}as\_\allowbreak{}matrix\_\allowbreak{}by()} multiplies it by itself as matrices: each number of the answer is a row times a column, added up.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: multiplying matrices (matmul).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+square = sdata.number_grid([[2, 1], [1, 2]])
+answer = square.multiply_as_matrix_by(square)
+answer.show_first_rows()
+\end{lstlisting}
+\printedoutput{output/numpy/12_grid_maths_matrices_pairs/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Find the determinant}\par\nopagebreak
+The determinant is one number of a square grid. When it is 0, the grid has no inverse.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the determinant of a matrix.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+square.find_determinant()
+\end{lstlisting}
+\printedoutput{output/numpy/12_grid_maths_matrices_pairs/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Find the rank}\par\nopagebreak
+The rank says how many rows are not made from the other rows.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the rank of a matrix.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+square.find_rank()
+\end{lstlisting}
+\printedoutput{output/numpy/12_grid_maths_matrices_pairs/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Find the size of a grid}\par\nopagebreak
+\code{find\_\allowbreak{}size()} gives the size of the whole grid as one number: the square root of the sum of all the squares.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the norm of a matrix.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+square.find_size()
+\end{lstlisting}
+\printedoutput{output/numpy/12_grid_maths_matrices_pairs/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Find the condition number}\par\nopagebreak
+The condition number says how much the grid can blow up small errors. Near 1 is safe.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking the condition number of a matrix.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+square.find_condition_number()
+\end{lstlisting}
+\printedoutput{output/numpy/12_grid_maths_matrices_pairs/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Sum up each row with your own measure}\par\nopagebreak
+\code{find\_\allowbreak{}summary()} runs a small function you write on each row. This one gives the last height of the row minus the first, so you see how much higher the north end of each line is than its south end.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: applying a function along each row (\code{apply\_\allowbreak{}along\_\allowbreak{}axis}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+island = table.get_column("height").make_number_grid(columns=15)
+def rise(numbers):
+    return numbers[-1] - numbers[0]
+island.find_summary(by_running=rise, in_each="row").show()
+\end{lstlisting}
+\printedoutput{output/numpy/12_grid_maths_matrices_pairs/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Swap two rows}\par\nopagebreak
+\code{do\_\allowbreak{}row\_\allowbreak{}step(\textquotedbl{}swap\textquotedbl{})} makes two rows change places, as in solving equations by hand.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: doing a row operation.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+square.do_row_step("swap", rows=[0, 1])
+square.show_first_rows()
+\end{lstlisting}
+\printedoutput{output/numpy/12_grid_maths_matrices_pairs/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Multiply a column}\par\nopagebreak
+\code{do\_\allowbreak{}column\_\allowbreak{}step(\textquotedbl{}multiply\textquotedbl{})} multiplies every number of column 1 by 2.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: doing a column operation.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+square.do_column_step("multiply", column=1, by=2)
+square.show_first_rows()
+\end{lstlisting}
+\printedoutput{output/numpy/12_grid_maths_matrices_pairs/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Add a row}\par\nopagebreak
+\code{add\_\allowbreak{}rows()} puts a new row at the end of the grid.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: adding rows to a 2-D array (insert, vstack).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+square.add_rows([[5, 5]])
+square.show_first_rows()
+\end{lstlisting}
+\printedoutput{output/numpy/12_grid_maths_matrices_pairs/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Add a column}\par\nopagebreak
+\code{add\_\allowbreak{}columns()} puts a new column at the right. It needs one number for each of the 3 rows.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: adding columns to a 2-D array (insert, hstack).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+square.add_columns([[9, 9, 9]])
+square.show_first_rows()
+\end{lstlisting}
+\printedoutput{output/numpy/12_grid_maths_matrices_pairs/step11.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Get numbers at pairs of rows and columns}\par\nopagebreak
+\code{get\_\allowbreak{}numbers\_\allowbreak{}at\_\allowbreak{}pairs()} gives the heights at three places of the island: row 0 with column 0, row 7 with column 7, and row 14 with column 14.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking items at pairs of indexes (fancy indexing).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+island.get_numbers_at_pairs(rows=[0, 7, 14], columns=[0, 7, 14]).show()
+\end{lstlisting}
+\printedoutput{output/numpy/12_grid_maths_matrices_pairs/step12.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 13: Get one number from each row}\par\nopagebreak
+\code{get\_\allowbreak{}numbers\_\allowbreak{}from\_\allowbreak{}each\_\allowbreak{}row\_\allowbreak{}at()} takes one number from each row, at its own column. Here every row gives its number at column 7.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking items along an axis (\code{take\_\allowbreak{}along\_\allowbreak{}axis}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+island.get_numbers_from_each_row_at(columns=[7] * 15).show()
+\end{lstlisting}
+\printedoutput{output/numpy/12_grid_maths_matrices_pairs/step13.txt}
+
+\begin{learnedbox}You can multiply matrices, find the determinant, rank, size and condition number, run your own measure on each row, swap rows and multiply columns, add rows and columns, and take numbers at pairs or one from each row.\end{learnedbox}
+
+\section{Blocks of numbers: making, choosing and saving}
+
+\noindent{\sffamily\small\color{inkgrey}Program 13 of 16: \code{programs/numpy/13\_\allowbreak{}blocks\_\allowbreak{}numbers\_\allowbreak{}making\_\allowbreak{}choosing.\allowbreak{}py}}\par\medskip
+
+It makes a block of numbers with named directions from the table, looks at it, keeps and removes positions, changes its shape, adds and removes directions, and saves it.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("island")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/numpy/13_blocks_numbers_making_choosing/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Make a block of numbers from the table}\par\nopagebreak
+A block can have any number of directions, each with a name. \code{sdata.\allowbreak{}number\_\allowbreak{}block()} places each height of the table by its east and its north, so the block has two named directions.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: making an n-D array from a table.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+block = sdata.number_block(table, directions_named=["east", "north"], values="height")
+\end{lstlisting}
+\printedoutput{output/numpy/13_blocks_numbers_making_choosing/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Find the shape}\par\nopagebreak
+\code{find\_\allowbreak{}shape()} gives the size of each direction, in words and as NumPy's shape.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading the shape of an n-D array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+block.find_shape()
+\end{lstlisting}
+\printedoutput{output/numpy/13_blocks_numbers_making_choosing/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Count the directions}\par\nopagebreak
+\code{count\_\allowbreak{}directions()} says how many directions the block has.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading the number of dimensions (ndim).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+block.count_directions()
+\end{lstlisting}
+\printedoutput{output/numpy/13_blocks_numbers_making_choosing/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Get the number at a place}\par\nopagebreak
+\code{get\_\allowbreak{}number\_\allowbreak{}at()} takes a position for each direction, by its name. Positions count from 0.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: taking one item of an n-D array by its indexes.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+print(block.get_number_at(east=7, north=7))
+\end{lstlisting}
+\printedoutput{output/numpy/13_blocks_numbers_making_choosing/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Keep some positions of one direction}\par\nopagebreak
+\code{keep\_\allowbreak{}by\_\allowbreak{}position\_\allowbreak{}in()} keeps the east positions 0 to 4, in a copy of the block.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: choosing positions along an axis (take).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+west = block.make_copy()
+west.keep_by_position_in("east", 0, to=4)
+west.find_shape()
+\end{lstlisting}
+\printedoutput{output/numpy/13_blocks_numbers_making_choosing/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Remove some positions of one direction}\par\nopagebreak
+\code{remove\_\allowbreak{}by\_\allowbreak{}position\_\allowbreak{}in()} removes the first north position.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: deleting positions along an axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+west.remove_by_position_in("north", 0)
+west.find_shape()
+\end{lstlisting}
+\printedoutput{output/numpy/13_blocks_numbers_making_choosing/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Give the block a new shape}\par\nopagebreak
+\code{change\_\allowbreak{}shape\_\allowbreak{}to()} puts the same 225 numbers in a new shape, row by row: 3 pages of 5 rows and 15 columns.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reshaping an n-D array.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+pages = block.make_copy()
+pages.change_shape_to(3, 5, 15)
+pages.find_shape()
+\end{lstlisting}
+\printedoutput{output/numpy/13_blocks_numbers_making_choosing/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Add a direction}\par\nopagebreak
+\code{add\_\allowbreak{}direction()} adds a direction of size 1 with a name. Some tools need it, for example for one picture of a set.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: adding an axis of size one (\code{expand\_\allowbreak{}dims}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+one = block.make_copy()
+one.add_direction("picture")
+one.find_shape()
+\end{lstlisting}
+\printedoutput{output/numpy/13_blocks_numbers_making_choosing/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Remove the directions of size 1}\par\nopagebreak
+\code{remove\_\allowbreak{}directions\_\allowbreak{}of\_\allowbreak{}size\_\allowbreak{}one()} takes such directions away again.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: removing axes of size one (squeeze).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+one.remove_directions_of_size_one()
+one.find_shape()
+\end{lstlisting}
+\printedoutput{output/numpy/13_blocks_numbers_making_choosing/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Save the block}\par\nopagebreak
+\code{save()} writes the block to a file. A name that ends in .nc makes a netCDF file, which keeps the names of the directions.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: saving an n-D array to a file.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+block.save("island.nc")
+\end{lstlisting}
+\printedoutput{output/numpy/13_blocks_numbers_making_choosing/step11.txt}
+
+\begin{learnedbox}You can make a block from a table, find its shape and its number of directions, take one number, keep and remove positions of a direction, give it a new shape, add and remove directions of size 1, and save it.\end{learnedbox}
+
+\section{Blocks of numbers: turning, moving and joining}
+
+\noindent{\sffamily\small\color{inkgrey}Program 14 of 16: \code{programs/numpy/14\_\allowbreak{}blocks\_\allowbreak{}numbers\_\allowbreak{}turning\_\allowbreak{}moving.\allowbreak{}py}}\par\medskip
+
+It turns, moves, repeats, joins and splits blocks of numbers, and stacks them up.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("island")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/numpy/14_blocks_numbers_turning_moving/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Swap two directions}\par\nopagebreak
+This makes the block of heights by east and north again. \code{swap\_\allowbreak{}directions()} makes east and north change places.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: swapping two axes (swapaxes).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+block = sdata.number_block(table, directions_named=["east", "north"], values="height")
+swapped = block.make_copy()
+swapped.swap_directions("east", "north")
+swapped.find_shape()
+\end{lstlisting}
+\printedoutput{output/numpy/14_blocks_numbers_turning_moving/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Move a direction}\par\nopagebreak
+\code{move\_\allowbreak{}direction()} moves north to the first place.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: moving an axis (moveaxis).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+moved = block.make_copy()
+moved.move_direction("north", to_position=0)
+moved.find_direction_names()
+\end{lstlisting}
+\printedoutput{output/numpy/14_blocks_numbers_turning_moving/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Turn the block a quarter turn}\par\nopagebreak
+\code{rotate()} turns the block a quarter turn anticlockwise, as you would turn a picture.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: rotating an n-D array (rot90).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+turned = block.make_copy()
+turned.rotate(by_quarter_turns=1)
+turned.find_direction_names()
+\end{lstlisting}
+\printedoutput{output/numpy/14_blocks_numbers_turning_moving/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Turn one direction round}\par\nopagebreak
+\code{reverse(over=\textquotedbl{}north\textquotedbl{})} turns the order of north round, so the island is drawn upside down.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: flipping along an axis (flip).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+flipped = block.make_copy()
+flipped.reverse(over="north")
+print(flipped.get_number_at(east=7, north=0))
+\end{lstlisting}
+\printedoutput{output/numpy/14_blocks_numbers_turning_moving/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Move the numbers round}\par\nopagebreak
+\code{move\_\allowbreak{}round\_\allowbreak{}by()} moves every number 3 places along east; the ones that fall off the end come round to the start.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: rolling along an axis (roll).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+rolled = block.make_copy()
+rolled.move_round_by(3, over="east")
+print(rolled.get_number_at(east=3, north=7))
+\end{lstlisting}
+\printedoutput{output/numpy/14_blocks_numbers_turning_moving/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Put in new numbers}\par\nopagebreak
+\code{insert\_\allowbreak{}numbers()} puts a line of 0 before the first east position.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: inserting values along an axis (insert).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+wider = block.make_copy()
+wider.insert_numbers(0, at_position=0, over="east")
+wider.find_shape()
+\end{lstlisting}
+\printedoutput{output/numpy/14_blocks_numbers_turning_moving/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Repeat each number}\par\nopagebreak
+\code{repeat\_\allowbreak{}each\_\allowbreak{}number(2)} repeats each number along north, so 1, 2 becomes 1, 1, 2, 2.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: repeating each item along an axis (repeat).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+twice = block.make_copy()
+twice.repeat_each_number(2, over="north")
+twice.find_shape()
+\end{lstlisting}
+\printedoutput{output/numpy/14_blocks_numbers_turning_moving/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Repeat the whole block}\par\nopagebreak
+\code{repeat\_\allowbreak{}whole\_\allowbreak{}block(2)} repeats the whole block along east, so 1, 2 becomes 1, 2, 1, 2.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: tiling an n-D array (tile).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+tiled = block.make_copy()
+tiled.repeat_whole_block(2, over="east")
+tiled.find_shape()
+\end{lstlisting}
+\printedoutput{output/numpy/14_blocks_numbers_turning_moving/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Add another block at the end}\par\nopagebreak
+\code{add\_\allowbreak{}numbers\_\allowbreak{}from()} puts the numbers of another block after the end of one direction. The other directions must have the same sizes.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: joining n-D arrays along an axis (concatenate).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+joined = block.make_copy()
+joined.add_numbers_from(block, over="east")
+joined.find_shape()
+\end{lstlisting}
+\printedoutput{output/numpy/14_blocks_numbers_turning_moving/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Split the block into pieces}\par\nopagebreak
+\code{split\_\allowbreak{}into\_\allowbreak{}pieces()} cuts the block into 3 pieces along east and gives back a list of new blocks. pieces[0] is the first piece.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: splitting an n-D array (\code{array\_\allowbreak{}split}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+pieces = block.split_into_pieces(3, over="east")
+pieces[0].find_shape()
+\end{lstlisting}
+\printedoutput{output/numpy/14_blocks_numbers_turning_moving/step11.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Make one block for each position}\par\nopagebreak
+\code{split\_\allowbreak{}into\_\allowbreak{}one\_\allowbreak{}block\_\allowbreak{}per(\textquotedbl{}east\textquotedbl{})} gives a block for each east position: 15 lines from south to north.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: unstacking an n-D array (unstack).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+lines = block.split_into_one_block_per("east")
+lines[0].find_shape()
+\end{lstlisting}
+\printedoutput{output/numpy/14_blocks_numbers_turning_moving/step12.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 13: Stack blocks up}\par\nopagebreak
+\code{sdata.\allowbreak{}stack\_\allowbreak{}up()} puts blocks of the same shape on top of each other, along a new first direction.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: stacking n-D arrays along a new axis (stack).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+stacked = sdata.stack_up([block, flipped], as_new_direction="version")
+stacked.find_shape()
+\end{lstlisting}
+\printedoutput{output/numpy/14_blocks_numbers_turning_moving/step13.txt}
+
+\begin{learnedbox}You can swap and move directions, rotate and reverse a block, move its numbers round, put in new numbers, repeat numbers or the whole block, join two blocks, split a block into pieces, and stack blocks up.\end{learnedbox}
+
+\section{Stretching blocks to fit each other}
+
+\noindent{\sffamily\small\color{inkgrey}Program 15 of 16: \code{programs/numpy/15\_\allowbreak{}stretching\_\allowbreak{}blocks\_\allowbreak{}fit\_\allowbreak{}each.\allowbreak{}py}}\par\medskip
+
+It shows how two blocks line up, stretches them to one shape, hides and shows the notes about it, sums up each line with your own measure, and multiplies blocks by direction name.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("island")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/numpy/15_stretching_blocks_fit_each/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: See how two blocks line up}\par\nopagebreak
+This makes the block of heights again, and a small block of 15 numbers along north. \code{show\_\allowbreak{}how\_\allowbreak{}it\_\allowbreak{}lines\_\allowbreak{}up\_\allowbreak{}with()} shows how they line up before they are combined: the small block is used again for every east.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: checking how arrays broadcast.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+block = sdata.number_block(table, directions_named=["east", "north"], values="height")
+weights = sdata.number_block(sdata.number_list(1, to=15), directions_named=["north"])
+block.show_how_it_lines_up_with(weights)
+\end{lstlisting}
+\printedoutput{output/numpy/15_stretching_blocks_fit_each/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Stretch a block}\par\nopagebreak
+\code{stretch\_\allowbreak{}to()} stretches the small block to the shape of the island by using its numbers again.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: broadcasting an array to a shape (\code{broadcast\_\allowbreak{}to}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+stretched = weights.make_copy()
+stretched.stretch_to(block)
+stretched.find_shape()
+\end{lstlisting}
+\printedoutput{output/numpy/15_stretching_blocks_fit_each/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Stretch two blocks to one shape}\par\nopagebreak
+\code{sdata.\allowbreak{}stretch\_\allowbreak{}to\_\allowbreak{}same\_\allowbreak{}shape()} stretches both blocks, as a sum would, and gives back two new blocks.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: broadcasting arrays against each other (\code{broadcast\_\allowbreak{}arrays}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+big, small = sdata.stretch_to_same_shape(block, weights)
+small.find_shape()
+\end{lstlisting}
+\printedoutput{output/numpy/15_stretching_blocks_fit_each/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Hide the notes about stretching}\par\nopagebreak
+When blocks are combined, a note says which numbers were used again. \code{sdata.\allowbreak{}hide\_\allowbreak{}stretching\_\allowbreak{}notes()} stops those notes.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: switching off the broadcasting notes.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.hide_stretching_notes()
+\end{lstlisting}
+\printedoutput{output/numpy/15_stretching_blocks_fit_each/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Show the notes again}\par\nopagebreak
+\code{sdata.\allowbreak{}show\_\allowbreak{}stretching\_\allowbreak{}notes()} brings them back. They are on unless you hide them.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: switching on the broadcasting notes.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.show_stretching_notes()
+\end{lstlisting}
+\printedoutput{output/numpy/15_stretching_blocks_fit_each/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Sum up each line with your own measure}\par\nopagebreak
+\code{find\_\allowbreak{}summary()} runs a function you write along a direction. This one gives the last height along north minus the first, one number for each east.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: applying a function along an axis.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+def rise(numbers):
+    return numbers[-1] - numbers[0]
+block.find_summary(by_running=rise, over="north").show()
+\end{lstlisting}
+\printedoutput{output/numpy/15_stretching_blocks_fit_each/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Multiply and add up by direction name}\par\nopagebreak
+\code{find\_\allowbreak{}dot\_\allowbreak{}product\_\allowbreak{}with()} multiplies the two blocks where north matches and adds up over north. It gives one number for each east.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: multiplying and summing over named axes (einsum).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+block.find_dot_product_with(weights, over=["north"])
+\end{lstlisting}
+\printedoutput{output/numpy/15_stretching_blocks_fit_each/step08.txt}
+
+\begin{learnedbox}You can see how blocks line up, stretch one block or two, hide and show the stretching notes, run your own measure along a direction, and multiply and add up blocks by direction name.\end{learnedbox}
+
+\section{Curves, spectra and joined systems}
+
+\noindent{\sffamily\small\color{inkgrey}Program 16 of 16: \code{programs/numpy/16\_\allowbreak{}curves\_\allowbreak{}spectra\_\allowbreak{}joined\_\allowbreak{}systems.\allowbreak{}py}}\par\medskip
+
+It fits a curve through dots, finds the cycles in a column, and joins simple systems one after another, side by side and in a loop.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table weather: the temperature, the rain and the wind in three made-up cities in each month.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("weather")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/numpy/16_curves_spectra_joined_systems/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Fit a curve through dots}\par\nopagebreak
+This draws the temperature of each month and fits the curve with one bend that comes closest to the dots. \code{show\_\allowbreak{}equation=True} writes its equation on the chart.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: fitting a polynomial (polyfit).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+chart = sdata.chart(table)
+chart.draw_dots(x="month_number", y="temperature")
+chart.fit_curve(of_degree=2, show_equation=True)
+chart.save("curve.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/numpy_16_curves_spectra_joined_systems_step02_curve.pdf}\end{center}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Find the cycles in a column}\par\nopagebreak
+\code{find\_\allowbreak{}spectrum\_\allowbreak{}of()} finds which cycles a column holds over time, for each city. The strongest one repeats every 12 months: the year.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: finding the frequencies of a series (Fourier transform).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_spectrum_of("temperature", sorted_by="month_number", for_each_group_in="city")
+\end{lstlisting}
+\printedoutput{output/numpy/16_curves_spectra_joined_systems/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Find where a system settles}\par\nopagebreak
+A system turns an input into an output, as a heater turns power into warmth. \code{find\_\allowbreak{}steady\_\allowbreak{}gain()} says where the output settles when the input stays at 1.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: finding the steady (DC) gain of a system.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+heater = sdata.system("1 / (s + 1)")
+heater.find_steady_gain()
+\end{lstlisting}
+\printedoutput{output/numpy/16_curves_spectra_joined_systems/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Put one system after another}\par\nopagebreak
+\code{feed\_\allowbreak{}into()} puts a second system after the first, so the output of one is the input of the next.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: joining systems in series.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+room = sdata.system("2 / (s + 3)")
+heater.feed_into(room)
+\end{lstlisting}
+\printedoutput{output/numpy/16_curves_spectra_joined_systems/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Put two systems side by side}\par\nopagebreak
+\code{add()} gives both systems the same input and adds their outputs.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: joining systems in parallel.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+heater.add(room)
+\end{lstlisting}
+\printedoutput{output/numpy/16_curves_spectra_joined_systems/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Close the loop}\par\nopagebreak
+\code{add\_\allowbreak{}feedback()} feeds the output back and takes it from the input, as a thermostat does. The loop settles at 0.5 instead of 1.
+\par\noindent{\sffamily\small\color{inkgrey}NumPy job: closing a feedback loop.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+heater.add_feedback()
+\end{lstlisting}
+\printedoutput{output/numpy/16_curves_spectra_joined_systems/step07.txt}
+
+\begin{learnedbox}You can fit a curve, find the cycles of a column, find where a system settles, and put systems after each other, side by side or in a feedback loop.\end{learnedbox}
+
+\setcounter{chapter}{6}
+
+\chapter{simplydata and xarray}\label{chapter:xarray}
+
+\begin{goodtoknow}What xarray is for: xarray works with blocks of numbers whose directions have names, such as time, depth and place. You can choose by a name or a date instead of a position, and read and save netCDF files.\end{goodtoknow}
+
+xarray gives the directions of a block names and labels, such as time, depth or place. Its one program chooses by label, averages along a named direction, and reads and saves netCDF files, the usual files of weather and ocean data.
+
+\section{Blocks with named directions}
+
+\noindent{\sffamily\small\color{inkgrey}Program 1 of 1: \code{programs/xarray/01\_\allowbreak{}blocks\_\allowbreak{}named\_\allowbreak{}directions.\allowbreak{}py}}\par\medskip
+
+It works with directions by name and label: it gives labels, chooses by label, finds the nearest place, averages along a direction, takes away the usual value of each month, and shows what a netCDF file holds.
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
+This reads the practice table island: the height of a made-up island at each place of a grid, in metres; below 0 is the sea.
+\par\noindent{\sffamily\small\color{inkgrey}xarray job: reading a table from a file (here, a file that comes with simplydata).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table = sdata.get_example("island")
+table.show_first_rows(3)
+\end{lstlisting}
+\printedoutput{output/xarray/01_blocks_named_directions/step01.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 2: Find the names of the directions}\par\nopagebreak
+This makes a block of the heights, placed by east and north. \code{find\_\allowbreak{}direction\_\allowbreak{}names()} gives the names of its directions.
+\par\noindent{\sffamily\small\color{inkgrey}xarray job: reading the dimension names (dims).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+block = sdata.number_block(table, directions_named=["east", "north"], values="height")
+block.find_direction_names()
+\end{lstlisting}
+\printedoutput{output/xarray/01_blocks_named_directions/step02.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Give a direction labels}\par\nopagebreak
+Each position of a direction can have a label, such as a date or a distance. Here east gets the distance in metres: 0, 100, 200 and so on.
+\par\noindent{\sffamily\small\color{inkgrey}xarray job: assigning coordinates (\code{assign\_\allowbreak{}coords}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+block.add_labels_to("east", sdata.number_list(0, to=1400, step=100))
+\end{lstlisting}
+\printedoutput{output/xarray/01_blocks_named_directions/step03.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Get the labels of a direction}\par\nopagebreak
+\code{get\_\allowbreak{}labels\_\allowbreak{}of()} gives the labels of one direction back.
+\par\noindent{\sffamily\small\color{inkgrey}xarray job: reading coordinates.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+block.get_labels_of("east").show()
+\end{lstlisting}
+\printedoutput{output/xarray/01_blocks_named_directions/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Keep a part by its labels}\par\nopagebreak
+\code{keep\_\allowbreak{}where()} chooses by label instead of position: here the part from 200 to 500 metres east.
+\par\noindent{\sffamily\small\color{inkgrey}xarray job: choosing by coordinate values (sel).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+part = block.make_copy()
+part.keep_where("east", is_between=[200, 500])
+part.find_shape()
+\end{lstlisting}
+\printedoutput{output/xarray/01_blocks_named_directions/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Remove a part by its labels}\par\nopagebreak
+\code{remove\_\allowbreak{}where()} removes the north labels 0 and 1.
+\par\noindent{\sffamily\small\color{inkgrey}xarray job: dropping by coordinate values (\code{drop\_\allowbreak{}sel}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+part.remove_where("north", is_one_of=[0, 1])
+part.find_shape()
+\end{lstlisting}
+\printedoutput{output/xarray/01_blocks_named_directions/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Get the number nearest to a place}\par\nopagebreak
+\code{get\_\allowbreak{}numbers\_\allowbreak{}nearest\_\allowbreak{}to()} finds the labels nearest to the ones you give, as for the grid cell nearest a station: here 730 metres east and north 6.8.
+\par\noindent{\sffamily\small\color{inkgrey}xarray job: choosing the nearest coordinate (sel with method nearest).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+block.get_numbers_nearest_to(east=730, north=6.8)
+\end{lstlisting}
+\printedoutput{output/xarray/01_blocks_named_directions/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Find the average along a direction}\par\nopagebreak
+\code{find\_\allowbreak{}average(over=\textquotedbl{}north\textquotedbl{})} averages over north, so one number is left for each east.
+\par\noindent{\sffamily\small\color{inkgrey}xarray job: taking the mean over a named dimension.}\par\nopagebreak
+\begin{lstlisting}[style=py]
+block.find_average(over="north").show()
+\end{lstlisting}
+\printedoutput{output/xarray/01_blocks_named_directions/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Take away the usual value of each month}\par\nopagebreak
+This reads the visitors of two museums each month and makes a block by museum and date. \code{turn\_\allowbreak{}into\_\allowbreak{}change\_\allowbreak{}from\_\allowbreak{}average(in\_\allowbreak{}each=\textquotedbl{}month\textquotedbl{})} takes the average of all Januaries from each January, and so on, so the numbers say how far each month was from usual.
+\par\noindent{\sffamily\small\color{inkgrey}xarray job: computing anomalies (groupby month minus the monthly mean).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+visitors = sdata.get_example("visitors")
+visitors.rename_column("month", "date")
+monthly = sdata.number_block(visitors, directions_named=["museum", "date"], values="visitors")
+monthly.turn_into_change_from_average(in_each="month")
+print(monthly.get_number_at(museum=0, date=0))
+\end{lstlisting}
+\printedoutput{output/xarray/01_blocks_named_directions/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: See what a file holds}\par\nopagebreak
+This saves the island block as a netCDF file. \code{sdata.\allowbreak{}show\_\allowbreak{}whats\_\allowbreak{}inside()} shows what the file holds without reading its numbers: its directions, sizes and labels.
+\par\noindent{\sffamily\small\color{inkgrey}xarray job: reading the header of a netCDF file (\code{open\_\allowbreak{}dataset}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+block.save("island.nc")
+sdata.show_whats_inside("island.nc")
+\end{lstlisting}
+\printedoutput{output/xarray/01_blocks_named_directions/step10.txt}
+
+\begin{learnedbox}You can find the names of the directions, give a direction labels and get them back, keep and remove parts by label, get the number nearest a place, average along a direction, take away the usual value of each month, and see what a netCDF file holds.\end{learnedbox}
 
 \end{document}

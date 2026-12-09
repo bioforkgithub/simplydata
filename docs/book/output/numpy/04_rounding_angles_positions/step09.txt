@@ -1,0 +1,2 @@
+The cos of every number; angles in degrees. NumPy: np.cos(np.deg2rad(numbers))
+[0.96592583, 0.9612617 , 0.99939083]

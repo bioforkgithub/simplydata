@@ -1,0 +1,2 @@
+Removed 4 of 15 rows (column 7 below 20); the grid is now 11 rows by 15 columns. NumPy: grid[~(grid[:, 7] test)]
+(11, 15)

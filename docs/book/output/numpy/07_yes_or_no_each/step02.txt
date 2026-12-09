@@ -1,0 +1,2 @@
+36 yes or no values (NumPy bool): 4 yes (the numbers that are above 20).
+[False, False, False, False, False,  True,  True,  True]

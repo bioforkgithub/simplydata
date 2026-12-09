@@ -1,0 +1,2 @@
+The cube root of each of the 36 numbers (NumPy cbrt; a negative number keeps its minus sign).
+[2.62074139, 2.92401774, 2.08008382]

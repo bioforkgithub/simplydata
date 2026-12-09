@@ -1,0 +1,2 @@
+60 numbers are whole numbers now (int64). NumPy: numbers.astype(np.int64)
+These are whole numbers (NumPy dtype int64).

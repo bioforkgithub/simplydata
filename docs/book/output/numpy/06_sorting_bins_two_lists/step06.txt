@@ -1,0 +1,2 @@
+The bin of each of the 36 numbers among 4 bins, numbered from 1 as NumPy digitize numbers them (right=False, with the outer edge in the bin next to it).
+[2, 3, 3, 3, 4]

@@ -1,0 +1,2 @@
+A border of 1 row and 1 column on each side, filled with 0: now 6 x 6 (NumPy pad, mode="constant", constant_values=0).
+(6, 6)

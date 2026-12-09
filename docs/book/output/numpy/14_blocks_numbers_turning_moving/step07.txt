@@ -1,0 +1,3 @@
+Note: the labels of east were left out (the positions moved).
+15 easts x 15 norths -> 16 easts x 15 norths. NumPy: np.insert(block, 0, values, axis=0)
+16 easts x 15 norths (NumPy shape (16, 15)).

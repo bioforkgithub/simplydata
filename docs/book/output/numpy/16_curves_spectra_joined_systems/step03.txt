@@ -1,0 +1,4 @@
+The strongest cycle in "temperature" for Frostby has frequency 0.0833 per unit of "month_number" (it repeats every 12 units of "month_number"); next: 0.333 per unit of "month_number" and 0.5 per unit of "month_number".
+The strongest cycle in "temperature" for Rainbridge has frequency 0.0833 per unit of "month_number" (it repeats every 12 units of "month_number"); next: 0.25 per unit of "month_number" and 0.5 per unit of "month_number".
+The strongest cycle in "temperature" for Sunnyvale has frequency 0.0833 per unit of "month_number" (it repeats every 12 units of "month_number"); next: 0.417 per unit of "month_number".
+Method: periodogram (squared size of the Fourier transform, one-sided, scaled so the powers add up to the variance), as 2 x R spec.pgram(x, taper = 0, detrend = FALSE, fast = FALSE)$spec.

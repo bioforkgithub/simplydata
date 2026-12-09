@@ -1,0 +1,2 @@
+With negative feedback: output / input = 1 / (s + 2).
+Method: polynomial arithmetic (numpy.polynomial), as R control::feedback(sys1, sys2).

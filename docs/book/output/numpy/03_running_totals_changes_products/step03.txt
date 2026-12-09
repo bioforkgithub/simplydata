@@ -1,0 +1,3 @@
+Kept 12 of 36 numbers.
+11 numbers left: the change from the number before (NumPy diff)
+[ 2. ,  0.7,  5.5,  3.5,  4. ,  2.5, -3.7, -1. , -4.3, -3.6, -3. ]

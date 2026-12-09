@@ -1,0 +1,2 @@
+Both are now 15 easts x 15 norths (lined up by name). NumPy: np.broadcast_arrays(a, b)
+15 easts x 15 norths (NumPy shape (15, 15)).

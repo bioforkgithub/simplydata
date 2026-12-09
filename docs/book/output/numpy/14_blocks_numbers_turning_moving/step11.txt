@@ -1,0 +1,2 @@
+3 pieces along east: 5 easts x 15 norths; 5 easts x 15 norths; 5 easts x 15 norths. NumPy: np.array_split(block, 3, axis=0)
+5 easts x 15 norths (NumPy shape (5, 15)).

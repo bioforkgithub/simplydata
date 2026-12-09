@@ -1,0 +1,1 @@
+These are decimal numbers (NumPy dtype float64).

@@ -1,0 +1,1 @@
+1 number is above 125; their row and column (NumPy argwhere: rows and columns count from 0, as in Python)

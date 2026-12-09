@@ -1,0 +1,1 @@
+2 directions: east, north (NumPy ndim 2).

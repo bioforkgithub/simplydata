@@ -1,0 +1,2 @@
+Made 7 of 36 numbers empty: the numbers above 100.
+7

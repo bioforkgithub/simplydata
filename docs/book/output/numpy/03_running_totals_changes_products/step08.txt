@@ -1,0 +1,1 @@
+The cross product: 0, 0, 1   (NumPy cross: at right angles to both)

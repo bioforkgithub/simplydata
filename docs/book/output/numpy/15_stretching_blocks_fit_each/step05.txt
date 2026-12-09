@@ -1,0 +1,1 @@
+Stretching notes are off; sdata.show_stretching_notes() turns them on again.

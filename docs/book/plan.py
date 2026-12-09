@@ -117,19 +117,18 @@ NUMPY = ("NumPy", "simplydata and NumPy",
      ["nums.add", "nums.subtract", "nums.times", "nums.divide_by", "nums.raise_to_power", "nums.take_square_root",
       "nums.take_cube_root", "nums.take_absolute_value", "nums.round_to", "nums.take_log", "nums.take_exp"]),
     ("Running totals, changes and products", "weather",
-     ["nums.turn_into_running_total", "nums.turn_into_changes", "nums.turn_into_slopes", "nums.find_product",
-      "nums.find_dot_product_with", "nums.find_cross_product_with", "nums.find_size", "nums.work_on_bits",
-      "nums.convolve_with"]),
+     ["nums.turn_into_running_total", "nums.turn_into_changes", "nums.turn_into_slopes", "nums.convolve_with",
+      "nums.find_product", "nums.find_dot_product_with", "nums.find_cross_product_with", "nums.find_size",
+      "nums.work_on_bits"]),
     ("Rounding, angles and positions", "stations",
      ["nums.round_down", "nums.round_up", "nums.take_whole_part", "nums.turn_into_whole_numbers",
-      "nums.turn_into_decimal_numbers", "nums.take_sin", "nums.take_cos", "nums.take_tan",
-      "nums.change_angles_to", "draw_wind_rose", "nums.find_where_biggest", "nums.find_where_smallest",
-      "nums.make_pair_table_with"]),
+      "nums.turn_into_decimal_numbers", "nums.change_angles_to", "nums.take_sin", "nums.take_cos", "nums.take_tan",
+      "draw_wind_rose", "nums.find_where_biggest", "nums.find_where_smallest", "nums.make_pair_table_with"]),
     ("Choosing numbers from a list", "weather",
      ["nums.keep_each_number_that", "nums.remove_each_number_that", "nums.keep_first_numbers",
       "nums.keep_last_numbers", "nums.keep_random_numbers", "nums.keep_numbers_by_position",
-      "nums.remove_numbers_by_position", "nums.remove_duplicate_numbers", "nums.remove_empty_numbers",
-      "nums.replace_each_number_that"]),
+      "nums.remove_numbers_by_position", "nums.remove_duplicate_numbers", "nums.replace_each_number_that",
+      "nums.remove_empty_numbers"]),
     ("Sorting, bins and two lists together", "weather",
      ["nums.sort", "nums.reverse", "nums.turn_into_ranks", "nums.count_in_bins", "nums.find_bin_of_each", "nums.find_positions_where",
       "nums.keep_numbers_also_in", "nums.remove_numbers_also_in", "nums.keep_numbers_in_only_one",
@@ -167,7 +166,7 @@ NUMPY = ("NumPy", "simplydata and NumPy",
       "block.split_into_pieces", "block.split_into_one_block_per", "sdata.stack_up"]),
     ("Stretching blocks to fit each other", "island",
      ["block.show_how_it_lines_up_with", "block.stretch_to", "sdata.stretch_to_same_shape",
-      "sdata.show_stretching_notes", "sdata.hide_stretching_notes", "block.find_summary",
+      "sdata.hide_stretching_notes", "sdata.show_stretching_notes", "block.find_summary",
       "block.find_dot_product_with"]),
     ("Curves, spectra and joined systems", "weather",
      ["fit_curve", "table.find_spectrum_of", "system.find_steady_gain", "system.feed_into", "system.add",
@@ -369,9 +368,9 @@ XARRAY = ("xarray", "simplydata and xarray",
           "xarray works with blocks of numbers whose directions have names, such as time, depth and place. You can "
           "choose by a name or a date instead of a position, and read and save netCDF files.", [
     ("Blocks with named directions", "island",
-     ["block.find_direction_names", "block.get_labels_of", "block.add_labels_to", "block.keep_where",
-      "block.remove_where", "block.get_numbers_nearest_to", "block.find_average", "block.turn_into_change_from_average",
-      "sdata.show_whats_inside"]),
+     ["block.find_direction_names", "block.add_labels_to", "block.get_labels_of", "block.keep_where",
+      "block.remove_where", "block.get_numbers_nearest_to", "block.find_average",
+      "block.turn_into_change_from_average", "sdata.show_whats_inside"]),
 ])
 
 # ------------------------------------------------------------------------------------------------ the R chapters
@@ -568,7 +567,7 @@ class Chapter(NamedTuple):
 
 
 # The chapters whose programs are written. The others are pending: the plan is in, the steps come later.
-BUILT = {"simplydata", "pandas", "polars", "duckdb", "seaborn", "matplotlib"}
+BUILT = {"simplydata", "pandas", "polars", "duckdb", "seaborn", "matplotlib", "numpy", "xarray"}
 
 # File names of the programs, by hand where a short name reads better than the title (Q6 of the outline).
 FILE_NAMES = {

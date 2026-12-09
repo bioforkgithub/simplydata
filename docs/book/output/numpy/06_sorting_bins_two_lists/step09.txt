@@ -1,0 +1,2 @@
+2 numbers not in the other list, each once, smallest first (NumPy setdiff1d): 1, 2
+[1, 2]

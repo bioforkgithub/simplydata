@@ -1,0 +1,2 @@
+Removed the number at position 3 (1 of 4 numbers). 3 left.
+[ 8.3, 16.5, 26.5]

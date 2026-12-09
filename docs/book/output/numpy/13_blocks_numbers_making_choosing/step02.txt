@@ -1,0 +1,1 @@
+15 easts x 15 norths from the column height. pandas reindex on every combination, then NumPy reshape.

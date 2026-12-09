@@ -1,0 +1,4 @@
+A continuous system: output / input = 2 / (s + 3). Poles -3: stable (every pole has a negative real part). Steady gain 0.6667: a constant input of 1 settles at 0.6667.
+Method: SciPy signal.lti, as R control::tf(num, den).
+In series: output / input = 2 / (s**2 + 4*s + 3).
+Method: polynomial arithmetic (numpy.polynomial), as R control::series(sys1, sys2).

@@ -1,0 +1,1 @@
+15 easts x 15 norths (NumPy shape (15, 15)).

@@ -1,0 +1,2 @@
+60 numbers are decimal numbers now (float64). NumPy: numbers.astype(np.float64)
+These are decimal numbers (NumPy dtype float64).

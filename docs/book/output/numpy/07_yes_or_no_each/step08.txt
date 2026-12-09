@@ -1,0 +1,1 @@
+Yes: all 36 numbers are at least -20. NumPy: np.all(test)

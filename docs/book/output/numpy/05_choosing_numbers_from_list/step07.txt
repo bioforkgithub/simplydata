@@ -1,0 +1,2 @@
+Kept the numbers at every 3rd position from position 0 to position 11: positions 0, 3, 6, 9 (4 of 36 numbers).
+[ 8.3, 16.5, 26.5, 17.5]

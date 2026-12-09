@@ -1,0 +1,2 @@
+Removed 2 of 15 norths (north one of 0, 1); the block is now 4 easts x 13 norths. Chosen by xarray sel.
+4 easts x 13 norths (NumPy shape (4, 13)).

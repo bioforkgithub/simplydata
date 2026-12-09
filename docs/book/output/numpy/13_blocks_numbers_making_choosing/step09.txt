@@ -1,0 +1,2 @@
+15 easts x 15 norths -> 1 picture x 15 easts x 15 norths. NumPy: np.expand_dims(block, axis=0)
+1 picture x 15 easts x 15 norths (NumPy shape (1, 15, 15)).
