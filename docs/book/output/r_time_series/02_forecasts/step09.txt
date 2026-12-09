@@ -1,0 +1,2 @@
+The strongest cycle in "signal" has frequency 5.01 per unit of "time" (it repeats every 0.2 units of "time"); next: 20 per unit of "time" and 50.1 per unit of "time".
+Method: Lomb-Scargle periodogram (for uneven times; standard normalisation, 0 to 1), as R lomb::lsp(y, times = t, type = "frequency", normalize = "standard"). Readings: one reading every 0.005 in "time" (1000 readings).

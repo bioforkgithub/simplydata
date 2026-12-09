@@ -1,5 +1,5 @@
 Pearson's r from 180 rows, 19 of them with empty cells filled in:
-  "sleep" and "marks": 0.241 (95 % CI 0.0919 to 0.380).
+  "sleep" and "marks": 0.242 (95 % CI 0.0916 to 0.382).
   If there were truly no link, a link this strong or stronger would turn up in about 2 of 1000 studies like this one (p = 0.002).
 Method: multiple imputation by chained equations (statsmodels MICEData, predictive mean matching with 5 donors, with_seed=1): the empty cells were filled in 20 times, the correlation was found in each filled-in table, and Fisher's z values were pooled with Rubin's rules and taken back to r, as R miceadds::micombine.cor().
 A correlation does not show that one thing causes the other.

@@ -1,0 +1,5 @@
+27 of 336 cells are zero; they were replaced by estimated small values first (multiplicative replacement, R zCompositions GBM), so the logs exist.
+The groups of "site" (fjord sediment, harbour, hospital effluent, treatment plant) explain 53.6 % of the differences between the rows (R squared = 0.536; Aitchison distances over 14 columns (blaTEM, blaCTXM, blaOXA48, blaNDM, sul1, sul2 and 8 more); pseudo-F = 7.71, from 999 permutations).
+If the groups truly had the same make-up, a difference in make-up this big or bigger would turn up in at most about 1 of 1000 studies like this one (p = 0.001, the smallest p that 999 shuffles can give).
+Test: PERMANOVA (permutational analysis of variance on distances), run in R: set.seed(1); vegan::adonis2(distances ~ site, permutations = 999) with distances = vegan::vegdist(x, "aitchison").
+Spread check: the average distance to the group centre is 2.47 in fjord sediment, 3.17 in harbour, 2.82 in hospital effluent and 2.57 in treatment plant (as vegan::betadisper and permutest: F = 0.438, p = 0.753).

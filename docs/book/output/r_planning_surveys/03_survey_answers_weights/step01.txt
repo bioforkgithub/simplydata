@@ -1,0 +1,6 @@
+       school     district school_type  ... award  weight  schools_of_type
+0  School 001  District 24  elementary  ...   yes    44.0             4400
+1  School 002  District 20  elementary  ...    no    44.0             4400
+2  School 003  District 31  elementary  ...   yes    44.0             4400
+
+[3 rows x 12 columns]

@@ -1,0 +1,6 @@
+"infected" = "yes": 30 of 100 in ward B and 20 of 100 in ward A. Exposed: ward B; not exposed: ward A (against=).
+Among those in ward B, 33.3 % of the events go with the exposure (95 % CI -8.30 % to 59.3 %): the attributable fraction among the exposed, (risk ratio - 1) / risk ratio, with risk ratio 1.50.
+In the whole population of these rows, 20.0 % of the events go with the exposure (95 % CI 7.60 % to 33.9 %): the population attributable fraction, which also depends on how many are exposed (here 100 of 200).
+Crude: not adjusted for other columns (a confounder can make it too big or too small).
+These fractions are about events that would not have happened without the exposure only if "ward" causes them; a link alone does not show that.
+Method: R epiR::epi.2by2(method = "cohort.count"); intervals as epiR gives them for one table: among the exposed from the score interval of the risk ratio, in the population from the exact intervals of the two risks (Rothman, Greenland & Lash 2008). The risks must come from a cohort or a cross-sectional study: in a case-control study the risks cannot be estimated from the rows.

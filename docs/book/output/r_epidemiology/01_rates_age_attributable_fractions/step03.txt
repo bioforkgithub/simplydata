@@ -1,0 +1,11 @@
+"deaths" against the standard rates (per 1000 "person_years", one per "age_band"):
+  Eastmere: 1012 observed, 1051 expected from the standard rates: 0.963 times as many (95 % CI 0.904 to 1.02).
+  If the standard rates truly held here, a ratio this far from 1 would turn up in about 23 of 100 studies like this one (p = 0.235). This does not show that the rates are the standard ones.
+  Northvale: 532 observed, 458 expected from the standard rates: 1.16 times as many (95 % CI 1.06 to 1.26).
+  If the standard rates truly held here, a ratio this far from 1 would turn up in fewer than 1 in 1000 studies like this one (p = 0.0007).
+  Southby: 612 observed, 635 expected from the standard rates: 0.964 times as many (95 % CI 0.889 to 1.04).
+  If the standard rates truly held here, a ratio this far from 1 would turn up in about 37 of 100 studies like this one (p = 0.372). This does not show that the rates are the standard ones.
+  Westford: 532 observed, 530 expected from the standard rates: 1.00 times as many (95 % CI 0.919 to 1.09).
+  If the standard rates truly held here, a ratio this far from 1 would turn up in about 95 of 100 studies like this one (p = 0.948). This does not show that the rates are the standard ones.
+Observed / expected is the standardised ratio (SMR, standardised mortality or incidence ratio): 1 means as many events as the standard rates give for the same "person_years" in each age_band. Ratios of two groups are each against the standard, not against each other.
+Method: indirect standardisation, R epiR::epi.indirectadj(): the expected events from the standard rates, observed / expected with its exact Poisson interval; the p-value from R poisson.test(observed, expected).

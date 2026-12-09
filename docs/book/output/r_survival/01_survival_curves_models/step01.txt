@@ -1,0 +1,4 @@
+  patient     treatment  age  days died
+0    T001  new medicine   78   373   no
+1    T002    usual care   65   726   no
+2    T003  new medicine   82   322   no

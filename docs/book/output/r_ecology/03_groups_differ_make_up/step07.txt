@@ -1,0 +1,5 @@
+second= is read as measurements: straight-line distances after putting each column on the same scale (R dist(scale(y))).
+Rows that differ in first= (blaTEM, blaCTXM, blaOXA48, blaNDM and 10 more) also tend to differ in second= (temperature, salinity): Mantel r = 0.562.
+If the differences between rows in first= were unrelated to their differences in second=, a correlation this big or bigger would turn up in at most about 1 of 1000 studies like this one (p = 0.001, the smallest p that 999 shuffles can give).
+Test: Mantel test, run in R: set.seed(1); vegan::mantel(d1, d2, method = "pearson", permutations = 999), with d1 = Bray-Curtis distances of first= and d2 = straight-line distances after each column is put on the same scale of second=.
+Note: Mantel answers a question about distances, not about the columns themselves; it does not show that any single column of one set follows any single column of the other (Legendre, Fortin & Borcard 2015).

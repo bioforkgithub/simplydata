@@ -1,0 +1,6 @@
+Note: the rows have very different totals (from 1,285 to 59,389); Bray-Curtis on raw counts mixes those totals (such as sequencing depth) with the make-up. Turn the counts into shares first, or use measure="aitchison".
+Made 3 clusters of 24 rows from 14 columns (blaTEM, blaCTXM, blaOXA48, blaNDM, sul1, sul2 and 8 more): sizes 9, 10 and 5 (clusters 1, 2 and 3, numbered in the order they first appear).
+Average silhouette width 0.35: weak structure that could be made by the method (Kaufman & Rousseeuw's guide: above 0.70 strong, 0.51 to 0.70 reasonable, 0.26 to 0.50 weak and could be made by the method, 0.25 or less no real structure; R cluster::silhouette). Clusters always appear, even in random data.
+simplydata chooses linkage="average" for Bray-Curtis distances (the same as chart.draw_cluster_tree).
+Method: hierarchical clustering on Bray-Curtis distances with average linkage, as R hclust(vegan::vegdist(x, "bray"), method = "average") and cutree(k = 3). Added the column "cluster".
+How many rows have each "cluster" (3 different values): 2 10, 1 9, 3 5.

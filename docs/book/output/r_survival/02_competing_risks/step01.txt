@@ -1,0 +1,9 @@
+Added "time": the days from "admitted" to the first of "first_esbl" and "discharged".
+Added "event": the name of the event that came first ("first_esbl" 22 and "discharged" 278 of 300 rows), or "still followed" (0 rows). Next: table.find_risk_over_time(time="time", event="event", value="first_esbl", competing_with=["discharged"]).
+Person-time in all: 2,338 days over 300 rows.
+  patient            ward  age  ... first_esbl  time       event
+0    A001         surgery   94  ...        NaT     9  discharged
+1    A002  intensive care   89  ...        NaT     1  discharged
+2    A003  intensive care   60  ...        NaT     3  discharged
+
+[3 rows x 9 columns]

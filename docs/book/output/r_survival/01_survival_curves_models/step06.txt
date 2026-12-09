@@ -1,0 +1,8 @@
+The event is "died" = "yes" (59 of 120 rows); the other rows count as followed without the event until their "days" (censored).
+Events in each "treatment" group, observed vs expected if all groups were alike: new medicine 25 vs 29.7 and usual care 34 vs 29.3.
+If the groups truly had the same time until the event, differences this big or bigger would turn up in about 22 of 100 studies like this one (p = 0.216). This does not show that the groups are alike.
+Test: log-rank test (chi-square = 1.53, df = 1), as R survdiff(Surv(days, died == "yes") ~ treatment); it compares the whole curves, giving every event time the same weight.
+In the first 700 "days", "usual care" spent on average 473 without the event (95 % CI 410 to 537) and "new medicine" 528 (95 % CI 471 to 586) (restricted mean survival time, RMST).
+Difference ("usual care" minus "new medicine"): -54.8 "days" (95 % CI -140 to 30.5); ratio 0.896 (95 % CI 0.755 to 1.06).
+If the average time without the event in the first 700 "days" were truly the same in both groups, a difference this big or bigger would turn up in about 21 of 100 studies like this one (p = 0.208). This does not show that the averages are the same.
+Method: R survRM2::rmst2(time, status, arm, tau = 700), arm 1 = "usual care".

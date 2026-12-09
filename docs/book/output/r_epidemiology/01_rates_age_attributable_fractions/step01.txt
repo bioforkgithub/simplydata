@@ -1,0 +1,4 @@
+      county age_band  deaths  person_years
+0  Northvale     0-19       9         30000
+1  Northvale    20-39      35         40000
+2  Northvale    40-59     113         25000

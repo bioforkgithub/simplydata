@@ -1,0 +1,7 @@
+ANOSIM R = 0.502 (the ANOSIM statistic, not R squared) for the groups of "site" (fjord sediment, harbour, hospital effluent, treatment plant): 0 means the groups are as different as the rows within them, 1 that they are completely apart (Bray-Curtis distances over 14 columns (blaTEM, blaCTXM, blaOXA48, blaNDM, sul1, sul2 and 8 more), ranked; 999 permutations).
+If the groups did not differ in make-up (rows no more alike within groups than between them), an ANOSIM R this big or bigger would turn up in at most about 1 of 1000 studies like this one (p = 0.001, the smallest p that 999 shuffles can give).
+Test: ANOSIM (analysis of similarities, Clarke 1993), run in R: set.seed(1); vegan::anosim(distances, site, permutations = 999) with distances = vegan::vegdist(x, "bray").
+This does not show which columns differ, or whether the groups differ in spread rather than centre (see the spread check).
+Spread check: the average distance to the group centre is 0.355 in fjord sediment, 0.245 in harbour, 0.237 in hospital effluent and 0.350 in treatment plant (as vegan::betadisper and permutest: F = 4.60, p = 0.019).
+Note: the groups differ in spread, and ANOSIM can then mistake a difference in spread for a difference in make-up. Look at a picture (table.add_nmds(columns=[...])) before reading the result.
+Note: the rows have very different totals (from 1,285 to 59,389); Bray-Curtis on raw counts mixes those totals (such as sequencing depth) with the make-up. Turn the counts into shares first, or use measure="aitchison".

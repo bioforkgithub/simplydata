@@ -1,0 +1,4 @@
+Kept 144 of 288 rows where museum is "Harbour Museum". The table was changed (table.undo() takes it back).
+For "visitors", ets chose ETS(A,A,A): added errors, an added trend and an added season (the smallest AICc). The form was chosen from the data, so the intervals are a little too narrow.
+Forecast of "visitors" for the next 6 months by exponential smoothing with its form chosen by ets (the form with the smallest AICc): weights level 0.00252, trend 0.00251, season 0.000126. Next month: 1988 (95 % prediction interval 1876 to 2101); in 6 months: 2581 (2469 to 2693). The leftover one-step errors still hold a pattern (Ljung-Box up to 24 rows back, p = 0.0003): another method may do better.
+Method: exponential smoothing with its form chosen by ets (the form with the smallest AICc), as R forecast::ets(x, model = "ZZZ") and forecast::forecast(fit, h); 95 % intervals (run in R).

@@ -1,0 +1,9 @@
+Axes that separate the 4 groups of "site" from 3 columns (temperature, salinity, reads): LD1 99.6 % and LD2 0.4 % of the separation (the proportion of trace, as R MASS prints it).
+Each row was classified by a rule made without it (leave-one-out): 100.0 % classified correctly; by always guessing the largest group: 25.0 %.
+  classified as      fjord sediment  harbour  hospital effluent  treatment plant
+  group
+  fjord sediment                  6        0                  0                0
+  harbour                         0        6                  0                0
+  hospital effluent               0        0                  6                0
+  treatment plant                 0        0                  0                6
+Method: R MASS::lda(x, site), predict()$x, and lda(CV = TRUE) for the leave-one-out classes. The prior chances are the group shares in the data (MASS's default): fjord sediment 0.25, harbour 0.25, hospital effluent 0.25, treatment plant 0.25. Added LD1 and LD2, the axes that separate the groups most; their signs are arbitrary.

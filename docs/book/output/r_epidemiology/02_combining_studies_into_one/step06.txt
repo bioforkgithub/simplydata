@@ -1,0 +1,1 @@
+Funnel plot: each dot is a study, small studies at the bottom; the line is the combined effect and the dashed funnel where 95 % of the studies would lie if they all measured it. Dots missing from one lower corner suggest small-study effects, which are not proof of publication bias.

@@ -1,0 +1,2 @@
+27 of 336 cells are zero; they were replaced by estimated small values first (multiplicative replacement, R zCompositions GBM), so the logs exist.
+Aitchison distances between 24 rows from 14 columns (blaTEM, blaCTXM, blaOXA48, blaNDM, sul1, sul2 and 8 more), as R vegan::vegdist(x, "aitchison"). 0 means the same; the bigger, the more different.

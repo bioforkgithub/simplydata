@@ -1,0 +1,2 @@
+Correspondence analysis (CA) of 14 columns (blaTEM, blaCTXM, blaOXA48, blaNDM, sul1, sul2 and 8 more) in 24 rows: CA1 31.8 % (eigenvalue 0.131) and CA2 24.0 % (eigenvalue 0.0989) of the total inertia 0.412 (the chi-square differences between the rows' profiles).
+Method: R vegan::cca(x) with no explaining columns, summary(eigenvals()), tot.chi, and the row scores with scaling = "sites". Added CA1 and CA2; their signs are arbitrary.
