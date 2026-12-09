@@ -133,6 +133,24 @@ CHAPTERS = {
     "r_agreement": (
         "Its 3 programs check a test against the truth, measure how raters and devices agree, check a "
         "questionnaire, and find the hidden factors behind many test scores."),
+    "r_epidemiology": (
+        "Its 2 programs work on rates and risks the way epidemiology does, make groups alike before comparing "
+        "them, and combine many studies into one answer."),
+    "r_survival": (
+        "Its 2 programs follow people over time: survival with other columns allowed for, life tables, survival "
+        "models, and risks when another event can come first."),
+    "r_planning_surveys": (
+        "Its 3 programs help before the data: how many people a study needs and how to lay out an experiment; and "
+        "after, when the data come from a survey with weights and strata."),
+    "r_ecology": (
+        "Its 3 programs look at many counts at once, such as resistance genes in water samples: diversity, log "
+        "ratios, maps of samples, and tests of whether groups differ in make-up."),
+    "r_places_extremes": (
+        "Its 2 programs look at extremes, such as the 100-year sea level, and at places and directions: are nearby "
+        "places alike, and is there a preferred direction."),
+    "r_time_series": (
+        "Its 2 programs look at readings in time order: trend, steadiness, change points, smoothing and "
+        "forecasts."),
 }
 
 # ------------------------------------------------------------------------------------------------ the steps
@@ -5068,6 +5086,616 @@ STEPS = {
         "a structural equation model (sem).",
         'table.check_hidden_factors(formula="visual =~ x1 + x2 + x3; speed =~ x7 + x8 + x9; speed ~ visual")',
         who="R (lavaan)"),
+    # ---------------------------------------------------------------- 16.1 Rates by age, groups made alike
+    "table.find_rate_of standard_population=": Step(
+        "Death rates as if every county had the same ages",
+        "One county may have more old people, so more deaths. standard_population= works out each county's rate "
+        "as if its people had the ages of the whole table.",
+        "directly standardised rates (epi.directadj).",
+        'table.find_rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band", '
+        'standard_population="whole table")',
+        who="R (epiR)"),
+    "table.compare_rates standard_rates=": Step(
+        "Observed deaths against expected deaths",
+        "standard_rates= gives a known death rate for each age band. Each county's deaths are then compared with "
+        "the deaths those rates would give (the SMR).",
+        "indirectly standardised rates and the standardised mortality ratio (epi.indirectadj).",
+        'table.compare_rates("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band",\n'
+        '                    standard_rates={"0-19": 0.3, "20-39": 1.0, "40-59": 4.0, "60-69": 12.0, "70-79": 30.0,\n'
+        '                                    "80+": 90.0})',
+        who="R (epiR)"),
+    "sdata.compare_rates": Step(
+        "Compare two rates from counts",
+        "When you have only the counts: 30 infections in 1100 patient days in one ward, 15 in 1200 in the other. "
+        "This gives the rate ratio and the rate difference.",
+        "comparing two rates from their counts and times (poisson.test).",
+        'sdata.compare_rates(events=[30, 15], time=[1100, 1200], names=["ward B", "ward A"])',
+        who="R"),
+    'table.compare_risks show="attributable fractions"': Step(
+        "How many infections the ward explains",
+        "A second practice table has patients in two wards. The attributable fraction is the share of infections "
+        "in ward B that would not happen if its risk were that of ward A.",
+        "attributable fractions (epi.2by2).",
+        'clinic = sdata.get_example("clinic")\n'
+        'clinic.compare_risks("infected", for_each_group_in="ward", against="ward A", show="attributable fractions")',
+        who="R (epiR)"),
+    "table.compare_balanced_groups_of": Step(
+        "Compare groups made alike",
+        "A third practice table has people who did or did not join a job course. The groups differ in age and "
+        "schooling, so each person gets a weight that makes the groups alike before their earnings are compared.",
+        "weighting for balance and checking it (weightit, bal.tab).",
+        'jobs = sdata.get_example("job_training")\n'
+        'jobs.compare_balanced_groups_of("re78", for_each_group_in="treat",\n'
+        '                                allowing_for=["age", "educ", "race", "married", "nodegree", "re74", "re75"])',
+        who="R (WeightIt, cobalt)"),
+    # ---------------------------------------------------------------- 16.2 Combining studies
+    "table.combine_studies": Step(
+        "Combine many studies into one answer",
+        "Each row is a trial of the BCG vaccine against TB. This gives each trial's risk ratio and one combined risk "
+        "ratio, with how much the trials differ.",
+        "random-effects meta-analysis (rma).",
+        'result = table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"],\n'
+        '                               out_of=["vaccinated", "unvaccinated"])\n'
+        "result.show()",
+        who="R (metafor)"),
+    'table.combine_studies test_method="mantel-haenszel"': Step(
+        "The Mantel-Haenszel way",
+        "test_method=\"mantel-haenszel\" combines the trials with one common effect, weighted by their counts.",
+        "the Mantel-Haenszel method (rma.mh).",
+        'table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"],\n'
+        '                      out_of=["vaccinated", "unvaccinated"], test_method="mantel-haenszel")',
+        who="R (metafor)"),
+    "table.combine_studies interval_by=": Step(
+        "Another kind of interval",
+        "interval_by=\"normal\" uses the plain normal interval for the combined effect instead of the default.",
+        "the interval of the combined effect (rma with test=).",
+        'table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"],\n'
+        '                      out_of=["vaccinated", "unvaccinated"], interval_by="normal")',
+        who="R (metafor)"),
+    "table.combine_studies for_each_group_in=": Step(
+        "Do groups of studies differ",
+        "The trials gave the vaccine in different ways. for_each_group_in= combines each group of trials and tests "
+        "whether the groups differ.",
+        "subgroup analysis (rma with a moderator).",
+        'table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"],\n'
+        '                      out_of=["vaccinated", "unvaccinated"], for_each_group_in="allocation")',
+        who="R (metafor)"),
+    "draw_funnel_plot": Step(
+        "A funnel plot",
+        "Each dot is a trial: its effect across, its standard error up. Small trials missing on one side can mean "
+        "that some results were never published.",
+        "the funnel plot (funnel).",
+        "chart = sdata.chart(result)\n"
+        'chart.draw_funnel_plot(x="estimate", y="standard error")',
+        who="R (metafor)"),
+    "doc:draw_forest_plot (home: matplotlib) - metafor": Step(
+        "A forest plot",
+        "Each trial is a square with its interval, sized by its weight; the combined effect is a diamond.",
+        "the numbers of the forest plot (rma), drawn by matplotlib.",
+        "chart = sdata.chart(result)\n"
+        'chart.draw_forest_plot(x="estimate", y="study", size="weight %")',
+        who="R (metafor)"),
+    # ---------------------------------------------------------------- 17.1 Survival curves and models
+    "table.find_survival_over_time allowing_for=": Step(
+        "Survival with age allowed for",
+        "The groups may differ in age. allowing_for= gives the survival each group would have if both had the "
+        "ages of all patients.",
+        "adjusted survival curves (adjustedsurv).",
+        'table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment", '
+        'allowing_for=["age"], at_time_points=[365])',
+        who="R (survival, adjustedCurves, riskRegression)"),
+    "draw_survival_curves allowing_for=": Step(
+        "Draw the adjusted survival curves",
+        "The same curves with age allowed for, one line for each treatment.",
+        "adjusted survival curves, for the chart (adjustedsurv).",
+        "chart = sdata.chart(table)\n"
+        'chart.draw_survival_curves(time="days", event="died", colour="treatment", allowing_for=["age"])',
+        who="R (survival, adjustedCurves, riskRegression)"),
+    'table.find_survival_over_time test_method="life table"': Step(
+        "A life table",
+        "A life table counts the patients alive, dying and leaving in each year, instead of at each death.",
+        "the life table (lifetab).",
+        'table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment", '
+        'test_method="life table",\n'
+        "                              at_time_points=[0, 365, 730])",
+        who="R (KMsurv)"),
+    "table.find_survival_over_time average_time_up_to=": Step(
+        "The average time alive up to a day",
+        "average_time_up_to=700 gives the average number of days lived in the first 700 days, the restricted mean.",
+        "the restricted mean survival time (survfit with rmean).",
+        'table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment", '
+        "average_time_up_to=700)",
+        who="R (survival)"),
+    "table.compare_survival average_time_up_to=": Step(
+        "Compare the average time alive",
+        "This compares the restricted means of the two treatments: how many days more, on average, in the first "
+        "700 days.",
+        "comparing restricted mean survival times (rmst2).",
+        'table.compare_survival(time="days", event="died", for_each_group_in="treatment", average_time_up_to=700)',
+        who="R (survRM2)"),
+    "table.explain_survival distribution=": Step(
+        "A survival model with a named shape",
+        "distribution=\"weibull\" says how the risk changes over time, so the model can also tell the time to "
+        "death directly.",
+        "parametric survival models (survreg).",
+        'table.explain_survival(time="days", event="died", using=["age"], distribution="weibull")',
+        who="R (survival)"),
+    "doc:the Cox proportional-hazards check and Harrell's C - survival": Step(
+        "Check the Cox model",
+        "The Cox model gives hazard ratios. R adds a note when a hazard ratio seems to change over time, and "
+        "Harrell's C: how often the model ranks two patients the right way.",
+        "the proportional-hazards check and the concordance (cox.zph, concordance).",
+        'table.explain_survival(time="days", event="died", using=["treatment", "age"])',
+        who="R (survival)"),
+    "sdata.get_example from_r_package=": Step(
+        "A practice table from an R package",
+        "R packages come with tables of their own. from_r_package= reads one from the installed package; nothing "
+        "is downloaded.",
+        "reading a table that comes with an R package (data).",
+        'lung = sdata.get_example("lung", from_r_package="survival")\n'
+        "lung.show_first_rows(3)",
+        who="R (survival)"),
+    # ---------------------------------------------------------------- 17.2 Competing risks
+    "table.find_risk_over_time": Step(
+        "The risk of resistant bacteria by day 30",
+        "Going home first stops a patient from catching resistant bacteria in hospital. This gives the risk by day "
+        "30 in each ward, with going home as a competing event.",
+        "cumulative incidence with competing risks (survfit with several events).",
+        'table.find_risk_over_time(time="time", event="event", value="first_esbl", competing_with="discharged",\n'
+        '                          for_each_group_in="ward", at_time_points=[30])',
+        who="R (survival)"),
+    "draw_risk_curves": Step(
+        "Draw risk curves",
+        "A risk curve rises from 0: the chance of having had the event by each day. Here going home only ends "
+        "the time a patient is watched.",
+        "drawing cumulative incidence curves (survfit).",
+        "risk = sdata.chart(table)\n"
+        'risk.draw_risk_curves(time="time", event="event", value="first_esbl", colour="ward")',
+        who="R (survival)"),
+    "draw_risk_curves competing_with=": Step(
+        "Draw risk curves with a competing event",
+        "Now going home counts as an event of its own that can come first, so the curves do not rise too high.",
+        "drawing cumulative incidence curves with competing risks (survfit with several events).",
+        "risk = sdata.chart(table)\n"
+        'risk.draw_risk_curves(time="time", event="event", value="first_esbl", competing_with="discharged", '
+        'colour="ward")',
+        who="R (survival)"),
+    "table.compare_survival competing_with=": Step(
+        "Compare the risk between wards",
+        "Gray's test compares the risk curves of the wards, with going home as a competing event.",
+        "Gray's test (cuminc).",
+        'table.compare_survival(time="time", event="event", value="first_esbl", competing_with="discharged",\n'
+        '                       for_each_group_in="ward")',
+        who="R (cmprsk)"),
+    'table.explain_survival test_method="fine-gray"': Step(
+        "Which columns go with a higher risk",
+        "The Fine-Gray model gives a ratio for each column, for the risk of the event when the competing event is "
+        "allowed for.",
+        "the Fine-Gray model (crr).",
+        'table.explain_survival(time="time", event="event", value="first_esbl", competing_with="discharged",\n'
+        '                       using=["age"], test_method="fine-gray")',
+        who="R (cmprsk)"),
+    # ---------------------------------------------------------------- 18.1 How many do I need
+    "doc:find_how_many_needed and find_chance_of_finding for ANOVA, chi-square, correlations - pwr": Step(
+        "How many for three groups",
+        "A study will compare three groups with an ANOVA. For a medium difference (Cohen's f of 0.25) this gives "
+        "the people needed in each group.",
+        "sample sizes for ANOVA, chi-square and correlation (pwr.anova.test).",
+        'sdata.find_how_many_needed(for_test="compare_averages", groups=3, effect_size=0.25)',
+        who="R (pwr)"),
+    "doc:equivalence - TOSTER": Step(
+        "How many to show two groups are the same",
+        "Sometimes the aim is to show that two treatments are the same within 5 points. same_within= plans for that.",
+        "sample sizes for equivalence tests (power_t_TOST).",
+        "sdata.find_how_many_needed(same_within=5, spread=10)",
+        who="R (TOSTER)"),
+    "sdata.find_how_many_needed interval_width=": Step(
+        "How many for a narrow interval",
+        "Instead of a test, plan the width: a percent near 30 % known within an interval 10 points wide.",
+        "sample sizes for the width of an interval (prec_prop).",
+        "sdata.find_how_many_needed(interval_width=10, percents=[30])",
+        who="R (presize)"),
+    "sdata.find_how_many_needed for_test=": Step(
+        "How many for a survival study",
+        "for_test=\"compare_survival\" first finds the deaths needed for a hazard ratio of 0.7, then the people, if "
+        "30 % and 40 % of the groups die.",
+        "sample sizes for survival studies (nEvents).",
+        'sdata.find_how_many_needed(for_test="compare_survival", effect_size=0.7, percents=[30, 40])',
+        who="R (gsDesign, powerSurvEpi)"),
+    "sdata.find_how_many_needed test_method=": Step(
+        "The same with Freedman's formula",
+        "test_method=\"freedman\" uses another formula for the same question, so you can compare the two answers.",
+        "Freedman's sample size for survival (ssizeCT.default).",
+        'sdata.find_how_many_needed(for_test="compare_survival", effect_size=0.7, percents=[30, 40], '
+        'test_method="freedman")',
+        who="R (powerSurvEpi)"),
+    "sdata.find_how_many_needed outcome=": Step(
+        "How many for a yes-or-no model",
+        "outcome=\"yes or no\" plans a logistic regression: half the people with the outcome, and an odds ratio "
+        "of 1.5 for the dose.",
+        "sample sizes for logistic regression (power.z.logistic).",
+        'sdata.find_how_many_needed(for_test="explain", outcome="yes or no", using=["dose"], percents=[50],\n'
+        "                           effect_size=1.5, power=0.95)",
+        who="R (pwrss)"),
+    # ---------------------------------------------------------------- 18.2 Planning an experiment
+    "sdata.make_design_table": Step(
+        "A design table for an experiment",
+        "Two temperatures and two salinities, each pair 3 times, in a random order: this lists every run.",
+        "a completely randomised design (design.ab).",
+        'sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3, with_seed=1)',
+        who="R (agricolae)"),
+    'sdata.make_design_table of_kind="randomised blocks"': Step(
+        "Runs in blocks",
+        "of_kind=\"randomised blocks\" puts each full set of runs in its own block, such as one day, in a random "
+        "order inside the block.",
+        "a randomised complete block design (design.ab with design=\"rcbd\").",
+        'sdata.make_design_table({"temperature": [10, 20], "salinity": [30, 35]}, repeats=3,\n'
+        '                        of_kind="randomised blocks", with_seed=1)',
+        who="R (agricolae)"),
+    'sdata.make_design_table of_kind="latin square"': Step(
+        "A Latin square",
+        "Four varieties in a grid of rows and columns, each once in every row and every column.",
+        "a Latin square design (design.lsd).",
+        'sdata.make_design_table({"variety": ["A", "B", "C", "D"]}, of_kind="latin square", with_seed=1)',
+        who="R (agricolae)"),
+    'sdata.make_design_table of_kind="split plot"': Step(
+        "A split-plot design",
+        "Watering is hard to change, so it goes on big plots, and the varieties on smaller plots inside them.",
+        "a split-plot design (design.split).",
+        'sdata.make_design_table({"irrigation": ["dry", "wet"], "variety": ["A", "B", "C"]}, repeats=2,\n'
+        '                        of_kind="split plot", whole_plots="irrigation", with_seed=1)',
+        who="R (agricolae)"),
+    "sdata.make_random_assignments": Step(
+        "A randomisation list",
+        "20 people go to group A or B in blocks of 4 or 6, so the groups stay the same size along the way.",
+        "block randomisation (blockrand).",
+        'sdata.make_random_assignments(how_many=20, groups=["A", "B"], in_blocks_of=[4, 6], with_seed=1)',
+        who="R (blockrand)"),
+    # ---------------------------------------------------------------- 18.3 Survey answers with weights
+    "table.use_survey_design": Step(
+        "Tell simplydata how the sample was drawn",
+        "Each school stands for many schools (weight), the schools were drawn by type (strata), and the number of "
+        "schools of each type is known. The words after this use the design.",
+        "a survey design (svydesign).",
+        'table.use_survey_design(weights="weight", strata="school_type", population_sizes="schools_of_type")',
+        who="R (survey)"),
+    "table.count_rows after use_survey_design()": Step(
+        "How many schools there are, by award",
+        "With the design, the counts are for all the schools, not only the sampled ones.",
+        "weighted counts with their standard errors (svytable, svytotal).",
+        'table.count_rows(for_each_group_in="award")',
+        who="R (survey)"),
+    "table.find_average_of after use_survey_design()": Step(
+        "The average score of all schools",
+        "The average uses the weights, and its standard error allows for how the sample was drawn.",
+        "the survey average (svymean).",
+        'table.find_average_of("score_2000")',
+        who="R (survey)"),
+    "table.find_total_of after use_survey_design()": Step(
+        "The total number of pupils",
+        "The total of pupils in all the schools of the area, from the sampled schools.",
+        "the survey total (svytotal).",
+        'table.find_total_of("pupils")',
+        who="R (survey)"),
+    "table.find_median_of after use_survey_design()": Step(
+        "The median score",
+        "The median with the weights, with its interval.",
+        "survey percentiles (svyquantile).",
+        'table.find_median_of("score_2000")',
+        who="R (survey)"),
+    "table.find_percentile_of after use_survey_design()": Step(
+        "The 90th percentile",
+        "The score that 90 % of all schools stay below.",
+        "survey percentiles (svyquantile).",
+        'table.find_percentile_of("score_2000", 90)',
+        who="R (survey)"),
+    "table.find_percent_of_rows_where after use_survey_design()": Step(
+        "The percent of schools that met the target",
+        "This gives the percent of all schools that met their target, with its interval.",
+        "a survey percent (svyciprop).",
+        'table.find_percent_of_rows_where("met_target", is_equal_to="yes")',
+        who="R (survey)"),
+    "table.compare_averages_of after use_survey_design()": Step(
+        "Compare averages with the design",
+        "Do schools with an award score higher? The test allows for the weights and the strata.",
+        "the survey t-test (svyttest).",
+        'table.compare_averages_of("score_2000", for_each_group_in="award")',
+        who="R (survey)"),
+    "table.compare_counts_of after use_survey_design()": Step(
+        "Compare counts with the design",
+        "Do the kinds of school differ in how often they got an award? The chi-square test is corrected for the "
+        "design.",
+        "the survey chi-square test (svychisq).",
+        'table.compare_counts_of("award", for_each_group_in="school_type")',
+        who="R (survey)"),
+    "table.explain after use_survey_design()": Step(
+        "A model with the design",
+        "The score explained by the share of pupils learning English and of pupils with free meals, with the "
+        "design allowed for.",
+        "survey regression (svyglm).",
+        'table.explain("score_2000", using=["english_learners", "free_meals"])',
+        who="R (survey)"),
+    # ---------------------------------------------------------------- 19.1 How diverse is each sample
+    "table.add_diversity_columns": Step(
+        "How diverse is each sample",
+        "This adds three columns: how many genes were found (richness), and two diversity numbers that also look at "
+        "how even the counts are.",
+        "richness and the Shannon and Simpson diversity (specnumber, diversity).",
+        "table.add_diversity_columns(columns=genes)\n"
+        'table.show_first_rows(3)',
+        who="R (vegan)"),
+    "draw_richness_curves": Step(
+        "Richness curves",
+        "Each line shows how many genes you would find in fewer reads. A line that is still rising means more genes "
+        "are left to find.",
+        "rarefaction curves (rarecurve).",
+        "chart = sdata.chart(table)\n"
+        "chart.draw_richness_curves(columns=genes)",
+        who="R (vegan)"),
+    "table.add_log_ratio_columns": Step(
+        "Log ratios for counts that are parts of a whole",
+        "Gene counts depend on how many reads a sample got. The centred log ratio compares each gene with the "
+        "others in its sample; zeros are replaced first.",
+        "zero replacement and centred log ratios (cmultRepl, clr).",
+        "table.add_log_ratio_columns(columns=genes)\n"
+        'table.show_first_rows(3)',
+        who="R (zCompositions, compositions)"),
+    'table.find_distances_between_rows measure="aitchison"': Step(
+        "Distances between samples",
+        "The Aitchison distance is the distance between the log ratios of two samples.",
+        "the Aitchison distance (vegdist with method=\"aitchison\").",
+        'table.find_distances_between_rows(columns=genes, measure="aitchison")',
+        who="R (vegan, zCompositions)"),
+    # ---------------------------------------------------------------- 19.2 Maps of samples
+    "table.add_principal_coordinates": Step(
+        "A map of the samples",
+        "Principal coordinates place the samples on a map so that samples with alike genes are close.",
+        "principal coordinates analysis (wcmdscale).",
+        "table.add_principal_coordinates(columns=genes)\n"
+        'table.show_first_rows(3)',
+        who="R (vegan)"),
+    "table.add_nmds": Step(
+        "A map that keeps the order of distances",
+        "NMDS tries many maps and keeps the one where the order of the distances is best kept.",
+        "non-metric multidimensional scaling (metaMDS).",
+        'table.add_nmds(columns=genes, measure="bray-curtis")',
+        who="R (vegan)"),
+    "table.add_correspondence_axes": Step(
+        "Correspondence axes",
+        "Correspondence analysis places samples and genes on the same map.",
+        "correspondence analysis (cca).",
+        "table.add_correspondence_axes(columns=genes)",
+        who="R (vegan)"),
+    'table.add_clusters how_many="automatic"': Step(
+        "Let the data choose the number of clusters",
+        "how_many=\"automatic\" tries several numbers of clusters and keeps the best by the silhouette.",
+        "hierarchical clusters and the silhouette (hclust, silhouette).",
+        'table.add_clusters(columns=genes, how_many="automatic", test_method="hierarchical", measure="bray-curtis",\n'
+        '                   name="cluster_auto")',
+        who="R (vegan, cluster)"),
+    "table.add_clusters measure=": Step(
+        "Clusters by an ecology distance",
+        "measure=\"bray-curtis\" uses the distance ecologists use for counts, here with three clusters.",
+        "Bray-Curtis distances for clustering (vegdist).",
+        'table.add_clusters(columns=genes, how_many=3, test_method="hierarchical", measure="bray-curtis")\n'
+        'table.count_each("cluster")',
+        who="R (vegan)"),
+    "table.add_axes_that_separate_groups": Step(
+        "Axes that separate the sites",
+        "Linear discriminant analysis finds the mixes of temperature, salinity and reads that best tell the sites "
+        "apart.",
+        "linear discriminant analysis (lda).",
+        'table.add_axes_that_separate_groups(columns=["temperature", "salinity", "reads"], for_each_group_in="site")',
+        who="R (MASS)"),
+    # ---------------------------------------------------------------- 19.3 Do the groups differ in make-up
+    "table.compare_profiles_of": Step(
+        "Do the sites differ in their genes",
+        "PERMANOVA tests whether the gene make-up differs between the sites, by shuffling the samples.",
+        "PERMANOVA (adonis2).",
+        'table.compare_profiles_of(genes, for_each_group_in="site")',
+        who="R (vegan)"),
+    'table.compare_profiles_of test_method="anosim"': Step(
+        "The same question with ANOSIM",
+        "ANOSIM compares the ranks of the distances within and between sites.",
+        "analysis of similarities (anosim).",
+        'table.compare_profiles_of(genes, for_each_group_in="site", test_method="anosim")',
+        who="R (vegan)"),
+    'table.compare_profiles_of show="contributions"': Step(
+        "Which genes make the difference",
+        "show=\"contributions\" lists how much each gene adds to the difference between the sites.",
+        "similarity percentages (simper).",
+        'table.compare_profiles_of(genes, for_each_group_in="site", show="contributions")',
+        who="R (vegan)"),
+    'table.compare_profiles_of measure="aitchison"': Step(
+        "PERMANOVA on log ratios",
+        "measure=\"aitchison\" compares the sites on the log ratios, which suits counts that are parts of a whole.",
+        "PERMANOVA with the Aitchison distance (adonis2, cmultRepl).",
+        'table.compare_profiles_of(genes, for_each_group_in="site", measure="aitchison")',
+        who="R (vegan, zCompositions)"),
+    "table.explain_profiles_of": Step(
+        "Explain the make-up by the water",
+        "Redundancy analysis asks how much of the gene make-up temperature and salinity explain.",
+        "redundancy analysis (rda).",
+        'table.explain_profiles_of(genes, using=["temperature", "salinity"])',
+        who="R (vegan)"),
+    "table.find_correlation_between_profiles": Step(
+        "Do two sets of columns go together",
+        "The Mantel test asks whether samples far apart in genes are also far apart in temperature and salinity.",
+        "the Mantel test (mantel).",
+        'table.find_correlation_between_profiles(first=genes, second=["temperature", "salinity"])',
+        who="R (vegan)"),
+    # ---------------------------------------------------------------- 20.1 The 100-year sea level
+    "table.find_return_levels_of": Step(
+        "The 100-year sea level",
+        "The highest sea level of each year is used to find the level reached on average once in 100 years.",
+        "return levels from the generalised extreme value distribution (fevd, return.level).",
+        'table.find_return_levels_of("sea_level", once_in=[100], sorted_by="year")',
+        who="R (extRemes)"),
+    'table.fit_distribution_to distribution="gev"': Step(
+        "Fit the extreme value distribution",
+        "This fits the GEV distribution to the yearly highest levels and gives its three numbers.",
+        "fitting the GEV distribution (fevd).",
+        'table.fit_distribution_to("sea_level", distribution="gev").turn_into_table()',
+        who="R (extRemes)"),
+    "draw_threshold_check": Step(
+        "Choose a threshold for heavy rain",
+        "A second practice table has the daily rain of ten years. The chart helps to choose the level above which "
+        "rain counts as extreme.",
+        "threshold choice plots (threshrange.plot).",
+        'rain = sdata.get_example("rain")\n'
+        "chart = sdata.chart(rain)\n"
+        'chart.draw_threshold_check(x="rain", between=[10, 30])',
+        who="R (extRemes)"),
+    'table.fit_distribution_to distribution="generalised pareto"': Step(
+        "Fit the rain above the threshold",
+        "This keeps the days with more than 20 mm and fits the generalised Pareto distribution to the rain above "
+        "20 mm.",
+        "fitting the generalised Pareto distribution (fevd with type=\"GP\").",
+        'rain.keep_rows_where("rain > 20")\n'
+        'rain.add_column("excess", "rain - 20")\n'
+        'rain.fit_distribution_to("excess", distribution="generalised pareto").turn_into_table()',
+        who="R (extRemes)"),
+    # ---------------------------------------------------------------- 20.2 Directions and nearby places
+    'table.compare_shape_to shape="even around the circle"': Step(
+        "Is there a preferred direction",
+        "The current at each station flows in a direction from 0 to 360 degrees. This tests whether the directions "
+        "spread evenly around the circle.",
+        "tests of uniform directions (rayleigh.test).",
+        'table.compare_shape_to("current_direction", shape="even around the circle", full_turn=360)',
+        who="R (circular)"),
+    "table.find_autocorrelation_of x=": Step(
+        "Are nearby stations alike",
+        "Moran's I asks whether stations close together have similar zinc levels.",
+        "Moran's I (moran.test).",
+        'table.find_autocorrelation_of("zinc", x="east", y="north")',
+        who="R (spdep, sf)"),
+    "table.find_autocorrelation_of nearest=": Step(
+        "Neighbours as the nearest six",
+        "nearest=6 counts each station's six nearest stations as its neighbours.",
+        "k nearest neighbours (knearneigh).",
+        'table.find_autocorrelation_of("zinc", x="east", y="north", nearest=6)',
+        who="R (spdep, sf)"),
+    "table.find_autocorrelation_of on_globe=": Step(
+        "Distances on the globe",
+        "on_globe=True uses longitude and latitude and measures distances on the curved Earth.",
+        "great-circle distances (st_distance).",
+        'table.find_autocorrelation_of("zinc", x="lon", y="lat", on_globe=True)',
+        who="R (spdep, sf)"),
+    "table.find_variogram_of": Step(
+        "How far apart places are still alike",
+        "The variogram shows how different zinc levels are at each distance, and where they stop being alike.",
+        "the empirical variogram (variogram).",
+        'table.find_variogram_of("zinc", x="east", y="north")',
+        who="R (gstat, sf)"),
+    "draw_variogram": Step(
+        "Draw the variogram",
+        "The dots rise with distance and level off where nearby places are no longer alike.",
+        "the variogram, for the chart (variogram, fit.variogram).",
+        "chart = sdata.chart(table)\n"
+        'chart.draw_variogram("zinc", x="east", y="north")',
+        who="R (gstat, sf)"),
+    # ---------------------------------------------------------------- 21.1 Trend, steadiness, change points
+    "table.find_trend_of": Step(
+        "Is there a trend",
+        "This keeps one museum. The Mann-Kendall test asks whether visitors go up or down over the years, and "
+        "Sen's slope says how fast.",
+        "the Mann-Kendall test and Sen's slope (mk.test, sens.slope).",
+        'table.keep_rows_where("museum", is_equal_to="Harbour Museum")\n'
+        'table.find_trend_of("visitors", sorted_by="month")',
+        who="R (trend)"),
+    "table.check_steady_over_time": Step(
+        "Is the series steady",
+        "Two tests ask whether the series keeps the same level over time, which many forecasts need.",
+        "the KPSS and augmented Dickey-Fuller tests (ur.kpss, adf.test).",
+        'table.check_steady_over_time("visitors", sorted_by="month")',
+        who="R (urca, tseries)"),
+    "table.find_change_points_in": Step(
+        "Where does the series change",
+        "This finds the months where the average number of visitors jumps to a new level.",
+        "change point detection (cpt.mean).",
+        'table.find_change_points_in("visitors", sorted_by="month")',
+        who="R (changepoint)"),
+    'table.add_smoothed_column test_method="loess", interval=': Step(
+        "A smooth line with its interval",
+        "This numbers the months, then adds a LOESS smooth of the visitors with a 95 % interval.",
+        "LOESS smoothing with intervals (loess, predict).",
+        'table.add_row_number_column("month_number")\n'
+        'table.add_smoothed_column("smooth", from_column="visitors", sorted_by="month_number", test_method="loess", '
+        "interval=95)\n"
+        "table.show_first_rows(3)",
+        who="R"),
+    'draw_smooth_line test_method="loess", with_confidence_band=': Step(
+        "Draw the smooth line",
+        "The dots are the months and the line is the LOESS smooth with its band.",
+        "the LOESS line, for the chart (loess).",
+        'chart = sdata.chart(table).draw_dots(x="month_number", y="visitors")\n'
+        'chart.draw_smooth_line(test_method="loess", with_confidence_band=True)',
+        who="R"),
+    'doc:draw_smooth_line(test_method="spline"), the fixed-season trend split - stats': Step(
+        "A smoothing spline",
+        "test_method=\"spline\" draws a smoothing spline; smoothness=\"auto\" lets R choose how smooth.",
+        "smoothing splines (smooth.spline).",
+        'chart = sdata.chart(table).draw_dots(x="month_number", y="visitors")\n'
+        'chart.draw_smooth_line(test_method="spline", smoothness="auto")',
+        who="R"),
+    # ---------------------------------------------------------------- 21.2 Forecasts
+    'table.forecast order="automatic"': Step(
+        "Forecast each museum",
+        "order=\"automatic\" lets R choose the ARIMA model for each museum, with a season of 12 months.",
+        "automatic ARIMA forecasts (auto.arima, forecast).",
+        'table.forecast("visitors", sorted_by="month", test_method="arima", order="automatic", repeats_every=12,\n'
+        '               for_each_group_in="museum")',
+        who="R (forecast)"),
+    'table.forecast trend="automatic", season="automatic"': Step(
+        "Exponential smoothing chosen by the data",
+        "This keeps one museum. trend= and season= let R choose whether the forecast has a trend and a season.",
+        "automatic exponential smoothing (ets).",
+        'table.keep_rows_where("museum", is_equal_to="Harbour Museum")\n'
+        'table.forecast("visitors", sorted_by="month", repeats_every="year", trend="automatic", season="automatic",\n'
+        "               steps_ahead=6)",
+        who="R (forecast)"),
+    'table.forecast test_method="season removed first"': Step(
+        "Take the season out first",
+        "This takes out the season, forecasts what is left, and puts the season back.",
+        "forecasts after a seasonal split (stlf).",
+        'table.forecast("visitors", sorted_by="month", repeats_every="year", test_method="season removed first",\n'
+        "               steps_ahead=6)",
+        who="R (forecast)"),
+    "draw_forecast": Step(
+        "Draw a forecast",
+        "The line is the past and the shaded part the next 12 months with their intervals.",
+        "the forecast, for the chart (forecast).",
+        'chart = sdata.chart(table).draw_lines(x="month", y="visitors")\n'
+        'chart.draw_forecast(steps_ahead=12, repeats_every="year")',
+        who="R (forecast)"),
+    "table.compare_forecasts_for": Step(
+        "Which forecast was best",
+        "Each method forecasts the last months from the months before them, and the errors are compared.",
+        "comparing forecast accuracy (accuracy).",
+        'table.compare_forecasts_for("visitors", sorted_by="month", repeats_every="year")',
+        who="R (forecast)"),
+    "nums.forecast": Step(
+        "Forecast a list of numbers",
+        "A list of monthly numbers can be forecast too, here the next 12 months.",
+        "forecasting a series (forecast).",
+        'numbers = table.get_column("visitors")\n'
+        "numbers.forecast(steps_ahead=12, repeats_every=12)",
+        who="R (forecast)"),
+    "table.forecast using=": Step(
+        "A forecast helped by another column",
+        "A second practice table has a machine signal and its vibration. using= lets the vibration help forecast "
+        "the signal, checked on the last 12 readings.",
+        "ARIMA with extra columns (Arima with xreg).",
+        'sensor = sdata.get_example("sensor")\n'
+        'sensor.forecast("signal", sorted_by="time", test_method="arima", order=(1, 0, 0), using=["vibration"],\n'
+        "                check_on_last=12)",
+        who="R (forecast)"),
+    'doc:find_spectrum_of(test_method="lomb-scargle") - lomb': Step(
+        "Cycles in readings at uneven times",
+        "The Lomb-Scargle method finds the strongest cycles even when the readings are not evenly spaced.",
+        "the Lomb-Scargle periodogram (lsp).",
+        'sensor.find_spectrum_of("signal", sorted_by="time", test_method="lomb-scargle")',
+        who="R (lomb)"),
 }
 
 
@@ -5792,4 +6420,121 @@ PROGRAMS = {
                                  "words and speed."),
         "You can find hidden factors, choose how many, how to rotate them and how to find them, and check a plan "
         "of factors, also with a path between two of them."),
+    "r_epidemiology/01_rates_age_attributable_fractions": ProgramText(
+        "It finds death rates as if every county had the same ages, compares observed and expected deaths and two "
+        "rates, finds attributable fractions, and compares groups made alike.",
+        _read_r("deaths_by_age", "made-up deaths and person-years in two counties, by age band."),
+        "You can standardise rates directly and indirectly, compare two rates from counts, find attributable "
+        "fractions, and weight groups so they are alike before you compare them."),
+    "r_epidemiology/02_combining_studies_into_one": ProgramText(
+        "It combines trials of a vaccine into one answer in several ways, compares groups of trials, and draws the "
+        "funnel and forest plots.",
+        _read_r("bcg", "13 trials of the BCG vaccine against tuberculosis, with the cases among the vaccinated and "
+                       "the unvaccinated."),
+        "You can combine studies with random effects or Mantel-Haenszel, choose the interval, compare groups of "
+        "studies, and draw funnel and forest plots."),
+    "r_survival/01_survival_curves_models": ProgramText(
+        "It finds survival with age allowed for, a life table and the average time alive, fits survival models, "
+        "checks the Cox model, and reads a table from an R package.",
+        _read_r("trial", "made-up patients on a new medicine or usual care, the days each was followed, and whether "
+                         "they died."),
+        "You can find and draw adjusted survival, make a life table, find and compare the restricted mean, fit a "
+        "survival model with a named shape, check a Cox model, and read practice tables from R packages."),
+    "r_survival/02_competing_risks": ProgramText(
+        "It follows hospital patients until resistant bacteria are found or they go home, finds and draws the risk, "
+        "compares wards and fits the Fine-Gray model.",
+        Step("Read the practice table and make the time and event columns",
+             "This reads the practice table admissions: made-up hospital stays, with the day resistant bacteria "
+             "(ESBL) were first found and the day of going home. It then makes one time and one event column.",
+             "reading a table from a file, and working out times between dates.",
+             'table = sdata.get_example("admissions")\n'
+             'table.add_time_and_event_columns(from_date="admitted", event_date="first_esbl", '
+             'competing_with="discharged")\n'
+             "table.show_first_rows(3)",
+             who="pandas"),
+        "You can find the risk of an event when another event can come first, draw risk curves with and without "
+        "the competing event, compare groups with Gray's test, and fit the Fine-Gray model."),
+    "r_planning_surveys/01_many_need": ProgramText(
+        "It finds how many people a study needs: for three groups, to show two groups are the same, for a narrow "
+        "interval, for a survival study and for a yes-or-no model.",
+        None,
+        "You can plan the size of a study for many kinds of test, for an interval of a chosen width, for survival "
+        "and for a logistic regression."),
+    "r_planning_surveys/02_planning_experiment": ProgramText(
+        "It makes design tables for experiments, in blocks, as a Latin square and as a split plot, and a "
+        "randomisation list.",
+        None,
+        "You can make the table of runs of an experiment in the design you need, and a randomisation list in "
+        "blocks."),
+    "r_planning_surveys/03_survey_answers_weights": ProgramText(
+        "It tells simplydata how a sample of schools was drawn, then counts, averages, totals, percentiles, "
+        "percents, tests and a model all use that design.",
+        _read_r("sampled_schools", "200 schools drawn from the schools of an area by type, each with a weight, "
+                                   "its scores and its pupils."),
+        "You can set a survey design once and then use the everyday words, which give answers for the whole "
+        "population with the right standard errors."),
+    "r_ecology/01_diverse_each_sample": ProgramText(
+        "It finds how diverse each sample is, draws richness curves, makes log ratios and finds distances between "
+        "samples.",
+        Step("Read the practice table and name the gene columns",
+             "This reads the practice table resistome: made-up counts of 14 resistance genes in water samples from "
+             "three sites. The list genes names the count columns, so the next steps can use it.",
+             "reading a table from a file (here, a file that comes with simplydata).",
+             'table = sdata.get_example("resistome")\n'
+             'genes = ["blaTEM", "blaCTXM", "blaOXA48", "blaNDM", "sul1", "sul2", "tetA", "tetM", "qnrS", "ermB", '
+             '"aadA", "mphA",\n'
+             '         "vanA", "mcr1"]',
+             who="pandas"),
+        "You can add richness and diversity, draw richness curves, turn counts into log ratios, and find the "
+        "Aitchison distance between samples."),
+    "r_ecology/02_maps_samples": ProgramText(
+        "It makes maps of the samples in several ways, finds clusters and finds the axes that separate the sites.",
+        Step("Read the practice table and name the gene columns",
+             "This reads the practice table resistome: made-up counts of 14 resistance genes in water samples from "
+             "three sites. The list genes names the count columns.",
+             "reading a table from a file (here, a file that comes with simplydata).",
+             'table = sdata.get_example("resistome")\n'
+             'genes = ["blaTEM", "blaCTXM", "blaOXA48", "blaNDM", "sul1", "sul2", "tetA", "tetM", "qnrS", "ermB", '
+             '"aadA", "mphA",\n'
+             '         "vanA", "mcr1"]',
+             who="pandas"),
+        "You can map samples with principal coordinates, NMDS and correspondence analysis, find clusters with an "
+        "ecology distance, and find the axes that separate groups."),
+    "r_ecology/03_groups_differ_make_up": ProgramText(
+        "It tests whether the sites differ in their genes, finds the genes that make the difference, and relates "
+        "the make-up to the water.",
+        Step("Read the practice table and name the gene columns",
+             "This reads the practice table resistome: made-up counts of 14 resistance genes in water samples from "
+             "three sites. The list genes names the count columns.",
+             "reading a table from a file (here, a file that comes with simplydata).",
+             'table = sdata.get_example("resistome")\n'
+             'genes = ["blaTEM", "blaCTXM", "blaOXA48", "blaNDM", "sul1", "sul2", "tetA", "tetM", "qnrS", "ermB", '
+             '"aadA", "mphA",\n'
+             '         "vanA", "mcr1"]',
+             who="pandas"),
+        "You can compare the make-up of groups with PERMANOVA and ANOSIM, find the genes behind a difference, "
+        "use log ratios, explain the make-up by other columns, and run a Mantel test."),
+    "r_places_extremes/01_100_year_sea_level": ProgramText(
+        "It finds the 100-year sea level, fits the extreme value distributions, and chooses a threshold for heavy "
+        "rain.",
+        _read_r("sea_levels", "the highest sea level of each year at one place, in metres."),
+        "You can find return levels, fit the GEV and generalised Pareto distributions, and choose a threshold for "
+        "extremes."),
+    "r_places_extremes/02_directions_nearby_places": ProgramText(
+        "It tests for a preferred direction, asks whether nearby stations are alike, and finds how far apart "
+        "places are still alike.",
+        _read_r("stations", "60 made-up sea stations with their place, depth, current direction and zinc level."),
+        "You can test directions on a circle, measure how alike nearby places are in several ways, and find and "
+        "draw a variogram."),
+    "r_time_series/01_trend_steadiness_change_points": ProgramText(
+        "It tests a series of monthly visitors for a trend, for steadiness and for change points, and smooths it.",
+        _read_r("visitors", "made-up monthly visitors to two museums over 12 years."),
+        "You can test for a trend and for steadiness, find change points, and smooth a series with LOESS and with "
+        "a spline."),
+    "r_time_series/02_forecasts": ProgramText(
+        "It forecasts monthly visitors in several ways, draws and compares the forecasts, and uses a second column "
+        "to help.",
+        _read_r("visitors", "made-up monthly visitors to two museums over 12 years."),
+        "You can forecast with ARIMA and exponential smoothing chosen by the data, take the season out first, draw "
+        "and compare forecasts, forecast a list, use another column, and find cycles in uneven readings."),
 }

@@ -461,20 +461,23 @@ R = [
      "groups made alike before they are compared, and many studies combined into one answer (meta-analysis).",
      ["epiR", "WeightIt", "MatchIt", "cobalt", "lmtest", "metafor"], [
         ("Rates by age, attributable fractions, and groups made alike", "deaths_by_age",
-         ["table.compare_risks show=\"attributable fractions\"", "table.find_rate_of standard_population=",
-          "table.compare_rates standard_rates=", "sdata.compare_rates", "table.compare_balanced_groups_of"]),
+         ["table.find_rate_of standard_population=", "table.compare_rates standard_rates=", "sdata.compare_rates",
+          "table.compare_risks show=\"attributable fractions\"", "table.compare_balanced_groups_of"]),
         ("Combining studies into one answer", "bcg",
-         ["table.combine_studies", "draw_funnel_plot", "doc:draw_forest_plot (home: matplotlib) - metafor"]),
+         ["table.combine_studies", "table.combine_studies test_method=\"mantel-haenszel\"",
+          "table.combine_studies interval_by=", "table.combine_studies for_each_group_in=", "draw_funnel_plot",
+          "doc:draw_forest_plot (home: matplotlib) - metafor"]),
     ]),
     ("R6", "Survival and competing risks",
      "These R packages follow people over time until something happens, compare groups, allow for other columns, "
      "and handle a second kind of event that stops the first (competing risks).",
      ["survival", "cmprsk", "adjustedCurves", "riskRegression", "KMsurv", "survRM2"], [
         ("Survival curves and models", "trial",
-         ["sdata.get_example from_r_package=", "table.find_survival_over_time allowing_for=",
+         ["table.find_survival_over_time allowing_for=",
           "draw_survival_curves allowing_for=", "table.find_survival_over_time test_method=\"life table\"",
           "table.find_survival_over_time average_time_up_to=", "table.compare_survival average_time_up_to=",
-          "table.explain_survival distribution=", "doc:the Cox proportional-hazards check and Harrell's C - survival"]),
+          "table.explain_survival distribution=", "doc:the Cox proportional-hazards check and Harrell's C - survival",
+          "sdata.get_example from_r_package="]),
         ("Competing risks", "admissions",
          ["table.find_risk_over_time", "draw_risk_curves", "draw_risk_curves competing_with=", "table.compare_survival competing_with=",
           "table.explain_survival test_method=\"fine-gray\""]),
@@ -489,7 +492,7 @@ R = [
         ("Maps of samples", "resistome",
          ["table.add_principal_coordinates", "table.add_nmds", "table.add_correspondence_axes",
           "table.add_clusters how_many=\"automatic\"", "table.add_clusters measure=", "table.add_axes_that_separate_groups"]),
-        ("Do the groups differ in make-up?", "meadow",
+        ("Do the groups differ in make-up?", "resistome",
          ["table.compare_profiles_of", "table.compare_profiles_of test_method=\"anosim\"",
           "table.compare_profiles_of show=\"contributions\"", "table.compare_profiles_of measure=\"aitchison\"",
           "table.explain_profiles_of", "table.find_correlation_between_profiles"]),
@@ -499,8 +502,8 @@ R = [
      "places alike, how far apart are places still alike, and how high is the 100-year sea level.",
      ["circular", "spdep", "sf", "gstat", "extRemes"], [
         ("The 100-year sea level", "sea_levels",
-         ["table.find_return_levels_of", "table.fit_distribution_to distribution=\"gev\"",
-          "table.fit_distribution_to distribution=\"generalised pareto\"", "draw_threshold_check"]),
+         ["table.find_return_levels_of", "table.fit_distribution_to distribution=\"gev\"", "draw_threshold_check",
+          "table.fit_distribution_to distribution=\"generalised pareto\""]),
         ("Directions and nearby places", "stations",
          ["table.compare_shape_to shape=\"even around the circle\"", "table.find_autocorrelation_of x=",
           "table.find_autocorrelation_of nearest=", "table.find_autocorrelation_of on_globe=", "table.find_variogram_of",
@@ -515,10 +518,9 @@ R = [
           "table.add_smoothed_column test_method=\"loess\", interval=",
           "draw_smooth_line test_method=\"loess\", with_confidence_band=", "doc:draw_smooth_line(test_method=\"spline\"), the fixed-season trend split - stats"]),
         ("Forecasts", "visitors",
-         ["nums.forecast", "table.forecast order=\"automatic\"",
-          "table.forecast trend=\"automatic\", season=\"automatic\"",
-          "table.forecast test_method=\"season removed first\"", "table.forecast using=", "draw_forecast",
-          "table.compare_forecasts_for",
+         ["table.forecast order=\"automatic\"", "table.forecast trend=\"automatic\", season=\"automatic\"",
+          "table.forecast test_method=\"season removed first\"", "draw_forecast", "table.compare_forecasts_for",
+          "nums.forecast", "table.forecast using=",
           "doc:find_spectrum_of(test_method=\"lomb-scargle\") - lomb"]),
     ]),
     ("R10", "Planning studies, experiments and surveys",
@@ -530,7 +532,9 @@ R = [
           "doc:equivalence - TOSTER", "sdata.find_how_many_needed interval_width=", "sdata.find_how_many_needed for_test=",
           "sdata.find_how_many_needed test_method=", "sdata.find_how_many_needed outcome="]),
         ("Planning an experiment", "-",
-         ["sdata.make_design_table", "sdata.make_random_assignments"]),
+         ["sdata.make_design_table", "sdata.make_design_table of_kind=\"randomised blocks\"",
+          "sdata.make_design_table of_kind=\"latin square\"", "sdata.make_design_table of_kind=\"split plot\"",
+          "sdata.make_random_assignments"]),
         ("Survey answers with weights", "sampled_schools",
          ["table.use_survey_design", "table.count_rows after use_survey_design()",
           "table.find_average_of after use_survey_design()", "table.find_total_of after use_survey_design()",
@@ -576,7 +580,8 @@ class Chapter(NamedTuple):
 
 # The chapters whose programs are written. The others are pending: the plan is in, the steps come later.
 BUILT = {"simplydata", "pandas", "polars", "duckdb", "seaborn", "matplotlib", "numpy", "xarray", "scipy", "statsmodels", "sympy",
-         "r_tests", "r_mixed_models", "r_more_models", "r_bayesian", "r_agreement"}
+         "r_tests", "r_mixed_models", "r_more_models", "r_bayesian", "r_agreement",
+         "r_epidemiology", "r_survival", "r_planning_surveys", "r_ecology", "r_places_extremes", "r_time_series"}
 
 # File names of the programs, by hand where a short name reads better than the title (Q6 of the outline).
 FILE_NAMES = {
