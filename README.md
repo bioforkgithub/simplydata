@@ -35,12 +35,36 @@ All of them are made from the code, so they always match the newest version. The
 
 ## Install
 
+Two sizes. **Light**: Python only, every word except the ones that need R. **Full**: everything, with R, its
+packages and the bridge to it (rpy2), in one conda environment called `simplydata`.
+
+| | Light | Full |
+|---|---|---|
+| You need | Python 3.11 or newer | [Miniforge](https://conda-forge.org/download/) (conda and mamba), or micromamba |
+| Download | LIGHT_DL | FULL_DL |
+| On disk | LIGHT_DISK | FULL_DISK |
+
+**Light:**
+
 ```
 pip install simplydata
 ```
 
-You need Python 3.11 or newer. conda is coming soon, once the conda-forge review is done. Extras and the
-methods that need R: [Install in detail](#install-in-detail). Type the code in an editor that completes names
+**Full** (`mamba` or `micromamba` in place of `conda` work the same):
+
+```
+conda env create -f https://raw.githubusercontent.com/bioforkgithub/simplydata/main/environment-full.yml
+conda activate simplydata
+```
+
+Then once, in the activated environment, the R packages that conda does not have for every system (R builds or
+downloads them; FULL_R_TIME):
+
+```
+Rscript -e "install.packages(setdiff(c('agricolae','AICcmodavg','alr4','blockrand','circular','control','epiR','extRemes','gsDesign','icr','lomb','mcr','miceadds','presize','pscl','pwrss','riskRegression','survRM2','TOSTER'), rownames(installed.packages())), repos = 'https://cloud.r-project.org')"
+```
+
+Sizes measured by the weekly `full-install` check on GitHub. Extras one at a time: [Install in detail](#install-in-detail). Type the code in an editor that completes names
 for you: we recommend VS Code or Jupyter ([where to type the code](#where-to-type-the-code)).
 
 ## Quick start
@@ -445,10 +469,10 @@ conda install -c conda-forge xarray                   # blocks of numbers line u
 conda install -c conda-forge rpy2 r-base              # R and the bridge to it, for the methods only R has
 ```
 
-Until then, conda users can make the environment with conda and install simplydata into it with pip:
-`conda create -n simplydata -c conda-forge python=3.12 rpy2 r-base`, then `conda activate simplydata` and
-`pip install simplydata`. With conda the rpy2 step above is not needed: rpy2 and R come ready-built from
-conda-forge, and the R packages too (for example `conda install -c conda-forge r-vegan r-metafor r-lme4`).
+Until then, the [full install](#install) makes the whole environment with conda from
+[environment-full.yml](environment-full.yml) (Python, R, rpy2 and the R packages from conda-forge and bioconda,
+simplydata with every extra from PyPI). With conda the rpy2 step above is not needed: rpy2 and R come ready-built
+from conda-forge.
 
 ## Privacy: your data stays on your computer
 

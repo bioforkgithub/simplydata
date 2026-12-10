@@ -5,6 +5,19 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Added: the full install, one conda command with R (2026-12-10)
+
+- `environment-full.yml`: Python 3.12, simplydata with every extra, R, rpy2 and the R packages simplydata uses (the
+  list CI installs) from conda-forge and bioconda, in one environment called `simplydata`:
+  `conda env create -f https://raw.githubusercontent.com/bioforkgithub/simplydata/main/environment-full.yml`
+  (mamba and micromamba too). The R packages conda does not have for every system come from one R line, run once,
+  given in the file, in README.md and in the manual. README.md and the manual's install page show the light
+  (`pip install simplydata`) and the full install side by side, with their sizes.
+- `.github/workflows/full-install.yml`: every week (and by hand) it makes the full environment with micromamba on
+  Linux, Windows and macOS, with simplydata from the repository, runs a table word, saves a chart, runs a word that
+  needs R and checks that every R package loads, and measures the sizes. tests/test_full_install.py checks that every
+  R package CI installs is in the full install and that README.md and the manual give the same R line.
+
 ### Fixed: a netCDF block kept on disk with empty_values= (2026-12-08)
 
 - A netCDF block kept on its file with `empty_values=` said the file's whole-number kind (for example int16) before it was read

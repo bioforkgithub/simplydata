@@ -13,6 +13,23 @@ def test_newest_r_folder_is_chosen_by_number():
     assert max(folders, key=_version_key).endswith("R-4.10.0")
 
 
+def test_on_windows_the_r_of_this_conda_environment_comes_before_program_files(monkeypatch, tmp_path):
+    # the full install (environment-full.yml): R and its packages are in the conda environment (Lib/R); an older R
+    # under Program Files, without those packages, must not be chosen in its place
+    own = tmp_path / "env" / "Lib" / "R"
+    (own / "bin" / "x64").mkdir(parents=True)
+    (tmp_path / "Program Files" / "R" / "R-4.6.0" / "bin").mkdir(parents=True)
+    monkeypatch.setattr(_r.sys, "platform", "win32")
+    monkeypatch.setattr(_r.sys, "prefix", str(tmp_path / "env"))
+    monkeypatch.setenv("ProgramFiles", str(tmp_path / "Program Files"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))
+    monkeypatch.setenv("PATH", "")
+    monkeypatch.delenv("R_HOME", raising=False)
+    _r._windows_paths()
+    assert _r.os.environ["R_HOME"] == str(own)
+    assert _r.os.environ["PATH"].startswith(str(own / "bin" / "x64"))
+
+
 def test_r_that_did_not_start_says_why_in_plain_words(monkeypatch, tmp_path):
     # rpy2's own error ("list index out of range") is never shown: the message says what to do instead
     monkeypatch.setattr(_r, "_STATE", {"error": "list index out of range", "missing": "R"})

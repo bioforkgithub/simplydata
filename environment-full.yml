@@ -13,8 +13,8 @@
 # bioconda: alr4, blockrand, control, icr, lomb, presize, pwrss, survRM2. On conda-forge, but not installable on Macs
 # with Apple chips (osx-arm64; the package or one it needs has no build there): AICcmodavg, agricolae, circular, epiR,
 # extRemes, gsDesign, mcr, miceadds, pscl, riskRegression, TOSTER. One file serves every system, so these come from
-# CRAN everywhere. The compilers below build the ones with C, C++ or Fortran code on Linux and macOS; on Windows R
-# takes CRAN's ready-made builds.
+# CRAN everywhere: on Windows as CRAN's ready-made builds, on Linux and macOS built by the compilers conda's R
+# brings with it.
 # .github/workflows/full-install.yml makes this environment every week on Linux, Windows and macOS.
 name: simplydata
 channels:
@@ -23,7 +23,7 @@ channels:
 dependencies:
   - python=3.12
   - pip
-  - r-base
+  - r-base>=4.5  # a current R: CRAN has ready-made Windows builds of the newest packages for it
   - rpy2
   # R packages simplydata's words call, and the ones the reliability study and the tests use (CI's list)
   - r-survival

@@ -78,6 +78,7 @@ jobs:
           environment-file: ${{ runner.temp }}/environment-full.yml
           cache-downloads: false
           cache-environment: false
+          init-shell: bash powershell
       - name: simplydata from this checkout, as the environment file's pip line does
         env:
           PIP_CACHE_DIR: ${{ runner.temp }}/pip-cache
@@ -100,18 +101,11 @@ jobs:
           print(f"- download: pip wheels {pip:.0f} MB (conda packages: micromamba's Total download)")
           print(f"- environment folder before the R line: {size(os.environ['CONDA_PREFIX']):.0f} MB")
           PY
-      # The R line, word for word from environment-full.yml (and README.md)
-      - name: The one R line
+      # The check, written here and run below from PowerShell, as users on Windows run Python (from Git Bash, DLLs of
+      # Git's own folders can come first, and simplydata's message asks Windows users to start Python elsewhere)
+      - name: Write the check
         run: |
-          line=$(sed -n 's/^#   \(Rscript -e "install\.packages.*"\)$/\1/p' environment-full.yml)
-          test -n "$line"
-          echo "$line"
-          eval "$line"
-      - name: Check that simplydata works, with R
-        env:
-          MPLBACKEND: Agg
-        run: |
-          python - <<'PY'
+          cat > "$RUNNER_TEMP/check.py" <<'PY'
           import ast, contextlib, io, os, pathlib
           import simplydata as sdata
           from simplydata._r import _STATE, r_ready
@@ -135,15 +129,32 @@ jobs:
               if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") in ("R_PACKAGES", "R_PACKAGES_HEAVY"):
                   lists[node.targets[0].id] = ast.literal_eval(node.value)
           packages = sorted(set(lists["R_PACKAGES"]) | set(lists["R_PACKAGES_HEAVY"]))
+          pathlib.Path(os.environ["RUNNER_TEMP"], "rpkgs.txt").write_text(",".join(packages), encoding="utf-8")
           missing = [p for p in packages if not r_ready((p,))]
           assert not missing, f"R packages that do not load: {missing}"
           print(f"simplydata {sdata.__version__}: table, chart and R ({len(packages)} R packages load)")
           PY
+      # The R line, word for word from environment-full.yml (and README.md), typed into PowerShell as users do
+      - name: The one R line
+        shell: pwsh
+        run: |
+          $line = (Select-String -Path environment-full.yml -Pattern '^#   (Rscript -e "install\.packages.*")$').Matches[0].Groups[1].Value
+          if (-not $line) { throw "no R line in environment-full.yml" }
+          Write-Output $line
+          Invoke-Expression $line
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Check that simplydata works, with R
+        shell: pwsh
+        env:
+          MPLBACKEND: Agg
+        run: |
+          python "$env:RUNNER_TEMP/check.py"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: On a failure, R's own message for each R package that does not load
         if: failure()
+        shell: pwsh
         run: |
-          python -c "import ast, pathlib; t = ast.parse(pathlib.Path('tests/conftest.py').read_text(encoding='utf-8')); print(','.join(p for n in t.body if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') in ('R_PACKAGES', 'R_PACKAGES_HEAVY') for p in ast.literal_eval(n.value)))" > "$RUNNER_TEMP/rpkgs.txt"
-          Rscript -e "for (p in strsplit(readLines(file.path(Sys.getenv('RUNNER_TEMP'), 'rpkgs.txt')), ',')[[1]]) tryCatch(suppressMessages(library(p, character.only = TRUE)), error = function(e) cat('DOES NOT LOAD', p, ':', conditionMessage(e), fill = TRUE))"
+          Rscript -e "for (p in strsplit(readLines(file.path(Sys.getenv('RUNNER_TEMP'), 'rpkgs.txt'), warn = FALSE), ',')[[1]]) tryCatch(suppressMessages(library(p, character.only = TRUE)), error = function(e) cat('DOES NOT LOAD', p, ':', conditionMessage(e), fill = TRUE))"
       - name: The size after the R line
         if: always()
         run: |

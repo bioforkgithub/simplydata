@@ -129,14 +129,17 @@ def _version_key(folder):
 
 
 def _windows_paths():
-    """On Windows, find R (R_HOME, else the newest R under Program Files or the per-user
-    Programs folder) and put its DLL folder on PATH; without it R cannot load its own stats
-    library."""
+    """On Windows, find R (R_HOME, else the R of this Python's own conda environment, else the newest R under
+    Program Files or the per-user Programs folder) and put its DLL folder on PATH; without it R cannot load its own
+    stats library."""
     import glob
 
     if sys.platform != "win32":
         return
     home = os.environ.get("R_HOME")
+    own = os.path.join(sys.prefix, "Lib", "R")  # conda (the full install): R and its packages in this environment
+    if not home and os.path.isdir(os.path.join(own, "bin")):
+        home = os.environ["R_HOME"] = own
     if not home:
         places = [os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "R"),
                   os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "R")]
