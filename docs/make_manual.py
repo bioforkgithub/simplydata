@@ -904,7 +904,7 @@ conda activate simplydata
 Then once, in the activated environment, the R packages that conda does not have for every system (R builds or
 downloads them; FULL_R_TIME):
 \begin{lstlisting}[style=plain]
-Rscript -e "options(install.packages.compile.from.source = 'never'); install.packages(setdiff(c('agricolae','AICcmodavg','alr4','blockrand','circular','control','epiR','extRemes','gsDesign','icr','lomb','mcr','miceadds','presize','pscl','pwrss','riskRegression','survRM2','TOSTER'), rownames(installed.packages())), repos = 'https://cloud.r-project.org')"
+Rscript -e "options(install.packages.compile.from.source = 'never'); install.packages(setdiff(c('agricolae','AICcmodavg','alr4','blockrand','circular','control','DescTools','epiR','extRemes','gsDesign','icr','lomb','mcr','miceadds','presize','pscl','pwrss','riskRegression','survRM2','TOSTER'), rownames(installed.packages())), repos = 'https://cloud.r-project.org')"
 \end{lstlisting}
 
 \section*{Where to type the code}
