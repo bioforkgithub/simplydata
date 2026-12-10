@@ -1,4 +1,3 @@
-Renamed "month" to "date".
-2 museums x 144 dates from the column visitors. pandas reindex on every combination, then NumPy reshape.
-Each number minus the usual value of its month (the average over all the years): anomalies. xarray: block.groupby("date.month") - reference.groupby("date.month").mean()
+2 museums x 144 months from the column visitors. pandas reindex on every combination, then NumPy reshape.
+Each number minus the usual value of its month (the average over all the years): anomalies. xarray: block.groupby("month.month") - reference.groupby("month.month").mean()
 -484.75

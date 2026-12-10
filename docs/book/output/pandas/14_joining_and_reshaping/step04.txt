@@ -5,4 +5,4 @@ Added 1 column beside the 4 here (the column "row"), row by row.
 0   Jan  Sunnyvale          8.3    18    0
 1   Feb  Sunnyvale         10.3    25    1
 2   Mar  Sunnyvale         11.0     9    2
-Undone: add 1 columns from another table
+Undone: add 1 column from another table

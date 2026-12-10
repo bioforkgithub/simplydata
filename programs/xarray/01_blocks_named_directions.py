@@ -65,15 +65,14 @@ block.get_numbers_nearest_to(east=730, north=6.8)
 block.find_average(over="north").show()
 
 # ---- Step 9: Take away the usual value of each month
-# This reads the visitors of two museums each month and makes a block by museum and date.
+# This reads the visitors of two museums each month and makes a block by museum and month.
 # turn_into_change_from_average(in_each="month") takes the average of all Januaries from each January, and so
 # on, so the numbers say how far each month was from usual.
 # xarray job: computing anomalies (groupby month minus the monthly mean).
 visitors = sdata.get_example("visitors")
-visitors.rename_column("month", "date")
-monthly = sdata.number_block(visitors, directions_named=["museum", "date"], values="visitors")
+monthly = sdata.number_block(visitors, directions_named=["museum", "month"], values="visitors")
 monthly.turn_into_change_from_average(in_each="month")
-print(monthly.get_number_at(museum=0, date=0))
+print(monthly.get_number_at(museum=0, month=0))
 
 # ---- Step 10: See what a file holds
 # This saves the island block as a netCDF file. sdata.show_whats_inside() shows what the file holds without

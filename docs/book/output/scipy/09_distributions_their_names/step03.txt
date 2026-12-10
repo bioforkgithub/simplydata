@@ -1,1 +1,5 @@
 The distribution (normal, average 150, standard deviation 6): average 150, median 150, standard deviation 6, skewness 0, excess kurtosis 0; values from minus infinity to infinity.
+  distribution  ...  highest possible
+0       normal  ...               inf
+
+[1 rows x 11 columns]

@@ -63,16 +63,15 @@ areas = curve.turn_into_area_curve()
 areas.find_value_at(2010)
 
 # ---- Step 9: The pieces of the curve
-# A spline is made of small polynomials, one for each gap between points. Here are the first 3 pieces.
+# A spline is made of small polynomials, one for each gap between points. show_pieces() shows every piece, one
+# row each.
 # SciPy job: turning a spline into its polynomial pieces (PPoly.from_spline).
-pieces = curve.show_pieces()
-pieces.show_first_rows(3)
+curve.show_pieces()
 
 # ---- Step 10: The knots of the curve
 # The knots are the places where one piece ends and the next begins. The numbers beside them fix the curve.
 # SciPy job: the knots and the numbers of a B-spline.
-knots = curve.show_knots()
-knots.show_first_rows(5)
+curve.show_knots()
 
 # ---- Step 11: The SciPy curve itself
 # as_scipy() hands you the SciPy object behind the curve, for SciPy's own words outside this book.

@@ -1,2 +1,2 @@
-Removed the 3 rows with the smallest marks for each subject: 51 of 54 rows left. The table was changed (table.undo() takes it back).
+Removed the 1 row with the smallest marks for each subject: 3 rows removed, 51 of 54 rows left. The table was changed (table.undo() takes it back).
 Undone: remove the 1 row with the smallest marks for each subject
