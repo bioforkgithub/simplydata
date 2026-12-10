@@ -4747,7 +4747,8 @@ STEPS = {
         "generalised least squares with a spread for each group (gls with varIdent).",
         'table.explain("marks", using=["hours"], spread_changes_with="school")',
         box="These numbers can differ in the second or third digit from one computer to another, because the maths "
-            "library picks its routines for the processor; the book's numbers were made with one fixed setting.",
+            "library picks its routines for the processor. The book's numbers come from its rebuild on GitHub, "
+            "always with the same system, Python version and setting of that library.",
         who="R (nlme)"),
     "table.explain neighbours_alike_in_order_of=": Step(
         "Rows next to each other are alike",
@@ -4863,8 +4864,10 @@ STEPS = {
         "Some pupils have no sleep value. Multiple imputation fills them in many times and puts the models together.",
         "multiple imputation and pooling (mice, pool).",
         'table.explain("marks", using=["hours", "sleep"], empty_cells="multiple imputation")',
-        box="These numbers can differ in the second or third digit from one computer to another, because the maths "
-            "library picks its routines for the processor; the book's numbers were made with one fixed setting.",
+        box="These numbers can differ in the second or third digit from one computer to another: the maths library "
+            "picks its routines for the processor, and another NumPy version can fill in the empty cells a little "
+            "differently. The book's numbers come from its rebuild on GitHub, always with the same system, Python "
+            "version and setting of that library.",
         who="R (mice)"),
     'table.find_correlation_between empty_cells="multiple imputation"': Step(
         "A correlation when some cells are empty",

@@ -245,10 +245,12 @@ def test_program_matches_what_make_book_writes(item, request):
     assert _without_outputs(written_notebook) == _without_outputs(notebook), \
         f"programs/{chapter.folder}/{program.file}.ipynb is out of date: run python docs/make_book.py"
     # Manish, 2026-12-09: what a step prints can depend on R (a word adds R's numbers, or a note when R is missing),
-    # so the outputs are compared where they are written: the Linux rebuild with R (one builder, as for the manual)
+    # so the outputs are compared where they are written: the Linux rebuild with R (one builder, as for the manual);
+    # 2026-12-10: and with the rebuild's Python, whose library versions (NumPy) the printed digits can depend on
     if not _is_the_builder():
-        pytest.skip("outputs are written by the Linux rebuild with R; compared on that job "
-                    "(Linux with SIMPLYDATA_REQUIRE_R=1); the code cells and the .py file were compared here")
+        pytest.skip("outputs are written by the Linux rebuild with R and its Python; compared on the job that matches "
+                    "it (Linux, SIMPLYDATA_REQUIRE_R=1, the Python of setup-simplydata); the code cells and the .py "
+                    "file were compared here")
     assert written_notebook == notebook, \
         f"programs/{chapter.folder}/{program.file}.ipynb is out of date: run python docs/make_book.py"
 
@@ -273,10 +275,18 @@ def _need_r_packages(packages) -> None:
 
 
 def _is_the_builder() -> bool:
-    """True on the job whose outputs the book keeps: Linux with R required (the rebuild's environment)."""
+    """True on the job whose environment matches the rebuild that writes the book's outputs: Linux, R required, and
+    the Python of .github/actions/setup-simplydata (rebuild-docs uses it). Every job still compares the code (the .py
+    file and the notebook cells); only the printed outputs are compared here. The Python version matters because pip
+    picks the library versions for it: on Python 3.11 pip installs NumPy 2.4.6 and SciPy 1.17.1 (the rebuild's
+    Python 3.12 gets NumPy 2.5.5 and SciPy 1.18.1), and with them the empty cells of multiple imputation are filled
+    in a little differently (r_more_models/02: 95 % CI 0.806 against the rebuild's 0.801, run 48453635286)."""
     import os
 
-    return sys.platform.startswith("linux") and os.environ.get("SIMPLYDATA_REQUIRE_R") == "1"
+    action = Path(__file__).resolve().parents[1] / ".github" / "actions" / "setup-simplydata" / "action.yml"
+    rebuild_python = re.search(r'python-version:\s*"([\d.]+)"', action.read_text(encoding="utf-8")).group(1)
+    return (sys.platform.startswith("linux") and os.environ.get("SIMPLYDATA_REQUIRE_R") == "1"
+            and f"{sys.version_info.major}.{sys.version_info.minor}" == rebuild_python)
 
 
 def test_book_tex_is_current():
