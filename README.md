@@ -64,7 +64,8 @@ minute on Windows, where R downloads them ready-made; 12 to 15 minutes on Linux 
 Rscript -e "options(install.packages.compile.from.source = 'never'); install.packages(setdiff(c('agricolae','AICcmodavg','alr4','blockrand','circular','control','DescTools','epiR','extRemes','gsDesign','icr','lomb','mcr','miceadds','presize','pscl','pwrss','riskRegression','survRM2','TOSTER'), rownames(installed.packages())), repos = 'https://cloud.r-project.org')"
 ```
 
-Sizes measured by the weekly `full-install` check on GitHub (December 2026). Extras one at a time: [Install in detail](#install-in-detail). Type the code in an editor that completes names
+On Windows the full install has R 4.4 (the newest R that conda's rpy2 is built for there), so some R packages are
+slightly older versions than on Linux and macOS. Sizes measured by the weekly `full-install` check on GitHub (December 2026). Extras one at a time: [Install in detail](#install-in-detail). Type the code in an editor that completes names
 for you: we recommend VS Code or Jupyter ([where to type the code](#where-to-type-the-code)).
 
 ## Quick start
