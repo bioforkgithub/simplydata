@@ -154,6 +154,7 @@ jobs:
         if: failure()
         shell: pwsh
         run: |
+          if ($IsWindows) { where.exe libstdc++-6.dll; $env:PATH -split ';' }
           Rscript -e "for (p in strsplit(readLines(file.path(Sys.getenv('RUNNER_TEMP'), 'rpkgs.txt'), warn = FALSE), ',')[[1]]) tryCatch(suppressMessages(library(p, character.only = TRUE)), error = function(e) cat('DOES NOT LOAD', p, ':', conditionMessage(e), fill = TRUE))"
       - name: The size after the R line
         if: always()

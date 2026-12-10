@@ -131,6 +131,7 @@ dependencies:
   - r-ggdist
   - r-ggplot2
   - r-gridextra
+  - r-gt
   - r-hmisc
   - r-jmvcore
   - r-knitr
