@@ -14,8 +14,6 @@ on:
     paths:
       - environment-full.yml
       - .github/workflows/full-install.yml
-  push:  # TEMPORARY while the branch is built; removed before the pull request
-    branches: [full-install]
 
 permissions:
   contents: read

@@ -41,8 +41,8 @@ packages and the bridge to it (rpy2), in one conda environment called `simplydat
 | | Light | Full |
 |---|---|---|
 | You need | Python 3.11 or newer | [Miniforge](https://conda-forge.org/download/) (conda and mamba), or micromamba |
-| Download | LIGHT_DL | FULL_DL |
-| On disk | LIGHT_DISK | FULL_DISK |
+| Download | 150 to 210 MB | 1.0 to 1.2 GB |
+| On disk | 0.7 to 0.8 GB | 3.1 GB (macOS) to 4.0 GB (Windows) |
 
 **Light:**
 
@@ -57,14 +57,14 @@ conda env create -f https://raw.githubusercontent.com/bioforkgithub/simplydata/m
 conda activate simplydata
 ```
 
-Then once, in the activated environment, the R packages that conda does not have for every system (R builds or
-downloads them; FULL_R_TIME):
+Then once, in the activated environment, the R packages that conda does not have for every system (about a
+minute on Windows, where R downloads them ready-made; 12 to 15 minutes on Linux and macOS, where R builds them):
 
 ```
 Rscript -e "options(install.packages.compile.from.source = 'never'); install.packages(setdiff(c('agricolae','AICcmodavg','alr4','blockrand','circular','control','DescTools','epiR','extRemes','gsDesign','icr','lomb','mcr','miceadds','presize','pscl','pwrss','riskRegression','survRM2','TOSTER'), rownames(installed.packages())), repos = 'https://cloud.r-project.org')"
 ```
 
-Sizes measured by the weekly `full-install` check on GitHub. Extras one at a time: [Install in detail](#install-in-detail). Type the code in an editor that completes names
+Sizes measured by the weekly `full-install` check on GitHub (December 2026). Extras one at a time: [Install in detail](#install-in-detail). Type the code in an editor that completes names
 for you: we recommend VS Code or Jupyter ([where to type the code](#where-to-type-the-code)).
 
 ## Quick start

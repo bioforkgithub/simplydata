@@ -890,19 +890,19 @@ will get.
 
 \section*{Install}
 Two sizes. \textbf{Light}: Python only (3.11 or newer), every word except the ones that need R;
-LIGHT_SIZE_TEX.
+a download of 150 to 210 MB, 0.7 to 0.8 GB on disk.
 \begin{lstlisting}[style=plain]
 pip install simplydata            # with pandas, Polars, NumPy, SciPy, statsmodels, matplotlib and seaborn
 \end{lstlisting}
 \textbf{Full}: everything, with R, its packages and rpy2, in one conda environment called \code{simplydata}
 (Miniforge gives conda and mamba; \code{mamba} or \code{micromamba} in place of \code{conda} work the same);
-FULL_SIZE_TEX.
+a download of 1.0 to 1.2 GB, 3.1 GB (macOS) to 4.0 GB (Windows) on disk.
 \begin{lstlisting}[style=plain]
 conda env create -f https://raw.githubusercontent.com/bioforkgithub/simplydata/main/environment-full.yml
 conda activate simplydata
 \end{lstlisting}
-Then once, in the activated environment, the R packages that conda does not have for every system (R builds or
-downloads them; FULL_R_TIME):
+Then once, in the activated environment, the R packages that conda does not have for every system (about a
+minute on Windows, where R downloads them ready-made; 12 to 15 minutes on Linux and macOS, where R builds them):
 \begin{lstlisting}[style=plain]
 Rscript -e "options(install.packages.compile.from.source = 'never'); install.packages(setdiff(c('agricolae','AICcmodavg','alr4','blockrand','circular','control','DescTools','epiR','extRemes','gsDesign','icr','lomb','mcr','miceadds','presize','pscl','pwrss','riskRegression','survRM2','TOSTER'), rownames(installed.packages())), repos = 'https://cloud.r-project.org')"
 \end{lstlisting}
