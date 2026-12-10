@@ -6,15 +6,15 @@
 # then, once, in the activated environment (conda activate simplydata), the R packages that are not on conda-forge
 # or bioconda for every system (the line is also in README.md, "Install"):
 #
-#   Rscript -e "install.packages(setdiff(c('agricolae','AICcmodavg','alr4','blockrand','circular','control','epiR','extRemes','gsDesign','icr','lomb','mcr','miceadds','presize','pscl','pwrss','riskRegression','survRM2','TOSTER'), rownames(installed.packages())), repos = 'https://cloud.r-project.org')"
+#   Rscript -e "options(install.packages.compile.from.source = 'never'); install.packages(setdiff(c('agricolae','AICcmodavg','alr4','blockrand','circular','control','epiR','extRemes','gsDesign','icr','lomb','mcr','miceadds','presize','pscl','pwrss','riskRegression','survRM2','TOSTER'), rownames(installed.packages())), repos = 'https://cloud.r-project.org')"
 #
 # The R packages are the list CI installs (.github/workflows/tests.yml, R_CRAN_PACKAGES and R_HEAVY_PACKAGES, and
 # qvalue); tests/test_full_install.py checks that each one is here or in the line above. Not on conda-forge or
 # bioconda: alr4, blockrand, control, icr, lomb, presize, pwrss, survRM2. On conda-forge, but not installable on Macs
 # with Apple chips (osx-arm64; the package or one it needs has no build there): AICcmodavg, agricolae, circular, epiR,
 # extRemes, gsDesign, mcr, miceadds, pscl, riskRegression, TOSTER. One file serves every system, so these come from
-# CRAN everywhere: on Windows as CRAN's ready-made builds, on Linux and macOS built by the compilers conda's R
-# brings with it.
+# CRAN everywhere: on Windows as CRAN's ready-made builds (compile.from.source = 'never'; conda's R on Windows is
+# R 4.4, the newest rpy2 has builds for), on Linux and macOS built by the compilers that conda's R brings with it.
 # .github/workflows/full-install.yml makes this environment every week on Linux, Windows and macOS.
 name: simplydata
 channels:
@@ -23,7 +23,7 @@ channels:
 dependencies:
   - python=3.12
   - pip
-  - r-base>=4.5  # a current R: CRAN has ready-made Windows builds of the newest packages for it
+  - r-base
   - rpy2
   # R packages simplydata's words call, and the ones the reliability study and the tests use (CI's list)
   - r-survival

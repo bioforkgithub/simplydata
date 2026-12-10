@@ -138,7 +138,7 @@ jobs:
       - name: The one R line
         shell: pwsh
         run: |
-          $line = (Select-String -Path environment-full.yml -Pattern '^#   (Rscript -e "install\.packages.*")$').Matches[0].Groups[1].Value
+          $line = (Select-String -Path environment-full.yml -Pattern '^#   (Rscript -e ".*install\.packages.*")$').Matches[0].Groups[1].Value
           if (-not $line) { throw "no R line in environment-full.yml" }
           Write-Output $line
           Invoke-Expression $line

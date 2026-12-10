@@ -61,7 +61,7 @@ Then once, in the activated environment, the R packages that conda does not have
 downloads them; FULL_R_TIME):
 
 ```
-Rscript -e "install.packages(setdiff(c('agricolae','AICcmodavg','alr4','blockrand','circular','control','epiR','extRemes','gsDesign','icr','lomb','mcr','miceadds','presize','pscl','pwrss','riskRegression','survRM2','TOSTER'), rownames(installed.packages())), repos = 'https://cloud.r-project.org')"
+Rscript -e "options(install.packages.compile.from.source = 'never'); install.packages(setdiff(c('agricolae','AICcmodavg','alr4','blockrand','circular','control','epiR','extRemes','gsDesign','icr','lomb','mcr','miceadds','presize','pscl','pwrss','riskRegression','survRM2','TOSTER'), rownames(installed.packages())), repos = 'https://cloud.r-project.org')"
 ```
 
 Sizes measured by the weekly `full-install` check on GitHub. Extras one at a time: [Install in detail](#install-in-detail). Type the code in an editor that completes names

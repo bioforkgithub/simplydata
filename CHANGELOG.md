@@ -17,6 +17,10 @@ working for one release and prints a one-line note with its new name.
   Linux, Windows and macOS, with simplydata from the repository, runs a table word, saves a chart, runs a word that
   needs R and checks that every R package loads, and measures the sizes. tests/test_full_install.py checks that every
   R package CI installs is in the full install and that README.md and the manual give the same R line.
+- Fixed on Windows: with no R_HOME set, simplydata took the newest R under Program Files even when Python ran in a
+  conda environment with its own R (the full install), so the R packages of that environment were "not ready". The R
+  of the running environment (its Lib/R folder) now comes first. Test: tests/test_r_bridge.py
+  (test_on_windows_the_r_of_this_conda_environment_comes_before_program_files), failing before the fix.
 
 ### Fixed: a netCDF block kept on disk with empty_values= (2026-12-08)
 

@@ -1,18 +1,19 @@
-"""The full install (environment-full.yml and its one R line) holds every R package CI installs, and README.md
-and the manual give the same R line; the weekly .github/workflows/full-install.yml makes the environment on three systems."""
+"""The full install (environment-full.yml and its one R line) holds every R package CI installs, and README.md and
+the manual give the same R line; the weekly .github/workflows/full-install.yml makes the environment on three
+systems."""
 import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ENV = (ROOT / "environment-full.yml").read_text(encoding="utf-8")
-R_LINE = re.search(r'^#   (Rscript -e "install\.packages.*")$', ENV, re.MULTILINE).group(1)
+R_LINE = re.search(r'^#   (Rscript -e ".*install\.packages.*")$', ENV, re.MULTILINE).group(1)
 
 
 def test_every_r_package_ci_installs_is_in_the_full_install():
     from conftest import R_PACKAGES, R_PACKAGES_HEAVY
 
     conda = set(re.findall(r"^  - ([a-z0-9.\-]+)", ENV, re.MULTILINE))
-    by_r = set(re.findall(r"'([A-Za-z0-9.]+)'", R_LINE.split("), rownames")[0]))
+    by_r = set(re.findall(r"'([A-Za-z0-9.]+)'", R_LINE.split("setdiff(c(")[1].split("), rownames")[0]))
     missing = [p for p in (*R_PACKAGES, *R_PACKAGES_HEAVY)
                if f"r-{p.lower()}" not in conda and f"bioconductor-{p.lower()}" not in conda and p not in by_r]
     assert not missing, f"add to environment-full.yml (as r-<name>) or to its R line: {missing}"
