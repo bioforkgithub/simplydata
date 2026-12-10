@@ -51,6 +51,10 @@ jobs:
         run: python -m pip install ".[$EXTRAS]"
       - name: The size before the R line
         run: |
+          # micromamba's package folder (the downloads), as a path Python reads on Windows too
+          micromamba info
+          cache=$(micromamba info | sed -n 's/^ *package cache : *//p' | head -n 1)
+          export PKGS=$(cygpath -m "$cache" 2>/dev/null || echo "$cache")
           python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
           import os, pathlib
           def size(folder, pattern="**/*"):
@@ -61,7 +65,7 @@ jobs:
                       if (s.st_dev, s.st_ino) not in seen:
                           seen.add((s.st_dev, s.st_ino)); total += s.st_size
               return total / 2**20
-          pkgs = pathlib.Path(os.environ["MAMBA_ROOT_PREFIX"]) / "pkgs"
+          pkgs = pathlib.Path(os.environ["PKGS"])
           conda = size(pkgs, "*.conda") + size(pkgs, "*.tar.bz2")
           pip = size(os.path.join(os.environ["RUNNER_TEMP"], "pip-cache"))
           print(f"### ${{ matrix.os }}\n")
@@ -82,10 +86,12 @@ jobs:
           python - <<'PY'
           import ast, contextlib, io, os, pathlib
           import simplydata as sdata
-          from simplydata._r import r_ready
+          from simplydata._r import _STATE, r_ready
 
-          table = sdata.get_example("marks")
+          assert r_ready(), f"R does not start from Python: {_STATE.get('error')}"
+          table = sdata.get_example("marks")  # the quick start of README.md
           table.keep_rows_where("subject", is_equal_to="Maths")
+          table.keep_rows_where("class", is_one_of=["A", "B"])
           printed = io.StringIO()
           with contextlib.redirect_stdout(printed):
               table.compare_averages_of("marks", for_each_group_in="class")  # Hedges' g comes from R effectsize
