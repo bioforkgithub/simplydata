@@ -5,6 +5,16 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Fixed: SymPy 1.15 (2026-12-10)
+
+- Formulas with a division (`sdata.formula("(x + 1)/(x - 2)")` and every formula word after it) stopped with
+  `NameError: name 'isinstance' is not defined` on SymPy 1.15 (tried with 1.15.0rc3): SymPy's reader now writes a
+  division as a small piece of code that calls `isinstance`, and simplydata reads formula text with no Python built-ins.
+  The reader now gets that one built-in and nothing else; text such as `isinstance(x, x)` is still refused (#117).
+  SymPy 1.15 also prints some sums in another order (`1/(exp(-x) + 1)`); the answers are SymPy's own in both versions,
+  and the tests now build the expected text with SymPy's printer (#118). simplydata keeps `sympy>=1.14,<2`: the 121
+  tests that failed on 1.15.0rc3 in the weekly upcoming-versions run (issue #92) pass on 1.15.0rc3 and on 1.14.0.
+
 ### Fixed: a netCDF block kept on disk with empty_values= (2026-12-08)
 
 - A netCDF block kept on its file with `empty_values=` said the file's whole-number kind (for example int16) before it was read

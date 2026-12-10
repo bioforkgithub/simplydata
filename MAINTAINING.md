@@ -88,7 +88,7 @@ Every dependency in `pyproject.toml` has a range such as `pandas>=2.2,<4`.
 
 `.github/workflows/upcoming-versions.yml` runs every Monday (and by hand from the Actions tab).
 It installs the newest releases **and pre-releases** of pandas, NumPy, SciPy, statsmodels,
-matplotlib, seaborn and Polars, ignoring the upper bounds on purpose, and runs the tests
+matplotlib, seaborn, Polars, plotly and SymPy, ignoring the upper bounds on purpose, and runs the tests
 without R.
 
 - If tests fail, it opens one issue, **"Upcoming package versions break simplydata"**, or
