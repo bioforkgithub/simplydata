@@ -3187,13 +3187,13 @@ STEPS = {
         'block.find_average(over="north").show()'),
     "block.turn_into_change_from_average": Step(
         "Take away the usual value of each month",
-        "This reads the visitors of two museums each month and makes a block by museum and date. "
+        "This reads the visitors of two museums each month and makes a block by museum and month. "
         "turn_into_change_from_average(in_each=\"month\") takes the average of all Januaries from each January, and "
         "so on, so the numbers say how far each month was from usual.",
         "computing anomalies (groupby month minus the monthly mean).",
-        'visitors = sdata.get_example("visitors")\nvisitors.rename_column("month", "date")\n'
-        'monthly = sdata.number_block(visitors, directions_named=["museum", "date"], values="visitors")\n'
-        'monthly.turn_into_change_from_average(in_each="month")\nmonthly.get_number_at(museum=0, date=0)'),
+        'visitors = sdata.get_example("visitors")\n'
+        'monthly = sdata.number_block(visitors, directions_named=["museum", "month"], values="visitors")\n'
+        'monthly.turn_into_change_from_average(in_each="month")\nmonthly.get_number_at(museum=0, month=0)'),
     "sdata.show_whats_inside": Step(
         "See what a file holds",
         "This saves the island block as a netCDF file. sdata.show_whats_inside() shows what the file holds without "
@@ -3491,14 +3491,14 @@ STEPS = {
         "areas = curve.turn_into_area_curve()\nareas.find_value_at(2010)"),
     "curve.show_pieces": Step(
         "The pieces of the curve",
-        "A spline is made of small polynomials, one for each gap between points. Here are the first 3 pieces.",
+        "A spline is made of small polynomials, one for each gap between points. show_pieces() shows every piece, one row each.",
         "turning a spline into its polynomial pieces (PPoly.from_spline).",
-        "pieces = curve.show_pieces()\npieces.show_first_rows(3)"),
+        "curve.show_pieces()"),
     "curve.show_knots": Step(
         "The knots of the curve",
         "The knots are the places where one piece ends and the next begins. The numbers beside them fix the curve.",
         "the knots and the numbers of a B-spline.",
-        "knots = curve.show_knots()\nknots.show_first_rows(5)"),
+        "curve.show_knots()"),
     "curve.as_scipy": Step(
         "The SciPy curve itself",
         "as_scipy() hands you the SciPy object behind the curve, for SciPy's own words outside this book.",
