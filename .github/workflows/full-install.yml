@@ -3,11 +3,19 @@ name: full-install
 # The full install of README.md ("Install"): environment-full.yml made with micromamba, then its one R line, on
 # Linux, Windows and macOS, with simplydata from this checkout instead of PyPI. A short check runs a table word, saves
 # a chart and runs a word that needs R, and every R package CI installs must load. The sizes (download and on disk)
-# are written to the job summary for the install text. Weekly and by hand; never on a pull request (it takes long).
+# are written to the job summary for the install text. Weekly, by hand, and on a pull request that changes the
+# environment file or this workflow; not on other pull requests (it takes long).
 on:
   schedule:
     - cron: "41 4 * * 3"
   workflow_dispatch:
+  # a change to the environment file or to this workflow is tried on its pull request too
+  pull_request:
+    paths:
+      - environment-full.yml
+      - .github/workflows/full-install.yml
+  push:  # TEMPORARY while the branch is built; removed before the pull request
+    branches: [full-install]
 
 permissions:
   contents: read
