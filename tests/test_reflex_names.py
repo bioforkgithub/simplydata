@@ -175,6 +175,26 @@ def test_6_numbers_find_most_common_is_pandas_mode(capsys):
     assert sdata.number_list(values).find_most_common() == pd.Series(values).mode()[0]
 
 
+@pytest.mark.parametrize("values", [[3, 5, 5, 8, 8, 8, 2], [3.5, 5.0, 5.0, 8.0]])
+def test_6_numbers_find_most_common_keeps_the_kind_of_number(values, capsys):
+    # book finding 2026-12-09: whole numbers came back as 29.0 and the sentence said "29.0"; pandas mode() keeps int64
+    import pandas as pd
+
+    expected = pd.Series(values).mode()[0].item()
+    got = sdata.number_list(values).find_most_common()
+    assert got == expected and type(got) is type(expected)
+    assert f'is "{expected}"' in capsys.readouterr().out
+
+
+def test_6_numbers_find_most_common_of_a_whole_number_column():
+    import pandas as pd
+
+    fruit = sdata.get_example("fruit")
+    expected = pd.Series(fruit.as_pandas()["count"]).mode()[0].item()
+    got = fruit.get_column("count").find_most_common()
+    assert got == expected and type(got) is int
+
+
 def test_6_numbers_count_different_values_is_pandas_nunique(capsys):
     import pandas as pd
 

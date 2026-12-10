@@ -296,12 +296,14 @@ class SummaryWords(SummaryCore):
     # reflex names #6 (approved by Manish 2026-12-02): the table words without "_of"/"_in", as find_average_of became
     # find_average. Each runs the table word on the numbers as one column called "numbers", so the answer comes from
     # the same parent (pandas value_counts, the summaries of find_summary_of, the bootstrap of find_interval_of).
+    # Whole numbers stay whole (int64), as pandas keeps them, so find_most_common() gives 29 and not 29.0.
     def _as_column(self):
         import pandas as pd
 
         from ..table import Table
 
-        return Table(pd.DataFrame({"numbers": np.asarray(self._values, dtype=float)}))
+        values = np.asarray(self._values)
+        return Table(pd.DataFrame({"numbers": values if values.dtype.kind in "iu" else values.astype(float)}))
 
     @friendly
     def find_most_common(self):

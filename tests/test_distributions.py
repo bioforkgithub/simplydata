@@ -299,6 +299,37 @@ def test_moments_and_summary_match_formulas(capsys):
     assert "no finite average" in capsys.readouterr().out
 
 
+# book finding 2026-12-09: show_summary() printed only a sentence. Decision D8 (2026-11-30): a show_ word shows its
+# rows and gives them back as a new table, not shown a second time in the same notebook cell
+def test_show_summary_shows_the_row_it_gives_back(engine, capsys):
+    fitted = make(example_frame("trial"), engine).fit_distribution_to("days", "gamma")
+    capsys.readouterr()
+    result = fitted.show_summary()
+    assert str(result.as_pandas()) in capsys.readouterr().out
+    assert str(distribution("normal", average=50, standard_deviation=10).show_summary().as_pandas()) in         capsys.readouterr().out
+
+
+def test_show_summary_is_not_shown_twice_in_a_notebook_cell(monkeypatch, capsys):
+    import sys
+    import types
+
+    shown, shell = [], types.SimpleNamespace(execution_count=7)
+    fake = types.ModuleType("IPython")
+    fake.get_ipython = lambda: shell
+    display = types.ModuleType("IPython.display")
+    display.display = lambda data, raw=False: shown.append(data)
+    monkeypatch.setitem(sys.modules, "IPython", fake)
+    monkeypatch.setitem(sys.modules, "IPython.display", display)
+    result = distribution("normal", average=50, standard_deviation=10).show_summary()
+    assert len(shown) == 1 and shown[0].equals(result.as_pandas())  # the word shows the row itself
+    result._ipython_display_()  # the cell's own display, in the same cell: nothing more
+    assert len(shown) == 1
+    shell.execution_count = 8  # a later cell: shown as any table
+    result._ipython_display_()
+    assert len(shown) == 2
+    capsys.readouterr()
+
+
 def test_scipy_distributions_by_their_own_names(capsys):
     dist = distribution("burr12", c=2, d=3)
     assert repr(dist) == "SciPy's burr12 with c=2, d=3."
