@@ -3440,7 +3440,8 @@ class ColumnWords:
         new = nw.concat([nw.maybe_reset_index(self._frame), nw.maybe_reset_index(right)], how="horizontal")
         print(f"Added {len(right.columns)} column{'s' if len(right.columns) != 1 else ''} beside the "
               f"{len(self._columns)} here ({_names_said(list(right.columns))}), row by row.")
-        return self._change(f"add {len(right.columns)} columns from another table", new)
+        added = len(right.columns)
+        return self._change(f"add {added} column{'' if added == 1 else 's'} from another table", new)
 
     def _stack(self, top, bottom):
         """The rows of bottom under top; columns matched by name, a column of only one of them kept."""

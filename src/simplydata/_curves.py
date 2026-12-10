@@ -94,6 +94,17 @@ def _table(data: dict):
     return Table(pd.DataFrame(data))
 
 
+def _shown_table(data: dict):
+    """show_pieces and show_knots (decision D8, 2026-11-30): the rows shown as the table show_ words show them, and
+    given back as a new table, not shown a second time in the same notebook cell."""
+    from ._shown_once import mark_shown
+    from .table._base import numbered, show
+
+    result = _table(data)
+    show(numbered(result._frame, whole_from=result._frame))
+    return mark_shown(result)
+
+
 class Curve:
     """A smooth curve (a spline) through or near points. Make one with sdata.curve_through_points(x=..., y=...).
 
@@ -423,7 +434,7 @@ class Curve:
                 data[f"control value {row}"] = bernstein.c[row][keep]
             how = "BPoly.from_power_basis"
         print(f"The curve has {int(keep.sum())} polynomial pieces (SciPy {how}).")
-        return _table(data)
+        return _shown_table(data)
 
     @friendly
     def show_knots(self):
@@ -440,11 +451,11 @@ class Curve:
             size = max(len(tx), len(ty))
             pad = lambda v: list(map(float, v)) + [math.nan] * (size - len(v))  # noqa: E731
             print(f"The surface has {len(tx)} knots along x and {len(ty)} along y (SciPy get_knots).")
-            return _table({"knot along x": pad(tx), "knot along y": pad(ty)})
+            return _shown_table({"knot along x": pad(tx), "knot along y": pad(ty)})
         if not isinstance(spline, interpolate.BSpline):
             print("This curve is made of pieces with given slopes (SciPy CubicHermiteSpline, a PPoly): its knots are "
                   "the points.")
-            return _table({"knot": np.asarray(spline.x, dtype=float)})
+            return _shown_table({"knot": np.asarray(spline.x, dtype=float)})
         knots = np.asarray(spline.t, dtype=float)
         coefficients = np.asarray(spline.c, dtype=float)
         if coefficients.ndim == 1:
@@ -457,7 +468,7 @@ class Curve:
                                                                                       coefficients.shape[0])
         print(f"A spline of degree {spline.k} with {knots.size} knots and {coefficients.shape[0]} coefficients "
               "(SciPy BSpline t, c, k).")
-        return _table(data)
+        return _shown_table(data)
 
     def as_scipy(self):
         """The SciPy object behind the curve, for SciPy's own words. spline = curve.as_scipy()

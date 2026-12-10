@@ -1535,7 +1535,12 @@ class Distribution:
               f"standard deviation {_answer(row['standard deviation'])}, skewness {_answer(row['skewness'])}, "
               f"excess kurtosis {_answer(row['excess kurtosis'])}; values from {_say(row['lowest possible'])} to "
               f"{_say(row['highest possible'])}.")
-        return self._table(row)
+        from ._shown_once import mark_shown  # decision D8: the row shown, as a new table, not shown twice in a cell
+        from .table._base import numbered, show
+
+        result = self._table(row)
+        show(numbered(result._frame, whole_from=result._frame))
+        return mark_shown(result)
 
     @friendly
     def show_parameters(self):

@@ -2957,8 +2957,9 @@ class RowWords:
         before = len(self._frame)
         names = ", ".join(by) if isinstance(by, (list, tuple)) else by
         each = f" for each {', '.join([for_each] if isinstance(for_each, str) else for_each)}" if for_each else ""
-        print(f"Removed the {_rows(len(gone))} with the {word} {names}{each}: {len(left)} of {_rows(before)} left."
-              + changed_hint(before, len(left), self))
+        # for each group: n is per group, so say it and the total separately (was "the 3 rows ... for each subject")
+        said = f"{_rows(n)} with the {word} {names}{each}: {_rows(len(gone))} removed," if each else             f"{_rows(len(gone))} with the {word} {names}:"
+        print(f"Removed the {said} {len(left)} of {_rows(before)} left." + changed_hint(before, len(left), self))
         return self._change(f"remove the {_rows(n)} with the {word} {names}{each}", left)
 
     # ================================================================== outliers

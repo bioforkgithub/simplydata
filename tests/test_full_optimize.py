@@ -401,6 +401,39 @@ def test_show_pieces_and_show_knots_are_ppoly_bpoly_and_the_bspline():
     assert np.allclose(knots["knot"], spline.t) and np.allclose(knots["coefficient"][:len(spline.c)], spline.c)
 
 
+# book finding 2026-12-09: show_pieces() and show_knots() printed only a sentence. Decision D8 (2026-11-30): a show_
+# word shows its rows and gives them back as a new table, not shown a second time in the same notebook cell
+WORDS = [("show_pieces", {}), ("show_pieces", {"written_as": "bernstein"}), ("show_knots", {})]
+
+
+@pytest.mark.parametrize("word, options", WORDS)
+def test_curve_show_words_show_the_rows_they_give_back(word, options, capsys):
+    result = getattr(sdata.curve_through_points(x=X, y=Y), word)(**options)
+    assert str(result.as_pandas()) in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("word, options", WORDS)
+def test_curve_show_words_are_not_shown_twice_in_a_notebook_cell(word, options, monkeypatch, capsys):
+    import sys
+    import types
+
+    shown, shell = [], types.SimpleNamespace(execution_count=7)
+    fake = types.ModuleType("IPython")
+    fake.get_ipython = lambda: shell
+    display = types.ModuleType("IPython.display")
+    display.display = lambda data, raw=False: shown.append(data)
+    monkeypatch.setitem(sys.modules, "IPython", fake)
+    monkeypatch.setitem(sys.modules, "IPython.display", display)
+    result = getattr(sdata.curve_through_points(x=X, y=Y), word)(**options)
+    assert len(shown) == 1 and shown[0].equals(result.as_pandas())  # the word shows the rows itself
+    result._ipython_display_()  # the cell's own display, in the same cell: nothing more
+    assert len(shown) == 1
+    shell.execution_count = 8  # a later cell: shown as any table
+    result._ipython_display_()
+    assert len(shown) == 2
+    capsys.readouterr()
+
+
 @pytest.mark.parametrize("options, theirs", [
     ({"allowed_error": 0.5}, lambda: interpolate.make_splrep(X, Y, s=0.5, k=3)),
     ({"knots": [15]}, lambda: interpolate.make_lsq_spline(X, Y, [0, 0, 0, 0, 15, 40, 40, 40, 40], k=3)),
