@@ -21,6 +21,39 @@ permissions:
   contents: read
 
 jobs:
+  # The light install (pip install simplydata, Python only), measured the same way, for the sizes side by side
+  light-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: pip install simplydata (from this checkout) in a new environment, and its size
+        env:
+          PIP_CACHE_DIR: ${{ runner.temp }}/pip-cache
+        run: |
+          python -m venv "$RUNNER_TEMP/light"
+          py="$RUNNER_TEMP/light/bin/python"; [ -f "$py" ] || py="$RUNNER_TEMP/light/Scripts/python.exe"
+          "$py" -m pip install --quiet .
+          "$py" -c "import simplydata as sdata; sdata.get_example('marks').keep_rows_where('subject', is_equal_to='Maths')"
+          "$py" - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import os, pathlib
+          def size(folder):
+              return sum(p.stat().st_size for p in pathlib.Path(folder).glob("**/*") if p.is_file()) / 2**20
+          site = pathlib.Path(os.environ["RUNNER_TEMP"]) / "light"
+          print(f"### light, ${{ matrix.os }}" + chr(10))
+          print(f"- download: pip wheels {size(os.path.join(os.environ['RUNNER_TEMP'], 'pip-cache')):.0f} MB")
+          print(f"- environment folder (without Python itself): {size(site):.0f} MB" + chr(10))
+          PY
+
   full-install:
     strategy:
       fail-fast: false
@@ -51,10 +84,7 @@ jobs:
         run: python -m pip install ".[$EXTRAS]"
       - name: The size before the R line
         run: |
-          # micromamba's package folder (the downloads), as a path Python reads on Windows too
-          micromamba info
-          cache=$(micromamba info | sed -n 's/^ *package cache : *//p' | head -n 1)
-          export PKGS=$(cygpath -m "$cache" 2>/dev/null || echo "$cache")
+          # the conda download is the "Total download" line micromamba prints in its own step above
           python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
           import os, pathlib
           def size(folder, pattern="**/*"):
@@ -65,11 +95,9 @@ jobs:
                       if (s.st_dev, s.st_ino) not in seen:
                           seen.add((s.st_dev, s.st_ino)); total += s.st_size
               return total / 2**20
-          pkgs = pathlib.Path(os.environ["PKGS"])
-          conda = size(pkgs, "*.conda") + size(pkgs, "*.tar.bz2")
           pip = size(os.path.join(os.environ["RUNNER_TEMP"], "pip-cache"))
           print(f"### ${{ matrix.os }}\n")
-          print(f"- download: conda packages {conda:.0f} MB, pip wheels {pip:.0f} MB, total {conda + pip:.0f} MB")
+          print(f"- download: pip wheels {pip:.0f} MB (conda packages: micromamba's Total download)")
           print(f"- environment folder before the R line: {size(os.environ['CONDA_PREFIX']):.0f} MB")
           PY
       # The R line, word for word from environment-full.yml (and README.md)
@@ -111,6 +139,11 @@ jobs:
           assert not missing, f"R packages that do not load: {missing}"
           print(f"simplydata {sdata.__version__}: table, chart and R ({len(packages)} R packages load)")
           PY
+      - name: On a failure, R's own message for each R package that does not load
+        if: failure()
+        run: |
+          python -c "import ast, pathlib; t = ast.parse(pathlib.Path('tests/conftest.py').read_text(encoding='utf-8')); print(','.join(p for n in t.body if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') in ('R_PACKAGES', 'R_PACKAGES_HEAVY') for p in ast.literal_eval(n.value)))" > "$RUNNER_TEMP/rpkgs.txt"
+          Rscript -e "for (p in strsplit(readLines(file.path(Sys.getenv('RUNNER_TEMP'), 'rpkgs.txt')), ',')[[1]]) tryCatch(suppressMessages(library(p, character.only = TRUE)), error = function(e) cat('DOES NOT LOAD', p, ':', conditionMessage(e), fill = TRUE))"
       - name: The size after the R line
         if: always()
         run: |
