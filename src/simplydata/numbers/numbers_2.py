@@ -441,19 +441,23 @@ class BlockLabelWords:
             name = _dates_direction(self, "turn_into_change_from_average", over)
             da = to_xarray(self, "turn_into_change_from_average(in_each=...)")
             part = TIME_PARTS[in_each]
+            # inside xarray the directions are called by position, so a direction named as the part of the dates
+            # ("month") never clashes with the coordinate groupby("<dates>.month") adds; only the numbers come back
+            da = da.rename({n: f"direction {i}" for i, n in enumerate(da.dims)})
+            dates = f"direction {self._names.index(name)}"
             reference, said = da, "all the years"
             if from_years is not None:
                 first, last = _two_years(from_years)
-                reference = da.sel({name: slice(first, last)})
-                if reference.sizes[name] == 0:
+                reference = da.sel({dates: slice(first, last)})
+                if reference.sizes[dates] == 0:
                     raise SimplydataError(f"No {name} falls in the years {first} to {last}.")
-                said = f"{first} to {last} ({reference.sizes[name]} {plural(name)})"
-            usual = reference.groupby(f"{name}.{part}").mean(skipna=True)
-            missing = sorted(set(np.unique(getattr(da[name].dt, part).values)) - set(np.asarray(usual[part].values)))
+                said = f"{first} to {last} ({reference.sizes[dates]} {plural(name)})"
+            usual = reference.groupby(f"{dates}.{part}").mean(skipna=True)
+            missing = sorted(set(np.unique(getattr(da[dates].dt, part).values)) - set(np.asarray(usual[part].values)))
             if missing:
                 raise SimplydataError(f"The years {said} have no value for {in_each} {', '.join(map(str, missing))}, so "
                                       "there is nothing to take away there. Choose a longer period.")
-            change = (da.groupby(f"{name}.{part}") - usual).drop_vars(part, errors="ignore")
+            change = (da.groupby(f"{dates}.{part}") - usual).drop_vars(part, errors="ignore")
             change = change.transpose(*da.dims)
             print(f"Each number minus the usual value of its {in_each} (the average over {said}): anomalies. "
                   f"xarray: block.groupby(\"{name}.{part}\") - reference.groupby(\"{name}.{part}\").mean()")
