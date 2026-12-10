@@ -1,0 +1,169 @@
+name: full-install
+
+# The full install of README.md ("Install"): environment-full.yml made with micromamba, then its one R line, on
+# Linux, Windows and macOS, with simplydata from this checkout instead of PyPI. A short check runs a table word, saves
+# a chart and runs a word that needs R, and every R package CI installs must load. The sizes (download and on disk)
+# are written to the job summary for the install text. Weekly, by hand, and on a pull request that changes the
+# environment file or this workflow; not on other pull requests (it takes long).
+on:
+  schedule:
+    - cron: "41 4 * * 3"
+  workflow_dispatch:
+  # a change to the environment file or to this workflow is tried on its pull request too
+  pull_request:
+    paths:
+      - environment-full.yml
+      - .github/workflows/full-install.yml
+
+permissions:
+  contents: read
+
+jobs:
+  # The light install (pip install simplydata, Python only), measured the same way, for the sizes side by side
+  light-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: pip install simplydata (from this checkout) in a new environment, and its size
+        env:
+          PIP_CACHE_DIR: ${{ runner.temp }}/pip-cache
+        run: |
+          python -m venv "$RUNNER_TEMP/light"
+          py="$RUNNER_TEMP/light/bin/python"; [ -f "$py" ] || py="$RUNNER_TEMP/light/Scripts/python.exe"
+          "$py" -m pip install --quiet .
+          "$py" -c "import simplydata as sdata; sdata.get_example('marks').keep_rows_where('subject', is_equal_to='Maths')"
+          "$py" - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import os, pathlib
+          def size(folder):
+              return sum(p.stat().st_size for p in pathlib.Path(folder).glob("**/*") if p.is_file()) / 2**20
+          site = pathlib.Path(os.environ["RUNNER_TEMP"]) / "light"
+          print(f"### light, ${{ matrix.os }}" + chr(10))
+          print(f"- download: pip wheels {size(os.path.join(os.environ['RUNNER_TEMP'], 'pip-cache')):.0f} MB")
+          print(f"- environment folder (without Python itself): {size(site):.0f} MB" + chr(10))
+          PY
+
+  full-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v7
+      # The same file users get, without its last line (simplydata from PyPI): simplydata comes from this checkout
+      - name: The environment file, with simplydata from this checkout
+        run: |
+          grep -v -e '^  - pip:$' -e '^      - simplydata\[' environment-full.yml > "$RUNNER_TEMP/environment-full.yml"
+          extras=$(sed -n 's/^      - simplydata\[\(.*\)\]$/\1/p' environment-full.yml)
+          test -n "$extras"
+          echo "EXTRAS=$extras" >> "$GITHUB_ENV"
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: ${{ runner.temp }}/environment-full.yml
+          cache-downloads: false
+          cache-environment: false
+          init-shell: bash powershell
+      - name: simplydata from this checkout, as the environment file's pip line does
+        env:
+          PIP_CACHE_DIR: ${{ runner.temp }}/pip-cache
+        run: python -m pip install ".[$EXTRAS]"
+      - name: The size before the R line
+        run: |
+          # the conda download is the "Total download" line micromamba prints in its own step above
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import os, pathlib
+          def size(folder, pattern="**/*"):
+              seen, total = set(), 0
+              for p in pathlib.Path(folder).glob(pattern):
+                  if p.is_file() and not p.is_symlink():
+                      s = p.stat()
+                      if (s.st_dev, s.st_ino) not in seen:
+                          seen.add((s.st_dev, s.st_ino)); total += s.st_size
+              return total / 2**20
+          pip = size(os.path.join(os.environ["RUNNER_TEMP"], "pip-cache"))
+          print(f"### ${{ matrix.os }}\n")
+          print(f"- download: pip wheels {pip:.0f} MB (conda packages: micromamba's Total download)")
+          print(f"- environment folder before the R line: {size(os.environ['CONDA_PREFIX']):.0f} MB")
+          PY
+      # The check, written here and run below from PowerShell, as users on Windows run Python (from Git Bash, DLLs of
+      # Git's own folders can come first, and simplydata's message asks Windows users to start Python elsewhere)
+      - name: Write the check
+        run: |
+          cat > "$RUNNER_TEMP/check.py" <<'PY'
+          import ast, contextlib, io, os, pathlib
+          import simplydata as sdata
+          from simplydata._r import _STATE, r_ready
+
+          assert r_ready(), f"R does not start from Python: {_STATE.get('error')}"
+          table = sdata.get_example("marks")  # the quick start of README.md
+          table.keep_rows_where("subject", is_equal_to="Maths")
+          table.keep_rows_where("class", is_one_of=["A", "B"])
+          printed = io.StringIO()
+          with contextlib.redirect_stdout(printed):
+              table.compare_averages_of("marks", for_each_group_in="class")  # Hedges' g comes from R effectsize
+          print(printed.getvalue())
+          assert "Hedges' g" in printed.getvalue() and "not ready" not in printed.getvalue()
+          chart = table.start_chart()
+          chart.draw_boxes(x="class", y="marks")
+          picture = os.path.join(os.environ["RUNNER_TEMP"], "marks.png")
+          chart.save(picture)
+          assert os.path.getsize(picture) > 1000
+          lists = {}
+          for node in ast.parse(pathlib.Path("tests/conftest.py").read_text(encoding="utf-8")).body:
+              if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") in ("R_PACKAGES", "R_PACKAGES_HEAVY"):
+                  lists[node.targets[0].id] = ast.literal_eval(node.value)
+          packages = sorted(set(lists["R_PACKAGES"]) | set(lists["R_PACKAGES_HEAVY"]))
+          pathlib.Path(os.environ["RUNNER_TEMP"], "rpkgs.txt").write_text(",".join(packages), encoding="utf-8")
+          missing = [p for p in packages if not r_ready((p,))]
+          assert not missing, f"R packages that do not load: {missing}"
+          print(f"simplydata {sdata.__version__}: table, chart and R ({len(packages)} R packages load)")
+          PY
+      # The R line, word for word from environment-full.yml (and README.md), typed into PowerShell as users do
+      - name: The one R line
+        shell: pwsh
+        run: |
+          $line = (Select-String -Path environment-full.yml -Pattern '^#   (Rscript -e ".*install\.packages.*")$').Matches[0].Groups[1].Value
+          if (-not $line) { throw "no R line in environment-full.yml" }
+          Write-Output $line
+          Invoke-Expression $line
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Check that simplydata works, with R
+        shell: pwsh
+        env:
+          MPLBACKEND: Agg
+        run: |
+          python "$env:RUNNER_TEMP/check.py"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: On a failure, R's own message for each R package that does not load
+        if: failure()
+        shell: pwsh
+        run: |
+          if ($IsWindows) { where.exe libstdc++-6.dll; $env:PATH -split ';' }
+          Rscript -e "for (p in strsplit(readLines(file.path(Sys.getenv('RUNNER_TEMP'), 'rpkgs.txt'), warn = FALSE), ',')[[1]]) tryCatch(suppressMessages(library(p, character.only = TRUE)), error = function(e) cat('DOES NOT LOAD', p, ':', conditionMessage(e), fill = TRUE))"
+      - name: The size after the R line
+        if: always()
+        run: |
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import os, pathlib
+          seen, total = set(), 0
+          for p in pathlib.Path(os.environ["CONDA_PREFIX"]).glob("**/*"):
+              if p.is_file() and not p.is_symlink():
+                  s = p.stat()
+                  if (s.st_dev, s.st_ino) not in seen:
+                      seen.add((s.st_dev, s.st_ino)); total += s.st_size
+          print(f"- environment folder after the R line: {total / 2**20:.0f} MB\n")
+          PY

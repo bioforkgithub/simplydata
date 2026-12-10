@@ -35,12 +35,37 @@ All of them are made from the code, so they always match the newest version. The
 
 ## Install
 
+Two sizes. **Light**: Python only, every word except the ones that need R. **Full**: everything, with R, its
+packages and the bridge to it (rpy2), in one conda environment called `simplydata`.
+
+| | Light | Full |
+|---|---|---|
+| You need | Python 3.11 or newer | [Miniforge](https://conda-forge.org/download/) (conda and mamba), or micromamba |
+| Download | 150 to 210 MB | 1.0 to 1.2 GB |
+| On disk | 0.7 to 0.8 GB | 3.1 GB (macOS) to 4.0 GB (Windows) |
+
+**Light:**
+
 ```
 pip install simplydata
 ```
 
-You need Python 3.11 or newer. conda is coming soon, once the conda-forge review is done. Extras and the
-methods that need R: [Install in detail](#install-in-detail). Type the code in an editor that completes names
+**Full** (`mamba` or `micromamba` in place of `conda` work the same):
+
+```
+conda env create -f https://raw.githubusercontent.com/bioforkgithub/simplydata/main/environment-full.yml
+conda activate simplydata
+```
+
+Then once, in the activated environment, the R packages that conda does not have for every system (about a
+minute on Windows, where R downloads them ready-made; 12 to 15 minutes on Linux and macOS, where R builds them):
+
+```
+Rscript -e "options(install.packages.compile.from.source = 'never'); install.packages(setdiff(c('agricolae','AICcmodavg','alr4','blockrand','circular','control','DescTools','epiR','extRemes','gsDesign','icr','lomb','mcr','miceadds','presize','pscl','pwrss','riskRegression','survRM2','TOSTER'), rownames(installed.packages())), repos = 'https://cloud.r-project.org')"
+```
+
+On Windows the full install has R 4.4 (the newest R that conda's rpy2 is built for there), so some R packages are
+slightly older versions than on Linux and macOS. Sizes measured by the weekly `full-install` check on GitHub (December 2026). Extras one at a time: [Install in detail](#install-in-detail). Type the code in an editor that completes names
 for you: we recommend VS Code or Jupyter ([where to type the code](#where-to-type-the-code)).
 
 ## Quick start
@@ -235,7 +260,7 @@ Please tell us with [A chain that didn't work](https://github.com/bioforkgithub/
 ## What simplydata handles
 
 **766 words (commands) in 67 groups, with 687 different options, on top of 24 Python packages (10 installed always, 14 with an extra; patsy comes with statsmodels) and
-87 R packages that it runs (plus R's own `stats`, and 23 more used only to check its answers), checked by 50581 reliability checks.** Every word hands the work to
+87 R packages that it runs (plus R's own `stats`, and 23 more used only to check its answers), checked by 50583 reliability checks.** Every word hands the work to
 an established package; simplydata chooses the settings, prints the answer in words and names the
 method it used. Words that need an extra say so: `pip install "simplydata[files]"`,
 `[systems]`, `[sql]` or `[r]` (the R words also need R itself; see [Using the words that need R](#using-the-words-that-need-r)).
@@ -254,7 +279,7 @@ lessons one by one, and short examples by area.
 Every number comes from an established package, named in
 [What simplydata handles](docs/what_simplydata_handles.md#packages-underneath). How much of that is checked, counted on 2026-11-23: the public
 [reliability study](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md) compares 736 of the
-766 words with the package underneath and with R (50581 checks), and the separate test repository
+766 words with the package underneath and with R (50583 checks), and the separate test repository
 [simplydata_tests](https://github.com/bioforkgithub/simplydata_tests#what-the-comparisons-found) makes 26,718
 comparisons on published reference data in 32 notebooks: 26,265 agree, 422 differ for a reason it explains, 29 are
 simplydata errors being fixed and 2 were skipped. The other 30 words are not compared in the reliability study yet. The
@@ -445,10 +470,10 @@ conda install -c conda-forge xarray                   # blocks of numbers line u
 conda install -c conda-forge rpy2 r-base              # R and the bridge to it, for the methods only R has
 ```
 
-Until then, conda users can make the environment with conda and install simplydata into it with pip:
-`conda create -n simplydata -c conda-forge python=3.12 rpy2 r-base`, then `conda activate simplydata` and
-`pip install simplydata`. With conda the rpy2 step above is not needed: rpy2 and R come ready-built from
-conda-forge, and the R packages too (for example `conda install -c conda-forge r-vegan r-metafor r-lme4`).
+Until then, the [full install](#install) makes the whole environment with conda from
+[environment-full.yml](environment-full.yml) (Python, R, rpy2 and the R packages from conda-forge and bioconda,
+simplydata with every extra from PyPI). With conda the rpy2 step above is not needed: rpy2 and R come ready-built
+from conda-forge.
 
 ## Privacy: your data stays on your computer
 
