@@ -1,0 +1,157 @@
+# The full install of simplydata: Python, simplydata with every extra, R, rpy2 and the R packages simplydata uses,
+# in one conda environment called "simplydata". Make it with one command (conda, mamba or micromamba):
+#
+#   conda env create -f https://raw.githubusercontent.com/bioforkgithub/simplydata/main/environment-full.yml
+#
+# then, once, in the activated environment (conda activate simplydata), the R packages that are not on conda-forge
+# or bioconda for every system (the line is also in README.md, "Install"):
+#
+#   Rscript -e "install.packages(setdiff(c('alr4','blockrand','circular','control','gsDesign','icr','lomb','mcr','miceadds','presize','pscl','pwrss','riskRegression','survRM2'), rownames(installed.packages())), repos = 'https://cloud.r-project.org')"
+#
+# The R packages are the list CI installs (.github/workflows/tests.yml, R_CRAN_PACKAGES and R_HEAVY_PACKAGES, and
+# qvalue); tests/test_full_install.py checks that each one is here or in the line above. Not on conda-forge or
+# bioconda: alr4, blockrand, control, icr, lomb, presize, pwrss, survRM2. On conda-forge, but not for Macs with Apple
+# chips (osx-arm64): circular, gsDesign, mcr, miceadds, pscl, riskRegression. The compilers below build them (and
+# icr, the only one of the first group with C++ code) on Linux and macOS; on Windows R takes CRAN's ready-made builds.
+# .github/workflows/full-install.yml makes this environment every week on Linux, Windows and macOS.
+name: simplydata
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - pip
+  - r-base
+  - rpy2
+  - compilers  # C, C++ and Fortran, for the R packages the line above builds
+  - make
+  # R packages simplydata's words call, and the ones the reliability study and the tests use (CI's list)
+  - r-survival
+  - r-vegan
+  - r-mice
+  - r-lme4
+  - r-betareg
+  - r-car
+  - r-effectsize
+  - r-emmeans
+  - r-pbkrtest
+  - r-lmertest
+  - r-afex
+  - r-geepack
+  - r-sandwich
+  - r-performance
+  - r-mgcv
+  - r-mass
+  - r-nnet
+  - r-tseries
+  - r-urca
+  - r-trend
+  - r-forecast
+  - r-changepoint
+  - r-pwr
+  - r-exact
+  - r-exact2x2
+  - r-nortest
+  - r-bsda
+  - r-rstatix
+  - r-desctools
+  - r-fsa
+  - r-pmcmrplus
+  - r-multcompview
+  - r-toster
+  - r-epir
+  - r-proc
+  - r-irr
+  - r-psych
+  - r-blandaltmanleh
+  - r-ppcor
+  - r-cocor
+  - r-outliers
+  - r-envstats
+  - r-drc
+  - r-segmented
+  - r-smatr
+  - r-quantreg
+  - r-deming
+  - r-nlme
+  - r-glmnet
+  - r-boot
+  - r-lmtest
+  - r-aiccmodavg
+  - r-cmprsk
+  - r-adjustedcurves
+  - r-kmsurv
+  - r-metafor
+  - r-metadat
+  - r-meta
+  - r-powersurvepi
+  - r-zcompositions
+  - r-compositions
+  - r-ca
+  - r-cluster
+  - r-gparotation
+  - r-lavaan
+  - r-spdep
+  - r-sf
+  - r-gstat
+  - r-extremes
+  - r-ismev
+  - r-sp
+  - r-ape
+  - r-weightit
+  - r-matchit
+  - r-cobalt
+  - r-epitools
+  - r-agricolae
+  - r-survey
+  - r-bayesfactor
+  - r-aer
+  - r-hh
+  - r-mediation
+  - r-gsignal
+  - r-pracma
+  - r-signal
+  - r-nleqslv
+  - r-cubature
+  - r-lpsolve
+  - r-fitdistrplus
+  - r-statmod
+  - r-vgam
+  - r-rstanarm  # Bayesian models (explain(bayesian=True)); with Stan, the largest R package here
+  - r-rstan
+  - r-posterior
+  - bioconductor-qvalue  # Storey's q-values (Bioconductor, from bioconda)
+  # what the packages of the R line above need, from conda, so that R builds only those packages themselves
+  - r-data.table
+  - r-doparallel
+  - r-dplyr
+  - r-effects
+  - r-expm
+  - r-foreach
+  - r-ggplot2
+  - r-gridextra
+  - r-hmisc
+  - r-knitr
+  - r-lattice
+  - r-lava
+  - r-matrix
+  - r-mitools
+  - r-mvtnorm
+  - r-numderiv
+  - r-plotly
+  - r-plotrix
+  - r-prodlim
+  - r-publish
+  - r-r2rtf
+  - r-ranger
+  - r-rcpp
+  - r-rcpparmadillo
+  - r-rlang
+  - r-rms
+  - r-shiny
+  - r-tibble
+  - r-tidyr
+  - r-xfun
+  - r-xtable
+  - pip:
+      - simplydata[files,systems,sql,web,xarray,exact,r]

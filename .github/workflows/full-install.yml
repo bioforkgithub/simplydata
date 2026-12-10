@@ -1,0 +1,112 @@
+name: full-install
+
+# The full install of README.md ("Install"): environment-full.yml made with micromamba, then its one R line, on
+# Linux, Windows and macOS, with simplydata from this checkout instead of PyPI. A short check runs a table word, saves
+# a chart and runs a word that needs R, and every R package CI installs must load. The sizes (download and on disk)
+# are written to the job summary for the install text. Weekly and by hand; never on a pull request (it takes long).
+on:
+  schedule:
+    - cron: "41 4 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  full-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v7
+      # The same file users get, without its last line (simplydata from PyPI): simplydata comes from this checkout
+      - name: The environment file, with simplydata from this checkout
+        run: |
+          grep -v -e '^  - pip:$' -e '^      - simplydata\[' environment-full.yml > "$RUNNER_TEMP/environment-full.yml"
+          extras=$(sed -n 's/^      - simplydata\[\(.*\)\]$/\1/p' environment-full.yml)
+          test -n "$extras"
+          echo "EXTRAS=$extras" >> "$GITHUB_ENV"
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: ${{ runner.temp }}/environment-full.yml
+          cache-downloads: false
+          cache-environment: false
+      - name: simplydata from this checkout, as the environment file's pip line does
+        env:
+          PIP_CACHE_DIR: ${{ runner.temp }}/pip-cache
+        run: python -m pip install ".[$EXTRAS]"
+      - name: The size before the R line
+        run: |
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import os, pathlib
+          def size(folder, pattern="**/*"):
+              seen, total = set(), 0
+              for p in pathlib.Path(folder).glob(pattern):
+                  if p.is_file() and not p.is_symlink():
+                      s = p.stat()
+                      if (s.st_dev, s.st_ino) not in seen:
+                          seen.add((s.st_dev, s.st_ino)); total += s.st_size
+              return total / 2**20
+          pkgs = pathlib.Path(os.environ["MAMBA_ROOT_PREFIX"]) / "pkgs"
+          conda = size(pkgs, "*.conda") + size(pkgs, "*.tar.bz2")
+          pip = size(os.path.join(os.environ["RUNNER_TEMP"], "pip-cache"))
+          print(f"### ${{ matrix.os }}\n")
+          print(f"- download: conda packages {conda:.0f} MB, pip wheels {pip:.0f} MB, total {conda + pip:.0f} MB")
+          print(f"- environment folder before the R line: {size(os.environ['CONDA_PREFIX']):.0f} MB")
+          PY
+      # The R line, word for word from environment-full.yml (and README.md)
+      - name: The one R line
+        run: |
+          line=$(sed -n 's/^#   \(Rscript -e "install\.packages.*"\)$/\1/p' environment-full.yml)
+          test -n "$line"
+          echo "$line"
+          eval "$line"
+      - name: Check that simplydata works, with R
+        env:
+          MPLBACKEND: Agg
+        run: |
+          python - <<'PY'
+          import ast, contextlib, io, os, pathlib
+          import simplydata as sdata
+          from simplydata._r import r_ready
+
+          table = sdata.get_example("marks")
+          table.keep_rows_where("subject", is_equal_to="Maths")
+          printed = io.StringIO()
+          with contextlib.redirect_stdout(printed):
+              table.compare_averages_of("marks", for_each_group_in="class")  # Hedges' g comes from R effectsize
+          print(printed.getvalue())
+          assert "Hedges' g" in printed.getvalue() and "not ready" not in printed.getvalue()
+          chart = table.start_chart()
+          chart.draw_boxes(x="class", y="marks")
+          picture = os.path.join(os.environ["RUNNER_TEMP"], "marks.png")
+          chart.save(picture)
+          assert os.path.getsize(picture) > 1000
+          lists = {}
+          for node in ast.parse(pathlib.Path("tests/conftest.py").read_text(encoding="utf-8")).body:
+              if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") in ("R_PACKAGES", "R_PACKAGES_HEAVY"):
+                  lists[node.targets[0].id] = ast.literal_eval(node.value)
+          packages = sorted(set(lists["R_PACKAGES"]) | set(lists["R_PACKAGES_HEAVY"]))
+          missing = [p for p in packages if not r_ready((p,))]
+          assert not missing, f"R packages that do not load: {missing}"
+          print(f"simplydata {sdata.__version__}: table, chart and R ({len(packages)} R packages load)")
+          PY
+      - name: The size after the R line
+        if: always()
+        run: |
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import os, pathlib
+          seen, total = set(), 0
+          for p in pathlib.Path(os.environ["CONDA_PREFIX"]).glob("**/*"):
+              if p.is_file() and not p.is_symlink():
+                  s = p.stat()
+                  if (s.st_dev, s.st_ino) not in seen:
+                      seen.add((s.st_dev, s.st_ino)); total += s.st_size
+          print(f"- environment folder after the R line: {total / 2**20:.0f} MB\n")
+          PY
