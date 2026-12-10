@@ -369,6 +369,15 @@ def report(case_rows: list[dict], box_rows: list[dict], setup: dict, when: str) 
         "reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's "
         "rules, then gives simplydata's numbers), and is listed with that reason).",
         "",
+        "**Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its "
+        "routines for the processor it runs on, and different routines round the last digits a little differently. "
+        "For most words this never shows. Two kinds of answer can change in the second or third digit from one "
+        "computer to another: multiple imputation (`empty_cells=\"multiple imputation\"`), where a tiny change can "
+        "make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R "
+        "nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book \"Understanding "
+        "N Packages\" makes its numbers with one fixed setting of that library, so they stay the same from run to "
+        "run.",
+        "",
         "## Setup",
         "",
         "| | |",
