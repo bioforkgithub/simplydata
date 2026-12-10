@@ -47,6 +47,10 @@ table.find_model_averages_of("marks", over_range_of="hours", using=["hours", "br
 # ---- Step 6: Some schools spread more than others
 # spread_changes_with= lets the marks in each school have their own spread, instead of one spread for all.
 # R (nlme) job: generalised least squares with a spread for each group (gls with varIdent).
+# +-------------------------------------------------------------------------------------------------------+
+# | These numbers can differ in the second or third digit from one computer to another, because the maths |
+# | library picks its routines for the processor; the book's numbers were made with one fixed setting.    |
+# +-------------------------------------------------------------------------------------------------------+
 table.explain("marks", using=["hours"], spread_changes_with="school")
 
 # ---- Step 7: Rows next to each other are alike

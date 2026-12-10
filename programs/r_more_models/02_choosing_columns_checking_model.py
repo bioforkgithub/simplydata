@@ -57,6 +57,10 @@ table.find_best_power_of("marks", using=["breakfast"])
 # ---- Step 8: A model when some cells are empty
 # Some pupils have no sleep value. Multiple imputation fills them in many times and puts the models together.
 # R (mice) job: multiple imputation and pooling (mice, pool).
+# +-------------------------------------------------------------------------------------------------------+
+# | These numbers can differ in the second or third digit from one computer to another, because the maths |
+# | library picks its routines for the processor; the book's numbers were made with one fixed setting.    |
+# +-------------------------------------------------------------------------------------------------------+
 table.explain("marks", using=["hours", "sleep"], empty_cells="multiple imputation")
 
 # ---- Step 9: A correlation when some cells are empty
