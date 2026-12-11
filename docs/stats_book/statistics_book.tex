@@ -1,0 +1,540 @@
+% ---------------------------------------------------------------------------------------------
+% The book "Statistics with simplydata". This file is made by docs/make_stats_book.py from simplydata's own code,
+% docs/stats_book/plan.py, the chapter files, checklist.csv and the outputs in docs/stats_book/output/.
+% Do not edit it by hand.
+% ---------------------------------------------------------------------------------------------
+
+% The look of the simplydata manual: fonts, colours, code, boxes and headings.
+% Written by hand; docs/make_manual.py copies it to the top of simplydata_manual.tex.
+\documentclass[11pt,a4paper,openany]{book}
+
+% no dates or random IDs in the PDF, so it only changes when the manual changes
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+
+\usepackage[T1]{fontenc}
+\usepackage{XCharter}
+\usepackage[xcharter,vvarbb]{newtxmath}
+\usepackage[lining,scale=0.88]{FiraSans}
+\usepackage[varqu,varl,scaled=0.92]{zi4}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.6cm,bottom=2.6cm,inner=2.6cm,outer=2.4cm,headheight=14pt]{geometry}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+\usepackage[titles]{tocloft}
+\setlength{\cftchapnumwidth}{2em}
+
+\setcounter{tocdepth}{1}
+\makeatletter\renewcommand{\@pnumwidth}{2.2em}\makeatother
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em plus 0.2em}
+\setlength{\emergencystretch}{3em}
+\tolerance=2000
+\raggedbottom
+
+% ------------------------------------------------------------------ colours
+\definecolor{brand}{HTML}{1F5F99}
+\definecolor{brandlight}{HTML}{E8F0F8}
+\definecolor{codebg}{HTML}{F5F7FA}
+\definecolor{coderule}{HTML}{D5DCE4}
+\definecolor{codefg}{HTML}{24292F}
+\definecolor{codekw}{HTML}{1F5F99}
+\definecolor{codestr}{HTML}{A33B00}
+\definecolor{codecom}{HTML}{6A737D}
+\definecolor{outbg}{HTML}{FBFAF3}
+\definecolor{outrule}{HTML}{C9B458}
+\definecolor{goodbg}{HTML}{EEF7EE}
+\definecolor{goodframe}{HTML}{2E7D32}
+\definecolor{trybg}{HTML}{FFF4E5}
+\definecolor{tryframe}{HTML}{C25E00}
+\definecolor{inkgrey}{HTML}{5A6570}
+
+\hypersetup{colorlinks=true,linkcolor=brand,urlcolor=brand,citecolor=brand,
+  pdftitle={simplydata: simple words for data science},pdfauthor={The simplydata project},
+  pdfsubject={The simplydata manual},bookmarksnumbered=true}
+
+% ------------------------------------------------------------------ code
+\newcommand{\code}[1]{\texttt{\color{codefg}#1}}
+\newcommand{\codeline}[1]{\hspace*{1.2em}\texttt{\small\color{codefg}#1}}
+
+\lstset{
+  basicstyle=\ttfamily\small\color{codefg},
+  columns=fullflexible, keepspaces=true, upquote=true, showstringspaces=false,
+  breaklines=true, breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{codecom}{$\hookrightarrow$}\space},
+  extendedchars=true, inputencoding=utf8,
+  literate={°}{{\textdegree}}1 {²}{{\textsuperscript{2}}}1 {³}{{\textsuperscript{3}}}1
+           {·}{{\textperiodcentered}}1 {×}{{\texttimes}}1 {–}{{--}}1 {—}{{---}}1 {…}{{\dots}}1
+           {±}{{\textpm}}1 {µ}{{\textmu}}1 {é}{{\'e}}1
+           {å}{{\aa}}1 {Å}{{\AA}}1 {ø}{{\o}}1 {Ø}{{\O}}1 {æ}{{\ae}}1 {Æ}{{\AE}}1
+           {ä}{{\"a}}1 {ö}{{\"o}}1 {ü}{{\"u}}1,
+}
+\lstdefinestyle{py}{
+  language=Python,
+  keywordstyle=\color{codekw}\bfseries, stringstyle=\color{codestr}, commentstyle=\color{codecom},
+  emph={sdata}, emphstyle=\color{codekw},
+  backgroundcolor=\color{codebg}, frame=single, rulecolor=\color{coderule}, framerule=0.4pt,
+  framesep=5pt, xleftmargin=2.2em, xrightmargin=5pt,
+  numbers=left, numberstyle=\tiny\sffamily\color{codecom}, numbersep=12pt, stepnumber=1,
+  aboveskip=0.7em, belowskip=0.5em,
+}
+\lstdefinestyle{plain}{
+  backgroundcolor=\color{codebg}, frame=single, rulecolor=\color{coderule}, framerule=0.4pt,
+  framesep=5pt, xleftmargin=5pt, xrightmargin=5pt, aboveskip=0.7em, belowskip=0.5em,
+}
+\lstdefinestyle{output}{
+  basicstyle=\ttfamily\footnotesize\color{codefg}, columns=fixed, basewidth=0.5em,
+  backgroundcolor=\color{outbg}, frame=leftline, rulecolor=\color{outrule}, framerule=2pt,
+  framesep=6pt, xleftmargin=8pt, xrightmargin=0pt, aboveskip=0.2em, belowskip=0.6em,
+}
+\lstdefinestyle{title}{
+  language=Python, basicstyle=\ttfamily\large\color{codefg},
+  keywordstyle=\color{codekw}\bfseries, stringstyle=\color{codestr}, emph={sdata}, emphstyle=\color{codekw},
+  backgroundcolor=\color{brandlight}, frame=none, framesep=10pt, xleftmargin=10pt, xrightmargin=10pt,
+}
+
+\newcommand{\printedoutput}[1]{%
+  \IfFileExists{#1}{%
+    \par\needspace{4\baselineskip}\noindent{\sffamily\small\bfseries\color{outrule!70!black}What it prints}\par\nopagebreak
+    \vspace{-0.4em}\lstinputlisting[style=output]{#1}}{}}
+
+\newcommand{\whateachline}{\par\needspace{3\baselineskip}\noindent{\sffamily\small\bfseries\color{brand}What each line does}\par\nopagebreak}
+\newlist{lineexplain}{description}{1}
+\setlist[lineexplain]{leftmargin=2.2em,labelwidth=1.6em,labelsep=0.6em,align=right,
+  font=\normalfont\sffamily\footnotesize\color{codecom},itemsep=0.15em,parsep=0pt,topsep=0.2em}
+
+% ------------------------------------------------------------------ boxes
+\tcbset{boxbase/.style={enhanced,breakable,boxrule=0pt,leftrule=3pt,arc=1pt,outer arc=1pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,before skip=0.9em,after skip=0.9em,
+  fonttitle=\sffamily\bfseries,coltitle=black,attach title to upper,
+  title after break={},}}
+\newtcolorbox{learnbox}{boxbase,colback=brandlight,colframe=brand,
+  title={In this lesson you will learn\par}}
+\newtcolorbox{goodtoknow}{boxbase,colback=goodbg,colframe=goodframe,
+  title={\color{goodframe}Good to know\par}}
+\newtcolorbox{tryit}{boxbase,colback=trybg,colframe=tryframe,
+  title={\color{tryframe}Try it yourself\par}}
+\newtcolorbox{needsr}{boxbase,colback=white,colframe=tryframe,
+  title={\color{tryframe}Needs R\par}}
+% "The same underneath": the same job in the package underneath, set apart in grey (optional reading)
+\definecolor{underbg}{HTML}{F1F1F1}
+\definecolor{underframe}{HTML}{8C8C8C}
+\definecolor{undercode}{HTML}{FAFAFA}
+\newtcolorbox{underneathbox}[1]{boxbase,colback=underbg,colframe=underframe,
+  title={\color{inkgrey}The same underneath\hfill #1\par}}
+\newcommand{\libbadge}[1]{\hspace{0.3em}\fcolorbox{underframe}{white}{\sffamily\scriptsize\color{inkgrey}#1}}
+\newcommand{\underlib}[1]{\par\vspace{0.2em}\noindent{\sffamily\footnotesize\bfseries\color{inkgrey}#1}\par\nopagebreak}
+\newcommand{\undertext}[1]{\par\noindent{\small #1}\par}
+\lstdefinestyle{under}{
+  language=Python,
+  keywordstyle=\color{codekw}\bfseries, stringstyle=\color{codestr}, commentstyle=\color{codecom},
+  backgroundcolor=\color{undercode}, frame=single, rulecolor=\color{coderule}, framerule=0.4pt,
+  framesep=4pt, xleftmargin=4pt, xrightmargin=4pt, aboveskip=0.3em, belowskip=0.3em,
+}
+\lstdefinestyle{underr}{style=under, language=R}
+\setlist[itemize]{itemsep=0.2em,parsep=0pt,topsep=0.3em}
+\setlist[enumerate]{itemsep=0.2em,parsep=0pt,topsep=0.3em}
+
+% ------------------------------------------------------------------ dictionary
+\newcommand{\wordentry}[2]{%
+  \par\needspace{8\baselineskip}\vspace{1.0em}\phantomsection\label{#2}%
+  \noindent{\sffamily\large\bfseries\color{brand}\texttt{#1}}\par\nopagebreak
+  \vspace{-0.35em}\noindent{\color{coderule}\rule{\linewidth}{0.6pt}}\par\nopagebreak\vspace{-0.2em}}
+\newcommand{\wordfield}[2]{\par\noindent{\sffamily\small\bfseries\color{inkgrey}#1}\enspace #2\par}
+\newenvironment{optiontable}{\par\small\tabularx{\linewidth}{@{\hspace{1.2em}}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}X@{}}}{\endtabularx\par}
+
+% ------------------------------------------------------------------ solutions and index
+\newcommand{\solutiontask}[2]{\par\needspace{6\baselineskip}\vspace{0.6em}\noindent
+  {\sffamily\bfseries\color{tryframe}Task #1.}\enspace #2\par\nopagebreak}
+\newcommand{\solutionanswer}[1]{\par\noindent\begin{tcolorbox}[boxbase,colback=goodbg,colframe=goodframe,
+  before skip=0.3em,after skip=0.8em,title={\color{goodframe}Answer\enspace}]#1\end{tcolorbox}}
+\newcommand{\indexline}[2]{\noindent\hyperref[#1]{\texttt{#2}}\dotfill\pageref{#1}\par}
+
+% ------------------------------------------------------------------ figures
+\captionsetup{font={small,sf},labelfont={bf,color=brand},justification=centering,skip=4pt,hypcap=false}
+\setkeys{Gin}{keepaspectratio}
+
+% ------------------------------------------------------------------ headings
+\titleformat{\part}[display]{\centering\sffamily\bfseries\color{brand}}
+  {\Large\MakeUppercase{\partname}~\thepart}{0.8em}{\Huge}
+\titleformat{\chapter}[display]{\sffamily\bfseries\color{brand}}
+  {\large\MakeUppercase{\chaptertitlename}~\thechapter}{0.3em}{\huge}
+  [\vspace{0.2em}{\color{coderule}\titlerule[1pt]}]
+\titleformat{name=\chapter,numberless}[display]{\sffamily\bfseries\color{brand}}
+  {}{0pt}{\huge}[\vspace{0.2em}{\color{coderule}\titlerule[1pt]}]
+\titlespacing*{\chapter}{0pt}{0pt}{1.4em}
+\titleformat{\section}{\sffamily\Large\bfseries\color{brand}}{\thesection}{0.6em}{}
+\titleformat{name=\section,numberless}{\sffamily\large\bfseries\color{brand}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.3em}{0.4em}
+
+\newcommand{\unchapter}[2]{\chapter*{#1}\phantomsection\addcontentsline{toc}{chapter}{#1}\label{#2}\markboth{#1}{#1}}
+\newcommand{\ideachapter}[2]{\par\vspace{2.5em}\begingroup\let\clearpage\relax\let\cleardoublepage\relax
+  \unchapter{#1}{#2}\endgroup}
+\newcommand{\unsection}[2]{\needspace{8\baselineskip}\section*{#1}\phantomsection\addcontentsline{toc}{section}{#1}\label{#2}}
+\newcommand{\lessonchapters}{\renewcommand{\chaptername}{Lesson}\setcounter{chapter}{0}}
+\newcommand{\otherchapters}{\renewcommand{\chaptername}{Chapter}}
+\renewcommand{\theHchapter}{\thepart.\arabic{chapter}}
+
+% ------------------------------------------------------------------ page style
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\sffamily\small\thepage}
+\fancyhead[RE,LO]{\sffamily\small\color{inkgrey}\nouppercase{\leftmark}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\chaptermark}[1]{\markboth{\chaptername~\thechapter: #1}{}}
+\renewcommand{\sectionmark}[1]{}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\sffamily\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\hypersetup{pdftitle={Statistics with simplydata},pdfsubject={What each method does, when to use it, and how to read the answer}}
+
+\begin{document}
+
+\frontmatter
+
+
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[brand] (current page.north west) rectangle ([yshift=-9.5cm]current page.north east);
+\end{tikzpicture}
+\vspace*{1.2cm}
+{\color{white}\sffamily
+{\fontsize{36}{42}\selectfont\bfseries Statistics with simplydata\par}
+\vspace{0.6cm}
+{\LARGE What each method does, when to use it, and how to read the answer\par}}
+\vspace{3.6cm}
+{\sffamily\Large\bfseries\color{brand} Easy to do, and you know why you're doing it.\par}
+\vspace{0.6cm}
+{\sffamily\large Plan and appendix: no chapter is written yet. More chapters come with each release.\par}
+\vfill
+{\sffamily
+\textbf{simplydata version 0.2.0}\\[0.3em]
+Text and figures: CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/}). The code: MIT, as simplydata.\\[0.3em]
+How to cite: Victor MP. Statistics with simplydata, version 0.2.0. \url{https://github.com/bioforkgithub/simplydata}\\[0.3em]
+Made from the code by \code{docs/make\_stats\_book.py}; every example in it was run to make what it prints.\par}
+\end{titlepage}
+
+
+\unchapter{How to read this book}{start:how}
+
+This book is for students and researchers who use statistics. It explains each statistics method that simplydata has. For each one, it says what the method does, when to use it, and how to read the answer. You need no maths beyond adding, multiplying and dividing. You need a little Python: enough to type a line and run it.
+
+The chapters follow the order of a statistics course. Chapter 1 describes data. Later chapters compare groups, fit lines and models, and plan studies. Each chapter explains a few ideas in plain words first. Then come the methods, one entry each.
+
+Every entry has the same parts, in the same order. `{}`Your question'{}' says what the method answers, in everyday words. `{}`The idea'{}' explains how it works, starting from an example. `{}`Use it when'{}' and `{}`Do not use it when'{}' say which data it fits, and what to use instead. `{}`In simplydata'{}' gives the code, and below it what the code printed. `{}`Reading the answer'{}' goes through that answer line by line. `{}`Underneath'{}' names the package that does the work. `{}`Sources'{}' lists the papers and books behind the method.
+
+Every example runs as it is. Install simplydata with pip install simplydata, start Python and type the lines. The examples use practice tables that come with simplydata, read with \code{sdata.\allowbreak{}get\_\allowbreak{}example(.\allowbreak{}.\allowbreak{}.\allowbreak{})}. So you need no files of your own.
+
+Some methods come from R, because no Python package gives them. For those, install R, then pip install \code{\textquotedbl{}simplydata[r]\textquotedbl{}}. Without R, simplydata says what is missing and how to add it. This book was made with R, so it shows the answers that use R.
+
+Statistics is large, and simplydata does not do all of it yet. The appendix `{}`Not in simplydata yet'{}' lists the topics it lacks. For each one it names a package that does it today.
+
+\unsection{What is in this edition}{start:edition}
+
+The book has 21 chapters, in the order of a statistics course. Together they explain 346 methods (119 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). No chapter is written yet: this edition holds the plan of the book and the appendix. The chapters come one at a time, in this order:
+
+\begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
+\toprule
+\textbf{Chapter} & & \textbf{Methods} & \textbf{In this edition} \\
+\midrule
+1 & Describing data & 25 & coming \\
+2 & Probability and distributions & 7 & coming \\
+3 & Samples, confidence intervals and the idea of a test & 12 & coming \\
+4 & One and two groups & 16 & coming \\
+5 & Several groups & 22 & coming \\
+6 & Counts and tables, risks and rates & 24 & coming \\
+7 & Correlation, lines and curves & 23 & coming \\
+8 & Multiple regression, ANOVA tables and multiple imputation & 25 & coming \\
+9 & Checking, comparing and choosing models & 19 & coming \\
+10 & Other outcomes: yes or no, counts, shares and ordered groups & 18 & coming \\
+11 & Survival & 16 & coming \\
+12 & Repeated measures and mixed models & 19 & coming \\
+13 & Agreement, reliability and diagnostic accuracy & 15 & coming \\
+14 & Resampling, many tests at once, and equivalence & 14 & coming \\
+15 & Power, sample size, study designs and surveys & 23 & coming \\
+16 & Combining studies & 8 & coming \\
+17 & Patterns across many columns & 21 & coming \\
+18 & Time series and forecasts & 18 & coming \\
+19 & Directions, places and extremes & 10 & coming \\
+20 & Cause and effect from observational data & 5 & coming \\
+21 & Bayesian answers & 6 & coming \\
+\bottomrule
+\end{tabular}\end{center}
+
+The appendix `{}`Not in simplydata yet'{}' lists 70 more topics. Each line names a package that does it today.
+
+\tableofcontents
+
+\mainmatter
+
+\otherchapters
+
+\backmatter
+
+\unchapter{Not in simplydata yet}{start:appendix}
+
+These are the topics of statistics that simplydata does not do yet. Each line names a package that does it today. A topic leaves this list when simplydata gains it, and its chapter then explains it. The importance is 1 for topics taught in most courses, 2 for topics common in some fields and 3 for specialist topics.
+
+\unsection{Chapter 1: Describing data}{appendix:ch01_describing_data}
+
+\begin{itemize}
+
+\item A10. Winsorized mean / variance: winsorized variance (the rest is in chapter 1). Importance 3. \textit{Who does it today:} R WRS2 \code{winvar()}.
+
+\item X07. Little's MCAR test. Importance 3. \textit{Who does it today:} R naniar \code{mcar\_\allowbreak{}test()}.
+
+\item X08. Sensitivity analysis for not-at-random missingness. Importance 3. \textit{Who does it today:} R rbmi; mice delta adjustment.
+
+\end{itemize}
+
+\unsection{Chapter 4: One and two groups}{appendix:ch04_two_groups}
+
+\begin{itemize}
+
+\item F08. Cohen's f-squared for regression. Importance 3. \textit{Who does it today:} R effectsize \code{cohens\_\allowbreak{}f\_\allowbreak{}squared()}.
+
+\item F09. Glass's delta. Importance 3. \textit{Who does it today:} R effectsize \code{glass\_\allowbreak{}delta()}.
+
+\item F10. Effect size conversions (d, r, log OR). Importance 3. \textit{Who does it today:} R effectsize \code{d\_\allowbreak{}to\_\allowbreak{}r()} and others; R esc.
+
+\end{itemize}
+
+\unsection{Chapter 6: Counts and tables, risks and rates}{appendix:ch06_counts_risks_rates}
+
+\begin{itemize}
+
+\item S10. Epidemic curves and reproduction number. Importance 3. \textit{Who does it today:} R incidence2, EpiEstim.
+
+\end{itemize}
+
+\unsection{Chapter 7: Correlation, lines and curves}{appendix:ch07_correlation_and_lines}
+
+\begin{itemize}
+
+\item E06. Point-biserial / phi: point-biserial and phi as named results (the rest is in chapter 7). Importance 3. \textit{Who does it today:} R psych \code{phi()}; SciPy \code{pointbiserialr()}.
+
+\item E10. Polychoric / tetrachoric correlation. Importance 3. \textit{Who does it today:} R psych \code{polychoric()}.
+
+\item E11. Chatterjee's xi / distance correlation: distance correlation (the rest is in chapter 7). Importance 3. \textit{Who does it today:} R energy \code{dcor()}.
+
+\end{itemize}
+
+\unsection{Chapter 8: Multiple regression, ANOVA tables and multiple imputation}{appendix:ch08_regression}
+
+\begin{itemize}
+
+\item L12. Robust ANOVA on trimmed means. Importance 3. \textit{Who does it today:} R WRS2 \code{t1way()}.
+
+\item N15. Aligned rank transform / Scheirer-Ray-Hare. Importance 3. \textit{Who does it today:} R ARTool \code{art()}, rcompanion \code{scheirerRayHare()}.
+
+\end{itemize}
+
+\unsection{Chapter 9: Checking, comparing and choosing models}{appendix:ch09_checking_models}
+
+\begin{itemize}
+
+\item L09. Ridge regression: pure ridge regression (the rest is in chapter 9). Importance 3. \textit{Who does it today:} R glmnet \code{glmnet(alpha = 0)}.
+
+\item L11. Stepwise selection by AIC. Importance 3. \textit{Who does it today:} R \code{step()}, MASS \code{stepAIC()}.
+
+\item O15. Simulated (quantile) residuals for GLM / GLMM. Importance 3. \textit{Who does it today:} R DHARMa.
+
+\item O18. Predicted values / marginal effects plots: a chart of predictions and marginal effects (the rest is in chapter 9). Importance 2. \textit{Who does it today:} R ggeffects; R marginaleffects.
+
+\item O19. Outlier test (Bonferroni studentised). Importance 3. \textit{Who does it today:} statsmodels \code{outlier\_\allowbreak{}test}; R car \code{outlierTest()}.
+
+\end{itemize}
+
+\unsection{Chapter 10: Other outcomes: yes or no, counts, shares and ordered groups}{appendix:ch10_other_outcomes}
+
+\begin{itemize}
+
+\item D15. Log-linear models for multi-way tables: log-linear models as a method of their own (the rest is in chapter 10). Importance 3. \textit{Who does it today:} R MASS \code{loglm()}; R stats \code{loglin()}.
+
+\item K17. Firth penalised logistic (separation). Importance 3. \textit{Who does it today:} R logistf.
+
+\end{itemize}
+
+\unsection{Chapter 11: Survival}{appendix:ch11_survival}
+
+\begin{itemize}
+
+\item P08. Stratified and weighted log-rank (Peto, Fleming-Harrington): Peto and Fleming-Harrington weighted log-rank tests (the rest is in chapter 11). Importance 3. \textit{Who does it today:} R survival \code{survdiff(rho =)}.
+
+\item P17. Nelson-Aalen cumulative hazard. Importance 3. \textit{Who does it today:} R survival \code{survfit()}; lifelines NelsonAalenFitter.
+
+\item P18. Frailty / clustered survival. Importance 3. \textit{Who does it today:} R survival \code{coxph(cluster=)}, coxme.
+
+\item P19. Interval-censored survival. Importance 3. \textit{Who does it today:} R icenReg.
+
+\end{itemize}
+
+\unsection{Chapter 12: Repeated measures and mixed models}{appendix:ch12_repeated_measures}
+
+\begin{itemize}
+
+\item M09. GLMM negative binomial / zero-inflated. Importance 3. \textit{Who does it today:} R glmmTMB.
+
+\item M11. Ordinal / nominal GEE: nominal GEE (ordinal GEE is in simplydata) (the rest is in chapter 12). Importance 3. \textit{Who does it today:} R multgee \code{nomLORgee()}.
+
+\item M13. Residual correlation structures in mixed models (AR-1): AR(1) residuals inside a mixed model (the rest is in chapter 12). Importance 3. \textit{Who does it today:} R nlme \code{lme(correlation =)}.
+
+\item M14. Nonlinear mixed models. Importance 3. \textit{Who does it today:} R nlme \code{nlme()}.
+
+\item SM03. Quadratic inference functions (QIF). Importance 3. \textit{Who does it today:} statsmodels QIF.
+
+\end{itemize}
+
+\unsection{Chapter 13: Agreement, reliability and diagnostic accuracy}{appendix:ch13_agreement_and_diagnosis}
+
+\begin{itemize}
+
+\item Q09. McDonald's omega: McDonald's omega (the rest is in chapter 13). Importance 3. \textit{Who does it today:} R psych \code{omega()}.
+
+\item Q10. Standard error of measurement, smallest detectable change. Importance 3. \textit{Who does it today:} simple formulas from the ICC; R packages vary.
+
+\item Q13. Item response theory (Rasch, 2PL). Importance 3. \textit{Who does it today:} R mirt, eRm.
+
+\item R06. Precision-recall curve. Importance 3. \textit{Who does it today:} R PRROC; scikit-learn \code{precision\_\allowbreak{}recall\_\allowbreak{}curve}.
+
+\item R08. Decision curve analysis (net benefit). Importance 3. \textit{Who does it today:} R dcurves \code{dca()}.
+
+\end{itemize}
+
+\unsection{Chapter 14: Resampling, many tests at once, and equivalence}{appendix:ch14_resampling_and_many_tests}
+
+\begin{itemize}
+
+\item H06. Jackknife estimates. Importance 3. \textit{Who does it today:} R bootstrap \code{jackknife()}.
+
+\end{itemize}
+
+\unsection{Chapter 15: Power, sample size, study designs and surveys}{appendix:ch15_planning_and_surveys}
+
+\begin{itemize}
+
+\item U10. Factorial ANOVA. Importance 3. \textit{Who does it today:} R Superpower.
+
+\item U14. Paired proportions (McNemar). Importance 3. \textit{Who does it today:} R MESS \code{power\_\allowbreak{}mcnemar\_\allowbreak{}test()}.
+
+\item U17. Group sequential designs (alpha spending). Importance 3. \textit{Who does it today:} R gsDesign, rpact.
+
+\item V05. Fractional factorial / Plackett-Burman. Importance 3. \textit{Who does it today:} R FrF2.
+
+\item V07. Response surface designs and analysis. Importance 3. \textit{Who does it today:} R rsm.
+
+\item W04. Raking / post-stratification of weights. Importance 3. \textit{Who does it today:} R survey \code{rake()}, \code{calibrate()}.
+
+\item W05. Replicate weights (jackknife, BRR, bootstrap). Importance 3. \textit{Who does it today:} R survey \code{svrepdesign()}.
+
+\end{itemize}
+
+\unsection{Chapter 16: Combining studies}{appendix:ch16_combining_studies}
+
+\begin{itemize}
+
+\item T09. Leave-one-out and influence. Importance 3. \textit{Who does it today:} R metafor \code{leave1out()}, \code{influence()}.
+
+\item T10. Multilevel and network meta-analysis. Importance 3. \textit{Who does it today:} R metafor \code{rma.\allowbreak{}mv()}, netmeta.
+
+\end{itemize}
+
+\unsection{Chapter 17: Patterns across many columns}{appendix:ch17_many_columns}
+
+\begin{itemize}
+
+\item Y17. Partial least squares regression. Importance 3. \textit{Who does it today:} R pls \code{plsr()}; scikit-learn PLSRegression.
+
+\item Y18. Multivariate normality tests. Importance 3. \textit{Who does it today:} R MVN.
+
+\item Y19. Gaussian mixture / model-based clustering. Importance 3. \textit{Who does it today:} R mclust; scikit-learn GaussianMixture.
+
+\item Y20. Indicator species analysis. Importance 3. \textit{Who does it today:} R indicspecies \code{multipatt()}.
+
+\item SM04. Nearest positive-definite correlation matrix. Importance 3. \textit{Who does it today:} statsmodels \code{corr\_\allowbreak{}nearest()}, \code{cov\_\allowbreak{}nearest()}.
+
+\end{itemize}
+
+\unsection{Chapter 18: Time series and forecasts}{appendix:ch18_time_series}
+
+\begin{itemize}
+
+\item SM01. Simulating an ARMA process. Importance 3. \textit{Who does it today:} statsmodels \code{arma\_\allowbreak{}generate\_\allowbreak{}sample()}, ArmaProcess.
+
+\item SM02. Pesaran-Timmermann test of predicted directions. Importance 3. \textit{Who does it today:} statsmodels \code{pesaran\_\allowbreak{}timmermann()}.
+
+\item SM05. Hamilton filter and X-13 seasonal adjustment. Importance 3. \textit{Who does it today:} statsmodels \code{hamilton\_\allowbreak{}filter()}, \code{x13\_\allowbreak{}arima\_\allowbreak{}analysis()}.
+
+\item SM06. Local projections. Importance 3. \textit{Who does it today:} statsmodels LocalProjection.
+
+\item SM07. Regime-switching models. Importance 3. \textit{Who does it today:} statsmodels MarkovRegression, MarkovAutoregression.
+
+\item SM08. State-space models (unobserved components). Importance 3. \textit{Who does it today:} statsmodels UnobservedComponents.
+
+\end{itemize}
+
+\unsection{Chapter 19: Directions, places and extremes}{appendix:ch19_directions_places_extremes}
+
+\begin{itemize}
+
+\item AB09. Non-stationary extremes (trend in location). Importance 3. \textit{Who does it today:} R extRemes \code{fevd(location.\allowbreak{}fun=)}.
+
+\item AB10. Declustering / extremal index. Importance 3. \textit{Who does it today:} R extRemes \code{decluster()}.
+
+\item AC03. Comparing directions between groups (Watson-Williams, Watson U2). Importance 3. \textit{Who does it today:} R circular \code{watson.\allowbreak{}williams.\allowbreak{}test()}.
+
+\item AC10. Ordinary kriging. Importance 3. \textit{Who does it today:} R gstat \code{krige()}.
+
+\item AC12. Point patterns (Ripley's K, nearest-neighbour index). Importance 3. \textit{Who does it today:} R spatstat \code{Kest()}.
+
+\item AC13. Great-circle distances between coordinates: great-circle distances as a result of their own (simplydata uses them inside Moran's I) (the rest is in chapter 19). Importance 3. \textit{Who does it today:} R geosphere \code{distHaversine()}.
+
+\end{itemize}
+
+\unsection{Chapter 20: Cause and effect from observational data}{appendix:ch20_cause_and_effect}
+
+\begin{itemize}
+
+\item AD04. Standardisation / g-computation of average effects. Importance 3. \textit{Who does it today:} R marginaleffects \code{avg\_\allowbreak{}comparisons()}.
+
+\item AD05. Difference-in-differences: difference-in-differences as a method of its own (the rest is in chapter 20). Importance 3. \textit{Who does it today:} R did.
+
+\item AD06. Instrumental variables (2SLS). Importance 3. \textit{Who does it today:} R AER \code{ivreg()}.
+
+\item AD08. E-values (unmeasured confounding). Importance 3. \textit{Who does it today:} R EValue.
+
+\item AD09. Regression discontinuity, DAG adjustment sets. Importance 3. \textit{Who does it today:} R rdrobust, dagitty.
+
+\end{itemize}
+
+\unsection{Chapter 21: Bayesian answers}{appendix:ch21_bayesian}
+
+\begin{itemize}
+
+\item Z05. Prior choice and prior predictive checks: choosing the priors of a Bayesian regression (the rest is in chapter 21). Importance 2. \textit{Who does it today:} R rstanarm (prior =); R brms \code{set\_\allowbreak{}prior()}.
+
+\item Z07. Model comparison by LOO / WAIC. Importance 3. \textit{Who does it today:} R loo; ArviZ.
+
+\item Z08. Conjugate updates without MCMC (beta-binomial, normal-normal). Importance 3. \textit{Who does it today:} SciPy distributions by hand.
+
+\item Z09. HDI and ROPE. Importance 3. \textit{Who does it today:} R bayestestR; ArviZ.
+
+\item Z10. Bayesian meta-analysis. Importance 3. \textit{Who does it today:} R bayesmeta, brms.
+
+\end{itemize}
+
+\end{document}
