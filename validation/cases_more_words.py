@@ -117,7 +117,7 @@ def _cases(Case):
         Case("draw_trade_off_curve", "aSAH, s100b for a poor outcome: the best cut-off from chart.get_numbers_drawn()",
              "aSAH (pROC)", "real data", option="get_numbers_drawn()", ours_r=("pROC",),
              ours="""
-                 chart = sdata.chart(data).trade_off_curve(score="s100b", truth="outcome", positive="Poor")
+                 chart = sdata.chart(data).draw_trade_off_curve(score="s100b", truth="outcome", positive="Poor")
                  best = sdata.table(chart.get_numbers_drawn()).keep_rows_where("kind", is_equal_to="dot")
                  {"best cut-off": best.get_cell_at(row=0, column="value"),
                   "sensitivity there": best.get_cell_at(row=0, column="y")}

@@ -472,7 +472,7 @@ CASES = [
     Case("draw_trade_off_curve", "ROC curve of s100b for a poor outcome", "aSAH (pROC)", "real data",
          ours="""
              from simplydata._underneath.check import chart_facts
-             ax = sdata.chart(data).trade_off_curve(score="s100b", truth="outcome",
+             ax = sdata.chart(data).draw_trade_off_curve(score="s100b", truth="outcome",
                                                     positive="Poor")._render().axes[0]
              x, y = chart_facts(ax)["lines"][0]
              {"points": len(x), "area under the drawn curve": float(np.sum(np.diff(x) * (y[1:] + y[:-1]) / 2))}

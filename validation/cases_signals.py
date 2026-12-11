@@ -174,7 +174,7 @@ def _cases(Case):
              """, r_tolerance=1e-9),
         Case("draw_spectrum", "the yearly sunspot numbers: the periodogram the chart draws", SUNSPOTS, "real data",
              ours=f"""
-                 drawn = {sun}.start_chart().spectrum("sunspots", sorted_by="year").get_numbers_drawn()
+                 drawn = {sun}.start_chart().draw_spectrum("sunspots", sorted_by="year").get_numbers_drawn()
                  power = drawn.get_column("y")
                  {{"points": power.count(), "first power": power.get_number_at(0), "total power": power.find_total()}}
              """,
@@ -190,7 +190,7 @@ def _cases(Case):
         Case("draw_spectrum_over_time", "the yearly sunspot numbers in pieces of 64 years: the heat map", SUNSPOTS,
              "real data",
              ours=f"""
-                 chart = {sun}.start_chart().spectrum_over_time("sunspots", sorted_by="year", window=64)
+                 chart = {sun}.start_chart().draw_spectrum_over_time("sunspots", sorted_by="year", window=64)
                  cells = chart.get_numbers_drawn().get_column("value")
                  {{"cells": cells.count(), "first cell (dB)": cells.get_number_at(0), "total (dB)": cells.find_total()}}
              """,
@@ -255,7 +255,7 @@ def _cases(Case):
              """, parent_label="SciPy signal.find_peaks on minus the numbers", parent_tolerance=0),
         Case("draw_peak_dots", "the yearly sunspot numbers: dots on the maxima of at least 150", SUNSPOTS, "real data",
              ours=f"""
-                 chart = {sun}.start_chart().draw_lines(x="year", y="sunspots").peak_dots(is_at_least=150)
+                 chart = {sun}.start_chart().draw_lines(x="year", y="sunspots").draw_peak_dots(is_at_least=150)
                  dots = sdata.table(chart.get_numbers_drawn()).keep_rows_where("kind", is_equal_to="dot")
                  {{"dots": len(dots), "first year": dots.get_cell_at(row=0, column="x"),
                   "sum of years": dots.get_column("x").find_total(), "highest": dots.get_column("y").find_biggest()}}
@@ -459,7 +459,7 @@ def _cases(Case):
         Case("draw_autocorrelation_bars", "the yearly sunspot numbers: the correlation with 1 to 24 years back",
              SUNSPOTS, "real data",
              ours=f"""
-                 chart = {sun}.start_chart().autocorrelation_bars("sunspots", sorted_by="year")
+                 chart = {sun}.start_chart().draw_autocorrelation_bars("sunspots", sorted_by="year")
                  bars = sdata.table(chart.get_numbers_drawn()).keep_rows_where("kind", is_equal_to="dot")
                  {{"bars": len(bars), "1 year back": bars.get_cell_at(row=0, column="y"),
                   "11 years back": bars.get_cell_at(row=10, column="y"), "24 years back": bars.get_cell_at(row=23, column="y")}}
@@ -476,7 +476,7 @@ def _cases(Case):
         Case("draw_cross_correlation_bars", "US inflation and unemployment: shifts of -4 to 4 quarters", MACRO,
              "real data",
              ours="""
-                 chart = sdata.table(data).start_chart().cross_correlation_bars("infl", "unemp", sorted_by="quarter",
+                 chart = sdata.table(data).start_chart().draw_cross_correlation_bars("infl", "unemp", sorted_by="quarter",
                                                                                  rows_back=4)
                  bars = sdata.table(chart.get_numbers_drawn()).keep_rows_where("kind", is_equal_to="dot")
                  {"bars": len(bars), "shift -4": bars.get_cell_at(row=0, column="y"),
@@ -496,7 +496,7 @@ def _cases(Case):
              """, parent_label="the cross-correlation written out in NumPy (as R ccf)", parent_tolerance=1e-9),
         Case("draw_lag_dots", "the yearly sunspot numbers against the year before", SUNSPOTS, "real data",
              ours=f"""
-                 chart = {sun}.start_chart().lag_dots("sunspots", sorted_by="year", rows_back=1)
+                 chart = {sun}.start_chart().draw_lag_dots("sunspots", sorted_by="year", rows_back=1)
                  dots = sdata.table(chart.get_numbers_drawn()).keep_rows_where("kind", is_equal_to="dot")
                  {{"dots": len(dots), "sum of the year before": dots.get_column("x").find_total(),
                   "sum of the year itself": dots.get_column("y").find_total()}}
@@ -511,7 +511,7 @@ def _cases(Case):
              """, r_tolerance=1e-12),
         Case("draw_trend_and_season", "El Nino sea temperatures: the trend panel (season window 7)", ELNINO, "real data",
              ours="""
-                 chart = sdata.table(data).start_chart().trend_and_season(x="month", y="temperature", repeats_every=12)
+                 chart = sdata.table(data).start_chart().draw_trend_and_season(x="month", y="temperature", repeats_every=12)
                  trend = sdata.table(chart.get_numbers_drawn()).keep_rows_where("panel", is_equal_to=1)
                  season = sdata.table(chart.get_numbers_drawn()).keep_rows_where("panel", is_equal_to=2)
                  {"trend points": len(trend), "first trend": trend.get_cell_at(row=0, column="y"),

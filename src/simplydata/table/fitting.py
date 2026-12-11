@@ -4,7 +4,7 @@
 Choices (the same defaults as R, so results can be checked there):
 
 * fit_line(x=, y=): ordinary least squares (R lm(y ~ x)), t-based 95 % intervals. Its old
-  name fit_straight_line still works for one release, with a note.
+  name fit_straight_line stopped working in version 0.3.0 (it stops and names fit_line).
 * fit_curve(x=, y=, of_degree=2): least squares on the powers of x, as R
   lm(y ~ poly(x, 2, raw = TRUE)), with statsmodels WLS on the powers of x mapped onto [-1, 1]
   (NumPy's polynomial domain mapping), and statsmodels t_test() for the estimates and standard
@@ -677,8 +677,8 @@ def line_term_rows(x, row, xs=None, ys=None, group=None):
 class FittingWords:
     """fit_line, fit_curve, fit_formula (and the formula part of add_predicted_column)."""
 
-    # fit_line was fit_straight_line (renamed to match chart.fit_line): the old name works for
-    # one release, with a note the first time (BaseTable._OLD_WORDS in table/_base.py).
+    # fit_line was fit_straight_line (renamed to match chart.fit_line): the old name stopped working in
+    # version 0.3.0 and stops with the new name (BaseTable._OLD_WORDS in table/_base.py).
 
     # ------------------------------------------------------------------ helpers
     def _rows_table(self, rows: list[dict]):
@@ -734,7 +734,7 @@ class FittingWords:
         its estimate, standard error, t, p-value and 95 % confidence interval, R squared and rows, the same columns
         as fit_curve(of_degree=1); with_bends= gives the rows "(intercept)", "bend 1", "slope 1", "slope 2" ... and
         changes_at= the rows "(intercept)", "slope before", "level change", "slope change" and "slope after".
-        The same line as chart.fit_line(); its old name fit_straight_line still works.
+        The same line as chart.fit_line(); its old name fit_straight_line stopped working in version 0.3.0.
         For a curve use fit_curve(), for any formula fit_formula().
         test_method= (experts) other lines, each answering its own question: "theil-sen" or
         "siegel" (outliers pull them little; SciPy theilslopes, siegelslopes); "standardised

@@ -16,7 +16,7 @@ it should do and how you would write it.
 
 A new word should pass these checks before it is added:
 
-1. **Read it aloud.** `table.keep_rows("marks", above=50)` should sound like a short sentence.
+1. **Read it aloud.** `table.keep_rows_where("marks", above=50)` should sound like a short sentence.
 2. **The word names the idea.** `compare_averages`, not `ttest`. Keep mathematical words as
    they are (log, median, standard deviation).
 3. **Guess it from its sibling.** Reuse the place words (`top`, `bottom`, `x`, `y`, `at`,

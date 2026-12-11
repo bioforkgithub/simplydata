@@ -3,7 +3,8 @@
 check_random_order (was compare_to_random_order), interval_by= on the percent words (was method=),
 names= on sdata.compare_averages (was groups=), not_lower= / not_higher= for non-inferiority (was
 sides=1, higher= with same_within=) and "reverse percentile bootstrap" (was "basic bootstrap"). The
-old spellings still work, each with one note. The conftest resets the notes before each test.
+old option spellings still work, each with one note; the old word name compare_to_random_order stopped working
+in version 0.3.0 and stops with the new name. The conftest resets the notes before each test.
 
 Reference values: R 4.6.2 (the R call is next to each number).
 """
@@ -14,6 +15,7 @@ import pytest
 
 import simplydata as sdata
 from simplydata import SimplydataError
+from simplydata._errors import MissingWordError
 from simplydata.table import table as make_table
 from conftest import example_frame
 
@@ -49,11 +51,12 @@ def notes(out):
 def test_check_random_order_old_name(engine, capsys):
     t = make(example_frame("marks"), engine)
     new = row(t.check_random_order("marks"))
+    assert new  # the new word gives its row
     capsys.readouterr()
-    old = row(t.compare_to_random_order("marks"))
-    assert old == new
-    assert notes(capsys.readouterr().out) == [
-        f'Note: "compare_to_random_order" is now called "check_random_order". {NOTE_END}']
+    with pytest.raises(MissingWordError, match=r"\.compare_to_random_order\(\) is now called \.check_random_order\(\) "
+                                               r"\(the old name stopped working in version 0\.3\.0\)\."):
+        t.compare_to_random_order("marks")
+    assert notes(capsys.readouterr().out) == []
 
 
 # ---------------------------------------------------------------------------- interval_by= on percents

@@ -512,8 +512,9 @@ def _others_part(pages) -> str:
         out.append(f"\\othername{{{esc(name)}}}{{{'; '.join(_target(k, pages) for k in keys)}}}")
     out.append(r"\end{dictcolumns}")
     out.append(r"\section*{Old names}\label{old:names}")
-    out.append("Words and options that were renamed. The old name still works for one release, with a note "
-               "that gives the new name.")
+    out.append("Words and options that were renamed. An old word name stops with a message that gives the new "
+               "name (since version 0.3.0); an old option still works for one release, with a note that gives the "
+               "new name.")
     out.append(r"\begin{dictcolumns}")
     for old, new, keys in old_names():
         where = "; ".join(_target(k, pages) for k in keys)

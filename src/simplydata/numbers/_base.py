@@ -39,7 +39,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .._errors import MissingWordError, SimplydataError, friendly, old_word, other_name_error, suggest
+from .._errors import MissingWordError, SimplydataError, friendly, old_word_error, other_name_error, suggest
 from .._errors import PickingError, SimplydataAttributeError, SimplydataTypeError, SimplydataValueError
 from .._errors import SimplydataIndexError
 from .._errors import _endless, plain_decimal
@@ -375,7 +375,7 @@ class BaseNumbers:
 
     _name = "numbers"  # the name used in examples
     _noun = "numbers"
-    # Old names that still work for one release (with a note the first time): old -> new.
+    # Old names (they stopped working in version 0.3.0 and stop with the new name): old -> new.
     _OLD_WORDS = {"count_empty": "count_empty_numbers", "done": "as_numpy",
                   # reflex names #23 (Manish 2026-12-02): the pair turn_into_log_odds / turn_into_chances
                   "take_log_odds": "turn_into_log_odds",
@@ -938,7 +938,7 @@ class BaseNumbers:
         if name.startswith("_"):
             raise AttributeError(name)
         if name in self._OLD_WORDS:
-            return old_word(self, name, self._OLD_WORDS)
+            raise old_word_error(name, self._OLD_WORDS)
         known = self._word_names()
         if name in self._POINTERS:
             raise MissingWordError(f"simplydata has no step called .{name}() for a {self._noun}.\n"

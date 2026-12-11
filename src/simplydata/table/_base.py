@@ -27,7 +27,7 @@ from .. import _zone_clock
 from .._data import load_native
 from ._same_line import line_run, reminder, where_your_code_is
 from .._errors import (MissingWordError, PickingError, SimplydataError, choice_error, column_error, friendly,
-                       missing_word_error, old_word, other_name_error, suggest)
+                       missing_word_error, old_word_error, other_name_error, suggest)
 from .._errors import _NOTED, SimplydataAttributeError, SimplydataFileNotFoundError, SimplydataTypeError
 
 HISTORY_LIMIT = 30  # how many steps undo() can take back
@@ -266,7 +266,7 @@ class BaseTable:
     _is_simplydata_table = True
     _same_object_kind = "table"  # the note when a changed table is stored under a second name (_same_object_note)
 
-    # Old names that still work for one release (with a note the first time): old -> new.
+    # Old names (they stopped working in version 0.3.0 and stop with the new name): old -> new.
     _OLD_WORDS = {
         "done": ("as_pandas", "_done"),  # done() gave back Polars for Polars tables, so it still does
         # renamed 2026-11-15 (fit_straight_line, compare_to_random_order) and 2026-11-16 (talking rewrite)
@@ -1294,7 +1294,7 @@ class BaseTable:
         if name == "keys":  # dict(table) and a_dict.update(table) call keys() first: stop there, never guess
             return self._dict_of_a_table
         if name in self._OLD_WORDS:
-            return old_word(self, name, self._OLD_WORDS)
+            raise old_word_error(name, self._OLD_WORDS)
         frame = self.__dict__.get("_frame")
         if frame is not None and name in frame.columns:
             if frame.schema[name].is_numeric():

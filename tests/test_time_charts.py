@@ -30,18 +30,18 @@ def native(table):
 
 def test_sticks_draws_a_line_from_zero_to_each_value():
     data = pd.DataFrame({"k": [1, 2, 3, 4], "r": [0.5, -0.2, 0.1, 0.3]})
-    ax = sdata.chart(data).sticks(x="k", y="r")._render().axes[0]
+    ax = sdata.chart(data).draw_sticks(x="k", y="r")._render().axes[0]
     segments = ax.collections[0].get_segments()
     assert [tuple(s[:, 1]) for s in segments] == [(0, 0.5), (0, -0.2), (0, 0.1), (0, 0.3)]
     assert ax.get_lines()[0].get_ydata().tolist() == [0.5, -0.2, 0.1, 0.3]
     with pytest.raises(SimplydataError, match="needs x= and y="):
-        sdata.chart(data).sticks(x="k")
-    sdata.chart(data).sticks(x="k", y="r").draw_line_at_y(0.2)._render()  # a line on top works
+        sdata.chart(data).draw_sticks(x="k")
+    sdata.chart(data).draw_sticks(x="k", y="r").draw_line_at_y(0.2)._render()  # a line on top works
 
 
 def test_autocorrelation_bars_equal_autocorrelation_of(capsys):
     data = harbour()
-    chart = sdata.chart(data).autocorrelation_bars("visitors", sorted_by="month", rows_back=24)
+    chart = sdata.chart(data).draw_autocorrelation_bars("visitors", sorted_by="month", rows_back=24)
     ax = chart._render().axes[0]
     heights = [s[1, 1] for s in ax.collections[0].get_segments()]
     table = native(sdata.table(data).find_autocorrelation_of("visitors", sorted_by="month", rows_back=24))
@@ -49,31 +49,31 @@ def test_autocorrelation_bars_equal_autocorrelation_of(capsys):
     assert len(heights) == 24
     assert "Ljung-Box" in capsys.readouterr().out
     # the spellings before the name review (x=, y=) still work
-    old = sdata.chart(data).autocorrelation_bars(x="month", y="visitors", rows_back=24)._render().axes[0]
+    old = sdata.chart(data).draw_autocorrelation_bars(x="month", y="visitors", rows_back=24)._render().axes[0]
     assert [s[1, 1] for s in old.collections[0].get_segments()] == pytest.approx(heights, rel=1e-12)
 
 
 def test_cross_correlation_bars_equal_correlation_between():
     data = example_frame("sensor")
-    ax = sdata.chart(data).cross_correlation_bars("signal", "vibration", sorted_by="time",
+    ax = sdata.chart(data).draw_cross_correlation_bars("signal", "vibration", sorted_by="time",
                                                   rows_back=10)._render().axes[0]
     heights = [s[1, 1] for s in ax.collections[0].get_segments()]
     table = native(sdata.table(data).find_correlation_between("signal", "vibration", rows_back=10, sorted_by="time"))
     value = [c for c in table.columns if table[c].dtype.kind == "f" and not c.startswith("shift")
              and "band" not in c][0]
     assert heights == pytest.approx(table[value].tolist(), rel=1e-12)
-    old = sdata.chart(data).cross_correlation_bars(x="time", y="signal", against="vibration",
+    old = sdata.chart(data).draw_cross_correlation_bars(x="time", y="signal", against="vibration",
                                                    rows_back=10)._render().axes[0]
     assert [s[1, 1] for s in old.collections[0].get_segments()] == pytest.approx(heights, rel=1e-12)
     with pytest.raises(SimplydataError, match="needs two columns"):
-        sdata.chart(data).cross_correlation_bars("signal", sorted_by="time")
+        sdata.chart(data).draw_cross_correlation_bars("signal", sorted_by="time")
     with pytest.raises(SimplydataError, match="no option called"):
-        sdata.chart(data).cross_correlation_bars("signal", "vibration", shift=3)
+        sdata.chart(data).draw_cross_correlation_bars("signal", "vibration", shift=3)
 
 
 def test_lag_dots():
     data = harbour()
-    ax = sdata.chart(data).lag_dots("visitors", sorted_by="month", rows_back=[1, 12],
+    ax = sdata.chart(data).draw_lag_dots("visitors", sorted_by="month", rows_back=[1, 12],
                                     transparency=0.5)._render().axes[0]
     first = ax.collections[0].get_offsets()
     v = data.sort_values("month")["visitors"].to_numpy(dtype=float)
@@ -81,14 +81,14 @@ def test_lag_dots():
     assert len(ax.collections[1].get_offsets()) == len(v) - 12
     assert ax.collections[0].get_alpha() == pytest.approx(0.5)
     with pytest.raises(SimplydataError, match="whole numbers"):
-        sdata.chart(data).lag_dots(y="visitors", rows_back=0)
+        sdata.chart(data).draw_lag_dots(y="visitors", rows_back=0)
     with pytest.raises(SimplydataError, match="transparency=1"):
-        sdata.chart(data).lag_dots("visitors", transparency=1)
+        sdata.chart(data).draw_lag_dots("visitors", transparency=1)
 
 
 def test_trend_and_season_panels_equal_the_table_word():
     data = harbour()
-    fig = sdata.chart(data).trend_and_season(x="month", y="visitors", repeats_every="year")._render()
+    fig = sdata.chart(data).draw_trend_and_season(x="month", y="visitors", repeats_every="year")._render()
     panels = fig.axes[0].child_axes
     assert [p.get_ylabel() for p in panels] == ["visitors", "trend", "season", "rest"]
     table = sdata.table(data)
@@ -99,7 +99,7 @@ def test_trend_and_season_panels_equal_the_table_word():
 
 def test_trend_and_season_says_what_is_underneath(capsys):
     """The printout names the work underneath: statsmodels STL for the parts, matplotlib inset axes for the panels."""
-    sdata.chart(harbour()).trend_and_season(x="month", y="visitors", repeats_every="year")
+    sdata.chart(harbour()).draw_trend_and_season(x="month", y="visitors", repeats_every="year")
     printed = capsys.readouterr().out
     assert "STL" in printed and "statsmodels" in printed
     assert "Drawn by matplotlib" in printed and "inset axes" in printed
@@ -108,7 +108,7 @@ def test_trend_and_season_says_what_is_underneath(capsys):
 @pytest.mark.usefixtures("needs_r")
 def test_chart_forecast_equals_table_forecast():
     data = harbour()
-    chart = sdata.chart(data).draw_lines(x="month", y="visitors").forecast(steps_ahead=6, repeats_every="year")
+    chart = sdata.chart(data).draw_lines(x="month", y="visitors").draw_forecast(steps_ahead=6, repeats_every="year")
     ax = chart._render().axes[0]
     dashed = [line for line in ax.get_lines() if line.get_linestyle() == "--"][0]
     table = native(sdata.table(data).forecast("visitors", sorted_by="month", steps_ahead=6, repeats_every="year"))
@@ -117,7 +117,7 @@ def test_chart_forecast_equals_table_forecast():
 
 def test_spectrum_chart_equals_spectrum_of():
     data = example_frame("sensor")
-    ax = sdata.chart(data).spectrum("signal", sorted_by="time")._render().axes[0]
+    ax = sdata.chart(data).draw_spectrum("signal", sorted_by="time")._render().axes[0]
     table = native(sdata.table(data).find_spectrum_of("signal", sorted_by="time"))
     table = table[table["frequency"] > 0]
     assert ax.get_lines()[0].get_ydata() == pytest.approx(table["power"].to_numpy(), rel=1e-12)
@@ -136,18 +136,18 @@ def test_spectrum_over_time_matches_r():
                                                 rel=1e-10)
     assert power[2, 4] == pytest.approx(0.127424736887222, rel=1e-10)
     assert t[[0, 4]] == pytest.approx([0.25, 1.25]) and f[2] == pytest.approx(4)
-    sdata.chart(sdata.get_example("sensor")).spectrum_over_time("signal", sorted_by="time", window=100)._render()
+    sdata.chart(sdata.get_example("sensor")).draw_spectrum_over_time("signal", sorted_by="time", window=100)._render()
     with pytest.raises(SimplydataError, match="window="):
-        sdata.chart(sdata.get_example("sensor")).spectrum_over_time("signal", sorted_by="time", window=2)
+        sdata.chart(sdata.get_example("sensor")).draw_spectrum_over_time("signal", sorted_by="time", window=2)
 
 
 def test_peak_dots_equal_find_peaks():
     data = example_frame("sensor")
-    ax = sdata.chart(data).draw_lines(x="time", y="signal").peak_dots(is_at_least=1, apart=0.05)._render().axes[0]
+    ax = sdata.chart(data).draw_lines(x="time", y="signal").draw_peak_dots(is_at_least=1, apart=0.05)._render().axes[0]
     table = native(sdata.table(data).find_each_peak_that("signal", sorted_by="time", is_at_least=1, apart=0.05))
     dots = ax.collections[-1].get_offsets()
     assert len(dots) == 41 and pytest.approx(table["value"].to_numpy()) == dots[:, 1]
-    ax = sdata.chart(data).draw_lines(x="time", y="signal").peak_dots(dips=True, is_at_most=-1)._render().axes[0]
+    ax = sdata.chart(data).draw_lines(x="time", y="signal").draw_peak_dots(dips=True, is_at_most=-1)._render().axes[0]
     assert len(ax.collections[-1].get_offsets()) > 0
 
 

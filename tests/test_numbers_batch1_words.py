@@ -6,6 +6,8 @@ Fourier option with_zero_in_middle=, grid.keep_rows_where and the renamed table.
 
 from __future__ import annotations
 
+import re
+
 import numpy as np
 import pytest
 
@@ -251,6 +253,8 @@ def test_fourier_with_zero_in_middle_and_back():
 def test_find_values_at_and_the_old_name(capsys):
     growth = sdata.get_example("growth")
     new = growth.find_values_at("population", at={"year": [2001, 2003]}, for_each_group_in="country")
-    old = sdata.get_example("growth").values_at("population", at={"year": [2001, 2003]}, for_each_group_in="country")
-    assert "is now called" in capsys.readouterr().out
-    assert new.as_pandas().equals(old.as_pandas())
+    assert new.count_rows() > 0
+    with pytest.raises(MissingWordError, match=re.escape(
+            ".values_at() is now called .find_values_at() (the old name stopped working in version 0.3.0).")):
+        sdata.get_example("growth").values_at("population", at={"year": [2001, 2003]}, for_each_group_in="country")
+    assert "is now called" not in capsys.readouterr().out

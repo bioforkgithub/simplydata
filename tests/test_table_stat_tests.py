@@ -401,9 +401,9 @@ def test_fisher_on_a_bigger_table_uses_seeded_random_tables(marks, capsys):
     assert "100,000 random tables" in capsys.readouterr().out
 
 
-# ---------------------------------------------------------------- fit_straight_line
+# ---------------------------------------------------------------- fit_line (was fit_straight_line)
 def test_straight_line_matches_r_lm(marks, engine, capsys):
-    got = by_term(make(marks, engine).fit_straight_line(x="hours", y="marks"))
+    got = by_term(make(marks, engine).fit_line(x="hours", y="marks"))
     slope, intercept = got["hours"], got["(intercept)"]  # one row per term (reflex names #2)
     # R: fit <- lm(marks ~ hours, data = m); summary(fit)$coefficients; confint(fit)
     assert slope["estimate"] == pytest.approx(5.20319382959493, rel=1e-12)
@@ -449,9 +449,9 @@ def test_fit_formula_default_start_works_on_the_example(engine):
     assert got["a"]["estimate"] == pytest.approx(11.9771183381250896, rel=1e-6)
 
 
-def test_fit_formula_straight_line_equals_fit_straight_line(marks, engine, capsys):
+def test_fit_formula_straight_line_equals_fit_line(marks, engine, capsys):
     t = make(marks, engine)
-    line = by_term(t.fit_straight_line(x="hours", y="marks"))
+    line = by_term(t.fit_line(x="hours", y="marks"))
     curve = by_term(t.fit_formula("marks = a * hours + b"))
     assert curve["a"]["estimate"] == pytest.approx(line["hours"]["estimate"], rel=1e-6)
     assert curve["b"]["estimate"] == pytest.approx(line["(intercept)"]["estimate"], rel=1e-6)
@@ -608,7 +608,7 @@ def test_numbers_are_written_plainly():
     (lambda t: t.compare_average_to("marks", "60"), "needs a number"),
     (lambda t: t.compare_before_and_after("marks", "marks"), "two different columns"),
     (lambda t: t.compare_counts_of("subject", for_each_group_in="class", test_method="g-test"), 'test_method="g-test"'),
-    (lambda t: t.fit_straight_line(x="hours", y="hours"), "two different columns"),
+    (lambda t: t.fit_line(x="hours", y="hours"), "two different columns"),
 ])
 def test_friendly_errors(marks, call, message):
     with pytest.raises(SimplydataError, match=message):

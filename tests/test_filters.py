@@ -290,14 +290,14 @@ def test_show_filter_shows_the_chart_and_the_line_that_saves_it(monkeypatch, tmp
         warnings.simplefilter("ignore")
         nums.keep_each_frequency_that(is_below=10, time_step=0.005, show_filter=True)
     out = capsys.readouterr().out
-    line = 'To save this chart: sdata.frequency_filter(keep_below=10, time_step=0.005).chart().save("filter.png")'
+    line = 'To save this chart: sdata.frequency_filter(keep_below=10, time_step=0.005).draw_chart().save("filter.png")'
     assert line in out and shown
     # the filtered numbers are the same as without the chart (R: signal::filtfilt(signal::butter(4, 0.1), x)[500])
     assert values(nums)[499] == pytest.approx(0.360961693964092, rel=1e-8)
     # the printed line works as it stands
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        sdata.frequency_filter(keep_below=10, time_step=0.005).chart().save(str(tmp_path / "filter.png"))
+        sdata.frequency_filter(keep_below=10, time_step=0.005).draw_chart().save(str(tmp_path / "filter.png"))
     assert (tmp_path / "filter.png").exists()
     t = sdata.table(sdata.get_example("sensor"))
     with warnings.catch_warnings():
@@ -305,8 +305,8 @@ def test_show_filter_shows_the_chart_and_the_line_that_saves_it(monkeypatch, tmp
         t.add_filtered_column("hum", from_column="signal", remove_at=50, sorted_by="time", show_filter=True)
         sensor().remove_each_frequency_that(is_below=2, time_step=0.005, test_method="chebyshev", show_filter=True)
     out = capsys.readouterr().out
-    assert "sdata.frequency_filter(remove_at=50, time_step=0.005).chart()" in out
-    assert 'sdata.frequency_filter(keep_above=2, time_step=0.005, test_method="chebyshev").chart()' in out
+    assert "sdata.frequency_filter(remove_at=50, time_step=0.005).draw_chart()" in out
+    assert 'sdata.frequency_filter(keep_above=2, time_step=0.005, test_method="chebyshev").draw_chart()' in out
     with pytest.raises(SimplydataError, match=r"show_filter= is True .* or False\. To save the chart: "
                                               r"sdata\.frequency_filter\(keep_below=10"):
         sensor().keep_each_frequency_that(is_below=10, time_step=0.005, show_filter="filter.png")

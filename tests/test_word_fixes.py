@@ -238,7 +238,7 @@ def test_spectrum_chart_labels_the_cycles_the_sentence_names(capsys):
     table = _leaky_table()
     table.find_spectrum_of("signal", sorted_by="time")
     sentence = [line for line in capsys.readouterr().out.splitlines() if "strongest cycle" in line][0]
-    chart = sdata.chart(table).spectrum("signal", sorted_by="time")
+    chart = sdata.chart(table).draw_spectrum("signal", sorted_by="time")
     drawn = chart.get_numbers_drawn()
     capsys.readouterr()
     labels = [text.get_text() for text in chart._render().axes[0].texts]

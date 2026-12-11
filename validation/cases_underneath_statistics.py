@@ -343,7 +343,7 @@ def cases(Case):
         Case("draw_difference_dots", "creatinine: serum minus plasma against their average, with the limits",
              "creatinine (mcr)", "real data", ours_r=("BlandAltmanLeh",),
              ours="""
-                 drawn = sdata.chart(data).difference_dots(first="serum", second="plasma").get_numbers_drawn()
+                 drawn = sdata.chart(data).draw_difference_dots(first="serum", second="plasma").get_numbers_drawn()
                  # rows 1 and 2 are the bands of the limits' intervals, then one line each: average, lower, upper limit
                  average, lower = drawn.get_cell_at(row=2, column="y"), drawn.get_cell_at(row=4, column="y")
                  drawn.keep_rows_where("kind", is_equal_to="dot")

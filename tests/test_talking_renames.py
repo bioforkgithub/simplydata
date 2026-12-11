@@ -1,5 +1,6 @@
-"""The talking-syntax renames (2026-11-16): every old word and old option still works for one release,
-prints its note once per session, and is never listed among the words.
+"""The talking-syntax renames (2026-11-16): every old word stopped working in version 0.3.0 and stops with the
+word to use now; every old option still works for one release and prints its note once per session. Neither is
+ever listed among the words.
 
 The lists below are the renames themselves (CHANGELOG, Unreleased), written out so that a rename that is
 lost or undone shows up here.
@@ -14,6 +15,7 @@ import pytest
 
 import simplydata as sdata
 from simplydata import learn
+from simplydata._errors import MissingWordError
 
 NOTE_END = "The old name will stop working in a later version."
 
@@ -117,6 +119,11 @@ def note(old, new):
     return f'Note: "{old}" is now called "{new}". {NOTE_END}'
 
 
+def stopped(old, new, prefix="."):
+    """The message of an old word name, as a pattern for pytest.raises(match=)."""
+    return re.escape(f"{prefix}{old}() is now called {prefix}{new}() (the old name stopped working in version 0.3.0).")
+
+
 @pytest.fixture
 def objects(marks):
     return {"chart": sdata.chart(marks), "table": sdata.table(marks), "nums": sdata.number_list([3, 1, 2]),
@@ -130,12 +137,13 @@ ALL = [("chart", o, n) for o, n in CHART.items()] + [("table", o, n) for o, n in
 
 # ---------------------------------------------------------------- old words on objects
 @pytest.mark.parametrize("kind, old, new", ALL)
-def test_old_word_is_the_new_word_with_a_note_once(kind, old, new, objects, capsys):
+def test_old_word_stops_with_the_new_name(kind, old, new, objects, capsys):
     thing = objects[kind]
-    got = getattr(thing, old)
-    assert got == getattr(thing, new)  # the same bound word, so it does exactly what the new word does
-    getattr(thing, old)
-    assert notes(capsys.readouterr().out) == [note(old, new)]  # once per session
+    with pytest.raises(MissingWordError, match=stopped(old, new)):
+        getattr(thing, old)
+    assert not hasattr(thing, old)
+    getattr(thing, new)  # the new word is there
+    assert notes(capsys.readouterr().out) == []  # no note: the old name stops
 
 
 @pytest.mark.parametrize("kind, old, new", ALL)
@@ -147,23 +155,24 @@ def test_old_word_is_not_a_listed_word(kind, old, new):
 
 
 @pytest.mark.parametrize("old, new", list(SDATA.items()))
-def test_old_sdata_word_works_with_a_note_once(old, new, capsys):
-    if old in ("words", "numbers"):  # a function of its own: sdata.words and sdata.numbers are also subpackages
-        assert callable(getattr(sdata, old))
-    else:
-        assert getattr(sdata, old) is getattr(sdata, new)
-        getattr(sdata, old)
-        assert notes(capsys.readouterr().out) == [note(old, new)]
+def test_old_sdata_word_stops_with_the_new_name(old, new, capsys):
+    with pytest.raises(MissingWordError, match=stopped(old, new, prefix="sdata.")):
+        if old in ("words", "numbers"):  # a function of its own: sdata.words and sdata.numbers are also subpackages
+            getattr(sdata, old)()
+        else:
+            getattr(sdata, old)
+    assert notes(capsys.readouterr().out) == []
     assert old not in sdata.__all__ and new in sdata.__all__
 
 
-def test_old_sdata_numbers_gives_the_same_numbers_as_number_list(capsys):
-    old = sdata.numbers([3, None, 5])
+def test_old_sdata_numbers_stops_and_names_number_list(capsys):
+    with pytest.raises(MissingWordError, match=stopped("numbers", "number_list", prefix="sdata.")):
+        sdata.numbers([3, None, 5])
+    with pytest.raises(MissingWordError, match=stopped("numbers", "number_list", prefix="sdata.")):
+        sdata.numbers(1, to=10)
     new = sdata.number_list([3, None, 5])
-    assert type(old) is type(new) is sdata.Numbers
-    np.testing.assert_array_equal(old.as_numpy(), new.as_numpy())
-    assert sdata.numbers(1, to=10).as_numpy().tolist() == sdata.number_list(1, to=10).as_numpy().tolist()
-    assert notes(capsys.readouterr().out) == [note("numbers", "number_list")]  # once per session
+    assert type(new) is sdata.Numbers
+    assert notes(capsys.readouterr().out) == []
 
 
 def test_help_on_the_old_sdata_numbers_points_to_number_list(capsys):
@@ -177,24 +186,35 @@ def test_help_on_the_old_sdata_numbers_points_to_number_list(capsys):
     assert out.startswith("sdata.number_list()") and "is now called" not in out
 
 
-def test_old_names_really_run(marks, capsys):
+def test_old_names_never_run(marks, capsys):
     table = sdata.table(marks)
-    assert table.average_of("marks") == table.find_average_of("marks")
-    sdata.words()
-    out = capsys.readouterr().out
-    assert note("words", "show_all_words") in out and "chart.draw_bars(" in out
-    chart = sdata.chart(marks).bars(x="name", y="marks").title_top("Marks").legend_bottom()
-    assert [s.name for s in chart._steps] == [s.name for s in sdata.chart(marks).draw_bars(x="name", y="marks")
-                                               .write_title_on_top("Marks").put_legend_at_bottom()._steps]
+    with pytest.raises(MissingWordError, match=stopped("average_of", "find_average_of")):
+        table.average_of("marks")
+    with pytest.raises(MissingWordError, match=stopped("words", "show_all_words", prefix="sdata.")):
+        sdata.words()
+    assert capsys.readouterr().out == ""  # nothing ran
+    with pytest.raises(MissingWordError, match=stopped("bars", "draw_bars")):
+        sdata.chart(marks).bars(x="name", y="marks")
+    with pytest.raises(MissingWordError, match=stopped("title_top", "write_title_on_top")):
+        sdata.chart(marks).draw_bars(x="name", y="marks").title_top("Marks")
+    with pytest.raises(MissingWordError, match=stopped("square_root", "take_square_root")):
+        sdata.number_list([1, 4, 9]).square_root()
+    with pytest.raises(MissingWordError, match=stopped("chance", "find_chance_that_value")):
+        sdata.distribution("normal").chance(is_below=0)
+    # the new words
+    sdata.show_all_words()
+    assert "chart.draw_bars(" in capsys.readouterr().out
+    chart = sdata.chart(marks).draw_bars(x="name", y="marks").write_title_on_top("Marks").put_legend_at_bottom()
     assert repr(chart).startswith("<simplydata chart: draw_bars")  # shown with the word as it is written now
-    assert sdata.number_list([1, 4, 9]).square_root().as_numpy().tolist() == [1, 2, 3]
-    assert sdata.distribution("normal").chance(is_below=0) == pytest.approx(0.5)
+    assert sdata.number_list([1, 4, 9]).take_square_root().as_numpy().tolist() == [1, 2, 3]
+    assert sdata.distribution("normal").find_chance_that_value(is_below=0) == pytest.approx(0.5)
 
 
 def test_from_import_of_an_old_sdata_word():
-    from simplydata import grid, example  # noqa: F401  (old names, kept for one release)
-
-    assert grid is sdata.put_in_rows_and_columns and example is sdata.get_example
+    with pytest.raises(ImportError):
+        from simplydata import grid  # noqa: F401  (an old name: it stopped working in version 0.3.0)
+    with pytest.raises(MissingWordError, match=stopped("example", "get_example", prefix="sdata.")):
+        sdata.example  # noqa: B018
 
 
 # ---------------------------------------------------------------- old options
@@ -227,7 +247,7 @@ def test_old_and_new_conditions_give_the_same_rows(marks):
     a = sdata.table(marks).keep_rows_where("marks", above=50).as_pandas()
     b = sdata.table(marks).keep_rows_where("marks", is_above=50).as_pandas()
     pd.testing.assert_frame_equal(a, b)
-    old = sdata.number_list([1, 5, 9]).keep_numbers(between=[2, 9]).as_numpy()
+    old = sdata.number_list([1, 5, 9]).keep_each_number_that(between=[2, 9]).as_numpy()  # the old option
     assert np.array_equal(old, sdata.number_list([1, 5, 9]).keep_each_number_that(is_between=[2, 9]).as_numpy())
 
 
@@ -367,23 +387,23 @@ def test_lessons_and_help_examples_use_no_old_name():
                 assert name not in kinds[prefix], (prefix, name, text)
 
 
-def test_same_old_name_on_two_objects_gets_a_note_for_each(marks, capsys):
+def test_same_old_name_on_two_objects_names_the_word_of_each(marks, capsys):
     # conftest clears the remembered notes before each test, so both objects are used in this one test
     table, dist, nums = sdata.table(marks), sdata.distribution("normal"), sdata.number_list([1.0, 2, 3, 4, 5, 6, 7, 8])
-    assert table.chart == table.start_chart and dist.chart == dist.draw_chart
-    nums.chart  # the same new name as table.chart: no second note
+    for thing, old, new in ((table, "chart", "start_chart"), (dist, "chart", "draw_chart"),
+                            (nums, "chart", "start_chart"), (nums, "spectrum_of", "find_spectrum"),
+                            (table, "spectrum_of", "find_spectrum_of")):
+        with pytest.raises(MissingWordError, match=stopped(old, new)):
+            getattr(thing, old)
     table.keep_rows_where("marks", above=50)
     dist.find_cut_off(above=0.05)
     table.compare_averages_of("marks", between="class")
     table.keep_rows_where("marks", between=[40, 60])
-    nums.spectrum_of
-    table.spectrum_of
     said = notes(capsys.readouterr().out)
-    for old, new in (("chart", "start_chart"), ("chart", "draw_chart"), ("above=", "is_above="),
-                     ("above=", "with_chance_above="), ("between=", "for_each_group_in="), ("between=", "is_between="),
-                     ("spectrum_of", "find_spectrum"), ("spectrum_of", "find_spectrum_of")):
+    for old, new in (("above=", "is_above="), ("above=", "with_chance_above="), ("between=", "for_each_group_in="),
+                     ("between=", "is_between=")):
         assert said.count(note(old, new)) == 1, (old, new)
-    assert len([n for n in said if "is now called" in n]) == 8
+    assert len([n for n in said if "is now called" in n]) == 4  # the old options still work, with a note
 
 
 def test_grid_summaries_take_in_each(capsys):

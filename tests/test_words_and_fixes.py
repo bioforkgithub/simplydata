@@ -305,7 +305,7 @@ def test_numbers_drawn_on_a_page_and_on_parts(capsys):
     assert len(set(pairs.get_column("panel"))) == 4
     table = sdata.table(sdata.get_example("visitors"))
     table.keep_rows_where("museum", is_equal_to="Harbour Museum")
-    parts = table.start_chart().trend_and_season(x="month", y="visitors", repeats_every="year").get_numbers_drawn()
+    parts = table.start_chart().draw_trend_and_season(x="month", y="visitors", repeats_every="year").get_numbers_drawn()
     assert len(set(parts.get_column("panel"))) == 4
     capsys.readouterr()
 
