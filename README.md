@@ -35,6 +35,8 @@ All of them are made from the code, so they always match the newest version. The
 
 ## Install
 
+**Try it first, with nothing to install:** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bioforkgithub/simplydata/blob/main/docs/colab/first_steps.ipynb) runs the [first steps](docs/colab/first_steps.ipynb) in your browser, on Google's computers (practice tables only, not your own sensitive data).
+
 Two sizes. **Light**: Python only, every word except the ones that need R. **Full**: everything, with R, its
 packages and the bridge to it (rpy2), in one conda environment called `simplydata`.
 
