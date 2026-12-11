@@ -5,6 +5,19 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Removed: old word names (2026-12-11)
+
+- The old word names (about 236 words, 258 old -> new pairs across sdata, tables, numbers, charts, grids,
+  distributions and systems) stopped working. They were renamed in the talking-syntax and reflex-names rounds, and
+  this file promised that an old word keeps working for one release; that release is over.
+- An old word name now stops with a MissingWordError that names the word to use, for example:
+  `.chart() is now called .start_chart() (the old name stopped working in version 0.3.0).`
+  `sdata.words()` and `sdata.numbers()` stop the same way when called.
+- Renamed options still work for one release, with a one-line note the first time they are used.
+- Fixed: `show_filter=True` printed the line to save the chart with the old name `.chart()`; it now prints
+  `.draw_chart()`. Test: tests/test_filters.py (test_show_filter_shows_the_chart_and_the_line_that_saves_it).
+- tests/test_old_names.py checks that every old name in every map stops with its new name.
+
 ### Added: the full install, one conda command with R (2026-12-10)
 
 - `environment-full.yml`: Python 3.12, simplydata with every extra, R, rpy2 and the R packages simplydata uses (the
