@@ -58,8 +58,10 @@ table.find_best_power_of("marks", using=["breakfast"])
 # Some pupils have no sleep value. Multiple imputation fills them in many times and puts the models together.
 # R (mice) job: multiple imputation and pooling (mice, pool).
 # +-------------------------------------------------------------------------------------------------------+
-# | These numbers can differ in the second or third digit from one computer to another, because the maths |
-# | library picks its routines for the processor; the book's numbers were made with one fixed setting.    |
+# | These numbers can differ in the second or third digit from one computer to another: the maths library |
+# | picks its routines for the processor, and another NumPy version can fill in the empty cells a little  |
+# | differently. The book's numbers come from its rebuild on GitHub, always with the same system, Python  |
+# | version and setting of that library.                                                                  |
 # +-------------------------------------------------------------------------------------------------------+
 table.explain("marks", using=["hours", "sleep"], empty_cells="multiple imputation")
 
