@@ -1,0 +1,5 @@
+Each pair of "age_group" groups compared on "crp" with Welch's t-test; the p-values are adjusted for 3 pairs with Holm's method, so the chance of any false alarm is at most 5 %.
+  50 to 69 vs 70 or over: the average of 50 to 69 is 0.0125 higher; Holm-adjusted p = 0.975.
+  50 to 69 vs under 50: the average of 50 to 69 is 0.583 higher; Holm-adjusted p = 0.328.
+  70 or over vs under 50: the average of 70 or over is 0.571 higher; Holm-adjusted p = 0.328.
+Letters: 50 to 69 a, 70 or over a and under 50 a. Groups that share a letter could not be told apart: the p-value (Holm) between them is 0.05 or more. Letters from R multcompView::multcompLetters().

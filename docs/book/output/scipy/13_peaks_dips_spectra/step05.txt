@@ -1,0 +1,2 @@
+Found 13 dips in the numbers at most -1.5 and at least 10 apart; the lowest is -2.36 at position 188.
+Method: local bottoms (SciPy signal.find_peaks, with peak_prominences and peak_widths), as R pracma::findpeaks(-x, minpeakheight = 1.5, minpeakdistance = 10).

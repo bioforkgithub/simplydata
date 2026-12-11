@@ -1,0 +1,2 @@
+Kept 12 of 36 rows: those whose city is found in the other table. The table was changed (table.undo() takes it back).
+Undone: keep rows whose city is found in another table

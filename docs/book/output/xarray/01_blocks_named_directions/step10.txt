@@ -1,0 +1,4 @@
+Saved 15 easts x 15 norths as "values" to island.nc (netCDF-4, compressed). xarray to_netcdf(engine="h5netcdf")
+island.nc: netCDF (netCDF-4), 1 variable
+  values: 15 easts x 15 norths; east from 0 to 1400; north from 0 to 14 (int64)
+Read with xarray open_dataset (h5netcdf engine): only the names, sizes, units and labels; sdata.number_block("island.nc", values="...") reads the numbers.

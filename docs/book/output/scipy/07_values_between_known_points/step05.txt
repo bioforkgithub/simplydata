@@ -1,0 +1,5 @@
+Kept 15 of 225 rows where north is 7. The table was changed (table.undo() takes it back).
+Estimated "height" at 2 values of "east", joined by a rational curve through every known point, without poles (Floater-Hormann of degree 3, SciPy FloaterHormannInterpolator).
+   east     height
+0   2.5  50.293204
+1   6.5  85.629745

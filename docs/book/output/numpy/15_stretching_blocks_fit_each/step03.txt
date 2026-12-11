@@ -1,0 +1,2 @@
+15 norths -> 15 easts x 15 norths: the same numbers used again, nothing resized. NumPy: np.broadcast_to(block, (15, 15)) after lining up by name
+15 easts x 15 norths (NumPy shape (15, 15)).

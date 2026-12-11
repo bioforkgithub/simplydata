@@ -1,0 +1,3 @@
+To find differences between the 3 group averages of Cohen's f = 0.25 (the spread of the group averages, in standard deviations) with an 80 % chance, using the F test at 0.05, you need 53 values in each group (159 in all). Method: one-way ANOVA power for groups of the same size, as R pwr::pwr.anova.test().
+Note: the calculation uses the usual equal-spread formula; table.compare_averages_of uses Welch's ANOVA, which is very close to it when the groups are the same size.
+Cohen's rough guide calls this a medium effect (Cohen's f: 0.1 small, 0.25 medium, 0.4 large); it is only a hint, sizes from your own field are better.

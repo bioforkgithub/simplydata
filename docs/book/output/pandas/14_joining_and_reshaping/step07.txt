@@ -1,0 +1,6 @@
+  month       city       column  value
+0   Jan  Sunnyvale  temperature    8.3
+1   Feb  Sunnyvale  temperature   10.3
+2   Mar  Sunnyvale  temperature   11.0
+3   Apr  Sunnyvale  temperature   16.5
+Undone: turn columns temperature, rain into rows

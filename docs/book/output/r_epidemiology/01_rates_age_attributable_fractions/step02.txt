@@ -1,0 +1,7 @@
+"deaths" per 1000 "person_years", standardised for "age_band" (6 bands) to the whole table's "person_years" in each age_band:
+  Eastmere: adjusted 7.93 (95 % CI 7.43 to 8.48); crude 14.3.
+  Northvale: adjusted 9.79 (95 % CI 8.92 to 10.7); crude 5.00.
+  Southby: adjusted 7.96 (95 % CI 7.34 to 8.61); crude 7.37.
+  Westford: adjusted 8.29 (95 % CI 7.60 to 9.03); crude 8.44.
+The adjusted rate is the rate each group would have with the make-up of the standard population in "age_band", so groups with different make-ups can be compared. Its size depends on the standard chosen: compare adjusted rates only with others made with the same standard.
+Method: direct standardisation, R epiR::epi.directadj() (the same numbers as R epitools::ageadjust.direct()): the adjusted rate with Fay & Feuer's (1997) gamma interval; the crude rate with its exact Poisson interval.

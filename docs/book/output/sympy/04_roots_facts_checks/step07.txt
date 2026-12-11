@@ -1,0 +1,2 @@
+The formula exp(x)/x**3, with the letter x.
+The residue of exp(x)/x**3 at x = 0: 1/2   (SymPy residue)

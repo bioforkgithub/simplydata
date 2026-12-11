@@ -1,0 +1,6 @@
+Best power (Box-Cox): 0.521 (95 % CI 0.0522 to 1.02): the power that brings the values of "population" closest to a normal shape.
+A nearby simple choice: the square root of population (power 0.5).
+  Log (power 0) is outside the interval.
+  No change (power 1) is inside the interval.
+Method: SciPy stats.boxcox(x, alpha=0.05): the power by maximum likelihood, its 95 % interval from the profile likelihood (as R MASS::boxcox).
+Note: for counts or shares, a model made for them (explain(..., outcome="counts" or "shares")) is usually better than a power.

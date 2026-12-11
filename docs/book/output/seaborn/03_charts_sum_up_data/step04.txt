@@ -1,0 +1,1 @@
+Kept 43 of 54 rows where marks is at least 50. The table was changed (table.undo() takes it back).

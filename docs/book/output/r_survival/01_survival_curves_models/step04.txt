@@ -1,0 +1,11 @@
+The event is "died" = "yes" (59 of 120 rows); the other rows count as followed without the event until their "days" (censored).
+Actuarial life table: rows lost in an interval count as followed for half of it (the actuarial assumption), so "effective at risk" is the number at the start minus half the lost rows.
+  new medicine:
+    0 to 365: 60 at the start, 9 lost, 14 with the event; effective at risk 55.5; survival at the start 1.00.
+    365 to 730: 37 at the start, 14 lost, 10 with the event; effective at risk 30.0; survival at the start 0.748.
+    730 to end: 13 at the start, 12 lost, 1 with the event; effective at risk 7.00; survival at the start 0.498.
+  usual care:
+    0 to 365: 60 at the start, 5 lost, 21 with the event; effective at risk 57.5; survival at the start 1.00.
+    365 to 730: 34 at the start, 11 lost, 11 with the event; effective at risk 28.5; survival at the start 0.635.
+    730 to end: 12 at the start, 10 lost, 2 with the event; effective at risk 7.00; survival at the start 0.390.
+Method: actuarial life table with intervals starting at 0, 365 and 730 (the last open), as R KMsurv::lifetab(tis, ninit, nlost, nevent) on the counts of "days" and "died" = "yes".

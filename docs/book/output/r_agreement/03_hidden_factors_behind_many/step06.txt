@@ -1,0 +1,16 @@
+Confirmatory factor analysis of 3 hidden factors measured by 9 columns (301 rows): visual by x1, x2 and x3; textual by x4, x5 and x6; speed by x7, x8 and x9.
+If the model were exactly right, a gap between the model and the data this big or bigger would turn up in about 1 of 100 studies like this one (chi-square 44.6 with 24 degrees of freedom, p = 0.007).
+A large p-value does not show the model is right; a small one is expected with many rows (300 or more) even for a useful model. Read the guides below.
+  CFI 0.977: how much better the model matches the data than a model in which the columns are unrelated (1 = as well as possible).
+  TLI 0.965: the same idea, with a penalty for each extra value the model estimates.
+  RMSEA 0.053 (90 % CI 0.028 to 0.077): the misfit for each degree of freedom (0 = none).
+  SRMR 0.042: the average gap between the correlations the model implies and those in the data.
+  Commonly used guides: CFI and TLI 0.95 or more, RMSEA 0.06 or less, SRMR 0.08 or less (Hu & Bentler 1999); treat them as guides, not pass marks.
+Standardised loadings (how strongly each column goes with its hidden factor, usually -1 to 1):
+  visual: x1 0.74, x2 0.62 and x3 0.57.
+  textual: x4 0.84, x5 0.80 and x6 0.81.
+  speed: x7 0.70, x8 0.75 and x9 0.74.
+Correlations between the hidden factors: visual with textual 0.42, visual with speed 0.46 and textual with speed 0.36.
+Note: where the model and the data disagree most (modification indices above 10, each about how much the chi-square would drop if that were added): visual may also be measured by x9 (25.4), x7 and x8 may share something the model leaves out (16.8) and visual may also be measured by x7 (12.1). Change the model only for a reason you can defend: a change fitted to these data makes the fit look better than it will be in new data.
+Method: R lavaan::cfa(model, data, estimator = "ML"), then lavaan::fitMeasures(), lavaan::standardizedSolution() and lavaan::modindices(); the model in lavaan's syntax: visual =~ x1 + x2 + x3; textual =~ x4 + x5 + x6; speed =~ x7 + x8 + x9.
+simplydata chooses: maximum likelihood, and with empty cells missing = "ml" (lavaan alone would leave those rows out without a word).

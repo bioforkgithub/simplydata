@@ -1,0 +1,7 @@
+The patches of cells that are above 0, grown by 1 cell, the neighbours touching by their sides; 183 yes cells before, 203 after; at the edges the edge cells are repeated (as SciPy mode "reflect") (SciPy ndimage.binary_dilation(np.pad(mask, 2, mode="symmetric"), structure, iterations=1), the padding cut off again, structure = generate_binary_structure(2, 1)).
+[[False, False, False, False,  True,  True,  True,  True,  True,  True,
+   True,  True,  True,  True, False],
+ [False, False, False,  True,  True,  True,  True,  True,  True,  True,
+   True,  True,  True,  True,  True],
+ [False, False,  True,  True,  True,  True,  True,  True,  True,  True,
+   True,  True,  True,  True,  True]]

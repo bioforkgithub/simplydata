@@ -1,0 +1,7 @@
+Kept 4 of 54 rows. The table was changed (table.undo() takes it back).
+    name class  subject  hours  marks  height
+0  Quinn     C  English    6.4     65     153
+1   Rosa     C    Maths    3.4     55     162
+2   Rosa     C  Science    1.6     45     162
+3   Rosa     C  English    7.9     71     162
+Undone: keep the last 4 rows

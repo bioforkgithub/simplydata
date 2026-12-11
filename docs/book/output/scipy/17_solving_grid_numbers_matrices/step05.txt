@@ -1,0 +1,1 @@
+The eigenvalues of the 2 x 2 grid, biggest first: 3.61803, 1.38197   (SciPy linalg.eigvalsh, for a symmetric grid)

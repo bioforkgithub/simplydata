@@ -1,0 +1,1 @@
+To show that the difference lies within -5 to 5 (when the true difference is 0 and the standard deviation 10) with an 80 % chance, using two one-sided tests at 0.05, you need 70 values in each group (140 in all). Method: power of two one-sided tests, as R TOSTER::power_t_TOST().

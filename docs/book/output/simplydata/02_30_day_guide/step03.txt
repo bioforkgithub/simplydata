@@ -1,0 +1,30 @@
+Day 5 of 30 (Python track): Clean the data and add columns
+==========================================================
+Goal: Find and fill empty cells, fix text and numbers, and add new columns,
+groups and dates. About an hour.
+
+1. Warm-up, 5 minutes: answer from memory, without looking back
+    1. (day 4) Which word tests whether the average marks differ between the
+       classes?
+    2. (day 2) Which word counts the rows of each fruit?
+    3. (day 4) Each child is in the marks table three times. Why can a test
+       not count the 54 rows as 54 children?
+   Then check: sdata.show_answers(5)
+
+2. What to do
+   - Work through sdata.show_lesson(11): type each example yourself (do not
+     copy and paste), run it and read what each line does. Then do the
+     lesson's tasks and check them with sdata.show_lesson(11, solutions=True).
+   In the manual (simplydata_manual.pdf): lesson 11, "Missing values and
+     imputation".
+   Words to look up: sdata.help("table.count_empty_cells_in"),
+     sdata.help("table.fill_empty_cells_in"),
+     sdata.help("table.turn_into_numbers"), sdata.help("table.add_column")
+
+3. Try it yourself, without looking back
+    1. Shop table: count the empty cells, fill the empty "sales" with the line
+       between neighbours for each shop (sorted by "date"), and add a column
+       "weekday" with the name of the weekday.
+   Stuck, or done? Worked answers: sdata.show_answers(5)
+
+Next: sdata.show_day(6)  Colours, and every kind of chart

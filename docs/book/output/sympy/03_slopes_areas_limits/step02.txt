@@ -1,0 +1,1 @@
+The area under x**3 - 3*x as x grows: x**4/4 - 3*x**2/2, plus any constant   (the integral; SymPy integrate)

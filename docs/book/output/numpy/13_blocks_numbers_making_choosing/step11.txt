@@ -1,0 +1,1 @@
+Saved 15 easts x 15 norths as "values" to island.nc (netCDF-4, compressed). xarray to_netcdf(engine="h5netcdf")

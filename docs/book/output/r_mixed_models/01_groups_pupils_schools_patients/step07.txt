@@ -1,0 +1,6 @@
+Comparing the average "pain" with a repeated-measures ANOVA: 200 "patient" each measured in every group of "week".
+  average "pain" for each "week": pain_week_0 5.99, pain_week_4 4.82, pain_week_8 3.98
+  "week": F = 225, df = 1.97 and 392 (Greenhouse-Geisser corrected), generalised eta-squared 0.177; fewer than 1 in 1000 studies would show this much if the averages truly did not differ (p < 0.0001).
+  Sphericity of week (Mauchly's test, W = 0.984): about 20 of 100 studies would show this much if the spread of the differences was truly the same (p = 0.197); Greenhouse-Geisser epsilon 0.984.
+Method: R afex::aov_ez(id = "patient", dv = "pain", within = "week") with type 3 tests; the degrees of freedom of the repeated groups are corrected with Greenhouse-Geisser's epsilon (anova(correction = "GG")), which allows for repeated values being more alike in some pairs of groups than others. Generalised eta-squared: the share of the differences explained.
+To see which groups differ: table.find_model_averages_of("pain", for_each_group_in="week", grouped_by="patient").

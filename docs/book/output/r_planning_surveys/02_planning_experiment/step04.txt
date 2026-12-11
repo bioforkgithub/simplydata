@@ -1,0 +1,3 @@
+A design table of 12 plots: a split plot in 2 blocks: 'irrigation' on whole plots, 'variety' on the parts of each one (R agricolae::design.split(design = "rcbd")).
+Work through the plots in the order of "whole plot"; the randomisation spreads unknown differences (soil, position, time of day) evenly over the treatments.
+with_seed=1 makes the same table again (R's Mersenne-Twister generator, as after set.seed() in R 4.6.2; agricolae's own default generator, Super-Duper, gives another layout).

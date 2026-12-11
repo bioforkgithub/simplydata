@@ -1,0 +1,3 @@
+1 patch of cells above 100, touching by their sides (9 of 225 cells). SciPy ndimage.label; the centres count from 0, as in Python.
+   patch  cells   total     average  centre row  centre column
+0      1      9  1058.0  117.555556         5.0            9.0

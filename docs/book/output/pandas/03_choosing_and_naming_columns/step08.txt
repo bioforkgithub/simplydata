@@ -1,0 +1,7 @@
+Cleaned 5 of 5 column names (the R janitor rule):
+  "Station" -> station
+  "Part of fjord" -> part_of_fjord
+  "Latitude" -> latitude
+  "Longitude" -> longitude
+  "Distance to outfall (km)" -> distance_to_outfall_km
+['station', 'part_of_fjord', 'latitude', 'longitude', 'distance_to_outfall_km']

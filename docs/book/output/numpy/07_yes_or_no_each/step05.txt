@@ -1,0 +1,2 @@
+Replaced 4 of 36 numbers with 20. NumPy: np.where(yes_no, 20, numbers)
+The biggest of the numbers is 20 (36 numbers).

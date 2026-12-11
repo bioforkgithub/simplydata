@@ -1,0 +1,9 @@
+"month_number" numbers the rows from 0, in the order the rows are in now.
+Smoothed "visitors" with loess (R stats::loess: a local curve of degree 2 through the nearest share of the readings (0.75, R's default), no robustness steps; not lowess, which fits local straight lines with 3 robustness steps) in order of "month_number". Added "smooth" with its 95 % confidence band ("smooth 95 % CI low", "smooth 95 % CI high").
+Method: as R loess(x ~ t, span = 0.75, degree = 2); the band is predict(m, se = TRUE)$fit +/- t x se.fit, with t from loess's own degrees of freedom (as R's predict.loess intervals).
+       month          museum  ...  smooth 95 % CI low  smooth 95 % CI high
+0 2014-01-01  Harbour Museum  ...         1040.184609          1352.455154
+1 2014-02-01  Harbour Museum  ...         1055.338042          1353.496324
+2 2014-03-01  Harbour Museum  ...         1070.211847          1354.767633
+
+[3 rows x 7 columns]

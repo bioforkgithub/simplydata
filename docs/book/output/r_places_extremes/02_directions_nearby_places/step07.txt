@@ -1,0 +1,1 @@
+Variogram of "zinc" (60 places): each dot is a bin of pairs of places, their distance apart and half the average squared difference of their values (R gstat::variogram); the line is the fitted spherical curve (gstat::fit.variogram). Where the curve levels off, the values are unrelated. The numbers: table.find_variogram_of("zinc", x="east", y="north").

@@ -1,0 +1,4 @@
+With 30 values in each group (60 in all), a study has a 47.8 % chance (power = 0.478) to find a difference of 0.5 standard deviations (Cohen's d), using a two-sided test at 0.05. Method: two-sample t-test power, as R power.t.test().
+Note: this is below the usual 80 %; find_how_many_needed() tells you how many values you need.
+Note: the calculation uses the usual equal-spread formula; table.compare_averages_of uses Welch's t-test, which is very close to it when the groups are the same size.
+Cohen's rough guide calls this a medium effect (Cohen's d: 0.2 small, 0.5 medium, 0.8 large); it is only a hint, sizes from your own field are better.

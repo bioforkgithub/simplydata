@@ -1,0 +1,2 @@
+5 picks from 36 numbers, putting each back, each equally likely (seed 1). NumPy random.default_rng(1).choice(numbers, size=5, replace=True)
+[15.3, 16.2,  0.8, -3.7, 10.3]

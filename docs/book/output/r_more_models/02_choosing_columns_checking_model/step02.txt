@@ -1,0 +1,8 @@
+Note: 19 rows with an empty cell in "marks" or "hours" or "sleep" or "days_absent" were skipped.
+Choosing the columns that predict "marks" with the lasso (161 rows, 3 columns to choose from):
+  kept 2 of 3: "hours" 1.86 and "sleep" 0.0685 (effects shrunk towards 0)
+  left out (effect 0): "days_absent"
+How: the rows were split into 10 parts at random (with_seed=1); each part was left out once and predicted by models fitted to the other 9, for 63 penalties. The penalty chosen is the largest within one standard error of the best (lambda = 2.22; the best was 0.346): it keeps fewer columns and is steadier.
+Cross-validated mean-squared error at that penalty: 84.1 (at the best: 75.8).
+No p-values or confidence intervals: the columns were chosen by the data, so ordinary p-values would be too small. To test effects, use explain() on rows that were not used to choose the columns.
+Method: R glmnet::cv.glmnet(x, y, family = "gaussian", alpha = 1.00, nfolds = 10) after set.seed(1), effects from coef(fit, s = "lambda.1se"); glmnet puts every column on the same scale before shrinking (standardize = TRUE) and gives the effects in each column's own units.

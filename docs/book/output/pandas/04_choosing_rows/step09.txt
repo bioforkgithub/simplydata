@@ -1,0 +1,8 @@
+Kept 3 of 54 rows. The table was changed (table.undo() takes it back).
+   name class  subject  hours  marks  height
+0  Kofi     B    Maths    7.5     68     146
+1  Asha     A  English    7.6     77     144
+2  Omar     C  English    6.0     49     151
+Undone: keep 3 random rows (seed 1)
+Kept 5 of 54 rows (10 %, rounded by pandas sample(frac=)). The table was changed (table.undo() takes it back).
+Undone: keep 10 % of the rows at random (seed 1)

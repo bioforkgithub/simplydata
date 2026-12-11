@@ -1,0 +1,4 @@
+As a survey (weights "weight", strata "school_type", population sizes "schools_of_type"): numbers describe the population.
+The population average of "score_2000" is -10.14 higher for yes than for no (95 % CI -36.3 to 16.02; a negative number means lower).
+If no and yes had the same average in the population, a difference this big or bigger would turn up in about 45 of 100 studies like this one (p = 0.446). This does not show that there is no difference.
+Method: R survey::svyttest(): the design-based t test, t = -0.76 on 196 degrees of freedom.

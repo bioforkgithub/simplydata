@@ -1,0 +1,2 @@
+Chances turned into log-odds (logit). SciPy special.logit
+[-2.19722458,  0.        ,  1.38629436]

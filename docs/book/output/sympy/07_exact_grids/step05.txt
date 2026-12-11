@@ -1,0 +1,3 @@
+The adjugate of the grid, exactly (SymPy adjugate, on the numbers as exact fractions):
+  [2, -1]
+  [-1, 2]

@@ -1,0 +1,1 @@
+The chance of a value above 160 is 4.78 % (normal, average 150, standard deviation 6; R: pnorm(160, mean = 150, sd = 6, lower.tail = FALSE)).

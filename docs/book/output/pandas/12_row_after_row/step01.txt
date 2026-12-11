@@ -1,0 +1,6 @@
+Kept 3 columns: date, shop, sales.
+Filled 10 cells in sales. The median used: 437.
+        date       shop  sales
+0 2026-01-01  Northgate  398.0
+1 2026-01-02  Northgate  387.0
+2 2026-01-03  Northgate  605.0

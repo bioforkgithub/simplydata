@@ -1,0 +1,1 @@
+8 Sobol' points (scrambled) in 2 directions, between 0 and 1 (seed 1). Discrepancy 0.00695 (centred L2: smaller is more even) and smallest distance between two points 0.209, in the unit square (SciPy qmc.discrepancy; spatial.KDTree for the closest pair, as qmc.geometric_discrepancy). SciPy stats.qmc.Sobol(d=2, rng=1).random(8)

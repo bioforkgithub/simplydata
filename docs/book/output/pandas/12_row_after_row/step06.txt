@@ -1,0 +1,8 @@
+Smoothed "sales" with a moving average over 5 readings centred on each one; the first and last 2 readings have no full window, so they are empty, for each shop in order of "date". Added "smooth".
+Method: as R stats::filter(x, rep(1 / 5, 5), sides = 2).
+        date       shop  sales  smooth
+0 2026-01-01  Northgate  398.0     NaN
+1 2026-01-02  Northgate  387.0     NaN
+2 2026-01-03  Northgate  605.0   477.8
+3 2026-01-04  Northgate  592.0   490.6
+Undone: add smoothed column "smooth"

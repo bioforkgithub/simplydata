@@ -1,0 +1,4 @@
+On average "pain_week_8" is 2.01 lower than "pain_week_0" (95 % CI of the average change -2.21 to -1.81; Cohen's d_z = -1.41 (95 % CI -1.60 to -1.21)).
+If there were truly no change, a change this big or bigger would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
+Test: paired t-test (t = -19.9, df = 199), the usual test when each row is measured twice; it looks at the change in each row.
+Note: the changes don't look bell-shaped (Shapiro-Wilk p < 0.0001), but with 200 values the average is close to bell-shaped anyway (the central limit theorem), so this test is usually still fine.

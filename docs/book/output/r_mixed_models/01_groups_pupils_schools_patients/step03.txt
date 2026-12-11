@@ -1,0 +1,12 @@
+Explaining "marks" from "hours" (180 rows). Each effect below holds the other columns fixed:
+  intercept: 34.4, the expected "marks" when every number column is 0.
+  hours: each 1 more "hours" goes with 2.82 more "marks" (95 % CI 2.39 to 3.26); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+Method: linear mixed model with its own starting level and its own slope for "hours" for each "school", fitted by REML in R, as R lme4::lmer(marks ~ hours + (1 + hours | school)).
+12 groups in "school". Variance of the starting levels between groups 32.7 (where the number columns are 0), within groups 48.5.
+Variance of the own slopes between groups: "hours" 0.00156. Correlation of starting level and slope: -1.000.
+Note: a correlation of about 1 or -1, or a variance of about 0 (R calls this a singular fit), means the data cannot tell the slopes apart; the model without own_slope_for= may be enough.
+P-values: Wald z-tests, with Wald 95 % intervals (standard errors as R vcov(), intervals as R confint(method = "Wald")); p_value_by="satterthwaite" gives Satterthwaite t-tests (R lmerTest) instead, which give slightly larger p-values when there are few groups.
+Note: the fit did not settle fully (statsmodels warned about convergence); check the results or use fewer columns.
+How well it fits: R squared 0.376 from the columns alone and 0.617 with the groups too. AIC 1246, BIC 1265: smaller is better, but only to compare models of the same rows (compare_models).
+Method: Nakagawa's R squared for mixed models (marginal: the columns alone; conditional: with the groups) as R performance::r2_nakagawa(); AIC and BIC of the REML fit as R AIC(), BIC().
+A link does not show that one thing causes the other.

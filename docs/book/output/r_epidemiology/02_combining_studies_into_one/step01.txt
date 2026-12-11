@@ -1,0 +1,6 @@
+          trial  year  tb_vaccinated  ...  unvaccinated  latitude allocation
+0  Trial A 1948  1948             23  ...          7712        44     random
+1  Trial B 1951  1951             55  ...          9681        35     random
+2  Trial C 1952  1952             86  ...          5860        36     random
+
+[3 rows x 8 columns]

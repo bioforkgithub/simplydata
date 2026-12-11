@@ -1,0 +1,2 @@
+draw_dots(x="hours", y="marks"): dots.
+x-axis "hours", from 0.055 to 9.845; y-axis "marks", from 27.65 to 101.3.

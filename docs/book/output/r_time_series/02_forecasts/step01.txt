@@ -1,0 +1,4 @@
+       month          museum  visitors
+0 2014-01-01  Harbour Museum       972
+1 2014-02-01  Harbour Museum      1064
+2 2014-03-01  Harbour Museum       999

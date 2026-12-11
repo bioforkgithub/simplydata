@@ -1,0 +1,3 @@
+Counts of "age_group" (200 rows): under 50 54 (expected 80.0), 50 to 69 82 (expected 60.0), 70 or over 64 (expected 60.0). Cohen's w = 0.290 (95 % CI 0.139 to 0.421).
+If the expected shares were true, differences this big or bigger from the expected counts would turn up in fewer than 1 in 1000 studies like this one (p = 0.0002).
+Test: chi-square goodness-of-fit test (chi-square = 16.8, df = 2), as R chisq.test(x, p = ...); the usual test of counts against expected shares.

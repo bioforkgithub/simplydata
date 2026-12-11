@@ -1,0 +1,4 @@
+Found 0 of 12 groups in "school" with a Cook's distance above 4 / 12 = 0.333:
+No group pulls the model much (the largest: School D, 0.286).
+Method: each group left out in turn and the model refitted, R lme4 influence(m, groups = "school") and cooks.distance(), for m <- lme4::lmer(marks ~ hours + (1 | school)). With grouped_by= whole groups are checked, since the rows of a group belong together.
+Gives back a table of the 0 groups found, the biggest first.

@@ -1,0 +1,38 @@
+Answers to day 1 (Python track): Your first chart and your first table
+======================================================================
+
+Try it yourself
+   There is often more than one good answer: if yours runs and answers the
+   question, it is right.
+
+    1. Make a bar chart of the "weather" table with x="city" and y="rain", and
+       save it as "rain.png".
+         import simplydata as sdata
+         weather = sdata.get_example("weather")
+         chart = sdata.chart(weather)
+         chart.draw_bars(x="city", y="rain")
+         chart.save("rain.png")
+       One bar for each city, as tall as its average rain over the 12 months.
+
+    2. Draw dots of "hours" (x) against "marks" (y) from the marks table, with
+       a title, a name for each axis and a caption at the bottom.
+         import simplydata as sdata
+         marks = sdata.get_example("marks")
+         chart = sdata.chart(marks)
+         chart.draw_dots(x="hours", y="marks")
+         chart.write_title_on_top("More study, better marks?")
+         chart.label_x("Hours of study")
+         chart.label_y("Mark (out of 100)")
+         chart.write_caption_at_bottom("Made-up data")
+         chart.save("hours_and_marks.png")
+       First draw, then add the words; the order of the word steps does not
+       matter.
+
+    3. Start a table of the weather, keep the rows with "temperature" above
+       15, and give the average "rain" for each city.
+         import simplydata as sdata
+         table = sdata.table(sdata.get_example("weather"))
+         table.keep_rows_where("temperature", is_above=15)
+         table.find_average_of("rain", for_each_group_in="city")
+       keep_rows_where says how many warm months are left; find_average_of
+       gives one average for each city.

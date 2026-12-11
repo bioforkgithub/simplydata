@@ -1,0 +1,4 @@
+Each pair of "class" groups compared on "marks" with Welch's t-test; the p-values are adjusted for 3 pairs with Holm's method, so the chance of any false alarm is at most 5 %.
+  blue vs green: the average of blue is 2.48 lower; Holm-adjusted p = 0.714.
+  blue vs red: the average of blue is 0.467 lower; Holm-adjusted p = 0.824.
+  green vs red: the average of green is 2.02 higher; Holm-adjusted p = 0.714.

@@ -1,0 +1,4 @@
+Kept 89 of 3653 rows where rain is above 20. The table was changed (table.undo() takes it back).
+Added the column "excess"; the table now has 3 columns.
+Fitted a generalised Pareto distribution to "excess" (89 values): scale = 7.52 (standard error 1.21), shape = 0.207 (0.123). Log-likelihood -287.0, AIC 578.1.
+Method: maximum likelihood, as extRemes::fevd(x, threshold = 0, type = "GP", method = "MLE") on the amounts above the threshold. The values were found by a numerical search (Nelder-Mead, then BFGS). To check whether the shape fits, use table.compare_shape_to("excess", "generalised pareto").

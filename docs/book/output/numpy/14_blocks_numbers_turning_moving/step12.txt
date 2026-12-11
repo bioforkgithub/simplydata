@@ -1,0 +1,2 @@
+15 blocks of 15 norths, one for each east. NumPy: np.unstack(block, axis=0)
+15 norths (NumPy shape (15,)).

@@ -1,0 +1,1 @@
+The 6 different values in "fruit", in the order they first appear: "APPLE", "BANANA", "GRAPE", "PEAR", "CHERRY", "ORANGE".

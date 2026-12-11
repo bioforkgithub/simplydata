@@ -1,0 +1,1 @@
+4 of 36 numbers are above 20. NumPy: np.count_nonzero(test)

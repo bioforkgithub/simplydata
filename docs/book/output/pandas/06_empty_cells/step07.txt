@@ -1,0 +1,1 @@
+No column has every cell empty, so nothing was removed.

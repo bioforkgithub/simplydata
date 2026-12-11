@@ -1,0 +1,2 @@
+3 numbers at the pairs (row, column) (0, 0), (7, 7), (14, 14). NumPy: g[[0, 7, 14], [0, 7, 14]]. For the rectangle of these rows and columns, use keep_rows_by_position then keep_columns_by_position.
+[-6, 78, -6]

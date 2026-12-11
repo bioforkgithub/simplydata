@@ -1,0 +1,3 @@
+As a survey (weights "weight", strata "school_type", population sizes "schools_of_type"): numbers describe the population.
+"met_target" is "yes" in this percent of the population: 64.7 % (95 % CI 57.1 % to 71.5 %).
+Method: R survey::svyciprop(method = "logit"): the interval is worked out on the log-odds scale, so it stays between 0 and 100 %, on the design's 197 degrees of freedom.

@@ -1,0 +1,2 @@
+3 numbers in only one of the lists, each once, smallest first (NumPy setxor1d): 1, 2, 5
+[1, 2, 5]

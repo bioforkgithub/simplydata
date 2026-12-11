@@ -1,0 +1,2 @@
+Removed column 0 (1 of 5 columns); the grid is now 4 rows by 4 columns.
+(4, 4)

@@ -1,0 +1,8 @@
+6 ways to order 2 out of 3 (order matters)   (SymPy variations)
+    1st   2nd
+0   Ana   Ben
+1   Ana  Chen
+2   Ben   Ana
+3   Ben  Chen
+4  Chen   Ana
+5  Chen   Ben

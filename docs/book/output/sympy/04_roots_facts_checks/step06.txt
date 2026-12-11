@@ -1,0 +1,2 @@
+The formula x, with the letter x.
+x as a Fourier series over x from -pi to pi, the first 3 parts that are not 0 (the constant, and each frequency with its cosine and sine): 2*sin(x) - sin(2*x) + 2*sin(3*x)/3   (SymPy fourier_series)

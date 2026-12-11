@@ -1,0 +1,1 @@
+The height of the density curve at 150 is 0.0665 (normal, average 150, standard deviation 6; R: dnorm(150, mean = 150, sd = 6)); it is not a chance, a chance is an area under the curve.

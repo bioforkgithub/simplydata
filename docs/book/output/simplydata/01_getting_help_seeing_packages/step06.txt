@@ -1,0 +1,2 @@
+Each word may now use up to 4 GB of working memory (never more than half of the memory free at the time); the answers never change, this only lets bigger jobs run. sdata.use_memory_up_to() puts back the usual 2 GB.
+Each word may use up to 2 GB of working memory again (the usual limit).

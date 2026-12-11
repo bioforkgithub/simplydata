@@ -1,0 +1,1 @@
+Stable: every pole has a negative real part.

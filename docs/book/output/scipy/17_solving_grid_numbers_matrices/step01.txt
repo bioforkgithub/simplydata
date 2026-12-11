@@ -1,0 +1,1 @@
+x solves grid times x = b exactly: 1, 3   (SciPy linalg.solve, LU decomposition)

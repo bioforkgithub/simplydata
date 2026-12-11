@@ -1,0 +1,11 @@
+Explaining "thistle" from "grazed" and "nettle" (30 rows, 6 of them 0). A 0 can come two ways: an extra zero (where it could not happen at all) or a count that happened to be 0, so the model has two parts:
+How many, where it can happen (the count part; each rate ratio holds the other columns fixed):
+  "grazed" "yes" against "no": the expected count is 0.195 times as high (95 % CI 0.105 to 0.363); fewer than 1 in 1000 studies would show this much if it truly made no difference (p < 0.0001).
+  each 1 more "nettle" multiplies the expected count by 1.01 (95 % CI 0.982 to 1.04); about 47 of 100 studies would show this much if it truly made no difference (p = 0.472).
+Extra zeros (the zero part, from "grazed" and "nettle"; odds of being an extra zero):
+  "grazed" "yes" against "no": the odds of an extra zero are 4.68 times as high (95 % CI 0.135 to 162); about 39 of 100 studies would show this much if it truly made no difference (p = 0.393).
+  each 1 more "nettle" multiplies the odds of an extra zero by 1.00 (95 % CI 0.767 to 1.31); about 99 of 100 studies would show this much if it truly made no difference (p = 0.991).
+Theta 9.29: how much the counts vary beyond Poisson (the smaller, the more they vary; a very large theta means they vary no more than Poisson allows).
+Method: zero-inflated negative binomial regression, run in R: pscl::zeroinfl(thistle ~ grazed + nettle, dist = "negbin") (the same columns in both parts). Wald 95 % intervals and z-tests.
+How well it fits: pseudo R squared 0.169 (0 = no better than no columns). AIC 164, BIC 174: smaller is better, but only to compare models of the same rows (compare_models).
+Method: McFadden's pseudo R squared (1 - log-likelihood / log-likelihood with no columns) as R performance::r2_mcfadden(); AIC and BIC as R AIC(), BIC().

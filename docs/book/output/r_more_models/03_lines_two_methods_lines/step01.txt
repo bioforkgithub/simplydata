@@ -1,0 +1,4 @@
+  chemical  concentration  dish  root_length  seedlings  dead
+0        A            0.0     1         43.5         20     0
+1        A            0.0     2         44.0         20     0
+2        A            0.0     3         39.5         20     0

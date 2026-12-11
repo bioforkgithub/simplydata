@@ -1,0 +1,7 @@
+Kept 3 columns: name, subject, marks.
+Spread "subject" into 3 new columns, filled from "marks": the table now has 18 rows and 4 columns.
+Each "average" is the average of Maths, Science and English in its row.
+   name  Maths  Science  English    average
+0  Asha     61       66       77  68.000000
+1   Ben     73       98       71  80.666667
+2  Chen     81       59       46  62.000000

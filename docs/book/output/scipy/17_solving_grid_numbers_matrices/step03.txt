@@ -1,0 +1,1 @@
+x is the least-squares answer, because the grid has 3 rows and 2 columns (more equations than unknowns), so no x fits every equation: it makes the total of the squared leftovers (b minus grid times x) as small as possible: 0.666667, 0.5   (SciPy linalg.lstsq)

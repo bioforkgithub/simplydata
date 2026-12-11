@@ -1,0 +1,18 @@
+15 rows of 180 have an empty cell:
+          date       shop sales customers
+8   2026-01-09  Northgate   427       NaN
+17  2026-01-18  Northgate   NaN        84
+18  2026-01-19  Northgate   NaN        60
+19  2026-01-20  Northgate   NaN        66
+44  2026-02-14  Northgate   NaN        90
+60  2026-03-02  Northgate   517       NaN
+71  2026-03-13  Northgate   NaN        72
+90  2026-01-01  Southside   NaN        51
+115 2026-01-26  Southside   344       NaN
+116 2026-01-27  Southside   406       NaN
+117 2026-01-28  Southside   365       NaN
+120 2026-01-31  Southside   NaN        81
+142 2026-02-22  Southside   NaN        84
+143 2026-02-23  Southside   NaN        52
+179 2026-03-31  Southside   NaN        57
+table.remove_rows_with_empty_cells_in() removes them; fill_empty_cells_in fills a column.

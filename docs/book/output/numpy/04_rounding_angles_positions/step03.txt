@@ -1,0 +1,2 @@
+Round up to whole numbers. NumPy: np.ceil(numbers)
+[2., 4., 6., 2.]

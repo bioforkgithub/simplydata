@@ -1,0 +1,5 @@
+Note: compared against "ward B" (the first given), so each ratio is "ward A" over "ward B". R's count functions (poisson.test(), prop.test(), epiR::epi.2by2()) put the first group given on top instead ("ward B" over "ward A"); for that, give against="ward A".
+Events per 1000 units of time: 12.5 in ward A (95 % CI 7.00 to 20.6; 15 events in 1200) and 27.3 in ward B (95 % CI 18.4 to 38.9; 30 events in 1100).
+Rate ratio 0.458 (95 % CI 0.229 to 0.879): the rate in ward A is 0.458 times the rate in ward B.
+If the rates were truly the same, a difference this big or bigger would turn up in about 2 of 100 studies like this one (p = 0.016).
+Method: exact intervals for each rate (statsmodels confint_poisson, as R poisson.test()); the exact conditional test of the rate ratio (statsmodels test_poisson_2indep), with its exact interval from R, as R poisson.test(c(15, 30), c(1200, 1100)).

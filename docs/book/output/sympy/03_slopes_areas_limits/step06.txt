@@ -1,0 +1,2 @@
+The formula 1/(x**2 - 1), with the letter x.
+The points where it is undefined of 1/(x**2 - 1): -1, 1   (SymPy singularities)

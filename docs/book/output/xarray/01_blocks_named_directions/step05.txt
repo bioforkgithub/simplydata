@@ -1,0 +1,2 @@
+Kept 4 of 15 easts (east between 200 and 500); the block is now 4 easts x 15 norths. Chosen by xarray sel.
+4 easts x 15 norths (NumPy shape (4, 15)).

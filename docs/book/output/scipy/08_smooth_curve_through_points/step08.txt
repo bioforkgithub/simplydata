@@ -1,0 +1,2 @@
+The area under the curve from x = 2000: a spline of degree 4 (SciPy BSpline.antiderivative, as splantider).
+The curve at x = 2010: area under y = 139.128.

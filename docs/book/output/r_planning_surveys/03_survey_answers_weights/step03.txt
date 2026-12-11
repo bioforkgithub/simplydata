@@ -1,0 +1,3 @@
+As a survey (weights "weight", strata "school_type", population sizes "schools_of_type"): numbers describe the population.
+The estimated number in the population in each group of "award" (200 rows sampled): no: 2519 (95 % CI 2062.89 to 2975.11); yes: 3631 (95 % CI 3174.89 to 4087.11).
+Method: R survey::svytotal of a column of ones with svyby() (the sum of the weights); an interval of width 0 means the design fixes that number (population sizes given).

@@ -1,0 +1,18 @@
+Factor analysis of 9 columns (301 rows): 3 hidden factors, minimum residual (minres), varimax rotation (the factors kept uncorrelated).
+Factor analysis looks for a few hidden factors that the columns share; principal components (add_principal_components) only sum the columns up.
+Loadings (how strongly each column goes with each factor, usually -1 to 1; below 0.3 left blank here, all of them in the table given back), and each column's shared part (communality):
+      factor 1  factor 2  factor 3  shared part
+  x1                          0.72         0.56
+  x2                          0.58         0.36
+  x3                          0.55         0.33
+  x4      0.83                             0.72
+  x5      0.77                             0.64
+  x6      0.79                             0.66
+  x7                0.75                   0.57
+  x8                0.72                   0.56
+  x9                0.64      0.38         0.57
+Together the factors hold 55 % of the columns' spread (factor 1 22 %, factor 2 18 % and factor 3 16 %).
+Method: R set.seed(1), then psych::fa(x, nfactors = 3, fm = "minres", rotate = "varimax") (the rotation by stats::varimax); psych::KMO(x) for the KMO.
+simplydata chooses: minres (psych's default; it gives an answer where maximum likelihood can fail). You chose rotation='varimax' and how_many=3.
+The signs of a factor are arbitrary: flipping one changes nothing.
+Note: "x9" goes with more than one factor (loadings of 0.3 or more on two): such a column does not measure one thing only.

@@ -1,0 +1,4 @@
+The line of "root_length" bends at "concentration" = 6.44 (95 % CI 5.18 to 7.70): slope -4.77 (95 % CI -5.73 to -3.81) before, -0.251 (95 % CI -0.428 to -0.0747) after.
+R squared = 0.97. The line is continuous: it bends, it does not jump (for a jump at a point you know, use changes_at=).
+If the line truly had no bend, a change of slope this big would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001). (Davies' test: no bend against at least one)
+Method: R segmented::segmented(lm(root_length ~ concentration), seg.Z = ~ concentration, npsi = 1, control = seg.control(seed = 1)) (the seed fixes segmented's random restarts); the bend's 95 % interval by the delta method (confint), the slopes by segmented::slope(). The data chose where the bend is, so the ordinary p-value of the bend is not valid; Davies' test (segmented::davies.test) asks whether there is a bend at all (no bend against at least one).

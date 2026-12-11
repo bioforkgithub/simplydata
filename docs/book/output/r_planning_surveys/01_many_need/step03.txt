@@ -1,0 +1,1 @@
+For a 95 % confidence interval of a percent near 30 % that is 10 percentage points wide (from end to end, Wilson interval), you need 320 values. Method: R presize::prec_prop(method = "wilson").

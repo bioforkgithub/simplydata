@@ -1,0 +1,7 @@
+A square wave of 400 readings (time step 0.05 (20 readings per unit of time)).
+Response to 400 inputs up to time 19.95, starting at rest: the output ends at -0.2074 (biggest size 0.2844).
+Method: SciPy signal.lsim, as R control::lsim(sys, u, t).
+      time  input    output
+397  19.85   -1.0 -0.216155
+398  19.90   -1.0 -0.211654
+399  19.95   -1.0 -0.207443

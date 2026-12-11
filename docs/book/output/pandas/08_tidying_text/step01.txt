@@ -1,0 +1,4 @@
+   day          shop   fruit  count  price
+0  Mon   Corner shop   apple     39   0.44
+1  Mon  Market stall  banana     22   0.23
+2  Mon  Market stall   grape     13   0.05

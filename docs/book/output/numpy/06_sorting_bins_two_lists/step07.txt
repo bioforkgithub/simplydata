@@ -1,0 +1,2 @@
+4 numbers are above 20, at the positions 5, 6, 7, 8 (NumPy flatnonzero: positions count from 0, as in Python)
+[5, 6, 7, 8]

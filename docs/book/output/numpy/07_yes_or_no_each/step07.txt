@@ -1,0 +1,1 @@
+Yes: 2 of 36 numbers are below -10. NumPy: np.any(test)

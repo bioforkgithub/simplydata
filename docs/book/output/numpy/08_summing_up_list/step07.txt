@@ -1,0 +1,2 @@
+The standard deviation of the numbers is 11.75 (33 numbers).
+Divided by n - 1 (the sample standard deviation, as pandas .std() and R sd(); NumPy std() divides by n).

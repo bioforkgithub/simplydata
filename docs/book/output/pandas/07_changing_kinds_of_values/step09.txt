@@ -1,0 +1,5 @@
+Rounded hours to 0 decimal places.
+   name class      subject  hours  marks  height
+0  Asha     A  Mathematics    6.0     61     144
+1   Ben     A  Mathematics    6.0     73     152
+2  Chen     A  Mathematics    8.0     81     151

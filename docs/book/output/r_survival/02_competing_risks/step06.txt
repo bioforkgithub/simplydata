@@ -1,0 +1,6 @@
+The events in "event": "first_esbl" (22 rows) and "discharged" (278 rows); "first_esbl" is the event asked about, "discharged" competes with it.
+Every row of "event" had one of these events.
+Subdistribution hazard ratios for "first_esbl" (Fine-Gray model) from 300 rows. A subdistribution hazard ratio above 1 means a higher chance of "first_esbl" by each time; its size is not how many times higher. The risk curves (table.find_risk_over_time) show the size.
+  each 1 more "age": subdistribution hazard ratio 0.991 (95 % CI 0.962 to 1.02); about 58 of 100 studies would show this much if there were truly none (p = 0.583).
+Method: Fine-Gray model with robust (sandwich) standard errors, as R cmprsk::crr(ftime, fstatus, cov1 = age, failcode = 1, cencode = 0), with fstatus 1 = "first_esbl", 2 = "discharged", 0 = every other value.
+Note: for the risk of "first_esbl" at any moment among those still free of both events (the cause-specific hazard ratios, best for asking what causes it), leave out test_method="fine-gray".

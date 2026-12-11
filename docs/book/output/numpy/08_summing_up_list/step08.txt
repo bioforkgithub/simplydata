@@ -1,0 +1,2 @@
+The 90th percentile of the numbers is 39.8 (33 numbers).
+Between two values it takes the point on a straight line between them (the linear rule of NumPy, pandas and R quantile(type = 7)).

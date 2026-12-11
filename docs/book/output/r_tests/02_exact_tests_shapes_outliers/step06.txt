@@ -1,0 +1,9 @@
+Outliers in "crp" by Grubbs's test (R outliers::grubbs.test(), at the 5 % level), here:
+  the value farthest from the average, 12.7, is an outlier (p = 0.000373)
+Note: these tests assume the other values are roughly bell-shaped; a value that is an outlier is not automatically wrong, so check it before you remove it.
+Found 1 row with an outlier, of 200 rows.
+  patient    ward age_group infected  ...  item_2  item_3  item_4  item_5
+1    C002  ward B  50 to 69      yes  ...       2       1       1       1
+
+[1 rows x 24 columns]
+The numbers on the left are the rows' places in the whole table, so table.remove_rows_by_position(1) would remove them.

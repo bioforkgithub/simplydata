@@ -1,0 +1,1 @@
+The first 3 zeros of the bessel J of order 0: 2.40483, 5.52008, 8.65373. SciPy: special.jn_zeros(0, 3)

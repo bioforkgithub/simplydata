@@ -1,0 +1,2 @@
+(x + 2)**2 - 4 multiplied out: x**2 + 4*x   (SymPy expand)
+Undone: turn into sum. The formula is (x + 2)**2 - 4 again.

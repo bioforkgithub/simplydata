@@ -1,0 +1,2 @@
+The formula (x + 1)**2 + sin(x + 1), with the letter x.
+(x + 1)**2 + sin(x + 1) repeats x0 = x + 1; with them it is x0**2 + sin(x0)   (SymPy cse)

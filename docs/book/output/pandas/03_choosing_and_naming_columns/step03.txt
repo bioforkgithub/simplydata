@@ -1,0 +1,6 @@
+Removed 1 column: Fjord. 4 columns left.
+  Station  Latitude (°N)  Longitude (°E)  Distance to outfall (km)
+0    St.1         60.412           5.318                       0.4
+1    St.2         60.405           5.301                       1.1
+2    St.3         60.398           5.287                       2.0
+Undone: remove columns Fjord

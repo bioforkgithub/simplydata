@@ -1,0 +1,2 @@
+The formula x**3 - 2*x + 5, with the letter x.
+x**3 - 2*x + 5 divided by x - 1: the quotient x**2 + x - 1 and the remainder 4   (SymPy div)

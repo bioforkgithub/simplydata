@@ -1,0 +1,2 @@
+The envelope of the numbers, from the analytic signal (SciPy signal.hilbert, as R gsignal::hilbert): new numbers; the numbers themselves are unchanged.
+[0.95470933, 0.78653091, 0.55518394]

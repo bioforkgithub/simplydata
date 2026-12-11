@@ -1,0 +1,2 @@
+Each word in "shop" now starts with a capital letter: "corner shop" became "Corner Shop".
+The 2 different values in "shop", in the order they first appear: "Corner Shop", "Market Stall".

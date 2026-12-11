@@ -1,0 +1,5 @@
+The event is "died" = "yes" (59 of 120 rows); the other rows count as followed without the event until their "days" (censored).
+The average time without the event in the first 700 "days" (restricted mean survival time, RMST):
+  new medicine spent on average 528 of the first 700 "days" without the event (standard error 29.4).
+  usual care spent on average 473 of the first 700 "days" without the event (standard error 32.2).
+Method: the area under the Kaplan-Meier curve up to 700, as R summary(survfit(Surv(days, died == "yes") ~ treatment), rmean = 700)$table.

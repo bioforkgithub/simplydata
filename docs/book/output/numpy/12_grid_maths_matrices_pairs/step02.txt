@@ -1,0 +1,3 @@
+Multiplied as matrices (grid x other): the answer has 2 x 2 rows x columns (NumPy matmul, R %*%).
+[[5, 4],
+ [4, 5]]

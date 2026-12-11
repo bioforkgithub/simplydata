@@ -1,0 +1,4 @@
+   name class      subject  hours  marks  height
+0  Asha     A  Mathematics    6.0    6.1     144
+1   Ben     A  Mathematics    6.0    7.3     152
+2  Chen     A  Mathematics    8.0    8.1     151

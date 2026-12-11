@@ -1,0 +1,7 @@
+Read 16 looks on 1 chart: background colour #ffffff, 1 layer (dots).
+   panel   part                         look    value
+0   <NA>   page            background colour  #ffffff
+1   <NA>   page                        frame     True
+2   <NA>   page     border round page colour  #ffffff
+3   <NA>   page  border round page thickness      0.0
+4      0  chart            background colour  #ffffff

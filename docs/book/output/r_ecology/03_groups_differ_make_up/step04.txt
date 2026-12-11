@@ -1,0 +1,11 @@
+Note: the rows have very different totals (from 1,285 to 59,389); Bray-Curtis on raw counts mixes those totals (such as sequencing depth) with the make-up. Turn the counts into shares first, or use measure="aitchison".
+SIMPER: how much each column adds to the average Bray-Curtis difference between each pair of groups of "site" (R set.seed(1); vegan::simper(x, site, permutations = 999)); the columns that add most, with what each adds to the average difference (out of 1) and its permutation p-value:
+  hospital effluent and treatment plant: "sul1" (0.089, p = 0.656), "blaTEM" (0.077, p = 0.898), "blaCTXM" (0.059, p = 0.196)
+  hospital effluent and harbour: "blaTEM" (0.140, p = 0.008), "sul1" (0.110, p = 0.390), "blaCTXM" (0.101, p = 0.001)
+  hospital effluent and fjord sediment: "blaTEM" (0.150, p = 0.002), "sul1" (0.125, p = 0.190), "blaCTXM" (0.110, p = 0.001)
+  treatment plant and harbour: "sul1" (0.119, p = 0.274), "blaTEM" (0.116, p = 0.107), "aadA" (0.086, p = 0.138)
+  treatment plant and fjord sediment: "blaTEM" (0.132, p = 0.013), "sul1" (0.127, p = 0.149), "aadA" (0.097, p = 0.039)
+  harbour and fjord sediment: "tetM" (0.092, p = 0.001), "sul1" (0.086, p = 0.737), "aadA" (0.073, p = 0.416)
+The p-value of a column is the share of 999 shuffles of the groups in which its average contribution was as big or bigger (vegan::simper's p).
+Note: SIMPER mixes a difference between groups with how variable a column is: columns with large and variable counts rise to the top even when they do not differ, and its p-values can mislead for the same reason (Warton, Wright & Wang 2012). Check them one by one (compare_averages_of), and use compare_profiles_of without show= for the test.
+The ratio is the average contribution over its standard deviation; a column that adds steadily has a ratio above 1.

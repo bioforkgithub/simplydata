@@ -1,0 +1,4 @@
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+The median of "marks" for each "class", with the values that fit the data (95 % bootstrap interval): A: 73.5 (60 to 77.5); B: 67.5 (43.5 to 86); C: 57 (39 to 67). The column "marks" now holds the median of each group.
+Interval: 95 % bootstrap interval (bias-corrected and accelerated (BCa)): the rows were drawn again at random, with replacement, 9999 times (seed 1), as R boot::boot.ci(type = "bca"); SciPy stats.bootstrap.
+Note: with fewer than 20 values the bootstrap interval is often too narrow; treat it as a rough guide.

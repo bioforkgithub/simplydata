@@ -1,0 +1,1 @@
+720 ways to order 3 out of 10 (order matters). SciPy special.perm(10, 3, exact=True)

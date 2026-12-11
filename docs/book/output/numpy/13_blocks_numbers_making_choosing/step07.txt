@@ -1,0 +1,2 @@
+Removed north 0 (1 of 15 norths); the block is now 5 easts x 14 norths. NumPy: np.delete(block, positions, axis=1)
+5 easts x 14 norths (NumPy shape (5, 14)).

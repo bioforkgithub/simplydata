@@ -1,0 +1,62 @@
+"""Understanding 99 Packages, chapter 11: simplydata and R: Tests, pairs and effect sizes
+Program 2 of 3: Exact tests, shapes and outliers
+
+What these R packages are for: These R packages give the tests and measures that Python lacks: exact tests of
+small tables, pair tests after an ANOVA or Friedman's test, outlier tests, partial correlation, effect sizes
+and q-values for many tests.
+
+What this program does: It compares averages from a paper's summary, runs exact tests of yes-or-no answers,
+checks the shape of a column, tests an outlier, and compares the shapes of two groups.
+
+Read it from the first line to the last. Each step says in plain words what it does and which R job it is. You
+do not need to know R to read it. Run it with: python programs/r_tests/02_exact_tests_shapes_outliers.py
+"""
+import simplydata as sdata
+
+
+# ---- Step 1: Read the practice table
+# This reads the practice table clinic: 200 made-up patients in two hospital wards, with their blood tests,
+# pain scores and infections.
+# pandas job: reading a table from a file (here, a file that comes with simplydata).
+table = sdata.get_example("clinic")
+table.show_first_rows(3)
+
+# ---- Step 2: Compare two averages when you only have the summary
+# A paper gives only the average, the standard deviation and the count of each group. That is enough for
+# Welch's t-test and the interval of the difference.
+# R (BSDA) job: a t-test from summary numbers (tsum.test).
+sdata.compare_averages(averages=[63.2, 68.9], standard_deviations=[8.1, 9.0], counts=[20, 22])
+
+# ---- Step 3: An exact test of a small two-by-two table
+# Barnard's test asks whether infections are more common in one ward. It is exact like Fisher's test, and
+# often finds a real difference more easily.
+# R (Exact) job: Barnard's unconditional exact test (exact.test).
+table.compare_counts_of("infected", for_each_group_in="ward", test_method="barnard")
+
+# ---- Step 4: Yes or no before and after, in the same patients
+# Each patient said yes or no to being in pain, before and after. McNemar's test looks at the patients who
+# changed, and R adds the exact interval of the change in the percent.
+# R (exact2x2) job: the exact interval of the change in a paired percent (mcnemarExactDP).
+table.compare_before_and_after("in_pain_before", "in_pain_after")
+
+# ---- Step 5: Is the column bell-shaped
+# The Lilliefors test compares the CRP values with a bell curve that has their own average and spread.
+# R (nortest) job: the Lilliefors test (lillie.test).
+table.compare_shape_to("crp", test_method="lilliefors")
+
+# ---- Step 6: Test the value farthest from the rest
+# Grubbs' test checks whether the CRP value farthest from the average is too far to belong with the others.
+# "dixon" and "rosner" are other outlier tests.
+# R (outliers, EnvStats) job: outlier tests (grubbs.test, dixon.test, rosnerTest).
+table.show_rows_with_outliers("crp", test_method="grubbs")
+
+# ---- Step 7: Do two groups have the same shape
+# This compares the whole spread of CRP values in the two wards, not only the middle. When values are tied, R
+# gives the exact p-value.
+# R job: the two-sample Kolmogorov-Smirnov test (ks.test).
+table.compare_shapes_of("crp", for_each_group_in="ward")
+
+
+# ---- What you learned
+# You can test averages from summary numbers, use exact tests for small tables and for yes or no before and
+# after, check for a bell shape, test an outlier, and compare the shapes of two groups.

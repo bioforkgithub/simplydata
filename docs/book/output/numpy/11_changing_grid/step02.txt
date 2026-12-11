@@ -1,0 +1,1 @@
+Kept rows 5 to 9 (5 of 15 rows); the grid is now 5 rows by 15 columns.

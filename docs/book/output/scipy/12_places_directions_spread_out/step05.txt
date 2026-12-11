@@ -1,0 +1,2 @@
+60 points joined into 108 triangles with no point inside any triangle's circle (SciPy spatial.Delaunay); the corners are the table's rows, from 0.
+The table has 108 rows.

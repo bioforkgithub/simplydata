@@ -1,0 +1,2 @@
+Side by side, outputs added (in parallel): output / input = (3*s + 5) / (s**2 + 4*s + 3).
+Method: polynomial arithmetic (numpy.polynomial), as R control::parallel(sys1, sys2).

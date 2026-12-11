@@ -1,0 +1,17 @@
+Outliers in "sleep" by Tukey's rule: values more than 1.5 x IQR below the first quartile (Q1) or above the third quartile (Q3).
+IQR, the interquartile range, is Q3 - Q1: the spread of the middle half of the values.
+For each school:
+  School A: below 4.67 or above 11.28 (Q1 = 7.15, Q3 = 8.8); 0 rows found
+  School B: below 6.75 or above 10.35 (Q1 = 8.1, Q3 = 9); 3 rows found
+  School C: below 6.25 or above 9.85 (Q1 = 7.6, Q3 = 8.5); 0 rows found
+  School D: below 6.25 or above 10.05 (Q1 = 7.68, Q3 = 8.62); 1 row found
+  School E: below 5.88 or above 10.07 (Q1 = 7.45, Q3 = 8.5); 0 rows found
+  School F: below 6.05 or above 10.45 (Q1 = 7.7, Q3 = 8.8); 0 rows found
+  School G: below 5.28 or above 10.68 (Q1 = 7.3, Q3 = 8.65); 0 rows found
+  School H: below 5.09 or above 10.99 (Q1 = 7.3, Q3 = 8.78); 0 rows found
+  School I: below 5.83 or above 10.02 (Q1 = 7.4, Q3 = 8.45); 0 rows found
+  School J: below 5.98 or above 9.38 (Q1 = 7.25, Q3 = 8.1); 0 rows found
+  School K: below 5.55 or above 9.95 (Q1 = 7.2, Q3 = 8.3); 0 rows found
+  School L: below 6.55 or above 9.55 (Q1 = 7.67, Q3 = 8.43); 0 rows found
+Removed 4 of 180 rows. 176 rows left. The table was changed (table.undo() takes it back).
+Undone: remove rows with outliers in sleep (1.5 x IQR, for each school)

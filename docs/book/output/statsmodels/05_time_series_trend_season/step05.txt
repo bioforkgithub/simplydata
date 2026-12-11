@@ -1,0 +1,3 @@
+The past of "Hill Gallery" helps predict "Harbour Museum" beyond Harbour Museum's own past (Granger F test, 12 rows back, p = 0.001).
+The past of "Harbour Museum" helps predict "Hill Gallery" beyond Hill Gallery's own past (Granger F test, 12 rows back, p < 0.0001).
+Method: Granger tests, statsmodels grangercausalitytests(the two columns, maxlag=[rows_back]), its F test (ssr_ftest): the column fitted on its own past, then on its own past and the other column's past. Helping to predict is not the same as causing. (run in statsmodels)

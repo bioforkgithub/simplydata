@@ -1,0 +1,8 @@
+Added "q_value": Storey's q-values for 2000 p-values from "p-value" (R qvalue::qvalue()). About 80.5 % of the tests look like true nulls (pi0 = 0.805, estimated from the p-values). A q-value of 0.05 means about 5 % of the results at least this small are false discoveries. Below 0.05: 223 of 2000 q-values (373 p-values).
+Storey's q-values estimate pi0 from the data; Benjamini-Hochberg (test_method="benjamini-hochberg") is the same idea with pi0 = 1, so its numbers are never smaller (about 1 / pi0 times as large).
+    gene  difference   p-value   q_value
+0  G0001      -0.652  0.062350  0.252298
+1  G0002       0.229  0.512500  0.711696
+2  G0003       0.149  0.670600  0.749395
+3  G0004       1.513  0.000015  0.000618
+4  G0005       0.187  0.592900  0.726805

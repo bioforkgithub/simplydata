@@ -1,0 +1,4 @@
+Added 1 row at the end (NumPy insert); the grid is now 3 rows by 2 columns.
+[[1, 4],
+ [2, 2],
+ [5, 5]]

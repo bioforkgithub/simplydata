@@ -1,0 +1,4 @@
+The values of "crp" do not look bell-shaped (normal) (Lilliefors D = 0.205, 200 values).
+If the values truly came from a bell shape, a shape this far from normal or further would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
+Test: Lilliefors test (as R nortest::lillie.test()), run in R; the average and standard deviation come from the data; chosen with test_method=.
+Note: with 30 or more values Lilliefors flags even small, harmless differences from a bell shape; tests on averages are usually still fine (the central limit theorem).

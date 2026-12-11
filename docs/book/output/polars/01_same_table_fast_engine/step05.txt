@@ -1,0 +1,2 @@
+Added the column "weekday" (part="weekday name" of "date"); the table now has 6 columns.
+How many rows have each "weekday" (7 different values): Monday 26, Tuesday 26, Thursday 26, Friday 26, Saturday 26, Sunday 26, Wednesday 24.

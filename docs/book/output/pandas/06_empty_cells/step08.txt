@@ -1,0 +1,4 @@
+Filled 5 cells in customers. The median used: 65.
+Undone: fill empty cells in customers with the median
+Filled 5 cells in customers with the value above in order of date, for each shop on its own.
+Undone: fill empty cells in customers with the value above in order of date, for each shop on its own

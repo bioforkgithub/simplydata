@@ -1,0 +1,2 @@
+2 numbers in both lists, each once, smallest first (NumPy intersect1d): 3, 4
+[3, 4]

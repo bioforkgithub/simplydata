@@ -1,0 +1,1 @@
+The size of the grid, the frobenius: 3.16227766   (NumPy linalg.matrix_norm, ord='fro')

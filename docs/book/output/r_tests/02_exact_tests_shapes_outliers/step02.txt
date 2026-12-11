@@ -1,0 +1,3 @@
+The average is 63.2 in group 1 and 68.9 in group 2: group 1 is 5.70 lower (95 % CI of the difference -11.0 to -0.367).
+If there were truly no difference, a difference this big or bigger would turn up in about 4 of 100 studies like this one (p = 0.037).
+Test: Welch's t-test from summary numbers (t = -2.16, df = 40.0), as R BSDA::tsum.test(); it does not assume both groups have the same spread.

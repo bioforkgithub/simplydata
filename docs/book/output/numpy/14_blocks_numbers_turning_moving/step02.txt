@@ -1,0 +1,3 @@
+15 easts x 15 norths from the column height. pandas reindex on every combination, then NumPy reshape.
+15 easts x 15 norths -> 15 norths x 15 easts. NumPy: np.swapaxes(block, 0, 1)
+15 norths x 15 easts (NumPy shape (15, 15)).

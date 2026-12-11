@@ -1,0 +1,1 @@
+Multiplied where the directions match and totalled over north; east remain. NumPy einsum("ab,b->a", block, other)

@@ -1,0 +1,7 @@
+Frequency response at 200 frequencies from 0.1 to 100 radians per second: the gain is 0.2002 (-13.97 decibels, dB) at the lowest and 0.0001 (-80.00 dB) at the highest.
+Margins: the phase never reaches -180 degrees and the gain never crosses 1 (0 decibels), so both margins are without limit.
+Method: SciPy signal.freqresp, as R control::bode(sys, w) (gain in decibels, phase in degrees).
+   frequency      gain  gain (decibels)  phase (degrees)
+0   0.100000  0.200240       -13.968982        -2.295196
+1   0.103532  0.200257       -13.968233        -2.376517
+2   0.107189  0.200276       -13.967431        -2.460738

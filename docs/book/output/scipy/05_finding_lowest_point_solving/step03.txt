@@ -1,0 +1,2 @@
+x**3 - 2*x = 5 between 0 and 3 when x = 2.09455.
+Method: Brent's method, as R uniroot(); every sign change on 1000 steps across the range was searched, so all solutions that cross were found (one where the curve only touches, like x**2 = 0, can be missed).

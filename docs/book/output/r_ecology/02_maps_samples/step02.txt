@@ -1,0 +1,10 @@
+Principal coordinates (PCoA) of the Bray-Curtis distances between 24 rows from 14 columns (blaTEM, blaCTXM, blaOXA48, blaNDM, sul1, sul2 and 8 more): PCo1 shows 52.8 % of the differences between rows, PCo1 to PCo2 together 69.1 % (shares of the positive eigenvalues, R cmdscale's goodness of fit).
+5 of 23 eigenvalues are negative, because Bray-Curtis distances cannot be drawn exactly on a flat map. vegan's summary(eigenvals()) and ape::pcoa() report 54.2 % for PCo1 because they divide by the sum of all the eigenvalues, the negative ones included.
+Method: R stats::cmdscale(vegan::vegdist(x, "bray"), k = 2, eig = TRUE). Added PCo1 and PCo2; the axes have the units of the distances, and their signs are arbitrary (each is turned so its biggest value is positive).
+Note: the rows have very different totals (from 1,285 to 59,389); Bray-Curtis on raw counts mixes those totals (such as sequencing depth) with the make-up. Turn the counts into shares first, or use measure="aitchison".
+  sample               site  temperature  ...  mcr1      PCo1      PCo2
+0    HE1  hospital effluent         18.6  ...     1 -0.408621  0.180852
+1    HE2  hospital effluent         19.0  ...     1 -0.357786  0.057009
+2    HE3  hospital effluent         17.9  ...     3 -0.363592  0.040650
+
+[3 rows x 21 columns]

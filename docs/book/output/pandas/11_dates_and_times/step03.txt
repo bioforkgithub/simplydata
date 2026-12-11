@@ -1,0 +1,7 @@
+Added 15 missing days to "date" (6 for Station A, 9 for Station B); the new rows have empty cells. Fill them next: table.fill_empty_cells_in("<column>", with_the="line between neighbours", sorted_by="date", for_each_group_in="station").
+Empty cells in each column:
+  date     0
+  station  0
+  level    23
+  nitrate  15
+Total: 38 cells empty.

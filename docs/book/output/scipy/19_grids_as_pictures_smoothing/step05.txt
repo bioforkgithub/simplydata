@@ -1,0 +1,4 @@
+2 patches grown from the starting points along the low ground, touching by their sides: patch 1 has 83 cells, patch 2 has 142 cells. SciPy ndimage.watershed_ift (positions from 0).
+[[1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1.],
+ [1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1.],
+ [1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1.]]

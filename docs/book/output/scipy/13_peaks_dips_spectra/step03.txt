@@ -1,0 +1,2 @@
+Found 7 peaks in the numbers at least 2 high and at least 10 apart; the highest is 3.48 at position 777.
+Method: local tops (SciPy signal.find_peaks, with peak_prominences and peak_widths), as R pracma::findpeaks(x, minpeakheight = 2, minpeakdistance = 10).

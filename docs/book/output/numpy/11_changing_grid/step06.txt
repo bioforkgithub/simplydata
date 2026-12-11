@@ -1,0 +1,2 @@
+Kept 7 of 15 rows (column 7 above 50); the grid is now 7 rows by 15 columns. NumPy: grid[(grid[:, 7] test)]
+(7, 15)

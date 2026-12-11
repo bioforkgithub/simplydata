@@ -1,0 +1,3 @@
+A design table of 16 plots: a 4 x 4 latin square: each level of 'variety' once in every row and every column (R agricolae::design.lsd()).
+Work through the plots in the order of "plot"; the randomisation spreads unknown differences (soil, position, time of day) evenly over the treatments.
+with_seed=1 makes the same table again (R's Mersenne-Twister generator, as after set.seed() in R 4.6.2; agricolae's own default generator, Super-Duper, gives another layout).

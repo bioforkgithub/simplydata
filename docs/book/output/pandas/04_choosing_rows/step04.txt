@@ -1,0 +1,8 @@
+Kept 4 of 54 rows. The table was changed (table.undo() takes it back).
+Undone: keep the first 4 rows
+Kept the first 1 row of each group of "subject": 3 of 54 rows (3 groups). The table was changed (table.undo() takes it back).
+   name class  subject  hours  marks  height
+0  Asha     A    Maths    6.3     61     144
+1  Asha     A  Science    3.8     66     144
+2  Asha     A  English    7.6     77     144
+Undone: keep the first 1 row of each group of subject

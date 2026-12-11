@@ -1,0 +1,8 @@
+The strongest cycle in the numbers has frequency 5 per unit of time (it repeats every 0.2 units of time); next: 20 per unit of time and 50 per unit of time.
+Method: periodogram (squared size of the Fourier transform, one-sided, scaled so the powers add up to the variance), as 2 x R spec.pgram(x, taper = 0, detrend = FALSE, fast = FALSE)$spec. Time step 0.005 (200 readings per unit of time).
+   frequency  repeats every         power
+0        0.0            inf  1.119748e-32
+1        0.2       5.000000  6.205853e-02
+2        0.4       2.500000  1.225358e-02
+3        0.6       1.666667  5.780677e-03
+4        0.8       1.250000  2.511592e-03

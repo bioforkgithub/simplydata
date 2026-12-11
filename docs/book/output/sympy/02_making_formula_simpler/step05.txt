@@ -1,0 +1,2 @@
+The formula (3*x + 5)/((x + 1)*(x + 2)), with the letter x.
+(3*x + 5)/((x + 1)*(x + 2)) as partial fractions: 1/(x + 2) + 2/(x + 1)   (SymPy apart)

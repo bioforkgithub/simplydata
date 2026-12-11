@@ -1,0 +1,1 @@
+1 angle between the directions of the two grids' columns, biggest first, in degrees: 45 (SciPy linalg.subspace_angles).

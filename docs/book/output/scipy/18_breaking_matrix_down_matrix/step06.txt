@@ -1,0 +1,3 @@
+The best turn is a rotation: a 2 x 2 grid with columns of length 1 at right angles, determinant +1 (SciPy linalg.orthogonal_procrustes, which allows reflections). Grid times it is as close as it can be to the other grid; the size left over (the length of the differences) is 0.17459.
+[[ 0.04756515,  0.99886814],
+ [-0.99886814,  0.04756515]]

@@ -1,0 +1,6 @@
+Kept rows 10 to 12 (3 of 54 rows). The table was changed (table.undo() takes it back).
+   name class  subject  hours  marks  height
+0  Dina     A  Science    4.5     79     155
+1  Dina     A  English    2.3     57     155
+2  Emil     A    Maths    3.2     47     141
+Undone: keep rows 10 to 12

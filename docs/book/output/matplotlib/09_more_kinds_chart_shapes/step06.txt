@@ -1,0 +1,4 @@
+Kept 9 of 33 rows where fruit is "apple". The table was changed (table.undo() takes it back).
+Kept 5 of 9 rows where shop is "Corner shop". The table was changed (table.undo() takes it back).
+Added the column "fewer"; the table now has 6 columns.
+Added the column "more"; the table now has 7 columns.

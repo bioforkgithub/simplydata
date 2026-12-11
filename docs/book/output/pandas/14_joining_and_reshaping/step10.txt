@@ -1,0 +1,9 @@
+Kept 3 columns: month, city, temperature.
+Removed rows 2, 15, 30 (3 of 36 rows). 33 rows left. The table was changed (table.undo() takes it back).
+Added 3 rows for the missing combinations of month and city (12 x 3 = 36 combinations); their other cells are empty. The rows are sorted by month, city.
+3 rows of 36 have an empty cell:
+   month        city  temperature
+1    Apr  Rainbridge          NaN
+15   Jul     Frostby          NaN
+23   Mar   Sunnyvale          NaN
+table.remove_rows_with_empty_cells_in() removes them; fill_empty_cells_in fills a column.

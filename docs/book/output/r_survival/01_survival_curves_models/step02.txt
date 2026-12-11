@@ -1,0 +1,6 @@
+The event is "died" = "yes" (59 of 120 rows); the other rows count as followed without the event until their "days" (censored).
+Curves adjusted for "age": each row's curve was predicted as if it were in each "treatment" group, then averaged over all 120 rows (direct adjustment). They are not the curves of an "average" row with the average of each column.
+Adjusted median time until the event:
+  new medicine: not reached.
+  usual care: not reached.
+Method: direct adjustment over a Cox model, as R adjustedCurves::adjustedsurv(variable = "treatment", method = "direct", outcome_model = coxph(Surv(days, died == "yes") ~ treatment + age, x = TRUE), conf_int = TRUE) (95 % intervals from the standard errors of riskRegression).

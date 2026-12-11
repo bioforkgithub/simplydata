@@ -1,0 +1,14 @@
+Correlations between 4 columns (Pearson, 6 pairs; each pair uses the rows where both columns have a number). The strongest:
+  "crp" and "procalcitonin": r = 0.22 (200 rows), weak, going up; about 2 of 1000 studies would show this much if there were truly no link (p = 0.002).
+  "crp" and "pain_week_0": r = -0.10 (200 rows), very weak, going down; about 16 of 100 studies would show this much if there were truly no link (p = 0.158).
+  "pain_week_0" and "patient_days": r = 0.09 (200 rows), very weak, going up; about 21 of 100 studies would show this much if there were truly no link (p = 0.212).
+  ... and 3 more pairs (the new table has them all).
+Note: these p-values are not adjusted for testing 6 pairs. To adjust them: results = table.find_correlation_between("crp", "procalcitonin", "pain_week_0", "patient_days", show="each pair"), then results.add_adjusted_p_value_column(from_column="p-value").
+Added "p_adjusted": 6 p-values from "p-value" adjusted with Benjamini-Hochberg's method (as R p.adjust(method = "BH")): about 5 % of the findings below 0.05 are expected to be false alarms (the false discovery rate). Below 0.05: 1 of 6 after adjusting (1 before).
+        column 1       column 2   method         r   p-value  rows               strength  p_adjusted
+0            crp  procalcitonin  Pearson  0.218452  0.001886   200         weak, going up    0.011315
+1            crp    pain_week_0  Pearson -0.100182  0.158109   200  very weak, going down    0.385711
+2            crp   patient_days  Pearson -0.080502  0.257141   200  very weak, going down    0.385711
+3  procalcitonin    pain_week_0  Pearson -0.008319  0.906924   200  very weak, going down    0.906924
+4  procalcitonin   patient_days  Pearson -0.065717  0.355198   200  very weak, going down    0.426237
+5    pain_week_0   patient_days  Pearson  0.088556  0.212409   200    very weak, going up    0.385711

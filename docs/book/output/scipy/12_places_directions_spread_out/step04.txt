@@ -1,0 +1,1 @@
+The shortest fence around all 60 points (convex hull): 10 corners, area 1.90548e+07, length 16903.8 (in the units of east and north; SciPy spatial.ConvexHull). The corner rows go round anticlockwise.

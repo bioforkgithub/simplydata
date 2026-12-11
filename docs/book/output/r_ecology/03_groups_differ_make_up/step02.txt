@@ -1,0 +1,6 @@
+The groups of "site" (fjord sediment, harbour, hospital effluent, treatment plant) explain 47.5 % of the differences between the rows (R squared = 0.475; Bray-Curtis distances over 14 columns (blaTEM, blaCTXM, blaOXA48, blaNDM, sul1, sul2 and 8 more); pseudo-F = 6.03, from 999 permutations).
+If the groups truly had the same make-up, a difference in make-up this big or bigger would turn up in at most about 1 of 1000 studies like this one (p = 0.001, the smallest p that 999 shuffles can give).
+Test: PERMANOVA (permutational analysis of variance on distances), run in R: set.seed(1); vegan::adonis2(distances ~ site, permutations = 999) with distances = vegan::vegdist(x, "bray").
+Spread check: the average distance to the group centre is 0.355 in fjord sediment, 0.245 in harbour, 0.237 in hospital effluent and 0.350 in treatment plant (as vegan::betadisper and permutest: F = 4.60, p = 0.019).
+Note: the groups differ in spread, and PERMANOVA can then mistake a difference in spread for a difference in make-up. Look at a picture (table.add_nmds(columns=[...])) before reading the result.
+Note: the rows have very different totals (from 1,285 to 59,389); Bray-Curtis on raw counts mixes those totals (such as sequencing depth) with the make-up. Turn the counts into shares first, or use measure="aitchison".

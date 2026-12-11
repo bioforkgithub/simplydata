@@ -1,0 +1,3 @@
+The diagonal (15 numbers) replaced with 0 (NumPy fill_diagonal).
+The diagonal (the main diagonal): 15 numbers (NumPy diagonal, offset=0).
+[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]

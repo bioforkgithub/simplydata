@@ -1,0 +1,3 @@
+Column 1 multiplied by 2   (NumPy multiply; on an exact grid SymPy elementary_col_op "n->kn").
+[[1, 4],
+ [2, 2]]

@@ -1,0 +1,2 @@
+Redone: keep rows where class is "A"
+Undone: keep rows where class is "A"

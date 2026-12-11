@@ -1,0 +1,4 @@
+Estimated "height" at 2 values of "east", joined by the one polynomial through every known point (barycentric form, SciPy BarycentricInterpolator, as R pracma::barylag()).
+   east     height
+0   2.5  50.324843
+1   6.5  85.648823

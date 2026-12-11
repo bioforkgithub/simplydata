@@ -1,0 +1,4 @@
+The event is "died" = "yes" (59 of 120 rows); the other rows count as followed without the event until their "days" (censored).
+Events in each "treatment" group, observed vs expected if all groups were alike: new medicine 25 vs 29.7 and usual care 34 vs 29.3.
+If the groups truly had the same time until the event, differences this big or bigger would turn up in about 22 of 100 studies like this one (p = 0.216). This does not show that the groups are alike.
+Test: log-rank test (chi-square = 1.53, df = 1), as R survdiff(Surv(days, died == "yes") ~ treatment); it compares the whole curves, giving every event time the same weight.

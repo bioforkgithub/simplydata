@@ -1,0 +1,8 @@
+15 easts x 15 norths from the column height. pandas reindex on every combination, then NumPy reshape.
+this block: 15 easts x 15 norths
+other:      15 norths
+lined up by name (both blocks name every direction):
+  east         15   (the other has no east: its numbers are used again for each of the 15 easts)
+  north        15 = 15
+result: 15 easts x 15 norths. Nothing is copied; the numbers are only read again.
+xarray lines up by name the same way (xarray.broadcast).

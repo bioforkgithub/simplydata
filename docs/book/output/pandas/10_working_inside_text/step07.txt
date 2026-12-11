@@ -1,0 +1,6 @@
+Filled "crew" at the end with "." so that each value has at least 8 characters: 47 values changed (longer text is never cut).
+  sample_id station      crew notes first_person people
+0       001    St.1  KL;TO...   NaN           KL  KL;TO
+1       002    St.1  AH......   NaN           AH     AH
+2       003    St.1  KL;TO...   NaN           KL  KL;TO
+Undone: fill "crew" to length 8 (at the end, with ".")

@@ -1,0 +1,10 @@
+Explaining "clover" from "grazed" (30 rows). Each rate ratio below holds the other columns fixed:
+  intercept: 10.2, the expected count when every number column is 0 and every group column is at its baseline.
+  grazed "yes" against "no": the expected count is 2.27 times as high (95 % CI 1.42 to 3.64); fewer than 1 in 1000 studies would show this much if there were truly none (p = 0.0006).
+Method: Poisson regression, as R glm(clover ~ grazed, family = poisson). Wald 95 % intervals and z-tests, as R confint.default() and summary().
+Residual deviance 211 on 28 df (with no columns: 289 on 29 df). The model as a whole (Wald chi-square with robust errors = 11.8, df = 1): fewer than 1 in 1000 studies would show this much if none of the columns truly mattered (p = 0.0006).
+How well it fits: pseudo R squared 0.186 (0 = no better than no columns). AIC 345, BIC 347: smaller is better, but only to compare models of the same rows (compare_models).
+Method: McFadden's pseudo R squared (1 - log-likelihood / log-likelihood with no columns) as R performance::r2_mcfadden(); AIC and BIC as R AIC(), BIC().
+Instead of the usual standard errors: robust ones (sandwich, HC3), as R sandwich::vcovHC(m, type = "HC3") with lmtest::coeftest() and coefci() (R sandwich itself): z-tests and 95 % intervals that stay right when the spread is not the same everywhere. The effects themselves do not change.
+Note: the counts vary more than a Poisson model allows (residual deviance / df = 7.54, above 1.5), so the intervals are too narrow and the p-values too small. Safer: outcome="counts that vary a lot" (negative binomial) or outcome="counts (overdispersed)" (quasi-Poisson).
+A link does not show that one thing causes the other.

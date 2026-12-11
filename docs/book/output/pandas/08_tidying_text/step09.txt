@@ -1,0 +1,1 @@
+Each text in "shop" is now written in the Unicode form NFC (letters and accents joined where Unicode has one character for them ("e" + accent becomes "é")): 0 values changed.

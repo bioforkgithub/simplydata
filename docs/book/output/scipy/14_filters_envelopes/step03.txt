@@ -1,0 +1,6 @@
+Kept the frequencies below 10 in "signal": 1000 readings (0.005 apart): Butterworth filter, steepness 4, run forwards and backwards so nothing moves in time (steepness 8 in effect).
+Method: SciPy, as R signal::filtfilt(signal::butter(4, 0.1), x) in the middle (SciPy's ends: odd reflection and a steady start, as MATLAB). Added "slow".
+    time  signal  vibration      slow
+0  0.000 -0.2379     0.0397 -0.246735
+1  0.005  0.6642     0.0836 -0.032899
+2  0.010  0.1215     0.0416  0.174943

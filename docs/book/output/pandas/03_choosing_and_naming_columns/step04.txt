@@ -1,0 +1,2 @@
+Kept columns 0 to 1: Station, Fjord.
+Undone: keep columns 0 to 1 (Station, Fjord)

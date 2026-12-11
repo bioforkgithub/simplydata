@@ -1,0 +1,9 @@
+Split "visitors" for Harbour Museum into a trend, a season that repeats every 12 readings, and the rest. The season moves visitors from -263 to +457; the trend goes from 1203 to 2248; the rest has a standard deviation of 43.8.
+Split "visitors" for Hill Gallery into a trend, a season that repeats every 12 readings, and the rest. The season moves visitors from -127 to +220; the trend goes from 654 to 1012; the rest has a standard deviation of 21.4.
+Method: STL (season and trend by loess, season window 7), statsmodels with R's settings, as R stl(ts(x, frequency = 12), s.window = 7). Added visitors_trend, visitors_season, visitors_rest.
+       month          museum  ...  visitors_season  visitors_rest
+0 2014-01-01  Harbour Museum  ...      -253.174595      22.207755
+1 2014-02-01  Harbour Museum  ...      -159.883487      11.832576
+2 2014-03-01  Harbour Museum  ...      -234.842294      12.707311
+
+[3 rows x 6 columns]

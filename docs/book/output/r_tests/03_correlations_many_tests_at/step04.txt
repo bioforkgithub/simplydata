@@ -1,0 +1,4 @@
+Somers' d between "pain_week_0" and "pain_week_4" = 0.609 (200 rows; values from 0.546 to 0.672 fit the data, 95 % CI): the interval leaves out 0, so the data show a link.
+It is of all pairs of rows that differ in "pain_week_0", the share where "pain_week_4" goes the same way minus the share where it goes the other way. Method: R DescTools::SomersDelta(direction = "column").
+The median of "crp" for each "ward", with the values that fit the data (95 % confidence interval): ward A: 1.75 (1.4 to 2); ward B: 2 (1.8 to 2.4). The column "crp" now holds the median of each group.
+Interval: exact interval from the order of the values (SciPy quantile_test, Thompson's interval, as R DescTools::MedianCI(method = "exact")).

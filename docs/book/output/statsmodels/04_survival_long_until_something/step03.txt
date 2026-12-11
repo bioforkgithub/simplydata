@@ -1,0 +1,7 @@
+The event is "died" = "yes" (59 of 120 rows); the other rows count as followed without the event until their "days" (censored).
+Survival (the share still without the event) at the times asked, with its 95 % CI:
+  new medicine, at "days" 365: 76.0 % still without the event (95 % CI 65.8 % to 87.9 %; 37 still followed).
+  new medicine, at "days" 730: 50.0 % still without the event (95 % CI 36.8 % to 67.8 %; 13 still followed).
+  usual care, at "days" 365: 64.3 % still without the event (95 % CI 53.2 % to 77.9 %; 34 still followed).
+  usual care, at "days" 730: 39.0 % still without the event (95 % CI 27.1 % to 56.1 %; 12 still followed).
+Method: Kaplan-Meier estimate read at those times, with 95 % confidence intervals on the log scale (Greenwood), as R summary(survfit(Surv(days, died == "yes") ~ treatment), times = c(365, 730), extend = TRUE).

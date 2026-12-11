@@ -1,0 +1,40 @@
+Welcome to 30 days of simplydata: the Python track, for people who already
+write some Python.
+One or two lessons a day for 20 days, with review days on days 7 and 14: a
+table on day 2, a first test on day 4, and charts woven in between. Then an
+eight-day project of your own (days 21 to 28, which start and end with a
+review), a final test from memory (day 29) and a look at the same work in
+pandas and matplotlib (day 30). Two extra days (31 and 32) are optional.
+
+Each day takes about an hour: a 5-minute warm-up of questions on earlier days
+(answer them from memory: trying to remember is what makes words stick), a
+lesson or two, and a task to do without looking back.
+
+  sdata.show_today()       shows the day to do next; type it every day
+  sdata.show_answers()     the answers to the warm-up and the task
+  sdata.show_day()         all 30 days and the extra days, with the ones you have opened ticked
+  sdata.go_to_next_day()    goes on to the next day now, to do two in one go
+
+Missed a few days? That is fine: sdata.show_today() carries on where you
+stopped.
+Your progress is kept only on this computer, in progress.json.
+The printable guide, with every day and a calendar to tick:
+https://bioforkgithub.github.io/simplydata/manual/simplydata_30_days.pdf
+
+Day 1 of 30 (Python track): Your first chart and your first table
+=================================================================
+Goal: Make a bar chart with titles and labels, and a first table you keep rows
+of and sum up. About an hour.
+
+1. Warm-up, 5 minutes: answer from memory, without looking back
+   Nothing to remember yet on day 1: just start.
+
+2. What to do
+   - Work through sdata.show_lesson(1): type each example yourself (do not
+     copy and paste), run it and read what each line does. Then do the
+     lesson's tasks and check them with sdata.show_lesson(1, solutions=True).
+   - Work through sdata.show_lesson(2): type each example yourself (do not
+     copy and paste), run it and read what each line does. Then do the
+     lesson's tasks and check them with sdata.show_lesson(2, solutions=True).
+
+... (45 more lines)

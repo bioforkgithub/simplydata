@@ -1,0 +1,2 @@
+2 blocks of 15 easts x 15 norths -> 2 versions x 15 easts x 15 norths. NumPy: np.stack([...], axis=0)
+2 versions x 15 easts x 15 norths (NumPy shape (2, 15, 15)).

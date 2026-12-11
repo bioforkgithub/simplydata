@@ -1,0 +1,3 @@
+The average of "numbers", with the values that fit the data (90 % bootstrap interval): 62.78 (56.33 to 68.61).
+Interval: 90 % bootstrap interval (bias-corrected and accelerated (BCa)): the rows were drawn again at random, with replacement, 9999 times (seed 1), as R boot::boot.ci(type = "bca"); SciPy stats.bootstrap.
+Note: with fewer than 20 values the bootstrap interval is often too narrow; treat it as a rough guide.

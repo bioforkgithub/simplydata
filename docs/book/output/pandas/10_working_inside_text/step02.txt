@@ -1,0 +1,6 @@
+Each "people" holds every piece of crew that fits "[A-Z]{2}", with ";" between them: table.split_into_rows("people", separator=";") gives a row for each.
+   sample_id station   crew notes first_person people
+0          1    St.1  KL;TO   NaN           KL  KL;TO
+1          2    St.1     AH   NaN           AH     AH
+2          3    St.1  KL;TO   NaN           KL  KL;TO
+3          4    St.2  TO;AH   NaN           TO  TO;AH

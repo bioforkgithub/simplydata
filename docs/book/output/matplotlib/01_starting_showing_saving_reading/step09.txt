@@ -1,0 +1,1 @@
+Read 10 pieces of text on 1 chart: 2 axis names, 8 tick words.

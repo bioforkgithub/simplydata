@@ -1,0 +1,3 @@
+This table is now a survey (weights "weight", strata "school_type", population sizes "schools_of_type"; 200 rows, 3 strata, 197 degrees of freedom of the design, R survey::svydesign()).
+From now on find_average_of, find_total_of, find_median_of, find_percentile_of, find_percent_of_rows_where, count_rows, explain, compare_averages_of and compare_counts_of describe the population, from the survey design; other statistics words refuse. Turn it off with table.use_survey_design().
+"schools_of_type" is read as the number of rows in the population of each stratum, as survey::svydesign(fpc =) reads it; this makes the standard errors smaller when much of a stratum was sampled.

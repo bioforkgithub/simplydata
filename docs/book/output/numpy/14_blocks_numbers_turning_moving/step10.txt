@@ -1,0 +1,3 @@
+Note: the labels of east were left out (the positions moved).
+15 easts x 15 norths -> 30 easts x 15 norths. NumPy: np.concatenate([block, other], axis=0)
+30 easts x 15 norths (NumPy shape (30, 15)).

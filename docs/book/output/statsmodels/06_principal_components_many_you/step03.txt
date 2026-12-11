@@ -1,0 +1,1 @@
+Principal components of 10 columns: PC1 explains 29.9 % of the spread, PC2 15.2 % (45.1 % together). Method: singular value decomposition, as R prcomp(scale. = TRUE). The sign of each component is arbitrary.

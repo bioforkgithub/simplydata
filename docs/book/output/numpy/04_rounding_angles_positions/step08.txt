@@ -1,0 +1,2 @@
+The sin of every number; angles in degrees. NumPy: np.sin(np.deg2rad(numbers))
+[-0.25881905,  0.27563736,  0.0348995 ]

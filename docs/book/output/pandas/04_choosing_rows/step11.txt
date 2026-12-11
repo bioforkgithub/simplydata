@@ -1,0 +1,6 @@
+Kept the 1 row with the smallest marks for each subject: 3 of 54 rows. The table was changed (table.undo() takes it back).
+    name class  subject  hours  marks  height
+0   Lena     B  English    1.3     37     146
+1  Quinn     C    Maths    1.3     31     153
+2   Rosa     C  Science    1.6     45     162
+Undone: keep the 1 row with the smallest marks for each subject

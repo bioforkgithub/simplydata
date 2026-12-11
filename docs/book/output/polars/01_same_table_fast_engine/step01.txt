@@ -1,0 +1,6 @@
+Read "shop.csv": 180 rows and 4 columns.
+date is now dates.
+        date       shop  sales  customers
+0 2026-01-01  Northgate  398.0       56.0
+1 2026-01-02  Northgate  387.0       51.0
+2 2026-01-03  Northgate  605.0       88.0

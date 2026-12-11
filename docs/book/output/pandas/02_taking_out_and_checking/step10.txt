@@ -1,0 +1,5 @@
+2 cells differ, in 2 rows (rows counted from 0, as in Python; empty cells shown as None):
+    column  this other
+row
+4    marks  98.0  90.0
+21   marks  91.0  90.0

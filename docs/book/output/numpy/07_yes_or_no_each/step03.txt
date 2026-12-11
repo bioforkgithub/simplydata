@@ -1,0 +1,2 @@
+Kept 4 of 36 numbers. NumPy: numbers[yes_no]
+[24. , 26.5, 22.8, 21.8]

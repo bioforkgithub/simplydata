@@ -1,0 +1,2 @@
+The tan of every number; angles in degrees. NumPy: np.tan(np.deg2rad(numbers))
+[-0.26794919,  0.28674539,  0.03492077]

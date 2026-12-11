@@ -1,0 +1,2 @@
+The formula (x**2 - 1)/(x - 1), with the letter x.
+(x**2 - 1)/(x - 1) written more simply: x + 1   (SymPy simplify)

@@ -1,0 +1,2 @@
+1 picture x 15 easts x 15 norths -> 15 easts x 15 norths. NumPy: np.squeeze(block)
+15 easts x 15 norths (NumPy shape (15, 15)).

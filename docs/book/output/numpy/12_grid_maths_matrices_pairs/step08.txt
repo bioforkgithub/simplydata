@@ -1,0 +1,3 @@
+Rows 0 and 1 swapped   (NumPy take, with the two swapped; on an exact grid SymPy elementary_row_op "n<->m").
+[[1, 2],
+ [2, 1]]

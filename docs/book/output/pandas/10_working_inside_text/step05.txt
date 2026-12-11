@@ -1,0 +1,7 @@
+Split "crew" at ";" into rows: 60 rows became 111 rows.
+   sample_id station crew notes first_person people
+0          1    St.1   KL   NaN           KL  KL;TO
+1          1    St.1   TO   NaN           KL  KL;TO
+2          2    St.1   AH   NaN           AH     AH
+3          3    St.1   KL   NaN           KL  KL;TO
+Undone: split "crew" at ";" into rows

@@ -1,0 +1,2 @@
+Krippendorff's alpha = 0.515 for "nurse_rating" and "doctor_rating" (categories (nominal data)), 200 rows: 1 is perfect agreement, 0 the agreement chance would give.
+Method: Krippendorff's alpha from its coincidence matrix (Hayes and Krippendorff 2007), R icr::krippalpha(metric = "nominal"). Agreement is not correlation: two raters can rise and fall together and still disagree.

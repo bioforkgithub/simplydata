@@ -1,0 +1,7 @@
+Added "predicted marks": the fitted value of "marks" from "hours" and "breakfast" (least squares, 180 rows).
+     school pupil  class  ... passed  days_absent  predicted marks
+0  School A  P001    red  ...     no            2        44.451206
+1  School A  P002   blue  ...     no            3        45.126707
+2  School A  P003  green  ...    yes            3        49.068830
+
+[3 rows x 10 columns]

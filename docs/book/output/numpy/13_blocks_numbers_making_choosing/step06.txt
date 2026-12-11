@@ -1,0 +1,2 @@
+Kept easts 0 to 4 (5 of 15 easts); the block is now 5 easts x 15 norths. NumPy: np.take(block, positions, axis=0)
+5 easts x 15 norths (NumPy shape (5, 15)).

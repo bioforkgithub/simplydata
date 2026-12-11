@@ -1,0 +1,7 @@
+Kept 3 columns: month, city, temperature.
+Spread "city" into 3 new columns, filled from "temperature": the table now has 12 rows and 4 columns.
+  month  Sunnyvale  Rainbridge  Frostby
+0   Jan        8.3         4.4    -11.6
+1   Feb       10.3         3.9     -9.1
+2   Mar       11.0         7.0     -5.2
+3   Apr       16.5        11.1      0.8

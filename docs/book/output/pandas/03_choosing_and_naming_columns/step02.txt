@@ -1,0 +1,6 @@
+Kept 2 columns: Station, Distance to outfall (km).
+  Station  Distance to outfall (km)
+0    St.1                       0.4
+1    St.2                       1.1
+2    St.3                       2.0
+Undone: keep columns Station, Distance to outfall (km)

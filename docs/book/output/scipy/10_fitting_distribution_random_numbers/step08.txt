@@ -1,0 +1,1 @@
+The degrees of freedom (the parameter) that gives a chance of 0.975 of a value below 2.1 in a t distribution is 18.1 (scipy.special stdtridf; put back into the distribution, it gives the chance again).

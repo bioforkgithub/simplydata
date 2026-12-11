@@ -1,0 +1,4 @@
+Each pair of "age_group" groups compared on "crp" with Games-Howell test, run in R as rstatix::games_howell_test(): 3 pairs; the p-values and 95 % intervals hold for all pairs at once (Tukey's studentized range with Welch's degrees of freedom), so the chance of any false alarm is at most 5 %.
+  50 to 69 vs 70 or over: the average of 50 to 69 is 0.0125 higher (95 % CI -0.917 to 0.942); adjusted p = 0.999.
+  50 to 69 vs under 50: the average of 50 to 69 is 0.583 higher (95 % CI -0.275 to 1.44); adjusted p = 0.244.
+  70 or over vs under 50: the average of 70 or over is 0.571 higher (95 % CI -0.318 to 1.46); adjusted p = 0.283.

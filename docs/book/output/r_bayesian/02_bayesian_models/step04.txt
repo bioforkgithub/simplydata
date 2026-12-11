@@ -1,0 +1,20 @@
+Posterior predictive check of the model of "marks" (180 rows): 50 sets of values made up by the fitted model (R rstanarm::posterior_predict()), against the data. If the model fits, the data look like one more made-up set; a gap that every set shows (a second hump, a longer tail, more zeros) is what the model misses (Gabry et al. 2019).
+Each line is a density: R stats::density() with bw.nrd0, as bayesplot::ppc_dens_overlay.
+Prior used (R rstanarm::prior_summary()):
+    Intercept (after predictors centered)
+      Specified prior:
+        ~ normal(location = 48, scale = 2.5)
+      Adjusted prior:
+        ~ normal(location = 48, scale = 28)
+    Coefficients
+      Specified prior:
+        ~ normal(location = [0,0], scale = [2.5,2.5])
+      Adjusted prior:
+        ~ normal(location = [0,0], scale = [11.39,57.80])
+    Auxiliary (sigma)
+      Specified prior:
+        ~ exponential(rate = 1)
+      Adjusted prior:
+        ~ exponential(rate = 0.09)
+Convergence: R-hat at most 1.00 (rank-normalised; the guide is 1.01 or below), at least 4868 effective draws in the middle and 2199 in the tails (the guide: 400 or more), 0 divergent transitions; over all 4 parameters and 4,000 draws, the posterior package's rhat(), ess_bulk() and ess_tail() (Vehtari et al. 2021).
+Method: R rstanarm::stan_glm(marks ~ hours + breakfast, family = gaussian(), chains = 4, iter = 2000, seed = with_seed), then posterior_predict(draws = 50, seed = with_seed); with_seed=1.

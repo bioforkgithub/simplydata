@@ -1,0 +1,6 @@
+  patient    ward   age_group infected  ...  item_2  item_3  item_4  item_5
+0    C001  ward A  70 or over      yes  ...       3       3       2       3
+1    C002  ward B    50 to 69      yes  ...       2       1       1       1
+2    C003  ward A    under 50       no  ...       4       3       3       4
+
+[3 rows x 24 columns]

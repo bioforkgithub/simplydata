@@ -1,0 +1,5 @@
+Kept 4 columns: month, city, temperature, rain.
+  month       city  temperature  rain
+0   Jan  Sunnyvale          8.3    18
+1   Feb  Sunnyvale         10.3    25
+2   Mar  Sunnyvale         11.0     9

@@ -1,0 +1,2 @@
+Log-odds turned into chances from 0 to 1 (inverse logit, the logistic function). SciPy special.expit
+[0.1, 0.5, 0.8]

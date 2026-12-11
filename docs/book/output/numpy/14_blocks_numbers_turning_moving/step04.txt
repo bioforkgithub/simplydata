@@ -1,0 +1,2 @@
+Turned 1 quarter turn anticlockwise: 15 easts x 15 norths -> 15 norths x 15 easts; names and labels move with their numbers. NumPy: np.rot90(block, k=1, axes=(0, 1))
+Directions: north, east.

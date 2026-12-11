@@ -1,0 +1,2 @@
+15 easts x 15 norths -> 3 pages x 5 rows x 15 columns. NumPy: block.reshape(3, 5, 15)
+3 pages x 5 rows x 15 columns (NumPy shape (3, 5, 15)).

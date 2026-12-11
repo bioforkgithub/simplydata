@@ -1,0 +1,5 @@
+Of 1000 people like these (5.00 % have it in this table), 50 have it: the test finds 45 (sensitivity 90.0 %, 95 % CI 78.2 to 96.7 %) and misses 5. Of the 950 without it, 920 test negative (specificity 96.8 %, 95 % CI 95.5 to 97.9 %) and 30 test positive by mistake.
+So of the 75 positive results, 45 (60.0 %, 95 % CI 48.0 to 71.1 %) really have it; of the 925 negative results, 920 (99.5 %, 95 % CI 98.7 to 99.8 %) really do not.
+A positive result is 28.5 times more common in people who have it than in people who do not (positive likelihood ratio, 95 % CI 19.8 to 41.0); a negative result is 0.103 times as common (negative likelihood ratio, 0.0450 to 0.237).
+The share of positives that are real depends on how common the condition is: give prevalence=1 to see it for a group where 1 % have it.
+Method: exact Clopper-Pearson intervals (statsmodels proportion_confint), likelihood ratios from R epiR::epi.tests(method = "exact"); the test against the truth. The counts of 1000 are the shares written as numbers of people.

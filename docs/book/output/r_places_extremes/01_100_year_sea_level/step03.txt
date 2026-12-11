@@ -1,0 +1,2 @@
+Fitted a GEV distribution to "sea_level" (65 values): location = 3.86 (standard error 0.0267), scale = 0.195 (0.0185), shape = -0.136 (0.0727). Log-likelihood 8.9, AIC -11.9.
+Method: maximum likelihood, as extRemes::fevd(x, type = "GEV", method = "MLE"). The values were found by a numerical search (Nelder-Mead, then BFGS). To check whether the shape fits, use table.compare_shape_to("sea_level", "gev").

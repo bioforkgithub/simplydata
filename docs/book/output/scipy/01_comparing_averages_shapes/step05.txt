@@ -1,0 +1,4 @@
+The values of "crp" do not look bell-shaped (normal) (Shapiro-Wilk W = 0.811, 200 values).
+If the values truly came from a bell shape, a shape this far from normal or further would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
+Test: Shapiro-Wilk test (as R shapiro.test()), the usual check of a bell shape for 3 to 5000 values.
+Note: with 30 or more values Shapiro-Wilk flags even small, harmless differences from a bell shape; tests on averages are usually still fine (the central limit theorem).

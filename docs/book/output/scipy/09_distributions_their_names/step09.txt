@@ -1,0 +1,1 @@
+The average of the distribution is 10 (gamma, shape 2, rate 0.2).

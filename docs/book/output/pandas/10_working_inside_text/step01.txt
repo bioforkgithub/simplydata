@@ -1,0 +1,5 @@
+Kept 4 columns: sample_id, station, crew, notes.
+   sample_id station   crew notes
+0          1    St.1  KL;TO   NaN
+1          2    St.1     AH   NaN
+2          3    St.1  KL;TO   NaN

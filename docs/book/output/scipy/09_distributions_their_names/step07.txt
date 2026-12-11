@@ -1,0 +1,1 @@
+The cut-off with a 2.5 % chance above it is 162 (normal, average 150, standard deviation 6; R: qnorm(0.025, mean = 150, sd = 6, lower.tail = FALSE)).

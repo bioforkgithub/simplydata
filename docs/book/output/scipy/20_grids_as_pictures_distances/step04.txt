@@ -1,0 +1,10 @@
+Turned by 15 degrees anticlockwise round the centre, by straight lines between neighbouring cells (SciPy ndimage.rotate, order 1); 40 cells came from outside the old grid and are empty.
+[[        nan,         nan,         nan,         nan,         nan,
+          nan,         nan, 12.00992145, 14.90357201, 13.86253586,
+   9.53408314,  5.12333641,  0.60544016,         nan,         nan],
+ [        nan,         nan,         nan,  1.11911459,  5.57177562,
+  12.32410079, 20.74177499, 30.00316207, 35.6937942 , 34.55846907,
+  26.93701575, 16.89730291,  7.54766517,         nan,         nan],
+ [-3.91773247, -2.26654654,  0.0884838 ,  4.57147211, 12.30979136,
+  24.31412533, 39.69576994, 55.77856447, 66.01512702, 64.1473405 ,
+  51.44558993, 33.48053474, 16.66043166,         nan,         nan]]

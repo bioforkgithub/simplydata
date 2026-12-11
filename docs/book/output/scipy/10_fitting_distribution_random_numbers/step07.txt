@@ -1,0 +1,2 @@
+The distribution of the order statistic 18 of 18 (the 18th smallest of 18 values) of normal, average 64.9074, standard deviation 14.8876: ask it chances, percentiles and random numbers like any distribution (the change of variables, as SciPy stats.order_statistic).
+The average of the distribution is 92.0 (the order statistic 18 of 18 (the 18th smallest of 18 values) of normal, average 64.9074, standard deviation 14.8876).

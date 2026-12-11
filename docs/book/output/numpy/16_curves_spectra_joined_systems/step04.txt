@@ -1,0 +1,3 @@
+A continuous system: output / input = 1 / (s + 1). Poles -1: stable (every pole has a negative real part). Steady gain 1: a constant input of 1 settles at 1.
+Method: SciPy signal.lti, as R control::tf(num, den).
+Steady gain 1: a constant input of 1 settles at 1. (As R control::dcgain.)

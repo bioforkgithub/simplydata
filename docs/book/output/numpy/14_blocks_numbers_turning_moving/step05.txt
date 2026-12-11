@@ -1,0 +1,2 @@
+Reversed along north. NumPy: np.flip(block, axis=1)
+6

@@ -1,0 +1,4 @@
+Summary of "marks" for each "subject":
+  English: average 62.28, standard deviation 13.47, count 18
+  Maths: average 62.78, standard deviation 16.26, count 18
+  Science: average 69.67, standard deviation 14.9, count 18

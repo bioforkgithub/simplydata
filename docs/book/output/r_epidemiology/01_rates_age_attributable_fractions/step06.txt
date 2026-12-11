@@ -1,0 +1,21 @@
+Note: "1" compared against "0" (the first in sorted order, as R); choose another with against=.
+Groups made alike in age, educ, race, married, nodegree, re74 and re75 (weighting), then compared: "re78" in "1" against "0" (614 rows: 185 and 429).
+Propensity score: each row's chance of being in "1" given age, educ, race, married, nodegree, re74 and re75, from logistic regression (R glm(family = binomial)).
+Overlap: the scores run from 0.00564 to 0.966 in "1" and from 0 to 0.862 in "0"; 33 rows of "1" and 70 of "0" lie outside the other group's range (no row like them in the other group: their effect is guessed from the model).
+Balance (standardised differences, positive: higher in "1"; within 0.1 is the usual guide, Austin 2009):
+  column        before  after
+  age           -0.232   0.228
+  educ          -0.390  -0.251
+  race: black    0.743  -0.114
+  race: hispan  -0.240  -0.194
+  race: white   -0.569   0.252
+  married       -0.269  -0.228
+  nodegree       0.250   0.182
+  re74          -0.890   0.027
+  re75          -0.522  -0.013
+Note: age, educ, race: black, race: hispan, race: white, married and nodegree are still more than 0.1 apart after weighting: the groups are not fully alike, so the effect below may still mix in that difference; add those columns' squares or groups to allowing_for=, or check the overlap.
+Note: 4 rows have a weight above 20 (largest 177): a few rows count for many, so the answer rests on them. Check the overlap.
+Effect for everyone (the average effect, ATE): the average of "re78" is 1347 higher in "1" than in "0" (95 % CI -937 to 3631), once the groups are made alike.
+If the groups, once made alike, truly did not differ, a difference this big or bigger would turn up in about 25 of 100 studies like this one (p = 0.248). This does not show that there is no difference.
+This is the effect of "treat" only if nothing that was not measured affects both "treat" and "re78" (the columns of allowing_for= are all that matter), every row could have been in either group (the scores overlap), and the propensity model is right. Balancing cannot make up for a column that was not measured.
+Method: inverse probability weighting (R WeightIt::weightit(method = "glm", estimand = "ATE")), the effect from WeightIt::glm_weightit(family = gaussian), as lm_weightit(), with standard errors that allow for the estimated weights (M-estimation, z test); balance from R cobalt::bal.tab(binary = "std"), so yes/no columns and the values of text columns are standardised too (the default of cobalt, binary = "raw", gives them as raw differences in proportion).

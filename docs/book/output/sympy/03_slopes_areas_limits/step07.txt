@@ -1,0 +1,2 @@
+The formula x**2 + y**2, with the letters x, y.
+The area under x**2 + y**2 along the path x = cos(t), y = sin(t), t from 0 to 2*pi: 2*pi   (SymPy line_integrate)

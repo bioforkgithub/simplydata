@@ -1,0 +1,6 @@
+"marks" is now yes or no values: yes in 43 of 54 rows, where marks is at least 50.
+   name class subject  hours  marks  height
+0  Asha     A   Maths    6.3   True     144
+1   Ben     A   Maths    6.4   True     152
+2  Chen     A   Maths    7.9   True     151
+Undone: turn marks into yes or no (marks is at least 50)

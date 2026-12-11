@@ -1,0 +1,1 @@
+The determinant of the 2 x 2 grid: 3   (SciPy linalg.det, from the LU decomposition)

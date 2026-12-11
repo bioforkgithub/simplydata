@@ -1,0 +1,1 @@
+find_number_fact("divisors") (every whole number that divides it, 1 and itself included): 12: 1, 2, 3, 4, 6, 12; 28: 1, 2, 4, 7, 14, 28   (SymPy divisors)

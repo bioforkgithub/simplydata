@@ -1,0 +1,34 @@
+Day 2 of 30 (Python track): Open a table, choose rows and columns
+=================================================================
+Goal: Look at a table, keep and remove rows and columns (by value and by
+position), sort, and undo. About an hour.
+
+1. Warm-up, 5 minutes: answer from memory, without looking back
+    1. (day 1) Which word lists the practice tables?
+    2. (day 1) How do you start a chart of a table called marks?
+    3. (day 1) Which word draws one bar for each name, as tall as the marks?
+   Then check: sdata.show_answers(2)
+
+2. What to do
+   - Work through sdata.show_lesson(9): type each example yourself (do not
+     copy and paste), run it and read what each line does. Then do the
+     lesson's tasks and check them with sdata.show_lesson(9, solutions=True).
+   - Work through sdata.show_lesson(10): type each example yourself (do not
+     copy and paste), run it and read what each line does. Then do the
+     lesson's tasks and check them with sdata.show_lesson(10, solutions=True).
+   In the manual (simplydata_manual.pdf): lesson 9, lesson 10.
+   Words to look up: sdata.help("table"), sdata.help("table.show_first_rows"),
+     sdata.help("table.describe_columns"), sdata.help("table.count_rows"),
+     sdata.help("table.keep_rows_where"), sdata.help("table.keep_columns"),
+     sdata.help("table.sort_by"), sdata.help("table.undo")
+
+3. Try it yourself, without looking back
+    1. Open the "shop" practice table. How many rows does it have, and how
+       many rows does each shop have?
+    2. Weather table: keep the city "Sunnyvale", keep only the columns month,
+       temperature and rain, sort by rain with the biggest first, and save it
+       as "sunny.csv".
+   Stuck, or done? Worked answers: sdata.show_answers(2)
+
+Tomorrow: day 3, Summaries, and how the words are built. Type
+sdata.show_today() tomorrow, or sdata.go_to_next_day() to go on now.

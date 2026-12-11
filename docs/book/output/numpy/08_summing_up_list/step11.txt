@@ -1,0 +1,2 @@
+Summary of "numbers":
+  count 33, average 24.58, standard deviation 11.75, smallest 6, median 23, biggest 49

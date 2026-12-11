@@ -1,0 +1,4 @@
+Kept 12 of 36 numbers.
+The slope at each of the 12 numbers, with a time step of 1 (NumPy gradient: central differences, one-sided at the ends).
+[ 2.  ,  1.35,  3.1 ,  4.5 ,  3.75,  3.25, -0.6 , -2.35, -2.65, -3.95,
+ -3.3 , -3.  ]

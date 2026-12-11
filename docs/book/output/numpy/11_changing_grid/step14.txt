@@ -1,0 +1,3 @@
+Two grids of 2 rows (one for each y) and 3 columns (one for each x): x and y at every point (NumPy meshgrid).
+[[10, 10, 10],
+ [20, 20, 20]]

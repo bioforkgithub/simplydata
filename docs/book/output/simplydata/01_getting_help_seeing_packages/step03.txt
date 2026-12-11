@@ -1,0 +1,27 @@
+table.sort_by()
+===============
+Group: Sort and new columns
+
+Put the rows in order of one or more columns; empty cells go last.
+
+Numbers go smallest first and text goes A to Z. biggest_first=True turns this round:
+biggest number first, and text Z to A. Rows that tie keep the order they came in (pandas
+sort_values(kind="stable"), Polars sort(maintain_order=True)); pandas' default sort does not promise an
+order for ties.
+table = sdata.get_example("marks")
+table.sort_by("marks", biggest_first=True)
+With several columns, a list gives each its own direction:
+  table.sort_by("class", "marks", biggest_first=[False, True])
+puts the classes A to Z and, inside each class, the best marks first (pandas
+sort_values(ascending=[True, False]), Polars sort(descending=[False, True])).
+Polars' descending= works here too; pandas' ascending= means the opposite, so it points here.
+
+What you can put in the brackets (the text above says what each one does):
+  columns...       as many as you like, separated by commas
+  biggest_first=   normally False
+
+Example you can run:
+    import simplydata as sdata
+    table = sdata.table(sdata.get_example("marks"))
+    table.sort_by("marks", biggest_first=True)
+    table.show_first_rows()

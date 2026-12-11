@@ -1,0 +1,6 @@
+subject is now text.
+Replaced 18 cells in subject.
+   name class      subject  hours  marks  height
+0  Asha     A  Mathematics    6.3     61     144
+1   Ben     A  Mathematics    6.4     73     152
+2  Chen     A  Mathematics    7.9     81     151

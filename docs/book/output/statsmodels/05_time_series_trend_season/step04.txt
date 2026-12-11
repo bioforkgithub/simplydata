@@ -1,0 +1,11 @@
+Kept 3 columns: month, museum, visitors.
+Spread "museum" into 2 new columns, filled from "visitors": the table now has 144 rows and 3 columns.
+Forecast of "Harbour Museum" by VAR(12) (12 past values of every column): next 2082 (95 % prediction interval 1958 to 2205); 12 steps ahead 2104 (1959 to 2248).
+Forecast of "Hill Gallery" by VAR(12) (12 past values of every column): next 954 (95 % prediction interval 898 to 1010); 12 steps ahead 978 (912 to 1044).
+Method: VAR(12), as statsmodels VAR(columns).fit(12) and forecast_interval(last 12 rows, 12); 95 % intervals (run in statsmodels).
+           column      month  ...  forecast 95 % prediction high   method
+0  Harbour Museum 2026-01-01  ...                    2205.313879  VAR(12)
+1  Harbour Museum 2026-02-01  ...                    2186.968301  VAR(12)
+2  Harbour Museum 2026-03-01  ...                    2151.746914  VAR(12)
+
+[3 rows x 7 columns]

@@ -1,0 +1,3 @@
+The inverse of the 2 x 2 grid (SciPy linalg.inv): the grid times it gives the identity.
+[[ 0.6, -0.2],
+ [-0.2,  0.4]]

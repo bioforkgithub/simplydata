@@ -1,0 +1,3 @@
+Added the column "across"; the table now has 5 columns.
+Added the column "along"; the table now has 6 columns.
+Added the column "up"; the table now has 7 columns.

@@ -1,0 +1,2 @@
+The formula a*x**2 + a*x + b*x**2 - x, with the letters a, b, x.
+a*x**2 + a*x + b*x**2 - x grouped by powers of x: x**2*(a + b) + x*(a - 1)   (SymPy collect)

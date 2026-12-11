@@ -1,0 +1,1 @@
+Note: a broken y-axis makes values on the two sides look closer than they are; say in the caption that the part from 550 to 1250 is left out.

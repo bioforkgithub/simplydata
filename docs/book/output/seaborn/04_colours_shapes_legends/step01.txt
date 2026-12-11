@@ -1,0 +1,5 @@
+Groups in "ground": "sea": 36 rows, "land": 189 rows.
+   east  north  height ground
+0     0      0      -6    sea
+1     0      1      -5    sea
+2     0      2      -4    sea

@@ -1,0 +1,3 @@
+As a survey (weights "weight", strata "school_type", population sizes "schools_of_type"): numbers describe the population.
+The population percentile 90 of "score_2000": 796 (95 % CI 779 to 821).
+Method: R survey::svyquantile(qrule = "math"); Woodruff's interval on the design's 197 degrees of freedom (survey's own confint() uses the normal curve).
