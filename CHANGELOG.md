@@ -5,6 +5,13 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Added: Colab first steps (2026-12-11)
+
+- `docs/colab/first_steps.ipynb`: a 10 to 15 minute first look at simplydata that opens in Google Colab with one
+  click (install, a practice table, keep rows, a summary, a chart and a test in plain words), with an "Open in
+  Colab" link in the README. `tests/test_colab_first_steps.py` runs every cell but the install, and checks that it
+  uses only current simplydata words.
+
 ### Added: the full install, one conda command with R (2026-12-10)
 
 - `environment-full.yml`: Python 3.12, simplydata with every extra, R, rpy2 and the R packages simplydata uses (the
