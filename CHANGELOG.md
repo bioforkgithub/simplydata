@@ -5,6 +5,33 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+### Added: the full install, one conda command with R (2026-12-10)
+
+- `environment-full.yml`: Python 3.12, simplydata with every extra, R, rpy2 and the R packages simplydata uses (the
+  list CI installs) from conda-forge and bioconda, in one environment called `simplydata`:
+  `conda env create -f https://raw.githubusercontent.com/bioforkgithub/simplydata/main/environment-full.yml`
+  (mamba and micromamba too). The R packages conda does not have for every system come from one R line, run once,
+  given in the file, in README.md and in the manual. README.md and the manual's install page show the light
+  (`pip install simplydata`) and the full install side by side, with their sizes.
+- `.github/workflows/full-install.yml`: every week (and by hand) it makes the full environment with micromamba on
+  Linux, Windows and macOS, with simplydata from the repository, runs a table word, saves a chart, runs a word that
+  needs R and checks that every R package loads, and measures the sizes. tests/test_full_install.py checks that every
+  R package CI installs is in the full install and that README.md and the manual give the same R line.
+- Fixed on Windows: with no R_HOME set, simplydata took the newest R under Program Files even when Python ran in a
+  conda environment with its own R (the full install), so the R packages of that environment were "not ready". The R
+  of the running environment (its Lib/R folder) now comes first. Test: tests/test_r_bridge.py
+  (test_on_windows_the_r_of_this_conda_environment_comes_before_program_files), failing before the fix.
+
+### Fixed: SymPy 1.15 (2026-12-10)
+
+- Formulas with a division (`sdata.formula("(x + 1)/(x - 2)")` and every formula word after it) stopped with
+  `NameError: name 'isinstance' is not defined` on SymPy 1.15 (tried with 1.15.0rc3): SymPy's reader now writes a
+  division as a small piece of code that calls `isinstance`, and simplydata reads formula text with no Python built-ins.
+  The reader now gets that one built-in and nothing else; text such as `isinstance(x, x)` is still refused (#117).
+  SymPy 1.15 also prints some sums in another order (`1/(exp(-x) + 1)`); the answers are SymPy's own in both versions,
+  and the tests now build the expected text with SymPy's printer (#118). simplydata keeps `sympy>=1.14,<2`: the 121
+  tests that failed on 1.15.0rc3 in the weekly upcoming-versions run (issue #92) pass on 1.15.0rc3 and on 1.14.0.
+
 ### Fixed: a netCDF block kept on disk with empty_values= (2026-12-08)
 
 - A netCDF block kept on its file with `empty_values=` said the file's whole-number kind (for example int16) before it was read
