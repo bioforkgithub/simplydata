@@ -404,6 +404,8 @@ REFERENCES: dict[str, Reference] = {
     "cleveland1990": _ref("Cleveland et al. 1990", "Cleveland RB, Cleveland WS, McRae JE, Terpenning I (1990). STL: a seasonal-trend decomposition procedure based on loess. Journal of Official Statistics 6:3-73.", url="https://www.scb.se/contentassets/ca21efb41fee47d293bbee5bf7be7fb3/stl-a-seasonal-trend-decomposition-procedure-based-on-loess.pdf"),
     "ich_e9": _ref("ICH E9 1998", "International Council for Harmonisation (1998). E9: Statistical principles for clinical trials.", url="https://database.ich.org/sites/default/files/E9_Guideline.pdf"),
     "gum2008": _ref("JCGM 100:2008 (GUM)", "Joint Committee for Guides in Metrology (2008). JCGM 100:2008. Evaluation of measurement data: guide to the expression of uncertainty in measurement.", url="https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf"),
+    "limpert2001": _ref("Limpert et al. 2001", "Limpert E, Stahel WA, Abbt M (2001). Log-normal distributions across the sciences: keys and clues. BioScience 51:341-352.", doi="10.1641/0006-3568(2001)051[0341:LNDATS]2.0.CO;2"),
+    "ferger1931": _ref("Ferger 1931", "Ferger WF (1931). The nature and use of the harmonic mean. Journal of the American Statistical Association 26:36-40.", doi="10.1080/01621459.1931.10503148"),
     "fpp3": _ref("Hyndman & Athanasopoulos 2021", "Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and Practice (3rd ed.). OTexts.", url="https://otexts.com/fpp3/"),
     "emmeans": _ref("Lenth (emmeans)", "Lenth RV. emmeans: Estimated Marginal Means, aka Least-Squares Means. R package.", url="https://CRAN.R-project.org/package=emmeans"),
     "humphreys1969": _ref("Humphreys & Ilgen 1969", "Humphreys LG, Ilgen DR (1969). Note On a Criterion for the Number of Common Factors. Educational and Psychological Measurement 29:571-578.", doi="10.1177/001316446902900303"),
@@ -826,8 +828,8 @@ BASIS["table.find_summary_of"] = _b(
     "Joanes & Gill 1998 compare the skewness and kurtosis formulas in use; the 1.4826 factor makes the MAD estimate "
     "the standard deviation of bell-shaped data (Rousseeuw & Croux 1993). The 10 % trimmed share is simplydata's "
     "starting value (R's mean() trims nothing unless asked); Wilcox & Keselman 2003 recommend 20 % for both "
-    "trimmed and winsorised averages.",
-    ("joanes1998", "rousseeuw1993", "wilcox2003"), "P3",
+    "trimmed and winsorised averages. The harmonic mean is the average for rates over equal amounts (Ferger 1931).",
+    ("joanes1998", "rousseeuw1993", "wilcox2003", "ferger1931"), "P3",
     "Skewness needs 3 values and kurtosis 4; a trimmed share of 50 % or more is refused.", "convention")
 BASIS["table.find_percent_of_rows_where"] = _b(
     "The exact (Clopper-Pearson) 95 % interval, as R binom.test(); rows with an empty cell are left out of the "
@@ -5764,7 +5766,8 @@ BASIS['table.find_summary_of show="geometric standard deviation"'] = _b(
     "exp(sd(log(x))).",
     "show=[\"geometric mean\"] for the middle; there is no option for n in the bottom.",
     "n - 1 is the sample standard deviation used everywhere in simplydata (the GUM's experimental standard "
-    "deviation, R sd()); it is also SciPy's default here, so SciPy and R agree.", ("gum2008",), "P3",
+    "deviation, R sd()); it is also SciPy's default here, so SciPy and R agree. Limpert et al. 2001 give the "
+    "geometric mean together with this multiplicative standard deviation.", ("gum2008", "limpert2001"), "P3",
     "Numbers above 0 and at least 2 values; otherwise the cell is left empty, with the reason.", "convention")
 BASIS['table.find_summary_of show="cumulant k"'] = _b(
     "The k-statistic: the unbiased estimate of the k-th cumulant (SciPy kstat); \"cumulant variance k\" gives the "

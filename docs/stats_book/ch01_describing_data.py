@@ -484,7 +484,7 @@ ENTRIES = [
             "2”. show=[\"power mean 3\"] gives the whole family. Power 1 is the plain average, and power -1 the "
             "harmonic mean."
         ),
-        references=("gum2008",),
+        references=("limpert2001", "ferger1931"),
         terms=("geometric mean", "harmonic mean"),
     ),
     Entry(

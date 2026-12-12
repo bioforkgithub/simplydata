@@ -222,9 +222,9 @@
 {\sffamily\large Chapters 1 of 21. More chapters come with each release.\par}
 \vfill
 {\sffamily
-\textbf{simplydata version 0.2.0}\\[0.3em]
+\textbf{simplydata version 0.3.0}\\[0.3em]
 Text and figures: CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/}). The code: MIT, as simplydata.\\[0.3em]
-How to cite: Victor MP. Statistics with simplydata, version 0.2.0. \url{https://github.com/bioforkgithub/simplydata}\\[0.3em]
+How to cite: Victor MP. Statistics with simplydata, version 0.3.0. \url{https://github.com/bioforkgithub/simplydata}\\[0.3em]
 Made from the code by \code{docs/make\_stats\_book.py}; every example in it was run to make what it prints.\par}
 \end{titlepage}
 
@@ -560,7 +560,7 @@ table.describe_columns()
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of}: pandas \code{groupby()}.agg(), \code{reset\_\allowbreak{}index()}.assign() \textperiodcentered{} Polars \code{col()}, \code{group\_\allowbreak{}by()}.agg().sort(), \code{mean()}.alias(), \code{std()}.alias(), \code{count()}.alias(), \code{select()}, \code{lit()}.alias()
 
-\par\noindent\textbf{Why simplydata chose this.} Count, average, standard deviation (n - 1), smallest, median, biggest. When asked: skewness G1 and excess kurtosis G2 (the adjusted forms of SAS, SPSS and R e1071 type 2), the MAD scaled by 1.4826 (as R \code{mad()}), a 10 \% trimmed average, a 20 \% winsorised average. Joanes \& Gill 1998 compare the skewness and kurtosis formulas in use; the 1.4826 factor makes the MAD estimate the standard deviation of bell-shaped data (Rousseeuw \& Croux 1993). The 10 \% trimmed share is simplydata's starting value (R's \code{mean()} trims nothing unless asked); Wilcox \& Keselman 2003 recommend 20 \% for both trimmed and winsorised averages.
+\par\noindent\textbf{Why simplydata chose this.} Count, average, standard deviation (n - 1), smallest, median, biggest. When asked: skewness G1 and excess kurtosis G2 (the adjusted forms of SAS, SPSS and R e1071 type 2), the MAD scaled by 1.4826 (as R \code{mad()}), a 10 \% trimmed average, a 20 \% winsorised average. Joanes \& Gill 1998 compare the skewness and kurtosis formulas in use; the 1.4826 factor makes the MAD estimate the standard deviation of bell-shaped data (Rousseeuw \& Croux 1993). The 10 \% trimmed share is simplydata's starting value (R's \code{mean()} trims nothing unless asked); Wilcox \& Keselman 2003 recommend 20 \% for both trimmed and winsorised averages. The harmonic mean is the average for rates over equal amounts (Ferger 1931).
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=}: pandas \code{groupby()}.agg(), \code{rename()}.reset\_index(), \code{insert()} \textperiodcentered{} Polars \code{col()}.drop\_nulls(), \code{group\_\allowbreak{}by()}.agg().select(), \code{lit()}.alias(), \code{first()}.alias(), \code{max()}.alias(), \code{min()}.alias(), \code{last()}.alias()
 
@@ -699,9 +699,9 @@ summary.get_cell_at(row=0, column="harmonic mean")
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}geometric standard deviation\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{gstd()}
 
-\par\noindent\textbf{Why simplydata chose this.} exp of the standard deviation of the logs, dividing by n - 1 (SciPy gstd, its default \code{ddof=1}), as R \code{exp(sd(log(x)))}. n - 1 is the sample standard deviation used everywhere in simplydata (the GUM's experimental standard deviation, R \code{sd()}); it is also SciPy's default here, so SciPy and R agree.
+\par\noindent\textbf{Why simplydata chose this.} exp of the standard deviation of the logs, dividing by n - 1 (SciPy gstd, its default \code{ddof=1}), as R \code{exp(sd(log(x)))}. n - 1 is the sample standard deviation used everywhere in simplydata (the GUM's experimental standard deviation, R \code{sd()}); it is also SciPy's default here, so SciPy and R agree. Limpert et al. 2001 give the geometric mean together with this multiplicative standard deviation.
 
-\par\noindent\textbf{Sources.} Joint Committee for Guides in Metrology (2008). JCGM 100:2008. Evaluation of measurement data: guide to the expression of uncertainty in measurement. \url{https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf}
+\par\noindent\textbf{Sources.} Limpert E, Stahel WA, Abbt M (2001). Log-normal distributions across the sciences: keys and clues. BioScience 51:341-352. \url{https://doi.org/10.1641/0006-3568(2001)051[0341:LNDATS]2.0.CO;2}; Ferger WF (1931). The nature and use of the harmonic mean. Journal of the American Statistical Association 26:36-40. \url{https://doi.org/10.1080/01621459.1931.10503148}
 
 \section{Spread in other forms: coefficient of variation and median absolute deviation}\label{entry:ch01_describing_data:11}
 

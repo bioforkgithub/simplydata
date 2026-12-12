@@ -16,7 +16,7 @@ from simplydata import learn
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK = ROOT / "docs" / "colab" / "first_steps.ipynb"
-INSTALL = "%pip install -q simplydata"
+INSTALL = '%pip install -q "simplydata>=0.3.0"'
 COLAB = "https://colab.research.google.com/github/bioforkgithub/simplydata/blob/main/docs/colab/first_steps.ipynb"
 
 
