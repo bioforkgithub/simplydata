@@ -70,7 +70,7 @@ from ._memory_word import use_memory_up_to  # noqa: E402  memory batch 1: the me
 from ._answer_lines import hide_answer_lines  # noqa: E402  approved by Manish 2026-11-30: answer lines hidden
 from ._script_look import use_colours, use_style  # noqa: E402  missing-pieces names D3 (2026-11-30)
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 # Old names (they stopped working in version 0.3.0 and stop with the new name): old -> new.
 # They are never listed in __all__, sdata.show_all_words() or the lessons.

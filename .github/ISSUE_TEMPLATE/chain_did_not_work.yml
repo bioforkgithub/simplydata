@@ -38,6 +38,6 @@ body:
     attributes:
       label: simplydata version
       description: The output of `print(sdata.__version__)`.
-      placeholder: "0.2.0"
+      placeholder: "0.3.0"
     validations:
       required: true

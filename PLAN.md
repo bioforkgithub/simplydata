@@ -1,6 +1,6 @@
 # simplydata — design plan
 
-*Status: version 0.2.0 released (statistics S1 and S2, signals and time series, the 30-day course, the talking syntax, the same-underneath boxes and the reliability study); statistics S3 is being built.*
+*Status: version 0.3.0 released (old word names stop with the name of the new word, the Colab first steps, the start of the statistics book); the statistics book is being written.*
 
 ## 1. The idea
 
