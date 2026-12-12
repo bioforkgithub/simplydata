@@ -20,6 +20,18 @@ working for one release and prints a one-line note with its new name.
   "Did you mean" of its own to that message (it gave "...0.3.0).. Did you mean: 'compare_average_to'?" for 103 of the
   258, often naming another word); test_every_old_word_name_shows_no_python_guess_of_its_own, failing before the fix.
 
+### Added: the statistics book, chapter 1: Describing data (2026-12-12)
+
+- `docs/stats_book/ch01_describing_data.py`: 23 entries (counts and cross tables, the middle and the spread,
+  percentiles and the nine quantile rules, summary tables and bins, robust and other averages, shape, weights,
+  z-scores, outliers, answers on a scale, charts of one and two columns, error bars, and finding, removing and filling
+  empty cells), with the chapter's opening and 42 glossary terms. Each entry's code is taken from a tested example.
+- `src/simplydata/_underneath/full_stats.py`: 9 new tested examples, each next to SciPy or NumPy, for summaries that
+  had none: `find_summary_of(show=)` with "geometric mean", "harmonic mean", "trimmed average", "winsorised
+  average", "skewness", "kurtosis", "coefficient of variation" and "median absolute deviation", and
+  `find_percentile_of(test_method=)`. No word or option changed.
+- `checklist.csv`: the one-way ANOVA was listed twice (C01 and N01); N01 is removed.
+
 ### Added: the statistics book, batch 0: its structure, tests and topic checklist (2026-12-12)
 
 - `docs/stats_book/`: the plan of the book "Statistics with simplydata: what each method does, when to use it, and

@@ -115,6 +115,90 @@ ENTRIES = [
              "stats.sigmaclip(values).clipped.mean()                 # (1)",
              choices=("values more than 4 standard deviations from the average are cut, again until none is "
                       "(SciPy's default low=4, high=4); \"sigma-clipped average 3\" cuts at 3.",)),
+    # ---------------------------------------------------------------- find_summary_of: the classic measures, one tested
+    # example each (the statistics book, chapter 1, takes its code from here)
+    _summary('show="geometric mean"', "geometric mean", "stats.gmean(values)                                   # (1)",
+             choices=("only for numbers above 0: a group with 0 or less gets an empty cell, with a note.",)),
+    _summary('show="harmonic mean"', "harmonic mean", "stats.hmean(values)                                   # (1)",
+             choices=("only for numbers above 0: a group with 0 or less gets an empty cell, with a note.",)),
+    _summary('show="skewness"', "skewness", "stats.skew(values, bias=False)                        # (1)",
+             choices=("the bias-corrected sample skewness G1 (bias=False), as R e1071 type 2, SAS and SPSS.",)),
+    _summary('show="kurtosis"', "kurtosis", "stats.kurtosis(values, bias=False)                    # (1)",
+             choices=("the bias-corrected excess kurtosis G2 (bias=False), 0 for a bell shape, as R e1071 type 2.",)),
+    _summary('show="coefficient of variation"', "coefficient of variation",
+             "stats.variation(values, ddof=1)                        # (1)",
+             choices=("the standard deviation with n - 1 divided by the average: a ratio, not a percent.",)),
+    _summary('show="median absolute deviation"', "median absolute deviation",
+             "stats.median_abs_deviation(values) * 1.4826            # (1)",
+             choices=("times 1.4826, as R mad(), so that it matches the standard deviation for bell-shaped values.",)),
+    Entry(
+        word="table.find_summary_of",
+        option='show="trimmed average"',
+        data="marks",
+        ours="""
+            table = sdata.get_example("marks")
+            summary = table.find_summary_of("marks", show=["average", "trimmed average"])
+            summary.get_cell_at(row=0, column="trimmed average 10 %")
+        """,
+        code={"SciPy": """
+            import pandas as pd
+            from scipy import stats
+            df = pd.read_csv("marks.csv")
+            # find_summary_of("marks", show=["average", "trimmed average"])
+            values = df["marks"].dropna().to_numpy(dtype=float)
+            stats.trim_mean(values, 0.1)                           # (1)
+        """},
+        compare="value",
+        tolerance=1e-12,
+        choices=("10 % cut from each end, as R mean(trim = 0.1); \"trimmed average 20\" cuts 20 %.",),
+        also=TOLD,
+    ),
+    Entry(
+        word="table.find_summary_of",
+        option='show="winsorised average"',
+        data="marks",
+        ours="""
+            table = sdata.get_example("marks")
+            summary = table.find_summary_of("marks", show=["average", "winsorised average"])
+            summary.get_cell_at(row=0, column="winsorised average 20 %")
+        """,
+        code={"SciPy": """
+            import pandas as pd
+            from scipy import stats
+            df = pd.read_csv("marks.csv")
+            # find_summary_of("marks", show=["average", "winsorised average"])
+            values = df["marks"].dropna().to_numpy(dtype=float)
+            stats.mstats.winsorize(values, limits=(0.2, 0.2)).mean()   # (1)
+        """},
+        compare="value",
+        tolerance=1e-12,
+        choices=("the lowest and highest 20 % set to the nearest value kept, then the average, as R "
+                 "WRS2::winmean(tr = 0.2); \"winsorised average 10\" pulls in 10 %.",),
+        also=TOLD,
+    ),
+    Entry(
+        word="table.find_percentile_of",
+        option="test_method=",
+        data="marks",
+        ours="""
+            table = sdata.get_example("marks")
+            table.find_percentile_of("marks", 90)
+            table.find_percentile_of("marks", 90, test_method=6)
+        """,
+        code={"NumPy": """
+            import numpy as np
+            import pandas as pd
+            df = pd.read_csv("marks.csv")
+            # find_percentile_of("marks", 90, test_method=6)
+            values = df["marks"].dropna().to_numpy(dtype=float)
+            np.percentile(values, 90, method="weibull")              # (1)
+        """},
+        compare="value",
+        tolerance=1e-12,
+        choices=("R's type 6 by its number (NumPy's \"weibull\", the rule of SPSS and Minitab); any of R's nine "
+                 "types 1 to 9, or NumPy's name, works.",),
+        also=TOLD,
+    ),
     # ---------------------------------------------------------------- find_summary_of(in_bins_of=)
     Entry(
         word="table.find_summary_of",

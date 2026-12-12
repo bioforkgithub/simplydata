@@ -181,7 +181,6 @@ M11,Mixed / multilevel models and GEE,Ordinal / nominal GEE,3,partly,12,nominal 
 M12,Mixed / multilevel models and GEE,Group-level predictions (BLUPs),2,covered,12,,
 M13,Mixed / multilevel models and GEE,Residual correlation structures in mixed models (AR-1),3,partly,12,AR(1) residuals inside a mixed model,R nlme lme(correlation =)
 M14,Mixed / multilevel models and GEE,Nonlinear mixed models,3,gap,12,,R nlme nlme()
-N01,ANOVA family,One-way ANOVA,1,covered,5,,
 N02,ANOVA family,"Factorial (two-way +) ANOVA table, type II",1,covered,8,,
 N03,ANOVA family,Type III sums of squares (sum-to-zero contrasts),1,covered,8,,
 N04,ANOVA family,ANCOVA with adjusted means and slopes check,1,covered,8,,
