@@ -5,6 +5,8 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+## 0.3.0 (2026-12-12)
+
 ### Removed: old word names (2026-12-11)
 
 - The old word names (213 different names in 258 old -> new pairs: sdata 21, charts 74, tables 76, numbers 35,
