@@ -5,6 +5,8 @@ working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+- Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
+
 ## 0.3.0 (2026-12-12)
 
 ### Removed: old word names (2026-12-11)
