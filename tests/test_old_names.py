@@ -237,3 +237,21 @@ def test_every_old_word_name_stops_with_the_new_name(kind, old, new, marks, caps
         getattr(thing, old)()  # sdata.words and sdata.numbers stop when called; the others when looked up
     assert callable(getattr(thing, new))  # the word it names is there
     assert "Note:" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("kind, old, new", EVERY_OLD_WORD)
+def test_every_old_word_name_shows_no_python_guess_of_its_own(kind, old, new, marks, capsys):
+    """Python adds "Did you mean: 'x'?" to an AttributeError it can guess for (the traceback module, so pytest,
+    IPython, Jupyter and the 3.13 display), which gave "...0.3.0).. Did you mean: 'compare_average_to'?". The
+    message already names the word to use, so Python adds nothing."""
+    import traceback
+
+    thing = {"sdata": lambda: sdata, "chart": lambda: sdata.chart(marks), "table": lambda: sdata.table(marks),
+             "numbers": lambda: sdata.number_list([3, 1, 2]), "grid": lambda: sdata.number_grid([[1, 2], [3, 4]]),
+             "distribution": lambda: sdata.distribution("normal"),
+             "system": lambda: sdata.system(numerator=[1], denominator=[1, 2, 5])}[kind]()
+    with pytest.raises(MissingWordError) as stop:
+        getattr(thing, old)()
+    shown = "".join(traceback.format_exception(type(stop.value), stop.value, stop.value.__traceback__))
+    assert "(the old name stopped working in version 0.3.0)." in shown
+    assert "Did you mean" not in shown and ".." not in shown.splitlines()[-1]

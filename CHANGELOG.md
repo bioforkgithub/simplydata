@@ -7,8 +7,8 @@ working for one release and prints a one-line note with its new name.
 
 ### Removed: old word names (2026-12-11)
 
-- The old word names (about 236 words, 258 old -> new pairs across sdata, tables, numbers, charts, grids,
-  distributions and systems) stopped working. They were renamed in the talking-syntax and reflex-names rounds, and
+- The old word names (213 different names in 258 old -> new pairs: sdata 21, charts 74, tables 76, numbers 35,
+  grids 25, distributions 14, systems 13) stopped working. They were renamed in the talking-syntax and reflex-names rounds, and
   this file promised that an old word keeps working for one release; that release is over.
 - An old word name now stops with a MissingWordError that names the word to use, for example:
   `.chart() is now called .start_chart() (the old name stopped working in version 0.3.0).`
@@ -16,7 +16,9 @@ working for one release and prints a one-line note with its new name.
 - Renamed options still work for one release, with a one-line note the first time they are used.
 - Fixed: `show_filter=True` printed the line to save the chart with the old name `.chart()`; it now prints
   `.draw_chart()`. Test: tests/test_filters.py (test_show_filter_shows_the_chart_and_the_line_that_saves_it).
-- tests/test_old_names.py checks that every old name in every map stops with its new name.
+- tests/test_old_names.py checks that every old name in every map stops with its new name, and that Python adds no
+  "Did you mean" of its own to that message (it gave "...0.3.0).. Did you mean: 'compare_average_to'?" for 103 of the
+  258, often naming another word); test_every_old_word_name_shows_no_python_guess_of_its_own, failing before the fix.
 
 ### Added: the statistics book, batch 0: its structure, tests and topic checklist (2026-12-12)
 

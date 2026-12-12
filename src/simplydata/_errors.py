@@ -373,8 +373,12 @@ def old_word_error(name: str, old_words: dict, prefix: str = ".") -> MissingWord
     if new is None:
         return None
     shown = new[0] if isinstance(new, tuple) else new
-    return MissingWordError(f"{prefix}{name}() is now called {prefix}{shown}() "
-                            "(the old name stopped working in version 0.3.0).")
+    error = MissingWordError(f"{prefix}{name}() is now called {prefix}{shown}() "
+                             "(the old name stopped working in version 0.3.0).")
+    # The message names the word to use, so Python adds no "Did you mean" of its own: Python fills in an
+    # AttributeError's name and obj (and guesses from them) only when neither is set, and guesses only with a name.
+    error.obj = None
+    return error
 
 
 _CHART_WORDS_NOW = None
