@@ -1,0 +1,16 @@
+Summary of "marks" in bins of "hours" in 5 bins 2 wide, from 0 to 10:
+  0.0 / 2.0: average 40.67
+  2.0 / 4.0: average 53.62
+  4.0 / 6.0: average 68.75
+  6.0 / 8.0: average 71.26
+  8.0 / 10.0: average 82.5
+Method: each value goes into the bin that holds it, its lower edge included (the last bin holds its upper edge too), as SciPy binned_statistic; bins with no values are left out.
+53.61538461538461
+Summary of "hours" in bins of "hours" in 5 bins 2 wide, from 0 to 10:
+  0.0 / 2.0: count 6
+  2.0 / 4.0: count 13
+  4.0 / 6.0: count 8
+  6.0 / 8.0: count 19
+  8.0 / 10.0: count 8
+Method: each value goes into the bin that holds it, its lower edge included (the last bin holds its upper edge too), as SciPy binned_statistic; bins with no values are left out.
+0.35185185185185186

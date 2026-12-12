@@ -1,0 +1,4 @@
+The standard deviation of "marks" for each "class": A 13.74, B 14.86, C 14.18. The column "marks" now holds the standard deviations.
+Divided by n - 1 (the sample standard deviation, as pandas .std() and R sd(); NumPy std() divides by n).
+The smallest of "temperature" for each "city": Frostby -11.6, Rainbridge 3.9, Sunnyvale 8.3. The column "temperature" now holds the smallest values.
+The biggest of "temperature" for each "city": Frostby 12.7, Rainbridge 16.2, Sunnyvale 26.5. The column "temperature" now holds the biggest values.

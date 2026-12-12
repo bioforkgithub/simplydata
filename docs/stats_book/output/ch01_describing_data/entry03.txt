@@ -1,0 +1,9 @@
+The average of "marks" is 64.91 (54 values).
+The average of "marks" for each "class": A 71.83, B 64.28, C 58.61. The column "marks" now holds the averages.
+simplydata table: 3 rows, 2 columns
+  class      marks
+0     A  71.833333
+1     B  64.277778
+2     C  58.611111
+The median of "marks" for each "class": A 74, B 68.5, C 57. The column "marks" now holds the medians.
+The most common "days_absent" for each "school": School A 3, School B 2, School C 2, School D 4, School E 2, School F 4, School G 2, School H 4 ... and 4 more (the new table has them all).

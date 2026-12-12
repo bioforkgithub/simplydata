@@ -1,0 +1,9 @@
+Answers to 5 questions on a scale of 5 (strongly disagree to strongly agree), counted by pandas; each percent is out of the answers given:
+  teaching: 69.17 % in the top two (agree or strongly agree), median answer "agree" (120 answers)
+  materials: 55.56 % in the top two (agree or strongly agree), median answer "agree" (117 answers)
+  pace: 36.75 % in the top two (agree or strongly agree), median answer "neutral" (117 answers)
+  workload: 25.83 % in the top two (agree or strongly agree), median answer "disagree" (120 answers)
+  would_recommend: 67.5 % in the top two (agree or strongly agree), median answer "agree" (120 answers)
+The median answer is a real answer (R quantile(type = 1)). simplydata gives no averages of answers: the steps between them need not be equal (Jamieson 2004). chart.draw_answer_bars() draws the same counts.
+Note: 6 empty cells were not counted.
+Answer bars for 3 questions: the percent of each answer (pandas counts, as table.count_each(columns=, in_order=)); answers below the middle go left of 0, above it right, and the middle answer, "neutral", is split half and half across 0.

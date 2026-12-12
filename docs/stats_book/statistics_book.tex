@@ -339,6 +339,8 @@ table = sdata.table(sdata.get_example("marks"))
 table.count_different_values_in("name", for_each_group_in="class")
 \end{lstlisting}
 
+\printedoutput{output/ch01_describing_data/entry01.txt}
+
 \par\noindent\textbf{Reading the answer.} The first line gives the size of the table \code{\textquotedbl{}marks\textquotedbl{}}: 54 rows. The second line splits them by class: 18 rows in each. So the three classes are the same size. The third line counts each kind of fruit in the table \code{\textquotedbl{}fruit\textquotedbl{}}. It starts with the most common kind: 9 sales of apples. It ends with the rarest: 3 sales of pears. The line also says there are 6 different kinds. The last line counts the different names in each class: 6 children in each. So each child has 3 rows, one for each subject. That matters later. Rows of the same child are not independent of each other: they share the child. A count of your own rows is exact, so it needs no interval. A percent is different when it stands for a larger group, such as all pupils. Chapter 3 gives it a range of likely values. In a report, give each count with its percent, for example `{}`apples: 9 of 33 sales (27 \%)'{}'. \code{in\_\allowbreak{}percent=True} adds the percents.
 
 \par\noindent\textbf{Why simplydata chose this.} The count of each value only (pandas \code{value\_\allowbreak{}counts()}); \code{in\_\allowbreak{}percent=True} adds the percents (within each group with \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}). With \code{in\_\allowbreak{}percent=True} and \code{interval=}: Sison and Glaz's simultaneous intervals for all the shares at once (as R DescTools::MultinomCI). Separate intervals for each share would together cover less than 95 \%; Sison \& Glaz 1995 give intervals that cover all the shares together. May \& Johnson 2000 found them good with many groups and small counts, and Goodman's intervals better with few groups and large counts.
@@ -373,6 +375,10 @@ chart = sdata.chart(fruit)
 chart.draw_count_bars(x="fruit", colour="shop")
 chart.save("draw_count_bars.png")
 \end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry02.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry02_draw_count_bars.pdf}\end{center}
 
 \par\noindent\textbf{Reading the answer.} The table has one line for each shop and one column for each kind of fruit. The Corner shop made 14 sales in all, the Market stall 19. The line \code{\textquotedbl{}(total)\textquotedbl{}} holds the totals of each kind: 9 apples, 8 bananas and so on. Its last number is the size of the whole table: 33 sales. These totals are the counts of the frequency table in the last entry. Now read along the lines. The Corner shop has more sales of apples, 5 against 4. The Market stall has more of grapes, 4 against 1, and of bananas, 5 against 3. The counts are small, so gaps like these can easily be chance. A cross table only describes; it does not test. Rows with an empty shop or fruit would stay in the table, as a group called \code{\textquotedbl{}(empty)\textquotedbl{}}. The chart shows the same counts as bars, one colour for each shop. In a report, give the cross table with its totals, and say what one row stands for: here one sale.
 
@@ -409,6 +415,8 @@ table = sdata.table(sdata.get_example("school"))
 table.find_most_common_of("days_absent", for_each_group_in="school")
 \end{lstlisting}
 
+\printedoutput{output/ch01_describing_data/entry03.txt}
+
 \par\noindent\textbf{Reading the answer.} The first line gives the average of all 54 marks: 64.91. The next line gives the average of each class: 71.83 in class A, 64.28 in B and 58.61 in C. The table under it holds the same three averages with more decimals. It is a simplydata table, so you can keep working with it. The medians come next: 74, 68.5 and 57. In classes A and B the median is above the average. So a few low marks pull those averages down. In class C the two are close. The last line comes from the table \code{\textquotedbl{}school\textquotedbl{}}. It gives the most common number of days absent in each school: 3 days in School A, 2 in School B, and so on. When two values tie, simplydata gives the smallest and names the others in a note. Empty cells are skipped, and a note says how many. In a report, give the average with the standard deviation (next entry), or the median with the quartiles (percentiles, this chapter). Say which one you give.
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}of}: pandas \code{groupby()}.mean().reset\_index() \textperiodcentered{} Polars \code{group\_\allowbreak{}by()}.agg().sort(), \code{col()}.mean()
@@ -444,6 +452,8 @@ table = sdata.table(sdata.get_example("weather"))
 table.find_biggest_of("temperature", for_each_group_in="city")
 \end{lstlisting}
 
+\printedoutput{output/ch01_describing_data/entry04.txt}
+
 \par\noindent\textbf{Reading the answer.} The first line gives the standard deviation of the marks in each class: 13.74 in A, 14.86 in B and 14.18 in C. So the three spreads are much alike, about 14 marks. Class A has an average of 71.8. If its marks were bell-shaped, about two in three would lie between 58 and 86. The second line says how the number was worked out: divided by n - 1. NumPy divides by n unless told otherwise, so it gives a slightly smaller number. The next two lines come from the table \code{\textquotedbl{}weather\textquotedbl{}}. They give the lowest and the highest monthly temperature of each city. Frostby runs from -11.6 to 12.7 degrees, a range of 24.3 degrees. Sunnyvale runs from 8.3 to 26.5, a range of 18.2. Look at the smallest and biggest values of every new table. A height of 1500 cm or an age below 0 is a typing error. In a report, give the average with the standard deviation, for example `{}`71.8 (SD 13.7)'{}'. \code{find\_\allowbreak{}summary\_\allowbreak{}of(show=[\textquotedbl{}variance\textquotedbl{},\allowbreak{} \textquotedbl{}range\textquotedbl{}])} gives the other two.
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}standard\_\allowbreak{}deviation\_\allowbreak{}of}: pandas \code{groupby()}.std().reset\_index() \textperiodcentered{} Polars \code{group\_\allowbreak{}by()}.agg().sort(), \code{col()}.std()
@@ -476,6 +486,8 @@ table.find_percentile_of("marks", 90, for_each_group_in="class")
 table = sdata.table(sdata.get_example("marks"))
 table.find_percent_of_rows_where("marks", is_above=60, for_each_group_in="class")
 \end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry05.txt}
 
 \par\noindent\textbf{Reading the answer.} The first line gives the 90th percentile of the marks in each class: 86.3 in A, 78.2 in B and 73.2 in C. So in class A, 9 marks in 10 are below 86.3. The second line says how a percentile is found when it falls between two marks: on a straight line between them. This is the rule of R, NumPy and pandas, so they give the same numbers. The third line turns the question round. In class A, 77.8 \% of the marks are above 60: 14 of 18. In class C only 44.4 \% are: 8 of 18. `{}`Above'{}' means strictly above, so a mark of exactly 60 does not count. The new table also holds an exact 95 \% confidence interval for each percent. Chapter 3 explains it. Three more measures live in \code{find\_\allowbreak{}summary\_\allowbreak{}of}. \code{show=[\textquotedbl{}percent at or below 70\textquotedbl{}]} gives the share of values at or below 70. \code{show=[\textquotedbl{}percentile rank 70\textquotedbl{}]} gives the percent whose percentile is 70. \code{show=[\textquotedbl{}expectile 90\textquotedbl{}]} gives a cousin of the percentile built from distances, not counts; \code{\textquotedbl{}expectile 50\textquotedbl{}} is the average.
 
@@ -515,6 +527,8 @@ table.find_percentile_of("marks", 90)
 table.find_percentile_of("marks", 90, test_method=6)
 \end{lstlisting}
 
+\printedoutput{output/ch01_describing_data/entry06.txt}
+
 \par\noindent\textbf{Reading the answer.} The code asks twice for the 90th percentile of all 54 marks. The first line uses the usual rule and gives 81. The second line says which rule that was: a straight line between two marks, R's type 7. The third line uses \code{test\_\allowbreak{}method=6} and gives 83.5. It names the rule twice: NumPy's name, \code{\textquotedbl{}weibull\textquotedbl{}}, and R's number, type 6. So the two rules differ by 2.5 marks here. That is not a mistake by either one. With 54 values and a high percentile, the rules look at slightly different places among the sorted marks. Which rule should a report use? Keep the usual rule unless someone asks for another. Then write it in your methods, for example `{}`the 90th percentile (R type 6)'{}'. \code{test\_\allowbreak{}method=} takes R's number, from 1 to 9, or NumPy's name of the rule. Both give the same answer. The same option works with \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} for each group.
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}percentile\_\allowbreak{}of test\_\allowbreak{}method=}: NumPy \code{dropna()}.to\_numpy(), \code{percentile()}
@@ -539,6 +553,8 @@ table.find_summary_of("marks", for_each_group_in="class", show=["average", "stan
 table = sdata.table(sdata.get_example("marks"))
 table.describe_columns()
 \end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry07.txt}
 
 \par\noindent\textbf{Reading the answer.} The first block is the summary table of the marks for each class. Each line is one class, with the three measures asked for. Class A has the highest average, 71.83, and the smallest standard deviation, 13.74. Each class has 18 marks, so no mark is empty. The second block comes from \code{describe\_\allowbreak{}columns}. Its first line gives the size: 54 rows and 6 columns. Then comes one line for each column. Three columns hold text: name, class and subject. For them it counts the different values: 18 names, 3 classes and 3 subjects. Three columns hold numbers: hours, marks and height. For them it gives the smallest, the biggest and the average. No column has an empty cell. Hours run from 0.5 to 9.4, so no value looks impossible. \code{show=} takes more than measures. A dict gives different measures for different columns. \code{\textquotedbl{}first\textquotedbl{}} and \code{\textquotedbl{}last\textquotedbl{}} give the first and last filled values. \code{\textquotedbl{}joined text\textquotedbl{}} joins the texts of a group, and \code{\textquotedbl{}product\textquotedbl{}} multiplies the values.
 
@@ -585,6 +601,8 @@ summary = table.find_summary_of("hours", show=["share of values"], in_bins_of={"
 summary.get_cell_at(row=3, column="share of values")
 \end{lstlisting}
 
+\printedoutput{output/ch01_describing_data/entry08.txt}
+
 \par\noindent\textbf{Reading the answer.} The first block gives the average mark in each bin of hours. The bins are 2 hours wide, from 0 to 10. Children who studied under 2 hours have an average of 40.67. Those who studied 8 hours or more have an average of 82.5. The averages rise at every step. The method line says what happens to a value on an edge. The number under the block, 53.6 with all its decimals, is the average of the second bin. It is read from the result table with \code{get\_\allowbreak{}cell\_\allowbreak{}at}. The second block counts the hours in each bin: 6, 13, 8, 19 and 8. These are the bars of a histogram of hours with these bins. They add up to 54, every row. The number under it is the share of values in the fourth bin, 6 to 8 hours: 19 of 54, or 0.35. Bins only describe. A rise in the averages does not prove that study causes higher marks. Chapter 7 fits a line, and chapter 20 is about cause and effect.
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of in\_\allowbreak{}bins\_\allowbreak{}of=}: SciPy \code{arange()}, \code{binned\_\allowbreak{}statistic()}
@@ -625,6 +643,8 @@ table = sdata.get_example("marks")
 summary = table.find_summary_of("marks", show=["average", "winsorised average"])
 summary.get_cell_at(row=0, column="winsorised average 20 %")
 \end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry09.txt}
 
 \par\noindent\textbf{Reading the answer.} Each block prints the usual average next to the new one. The average of all 54 marks is 64.91. The 10 \% trimmed average is 65.2. It leaves out the lowest and highest 10 \% of the marks. The note under it says so, and names the R function that gives the same number. The winsorised average is 64.72. It pulls in the lowest and highest 20 \% of the marks. The numbers under each block are the same values with all their decimals. Here all three averages lie within half a mark. So no extreme marks pull the average. That is a useful check in itself. When the averages differ a lot, look at the extreme values before you choose. simplydata has no winsorised variance yet; the appendix names a package that has one. Three relatives exist. \code{show=[\textquotedbl{}sigma-clipped average\textquotedbl{}]} cuts values far from the average, again and again. \code{show=[\textquotedbl{}average between 40 and 80\textquotedbl{}]} uses only the values in that range. \code{show=[\textquotedbl{}smallest from 50\textquotedbl{}]} gives the smallest value of at least 50.
 
@@ -667,6 +687,8 @@ summary = table.find_summary_of("marks", show=["harmonic mean"])
 summary.get_cell_at(row=0, column="harmonic mean")
 \end{lstlisting}
 
+\printedoutput{output/ch01_describing_data/entry10.txt}
+
 \par\noindent\textbf{Reading the answer.} Each block gives one mean of all 54 marks. The geometric mean is 63.02 and the harmonic mean is 60.93. The plain average, from an earlier entry, is 64.91. So the order is as expected: harmonic below geometric below the plain average. The gaps are small because the marks do not spread over many sizes. Marks add up; they do not multiply. So for marks the plain average is the right choice. Here the two means only show how the three relate. On growth factors or counts of bacteria the gaps would be much larger. The numbers under each block have all their decimals. In a report, say which mean you used and why. Give the geometric mean with the geometric standard deviation, \code{show=[\textquotedbl{}geometric standard deviation\textquotedbl{}]}. It is a factor, not a distance: 2 means `{}`within a factor of 2'{}'. \code{show=[\textquotedbl{}power mean 3\textquotedbl{}]} gives the whole family. Power 1 is the plain average, and power -1 the harmonic mean.
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}geometric mean\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{gmean()}
@@ -701,6 +723,8 @@ table = sdata.get_example("marks")
 summary = table.find_summary_of("marks", show=["median absolute deviation"])
 summary.get_cell_at(row=0, column="median absolute deviation")
 \end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry11.txt}
 
 \par\noindent\textbf{Reading the answer.} The first block gives the coefficient of variation of all the marks: 0.23. So the marks typically lie about 23 \% from their average. The second block gives the MAD: 14.83. The standard deviations of the classes were about 14, and that of all the marks is about 15. So the MAD and the standard deviation agree. That suggests the marks hold no wild values. If the two disagreed a lot, the standard deviation would be the one pulled by extreme values. The numbers under each block are the same values with all their decimals. Three more spreads live in \code{find\_\allowbreak{}summary\_\allowbreak{}of}. \code{show=[\textquotedbl{}huber scale\textquotedbl{}]} is a spread that gives values far out less weight. \code{show=[\textquotedbl{}entropy\textquotedbl{}]} says how evenly a total is shared out between the rows. \code{show=[\textquotedbl{}differential entropy\textquotedbl{}]} is a spread from information theory. In a report, give the coefficient of variation as a percent if your field does: here 23 \%.
 
@@ -743,6 +767,8 @@ summary = table.find_summary_of("marks", show=["kurtosis"])
 summary.get_cell_at(row=0, column="kurtosis")
 \end{lstlisting}
 
+\printedoutput{output/ch01_describing_data/entry12.txt}
+
 \par\noindent\textbf{Reading the answer.} The first block gives the skewness of all 54 marks: -0.25. It is a little below 0. So the marks trail off slightly further on the low side. That fits the earlier entries: in classes A and B the median was above the average. The second block gives the kurtosis: -0.36. It is a little below 0, so extreme marks are slightly rarer than in a bell shape. Both values are small. With 54 marks, values this close to 0 are well within what chance gives. So the marks are close enough to a bell shape for most purposes. The numbers under each block have all their decimals. Both are the corrected forms that SAS, SPSS and the R package e1071 (type 2) give, so they match those programs. More shape measures exist. \code{show=[\textquotedbl{}l-skewness\textquotedbl{}]} and \code{show=[\textquotedbl{}l-kurtosis\textquotedbl{}]} are L-moments, which extreme values pull less. \code{\textquotedbl{}central moment 3\textquotedbl{}}, \code{\textquotedbl{}cumulant 3\textquotedbl{}} and \code{\textquotedbl{}cumulant variance 2\textquotedbl{}} are the raw building blocks.
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}skewness\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{skew()}
@@ -784,6 +810,8 @@ table = sdata.get_example("fruit")
 table.find_median_of("price", weights="count", weight_kind="frequency")
 \end{lstlisting}
 
+\printedoutput{output/ch01_describing_data/entry13.txt}
+
 \par\noindent\textbf{Reading the answer.} The first line gives the 90th percentile of price, weighted by count: 0.44. So 90 \% of the pieces of fruit sold cost 0.44 or less. The text in brackets says how. Each row counted as often as its weight, then the usual straight-line rule was used. It names the same work in R. The second line gives the weighted median price: 0.36. Half of all pieces sold cost less than that. Both lines use \code{weight\_\allowbreak{}kind=\textquotedbl{}frequency\textquotedbl{}}, because each count is a whole number of pieces. Without \code{weight\_\allowbreak{}kind=}, simplydata reads the weights as analytic weights. Then it uses NumPy's weighted step rule, the rule of the R package survey. That rule gives a slightly different answer, even with all weights 1. So say which kind of weight you used. \code{weights=} also works on \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}of} and \code{table.\allowbreak{}find\_\allowbreak{}standard\_\allowbreak{}deviation\_\allowbreak{}of}. In a report write, for example, `{}`median price per piece sold 0.36 (weighted by the number of pieces)'{}'.
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}median\_\allowbreak{}of weights=}: NumPy \code{repeat()}, \code{to\_\allowbreak{}numpy()}, \code{median()}
@@ -818,6 +846,8 @@ table.add_z_score_column("marks_z", from_column="marks", for_each_group_in="subj
 table.show_first_rows()
 \end{lstlisting}
 
+\printedoutput{output/ch01_describing_data/entry14.txt}
+
 \par\noindent\textbf{Reading the answer.} The first line says what the new column \code{\textquotedbl{}marks\_\allowbreak{}z\textquotedbl{}} holds. It is the distance of each mark from the average of its subject, in standard deviations. It also names the same work in SciPy and R. The table shows the first five rows. Asha's Maths mark, 61, has a z-score of -0.11: just below the Maths average. Her English mark, 77, has a z-score of 1.09: about one standard deviation above the English average. So her English mark is the better result, compared with the other children. Ben's Science mark, 98, has a z-score of 1.90. That is high, but not beyond 2. A z-score depends on the group it is taken in. Here each subject is its own group, because of \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}subject\textquotedbl{}}. Without it, the z-scores would use the average of all the marks. In a report, say which groups the averages came from.
 
 \par\noindent\textbf{Sources.} Leys C, Ley C, Klein O et al. (2013). Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median. Journal of Experimental Social Psychology 49:764-766. \url{https://doi.org/10.1016/j.jesp.2013.03.013}; Joint Committee for Guides in Metrology (2008). JCGM 100:2008. Evaluation of measurement data: guide to the expression of uncertainty in measurement. \url{https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf}
@@ -839,6 +869,8 @@ table = sdata.table(sdata.get_example("marks"))
 table.keep_rows_where("subject", is_equal_to="Maths")
 table.show_rows_with_outliers("marks", for_each_group_in="class")
 \end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry15.txt}
 
 \par\noindent\textbf{Reading the answer.} The first line says the table now holds only the Maths rows: 18 of 54. The next two lines state the rule and explain IQR. Then come the fences of each class. In class A, the lower quartile is 64 and the upper is 74. So the middle half is 10 marks wide, and the fences lie 15 marks out: below 49 or above 89. One row is found. In classes B and C the fences are wider, because their marks spread more, and no row is found. The table at the end shows the flagged row: Emil, class A, Maths, 47 marks. 47 is low for class A, but nothing suggests an error. So keep it, and say in the report that it was checked. The number on the left is Emil's place in the whole table. The tests run with \code{test\_\allowbreak{}method=\textquotedbl{}grubbs\textquotedbl{}}, \code{\textquotedbl{}dixon\textquotedbl{}} or \code{\textquotedbl{}rosner\textquotedbl{}} on the same word. They need R; without it, simplydata says how to add it.
 
@@ -865,6 +897,10 @@ chart = sdata.chart(course_feedback)
 chart.draw_answer_bars(columns=["teaching", "materials", "pace"], in_order=["strongly disagree", "disagree", "neutral", "agree", "strongly agree"])
 chart.save("answer_bars.png")
 \end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry16.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry16_answer_bars.pdf}\end{center}
 
 \par\noindent\textbf{Reading the answer.} The first line says what was counted: 5 statements on a scale of 5 steps. Each percent is out of the answers given. Then comes one line for each statement. For \code{\textquotedbl{}teaching\textquotedbl{}}, 69.17 \% of the students gave one of the top two answers, and the median answer is \code{\textquotedbl{}agree\textquotedbl{}}. For \code{\textquotedbl{}pace\textquotedbl{}}, only 36.75 \% did, and the median is \code{\textquotedbl{}neutral\textquotedbl{}}. \code{\textquotedbl{}workload\textquotedbl{}} scores lowest: 25.83 \% agree, median \code{\textquotedbl{}disagree\textquotedbl{}}. The number of answers differs, 117 or 120, because some answers are empty. The note at the end says 6 empty cells were not counted. The line before it says why no averages are given. The new table holds the count and percent of every answer, for a full report. The last line describes the answer bars of three statements. \code{\textquotedbl{}neutral\textquotedbl{}} is split half and half across 0. In a report, give the percent in the top two answers with the median, for example `{}`teaching: 69 \% agreed (median: agree)'{}'.
 
@@ -906,6 +942,12 @@ chart.draw_qq_dots("marks")
 chart.save("draw_qq_dots.png")
 \end{lstlisting}
 
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry17_draw_all_dots.pdf}\end{center}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry17_draw_histogram.pdf}\end{center}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry17_draw_qq_dots.pdf}\end{center}
+
 \par\noindent\textbf{Reading the answer.} This code prints nothing; it draws three charts. The histogram shows all 54 marks in 10 bins. Most marks lie between about 45 and 85, with the highest bars between 65 and 78. A few marks lie in the low 30s. The second chart has a box for each class, with every mark as a dot on top. The line in each box is the median, and the box holds the middle half. The boxes step down from class A to class C. In class B one mark, 33, lies below the whisker: an outlier by the box rule. Emil's 47 lies inside the whiskers of class A here. The last entry flagged it among the Maths marks only. Here all three subjects share the box. The third chart is the Q-Q plot of all the marks. The dots lie close to the straight line, with small bends. That fits a skewness and a kurtosis near 0. \code{draw\_\allowbreak{}violins} draws violins: a box with the outline of the values around it. In a report, show a chart of the data next to any summary.
 
 \par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}all\_\allowbreak{}dots}: seaborn \code{Figure()}, \code{boxplot()}, \code{swarmplot()}
@@ -936,6 +978,10 @@ chart = sdata.chart(marks)
 chart.draw_cumulative_share(x="marks", colour="class")
 chart.save("draw_cumulative_share.png")
 \end{lstlisting}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry18_draw_cumulative_share.pdf}\end{center}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry18_draw_density.pdf}\end{center}
 
 \par\noindent\textbf{Reading the answer.} This code draws two charts and prints nothing. The first has one density curve for each class. The curve of class A lies furthest right, so its marks are highest. Class C lies furthest left, and its curve is wider and flatter. The curves overlap a lot: many children in class C score more than many in class A. The curves run past the lowest and highest marks, even above 100. That is how density curves work; no child scored there. The second chart has one cumulative share line for each class. Read across at 0.5 to find the median of each class. Read up from 60 marks to find the share of each class at or below 60: about 0.55 in class C, 0.39 in B and 0.28 in A. Class C's line rises first, so more of its marks are low. Both charts put the classes in the order of their averages. \code{draw\_\allowbreak{}density(x=,\allowbreak{} y=)} draws the density of two columns at once, as contour lines.
 
@@ -974,6 +1020,10 @@ chart = sdata.draw_all_pairs(marks, colour="class")
 chart.write_title_on_top("Every number column against every other")
 chart.save("pairs.png")
 \end{lstlisting}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry19_draw_side_histograms.pdf}\end{center}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry19_pairs.pdf}\end{center}
 
 \par\noindent\textbf{Reading the answer.} This code draws two charts and prints nothing. The first is a dot chart of marks against hours, with a histogram along each edge. The dots rise from left to right: children who studied longer tend to have higher marks. The bins of an earlier entry showed the same rise. The histogram along the top peaks at about 6 to 7 hours. The one on the right peaks at marks of about 70 to 80. The second chart is the pairs chart of the table \code{\textquotedbl{}marks\textquotedbl{}}, coloured by class. It has a line and a column for each column of numbers: hours, marks and height. Each small chart off the diagonal is one pair. Hours and marks rise together. Height goes with neither. On the diagonal, each class has a density curve. The curve of height in class B has a sharp peak. That is because each child has three rows with the same height. \code{drawn\_\allowbreak{}as=\textquotedbl{}density\textquotedbl{}} draws density curves along the edges instead of histograms.
 
@@ -1014,6 +1064,12 @@ chart.draw_lines(x="subject", y="marks", colour="class")
 chart.draw_error_bars("standard error")
 chart.save("draw_error_bars.png")
 \end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry20.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry20_draw_error_bars.pdf}\end{center}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry20_error.pdf}\end{center}
 
 \par\noindent\textbf{Reading the answer.} The first chart has one bar for each class, as tall as its average mark. The first printed line says what the error bars show: the standard deviation of the marks. The note says each bar is the average of 18 rows, and that \code{show=} changes what a bar stands for. The second chart draws a line for each class across the three subjects, with error bars at each point. Its printed line says these bars show how sure we are about each average. They are shorter than the bars of the first chart. The uncertainty of an average shrinks as the number of values grows. Copy the printed line into the caption. Without it, a reader cannot tell the two kinds apart. \code{draw\_\allowbreak{}error\_\allowbreak{}bars} can also take the sizes from your own columns: \code{column=} for bars up and down, \code{column\_\allowbreak{}x=} along the bottom, and \code{column\_\allowbreak{}z=} on 3-D charts. \code{drawn\_\allowbreak{}as=\textquotedbl{}rectangles\textquotedbl{}} draws boxes, \code{every=} puts a bar on every n-th point, and \code{with\_\allowbreak{}arrow=} marks a value that is only a limit.
 
@@ -1079,6 +1135,10 @@ chart.write_title_on_top("Where the empty cells are")
 chart.save("draw_map_of_empty_cells.png")
 \end{lstlisting}
 
+\printedoutput{output/ch01_describing_data/entry21.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry21_draw_map_of_empty_cells.pdf}\end{center}
+
 \par\noindent\textbf{Reading the answer.} The first block counts the empty cells of each column of the table \code{\textquotedbl{}shop\textquotedbl{}}. Date and shop are complete. Sales has 10 empty cells and customers 5: 15 in all. The second block looks at patterns. It finds 3 patterns in 180 rows, and 165 rows have no empty cell. So 15 rows have a gap. With 15 empty cells in 15 rows, no row lacks both sales and customers. The counts follow, then a line on why it matters. It points to multiple imputation, which keeps the rows in a model. The new table holds one line for each pattern, with its count. The chart draws the map: one line for each row, the empty cells in a strong colour, with their count under each column. On the map you can see whether gaps bunch together in time. \code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} lists the rows with a gap. \code{columns=} limits the count to the columns you name. In a report, give the empty cells of each column you use.
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}count\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in columns=}: pandas \code{isna()}.sum(), \code{items()}, \code{sum()}
@@ -1116,6 +1176,8 @@ table.count_rows()
 table.remove_rows_that_are_all_empty()
 table.count_empty_cells_in()
 \end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry22.txt}
 
 \par\noindent\textbf{Reading the answer.} The first line says 10 of the 180 rows of \code{\textquotedbl{}shop\textquotedbl{}} had an empty sales cell and were removed. 170 rows are left. It also says how to take the step back: \code{table.\allowbreak{}undo()}. The table printed below shows the first 10 rows that remain. Row 8 has an empty customers cell, shown as NaN. It stays, because only sales was checked. The next part uses the table \code{\textquotedbl{}fjord\_\allowbreak{}lab\textquotedbl{}}, a messy lab export. It has 244 rows. Two rows are empty from end to end, and \code{remove\_\allowbreak{}rows\_\allowbreak{}that\_\allowbreak{}are\_\allowbreak{}all\_\allowbreak{}empty} takes them out: 242 are left. The count of empty cells follows. The column ct has 54 empty cells: samples where nothing was found. The column \code{checked\_\allowbreak{}by} is empty in all 242 rows, because nobody filled it in. \code{table.\allowbreak{}remove\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}are\_\allowbreak{}all\_\allowbreak{}empty} removes such a column. In a report, say how many rows were left out and why. For example: `{}`10 days without a sales record were left out (the till broke)'{}'.
 
@@ -1155,6 +1217,8 @@ table.undo()
 table.fill_empty_cells_in("customers", with_the="value above", sorted_by="date", for_each_group_in="shop")
 table.count_empty_cells_in()
 \end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry23.txt}
 
 \par\noindent\textbf{Reading the answer.} The first line fills the 5 empty customers cells with the median, 65. The second fills sales on a line between neighbours, in order of date, for each shop on its own. It fills 8 cells. The note says 2 stayed empty: they sit at the start or the end of a shop's series. A line needs a neighbour on both sides. The count confirms it: 2 cells are left. Then two undo steps take both fillings back. The last filling uses the value above, within each shop. It fills the 5 customers cells, and sales keeps its 10 gaps. Which rule is right? Customers jump from day to day, so the median of all days is a plain guess. For sales, the line between neighbours keeps the local level. \code{add\_\allowbreak{}is\_\allowbreak{}empty\_\allowbreak{}column} marks the cells before you fill them. \code{fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}from} fills gaps from another table, matched by a key column, and never changes a filled cell. In a report, say how many cells were filled and by which rule.
 

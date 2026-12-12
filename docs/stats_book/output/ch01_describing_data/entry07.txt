@@ -1,0 +1,13 @@
+Summary of "marks" for each "class":
+  A: average 71.83, standard deviation 13.74, count 18
+  B: average 64.28, standard deviation 14.86, count 18
+  C: average 58.61, standard deviation 14.18, count 18
+The table has 54 rows and 6 columns.
+
+ column   kind  empty cells smallest biggest average different values
+   name   text            0                                        18
+  class   text            0                                         3
+subject   text            0                                         3
+  hours number            0      0.5     9.4    5.33
+  marks number            0       31      98   64.91
+ height number            0      141     162  150.39
