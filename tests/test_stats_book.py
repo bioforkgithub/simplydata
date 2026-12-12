@@ -289,3 +289,14 @@ def test_stats_book_tex_is_up_to_date():
     assert written == make_stats_book.make(), \
         "docs/stats_book/statistics_book.tex is out of date: run python docs/make_stats_book.py --tex"
     assert make_stats_book.esc(plan.TITLE) in written
+
+
+def test_the_figures_of_an_entry_follow_the_order_of_its_code():
+    """The text reads the charts in the order the code saves them, so the book shows them in that order too."""
+    tex = make_stats_book.TEX.read_text(encoding="utf-8")
+    for chapter in (c for c in plan.CHAPTERS if c.built):
+        for n, e in enumerate(plan.entries(chapter), 1):
+            saved = re.findall(r'save\("([^".]+)\.', make_stats_book.entry_code(e))
+            shown = re.findall(re.escape(f"figures/{chapter.folder}_entry{n:02d}_") + r"([^}.]+)\.pdf", tex)
+            assert set(shown) <= set(saved), f"{e.title}: a figure the code does not save: {shown}"
+            assert shown == sorted(shown, key=saved.index), f"{e.title}: figures {shown}, code saves {saved}"

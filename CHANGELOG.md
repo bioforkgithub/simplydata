@@ -19,6 +19,10 @@ working for one release and prints a one-line note with its new name.
   Michelson speed-of-light data (NIST), checked against SciPy or NumPy and base R.
 - `src/simplydata/_method_basis.py`: two new references, Limpert et al. 2001 (the geometric mean with its
   multiplicative standard deviation) and Ferger 1931 (the harmonic mean), cited for `find_summary_of` and in the chapter.
+- `docs/make_stats_book.py`: an entry's figures follow the order its code saves them, so they match the text
+  (they came in file-name order); test: test_the_figures_of_an_entry_follow_the_order_of_its_code, failing before.
+- Fixed in four references: McGill (was Mcgill), a repeated "for the analysis" in Wilk & Gnanadesikan 1968,
+  and a double full stop in Schafer & Graham 2002 and Wilcox & Keselman 2003.
 - `checklist.csv`: the one-way ANOVA was listed twice (C01 and N01); N01 is removed.
 
 ## 0.3.0 (2026-12-12)

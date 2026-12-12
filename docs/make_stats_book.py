@@ -285,7 +285,14 @@ def _entry_tex(chapter: plan.Chapter, n: int, entry: plan.Entry) -> str:
            r"\par\noindent\textbf{In simplydata}", listing(entry_code(entry))]
     if (BOOK / _output_name(chapter, n)).exists():
         out.append(r"\printedoutput{" + _output_name(chapter, n) + "}")
-    for pic in sorted(FIGURES.glob(f"{chapter.folder}_entry{n:02d}_*.pdf")):
+    code = entry_code(entry)
+
+    def in_code_order(pic: Path) -> tuple[int, str]:
+        """Where the code saves the picture, so the figures come in the order the text reads them."""
+        at = code.find('"' + pic.stem.split(f"_entry{n:02d}_", 1)[1] + ".")
+        return (at if at >= 0 else len(code), pic.name)
+
+    for pic in sorted(FIGURES.glob(f"{chapter.folder}_entry{n:02d}_*.pdf"), key=in_code_order):
         out.append(r"\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/"
                    + pic.name + r"}\end{center}")
     out += [r"\par\noindent\textbf{Reading the answer.} " + rich(entry.reading), *_underneath_lines(entry),

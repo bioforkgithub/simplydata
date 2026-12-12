@@ -244,8 +244,8 @@ ENTRIES = [
             "above, so a mark of exactly 60 does not count. The new table also holds an exact 95 % confidence "
             "interval for each percent. Chapter 3 explains it. Three more measures live in find_summary_of. "
             "show=[\"percent at or below 70\"] gives the share of values at or below 70. "
-            "show=[\"percentile rank 70\"] gives the percent whose percentile is 70. show=[\"expectile 90\"] gives "
-            "a cousin of the percentile built from distances, not counts; \"expectile 50\" is the average."
+            "show=[\"percentile rank 70\"] says what percent of values lie below 70, read off the same straight-line rule. show=[\"expectile 90\"] gives "
+            "a measure like a percentile; skip it unless your field uses it."
         ),
         references=("hyndman1996", "clopper1934"),
         terms=("percentile", "quartile", "middle half"),
@@ -355,7 +355,7 @@ ENTRIES = [
             "the values. The shares add up to 1, so tables of different sizes can be compared. A running count "
             "adds the counts up from the first bin on. It says how many values lie below the end of each bin. "
             "Bins of a round width, such as 2 hours, are easy to read. simplydata starts the first bin at a "
-            "multiple of the width. A value on an edge goes into the bin above it. Bins with no values are left "
+            "multiple of the width. A value on an edge goes into the bin above it. The last bin keeps its upper edge. Bins with no values are left "
             "out. Two columns can be cut at once, into bins of each pair."
         ),
         use_when=(
@@ -481,7 +481,8 @@ ENTRIES = [
             "would be much larger. The numbers under each block have all their decimals. In a report, say which "
             "mean you used and why. Give the geometric mean with the geometric standard deviation, "
             "show=[\"geometric standard deviation\"]. It is a factor, not a distance: 2 means “within a factor of "
-            "2”. show=[\"power mean 3\"] gives the whole family. Power 1 is the plain average, and power -1 the "
+            "2”. For values with the usual lopsided shape of growth data, about two-thirds lie between the "
+            "geometric mean divided by this factor and the geometric mean times it. show=[\"power mean 3\"] gives the whole family. Power 1 is the plain average, and power -1 the "
             "harmonic mean."
         ),
         references=("limpert2001", "ferger1931"),
@@ -530,7 +531,7 @@ ENTRIES = [
             "same values with all their decimals. Three more spreads live in find_summary_of. "
             "show=[\"huber scale\"] is a spread that gives values far out less weight. show=[\"entropy\"] says "
             "how evenly a total is shared out between the rows. show=[\"differential entropy\"] is a spread "
-            "from information theory. In a report, give the coefficient of variation as a percent if your field "
+            "used in signal and coding work; it is rarely needed here. In a report, give the coefficient of variation as a percent if your field "
             "does: here 23 %."
         ),
         references=("rousseeuw1993", "leys2013", "huber1964", "shannon1948"),
@@ -549,7 +550,7 @@ ENTRIES = [
             "call skewed. Skewness puts a number on it. It is 0 for values that are the same on both sides. It "
             "is above 0 when the long side is on the right, as for waiting times. It is below 0 when the long side "
             "is on the left, as for the marks of an easy test. Kurtosis says how heavy the far ends, the "
-            "tails, are. simplydata gives the excess kurtosis. It is 0 for a bell shape. It is above 0 when "
+            "tails, are. simplydata gives the excess kurtosis: kurtosis minus 3, so that a bell shape gives 0. It is above 0 when "
             "extreme values are more common than in a bell shape, and below 0 when they are rarer. Both numbers "
             "change a lot from sample to sample when samples are small. Then a chart often tells you more. Use "
             "them to describe, and look at a chart too."
@@ -579,8 +580,8 @@ ENTRIES = [
             "most purposes. The numbers under each block have all their decimals. Both are the corrected forms "
             "that SAS, SPSS and the R package e1071 (type 2) give, so they match those programs. More shape "
             "measures exist. show=[\"l-skewness\"] and show=[\"l-kurtosis\"] are L-moments, which extreme values "
-            "pull less. \"central moment 3\", \"cumulant 3\" and \"cumulant variance 2\" are the raw building "
-            "blocks."
+            "pull less. \"central moment 3\", \"cumulant 3\" and \"cumulant variance 2\" also exist. These "
+            "are the parts the shape numbers are made from."
         ),
         references=("joanes1998", "hosking1990"),
         terms=("skewness", "kurtosis", "tails"),
@@ -600,7 +601,7 @@ ENTRIES = [
             "They can have decimals. simplydata gives weighted summaries with weights=. With frequency weights, it "
             "repeats the rows and uses the usual rule. So weights of 1 change nothing. The default, analytic "
             "weights, uses one rule for any weight: a step from value to value, with no line between. A real "
-            "survey often has strata and clusters too. Weights alone are then not enough."
+            "survey often has strata and clusters too: the groups the survey was sampled in. Weights alone are then not enough."
         ),
         use_when=(
             "Each row stands for several cases, such as a sale of many pieces.",
@@ -621,7 +622,7 @@ ENTRIES = [
             "The first line gives the 90th percentile of price, weighted by count: 0.44. So 90 % of the pieces of "
             "fruit sold cost 0.44 or less. The text in brackets says how. Each row counted as often as its "
             "weight, then the usual straight-line rule was used. It names the same work in R. The second line "
-            "gives the weighted median price: 0.36. Half of all pieces sold cost less than that. Both lines use "
+            "gives the weighted median price: 0.36. At most half of all pieces sold cost less than that. Both lines use "
             "weight_kind=\"frequency\", because each count is a whole number of pieces. Without weight_kind=, "
             "simplydata reads the weights as analytic weights. Then it uses NumPy's weighted step rule, the rule "
             "of the R package survey. That rule gives a slightly different answer, even with all weights 1. So "
@@ -652,14 +653,14 @@ ENTRIES = [
             "You compare values from groups with different averages or spreads, such as marks in different "
             "subjects.",
             "You put columns in different units on one scale.",
-            "You prepare columns for a method that needs a common scale, such as principal components.",
+            "You prepare columns for a method that needs a common scale, such as principal components (a few new columns that sum up many).",
             "You want a first, rough look at how unusual a value is.",
         ),
         not_when=(
             "You want to find unusual values. Use table.show_rows_with_outliers (this chapter): extreme values "
             "inflate the standard deviation and so hide in z-scores.",
-            "The values are lopsided. z-scores beyond 2 are then common; use table.find_percentile_of (this "
-            "chapter).",
+            "The values are lopsided. Then the same z-score means a different rarity above and below the average; "
+            "use table.find_percentile_of (this chapter).",
             "You want to compare groups. Use table.compare_averages_of (chapter 4).",
         ),
         code=("help:table.add_z_score_column",),
@@ -674,7 +675,7 @@ ENTRIES = [
             "it, the z-scores would use the average of all the marks. In a report, say which groups the averages "
             "came from."
         ),
-        references=("leys2013", "gum2008"),
+        references=("leys2013",),
         terms=("z-score",),
     ),
     Entry(
@@ -851,7 +852,7 @@ ENTRIES = [
             "in class A. The curves run past the lowest and highest marks, even above 100. That is how density "
             "curves work; no child scored there. The second chart has one cumulative share line for each class. "
             "Read across at 0.5 to find the median of each class. Read up from 60 marks to find the share of "
-            "each class at or below 60: about 0.55 in class C, 0.39 in B and 0.28 in A. Class C's line rises "
+            "each class at or below 60: about 0.56 in class C, 0.39 in B and 0.22 in A. Class C's line rises "
             "first, so more of its marks are low. Both charts put the classes in the order of their averages. "
             "draw_density(x=, y=) draws the density of two columns at once, as contour lines."
         ),
@@ -1040,7 +1041,7 @@ ENTRIES = [
             "table.remove_columns_that_are_all_empty removes such a column. In a report, say how many rows were "
             "left out and why. For example: “10 days without a sales record were left out (the till broke)”."
         ),
-        references=("schafer2002", "vanbuuren2018"),
+        references=("schafer2002",),
         terms=("complete case",),
     ),
     Entry(
@@ -1086,7 +1087,7 @@ ENTRIES = [
             "by a key column, and never changes a filled cell. In a report, say how many cells were filled and "
             "by which rule."
         ),
-        references=("vanbuuren2018", "schafer2002"),
+        references=("schafer2002", "vanbuuren2011"),
         terms=("filling",),
     ),
 ]
