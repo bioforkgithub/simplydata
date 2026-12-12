@@ -119,9 +119,10 @@ ENTRIES = [
             "Sometimes you know the chance you want, and the value, but not the parameter. A teacher wants 90 % "
             "of pupils below 60 marks, with an average of 50. How small must the spread be? Or a factory makes "
             "parts in batches of 10. It wants at most 3 faulty parts with a chance of 30 %. Which fault rate "
-            "fits that? A parameter is one of the numbers that pick a member of a family. Here you hold all the "
-            "parameters but one, and the chance and the value as well. simplydata then finds the one parameter "
-            "left. It does not guess and try. Exact solving functions of SciPy find the answer directly. Then it "
+            "fits that? A parameter is one of the numbers that pick a member of a family. You know the chance, the "
+            "value, and every parameter but one. simplydata then finds the one parameter left. It does not run a "
+            "loop of its own. It uses SciPy's tested solving functions, which find the answer to full precision. "
+            "Then it "
             "puts the answer back into the distribution, and checks that it gives the chance again. This is "
             "useful when you plan, and when an old paper gives only a chance and a value."
         ),
@@ -142,7 +143,8 @@ ENTRIES = [
             "degrees of freedom. The line says 18.1 degrees of freedom put a chance of 0.975 below 2.1. The "
             "answer has decimals, because this parameter can take any value, not only whole numbers. The second "
             "line works with the binomial distribution: 10 tries, each a success or not. It gives the chance of "
-            "success per try that makes 3 successes or fewer happen 30 % of the time: 0.434. So a fault rate of "
+            "success per try: 0.434. With that chance, 3 successes or fewer happen 30 % of the time. So a fault "
+            "rate of "
             "about 43 % per part does that. The third line answers the teacher. With an average of 50, a "
             "standard deviation of 7.80 puts 90 % of values below 60. Each line also says which SciPy function "
             "solved it. It says that the answer, put back in, gives the chance again. That is the check you "
@@ -203,8 +205,8 @@ ENTRIES = [
         title="Random numbers from a distribution: simulation",
         question="What would values drawn from this distribution look like?",
         idea=(
-            "Some questions are hard to answer with a formula. What is the largest of 30 values likely to be? "
-            "How often would a method get it wrong? A simple way is to try it many times. Draw values at random "
+            "Some questions are hard to answer with a formula. How often does a method's 95 % range miss the true "
+            "value, when the data are lopsided? A simple way is to try it many times. Draw values at random "
             "from the distribution, work out what you want, and repeat. This is simulation. The computer makes "
             "random numbers from a starting number, the seed. The same seed gives the same numbers again, so "
             "others can repeat your work. Without a seed, every run gives new numbers. simplydata uses no seed "
@@ -215,7 +217,7 @@ ENTRIES = [
         use_when=(
             "You want example values from a distribution, to see what data like this could look like.",
             "You want to try out a method many times on values with a known answer.",
-            "A question has no simple formula, such as the chance of the largest of many values.",
+            "A question has no simple formula, such as how often a method's 95 % range misses the true value.",
             "You want made-up data for teaching, with with_seed= so others get the same numbers.",
         ),
         not_when=(
@@ -256,15 +258,16 @@ ENTRIES = [
             "each value and a covariance grid. The covariance of two values says how they move together. It is "
             "above 0 when they tend to rise together. The diagonal of the grid holds the variance of each value. "
             "The multinomial is a joint distribution for counts. Throw 32 things into three boxes, each box with "
-            "its own chance. It gives the chance of each set of counts, such as 15, 12 and 5. The Dirichlet is "
-            "a joint distribution of shares that add up to 1. The Wishart distribution says how a covariance "
-            "grid worked out from bell-shaped values varies from sample to sample. Tests of many columns use it."
+            "its own chance. It gives the chance of each set of counts, such as 15, 12 and 5. A related family, "
+            "the Dirichlet, is for shares that add up to 1. The Wishart distribution is for a grid of sums of "
+            "squares and products of bell-shaped values. It says how such a grid varies from sample to sample. "
+            "Tests of many columns use it."
         ),
         use_when=(
             "Two or more values come together, and you know or assume their averages and covariance.",
             "Counts fall into three or more groups, and you want the chance of one set of counts.",
             "You want random sets of values that go together, for a simulation.",
-            "You want shares that add up to 1, from the Dirichlet distribution.",
+            "You want shares that add up to 1, from the related Dirichlet family (not shown here).",
         ),
         not_when=(
             "You want to measure how two columns of your rows go together. Use "
@@ -348,7 +351,8 @@ ENTRIES = [
             "Growth often works by multiplying. Then the log of a value may be bell-shaped, while the value itself "
             "has a long right tail. If you know the shape of one, you know the shape of the other. Taking a "
             "function of a distribution does this exactly. The exp of a bell-shaped value has the lognormal "
-            "shape. The log of a lognormal value is bell-shaped again. The size of a value, with its sign dropped, "
+            "shape. The log of a lognormal value is bell-shaped again. The size of a value, with its sign dropped (its "
+            "absolute value), "
             "is another function. No random numbers are needed: the chances follow from the old distribution. "
             "Sorting is a kind of change too. Draw 5 values and sort them. The second smallest has a distribution "
             "of its own, called an order statistic. It answers questions such as: how low is the weakest of 5 "
@@ -442,8 +446,9 @@ ENTRIES = [
             "In a trial, some patients are still alive when the study ends. You know they lived at least that "
             "long, but not how long. Their times are censored: you only know a limit. Dropping them throws away "
             "the patients who did best. Treating the limit as the real time makes the times too short. A "
-            "censored fit uses each kind of value as it is. A value you saw counts with its density. A censored "
-            "value counts with the chance of a value above its limit. Labs meet the same problem from below. A "
+            "censored fit uses each kind of value as it is. Its score is the log-likelihood of the fitting entry. "
+            "A time you saw adds the log of its density to the score. A censored time adds the log of the chance "
+            "of living longer than its limit. Labs meet the same problem from below. A "
             "detection limit is the smallest amount a lab can measure. Below it, the lab only reports \"below "
             "the limit\". Regression on order statistics fills in likely values for those. It fits a line to the "
             "values it can see, on a log scale, and reads the hidden ones from the line. The filled values are "
@@ -477,7 +482,7 @@ ENTRIES = [
             "values do not go back into their rows. The average of all 10 values is 3.69. In a report, say how "
             "many values were censored or below the limit, and the method."
         ),
-        references=("kalbfleisch2002", "helsel2011", "delignette2015"),
+        references=("kalbfleisch2002", "lee2005", "helsel2011", "delignette2015"),
         terms=("censored value", "detection limit", "Weibull distribution"),
     ),
     Entry(
@@ -486,10 +491,10 @@ ENTRIES = [
         title="Which family fits best: comparing fitted distributions",
         question="Which of several families describes my values best?",
         idea=(
-            "The sales of the last entry but one could be lognormal. But a gamma or a Weibull shape might fit as "
+            "The sales from the fitting entry could be lognormal. But a gamma or a Weibull shape might fit as "
             "well. Comparing fits answers which of a few families matches best. simplydata fits the normal, "
             "lognormal, gamma and Weibull families to the same values, each by maximum likelihood. It then ranks "
-            "them by AIC. The AIC starts from the log-likelihood and adds a penalty for each parameter. So a "
+            "them by AIC. The AIC starts from minus twice the log-likelihood and adds 2 for each parameter. So a "
             "family does not win only by being more flexible. Lower AIC is better. Only the differences between "
             "AICs matter, and only for fits to the same values. A difference below 2 is too small to choose. The "
             "best AIC is only the best of the families you tried. It can still fit badly. So look at a picture "
@@ -530,7 +535,8 @@ ENTRIES = [
         question="Do my values follow the bell shape, and where do they depart from it?",
         idea=(
             "Fitting and comparing give numbers. A picture shows where a shape fits and where it does not. The "
-            "Q-Q plot sorts your values from small to large. It puts each one next to the value a bell shape "
+            "Q-Q plot (quantile-quantile: value against value) sorts your values from small to large. It puts "
+            "each one next to the value a bell shape "
             "would give in that place. The smallest of 54 values sits next to the smallest a bell shape would "
             "give for 54 values, and so on. If your values are bell-shaped, the dots lie close to a straight "
             "line. If they bend away from the line at one end, that tail differs from the bell. Dots below the "
@@ -604,7 +610,7 @@ ENTRIES = [
             "at 10 and 300 days are 0.000726 and 0.00144. So the curve is about twice as high at 300 days. The "
             "second part covers two columns of the table \"island\" together, 225 rows. Each column has the "
             "bandwidth 1.86. This comes from a rule of thumb, named in the method line. The heights of the "
-            "surface at the two points are 0.00441 and 0.00419. The third part gives the shape of \"marks\" for "
+            "surface are 0.00441 at east 4, north 7, and 0.00419 at east 10, north 2.5. The third part gives the shape of \"marks\" for "
             "a given value of \"hours\", from 180 rows of the table \"school\". The height at 60 marks, for 5 "
             "hours, is 0.0199. The line warns again that a height is not a chance. In a report, give the "
             "bandwidth and how it was chosen."
@@ -625,7 +631,8 @@ ENTRIES = [
             "gap between the sorted values: smallest with smallest, and so on. It is in the units of the values, "
             "here marks. It is never smaller than the gap between the averages. It equals that gap when one "
             "group is at least as high at every place in the sorted order. The energy distance comes from the "
-            "gaps between values within each group and across the groups. It is in the square root of the units. "
+            "gaps between values within each group and across the groups. It is in the square root of the units: "
+            "for marks, the square root of a mark. "
             "For both, 0 means the same values, and bigger means further apart. Neither is a test. They measure "
             "how far apart, not whether it could be chance."
         ),

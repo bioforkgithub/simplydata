@@ -25,6 +25,11 @@ working for one release and prints a one-line note with its new name.
   survey (sampling) weights, not Stata's analytic weights, and that the analytic default holds for the median and
   percentiles (find_standard_deviation_of reads weights as frequency weights unless told); frequency weights are
   explained in new words; the MAD rule gives Leys et al.'s 2.5 and says some use 3. No option renamed.
+- Chapter 2, fixes from the web check: solving for a parameter uses SciPy's solving functions (not all closed
+  form); the simulation example is one that needs simulation; the AIC is minus twice the log-likelihood plus 2 for
+  each parameter; plainer wording in several entries. `table.find_likely_values_below_limit_of` now names its
+  source as Lee & Helsel 2005 (new reference, checked in Crossref); Delignette-Muller & Dutang 2015 gets its issue
+  and pages.
 
 ### Added: the statistics book, chapter 1: Describing data (2026-12-12)
 

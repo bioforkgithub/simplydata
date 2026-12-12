@@ -366,7 +366,7 @@ class DistributionTableWords:
         Values reported as below a detection limit (<LOD, n.d.) hold the limit itself in the column, and
         flagged_in= is a True/False column that is True for them. The measured values are fitted on a normal
         probability plot of their logs, and each value below a limit gets a likely value from that line
-        (Helsel 2005): statsmodels impute_ros with its defaults, as R NADA::ros(). With fewer than 2 measured
+        (Lee & Helsel 2005): statsmodels impute_ros with its defaults, as R NADA::ros(). With fewer than 2 measured
         values or more than 80 % below a limit, statsmodels uses half the limit instead, and the printout says
         so. A value below a limit that is higher than every measured value is left out by statsmodels.
         Gives back statsmodels' own result: a new table with one column of the values, in the order statsmodels
@@ -415,7 +415,7 @@ class DistributionTableWords:
                   "does not fit a line: each value below a limit becomes half its limit (its "
                   "substitution_fraction=0.5).")
         else:
-            print("Method: regression on order statistics (Helsel 2005), statsmodels impute_ros with its defaults: "
+            print("Method: regression on order statistics (Lee & Helsel 2005), statsmodels impute_ros with its defaults: "
                   "the logs of the measured values fitted against their normal plotting positions (Hirsch-Stedinger), "
                   "and each value below a limit read from that line, as R NADA::ros().")
         if dropped:
