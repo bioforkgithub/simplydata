@@ -5,6 +5,8 @@
 #   docs/simplydata_cheat_sheet.tex and .pdf (docs/make_cheat_sheet.py)
 #   the book "Understanding N Packages": programs/ (.py and .ipynb), docs/book/ .tex and .pdf, figures/ and output/
 #                                     (docs/make_book.py; only on a branch that has it, until the book is on main)
+#   the book "Statistics with simplydata": docs/stats_book/ .tex and .pdf, with figures/ and output/
+#                                     (docs/make_stats_book.py; only on a branch that has it)
 #   validation/report.md              (validation/make_report.py, with R)
 #   the counts in README.md and docs/what_simplydata_handles.md (validation/update_readme_counts.py, from the rebuilt report)
 # GitHub's Linux runners are the one builder of these files: a build on another computer can differ in the last
@@ -20,7 +22,8 @@
 # the page numbers, contents, cross-references and the dictionary's and the guide's pages into the manual are those
 # of one whole book. Compiling chapters separately would give wrong page numbers, so LaTeX is not split.
 # The book's programs run in the same 4 parts (make_book.py --only-run K/N), and the manual job compiles the book
-# once (make_book.py --no-run).
+# once (make_book.py --no-run). The statistics book's entries run in the same parts (make_stats_book.py --only-run K/N)
+# and the manual job compiles it once (make_stats_book.py --no-run).
 name: rebuild docs
 run-name: rebuild docs for ${{ inputs.ref || github.head_ref }} ${{ inputs.request }}
 
@@ -101,6 +104,13 @@ jobs:
           python docs/make_book.py --only-run "${{ matrix.part }}"
         env:
           SIMPLYDATA_REQUIRE_R: "1"
+      - name: Run part ${{ matrix.part }} of the statistics book's entries
+        if: hashFiles('docs/make_stats_book.py') != '' && matrix.part != 'underneath'
+        run: |
+          rm -rf docs/stats_book/output docs/stats_book/figures
+          python docs/make_stats_book.py --only-run "${{ matrix.part }}"
+        env:
+          SIMPLYDATA_REQUIRE_R: "1"
       - id: name
         run: echo "name=examples-$(echo '${{ matrix.part }}' | tr '/' '-')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
@@ -119,6 +129,15 @@ jobs:
             programs/
             docs/book/output/
             docs/book/figures/
+          if-no-files-found: ignore
+          retention-days: 3
+      - uses: actions/upload-artifact@v7
+        if: hashFiles('docs/make_stats_book.py') != '' && matrix.part != 'underneath'
+        with:
+          name: stats-book-${{ steps.name.outputs.name }}
+          path: |
+            docs/stats_book/output/
+            docs/stats_book/figures/
           if-no-files-found: ignore
           retention-days: 3
 
@@ -222,6 +241,31 @@ jobs:
             docs/book/output/
             docs/book/figures/
           retention-days: 3
+      - uses: actions/download-artifact@v8
+        if: hashFiles('docs/make_stats_book.py') != ''
+        with:
+          pattern: stats-book-examples-*
+          path: ${{ runner.temp }}/stats-book-parts
+      - name: Put the statistics book's outputs together and compile it (docs/make_stats_book.py)
+        if: hashFiles('docs/make_stats_book.py') != ''
+        run: |
+          rm -rf docs/stats_book/output docs/stats_book/figures
+          for part in "$RUNNER_TEMP"/stats-book-parts/stats-book-examples-*; do
+            if [ -d "$part" ]; then cp -r "$part"/. docs/stats_book/; fi
+          done
+          python docs/make_stats_book.py --no-run
+        env:
+          SIMPLYDATA_LATEX_DIR: ${{ runner.temp }}/stats-book-latex
+      - uses: actions/upload-artifact@v7
+        if: hashFiles('docs/make_stats_book.py') != ''
+        with:
+          name: stats-book
+          path: |
+            docs/stats_book/statistics_book.tex
+            docs/stats_book/statistics_book.pdf
+            docs/stats_book/output/
+            docs/stats_book/figures/
+          retention-days: 3
       - uses: actions/upload-artifact@v7
         with:
           name: manual
@@ -257,6 +301,11 @@ jobs:
         with:
           name: book
           path: ${{ runner.temp }}/book
+      - uses: actions/download-artifact@v8
+        if: hashFiles('docs/make_stats_book.py') != ''
+        with:
+          name: stats-book
+          path: ${{ runner.temp }}/stats-book
       # The README's generated numbers (words, options, reliability checks, lines and calls) from the rebuilt report
       - name: Update the counts in README.md and docs/what_simplydata_handles.md
         run: python validation/update_readme_counts.py
@@ -267,6 +316,10 @@ jobs:
           if [ -d "$RUNNER_TEMP/book" ]; then
             rm -rf programs docs/book/output docs/book/figures
             cp -r "$RUNNER_TEMP"/book/. .
+          fi
+          if [ -d "$RUNNER_TEMP/stats-book" ]; then
+            rm -rf docs/stats_book/output docs/stats_book/figures
+            cp -r "$RUNNER_TEMP"/stats-book/. docs/stats_book/
           fi
           git add -A
           mkdir -p "$RUNNER_TEMP/out"
@@ -279,7 +332,7 @@ jobs:
         continue-on-error: true
         run: >-
           python -m pytest -q -p no:cacheprovider tests/test_learn.py tests/test_learn_days.py
-          tests/test_method_basis.py tests/test_readme_handles.py tests/test_validation.py
+          tests/test_method_basis.py tests/test_readme_handles.py tests/test_validation.py tests/test_stats_book.py
           -k "up_to_date or come_from_this_manual or every_figure or counts_match or reduction_table
           or committed_report or readme_gives_the_count" 2>&1 | tee "$RUNNER_TEMP/out/checks.txt";
           exit ${PIPESTATUS[0]}

@@ -1,0 +1,291 @@
+"""The book "Statistics with simplydata" (docs/make_stats_book.py, docs/stats_book/).
+
+Every statistics word and option of simplydata has one chapter, and every topic of the checklist is in one place: a
+chapter, or the appendix "Not in simplydata yet". The tests of the entries run for the chapters that are written;
+for a chapter not written yet they are skipped with the reason "chapter N not written yet", so the test output says
+honestly what is missing. The entries' code is taken from examples that are already tested, uses only current
+simplydata words and reads only the practice tables; the .tex is what make_stats_book.py writes now.
+"""
+
+from __future__ import annotations
+
+import ast
+import inspect
+import re
+import sys
+import warnings
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "docs"))
+
+import make_stats_book  # noqa: E402
+from stats_book import glossary, plan  # noqa: E402
+
+from simplydata import learn  # noqa: E402
+from simplydata._method_basis import BASIS, REFERENCES  # noqa: E402
+from simplydata._underneath import UNDERNEATH  # noqa: E402
+
+NETWORK = ("socket", "urllib", "http", "requests", "ftplib", "smtplib", "telnetlib", "webbrowser", "clipboard",
+           "pyperclip", "asyncio")
+NOT_SIMPLYDATA = {"pd", "np", "plt", "pandas", "numpy", "matplotlib", "scipy", "statsmodels", "pl", "polars", "sp"}
+
+
+def _need_written(chapter: plan.Chapter) -> None:
+    if not chapter.built:
+        pytest.skip(f"chapter {chapter.number} not written yet ({chapter.title})")
+
+
+def _words(text: str) -> int:
+    return len(re.findall(r"\w+", text))
+
+
+# ---------------------------------------------------------------- the plan
+def test_the_21_chapters_are_numbered_in_order_with_plain_file_names():
+    assert [c.number for c in plan.CHAPTERS] == list(range(1, 22))
+    for c in plan.CHAPTERS:
+        assert re.fullmatch(rf"ch{c.number:02d}_[a-z_]+", c.folder), c.folder
+        assert c.title and c.title[0].isupper() and not c.title.endswith(".")
+
+
+def test_every_statistics_word_is_in_exactly_one_chapter():
+    words = plan.stats_words()
+    placed: dict[str, list[int]] = {}
+    for c in plan.CHAPTERS:
+        for w in c.words:
+            placed.setdefault(w, []).append(c.number)
+    assert not set(words) - set(placed), f"statistics words in no chapter of plan.py: {sorted(set(words) - set(placed))}"
+    twice = {w: n for w, n in placed.items() if len(n) > 1}
+    assert not twice, f"words in more than one chapter: {twice}"
+    # only current words: a word of the plan that is no longer a statistics word of simplydata.learn fails
+    assert not set(placed) - set(words), f"not current statistics words: {sorted(set(placed) - set(words))}"
+
+
+def test_a_left_out_word_is_a_statistics_word_with_a_reason():
+    in_groups = {k for g, keys in learn.GROUPS if g in plan.STATS_GROUPS for k in keys}
+    for word, reason in plan.LEFT_OUT.items():
+        assert word in in_groups and reason.strip(), word
+    assert set(plan.STATS_GROUPS) <= {g for g, _ in learn.GROUPS}
+
+
+def test_every_option_entry_of_a_statistics_word_has_one_chapter():
+    keys = plan.option_keys()
+    assert all(plan.chapter_of(k) in range(1, 22) for k in keys)
+    # an option moved to another chapter is a current option entry, and really moves
+    unknown = sorted(set(plan.OPTION_CHAPTERS) - set(keys))
+    assert not unknown, f"OPTION_CHAPTERS names keys that are not option entries of BASIS or UNDERNEATH: {unknown}"
+    same = [k for k, n in plan.OPTION_CHAPTERS.items() if n == plan.home_of(k.split(" ")[0])]
+    assert not same, f"these options are already in their word's chapter: {same}"
+
+
+def test_a_chapter_file_exists_exactly_when_the_chapter_is_written():
+    for c in plan.CHAPTERS:
+        path = make_stats_book.BOOK / f"{c.folder}.py"
+        assert path.exists() == c.built, f"{path.name}: built={c.built}"
+
+
+# ---------------------------------------------------------------- the checklist
+def test_every_checklist_topic_is_in_one_place():
+    rows = plan.checklist()
+    ids = [r["id"] for r in rows]
+    assert len(ids) == len(set(ids)), "an ID is twice in checklist.csv"
+    for r in rows:
+        where = f"{r['id']} ({r['topic']})"
+        assert r["status"] in plan.STATUSES, where
+        assert 1 <= r["chapter"] <= 21 and r["importance"] in (1, 2, 3) and r["topic"] and r["area"], where
+        if r["status"] == "covered":  # in its chapter only
+            assert not r["missing"] and not r["who_does_it_today"], where
+        else:  # in the appendix, with who does it today; a partly covered topic says what is missing
+            assert r["who_does_it_today"], where
+            assert bool(r["missing"]) == (r["status"] == "partly"), where
+
+
+def test_the_appendix_holds_every_gap_and_every_missing_part():
+    gaps = {r["id"] for r in plan.checklist() if r["status"] == "gap"}
+    partly = {r["id"] for r in plan.checklist() if r["status"] == "partly"}
+    assert {r["id"] for r in plan.appendix()} == gaps | partly
+    tex = make_stats_book._appendix()
+    for r in plan.appendix():
+        assert make_stats_book.esc(f"{r['id']}. ") in tex, r["id"]
+
+
+# ---------------------------------------------------------------- the entries of the written chapters
+@pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
+def test_the_entries_explain_each_word_and_option_of_the_chapter_once(chapter):
+    _need_written(chapter)
+    listed = [k for e in plan.entries(chapter) for k in e.keys]
+    twice = sorted({k for k in listed if listed.count(k) > 1})
+    assert not twice, f"keys in more than one entry: {twice}"
+    expected = set(plan.keys_of(chapter.number))
+    assert not expected - set(listed), f"words and options with no entry: {sorted(expected - set(listed))}"
+    assert not set(listed) - expected, f"keys of another chapter, or not current: {sorted(set(listed) - expected)}"
+
+
+@pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
+def test_the_entries_cover_each_topic_of_the_chapter_once(chapter):
+    _need_written(chapter)
+    listed = [i for e in plan.entries(chapter) for i in e.checklist]
+    twice = sorted({i for i in listed if listed.count(i) > 1})
+    assert not twice, f"topics in more than one entry: {twice}"
+    gaps = {r["id"] for r in plan.checklist() if r["status"] == "gap"}
+    assert not set(listed) & gaps, f"topics still marked gap in checklist.csv (in the appendix too): {set(listed) & gaps}"
+    expected = {r["id"] for r in plan.methods_of(chapter.number)}
+    assert set(listed) == expected, (f"missing: {sorted(expected - set(listed))}; "
+                                     f"not topics of this chapter: {sorted(set(listed) - expected)}")
+
+
+def _tested_source(source: str) -> bool:
+    """True when the source is an example that a test already runs."""
+    kind, _, key = source.partition(":")
+    if kind == "help":  # tests/test_learn.py runs every example of the manual
+        return key in learn.HELP_EXAMPLES
+    if kind == "underneath":  # tests/test_underneath.py runs it next to the package underneath
+        return key in UNDERNEATH
+    if kind == "steps":  # tests/test_book.py runs the steps of the book's written chapters
+        book = make_stats_book.make_book.plan
+        return key in {item for c in book.CHAPTERS if c.built for p in c.programs for item in p.items}
+    if kind == "case":  # validation/make_report.py runs every case
+        word, _, title = key.partition("|")
+        return any(c.word == word and c.title == title for c in make_stats_book.validation_cases())
+    return False
+
+
+@pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
+def test_the_code_of_an_entry_is_taken_from_a_tested_example(chapter):
+    _need_written(chapter)
+    for e in plan.entries(chapter):
+        assert e.code, f"{e.title}: no code"
+        for source in e.code:
+            assert _tested_source(source), f"{e.title}: {source} is not a tested example"
+
+
+def _word_functions() -> dict[str, list]:
+    found: dict[str, list] = {}
+    for key in learn._all_keys():
+        found.setdefault(key.rpartition(".")[2], []).append(learn._function(key))
+    return found
+
+
+@pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
+def test_the_code_of_an_entry_uses_only_current_simplydata_words(chapter):
+    _need_written(chapter)
+    words = _word_functions()
+    for e in plan.entries(chapter):
+        tree = ast.parse(make_stats_book.entry_code(e))
+        assert not [n for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom))], e.title
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Name):
+                assert node.id not in NOT_SIMPLYDATA, f"{e.title}: {node.id}"
+            if not isinstance(node, ast.Call):
+                continue
+            if isinstance(node.func, ast.Name):
+                assert node.func.id in {"print", "range"}, f"{e.title}: {node.func.id}() is not a simplydata word"
+                continue
+            name = node.func.attr
+            assert name in words, f"{e.title}: .{name}() is not a current simplydata word"
+            assert name not in ("as_pandas", "as_numpy", "as_polars"), f"{e.title}: reads a result with {name}()"
+            assert not name.startswith(("read", "open")), f"{e.title}: reads a file ({name}); use sdata.get_example"
+            functions = [f for f in words[name] if f is not None]
+            params = [inspect.signature(f).parameters for f in functions]
+            if params and not any(p.kind == p.VAR_KEYWORD for ps in params for p in ps.values()):
+                for kw in node.keywords:
+                    assert kw.arg is None or any(kw.arg in ps for ps in params), \
+                        f"{e.title}: {name}() has no current option {kw.arg}="
+        text = make_stats_book.entry_code(e)
+        for net in NETWORK:
+            assert not re.search(rf"\b{net}\b", text), f"{e.title} names {net}"
+
+
+def _sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.!?])\s+", text.strip()) if s]
+
+
+@pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
+def test_each_entry_keeps_the_template(chapter):
+    _need_written(chapter)
+    assert _words(chapter.opening) >= 80, "the chapter's opening ('What this chapter is about') is missing"
+    for e in plan.entries(chapter):
+        assert ": " in e.title and not e.title.endswith("."), f"{e.title}: plain name first, then the textbook name"
+        assert e.question.strip().endswith("?") and len(_sentences(e.question)) <= 2, e.title
+        assert 100 <= _words(e.idea) <= 250, f"{e.title}: the idea has {_words(e.idea)} words (100 to 250)"
+        assert 3 <= len(e.use_when) <= 5, f"{e.title}: 'Use it when' has 3 to 5 lines"
+        assert 3 <= len(e.not_when) <= 6, f"{e.title}: 'Do not use it when' has 3 to 6 lines"
+        for line in e.not_when:  # each names what to use instead, and its chapter
+            assert re.search(r"chapter \d+|this chapter", line) and re.search(r"\w+\(|\w+=|\.\w+", line), line
+        assert 100 <= _words(e.reading) <= 250, f"{e.title}: 'Reading the answer' has {_words(e.reading)} words"
+        text = " ".join([e.question, e.idea, *e.use_when, *e.not_when, e.reading])
+        assert 400 <= _words(text) <= 800, f"{e.title}: {_words(text)} words of text (400 to 800)"
+        long = [s for s in _sentences(text) if _words(s) >= 15]
+        assert len(long) <= len(_sentences(text)) / 2, f"{e.title}: most sentences have fewer than 15 words"
+
+
+@pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
+def test_the_sources_of_an_entry_are_known_references(chapter):
+    _need_written(chapter)
+    for e in plan.entries(chapter):
+        assert 1 <= len(e.references) <= 4, e.title
+        unknown = [k for k in e.references if k not in REFERENCES]
+        assert not unknown, f"{e.title}: not in simplydata._method_basis.REFERENCES: {unknown}"
+
+
+@pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
+def test_the_terms_of_an_entry_are_in_the_glossary(chapter):
+    _need_written(chapter)
+    for e in plan.entries(chapter):
+        unknown = [t for t in e.terms if t not in glossary.TERMS]
+        assert not unknown, f"{e.title}: terms not in docs/stats_book/glossary.py: {unknown}"
+
+
+@pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
+def test_each_key_of_an_entry_has_its_underneath_line(chapter):
+    _need_written(chapter)
+    without = [k for e in plan.entries(chapter) for k in e.keys if k not in UNDERNEATH]
+    if without:  # not a failure: the manual's GROUP_UNDERNEATH names the package of these
+        warnings.warn(f"chapter {chapter.number}: keys with no UNDERNEATH entry: {without}", stacklevel=1)
+    for e in plan.entries(chapter):
+        lines = make_stats_book._underneath_lines(e)
+        assert len(lines) == sum(k in UNDERNEATH for k in e.keys) + sum(k in BASIS for k in e.keys), e.title
+
+
+# ---------------------------------------------------------------- the glossary
+def test_each_glossary_term_is_plain_and_has_a_chapter():
+    for name, term in glossary.TERMS.items():
+        assert 1 <= len(_sentences(term.plain)) <= 2 and term.plain.endswith("."), name
+        assert 1 <= term.chapter <= 21, name
+
+
+@pytest.mark.parametrize("name", [t for t, g in glossary.TERMS.items() if g.textbook])
+def test_a_textbook_name_is_paired_once_with_its_everyday_name(name):
+    term = glossary.TERMS[name]
+    chapter = plan.chapter(term.chapter)
+    _need_written(chapter)
+    text = "\n".join(make_stats_book.chapter_text(c) for c in plan.CHAPTERS if c.built)
+    found = [s for s in _sentences(text) if term.textbook in s]
+    assert len(found) == 1, f'"{term.textbook}" is named {len(found)} times in the written chapters (once)'
+    assert name in found[0], f'"{term.textbook}" is not next to "{name}": {found[0]}'
+
+
+# ---------------------------------------------------------------- the builder and the book
+def test_the_builder_and_the_plan_use_no_network():
+    files = [ROOT / "docs" / "make_stats_book.py", *sorted((ROOT / "docs" / "stats_book").glob("*.py"))]
+    for path in files:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                names = [a.name for a in node.names] + ([node.module] if isinstance(node, ast.ImportFrom) else [])
+                assert not any(n and n.split(".")[0] in NETWORK for n in names), f"{path.name} imports {names}"
+
+
+def test_the_plain_english_measure():
+    assert make_stats_book.readability("The cat sat. It was happy.") == (3.0, 0.0)
+    words, long = make_stats_book.readability("Statistics is a discipline.")
+    assert words == 4 and long == 0.5
+
+
+def test_stats_book_tex_is_up_to_date():
+    written = make_stats_book.TEX.read_text(encoding="utf-8")
+    assert written == make_stats_book.make(), \
+        "docs/stats_book/statistics_book.tex is out of date: run python docs/make_stats_book.py --tex"
+    assert make_stats_book.esc(plan.TITLE) in written

@@ -1,0 +1,363 @@
+"""The plan of the book "Statistics with simplydata": its 21 chapters, what counts as statistics, and where each word goes.
+
+The book explains every statistics method simplydata has: what it does, when to use it, and how to read the
+answer. One chapter holds one group of methods, in the order of a standard statistics course. One entry explains one
+method (Entry below). The chapters are written one at a time; a chapter whose entries are written has built=True.
+
+Three things are kept here, by hand:
+
+* CHAPTERS: the chapters in order, with the home words of each (the chapter where a word is first taught).
+* STATS_GROUPS: the groups of simplydata.learn.GROUPS whose words count as statistics. Every one of those words, and
+  every option entry of them in simplydata._method_basis.BASIS and simplydata._underneath.UNDERNEATH, belongs to
+  exactly one chapter: the home chapter of its word, or the chapter named in OPTION_CHAPTERS. LEFT_OUT names a word
+  of those groups that is not a statistics method, with the reason.
+* checklist.csv (beside this file): the topic checklist of statistics, one row per topic, with the chapter it belongs
+  to. status "covered" or "partly": simplydata does it (an entry of that chapter explains it); "gap": simplydata does
+  not do it yet, and the appendix "Not in simplydata yet" names the package that does it today. "partly" topics are
+  in their chapter, and the part that is missing is in the appendix too. When simplydata gains a method, its row
+  changes from "gap" to "covered" and an entry of its chapter lists its ID.
+
+A chapter's entries are in docs/stats_book/<folder>.py, in a list ENTRIES of Entry. tests/test_stats_book.py checks
+all of this: every statistics word and option has one chapter, every topic is in one place, and the entries of a
+written chapter cover exactly the words, options and topics of that chapter. The tests of a chapter not written yet
+are skipped with the reason "chapter N not written yet".
+"""
+
+from __future__ import annotations
+
+import csv
+import importlib
+from pathlib import Path
+from typing import NamedTuple
+
+HERE = Path(__file__).resolve().parent
+CHECKLIST = HERE / "checklist.csv"
+STATUSES = ("covered", "partly", "gap")
+
+TITLE = "Statistics with simplydata"
+SUBTITLE = "What each method does, when to use it, and how to read the answer"
+TAGLINE = "Easy to do, and you know why you're doing it."
+
+# The front of the book, written by hand (rule 1 of the template: as easy as possible)
+FRONT = {
+    "how": (
+        "This book is for students and researchers who use statistics. It explains each statistics method that "
+        "simplydata has. For each one, it says what the method does, when to use it, and how to read the answer. "
+        "You need no maths beyond adding, multiplying and dividing. You need a little Python: enough to type a line "
+        "and run it.",
+        "The chapters follow the order of a statistics course. Chapter 1 describes data. Later chapters compare "
+        "groups, fit lines and models, and plan studies. Each chapter explains a few ideas in plain words first. "
+        "Then come the methods, one entry each.",
+        "Every entry has the same parts, in the same order. “Your question” says what the method answers, in "
+        "everyday words. “The idea” explains how it works, starting from an example. “Use it when” and “Do not "
+        "use it when” say which data it fits, and what to use instead. “In simplydata” gives the code, and below "
+        "it what the code printed. “Reading the answer” goes through that answer line by line. “Underneath” names "
+        "the package that does the work. “Sources” lists the papers and books behind the method.",
+        "Every example runs as it is. Install simplydata with pip install simplydata, start Python and type the "
+        "lines. The examples use practice tables that come with simplydata, read with sdata.get_example(...). So "
+        "you need no files of your own.",
+        "Some methods come from R, because no Python package gives them. For those, install R, then "
+        "pip install \"simplydata[r]\". Without R, simplydata says what is missing and how to add it. This book was "
+        "made with R, so it shows the answers that use R.",
+        "Statistics is large, and simplydata does not do all of it yet. The appendix “Not in simplydata yet” lists "
+        "the topics it lacks. For each one it names a package that does it today.",
+    ),
+    "questions": (
+        "Do you know your question, but not the name of the method? Find the question here. It points to the "
+        "method, the simplydata word and the page."),
+    "appendix": (
+        "These are the topics of statistics that simplydata does not do yet. Each line names a package that does it "
+        "today. A topic leaves this list when simplydata gains it, and its chapter then explains it. The importance "
+        "is 1 for topics taught in most courses, 2 for topics common in some fields and 3 for specialist topics."),
+}
+
+
+class Entry(NamedTuple):
+    """One method of the book, written by hand in a chapter file.
+
+    keys:       the keys of simplydata.learn, BASIS and UNDERNEATH that this entry explains ("table.compare_averages_of",
+                'table.explain outcome="counts"'). Each key of the chapter is in exactly one entry. An entry can have
+                no key when its method is a case of a word taught elsewhere (one-way ANOVA is compare_averages_of with
+                three groups).
+    checklist:  the IDs of checklist.csv this entry covers (status covered or partly, in this chapter)
+    title:      the plain name first, the textbook name second: "Two averages: Welch's t-test"
+    question:   the question in the reader's words; it also makes the table "Which method for my question?"
+    idea:       what the method does and why it works, in plain words, starting from an example
+    use_when:   the kinds of data and design it fits (3 to 5 lines)
+    not_when:   when not to use it, each line naming the simplydata word or option to use instead, and its chapter
+    code:       where the code comes from, taken by key from an example that is already tested, in order:
+                "help:<learn key>" (the manual's example of the word, simplydata.learn.HELP_EXAMPLES),
+                "underneath:<key>" (the simplydata side of a "The same underneath" box, UNDERNEATH),
+                "steps:<key>" (a step of the book "Understanding N Packages", docs/book/steps.py) or
+                "case:<word>|<title>" (a case of the reliability study, validation/cases*.py)
+    reading:    how to read the printed answer, line by line, and what to write in a report
+    references: keys of simplydata._method_basis.REFERENCES
+    terms:      the terms of glossary.py this entry explains for the first time in its chapter
+    """
+
+    keys: tuple
+    checklist: tuple
+    title: str
+    question: str
+    idea: str
+    use_when: tuple
+    not_when: tuple
+    code: tuple
+    reading: str
+    references: tuple
+    terms: tuple = ()
+
+
+class Chapter(NamedTuple):
+    number: int
+    folder: str          # the chapter's file is docs/stats_book/<folder>.py
+    title: str
+    words: tuple         # the home words of the chapter: keys of simplydata.learn
+    opening: str = ""    # "What this chapter is about", written with the chapter
+    built: bool = False  # True when the chapter's entries are written
+
+
+# ---------------------------------------------------------------- what counts as statistics
+STATS_GROUPS = (
+    "Statistics", "Summaries", "Statistical tests", "Risks and rates", "Diagnostic tests", "Agreement and reliability",
+    "Fitting", "Distributions", "Models", "Patterns across columns", "Directions, places and extremes", "Survival",
+    "Combining studies", "Smoothing and trend", "Forecasts", "Planning a study", "Planning and surveys", "Empty cells",
+)
+
+# Words of STATS_GROUPS that are not statistics methods: word -> the reason. None today. (Outside these groups, and
+# so not in the book: table.keep_random_rows, the numbers words nums.find_average ... nums.turn_into_ranks and
+# nums.make_random_picks, and the signal words of "Cycles and filters", which the manual teaches.)
+LEFT_OUT: dict[str, str] = {}
+
+# ---------------------------------------------------------------- the chapters, in the order of a statistics course
+CHAPTERS = [
+    Chapter(1, "ch01_describing_data", "Describing data", (
+        "table.count_rows", "table.count_each", "table.find_average_of", "table.find_median_of",
+        "table.find_total_of", "table.find_smallest_of", "table.find_biggest_of",
+        "table.find_standard_deviation_of", "table.find_summary_of", "table.find_percent_of_rows_where",
+        "table.count_different_values_in", "table.get_different_values_in", "table.find_percentile_of",
+        "table.find_most_common_of", "table.count_empty_cells_in", "table.remove_rows_with_empty_cells_in",
+        "table.fill_empty_cells_in", "table.add_is_empty_column", "table.remove_rows_that_are_all_empty",
+        "table.remove_columns_that_are_all_empty", "table.fill_empty_cells_from",
+        "table.show_rows_with_empty_cells_in", "show=", "error=", "draw_error_bars", "draw_density",
+        "draw_count_bars", "draw_all_dots", "draw_side_histograms", "draw_cumulative_share",
+        "sdata.draw_all_pairs", "draw_answer_bars")),
+    Chapter(2, "ch02_probability", "Probability and distributions", (
+        "sdata.distribution", "table.fit_distribution_to", "table.compare_distributions_for",
+        "table.find_likely_values_below_limit_of", "nums.fit_distribution", "dist.find_chance_that_value",
+        "dist.find_density_at", "dist.find_percentile", "dist.find_cut_off", "dist.find_middle_range",
+        "dist.find_average", "dist.find_median", "dist.find_standard_deviation", "dist.find_variance",
+        "dist.show_summary", "dist.make_random_numbers", "dist.draw_chart", "dist.turn_into_table",
+        "dist.show_parameters", "dist.take_function", "sdata.find_parameter_that_gives", "fit_distribution",
+        "draw_qq_dots")),
+    Chapter(3, "ch03_samples_and_tests", "Samples, confidence intervals and the idea of a test", (
+        "table.find_interval_of", "table.compare_average_to", "table.compare_percent_to",
+        "table.compare_shape_to", "table.check_random_order", "table.compare_counts_to")),
+    Chapter(4, "ch04_two_groups", "One and two groups", (
+        "table.compare_averages_of", "table.compare_before_and_after", "sdata.compare_averages",
+        "table.compare_shapes_of")),
+    Chapter(5, "ch05_several_groups", "Several groups", (
+        "table.compare_each_pair_of", "table.compare_spreads_of")),
+    Chapter(6, "ch06_counts_risks_rates", "Counts and tables, risks and rates", (
+        "table.compare_counts_of", "sdata.compare_counts", "table.compare_risks", "table.compare_rates",
+        "table.find_rate_of", "sdata.compare_risks", "sdata.compare_rates")),
+    Chapter(7, "ch07_correlation_and_lines", "Correlation, lines and curves", (
+        "table.find_correlation_between", "table.compare_correlations", "table.fit_line", "table.fit_curve",
+        "table.fit_formula", "table.fit_dose_response", "table.find_best_power_of", "fit_line", "fit_curve",
+        "fit_formula", "fit_dose_response", "draw_curve", "draw_smooth_line")),
+    Chapter(8, "ch08_regression", "Multiple regression, ANOVA tables and multiple imputation", (
+        "table.explain", "table.add_predicted_column", "table.find_model_averages_of",
+        "draw_interaction_lines")),
+    Chapter(9, "ch09_checking_models", "Checking, comparing and choosing models", (
+        "table.check_model_of", "table.show_rows_that_pull_model", "table.compare_models",
+        "table.find_columns_that_predict")),
+    Chapter(10, "ch10_other_outcomes", "Other outcomes: yes or no, counts, shares and ordered groups", ()),
+    Chapter(11, "ch11_survival", "Survival", (
+        "table.find_survival_over_time", "table.compare_survival", "table.explain_survival",
+        "draw_survival_curves", "table.add_time_and_event_columns", "table.find_risk_over_time",
+        "draw_risk_curves")),
+    Chapter(12, "ch12_repeated_measures", "Repeated measures and mixed models", (
+        "table.find_group_levels_of", "table.compare_matched_columns")),
+    Chapter(13, "ch13_agreement_and_diagnosis", "Agreement, reliability and diagnostic accuracy", (
+        "table.compare_to_truth", "table.compare_accuracy", "sdata.compare_to_truth", "draw_trade_off_curve",
+        "table.find_agreement_between", "table.find_limits_of_agreement", "table.find_reliability_of",
+        "draw_difference_dots")),
+    Chapter(14, "ch14_resampling_and_many_tests", "Resampling, many tests at once, and equivalence", (
+        "table.add_adjusted_p_value_column",)),
+    Chapter(15, "ch15_planning_and_surveys", "Power, sample size, study designs and surveys", (
+        "sdata.find_how_many_needed", "sdata.find_chance_of_finding", "sdata.make_design_table",
+        "sdata.make_random_assignments", "table.use_survey_design")),
+    Chapter(16, "ch16_combining_studies", "Combining studies", (
+        "table.combine_studies", "draw_forest_plot", "draw_funnel_plot")),
+    Chapter(17, "ch17_many_columns", "Patterns across many columns", (
+        "table.add_principal_components", "table.find_principal_components_of", "table.add_clusters",
+        "table.find_distances_between_rows", "table.find_distances_to_rows_of", "table.add_nmds",
+        "table.compare_profiles_of", "table.add_diversity_columns", "table.add_log_ratio_columns",
+        "table.add_principal_coordinates", "table.explain_profiles_of",
+        "table.find_correlation_between_profiles", "table.add_axes_that_separate_groups",
+        "table.add_correspondence_axes", "table.find_hidden_factors_behind", "table.check_hidden_factors",
+        "draw_cluster_tree", "draw_richness_curves")),
+    Chapter(18, "ch18_time_series", "Time series and forecasts", (
+        "table.add_smoothed_column", "nums.smooth", "table.find_trend_of", "nums.remove_trend",
+        "table.add_trend_and_season", "table.find_autocorrelation_of", "nums.find_autocorrelation",
+        "table.check_steady_over_time", "table.find_change_points_in", "draw_trend_and_season",
+        "draw_autocorrelation_bars", "draw_cross_correlation_bars", "draw_lag_dots", "table.forecast",
+        "nums.forecast", "draw_forecast", "table.compare_forecasts_for")),
+    Chapter(19, "ch19_directions_places_extremes", "Directions, places and extremes", (
+        "table.find_average_direction_of", "table.find_return_levels_of", "table.find_variogram_of",
+        "table.find_nearest_rows_to", "table.find_fence_around", "table.find_triangles_between_points",
+        "table.find_regions_around_points", "draw_variogram", "draw_threshold_check")),
+    Chapter(20, "ch20_cause_and_effect", "Cause and effect from observational data", (
+        "table.compare_balanced_groups_of",)),
+    Chapter(21, "ch21_bayesian", "Bayesian answers", ()),
+]
+
+# Option entries taught in another chapter than their word's home: key -> chapter. Every other option entry of a
+# statistics word is taught in its word's home chapter.
+OPTION_CHAPTERS = {
+    # chapter 9: checking and comparing models
+    'table.explain interval_by="profile"': 9,
+    'table.explain p_value_by="likelihood ratio"': 9,
+    'table.explain show="how well it fits"': 9,
+    # chapter 10: other outcomes (generalised linear models)
+    'table.explain link="cauchit"': 10,
+    'table.explain link="log-log"': 10,
+    'table.explain matched_by=': 10,
+    'table.explain matched_by= with outcome="counts"': 10,
+    'table.explain outcome="counts (overdispersed)"': 10,
+    'table.explain outcome="counts above zero that vary a lot"': 10,
+    'table.explain outcome="counts above zero"': 10,
+    'table.explain outcome="counts in two steps"': 10,
+    'table.explain outcome="counts that vary a lot"': 10,
+    'table.explain outcome="counts with any spread"': 10,
+    'table.explain outcome="counts with many zeros and any spread"': 10,
+    'table.explain outcome="counts with many zeros that vary a lot"': 10,
+    'table.explain outcome="counts"': 10,
+    'table.explain outcome="groups"': 10,
+    'table.explain outcome="ordered groups"': 10,
+    'table.explain outcome="positive numbers or zero"': 10,
+    'table.explain outcome="positive numbers with a long tail"': 10,
+    'table.explain outcome="positive numbers"': 10,
+    'table.explain outcome="shares"': 10,
+    'table.explain outcome="yes or no (overdispersed)"': 10,
+    'table.explain outcome="yes or no"': 10,
+    'table.explain show="risk ratios"': 10,
+    'table.explain test_method="log-binomial"': 10,
+    'table.explain zero_part_using=': 10,
+    # chapter 12: repeated measures and mixed models
+    'table.compare_averages_of grouped_by=': 12,
+    'table.compare_averages_of matched_by=': 12,
+    'table.explain crossed_with=': 12,
+    'table.explain grouped_by=': 12,
+    'table.explain grouped_by= a list with effects="for the whole population"': 12,
+    'table.explain outcome="ordered groups" with grouped_by=': 12,
+    'table.explain outcome="ordered groups" with within_groups="independent"': 12,
+    'table.explain within_groups="by gap in time"': 12,
+    'table.explain within_groups="each pair its own"': 12,
+    # chapter 14: resampling and equivalence
+    'table.compare_averages_of period=': 14,
+    'table.compare_averages_of same_within=': 14,
+    'table.compare_averages_of same_within= (3 groups)': 14,
+    'table.compare_percent_to same_within=': 14,
+    'table.compare_percent_to same_within= with p_value_by="formula"': 14,
+    'table.compare_risks same_within=': 14,
+    'table.compare_spreads_of same_within=': 14,
+    'table.explain interval_by="bootstrap"': 14,
+    # chapter 15: surveys
+    'table.compare_averages_of after use_survey_design()': 15,
+    'table.compare_counts_of after use_survey_design()': 15,
+    'table.count_rows after use_survey_design()': 15,
+    'table.explain after use_survey_design()': 15,
+    'table.find_average_of after use_survey_design()': 15,
+    'table.find_median_of after use_survey_design()': 15,
+    'table.find_percent_of_rows_where after use_survey_design()': 15,
+    'table.find_percentile_of after use_survey_design()': 15,
+    'table.find_total_of after use_survey_design()': 15,
+    # chapter 18: time series
+    'table.explain show="long run"': 18,
+    'table.explain sorted_by=, rows_back=': 18,
+    # chapter 19: directions, places and extremes
+    'table.compare_shape_to shape="even around the circle"': 19,
+    'table.find_autocorrelation_of nearest=': 19,
+    'table.find_autocorrelation_of on_globe=': 19,
+    'table.find_autocorrelation_of x=': 19,
+    'table.find_summary_of show="circular average"': 19,
+    'table.fit_distribution_to distribution="generalised pareto"': 19,
+    'table.fit_distribution_to distribution="gev"': 19,
+    # chapter 20: cause and effect
+    'table.explain through=': 20,
+    # chapter 21: Bayesian answers
+    'table.check_model_of test_method="bayesian"': 21,
+    'table.compare_average_to test_method="bayesian"': 21,
+    'table.compare_averages_of test_method="bayesian"': 21,
+    'table.compare_before_and_after test_method="bayesian"': 21,
+    'table.compare_counts_of test_method="bayesian"': 21,
+    'table.explain test_method="bayesian"': 21,
+    'table.explain test_method="bayesian", grouped_by=': 21,
+    'table.find_correlation_between test_method="bayesian"': 21,
+    'table.find_interval_of test_method="bayesian"': 21,
+}
+
+
+# ---------------------------------------------------------------- reading the plan
+def chapter(number: int) -> Chapter:
+    return CHAPTERS[number - 1]
+
+
+def stats_words() -> list[str]:
+    """The words of STATS_GROUPS that the book explains, in the order of simplydata.learn.GROUPS."""
+    from simplydata import learn
+
+    return [k for group, keys in learn.GROUPS if group in STATS_GROUPS for k in keys if k not in LEFT_OUT]
+
+
+def option_keys() -> list[str]:
+    """The option entries of the statistics words in BASIS and UNDERNEATH ("table.explain weights=")."""
+    from simplydata._method_basis import BASIS
+    from simplydata._underneath import UNDERNEATH
+
+    words = set(stats_words())
+    return sorted(k for k in set(BASIS) | set(UNDERNEATH) if k not in words and k.split(" ")[0] in words)
+
+
+def home_of(word: str) -> int | None:
+    """The chapter where a word is first taught."""
+    found = [c.number for c in CHAPTERS if word in c.words]
+    return found[0] if found else None
+
+
+def chapter_of(key: str) -> int | None:
+    """The chapter that explains a word or an option entry."""
+    return OPTION_CHAPTERS.get(key) or home_of(key.split(" ")[0])
+
+
+def keys_of(number: int) -> list[str]:
+    """Every word and option entry chapter `number` explains."""
+    words = [w for w in stats_words() if home_of(w) == number]
+    return words + [k for k in option_keys() if chapter_of(k) == number]
+
+
+def checklist() -> list[dict]:
+    """The rows of checklist.csv, with the chapter and the importance as numbers."""
+    with CHECKLIST.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    for row in rows:
+        row["chapter"], row["importance"] = int(row["chapter"]), int(row["importance"])
+    return rows
+
+
+def methods_of(number: int) -> list[dict]:
+    """The checklist topics simplydata does (covered or partly) that chapter `number` explains."""
+    return [r for r in checklist() if r["chapter"] == number and r["status"] != "gap"]
+
+
+def appendix() -> list[dict]:
+    """The topics of "Not in simplydata yet": every gap, and the missing part of each partly covered topic."""
+    return [r for r in checklist() if r["status"] != "covered"]
+
+
+def entries(chapter: Chapter) -> list[Entry]:
+    """The entries of a written chapter (none for a chapter not written yet)."""
+    if not chapter.built:
+        return []
+    return list(importlib.import_module(f"stats_book.{chapter.folder}").ENTRIES)

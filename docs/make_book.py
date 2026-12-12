@@ -195,6 +195,14 @@ def _work_folder() -> Path:
 def run_program(chapter: plan.Chapter, program: plan.Program) -> tuple[list[set[int]], list[str], list[list[str]]]:
     """Run the steps of one program in a fresh folder. Gives back, for each step: the lines that need print(...),
     what the step prints (with those prints), and the pictures it saved (file names in that folder, as PDF)."""
+    sources = [textwrap.dedent(step.code).strip("\n") for step in program_steps(chapter, program)]
+    return run_sources(sources, _work_folder() / chapter.folder / program.file, program.file)
+
+
+def run_sources(sources: list[str], folder: Path, label: str) -> tuple[list[set[int]], list[str], list[list[str]]]:
+    """Run blocks of simplydata code one after another in a fresh folder, as one program (the steps of a program of
+    this book, or the code of an entry of the statistics book, docs/make_stats_book.py). Gives back, for each block:
+    the lines that need print(...), what it prints (with those prints), and the pictures it saved (as PDF)."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -205,7 +213,6 @@ def run_program(chapter: plan.Chapter, program: plan.Program) -> tuple[list[set[
     settings = {"SOURCE_DATE_EPOCH": "0", "SIMPLYDATA_NO_CITE_LIST": "1", "SIMPLYDATA_PROGRESS_FILE": "progress.json"}
     saved = {name: os.environ.get(name) for name in settings}
     os.environ.update(settings)
-    folder = _work_folder() / chapter.folder / program.file
     if folder.exists():
         shutil.rmtree(folder)
     folder.mkdir(parents=True)
@@ -215,8 +222,7 @@ def run_program(chapter: plan.Chapter, program: plan.Program) -> tuple[list[set[
     os.chdir(folder)
     try:
         exec("import simplydata as sdata", space)
-        for step in program_steps(chapter, program):
-            source = textwrap.dedent(step.code).strip("\n")
+        for source in sources:
             wrap, out = set(), io.StringIO()
             for stmt in ast.parse(source).body:
                 piece = ast.get_source_segment(source, stmt)
@@ -225,7 +231,7 @@ def run_program(chapter: plan.Chapter, program: plan.Program) -> tuple[list[set[
                     warnings.simplefilter("ignore")
                     if isinstance(stmt, ast.Expr):
                         before = out.tell()
-                        value = eval(compile(piece, f"<{program.file}>", "eval"), space)
+                        value = eval(compile(piece, f"<{label}>", "eval"), space)
                         # a word that gives back its own table, chart or numbers prints nothing more; a plain value
                         # (a number, a word, True or False) is always printed, even when Python shares it with a
                         # variable (small whole numbers such as 4 are one object in Python)
@@ -235,7 +241,7 @@ def run_program(chapter: plan.Chapter, program: plan.Program) -> tuple[list[set[
                             wrap.add(stmt.lineno)
                             print(value)
                     else:
-                        exec(compile(piece, f"<{program.file}>", "exec"), space)
+                        exec(compile(piece, f"<{label}>", "exec"), space)
             prints.append(wrap)
             printed.append(make_manual._clean_output(out.getvalue()))
             pictures.append([f"{stem}.pdf" for stem, kind in make_manual.saved_images(source) if kind != "gif"])
