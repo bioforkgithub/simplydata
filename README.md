@@ -256,6 +256,14 @@ files, since no screen is needed. The tests run every chart without a screen on 
 (the list of words that appears as you type) still works: with VS Code's Remote-SSH extension it is the same as
 on your own computer, and in Jupyter or IPython on the server you press Tab. See [On a server](#on-a-server).
 
+**Can I use simplydata in Google Colab?**
+Yes, in any browser, with a Google account. Start a new notebook, run `%pip install simplydata`, then
+`import simplydata as sdata`. Everything on the Python side works (tested on Colab's Python 3.13). Words that run
+on R need R packages that Colab does not have ready, and simplydata says how to add them. You can upload a CSV or
+Excel file, or connect your Google Drive. Do not put sensitive data on Colab: it runs on Google's computers. For
+that, install simplydata on your own computer, where nothing leaves it. Each new Colab session needs the install
+line again (about a minute). To try it now, open the [first steps](docs/colab/first_steps.ipynb) notebook.
+
 **A chain of words stopped, or gave a different answer from pandas. What do I do?**
 Please tell us with [A chain that didn't work](https://github.com/bioforkgithub/simplydata/issues/new/choose): chains should work as freely as pandas chains, and each one reported is fixed and then kept in the tests.
 
