@@ -294,9 +294,12 @@ def test_the_book_says_how_far_it_is_from_plan_py(monkeypatch):
         assert note.startswith(f"Chapters 1–{len(built)} of {len(plan.CHAPTERS)} are written."), note
     tex = make_stats_book.make()
     assert tex.count(make_stats_book.esc(note)) == 2, "the note is on the title page and in 'How to read this book'"
-    # the other forms: one chapter, chapters not in a row, none
-    for numbers, start in (([1], "Chapter 1 of 21 is written."), ([1, 2, 4], "Chapters 1, 2 and 4 of 21 are written."),
-                           ([], "No chapter of the 21 is written yet.")):
+    # the other forms: one chapter, chapters in a row, chapters not in a row, none
+    total = len(plan.CHAPTERS)
+    for numbers, start in (([1], f"Chapter 1 of {total} is written."),
+                           ([1, 2, 3], f"Chapters 1–3 of {total} are written."),
+                           ([1, 2, 4], f"Chapters 1, 2 and 4 of {total} are written."),
+                           ([], f"No chapter of the {total} is written yet.")):
         chapters = [c._replace(built=c.number in numbers) for c in plan.CHAPTERS]
         monkeypatch.setattr(plan, "CHAPTERS", chapters)
         assert make_stats_book.progress_note().startswith(start), make_stats_book.progress_note()

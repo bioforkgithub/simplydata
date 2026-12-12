@@ -13,7 +13,7 @@ working for one release and prints a one-line note with its new name.
   ranges, solving for a parameter, the properties of a distribution, random numbers, joint distributions, mixtures
   and hand-made distributions, changed values and order statistics, fitting by maximum likelihood, censored values
   and detection limits, comparing families by AIC, the Q-Q plot, kernel densities as numbers, and the Wasserstein
-  and energy distances), with the chapter's opening and 34 glossary terms. Each entry's code is taken from a
+  and energy distances), with the chapter's opening and 33 glossary terms. Each entry's code is taken from a
   tested example; no new code, so no new validation case. No word or option changed.
 - `src/simplydata/_method_basis.py`: eight new references, each checked in Crossref: Virtanen et al. 2020
   (SciPy), Harris et al. 2020 (NumPy), Metropolis & Ulam 1949, Forbes et al. 2010, Wishart 1928, McLachlan & Peel
@@ -27,9 +27,11 @@ working for one release and prints a one-line note with its new name.
   explained in new words; the MAD rule gives Leys et al.'s 2.5 and says some use 3. No option renamed.
 - Chapter 2, fixes from the web check: solving for a parameter uses SciPy's solving functions (not all closed
   form); the simulation example is one that needs simulation; the AIC is minus twice the log-likelihood plus 2 for
-  each parameter; plainer wording in several entries. `table.find_likely_values_below_limit_of` now names its
-  source as Lee & Helsel 2005 (new reference, checked in Crossref); Delignette-Muller & Dutang 2015 gets its issue
-  and pages.
+  each parameter; plainer wording in several entries; Delignette-Muller & Dutang 2015 gets its issue and pages.
+- Chapter 2, fixes from the review: regression on order statistics cites Helsel & Cohn 1988 (the method, checked in
+  Crossref) and Helsel 2005 (the book statsmodels and the printout name, ISBN checked in Open Library); Lee &
+  Helsel 2005 is cited for R NADA. The AIC glossary line, the chi-square test, the tail warning for fitted chances,
+  a plainer seed example, turn_into_table read in the fitting entry, and one more case in the progress-note test.
 
 ### Added: the statistics book, chapter 1: Describing data (2026-12-12)
 

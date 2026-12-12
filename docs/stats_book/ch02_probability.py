@@ -18,7 +18,7 @@ ENTRIES = [
         idea=(
             "Throw a fair dice. Each side comes up about one time in six. Now think of the heights of adults, or "
             "the marks in a large test. Most values sit near the middle, and fewer lie further out. A distribution "
-            "is a rule that says how likely each value is. A chance runs from 0 % (never) to 100 % (always). A "
+            "is a rule that says how likely each value is. A chance runs from 0 % (practically never) to 100 % (always). A "
             "chance is what textbooks call a probability. Some distributions are for counts, such as the number "
             "of heads in 10 throws of a coin. Each count then has a chance of its own. Other distributions are for "
             "measured numbers, such as a weight. There, one exact value has no chance of its own. You ask for a "
@@ -117,13 +117,11 @@ ENTRIES = [
         question="Which value of a parameter makes a given chance come true?",
         idea=(
             "Sometimes you know the chance you want, and the value, but not the parameter. A teacher wants 90 % "
-            "of pupils below 60 marks, with an average of 50. How small must the spread be? Or a factory makes "
-            "parts in batches of 10. It wants at most 3 faulty parts with a chance of 30 %. Which fault rate "
-            "fits that? A parameter is one of the numbers that pick a member of a family. You know the chance, the "
+            "of pupils below 60 marks, with an average of 50. How small must the spread be? Or a seed bank sows wild seeds in trays "
+            "of 10. In 30 % of trays, 3 seeds or fewer sprout. Which sprouting rate per seed fits that? A "
+            "parameter is one of the numbers that pick a member of a family. You know the chance, the "
             "value, and every parameter but one. simplydata then finds the one parameter left. It does not run a "
-            "loop of its own. It uses SciPy's tested solving functions, which find the answer to full precision. "
-            "Then it "
-            "puts the answer back into the distribution, and checks that it gives the chance again. This is "
+            "loop of its own. It uses SciPy's tested solving functions. Then it puts the answer back into the distribution, and checks that it gives the chance again. This is "
             "useful when you plan, and when an old paper gives only a chance and a value."
         ),
         use_when=(
@@ -143,9 +141,8 @@ ENTRIES = [
             "degrees of freedom. The line says 18.1 degrees of freedom put a chance of 0.975 below 2.1. The "
             "answer has decimals, because this parameter can take any value, not only whole numbers. The second "
             "line works with the binomial distribution: 10 tries, each a success or not. It gives the chance of "
-            "success per try: 0.434. With that chance, 3 successes or fewer happen 30 % of the time. So a fault "
-            "rate of "
-            "about 43 % per part does that. The third line answers the teacher. With an average of 50, a "
+            "success per try: 0.434. With that chance, 3 successes or fewer happen 30 % of the time. So a sprouting rate "
+            "of about 43 % per seed does that. The third line answers the teacher. With an average of 50, a "
             "standard deviation of 7.80 puts 90 % of values below 60. Each line also says which SciPy function "
             "solved it. It says that the answer, put back in, gives the chance again. That is the check you "
             "would make by hand."
@@ -155,7 +152,7 @@ ENTRIES = [
     ),
     Entry(
         keys=("dist.find_average", "dist.find_median", "dist.find_standard_deviation", "dist.find_variance",
-              "dist.show_summary", "dist.show_parameters", "dist.turn_into_table"),
+              "dist.show_summary", "dist.show_parameters"),
         checklist=(),
         title="The middle and spread of a distribution: mean, variance and other properties",
         question="What are the average, the median and the spread of a distribution?",
@@ -288,7 +285,7 @@ ENTRIES = [
             "15, 12 and 5 in three groups, out of 32 tries, when each group has a chance of one third. The "
             "chance is 0.00189, about 2 in 1,000. With 32 tries there are 561 possible sets of counts. So each "
             "set alone has a small chance, and a small chance like this does not mean the shares are wrong. A "
-            "test (chapter 3) adds up the chances of all sets that are as unusual or more. The last line is the "
+            "chi-square test (chapter 3) asks how far the counts are from the expected ones. The last line is the "
             "height of a Wishart density at one grid of numbers: 0.00280. It is used inside tests, not read on "
             "its own. Each line names the SciPy function that gives it."
         ),
@@ -337,7 +334,8 @@ ENTRIES = [
             "average is 3.70 gears. The line lists each value with its chance, as a check. The third line uses "
             "three bins, from 0 to 1, 1 to 2 and 2 to 3. They hold 3, 9 and 4 values. Half the values lie below "
             "1.56. That is inside the middle bin, which holds the most values. A histogram distribution is only "
-            "as fine as its bins. Narrow bins follow the data closely, wide bins only roughly."
+            "as fine as its bins. Narrow bins follow the data closely, wide bins only roughly. The truncated "
+            "families have no example here: give lower_end= and upper_end= to sdata.distribution."
         ),
         references=("mclachlan2000", "virtanen2020"),
         terms=("mixture", "truncated distribution"),
@@ -390,7 +388,7 @@ ENTRIES = [
     ),
     # ---------------------------------------------------------------- from data to a distribution
     Entry(
-        keys=("table.fit_distribution_to", "nums.fit_distribution", "fit_distribution"),
+        keys=("table.fit_distribution_to", "nums.fit_distribution", "fit_distribution", "dist.turn_into_table"),
         checklist=("AB02",),
         title="Fitting a distribution to data: maximum likelihood",
         question="Which member of a family matches my values best?",
@@ -407,7 +405,8 @@ ENTRIES = [
         ),
         use_when=(
             "A column holds measured numbers, and you want a distribution that describes them.",
-            "You want chances beyond your data, such as the chance of a day above 600 sales.",
+            "You want chances beyond your data, such as the chance of a day above 600 sales. Far out in the "
+            "tail the answer rests on the family you chose; check it with a Q-Q plot.",
             "Theory or past work names a family, such as lognormal for sizes or gamma for waiting times.",
             "You have a list of numbers, not a table: use nums.fit_distribution.",
         ),
@@ -428,7 +427,7 @@ ENTRIES = [
             "deviation 0.273. The numbers in brackets, 0.0209 and 0.0148, are their wobble. The log-likelihood "
             "is -1053.6 and the AIC is 2111.1; the entry after next uses the AIC. The method line names the R "
             "call that gives the same fit. It also points to a test of the shape. The fitted distribution says a "
-            "day above 600 sales has a chance of 12.1 %. The table that follows holds the fit, in 13 columns. The "
+            "day above 600 sales has a chance of 12.1 %. The table that follows comes from turn_into_table(). It holds the fit, in 13 columns. The "
             "chart code fits a normal distribution to all 54 marks. The average is 64.9 and the standard "
             "deviation 14.9. A note warns that maximum likelihood divides by n, not n - 1. So this standard "
             "deviation is a little smaller than R sd() gives. The chart draws the fitted curve over the "
@@ -482,7 +481,7 @@ ENTRIES = [
             "values do not go back into their rows. The average of all 10 values is 3.69. In a report, say how "
             "many values were censored or below the limit, and the method."
         ),
-        references=("kalbfleisch2002", "lee2005", "helsel2011", "delignette2015"),
+        references=("kalbfleisch2002", "helsel1988", "helsel2005", "delignette2015"),
         terms=("censored value", "detection limit", "Weibull distribution"),
     ),
     Entry(
@@ -518,7 +517,7 @@ ENTRIES = [
             "The first line says 10 empty rows of \"sales\" were skipped, as in the fitting entry. The second line "
             "is the answer. The lognormal has the lowest AIC, 2111.1, the same as in the fitting entry. Then come "
             "the gamma, 3.1 higher, the normal, 21.0 higher, and the Weibull, 28.0 higher. So the lognormal is "
-            "best. The gamma is 3.1 behind. That is a little more than 2, so the lognormal is the better choice, "
+            "best. The gap to the gamma is a little more than 2, so the lognormal is the better choice, "
             "but not by much. The normal and the Weibull are clearly worse. The last line repeats the rule that "
             "a difference below 2 is too small to choose. It names the R function that makes the same "
             "comparison. Check the winner with a picture as well. A Q-Q plot against the lognormal is the next "

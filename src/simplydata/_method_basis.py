@@ -413,6 +413,8 @@ REFERENCES: dict[str, Reference] = {
     "mclachlan2000": _ref("McLachlan & Peel 2000", "McLachlan G, Peel D (2000). Finite Mixture Models. Wiley Series in Probability and Statistics. Wiley.", doi="10.1002/0471721182"),
     "david2003": _ref("David & Nagaraja 2003", "David HA, Nagaraja HN (2003). Order Statistics (3rd ed.). Wiley Series in Probability and Statistics. Wiley.", doi="10.1002/0471722162"),
     "ramdas2017": _ref("Ramdas et al. 2017", "Ramdas A, Garcia Trillos N, Cuturi M (2017). On Wasserstein two-sample testing and related families of nonparametric tests. Entropy 19:47.", doi="10.3390/e19020047"),
+    "helsel2005": _ref("Helsel 2005", "Helsel DR (2005). Nondetects and Data Analysis: Statistics for Censored Environmental Data. Wiley (Statistics in Practice). ISBN 978-0-471-67173-2.", url="https://openlibrary.org/isbn/9780471671732"),
+    "helsel1988": _ref("Helsel & Cohn 1988", "Helsel DR, Cohn TA (1988). Estimation of descriptive statistics for multiply censored water quality data. Water Resources Research 24(12):1997-2004.", doi="10.1029/wr024i012p01997"),
     "lee2005": _ref("Lee & Helsel 2005", "Lee L, Helsel D (2005). Statistical analysis of water-quality data containing multiple detection limits: S-language software for regression on order statistics. Computers & Geosciences 31:1241-1248.", doi="10.1016/j.cageo.2005.03.012"),
     "ferger1931": _ref("Ferger 1931", "Ferger WF (1931). The nature and use of the harmonic mean. Journal of the American Statistical Association 26:36-40.", doi="10.1080/01621459.1931.10503148"),
     "fpp3": _ref("Hyndman & Athanasopoulos 2021", "Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and Practice (3rd ed.). OTexts.", url="https://otexts.com/fpp3/"),
@@ -8141,9 +8143,9 @@ BASIS["table.find_likely_values_below_limit_of"] = _b(
     "value below a limit is half its limit, as statsmodels does.",
     "Leave the values below the limit as they are, or keep them out of the summaries.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method. The method is Lee & Helsel's (2005), the source the "
-    "printout names.",
-    ("lee2005", "helsel2011", "sm_impute_ros"), "P3", "", "convention")
+    "fixes these settings, and the printout names the method. The method comes from Helsel & Cohn 1988; the "
+    "printout names Helsel's 2005 book, as statsmodels does. R NADA::ros is described in Lee & Helsel 2005.",
+    ("helsel2005", "helsel1988", "lee2005", "helsel2011", "sm_impute_ros"), "P3", "", "convention")
 BASIS["table.add_predicted_column effects="] = _b(
     'explain()\'s GEE with within_groups="alike" (statsmodels GEE with an exchangeable working correlation), its '
     'fitted values; show="residuals" gives resid_response.',

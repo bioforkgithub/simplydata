@@ -137,7 +137,7 @@ TERMS: dict[str, Term] = {
     "detection limit": Term("The smallest amount a lab method can measure. Below it, the lab reports only "
                             "\"below the limit\".", 2),
     "Weibull distribution": Term("A family of times until an event, with values above 0.", 2),
-    "AIC": Term("A score for comparing fits to the same values: the log-likelihood with a penalty for each "
+    "AIC": Term("A score for comparing fits to the same values: minus twice the log-likelihood, plus 2 for each "
                 "parameter. Lower is better.", 2),
     "kernel density": Term("A smooth distribution made from the data by putting a small bump on each value.", 2),
     "Wasserstein distance": Term("How far the values of one group must move, on average, to match the other "
