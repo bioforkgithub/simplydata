@@ -22529,10 +22529,8 @@ from scipy import stats
 df = pd.read_csv("marks.csv")
 # find_summary_of("marks", show=["geometric mean"])
 values = df["marks"].dropna().to_numpy(dtype=float)
-stats.gmean(values)                                   # (1)
+stats.gmean(values)
 \end{lstlisting}
-\undertext{\textbf{simplydata chooses}}
-\undertext{(1) only for numbers above 0: a group with 0 or less gets an empty cell, with a note.}
 \undertext{simplydata also says the answer in a sentence, with the method it used.}
 \undertext{\textit{Checked:} a test runs both and compares the number (on a pandas and on a Polars table).}
 \end{underneathbox}
@@ -22545,10 +22543,8 @@ from scipy import stats
 df = pd.read_csv("marks.csv")
 # find_summary_of("marks", show=["harmonic mean"])
 values = df["marks"].dropna().to_numpy(dtype=float)
-stats.hmean(values)                                   # (1)
+stats.hmean(values)
 \end{lstlisting}
-\undertext{\textbf{simplydata chooses}}
-\undertext{(1) only for numbers above 0: a group with 0 or less gets an empty cell, with a note.}
 \undertext{simplydata also says the answer in a sentence, with the method it used.}
 \undertext{\textit{Checked:} a test runs both and compares the number (on a pandas and on a Polars table).}
 \end{underneathbox}
@@ -22561,10 +22557,8 @@ from scipy import stats
 df = pd.read_csv("marks.csv")
 # find_summary_of("marks", show=["skewness"])
 values = df["marks"].dropna().to_numpy(dtype=float)
-stats.skew(values, bias=False)                        # (1)
+stats.skew(values, bias=False)
 \end{lstlisting}
-\undertext{\textbf{simplydata chooses}}
-\undertext{(1) the bias-corrected sample skewness G1 (\code{bias=False}), as R e1071 type 2, SAS and SPSS.}
 \undertext{simplydata also says the answer in a sentence, with the method it used.}
 \undertext{\textit{Checked:} a test runs both and compares the number (on a pandas and on a Polars table).}
 \end{underneathbox}
@@ -22577,10 +22571,8 @@ from scipy import stats
 df = pd.read_csv("marks.csv")
 # find_summary_of("marks", show=["kurtosis"])
 values = df["marks"].dropna().to_numpy(dtype=float)
-stats.kurtosis(values, bias=False)                    # (1)
+stats.kurtosis(values, bias=False)
 \end{lstlisting}
-\undertext{\textbf{simplydata chooses}}
-\undertext{(1) the bias-corrected excess kurtosis G2 (\code{bias=False}), 0 for a bell shape, as R e1071 type 2.}
 \undertext{simplydata also says the answer in a sentence, with the method it used.}
 \undertext{\textit{Checked:} a test runs both and compares the number (on a pandas and on a Polars table).}
 \end{underneathbox}
@@ -22593,10 +22585,8 @@ from scipy import stats
 df = pd.read_csv("marks.csv")
 # find_summary_of("marks", show=["coefficient of variation"])
 values = df["marks"].dropna().to_numpy(dtype=float)
-stats.variation(values, ddof=1)                        # (1)
+stats.variation(values, ddof=1)
 \end{lstlisting}
-\undertext{\textbf{simplydata chooses}}
-\undertext{(1) the standard deviation with n - 1 divided by the average: a ratio, not a percent.}
 \undertext{simplydata also says the answer in a sentence, with the method it used.}
 \undertext{\textit{Checked:} a test runs both and compares the number (on a pandas and on a Polars table).}
 \end{underneathbox}
@@ -22609,10 +22599,8 @@ from scipy import stats
 df = pd.read_csv("marks.csv")
 # find_summary_of("marks", show=["median absolute deviation"])
 values = df["marks"].dropna().to_numpy(dtype=float)
-stats.median_abs_deviation(values) * 1.4826            # (1)
+stats.median_abs_deviation(values) * 1.4826
 \end{lstlisting}
-\undertext{\textbf{simplydata chooses}}
-\undertext{(1) times 1.4826, as R \code{mad()}, so that it matches the standard deviation for bell-shaped values.}
 \undertext{simplydata also says the answer in a sentence, with the method it used.}
 \undertext{\textit{Checked:} a test runs both and compares the number (on a pandas and on a Polars table).}
 \end{underneathbox}
@@ -22625,10 +22613,8 @@ from scipy import stats
 df = pd.read_csv("marks.csv")
 # find_summary_of("marks", show=["average", "trimmed average"])
 values = df["marks"].dropna().to_numpy(dtype=float)
-stats.trim_mean(values, 0.1)                           # (1)
+stats.trim_mean(values, 0.1)
 \end{lstlisting}
-\undertext{\textbf{simplydata chooses}}
-\undertext{(1) 10 \% cut from each end, as R \code{mean(trim = 0.\allowbreak{}1)}; \code{\textquotedbl{}trimmed average 20\textquotedbl{}} cuts 20 \%.}
 \undertext{simplydata also says the answer in a sentence, with the method it used.}
 \undertext{\textit{Checked:} a test runs both and compares the number (on a pandas and on a Polars table).}
 \end{underneathbox}
@@ -22641,10 +22627,8 @@ from scipy import stats
 df = pd.read_csv("marks.csv")
 # find_summary_of("marks", show=["average", "winsorised average"])
 values = df["marks"].dropna().to_numpy(dtype=float)
-stats.mstats.winsorize(values, limits=(0.2, 0.2)).mean()   # (1)
+stats.mstats.winsorize(values, limits=(0.2, 0.2)).mean()
 \end{lstlisting}
-\undertext{\textbf{simplydata chooses}}
-\undertext{(1) the lowest and highest 20 \% set to the nearest value kept, then the average, as R WRS2::\code{winmean(tr = 0.\allowbreak{}2)}; \code{\textquotedbl{}winsorised average 10\textquotedbl{}} pulls in 10 \%.}
 \undertext{simplydata also says the answer in a sentence, with the method it used.}
 \undertext{\textit{Checked:} a test runs both and compares the number (on a pandas and on a Polars table).}
 \end{underneathbox}
@@ -22978,10 +22962,8 @@ import pandas as pd
 df = pd.read_csv("marks.csv")
 # find_percentile_of("marks", 90, test_method=6)
 values = df["marks"].dropna().to_numpy(dtype=float)
-np.percentile(values, 90, method="weibull")              # (1)
+np.percentile(values, 90, method="weibull")
 \end{lstlisting}
-\undertext{\textbf{simplydata chooses}}
-\undertext{(1) R's type 6 by its number (NumPy's \code{\textquotedbl{}weibull\textquotedbl{}}, the rule of SPSS and Minitab); any of R's nine types 1 to 9, or NumPy's name, works.}
 \undertext{simplydata also says the answer in a sentence, with the method it used.}
 \undertext{\textit{Checked:} a test runs both and compares the number (on a pandas and on a Polars table).}
 \end{underneathbox}
