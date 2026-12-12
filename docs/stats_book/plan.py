@@ -161,7 +161,18 @@ CHAPTERS = [
         "dist.find_average", "dist.find_median", "dist.find_standard_deviation", "dist.find_variance",
         "dist.show_summary", "dist.make_random_numbers", "dist.draw_chart", "dist.turn_into_table",
         "dist.show_parameters", "dist.take_function", "sdata.find_parameter_that_gives", "fit_distribution",
-        "draw_qq_dots")),
+        "draw_qq_dots"),
+        opening=(
+            "Chapter 1 described the rows you have. This chapter is about the shapes that values can follow. A "
+            "shape, such as the bell shape, is called a distribution. It says how likely each value is. Once you "
+            "know the shape, you can ask it questions. How likely is a value above 80? Below which value do 95 % "
+            "of values lie? What would values drawn from it look like? The first entries ask these questions of "
+            "shapes you choose yourself. The later entries go the other way. They start from your data and find "
+            "the shape that fits it, compare shapes, and check a shape by eye. Tests in later chapters rest on "
+            "these ideas. A test asks how likely its answer would be if only chance were at work. The examples "
+            "use shapes typed in the code, and practice tables such as \"shop\", \"marks\" and \"trial\"."
+        ),
+        built=True),
     Chapter(3, "ch03_samples_and_tests", "Samples, confidence intervals and the idea of a test", (
         "table.find_interval_of", "table.compare_average_to", "table.compare_percent_to",
         "table.compare_shape_to", "table.check_random_order", "table.compare_counts_to")),

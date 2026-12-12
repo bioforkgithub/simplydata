@@ -284,6 +284,24 @@ def test_the_plain_english_measure():
     assert words == 4 and long == 0.5
 
 
+def test_the_book_says_how_far_it_is_from_plan_py(monkeypatch):
+    """The title page and the start of "How to read this book" say which chapters are written, counted from plan.py."""
+    built = [c.number for c in plan.CHAPTERS if c.built]
+    note = make_stats_book.progress_note()
+    assert note.endswith("New chapters are added one at a time.")
+    assert f"of {len(plan.CHAPTERS)}" in note
+    if built == list(range(1, len(built) + 1)) and len(built) > 1:
+        assert note.startswith(f"Chapters 1–{len(built)} of {len(plan.CHAPTERS)} are written."), note
+    tex = make_stats_book.make()
+    assert tex.count(make_stats_book.esc(note)) == 2, "the note is on the title page and in 'How to read this book'"
+    # the other forms: one chapter, chapters not in a row, none
+    for numbers, start in (([1], "Chapter 1 of 21 is written."), ([1, 2, 4], "Chapters 1, 2 and 4 of 21 are written."),
+                           ([], "No chapter of the 21 is written yet.")):
+        chapters = [c._replace(built=c.number in numbers) for c in plan.CHAPTERS]
+        monkeypatch.setattr(plan, "CHAPTERS", chapters)
+        assert make_stats_book.progress_note().startswith(start), make_stats_book.progress_note()
+
+
 def test_stats_book_tex_is_up_to_date():
     written = make_stats_book.TEX.read_text(encoding="utf-8")
     assert written == make_stats_book.make(), \

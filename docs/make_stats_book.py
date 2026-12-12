@@ -175,11 +175,20 @@ def _built() -> list[plan.Chapter]:
     return [c for c in plan.CHAPTERS if c.built]
 
 
-def _edition() -> str:
-    built = _built()
-    if not built:
-        return "Plan and appendix: no chapter is written yet"
-    return f"Chapters {', '.join(str(c.number) for c in built)} of {len(plan.CHAPTERS)}"
+def progress_note() -> str:
+    """How far the book is, from plan.py: "Chapters 1–2 of 21 are written. New chapters are added one at a time."
+    Built chapters in a row from 1 are given as a range; otherwise each is named."""
+    numbers = [c.number for c in _built()]
+    total = len(plan.CHAPTERS)
+    if not numbers:
+        written = f"No chapter of the {total} is written yet"
+    elif len(numbers) == 1:
+        written = f"Chapter {numbers[0]} of {total} is written"
+    elif numbers == list(range(1, len(numbers) + 1)):
+        written = f"Chapters 1–{numbers[-1]} of {total} are written"
+    else:
+        written = f"Chapters {make_book._join([str(n) for n in numbers])} of {total} are written"
+    return f"{written}. New chapters are added one at a time."
 
 
 def _title_page() -> str:
@@ -198,7 +207,7 @@ def _title_page() -> str:
 \vspace{3.6cm}
 {\sffamily\Large\bfseries\color{brand} @TAGLINE@\par}
 \vspace{0.6cm}
-{\sffamily\large @EDITION@. More chapters come with each release.\par}
+{\sffamily\large @EDITION@\par}
 \vfill
 {\sffamily
 \textbf{simplydata version @VERSION@}\\[0.3em]
@@ -207,7 +216,7 @@ How to cite: @AUTHORS@. @TITLE@, version @VERSION@. \url{https://github.com/biof
 Made from the code by \code{docs/make\_stats\_book.py}; every example in it was run to make what it prints.\par}
 \end{titlepage}
 """.replace("@TITLE@", esc(plan.TITLE)).replace("@SUBTITLE@", esc(plan.SUBTITLE)).replace(
-        "@TAGLINE@", esc(plan.TAGLINE)).replace("@EDITION@", esc(_edition())).replace(
+        "@TAGLINE@", esc(plan.TAGLINE)).replace("@EDITION@", esc(progress_note())).replace(
         "@VERSION@", esc(simplydata.__version__)).replace("@AUTHORS@", esc(_authors()))
 
 
@@ -232,7 +241,7 @@ def _front_matter() -> str:
     built = _built()
     edition = (f"This edition holds {make_book._join([f'chapter {c.number} ({c.title})' for c in built])}. "
                if built else "No chapter is written yet: this edition holds the plan of the book and the appendix. ")
-    lines = [r"\unchapter{How to read this book}{start:how}"]
+    lines = [r"\unchapter{How to read this book}{start:how}", rich(progress_note())]
     lines += [rich(p) for p in plan.FRONT["how"]]
     lines += [r"\unsection{What is in this edition}{start:edition}",
               rich(f"The book has {len(plan.CHAPTERS)} chapters, in the order of a statistics course. Together they "

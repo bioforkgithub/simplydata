@@ -85,6 +85,65 @@ TERMS: dict[str, Term] = {
     "complete case": Term("A row with no empty cell in the columns used.", 1),
     "filling": Term("Putting one value into each empty cell, such as the median or the value above.", 1,
                     textbook="single imputation"),
+    # chapter 2: probability and distributions
+    "distribution": Term("A rule that says how likely each value, or each stretch of values, is.", 2),
+    "chance": Term("How often something would happen in the long run, from 0 % (never) to 100 % (always).", 2,
+                   textbook="probability"),
+    "density": Term("The height of a distribution's curve at a value. It shows where values crowd; it is not a "
+                    "chance, which is an area under the curve.", 2),
+    "family": Term("A set of distributions with the same kind of shape, such as all bell shapes. The parameters "
+                   "pick one member.", 2),
+    "parameter": Term("One of the few numbers that pick one member of a family, such as the average and the "
+                      "standard deviation of a normal distribution.", 2),
+    "normal distribution": Term("The bell-shaped family, picked by its average and its standard deviation.", 2),
+    "percentile of a distribution": Term("The value with a given chance below it, such as the 95th percentile "
+                                         "with 95 % below it.", 2),
+    "cut-off": Term("A value with a chosen chance beyond it, such as 2.5 % above it. Tests compare their answers "
+                    "with cut-offs.", 2, textbook="critical value"),
+    "middle range": Term("The values between two cut-offs that leave the same small chance at each end, such as "
+                         "the middle 95 %.", 2),
+    "binomial distribution": Term("The chances of each number of successes in a fixed number of tries, each "
+                                  "with the same chance of success.", 2),
+    "t distribution": Term("A bell shape with heavier tails, picked by its degrees of freedom. Many tests use "
+                           "it.", 2),
+    "gamma distribution": Term("A family of values above 0 with a long tail to the right, such as waiting "
+                               "times.", 2),
+    "random numbers": Term("Numbers drawn by the computer so that they follow a chosen distribution.", 2),
+    "seed": Term("The starting number of random numbers. The same seed gives the same numbers again.", 2),
+    "simulation": Term("Learning about a distribution or a method by drawing many random numbers and looking at "
+                       "the results.", 2),
+    "joint distribution": Term("A distribution of several values at once, such as height and weight. It also "
+                               "says how they go together.", 2),
+    "covariance": Term("A number for how two values move together: above 0 when they tend to rise together.", 2),
+    "multinomial distribution": Term("The chances of each set of counts when a number of tries fall into three "
+                                     "or more groups.", 2),
+    "mixture": Term("A distribution made of two or more distributions, each with a share, such as two groups in "
+                    "one column.", 2),
+    "truncated distribution": Term("A distribution cut off at one or both ends, for values that cannot pass a "
+                                   "limit.", 2),
+    "transformed distribution": Term("The distribution of a function of a value, such as its log, worked out "
+                                     "from the distribution of the value.", 2),
+    "order statistic": Term("The value at a given place when several values are sorted, such as the smallest "
+                            "of 5.", 2),
+    "lognormal distribution": Term("A family of values above 0 whose logs are bell-shaped.", 2),
+    "fitting": Term("Choosing the parameters of a distribution or a model so that it matches the data as well "
+                    "as possible.", 2),
+    "maximum likelihood": Term("The usual way of fitting: the parameters under which the data seen are most "
+                               "likely.", 2),
+    "log-likelihood": Term("The log of how likely the data are under a fitted distribution. It is only "
+                           "compared between fits to the same values.", 2),
+    "censored value": Term("A value you only know to lie above (or below) a limit, such as the time of a "
+                           "patient still alive at the end of a study.", 2),
+    "detection limit": Term("The smallest amount a lab method can measure. Below it, the lab reports only "
+                            "\"below the limit\".", 2),
+    "Weibull distribution": Term("A family of times until an event, with values above 0.", 2),
+    "AIC": Term("A score for comparing fits to the same values: the log-likelihood with a penalty for each "
+                "parameter. Lower is better.", 2),
+    "kernel density": Term("A smooth distribution made from the data by putting a small bump on each value.", 2),
+    "Wasserstein distance": Term("How far the values of one group must move, on average, to match the other "
+                                 "group, in the units of the values.", 2),
+    "energy distance": Term("A distance between two groups' values from the gaps between values within and "
+                            "across the groups. 0 means the same values.", 2),
     # chapter 3
     "wobble": Term("How much a number worked out from a sample, such as an average, would move if you took another "
                    "sample of the same size. Bigger samples wobble less.", 3, textbook="standard error"),
