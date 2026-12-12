@@ -51276,14 +51276,14 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Default}{Tukey's box plot (seaborn boxplot): the box from the first to the third quartile, whiskers to the last value within 1.5 x IQR of the box, dots beyond.}
 \wordfield{Alternatives}{\code{draw\_\allowbreak{}violins()} or \code{draw\_\allowbreak{}all\_\allowbreak{}dots()}; there is no option for other whiskers.}
 \wordfield{Why (P3)}{The 1.5 x IQR whisker is Tukey's own rule (Exploratory Data Analysis, 1977), the one R \code{boxplot()}, seaborn and most software draw; McGill, Tukey \& Larsen 1978 and Frigge, Hoaglin \& Iglewicz 1989 describe the variants in use. \textit{Basis: convention.}}
-\wordfield{References}{Mcgill et al. 1978; Frigge et al. 1989}
+\wordfield{References}{McGill et al. 1978; Frigge et al. 1989}
 \wordfield{In the dictionary}{\hyperref[word:draw-boxes]{page \pageref{word:draw-boxes}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-boxes-notched-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}boxes()} \code{notched=}}\par\nopagebreak
 \wordfield{Default}{\code{notched=True}: a notch round each median from the median minus to the median plus 1.57 times the box height over the square root of the number of values (matplotlib \code{boxplot(notch=True)} through seaborn; McGill, Tukey and Larsen 1978), about a 95 \% interval for the median; boxes whose notches do not overlap have medians that differ.}
 \wordfield{Alternatives}{\code{notched=False} (normal) for plain boxes.}
 \wordfield{Why (P3)}{Showing results: the notch shows how sure each median is, so two boxes can be compared by eye. \textit{Basis: convention.}}
 \wordfield{Checks}{True or False; not with \code{median=}, \code{middle\_\allowbreak{}half=}, \code{whisker\_\allowbreak{}ends=} (no values to work it out from).}
-\wordfield{References}{Mcgill et al. 1978}
+\wordfield{References}{McGill et al. 1978}
 \wordfield{In the dictionary}{\hyperref[word:draw-boxes]{page \pageref{word:draw-boxes}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-boxes-with-average-mark-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}boxes()} \code{with\_\allowbreak{}average\_\allowbreak{}mark=}}\par\nopagebreak
 \wordfield{Default}{\code{with\_\allowbreak{}average\_\allowbreak{}mark=True} marks the average of each box with matplotlib's own mark for it (\code{showmeans=True}, a triangle), beside the median line.}
@@ -57948,7 +57948,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em McArdle BH, Anderson MJ (2001). Fitting multivariate models to community data: a comment on distance-based redundancy analysis. Ecology 82:290-297. \href{https://doi.org/10.1890/0012-9658(2001)082\%5B0290:FMMTCD\%5D2.0.CO\%3B2}{doi:10.1890/0012-9658(2001)082[0290:FMMTCD]2.0.CO;2}
 \par\noindent\hangindent=1.5em McCullagh P (1980). Regression Models for Ordinal Data. Journal of the Royal Statistical Society Series B: Statistical Methodology 42:109-127. \href{https://doi.org/10.1111/j.2517-6161.1980.tb01109.x}{doi:10.1111/j.2517-6161.1980.tb01109.x}
 \par\noindent\hangindent=1.5em McCullagh P, Nelder JA (1989). Generalized Linear Models (2nd ed.). Chapman and Hall. \href{https://doi.org/10.1007/978-1-4899-3242-6}{doi:10.1007/978-1-4899-3242-6}
-\par\noindent\hangindent=1.5em Mcgill R, Tukey JW, Larsen WA (1978). Variations of Box Plots. The American Statistician 32:12-16. \href{https://doi.org/10.1080/00031305.1978.10479236}{doi:10.1080/00031305.1978.10479236}
+\par\noindent\hangindent=1.5em McGill R, Tukey JW, Larsen WA (1978). Variations of Box Plots. The American Statistician 32:12-16. \href{https://doi.org/10.1080/00031305.1978.10479236}{doi:10.1080/00031305.1978.10479236}
 \par\noindent\hangindent=1.5em McGraw KO, Wong SP (1996). Forming inferences about some intraclass correlation coefficients. Psychological Methods 1:30-46. \href{https://doi.org/10.1037/1082-989X.1.1.30}{doi:10.1037/1082-989X.1.1.30}
 \par\noindent\hangindent=1.5em McKinnon KIM (1998). Convergence of the Nelder-{}-Mead Simplex Method to a Nonstationary Point. SIAM Journal on Optimization 9:148-158. \href{https://doi.org/10.1137/S1052623496303482}{doi:10.1137/S1052623496303482}
 \par\noindent\hangindent=1.5em McMurdie PJ, Holmes S (2014). Waste Not, Want Not: Why Rarefying Microbiome Data Is Inadmissible. PLoS Computational Biology 10:e1003531. \href{https://doi.org/10.1371/journal.pcbi.1003531}{doi:10.1371/journal.pcbi.1003531}
@@ -58033,7 +58033,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Sass DA, Schmitt TA (2010). A Comparative Investigation of Rotation Criteria Within Exploratory Factor Analysis. Multivariate Behavioral Research 45:73-103. \href{https://doi.org/10.1080/00273170903504810}{doi:10.1080/00273170903504810}
 \par\noindent\hangindent=1.5em Satterthwaite FE (1946). An Approximate Distribution of Estimates of Variance Components. Biometrics Bulletin 2:110. \href{https://doi.org/10.2307/3002019}{doi:10.2307/3002019}
 \par\noindent\hangindent=1.5em Savitzky A, Golay MJE (1964). Smoothing and Differentiation of Data by Simplified Least Squares Procedures. Analytical Chemistry 36:1627-1639. \href{https://doi.org/10.1021/ac60214a047}{doi:10.1021/ac60214a047}
-\par\noindent\hangindent=1.5em Schafer JL, Graham JW (2002). Missing data: Our view of the state of the art.. Psychological Methods 7:147-177. \href{https://doi.org/10.1037/1082-989X.7.2.147}{doi:10.1037/1082-989X.7.2.147}
+\par\noindent\hangindent=1.5em Schafer JL, Graham JW (2002). Missing data: Our view of the state of the art. Psychological Methods 7:147-177. \href{https://doi.org/10.1037/1082-989X.7.2.147}{doi:10.1037/1082-989X.7.2.147}
 \par\noindent\hangindent=1.5em Schober P, Boer C, Schwarte LA (2018). Correlation Coefficients: Appropriate Use and Interpretation. Anesthesia \& Analgesia 126:1763-1768. \href{https://doi.org/10.1213/ANE.0000000000002864}{doi:10.1213/ANE.0000000000002864}
 \par\noindent\hangindent=1.5em Schoenfeld DA (1983). Sample-Size Formula for the Proportional-Hazards Regression Model. Biometrics 39:499. \href{https://doi.org/10.2307/2531021}{doi:10.2307/2531021}
 \par\noindent\hangindent=1.5em Scholz FW, Stephens MA (1987). K-Sample Anderson-{}-Darling Tests. Journal of the American Statistical Association 82:918-924. \href{https://doi.org/10.1080/01621459.1987.10478517}{doi:10.1080/01621459.1987.10478517}
@@ -58186,9 +58186,9 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em White IR, Royston P (2009). Imputing missing covariate values for the Cox model. Statistics in Medicine 28:1982-1998. \href{https://doi.org/10.1002/sim.3618}{doi:10.1002/sim.3618}
 \par\noindent\hangindent=1.5em White IR, Royston P, Wood AM (2011). Multiple imputation using chained equations: Issues and guidance for practice. Statistics in Medicine 30:377-399. \href{https://doi.org/10.1002/sim.4067}{doi:10.1002/sim.4067}
 \par\noindent\hangindent=1.5em Whittingham MJ, Stephens PA, Bradbury RB et al. (2006). Why do we still use stepwise modelling in ecology and behaviour? Journal of Animal Ecology 75:1182-1189. \href{https://doi.org/10.1111/j.1365-2656.2006.01141.x}{doi:10.1111/j.1365-2656.2006.01141.x}
-\par\noindent\hangindent=1.5em Wilcox RR, Keselman HJ (2003). Modern Robust Data Analysis Methods: Measures of Central Tendency.. Psychological Methods 8:254-274. \href{https://doi.org/10.1037/1082-989X.8.3.254}{doi:10.1037/1082-989X.8.3.254}
+\par\noindent\hangindent=1.5em Wilcox RR, Keselman HJ (2003). Modern Robust Data Analysis Methods: Measures of Central Tendency. Psychological Methods 8:254-274. \href{https://doi.org/10.1037/1082-989X.8.3.254}{doi:10.1037/1082-989X.8.3.254}
 \par\noindent\hangindent=1.5em Wilcoxon F (1945). Individual Comparisons by Ranking Methods. Biometrics Bulletin 1:80. \href{https://doi.org/10.2307/3001968}{doi:10.2307/3001968}
-\par\noindent\hangindent=1.5em Wilk MB, Gnanadesikan R (1968). Probability plotting methods for the analysis for the analysis of data. Biometrika 55:1-17. \href{https://doi.org/10.1093/biomet/55.1.1}{doi:10.1093/biomet/55.1.1}
+\par\noindent\hangindent=1.5em Wilk MB, Gnanadesikan R (1968). Probability plotting methods for the analysis of data. Biometrika 55:1-17. \href{https://doi.org/10.1093/biomet/55.1.1}{doi:10.1093/biomet/55.1.1}
 \par\noindent\hangindent=1.5em Wilson EB (1927). Probable Inference, the Law of Succession, and Statistical Inference. Journal of the American Statistical Association 22:209-212. \href{https://doi.org/10.1080/01621459.1927.10502953}{doi:10.1080/01621459.1927.10502953}
 \par\noindent\hangindent=1.5em Winters PR (1960). Forecasting Sales by Exponentially Weighted Moving Averages. Management Science 6:324-342. \href{https://doi.org/10.1287/mnsc.6.3.324}{doi:10.1287/mnsc.6.3.324}
 \par\noindent\hangindent=1.5em Wong B (2011). Points of view: Color blindness. Nature Methods 8:441-441. \href{https://doi.org/10.1038/nmeth.1618}{doi:10.1038/nmeth.1618}
