@@ -3,8 +3,8 @@ Censored rows: those where "still_alive" is "yes".
 Fitted a Weibull distribution to "days" (120 values, 61 of them censored, where "still_alive" says so): shape = 1.13, scale = 916. Log-likelihood -464.2, AIC 932.3.
 No standard errors are given: no package simplydata uses gives them for a censored fit (R survival::survreg gives them for its own parameters: log scale and intercept).
 Method: maximum likelihood with right-censored values: each value seen adds its log density, each censored one the log chance of a value above it (SciPy fit(CensoredData(uncensored=, right=)), as R fitdistrplus::fitdistcens(); for a Weibull, R survival::survreg(Surv(time, event) ~ 1, dist = "weibull") gives the same fit, written as shape = 1 / scale and scale = exp(intercept)).
-50 % of the distribution is below 661 (Weibull, shape 1.12536, scale 915.619; R: qweibull(0.5, shape = 1.125363341, scale = 915.6191524)).
+50 % of the distribution is below 661 (Weibull, shape 1.12536, scale 915.619; R: qweibull(0.5, shape = 1.125363359, scale = 915.6191033)).
 Likely values for the 5 of 10 values of "arsenic" flagged as below the limit in "below_limit".
-Method: regression on order statistics (Lee & Helsel 2005), statsmodels impute_ros with its defaults: the logs of the measured values fitted against their normal plotting positions (Hirsch-Stedinger), and each value below a limit read from that line, as R NADA::ros().
+Method: regression on order statistics (Helsel 2005), statsmodels impute_ros with its defaults: the logs of the measured values fitted against their normal plotting positions (Hirsch-Stedinger), and each value below a limit read from that line, as R NADA::ros().
 The values come back as statsmodels gives them (the values below a limit first, then the measured ones, each part from small to large), not put back into rows: ROS gives likely values for the set, for averages, spreads and tests.
 The average of "arsenic" is 3.69 (10 values).
