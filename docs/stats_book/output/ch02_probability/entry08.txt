@@ -1,0 +1,7 @@
+The distribution of the absolute value of normal, average 50, standard deviation 10: ask it chances, percentiles and random numbers like any distribution (the change of variables, as SciPy stats.abs).
+The distribution of the log of lognormal, log average 2, log standard deviation 0.5: ask it chances, percentiles and random numbers like any distribution (the change of variables, as SciPy stats.log).
+50 % of the distribution is below 2 (the log of lognormal, log average 2, log standard deviation 0.5).
+The distribution of exp of normal, average 1, standard deviation 0.5: ask it chances, percentiles and random numbers like any distribution (the change of variables, as SciPy stats.exp).
+The chance of a value below 2 is 27 % (exp of normal, average 1, standard deviation 0.5).
+The distribution of the order statistic 2 of 5 (the 2nd smallest of 5 values) of normal, average 1, standard deviation 0.5: ask it chances, percentiles and random numbers like any distribution (the change of variables, as SciPy stats.order_statistic).
+The chance of a value below 1 is 81.2 % (the order statistic 2 of 5 (the 2nd smallest of 5 values) of normal, average 1, standard deviation 0.5).

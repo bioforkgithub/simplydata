@@ -1,0 +1,3 @@
+Note: 10 rows with an empty cell in "sales" were skipped.
+Best by AIC: lognormal (AIC 2111.1), then gamma (+3.1), normal (+21.0), weibull (+28.0).
+A difference below 2 is too small to choose between them. Method: maximum likelihood for each, ranked by AIC, as R fitdistrplus::gofstat().

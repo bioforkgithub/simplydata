@@ -54478,7 +54478,8 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:sdata.distribution}\noindent{\sffamily\bfseries\color{brand}\code{sdata.\allowbreak{}distribution()}}\par\nopagebreak
 \wordfield{Default}{Parameters with plain names (\code{average=}, \code{standard\_\allowbreak{}deviation=}, \code{tries=}, \code{chance=}), turned into SciPy's.}
 \wordfield{Alternatives}{R's names (\code{mean=}, \code{sd=}, \code{size=}, \code{prob=}) work too; any SciPy distribution by its SciPy name.}
-\wordfield{Why (P3)}{The parameters are R's, so the answers match R's d/p/q/r functions, which each sentence names. \textit{Basis: convention.}}
+\wordfield{Why (P3)}{The parameters are R's, so the answers match R's d/p/q/r functions, which each sentence names. SciPy does the sums (Virtanen et al. 2020). \textit{Basis: convention.}}
+\wordfield{References}{Virtanen et al. 2020}
 \wordfield{In the dictionary}{\hyperref[word:sdata.distribution]{page \pageref{word:sdata.distribution}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:sdata.distribution-studentized-range}\noindent{\sffamily\bfseries\color{brand}\code{sdata.\allowbreak{}distribution()} \code{\textquotedbl{}studentized range\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{Every SciPy distribution by a plain name, with a plain name for each parameter: here k is \code{groups=} and df \code{degrees\_\allowbreak{}of\_\allowbreak{}freedom=}; SciPy's names work too.}
@@ -54500,14 +54501,16 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:sdata.distribution-wishart}\noindent{\sffamily\bfseries\color{brand}\code{sdata.\allowbreak{}distribution()} \code{\textquotedbl{}wishart\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{A value of a matrix distribution is a grid; random draws come as a block, one page per draw (SciPy wishart).}
 \wordfield{Alternatives}{None: a grid is the only form of a matrix value.}
-\wordfield{Why (P5)}{A grid holds a matrix as it is; one page per draw keeps each draw whole. \textit{Basis: convention.}}
+\wordfield{Why (P5)}{A grid holds a matrix as it is; one page per draw keeps each draw whole. The distribution is Wishart's (Wishart 1928). \textit{Basis: convention.}}
 \wordfield{Checks}{\code{scale=} must be a square, symmetric grid with no negative eigenvalue.}
+\wordfield{References}{Wishart 1928}
 \wordfield{In the dictionary}{\hyperref[word:sdata.distribution]{page \pageref{word:sdata.distribution}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:sdata.distribution-mixture}\noindent{\sffamily\bfseries\color{brand}\code{sdata.\allowbreak{}distribution()} \code{\textquotedbl{}mixture\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{The shares times each distribution's density and chances, added up (as SciPy stats.Mixture); percentiles by root finding, random numbers by first picking a distribution with its share.}
 \wordfield{Alternatives}{None: \code{of=} and \code{shares=} say the mixture.}
-\wordfield{Why (P3)}{This is the definition of a mixture; picking the distribution first is the standard way to draw from one. \textit{Basis: convention.}}
+\wordfield{Why (P3)}{This is the definition of a mixture (McLachlan \& Peel 2000); picking the distribution first is the standard way to draw from one. \textit{Basis: convention.}}
 \wordfield{Checks}{At least 2 distributions of one value, all smooth or all counts; one share each, 0 or more, adding up to 1.}
+\wordfield{References}{McLachlan \& Peel 2000}
 \wordfield{In the dictionary}{\hyperref[word:sdata.distribution]{page \pageref{word:sdata.distribution}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:sdata.distribution-from-values}\noindent{\sffamily\bfseries\color{brand}\code{sdata.\allowbreak{}distribution()} \code{\textquotedbl{}from values\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{The values sorted, each with its chance (SciPy \code{rv\_\allowbreak{}discrete(values=)}); without \code{chances=} every value has the same chance.}
@@ -54575,8 +54578,9 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-distributions-for-show-eq-wasserstein-distance}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}distributions\_\allowbreak{}for()} \code{show=\textquotedbl{}wasserstein distance\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{One row per pair of groups, in sorted order (A and B first), each the area between the groups' cumulative shares (SciPy \code{wasserstein\_\allowbreak{}distance}, as R transport::\code{wasserstein1d()}); a list of columns uses \code{wasserstein\_\allowbreak{}distance\_\allowbreak{}nd}.}
 \wordfield{Alternatives}{\code{show=\textquotedbl{}energy distance\textquotedbl{}}; leave \code{show=} out to fit and rank distributions.}
-\wordfield{Why (P5)}{Every pair is shown, in the order the groups sort, so the table is the same each time. SciPy's own default (scipy.stats), so the numbers agree with SciPy's; no study fixes this choice. \textit{Basis: convention.}}
+\wordfield{Why (P5)}{Every pair is shown, in the order the groups sort, so the table is the same each time. SciPy's own default (scipy.stats), so the numbers agree with SciPy's; no study fixes this choice. Ramdas et al. 2017 explain this distance and the tests built on it. \textit{Basis: convention.}}
 \wordfield{Checks}{At least 2 groups; needs \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}; not with \code{distributions=}. The working memory is checked before it starts (with several columns, SciPy \code{wasserstein\_\allowbreak{}distance\_\allowbreak{}nd}, about 2,500 bytes a pair of values of the two largest groups): above about 800,000 pairs of values (2 GB a word, the same on every computer; simplydata's own limit, memory batch 2) it is refused with a sentence that names the size and the way out, such as one column at a time. Below that the answers are the same as before. With several columns, from 250,000 pairs of values in the largest pair of groups the method sentence says that each pair of groups takes a minute or more (several minutes near the memory limit).}
+\wordfield{References}{Ramdas et al. 2017}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-distributions-for]{page \pageref{word:table.compare-distributions-for}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-distributions-for-show-eq-energy-distance}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}distributions\_\allowbreak{}for()} \code{show=\textquotedbl{}energy distance\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{Sz\'ekely's energy distance (SciPy \code{energy\_\allowbreak{}distance}) for each pair of groups in sorted order: A and B, A and C, then B and C.}
@@ -54652,13 +54656,15 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:dist.show-summary}\noindent{\sffamily\bfseries\color{brand}\code{distribution.\allowbreak{}show\_\allowbreak{}summary()}}\par\nopagebreak
 \wordfield{Default}{One row: average, median, standard deviation, variance, skewness, excess kurtosis (0 for the normal distribution), entropy in nats and the lowest and highest possible values, all from SciPy.}
 \wordfield{Alternatives}{The single distribution words for one number each.}
-\wordfield{Why (P3)}{Excess kurtosis is the form SciPy and most software give, so 0 means as heavy-tailed as the normal distribution. \textit{Basis: convention.}}
+\wordfield{Why (P3)}{Excess kurtosis is the form SciPy and most software give, so 0 means as heavy-tailed as the normal distribution. Forbes et al. 2010 list these properties for the common families. \textit{Basis: convention.}}
 \wordfield{Checks}{An entropy SciPy cannot work out is left empty.}
+\wordfield{References}{Forbes et al. 2010}
 \wordfield{In the dictionary}{\hyperref[word:dist.show-summary]{page \pageref{word:dist.show-summary}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:dist.make-random-numbers}\noindent{\sffamily\bfseries\color{brand}\code{distribution.\allowbreak{}make\_\allowbreak{}random\_\allowbreak{}numbers()}}\par\nopagebreak
 \wordfield{Default}{NumPy's generator (PCG64) with no seed, so every call draws new numbers, as SciPy's \code{rvs()} and R's \code{rnorm()}.}
 \wordfield{Alternatives}{\code{with\_\allowbreak{}seed=} any whole number for the same numbers every time; \code{rows=} and \code{columns=} for a grid.}
-\wordfield{Why (P3)}{A fixed default seed made every draw the same, so a loop of draws silently reused one sample (fix batch \code{\textquotedbl{}silent wrong answers\textquotedbl{}}, 2026-11-30); the printout says whether a seed was used, and that R's generator differs, so R's numbers will not match. \textit{Basis: starting value.}}
+\wordfield{Why (P3)}{A fixed default seed made every draw the same, so a loop of draws silently reused one sample (fix batch \code{\textquotedbl{}silent wrong answers\textquotedbl{}}, 2026-11-30); the printout says whether a seed was used, and that R's generator differs, so R's numbers will not match. The generator is NumPy's (Harris et al. 2020); learning about a distribution from numbers drawn at random is the Monte Carlo method (Metropolis \& Ulam 1949). \textit{Basis: starting value.}}
+\wordfield{References}{Harris et al. 2020; Metropolis \& Ulam 1949}
 \wordfield{In the dictionary}{\hyperref[word:dist.make-random-numbers]{page \pageref{word:dist.make-random-numbers}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:dist.draw-chart}\noindent{\sffamily\bfseries\color{brand}\code{distribution.\allowbreak{}draw\_\allowbreak{}chart()}}\par\nopagebreak
 \wordfield{Default}{The density curve from the 0.1 \% to the 99.9 \% point at 200 evenly spaced places; bars of each chance for count distributions.}
@@ -54679,8 +54685,9 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:dist.take-function-order-statistic}\noindent{\sffamily\bfseries\color{brand}\code{distribution.\allowbreak{}take\_\allowbreak{}function()} \code{\textquotedbl{}order statistic\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{\code{rank=1} is the smallest of \code{out\_\allowbreak{}of=} values drawn (SciPy stats.order\_statistic's \code{r=} and \code{n=}).}
 \wordfield{Alternatives}{\code{rank=out\_\allowbreak{}of} for the biggest.}
-\wordfield{Why (P5)}{\code{rank=} is the order statistic's rank as SciPy's \code{r=} counts it (1 the smallest): a rank, not a position. \textit{Basis: convention.}}
+\wordfield{Why (P5)}{\code{rank=} is the order statistic's rank as SciPy's \code{r=} counts it (1 the smallest): a rank, not a position. The chances come from the order statistic's own distribution (David \& Nagaraja 2003). \textit{Basis: convention.}}
 \wordfield{Checks}{Whole numbers with 1 \textless{}= rank \textless{}= \code{out\_\allowbreak{}of}.}
+\wordfield{References}{David \& Nagaraja 2003}
 \wordfield{In the dictionary}{\hyperref[word:dist.take-function]{page \pageref{word:dist.take-function}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:sdata.find-parameter-that-gives}\noindent{\sffamily\bfseries\color{brand}\code{sdata.\allowbreak{}find\_\allowbreak{}parameter\_\allowbreak{}that\_\allowbreak{}gives()}}\par\nopagebreak
 \wordfield{Default}{The one parameter left out is found with scipy.special's inverse function for it (stdtridf, bdtri, nrdtrisd ...); for counts \code{chance\_\allowbreak{}below=} means fewer than \code{at\_\allowbreak{}value}, as \code{find\_\allowbreak{}chance\_\allowbreak{}that\_\allowbreak{}value(is\_\allowbreak{}below=)}.}
@@ -57695,6 +57702,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Cumming G, Fidler F, Vaux DL (2007). Error bars in experimental biology. The Journal of Cell Biology 177:7-11. \href{https://doi.org/10.1083/jcb.200611141}{doi:10.1083/jcb.200611141}
 \par\noindent\hangindent=1.5em Cutler SJ, Ederer F (1958). Maximum utilization of the life table method in analyzing survival. Journal of Chronic Diseases 8:699-712. \href{https://doi.org/10.1016/0021-9681(58)90126-7}{doi:10.1016/0021-9681(58)90126-7}
 \par\noindent\hangindent=1.5em D'Agostino RB (1970). Transformation to normality of the null distribution of g1. Biometrika 57:679-681. \href{https://doi.org/10.1093/biomet/57.3.679}{doi:10.1093/biomet/57.3.679}
+\par\noindent\hangindent=1.5em David HA, Nagaraja HN (2003). Order Statistics (3rd ed.). Wiley Series in Probability and Statistics. Wiley. \href{https://doi.org/10.1002/0471722162}{doi:10.1002/0471722162}
 \par\noindent\hangindent=1.5em Davidson R, MacKinnon JG (1981). Several Tests for Model Specification in the Presence of Alternative Hypotheses. Econometrica 49:781. \href{https://doi.org/10.2307/1911522}{doi:10.2307/1911522}
 \par\noindent\hangindent=1.5em Davies HTO, Crombie IK, Tavakoli M (1998). When can odds ratios mislead? BMJ 316:989-991. \href{https://doi.org/10.1136/bmj.316.7136.989}{doi:10.1136/bmj.316.7136.989}
 \par\noindent\hangindent=1.5em Davies RB (1987). Hypothesis testing when a nuisance parameter is present only under the alternative. Biometrika 74:33-43. \href{https://doi.org/10.1093/biomet/74.1.33}{doi:10.1093/biomet/74.1.33}
@@ -57760,6 +57768,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Fisher RA (1936). The use of multiple measurements in taxonomic problems. Annals of Eugenics 7:179-188. \href{https://doi.org/10.1111/j.1469-1809.1936.tb02137.x}{doi:10.1111/j.1469-1809.1936.tb02137.x}
 \par\noindent\hangindent=1.5em Fleiss JL (1971). Measuring nominal scale agreement among many raters. Psychological Bulletin 76:378-382. \href{https://doi.org/10.1037/h0031619}{doi:10.1037/h0031619}
 \par\noindent\hangindent=1.5em Floater MS, Hormann K (2007). Barycentric rational interpolation with no poles and high rates of approximation. Numerische Mathematik 107:315-331. \href{https://doi.org/10.1007/s00211-007-0093-y}{doi:10.1007/s00211-007-0093-y}
+\par\noindent\hangindent=1.5em Forbes C, Evans M, Hastings N, Peacock B (2010). Statistical Distributions (4th ed.). Wiley. \href{https://doi.org/10.1002/9780470627242}{doi:10.1002/9780470627242}
 \par\noindent\hangindent=1.5em Freedman D, Diaconis P (1981). On the histogram as a density estimator: L2 theory. Zeitschrift f\"ur Wahrscheinlichkeitstheorie und Verwandte Gebiete 57:453-476. \href{https://doi.org/10.1007/BF01025868}{doi:10.1007/BF01025868}
 \par\noindent\hangindent=1.5em Freedman LS (1982). Tables of the number of patients required in clinical trials using the logrank test. Statistics in Medicine 1:121-129. \href{https://doi.org/10.1002/sim.4780010204}{doi:10.1002/sim.4780010204}
 \par\noindent\hangindent=1.5em Freeman PR (1989). The performance of the two-stage analysis of two-treatment, two-period crossover trials. Statistics in Medicine 8:1421-1432. \href{https://doi.org/10.1002/sim.4780081202}{doi:10.1002/sim.4780081202}
@@ -57801,6 +57810,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Harman HH, Jones WH (1966). Factor Analysis by Minimizing Residuals (Minres). Psychometrika 31:351-368. \href{https://doi.org/10.1007/BF02289468}{doi:10.1007/BF02289468}
 \par\noindent\hangindent=1.5em Harrell FE (2015). Regression Modeling Strategies (2nd ed.). Springer. \href{https://doi.org/10.1007/978-3-319-19425-7}{doi:10.1007/978-3-319-19425-7}
 \par\noindent\hangindent=1.5em Harrell FE, Lee KL, Mark DB (1996). Multivariable prognostic models: issues in developing models, evaluating assumptions and adequacy, and measuring and reducing errors. Statistics in Medicine 15:361-387. \href{https://doi.org/10.1002/(SICI)1097-0258(19960229)15:4\%3C361::AID-SIM168\%3E3.0.CO\%3B2-4}{doi:10.1002/(SICI)1097-0258(19960229)15:4\textless{}361::AID-SIM168\textgreater{}3.0.CO;2-4}
+\par\noindent\hangindent=1.5em Harris CR, Millman KJ, van der Walt SJ et al. (2020). Array programming with NumPy. Nature 585:357-362. \href{https://doi.org/10.1038/s41586-020-2649-2}{doi:10.1038/s41586-020-2649-2}
 \par\noindent\hangindent=1.5em Harrison XA, Donaldson L, Correa-Cano ME et al. (2018). A brief introduction to mixed effects modelling and multi-model inference in ecology. PeerJ 6:e4794. \href{https://doi.org/10.7717/peerj.4794}{doi:10.7717/peerj.4794}
 \par\noindent\hangindent=1.5em Harrower M, Brewer CA (2003). ColorBrewer.org: An Online Tool for Selecting Colour Schemes for Maps. The Cartographic Journal 40:27-37. \href{https://doi.org/10.1179/000870403235002042}{doi:10.1179/000870403235002042}
 \par\noindent\hangindent=1.5em Hartigan JA, Wong MA (1979). Algorithm AS 136: A K-Means Clustering Algorithm. Applied Statistics 28:100. \href{https://doi.org/10.2307/2346830}{doi:10.2307/2346830}
@@ -57951,10 +57961,12 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em McGill R, Tukey JW, Larsen WA (1978). Variations of Box Plots. The American Statistician 32:12-16. \href{https://doi.org/10.1080/00031305.1978.10479236}{doi:10.1080/00031305.1978.10479236}
 \par\noindent\hangindent=1.5em McGraw KO, Wong SP (1996). Forming inferences about some intraclass correlation coefficients. Psychological Methods 1:30-46. \href{https://doi.org/10.1037/1082-989X.1.1.30}{doi:10.1037/1082-989X.1.1.30}
 \par\noindent\hangindent=1.5em McKinnon KIM (1998). Convergence of the Nelder-{}-Mead Simplex Method to a Nonstationary Point. SIAM Journal on Optimization 9:148-158. \href{https://doi.org/10.1137/S1052623496303482}{doi:10.1137/S1052623496303482}
+\par\noindent\hangindent=1.5em McLachlan G, Peel D (2000). Finite Mixture Models. Wiley Series in Probability and Statistics. Wiley. \href{https://doi.org/10.1002/0471721182}{doi:10.1002/0471721182}
 \par\noindent\hangindent=1.5em McMurdie PJ, Holmes S (2014). Waste Not, Want Not: Why Rarefying Microbiome Data Is Inadmissible. PLoS Computational Biology 10:e1003531. \href{https://doi.org/10.1371/journal.pcbi.1003531}{doi:10.1371/journal.pcbi.1003531}
 \par\noindent\hangindent=1.5em McNeish D (2018). Thanks coefficient alpha, we'll take it from here. Psychological Methods 23:412-433. \href{https://doi.org/10.1037/met0000144}{doi:10.1037/met0000144}
 \par\noindent\hangindent=1.5em McNemar Q (1947). Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages. Psychometrika 12:153-157. \href{https://doi.org/10.1007/BF02295996}{doi:10.1007/BF02295996}
 \par\noindent\hangindent=1.5em McNutt LA, Wu C, Xue X, Hafner JP (2003). Estimating the Relative Risk in Cohort Studies and Clinical Trials of Common Outcomes. American Journal of Epidemiology 157:940-943. \href{https://doi.org/10.1093/aje/kwg074}{doi:10.1093/aje/kwg074}
+\par\noindent\hangindent=1.5em Metropolis N, Ulam S (1949). The Monte Carlo Method. Journal of the American Statistical Association 44:335-341. \href{https://doi.org/10.1080/01621459.1949.10483310}{doi:10.1080/01621459.1949.10483310}
 \par\noindent\hangindent=1.5em Meurer A, Smith CP, Paprocki M et al. (2017). SymPy: symbolic computing in Python. PeerJ Computer Science 3:e103. \href{https://doi.org/10.7717/peerj-cs.103}{doi:10.7717/peerj-cs.103}
 \par\noindent\hangindent=1.5em Milligan GW, Cooper MC (1985). An Examination of Procedures for Determining the Number of Clusters in a Data Set. Psychometrika 50:159-179. \href{https://doi.org/10.1007/BF02294245}{doi:10.1007/BF02294245}
 \par\noindent\hangindent=1.5em Mizon GE, Richard JF (1986). The Encompassing Principle and its Application to Testing Non-Nested Hypotheses. Econometrica 54:657. \href{https://doi.org/10.2307/1911313}{doi:10.2307/1911313}
@@ -58010,6 +58022,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Pocock SJ, Clayton TC, Altman DG (2002). Survival plots of time-to-event outcomes in clinical trials: good practice and pitfalls. The Lancet 359:1686-1689. \href{https://doi.org/10.1016/S0140-6736(02)08594-X}{doi:10.1016/S0140-6736(02)08594-X}
 \par\noindent\hangindent=1.5em Przyborowski J, Wilenski H (1940). Homogeneity of results in testing samples from poisson series. Biometrika 31:313-323. \href{https://doi.org/10.1093/biomet/31.3-4.313}{doi:10.1093/biomet/31.3-4.313}
 \par\noindent\hangindent=1.5em Racine J, Li Q (2004). Nonparametric estimation of regression functions with both categorical and continuous data. Journal of Econometrics 119:99-130. \href{https://doi.org/10.1016/S0304-4076(03)00157-X}{doi:10.1016/S0304-4076(03)00157-X}
+\par\noindent\hangindent=1.5em Ramdas A, Garcia Trillos N, Cuturi M (2017). On Wasserstein two-sample testing and related families of nonparametric tests. Entropy 19:47. \href{https://doi.org/10.3390/e19020047}{doi:10.3390/e19020047}
 \par\noindent\hangindent=1.5em Rao JNK, Scott AJ (1984). On Chi-Squared Tests for Multiway Contingency Tables with Cell Proportions Estimated from Survey Data. The Annals of Statistics 12:46-60. \href{https://doi.org/10.1214/aos/1176346391}{doi:10.1214/aos/1176346391}
 \par\noindent\hangindent=1.5em Rencher AC, Christensen WF (2012). Methods of Multivariate Analysis. Wiley, Hoboken, NJ. \href{https://doi.org/10.1002/9781118391686}{doi:10.1002/9781118391686}
 \par\noindent\hangindent=1.5em Renka RL, Cline AK (1984). A triangle-based C1 interpolation method. Rocky Mountain Journal of Mathematics 14:223-238. \href{https://doi.org/10.1216/RMJ-1984-14-1-223}{doi:10.1216/RMJ-1984-14-1-223}
@@ -58165,6 +58178,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Veroniki AA, Jackson D, Viechtbauer W et al. (2016). Methods to estimate the between-study variance and its uncertainty in meta-analysis. Research Synthesis Methods 7:55-79. \href{https://doi.org/10.1002/jrsm.1164}{doi:10.1002/jrsm.1164}
 \par\noindent\hangindent=1.5em Viechtbauer W (2010). Conducting Meta-Analyses in R with the metafor Package. Journal of Statistical Software 36. \href{https://doi.org/10.18637/jss.v036.i03}{doi:10.18637/jss.v036.i03}
 \par\noindent\hangindent=1.5em Vigna S (2015). A Weighted Correlation Index for Rankings with Ties. Proceedings of the 24th International Conference on World Wide Web 1166-1176. \href{https://doi.org/10.1145/2736277.2741088}{doi:10.1145/2736277.2741088}
+\par\noindent\hangindent=1.5em Virtanen P, Gommers R, Oliphant TE et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods 17:261-272. \href{https://doi.org/10.1038/s41592-019-0686-2}{doi:10.1038/s41592-019-0686-2}
 \par\noindent\hangindent=1.5em Vittinghoff E, McCulloch CE (2007). Relaxing the Rule of Ten Events per Variable in Logistic and Cox Regression. American Journal of Epidemiology 165:710-718. \href{https://doi.org/10.1093/aje/kwk052}{doi:10.1093/aje/kwk052}
 \par\noindent\hangindent=1.5em Vogelstein JT, Bridgeford EW, Wang Q et al. (2019). Discovering and deciphering relationships across disparate data modalities. eLife 8:e41690. \href{https://doi.org/10.7554/eLife.41690}{doi:10.7554/eLife.41690}
 \par\noindent\hangindent=1.5em Vogelstein JT, Conroy JM, Lyzinski V et al. (2015). Fast Approximate Quadratic Programming for Graph Matching. PLoS ONE 10:e0121002. \href{https://doi.org/10.1371/journal.pone.0121002}{doi:10.1371/journal.pone.0121002}
@@ -58191,6 +58205,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Wilk MB, Gnanadesikan R (1968). Probability plotting methods for the analysis of data. Biometrika 55:1-17. \href{https://doi.org/10.1093/biomet/55.1.1}{doi:10.1093/biomet/55.1.1}
 \par\noindent\hangindent=1.5em Wilson EB (1927). Probable Inference, the Law of Succession, and Statistical Inference. Journal of the American Statistical Association 22:209-212. \href{https://doi.org/10.1080/01621459.1927.10502953}{doi:10.1080/01621459.1927.10502953}
 \par\noindent\hangindent=1.5em Winters PR (1960). Forecasting Sales by Exponentially Weighted Moving Averages. Management Science 6:324-342. \href{https://doi.org/10.1287/mnsc.6.3.324}{doi:10.1287/mnsc.6.3.324}
+\par\noindent\hangindent=1.5em Wishart J (1928). The generalised product moment distribution in samples from a normal multivariate population. Biometrika 20A:32-52. \href{https://doi.org/10.1093/biomet/20A.1-2.32}{doi:10.1093/biomet/20A.1-2.32}
 \par\noindent\hangindent=1.5em Wong B (2011). Points of view: Color blindness. Nature Methods 8:441-441. \href{https://doi.org/10.1038/nmeth.1618}{doi:10.1038/nmeth.1618}
 \par\noindent\hangindent=1.5em Wood SN (2011). Fast Stable Restricted Maximum Likelihood and Marginal Likelihood Estimation of Semiparametric Generalized Linear Models. Journal of the Royal Statistical Society Series B: Statistical Methodology 73:3-36. \href{https://doi.org/10.1111/j.1467-9868.2010.00749.x}{doi:10.1111/j.1467-9868.2010.00749.x}
 \par\noindent\hangindent=1.5em Wood SN. mgcv: smooth.construct.cr.smooth.spec, penalized cubic regression splines, with the cyclic form bs = \textquotedbl{}cc\textquotedbl{} (R package documentation). \href{https://stat.ethz.ch/R-manual/R-devel/library/mgcv/html/smooth.construct.cr.smooth.spec.html}{https://stat.ethz.ch/R-manual/R-devel/library/mgcv/html/smooth.construct.cr.smooth.spec.html}

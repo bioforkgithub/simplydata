@@ -1,0 +1,3 @@
+The chance of a value below 1 is 26.8 % (mixture of 30 % normal, average 0, standard deviation 1 and 70 % normal, average 3, standard deviation 1).
+The average of the distribution is 3.70 (from values 3 (50 %), 4 (30 %), 5 (20 %)).
+50 % of the distribution is below 1.56 (histogram of 3 bins).

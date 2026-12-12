@@ -1290,6 +1290,10 @@ chart.write_title_on_top("Normal, average 50, standard deviation 10")
 chart.save("distribution.png")
 \end{lstlisting}
 
+\printedoutput{output/ch02_probability/entry01.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch02_probability_entry01_distribution.pdf}\end{center}
+
 \par\noindent\textbf{Reading the answer.} The first distribution is normal, with average 50 and standard deviation 10. The first line gives the chance of a value above 80: 0.135 \%. That is about 1 value in 740. 80 is three standard deviations above the average, so it lies far out in the tail. The tail is the far end of a distribution, where rare values lie. The second line gives the chance of a value between 40 and 60: 68.3 \%. That stretch is one standard deviation on each side of the average. So about two values in three lie within one standard deviation, as chapter 1 said. The dice line gives 16.7 \% for a 6: one in six. The coin line gives 17.2 \% for 3 heads or fewer in 10 throws. Each line ends with the same call in R, so you can check it there. The next line gives the height of the curve at 60: 0.0242. The line itself warns that this is not a chance. The chart shows the bell shape of the normal distribution, with the average in the middle.
 
 \par\noindent\textbf{Underneath.} \code{sdata.\allowbreak{}distribution}: SciPy \code{binom()}, \code{cdf()}
@@ -1335,6 +1339,8 @@ distribution = sdata.distribution("studentized range", groups=3, degrees_of_free
 distribution.find_percentile(95)
 \end{lstlisting}
 
+\printedoutput{output/ch02_probability/entry02.txt}
+
 \par\noindent\textbf{Reading the answer.} All but the last line use the normal distribution with average 50 and standard deviation 10. The first line says 95 \% of the distribution lies below 66.4. The second line gives three percentiles at once: 33.6, 50 and 66.4. The 50th percentile is the median. Here it is the same as the average, because the bell is the same on both sides. The 5th and 95th percentiles lie 16.4 from the middle, one on each side. The next line gives the cut-off with a 2.5 \% chance above it: 69.6. The line after gives the cut-off with a 5 \% chance below it: 33.6, the same as the 5th percentile. The middle 95 \% runs from 30.4 to 69.6. So 69.6 is both the top of the middle 95 \% and the cut-off with 2.5 \% above it. Each line names the R call that gives the same number. The last line is for the studentized range with 3 groups and 20 degrees of freedom. Degrees of freedom are a parameter of many test distributions; later chapters explain them. Its 95th percentile is 3.58.
 
 \par\noindent\textbf{Underneath.} \code{dist.\allowbreak{}find\_\allowbreak{}percentile}: SciPy \code{norm()}, \code{isf()}
@@ -1373,6 +1379,8 @@ sdata.find_parameter_that_gives("binomial", chance_at_most=0.3, at_value=3, trie
 sdata.find_parameter_that_gives("normal", chance_below=0.9, at_value=60, average=50)
 \end{lstlisting}
 
+\printedoutput{output/ch02_probability/entry03.txt}
+
 \par\noindent\textbf{Reading the answer.} Each line names the parameter it found, the distribution and the chance. The first line works with the t distribution. The t distribution is a bell shape with heavier tails. Its parameter is the degrees of freedom. The line says 18.1 degrees of freedom put a chance of 0.975 below 2.1. The answer has decimals, because this parameter can take any value, not only whole numbers. The second line works with the binomial distribution: 10 tries, each a success or not. It gives the chance of success per try that makes 3 successes or fewer happen 30 \% of the time: 0.434. So a fault rate of about 43 \% per part does that. The third line answers the teacher. With an average of 50, a standard deviation of 7.80 puts 90 \% of values below 60. Each line also says which SciPy function solved it. It says that the answer, put back in, gives the chance again. That is the check you would make by hand.
 
 \par\noindent\textbf{Underneath.} \code{sdata.\allowbreak{}find\_\allowbreak{}parameter\_\allowbreak{}that\_\allowbreak{}gives}: SciPy \code{stdtridf()}
@@ -1407,6 +1415,8 @@ distribution.show_summary()
 distribution = sdata.distribution("normal", average=50, standard_deviation=10)
 print(distribution.show_parameters())
 \end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry04.txt}
 
 \par\noindent\textbf{Reading the answer.} The first lines use a gamma distribution with shape 2 and rate 0.5. Its average is 4. Its median is 3.36. The median lies below the average, because the long tail to the right pulls the average up. The standard deviation is 2.83. The variance is the standard deviation times itself: 8. The summary line repeats these and adds more. The skewness is 1.41: above 0, so the long side is on the right. The excess kurtosis is 3. So the tails are heavier than those of a bell shape, which would give 0. The values run from 0 to infinity, so a gamma value is never below 0. A table follows with the same numbers. It has 11 columns, so only the first and the last ones are shown; the table keeps all of them. The last line comes from the normal distribution of the first entry. Its parameters come back with plain names: average 50 and standard deviation 10. In a report, name the family and its parameters, such as \code{\textquotedbl{}gamma,\allowbreak{} shape 2,\allowbreak{} rate 0.\allowbreak{}5\textquotedbl{}}.
 
@@ -1456,6 +1466,8 @@ numbers = distribution.make_random_numbers(how_many=100, with_seed=1)
 numbers.find_average()
 \end{lstlisting}
 
+\printedoutput{output/ch02_probability/entry05.txt}
+
 \par\noindent\textbf{Reading the answer.} The code draws 100 numbers from the normal distribution with average 50 and standard deviation 10. The first line says what was drawn, and that the seed was 1. It also names the R call that draws such numbers. It warns that R's numbers will differ. R makes random numbers in another way, so the same seed does not give the same numbers there. The second line gives the average of the 100 numbers: 49.26. It is close to 50, but not exactly 50. That gap is the wobble of an average of 100 random values. Draw again with another seed, and you get another average near 50. With 10,000 numbers, the average would usually lie closer to 50. Run the code again with \code{with\_\allowbreak{}seed=1} and you get 49.26 again. In a report of a simulation, give the seed, the number of draws and the distribution with its parameters. Then a reader can repeat it.
 
 \par\noindent\textbf{Underneath.} \code{dist.\allowbreak{}make\_\allowbreak{}random\_\allowbreak{}numbers}: SciPy \code{norm()}, \code{rvs()}, \code{random.\allowbreak{}default\_\allowbreak{}rng()}
@@ -1484,6 +1496,8 @@ gears.find_density_at([15, 12, 5])
 spread = sdata.distribution("wishart", degrees_of_freedom=5, scale=[[1, 0], [0, 1]])
 spread.find_density_at([[4, 1], [1, 5]])
 \end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry06.txt}
 
 \par\noindent\textbf{Reading the answer.} The first line is for two values with averages 0 and 0. Their covariance grid has variances 1 and 2, and a covariance of 0.5 between them. So the two values tend to rise together. The height of the joint density at the point 1 and 2 is 0.0384. As for one value, this height is not a chance. A chance is the volume under the surface over an area. The second line gives the chance of exactly 15, 12 and 5 in three groups, out of 32 tries, when each group has a chance of one third. The chance is 0.00189, about 2 in 1,000. With 32 tries there are 561 possible sets of counts. So each set alone has a small chance, and a small chance like this does not mean the shares are wrong. A test (chapter 3) adds up the chances of all sets that are as unusual or more. The last line is the height of a Wishart density at one grid of numbers: 0.00280. It is used inside tests, not read on its own. Each line names the SciPy function that gives it.
 
@@ -1523,6 +1537,8 @@ gears.find_average()
 bins = sdata.distribution("histogram", counts=[3, 9, 4], bin_edges=[0, 1, 2, 3])
 bins.find_percentile(50)
 \end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry07.txt}
 
 \par\noindent\textbf{Reading the answer.} The first line is for a mixture. 30 \% of values come from a bell with average 0, and 70 \% from a bell with average 3. Both have standard deviation 1. The chance of a value below 1 is 26.8 \%. Most of it comes from the first bell. Most of that bell lies below 1, but little of the second does. The line repeats the parts and their shares, so a reader sees what was mixed. The second line is for a hand-made distribution of gears. Half the cars have 3 gears, 30 \% have 4 and 20 \% have 5. The average is 3.70 gears. The line lists each value with its chance, as a check. The third line uses three bins, from 0 to 1, 1 to 2 and 2 to 3. They hold 3, 9 and 4 values. Half the values lie below 1.56. That is inside the middle bin, which holds the most values. A histogram distribution is only as fine as its bins. Narrow bins follow the data closely, wide bins only roughly.
 
@@ -1566,6 +1582,8 @@ second = distribution.take_function("order statistic", rank=2, out_of=5)
 second.find_chance_that_value(is_below=1)
 \end{lstlisting}
 
+\printedoutput{output/ch02_probability/entry08.txt}
+
 \par\noindent\textbf{Reading the answer.} The first line makes the distribution of the size of a normal value. It says it can answer chances, percentiles and random numbers like any distribution. The second line does the same for the log of a lognormal value with log average 2. The third line asks that new distribution for its median: 2. That is the log average, as it should be. The log of a lognormal value is bell-shaped, with its median at the log average. The next two lines take the exp of a bell-shaped value with average 1 and standard deviation 0.5. The chance of a result below 2 is 27 \%. The last two lines are for the second smallest of 5 values from that same bell. The chance that it lies below 1 is 81.2 \%. A single value lies below 1 half the time, because 1 is the average. The second smallest of 5 is lower than most, so it lies below 1 far more often. Each line names the SciPy function that does the change.
 
 \par\noindent\textbf{Underneath.} \code{dist.\allowbreak{}take\_\allowbreak{}function}: SciPy \code{exp()}, \code{Normal()}, \code{cdf()}
@@ -1601,6 +1619,10 @@ chart.draw_histogram(x="marks", show="density")
 chart.fit_distribution("normal")
 chart.save("fit_distribution.png")
 \end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry09.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch02_probability_entry09_fit_distribution.pdf}\end{center}
 
 \par\noindent\textbf{Reading the answer.} The first line says 10 rows of \code{\textquotedbl{}sales\textquotedbl{}} were empty and were skipped. The next line gives the fit: a lognormal on 170 values. Its parameters are on the log scale: log average 6.08 and log standard deviation 0.273. The numbers in brackets, 0.0209 and 0.0148, are their wobble. The log-likelihood is -1053.6 and the AIC is 2111.1; the entry after next uses the AIC. The method line names the R call that gives the same fit. It also points to a test of the shape. The fitted distribution says a day above 600 sales has a chance of 12.1 \%. The table that follows holds the fit, in 13 columns. The chart code fits a normal distribution to all 54 marks. The average is 64.9 and the standard deviation 14.9. A note warns that maximum likelihood divides by n, not n - 1. So this standard deviation is a little smaller than R \code{sd()} gives. The chart draws the fitted curve over the histogram. In a report, give the family, the parameters with their wobble, and the method.
 
@@ -1639,6 +1661,8 @@ likely = table.find_likely_values_below_limit_of("arsenic", flagged_in="below_li
 likely.find_average_of("arsenic")
 \end{lstlisting}
 
+\printedoutput{output/ch02_probability/entry10.txt}
+
 \par\noindent\textbf{Reading the answer.} The table \code{\textquotedbl{}trial\textquotedbl{}} has a column \code{\textquotedbl{}died\textquotedbl{}}. The code makes the column \code{\textquotedbl{}still\_\allowbreak{}alive\textquotedbl{}}: 61 rows say yes and 59 say no. The next line says the rows with yes are censored. The fit is a Weibull, a family for times until an event. It used 120 values, 61 of them censored. The shape is 1.13 and the scale 916 days. No wobble is given for these two numbers, and the line after says why. The method line says how the fit works. It also names the R calls that give the same fit. The fitted Weibull puts half its values below 661 days. That is the median time, with the censored patients counted fairly. The second part uses 10 arsenic values typed in the code. 5 of them are flagged as below the limit. The method line names regression on order statistics. The next line warns that the filled values do not go back into their rows. The average of all 10 values is 3.69. In a report, say how many values were censored or below the limit, and the method.
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to censored\_\allowbreak{}by=}: SciPy loc[], \code{CensoredData()}, \code{weibull\_\allowbreak{}min.\allowbreak{}fit()}, \code{weibull\_\allowbreak{}min()}.ppf()
@@ -1668,6 +1692,8 @@ table = sdata.table(sdata.get_example("shop"))
 table.compare_distributions_for("sales")
 \end{lstlisting}
 
+\printedoutput{output/ch02_probability/entry11.txt}
+
 \par\noindent\textbf{Reading the answer.} The first line says 10 empty rows of \code{\textquotedbl{}sales\textquotedbl{}} were skipped, as in the fitting entry. The second line is the answer. The lognormal has the lowest AIC, 2111.1, the same as in the fitting entry. Then come the gamma, 3.1 higher, the normal, 21.0 higher, and the Weibull, 28.0 higher. So the lognormal is best. The gamma is 3.1 behind. That is a little more than 2, so the lognormal is the better choice, but not by much. The normal and the Weibull are clearly worse. The last line repeats the rule that a difference below 2 is too small to choose. It names the R function that makes the same comparison. Check the winner with a picture as well. A Q-Q plot against the lognormal is the next step. In a report, give the families compared, the AIC differences and the family chosen. Say also that the choice was made on the same data that you then describe.
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}distributions\_\allowbreak{}for}: SciPy \code{items()}, \code{fit()}, \code{logpdf()}.sum(), \code{min()}, \code{kstest()}
@@ -1694,6 +1720,8 @@ chart = sdata.chart(marks)
 chart.draw_qq_dots("marks")
 chart.save("draw_qq_dots.png")
 \end{lstlisting}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch02_probability_entry12_draw_qq_dots.pdf}\end{center}
 
 \par\noindent\textbf{Reading the answer.} The chart shows all 54 marks of the table \code{\textquotedbl{}marks\textquotedbl{}}. Most dots lie close to the straight line. So the marks are near a bell shape. At the left end, the lowest few marks lie below the line. They are lower than a bell shape would give. At the right end, the highest marks also lie a little below the line. They are not as high as a bell shape would give. Both ends point the same way: the low tail is longer than the high tail. Chapter 1 saw the same from another side: in two classes the median was above the average. In the middle, a run of dots sits a little above the line. With 54 values, gaps this small are common, so do not read too much into them. The marks also hold 3 rows for each child, so they are not 54 separate children. In a report, a Q-Q plot goes in the supplement. Say what it showed in one sentence.
 
@@ -1726,6 +1754,8 @@ table = sdata.get_example("school")
 density = table.fit_distribution_to("marks", "kernel density", given="hours")
 density.find_density_at({"marks": 60, "hours": 5})
 \end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry13.txt}
 
 \par\noindent\textbf{Reading the answer.} The first part uses the 120 days of the table \code{\textquotedbl{}trial\textquotedbl{}}. The first line says the curve is made of small gamma curves, one on each value, so it never falls below 0. The bandwidth is 20 days, chosen in the code. The method line names the statsmodels functions underneath. The heights of the curve at 10 and 300 days are 0.000726 and 0.00144. So the curve is about twice as high at 300 days. The second part covers two columns of the table \code{\textquotedbl{}island\textquotedbl{}} together, 225 rows. Each column has the bandwidth 1.86. This comes from a rule of thumb, named in the method line. The heights of the surface at the two points are 0.00441 and 0.00419. The third part gives the shape of \code{\textquotedbl{}marks\textquotedbl{}} for a given value of \code{\textquotedbl{}hours\textquotedbl{}}, from 180 rows of the table \code{\textquotedbl{}school\textquotedbl{}}. The height at 60 marks, for 5 hours, is 0.0199. The line warns again that a height is not a chance. In a report, give the bandwidth and how it was chosen.
 
@@ -1763,6 +1793,8 @@ table = sdata.get_example("marks")
 result = table.compare_distributions_for("marks", for_each_group_in="class", show="energy distance")
 result.get_cell_at(row=2, column="energy distance")
 \end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry14.txt}
 
 \par\noindent\textbf{Reading the answer.} The first lines give the Wasserstein distance of the marks for each pair of classes. A and B are 7.556 marks apart, A and C 13.22, and B and C 6.111. Chapter 1 gave the averages: 71.83, 64.28 and 58.61. A and B differ by 7.55 in average, and A and C by 13.22. Both match their distances. So class A is at least as high as B and C at every place in the sorted order. B and C differ by only 5.67 in average, but their distance is 6.111. So their values also differ in another way. A note warns that each child has 3 rows, so the rows may not be independent. The number after the note is the distance of A and B again, read from the result table. The energy distances follow: 1.606, 2.764 and 1.47. They rank the pairs in the same order. Their unit is the square root of a mark, so compare them only with each other. The last number is the energy distance of B and C, read from its table.
 
