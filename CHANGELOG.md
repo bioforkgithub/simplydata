@@ -41,6 +41,22 @@ working for one release and prints a one-line note with its new name.
   Colab" link in the README. `tests/test_colab_first_steps.py` runs every cell but the install, and checks that it
   uses only current simplydata words.
 
+### Added: the book "Understanding 99 Packages" (#127, 2026-12-11)
+
+- `docs/book/understanding_packages.pdf`: a book that shows the 99 packages underneath simplydata through
+  simplydata's own words: 11 Python packages (pandas, Polars, DuckDB, seaborn, matplotlib, NumPy, xarray, SciPy,
+  statsmodels, patsy and SymPy) and 88 R packages. It has 22 chapters (one on simplydata's own words, ten on the
+  Python packages and eleven on the R packages, grouped by field) and 116 small programs with 999 steps. Every word
+  has one home program, and each step says in plain words what it does and which job of the package it is.
+- `docs/make_book.py` writes the book and the programs from the code: the chapters and the words of each program
+  are in `docs/book/plan.py`, the text of the steps in `docs/book/steps.py`. Each program is
+  `programs/<package>/NN_name.py` with a notebook beside it; it uses only simplydata words and reads a practice
+  table that comes with simplydata.
+- `tests/test_book.py` checks on every test job that every word is in exactly one program and that each .py file
+  and the code cells of each notebook are exactly what `docs/make_book.py` writes now (the R chapters where R is
+  installed). The printed outputs are compared only on the job that matches the rebuild that writes them (Linux,
+  with R, the rebuild's Python).
+
 ### Added: the full install, one conda command with R (2026-12-10)
 
 - `environment-full.yml`: Python 3.12, simplydata with every extra, R, rpy2 and the R packages simplydata uses (the
