@@ -16,6 +16,8 @@ venv/
 !docs/manual/**/*.png
 # the book (docs/make_book.py): its PDF and the pictures it is built from
 !docs/book/**/*.pdf
+# the statistics book (docs/make_stats_book.py): its PDF and the pictures it is built from
+!docs/stats_book/**/*.pdf
 # the cheat sheet (docs/make_cheat_sheet.py)
 !docs/simplydata_cheat_sheet.pdf
 

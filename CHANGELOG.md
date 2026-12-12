@@ -18,6 +18,18 @@ working for one release and prints a one-line note with its new name.
   `.draw_chart()`. Test: tests/test_filters.py (test_show_filter_shows_the_chart_and_the_line_that_saves_it).
 - tests/test_old_names.py checks that every old name in every map stops with its new name.
 
+### Added: the statistics book, batch 0: its structure, tests and topic checklist (2026-12-12)
+
+- `docs/stats_book/`: the plan of the book "Statistics with simplydata: what each method does, when to use it, and
+  how to read the answer" (21 chapters in the order of a statistics course, each statistics word and option in one
+  chapter), the `Entry` of one method, a glossary, and `checklist.csv`, the 403 topics of statistics with the
+  chapter of each, re-checked against the code (346 that simplydata does, 13 of them in part; 57 not yet, each with
+  a package that does it today). `docs/make_stats_book.py` builds the book with the runner of `docs/make_book.py`;
+  the GitHub rebuild runs it. This first PDF holds the front of the book, the plan of the chapters and the appendix
+  "Not in simplydata yet"; the chapters come one at a time. `tests/test_stats_book.py` checks that every word,
+  option and topic has one place, and skips the tests of a chapter not written yet with that reason. The text and
+  figures of the book are under CC BY 4.0 (`docs/stats_book/LICENSE`).
+
 ### Added: Colab first steps (2026-12-11)
 
 - `docs/colab/first_steps.ipynb`: a 10 to 15 minute first look at simplydata that opens in Google Colab with one
