@@ -7,6 +7,32 @@ working for one release and prints a one-line note with its new name.
 
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 2: Probability and distributions (2026-12-12)
+
+- `docs/stats_book/ch02_probability.py`: 14 entries (chances and densities, percentiles, cut-offs and middle
+  ranges, solving for a parameter, the properties of a distribution, random numbers, joint distributions, mixtures
+  and hand-made distributions, changed values and order statistics, fitting by maximum likelihood, censored values
+  and detection limits, comparing families by AIC, the Q-Q plot, kernel densities as numbers, and the Wasserstein
+  and energy distances), with the chapter's opening and 33 glossary terms. Each entry's code is taken from a
+  tested example; no new code, so no new validation case. No word or option changed.
+- `src/simplydata/_method_basis.py`: eight new references, each checked in Crossref: Virtanen et al. 2020
+  (SciPy), Harris et al. 2020 (NumPy), Metropolis & Ulam 1949, Forbes et al. 2010, Wishart 1928, McLachlan & Peel
+  2000, David & Nagaraja 2003 and Ramdas et al. 2017, cited for the distribution words and in the chapter.
+- The book says how far it is, on the title page and at the start of "How to read this book" ("Chapters 1–2 of 21
+  are written. New chapters are added one at a time."), counted from `docs/stats_book/plan.py`; test:
+  test_the_book_says_how_far_it_is_from_plan_py.
+- Chapter 1, fixes from the web check: the weighted summaries entry says that simplydata's analytic weights are
+  survey (sampling) weights, not Stata's analytic weights, and that the analytic default holds for the median and
+  percentiles (find_standard_deviation_of reads weights as frequency weights unless told); frequency weights are
+  explained in new words; the MAD rule gives Leys et al.'s 2.5 and says some use 3. No option renamed.
+- Chapter 2, fixes from the web check: solving for a parameter uses SciPy's solving functions (not all closed
+  form); the simulation example is one that needs simulation; the AIC is minus twice the log-likelihood plus 2 for
+  each parameter; plainer wording in several entries; Delignette-Muller & Dutang 2015 gets its issue and pages.
+- Chapter 2, fixes from the review: regression on order statistics cites Helsel & Cohn 1988 (the method, checked in
+  Crossref) and Helsel 2005 (the book statsmodels and the printout name, ISBN checked in Open Library); Lee &
+  Helsel 2005 is cited for R NADA. The AIC glossary line, the chi-square test, the tail warning for fitted chances,
+  a plainer seed example, turn_into_table read in the fitting entry, and one more case in the progress-note test.
+
 ### Added: the statistics book, chapter 1: Describing data (2026-12-12)
 
 - `docs/stats_book/ch01_describing_data.py`: 23 entries (counts and cross tables, the middle and the spread,

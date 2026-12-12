@@ -1,0 +1,3 @@
+The height of the density at [1, 2] is 0.0384 (multivariate normal, SciPy multivariate_normal.pdf).
+The chance of exactly [15, 12, 5] is 0.00189 (multinomial, SciPy multinomial.pmf).
+The height of the density at [[4, 1], [1, 5]] is 0.00280 (wishart, SciPy wishart.pdf).

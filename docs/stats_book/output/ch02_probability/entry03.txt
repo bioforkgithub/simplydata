@@ -1,0 +1,3 @@
+The degrees of freedom (the parameter) that gives a chance of 0.975 of a value below 2.1 in a t distribution is 18.1 (scipy.special stdtridf; put back into the distribution, it gives the chance again).
+The chance (the parameter) that gives a chance of 0.3 of a value at most 3 in a binomial distribution with tries 10 is 0.434 (scipy.special bdtri; put back into the distribution, it gives the chance again).
+The standard deviation (the parameter) that gives a chance of 0.9 of a value below 60 in a normal distribution with average 50 is 7.80 (scipy.special nrdtrisd; put back into the distribution, it gives the chance again).

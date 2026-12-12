@@ -1,0 +1,9 @@
+The kernel density of "days" (120 values) with the gamma kernel: a smooth curve with a small gamma curve on each value, so no density falls below 0; bandwidth 20. Ask it chances and percentiles like any distribution.
+Method: statsmodels pdf_kernel_asym and cdf_kernel_asym(x, values, bw=20, kernel_type="gamma"), Chen's (2000) gamma kernel; percentiles by SciPy root finding on that chance.
+The heights of the density curve at 10 and 300 are 0.000726 and 0.00144 (kernel density, gamma kernel, bandwidth 20).
+The kernel density of "east" and "north" together (225 rows): a smooth surface with a small bell curve on each row (Gaussian kernels), bandwidths "east" 1.85699, "north" 1.85699. Ask it densities and chances with a value for each column, such as distribution.find_density_at({"east": 1, "north": 1}).
+Method: statsmodels KDEMultivariate, Gaussian kernels with bw="normal_reference", the rule of thumb 1.06 x standard deviation x n^(-1/(4 + columns)) for each column (the default of statsmodels KDEMultivariate) (the job of R np::npudens()).
+The heights of the density of "east" and "north" together at 2 points are 0.00441 and 0.00419.
+The kernel density of "marks" given "hours" (180 rows): a smooth surface with a small bell curve on each row (Gaussian kernels), bandwidths "marks" 4.95377, "hours" 1.08709. Ask it densities and chances with a value for each column, such as distribution.find_density_at({"marks": 1, "hours": 1}).
+Method: statsmodels KDEMultivariateConditional, Gaussian kernels with bw="normal_reference", the rule of thumb 1.06 x standard deviation x n^(-1/(4 + columns)) for each column (the default of statsmodels KDEMultivariate) (the job of R np::npcdens()).
+The height of the density of "marks" given "hours" at "marks" 60, "hours" 5 is 0.0199; it is not a chance, a chance is an area under the density.

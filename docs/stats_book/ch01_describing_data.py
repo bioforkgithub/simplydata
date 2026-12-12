@@ -511,7 +511,8 @@ ENTRIES = [
             "different sizes.",
             "It is often used for the precision of a lab method, given as a percent.",
             "The MAD: a few values are extreme, and you want a spread they cannot pull.",
-            "The MAD: you want a robust rule for unusual values, such as the median plus or minus 2.5 MAD.",
+            "The MAD: you want a robust rule for unusual values. Leys et al. 2013 suggest the median plus or "
+            "minus 2.5 MAD; some use 3.",
         ),
         not_when=(
             "The values can be below zero or have no true zero, such as temperatures. Use "
@@ -596,11 +597,13 @@ ENTRIES = [
             "In the table \"fruit\", each row is one sale. The column \"price\" is the price of one piece, and "
             "\"count\" is how many pieces were sold. A sale of 39 apples stands for 39 pieces. A plain median of "
             "the prices treats it as one. A weight says how much each row counts. There are two kinds. "
-            "Frequency weights are whole numbers. The row counts as often as its weight, as if it were repeated. "
-            "Analytic weights say how much each row stands for in a larger whole, such as people in a survey. "
-            "They can have decimals. simplydata gives weighted summaries with weights=. With frequency weights, it "
-            "repeats the rows and uses the usual rule. So weights of 1 change nothing. The default, analytic "
-            "weights, uses one rule for any weight: a step from value to value, with no line between. A real "
+            "A frequency weight is a count: a weight of 3 makes the row count three times, as if it were written "
+            "three times. A survey weight says how many people in a larger whole a row stands for. It can have "
+            "decimals. simplydata calls these analytic weights, with weight_kind=\"analytic\". Stata uses "
+            "\"analytic weights\" for something else: rows that are averages. simplydata gives weighted summaries "
+            "with weights=. With frequency weights, it repeats the rows and uses the usual rule. So weights of 1 "
+            "change nothing. For the median and percentiles the default is analytic weights. They use one rule "
+            "for any weight: a step from value to value, with no line between. A real "
             "survey often has strata and clusters too: the groups the survey was sampled in. Weights alone are then not enough."
         ),
         use_when=(
@@ -624,10 +627,11 @@ ENTRIES = [
             "weight, then the usual straight-line rule was used. It names the same work in R. The second line "
             "gives the weighted median price: 0.36. At most half of all pieces sold cost less than that. Both lines use "
             "weight_kind=\"frequency\", because each count is a whole number of pieces. Without weight_kind=, "
-            "simplydata reads the weights as analytic weights. Then it uses NumPy's weighted step rule, the rule "
+            "the median and percentiles read the weights as analytic weights. Then they use NumPy's weighted "
+            "step rule, the rule "
             "of the R package survey. That rule gives a slightly different answer, even with all weights 1. So "
             "say which kind of weight you used. weights= also works on table.find_average_of and "
-            "table.find_standard_deviation_of. In a report write, for example, “median price per piece sold "
+            "table.find_standard_deviation_of; the second reads them as frequency weights unless told. In a report write, for example, “median price per piece sold "
             "0.36 (weighted by the number of pieces)”."
         ),
         references=("hyndman1996", "lumley2004"),
