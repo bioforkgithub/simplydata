@@ -338,8 +338,9 @@ def choice_error(step: str, option: str, value, choices) -> SimplydataValueError
 
 
 # ---------------------------------------------------------------- old names
-# When a word or option gets a better name, the old one keeps working for one release.
+# When an option gets a better name, the old one keeps working for one release.
 # The first time it is used in a session, one gentle line says what it is called now.
+# Old word names stopped working in version 0.3.0: they stop with the word to use now (old_word_error).
 _NOTED: set = set()
 
 
@@ -361,18 +362,23 @@ def renamed_note(old: str, new: str) -> None:
           "The old name will stop working in a later version.")
 
 
-def old_word(obj, name: str, old_words: dict):
-    """The word an old name now stands for (after the note), or None if it is not an old name.
+def old_word_error(name: str, old_words: dict, prefix: str = ".") -> MissingWordError | None:
+    """The error for an old word name (it stopped working in version 0.3.0), or None if it is not an old name.
 
-    old_words maps an old name to the new name, or to (new name to show, attribute to use)
-    when the old word behaves a little differently from the new one.
+    old_words maps an old name to the new name, or to (new name to show, attribute) when the old word behaved
+    a little differently from the new one; the message names the new name. prefix is how the word is written
+    (".", or "sdata." for sdata.example).
     """
     new = old_words.get(name)
     if new is None:
         return None
-    shown, attribute = new if isinstance(new, tuple) else (new, new)
-    renamed_note(name, shown)
-    return getattr(obj, attribute)
+    shown = new[0] if isinstance(new, tuple) else new
+    error = MissingWordError(f"{prefix}{name}() is now called {prefix}{shown}() "
+                             "(the old name stopped working in version 0.3.0).")
+    # The message names the word to use, so Python adds no "Did you mean" of its own: Python fills in an
+    # AttributeError's name and obj (and guesses from them) only when neither is set, and guesses only with a name.
+    error.obj = None
+    return error
 
 
 _CHART_WORDS_NOW = None

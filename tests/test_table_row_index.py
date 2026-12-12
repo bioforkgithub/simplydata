@@ -75,7 +75,7 @@ WORDS = {
     "keep_first_rows": lambda t: t.keep_first_rows(4),
     "sort_by": lambda t: t.sort_by("score"),
     "sort_by flag": lambda t: t.sort_by("flag", "sales"),
-    "remove_rows_with_empty_cells": lambda t: t.remove_rows_with_empty_cells(),
+    "remove_rows_with_empty_cells_in": lambda t: t.remove_rows_with_empty_cells_in(),
     "remove_duplicate_rows": lambda t: t.remove_duplicate_rows(columns=["group"]),
     "fill_empty_cells_in flag": lambda t: t.fill_empty_cells_in("flag", with_value=False),
     "fill_empty_cells_in maybe": lambda t: t.fill_empty_cells_in("maybe", with_value=True),

@@ -22,7 +22,7 @@ WIDTH = 78
 # a plain name is a step on a chart (chart.name(...)); "table.name" is a step on a table
 # (table.name(...)); "nums.name" is a step on numbers and "grid.name" a step on a grid of
 # numbers. Other spellings of a word (bar, scatter, color ...) are found by themselves and
-# shown next to it. Old names (kept for one release) are never listed here.
+# shown next to it. Old names are never listed here.
 GROUPS = [
     ("Start, show and save", ["sdata.chart", "sdata.get_example", "show", "save", "get_numbers_drawn",
                               # charts phase, batch 1: reading a chart back, and a step back
@@ -2809,8 +2809,8 @@ _TYPED_KINDS = {"chart": {"chart"}, "page": {"chart"}, "charts": {"chart"}, "tab
 def _old_names(word) -> list[tuple[str, str, str]]:
     """What an old name is called now: [(old, new, key of the new word), ...].
 
-    Old words come from each object's _OLD_WORDS, old options from the renamed= of
-    @friendly. Both still work for one release, but sdata.show_all_words() never lists them.
+    Old words come from each object's _OLD_WORDS (they stopped working in version 0.3.0), old options from the
+    renamed= of @friendly (they still work for one release). sdata.show_all_words() never lists them.
     A prefix is honoured: "dist.chart" (or "distribution.chart") gives only distribution.draw_chart, and no
     options.
     """
@@ -2896,7 +2896,10 @@ def _old_name_lines(old, typed: str | None = None) -> tuple[list[str], list[str]
             keys.append(new)
         elif len(calls) <= 3:
             keys.extend(k for k in in_keys if k in _all_keys())
-    lines.append("The old names still work for now, but will stop working in a later version.")
+    if any("=" not in name for name, _, _ in old):
+        lines.append("The old word names stopped working in version 0.3.0: write the new word.")
+    if options:
+        lines.append("The old option names still work for now, but will stop working in a later version.")
     return lines, list(dict.fromkeys(keys))
 
 
@@ -6510,7 +6513,7 @@ LESSONS = [
             "A recording can only show frequencies up to half its readings per second: 100 per second here.",
             "Filters run both ways by default, so nothing moves in time. both_ways=False runs forwards only, "
             "as a live instrument would. sdata.frequency_filter(keep_below=10, time_step=0.005) gives the filter "
-            "itself, to look at with .chart().",
+            "itself, to look at with .draw_chart().",
             "ADF starts from \"it wanders\" (a small p-value says steady); KPSS starts from \"steady\" (a "
             "small p-value says it wanders). The first line of the printout gives the answer in words.",
         ],

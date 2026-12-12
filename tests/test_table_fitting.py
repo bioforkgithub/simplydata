@@ -10,6 +10,7 @@ simplydata to about 9. The tests use rel=1e-6 for estimates and 1e-5 for standar
 """
 
 import math
+import re
 
 import numpy as np
 import pandas as pd
@@ -17,6 +18,7 @@ import pytest
 
 import simplydata as sdata
 from simplydata import SimplydataError
+from simplydata._errors import MissingWordError
 from simplydata.table import table as make_table
 from simplydata.table.fitting import FitResult, fit_curve_core, fit_formula_core
 from conftest import example_frame
@@ -510,13 +512,13 @@ def test_fit_curve_friendly_errors(call, message):
 
 
 # ---------------------------------------------------------------- fit_line and its old name
-def test_fit_line_is_the_main_name_and_fit_straight_line_still_works(engine, capsys):
+def test_fit_line_is_the_main_name_and_fit_straight_line_stops(engine, capsys):
     t = make(example_frame("marks"), engine)
     line = rows(t.fit_line(x="hours", y="marks"))[1]  # rows: (intercept), hours
     # R: lm(marks ~ hours, data = m)
     assert line["estimate"] == pytest.approx(5.20319382959493, rel=1e-12)
-    old = rows(t.fit_straight_line(x="hours", y="marks"))[1]
-    assert old["estimate"] == line["estimate"]
-    out = capsys.readouterr().out
-    assert 'Note: "fit_straight_line" is now called "fit_line". The old name will stop working' in out
+    with pytest.raises(MissingWordError, match=re.escape(
+            ".fit_straight_line() is now called .fit_line() (the old name stopped working in version 0.3.0).")):
+        t.fit_straight_line(x="hours", y="marks")
+    assert "is now called" not in capsys.readouterr().out
     assert "fit_line" in t._word_names() and "fit_straight_line" not in t._word_names()

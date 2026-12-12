@@ -7,6 +7,8 @@ and every new word's numbers are checked against its parent package directly.
 
 from __future__ import annotations
 
+import re
+
 import numpy as np
 import pytest
 
@@ -23,6 +25,11 @@ def _school(fast):
 
 def _frame(table):
     return table.as_pandas() if hasattr(table, "as_pandas") else table
+
+
+def _stopped(old, new):
+    """The message of an old word name (it stopped working in version 0.3.0), as a pattern for match=."""
+    return re.escape(f".{old}() is now called .{new}() (the old name stopped working in version 0.3.0).")
 
 
 # ---------------------------------------------------------------- 1. "estimate" in every model result
@@ -443,20 +450,17 @@ def test_15_system_words_with_a_verb_give_scipys_numbers(capsys):
 @pytest.mark.parametrize("old, new", [("step_response", "find_step_response"), ("poles", "find_poles"),
                                       ("is_stable", "check_if_stable"), ("steady_gain", "find_steady_gain"),
                                       ("table", "turn_into_table")])
-def test_15_old_system_names_still_work_with_a_note(old, new, capsys):
+def test_15_old_system_names_stop_with_the_new_name(old, new, capsys):
     system = sdata.system("1 / (s**2 + 2*s + 5)")
-    before = getattr(system, old)()
-    assert f'"{new}"' in capsys.readouterr().out
-    after = getattr(system, new)()
-    if hasattr(before, "as_pandas"):
-        assert before.as_pandas().equals(after.as_pandas())
-    else:
-        assert before == after
+    with pytest.raises(MissingWordError, match=_stopped(old, new)):
+        getattr(system, old)()
+    assert "Note:" not in capsys.readouterr().out
+    assert getattr(system, new)() is not None  # the new word works
 
 
 # ---------------------------------------------------------------- 16. check_random_order (check_if_ = True/False)
 @pytest.mark.parametrize("fast", ENGINES)
-def test_16_check_random_order_is_the_runs_test_and_the_old_name_works(fast, capsys):
+def test_16_check_random_order_is_the_runs_test_and_the_old_name_stops(fast, capsys):
     from statsmodels.sandbox.stats.runs import runstest_1samp
 
     table = _school(fast)
@@ -466,8 +470,8 @@ def test_16_check_random_order_is_the_runs_test_and_the_old_name_works(fast, cap
     z, p = runstest_1samp(left, cutoff=np.median(values), correction=False)
     assert got["p-value"] == pytest.approx(p, rel=1e-9)
     capsys.readouterr()
-    old = _frame(table.check_if_random_order("marks")).iloc[0]
-    assert old["p-value"] == got["p-value"] and '"check_random_order"' in capsys.readouterr().out
+    with pytest.raises(MissingWordError, match=_stopped("check_if_random_order", "check_random_order")):
+        table.check_if_random_order("marks")
 
 
 # ---------------------------------------------------------------- 18. use_colour_scale(log_scale=)
@@ -554,11 +558,12 @@ def test_22_formula_pointers(typed, word):
 @pytest.mark.parametrize("old, new", [("rate_of", "find_rate_of"), ("agreement_between", "find_agreement_between"),
                                       ("limits_of_agreement", "find_limits_of_agreement"),
                                       ("reliability_of", "find_reliability_of")])
-def test_20_old_noun_words_still_work_and_name_the_new_word(old, new, capsys):
+def test_20_old_noun_words_stop_and_name_the_new_word(old, new, capsys):
     table = _school(False)
     assert callable(getattr(table, new))
-    assert getattr(table, old) == getattr(table, new)
-    assert f'"{new}"' in capsys.readouterr().out
+    with pytest.raises(MissingWordError, match=_stopped(old, new)):
+        getattr(table, old)
+    assert "Note:" not in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("fast", ENGINES)
@@ -620,9 +625,8 @@ def test_23_turn_into_log_odds_is_scipy_logit_and_goes_back(capsys):
     assert numbers.as_numpy().tolist() == pytest.approx(special.logit(values).tolist(), rel=1e-12)
     assert numbers.turn_into_chances().as_numpy().tolist() == pytest.approx(values, rel=1e-12)
     capsys.readouterr()
-    old = sdata.number_list(values).take_log_odds()
-    assert old.as_numpy().tolist() == pytest.approx(special.logit(values).tolist(), rel=1e-12)
-    assert '"turn_into_log_odds"' in capsys.readouterr().out
+    with pytest.raises(MissingWordError, match=_stopped("take_log_odds", "turn_into_log_odds")):
+        sdata.number_list(values).take_log_odds()
 
 
 # ---------------------------------------------------------------- 2 (extended): with_bends= and changes_at=, one row per term

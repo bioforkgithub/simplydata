@@ -298,7 +298,7 @@ def cases(Case):
              note="192 months: frequency 16 / 192 is once a year."),
         Case("draw_spectrum", "the drawn periodogram of the Lake Huron level is SciPy's", "Lake Huron", "real data",
              ours=_ours_drawn("""
-                 chart = sdata.chart(data).spectrum("level", sorted_by="year")
+                 chart = sdata.chart(data).draw_spectrum("level", sorted_by="year")
              """, """
                  {"points": drawn.count_rows(), "first power drawn": drawn.get_cell_at(row=0, column="y"),
                   "labels": len(f["texts"][1])}
@@ -312,7 +312,7 @@ def cases(Case):
         Case("draw_spectrum_over_time", "the drivers killed or seriously injured: spectrum over time in pieces of 48 months",
              "Seatbelts", "real data",
              ours=_ours_drawn("""
-                 chart = sdata.chart(data).spectrum_over_time("drivers", window=48)
+                 chart = sdata.chart(data).draw_spectrum_over_time("drivers", window=48)
              """, """
                  # row 2: the cells go piece by piece along the lowest frequency first, as SciPy's p.ravel() does
                  {"cells": drawn.count_rows(), "first cell (decibels)": drawn.get_cell_at(row=1, column="value")}
@@ -695,7 +695,7 @@ def cases(Case):
         Case("draw_autocorrelation_bars", "the drawn sticks for the Lake Huron level are statsmodels' acf", "Lake Huron",
              "real data",
              ours=_ours_drawn("""
-                 chart = sdata.chart(data).autocorrelation_bars("level", sorted_by="year")
+                 chart = sdata.chart(data).draw_autocorrelation_bars("level", sorted_by="year")
              """, """
                  sticks = drawn.keep_rows_where("kind", is_equal_to="dot")   # one dot on the top of each stick
                  {"sticks": sticks.count_rows(), "1 year back": sticks.get_cell_at(row=0, column="y")}
@@ -710,7 +710,7 @@ def cases(Case):
         Case("draw_cross_correlation_bars", "drivers killed or injured and front-seat passengers: the drawn shift 0",
              "Seatbelts", "real data",
              ours=_ours_drawn("""
-                 chart = sdata.chart(data).cross_correlation_bars("drivers", "DriversKilled", sorted_by="month",
+                 chart = sdata.chart(data).draw_cross_correlation_bars("drivers", "DriversKilled", sorted_by="month",
                                                                   rows_back=12)
              """, """
                  sticks = drawn.keep_rows_where("kind", is_equal_to="dot")   # one dot on the top of each stick
@@ -727,7 +727,7 @@ def cases(Case):
              note="A stick at shift s pairs the first column at month t with the second at month t + s: R's lag -s."),
         Case("draw_lag_dots", "the Lake Huron level against the year before", "Lake Huron", "real data",
              ours=_ours_drawn("""
-                 chart = sdata.chart(data).lag_dots("level", sorted_by="year")
+                 chart = sdata.chart(data).draw_lag_dots("level", sorted_by="year")
              """, """
                  dots = drawn.keep_rows_where("kind", is_equal_to="dot")
                  {"dots": dots.count_rows(), "first dot x": dots.get_cell_at(row=0, column="x"),
@@ -739,7 +739,7 @@ def cases(Case):
         Case("draw_peak_dots", "the drivers killed or seriously injured: a dot on each peak at least 6 months apart",
              "Seatbelts", "real data",
              ours=_ours_drawn("""
-                 chart = sdata.chart(data).draw_lines(x="month", y="drivers").peak_dots(apart=6)
+                 chart = sdata.chart(data).draw_lines(x="month", y="drivers").draw_peak_dots(apart=6)
              """, """
                  dots = drawn.keep_rows_where("kind", is_equal_to="dot")
                  {"dots": dots.count_rows(), "first dot (month)": dots.get_cell_at(row=0, column="x"),
@@ -754,7 +754,7 @@ def cases(Case):
         Case("draw_forecast", "the drawn forecast of the air passengers is R's", "AirPassengers", "real data",
              ours_r=("forecast",),
              ours=_join(AIR, _ours_drawn("""
-                 chart = t.start_chart().draw_lines(x="month", y="passengers").forecast(steps_ahead=12,
+                 chart = t.start_chart().draw_lines(x="month", y="passengers").draw_forecast(steps_ahead=12,
                                                                                        repeats_every="year")
              """, """
                  # layer 1: the forecast line (layer 0 is the passengers, layer 2 the band); neither line has a name
@@ -769,7 +769,7 @@ def cases(Case):
             Case("draw_trend_and_season", "the air passengers in four panels: the drawn trend is R stl()'s trend",
              "AirPassengers", "real data",
              ours=_join(AIR, _ours_drawn("""
-                 chart = t.start_chart().trend_and_season(x="month", y="passengers", repeats_every="year")
+                 chart = t.start_chart().draw_trend_and_season(x="month", y="passengers", repeats_every="year")
              """, """
                  panels = drawn.get_column("panel").find_biggest() + 1  # panels count from 0
                  # panel 1: the panels are drawn top to bottom as the column, its trend, its season and the rest

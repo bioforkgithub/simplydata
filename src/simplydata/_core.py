@@ -27,7 +27,7 @@ from matplotlib.figure import Figure
 
 from . import _style
 from ._data import load
-from ._errors import (SimplydataError, choice_error, friendly, missing_word_error, old_word, other_name_error,
+from ._errors import (SimplydataError, choice_error, friendly, missing_word_error, old_word_error, other_name_error,
                       public_words, suggest)
 from ._errors import SimplydataAttributeError, SimplydataFileNotFoundError
 from ._units import check_number
@@ -307,7 +307,7 @@ class Context:
 class BaseChart:
     """A chart. Make one with sdata.chart(...)."""
 
-    # Old names that still work for one release (with a note the first time): old -> new.
+    # Old names (they stopped working in version 0.3.0 and stop with the new name): old -> new.
     _OLD_WORDS = {
         "bars": "draw_bars", "lines": "draw_lines", "dots": "draw_dots", "area": "draw_area",
         "histogram": "draw_histogram", "boxes": "draw_boxes", "violins": "draw_violins", "heatmap": "draw_heatmap",
@@ -1169,7 +1169,7 @@ class BaseChart:
         if name.startswith("_"):
             raise AttributeError(name)
         if self._OLD_WORDS.get(name) in self._word_names():
-            return old_word(self, name, self._OLD_WORDS)
+            raise old_word_error(name, self._OLD_WORDS)
         raise other_name_error("chart", name, self._word_names()) or missing_word_error(name, self._word_names())
 
     def __setattr__(self, name, value):

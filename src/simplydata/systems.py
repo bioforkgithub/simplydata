@@ -50,8 +50,8 @@ FORM_SPELLINGS = {"second-order sections": "sections", "sos": "sections", "resid
 WORDS = ("find_step_response", "find_impulse_response", "find_response_to", "find_frequency_response",
          "find_poles", "find_zeros", "check_if_stable", "find_steady_gain", "turn_into_steps", "feed_into", "add",
          "add_feedback", "move_poles_to", "turn_into_table", "draw_chart")
-# reflex names #15 (approved by Manish 2026-12-02): every system word starts with a verb; the old names still work
-# for one release, with a note (System._OLD_WORDS)
+# reflex names #15 (approved by Manish 2026-12-02): every system word starts with a verb; the old names stopped
+# working in version 0.3.0 and stop with the new name (System._OLD_WORDS)
 OLD_WORDS = {
     "step_response": "find_step_response", "impulse_response": "find_impulse_response",
     "frequency_response": "find_frequency_response", "response_to": "find_response_to", "poles": "find_poles",
@@ -330,9 +330,9 @@ class System:
         if name.startswith("_"):
             raise AttributeError(name)
         if name in OLD_WORDS:
-            from ._errors import old_word
+            from ._errors import old_word_error
 
-            return old_word(self, name, OLD_WORDS)
+            raise old_word_error(name, OLD_WORDS)
         lines = [f"A system has no word called .{name}()."]
         if name in HINTS:
             lines.append(f"In simplydata this is system.{HINTS[name]}.")

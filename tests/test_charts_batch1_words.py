@@ -7,6 +7,8 @@ use_style("black and white"), use_colours sets, save(see_through=True), .eps, fo
 draw_ names of the twelve chart words (decision D11).
 """
 
+import re
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -15,6 +17,7 @@ import seaborn as sns
 from matplotlib.colors import to_hex
 
 import simplydata as sdata
+from simplydata._errors import MissingWordError
 from conftest import example_frame
 from simplydata.words.second_cues import HATCHES
 
@@ -343,11 +346,15 @@ OLD_TO_NEW = {"sticks": "draw_sticks", "spectrum": "draw_spectrum", "spectrum_ov
 def test_the_chart_types_start_with_draw(old, new):
     words = sdata.Chart._word_names()
     assert new in words and old not in words
-    assert getattr(sdata.chart(), old).__name__ == new or callable(getattr(sdata.chart(), old))
+    with pytest.raises(MissingWordError, match=re.escape(
+            f".{old}() is now called .{new}() (the old name stopped working in version 0.3.0).")):
+        getattr(sdata.chart(), old)
 
 
-def test_an_old_name_still_draws_with_a_note(capsys):
-    old = sdata.chart(sdata.get_example("weather")).sticks(x="month_number", y="rain", colour="city")
-    assert 'Note: "sticks" is now called "draw_sticks"' in capsys.readouterr().out
+def test_an_old_name_stops_and_names_the_new_word(capsys):
+    with pytest.raises(MissingWordError, match=re.escape(
+            ".sticks() is now called .draw_sticks() (the old name stopped working in version 0.3.0).")):
+        sdata.chart(sdata.get_example("weather")).sticks(x="month_number", y="rain", colour="city")
+    assert "Note:" not in capsys.readouterr().out
     new = sdata.chart(sdata.get_example("weather")).draw_sticks(x="month_number", y="rain", colour="city")
-    assert list(old.get_numbers_drawn().get_column("y")) == list(new.get_numbers_drawn().get_column("y"))
+    assert len(list(new.get_numbers_drawn().get_column("y"))) > 0

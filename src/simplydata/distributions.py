@@ -49,7 +49,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from ._errors import (MissingWordError, SimplydataAttributeError, SimplydataError, SimplydataTypeError,
-                      SimplydataValueError, friendly, old_word, suggest)
+                      SimplydataValueError, friendly, old_word_error, suggest)
 from ._memory_guard import keep_fewer, need_memory
 
 REQUIRED = object()
@@ -921,7 +921,7 @@ class Distribution:
     draw_chart, turn_into_table, show_parameters, take_function.
     """
 
-    # Old names that still work for one release (with a note the first time): old -> new.
+    # Old names (they stopped working in version 0.3.0 and stop with the new name): old -> new.
     _OLD_WORDS = {
         "chance": "find_chance_that_value", "density_at": "find_density_at", "percentile": "find_percentile",
         "cut_off": "find_cut_off", "middle_range": "find_middle_range", "average": "find_average",
@@ -1086,7 +1086,7 @@ class Distribution:
         if name.startswith("_"):
             raise AttributeError(name)
         if name in self._OLD_WORDS:
-            return old_word(self, name, self._OLD_WORDS)
+            raise old_word_error(name, self._OLD_WORDS)
         known = [w for w in WORDS]
         target = HINTS.get(name)
         if target:

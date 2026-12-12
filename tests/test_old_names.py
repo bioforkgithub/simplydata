@@ -1,7 +1,10 @@
-"""Old names keep working for one release, with one gentle note the first time they are used.
+"""Old word names stopped working in version 0.3.0: they stop with the word to use now. Old options keep
+working for one release, with one gentle note the first time they are used.
 
 The conftest resets the notes before each test, so each test starts like a new session.
 """
+
+import re
 
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -9,12 +12,18 @@ import pytest
 
 import simplydata as sdata
 from simplydata import SimplydataError
+from simplydata._errors import MissingWordError
 
 NOTE_END = "The old name will stop working in a later version."
 
 
 def note(old, new):
     return f"Note: {old} is now called {new}. {NOTE_END}"
+
+
+def stopped(old, new):
+    """The message of an old word name, as a pattern for pytest.raises(match=)."""
+    return re.escape(f".{old}() is now called .{new}() (the old name stopped working in version 0.3.0).")
 
 
 @pytest.fixture
@@ -34,23 +43,22 @@ def notes(out):
     ("remove_empty_rows", "remove_rows_with_empty_cells_in", lambda t: t.remove_empty_rows("marks")),
     ("fill_empty", "fill_empty_cells_in", lambda t: t.fill_empty("marks", with_value=0)),
 ])
-def test_old_table_words_work_and_note_once(old, new, call, gappy, capsys):
-    a, b = sdata.table(gappy), sdata.table(gappy)
-    call(a)
-    call(b)
-    out = capsys.readouterr().out
-    assert notes(out) == [note(f'"{old}"', f'"{new}"')]  # once, not twice
+def test_old_table_words_stop_with_the_new_name(old, new, call, gappy, capsys):
+    a = sdata.table(gappy)
+    with pytest.raises(MissingWordError, match=stopped(old, new)):
+        call(a)
+    assert notes(capsys.readouterr().out) == []  # no note: the old name stops
+    assert a._history == [] and a._frame.to_pandas().equals(sdata.table(gappy)._frame.to_pandas())  # unchanged
     getattr(sdata.table(gappy), new)  # the new word exists
-    if old in ("remove_empty_rows", "fill_empty"):
-        assert len(a._history) == 1 and a._frame.to_pandas().equals(b._frame.to_pandas())
 
 
-def test_old_done_still_gives_the_stored_table(gappy, capsys):
-    plain = sdata.table(gappy).done()
-    assert isinstance(plain, pd.DataFrame)
-    assert notes(capsys.readouterr().out) == [note('"done"', '"as_pandas"')]
-    pl = pytest.importorskip("polars")
-    assert isinstance(sdata.table(gappy, fast=True).done(), pl.DataFrame)  # as before
+def test_old_done_stops_with_as_pandas(gappy, capsys):
+    with pytest.raises(MissingWordError, match=stopped("done", "as_pandas")):
+        sdata.table(gappy).done()
+    assert notes(capsys.readouterr().out) == []
+    pytest.importorskip("polars")
+    with pytest.raises(MissingWordError, match=stopped("done", "as_pandas")):
+        sdata.table(gappy, fast=True).done()
 
 
 def test_as_pandas_and_as_polars(gappy):
@@ -76,18 +84,28 @@ def test_unknown_word_is_still_an_error(gappy):
 
 
 # ---------------------------------------------------------------- chart words and options
-def test_old_chart_words_work(marks, capsys):
-    chart = sdata.chart(marks).draw_boxes(x="class", y="marks").all_points(x="class", y="marks")
+def test_old_chart_words_stop_with_the_new_name(marks, capsys):
+    boxes = sdata.chart(marks).draw_boxes(x="class", y="marks")
+    with pytest.raises(MissingWordError, match=stopped("all_points", "draw_all_dots")):
+        boxes.all_points(x="class", y="marks")
+    heatmap = sdata.chart(marks).draw_heatmap(x="test", y="name", value="marks")
+    with pytest.raises(MissingWordError, match=stopped("colour_bar_label", "label_colour_bar")):
+        heatmap.colour_bar_label("Marks")
+    with pytest.raises(MissingWordError, match=stopped("color_bar_label", "label_colour_bar")):
+        heatmap.color_bar_label("Marks")
+    dots = sdata.chart(marks).draw_dots(x="height", y="marks")
+    with pytest.raises(MissingWordError, match=stopped("one_per", "draw_one_chart_for_each_group_in")):
+        dots.one_per(row="class", column="test")
+    assert notes(capsys.readouterr().out) == []
+    # the new words do the same jobs
+    chart = sdata.chart(marks).draw_boxes(x="class", y="marks").draw_all_dots(x="class", y="marks")
     assert [s.name for s in chart._steps][-1] == "all_dots"
-    c = sdata.chart(marks).draw_heatmap(x="test", y="name", value="marks").colour_bar_label("Marks")
+    c = sdata.chart(marks).draw_heatmap(x="test", y="name", value="marks").label_colour_bar("Marks")
     assert c._render()  # draws
-    sdata.chart(marks).draw_heatmap(x="test", y="name", value="marks").color_bar_label("Marks")
-    one = sdata.chart(marks).draw_dots(x="height", y="marks").one_per(row="class", column="test")
+    one = sdata.chart(marks).draw_dots(x="height", y="marks").draw_one_chart_for_each_group_in(row="class",
+                                                                                               column="test")
     assert len(one._render().axes) == 2 * 3
-    out = capsys.readouterr().out
-    assert notes(out) == [note('"all_points"', '"draw_all_dots"'), note('"colour_bar_label"', '"label_colour_bar"'),
-                          note('"color_bar_label"', '"label_colour_bar"'), note('"one_per"', '"draw_one_chart_for_each_group_in"'),
-                          note('"row="', '"down="'), note('"column="', '"across="')]
+    assert notes(capsys.readouterr().out) == [note('"row="', '"down="'), note('"column="', '"across="')]  # options
     plt.close("all")
 
 
@@ -170,14 +188,70 @@ def test_show_takes_every_measure_name(marks, show, how):
 
 
 # ---------------------------------------------------------------- numbers
-def test_old_number_words_work(capsys):
+def test_old_number_words_stop_with_the_new_name(capsys):
     nums = sdata.number_list([3, None, 5])
-    assert nums.count_empty() == 1
-    assert nums.done().tolist()[0] == 3
-    nums.fill_empty(with_value=0)
-    nums.show_first(2)
-    sdata.number_grid([[1, 2], [3, 4]]).show_last(1)
-    assert notes(capsys.readouterr().out) == [
-        note('"count_empty"', '"count_empty_numbers"'), note('"done"', '"as_numpy"'),
-        note('"fill_empty"', '"fill_empty_numbers"'), note('"show_first"', '"show_first_numbers"'),
-        note('"show_last"', '"show_last_rows"')]
+    with pytest.raises(MissingWordError, match=stopped("count_empty", "count_empty_numbers")):
+        nums.count_empty()
+    with pytest.raises(MissingWordError, match=stopped("done", "as_numpy")):
+        nums.done()
+    with pytest.raises(MissingWordError, match=stopped("fill_empty", "fill_empty_numbers")):
+        nums.fill_empty(with_value=0)
+    with pytest.raises(MissingWordError, match=stopped("show_first", "show_first_numbers")):
+        nums.show_first(2)
+    with pytest.raises(MissingWordError, match=stopped("show_last", "show_last_rows")):
+        sdata.number_grid([[1, 2], [3, 4]]).show_last(1)
+    assert notes(capsys.readouterr().out) == []
+    assert nums.count_empty_numbers() == 1 and nums.as_numpy().tolist()[0] == 3  # the new words
+
+
+# ---------------------------------------------------------------- every old word name in every map
+def _every_old_word():
+    """(object, old, the name shown now) for every old word name in every map: these maps are kept as data
+    (sdata.help reads them), but none of their old names runs any more."""
+    from simplydata.distributions import Distribution
+    from simplydata.systems import OLD_WORDS as SYSTEM_OLD_WORDS
+
+    maps = {"sdata": sdata._OLD_WORDS, "chart": sdata.Chart._OLD_WORDS, "table": sdata.Table._OLD_WORDS,
+            "numbers": sdata.Numbers._OLD_WORDS, "grid": sdata.NumberGrid._OLD_WORDS,
+            "distribution": Distribution._OLD_WORDS, "system": SYSTEM_OLD_WORDS}
+    return [(kind, old, new[0] if isinstance(new, tuple) else new)
+            for kind, words in maps.items() for old, new in words.items()]
+
+
+EVERY_OLD_WORD = _every_old_word()
+
+
+def test_every_old_word_is_counted():
+    assert len(EVERY_OLD_WORD) >= 238 and len({(kind, old) for kind, old, _ in EVERY_OLD_WORD}) == len(EVERY_OLD_WORD)
+
+
+@pytest.mark.parametrize("kind, old, new", EVERY_OLD_WORD)
+def test_every_old_word_name_stops_with_the_new_name(kind, old, new, marks, capsys):
+    thing = {"sdata": lambda: sdata, "chart": lambda: sdata.chart(marks), "table": lambda: sdata.table(marks),
+             "numbers": lambda: sdata.number_list([3, 1, 2]), "grid": lambda: sdata.number_grid([[1, 2], [3, 4]]),
+             "distribution": lambda: sdata.distribution("normal"),
+             "system": lambda: sdata.system(numerator=[1], denominator=[1, 2, 5])}[kind]()
+    prefix = "sdata." if kind == "sdata" else "."
+    with pytest.raises(MissingWordError, match=re.escape(
+            f"{prefix}{old}() is now called {prefix}{new}() (the old name stopped working in version 0.3.0).")):
+        getattr(thing, old)()  # sdata.words and sdata.numbers stop when called; the others when looked up
+    assert callable(getattr(thing, new))  # the word it names is there
+    assert "Note:" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("kind, old, new", EVERY_OLD_WORD)
+def test_every_old_word_name_shows_no_python_guess_of_its_own(kind, old, new, marks, capsys):
+    """Python adds "Did you mean: 'x'?" to an AttributeError it can guess for (the traceback module, so pytest,
+    IPython, Jupyter and the 3.13 display), which gave "...0.3.0).. Did you mean: 'compare_average_to'?". The
+    message already names the word to use, so Python adds nothing."""
+    import traceback
+
+    thing = {"sdata": lambda: sdata, "chart": lambda: sdata.chart(marks), "table": lambda: sdata.table(marks),
+             "numbers": lambda: sdata.number_list([3, 1, 2]), "grid": lambda: sdata.number_grid([[1, 2], [3, 4]]),
+             "distribution": lambda: sdata.distribution("normal"),
+             "system": lambda: sdata.system(numerator=[1], denominator=[1, 2, 5])}[kind]()
+    with pytest.raises(MissingWordError) as stop:
+        getattr(thing, old)()
+    shown = "".join(traceback.format_exception(type(stop.value), stop.value, stop.value.__traceback__))
+    assert "(the old name stopped working in version 0.3.0)." in shown
+    assert "Did you mean" not in shown and ".." not in shown.splitlines()[-1]

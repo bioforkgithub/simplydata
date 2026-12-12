@@ -186,8 +186,8 @@ simplydata also prints each answer as a sentence and names the method it used.
 
 > Status: early development (alpha). Charts, tables, numbers, statistical tests, fitting and distributions work, and
 > their numbers are compared with the packages underneath and with R as described [below](#can-i-trust-it), but not every word is
-> compared yet and the word list may still change (an old word keeps working for one release and prints a one-line
-> note with its new name). Read each printout, and check an important result before you publish it.
+> compared yet and the word list may still change (an old word name stops with a one-line message that gives its
+> new name). Read each printout, and check an important result before you publish it.
 
 ## Ask: this repository is here to help everyone
 
@@ -262,7 +262,7 @@ Please tell us with [A chain that didn't work](https://github.com/bioforkgithub/
 ## What simplydata handles
 
 **766 words (commands) in 67 groups, with 687 different options, on top of 24 Python packages (10 installed always, 14 with an extra; patsy comes with statsmodels) and
-87 R packages that it runs (plus R's own `stats`, and 23 more used only to check its answers), checked by 50581 reliability checks.** Every word hands the work to
+87 R packages that it runs (plus R's own `stats`, and 23 more used only to check its answers), checked by 50583 reliability checks.** Every word hands the work to
 an established package; simplydata chooses the settings, prints the answer in words and names the
 method it used. Words that need an extra say so: `pip install "simplydata[files]"`,
 `[systems]`, `[sql]` or `[r]` (the R words also need R itself; see [Using the words that need R](#using-the-words-that-need-r)).
@@ -281,7 +281,7 @@ lessons one by one, and short examples by area.
 Every number comes from an established package, named in
 [What simplydata handles](docs/what_simplydata_handles.md#packages-underneath). How much of that is checked, counted on 2026-11-23: the public
 [reliability study](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md) compares 736 of the
-766 words with the package underneath and with R (50581 checks), and the separate test repository
+766 words with the package underneath and with R (50583 checks), and the separate test repository
 [simplydata_tests](https://github.com/bioforkgithub/simplydata_tests#what-the-comparisons-found) makes 26,718
 comparisons on published reference data in 32 notebooks: 26,265 agree, 422 differ for a reason it explains, 29 are
 simplydata errors being fixed and 2 were skipped. The other 30 words are not compared in the reliability study yet. The
@@ -427,7 +427,7 @@ python analysis.py
 3. **IPython in the terminal**: `pip install ipython`, start `ipython`, and press Tab after `table.` to list the
    words.
 
-Everywhere, `sdata.help("keep_rows_where")` prints a word's help and example, and `sdata.words()` lists all the
+Everywhere, `sdata.help("keep_rows_where")` prints a word's help and example, and `sdata.show_all_words()` lists all the
 words.
 
 ### pip
@@ -625,8 +625,8 @@ The design follows what the research on learning and on programming languages sa
   what it should do, then the details: `table.keep_rows_where("marks", is_above=50)`,
   `chart.write_title_on_top(...)`, `chart.draw_line_at_y(50)`.
 - **What + where.** A few place words repeat everywhere: `top`, `bottom`, `x`, `y`, `at`, `between`.
-- **Old names keep working for one release.** A renamed word still runs and says, once, what it is
-  called now.
+- **Old names point to the new word.** The old name of a renamed word stops with one line that says what it
+  is called now (it stopped working in version 0.3.0); a renamed option still works for one release, with a note.
 - **Guess a word from its sibling.** `keep_rows_where` and `keep_first_rows`, `show_first_rows`;
   `find_average_of` and `show="average"`; `label_x` and `label_colour_bar`.
 - **The word names the idea.** `error="standard error"`, `fit_line(with_confidence_band=True)`,

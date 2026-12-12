@@ -118,7 +118,7 @@ def show_filter_chart(made, step, show_filter, call):
     if show_filter is False or show_filter is None:
         return
     if show_filter is not True:
-        how = (f'To save the chart: {call}.chart().save("filter.png")' if call else
+        how = (f'To save the chart: {call}.draw_chart().save("filter.png")' if call else
                "Save it from the chart window.")
         raise SimplydataError(f"show_filter= is True (show the filter's chart) or False. {how}")
     import contextlib
@@ -129,10 +129,10 @@ def show_filter_chart(made, step, show_filter, call):
 
     b, a = _filters.coefficients(made)
     with contextlib.redirect_stdout(io.StringIO()):
-        chart = System.from_coefficients(b, a, time_step=step, sos=made.get("sos"), label="the filter").chart()
+        chart = System.from_coefficients(b, a, time_step=step, sos=made.get("sos"), label="the filter").draw_chart()
     chart.write_title_on_top("The filter: gain and phase (run forwards once)")
     if call:
-        print(f'To save this chart: {call}.chart().save("filter.png")')
+        print(f'To save this chart: {call}.draw_chart().save("filter.png")')
     chart.show()
 
 
@@ -189,7 +189,7 @@ class FilterNumberWords:
         forwards only, as R signal::filter, from rest or with start_from="first value" from the steady state
         for the first reading (SciPy sosfilt_zi); with_least_delay=True gives an FIR filter the least delay
         (SciPy minimum_phase). show_filter=True also shows the filter's chart (gain and phase
-        against frequency) and prints the line that saves it, sdata.frequency_filter(...).chart().save(...).
+        against frequency) and prints the line that saves it, sdata.frequency_filter(...).draw_chart().save(...).
         Undo with numbers.undo().
         """
         return self._filter_word(True, is_below, is_above, is_between, is_equal_to, time_step, test_method, steepness,

@@ -107,7 +107,7 @@ def test_fir_options_are_checked():
 def test_frequency_filter_of_an_fir_design_is_a_system_with_its_weights():
     system = quiet(sdata.frequency_filter, keep_below=10, time_step=0.005, test_method="fir", how_many_weights=31)
     taps = signal.firwin(31, 10, fs=200)
-    got = quiet(system.frequency_response, between=[1, 90], how_many=5, unit="cycles per second").as_pandas()
+    got = quiet(system.find_frequency_response, between=[1, 90], how_many=5, unit="cycles per second").as_pandas()
     w, h = signal.freqz(taps, [1.0], worN=np.logspace(0, np.log10(90), 5), fs=200)
     assert got["gain"].to_numpy() == pytest.approx(np.abs(h), rel=1e-10)
 
@@ -214,7 +214,7 @@ def test_analog_filter_is_continuous_and_refuses_steps():
     system = quiet(sdata.frequency_filter, keep_below=3, continuous_time=True)
     assert system._time_step is None
     w = 2 * np.pi * np.array([1.0, 3.0, 9.0])
-    got = quiet(system.frequency_response, between=[1, 9], how_many=3).as_pandas()["gain"].to_numpy()
+    got = quiet(system.find_frequency_response, between=[1, 9], how_many=3).as_pandas()["gain"].to_numpy()
     b, a = signal.butter(4, 2 * np.pi * 3, analog=True)
     assert got == pytest.approx(np.abs(signal.freqs(b, a, worN=w)[1]), rel=1e-10)
     with pytest.raises(SimplydataError, match="leave out time_step"):
@@ -265,10 +265,10 @@ def test_gammatone_keeps_one_frequency():
 # ---------------------------------------------------------------------------------------- system forms
 def test_sections_of_a_filter_and_of_any_system():
     system = quiet(sdata.frequency_filter, keep_below=10, time_step=0.005)
-    got = quiet(system.table, form="sections").as_pandas().iloc[:, 1:].to_numpy()
+    got = quiet(system.turn_into_table, form="sections").as_pandas().iloc[:, 1:].to_numpy()
     assert got == pytest.approx(signal.butter(4, 10, output="sos", fs=200), rel=1e-12, abs=1e-15)
     plain = quiet(sdata.system, "(z**2 + 1) / (z**2 - 0.5*z + 0.06)", time_step=0.1)
-    got = quiet(plain.table, form="second-order sections").as_pandas().iloc[:, 1:].to_numpy()
+    got = quiet(plain.turn_into_table, form="second-order sections").as_pandas().iloc[:, 1:].to_numpy()
     assert got == pytest.approx(signal.zpk2sos(*signal.tf2zpk([1, 0, 1], [1, -0.5, 0.06])), rel=1e-12, abs=1e-15)
 
 
@@ -286,14 +286,14 @@ def test_a_system_from_sections_is_sos2tf():
 
 def test_partial_fractions_are_residue_and_residuez_and_come_back():
     system = quiet(sdata.system, "(s + 3) / (s**2 + 3*s + 2)")
-    got = quiet(system.table, form="partial fractions").as_pandas()
+    got = quiet(system.turn_into_table, form="partial fractions").as_pandas()
     r, p, k = signal.residue([1, 3], [1, 3, 2])
     assert got["residue (real part)"].to_numpy() == pytest.approx(r.real, abs=1e-12)
     assert got["pole (real part)"].to_numpy() == pytest.approx(p.real, abs=1e-12)
     back = quiet(sdata.system, residues=r, poles=p)
     assert back.turn_into_table().as_pandas()["numerator"].to_numpy() == pytest.approx([0, 1, 3], abs=1e-12)
     steps = quiet(sdata.system, "(z + 1) / (z**2 - 0.5*z + 0.06)", time_step=0.1)
-    got = quiet(steps.table, form="partial fractions").as_pandas()
+    got = quiet(steps.turn_into_table, form="partial fractions").as_pandas()
     r, p, k = signal.residuez([0, 1, 1], [1, -0.5, 0.06])
     fractions = got[got["kind"] == "fraction"]
     assert fractions["residue (real part)"].to_numpy() == pytest.approx(r.real, rel=1e-12)
@@ -310,7 +310,7 @@ def test_move_poles_to_is_place_poles():
     a, b, c, d = signal.tf2ss([1], [1, 2, 5])
     k = signal.place_poles(a, b, [-2, -3]).gain_matrix
     num, den = signal.ss2tf(a - b @ k, b, c - d @ k, d)
-    assert moved.table().as_pandas()["denominator"].to_numpy() == pytest.approx(den.ravel(), rel=1e-10)
+    assert moved.turn_into_table().as_pandas()["denominator"].to_numpy() == pytest.approx(den.ravel(), rel=1e-10)
     moved = quiet(system.move_poles_to, [-1 + 1j, -1 - 1j])
     assert np.sort_complex(moved._poles()) == pytest.approx(np.array([-1 - 1j, -1 + 1j]), rel=1e-10)
     with pytest.raises(SimplydataError, match="needs 2 poles"):
@@ -321,13 +321,13 @@ def test_move_poles_to_is_place_poles():
 
 def test_frequency_response_with_delay_is_group_delay():
     system = quiet(sdata.frequency_filter, keep_below=10, time_step=0.005)
-    got = quiet(system.frequency_response, between=[1, 50], how_many=4, with_delay=True).as_pandas()
+    got = quiet(system.find_frequency_response, between=[1, 50], how_many=4, with_delay=True).as_pandas()
     b, a = signal.sos2tf(signal.butter(4, 10, output="sos", fs=200))
     f = np.logspace(0, np.log10(50), 4)
     expected = signal.group_delay((b, a), w=f, fs=200)[1] * 0.005
     assert got["delay"].to_numpy() == pytest.approx(expected, rel=1e-8)
     with pytest.raises(SimplydataError, match="in steps"):
-        quiet(quiet(sdata.system, "1 / (s + 1)").frequency_response, with_delay=True)
+        quiet(quiet(sdata.system, "1 / (s + 1)").find_frequency_response, with_delay=True)
 
 
 # ---------------------------------------------------------------------------------------- spectra
@@ -453,27 +453,27 @@ def test_analog_filters_keep_every_coefficient_scipy_designed(options, design):
     b, a = design()
     assert len(system._poles()) == len(a) - 1
     f = np.array([0.5, 1.0, 2.0]) * (options.get("keep_below") or options.get("keep_above") or 2.5)
-    got = quiet(system.frequency_response, between=[f[0], f[-1]], how_many=3, unit="cycles per second")
+    got = quiet(system.find_frequency_response, between=[f[0], f[-1]], how_many=3, unit="cycles per second")
     expected = np.abs(signal.freqs(b, a, worN=2 * np.pi * f)[1])
     assert got.as_pandas()["gain"].to_numpy() == pytest.approx(expected, rel=1e-8, abs=1e-12)
 
 
 def test_sections_of_a_formula_are_not_one_step_early():
     system = quiet(sdata.system, "0.5 / (z - 0.5)", time_step=0.1)
-    rows = quiet(system.table, form="sections")
+    rows = quiet(system.turn_into_table, form="sections")
     sos = np.array(rows.as_pandas().iloc[:, 1:].to_numpy(), dtype=float, order="C")
     impulse = signal.unit_impulse(6)
     expected = np.asarray(signal.dimpulse(signal.dlti([0.5], [1, -0.5], dt=0.1), n=6)[1][0]).ravel()
     assert signal.sosfilt(sos, impulse) == pytest.approx(expected, abs=1e-14)  # 0, 0.5, 0.25 ... not 0.5, 0.25
     three = quiet(sdata.system, "1 / ((z - 0.5) * (z - 0.2) * (z + 0.1))", time_step=0.1)  # three steps of delay
-    rows3 = np.array(quiet(three.table, form="sections").as_pandas().iloc[:, 1:].to_numpy(), dtype=float, order="C")
+    rows3 = np.array(quiet(three.turn_into_table, form="sections").as_pandas().iloc[:, 1:].to_numpy(), dtype=float, order="C")
     expected3 = np.asarray(signal.dimpulse(signal.dlti(three._num, three._den, dt=0.1), n=8)[1][0]).ravel()
     assert signal.sosfilt(rows3, signal.unit_impulse(8)) == pytest.approx(expected3, abs=1e-14)
     back = quiet(sdata.system, sections=rows, time_step=0.1)  # the table itself, its section column left out
-    assert quiet(back.impulse_response, how_many=6).as_pandas()["output"].to_numpy() == pytest.approx(expected,
+    assert quiet(back.find_impulse_response, how_many=6).as_pandas()["output"].to_numpy() == pytest.approx(expected,
                                                                                                     abs=1e-14)
     with pytest.raises(SimplydataError, match="in steps"):
-        quiet(quiet(sdata.system, "1 / (s + 1)").table, form="sections")
+        quiet(quiet(sdata.system, "1 / (s + 1)").turn_into_table, form="sections")
 
 
 def test_group_delay_of_a_narrow_band_is_added_up_over_its_sections(capsys):

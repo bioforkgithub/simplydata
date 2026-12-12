@@ -1,5 +1,7 @@
 """Fixes from the simulated user study (2026-11-23): clear messages, the reshaping words spread_into_columns,
-gather_into_rows and swap_rows_and_columns, and the old names that keep working."""
+gather_into_rows and swap_rows_and_columns, and the old names, which stop with the new name."""
+
+import re
 
 import pandas as pd
 import pytest
@@ -118,25 +120,27 @@ def test_spread_of_the_needed_columns_gives_one_row_each_and_no_note(marks, caps
     assert marks._frame.shape == (18, 5)
 
 
-# ---------------------------------------------------------------- the renames keep the old names working
+# ---------------------------------------------------------------- the old names of the renames stop with the new name
 @pytest.mark.parametrize("old, new, call", [
     ("turn_rows_into_columns", "spread_into_columns",
      lambda t: t.turn_rows_into_columns(names_from="subject", values_from="marks")),
     ("turn_columns_into_rows", "gather_into_rows", lambda t: t.turn_columns_into_rows(["marks"])),
 ])
-def test_old_reshaping_names_work_and_note_once(old, new, call, capsys):
-    a, b, c = (sdata.table(sdata.get_example("marks")) for _ in range(3))
-    for t in (a, b, c):
+def test_old_reshaping_names_stop_with_the_new_name(old, new, call, capsys):
+    a, c = (sdata.table(sdata.get_example("marks")) for _ in range(2))
+    for t in (a, c):
         t.keep_columns("name", "subject", "marks")
-    call(a)
-    call(b)
+    with pytest.raises(MissingWordError, match=re.escape(
+            f".{old}() is now called .{new}() (the old name stopped working in version 0.3.0).")):
+        call(a)
     notes = [line for line in capsys.readouterr().out.splitlines() if line.endswith(NOTE_END)]
-    assert notes == [f'Note: "{old}" is now called "{new}". {NOTE_END}']
+    assert notes == []
+    assert a._frame.to_pandas().equals(c._frame.to_pandas())  # the old name changed nothing
     if new == "spread_into_columns":
         c.spread_into_columns(names_from="subject", values_from="marks")
     else:
         c.gather_into_rows(["marks"])
-    assert a._frame.to_pandas().equals(c._frame.to_pandas())
+    assert not a._frame.to_pandas().equals(c._frame.to_pandas())  # the new word does the job
 
 
 @pytest.mark.parametrize("name, word", [

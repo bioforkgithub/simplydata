@@ -72,7 +72,7 @@ from ._script_look import use_colours, use_style  # noqa: E402  missing-pieces n
 
 __version__ = "0.2.0"
 
-# Old names that still work for one release (with a note the first time): old -> new.
+# Old names (they stopped working in version 0.3.0 and stop with the new name): old -> new.
 # They are never listed in __all__, sdata.show_all_words() or the lessons.
 _OLD_WORDS = {
     "example": "get_example", "pairs": "draw_all_pairs", "side_by_side": "put_side_by_side",
@@ -88,35 +88,31 @@ _OLD_WORDS = {
 }
 
 
+# words and numbers are also the names of subpackages, so these two stand in front of them and stop like the
+# other old names (they stopped working in version 0.3.0).
 def words(*args, **kwargs):
-    """Old name of sdata.show_all_words() (kept for one release)."""
-    from ._errors import renamed_note
+    """Old name of sdata.show_all_words(): it stopped working in version 0.3.0."""
+    from ._errors import old_word_error
 
-    renamed_note("words", "show_all_words")
-    return show_all_words(*args, **kwargs)
+    raise old_word_error("words", _OLD_WORDS, prefix="sdata.")
 
 
 def numbers(*args, **kwargs):
-    """Old name of sdata.number_list() (kept for one release)."""
-    from ._errors import renamed_note
+    """Old name of sdata.number_list(): it stopped working in version 0.3.0."""
+    from ._errors import old_word_error
 
-    renamed_note("numbers", "number_list")
-    return number_list(*args, **kwargs)
+    raise old_word_error("numbers", _OLD_WORDS, prefix="sdata.")
 
 
 def __getattr__(name):
-    """sdata.<name> that does not exist: an old name works (with a note once); names from other tools
+    """sdata.<name> that does not exist: an old name stops with the new name; names from other tools
     (sdata.minimize, sdata.curve_fit ...) point to the simplydata word and never run; other names get a
     did-you-mean."""
     if name.startswith("_"):
         raise AttributeError(f"module 'simplydata' has no attribute {name!r}")
-    from ._errors import missing_sdata_word, renamed_note
+    from ._errors import missing_sdata_word, old_word_error
 
-    new = _OLD_WORDS.get(name)
-    if new is not None:
-        renamed_note(name, new)
-        return globals()[new]
-    raise missing_sdata_word(name, __all__)
+    raise old_word_error(name, _OLD_WORDS, prefix="sdata.") or missing_sdata_word(name, __all__)
 
 
 def __dir__():

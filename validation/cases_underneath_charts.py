@@ -224,7 +224,7 @@ def cases(Case):
              "bmi empty": float(f["ticks"][0][1].split()[1])}
         """, facts="the names under the x-axis"),
         _pair(Case, "draw_sticks", "Lake Huron: the level of each year as a stick", "Lake Huron", """
-            chart = sdata.chart(data).sticks(x="year", y="level")
+            chart = sdata.chart(data).draw_sticks(x="year", y="level")
         """, """
             fig, ax = plt.subplots()
             ax.vlines(data["year"], 0, data["level"], linewidth=1.5)
@@ -685,7 +685,7 @@ def cases(Case):
              ours=_ours_drawn("""
                  pairs = sdata.table(data).compare_each_pair_of("breaks", for_each_group_in="tension",
                                                                 test_method="tukey")
-                 chart = pairs.start_chart().forest_plot(x="difference", y="group 1")
+                 chart = pairs.start_chart().draw_forest_plot(x="difference", y="group 1")
              """, """
                  dots = drawn.keep_rows_where("kind", is_equal_to="dot")
                  sizes = dots.get_column("x").take_absolute_value()

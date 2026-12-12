@@ -1021,8 +1021,8 @@ something new; \textbf{turn\_into\_} gives the same data as another kind
     order. Both \code{colour} and \code{color}, \code{grey} and \code{gray} work.
   \item \textbf{Every change can be taken back}: tables and numbers remember each step, so
     \code{undo()}, \code{show\_steps()} and \code{start\_again()} always work.
-  \item \textbf{Old names keep working for one release.} A word that was renamed still runs and
-    prints one line, once, with its new name; \code{sdata.help("old\_name")} points to the new word.
+  \item \textbf{Old names point to the new word.} The old name of a renamed word stops with one line
+    that gives its new name (since version 0.3.0); \code{sdata.help("old\_name")} points to the new word.
 \end{itemize}
 """
 

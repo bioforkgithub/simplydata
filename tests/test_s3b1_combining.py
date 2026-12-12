@@ -168,9 +168,9 @@ def test_ratio_names_are_whole_words(needs_r, capsys):
     plain = table.combine_studies(names="study", estimates="duration", standard_errors="se")
     assert "combined on the log scale" not in capsys.readouterr().out
     assert _row(plain, "combined")["combined on"] == "plain scale"
-    ax = ratio.start_chart().forest_plot(x="estimate", y="study")._render().axes[0]
+    ax = ratio.start_chart().draw_forest_plot(x="estimate", y="study")._render().axes[0]
     assert ax.get_xscale() == "log"
-    ax = plain.start_chart().forest_plot(x="estimate", y="study")._render().axes[0]
+    ax = plain.start_chart().draw_forest_plot(x="estimate", y="study")._render().axes[0]
     assert ax.get_xscale() == "linear"
     plt.close("all")
 
@@ -257,7 +257,7 @@ def test_spellings_of_methods_and_shows():
 # ---------------------------------------------------------------- charts
 def test_forest_plot_draws_squares_diamonds_and_the_prediction_interval(bcg, needs_r, tmp_path):
     result = bcg.combine_studies(**CALL)
-    chart = result.start_chart().forest_plot(x="estimate", y="study", size="weight %")
+    chart = result.start_chart().draw_forest_plot(x="estimate", y="study", size="weight %")
     ax = chart._render().axes[0]
     assert ax.get_xscale() == "log"
     sizes = ax.collections[-1].get_sizes() if len(ax.collections) else []
@@ -272,7 +272,7 @@ def test_forest_plot_draws_squares_diamonds_and_the_prediction_interval(bcg, nee
 def test_forest_plot_without_row_kind_is_unchanged(tmp_path):
     table = sdata.table(sdata.get_example("marks"))
     pairs = table.compare_each_pair_of("marks", for_each_group_in="class", test_method="tukey")
-    ax = pairs.start_chart().forest_plot(x="difference", y="group 1")._render().axes[0]
+    ax = pairs.start_chart().draw_forest_plot(x="difference", y="group 1")._render().axes[0]
     assert not ax.patches
     plt.close("all")
 
