@@ -21,6 +21,10 @@ working for one release and prints a one-line note with its new name.
 - The book says how far it is, on the title page and at the start of "How to read this book" ("Chapters 1–2 of 21
   are written. New chapters are added one at a time."), counted from `docs/stats_book/plan.py`; test:
   test_the_book_says_how_far_it_is_from_plan_py.
+- Chapter 1, fixes from the web check: the weighted summaries entry says that simplydata's analytic weights are
+  survey (sampling) weights, not Stata's analytic weights, and that the analytic default holds for the median and
+  percentiles (find_standard_deviation_of reads weights as frequency weights unless told); frequency weights are
+  explained in new words; the MAD rule gives Leys et al.'s 2.5 and says some use 3. No option renamed.
 
 ### Added: the statistics book, chapter 1: Describing data (2026-12-12)
 
