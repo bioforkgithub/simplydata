@@ -219,7 +219,7 @@
 \vspace{3.6cm}
 {\sffamily\Large\bfseries\color{brand} Easy to do, and you know why you're doing it.\par}
 \vspace{0.6cm}
-{\sffamily\large Plan and appendix: no chapter is written yet. More chapters come with each release.\par}
+{\sffamily\large Chapters 1 of 21. More chapters come with each release.\par}
 \vfill
 {\sffamily
 \textbf{simplydata version 0.3.0}\\[0.3em]
@@ -245,17 +245,17 @@ Statistics is large, and simplydata does not do all of it yet. The appendix `{}`
 
 \unsection{What is in this edition}{start:edition}
 
-The book has 21 chapters, in the order of a statistics course. Together they explain 346 methods (119 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). No chapter is written yet: this edition holds the plan of the book and the appendix. The chapters come one at a time, in this order:
+The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data). The chapters come one at a time, in this order:
 
 \begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
 \toprule
 \textbf{Chapter} & & \textbf{Methods} & \textbf{In this edition} \\
 \midrule
-1 & Describing data & 25 & coming \\
+1 & Describing data & 25 & written \\
 2 & Probability and distributions & 7 & coming \\
 3 & Samples, confidence intervals and the idea of a test & 12 & coming \\
 4 & One and two groups & 16 & coming \\
-5 & Several groups & 22 & coming \\
+5 & Several groups & 21 & coming \\
 6 & Counts and tables, risks and rates & 24 & coming \\
 7 & Correlation, lines and curves & 23 & coming \\
 8 & Multiple regression, ANOVA tables and multiple imputation & 25 & coming \\
@@ -279,9 +279,966 @@ The appendix `{}`Not in simplydata yet'{}' lists 70 more topics. Each line names
 
 \tableofcontents
 
+\unchapter{Which method for my question?}{start:questions}
+Do you know your question, but not the name of the method? Find the question here. It points to the method, the simplydata word and the page.
+\begin{itemize}
+\item How many rows do I have, and how often does each value turn up? \textbf{Counting rows and values: frequency tables}: \code{table.\allowbreak{}count\_\allowbreak{}different\_\allowbreak{}values\_\allowbreak{}in}, \code{table.\allowbreak{}count\_\allowbreak{}each}, \code{table.\allowbreak{}count\_\allowbreak{}rows}, \code{table.\allowbreak{}get\_\allowbreak{}different\_\allowbreak{}values\_\allowbreak{}in} (chapter 1, page \pageref{entry:ch01_describing_data:1})
+\item How are the rows shared between the groups of two columns? \textbf{Counts of two columns at once: cross tables}: \code{draw\_\allowbreak{}count\_\allowbreak{}bars}, \code{table.\allowbreak{}count\_\allowbreak{}rows} (chapter 1, page \pageref{entry:ch01_describing_data:2})
+\item What is a typical value of this column? \textbf{The middle of the values: average, median and most common value}: \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}of}, \code{table.\allowbreak{}find\_\allowbreak{}median\_\allowbreak{}of}, \code{table.\allowbreak{}find\_\allowbreak{}most\_\allowbreak{}common\_\allowbreak{}of}, \code{table.\allowbreak{}find\_\allowbreak{}total\_\allowbreak{}of} (chapter 1, page \pageref{entry:ch01_describing_data:3})
+\item How far do the values lie from each other, and from their middle? \textbf{How far the values spread: standard deviation, variance and range}: \code{table.\allowbreak{}find\_\allowbreak{}biggest\_\allowbreak{}of}, \code{table.\allowbreak{}find\_\allowbreak{}smallest\_\allowbreak{}of}, \code{table.\allowbreak{}find\_\allowbreak{}standard\_\allowbreak{}deviation\_\allowbreak{}of} (chapter 1, page \pageref{entry:ch01_describing_data:4})
+\item Below which value do 90 \% of the values lie, and what share lies above a limit? \textbf{Where a value stands: percentiles and quartiles}: \code{table.\allowbreak{}find\_\allowbreak{}percent\_\allowbreak{}of\_\allowbreak{}rows\_\allowbreak{}where}, \code{table.\allowbreak{}find\_\allowbreak{}percentile\_\allowbreak{}of}, \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of} (chapter 1, page \pageref{entry:ch01_describing_data:5})
+\item Why does another program give a slightly different percentile, and how do I get its number? \textbf{Nine ways to find a percentile: the quantile rules}: \code{table.\allowbreak{}find\_\allowbreak{}percentile\_\allowbreak{}of} (chapter 1, page \pageref{entry:ch01_describing_data:6})
+\item Can I get several summaries of a column, for each group, in one table? \textbf{Many summaries at once: summary tables}: \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of} (chapter 1, page \pageref{entry:ch01_describing_data:7})
+\item How do the values, or their averages, change along the scale of another column? \textbf{Summaries in bins: counts and averages along a scale}: \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of} (chapter 1, page \pageref{entry:ch01_describing_data:8})
+\item How do I get an average that a few extreme values cannot pull away? \textbf{Averages that resist extreme values: trimmed and winsorised averages}: \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of} (chapter 1, page \pageref{entry:ch01_describing_data:9})
+\item What is the average of values that multiply, such as growth factors, or of rates such as speeds? \textbf{Averages of growth and of rates: geometric and harmonic means}: \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of} (chapter 1, page \pageref{entry:ch01_describing_data:10})
+\item How do I compare spreads in different units, or measure a spread that extreme values cannot pull? \textbf{Spread in other forms: coefficient of variation and median absolute deviation}: \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of} (chapter 1, page \pageref{entry:ch01_describing_data:11})
+\item Are the values lopsided, and do they have long tails? \textbf{The shape of the values: skewness and kurtosis}: \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of} (chapter 1, page \pageref{entry:ch01_describing_data:12})
+\item How do I summarise a column when some rows stand for more than others? \textbf{When rows count differently: weighted summaries}: \code{table.\allowbreak{}find\_\allowbreak{}median\_\allowbreak{}of}, \code{table.\allowbreak{}find\_\allowbreak{}percentile\_\allowbreak{}of} (chapter 1, page \pageref{entry:ch01_describing_data:13})
+\item How far is each value from the average, measured in standard deviations? \textbf{Distance from the average in standard deviations: z-scores}: see the entry (chapter 1, page \pageref{entry:ch01_describing_data:14})
+\item Which values lie unusually far from the others? \textbf{Unusual values: the box-plot rule and outlier tests}: see the entry (chapter 1, page \pageref{entry:ch01_describing_data:15})
+\item How do I summarise answers such as \code{\textquotedbl{}strongly disagree\textquotedbl{}} to \code{\textquotedbl{}strongly agree\textquotedbl{}}? \textbf{Answers on a scale: Likert summaries and answer bars}: \code{draw\_\allowbreak{}answer\_\allowbreak{}bars}, \code{table.\allowbreak{}count\_\allowbreak{}each} (chapter 1, page \pageref{entry:ch01_describing_data:16})
+\item What does the whole set of values look like? \textbf{Charts of one column: histogram, box plot and Q-Q plot}: \code{draw\_\allowbreak{}all\_\allowbreak{}dots} (chapter 1, page \pageref{entry:ch01_describing_data:17})
+\item How do I compare the shape of the values of several groups in one chart? \textbf{Smooth outlines and cumulative shares: density curves and cumulative share charts}: \code{draw\_\allowbreak{}cumulative\_\allowbreak{}share}, \code{draw\_\allowbreak{}density} (chapter 1, page \pageref{entry:ch01_describing_data:18})
+\item How do I see the shape of two columns, and how they go together, in one chart? \textbf{Two columns at once: side histograms and the pairs chart}: \code{draw\_\allowbreak{}side\_\allowbreak{}histograms}, \code{sdata.\allowbreak{}draw\_\allowbreak{}all\_\allowbreak{}pairs} (chapter 1, page \pageref{entry:ch01_describing_data:19})
+\item How do I draw a summary of each group, with bars that show the spread? \textbf{Bars of a summary with error bars: bar charts and error bars}: \code{draw\_\allowbreak{}error\_\allowbreak{}bars}, \code{error=}, \code{show=} (chapter 1, page \pageref{entry:ch01_describing_data:20})
+\item Which cells of my table are empty, and are they empty together? \textbf{Finding empty cells: counts, patterns and a map}: \code{table.\allowbreak{}count\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in}, \code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} (chapter 1, page \pageref{entry:ch01_describing_data:21})
+\item Can I just leave out the rows with empty cells? \textbf{Leaving out rows with empty cells: complete cases}: \code{table.\allowbreak{}remove\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}are\_\allowbreak{}all\_\allowbreak{}empty}, \code{table.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}that\_\allowbreak{}are\_\allowbreak{}all\_\allowbreak{}empty}, \code{table.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} (chapter 1, page \pageref{entry:ch01_describing_data:22})
+\item How do I fill an empty cell with a sensible value? \textbf{Filling empty cells: one value for each gap}: \code{table.\allowbreak{}add\_\allowbreak{}is\_\allowbreak{}empty\_\allowbreak{}column}, \code{table.\allowbreak{}fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}from}, \code{table.\allowbreak{}fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} (chapter 1, page \pageref{entry:ch01_describing_data:23})
+\end{itemize}
+
 \mainmatter
 
 \otherchapters
+
+\setcounter{chapter}{0}
+
+\chapter{Describing data}\label{chapter:ch01_describing_data}
+
+\begin{goodtoknow}This chapter is about the first look at your data. Before any test, you want to know what the table holds. How many rows are there? Which values turn up, and how often? Where is the middle, and how far do the values spread? Are some values strange? Are some cells empty? Each entry answers one of these questions with simplydata words. The answers are counts, summaries, short tables and charts. None of them is a test. They describe the rows you have, and say nothing yet about the rows you did not measure. Chapter 3 takes that next step. The examples use practice tables that come with simplydata. The table \code{\textquotedbl{}marks\textquotedbl{}} holds the test marks of 18 made-up children in three classes, in three subjects. The table \code{\textquotedbl{}shop\textquotedbl{}} holds the daily sales of two made-up shops, with some cells left empty. Read the entries in order the first time. Later, use them to look things up.\end{goodtoknow}
+
+\section{Counting rows and values: frequency tables}\label{entry:ch01_describing_data:1}
+
+\noindent\textbf{Your question.} How many rows do I have, and how often does each value turn up?
+
+\par\noindent\textbf{The idea.} Take the practice table \code{\textquotedbl{}fruit\textquotedbl{}}. Each row is one sale at one of two shops, with the kind of fruit sold. The first question is simple: how many sales are there of each kind? A list of each value with its count is a frequency table. It is the first thing to make for any column of groups. It shows typing errors at once, such as \code{\textquotedbl{}Apple\textquotedbl{}} next to \code{\textquotedbl{}apple\textquotedbl{}}. It shows rare groups, which may be too small to compare. It also shows how the rows are shared between the groups. Counting rows gives the size of the table, or of each group. Counting the different values says how many groups there are. A percent says the same as a count, but out of 100. Percents help when two tables differ in size. Always give the count next to the percent. Half of 4 rows is not the same news as half of 400.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item A column holds groups or names, such as a class, a kind of fruit or a yes/no answer.\item You want the size of the table, or of each group, before any other step.\item You want to check the spelling of the groups, and find groups with very few rows.\item A column holds whole numbers with few different values, such as the number of children.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want to count each pair of groups, such as each shop with each fruit. Use \code{count\_\allowbreak{}rows(across=)} (cross tables, this chapter).\item The answers are on a scale, such as from \code{\textquotedbl{}strongly disagree\textquotedbl{}} to \code{\textquotedbl{}strongly agree\textquotedbl{}}. Use \code{table.\allowbreak{}count\_\allowbreak{}each(columns=,\allowbreak{} in\_\allowbreak{}order=)} (answers on a scale, this chapter).\item You want to test whether the counts differ from the counts you expected. Use \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}to} (chapter 3).\item The column holds measured numbers with many different values. Count them in bins with \code{find\_\allowbreak{}summary\_\allowbreak{}of(in\_\allowbreak{}bins\_\allowbreak{}of=)} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("marks"))
+table.count_rows()
+table.count_rows(for_each_group_in="class")
+table = sdata.table(sdata.get_example("fruit"))
+table.count_each("fruit")
+table = sdata.table(sdata.get_example("marks"))
+table.count_different_values_in("name", for_each_group_in="class")
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry01.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line gives the size of the table \code{\textquotedbl{}marks\textquotedbl{}}: 54 rows. The second line splits them by class: 18 rows in each. So the three classes are the same size. The third line counts each kind of fruit in the table \code{\textquotedbl{}fruit\textquotedbl{}}. It starts with the most common kind: 9 sales of apples. It ends with the rarest: 3 sales of pears. The line also says there are 6 different kinds. The last line counts the different names in each class: 6 children in each. So each child has 3 rows, one for each subject. That matters later. Rows of the same child are not independent of each other: they share the child. A count of your own rows is exact, so it needs no interval. A percent is different when it stands for a larger group, such as all pupils. Chapter 3 gives it a range of likely values. In a report, give each count with its percent, for example `{}`apples: 9 of 33 sales (27 \%)'{}'. \code{in\_\allowbreak{}percent=True} adds the percents.
+
+\par\noindent\textbf{Why simplydata chose this.} The count of each value only (pandas \code{value\_\allowbreak{}counts()}); \code{in\_\allowbreak{}percent=True} adds the percents (within each group with \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}). With \code{in\_\allowbreak{}percent=True} and \code{interval=}: Sison and Glaz's simultaneous intervals for all the shares at once (as R DescTools::MultinomCI). Separate intervals for each share would together cover less than 95 \%; Sison \& Glaz 1995 give intervals that cover all the shares together. May \& Johnson 2000 found them good with many groups and small counts, and Goodman's intervals better with few groups and large counts.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}count\_\allowbreak{}different\_\allowbreak{}values\_\allowbreak{}in}: pandas \code{groupby()}.nunique().reset\_index() \textperiodcentered{} Polars \code{group\_\allowbreak{}by()}.agg().sort(), \code{col()}.drop\_nulls().n\_unique()
+
+\par\noindent\textbf{Why simplydata chose this.} Empty cells not counted (a note says how many); capitals matter; groups sorted. A count: an empty cell is not a value, as pandas \code{nunique()} and R \code{length(unique(na.\allowbreak{}omit(x)))} see it.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}get\_\allowbreak{}different\_\allowbreak{}values\_\allowbreak{}in}: pandas \code{dropna()}.unique() \textperiodcentered{} Polars \code{drop\_\allowbreak{}nulls()}.unique().to\_list()
+
+\par\noindent\textbf{Why simplydata chose this.} The different values in the order they first turn up in the table, empty cells left out with a note (pandas \code{Series.\allowbreak{}unique()}, Polars \code{unique(maintain\_\allowbreak{}order=True)}); a column of numbers gives \code{sdata.\allowbreak{}number\_\allowbreak{}list}, any other a plain list. Data handling: the order of first appearance is pandas \code{unique()}'s order and gives the same list every time; empty cells are left out, as \code{count\_\allowbreak{}different\_\allowbreak{}values\_\allowbreak{}in} leaves them out (pandas \code{unique()} would keep one).
+
+\par\noindent\textbf{Sources.} Lang TA, Altman DG (2015). Basic statistical reporting for articles published in Biomedical Journals: The `{}`Statistical Analyses and Methods in the Published Literature'{}' or the SAMPL Guidelines. International Journal of Nursing Studies 52:5-9. \url{https://doi.org/10.1016/j.ijnurstu.2014.09.006}; Sison CP, Glaz J (1995). Simultaneous Confidence Intervals and Sample Size Determination for Multinomial Proportions. Journal of the American Statistical Association 90:366-369. \url{https://doi.org/10.1080/01621459.1995.10476521}
+
+\section{Counts of two columns at once: cross tables}\label{entry:ch01_describing_data:2}
+
+\noindent\textbf{Your question.} How are the rows shared between the groups of two columns?
+
+\par\noindent\textbf{The idea.} The fruit is sold by two shops. Each sale has a kind of fruit and a shop. A frequency table of each column alone hides how the two go together. Does one shop sell more grapes? To see that, count each pair: each shop with each kind of fruit. The answer is a cross table. It has one line for each group of the first column and one column for each group of the second. Each cell counts the rows with that pair. The totals at the right and at the bottom are the frequency tables of each column alone. Other books call it a contingency table or a two-way table. A chart of count bars shows the same numbers as bars. Bars side by side, one colour for each shop, make the pattern easy to see. A cross table is the start of most work with two columns of groups. It describes the pattern. Chapter 6 asks whether the pattern could be chance.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item Two columns hold groups, such as shop and kind of fruit, or ward and yes/no.\item You want to see how the rows are shared between the pairs of groups.\item You want the totals of each line and each column next to the counts.\item You plan a test of two columns of groups, and want to see the counts first.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want to know whether the pattern is more than chance. Use \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6).\item The rows come in pairs, such as the same people asked twice. The counts then need a paired test; see \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6).\item One column holds measured numbers. Summarise it for each group with \code{find\_\allowbreak{}summary\_\allowbreak{}of(for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=)} (summary tables, this chapter).\item You want the risk of an event in two groups, and the ratio of the risks. Use \code{table.\allowbreak{}compare\_\allowbreak{}risks} (chapter 6).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("fruit")
+table.count_rows(for_each_group_in="shop", across="fruit", with_totals=True)
+fruit = sdata.get_example("fruit")
+chart = sdata.chart(fruit)
+chart.draw_count_bars(x="fruit", colour="shop")
+chart.save("draw_count_bars.png")
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry02.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry02_draw_count_bars.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} The table has one line for each shop and one column for each kind of fruit. The Corner shop made 14 sales in all, the Market stall 19. The line \code{\textquotedbl{}(total)\textquotedbl{}} holds the totals of each kind: 9 apples, 8 bananas and so on. Its last number is the size of the whole table: 33 sales. These totals are the counts of the frequency table in the last entry. Now read along the lines. The Corner shop has more sales of apples, 5 against 4. The Market stall has more of grapes, 4 against 1, and of bananas, 5 against 3. The counts are small, so gaps like these can easily be chance. A cross table only describes; it does not test. Rows with an empty shop or fruit would stay in the table, as a group called \code{\textquotedbl{}(empty)\textquotedbl{}}. The chart shows the same counts as bars, one colour for each shop. In a report, give the cross table with its totals, and say what one row stands for: here one sale.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}count\_\allowbreak{}rows with\_\allowbreak{}totals=}: pandas \code{crosstab()}.reset\_index()
+
+\par\noindent\textbf{Why simplydata chose this.} A \code{\textquotedbl{}(total)\textquotedbl{}} row and a \code{\textquotedbl{}(total)\textquotedbl{}} column (named like \code{\textquotedbl{}(empty)\textquotedbl{}}), each worked out from the rows themselves (pandas \code{crosstab(margins=True)}, \code{pivot\_\allowbreak{}table(margins=True)}); rows with an empty group or \code{across=} value stay in the table as \code{\textquotedbl{}(empty)\textquotedbl{}} and count in the totals; the same on \code{find\_\allowbreak{}total\_\allowbreak{}of} and \code{find\_\allowbreak{}average\_\allowbreak{}of}. Data preparation: pandas margins give the total (or average) of all the rows in a row or column, not of the cells, but leave out rows with an empty key; simplydata cross tables keep them, so the totals do too. Polars has no margins, so simplydata works each total out with \code{group\_\allowbreak{}by()}.agg() on both engines.
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}count\_\allowbreak{}bars}: seaborn \code{countplot()}
+
+\par\noindent\textbf{Why simplydata chose this.} One bar per group counting its rows, in simplydata's exact colours. Showing results: exact colours keep the legend and the bars the same shade.
+
+\par\noindent\textbf{Sources.} Lang TA, Altman DG (2015). Basic statistical reporting for articles published in Biomedical Journals: The `{}`Statistical Analyses and Methods in the Published Literature'{}' or the SAMPL Guidelines. International Journal of Nursing Studies 52:5-9. \url{https://doi.org/10.1016/j.ijnurstu.2014.09.006}
+
+\section{The middle of the values: average, median and most common value}\label{entry:ch01_describing_data:3}
+
+\noindent\textbf{Your question.} What is a typical value of this column?
+
+\par\noindent\textbf{The idea.} Look at the 18 marks of class A in the table \code{\textquotedbl{}marks\textquotedbl{}}. One number to stand for them all is useful. There are three common choices. The average adds the values and divides by how many there are. It uses every value, so one very large value pulls it up. The median is the middle value when the values are sorted. Half the values lie below it and half above. One very large value does not move it. The most common value is the value that turns up most often. It suits counts and groups. It suits measured numbers less, where every value may differ. When most values sit near the middle, the average and the median are close. When they differ a lot, the values are lopsided: a few values lie far out on one side. Then the median is often the better summary, and it is good to give both. The total, the sum of all the values, answers another question: how much in all.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item A column holds numbers, and you want one value that stands for them.\item You want a typical value for each group, such as each class.\item The average: the values are not far from symmetric, and every value should count.\item The median: some values lie far out, or the values are lopsided, such as incomes or waiting times.\item The most common value: the column holds counts or groups.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want a range of likely values for the average of everyone, not just your rows. Use \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of} (chapter 3).\item You want to compare the averages of two groups. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4).\item A few values are extreme, but you still want an average. Use \code{find\_\allowbreak{}summary\_\allowbreak{}of(show=[\textquotedbl{}trimmed average\textquotedbl{}])} (this chapter).\item The values are growth factors or ratios that multiply. Use \code{find\_\allowbreak{}summary\_\allowbreak{}of(show=[\textquotedbl{}geometric mean\textquotedbl{}])} (this chapter).\item Some rows count more than others, such as the rows of a survey. Use \code{weights=} (weighted summaries, this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("marks"))
+table.find_average_of("marks")
+by_class = table.find_average_of("marks", for_each_group_in="class")
+print(by_class)
+table = sdata.table(sdata.get_example("marks"))
+table.find_median_of("marks", for_each_group_in="class")
+table = sdata.table(sdata.get_example("school"))
+table.find_most_common_of("days_absent", for_each_group_in="school")
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry03.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line gives the average of all 54 marks: 64.91. The next line gives the average of each class: 71.83 in class A, 64.28 in B and 58.61 in C. The table under it holds the same three averages with more decimals. It is a simplydata table, so you can keep working with it. The medians come next: 74, 68.5 and 57. In classes A and B the median is above the average. So a few low marks pull those averages down. In class C the two are close. The last line comes from the table \code{\textquotedbl{}school\textquotedbl{}}. It gives the most common number of days absent in each school: 3 days in School A, 2 in School B, and so on. When two values tie, simplydata gives the smallest and names the others in a note. Empty cells are skipped, and a note says how many. In a report, give the average with the standard deviation (next entry), or the median with the quartiles (percentiles, this chapter). Say which one you give.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}of}: pandas \code{groupby()}.mean().reset\_index() \textperiodcentered{} Polars \code{group\_\allowbreak{}by()}.agg().sort(), \code{col()}.mean()
+
+\par\noindent\textbf{Why simplydata chose this.} One row for each group, the groups sorted (an empty group cell is a group of its own, last); empty cells are skipped, as pandas and Polars do. \code{interval=} gives the t interval, as R \code{t.\allowbreak{}test()}. Skipping empty cells and saying how many were skipped is what pandas, Polars and R's \code{mean(na.\allowbreak{}rm = TRUE)} do; NumPy would give nan. The t interval of the average is Student's (Student 1908), the interval of R \code{t.\allowbreak{}test()}.
+
+\par\noindent\textbf{Why simplydata chose this.} The middle value; \code{interval=} gives the exact interval from the order statistics (as R DescTools::\code{MedianCI(method = \textquotedbl{}exact\textquotedbl{})}). The order-statistic interval of the median needs no assumption about the shape of the data (Campbell \& Gardner 1988).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}most\_\allowbreak{}common\_\allowbreak{}of}: pandas \code{DataFrame()}, iloc[], \code{mode()} \textperiodcentered{} Polars \code{DataFrame()}, \code{drop\_\allowbreak{}nulls()}.mode().sort()
+
+\par\noindent\textbf{Why simplydata chose this.} The value that turns up most often; on a tie the smallest (first in order) is given and a note names the others; empty cells skipped. A summary: one value has to be given back, so the smallest makes it repeat (as pandas \code{mode()} sorts), and the note keeps the tie in view.
+
+\par\noindent\textbf{Sources.} Wilcox RR, Keselman HJ (2003). Modern Robust Data Analysis Methods: Measures of Central Tendency. Psychological Methods 8:254-274. \url{https://doi.org/10.1037/1082-989X.8.3.254}; Lang TA, Altman DG (2015). Basic statistical reporting for articles published in Biomedical Journals: The `{}`Statistical Analyses and Methods in the Published Literature'{}' or the SAMPL Guidelines. International Journal of Nursing Studies 52:5-9. \url{https://doi.org/10.1016/j.ijnurstu.2014.09.006}
+
+\section{How far the values spread: standard deviation, variance and range}\label{entry:ch01_describing_data:4}
+
+\noindent\textbf{Your question.} How far do the values lie from each other, and from their middle?
+
+\par\noindent\textbf{The idea.} Two classes can have the same average mark and still be very different. In one, every child scores near 65. In the other, marks run from 30 to 98. The spread tells them apart. The simplest spread is the range: the biggest value minus the smallest. It uses only two values, so one odd value changes it a lot. It also grows as you add rows. The standard deviation uses every value. Roughly, it is the typical distance of a value from the average. Values are bell-shaped when most lie near the middle and fewer further out, the same on both sides. For bell-shaped values, about two in three lie within one standard deviation of the average. About 95 in 100 lie within two. The variance is the standard deviation times itself. Many methods use it inside, but its unit is squared, so it is hard to read. simplydata divides by the number of values minus one (n - 1), as R and pandas do. This makes up for a small bias: values lie a little closer to their own average than to the true one.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item A column holds measured numbers, and you want to say how much they vary.\item You report an average: give the standard deviation next to it.\item You want the spread of each group, such as each class.\item The smallest and biggest values: you check a new table for impossible values.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want to know how sure you are of the average itself. That is another number; use \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of} (chapter 3).\item Some values are extreme, or the values are lopsided. Use \code{find\_\allowbreak{}summary\_\allowbreak{}of(show=[\textquotedbl{}median absolute deviation\textquotedbl{}])} or the quartiles (this chapter).\item You want to compare the spreads of groups with a test. Use \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of} (chapter 5).\item You want to compare the spreads of columns in different units. Use \code{find\_\allowbreak{}summary\_\allowbreak{}of(show=[\textquotedbl{}coefficient of variation\textquotedbl{}])} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("marks"))
+table.find_standard_deviation_of("marks", for_each_group_in="class")
+table = sdata.table(sdata.get_example("weather"))
+table.find_smallest_of("temperature", for_each_group_in="city")
+table = sdata.table(sdata.get_example("weather"))
+table.find_biggest_of("temperature", for_each_group_in="city")
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry04.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line gives the standard deviation of the marks in each class: 13.74 in A, 14.86 in B and 14.18 in C. So the three spreads are much alike, about 14 marks. Class A has an average of 71.8. If its marks were bell-shaped, about two in three would lie between 58 and 86. The second line says how the number was worked out: divided by n - 1. NumPy divides by n unless told otherwise, so it gives a slightly smaller number. The next two lines come from the table \code{\textquotedbl{}weather\textquotedbl{}}. They give the lowest and the highest monthly temperature of each city. Frostby runs from -11.6 to 12.7 degrees, a range of 24.3 degrees. Sunnyvale runs from 8.3 to 26.5, a range of 18.2. Look at the smallest and biggest values of every new table. A height of 1500 cm or an age below 0 is a typing error. In a report, give the average with the standard deviation, for example `{}`71.8 (SD 13.7)'{}'. \code{find\_\allowbreak{}summary\_\allowbreak{}of(show=[\textquotedbl{}variance\textquotedbl{},\allowbreak{} \textquotedbl{}range\textquotedbl{}])} gives the other two.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}standard\_\allowbreak{}deviation\_\allowbreak{}of}: pandas \code{groupby()}.std().reset\_index() \textperiodcentered{} Polars \code{group\_\allowbreak{}by()}.agg().sort(), \code{col()}.std()
+
+\par\noindent\textbf{Why simplydata chose this.} The sample standard deviation, dividing by n - 1, as pandas and R \code{sd()}; \code{interval=} gives the chi-square interval (R DescTools::VarCI). The n - 1 form is the experimental standard deviation of the GUM and the default of R and pandas; NumPy's default divides by n. The chi-square interval follows DescTools and holds only for bell-shaped values, which the help says; Bonett 2006 gives an interval that does not need a bell shape.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}smallest\_\allowbreak{}of}: pandas \code{groupby()}.min().reset\_index() \textperiodcentered{} Polars \code{group\_\allowbreak{}by()}.agg().sort(), \code{col()}.min()
+
+\par\noindent\textbf{Why simplydata chose this.} Empty cells skipped; one row for each group, groups sorted. A summary, not a test: skipping empty cells is what pandas, Polars and R \code{min(na.\allowbreak{}rm = TRUE)} do; sorted groups make the table easy to read.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}biggest\_\allowbreak{}of}: pandas \code{max()} \textperiodcentered{} Polars \code{max()}
+
+\par\noindent\textbf{Sources.} Joint Committee for Guides in Metrology (2008). JCGM 100:2008. Evaluation of measurement data: guide to the expression of uncertainty in measurement. \url{https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf}; Lang TA, Altman DG (2015). Basic statistical reporting for articles published in Biomedical Journals: The `{}`Statistical Analyses and Methods in the Published Literature'{}' or the SAMPL Guidelines. International Journal of Nursing Studies 52:5-9. \url{https://doi.org/10.1016/j.ijnurstu.2014.09.006}
+
+\section{Where a value stands: percentiles and quartiles}\label{entry:ch01_describing_data:5}
+
+\noindent\textbf{Your question.} Below which value do 90 \% of the values lie, and what share lies above a limit?
+
+\par\noindent\textbf{The idea.} Sort the marks of class A from low to high. The value one tenth of the way up is the 10th percentile. The value nine tenths of the way up is the 90th percentile: 90 \% of the marks lie below it. The median is the 50th percentile. The 25th and 75th percentiles are the quartiles. They cut off the lowest quarter and the highest quarter. Between them lies the middle half of the values. The width of the middle half is what textbooks call the interquartile range. It is a spread that ignores the extreme quarter at each end. Percentiles answer questions like `{}`how high is a high mark?'{}' Growth charts for children work the same way. The question can also go the other way round. Instead of the value at a share, you want the share above a value. What percent of the marks are above 60? That is a percent of rows.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item A column holds numbers, and you want to know where a value stands among them.\item You want a spread that ignores the extreme values: the quartiles and the middle half.\item You want the value that 90 \% (or any percent) of the values lie below.\item You want the percent of rows above or below a limit, such as a pass mark.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want a range of likely values for a percentile of everyone. Use \code{interval=} (chapter 3).\item You want a percentile by another rule, such as the one SPSS uses. Use \code{test\_\allowbreak{}method=} (the nine rules, this chapter).\item Some rows count more than others. Use \code{weights=} (weighted summaries, this chapter).\item You want to test whether a percent differs from a given value. Use \code{table.\allowbreak{}compare\_\allowbreak{}percent\_\allowbreak{}to} (chapter 3).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("marks"))
+table.find_percentile_of("marks", 90, for_each_group_in="class")
+table = sdata.table(sdata.get_example("marks"))
+table.find_percent_of_rows_where("marks", is_above=60, for_each_group_in="class")
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry05.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line gives the 90th percentile of the marks in each class: 86.3 in A, 78.2 in B and 73.2 in C. So in class A, 9 marks in 10 are below 86.3. The second line says how a percentile is found when it falls between two marks: on a straight line between them. This is the rule of R, NumPy and pandas, so they give the same numbers. The third line turns the question round. In class A, 77.8 \% of the marks are above 60: 14 of 18. In class C only 44.4 \% are: 8 of 18. `{}`Above'{}' means strictly above, so a mark of exactly 60 does not count. The new table also holds an exact 95 \% confidence interval for each percent. Chapter 3 explains it. Three more measures live in \code{find\_\allowbreak{}summary\_\allowbreak{}of}. \code{show=[\textquotedbl{}percent at or below 70\textquotedbl{}]} gives the share of values at or below 70. \code{show=[\textquotedbl{}percentile rank 70\textquotedbl{}]} says what percent of values lie below 70, read off the same straight-line rule. \code{show=[\textquotedbl{}expectile 90\textquotedbl{}]} gives a measure like a percentile; skip it unless your field uses it.
+
+\par\noindent\textbf{Why simplydata chose this.} Linear interpolation between the values (\code{test\_\allowbreak{}method=\textquotedbl{}linear\textquotedbl{}}, R \code{quantile(type = 7)}), the default of R, NumPy and pandas; \code{interval=} gives the exact order-statistic interval (SciPy \code{quantile\_\allowbreak{}test}, Thompson 1936). Type 7 is the shared default of R, NumPy and pandas, so results match theirs. Hyndman \& Fan 1996, who compared the nine definitions, recommend type 8; SPSS and Minitab use type 6. The help names both. The interval is Thompson's, splitting the chance of missing evenly between the ends; R DescTools::\code{QuantileCI(method = \textquotedbl{}exact\textquotedbl{})} picks, for percents other than 50, the nearby pair of order statistics whose coverage is closest above the level, so the ends can differ; both are exact.
+
+\par\noindent\textbf{Why simplydata chose this.} The exact (Clopper-Pearson) 95 \% interval, as R \code{binom.\allowbreak{}test()}; rows with an empty cell are left out of the count, with a note. The exact interval never covers less than 95 \% and is the one R \code{binom.\allowbreak{}test()} prints. Method comparisons find it wider than needed and prefer Wilson's or Agresti-Coull's interval (Agresti \& Coull 1998; Brown, Cai \& DasGupta 2001), which \code{interval\_\allowbreak{}by=} gives.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}percentile rank v\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{estimated\_\allowbreak{}cdf()}
+
+\par\noindent\textbf{Why simplydata chose this.} The inverse of \code{\textquotedbl{}percentile p\textquotedbl{}}: the percent p whose percentile (R type 7, linear interpolation) is v (SciPy \code{estimated\_\allowbreak{}cdf}, times 100). Type 7 is the percentile simplydata, R, NumPy and pandas use by default (Hyndman \& Fan 1996), so the percentile rank of the percentile 90 is 90.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}percent at or below v\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{percentileofscore()}
+
+\par\noindent\textbf{Why simplydata chose this.} The values at or below v count (SciPy \code{percentileofscore(kind=\textquotedbl{}weak\textquotedbl{})}), so it is the plain share in percent, as R \code{ecdf(x)}(v) * 100. \code{\textquotedbl{}Weak\textquotedbl{}} is the empirical distribution function, the usual meaning of \code{\textquotedbl{}at or below\textquotedbl{}}; SciPy's default \code{kind=\textquotedbl{}rank\textquotedbl{}} averages ties and would not match the words.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}expectile p\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{expectile()}
+
+\par\noindent\textbf{Why simplydata chose this.} The expectile is written in percent, as \code{\textquotedbl{}percentile 90\textquotedbl{}} is: \code{\textquotedbl{}expectile 90\textquotedbl{}} is SciPy \code{expectile(alpha=0.\allowbreak{}9)}; \code{\textquotedbl{}expectile 50\textquotedbl{}} is the average. Expectiles are Newey \& Powell's asymmetric least-squares counterpart of quantiles; writing them in percent, as percentiles are, keeps one way of writing for both.
+
+\par\noindent\textbf{Sources.} Hyndman RJ, Fan Y (1996). Sample Quantiles in Statistical Packages. The American Statistician 50:361-365. \url{https://doi.org/10.1080/00031305.1996.10473566}; Clopper CJ, Pearson ES (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. Biometrika 26:404-413. \url{https://doi.org/10.1093/biomet/26.4.404}
+
+\section{Nine ways to find a percentile: the quantile rules}\label{entry:ch01_describing_data:6}
+
+\noindent\textbf{Your question.} Why does another program give a slightly different percentile, and how do I get its number?
+
+\par\noindent\textbf{The idea.} Take the 54 marks and ask for the 90th percentile. 90 \% of 54 is 48.6. So the answer lies near the 49th of the 54 sorted marks, but where exactly? There is no single right answer. Statistics programs use different rules. Hyndman and Fan compared nine rules in common use, and R numbers them type 1 to type 9. Types 1 to 3 give one of the marks, or the average of two. Types 4 to 9 draw a straight line between two marks and read a point on it. They differ in where along the line they read. R, NumPy, pandas and simplydata use type 7 unless told otherwise. SPSS and Minitab use type 6. Hyndman and Fan themselves recommended type 8. With many values, the rules agree closely. With few values, and far out at the ends, they can differ. None of them is wrong. What matters is to keep to one rule, and to say which one.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You must match a number from another program, such as SPSS or Minitab.\item A journal, a standard or a protocol names the rule to use.\item You have few values, so the rules give clearly different answers.\item You check a result by hand and need to know which rule was used.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You have no reason to change the rule. Keep the default, type 7, of \code{table.\allowbreak{}find\_\allowbreak{}percentile\_\allowbreak{}of} (this chapter).\item You want a range of likely values for the percentile of everyone. Use \code{interval=} (chapter 3).\item The rows have weights. Use \code{weights=} (weighted summaries, this chapter); it has a rule of its own.\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.find_percentile_of("marks", 90)
+table.find_percentile_of("marks", 90, test_method=6)
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry06.txt}
+
+\par\noindent\textbf{Reading the answer.} The code asks twice for the 90th percentile of all 54 marks. The first line uses the usual rule and gives 81. The second line says which rule that was: a straight line between two marks, R's type 7. The third line uses \code{test\_\allowbreak{}method=6} and gives 83.5. It names the rule twice: NumPy's name, \code{\textquotedbl{}weibull\textquotedbl{}}, and R's number, type 6. So the two rules differ by 2.5 marks here. That is not a mistake by either one. With 54 values and a high percentile, the rules look at slightly different places among the sorted marks. Which rule should a report use? Keep the usual rule unless someone asks for another. Then write it in your methods, for example `{}`the 90th percentile (R type 6)'{}'. \code{test\_\allowbreak{}method=} takes R's number, from 1 to 9, or NumPy's name of the rule. Both give the same answer. The same option works with \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} for each group.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}percentile\_\allowbreak{}of test\_\allowbreak{}method=}: NumPy \code{dropna()}.to\_numpy(), \code{percentile()}
+
+\par\noindent\textbf{Sources.} Hyndman RJ, Fan Y (1996). Sample Quantiles in Statistical Packages. The American Statistician 50:361-365. \url{https://doi.org/10.1080/00031305.1996.10473566}
+
+\section{Many summaries at once: summary tables}\label{entry:ch01_describing_data:7}
+
+\noindent\textbf{Your question.} Can I get several summaries of a column, for each group, in one table?
+
+\par\noindent\textbf{The idea.} Many papers have a `{}`Table 1'{}'. It gives the count, the average and the standard deviation of each measure, group by group. Making it one number at a time is slow, and it is easy to get one wrong. \code{find\_\allowbreak{}summary\_\allowbreak{}of} makes such a table in one step. You name the column, the groups and the measures. Without \code{show=}, it gives six measures: the count, the average, the standard deviation, the smallest value, the median and the biggest value. With \code{show=}, you choose from many more: percentiles, the range, the variance, the trimmed average and the others in the next entries. The answer is a table with one line for each group. So you can save it, chart it or copy it into a report. Another way to start is \code{describe\_\allowbreak{}columns}. It looks at every column of the table at once. For each column it gives its kind and its empty cells. For a column of numbers, it adds the smallest, biggest and average values. It is the quickest first look at a new table.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You want several summaries of one or more columns in one tidy table.\item You want them for each group, such as each class or each month.\item You are making a table of the groups for a report or a paper.\item You open a new table and want a first look at every column (\code{describe\_\allowbreak{}columns}).\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want one summary only. The single words, such as \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}of}, print a plain sentence (this chapter).\item You want to know whether the groups differ. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4) or \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} (chapter 5).\item The columns hold answers on a scale. Use \code{table.\allowbreak{}count\_\allowbreak{}each(columns=,\allowbreak{} in\_\allowbreak{}order=)} (this chapter).\item The rows come from a survey with weights. Use \code{table.\allowbreak{}use\_\allowbreak{}survey\_\allowbreak{}design} first (chapter 15).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("marks"))
+table.find_summary_of("marks", for_each_group_in="class", show=["average", "standard deviation", "count"])
+table = sdata.table(sdata.get_example("marks"))
+table.describe_columns()
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry07.txt}
+
+\par\noindent\textbf{Reading the answer.} The first block is the summary table of the marks for each class. Each line is one class, with the three measures asked for. Class A has the highest average, 71.83, and the smallest standard deviation, 13.74. Each class has 18 marks, so no mark is empty. The second block comes from \code{describe\_\allowbreak{}columns}. Its first line gives the size: 54 rows and 6 columns. Then comes one line for each column. Three columns hold text: name, class and subject. For them it counts the different values: 18 names, 3 classes and 3 subjects. Three columns hold numbers: hours, marks and height. For them it gives the smallest, the biggest and the average. No column has an empty cell. Hours run from 0.5 to 9.4, so no value looks impossible. \code{show=} takes more than measures. A dict gives different measures for different columns. \code{\textquotedbl{}first\textquotedbl{}} and \code{\textquotedbl{}last\textquotedbl{}} give the first and last filled values. \code{\textquotedbl{}joined text\textquotedbl{}} joins the texts of a group, and \code{\textquotedbl{}product\textquotedbl{}} multiplies the values.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of}: pandas \code{groupby()}.agg(), \code{reset\_\allowbreak{}index()}.assign() \textperiodcentered{} Polars \code{col()}, \code{group\_\allowbreak{}by()}.agg().sort(), \code{mean()}.alias(), \code{std()}.alias(), \code{count()}.alias(), \code{select()}, \code{lit()}.alias()
+
+\par\noindent\textbf{Why simplydata chose this.} Count, average, standard deviation (n - 1), smallest, median, biggest. When asked: skewness G1 and excess kurtosis G2 (the adjusted forms of SAS, SPSS and R e1071 type 2), the MAD scaled by 1.4826 (as R \code{mad()}), a 10 \% trimmed average, a 20 \% winsorised average. Joanes \& Gill 1998 compare the skewness and kurtosis formulas in use; the 1.4826 factor makes the MAD estimate the standard deviation of bell-shaped data (Rousseeuw \& Croux 1993). The 10 \% trimmed share is simplydata's starting value (R's \code{mean()} trims nothing unless asked); Wilcox \& Keselman 2003 recommend 20 \% for both trimmed and winsorised averages. The harmonic mean is the average for rates over equal amounts (Ferger 1931).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=}: pandas \code{groupby()}.agg(), \code{rename()}.reset\_index(), \code{insert()} \textperiodcentered{} Polars \code{col()}.drop\_nulls(), \code{group\_\allowbreak{}by()}.agg().select(), \code{lit()}.alias(), \code{first()}.alias(), \code{max()}.alias(), \code{min()}.alias(), \code{last()}.alias()
+
+\par\noindent\textbf{Why simplydata chose this.} \code{\textquotedbl{}first\textquotedbl{}} and \code{\textquotedbl{}last\textquotedbl{}}: the first and last filled value in the order of the rows (empty cells left out, as pandas groupby \code{first()} and \code{last()}). Data preparation: every other measure leaves empty cells out, so first and last do too; pandas does this by default and Polars after \code{drop\_\allowbreak{}nulls()}.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\{column: measures\}}: pandas \code{groupby()}.agg().reset\_index() \textperiodcentered{} Polars \code{group\_\allowbreak{}by()}.agg().sort(), \code{col()}.mean().alias(), \code{col()}.count().alias(), \code{col()}.sum().alias()
+
+\par\noindent\textbf{Why simplydata chose this.} One row for each group, the columns named after the column then the measure (\code{\textquotedbl{}marks average\textquotedbl{}}), as pandas named aggregation and Polars \code{group\_\allowbreak{}by()}.agg(). Data handling: different measures for different columns in one table, with names that say both.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}joined text\textquotedbl{}}: pandas boolean indexing, \code{groupby()}.agg(), \code{join()}, \code{dropna()}.astype(), \code{rename()}.reset\_index(), \code{insert()} \textperiodcentered{} Polars \code{col()}, \code{group\_\allowbreak{}by()}.agg().sort().select(), \code{col()}.drop\_nulls().str.join().alias(), \code{lit()}.alias()
+
+\par\noindent\textbf{Why simplydata chose this.} The texts of each group in the order of the rows, empty cells left out, \code{\textquotedbl{}; \textquotedbl{}} between them (Polars str.join on both engines, as pandas \code{groupby()}.agg(\code{\textquotedbl{}; \textquotedbl{}}.join)). Data handling: \code{\textquotedbl{}; \textquotedbl{}} seldom turns up inside a text, so the pieces can be split again; it is simplydata's own starting value, changed with \code{separator=}.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}product\textquotedbl{}}: pandas \code{groupby()}.apply(), \code{astype()}.prod(), \code{rename()}.reset\_index(), \code{insert()} \textperiodcentered{} Polars \code{group\_\allowbreak{}by()}.agg().sort().select(), \code{lit()}.alias(), \code{col()}.cast().product().alias()
+
+\par\noindent\textbf{Why simplydata chose this.} The values multiplied together in decimals (NumPy prod), so a product of whole numbers never wraps round, as pandas \code{prod()} of int64 would; empty cells left out, as pandas \code{prod()} and Polars \code{product()} skip them. Data handling: the same product as pandas and Polars, without the silent wrap-round of whole-number arithmetic.
+
+\par\noindent\textbf{Sources.} Lang TA, Altman DG (2015). Basic statistical reporting for articles published in Biomedical Journals: The `{}`Statistical Analyses and Methods in the Published Literature'{}' or the SAMPL Guidelines. International Journal of Nursing Studies 52:5-9. \url{https://doi.org/10.1016/j.ijnurstu.2014.09.006}
+
+\section{Summaries in bins: counts and averages along a scale}\label{entry:ch01_describing_data:8}
+
+\noindent\textbf{Your question.} How do the values, or their averages, change along the scale of another column?
+
+\par\noindent\textbf{The idea.} The children in the table \code{\textquotedbl{}marks\textquotedbl{}} say how many hours they studied. Do the marks go up with the hours? One way to look is to cut the hours into bins: 0 to 2 hours, 2 to 4, and so on. Then give the average mark in each bin. Each bin is a group made from a column of numbers. The counts in the bins are the numbers behind a histogram. The share of values in each bin is the count divided by all the values. The shares add up to 1, so tables of different sizes can be compared. A running count adds the counts up from the first bin on. It says how many values lie below the end of each bin. Bins of a round width, such as 2 hours, are easy to read. simplydata starts the first bin at a multiple of the width. A value on an edge goes into the bin above it. The last bin keeps its upper edge. Bins with no values are left out. Two columns can be cut at once, into bins of each pair.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You want summaries along a scale, such as the average mark for each 2 hours of study.\item You want the counts or shares behind a histogram as numbers in a table.\item You want to know how many values lie below each step of a scale (the running count).\item You want bins of two columns of numbers at once.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item The column already holds groups. Use \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} (summary tables, this chapter).\item You want to see the shape of one column. A chart is quicker: \code{chart.\allowbreak{}draw\_\allowbreak{}histogram} (charts of one column, this chapter).\item You want to know how strongly two columns of numbers go together. Use \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} (chapter 7).\item You want a line through the points rather than bins. Use \code{table.\allowbreak{}fit\_\allowbreak{}line} (chapter 7).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+summary = table.find_summary_of("marks", show=["average"], in_bins_of={"hours": 2})
+summary.get_cell_at(row=1, column="average")
+table = sdata.get_example("marks")
+summary = table.find_summary_of("hours", show=["share of values"], in_bins_of={"hours": 2})
+summary.get_cell_at(row=3, column="share of values")
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry08.txt}
+
+\par\noindent\textbf{Reading the answer.} The first block gives the average mark in each bin of hours. The bins are 2 hours wide, from 0 to 10. Children who studied under 2 hours have an average of 40.67. Those who studied 8 hours or more have an average of 82.5. The averages rise at every step. The method line says what happens to a value on an edge. The number under the block, 53.6 with all its decimals, is the average of the second bin. It is read from the result table with \code{get\_\allowbreak{}cell\_\allowbreak{}at}. The second block counts the hours in each bin: 6, 13, 8, 19 and 8. These are the bars of a histogram of hours with these bins. They add up to 54, every row. The number under it is the share of values in the fourth bin, 6 to 8 hours: 19 of 54, or 0.35. Bins only describe. A rise in the averages does not prove that study causes higher marks. Chapter 7 fits a line, and chapter 20 is about cause and effect.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of in\_\allowbreak{}bins\_\allowbreak{}of=}: SciPy \code{arange()}, \code{binned\_\allowbreak{}statistic()}
+
+\par\noindent\textbf{Why simplydata chose this.} Bins of the width given, from the multiple of the width at or below the smallest value to the first at or above the biggest; a bin holds its lower edge, the last one its upper edge too (as SciPy \code{binned\_\allowbreak{}statistic}). Bins with no values are left out, where SciPy gives an empty number (NaN). Edges on multiples of the width are easy to read (0-2, 2-4 rather than 0.7-2.7); the edge rule is SciPy's, so the counts agree with \code{binned\_\allowbreak{}statistic}.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of in\_\allowbreak{}bins\_\allowbreak{}of= two columns}: SciPy \code{floor()}, \code{min()}, \code{arange()}, \code{max()}, \code{binned\_\allowbreak{}statistic\_\allowbreak{}2d()}, \code{isnan()}
+
+\par\noindent\textbf{Why simplydata chose this.} Each column is cut as with one column (bins of its own width from a multiple of the width); the rows go bin after bin of the first column, then of the second, the empty bins left out. The same rule for each column as for one column (SciPy \code{binned\_\allowbreak{}statistic\_\allowbreak{}2d}); leaving out empty bins keeps the table to the bins that hold values.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}running count\textquotedbl{}}: SciPy \code{cumfreq()}, \code{dropna()}
+
+\par\noindent\textbf{Why simplydata chose this.} The counts of the bins of \code{in\_\allowbreak{}bins\_\allowbreak{}of=} added up in the order of the bins (SciPy cumfreq), within each column and group. Adding up in the order of the bins is the cumulative frequency SciPy cumfreq gives, on simplydata's bins.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}share of values\textquotedbl{}}: SciPy \code{relfreq()}, \code{dropna()}
+
+\par\noindent\textbf{Why simplydata chose this.} Each bin's count divided by all the values in the bins of that column and group (SciPy relfreq), so the shares add up to 1. The relative frequency of SciPy relfreq, on simplydata's bins.
+
+\par\noindent\textbf{Sources.} Sturges HA (1926). The Choice of a Class Interval. Journal of the American Statistical Association 21:65-66. \url{https://doi.org/10.1080/01621459.1926.10502161}; Freedman D, Diaconis P (1981). On the histogram as a density estimator: L2 theory. Zeitschrift f\"ur Wahrscheinlichkeitstheorie und Verwandte Gebiete 57:453-476. \url{https://doi.org/10.1007/BF01025868}
+
+\section{Averages that resist extreme values: trimmed and winsorised averages}\label{entry:ch01_describing_data:9}
+
+\noindent\textbf{Your question.} How do I get an average that a few extreme values cannot pull away?
+
+\par\noindent\textbf{The idea.} Ten children take a test. Nine score between 60 and 70. One scores 5, because she was ill. That one child drops the average by about 6 marks. The median does not move, but it ignores the size of every other value. A trimmed average is a middle way. Sort the values, cut a share from each end, and average the rest. A 10 \% trimmed average cuts the lowest 10 \% and the highest 10 \%. A winsorised average does not cut. It pulls the extreme values in instead. The lowest 20 \% are set to the lowest value kept, and the highest 20 \% to the highest value kept. Then it takes the average. Both keep most of what the average knows, and both resist a few wild values. The more you cut, the closer you get to the median. Decide the share before you look at the data, and report it.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item A column holds numbers with a few extreme values on one or both sides.\item You want a summary close to the average, but not pulled by those values.\item You want to show that a result does not hang on a few extreme values.\item Odd values may be errors, but you cannot check them against their source.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item The extreme values are errors you can find and fix. Find them with \code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}outliers} (unusual values, this chapter), and correct them.\item The values are lopsided by nature, such as incomes. Give the median, \code{table.\allowbreak{}find\_\allowbreak{}median\_\allowbreak{}of} (this chapter).\item You want to compare groups. That needs a test, not a summary; see \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4).\item You want a range of likely values for the average. Use \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of} (chapter 3).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+summary = table.find_summary_of("marks", show=["average", "trimmed average"])
+summary.get_cell_at(row=0, column="trimmed average 10 %")
+table = sdata.get_example("marks")
+summary = table.find_summary_of("marks", show=["average", "winsorised average"])
+summary.get_cell_at(row=0, column="winsorised average 20 %")
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry09.txt}
+
+\par\noindent\textbf{Reading the answer.} Each block prints the usual average next to the new one. The average of all 54 marks is 64.91. The 10 \% trimmed average is 65.2. It leaves out the lowest and highest 10 \% of the marks. The note under it says so, and names the R function that gives the same number. The winsorised average is 64.72. It pulls in the lowest and highest 20 \% of the marks. The numbers under each block are the same values with all their decimals. Here all three averages lie within half a mark. So no extreme marks pull the average. That is a useful check in itself. When the averages differ a lot, look at the extreme values before you choose. simplydata has no winsorised variance yet; the appendix names a package that has one. Three relatives exist. \code{show=[\textquotedbl{}sigma-clipped average\textquotedbl{}]} cuts values far from the average, again and again. \code{show=[\textquotedbl{}average between 40 and 80\textquotedbl{}]} uses only the values in that range. \code{show=[\textquotedbl{}smallest from 50\textquotedbl{}]} gives the smallest value of at least 50.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}trimmed average\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{trim\_\allowbreak{}mean()}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}winsorised average\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{mstats.\allowbreak{}winsorize()}.mean()
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}sigma-clipped average\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{sigmaclip()}.clipped.mean()
+
+\par\noindent\textbf{Why simplydata chose this.} Values more than 4 standard deviations from the average are cut, again and again until none is (SciPy sigmaclip's default \code{low=4}, \code{high=4}), then the average of the rest. SciPy's own default (scipy.stats), so the numbers agree with SciPy's; no study fixes this choice.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}average between a and b\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{tmean()}
+
+\par\noindent\textbf{Why simplydata chose this.} Only the values from a to b, both limits included (SciPy tmean's default \code{inclusive=}(True, True)); \code{\textquotedbl{}standard deviation between\textquotedbl{}}, \code{\textquotedbl{}variance between\textquotedbl{}} and \code{\textquotedbl{}standard error between\textquotedbl{}} the same, with n - 1 (tstd, tvar, tsem, \code{ddof=1}). Both limits included is SciPy's default; n - 1 is the sample spread used everywhere in simplydata. SciPy's own default (scipy.stats), so the numbers agree with SciPy's; no study fixes this choice.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}smallest from a\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{tmin()}
+
+\par\noindent\textbf{Why simplydata chose this.} The smallest value at or above a: the limit is included (SciPy \code{tmin(lowerlimit=a)}, its default \code{inclusive=True}); \code{\textquotedbl{}biggest up to b\textquotedbl{}} is SciPy \code{tmax(upperlimit=b)}, also inclusive. SciPy's own default (scipy.stats), so the numbers agree with SciPy's; no study fixes this choice.
+
+\par\noindent\textbf{Sources.} Wilcox RR, Keselman HJ (2003). Modern Robust Data Analysis Methods: Measures of Central Tendency. Psychological Methods 8:254-274. \url{https://doi.org/10.1037/1082-989X.8.3.254}
+
+\section{Averages of growth and of rates: geometric and harmonic means}\label{entry:ch01_describing_data:10}
+
+\noindent\textbf{Your question.} What is the average of values that multiply, such as growth factors, or of rates such as speeds?
+
+\par\noindent\textbf{The idea.} A culture of bacteria doubles on day one and grows by half on day two. Its growth factors are 2 and 1.5. The plain average is 1.75. But 1.75 times 1.75 is about 3.06, while the culture really grew 2 times 1.5, which is 3. The geometric mean fits this case. Multiply the values, then take the root: the square root for two values. For 2 and 1.5 it gives about 1.73, and 1.73 times 1.73 is 3. It is the right average for values that multiply. It also suits values that spread over many sizes, such as counts of bacteria. The harmonic mean fits rates. Drive 60 km at 60 km/h, then 60 km back at 30 km/h. The average speed is 40 km/h, not 45. That is the harmonic mean of 60 and 30. Both means need numbers above zero. For the same values, the harmonic mean is never above the geometric mean, and that is never above the plain average.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item The values are growth factors, ratios or changes that build on each other.\item The values spread over many sizes, such as counts of bacteria or concentrations.\item The harmonic mean: the values are rates, such as speeds over the same distance.\item Every value is above zero.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item Some values are zero or below. These means do not exist then; use \code{table.\allowbreak{}find\_\allowbreak{}median\_\allowbreak{}of} (this chapter).\item The values add up rather than multiply, such as marks. Use \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}of} (this chapter).\item You want to compare groups on a log scale. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} on the logs of the values (chapter 4).\item The rates come from different amounts of time, such as infections per patient-day. Use \code{table.\allowbreak{}find\_\allowbreak{}rate\_\allowbreak{}of} (chapter 6).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+summary = table.find_summary_of("marks", show=["geometric mean"])
+summary.get_cell_at(row=0, column="geometric mean")
+table = sdata.get_example("marks")
+summary = table.find_summary_of("marks", show=["harmonic mean"])
+summary.get_cell_at(row=0, column="harmonic mean")
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry10.txt}
+
+\par\noindent\textbf{Reading the answer.} Each block gives one mean of all 54 marks. The geometric mean is 63.02 and the harmonic mean is 60.93. The plain average, from an earlier entry, is 64.91. So the order is as expected: harmonic below geometric below the plain average. The gaps are small because the marks do not spread over many sizes. Marks add up; they do not multiply. So for marks the plain average is the right choice. Here the two means only show how the three relate. On growth factors or counts of bacteria the gaps would be much larger. The numbers under each block have all their decimals. In a report, say which mean you used and why. Give the geometric mean with the geometric standard deviation, \code{show=[\textquotedbl{}geometric standard deviation\textquotedbl{}]}. It is a factor, not a distance: 2 means `{}`within a factor of 2'{}'. For values with the usual lopsided shape of growth data, about two-thirds lie between the geometric mean divided by this factor and the geometric mean times it. \code{show=[\textquotedbl{}power mean 3\textquotedbl{}]} gives the whole family. Power 1 is the plain average, and power -1 the harmonic mean.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}geometric mean\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{gmean()}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}harmonic mean\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{hmean()}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}power mean p\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{pmean()}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}geometric standard deviation\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{gstd()}
+
+\par\noindent\textbf{Why simplydata chose this.} exp of the standard deviation of the logs, dividing by n - 1 (SciPy gstd, its default \code{ddof=1}), as R \code{exp(sd(log(x)))}. n - 1 is the sample standard deviation used everywhere in simplydata (the GUM's experimental standard deviation, R \code{sd()}); it is also SciPy's default here, so SciPy and R agree. Limpert et al. 2001 give the geometric mean together with this multiplicative standard deviation.
+
+\par\noindent\textbf{Sources.} Limpert E, Stahel WA, Abbt M (2001). Log-normal distributions across the sciences: keys and clues. BioScience 51:341-352. \url{https://doi.org/10.1641/0006-3568(2001)051[0341:LNDATS]2.0.CO;2}; Ferger WF (1931). The nature and use of the harmonic mean. Journal of the American Statistical Association 26:36-40. \url{https://doi.org/10.1080/01621459.1931.10503148}
+
+\section{Spread in other forms: coefficient of variation and median absolute deviation}\label{entry:ch01_describing_data:11}
+
+\noindent\textbf{Your question.} How do I compare spreads in different units, or measure a spread that extreme values cannot pull?
+
+\par\noindent\textbf{The idea.} Is height or weight more variable in a class? The standard deviation of height is in cm, that of weight in kg. The two numbers cannot be compared. The coefficient of variation divides the standard deviation by the average. The units cancel, so it is a plain ratio. A value of 0.1 means the values typically lie about 10 \% from their average. It only makes sense for values measured from a true zero, such as weight or time. It makes no sense for temperatures in degrees Celsius. The median absolute deviation (MAD) is a spread that resists extreme values. Find the median. Find the distance of each value from it. The MAD is the median of those distances. simplydata multiplies it by 1.4826, as R does. Then, for bell-shaped values, it is close to the standard deviation. So the two can be compared. One wild value changes the standard deviation a lot, but the MAD hardly at all.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item The coefficient of variation: you compare the spread of columns in different units, or of very different sizes.\item It is often used for the precision of a lab method, given as a percent.\item The MAD: a few values are extreme, and you want a spread they cannot pull.\item The MAD: you want a robust rule for unusual values, such as the median plus or minus 2.5 MAD.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item The values can be below zero or have no true zero, such as temperatures. Use \code{table.\allowbreak{}find\_\allowbreak{}standard\_\allowbreak{}deviation\_\allowbreak{}of} (this chapter).\item The values are bell-shaped with no extreme ones. The standard deviation, \code{table.\allowbreak{}find\_\allowbreak{}standard\_\allowbreak{}deviation\_\allowbreak{}of} (this chapter), then uses the data better.\item You want to test whether two groups differ in spread. Use \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of} (chapter 5).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+summary = table.find_summary_of("marks", show=["coefficient of variation"])
+summary.get_cell_at(row=0, column="coefficient of variation")
+table = sdata.get_example("marks")
+summary = table.find_summary_of("marks", show=["median absolute deviation"])
+summary.get_cell_at(row=0, column="median absolute deviation")
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry11.txt}
+
+\par\noindent\textbf{Reading the answer.} The first block gives the coefficient of variation of all the marks: 0.23. So the marks typically lie about 23 \% from their average. The second block gives the MAD: 14.83. The standard deviations of the classes were about 14, and that of all the marks is about 15. So the MAD and the standard deviation agree. That suggests the marks hold no wild values. If the two disagreed a lot, the standard deviation would be the one pulled by extreme values. The numbers under each block are the same values with all their decimals. Three more spreads live in \code{find\_\allowbreak{}summary\_\allowbreak{}of}. \code{show=[\textquotedbl{}huber scale\textquotedbl{}]} is a spread that gives values far out less weight. \code{show=[\textquotedbl{}entropy\textquotedbl{}]} says how evenly a total is shared out between the rows. \code{show=[\textquotedbl{}differential entropy\textquotedbl{}]} is a spread used in signal and coding work; it is rarely needed here. In a report, give the coefficient of variation as a percent if your field does: here 23 \%.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}coefficient of variation\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{variation()}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}median absolute deviation\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{median\_\allowbreak{}abs\_\allowbreak{}deviation()}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}huber scale\textquotedbl{}}: statsmodels \code{robust.\allowbreak{}scale.\allowbreak{}huber()}, \code{dropna()}.to\_numpy()
+
+\par\noindent\textbf{Why simplydata chose this.} Huber's proposal 2 for the location and the scale together (statsmodels robust.scale.huber, as R MASS::\code{hubers()}). The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}entropy\textquotedbl{}}: Polars \code{group\_\allowbreak{}by()}.agg().sort().select(), \code{lit()}.alias(), \code{col()}.drop\_nulls().entropy().alias()
+
+\par\noindent\textbf{Why simplydata chose this.} The Shannon entropy of the values shared out to 1 (each value over the total), natural log (SciPy entropy, Polars \code{entropy(base=e,\allowbreak{} normalize=True)}). Shannon's entropy (Shannon 1948) with the natural log is what SciPy and Polars give by default, so the numbers agree with them.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}differential entropy\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{differential\_\allowbreak{}entropy()}
+
+\par\noindent\textbf{Why simplydata chose this.} In nats, by SciPy \code{differential\_\allowbreak{}entropy}'s \code{method=\textquotedbl{}auto\textquotedbl{}}: the van Es estimator for 10 values or fewer, Ebrahimi's from 11 to 1000 values and Vasicek's above 1000, with SciPy's window length. Ebrahimi, Pflughoeft \& Soofi 1994 found their estimator less biased than Vasicek's spacing estimator (Vasicek 1976), which SciPy keeps for large samples, where the two agree. SciPy's own default (scipy.stats), so the numbers agree with SciPy's; no study fixes this choice.
+
+\par\noindent\textbf{Sources.} Rousseeuw PJ, Croux C (1993). Alternatives to the Median Absolute Deviation. Journal of the American Statistical Association 88:1273-1283. \url{https://doi.org/10.1080/01621459.1993.10476408}; Leys C, Ley C, Klein O et al. (2013). Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median. Journal of Experimental Social Psychology 49:764-766. \url{https://doi.org/10.1016/j.jesp.2013.03.013}; Huber PJ (1964). Robust Estimation of a Location Parameter. The Annals of Mathematical Statistics 35:73-101. \url{https://doi.org/10.1214/aoms/1177703732}; Shannon CE (1948). A Mathematical Theory of Communication. Bell System Technical Journal 27:379-423. \url{https://doi.org/10.1002/j.1538-7305.1948.tb01338.x}
+
+\section{The shape of the values: skewness and kurtosis}\label{entry:ch01_describing_data:12}
+
+\noindent\textbf{Your question.} Are the values lopsided, and do they have long tails?
+
+\par\noindent\textbf{The idea.} Waiting times at a clinic are often short, but now and then very long. Drawn as a histogram, the bars pile up on the left and trail off far to the right. The values are lopsided, which textbooks call skewed. Skewness puts a number on it. It is 0 for values that are the same on both sides. It is above 0 when the long side is on the right, as for waiting times. It is below 0 when the long side is on the left, as for the marks of an easy test. Kurtosis says how heavy the far ends, the tails, are. simplydata gives the excess kurtosis: kurtosis minus 3, so that a bell shape gives 0. It is above 0 when extreme values are more common than in a bell shape, and below 0 when they are rarer. Both numbers change a lot from sample to sample when samples are small. Then a chart often tells you more. Use them to describe, and look at a chart too.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You want to describe the shape of a column of numbers with a number.\item You compare shapes between groups or between studies.\item You report a column that is far from bell-shaped, and want to say how far.\item You have a fair number of values, say 50 or more.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want to test whether the values could come from a bell shape. Use \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to} (chapter 3).\item You want to see the shape. Draw it with \code{chart.\allowbreak{}draw\_\allowbreak{}histogram} or \code{chart.\allowbreak{}draw\_\allowbreak{}qq\_\allowbreak{}dots} (charts of one column, this chapter).\item You want to choose a shape for the values, such as log-normal. Use \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (chapter 2).\item The values are lopsided and you need a typical value. Use \code{table.\allowbreak{}find\_\allowbreak{}median\_\allowbreak{}of} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+summary = table.find_summary_of("marks", show=["skewness"])
+summary.get_cell_at(row=0, column="skewness")
+table = sdata.get_example("marks")
+summary = table.find_summary_of("marks", show=["kurtosis"])
+summary.get_cell_at(row=0, column="kurtosis")
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry12.txt}
+
+\par\noindent\textbf{Reading the answer.} The first block gives the skewness of all 54 marks: -0.25. It is a little below 0. So the marks trail off slightly further on the low side. That fits the earlier entries: in classes A and B the median was above the average. The second block gives the kurtosis: -0.36. It is a little below 0, so extreme marks are slightly rarer than in a bell shape. Both values are small. With 54 marks, values this close to 0 are well within what chance gives. So the marks are close enough to a bell shape for most purposes. The numbers under each block have all their decimals. Both are the corrected forms that SAS, SPSS and the R package e1071 (type 2) give, so they match those programs. More shape measures exist. \code{show=[\textquotedbl{}l-skewness\textquotedbl{}]} and \code{show=[\textquotedbl{}l-kurtosis\textquotedbl{}]} are L-moments, which extreme values pull less. \code{\textquotedbl{}central moment 3\textquotedbl{}}, \code{\textquotedbl{}cumulant 3\textquotedbl{}} and \code{\textquotedbl{}cumulant variance 2\textquotedbl{}} also exist. These are the parts the shape numbers are made from.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}skewness\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{skew()}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}kurtosis\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{kurtosis()}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}central moment k\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{moment()}
+
+\par\noindent\textbf{Why simplydata chose this.} The average of (value - average)\textasciicircum{}k, divided by n (SciPy moment, its default \code{center=None}: around the average). Dividing by n is the definition of the sample central moment, as SciPy moment and R moments::\code{moment(central = TRUE)} give it. SciPy's own default (scipy.stats), so the numbers agree with SciPy's; no study fixes this choice.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}cumulant k\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{kstat()}
+
+\par\noindent\textbf{Why simplydata chose this.} The k-statistic: the unbiased estimate of the k-th cumulant (SciPy kstat); \code{\textquotedbl{}cumulant variance k\textquotedbl{}} gives the unbiased estimate of its variance (SciPy kstatvar). The k-statistics are the usual unbiased estimates of cumulants, and SciPy's kstat and kstatvar give them. SciPy's own default (scipy.stats), so the numbers agree with SciPy's; no study fixes this choice.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}cumulant variance k\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{kstatvar()}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}l-moment k\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{lmoment()}
+
+\par\noindent\textbf{Why simplydata chose this.} The sample L-moment \code{lambda\_\allowbreak{}k} itself (SciPy \code{lmoment(standardize=False)}); \code{\textquotedbl{}l-skewness\textquotedbl{}} and \code{\textquotedbl{}l-kurtosis\textquotedbl{}} are the ratios \code{tau\_\allowbreak{}3} = \code{lambda\_\allowbreak{}3} / \code{lambda\_\allowbreak{}2} and \code{tau\_\allowbreak{}4} = \code{lambda\_\allowbreak{}4} / \code{lambda\_\allowbreak{}2} (SciPy's standardized default). These are Hosking's L-moments and L-moment ratios, which R lmom::samlmu also gives; Hosking 1990 reports \code{lambda\_\allowbreak{}1} and \code{lambda\_\allowbreak{}2} as they are and the higher ones as ratios, which is how simplydata names them.
+
+\par\noindent\textbf{Sources.} Joanes DN, Gill CA (1998). Comparing measures of sample skewness and kurtosis. Journal of the Royal Statistical Society: Series D (The Statistician) 47:183-189. \url{https://doi.org/10.1111/1467-9884.00122}; Hosking JRM (1990). L-Moments: Analysis and Estimation of Distributions Using Linear Combinations of Order Statistics. Journal of the Royal Statistical Society Series B: Statistical Methodology 52:105-124. \url{https://doi.org/10.1111/j.2517-6161.1990.tb01775.x}
+
+\section{When rows count differently: weighted summaries}\label{entry:ch01_describing_data:13}
+
+\noindent\textbf{Your question.} How do I summarise a column when some rows stand for more than others?
+
+\par\noindent\textbf{The idea.} In the table \code{\textquotedbl{}fruit\textquotedbl{}}, each row is one sale. The column \code{\textquotedbl{}price\textquotedbl{}} is the price of one piece, and \code{\textquotedbl{}count\textquotedbl{}} is how many pieces were sold. A sale of 39 apples stands for 39 pieces. A plain median of the prices treats it as one. A weight says how much each row counts. There are two kinds. Frequency weights are whole numbers. The row counts as often as its weight, as if it were repeated. Analytic weights say how much each row stands for in a larger whole, such as people in a survey. They can have decimals. simplydata gives weighted summaries with \code{weights=}. With frequency weights, it repeats the rows and uses the usual rule. So weights of 1 change nothing. The default, analytic weights, uses one rule for any weight: a step from value to value, with no line between. A real survey often has strata and clusters too: the groups the survey was sampled in. Weights alone are then not enough.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item Each row stands for several cases, such as a sale of many pieces.\item Rows come from a survey, and each has a weight for how many people it stands for.\item You want the weighted median, percentiles, average or standard deviation of a column.\item The weights are known and fixed before you look at the values.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item The survey has strata or clusters as well as weights. Use \code{table.\allowbreak{}use\_\allowbreak{}survey\_\allowbreak{}design} (chapter 15).\item The weights say how precise each value is, as in a model. Use \code{table.\allowbreak{}explain} with \code{weights=} (chapter 8).\item Every row counts the same. Leave out \code{weights=}, as in \code{table.\allowbreak{}find\_\allowbreak{}median\_\allowbreak{}of} (this chapter).\item You combine the results of several studies, each with its own weight. Use \code{table.\allowbreak{}combine\_\allowbreak{}studies} (chapter 16).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("fruit")
+table.find_percentile_of("price", 90, weights="count", weight_kind="frequency")
+table = sdata.get_example("fruit")
+table.find_median_of("price", weights="count", weight_kind="frequency")
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry13.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line gives the 90th percentile of price, weighted by count: 0.44. So 90 \% of the pieces of fruit sold cost 0.44 or less. The text in brackets says how. Each row counted as often as its weight, then the usual straight-line rule was used. It names the same work in R. The second line gives the weighted median price: 0.36. At most half of all pieces sold cost less than that. Both lines use \code{weight\_\allowbreak{}kind=\textquotedbl{}frequency\textquotedbl{}}, because each count is a whole number of pieces. Without \code{weight\_\allowbreak{}kind=}, simplydata reads the weights as analytic weights. Then it uses NumPy's weighted step rule, the rule of the R package survey. That rule gives a slightly different answer, even with all weights 1. So say which kind of weight you used. \code{weights=} also works on \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}of} and \code{table.\allowbreak{}find\_\allowbreak{}standard\_\allowbreak{}deviation\_\allowbreak{}of}. In a report write, for example, `{}`median price per piece sold 0.36 (weighted by the number of pieces)'{}'.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}median\_\allowbreak{}of weights=}: NumPy \code{repeat()}, \code{to\_\allowbreak{}numpy()}, \code{median()}
+
+\par\noindent\textbf{Why simplydata chose this.} As \code{find\_\allowbreak{}percentile\_\allowbreak{}of(weights=)} at 50 \%: one rule for every weight, the weighted inverted CDF. As \code{table.\allowbreak{}find\_\allowbreak{}percentile\_\allowbreak{}of} \code{weights=}.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}percentile\_\allowbreak{}of weights=}: NumPy \code{repeat()}, \code{to\_\allowbreak{}numpy()}, \code{percentile()}
+
+\par\noindent\textbf{Why simplydata chose this.} One rule for every weight, whole or decimal (owner's decision 2026-12-02): the weighted inverted CDF, NumPy \code{percentile(weights=,\allowbreak{} method=\textquotedbl{}inverted\_\allowbreak{}cdf\textquotedbl{})}, as R survey::\code{svyquantile(qrule = \textquotedbl{}math\textquotedbl{})}; weights of 2 and 2.0001 give nearly the same answer. One rule avoids a jump between whole and decimal weights. NumPy's \code{weights=} offers only the inverted CDF, a step, which gives another answer than the unweighted linear rule even with all weights 1; repeating the rows (\code{weight\_\allowbreak{}kind=\textquotedbl{}frequency\textquotedbl{}}) keeps the unweighted rule (Hyndman \& Fan 1996, type 7).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}percentile\_\allowbreak{}of weight\_\allowbreak{}kind=\textquotedbl{}analytic\textquotedbl{}}: NumPy \code{percentile()}
+
+\par\noindent\textbf{Why simplydata chose this.} The weighted inverted CDF (NumPy \code{percentile(weights=,\allowbreak{} method=\textquotedbl{}inverted\_\allowbreak{}cdf\textquotedbl{})}), the rule of R survey::\code{svyquantile(qrule = \textquotedbl{}math\textquotedbl{})}; the default for every weight. For sampling weights the population quantile is read from the weighted distribution function (Lumley 2004, the survey package; Hyndman \& Fan 1996, definition 1); it is the only rule NumPy offers with weights.
+
+\par\noindent\textbf{Sources.} Hyndman RJ, Fan Y (1996). Sample Quantiles in Statistical Packages. The American Statistician 50:361-365. \url{https://doi.org/10.1080/00031305.1996.10473566}; Lumley T (2004). Analysis of Complex Survey Samples. Journal of Statistical Software 9(8). \url{https://doi.org/10.18637/jss.v009.i08}
+
+\section{Distance from the average in standard deviations: z-scores}\label{entry:ch01_describing_data:14}
+
+\noindent\textbf{Your question.} How far is each value from the average, measured in standard deviations?
+
+\par\noindent\textbf{The idea.} Asha scored 61 in Maths and 77 in English. Which is the better result? It depends on how the other children did. If the Maths test was hard, 61 may be a good mark. A z-score puts each value on a common scale. Take the value, subtract the average, and divide by the standard deviation. A z-score of 0 is exactly average. A z-score of 1 is one standard deviation above the average, and -1 is one below. Now marks from different subjects can be compared. So can columns in different units. For bell-shaped values, z-scores beyond 2 or -2 are uncommon: about 1 value in 20. Beyond 3 or -3 they are rare. z-scores are also used before methods that need columns on the same scale. They change the scale of a column, not its shape: lopsided values stay lopsided.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You compare values from groups with different averages or spreads, such as marks in different subjects.\item You put columns in different units on one scale.\item You prepare columns for a method that needs a common scale, such as principal components (a few new columns that sum up many).\item You want a first, rough look at how unusual a value is.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want to find unusual values. Use \code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}outliers} (this chapter): extreme values inflate the standard deviation and so hide in z-scores.\item The values are lopsided. Then the same z-score means a different rarity above and below the average; use \code{table.\allowbreak{}find\_\allowbreak{}percentile\_\allowbreak{}of} (this chapter).\item You want to compare groups. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("marks"))
+table.add_z_score_column("marks_z", from_column="marks", for_each_group_in="subject")
+table.show_first_rows()
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry14.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line says what the new column \code{\textquotedbl{}marks\_\allowbreak{}z\textquotedbl{}} holds. It is the distance of each mark from the average of its subject, in standard deviations. It also names the same work in SciPy and R. The table shows the first five rows. Asha's Maths mark, 61, has a z-score of -0.11: just below the Maths average. Her English mark, 77, has a z-score of 1.09: about one standard deviation above the English average. So her English mark is the better result, compared with the other children. Ben's Science mark, 98, has a z-score of 1.90. That is high, but not beyond 2. A z-score depends on the group it is taken in. Here each subject is its own group, because of \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}subject\textquotedbl{}}. Without it, the z-scores would use the average of all the marks. In a report, say which groups the averages came from.
+
+\par\noindent\textbf{Sources.} Leys C, Ley C, Klein O et al. (2013). Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median. Journal of Experimental Social Psychology 49:764-766. \url{https://doi.org/10.1016/j.jesp.2013.03.013}
+
+\section{Unusual values: the box-plot rule and outlier tests}\label{entry:ch01_describing_data:15}
+
+\noindent\textbf{Your question.} Which values lie unusually far from the others?
+
+\par\noindent\textbf{The idea.} A child's height of 15 cm is surely a typing error for 150. Other odd values are real: a child in a strong class may really score 47. An outlier is a value far from the others. The usual rule is Tukey's, the rule that box plots use. Find the quartiles, and the width of the middle half between them, the IQR. A value more than 1.5 IQR below the lower quartile, or above the upper one, is flagged. The rule uses quartiles, so the outliers themselves cannot move it. For bell-shaped values it flags about 7 values in 1000. So in large tables, clean values get flagged too. A flag is a reason to look, not a reason to delete. Check the value against its source. Correct errors. Keep real values, and if needed show the results with and without them. simplydata can also run formal outlier tests in R: Grubbs, Dixon and Rosner. They assume that the other values are bell-shaped.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You check a new table for typing errors and odd values.\item You look for values that may pull an average or a model.\item Within groups: each group has its own middle and spread, such as each class.\item The tests: the values are bell-shaped apart from the suspect ones, and there are few suspects.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You have decided to remove the flagged rows. Use \code{table.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}outliers} (this chapter), and report it.\item You want a summary that resists extreme values. Use \code{find\_\allowbreak{}summary\_\allowbreak{}of(show=[\textquotedbl{}trimmed average\textquotedbl{}])} (this chapter).\item You look for rows that pull a fitted model. Use \code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}that\_\allowbreak{}pull\_\allowbreak{}model} (chapter 9).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("marks"))
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.show_rows_with_outliers("marks", for_each_group_in="class")
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry15.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line says the table now holds only the Maths rows: 18 of 54. The next two lines state the rule and explain IQR. Then come the fences of each class. In class A, the lower quartile is 64 and the upper is 74. So the middle half is 10 marks wide, and the fences lie 15 marks out: below 49 or above 89. One row is found. In classes B and C the fences are wider, because their marks spread more, and no row is found. The table at the end shows the flagged row: Emil, class A, Maths, 47 marks. 47 is low for class A, but nothing suggests an error. So keep it, and say in the report that it was checked. The number on the left is Emil's place in the whole table. The tests run with \code{test\_\allowbreak{}method=\textquotedbl{}grubbs\textquotedbl{}}, \code{\textquotedbl{}dixon\textquotedbl{}} or \code{\textquotedbl{}rosner\textquotedbl{}} on the same word. They need R; without it, simplydata says how to add it.
+
+\par\noindent\textbf{Sources.} Hoaglin DC, Iglewicz B, Tukey JW (1986). Performance of Some Resistant Rules for Outlier Labeling. Journal of the American Statistical Association 81:991-999. \url{https://doi.org/10.1080/01621459.1986.10478363}; Hoaglin DC, Iglewicz B (1987). Fine-Tuning Some Resistant Rules for Outlier Labeling. Journal of the American Statistical Association 82:1147-1149. \url{https://doi.org/10.1080/01621459.1987.10478551}; International Council for Harmonisation (1998). E9: Statistical principles for clinical trials. \url{https://database.ich.org/sites/default/files/E9_Guideline.pdf}
+
+\section{Answers on a scale: Likert summaries and answer bars}\label{entry:ch01_describing_data:16}
+
+\noindent\textbf{Your question.} How do I summarise answers such as \code{\textquotedbl{}strongly disagree\textquotedbl{}} to \code{\textquotedbl{}strongly agree\textquotedbl{}}?
+
+\par\noindent\textbf{The idea.} A course survey asks 120 students to rate five statements. Each answer is one of five steps, from \code{\textquotedbl{}strongly disagree\textquotedbl{}} to \code{\textquotedbl{}strongly agree\textquotedbl{}}. This is a Likert scale. It is tempting to code the steps 1 to 5 and take the average. But is the step from \code{\textquotedbl{}neutral\textquotedbl{}} to \code{\textquotedbl{}agree\textquotedbl{}} as big as the step from \code{\textquotedbl{}agree\textquotedbl{}} to \code{\textquotedbl{}strongly agree\textquotedbl{}}? Nobody knows. So the safe summaries use only the order of the answers. The first is the count and percent of each answer. The second is the share in the top two answers, \code{\textquotedbl{}agree\textquotedbl{}} or \code{\textquotedbl{}strongly agree\textquotedbl{}}. The third is the median answer: the answer of the middle student when all are sorted. It is always a real answer. A chart of diverging bars shows all five shares at once. Disagreement goes left of a middle line and agreement goes right. \code{\textquotedbl{}neutral\textquotedbl{}} is split across the middle. The statements line up, so they are easy to compare.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item Columns hold answers on an ordered scale, such as a Likert item or mild, moderate and severe.\item You want counts, percents and the median answer for several statements at once.\item You want a chart that compares agreement across statements.\item Some answers are empty, and you want percents of the answers given.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want to compare the answers of two groups, such as two programmes. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} with \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} (chapter 4).\item The answers are groups with no order, such as a programme. Use \code{table.\allowbreak{}count\_\allowbreak{}each} (this chapter).\item Several statements are added into one score. Check the score with \code{table.\allowbreak{}find\_\allowbreak{}reliability\_\allowbreak{}of} (chapter 13).\item The answers are numbers on a real scale, such as hours. Use \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("course_feedback")
+table.count_each(columns=["teaching", "materials", "pace", "workload", "would_recommend"],
+                 in_order=["strongly disagree", "disagree", "neutral", "agree", "strongly agree"], in_percent=True)
+course_feedback = sdata.get_example("course_feedback")
+chart = sdata.chart(course_feedback)
+chart.draw_answer_bars(columns=["teaching", "materials", "pace"], in_order=["strongly disagree", "disagree", "neutral", "agree", "strongly agree"])
+chart.save("answer_bars.png")
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry16.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry16_answer_bars.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} The first line says what was counted: 5 statements on a scale of 5 steps. Each percent is out of the answers given. Then comes one line for each statement. For \code{\textquotedbl{}teaching\textquotedbl{}}, 69.17 \% of the students gave one of the top two answers, and the median answer is \code{\textquotedbl{}agree\textquotedbl{}}. For \code{\textquotedbl{}pace\textquotedbl{}}, only 36.75 \% did, and the median is \code{\textquotedbl{}neutral\textquotedbl{}}. \code{\textquotedbl{}workload\textquotedbl{}} scores lowest: 25.83 \% agree, median \code{\textquotedbl{}disagree\textquotedbl{}}. The number of answers differs, 117 or 120, because some answers are empty. The note at the end says 6 empty cells were not counted. The line before it says why no averages are given. The new table holds the count and percent of every answer, for a full report. The last line describes the answer bars of three statements. \code{\textquotedbl{}neutral\textquotedbl{}} is split half and half across 0. In a report, give the percent in the top two answers with the median, for example `{}`teaching: 69 \% agreed (median: agree)'{}'.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}count\_\allowbreak{}each columns=,\allowbreak{} in\_\allowbreak{}order=}: pandas and NumPy \code{dropna()}, \code{value\_\allowbreak{}counts()}.reindex(), \code{map()}.to\_numpy(), \code{enumerate()}, \code{isin()}.mean(), \code{quantile()}
+
+\par\noindent\textbf{Why simplydata chose this.} For answers on a scale, the count of each answer and the median answer (the inverted CDF, R \code{quantile(type = 1)}); \code{in\_\allowbreak{}percent=True} adds the percent of each answer (of the answers given) and the percent in the top two answers; no averages. The steps between answers on a Likert scale need not be equal, so the median and the shares are the safe summaries (Jamieson 2004); averages of many items can work (Norman 2010), but simplydata leaves that choice to you and does not average single items.
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}answer\_\allowbreak{}bars}: matplotlib \code{dropna()}.value\_counts().reindex(), \code{cumsum()}, \code{range()}, \code{barh()}
+
+\par\noindent\textbf{Why simplydata chose this.} Diverging stacked bars: the answers below the middle to the left of 0, those above it to the right, and the middle answer split across 0; two hues with grey in the middle. Diverging bars centred on the middle answer make agreement and disagreement comparable across questions (Heiberger \& Robbins 2014).
+
+\par\noindent\textbf{Sources.} Jamieson S (2004). Likert scales: how to (ab)use them. Medical Education 38:1217-1218. \url{https://doi.org/10.1111/j.1365-2929.2004.02012.x}; Norman G (2010). Likert scales, levels of measurement and the 'laws' of statistics. Advances in Health Sciences Education 15:625-632. \url{https://doi.org/10.1007/s10459-010-9222-y}; Heiberger RM, Robbins NB (2014). Design of Diverging Stacked Bar Charts for Likert Scales and Other Applications. Journal of Statistical Software 57(5). \url{https://doi.org/10.18637/jss.v057.i05}
+
+\section{Charts of one column: histogram, box plot and Q-Q plot}\label{entry:ch01_describing_data:17}
+
+\noindent\textbf{Your question.} What does the whole set of values look like?
+
+\par\noindent\textbf{The idea.} Numbers like the average hide the shape of the values. Two columns can share an average and a standard deviation, but look nothing alike. A chart shows the shape. A histogram cuts the values into bins and draws a bar for each, as tall as its count. It shows where the values pile up, whether they are lopsided, and whether there are gaps or two peaks. A box plot draws the median as a line and the middle half as a box. Whiskers reach out to the last value inside the fences, and dots mark the values beyond them. Box plots side by side compare groups well. But a box hides how many values it holds. So draw every value as a dot on top. A Q-Q plot compares the values with a bell shape. Each sorted value is drawn against where it would lie if the values were bell-shaped. Bell-shaped values lie close to a straight line. Bends show lopsided values or long tails.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item Always, before any summary or test: look at the values first.\item The histogram: one column of numbers, with enough values to fill the bins.\item The box plot with all the dots: a column of numbers in several groups.\item The Q-Q plot: you want to judge whether the values are close to bell-shaped.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want a smooth outline instead of bars. Use \code{chart.\allowbreak{}draw\_\allowbreak{}density} (this chapter).\item You compare the whole spread of values of several groups. Use \code{chart.\allowbreak{}draw\_\allowbreak{}cumulative\_\allowbreak{}share} (this chapter).\item You want a test of the bell shape, not a picture. Use \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to} (chapter 3).\item The column holds groups, not numbers. Use \code{chart.\allowbreak{}draw\_\allowbreak{}count\_\allowbreak{}bars} (cross tables, this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+marks = sdata.get_example("marks")
+chart = sdata.chart(marks)
+chart.draw_histogram(x="marks", with_bins=10)
+chart.save("draw_histogram.png")
+marks = sdata.get_example("marks")
+chart = sdata.chart(marks)
+chart.draw_boxes(x="class", y="marks")
+chart.draw_all_dots(x="class", y="marks")
+chart.save("draw_all_dots.png")
+marks = sdata.get_example("marks")
+chart = sdata.chart(marks)
+chart.draw_qq_dots("marks")
+chart.save("draw_qq_dots.png")
+\end{lstlisting}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry17_draw_histogram.pdf}\end{center}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry17_draw_all_dots.pdf}\end{center}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry17_draw_qq_dots.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} This code prints nothing; it draws three charts. The histogram shows all 54 marks in 10 bins. Most marks lie between about 45 and 85, with the highest bars between 65 and 78. A few marks lie in the low 30s. The second chart has a box for each class, with every mark as a dot on top. The line in each box is the median, and the box holds the middle half. The boxes step down from class A to class C. In class B one mark, 33, lies below the whisker: an outlier by the box rule. Emil's 47 lies inside the whiskers of class A here. The last entry flagged it among the Maths marks only. Here all three subjects share the box. The third chart is the Q-Q plot of all the marks. The dots lie close to the straight line, with small bends. That fits a skewness and a kurtosis near 0. \code{draw\_\allowbreak{}violins} draws violins: a box with the outline of the values around it. In a report, show a chart of the data next to any summary.
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}all\_\allowbreak{}dots}: seaborn \code{Figure()}, \code{boxplot()}, \code{swarmplot()}
+
+\par\noindent\textbf{Why simplydata chose this.} Every value as a dot: a swarm (no overlap) when the biggest group has 100 values or fewer, else dots spread at random (fixed seed) and half transparent. Showing every value is the recommendation of Weissgerber et al. 2015 for small samples; above 100 values a swarm no longer fits. The fixed seed keeps the picture the same each time.
+
+\par\noindent\textbf{Sources.} McGill R, Tukey JW, Larsen WA (1978). Variations of Box Plots. The American Statistician 32:12-16. \url{https://doi.org/10.1080/00031305.1978.10479236}; Wilk MB, Gnanadesikan R (1968). Probability plotting methods for the analysis of data. Biometrika 55:1-17. \url{https://doi.org/10.1093/biomet/55.1.1}; Weissgerber TL, Milic NM, Winham SJ et al. (2015). Beyond Bar and Line Graphs: Time for a New Data Presentation Paradigm. PLOS Biology 13:e1002128. \url{https://doi.org/10.1371/journal.pbio.1002128}; Hintze JL, Nelson RD (1998). Violin Plots: A Box Plot-Density Trace Synergism. The American Statistician 52:181-184. \url{https://doi.org/10.1080/00031305.1998.10480559}
+
+\section{Smooth outlines and cumulative shares: density curves and cumulative share charts}\label{entry:ch01_describing_data:18}
+
+\noindent\textbf{Your question.} How do I compare the shape of the values of several groups in one chart?
+
+\par\noindent\textbf{The idea.} Histograms of three classes on top of each other are hard to read. The bars hide each other. A density curve is a smooth outline instead. Think of each value as a small bell-shaped bump, and add all the bumps up. Where values crowd together, the curve is high. Each group's curve has an area of 1, so groups of any size can be compared. The width of the bumps is the bandwidth. A small width shows every wiggle; a large width smooths away real detail. simplydata uses Scott's rule, as seaborn and SciPy do. A cumulative share chart works differently. For each value along the bottom, it shows the share of values at or below it. The line climbs from 0 to 1. It needs no bins and no bandwidth, and every value counts. The cumulative share is what textbooks call the empirical distribution function. The median is where the line crosses 0.5. A line further right means higher values.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You compare the shape of one column of numbers between a few groups.\item The density curve: each group has enough values, say 30 or more, for a smooth picture.\item The cumulative share: groups of any size, even small, and you want to read off shares and medians.\item You want to see whether one group is shifted up or down from another.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You have few values. A density curve then shows bumps that are not real. Use \code{chart.\allowbreak{}draw\_\allowbreak{}all\_\allowbreak{}dots} (charts of one column, this chapter).\item The values cannot go below a limit, such as 0. The curve may spill past it; \code{chart.\allowbreak{}draw\_\allowbreak{}histogram} (this chapter) does not.\item You want to test whether two groups have the same shape. Use \code{table.\allowbreak{}compare\_\allowbreak{}shapes\_\allowbreak{}of} (chapter 4).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+marks = sdata.get_example("marks")
+chart = sdata.chart(marks)
+chart.draw_density(x="marks", colour="class")
+chart.save("draw_density.png")
+marks = sdata.get_example("marks")
+chart = sdata.chart(marks)
+chart.draw_cumulative_share(x="marks", colour="class")
+chart.save("draw_cumulative_share.png")
+\end{lstlisting}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry18_draw_density.pdf}\end{center}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry18_draw_cumulative_share.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} This code draws two charts and prints nothing. The first has one density curve for each class. The curve of class A lies furthest right, so its marks are highest. Class C lies furthest left, and its curve is wider and flatter. The curves overlap a lot: many children in class C score more than many in class A. The curves run past the lowest and highest marks, even above 100. That is how density curves work; no child scored there. The second chart has one cumulative share line for each class. Read across at 0.5 to find the median of each class. Read up from 60 marks to find the share of each class at or below 60: about 0.56 in class C, 0.39 in B and 0.22 in A. Class C's line rises first, so more of its marks are low. Both charts put the classes in the order of their averages. \code{draw\_\allowbreak{}density(x=,\allowbreak{} y=)} draws the density of two columns at once, as contour lines.
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}density}: seaborn \code{kdeplot()}
+
+\par\noindent\textbf{Why simplydata chose this.} A Gaussian kernel density with Scott's bandwidth (seaborn's default); each group's curve has area 1. Scott's rule is the default of seaborn and SciPy (Scott 1992); R uses Silverman's. Both are rules of thumb made for bell-shaped data (Silverman 1986). The curve runs a little past the data (seaborn's \code{cut=3}), unlike \code{draw\_\allowbreak{}violins()}.
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}density y=}: seaborn \code{kdeplot()}
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}cumulative\_\allowbreak{}share}: seaborn \code{ecdfplot()}, \code{set\_\allowbreak{}ylabel()}
+
+\par\noindent\textbf{Why simplydata chose this.} Each group's share of values at or below each x, from 0 to 1, with the y-axis named in words. Showing results: the cumulative share shows every value, needs no bins and compares groups of any size.
+
+\par\noindent\textbf{Sources.} Scott DW (1992). Multivariate Density Estimation. Wiley Series in Probability and Statistics. \url{https://doi.org/10.1002/9780470316849}; Silverman BW (1986; reprinted 2018). Density Estimation for Statistics and Data Analysis. Chapman and Hall. \url{https://doi.org/10.1201/9781315140919}
+
+\section{Two columns at once: side histograms and the pairs chart}\label{entry:ch01_describing_data:19}
+
+\noindent\textbf{Your question.} How do I see the shape of two columns, and how they go together, in one chart?
+
+\par\noindent\textbf{The idea.} Do children who study more get higher marks? A dot chart answers that: one dot for each row, hours along the bottom, marks up the side. But the dots alone hide the shape of each column. Do most children study 6 hours, or 3? Side histograms add a small histogram of each column along the edges of the dot chart. Hours go along the top, marks along the right. Now one chart shows each column and the two together. With more columns of numbers, look at every pair at once. The pairs chart draws a grid with one small dot chart for each pair of columns. On the diagonal, where a column meets itself, it draws that column's own shape. It is a quick map of a new table. It shows which columns go together, which are lopsided, and which hold odd values. It also shows rows that repeat, such as one child measured three times.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item Two columns of numbers, and you want their shapes and how they relate in one picture.\item A new table with several columns of numbers: the pairs chart gives a first map.\item You want to spot pairs of columns that move together before you fit a line.\item You colour the dots by a group, such as a class.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want a number for how strongly two columns go together. Use \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} (chapter 7).\item You want a line through the dots. Use \code{chart.\allowbreak{}fit\_\allowbreak{}line} (chapter 7).\item You have many columns, say more than 8. The grid gets too small; choose columns, or use \code{table.\allowbreak{}add\_\allowbreak{}principal\_\allowbreak{}components} (chapter 17).\item You want the shape of one column only. Use \code{chart.\allowbreak{}draw\_\allowbreak{}histogram} (charts of one column, this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+marks = sdata.get_example("marks")
+chart = sdata.chart(marks)
+chart.draw_dots(x="hours", y="marks")
+chart.draw_side_histograms()
+chart.save("draw_side_histograms.png")
+marks = sdata.get_example("marks")
+chart = sdata.draw_all_pairs(marks, colour="class")
+chart.write_title_on_top("Every number column against every other")
+chart.save("pairs.png")
+\end{lstlisting}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry19_draw_side_histograms.pdf}\end{center}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry19_pairs.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} This code draws two charts and prints nothing. The first is a dot chart of marks against hours, with a histogram along each edge. The dots rise from left to right: children who studied longer tend to have higher marks. The bins of an earlier entry showed the same rise. The histogram along the top peaks at about 6 to 7 hours. The one on the right peaks at marks of about 70 to 80. The second chart is the pairs chart of the table \code{\textquotedbl{}marks\textquotedbl{}}, coloured by class. It has a line and a column for each column of numbers: hours, marks and height. Each small chart off the diagonal is one pair. Hours and marks rise together. Height goes with neither. On the diagonal, each class has a density curve. The curve of height in class B has a sharp peak. That is because each child has three rows with the same height. \code{drawn\_\allowbreak{}as=\textquotedbl{}density\textquotedbl{}} draws density curves along the edges instead of histograms.
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}side\_\allowbreak{}histograms}: matplotlib \code{scatterplot()}, \code{inset\_\allowbreak{}axes()}, \code{hist()}, \code{histogram\_\allowbreak{}bin\_\allowbreak{}edges()}
+
+\par\noindent\textbf{Why simplydata chose this.} Bins from NumPy's 'auto' rule (the larger of Sturges' and Freedman-Diaconis' numbers), at most 50, the same edges for every group. The 'auto' rule chooses the number of bins from the data (Sturges 1926; Freedman \& Diaconis 1981).
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}side\_\allowbreak{}histograms drawn\_\allowbreak{}as=}: seaborn \code{scatterplot()}, \code{inset\_\allowbreak{}axes()}, \code{kdeplot()}, \code{set()}
+
+\par\noindent\textbf{Why simplydata chose this.} \code{drawn\_\allowbreak{}as=\textquotedbl{}density\textquotedbl{}}: seaborn's density curve (kdeplot: Gaussian kernel, Scott's bandwidth) on each edge, filled; with colour groups one outline per group, each with an area of 1. Showing results: each group's own curve shows its shape whatever its size, as \code{draw\_\allowbreak{}density()} does.
+
+\par\noindent\textbf{Underneath.} \code{sdata.\allowbreak{}draw\_\allowbreak{}all\_\allowbreak{}pairs}: seaborn \code{enumerate()}, \code{twinx()}, \code{kdeplot()}, \code{set\_\allowbreak{}ylabel()}, \code{scatterplot()}, \code{set()}
+
+\par\noindent\textbf{Why simplydata chose this.} Dots for each pair of columns; on the diagonal a histogram with seaborn's own bins, or with \code{colour=} a density with Scott's bandwidth. seaborn pairplot's own choices (Scott 1992 for the bandwidth).
+
+\par\noindent\textbf{Sources.} Sturges HA (1926). The Choice of a Class Interval. Journal of the American Statistical Association 21:65-66. \url{https://doi.org/10.1080/01621459.1926.10502161}; Freedman D, Diaconis P (1981). On the histogram as a density estimator: L2 theory. Zeitschrift f\"ur Wahrscheinlichkeitstheorie und Verwandte Gebiete 57:453-476. \url{https://doi.org/10.1007/BF01025868}; Scott DW (1992). Multivariate Density Estimation. Wiley Series in Probability and Statistics. \url{https://doi.org/10.1002/9780470316849}
+
+\section{Bars of a summary with error bars: bar charts and error bars}\label{entry:ch01_describing_data:20}
+
+\noindent\textbf{Your question.} How do I draw a summary of each group, with bars that show the spread?
+
+\par\noindent\textbf{The idea.} A bar chart of the average mark of each class is common. But a bar shows only one number. It hides how many values there are and how far they spread. So people add error bars: a line above and below the top of each bar. The trouble is that error bars can mean different things. They can show the standard deviation, which describes how far the values spread. They can show how sure we are of each average, which shrinks as groups get bigger (chapter 3). Or they can show a confidence interval. The same picture then means very different things. Studies found that researchers often misread error bars when the kind is not said. So simplydata has no default kind on bars. You must name one, and it prints the kind for the caption. \code{show=} chooses what the bar stands for, such as the median or the total. Better still, draw every value as a dot with \code{draw\_\allowbreak{}all\_\allowbreak{}dots}.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You show a summary of each group, such as an average, with its spread or its precision.\item You draw lines through the averages of groups, such as marks across subjects.\item You have error sizes of your own in a column, such as limits from a lab.\item A journal asks for bars of averages; say in the caption which error bars you drew.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item The groups are small. Show every value instead: \code{chart.\allowbreak{}draw\_\allowbreak{}all\_\allowbreak{}dots} (charts of one column, this chapter).\item You want to compare the averages with a test. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4).\item You want the interval as numbers. Use \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of} (chapter 3).\item The values are lopsided. An average with even bars misleads; use \code{chart.\allowbreak{}draw\_\allowbreak{}boxes} (charts of one column, this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+marks = sdata.get_example("marks")
+chart = sdata.chart(marks)
+chart.draw_bars(x="class", y="marks", error="standard deviation")
+chart.save("error.png")
+marks = sdata.get_example("marks")
+chart = sdata.chart(marks)
+chart.draw_lines(x="subject", y="marks", colour="class")
+chart.draw_error_bars("standard error")
+chart.save("draw_error_bars.png")
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry20.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry20_error.pdf}\end{center}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry20_draw_error_bars.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} The first chart has one bar for each class, as tall as its average mark. The first printed line says what the error bars show: the standard deviation of the marks. The note says each bar is the average of 18 rows, and that \code{show=} changes what a bar stands for. The second chart draws a line for each class across the three subjects, with error bars at each point. Its printed line says these bars show how sure we are about each average. They are shorter than the bars of the first chart. The uncertainty of an average shrinks as the number of values grows. Copy the printed line into the caption. Without it, a reader cannot tell the two kinds apart. \code{draw\_\allowbreak{}error\_\allowbreak{}bars} can also take the sizes from your own columns: \code{column=} for bars up and down, \code{column\_\allowbreak{}x=} along the bottom, and \code{column\_\allowbreak{}z=} on 3-D charts. \code{drawn\_\allowbreak{}as=\textquotedbl{}rectangles\textquotedbl{}} draws boxes, \code{every=} puts a bar on every n-th point, and \code{with\_\allowbreak{}arrow=} marks a value that is only a limit.
+
+\par\noindent\textbf{Underneath.} \code{show=}: seaborn \code{barplot()}
+
+\par\noindent\textbf{Why simplydata chose this.} The average of each group (\code{show=\textquotedbl{}average\textquotedbl{}}). The average is what seaborn and most papers draw; the other summaries are one word away. A bar of averages alone hides the data (Weissgerber et al. 2015), so the manual pairs it with \code{draw\_\allowbreak{}all\_\allowbreak{}dots()}.
+
+\par\noindent\textbf{Underneath.} \code{error=}: seaborn \code{barplot()}
+
+\par\noindent\textbf{Why simplydata chose this.} No error bars or band unless you ask; when you ask for the confidence interval, it is the 95 \% t interval of the average (as R \code{t.\allowbreak{}test()}), not seaborn's bootstrap. Researchers misread error bars when the kind is not said (Belia et al. 2005), and every figure should say which bars it shows (Cumming et al. 2007). simplydata prints the kind for the caption, and its t interval does not change from run to run. Having no default kind is simplydata's own choice: you must name one.
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}error\_\allowbreak{}bars}: matplotlib \code{scatterplot()}, \code{groupby()}.agg(), \code{errorbar()}
+
+\par\noindent\textbf{Why simplydata chose this.} Bars of the standard deviation (\code{of\_\allowbreak{}kind=\textquotedbl{}standard deviation\textquotedbl{}}) around the average at each x, groups moved a little apart. The standard deviation describes the spread of the values; the kind is always printed, so the caption can say it (Cumming et al. 2007). \code{error=} on \code{draw\_\allowbreak{}bars} has no default, while this word draws the standard deviation unless told otherwise.
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}error\_\allowbreak{}bars column=}: matplotlib \code{scatterplot()}, \code{errorbar()}
+
+\par\noindent\textbf{Why simplydata chose this.} \code{column=} two columns: the size below and the size above each point (matplotlib \code{yerr=[below,\allowbreak{} above]}). Showing results: an interval that is not symmetric (a ratio, a percent near 0) keeps its two sizes.
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}error\_\allowbreak{}bars column\_\allowbreak{}x=}: matplotlib \code{scatterplot()}, \code{errorbar()}
+
+\par\noindent\textbf{Why simplydata chose this.} Error bars along x from the column given (matplotlib \code{xerr=}), with \code{column=} those along y. Showing results: when x is measured with error too, its bars show it.
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}error\_\allowbreak{}bars column\_\allowbreak{}z=}: matplotlib \code{figure()}.add\_subplot(), \code{scatter()}, \code{errorbar()}, \code{vstack()}, \code{set()}
+
+\par\noindent\textbf{Why simplydata chose this.} Error bars up and down from your column (two columns: below, above), in the dots' colours, with short caps (matplotlib Axes3D.errorbar \code{zerr=}). Showing results: the sizes you worked out are drawn as they are.
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}error\_\allowbreak{}bars drawn\_\allowbreak{}as=}: matplotlib \code{scatterplot()}, \code{Rectangle()}, \code{zip()}, \code{add\_\allowbreak{}collection()}, \code{PatchCollection()}, \code{autoscale\_\allowbreak{}view()}
+
+\par\noindent\textbf{Why simplydata chose this.} \code{drawn\_\allowbreak{}as=\textquotedbl{}rectangles\textquotedbl{}}: each error as a see-through rectangle (alpha 0.3) from x - the x error to x + the x error and y - the y error to y + the y error (a matplotlib PatchCollection of Rectangles), in its group's colour. Showing results: a box shows the region of both errors at once.
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}error\_\allowbreak{}bars every=}: matplotlib \code{scatterplot()}, \code{errorbar()}
+
+\par\noindent\textbf{Why simplydata chose this.} A bar on every n-th point only, starting with the first (matplotlib \code{errorevery=}). Showing results: on a dense line the bars would cover each other.
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}error\_\allowbreak{}bars with\_\allowbreak{}arrow=}: matplotlib \code{scatterplot()}, \code{errorbar()}
+
+\par\noindent\textbf{Why simplydata chose this.} \code{with\_\allowbreak{}arrow=\textquotedbl{}down\textquotedbl{}}: each value is only a limit, the true value at most this; the bar goes down from the point and ends in an arrow (matplotlib \code{uplims=True}); \code{\textquotedbl{}up\textquotedbl{}} is at least this (\code{lolims=True}); a column gives each row its own. Showing results: a value below a detection limit is shown as a limit, not as a measurement.
+
+\par\noindent\textbf{Sources.} Cumming G, Fidler F, Vaux DL (2007). Error bars in experimental biology. The Journal of Cell Biology 177:7-11. \url{https://doi.org/10.1083/jcb.200611141}; Belia S, Fidler F, Williams J et al. (2005). Researchers Misunderstand Confidence Intervals and Standard Error Bars. Psychological Methods 10:389-396. \url{https://doi.org/10.1037/1082-989X.10.4.389}; Weissgerber TL, Milic NM, Winham SJ et al. (2015). Beyond Bar and Line Graphs: Time for a New Data Presentation Paradigm. PLOS Biology 13:e1002128. \url{https://doi.org/10.1371/journal.pbio.1002128}
+
+\section{Finding empty cells: counts, patterns and a map}\label{entry:ch01_describing_data:21}
+
+\noindent\textbf{Your question.} Which cells of my table are empty, and are they empty together?
+
+\par\noindent\textbf{The idea.} A shop writes down its sales every day. On some days the till broke, so the sales cell is empty. On others nobody counted the customers. An empty cell is what textbooks call a missing value. Every real table has some. Before any summary, count them, column by column. Then look at the rows that have them. Are they spread at random? Or do they all come from one shop, one month, one kind of person? That matters. If the rows with empty cells differ from the others, leaving them out changes the answer. A pattern of empty cells is a set of columns that are empty together in one row. A table of patterns shows whether cells go empty one at a time or in blocks. A map of empty cells draws the whole table, with each empty cell marked. simplydata counts a cell of only spaces as empty too, because a spreadsheet shows it as empty.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item Always, as the first check of a new table.\item Before you remove or fill empty cells: to see how many there are, and where.\item Several columns have empty cells, and you want to know whether they are empty together.\item You report your data: say how many values each column lacks.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want to remove the rows with empty cells. Use \code{table.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} (this chapter).\item You want to fill the empty cells. Use \code{table.\allowbreak{}fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} (this chapter).\item You fit a model and want to keep the rows. Use \code{empty\_\allowbreak{}cells=\textquotedbl{}multiple imputation\textquotedbl{}} on \code{table.\allowbreak{}explain} (chapter 8).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("shop"))
+table.count_empty_cells_in()
+table = sdata.get_example("shop")
+table.count_empty_cells_in(show="patterns")
+shop = sdata.get_example("shop")
+chart = sdata.chart(shop)
+chart.draw_map_of_empty_cells()
+chart.write_title_on_top("Where the empty cells are")
+chart.save("draw_map_of_empty_cells.png")
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry21.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch01_describing_data_entry21_draw_map_of_empty_cells.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} The first block counts the empty cells of each column of the table \code{\textquotedbl{}shop\textquotedbl{}}. Date and shop are complete. Sales has 10 empty cells and customers 5: 15 in all. The second block looks at patterns. It finds 3 patterns in 180 rows, and 165 rows have no empty cell. So 15 rows have a gap. With 15 empty cells in 15 rows, no row lacks both sales and customers. The counts follow, then a line on why it matters. It points to multiple imputation, which keeps the rows in a model. The new table holds one line for each pattern, with its count. The chart draws the map: one line for each row, the empty cells in a strong colour, with their count under each column. On the map you can see whether gaps bunch together in time. \code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} lists the rows with a gap. \code{columns=} limits the count to the columns you name. In a report, give the empty cells of each column you use.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}count\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in columns=}: pandas \code{isna()}.sum(), \code{items()}, \code{sum()}
+
+\par\noindent\textbf{Why simplydata chose this.} Counts the empty cells of the columns named, in the order named; an empty cell is a missing value, NaN or text of only spaces, as for every column. A learner who wants the empty cells of one column names it, as in pandas df[\code{\textquotedbl{}OD600\textquotedbl{}}].isna().sum(); spaces-only text counts as empty because a spreadsheet shows it as an empty cell.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}count\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in show=\textquotedbl{}patterns\textquotedbl{}}: pandas \code{isna()}.value\_counts().reset\_index(), \code{sum()}, \code{sort\_\allowbreak{}values()}, \code{replace()}
+
+\par\noindent\textbf{Why simplydata chose this.} One row for each pattern of empty cells, with how many rows have it and how many cells it leaves empty (as R mice::\code{md.\allowbreak{}pattern()}), sorted by the number of empty cells, and the empty cells of each column printed below. Which cells are empty together is the first step before choosing how to handle them: monotone patterns and rows with many empty cells call for different methods (van Buuren \& Groothuis-Oudshoorn 2011).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in}: pandas \code{isna()}.any() \textperiodcentered{} Polars \code{filter()}, \code{any\_\allowbreak{}horizontal()}, \code{all()}.is\_null()
+
+\par\noindent\textbf{Why simplydata chose this.} A row is shown when any of its cells (or of the \code{columns=} named) is empty, with its row number; text of only spaces counts as empty. Data preparation: looking at the rows with a hole before removing them shows whether they are missing at random or all from one place or time.
+
+\par\noindent\textbf{Sources.} van Buuren S, Groothuis-Oudshoorn K (2011). mice: Multivariate Imputation by Chained Equations in R. Journal of Statistical Software 45. \url{https://doi.org/10.18637/jss.v045.i03}; Schafer JL, Graham JW (2002). Missing data: Our view of the state of the art. Psychological Methods 7:147-177. \url{https://doi.org/10.1037/1082-989X.7.2.147}
+
+\section{Leaving out rows with empty cells: complete cases}\label{entry:ch01_describing_data:22}
+
+\noindent\textbf{Your question.} Can I just leave out the rows with empty cells?
+
+\par\noindent\textbf{The idea.} The simplest way to deal with empty cells is to leave those rows out. Only the full rows, the complete cases, are used. Most programs do this by themselves, often without saying so. simplydata says how many rows it left out. Leaving rows out is fine when only a few have gaps, and when the gaps came by chance. A till that broke on random days is such a case. It is not fine when the rows with gaps differ. Suppose the sickest patients miss a follow-up visit. Then the complete rows look healthier than the patients really are, and the answer is biased. Leaving rows out also wastes the filled cells in those rows. A second, simpler job is tidying. Spreadsheet exports often hold rows or columns that are empty from end to end. They hold no information. Removing them changes no result, and it makes the counts honest.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item Few rows have empty cells, say under 5 \%, and the gaps have nothing to do with the values.\item You need the complete rows of a few columns for one piece of work.\item A row or a column is empty from end to end, such as a blank line in a spreadsheet export.\item You report how many rows were left out, and why.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item Many rows have empty cells, or the gaps depend on the values. Use \code{empty\_\allowbreak{}cells=\textquotedbl{}multiple imputation\textquotedbl{}} on \code{table.\allowbreak{}explain} (chapter 8).\item You want to keep the rows and fill a few gaps in a series over time. Use \code{table.\allowbreak{}fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} (this chapter).\item You have not looked at the empty cells yet. First use \code{table.\allowbreak{}count\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("shop"))
+table.remove_rows_with_empty_cells_in("sales")
+print(table)
+table = sdata.table(sdata.get_example("fjord_lab"))
+table.count_rows()
+table.remove_rows_that_are_all_empty()
+table.count_empty_cells_in()
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry22.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line says 10 of the 180 rows of \code{\textquotedbl{}shop\textquotedbl{}} had an empty sales cell and were removed. 170 rows are left. It also says how to take the step back: \code{table.\allowbreak{}undo()}. The table printed below shows the first 10 rows that remain. Row 8 has an empty customers cell, shown as NaN. It stays, because only sales was checked. The next part uses the table \code{\textquotedbl{}fjord\_\allowbreak{}lab\textquotedbl{}}, a messy lab export. It has 244 rows. Two rows are empty from end to end, and \code{remove\_\allowbreak{}rows\_\allowbreak{}that\_\allowbreak{}are\_\allowbreak{}all\_\allowbreak{}empty} takes them out: 242 are left. The count of empty cells follows. The column ct has 54 empty cells: samples where nothing was found. The column \code{checked\_\allowbreak{}by} is empty in all 242 rows, because nobody filled it in. \code{table.\allowbreak{}remove\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}are\_\allowbreak{}all\_\allowbreak{}empty} removes such a column. In a report, say how many rows were left out and why. For example: `{}`10 days without a sales record were left out (the till broke)'{}'.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in}: pandas \code{DataFrame()}, \code{isna()}, \code{str.\allowbreak{}strip()} \textperiodcentered{} Polars \code{DataFrame()}, \code{col()}, \code{filter()}, \code{is\_\allowbreak{}null()}, \code{str.\allowbreak{}strip\_\allowbreak{}chars()}
+
+\par\noindent\textbf{Why simplydata chose this.} Missing cells, NaN and cells of only spaces all count as empty. Data preparation: a blank text cell holds no value, so it is treated like a missing one everywhere in simplydata.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}that\_\allowbreak{}are\_\allowbreak{}all\_\allowbreak{}empty}: pandas \code{dropna()} \textperiodcentered{} Polars \code{filter()}, \code{all\_\allowbreak{}horizontal()}, \code{all()}.is\_null()
+
+\par\noindent\textbf{Why simplydata chose this.} A row goes only when every cell is empty; an empty cell is a missing value or text of only spaces (pandas \code{dropna(how=\textquotedbl{}all\textquotedbl{})}, Polars \code{all\_\allowbreak{}horizontal(is\_\allowbreak{}null)}). Data preparation: spreadsheet exports leave blank rows between blocks of data; text of only spaces looks empty in a spreadsheet, so it counts as empty here as everywhere in simplydata (pandas and Polars count it as filled).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}remove\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}are\_\allowbreak{}all\_\allowbreak{}empty}: pandas \code{dropna()} \textperiodcentered{} Polars \code{select()}, \code{null\_\allowbreak{}count()}
+
+\par\noindent\textbf{Why simplydata chose this.} A column goes only when every cell is empty (a missing value or text of only spaces). Data preparation: a column nobody filled in carries no information; the same definition of an empty cell as everywhere in simplydata.
+
+\par\noindent\textbf{Sources.} Schafer JL, Graham JW (2002). Missing data: Our view of the state of the art. Psychological Methods 7:147-177. \url{https://doi.org/10.1037/1082-989X.7.2.147}
+
+\section{Filling empty cells: one value for each gap}\label{entry:ch01_describing_data:23}
+
+\noindent\textbf{Your question.} How do I fill an empty cell with a sensible value?
+
+\par\noindent\textbf{The idea.} Sometimes a gap needs a value. A daily series of sales with one day missing is easier to chart and to smooth when that day has a value. Filling puts one value into each empty cell. The value can be the average or the median of the column. It can be the value above: the last known value carries on. It can lie on a straight line between the neighbours before and after. Choose the rule that fits how the values behave. For a series over time, the line between neighbours is often sensible. In each case one value stands in for an unknown one. This filling with one value is what textbooks call single imputation. It makes the column look more certain than it is. The filled values have no scatter of their own, so the spread shrinks, and later tests are too sure. So simplydata never fills by itself: you choose the rule, and it says how many cells it filled.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item A few cells are empty in a series over time, and a chart or a smoother needs a full series.\item The rule fits the data, such as the value above for a reading that stays the same until it changes.\item Another table holds the right values for the gaps (\code{fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}from}).\item You mark which cells were filled, so that the report can say so (\code{add\_\allowbreak{}is\_\allowbreak{}empty\_\allowbreak{}column}).\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You fit a model or run a test on the filled column. The answer will be too sure; use \code{empty\_\allowbreak{}cells=\textquotedbl{}multiple imputation\textquotedbl{}} on \code{table.\allowbreak{}explain} (chapter 8).\item Many cells are empty. Look at them first with \code{table.\allowbreak{}count\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} (this chapter).\item Whole rows of a series are missing, not single cells. Add the rows first with \code{table.\allowbreak{}add\_\allowbreak{}missing\_\allowbreak{}dates}, then fill as in this chapter.\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("shop"))
+table.fill_empty_cells_in("customers", with_the="median")
+table.fill_empty_cells_in("sales", with_the="line between neighbours", sorted_by="date", for_each_group_in="shop")
+table.count_empty_cells_in()
+table.undo()
+table.undo()
+table.fill_empty_cells_in("customers", with_the="value above", sorted_by="date", for_each_group_in="shop")
+table.count_empty_cells_in()
+\end{lstlisting}
+
+\printedoutput{output/ch01_describing_data/entry23.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line fills the 5 empty customers cells with the median, 65. The second fills sales on a line between neighbours, in order of date, for each shop on its own. It fills 8 cells. The note says 2 stayed empty: they sit at the start or the end of a shop's series. A line needs a neighbour on both sides. The count confirms it: 2 cells are left. Then two undo steps take both fillings back. The last filling uses the value above, within each shop. It fills the 5 customers cells, and sales keeps its 10 gaps. Which rule is right? Customers jump from day to day, so the median of all days is a plain guess. For sales, the line between neighbours keeps the local level. \code{add\_\allowbreak{}is\_\allowbreak{}empty\_\allowbreak{}column} marks the cells before you fill them. \code{fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}from} fills gaps from another table, matched by a key column, and never changes a filled cell. In a report, say how many cells were filled and by which rule.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in}: pandas \code{assign()}, \code{fillna()}, \code{median()} \textperiodcentered{} Polars \code{col()}, \code{with\_\allowbreak{}columns()}, \code{fill\_\allowbreak{}null()}, \code{median()}
+
+\par\noindent\textbf{Why simplydata chose this.} Fill with the value asked for: the average or median of the filled cells, the value above or below, or a line or curve between neighbours. simplydata never fills on its own: the user chooses how, and the sentence says how many cells were filled. Filling with one value makes the spread look smaller; multiple imputation (\code{empty\_\allowbreak{}cells=\textquotedbl{}multiple imputation\textquotedbl{}} on the analysis words) keeps that uncertainty.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in with\_\allowbreak{}the=\textquotedbl{}value above\textquotedbl{}}: pandas \code{sort\_\allowbreak{}values()}, \code{groupby()}.ffill(), \code{assign()}, \code{sort\_\allowbreak{}index()} \textperiodcentered{} Polars \code{col()}.forward\_fill().over(), \code{with\_\allowbreak{}columns()}
+
+\par\noindent\textbf{Why simplydata chose this.} Each gap takes the last filled value before it in its own group (\code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}), in the order of \code{sorted\_\allowbreak{}by=}; the rows keep their place; a gap at the start of a group stays empty. As pandas \code{groupby()}.ffill() and Polars \code{forward\_\allowbreak{}fill()}.over(): a value is never carried from one group into the next.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}from}: pandas \code{DataFrame()}, \code{set\_\allowbreak{}index()}, \code{combine\_\allowbreak{}first()}, \code{loc.\allowbreak{}reset\_\allowbreak{}index()}, loc[] \textperiodcentered{} Polars \code{DataFrame()}, \code{join()}, \code{with\_\allowbreak{}columns()}.drop(), \code{coalesce()}.alias()
+
+\par\noindent\textbf{Why simplydata chose this.} Only empty cells take the other table's value (a missing value or text of only spaces); a filled cell never changes (pandas \code{combine\_\allowbreak{}first}, Polars join + coalesce). Data preparation: pandas \code{update()} would overwrite filled cells, which loses data typed by hand; a key that is in the other table twice is refused, so it is never unclear which row fills.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}add\_\allowbreak{}is\_\allowbreak{}empty\_\allowbreak{}column}: pandas \code{DataFrame()}, \code{assign()}, \code{isna()}, \code{str.\allowbreak{}strip()} \textperiodcentered{} Polars \code{DataFrame()}, \code{col()}, \code{with\_\allowbreak{}columns()}, \code{alias()}, \code{is\_\allowbreak{}null()}, \code{str.\allowbreak{}strip\_\allowbreak{}chars()}
+
+\par\noindent\textbf{Why simplydata chose this.} True where the cell is missing, NaN or blank text. Data preparation: the same meaning of empty as every other simplydata word; marking filled cells lets a report say which values were filled in.
+
+\par\noindent\textbf{Sources.} Schafer JL, Graham JW (2002). Missing data: Our view of the state of the art. Psychological Methods 7:147-177. \url{https://doi.org/10.1037/1082-989X.7.2.147}; van Buuren S, Groothuis-Oudshoorn K (2011). mice: Multivariate Imputation by Chained Equations in R. Journal of Statistical Software 45. \url{https://doi.org/10.18637/jss.v045.i03}
 
 \backmatter
 
@@ -536,5 +1493,51 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item Z10. Bayesian meta-analysis. Importance 3. \textit{Who does it today:} R bayesmeta, brms.
 
 \end{itemize}
+
+\unchapter{Glossary}{start:glossary}
+\begin{description}
+\item[Likert scale] Answers in ordered steps, such as from strongly disagree to strongly agree. Chapter 1.
+\item[Q-Q plot] A chart of the sorted values against where they would lie if they were bell-shaped. Bell-shaped values lie close to a straight line. Chapter 1.
+\item[average] The sum of the values divided by how many there are. One very large value pulls it. Chapter 1.
+\item[bandwidth] The width of the bumps that make a density curve: small shows every wiggle, large smooths them away. Chapter 1.
+\item[bell-shaped] Values are bell-shaped when most lie near the middle and fewer further out, the same on both sides. Chapter 1.
+\item[bin] A stretch of a scale, such as 2 to 4 hours, that values are sorted into for counting. Chapter 1.
+\item[box plot] A chart of the median, the middle half as a box, whiskers to the last values inside the fences, and dots for the values beyond. Chapter 1.
+\item[coefficient of variation] The standard deviation divided by the average: a spread without units. Chapter 1.
+\item[complete case] A row with no empty cell in the columns used. Chapter 1.
+\item[cross table] A table that counts the rows of each pair of groups of two columns, such as each shop with each kind of fruit. Chapter 1.
+\item[cumulative share] For each value, the share of values at or below it, climbing from 0 to 1. (textbook name: empirical distribution function) Chapter 1.
+\item[density curve] A smooth outline of where the values crowd together, made by adding a small bump for each value. Chapter 1.
+\item[empty cell] A cell with no value: missing, not a number, or only spaces. (textbook name: missing value) Chapter 1.
+\item[error bar] A line above and below a point or a bar. It can show a standard deviation, how sure we are of an average, or a confidence interval, so the caption must say which. Chapter 1.
+\item[filling] Putting one value into each empty cell, such as the median or the value above. (textbook name: single imputation) Chapter 1.
+\item[frequency table] A list of each value of a column with how many rows have it. Chapter 1.
+\item[geometric mean] The average for values that multiply, such as growth factors: multiply the values, then take the root. Chapter 1.
+\item[harmonic mean] The average for rates, such as speeds over the same distance. Chapter 1.
+\item[histogram] A chart that sorts values into bins and draws a bar for each, as tall as its count. Chapter 1.
+\item[kurtosis] A number for how heavy the tails are. simplydata gives the excess kurtosis, 0 for a bell shape. Chapter 1.
+\item[lopsided] Values are lopsided when a few of them lie far out on one side, such as long waiting times. (textbook name: skewed) Chapter 1.
+\item[median] The middle value when the values are sorted: half lie below it and half above. Chapter 1.
+\item[median absolute deviation] The median distance of the values from their median, a spread that extreme values hardly move. simplydata scales it to match the standard deviation of bell-shaped values. Chapter 1.
+\item[middle half] The values between the two quartiles. Its width is a spread that ignores the extreme quarter at each end. (textbook name: interquartile range) Chapter 1.
+\item[most common value] The value that turns up most often in a column. Chapter 1.
+\item[outlier] A value far from the others. It may be an error or a real, unusual value. Chapter 1.
+\item[pairs chart] A grid of dot charts, one for each pair of columns, with each column's own shape on the diagonal. Chapter 1.
+\item[pattern of empty cells] A set of columns that are empty together in one row. Chapter 1.
+\item[percentile] The value below which a given percent of the values lie: 90 \% of the values lie below the 90th percentile. Chapter 1.
+\item[quartile] The 25th or the 75th percentile: they cut off the lowest and the highest quarter of the values. Chapter 1.
+\item[range] The biggest value minus the smallest. Chapter 1.
+\item[side histograms] Small histograms of each column along the edges of a dot chart. Chapter 1.
+\item[skewness] A number for how lopsided the values are: 0 for values the same on both sides, above 0 when the long side is on the right. Chapter 1.
+\item[spread] How far the values lie from each other and from their middle. Chapter 1.
+\item[standard deviation] Roughly, the typical distance of a value from the average. simplydata divides by the number of values minus one. Chapter 1.
+\item[summary table] A table of several summaries, such as the count, average and standard deviation, with one line for each group. Chapter 1.
+\item[tails] The far ends of a set of values, where the rare low and high values lie. Chapter 1.
+\item[trimmed average] The average after cutting a share of the lowest and the highest values. Chapter 1.
+\item[variance] The standard deviation times itself. Its unit is squared. Chapter 1.
+\item[weight] How much a row counts in a summary, such as how many pieces one sale stands for. Chapter 1.
+\item[winsorised average] The average after the lowest and highest values are set to the nearest value kept. Chapter 1.
+\item[z-score] How many standard deviations a value lies above (or, below 0, under) the average. Chapter 1.
+\end{description}
 
 \end{document}

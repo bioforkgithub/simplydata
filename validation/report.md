@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-12. Generated: do not edit
 
 Each simplydata word is run on real, published data and compared with the published answer, with the package simplydata uses underneath called directly, and with R. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which in the separate test study (simplydata_tests) and which have nothing to compare: its section "Which words are compared, and where".
 
-**50581 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**50617 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -2111,15 +2111,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528089325581 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735705539633 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774295660515 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193000542102 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877373395849 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215800328821 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208693771431 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549537146951 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246427228532 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528205524757 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735535108236 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774175896446 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192748778573 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877493939963 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215977457791 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208738889852 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549671806906 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246591500342 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -9420,6 +9420,87 @@ Note: The vector strength is the length of the average point on the circle of ph
 |---|---|---|---|---|---|
 | value | SciPy stats.sigmaclip | 299.85 | 299.85 | relative 1e-12 | pass |
 | value | R | 299.85 | 299.85 | relative 1e-10 | pass |
+
+### `table.find_summary_of show="geometric mean"`
+
+**Michelson's speed of light (NIST): the geometric mean** (real data; data: NIST Michelso)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| value | SciPy stats.gmean | 299.852389694496 | 299.852389694496 | relative 1e-12 | pass |
+| value | R | 299.852389694496 | 299.852389694496 | relative 1e-10 | pass |
+
+### `table.find_summary_of show="harmonic mean"`
+
+**Michelson's speed of light (NIST): the harmonic mean** (real data; data: NIST Michelso)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| value | SciPy stats.hmean | 299.852379388958 | 299.852379388958 | relative 1e-12 | pass |
+| value | R | 299.852379388958 | 299.852379388958 | relative 1e-10 | pass |
+
+### `table.find_summary_of show="trimmed average"`
+
+**Michelson's speed of light (NIST): the 10 % trimmed average** (real data; data: NIST Michelso)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| value | SciPy stats.trim_mean | 299.85225 | 299.85225 | relative 1e-12 | pass |
+| value | R | 299.85225 | 299.85225 | relative 1e-10 | pass |
+
+### `table.find_summary_of show="winsorised average"`
+
+**Michelson's speed of light (NIST): the 20 % winsorised average** (real data; data: NIST Michelso)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| value | SciPy stats.mstats.winsorize | 299.8539 | 299.8539 | relative 1e-12 | pass |
+| value | R | 299.8539 | 299.8539 | relative 1e-10 | pass |
+
+### `table.find_summary_of show="skewness"`
+
+**Michelson's speed of light (NIST): the sample skewness G1** (real data; data: NIST Michelso)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| value | SciPy stats.skew | -0.0185388637747557 | -0.0185388637747557 | relative 1e-12 | pass |
+| value | R | -0.0185388637747557 | -0.0185388637747556 | relative 1e-08 | pass |
+
+### `table.find_summary_of show="kurtosis"`
+
+**Michelson's speed of light (NIST): the excess kurtosis G2** (real data; data: NIST Michelso)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| value | SciPy stats.kurtosis | 0.339684598420193 | 0.339684598420193 | relative 1e-12 | pass |
+| value | R | 0.339684598420193 | 0.339684598420194 | relative 1e-08 | pass |
+
+### `table.find_summary_of show="coefficient of variation"`
+
+**Michelson's speed of light (NIST): the coefficient of variation** (real data; data: NIST Michelso)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| value | SciPy stats.variation | 0.000263498133812004 | 0.000263498133812004 | relative 1e-12 | pass |
+| value | R | 0.000263498133812004 | 0.000263498133812004 | relative 1e-08 | pass |
+
+### `table.find_summary_of show="median absolute deviation"`
+
+**Michelson's speed of light (NIST): the median absolute deviation (as R mad())** (real data; data: NIST Michelso)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| value | SciPy stats.median_abs_deviation | 0.0667169999999815 | 0.0667169999999815 | relative 1e-12 | pass |
+| value | R | 0.0667169999999815 | 0.0667169999999815 | relative 1e-10 | pass |
+
+### `table.find_percentile_of test_method=`
+
+**Michelson's speed of light (NIST): the 90th percentile by R's type 6** (real data; data: NIST Michelso)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| value | NumPy percentile(method="weibull") | 299.96 | 299.96 | relative 1e-12 | pass |
+| value | R | 299.96 | 299.96 | relative 1e-12 | pass |
 
 ### `table.find_summary_of show="cumulant k"`
 
@@ -61994,6 +62075,24 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.find_summary_of show="percent at or below v"` | SciPy | polars | value | relative 1e-12 | pass |
 | `table.find_summary_of show="sigma-clipped average"` | SciPy | pandas | value | relative 1e-12 | pass |
 | `table.find_summary_of show="sigma-clipped average"` | SciPy | polars | value | relative 1e-12 | pass |
+| `table.find_summary_of show="geometric mean"` | SciPy | pandas | value | relative 1e-12 | pass |
+| `table.find_summary_of show="geometric mean"` | SciPy | polars | value | relative 1e-12 | pass |
+| `table.find_summary_of show="harmonic mean"` | SciPy | pandas | value | relative 1e-12 | pass |
+| `table.find_summary_of show="harmonic mean"` | SciPy | polars | value | relative 1e-12 | pass |
+| `table.find_summary_of show="skewness"` | SciPy | pandas | value | relative 1e-12 | pass |
+| `table.find_summary_of show="skewness"` | SciPy | polars | value | relative 1e-12 | pass |
+| `table.find_summary_of show="kurtosis"` | SciPy | pandas | value | relative 1e-12 | pass |
+| `table.find_summary_of show="kurtosis"` | SciPy | polars | value | relative 1e-12 | pass |
+| `table.find_summary_of show="coefficient of variation"` | SciPy | pandas | value | relative 1e-12 | pass |
+| `table.find_summary_of show="coefficient of variation"` | SciPy | polars | value | relative 1e-12 | pass |
+| `table.find_summary_of show="median absolute deviation"` | SciPy | pandas | value | relative 1e-12 | pass |
+| `table.find_summary_of show="median absolute deviation"` | SciPy | polars | value | relative 1e-12 | pass |
+| `table.find_summary_of show="trimmed average"` | SciPy | pandas | value | relative 1e-12 | pass |
+| `table.find_summary_of show="trimmed average"` | SciPy | polars | value | relative 1e-12 | pass |
+| `table.find_summary_of show="winsorised average"` | SciPy | pandas | value | relative 1e-12 | pass |
+| `table.find_summary_of show="winsorised average"` | SciPy | polars | value | relative 1e-12 | pass |
+| `table.find_percentile_of test_method=` | NumPy | pandas | value | relative 1e-12 | pass |
+| `table.find_percentile_of test_method=` | NumPy | polars | value | relative 1e-12 | pass |
 | `table.find_summary_of in_bins_of=` | SciPy | pandas | value | relative 1e-12 | pass |
 | `table.find_summary_of in_bins_of=` | SciPy | polars | value | relative 1e-12 | pass |
 | `table.find_summary_of in_bins_of= two columns` | SciPy | pandas | value | relative 1e-12 | pass |

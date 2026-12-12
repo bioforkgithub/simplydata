@@ -7,6 +7,26 @@ working for one release and prints a one-line note with its new name.
 
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 1: Describing data (2026-12-12)
+
+- `docs/stats_book/ch01_describing_data.py`: 23 entries (counts and cross tables, the middle and the spread,
+  percentiles and the nine quantile rules, summary tables and bins, robust and other averages, shape, weights,
+  z-scores, outliers, answers on a scale, charts of one and two columns, error bars, and finding, removing and filling
+  empty cells), with the chapter's opening and 42 glossary terms. Each entry's code is taken from a tested example.
+- `src/simplydata/_underneath/full_stats.py`: 9 new tested examples, each next to SciPy or NumPy, for summaries that
+  had none: `find_summary_of(show=)` with "geometric mean", "harmonic mean", "trimmed average", "winsorised
+  average", "skewness", "kurtosis", "coefficient of variation" and "median absolute deviation", and
+  `find_percentile_of(test_method=)`. No word or option changed.
+- `validation/cases_underneath_full_stats.py`: 9 new validation cases, one for each new example, on the
+  Michelson speed-of-light data (NIST), checked against SciPy or NumPy and base R.
+- `src/simplydata/_method_basis.py`: two new references, Limpert et al. 2001 (the geometric mean with its
+  multiplicative standard deviation) and Ferger 1931 (the harmonic mean), cited for `find_summary_of` and in the chapter.
+- `docs/make_stats_book.py`: an entry's figures follow the order its code saves them, so they match the text
+  (they came in file-name order); test: test_the_figures_of_an_entry_follow_the_order_of_its_code, failing before.
+- Fixed in four references: McGill (was Mcgill), a repeated "for the analysis" in Wilk & Gnanadesikan 1968,
+  and a double full stop in Schafer & Graham 2002 and Wilcox & Keselman 2003.
+- `checklist.csv`: the one-way ANOVA was listed twice (C01 and N01); N01 is removed.
+
 ## 0.3.0 (2026-12-12)
 
 ### Removed: old word names (2026-12-11)

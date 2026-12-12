@@ -1,0 +1,11 @@
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+Outliers in "marks" by Tukey's rule: values more than 1.5 x IQR below the first quartile (Q1) or above the third quartile (Q3).
+IQR, the interquartile range, is Q3 - Q1: the spread of the middle half of the values.
+For each class:
+  A: below 49 or above 89 (Q1 = 64, Q3 = 74); 1 row found
+  B: below 26.5 or above 108.5 (Q1 = 57.25, Q3 = 77.75); 0 rows found
+  C: below 30.62 or above 79.62 (Q1 = 49, Q3 = 61.25); 0 rows found
+Found 1 row with an outlier, of 18 rows.
+   name class subject  hours  marks  height
+4  Emil     A   Maths    3.2     47     141
+The numbers on the left are the rows' places in the whole table, so table.remove_rows_by_position(4) would remove them.

@@ -1,0 +1,8 @@
+Summary of "marks":
+  average 64.91, trimmed average 10 % 65.2
+Note: trimmed average 10 % leaves out the lowest and highest 10 % of the values, as R mean(x, trim = 0.1).
+65.20454545454545
+Summary of "marks":
+  average 64.91, winsorised average 20 % 64.72
+Note: winsorised average 20 % sets the lowest and highest 20 % of the values to the nearest value kept, then takes the average, as R WRS2::winmean(x, tr = 0.2).
+64.72222222222223

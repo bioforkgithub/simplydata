@@ -113,7 +113,7 @@ REFERENCES: dict[str, Reference] = {
     "agresti1998": _ref("Agresti & Coull 1998", "Agresti A, Coull BA (1998). Approximate is Better than “Exact” for Interval Estimation of Binomial Proportions. The American Statistician 52:119-126.", doi="10.1080/00031305.1998.10480550"),
     "brown2001": _ref("Brown et al. 2001", "Brown LD, Cai TT, DasGupta A (2001). Interval Estimation for a Binomial Proportion. Statistical Science 16:101-133.", doi="10.1214/ss/1009213286"),
     "hyndman1996": _ref("Hyndman & Fan 1996", "Hyndman RJ, Fan Y (1996). Sample Quantiles in Statistical Packages. The American Statistician 50:361-365.", doi="10.1080/00031305.1996.10473566"),
-    "mcgill1978": _ref("Mcgill et al. 1978", "Mcgill R, Tukey JW, Larsen WA (1978). Variations of Box Plots. The American Statistician 32:12-16.", doi="10.1080/00031305.1978.10479236"),
+    "mcgill1978": _ref("McGill et al. 1978", "McGill R, Tukey JW, Larsen WA (1978). Variations of Box Plots. The American Statistician 32:12-16.", doi="10.1080/00031305.1978.10479236"),
     "frigge1989": _ref("Frigge et al. 1989", "Frigge M, Hoaglin DC, Iglewicz B (1989). Some Implementations of the Boxplot. The American Statistician 43:50-54.", doi="10.1080/00031305.1989.10475612"),
     "hoaglin1986": _ref("Hoaglin et al. 1986", "Hoaglin DC, Iglewicz B, Tukey JW (1986). Performance of Some Resistant Rules for Outlier Labeling. Journal of the American Statistical Association 81:991-999.", doi="10.1080/01621459.1986.10478363"),
     "cohen1960": _ref("Cohen 1960", "Cohen J (1960). A Coefficient of Agreement for Nominal Scales. Educational and Psychological Measurement 20:37-46.", doi="10.1177/001316446002000104"),
@@ -263,7 +263,7 @@ REFERENCES: dict[str, Reference] = {
     "sturges1926": _ref("Sturges 1926", "Sturges HA (1926). The Choice of a Class Interval. Journal of the American Statistical Association 21:65-66.", doi="10.1080/01621459.1926.10502161"),
     "freedman1981": _ref("Freedman & Diaconis 1981", "Freedman D, Diaconis P (1981). On the histogram as a density estimator: L2 theory. Zeitschrift für Wahrscheinlichkeitstheorie und Verwandte Gebiete 57:453-476.", doi="10.1007/BF01025868"),
     "silverman1986": _ref("Silverman 1986", "Silverman BW (1986; reprinted 2018). Density Estimation for Statistics and Data Analysis. Chapman and Hall.", doi="10.1201/9781315140919"),
-    "wilk1968": _ref("Wilk & Gnanadesikan 1968", "Wilk MB, Gnanadesikan R (1968). Probability plotting methods for the analysis for the analysis of data. Biometrika 55:1-17.", doi="10.1093/biomet/55.1.1"),
+    "wilk1968": _ref("Wilk & Gnanadesikan 1968", "Wilk MB, Gnanadesikan R (1968). Probability plotting methods for the analysis of data. Biometrika 55:1-17.", doi="10.1093/biomet/55.1.1"),
     "jolliffe2016": _ref("Jolliffe & Cadima 2016", "Jolliffe IT, Cadima J (2016). Principal component analysis: a review and recent developments. Philosophical Transactions of the Royal Society A: Mathematical, Physical and Engineering Sciences 374:20150202.", doi="10.1098/rsta.2015.0202"),
     "bray1957": _ref("Bray & Curtis 1957", "Bray JR, Curtis JT (1957). An Ordination of the Upland Forest Communities of Southern Wisconsin. Ecological Monographs 27:325-349.", doi="10.2307/1942268"),
     "anderson2001": _ref("Anderson 2001", "Anderson MJ (2001). A new method for non-parametric multivariate analysis of variance. Austral Ecology 26:32-46.", doi="10.1111/j.1442-9993.2001.01070.pp.x"),
@@ -404,6 +404,8 @@ REFERENCES: dict[str, Reference] = {
     "cleveland1990": _ref("Cleveland et al. 1990", "Cleveland RB, Cleveland WS, McRae JE, Terpenning I (1990). STL: a seasonal-trend decomposition procedure based on loess. Journal of Official Statistics 6:3-73.", url="https://www.scb.se/contentassets/ca21efb41fee47d293bbee5bf7be7fb3/stl-a-seasonal-trend-decomposition-procedure-based-on-loess.pdf"),
     "ich_e9": _ref("ICH E9 1998", "International Council for Harmonisation (1998). E9: Statistical principles for clinical trials.", url="https://database.ich.org/sites/default/files/E9_Guideline.pdf"),
     "gum2008": _ref("JCGM 100:2008 (GUM)", "Joint Committee for Guides in Metrology (2008). JCGM 100:2008. Evaluation of measurement data: guide to the expression of uncertainty in measurement.", url="https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf"),
+    "limpert2001": _ref("Limpert et al. 2001", "Limpert E, Stahel WA, Abbt M (2001). Log-normal distributions across the sciences: keys and clues. BioScience 51:341-352.", doi="10.1641/0006-3568(2001)051[0341:LNDATS]2.0.CO;2"),
+    "ferger1931": _ref("Ferger 1931", "Ferger WF (1931). The nature and use of the harmonic mean. Journal of the American Statistical Association 26:36-40.", doi="10.1080/01621459.1931.10503148"),
     "fpp3": _ref("Hyndman & Athanasopoulos 2021", "Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and Practice (3rd ed.). OTexts.", url="https://otexts.com/fpp3/"),
     "emmeans": _ref("Lenth (emmeans)", "Lenth RV. emmeans: Estimated Marginal Means, aka Least-Squares Means. R package.", url="https://CRAN.R-project.org/package=emmeans"),
     "humphreys1969": _ref("Humphreys & Ilgen 1969", "Humphreys LG, Ilgen DR (1969). Note On a Criterion for the Number of Common Factors. Educational and Psychological Measurement 29:571-578.", doi="10.1177/001316446902900303"),
@@ -412,7 +414,7 @@ REFERENCES: dict[str, Reference] = {
     "briggs2003": _ref("Briggs & MacCallum 2003", "Briggs NE, MacCallum RC (2003). Recovery of Weak Common Factors by Maximum Likelihood and Ordinary Least Squares Estimation. Multivariate Behavioral Research 38:25-56.", doi="10.1207/S15327906MBR3801_2"),
     "dewinter2012": _ref("de Winter & Dodou 2012", "de Winter JCF, Dodou D (2012). Factor recovery by principal axis factoring and maximum likelihood factor analysis as a function of factor pattern and sample size. Journal of Applied Statistics 39:695-710.", doi="10.1080/02664763.2011.610445"),
     "sass2010": _ref("Sass & Schmitt 2010", "Sass DA, Schmitt TA (2010). A Comparative Investigation of Rotation Criteria Within Exploratory Factor Analysis. Multivariate Behavioral Research 45:73-103.", doi="10.1080/00273170903504810"),
-    "schafer2002": _ref("Schafer & Graham 2002", "Schafer JL, Graham JW (2002). Missing data: Our view of the state of the art.. Psychological Methods 7:147-177.", doi="10.1037/1082-989X.7.2.147"),
+    "schafer2002": _ref("Schafer & Graham 2002", "Schafer JL, Graham JW (2002). Missing data: Our view of the state of the art. Psychological Methods 7:147-177.", doi="10.1037/1082-989X.7.2.147"),
     "hu1999": _ref("Hu & Bentler 1999", "Hu L, Bentler PM (1999). Cutoff criteria for fit indexes in covariance structure analysis: Conventional criteria versus new alternatives. Structural Equation Modeling: A Multidisciplinary Journal 6:1-55.", doi="10.1080/10705519909540118"),
     "marsh2004": _ref("Marsh et al. 2004", "Marsh HW, Hau KT, Wen Z (2004). In Search of Golden Rules: Comment on Hypothesis-Testing Approaches to Setting Cutoff Values for Fit Indexes and Dangers in Overgeneralizing Hu and Bentler's (1999) Findings. Structural Equation Modeling: A Multidisciplinary Journal 11:320-341.", doi="10.1207/s15328007sem1103_2"),
     "maccallum1999": _ref("MacCallum et al. 1999", "MacCallum RC, Widaman KF, Zhang S et al. (1999). Sample size in factor analysis.. Psychological Methods 4:84-99.", doi="10.1037/1082-989X.4.1.84"),
@@ -469,7 +471,7 @@ REFERENCES: dict[str, Reference] = {
     "hoaglin1987": _ref("Hoaglin & Iglewicz 1987", "Hoaglin DC, Iglewicz B (1987). Fine-Tuning Some Resistant Rules for Outlier Labeling. Journal of the American Statistical Association 82:1147-1149.", doi="10.1080/01621459.1987.10478551"),
     "yap2011": _ref("Yap & Sim 2011", "Yap BW, Sim CH (2011). Comparisons of various types of normality tests. Journal of Statistical Computation and Simulation 81:2141-2155.", doi="10.1080/00949655.2010.520163"),
     "stute1993": _ref("Stute et al. 1993", "Stute W, González Manteiga W, Presedo Quindimil M (1993). Bootstrap based goodness-of-fit-tests. Metrika 40:243-256.", doi="10.1007/BF02613687"),
-    "wilcox2003": _ref("Wilcox & Keselman 2003", "Wilcox RR, Keselman HJ (2003). Modern Robust Data Analysis Methods: Measures of Central Tendency.. Psychological Methods 8:254-274.", doi="10.1037/1082-989X.8.3.254"),
+    "wilcox2003": _ref("Wilcox & Keselman 2003", "Wilcox RR, Keselman HJ (2003). Modern Robust Data Analysis Methods: Measures of Central Tendency. Psychological Methods 8:254-274.", doi="10.1037/1082-989X.8.3.254"),
     "przyborowski1940": _ref("Przyborowski & Wilenski 1940", "Przyborowski J, Wilenski H (1940). Homogeneity of results in testing samples from poisson series. Biometrika 31:313-323.", doi="10.1093/biomet/31.3-4.313"),
     "fay2010b": _ref("Fay 2010", "Fay M (2010). Two-sided Exact Tests and Matching Confidence Intervals for Discrete Data. The R Journal 2:53.", doi="10.32614/RJ-2010-008"),
     "greenland1985": _ref("Greenland & Robins 1985", "Greenland S, Robins JM (1985). Estimation of a Common Effect Parameter from Sparse Follow-Up Data. Biometrics 41:55.", doi="10.2307/2530643"),
@@ -826,8 +828,8 @@ BASIS["table.find_summary_of"] = _b(
     "Joanes & Gill 1998 compare the skewness and kurtosis formulas in use; the 1.4826 factor makes the MAD estimate "
     "the standard deviation of bell-shaped data (Rousseeuw & Croux 1993). The 10 % trimmed share is simplydata's "
     "starting value (R's mean() trims nothing unless asked); Wilcox & Keselman 2003 recommend 20 % for both "
-    "trimmed and winsorised averages.",
-    ("joanes1998", "rousseeuw1993", "wilcox2003"), "P3",
+    "trimmed and winsorised averages. The harmonic mean is the average for rates over equal amounts (Ferger 1931).",
+    ("joanes1998", "rousseeuw1993", "wilcox2003", "ferger1931"), "P3",
     "Skewness needs 3 values and kurtosis 4; a trimmed share of 50 % or more is refused.", "convention")
 BASIS["table.find_percent_of_rows_where"] = _b(
     "The exact (Clopper-Pearson) 95 % interval, as R binom.test(); rows with an empty cell are left out of the "
@@ -5764,7 +5766,8 @@ BASIS['table.find_summary_of show="geometric standard deviation"'] = _b(
     "exp(sd(log(x))).",
     "show=[\"geometric mean\"] for the middle; there is no option for n in the bottom.",
     "n - 1 is the sample standard deviation used everywhere in simplydata (the GUM's experimental standard "
-    "deviation, R sd()); it is also SciPy's default here, so SciPy and R agree.", ("gum2008",), "P3",
+    "deviation, R sd()); it is also SciPy's default here, so SciPy and R agree. Limpert et al. 2001 give the "
+    "geometric mean together with this multiplicative standard deviation.", ("gum2008", "limpert2001"), "P3",
     "Numbers above 0 and at least 2 values; otherwise the cell is left empty, with the reason.", "convention")
 BASIS['table.find_summary_of show="cumulant k"'] = _b(
     "The k-statistic: the unbiased estimate of the k-th cumulant (SciPy kstat); \"cumulant variance k\" gives the "

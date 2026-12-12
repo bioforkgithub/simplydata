@@ -89,6 +89,55 @@ def _summaries(Case):
     ]
 
 
+def _classic(Case):
+    """The classic find_summary_of(show=) measures and find_percentile_of(test_method=) on Michelson's measurements, each
+    against SciPy or NumPy and against base R (the statistics book, chapter 1, takes its examples from these boxes)."""
+    def one(measure, column, title, parent, parent_label, r, option, r_tolerance=1e-10):
+        return Case("table.find_summary_of", f"Michelson's speed of light (NIST): {title}", MICHELSON, "real data",
+                    option=f'show="{option}"',
+                    ours=f"""
+                        s = sdata.table(data).find_summary_of("y", show=["{measure}"])
+                        {{"value": s.get_cell_at(row=0, column="{column}")}}
+                    """,
+                    parent="import numpy as np\nfrom scipy import stats\ny = data[\"y\"].to_numpy(float)\n" + parent,
+                    parent_label=parent_label, parent_tolerance=1e-12, r=r, r_tolerance=r_tolerance)
+
+    moments = "n <- length(y); d <- y - mean(y); m2 <- mean(d^2); "
+    return [
+        one("geometric mean", "geometric mean", "the geometric mean", '{"value": stats.gmean(y)}', "SciPy stats.gmean",
+            "list(value = exp(mean(log(y))))", "geometric mean"),
+        one("harmonic mean", "harmonic mean", "the harmonic mean", '{"value": stats.hmean(y)}', "SciPy stats.hmean",
+            "list(value = 1 / mean(1 / y))", "harmonic mean"),
+        one("trimmed average", "trimmed average 10 %", "the 10 % trimmed average",
+            '{"value": stats.trim_mean(y, 0.1)}', "SciPy stats.trim_mean", "list(value = mean(y, trim = 0.1))",
+            "trimmed average"),
+        one("winsorised average", "winsorised average 20 %", "the 20 % winsorised average",
+            '{"value": float(stats.mstats.winsorize(y, limits=(0.2, 0.2)).mean())}', "SciPy stats.mstats.winsorize",
+            "x <- sort(y); n <- length(x); g <- floor(0.2 * n); x[1:g] <- x[g + 1]; x[(n - g + 1):n] <- x[n - g]; "
+            "list(value = mean(x))", "winsorised average"),
+        one("skewness", "skewness", "the sample skewness G1", '{"value": stats.skew(y, bias=False)}',
+            "SciPy stats.skew", moments + "g1 <- mean(d^3) / m2^1.5; list(value = g1 * sqrt(n * (n - 1)) / (n - 2))",
+            "skewness", r_tolerance=1e-8),
+        one("kurtosis", "kurtosis", "the excess kurtosis G2", '{"value": stats.kurtosis(y, bias=False)}',
+            "SciPy stats.kurtosis", moments + "g2 <- mean(d^4) / m2^2 - 3; "
+            "list(value = ((n + 1) * g2 + 6) * (n - 1) / ((n - 2) * (n - 3)))", "kurtosis", r_tolerance=1e-8),
+        one("coefficient of variation", "coefficient of variation", "the coefficient of variation",
+            '{"value": stats.variation(y, ddof=1)}', "SciPy stats.variation", "list(value = sd(y) / mean(y))",
+            "coefficient of variation", r_tolerance=1e-8),
+        one("median absolute deviation", "median absolute deviation", "the median absolute deviation (as R mad())",
+            '{"value": stats.median_abs_deviation(y) * 1.4826}', "SciPy stats.median_abs_deviation",
+            "list(value = mad(y))", "median absolute deviation"),
+        Case("table.find_percentile_of", "Michelson's speed of light (NIST): the 90th percentile by R's type 6",
+             MICHELSON, "real data", option="test_method=",
+             ours="""
+                 {"value": sdata.table(data).find_percentile_of("y", 90, test_method=6)}
+             """,
+             parent='import numpy as np\n{"value": np.percentile(data["y"].to_numpy(float), 90, method="weibull")}',
+             parent_label="NumPy percentile(method=\"weibull\")", parent_tolerance=1e-12,
+             r="list(value = unname(quantile(y, 0.9, type = 6)))", r_tolerance=1e-12),
+    ]
+
+
 MTCARS_BINS = """
     import numpy as np
     from scipy import stats
@@ -581,6 +630,6 @@ def _sensitivity_and_censoring(Case):
 
 
 def cases(Case):
-    return (_summaries(Case) + _cumulants(Case) + _circular(Case) + _bins(Case) + _tests(Case)
+    return (_summaries(Case) + _classic(Case) + _cumulants(Case) + _circular(Case) + _bins(Case) + _tests(Case)
             + _powers_and_distances(Case)
             + _sensitivity_and_censoring(Case))

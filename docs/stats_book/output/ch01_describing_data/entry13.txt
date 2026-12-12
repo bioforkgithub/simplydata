@@ -1,0 +1,2 @@
+The 90th percentile of "price", weighted by "count", is 0.44 (frequency weights: each row counts as often as its weight; NumPy percentile(method="linear") of the rows repeated, as R quantile(rep(x, w), type = 7) and Hmisc::wtd.quantile(x, w)).
+The median of "price", weighted by "count", is 0.36 (frequency weights: each row counts as often as its weight; NumPy percentile(method="linear") of the rows repeated, as R quantile(rep(x, w), type = 7) and Hmisc::wtd.quantile(x, w)).

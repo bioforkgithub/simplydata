@@ -1,0 +1,4 @@
+Rows for each "shop" (rows) and each "fruit" (columns):
+  Corner shop: apple 5, banana 3, cherry 2, grape 1, orange 2, pear 1, (total) 14
+  Market stall: apple 4, banana 5, cherry 2, grape 4, orange 2, pear 2, (total) 19
+  (total): apple 9, banana 8, cherry 4, grape 5, orange 4, pear 3, (total) 33

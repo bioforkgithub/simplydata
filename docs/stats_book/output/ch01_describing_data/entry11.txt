@@ -1,0 +1,6 @@
+Summary of "marks":
+  coefficient of variation 0.23
+0.23151990563149002
+Summary of "marks":
+  median absolute deviation 14.83
+14.825999999999999

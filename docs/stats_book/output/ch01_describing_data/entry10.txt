@@ -1,0 +1,6 @@
+Summary of "marks":
+  geometric mean 63.02
+63.02063675767365
+Summary of "marks":
+  harmonic mean 60.93
+60.92592643610357

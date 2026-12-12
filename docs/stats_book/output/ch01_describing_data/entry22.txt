@@ -1,0 +1,23 @@
+Removed 10 of 180 rows where sales is empty. 170 rows left. The table was changed (table.undo() takes it back).
+simplydata table: 170 rows, 4 columns
+        date       shop  sales customers
+0 2026-01-01  Northgate  398.0        56
+1 2026-01-02  Northgate  387.0        51
+2 2026-01-03  Northgate  605.0        88
+3 2026-01-04  Northgate  592.0        83
+4 2026-01-05  Northgate  407.0        59
+5 2026-01-06  Northgate  462.0        64
+6 2026-01-07  Northgate  425.0        61
+7 2026-01-08  Northgate  418.0        62
+8 2026-01-09  Northgate  427.0       NaN
+9 2026-01-10  Northgate  546.0        85
+The table has 244 rows.
+Removed 2 of 244 rows: every cell in them was empty. 242 rows left. The table was changed (table.undo() takes it back).
+Empty cells in each column:
+  sample_id      0
+  lab_code       0
+  gene           0
+  copies_per_ml  0
+  ct             54
+  checked_by     242
+Total: 296 cells empty.

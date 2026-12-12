@@ -141,7 +141,19 @@ CHAPTERS = [
         "table.remove_columns_that_are_all_empty", "table.fill_empty_cells_from",
         "table.show_rows_with_empty_cells_in", "show=", "error=", "draw_error_bars", "draw_density",
         "draw_count_bars", "draw_all_dots", "draw_side_histograms", "draw_cumulative_share",
-        "sdata.draw_all_pairs", "draw_answer_bars")),
+        "sdata.draw_all_pairs", "draw_answer_bars"),
+        opening=(
+            "This chapter is about the first look at your data. Before any test, you want to know what the table "
+            "holds. How many rows are there? Which values turn up, and how often? Where is the middle, and how far "
+            "do the values spread? Are some values strange? Are some cells empty? Each entry answers one of these "
+            "questions with simplydata words. The answers are counts, summaries, short tables and charts. None of "
+            "them is a test. They describe the rows you have, and say nothing yet about the rows you did not "
+            "measure. Chapter 3 takes that next step. The examples use practice tables that come with simplydata. "
+            "The table \"marks\" holds the test marks of 18 made-up children in three classes, in three subjects. "
+            "The table \"shop\" holds the daily sales of two made-up shops, with some cells left empty. Read the "
+            "entries in order the first time. Later, use them to look things up."
+        ),
+        built=True),
     Chapter(2, "ch02_probability", "Probability and distributions", (
         "sdata.distribution", "table.fit_distribution_to", "table.compare_distributions_for",
         "table.find_likely_values_below_limit_of", "nums.fit_distribution", "dist.find_chance_that_value",

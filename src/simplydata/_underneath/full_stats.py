@@ -115,6 +115,80 @@ ENTRIES = [
              "stats.sigmaclip(values).clipped.mean()                 # (1)",
              choices=("values more than 4 standard deviations from the average are cut, again until none is "
                       "(SciPy's default low=4, high=4); \"sigma-clipped average 3\" cuts at 3.",)),
+    # ---------------------------------------------------------------- find_summary_of: the classic measures, one tested
+    # example each, whose choices are those of BASIS["table.find_summary_of"] (the statistics book, chapter 1, takes
+    # its code from here)
+    _summary('show="geometric mean"', "geometric mean", "stats.gmean(values)"),
+    _summary('show="harmonic mean"', "harmonic mean", "stats.hmean(values)"),
+    _summary('show="skewness"', "skewness", "stats.skew(values, bias=False)"),
+    _summary('show="kurtosis"', "kurtosis", "stats.kurtosis(values, bias=False)"),
+    _summary('show="coefficient of variation"', "coefficient of variation",
+             "stats.variation(values, ddof=1)"),
+    _summary('show="median absolute deviation"', "median absolute deviation",
+             "stats.median_abs_deviation(values) * 1.4826"),
+    Entry(
+        word="table.find_summary_of",
+        option='show="trimmed average"',
+        data="marks",
+        ours="""
+            table = sdata.get_example("marks")
+            summary = table.find_summary_of("marks", show=["average", "trimmed average"])
+            summary.get_cell_at(row=0, column="trimmed average 10 %")
+        """,
+        code={"SciPy": """
+            import pandas as pd
+            from scipy import stats
+            df = pd.read_csv("marks.csv")
+            # find_summary_of("marks", show=["average", "trimmed average"])
+            values = df["marks"].dropna().to_numpy(dtype=float)
+            stats.trim_mean(values, 0.1)
+        """},
+        compare="value",
+        tolerance=1e-12,
+        also=TOLD,
+    ),
+    Entry(
+        word="table.find_summary_of",
+        option='show="winsorised average"',
+        data="marks",
+        ours="""
+            table = sdata.get_example("marks")
+            summary = table.find_summary_of("marks", show=["average", "winsorised average"])
+            summary.get_cell_at(row=0, column="winsorised average 20 %")
+        """,
+        code={"SciPy": """
+            import pandas as pd
+            from scipy import stats
+            df = pd.read_csv("marks.csv")
+            # find_summary_of("marks", show=["average", "winsorised average"])
+            values = df["marks"].dropna().to_numpy(dtype=float)
+            stats.mstats.winsorize(values, limits=(0.2, 0.2)).mean()
+        """},
+        compare="value",
+        tolerance=1e-12,
+        also=TOLD,
+    ),
+    Entry(
+        word="table.find_percentile_of",
+        option="test_method=",
+        data="marks",
+        ours="""
+            table = sdata.get_example("marks")
+            table.find_percentile_of("marks", 90)
+            table.find_percentile_of("marks", 90, test_method=6)
+        """,
+        code={"NumPy": """
+            import numpy as np
+            import pandas as pd
+            df = pd.read_csv("marks.csv")
+            # find_percentile_of("marks", 90, test_method=6)
+            values = df["marks"].dropna().to_numpy(dtype=float)
+            np.percentile(values, 90, method="weibull")
+        """},
+        compare="value",
+        tolerance=1e-12,
+        also=TOLD,
+    ),
     # ---------------------------------------------------------------- find_summary_of(in_bins_of=)
     Entry(
         word="table.find_summary_of",

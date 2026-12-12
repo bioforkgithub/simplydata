@@ -1,0 +1,3 @@
+The 90th percentile of "marks" is 81 (54 values).
+Between two values it takes the point on a straight line between them (the linear rule of NumPy, pandas and R quantile(type = 7)).
+The 90th percentile of "marks" is 83.5 (NumPy percentile(method="weibull"), as R quantile(type = 6)).
