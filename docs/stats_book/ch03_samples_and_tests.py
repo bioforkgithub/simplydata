@@ -150,12 +150,13 @@ ENTRIES = [
         reading=(
             "The first part is the t-test on the 18 Maths marks. Line 2 gives the average, 62.8, which is 2.78 "
             "above 60. \"CI\" is short for confidence interval. It runs from 54.7 to 70.9, the t interval of the "
-            "first entry. It holds 60, so 60 fits the data well. Line 3 gives the p-value: 0.479. If the true "
+            "first entry. It holds 60, so 60 fits the data well. Cohen's d, 0.171, is the gap in standard "
+            "deviations, with its own interval. Line 3 gives the p-value: 0.479. If the true "
             "average were 60, a gap this big would turn up in about 48 studies of 100. So chance explains the gap "
             "easily. Line 4 names the test: t = 0.725, with 17 degrees of freedom (df). The degrees of freedom "
-            "pick the member of the t family; here they are the count minus 1. Cohen's d, 0.171, gives the gap in standard deviations. The second part is the "
-            "z-test, with a spread of 15 known beforehand. Its z is 0.786 and its p-value 0.432. Its interval, 55.85 "
-            "to 69.71, is narrower here. The known spread, 15, is smaller than the data's, and z needs no "
+            "pick the member of the t family; here they are the count minus 1. The second part is the "
+            "z-test, with a spread of 15 known beforehand. Its z is 0.786 and its p-value 0.432. Its interval, 55.8 "
+            "to 69.7, is narrower here. The known spread, 15, is smaller than the data's, and z needs no "
             "allowance for a guessed spread. In a report, write: \"The average mark (62.8; 95 % CI 54.7 to 70.9) "
             "did not differ clearly from 60 (one-sample t-test, t = 0.725, df = 17, p = 0.479).\""
         ),
@@ -491,8 +492,8 @@ ENTRIES = [
               "underneath:table.compare_counts_to expected=a fitted distribution"),
         reading=(
             "The first part gives the counts: 115 pupils eat breakfast, against 108 expected, and 65 do not, "
-            "against 72. Cohen's w is 0.0794, a small gap; 0.1 counts as small. The p-value is 0.287, so chance "
-            "explains the gap well. The test line gives chi-square = 1.13, with 1 degree of freedom. The next line gives the interval of w. The "
+            "against 72. Cohen's w is 0.0794, a small gap; 0.1 counts as small. Its interval runs from 0 to 0.225. The p-value is 0.287, so chance "
+            "explains the gap well. The test line gives chi-square = 1.13, with 1 degree of freedom. The "
             "G-test gives G = 1.15 and p = 0.284, nearly the same. The number below is that p-value, read from the "
             "result table. The last part fits a Poisson distribution to the days absent. The Poisson is a family "
             "for counts of events. Its fitted average is 3.09 days. Then come the counts of each number of days, "
