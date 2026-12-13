@@ -10,7 +10,7 @@
 
 ***Easy to do, and you know why you're doing it.***
 
-If you know Python, you know simplydata: it follows [the Zen of Python](docs/zen_of_python.md).
+If you know Python, you know simplydata: it follows [the Zen of Python](https://github.com/bioforkgithub/simplydata/blob/main/docs/zen_of_python.md).
 
 > **If simplydata has helped you**, whether it saved you time, made a hard analysis feel simple, or helped you learn
 > something new, please give it a star. It takes one click and costs nothing, and every star helps another person
@@ -29,13 +29,16 @@ If you know Python, you know simplydata: it follows [the Zen of Python](docs/zen
 | **[What simplydata handles](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md)** | the packages underneath, the tasks and the fields, in tables |
 | **[How simplydata chooses methods](https://github.com/bioforkgithub/simplydata/blob/main/docs/how_simplydata_chooses.md)** | every default, with the guideline or study behind it |
 | **[simplydata follows the Zen of Python](https://github.com/bioforkgithub/simplydata/blob/main/docs/zen_of_python.md)** | why simplydata feels like Python: the Zen of Python, the Python habits that work, and the two places where it chooses differently |
-| **[The reliability study](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md)** | every word checked against the package underneath and against R, on real data |
+| **[The reliability study](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md)** | the words checked against the package underneath, against R where R has the method, and against published answers on real data |
+| **[Statistics with simplydata (PDF)](https://bioforkgithub.github.io/simplydata/stats_book/statistics_book.pdf)** | a book being written: what each statistics method does, when to use it, how to read the answer, and the simplydata code; its first page says how many of its 21 chapters are written |
+| **[Understanding the packages underneath (PDF)](https://bioforkgithub.github.io/simplydata/book/understanding_packages.pdf)** | one short program for each library underneath simplydata, in that library's own Python or R code; the programs are also in [programs/](https://github.com/bioforkgithub/simplydata/tree/main/programs) as .py files and notebooks |
+| **[Exercise book](https://github.com/bioforkgithub/simplydata/blob/main/docs/exercises/exercise_book.md)** | practice questions for each chapter at three levels, with the answers in notebooks |
 
-All of them are made from the code, so they always match the newest version. The PDF links open on phones too.
+They are made from the code, or checked against it by the tests, so they match the newest version on GitHub. The PDF links open on phones too.
 
 ## Install
 
-**Try it first, with nothing to install:** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bioforkgithub/simplydata/blob/main/docs/colab/first_steps.ipynb) runs the [first steps](docs/colab/first_steps.ipynb) in your browser, on Google's computers (practice tables only, not your own sensitive data).
+**Try it first, with nothing to install:** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bioforkgithub/simplydata/blob/main/docs/colab/first_steps.ipynb) runs the [first steps](https://colab.research.google.com/github/bioforkgithub/simplydata/blob/main/docs/colab/first_steps.ipynb) in your browser, on Google's computers (practice tables only, not your own sensitive data).
 
 Two sizes. **Light**: Python only, every word except the ones that need R. **Full**: everything, with R, its
 packages and the bridge to it (rpy2), in one conda environment called `simplydata`.
@@ -184,10 +187,12 @@ simplydata also prints each answer as a sentence and names the method it used.
 - **Can I trust it?** [How much is checked](#can-i-trust-it), the [reliability report](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md) and the separate [test repository](https://github.com/bioforkgithub/simplydata_tests).
 - **Tell us:** a problem, a wrong answer or a word you missed, in a [GitHub issue form](https://github.com/bioforkgithub/simplydata/issues/new/choose); questions and ideas in [Discussions](https://github.com/bioforkgithub/simplydata/discussions).
 
-> Status: early development (alpha). Charts, tables, numbers, statistical tests, fitting and distributions work, and
-> their numbers are compared with the packages underneath and with R as described [below](#can-i-trust-it), but not every word is
-> compared yet and the word list may still change (an old word name stops with a one-line message that gives its
-> new name). Read each printout, and check an important result before you publish it.
+> Status: early development (alpha). Charts, tables, numbers, statistical tests, models, fitting and distributions
+> work, and their numbers are compared with the packages underneath and with R as described
+> [below](#can-i-trust-it), but not every word is compared yet and the word list may still change (an old word name
+> stops with a one-line message that gives its new name). Read each printout, and check an important result before
+> you publish it. Coming soon: circular (Circos-style) plots, geographic maps, networks and images, and a conda-forge
+> package.
 
 ## Ask: this repository is here to help everyone
 
@@ -216,7 +221,7 @@ in a dozen packages and two languages, and you can read the code underneath when
 **Why are the names so long?**
 On purpose. You read a line of code many more times than you type it, and `table.keep_rows_where("marks",
 is_above=50)` reads as what it does. A name that says what it does can be guessed: if you want to keep rows,
-the word starts with `keep_rows`. And you rarely type a whole name: in VS Code or Jupyter, type `table.keep`,
+the word starts with `keep_rows_`. And you rarely type a whole name: in VS Code or Jupyter, type `table.keep`,
 press Tab (or wait a moment in VS Code), and the editor lists `keep_rows_where`, `keep_columns` and the other
 `keep_` words to choose from. See [where to type the code](#where-to-type-the-code).
 
@@ -246,7 +251,7 @@ chi-square and Fisher), correlations, linear, logistic and Poisson models, distr
 Python. R is needed only for methods that Python lacks, or that Python does not compute the way R does: for
 example effect sizes with intervals (effectsize), meta-analysis (metafor), NMDS and PERMANOVA (vegan), mixed models
 for yes/no answers and counts (lme4), and Bayes factors (BayesFactor). The full list is in
-[What simplydata handles](docs/what_simplydata_handles.md#packages-underneath). A word that needs R and cannot find
+[What simplydata handles](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md#packages-underneath). A word that needs R and cannot find
 it says what to install, as the note in the quick start does; see [Using the words that need R](#using-the-words-that-need-r).
 
 **Can I use it on a server, where there is no screen and no VS Code?**
@@ -262,7 +267,7 @@ Yes, in any browser, with a Google account. Start a new notebook, run `%pip inst
 on R need R packages that Colab does not have ready, and simplydata says how to add them. You can upload a CSV or
 Excel file, or connect your Google Drive. Do not put sensitive data on Colab: it runs on Google's computers. For
 that, install simplydata on your own computer, where nothing leaves it. Each new Colab session needs the install
-line again (about a minute). To try it now, open the [first steps](docs/colab/first_steps.ipynb) notebook.
+line again (about a minute). To try it now, open the [first steps](https://colab.research.google.com/github/bioforkgithub/simplydata/blob/main/docs/colab/first_steps.ipynb) notebook.
 
 **A chain of words stopped, or gave a different answer from pandas. What do I do?**
 Please tell us with [A chain that didn't work](https://github.com/bioforkgithub/simplydata/issues/new/choose): chains should work as freely as pandas chains, and each one reported is fixed and then kept in the tests.
@@ -270,29 +275,36 @@ Please tell us with [A chain that didn't work](https://github.com/bioforkgithub/
 ## What simplydata handles
 
 **766 words (commands) in 67 groups, with 687 different options, on top of 24 Python packages (10 installed always, 14 with an extra; patsy comes with statsmodels) and
-87 R packages that it runs (plus R's own `stats`, and 23 more used only to check its answers), checked by 50617 reliability checks.** Every word hands the work to
+87 R packages that it runs (plus R's own `stats`, and 23 more used only to check its answers), checked by 50619 reliability checks.** Every word hands the work to
 an established package; simplydata chooses the settings, prints the answer in words and names the
 method it used. Words that need an extra say so: `pip install "simplydata[files]"`,
-`[systems]`, `[sql]` or `[r]` (the R words also need R itself; see [Using the words that need R](#using-the-words-that-need-r)).
+`[systems]`, `[sql]`, `[web]`, `[xarray]`, `[exact]` or `[r]` (the R words also need R itself; see [Using the words that need R](#using-the-words-that-need-r)).
 
 **Simple words for data science in Python.** One small vocabulary: you can start in a day, and the 30-day guide
 takes you further. It is built on matplotlib, seaborn, pandas, Polars, NumPy, SciPy and statsmodels (with narwhals linking
 pandas and Polars), and on R through rpy2 for the methods only R has, so you don't have to learn
 them first.
 
-The full lists are in **[What simplydata handles](docs/what_simplydata_handles.md)**: how much simplydata reduces
+The full lists are in **[What simplydata handles](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md)**: how much simplydata reduces
 the problem, every Python and R package it runs and what for, what you can do task by task and field by field, the
 lessons one by one, and short examples by area.
 
 ### Can I trust it?
 
 Every number comes from an established package, named in
-[What simplydata handles](docs/what_simplydata_handles.md#packages-underneath). How much of that is checked, counted on 2026-11-23: the public
-[reliability study](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md) compares 736 of the
-766 words with the package underneath and with R (50617 checks), and the separate test repository
-[simplydata_tests](https://github.com/bioforkgithub/simplydata_tests#what-the-comparisons-found) makes 26,718
-comparisons on published reference data in 32 notebooks: 26,265 agree, 422 differ for a reason it explains, 29 are
-simplydata errors being fixed and 2 were skipped. The other 30 words are not compared in the reliability study yet. The
+[What simplydata handles](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md#packages-underneath). How much of that is checked: the public
+[reliability study](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md) compares 709 of the
+766 words with the package underneath, and with R where R has the method (50619 checks). 27 more words are run there
+but give no number to compare (help, lessons, undo and the like). The other 30 words are not compared in the reliability study yet. These
+counts are made again from the code and the report with every change.
+
+The separate test repository
+[simplydata_tests](https://github.com/bioforkgithub/simplydata_tests#what-the-comparisons-found) compares simplydata
+0.3.0 with published reference data in 33 notebooks (counted on 2026-12-13): of 28,201 comparisons, 27,806 agree and
+383 differ for a reason it explains (66 in the reference, 11 from the computer they ran on, 306 at the limit of
+precision); none is a simplydata error and none is left unexplained. 12 were skipped: 11 numbers of
+`check_model_of(show="numbers")` that have no reference yet, and `compare_matched_columns(based_on="averages")`, which
+is not built yet. The
 [manual](https://bioforkgithub.github.io/simplydata/manual/simplydata_manual.pdf) has every word, with its
 "same underneath" code for the words that have it.
 
@@ -306,7 +318,7 @@ sdata.show_lesson(1)
 ```
 
 There are thirty-seven short lessons, from your first chart and table to models, survival, meta-analysis and
-Bayesian answers; [the lessons one by one](docs/what_simplydata_handles.md#the-lessons-one-by-one). Each lesson has
+Bayesian answers; [the lessons one by one](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md#the-lessons-one-by-one). Each lesson has
 an example you can run, says what every line does, explains the idea behind it (average or median, standard
 deviation or standard error, p-values) and ends with a small task to try yourself.
 
@@ -314,7 +326,7 @@ deviation or standard error, p-values) and ends with a small task to try yoursel
 - `sdata.show_all_words()` lists every word, with an example (also on the first pages of the [dictionary](https://bioforkgithub.github.io/simplydata/manual/simplydataDictionary.pdf))
 - `sdata.help("draw_bars")` explains one word: what it does, its options and an example
   (table and number words too: `sdata.help("keep_rows_where")`, `sdata.help("find_average")`)
-- `sdata.get_example()` lists the tables to practise with, all made up (marks, weather, fruit, growth, sensor, visitors, river, shop, school, meadow, trial, clinic, island and more; shop has dates and empty cells); seven copy the columns of real studies (bcg, passive_smoking, ability_tests, sea_levels, sampled_schools, job_training, drug_levels), and simplydata was tested on the real data of those studies ([DATA_LICENSES.md](DATA_LICENSES.md)); `sdata.get_example("marks")` gives one back as a simplydata table, ready for every table word
+- `sdata.get_example()` lists the tables to practise with, all made up (marks, weather, fruit, growth, sensor, visitors, river, shop, school, meadow, trial, clinic, island and more; shop has dates and empty cells); eight copy the columns of real studies (bcg, passive_smoking, ability_tests, sea_levels, sampled_schools, job_training, job_search, drug_levels), with every value made up, and simplydata was tested on the real data of those studies ([DATA_LICENSES.md](https://github.com/bioforkgithub/simplydata/blob/main/DATA_LICENSES.md)); `sdata.get_example("marks")` gives one back as a simplydata table, ready for every table word
 - `sdata.show_lesson(3, solutions=True)` adds a worked solution to each "Try it yourself" task
 - `sdata.show_packages_used()` lists the packages that did the work behind your words (pandas, SciPy, R packages ...), with versions and the references their authors ask for; a short list is also printed at the end of a script
 
@@ -444,7 +456,7 @@ words.
 
 ```
 pip install simplydata            # with pandas, Polars, NumPy, SciPy, statsmodels, matplotlib and seaborn
-pip install "simplydata[files]"   # adds reading Word, SPSS and Stata files
+pip install "simplydata[files]"   # adds Word, SPSS, Stata, HDF5 and .ods files, .tex tables and tables from web pages
 pip install "simplydata[systems]" # adds python-control: rise time, settling time and margins of systems
 pip install "simplydata[r]"       # adds rpy2, the bridge from Python to R (install R itself from https://cran.r-project.org)
 pip install "simplydata[sql]"     # adds DuckDB: SQL on a table or on files (run_sql), kept on this computer
@@ -454,12 +466,11 @@ pip install "simplydata[exact]"   # adds SymPy: exact maths with sdata.formula(.
 ```
 
 With pip, the `[r]` extra also needs R (https://cran.r-project.org) and, in R,
-`install.packages(...)` with the R packages listed in [What simplydata handles](docs/what_simplydata_handles.md#packages-underneath). On Windows with
+`install.packages(...)` with the R packages listed in [What simplydata handles](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md#packages-underneath). On Windows with
 Python 3.13, rpy2 has no ready-made wheel; set `RPY2_CFFI_MODE=ABI` first (in PowerShell:
 `$env:RPY2_CFFI_MODE = "ABI"`, in cmd: `set RPY2_CFFI_MODE=ABI`), then run the pip line.
 
-**conda, mamba or micromamba: coming soon**, once the conda-forge review is done (submitted 2026-11-20, still in
-review). They will install Python, simplydata and, when you want them, R and its packages in one environment; all
+**conda, mamba or micromamba: coming soon**, once the conda-forge review of the simplydata package is done. They will install Python, simplydata and, when you want them, R and its packages in one environment; all
 three read the same conda-forge packages. Once the package is there:
 
 ```
@@ -476,12 +487,14 @@ Extras, in the same environment (replace `conda` with `mamba` or `micromamba` if
 conda install -c conda-forge python-docx pyreadstat jinja2 lxml pytables fastexcel   # Word, SPSS, Stata, HDF5, .ods files, .tex tables, web pages
 conda install -c conda-forge control                  # rise time, settling time and margins of systems
 conda install -c conda-forge python-duckdb            # SQL on a table or on files (run_sql)
-conda install -c conda-forge xarray                   # blocks of numbers line up by the names of their directions
+conda install -c conda-forge xarray h5netcdf h5py     # blocks of numbers line up by the names of their directions
+conda install -c conda-forge plotly                   # charts as web pages
+conda install -c conda-forge sympy                    # exact maths
 conda install -c conda-forge rpy2 r-base              # R and the bridge to it, for the methods only R has
 ```
 
 Until then, the [full install](#install) makes the whole environment with conda from
-[environment-full.yml](environment-full.yml) (Python, R, rpy2 and the R packages from conda-forge and bioconda,
+[environment-full.yml](https://github.com/bioforkgithub/simplydata/blob/main/environment-full.yml) (Python, R, rpy2 and the R packages from conda-forge and bioconda,
 simplydata with every extra from PyPI). With conda the rpy2 step above is not needed: rpy2 and R come ready-built
 from conda-forge.
 
@@ -553,16 +566,16 @@ shows the same job written in the package underneath, in a grey box that a test 
   several rows, say so: `matched_by=`, `grouped_by=`, `compare_matched_columns`, or one row per person.
 - Every printout names the method used, and every default can be changed with an option.
 - The defaults of each batch were read by an automated review pass when they were designed, and in November 2026
-  every entry of the table below, with its references, was read again by automated review passes told to act as
-  hostile statistical referees (AI review, not named human reviewers). Their findings were applied.
+  every entry the table below had then, with its references, was read again by automated review passes told to act
+  as hostile statistical referees (AI review, not named human reviewers). Their findings were applied.
 
-[How simplydata chooses methods](docs/how_simplydata_chooses.md) gives all 1020 defaults: for each, the default,
+[How simplydata chooses methods](https://github.com/bioforkgithub/simplydata/blob/main/docs/how_simplydata_chooses.md) gives all 1020 defaults: for each, the default,
 the alternatives, why it was chosen, what simplydata checks in the data, and its references (each DOI checked in
 Crossref). The manual has the same table as its last part.
 
 ## Using the words that need R
 
-The packages behind every word, and which need R, are in [What simplydata handles](docs/what_simplydata_handles.md#packages-underneath).
+The packages behind every word, and which need R, are in [What simplydata handles](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md#packages-underneath).
 To use the words that need R, install R from https://cran.r-project.org, then
 `pip install "simplydata[r]"`, then in R `install.packages(...)` with the R packages listed there.
 Every other word works without R. A word that needs R and cannot find it, or a package, stops with
@@ -603,8 +616,8 @@ The design follows what the research on learning and on programming languages sa
   pandas, Polars, NumPy, SciPy, statsmodels or R code it runs underneath, so you can move on to those libraries
   whenever you want.
 - **Trust comes from checking.** simplydata does not compute statistics itself: every number comes from the
-  established package, and a public reliability study compares most words (736 of the 766 so far) with that
-  package, with R and with published certified values.
+  established package, and a public reliability study compares most words (709 of the 766 so far) with that
+  package, with R where R has the method, and with published certified values.
 
 ### References
 
@@ -663,4 +676,4 @@ This DOI always points to the latest version; each release also has its own DOI 
 
 MIT, for the code and the practice tables, which are all made up. The reliability study's NIST files are public
 domain and its few stored tables are published facts; every real dataset simplydata was tested on, with its source,
-citation and licence, is listed in [DATA_LICENSES.md](DATA_LICENSES.md).
+citation and licence, is listed in [DATA_LICENSES.md](https://github.com/bioforkgithub/simplydata/blob/main/DATA_LICENSES.md).

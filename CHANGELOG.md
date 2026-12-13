@@ -1,10 +1,11 @@
 # Changes
 
-Each release lists what was added, changed or fixed. When a word is renamed, the old word keeps
-working for one release and prints a one-line note with its new name.
+Each release lists what was added, changed or fixed. Since 0.3.0 an old word name stops with a message that
+names the new word; a renamed option keeps working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+- The public pages say what simplydata is and does today (README, its links on PyPI, docs, validation/README.md, PLAN.md, CONTRIBUTING.md, SECURITY.md, GOVERNANCE.md): the test repository's sixth pass with 0.3.0, the words compared counted from the report, no old word names, and what is coming soon.
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
 ### Added: the statistics book, boxes "Further explanation" (2026-12-13)
