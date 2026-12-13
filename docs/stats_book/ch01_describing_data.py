@@ -115,7 +115,7 @@ ENTRIES = [
         further=(
             "A cross table counts two things at once. Think of a class of pupils. Each pupil has a hair colour and a "
             "favourite sport. One count says how many have dark hair. Another says how many like football. Neither "
-            "says whether dark-haired pupils like football more.",
+            "says whether dark-haired pupils like football more than other pupils.",
             "For that, count each pair: dark hair with football, dark hair with tennis, and so on. Put the counts in "
             "a grid. Each line of the grid is one hair colour. Each column is one sport. Each box of the grid is a "
             "cell. It holds the number of pupils with that pair. Add up a line, and you get the count of that hair "
@@ -243,7 +243,8 @@ ENTRIES = [
             "how far each value lies from the average. Some lie above and some below. Square each distance: multiply "
             "it by itself. This makes every distance positive, and it gives big distances more weight. Add the "
             "squares up. Divide by the number of values minus one. That is the variance. Dividing by one less than "
-            "the count corrects a small bias: an error that always goes the same way.",
+            "the count corrects a small bias: an error that always goes the same way. Without it, the variance comes "
+            "out a little too small.",
             "The variance is in squared units, such as minutes times minutes. So take its square root to get back to "
             "minutes. That is the standard deviation. Roughly, it is the typical distance of a value from the "
             "average. A small one means the values huddle together. A large one means they scatter widely.",
@@ -307,7 +308,7 @@ ENTRIES = [
             "lies between the two quartiles. Its width is the interquartile range. Unlike the range, it ignores the "
             "most extreme quarter at each end. So one odd value hardly moves it.",
             "A percentile goes from a share to a value. The opposite question goes from a value to a share. What "
-            "share of the runners finished in under an hour? That is a percent of rows.",
+            "share of the runners finished in under an hour? The answer is a share, not a value.",
         ),
     ),
     Entry(
@@ -418,7 +419,7 @@ ENTRIES = [
             " summaries. Often you want several of them at once, for each group. Think of a school report on three "
             "classes. For each class it gives the number of pupils, the average mark and the spread of the marks. "
             "That is a summary table: one line for each group, one column for each summary.",
-            "Medical papers nearly always start with one. It is often called Table 1. It describes who was in the "
+            "Medical papers nearly always show one early on. It is often called Table 1. It describes who was in the "
             "study, group by group, before any test. Readers use it to see whether the groups were alike at the "
             "start. It helps you too. It is a quick check that the data look sensible.",
             "A column of numbers and a column of text need different summaries. For numbers you give an average or a "
@@ -536,13 +537,14 @@ ENTRIES = [
         terms=("trimmed average", "winsorised average"),
         further=(
             "Ten people sit in a room, and their average income is modest. Then a billionaire walks in. The average "
-            "income jumps to many millions. Nobody in the room got richer, except the billionaire. The plain average "
-            "reacts to every value. A single extreme one can drag it far.",
+            "income jumps to many millions. Nobody got richer. A rich person just walked in. The plain average reacts"
+            " to every value. A single extreme one can drag it far.",
             "A summary that a few wild values cannot drag far is called robust. The median is very robust. But it "
             "ignores the sizes of most values. Trimming is a middle way. Sort the values, drop a few at each end, and"
             " average the rest. Some sports judges work like this: they drop the highest and lowest scores and use "
             "the rest. Winsorising is a gentler cousin. It does not drop the end values. It moves them in instead. "
-            "Each one is set to the most extreme value that was kept. Then all the values are averaged.",
+            "Each one is set to the most extreme value that was kept on its own side. Then all the values are "
+            "averaged.",
             "Choose how much to cut before you see the data. Otherwise you could pick the cut that gives the answer "
             "you like.",
         ),
@@ -602,14 +604,15 @@ ENTRIES = [
             "Money in a savings account grows by a factor each year. A factor of 1.1 means 10 % more. Over two years "
             "the factors multiply, such as 1.1 times 1.2.",
             "For numbers that multiply, the fair average is the one factor that gives the same end result when used "
-            "every time. That is the geometric mean. In words: multiply all the values, then take the root that "
-            "matches how many there are. For two values it is the square root. Logs give another view. A log counts "
-            "how many times you multiply by ten to reach a number. The log of 100 is 2, and the log of 1000 is 3. "
-            "Logs turn multiplying into adding. The geometric mean is the plain average of the logs, turned back into"
-            " a value.",
+            "every time. That is the geometric mean. In words: multiply all the values, then take a root. For two "
+            "values it is the square root, for three the cube root, and so on. Logs give another view. A log counts "
+            "how many times you multiply by ten to reach a number. The log of 100 is 2, and the log of 1000 is 3. Logs "
+            "turn multiplying into adding. The geometric mean is the plain average of the logs, turned back into a "
+            "value. Any kind of log gives the same geometric mean.",
             "Rates such as speeds need a third kind of average. Drive the same distance at two speeds. You spend more"
             " time at the slow speed, so it should count for more. The harmonic mean does exactly that. It averages "
-            "one divided by each value. Then it divides one by that average.",
+            "one divided by each value. Then it divides one by that average. Drive 60 km at 60 km/h and 60 km at 30 "
+            "km/h. The trip averages 40 km/h, not 45.",
         ),
     ),
     Entry(
@@ -671,8 +674,9 @@ ENTRIES = [
             "heat. So the ratio means nothing for degrees Celsius.",
             "The median absolute deviation, or MAD, solves another problem. The standard deviation squares the "
             "distances. So one far-out value counts heavily. The MAD uses medians instead. First find the median of "
-            "the values. Then find the distance of each value from it. The median of those distances is the MAD. A "
-            "few wild values hardly change it.",
+            "the values. Then find the distance of each value from it. The median of those distances is the MAD. "
+            "simplydata then multiplies it by 1.4826. For values that are high in the middle and low at both sides, "
+            "like heights, this makes it close to the standard deviation. A few wild values hardly change it.",
         ),
     ),
     Entry(
@@ -725,15 +729,15 @@ ENTRIES = [
         terms=("skewness", "kurtosis", "tails"),
         further=(
             "Draw the values as a histogram: bars as tall as the counts. Its shape tells a story. The heights of "
-            "adults give a shape that is the same on both sides of the middle. Such a shape is symmetric. House "
-            "prices are different. Most houses cost a moderate amount, and a few cost a great deal. The bars rise "
-            "quickly on the left and trail off slowly to the right. This shape is skewed, or lopsided. The long "
-            "trailing part is called a tail.",
+            "adults give a shape that is the same on both sides of the middle. Heights make a bell shape: high in the"
+            " middle, low at both sides. Such a shape is symmetric. House prices are different. Most houses cost a "
+            "moderate amount, and a few cost a great deal. The bars rise quickly on the left and trail off slowly to "
+            "the right. This shape is skewed, or lopsided. The long trailing part is called a tail.",
             "Skewness is a number for lopsidedness. A symmetric shape gives zero. A long tail on the right gives a "
             "number above zero. A long tail on the left gives a number below zero.",
             "Kurtosis is about the tails, not the middle. Some shapes have heavier tails than the bell shape. Then "
-            "extreme values turn up more often than a bell would suggest. Daily changes in share prices are an "
-            "example. Kurtosis is high for such shapes. Both numbers are easy to fool in small samples. A few values "
+            "extreme values turn up more often than a bell would suggest. Daily changes in stock prices are an "
+            "example. Kurtosis is high for such shapes. Both numbers are easy to fool with few values. A few values "
             "can change them a lot.",
         ),
     ),
@@ -1073,11 +1077,11 @@ ENTRIES = [
         terms=("density curve", "bandwidth", "cumulative share"),
         further=(
             "A histogram depends on where you cut the bins. Move the cuts a little, and the bars can change shape. A "
-            "density curve avoids the cuts. Picture each value as a small pile of sand, shaped like a bell. Pour all "
-            "the piles onto one line. Where many values sit close together, the sand heaps up high. The outline of "
-            "all the sand is the density curve. The width of each little pile is the bandwidth. Wide piles blur into "
-            "one smooth hill. Narrow piles leave a bump for each value. The area under the whole curve is 1, which "
-            "stands for all the values.",
+            "density curve avoids the cuts. Picture each value as a small bump, shaped like a bell. Stack all the "
+            "bumps on one line. Where many values sit close together, the bumps pile up high. The outline of all the "
+            "bumps is the density curve. The bump is called the kernel. The width of each bump is the bandwidth. Wide"
+            " bumps blur into one smooth hill. Narrow bumps leave a spike for each value. The area under the whole "
+            "curve is 1, which stands for all the values.",
             "A cumulative share chart works another way. Walk along the scale from the lowest value. At each point, "
             "ask what share of the values you have passed. The line starts at 0 and climbs to 1. It climbs fast where"
             " values crowd, and slowly where they are sparse. It needs no bins and no bandwidth. Every value lifts "
@@ -1134,11 +1138,11 @@ ENTRIES = [
             "sleep across and mood up the side. If the dots rise from left to right, the two go up together. If they "
             "fall, one goes down as the other goes up. A shapeless cloud means no clear link.",
             "A dot chart shows how two columns relate. It hides how each column is spread on its own. Side histograms"
-            " add that. Each edge of the chart gets a small histogram of its column. They sit in the margins of the "
-            "chart.",
+            " add that. Each edge of the chart gets a small histogram of its column. So you see each column alone, and "
+            "the two together.",
             "A pairs chart goes further. It makes a small dot chart for each pair of columns, laid out in a grid. "
-            "With four columns, the grid is four by four. Each line and each column of the grid belongs to one column"
-            " of the table.",
+            "With four columns in the table, the grid has four by four small charts. Across and down, the grid lists "
+            "the same four columns in the same order. The squares on the diagonal show each column alone.",
         ),
     ),
     Entry(
@@ -1194,8 +1198,9 @@ ENTRIES = [
             "about the same however many values you collect. Second, it can show the standard error. That is how much"
             " the average itself would wobble if you repeated the study. It shrinks as you collect more values. With "
             "100 values it is a tenth of the standard deviation. Third, it can show a confidence interval: a range of"
-            " likely values for the true average. For large groups, a 95 % interval reaches about two standard errors"
-            " on each side.",
+            " likely values for the true average: the average of everyone, not just your sample. Your sample is the "
+            "values you happen to have. For large groups, a 95 % interval reaches about two standard errors on each "
+            "side.",
             "So the same chart can carry bars of very different lengths. A reader cannot tell which kind they are "
             "unless you say. That is why a caption must always name the kind of error bar.",
         ),
@@ -1252,12 +1257,13 @@ ENTRIES = [
             "blank. Each hole is an empty cell, or in textbook words, a missing value.",
             "Holes matter for two reasons. The first is plain: fewer values mean less information. The second is "
             "subtle. The holes may not fall at random. Suppose people with high incomes skip the income question more"
-            " often. Then the incomes you see are lower than the true ones. Any summary of them is biased: wrong in "
-            "one direction.",
+            " often. Then the incomes you see are lower, on average, than the true ones. Any summary of them is "
+            "biased: wrong in one direction.",
             "Textbooks sort holes by why they happen. Some are missing completely at random, as if by a coin toss. "
             "Some depend on things you can see, such as age. Some depend on the missing value itself, like the high "
             "incomes. The last kind is the hardest to deal with. You can rarely prove which kind you have. But where "
-            "the holes fall gives strong hints. That is why the first step is always to count them and map them.",
+            "the holes fall gives strong hints. That is why the first step is always to count them and chart where "
+            "they fall.",
         ),
     ),
     Entry(
@@ -1307,13 +1313,13 @@ ENTRIES = [
         further=(
             "The quickest way to deal with holes is to drop every row that has one in the columns you need. The rows "
             "left are the complete cases: rows with nothing missing. Most programs do this quietly.",
-            "It is a fair choice in one situation: the holes have nothing to do with the values. A machine that broke"
-            " on random days is such a case. The rows left are then a smaller but fair sample of the whole.",
+            "It is safest when the holes have nothing to do with the values. A machine that broke on random days is "
+            "such a case. The rows left are then a smaller but fair sample of the whole.",
             "When the holes are linked to the values, dropping rows misleads. Imagine a weight-loss study. People who"
             " fail to lose weight may stop coming. Drop them, and the treatment looks better than it is. Dropping "
             "rows also wastes data. A row with one empty cell may hold ten good ones. If many columns each have a few"
-            " holes, a large part of the table can be lost. So always say how many rows you dropped, and why the "
-            "holes came.",
+            " holes, a large part of the table can be lost. So always say how many rows you dropped, and why you "
+            "think the holes are there.",
         ),
     ),
     Entry(
@@ -1370,9 +1376,9 @@ ENTRIES = [
             "line. Real values would have scattered around it. So a filled column looks less spread out than it "
             "really is. Tests built on it act more sure than they should. Textbooks call this single imputation: one "
             "guess for each hole.",
-            "A better method makes several sets of guesses, each with some natural scatter. Then it combines the "
-            "results. That is multiple imputation, and chapter 8 uses it. Single filling is fine for charts and "
-            "smoothing, and for a few holes.",
+            "A better method makes several sets of guesses, each with some natural scatter. It analyses each set, "
+            "then combines the answers. That is multiple imputation, and chapter 8 uses it. Single imputation is fine"
+            " for charts, and when only a few cells are empty.",
         ),
     ),
 ]

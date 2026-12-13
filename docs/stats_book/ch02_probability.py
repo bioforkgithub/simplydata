@@ -60,17 +60,20 @@ ENTRIES = [
         references=("venables2002", "forbes2010"),
         terms=("distribution", "chance", "density", "family", "parameter", "normal distribution"),
         further=(
-            "A chance is a number for how likely something is. It runs from 0, which means never, to 1, which means "
-            "always. In percent, that is 0 % to 100 %. A fair coin lands heads with a chance of one half.",
+            "A chance is a number for how likely something is. It runs from 0, which means it practically never "
+            "happens, to 1, which means it always happens. Textbooks call a chance a probability. In percent, that is"
+            " 0 % to 100 %. A fair coin lands heads with a chance of one half.",
             "Now think of all the possible results at once. A distribution lists every possible result and how likely"
-            " each is. For a dice the list is short: six sides, each with a chance of one in six. The chances of all "
+            " each is. For a die the list is short: six sides, each with a chance of one in six. The chances of all "
             "the results add up to 1.",
             "Some things are measured, not counted, such as height. A height can be 170 cm, or 170.1, or 170.12. "
             "There are endless possible values. So the chance of one exact value is zero. Instead you ask about a "
             "stretch, such as between 165 and 175 cm. Picture a smooth curve over the scale. The chance of a stretch "
-            "is the area under the curve above it. The height of the curve is the density.",
-            "Many distributions belong to named families. A family is one shape that you can move and stretch. A few "
-            "numbers, the parameters, choose one member. For example, they say where it sits and how wide it is.",
+            "is the area under the curve above it. The height of the curve is the density. Where the curve is high, "
+            "values are common.",
+            "Many distributions belong to named families. A family is one kind of shape that you can move, stretch or"
+            " bend. A few numbers, the parameters, choose one member. For example, they say where it sits and how "
+            "wide it is.",
         ),
     ),
     Entry(
@@ -123,10 +126,10 @@ ENTRIES = [
         references=("venables2002", "forbes2010"),
         terms=("percentile of a distribution", "cut-off", "middle range"),
         further=(
-            "The last entry asked: given a value, what is the chance? This entry asks the reverse: given a chance, "
-            "what is the value? A builder wants a door that 99 % of adults can pass without ducking. Adult heights "
-            "follow a bell shape. So the builder needs the height with 99 % of the distribution below it. That is the"
-            " 99th percentile.",
+            "The previous entry asked: given a value, what is the chance? This entry asks the reverse: given a "
+            "chance, what is the value? A builder wants a door that 99 % of adults can pass without ducking. Adult "
+            "heights follow a bell shape. Textbooks call the bell shape the normal distribution. So the builder needs"
+            " the height with 99 % of the distribution below it. That is the 99th percentile.",
             "A cut-off is the same kind of value. It is often given from the top: the value with only a 1 % chance "
             "above it. Tests in later chapters use cut-offs a lot. A result past a cut-off would be rare by chance "
             "alone.",
@@ -181,7 +184,7 @@ ENTRIES = [
             "A coffee machine fills cups with an average of 200 ml. The amount varies a little each time, in a bell "
             "shape. The owner wants at most 1 cup in 100 to hold less than 190 ml. How small must the spread be? You "
             "know the value, 190 ml. You know the chance, 1 %. You know the average. Only the standard deviation is "
-            "unknown. Here it comes out at about 4.3 ml.",
+            "unknown. It must be at most about 4.3 ml.",
             "Solving means trying values of the unknown parameter until the chance comes out right. A computer tries "
             "them in a clever order, so it closes in on the answer fast. Then it puts the answer back in, as a check."
             " The same idea works for any family with one parameter unknown.",
@@ -240,19 +243,19 @@ ENTRIES = [
             "way. They describe the shape itself, not one sample. A few odd distributions have no average at all, but"
             " you will rarely meet them.",
             "This entry uses the gamma distribution, so here it is from the start. The gamma family is for amounts "
-            "that are never below zero and often lopsided. Think of the time until the next bus, the rain on one day,"
-            " or the size of an insurance claim. Most values are small or moderate. A few are large. So the shape has"
-            " a long tail to the right.",
-            "The family has two parameters. The shape says how lopsided it is. A shape of 1 is the simplest case. "
-            "Then most values lie near zero, and fewer and fewer lie further out. A larger shape moves the peak away "
-            "from zero and makes the curve less lopsided. With a very large shape, it looks almost like a bell. The "
-            "rate says how fast things happen. A higher rate squeezes the curve towards zero, so the values get "
-            "smaller.",
-            "Here is one way to picture it. You wait for several events in a row, such as three buses. The total "
-            "waiting time has a gamma shape. The shape is how many events you wait for. The rate is how many happen "
-            "per minute, on average. Wait for 2 buses that come, on average, one every 2 minutes. Each wait takes 2 "
-            "minutes on average, so 4 in all. With a shape of 1, you wait for just one event. That special case is "
-            "called the exponential distribution.",
+            "that are never below zero and often lopsided. Think of the time until the next bus, the rain on a rainy "
+            "day, or the size of an insurance claim. Most values are small or moderate. A few are large. So the shape"
+            " has a long tail to the right.",
+            "The family has two parameters. The first is called the shape parameter. It says how lopsided the curve "
+            "is. A shape parameter of 1 is the simplest case. Then most values lie near zero, and fewer and fewer lie"
+            " further out. A larger shape parameter moves the peak away from zero and makes the curve less lopsided. "
+            "With a very large shape parameter, it looks almost like a bell. The second parameter is the rate. It "
+            "says how fast things happen. A higher rate squeezes the curve towards zero, so the values get smaller.",
+            "Here is one way to picture it. You wait for several events in a row, such as 2 buses. The total waiting "
+            "time has a gamma shape. The shape parameter is how many events you wait for. The rate is how many happen"
+            " per minute, on average. Wait for 2 buses that come at a rate of 0.5 per minute: one every 2 minutes, on"
+            " average. Each wait takes 2 minutes on average, so 4 in all. With a shape parameter of 1, you wait for "
+            "just one event. That special case is called the exponential distribution.",
         ),
     ),
     Entry(
@@ -300,9 +303,9 @@ ENTRIES = [
         references=("metropolis1949", "harris2020"),
         terms=("random numbers", "seed", "simulation"),
         further=(
-            "Random means you cannot predict the next value, even though the overall pattern is known. A fair dice is"
-            " random. You cannot say what the next throw will show. But over many throws, each side comes up about "
-            "one time in six.",
+            "Random means you cannot predict the next value, even though the overall pattern is known. A fair die is "
+            "random. You cannot say what the next throw will show. But over many throws, each side comes up about one"
+            " time in six.",
             "Computers cannot really throw dice. They follow a fixed recipe that turns one number into the next. The "
             "numbers look random, and good recipes pass strict tests of randomness. Textbooks call them "
             "pseudo-random. The recipe needs a first number to start from. That is the seed. Start from the same "
@@ -370,12 +373,13 @@ ENTRIES = [
             " less likely than a tall, heavy one. The covariance measures this. It is above zero when two values tend"
             " to rise together. It is below zero when one tends to fall as the other rises. It is zero when there is "
             "no straight-line link.",
-            "For two values, picture a bell shape in three dimensions, like a hill. Seen from above, a hill with no "
-            "link is not tilted. A hill with a link is stretched along a slanted line. That hill is the multivariate "
-            "normal.",
+            "For two values, picture a bell-shaped hill standing on a flat map. Seen from above, a hill with no link "
+            "has its outline lined up with the edges of the map. A hill with a link is stretched along a slanted "
+            "line. That hill is the bell shape for several values at once: the multivariate normal.",
             "The multinomial is for counts. Throw 30 balls into three buckets, each with a set chance. It gives the "
-            "chance of each way the counts can fall. The Wishart distribution is for a whole grid of covariances, "
-            "worked out from a sample of bell-shaped values. It says how that grid varies from sample to sample.",
+            "chance of each way the counts can fall. The Wishart distribution is for a grid, or matrix, of "
+            "covariances: one for each pair of columns. The grid is worked out from a sample of bell-shaped values. "
+            "It says how that grid varies from sample to sample.",
         ),
     ),
     Entry(
@@ -427,14 +431,14 @@ ENTRIES = [
         terms=("mixture", "truncated distribution"),
         further=(
             "Real data do not always fit one neat shape. Think of the heights of everyone at a school, children and "
-            "teachers together. The children make one bell. The adults make another, higher up. Together the chart "
-            "shows two humps.",
+            "teachers together. The children make one bell. The adults make another, higher up. A histogram of all "
+            "the heights shows two humps.",
             "A mixture describes this. It is a blend of two or more distributions, each with its share. If 90 % of "
             "the people are children, the bell of the children gets a share of 0.9. To draw one value from a mixture,"
             " first pick a group by its share. Then draw a value from the shape of that group.",
             "A truncated distribution is a shape with an end cut off. Think of fish caught in a net. Fish smaller "
             "than the holes slip through. So the catch holds no fish below that size. The part of the shape below the"
-            " cut is gone. The rest is scaled up, so that its chances still add up to 1.",
+            " cut is gone. The rest is scaled up, so that its area is still 1.",
             "A hand-made distribution needs no family. You simply list the possible values and the chance of each. Or"
             " you give counts in bins, and the values are spread evenly within each bin.",
         ),
@@ -490,8 +494,8 @@ ENTRIES = [
             "width.",
             "Other changes bend the shape. The log is one. A log turns multiplying into adding. Values that grow by "
             "multiplying often have a long tail to the right. Their logs often have a bell shape instead. Such values"
-            " have a lognormal shape: their logs are normal. The exp is the opposite of the log. It turns the bell "
-            "back into the lopsided shape.",
+            " have a lognormal shape: their logs follow the bell shape, the normal distribution. Undoing the log is "
+            "called taking the exp. It turns the bell back into the lopsided shape.",
             "Sorting is another kind of change. You buy 5 light bulbs. Sort them by how long they last. The first to "
             "fail is the smallest of 5. Its lifetime has a distribution of its own, called an order statistic. The "
             "smallest of 5 tends to be lower than a single bulb. The largest of 5 tends to be higher. Engineers use "
@@ -548,9 +552,9 @@ ENTRIES = [
         references=("venables2002", "delignette2015", "limpert2001"),
         terms=("fitting", "maximum likelihood", "log-likelihood"),
         further=(
-            "A family is one shape that you can move and stretch. Fitting means finding the member that best matches "
-            "your data. Imagine a bell shape drawn on a clear sheet. You slide it along your histogram, and change "
-            "its width, until it lies over the bars as well as it can.",
+            "A family is one kind of shape that you can move, stretch or bend. Fitting means finding the member that "
+            "best matches your data. Imagine a bell shape drawn on a clear sheet. You slide it along your histogram, "
+            "and change its width, until it lies over the bars as well as it can.",
             "Maximum likelihood is a precise way to do this. Pick some values for the parameters. Ask how likely your"
             " actual data would be if those values were true. That number is the likelihood. Now try other values. "
             "Keep the ones that make your data most likely.",
@@ -612,12 +616,12 @@ ENTRIES = [
             "well when the study ends. You know she stayed well for at least five years. You do not know for how "
             "long. Her time is censored: you know a limit, not the value.",
             "Throwing such patients out would drop the ones who did best. Counting their five years as the real time "
-            "would make the times too short. A censored fit uses what you do know. A time you saw counts through the "
-            "height of the curve at that time. A censored time counts through the chance of lasting past its limit.",
+            "would make the times too short. A censored fit uses what you do know. A time you saw adds the height of "
+            "the curve at that time. A censored time adds the chance of lasting longer than its limit.",
             "Labs meet the same problem at the low end. Every test has a detection limit: the smallest amount it can "
             "see. Below it, the lab only says that the value is less than the limit. Setting those values to zero, or"
-            " to the limit, gives wrong averages. Better methods use the shape of the values that were seen to "
-            "estimate the hidden ones.",
+            " to the limit, gives wrong averages. Better methods use the values that were seen to fit the whole "
+            "shape, the hidden part included.",
         ),
     ),
     Entry(
@@ -666,7 +670,8 @@ ENTRIES = [
             "You can fit several families to the same data. Each gives its best member. Which family is best? A "
             "natural idea is to pick the one with the highest likelihood. But a family with more parameters can bend "
             "more. It nearly always matches the data a bit better, even when the extra bending only follows chance. "
-            "That is overfitting: matching the noise, not the pattern.",
+            "That is overfitting: matching the noise, not the pattern. Noise means the chance ups and downs in any "
+            "data.",
             "The AIC, short for Akaike information criterion, balances the two. It rewards a good match, and it "
             "charges a penalty for each parameter. Lower is better. Think of a tailor who charges for every change to"
             " a suit. Ten changes may make it fit a little better. But is that worth the price? The AIC asks the same"
@@ -726,7 +731,7 @@ ENTRIES = [
             "on a straight line. If your data differ, the dots bend away. The place of the bend says where. A bend at"
             " the ends means the tails differ from a bell. Dots that curve like a bow mean the values are lopsided.",
             "The name means quantile against quantile. A quantile is a value with a given share below it, like a "
-            "percentile. Small wobbles are normal, because a random sample is never perfect. Judge the overall "
+            "percentile. Small wobbles are expected, because a random sample is never perfect. Judge the overall "
             "pattern, not every dot.",
         ),
     ),
@@ -842,10 +847,13 @@ ENTRIES = [
             " a line. How much earth must you move, and how far, to turn one set of piles into the other? The least "
             "total effort is the distance. So it is also called the earth mover's distance. Its unit is the unit of "
             "the values.",
-            "The energy distance takes another route. It compares how far apart the values are across the two groups "
-            "with how far apart they are within each group. If the two groups come from the same distribution, the "
-            "gaps across match the gaps within, and the distance is zero. Both distances grow as the groups differ "
-            "more, in any way at all.",
+            "The energy distance takes another route. Pick one value from each group, and measure the gap between "
+            "them. That is a gap across the groups. Now pick two values from the same group. That is a gap within a "
+            "group. If the groups are alike, gaps across are about as big as gaps within. If they differ, gaps across"
+            " are bigger. The energy distance measures that extra size.",
+            "For both distances, zero means the two sets of values match exactly. Two samples from one distribution "
+            "give a value near zero, but rarely exactly zero. Both distances grow as the groups differ more, in any "
+            "way at all.",
         ),
     ),
 ]

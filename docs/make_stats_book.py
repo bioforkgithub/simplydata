@@ -289,8 +289,8 @@ FURTHER_SKIP = "New to this? Read on. If you know it, skip to “The idea”."
 
 
 def further_tex(entry: plan.Entry) -> str:
-    """The box "Further explanation" of an entry."""
-    return (r"\begin{furtherbox}\noindent\textit{" + esc(FURTHER_SKIP) + "}"
+    """The box "Further explanation" of an entry. \needspace keeps its title with its first lines on one page."""
+    return (r"\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{" + esc(FURTHER_SKIP) + "}"
             + "".join(r"\par\smallskip\noindent " + rich(p) for p in entry.further) + r"\end{furtherbox}")
 
 
