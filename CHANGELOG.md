@@ -13,7 +13,7 @@ working for one release and prints a one-line note with its new name.
   intervals of any summary, the one-sample t-test and z-test, Hotelling's T-squared test of several averages, the
   exact binomial test and the intervals of a percent, Shapiro-Wilk and the other tests of the bell shape, the
   skewness, kurtosis and Anderson-Darling tests, tests against a fitted family or a fixed distribution, the runs
-  test, and the chi-square and G goodness-of-fit tests), with the chapter's opening, 30 glossary terms ("wobble" is
+  test, and the chi-square and G goodness-of-fit tests), with the chapter's opening, 34 glossary terms ("wobble" is
   paired once with "standard error") and, for each entry, a "further explanation" text for readers who start from
   zero (`FURTHER`, kept ready for the book's skippable box).
 - New tested examples, only where none existed: six "same underneath" entries in
@@ -21,12 +21,14 @@ working for one release and prints a one-line note with its new name.
   `find_interval_of(summary="standard deviation")`, `compare_average_to(test_method="z")`,
   `compare_percent_to(interval_by="wilson")`, `compare_shape_to(shape="lognormal")` and `compare_shape_to` with a
   distribution), each run next to SciPy (and R BSDA for the z-test) by tests/test_underneath.py, and six reliability
-  cases on Michelson's data, mtcars and birthwt against SciPy and base R (1696 -> 1702 cases). No word, option,
-  option value or result column was created or renamed.
+  cases on Michelson's data, mtcars and birthwt against SciPy and R (1696 -> 1702 cases; the Anderson-Darling
+  statistic of the fitted lognormal against R goftest::ad.test(), so goftest joins the R packages CI installs and
+  the README's table of packages used only to check). No word, option, option value or result column was created
+  or renamed.
 - `src/simplydata/_method_basis.py`: six new references, each checked in Crossref: Pearson 1900, Anderson & Darling
   1954, Lilliefors 1967, D'Agostino & Pearson 1973, Jarque & Bera 1987 and Altman & Bland 2005, cited in the BASIS
-  entries of compare_counts_to, compare_shape_to and find_summary_of (all but Lilliefors 1967 also in the chapter's
-  sources).
+  entries of compare_counts_to, compare_shape_to and find_summary_of (all but D'Agostino & Pearson 1973 also in the
+  chapter's sources). Student 1908 and Cochran 1954 now give their issue and full page range.
 
 ### Added: the statistics book, chapter 2: Probability and distributions (2026-12-12)
 

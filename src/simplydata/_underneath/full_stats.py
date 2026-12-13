@@ -741,13 +741,15 @@ ENTRIES += [
                 # compare_average_to("marks", 60, test_method="z", standard_deviation=15)
                 # x: the 18 Maths marks
                 z <- BSDA::z.test(x, mu = 60, sigma.x = 15)
-                list(average = mean(x), n = length(x), low = z$conf.int[1], high = z$conf.int[2])
+                list(z = unname(z$statistic), p = z$p.value, average = mean(x), n = length(x),
+                     low = z$conf.int[1], high = z$conf.int[2])
             """,
             "SciPy": """
                 import numpy as np
                 from scipy import stats
-                z = (average - 60) / (15 / np.sqrt(n))                       # the known 15, not the data's spread
-                {"statistic": z, "p-value": 2 * stats.norm.sf(abs(z)),
+                z_scipy = (average - 60) / (15 / np.sqrt(n))                 # the known 15, not the data's spread
+                p_scipy = 2 * stats.norm.sf(abs(z_scipy))                    # the same as R's z and p
+                {"statistic": z, "p-value": p,
                  "average 95 % CI low": low, "average 95 % CI high": high}
             """,
         },

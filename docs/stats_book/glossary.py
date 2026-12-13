@@ -149,8 +149,8 @@ TERMS: dict[str, Term] = {
     "population": Term("All the people or things you want to learn about, of which your rows are a sample.", 3),
     "wobble": Term("How much a number worked out from a sample, such as an average, would move if you took another "
                    "sample of the same size. Bigger samples wobble less.", 3, textbook="standard error"),
-    "confidence interval": Term("A range of values for the population that fit the sample well. A 95 % interval "
-                                "holds the true value in about 95 of 100 studies.", 3),
+    "confidence interval": Term("A range of values for the population that are in line with the sample. A 95 % "
+                                "interval holds the true value in about 95 of 100 studies.", 3),
     "t interval": Term("The usual confidence interval of an average: the average plus and minus about two "
                        "wobbles, from the t distribution.", 3),
     "bootstrap": Term("Finding the wobble of a summary by drawing the rows again at random, with replacement, many "
@@ -159,14 +159,18 @@ TERMS: dict[str, Term] = {
                      "it is drawn.", 3),
     "test": Term("A method that supposes there is nothing to find, and asks how surprising the data would then "
                  "be.", 3),
-    "p-value": Term("How often data this far from the starting claim, or further, would turn up by chance alone if "
-                    "the claim were true. It is not the chance that the claim is true.", 3),
+    "starting claim": Term("The claim a test starts from: that there is nothing to find, such as no gap from the "
+                           "number chosen.", 3, textbook="null hypothesis"),
+    "p-value": Term("How often data this far from the starting claim (the null hypothesis), or further, would turn "
+                    "up by chance alone if the claim were true. It is not the chance that the claim is true.", 3),
     "t-test": Term("A test that measures a gap between averages in wobbles, and compares it with the t "
                    "distribution.", 3),
     "degrees of freedom": Term("A number that picks the member of a test's family, such as t or chi-square. It "
                                "often grows with the number of rows.", 3),
     "z-test": Term("A test like the t-test, for when the spread is known beforehand; it uses the bell shape "
                    "instead of t.", 3),
+    "Cohen's d": Term("The gap divided by the standard deviation. It tells how big the gap is, whatever the "
+                      "units.", 3),
     "false alarm": Term("A small p-value when there is nothing to find. Each extra test is one more chance of "
                         "one.", 3),
     "Hotelling's T-squared test": Term("The t-test for several columns at once. It asks whether their "
@@ -177,6 +181,8 @@ TERMS: dict[str, Term] = {
                       "small.", 3),
     "Shapiro-Wilk test": Term("A test of the bell shape that compares the sorted values with those a bell shape "
                               "would give.", 3),
+    "central limit theorem": Term("Averages of many values are close to bell-shaped, even when the values are "
+                                  "not. So methods for averages work well with many values.", 3),
     "Jarque-Bera test": Term("A test of the bell shape from the skewness and the kurtosis together.", 3),
     "skewness test": Term("A test of whether values lean to one side more than a bell shape allows (D'Agostino's "
                           "test).", 3),
@@ -193,6 +199,8 @@ TERMS: dict[str, Term] = {
                       "the number of runs.", 3),
     "chi-square goodness-of-fit test": Term("A test of whether the counts of each value match the counts "
                                             "expected from chosen shares.", 3),
+    "chi-square": Term("The number a chi-square test adds up: each squared gap between a count seen and a count "
+                       "expected, divided by the count expected.", 3),
     "expected count": Term("The count a value would have if the chosen shares were exactly true: the share times "
                            "the total.", 3),
     "G-test": Term("A test like the chi-square test, with the gap between counts measured with logs.", 3),

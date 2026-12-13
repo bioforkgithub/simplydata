@@ -729,12 +729,11 @@ def _chapter_3(Case):
              """, parent_label="SciPy stats.goodness_of_fit (statistic=\"ad\", 9999 samples, seed 1)",
              parent_tolerance=1e-9,
              r="""
-                 m <- mean(log(hp)); s <- sqrt(mean((log(hp) - m)^2)); n <- length(hp)
-                 u <- plnorm(sort(hp), m, s); i <- seq_len(n)
-                 list(A2 = -n - mean((2 * i - 1) * (log(u) + log(1 - rev(u)))))
-             """, r_tolerance=1e-9,
-             note="R gives the statistic from the fitted lognormal (maximum likelihood); the simulated p-value comes "
-                  "from SciPy alone, with the same seed."),
+                 m <- mean(log(hp)); s <- sqrt(mean((log(hp) - m)^2))
+                 list(A2 = unname(goftest::ad.test(hp, "plnorm", meanlog = m, sdlog = s)$statistic))
+             """, r_packages=("goftest",), r_tolerance=1e-9,
+             note="R goftest::ad.test() gives the statistic from the fitted lognormal (maximum likelihood); the "
+                  "simulated p-value comes from SciPy alone, with the same seed."),
         Case("table.compare_shape_to", "Michelson's speed of light (NIST): Kolmogorov-Smirnov test against a normal "
              "distribution with average 299.85 and standard deviation 0.08", MICHELSON, "real data",
              option="shape=a distribution",
