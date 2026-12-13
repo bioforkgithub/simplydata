@@ -825,6 +825,7 @@ ENTRIES += [
             from scipy import stats
             df = pd.read_csv("marks.csv")
             maths = df[df["subject"] == "Maths"]                     # one row per child
+            # compare_shape_to("marks", a normal distribution with average 60 and standard deviation 15)
             x = maths["marks"].dropna().to_numpy(dtype=float)
             found = stats.ks_1samp(x, stats.norm(60, 15).cdf, method="asymp")
             {"statistic": found.statistic, "p-value": found.pvalue}
