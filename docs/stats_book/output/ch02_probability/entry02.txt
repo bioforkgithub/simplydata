@@ -1,0 +1,6 @@
+95 % of the distribution is below 66.4 (normal, average 50, standard deviation 10; R: qnorm(0.95, mean = 50, sd = 10)).
+The 5th, 50th and 95th percentiles are 33.6, 50 and 66.4 (normal, average 50, standard deviation 10; R: qnorm(c(0.05, 0.5, 0.95), mean = 50, sd = 10)).
+The cut-off with a 2.5 % chance above it is 69.6 (normal, average 50, standard deviation 10; R: qnorm(0.025, mean = 50, sd = 10, lower.tail = FALSE)).
+The cut-off with a 5 % chance below it is 33.6 (normal, average 50, standard deviation 10; R: qnorm(0.05, mean = 50, sd = 10)).
+The middle 95 % of the distribution lies between 30.4 and 69.6 (normal, average 50, standard deviation 10; R: c(qnorm(0.025, mean = 50, sd = 10), qnorm(0.025, mean = 50, sd = 10, lower.tail = FALSE))).
+95 % of the distribution is below 3.58 (studentized range, groups 3, degrees of freedom 20).

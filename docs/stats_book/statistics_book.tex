@@ -219,7 +219,7 @@
 \vspace{3.6cm}
 {\sffamily\Large\bfseries\color{brand} Easy to do, and you know why you're doing it.\par}
 \vspace{0.6cm}
-{\sffamily\large Chapters 1 of 21. More chapters come with each release.\par}
+{\sffamily\large Chapters 1-{}-2 of 21 are written. New chapters are added one at a time.\par}
 \vfill
 {\sffamily
 \textbf{simplydata version 0.3.0}\\[0.3em]
@@ -230,6 +230,8 @@ Made from the code by \code{docs/make\_stats\_book.py}; every example in it was 
 
 
 \unchapter{How to read this book}{start:how}
+
+Chapters 1-{}-2 of 21 are written. New chapters are added one at a time.
 
 This book is for students and researchers who use statistics. It explains each statistics method that simplydata has. For each one, it says what the method does, when to use it, and how to read the answer. You need no maths beyond adding, multiplying and dividing. You need a little Python: enough to type a line and run it.
 
@@ -245,14 +247,14 @@ Statistics is large, and simplydata does not do all of it yet. The appendix `{}`
 
 \unsection{What is in this edition}{start:edition}
 
-The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data). The chapters come one at a time, in this order:
+The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data) and chapter 2 (Probability and distributions). The chapters come one at a time, in this order:
 
 \begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
 \toprule
 \textbf{Chapter} & & \textbf{Methods} & \textbf{In this edition} \\
 \midrule
 1 & Describing data & 25 & written \\
-2 & Probability and distributions & 7 & coming \\
+2 & Probability and distributions & 7 & written \\
 3 & Samples, confidence intervals and the idea of a test & 12 & coming \\
 4 & One and two groups & 16 & coming \\
 5 & Several groups & 21 & coming \\
@@ -305,6 +307,20 @@ Do you know your question, but not the name of the method? Find the question her
 \item Which cells of my table are empty, and are they empty together? \textbf{Finding empty cells: counts, patterns and a map}: \code{table.\allowbreak{}count\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in}, \code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} (chapter 1, page \pageref{entry:ch01_describing_data:21})
 \item Can I just leave out the rows with empty cells? \textbf{Leaving out rows with empty cells: complete cases}: \code{table.\allowbreak{}remove\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}are\_\allowbreak{}all\_\allowbreak{}empty}, \code{table.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}that\_\allowbreak{}are\_\allowbreak{}all\_\allowbreak{}empty}, \code{table.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} (chapter 1, page \pageref{entry:ch01_describing_data:22})
 \item How do I fill an empty cell with a sensible value? \textbf{Filling empty cells: one value for each gap}: \code{table.\allowbreak{}add\_\allowbreak{}is\_\allowbreak{}empty\_\allowbreak{}column}, \code{table.\allowbreak{}fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}from}, \code{table.\allowbreak{}fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} (chapter 1, page \pageref{entry:ch01_describing_data:23})
+\item If values follow a known shape, how likely is a value in a given stretch? \textbf{Chances from a distribution: probability distributions}: dist.draw\_chart, dist.find\_chance\_that\_value, dist.find\_density\_at, \code{sdata.\allowbreak{}distribution} (chapter 2, page \pageref{entry:ch02_probability:1})
+\item Which value has a given chance below it, or above it? \textbf{Values with a given chance: percentiles, cut-offs and middle ranges}: dist.find\_cut\_off, dist.find\_middle\_range, dist.find\_percentile, \code{sdata.\allowbreak{}distribution} (chapter 2, page \pageref{entry:ch02_probability:2})
+\item Which value of a parameter makes a given chance come true? \textbf{The parameter that gives a chance: solving for a parameter}: \code{sdata.\allowbreak{}find\_\allowbreak{}parameter\_\allowbreak{}that\_\allowbreak{}gives} (chapter 2, page \pageref{entry:ch02_probability:3})
+\item What are the average, the median and the spread of a distribution? \textbf{The middle and spread of a distribution: mean, variance and other properties}: dist.find\_average, dist.find\_median, dist.find\_standard\_deviation, dist.find\_variance, dist.show\_parameters, dist.show\_summary (chapter 2, page \pageref{entry:ch02_probability:4})
+\item What would values drawn from this distribution look like? \textbf{Random numbers from a distribution: simulation}: dist.make\_random\_numbers (chapter 2, page \pageref{entry:ch02_probability:5})
+\item How likely is a set of values that come together, such as height and weight? \textbf{Several values at once: multivariate normal, multinomial and Wishart distributions}: \code{sdata.\allowbreak{}distribution} (chapter 2, page \pageref{entry:ch02_probability:6})
+\item How do I make a distribution that no single family gives? \textbf{Building your own distribution: mixtures, truncated and hand-made distributions}: \code{sdata.\allowbreak{}distribution} (chapter 2, page \pageref{entry:ch02_probability:7})
+\item If values follow one shape, what shape do their logs, or their smallest, follow? \textbf{The distribution of changed values: transformed distributions and order statistics}: dist.take\_function (chapter 2, page \pageref{entry:ch02_probability:8})
+\item Which member of a family matches my values best? \textbf{Fitting a distribution to data: maximum likelihood}: dist.turn\_into\_table, \code{fit\_\allowbreak{}distribution}, \code{nums.\allowbreak{}fit\_\allowbreak{}distribution}, \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (chapter 2, page \pageref{entry:ch02_probability:9})
+\item How do I use values that I only know to be above or below a limit? \textbf{Values you know only in part: censored fits and values below a detection limit}: \code{table.\allowbreak{}find\_\allowbreak{}likely\_\allowbreak{}values\_\allowbreak{}below\_\allowbreak{}limit\_\allowbreak{}of}, \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (chapter 2, page \pageref{entry:ch02_probability:10})
+\item Which of several families describes my values best? \textbf{Which family fits best: comparing fitted distributions}: \code{table.\allowbreak{}compare\_\allowbreak{}distributions\_\allowbreak{}for} (chapter 2, page \pageref{entry:ch02_probability:11})
+\item Do my values follow the bell shape, and where do they depart from it? \textbf{Checking a shape by eye: the Q-Q plot}: \code{draw\_\allowbreak{}qq\_\allowbreak{}dots} (chapter 2, page \pageref{entry:ch02_probability:12})
+\item What is the shape of my values, without choosing a family first? \textbf{A smooth shape from the data: kernel density estimates as numbers}: \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (chapter 2, page \pageref{entry:ch02_probability:13})
+\item How different are the whole sets of values of two groups, not just their averages? \textbf{How far apart two groups' values are: Wasserstein and energy distances}: \code{table.\allowbreak{}compare\_\allowbreak{}distributions\_\allowbreak{}for} (chapter 2, page \pageref{entry:ch02_probability:14})
 \end{itemize}
 
 \mainmatter
@@ -709,7 +725,7 @@ summary.get_cell_at(row=0, column="harmonic mean")
 
 \par\noindent\textbf{The idea.} Is height or weight more variable in a class? The standard deviation of height is in cm, that of weight in kg. The two numbers cannot be compared. The coefficient of variation divides the standard deviation by the average. The units cancel, so it is a plain ratio. A value of 0.1 means the values typically lie about 10 \% from their average. It only makes sense for values measured from a true zero, such as weight or time. It makes no sense for temperatures in degrees Celsius. The median absolute deviation (MAD) is a spread that resists extreme values. Find the median. Find the distance of each value from it. The MAD is the median of those distances. simplydata multiplies it by 1.4826, as R does. Then, for bell-shaped values, it is close to the standard deviation. So the two can be compared. One wild value changes the standard deviation a lot, but the MAD hardly at all.
 
-\par\noindent\textbf{Use it when}\begin{itemize}\item The coefficient of variation: you compare the spread of columns in different units, or of very different sizes.\item It is often used for the precision of a lab method, given as a percent.\item The MAD: a few values are extreme, and you want a spread they cannot pull.\item The MAD: you want a robust rule for unusual values, such as the median plus or minus 2.5 MAD.\end{itemize}
+\par\noindent\textbf{Use it when}\begin{itemize}\item The coefficient of variation: you compare the spread of columns in different units, or of very different sizes.\item It is often used for the precision of a lab method, given as a percent.\item The MAD: a few values are extreme, and you want a spread they cannot pull.\item The MAD: you want a robust rule for unusual values. Leys et al. 2013 suggest the median plus or minus 2.5 MAD; some use 3.\end{itemize}
 
 \par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item The values can be below zero or have no true zero, such as temperatures. Use \code{table.\allowbreak{}find\_\allowbreak{}standard\_\allowbreak{}deviation\_\allowbreak{}of} (this chapter).\item The values are bell-shaped with no extreme ones. The standard deviation, \code{table.\allowbreak{}find\_\allowbreak{}standard\_\allowbreak{}deviation\_\allowbreak{}of} (this chapter), then uses the data better.\item You want to test whether two groups differ in spread. Use \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of} (chapter 5).\end{itemize}
 
@@ -795,7 +811,7 @@ summary.get_cell_at(row=0, column="kurtosis")
 
 \noindent\textbf{Your question.} How do I summarise a column when some rows stand for more than others?
 
-\par\noindent\textbf{The idea.} In the table \code{\textquotedbl{}fruit\textquotedbl{}}, each row is one sale. The column \code{\textquotedbl{}price\textquotedbl{}} is the price of one piece, and \code{\textquotedbl{}count\textquotedbl{}} is how many pieces were sold. A sale of 39 apples stands for 39 pieces. A plain median of the prices treats it as one. A weight says how much each row counts. There are two kinds. Frequency weights are whole numbers. The row counts as often as its weight, as if it were repeated. Analytic weights say how much each row stands for in a larger whole, such as people in a survey. They can have decimals. simplydata gives weighted summaries with \code{weights=}. With frequency weights, it repeats the rows and uses the usual rule. So weights of 1 change nothing. The default, analytic weights, uses one rule for any weight: a step from value to value, with no line between. A real survey often has strata and clusters too: the groups the survey was sampled in. Weights alone are then not enough.
+\par\noindent\textbf{The idea.} In the table \code{\textquotedbl{}fruit\textquotedbl{}}, each row is one sale. The column \code{\textquotedbl{}price\textquotedbl{}} is the price of one piece, and \code{\textquotedbl{}count\textquotedbl{}} is how many pieces were sold. A sale of 39 apples stands for 39 pieces. A plain median of the prices treats it as one. A weight says how much each row counts. There are two kinds. A frequency weight is a count: a weight of 3 makes the row count three times, as if it were written three times. A survey weight says how many people in a larger whole a row stands for. It can have decimals. simplydata calls these analytic weights, with \code{weight\_\allowbreak{}kind=\textquotedbl{}analytic\textquotedbl{}}. Stata uses \code{\textquotedbl{}analytic weights\textquotedbl{}} for something else: rows that are averages. simplydata gives weighted summaries with \code{weights=}. With frequency weights, it repeats the rows and uses the usual rule. So weights of 1 change nothing. For the median and percentiles the default is analytic weights. They use one rule for any weight: a step from value to value, with no line between. A real survey often has strata and clusters too: the groups the survey was sampled in. Weights alone are then not enough.
 
 \par\noindent\textbf{Use it when}\begin{itemize}\item Each row stands for several cases, such as a sale of many pieces.\item Rows come from a survey, and each has a weight for how many people it stands for.\item You want the weighted median, percentiles, average or standard deviation of a column.\item The weights are known and fixed before you look at the values.\end{itemize}
 
@@ -812,7 +828,7 @@ table.find_median_of("price", weights="count", weight_kind="frequency")
 
 \printedoutput{output/ch01_describing_data/entry13.txt}
 
-\par\noindent\textbf{Reading the answer.} The first line gives the 90th percentile of price, weighted by count: 0.44. So 90 \% of the pieces of fruit sold cost 0.44 or less. The text in brackets says how. Each row counted as often as its weight, then the usual straight-line rule was used. It names the same work in R. The second line gives the weighted median price: 0.36. At most half of all pieces sold cost less than that. Both lines use \code{weight\_\allowbreak{}kind=\textquotedbl{}frequency\textquotedbl{}}, because each count is a whole number of pieces. Without \code{weight\_\allowbreak{}kind=}, simplydata reads the weights as analytic weights. Then it uses NumPy's weighted step rule, the rule of the R package survey. That rule gives a slightly different answer, even with all weights 1. So say which kind of weight you used. \code{weights=} also works on \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}of} and \code{table.\allowbreak{}find\_\allowbreak{}standard\_\allowbreak{}deviation\_\allowbreak{}of}. In a report write, for example, `{}`median price per piece sold 0.36 (weighted by the number of pieces)'{}'.
+\par\noindent\textbf{Reading the answer.} The first line gives the 90th percentile of price, weighted by count: 0.44. So 90 \% of the pieces of fruit sold cost 0.44 or less. The text in brackets says how. Each row counted as often as its weight, then the usual straight-line rule was used. It names the same work in R. The second line gives the weighted median price: 0.36. At most half of all pieces sold cost less than that. Both lines use \code{weight\_\allowbreak{}kind=\textquotedbl{}frequency\textquotedbl{}}, because each count is a whole number of pieces. Without \code{weight\_\allowbreak{}kind=}, the median and percentiles read the weights as analytic weights. Then they use NumPy's weighted step rule, the rule of the R package survey. That rule gives a slightly different answer, even with all weights 1. So say which kind of weight you used. \code{weights=} also works on \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}of} and \code{table.\allowbreak{}find\_\allowbreak{}standard\_\allowbreak{}deviation\_\allowbreak{}of}; the second reads them as frequency weights unless told. In a report write, for example, `{}`median price per piece sold 0.36 (weighted by the number of pieces)'{}'.
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}median\_\allowbreak{}of weights=}: NumPy \code{repeat()}, \code{to\_\allowbreak{}numpy()}, \code{median()}
 
@@ -1240,6 +1256,558 @@ table.count_empty_cells_in()
 
 \par\noindent\textbf{Sources.} Schafer JL, Graham JW (2002). Missing data: Our view of the state of the art. Psychological Methods 7:147-177. \url{https://doi.org/10.1037/1082-989X.7.2.147}; van Buuren S, Groothuis-Oudshoorn K (2011). mice: Multivariate Imputation by Chained Equations in R. Journal of Statistical Software 45. \url{https://doi.org/10.18637/jss.v045.i03}
 
+\setcounter{chapter}{1}
+
+\chapter{Probability and distributions}\label{chapter:ch02_probability}
+
+\begin{goodtoknow}Chapter 1 described the rows you have. This chapter is about the shapes that values can follow. A shape, such as the bell shape, is called a distribution. It says how likely each value is. Once you know the shape, you can ask it questions. How likely is a value above 80? Below which value do 95 \% of values lie? What would values drawn from it look like? The first entries ask these questions of shapes you choose yourself. The later entries go the other way. They start from your data and find the shape that fits it, compare shapes, and check a shape by eye. Tests in later chapters rest on these ideas. A test asks how likely its answer would be if only chance were at work. The examples use shapes typed in the code, and practice tables such as \code{\textquotedbl{}shop\textquotedbl{}}, \code{\textquotedbl{}marks\textquotedbl{}} and \code{\textquotedbl{}trial\textquotedbl{}}.\end{goodtoknow}
+
+\section{Chances from a distribution: probability distributions}\label{entry:ch02_probability:1}
+
+\noindent\textbf{Your question.} If values follow a known shape, how likely is a value in a given stretch?
+
+\par\noindent\textbf{The idea.} Throw a fair dice. Each side comes up about one time in six. Now think of the heights of adults, or the marks in a large test. Most values sit near the middle, and fewer lie further out. A distribution is a rule that says how likely each value is. A chance runs from 0 \% (practically never) to 100 \% (always). A chance is what textbooks call a probability. Some distributions are for counts, such as the number of heads in 10 throws of a coin. Each count then has a chance of its own. Other distributions are for measured numbers, such as a weight. There, one exact value has no chance of its own. You ask for a stretch of values instead, such as \code{\textquotedbl{}between 40 and 60\textquotedbl{}}. The chance of a stretch is the area under the curve above it. The height of the curve is the density. It shows where values crowd, but it is not a chance. A distribution comes from a family, such as the normal family: the bell shape. A few numbers, the parameters, pick one member. For the normal family they are the average and the standard deviation.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You know, or assume, the shape of the values, and want the chance of a value in a stretch.\item You want the chance of a count, such as 3 heads or fewer in 10 throws.\item You want a picture of a distribution, to see its shape before you use it.\item You teach or learn how a distribution behaves when its parameters change.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want the share of your own rows in a stretch, not a chance from a shape. Use \code{table.\allowbreak{}find\_\allowbreak{}percent\_\allowbreak{}of\_\allowbreak{}rows\_\allowbreak{}where} (chapter 1).\item You do not know the parameters, but you have data. Fit them first with \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (this chapter).\item You want to test whether your values follow the shape. Use \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to} (chapter 3).\item You want to know whether a difference between groups could be chance. That is a test; use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+distribution = sdata.distribution("normal", average=50, standard_deviation=10)
+distribution.find_chance_that_value(is_above=80)
+distribution.find_chance_that_value(is_between=[40, 60])
+dice = sdata.distribution("whole number uniform", between=[1, 6])
+dice.find_chance_that_value(6)
+coins = sdata.distribution("binomial", tries=10, chance=0.5)
+coins.find_chance_that_value(is_at_most=3)
+distribution = sdata.distribution("normal", average=50, standard_deviation=10)
+distribution.find_density_at(60)
+distribution = sdata.distribution("normal", average=50, standard_deviation=10)
+chart = distribution.draw_chart()
+chart.write_title_on_top("Normal, average 50, standard deviation 10")
+chart.save("distribution.png")
+\end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry01.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch02_probability_entry01_distribution.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} The first distribution is normal, with average 50 and standard deviation 10. The first line gives the chance of a value above 80: 0.135 \%. That is about 1 value in 740. 80 is three standard deviations above the average, so it lies far out in the tail. The tail is the far end of a distribution, where rare values lie. The second line gives the chance of a value between 40 and 60: 68.3 \%. That stretch is one standard deviation on each side of the average. So about two values in three lie within one standard deviation, as chapter 1 said. The dice line gives 16.7 \% for a 6: one in six. The coin line gives 17.2 \% for 3 heads or fewer in 10 throws. Each line ends with the same call in R, so you can check it there. The next line gives the height of the curve at 60: 0.0242. The line itself warns that this is not a chance. The chart shows the bell shape of the normal distribution, with the average in the middle.
+
+\par\noindent\textbf{Underneath.} \code{sdata.\allowbreak{}distribution}: SciPy \code{binom()}, \code{cdf()}
+
+\par\noindent\textbf{Why simplydata chose this.} Parameters with plain names (\code{average=}, \code{standard\_\allowbreak{}deviation=}, \code{tries=}, \code{chance=}), turned into SciPy's. The parameters are R's, so the answers match R's d/p/q/r functions, which each sentence names. SciPy does the sums (Virtanen et al. 2020).
+
+\par\noindent\textbf{Underneath.} \code{dist.\allowbreak{}find\_\allowbreak{}chance\_\allowbreak{}that\_\allowbreak{}value}: SciPy \code{norm()}, \code{sf()}
+
+\par\noindent\textbf{Why simplydata chose this.} The chance above a value is the survival function \code{sf()}, not 1 - \code{cdf()}. 1 - \code{cdf()} loses all its digits far out in the tail; \code{sf()} keeps them. This is numerical care, not a statistical choice.
+
+\par\noindent\textbf{Underneath.} \code{dist.\allowbreak{}find\_\allowbreak{}density\_\allowbreak{}at}: SciPy \code{gamma()}, \code{pdf()}
+
+\par\noindent\textbf{Why simplydata chose this.} The height of the SciPy density (pdf) at the value, with the parameters under R's names (shape, rate) turned into SciPy's (a, scale = 1 / rate). R's names are the ones most textbooks and papers use; turning them into SciPy's is bookkeeping, not a statistical choice.
+
+\par\noindent\textbf{Underneath.} \code{dist.\allowbreak{}draw\_\allowbreak{}chart}: matplotlib \code{norm()}, \code{linspace()}, \code{ppf()}, \code{plot()}, \code{pdf()}, \code{set\_\allowbreak{}xlabel()}, \code{set\_\allowbreak{}ylabel()}
+
+\par\noindent\textbf{Why simplydata chose this.} The density curve from the 0.1 \% to the 99.9 \% point at 200 evenly spaced places; bars of each chance for count distributions. Showing results: the middle 99.8 \% holds the whole visible curve without long flat tails.
+
+\par\noindent\textbf{Sources.} Venables WN, Ripley BD (2002). Modern Applied Statistics with S. Statistics and Computing. \url{https://doi.org/10.1007/978-0-387-21706-2}; Forbes C, Evans M, Hastings N, Peacock B (2010). Statistical Distributions (4th ed.). Wiley. \url{https://doi.org/10.1002/9780470627242}
+
+\section{Values with a given chance: percentiles, cut-offs and middle ranges}\label{entry:ch02_probability:2}
+
+\noindent\textbf{Your question.} Which value has a given chance below it, or above it?
+
+\par\noindent\textbf{The idea.} The last entry went from a value to a chance. Often you need the other way round. A school wants the mark that only the top 2.5 \% of pupils reach. A lab wants the range that holds 95 \% of healthy people. These are values with a chosen chance on one side. The percentile of a distribution is the value with a given chance below it. The 95th percentile has 95 \% of the distribution below it. A cut-off is the same idea, said from either side: \code{\textquotedbl{}the value with a 2.\allowbreak{}5 \% chance above it\textquotedbl{}}. A cut-off is what textbooks call a critical value. Tests use cut-offs all the time. A middle range cuts off the same small chance at each end. The middle 95 \% leaves 2.5 \% below and 2.5 \% above. Chapter 1 found percentiles of your own rows. Here they come from a shape, not from rows. Some distributions exist mainly to give cut-offs for tests. The studentized range is one of them. It gives the cut-off of Tukey's test, which compares each pair of groups.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You want the value with a given chance below it in a known distribution.\item You need a cut-off for a test, such as the value with a 5 \% chance above it.\item You want the middle range that holds, say, 95 \% of a distribution.\item You want the cut-off of a named test distribution, such as t, chi-square or the studentized range.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want percentiles of your own rows, not of a shape. Use \code{table.\allowbreak{}find\_\allowbreak{}percentile\_\allowbreak{}of} (chapter 1).\item You want a range of likely values for an average from your data. That is a confidence interval; use \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of} (chapter 3).\item You want to compare each pair of groups. Tukey's test does it for you with \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} (chapter 5).\item You know the chance and the value, and want the parameter. Use \code{sdata.\allowbreak{}find\_\allowbreak{}parameter\_\allowbreak{}that\_\allowbreak{}gives} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+distribution = sdata.distribution("normal", average=50, standard_deviation=10)
+distribution.find_percentile(95)
+distribution.find_percentile([5, 50, 95])
+distribution = sdata.distribution("normal", average=50, standard_deviation=10)
+distribution.find_cut_off(with_chance_above=0.025)
+distribution.find_cut_off(with_chance_below=0.05)
+distribution = sdata.distribution("normal", average=50, standard_deviation=10)
+distribution.find_middle_range(95)
+distribution = sdata.distribution("studentized range", groups=3, degrees_of_freedom=20)
+distribution.find_percentile(95)
+\end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry02.txt}
+
+\par\noindent\textbf{Reading the answer.} All but the last line use the normal distribution with average 50 and standard deviation 10. The first line says 95 \% of the distribution lies below 66.4. The second line gives three percentiles at once: 33.6, 50 and 66.4. The 50th percentile is the median. Here it is the same as the average, because the bell is the same on both sides. The 5th and 95th percentiles lie 16.4 from the middle, one on each side. The next line gives the cut-off with a 2.5 \% chance above it: 69.6. The line after gives the cut-off with a 5 \% chance below it: 33.6, the same as the 5th percentile. The middle 95 \% runs from 30.4 to 69.6. So 69.6 is both the top of the middle 95 \% and the cut-off with 2.5 \% above it. Each line names the R call that gives the same number. The last line is for the studentized range with 3 groups and 20 degrees of freedom. Degrees of freedom are a parameter of many test distributions; later chapters explain them. Its 95th percentile is 3.58.
+
+\par\noindent\textbf{Underneath.} \code{dist.\allowbreak{}find\_\allowbreak{}percentile}: SciPy \code{norm()}, \code{isf()}
+
+\par\noindent\textbf{Why simplydata chose this.} The value with that percent below it; for counts, the smallest count with at least that share at or below it. As R's q functions (qnorm, qbinom ...): the answer is written with the same call in R.
+
+\par\noindent\textbf{Underneath.} \code{dist.\allowbreak{}find\_\allowbreak{}cut\_\allowbreak{}off}: SciPy \code{norm()}, \code{isf()}
+
+\par\noindent\textbf{Why simplydata chose this.} The value with a chance above it is SciPy's inverse survival function \code{isf()}, not \code{ppf(1 - chance)}; the value with a chance below it is \code{ppf()}. 1 - chance loses digits when the chance is tiny; \code{isf()} keeps them. This is numerical care, not a statistical choice.
+
+\par\noindent\textbf{Underneath.} \code{dist.\allowbreak{}find\_\allowbreak{}middle\_\allowbreak{}range}: SciPy \code{norm()}, \code{ppf()}, \code{isf()}
+
+\par\noindent\textbf{Why simplydata chose this.} The middle percent with equal tails: half of the rest is cut off at each end (\code{ppf()} of it for the lower end, the same share from the top for the upper end). Equal tails are the usual way to give a middle range (R \code{qnorm(c(0.\allowbreak{}025,\allowbreak{} 0.\allowbreak{}975))} gives the same); the shortest range would differ for skewed distributions.
+
+\par\noindent\textbf{Underneath.} \code{sdata.\allowbreak{}distribution \textquotedbl{}studentized range\textquotedbl{}}: SciPy \code{studentized\_\allowbreak{}range()}.ppf()
+
+\par\noindent\textbf{Why simplydata chose this.} Every SciPy distribution by a plain name, with a plain name for each parameter: here k is \code{groups=} and df \code{degrees\_\allowbreak{}of\_\allowbreak{}freedom=}; SciPy's names work too. Plain names read as words; SciPy's numbers are unchanged, so the percentiles agree with R \code{ptukey()}/\code{qtukey()}.
+
+\par\noindent\textbf{Sources.} Venables WN, Ripley BD (2002). Modern Applied Statistics with S. Statistics and Computing. \url{https://doi.org/10.1007/978-0-387-21706-2}; Forbes C, Evans M, Hastings N, Peacock B (2010). Statistical Distributions (4th ed.). Wiley. \url{https://doi.org/10.1002/9780470627242}
+
+\section{The parameter that gives a chance: solving for a parameter}\label{entry:ch02_probability:3}
+
+\noindent\textbf{Your question.} Which value of a parameter makes a given chance come true?
+
+\par\noindent\textbf{The idea.} Sometimes you know the chance you want, and the value, but not the parameter. A teacher wants 90 \% of pupils below 60 marks, with an average of 50. How small must the spread be? Or a seed bank sows wild seeds in trays of 10. In 30 \% of trays, 3 seeds or fewer sprout. Which sprouting rate per seed fits that? A parameter is one of the numbers that pick a member of a family. You know the chance, the value, and every parameter but one. simplydata then finds the one parameter left. It does not run a loop of its own. It uses SciPy's tested solving functions. Then it puts the answer back into the distribution, and checks that it gives the chance again. This is useful when you plan, and when an old paper gives only a chance and a value.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You know the chance, the value and all parameters but one.\item You plan a process, and want the spread or rate that gives a chosen chance.\item You want the degrees of freedom of t that make a given cut-off.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want to find parameters from data. Use \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (fitting, this chapter).\item You want how many people a study needs. Use \code{sdata.\allowbreak{}find\_\allowbreak{}how\_\allowbreak{}many\_\allowbreak{}needed} (chapter 15).\item You know all the parameters, and want a chance. Use \code{find\_\allowbreak{}chance\_\allowbreak{}that\_\allowbreak{}value()} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+degrees = sdata.find_parameter_that_gives("t", chance_below=0.975, at_value=2.1)
+sdata.find_parameter_that_gives("binomial", chance_at_most=0.3, at_value=3, tries=10)
+sdata.find_parameter_that_gives("normal", chance_below=0.9, at_value=60, average=50)
+\end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry03.txt}
+
+\par\noindent\textbf{Reading the answer.} Each line names the parameter it found, the distribution and the chance. The first line works with the t distribution. The t distribution is a bell shape with heavier tails. Its parameter is the degrees of freedom. The line says 18.1 degrees of freedom put a chance of 0.975 below 2.1. The answer has decimals, because this parameter can take any value, not only whole numbers. The second line works with the binomial distribution: 10 tries, each a success or not. It gives the chance of success per try: 0.434. With that chance, 3 successes or fewer happen 30 \% of the time. So a sprouting rate of about 43 \% per seed does that. The third line answers the teacher. With an average of 50, a standard deviation of 7.80 puts 90 \% of values below 60. Each line also says which SciPy function solved it. It says that the answer, put back in, gives the chance again. That is the check you would make by hand.
+
+\par\noindent\textbf{Underneath.} \code{sdata.\allowbreak{}find\_\allowbreak{}parameter\_\allowbreak{}that\_\allowbreak{}gives}: SciPy \code{stdtridf()}
+
+\par\noindent\textbf{Why simplydata chose this.} The one parameter left out is found with scipy.special's inverse function for it (stdtridf, bdtri, nrdtrisd ...); for counts \code{chance\_\allowbreak{}below=} means fewer than \code{at\_\allowbreak{}value}, as \code{find\_\allowbreak{}chance\_\allowbreak{}that\_\allowbreak{}value(is\_\allowbreak{}below=)}. The inverse functions of scipy.special (from the Cephes and CDFLIB libraries) solve for the parameter directly; \code{\textquotedbl{}below\textquotedbl{}} means the same in every simplydata word.
+
+\par\noindent\textbf{Sources.} Virtanen P, Gommers R, Oliphant TE et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods 17:261-272. \url{https://doi.org/10.1038/s41592-019-0686-2}
+
+\section{The middle and spread of a distribution: mean, variance and other properties}\label{entry:ch02_probability:4}
+
+\noindent\textbf{Your question.} What are the average, the median and the spread of a distribution?
+
+\par\noindent\textbf{The idea.} Chapter 1 found the average and the spread of your own rows. A distribution has an average and a spread too. They are not worked out from rows. They follow from the shape and its parameters. Take the gamma family. It holds values above 0 with a long tail to the right, such as waiting times or rainfall. Its parameters are a shape and a rate. Neither of them is the average. So you ask the distribution for its average, its median and its standard deviation. For a long right tail, the average lies above the median, as chapter 1 showed for rows. A summary gives all these at once, with the skewness and the kurtosis of chapter 1. It also gives the lowest and highest possible values. The parameters themselves can come back as plain names and numbers, ready for other code. A table of the distribution keeps them next to each other.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You want the average, median, standard deviation or variance of a known distribution.\item The parameters of a family are not its average and spread, as for the gamma.\item You want all the main properties of a distribution in one line.\item You want the parameters of a distribution back, for a report or for other code.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want the average or spread of your own rows. Use \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}of} or \code{table.\allowbreak{}find\_\allowbreak{}standard\_\allowbreak{}deviation\_\allowbreak{}of} (chapter 1).\item You want how sure you are of an average from data. Use \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of} (chapter 3).\item You want the skewness of your rows. Use \code{find\_\allowbreak{}summary\_\allowbreak{}of(show=[\textquotedbl{}skewness\textquotedbl{}])} (chapter 1).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+distribution = sdata.distribution("gamma", shape=2, rate=0.5)
+distribution.find_average()
+distribution = sdata.distribution("gamma", shape=2, rate=0.5)
+distribution.find_median()
+distribution = sdata.distribution("gamma", shape=2, rate=0.5)
+distribution.find_standard_deviation()
+distribution = sdata.distribution("gamma", shape=2, rate=0.5)
+distribution.find_variance()
+distribution = sdata.distribution("gamma", shape=2, rate=0.5)
+distribution.show_summary()
+distribution = sdata.distribution("normal", average=50, standard_deviation=10)
+print(distribution.show_parameters())
+\end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry04.txt}
+
+\par\noindent\textbf{Reading the answer.} The first lines use a gamma distribution with shape 2 and rate 0.5. Its average is 4. Its median is 3.36. The median lies below the average, because the long tail to the right pulls the average up. The standard deviation is 2.83. The variance is the standard deviation times itself: 8. The summary line repeats these and adds more. The skewness is 1.41: above 0, so the long side is on the right. The excess kurtosis is 3. So the tails are heavier than those of a bell shape, which would give 0. The values run from 0 to infinity, so a gamma value is never below 0. A table follows with the same numbers. It has 11 columns, so only the first and the last ones are shown; the table keeps all of them. The last line comes from the normal distribution of the first entry. Its parameters come back with plain names: average 50 and standard deviation 10. In a report, name the family and its parameters, such as \code{\textquotedbl{}gamma,\allowbreak{} shape 2,\allowbreak{} rate 0.\allowbreak{}5\textquotedbl{}}.
+
+\par\noindent\textbf{Underneath.} \code{dist.\allowbreak{}find\_\allowbreak{}average}: SciPy \code{gamma()}, \code{mean()}
+
+\par\noindent\textbf{Why simplydata chose this.} The mean of the SciPy distribution, with R's parameter names turned into SciPy's. The average of a distribution is a fact of the distribution; only the names need care.
+
+\par\noindent\textbf{Underneath.} \code{dist.\allowbreak{}find\_\allowbreak{}median}: SciPy \code{gamma()}, \code{median()}
+
+\par\noindent\textbf{Why simplydata chose this.} The median of the SciPy distribution (its 50 \% point), with R's parameter names turned into SciPy's. A fact of the distribution; only the names need care.
+
+\par\noindent\textbf{Underneath.} \code{dist.\allowbreak{}find\_\allowbreak{}standard\_\allowbreak{}deviation}: SciPy \code{gamma()}, \code{std()}
+
+\par\noindent\textbf{Why simplydata chose this.} The standard deviation of the SciPy distribution itself (no sample, so no n - 1), with R's parameter names turned into SciPy's. A fact of the distribution; only the names need care.
+
+\par\noindent\textbf{Underneath.} \code{dist.\allowbreak{}find\_\allowbreak{}variance}: SciPy \code{gamma()}, \code{var()}
+
+\par\noindent\textbf{Why simplydata chose this.} The variance of the SciPy distribution, with R's parameter names turned into SciPy's. A fact of the distribution; only the names need care.
+
+\par\noindent\textbf{Underneath.} \code{dist.\allowbreak{}show\_\allowbreak{}summary}: SciPy \code{gamma()}, \code{stats()}, \code{support()}, \code{median()}, \code{sqrt()}, \code{entropy()}
+
+\par\noindent\textbf{Why simplydata chose this.} One row: average, median, standard deviation, variance, skewness, excess kurtosis (0 for the normal distribution), entropy in nats and the lowest and highest possible values, all from SciPy. Excess kurtosis is the form SciPy and most software give, so 0 means as heavy-tailed as the normal distribution. Forbes et al. 2010 list these properties for the common families.
+
+\par\noindent\textbf{Underneath.} \code{dist.\allowbreak{}show\_\allowbreak{}parameters}: simplydata's own: it gives back the parameters as a Python dictionary of plain names, \{\code{\textquotedbl{}average\textquotedbl{}}: 50.0, \code{\textquotedbl{}standard\_\allowbreak{}deviation\textquotedbl{}}: 10.0\}; SciPy keeps them as args and kwds (loc, scale).
+
+\par\noindent\textbf{Sources.} Forbes C, Evans M, Hastings N, Peacock B (2010). Statistical Distributions (4th ed.). Wiley. \url{https://doi.org/10.1002/9780470627242}; Virtanen P, Gommers R, Oliphant TE et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods 17:261-272. \url{https://doi.org/10.1038/s41592-019-0686-2}
+
+\section{Random numbers from a distribution: simulation}\label{entry:ch02_probability:5}
+
+\noindent\textbf{Your question.} What would values drawn from this distribution look like?
+
+\par\noindent\textbf{The idea.} Some questions are hard to answer with a formula. How often does a method's 95 \% range miss the true value, when the data are lopsided? A simple way is to try it many times. Draw values at random from the distribution, work out what you want, and repeat. This is simulation. The computer makes random numbers from a starting number, the seed. The same seed gives the same numbers again, so others can repeat your work. Without a seed, every run gives new numbers. simplydata uses no seed unless you give one. That is on purpose: a fixed seed in a loop would draw the same numbers each time. Random numbers from a distribution do not match it exactly. Their average wobbles around the true average. The more numbers you draw, the less it wobbles.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You want example values from a distribution, to see what data like this could look like.\item You want to try out a method many times on values with a known answer.\item A question has no simple formula, such as how often a method's 95 \% range misses the true value.\item You want made-up data for teaching, with \code{with\_\allowbreak{}seed=} so others get the same numbers.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want an exact chance and the distribution can give it. Use \code{find\_\allowbreak{}chance\_\allowbreak{}that\_\allowbreak{}value()} (this chapter): it has no random wobble.\item You want to pick random rows of a table. Use \code{table.\allowbreak{}keep\_\allowbreak{}random\_\allowbreak{}rows} (the manual; chapter 15 for random samples).\item You want to put people into groups at random. Use \code{sdata.\allowbreak{}make\_\allowbreak{}random\_\allowbreak{}assignments} (chapter 15).\item You want a range of likely values by drawing from your own rows again and again. Use \code{interval\_\allowbreak{}by=\textquotedbl{}bootstrap\textquotedbl{}} (chapter 14).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+distribution = sdata.distribution("normal", average=50, standard_deviation=10)
+numbers = distribution.make_random_numbers(how_many=100, with_seed=1)
+numbers.find_average()
+\end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry05.txt}
+
+\par\noindent\textbf{Reading the answer.} The code draws 100 numbers from the normal distribution with average 50 and standard deviation 10. The first line says what was drawn, and that the seed was 1. It also names the R call that draws such numbers. It warns that R's numbers will differ. R makes random numbers in another way, so the same seed does not give the same numbers there. The second line gives the average of the 100 numbers: 49.26. It is close to 50, but not exactly 50. That gap is the wobble of an average of 100 random values. Draw again with another seed, and you get another average near 50. With 10,000 numbers, the average would usually lie closer to 50. Run the code again with \code{with\_\allowbreak{}seed=1} and you get 49.26 again. In a report of a simulation, give the seed, the number of draws and the distribution with its parameters. Then a reader can repeat it.
+
+\par\noindent\textbf{Underneath.} \code{dist.\allowbreak{}make\_\allowbreak{}random\_\allowbreak{}numbers}: SciPy \code{norm()}, \code{rvs()}, \code{random.\allowbreak{}default\_\allowbreak{}rng()}
+
+\par\noindent\textbf{Why simplydata chose this.} NumPy's generator (PCG64) with no seed, so every call draws new numbers, as SciPy's \code{rvs()} and R's \code{rnorm()}. A fixed default seed made every draw the same, so a loop of draws silently reused one sample (fix batch \code{\textquotedbl{}silent wrong answers\textquotedbl{}}, 2026-11-30); the printout says whether a seed was used, and that R's generator differs, so R's numbers will not match. The generator is NumPy's (Harris et al. 2020); learning about a distribution from numbers drawn at random is the Monte Carlo method (Metropolis \& Ulam 1949).
+
+\par\noindent\textbf{Sources.} Metropolis N, Ulam S (1949). The Monte Carlo Method. Journal of the American Statistical Association 44:335-341. \url{https://doi.org/10.1080/01621459.1949.10483310}; Harris CR, Millman KJ, van der Walt SJ et al. (2020). Array programming with NumPy. Nature 585:357-362. \url{https://doi.org/10.1038/s41586-020-2649-2}
+
+\section{Several values at once: multivariate normal, multinomial and Wishart distributions}\label{entry:ch02_probability:6}
+
+\noindent\textbf{Your question.} How likely is a set of values that come together, such as height and weight?
+
+\par\noindent\textbf{The idea.} Height and weight go together: taller people tend to weigh more. A distribution of one value at a time cannot show that. A joint distribution gives the chance of several values at once. The multivariate normal is the bell shape for two or more values. Its parameters are an average for each value and a covariance grid. The covariance of two values says how they move together. It is above 0 when they tend to rise together. The diagonal of the grid holds the variance of each value. The multinomial is a joint distribution for counts. Throw 32 things into three boxes, each box with its own chance. It gives the chance of each set of counts, such as 15, 12 and 5. A related family, the Dirichlet, is for shares that add up to 1. The Wishart distribution is for a grid of sums of squares and products of bell-shaped values. It says how such a grid varies from sample to sample. Tests of many columns use it.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item Two or more values come together, and you know or assume their averages and covariance.\item Counts fall into three or more groups, and you want the chance of one set of counts.\item You want random sets of values that go together, for a simulation.\item You want shares that add up to 1, from the related Dirichlet family (not shown here).\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want to measure how two columns of your rows go together. Use \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} (chapter 7).\item You want to test whether counts in groups match expected shares. Use \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}to} (chapter 3).\item Only one value matters at a time. Use a one-value family of \code{sdata.\allowbreak{}distribution} (this chapter).\item You want a smooth joint shape from data, with no family assumed. Use \code{fit\_\allowbreak{}distribution\_\allowbreak{}to(columns,\allowbreak{} \textquotedbl{}kernel density\textquotedbl{})} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+pair = sdata.distribution("multivariate normal", averages=[0, 0], covariance=[[1, 0.5], [0.5, 2]])
+pair.find_density_at([1, 2])
+gears = sdata.distribution("multinomial", tries=32, chances=[1 / 3, 1 / 3, 1 / 3])
+gears.find_density_at([15, 12, 5])
+spread = sdata.distribution("wishart", degrees_of_freedom=5, scale=[[1, 0], [0, 1]])
+spread.find_density_at([[4, 1], [1, 5]])
+\end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry06.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line is for two values with averages 0 and 0. Their covariance grid has variances 1 and 2, and a covariance of 0.5 between them. So the two values tend to rise together. The height of the joint density at the point 1 and 2 is 0.0384. As for one value, this height is not a chance. A chance is the volume under the surface over an area. The second line gives the chance of exactly 15, 12 and 5 in three groups, out of 32 tries, when each group has a chance of one third. The chance is 0.00189, about 2 in 1,000. With 32 tries there are 561 possible sets of counts. So each set alone has a small chance, and a small chance like this does not mean the shares are wrong. A chi-square test (chapter 3) asks how far the counts are from the expected ones. The last line is the height of a Wishart density at one grid of numbers: 0.00280. It is used inside tests, not read on its own. Each line names the SciPy function that gives it.
+
+\par\noindent\textbf{Underneath.} \code{sdata.\allowbreak{}distribution \textquotedbl{}multivariate normal\textquotedbl{}}: SciPy \code{multivariate\_\allowbreak{}normal()}, \code{pdf()}
+
+\par\noindent\textbf{Why simplydata chose this.} Joint distributions are names of \code{sdata.\allowbreak{}distribution} too: \code{averages=} is SciPy's mean and \code{covariance=} its cov; \code{make\_\allowbreak{}random\_\allowbreak{}numbers} gives one row per draw. One maker for every distribution; SciPy \code{multivariate\_\allowbreak{}normal} does the sums, so the numbers agree with SciPy's.
+
+\par\noindent\textbf{Underneath.} \code{sdata.\allowbreak{}distribution \textquotedbl{}multinomial\textquotedbl{}}: SciPy \code{multinomial()}.pmf()
+
+\par\noindent\textbf{Why simplydata chose this.} For counts, \code{find\_\allowbreak{}density\_\allowbreak{}at} gives the chance of exactly those counts (SciPy multinomial pmf). For counts the chance of a value is the density, as R \code{dmultinom()} gives it.
+
+\par\noindent\textbf{Underneath.} \code{sdata.\allowbreak{}distribution \textquotedbl{}wishart\textquotedbl{}}: SciPy \code{wishart()}\code{.\allowbreak{}pdf}()
+
+\par\noindent\textbf{Why simplydata chose this.} A value of a matrix distribution is a grid; random draws come as a block, one page per draw (SciPy wishart). A grid holds a matrix as it is; one page per draw keeps each draw whole. The distribution is Wishart's (Wishart 1928).
+
+\par\noindent\textbf{Sources.} Wishart J (1928). The generalised product moment distribution in samples from a normal multivariate population. Biometrika 20A:32-52. \url{https://doi.org/10.1093/biomet/20A.1-2.32}; Virtanen P, Gommers R, Oliphant TE et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods 17:261-272. \url{https://doi.org/10.1038/s41592-019-0686-2}
+
+\section{Building your own distribution: mixtures, truncated and hand-made distributions}\label{entry:ch02_probability:7}
+
+\noindent\textbf{Your question.} How do I make a distribution that no single family gives?
+
+\par\noindent\textbf{The idea.} A column can hold two groups at once. Think of the weights of fish from two year classes. Young fish make one bell, older fish another. Together they make a shape with two humps. A mixture is such a distribution: two or more distributions, each with a share. With shares 0.3 and 0.7, three values in ten come from the first. Sometimes values cannot pass a limit. A scale may stop at 0, or a test may stop at 100 marks. A truncated distribution is a family cut off at one or both ends. In simplydata the family \code{\textquotedbl{}truncated normal\textquotedbl{}} takes \code{lower\_\allowbreak{}end=} and \code{upper\_\allowbreak{}end=}, in the units of the values. You can also make a distribution by hand. List the values and the chance of each, such as the gears of a car. Or give counts in bins, as in a histogram. Values are then spread evenly within each bin. Each of these answers questions like any other distribution.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item Values come from two or more groups, and you know the share and shape of each.\item Values cannot pass a limit, such as 0 or a top mark, and a family fits the rest.\item You have a short list of values with a chance for each.\item You only have counts in bins, as in a published histogram.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want to find the groups in your data, with no shares known. Use \code{table.\allowbreak{}add\_\allowbreak{}clusters} (chapter 17).\item The values are below a lab's detection limit, but not cut off. Use \code{table.\allowbreak{}find\_\allowbreak{}likely\_\allowbreak{}values\_\allowbreak{}below\_\allowbreak{}limit\_\allowbreak{}of} (this chapter).\item You have the raw values, and want a smooth shape without a family. Use \code{fit\_\allowbreak{}distribution\_\allowbreak{}to(column,\allowbreak{} \textquotedbl{}kernel density\textquotedbl{})} (this chapter).\item Your values come from one known family. Use \code{sdata.\allowbreak{}distribution} with that family (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+first = sdata.distribution("normal", average=0, standard_deviation=1)
+second = sdata.distribution("normal", average=3, standard_deviation=1)
+mixed = sdata.distribution("mixture", of=[first, second], shares=[0.3, 0.7])
+mixed.find_chance_that_value(is_below=1)
+gears = sdata.distribution("from values", values=[3, 4, 5], chances=[0.5, 0.3, 0.2])
+gears.find_average()
+bins = sdata.distribution("histogram", counts=[3, 9, 4], bin_edges=[0, 1, 2, 3])
+bins.find_percentile(50)
+\end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry07.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line is for a mixture. 30 \% of values come from a bell with average 0, and 70 \% from a bell with average 3. Both have standard deviation 1. The chance of a value below 1 is 26.8 \%. Most of it comes from the first bell. Most of that bell lies below 1, but little of the second does. The line repeats the parts and their shares, so a reader sees what was mixed. The second line is for a hand-made distribution of gears. Half the cars have 3 gears, 30 \% have 4 and 20 \% have 5. The average is 3.70 gears. The line lists each value with its chance, as a check. The third line uses three bins, from 0 to 1, 1 to 2 and 2 to 3. They hold 3, 9 and 4 values. Half the values lie below 1.56. That is inside the middle bin, which holds the most values. A histogram distribution is only as fine as its bins. Narrow bins follow the data closely, wide bins only roughly. The truncated families have no example here: give \code{lower\_\allowbreak{}end=} and \code{upper\_\allowbreak{}end=} to \code{sdata.\allowbreak{}distribution}.
+
+\par\noindent\textbf{Underneath.} \code{sdata.\allowbreak{}distribution \textquotedbl{}mixture\textquotedbl{}}: SciPy \code{Normal()}, \code{Mixture()}.cdf()
+
+\par\noindent\textbf{Why simplydata chose this.} The shares times each distribution's density and chances, added up (as SciPy stats.Mixture); percentiles by root finding, random numbers by first picking a distribution with its share. This is the definition of a mixture (McLachlan \& Peel 2000); picking the distribution first is the standard way to draw from one.
+
+\par\noindent\textbf{Underneath.} \code{sdata.\allowbreak{}distribution \textquotedbl{}from values\textquotedbl{}}: SciPy \code{rv\_\allowbreak{}discrete()}.mean()
+
+\par\noindent\textbf{Why simplydata chose this.} The values sorted, each with its chance (SciPy \code{rv\_\allowbreak{}discrete(values=)}); without \code{chances=} every value has the same chance. SciPy \code{rv\_\allowbreak{}discrete} needs the values in order; equal chances is the plain reading of a list of values.
+
+\par\noindent\textbf{Underneath.} \code{sdata.\allowbreak{}distribution \textquotedbl{}histogram\textquotedbl{}}: SciPy \code{rv\_\allowbreak{}histogram()}.ppf()
+
+\par\noindent\textbf{Why simplydata chose this.} The values are spread evenly within each bin (SciPy \code{rv\_\allowbreak{}histogram}); \code{of=numbers} with \code{bins=} counts the numbers first (NumPy histogram, 10 bins unless \code{bins=} says). Even within each bin is SciPy \code{rv\_\allowbreak{}histogram}'s model; 10 bins is NumPy histogram's default.
+
+\par\noindent\textbf{Sources.} McLachlan G, Peel D (2000). Finite Mixture Models. Wiley Series in Probability and Statistics. Wiley. \url{https://doi.org/10.1002/0471721182}; Virtanen P, Gommers R, Oliphant TE et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods 17:261-272. \url{https://doi.org/10.1038/s41592-019-0686-2}
+
+\section{The distribution of changed values: transformed distributions and order statistics}\label{entry:ch02_probability:8}
+
+\noindent\textbf{Your question.} If values follow one shape, what shape do their logs, or their smallest, follow?
+
+\par\noindent\textbf{The idea.} Growth often works by multiplying. Then the log of a value may be bell-shaped, while the value itself has a long right tail. If you know the shape of one, you know the shape of the other. Taking a function of a distribution does this exactly. The exp of a bell-shaped value has the lognormal shape. The log of a lognormal value is bell-shaped again. The size of a value, with its sign dropped (its absolute value), is another function. No random numbers are needed: the chances follow from the old distribution. Sorting is a kind of change too. Draw 5 values and sort them. The second smallest has a distribution of its own, called an order statistic. It answers questions such as: how low is the weakest of 5 parts likely to be? The new distribution answers chances, percentiles and random numbers like any other.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You know the shape of the values, and need the shape of their log, exp or size.\item You want the chance for the smallest, the largest or another sorted place of several values.\item You want an exact answer instead of a simulation.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want to change a column of your table, such as take its logs. Use \code{table.\allowbreak{}add\_\allowbreak{}column} (the manual; chapter 1 for summaries).\item You want the largest values of real data over years, such as floods. Use \code{table.\allowbreak{}find\_\allowbreak{}return\_\allowbreak{}levels\_\allowbreak{}of} (chapter 19).\item The change is not one of the functions simplydata offers. Draw random numbers with \code{make\_\allowbreak{}random\_\allowbreak{}numbers()} and change them (simulation, this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+distribution = sdata.distribution("normal", average=50, standard_deviation=10)
+sizes = distribution.take_function("absolute value")
+times = sdata.distribution("lognormal", log_average=2, log_standard_deviation=0.5)
+log_times = times.take_function("log")
+log_times.find_percentile(50)
+distribution = sdata.distribution("normal", average=1, standard_deviation=0.5)
+grown = distribution.take_function("exp")
+grown.find_chance_that_value(is_below=2)
+distribution = sdata.distribution("normal", average=1, standard_deviation=0.5)
+second = distribution.take_function("order statistic", rank=2, out_of=5)
+second.find_chance_that_value(is_below=1)
+\end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry08.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line makes the distribution of the size of a normal value. It says it can answer chances, percentiles and random numbers like any distribution. The second line does the same for the log of a lognormal value with log average 2. The third line asks that new distribution for its median: 2. That is the log average, as it should be. The log of a lognormal value is bell-shaped, with its median at the log average. The next two lines take the exp of a bell-shaped value with average 1 and standard deviation 0.5. The chance of a result below 2 is 27 \%. The last two lines are for the second smallest of 5 values from that same bell. The chance that it lies below 1 is 81.2 \%. A single value lies below 1 half the time, because 1 is the average. The second smallest of 5 is lower than most, so it lies below 1 far more often. Each line names the SciPy function that does the change.
+
+\par\noindent\textbf{Underneath.} \code{dist.\allowbreak{}take\_\allowbreak{}function}: SciPy \code{exp()}, \code{Normal()}, \code{cdf()}
+
+\par\noindent\textbf{Why simplydata chose this.} The change of variables: the chances of the new values come from the old distribution (exp of a normal is a lognormal), as SciPy stats.exp, stats.log and stats.abs. The change of variables is exact, so no random numbers are needed. SciPy's own default (scipy.stats), so the numbers agree with SciPy's; no study fixes this choice.
+
+\par\noindent\textbf{Underneath.} \code{dist.\allowbreak{}take\_\allowbreak{}function \textquotedbl{}order statistic\textquotedbl{}}: SciPy \code{order\_\allowbreak{}statistic()}, \code{Normal()}, \code{cdf()}
+
+\par\noindent\textbf{Why simplydata chose this.} \code{rank=1} is the smallest of \code{out\_\allowbreak{}of=} values drawn (SciPy stats.order\_statistic's \code{r=} and \code{n=}). \code{rank=} is the order statistic's rank as SciPy's \code{r=} counts it (1 the smallest): a rank, not a position. The chances come from the order statistic's own distribution (David \& Nagaraja 2003).
+
+\par\noindent\textbf{Sources.} David HA, Nagaraja HN (2003). Order Statistics (3rd ed.). Wiley Series in Probability and Statistics. Wiley. \url{https://doi.org/10.1002/0471722162}; Virtanen P, Gommers R, Oliphant TE et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods 17:261-272. \url{https://doi.org/10.1038/s41592-019-0686-2}
+
+\section{Fitting a distribution to data: maximum likelihood}\label{entry:ch02_probability:9}
+
+\noindent\textbf{Your question.} Which member of a family matches my values best?
+
+\par\noindent\textbf{The idea.} The daily sales of a shop are all above 0, with a few very good days. The lognormal family has this shape. But which lognormal? Fitting finds the parameters that match the data best. The usual way is maximum likelihood. Try a set of parameters, and ask how likely your values would be under them. Then move the parameters until that is as large as it can be. The log-likelihood is the log of that best value. On its own it means little. It helps to compare fits to the same values. Each parameter comes with a number in brackets. It says how much the parameter would wobble in another sample of the same size. Chapter 3 explains this wobble. Once fitted, the distribution answers chances and percentiles like any other. Fitting does not prove that the family is right. It only finds the best member of the family you chose.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item A column holds measured numbers, and you want a distribution that describes them.\item You want chances beyond your data, such as the chance of a day above 600 sales. Far out in the tail the answer rests on the family you chose; check it with a Q-Q plot.\item Theory or past work names a family, such as lognormal for sizes or gamma for waiting times.\item You have a list of numbers, not a table: use \code{nums.\allowbreak{}fit\_\allowbreak{}distribution}.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You do not know which family to fit. Compare several with \code{table.\allowbreak{}compare\_\allowbreak{}distributions\_\allowbreak{}for} (this chapter).\item Some values are only known to be above a limit, such as patients still alive. Use \code{censored\_\allowbreak{}by=} (this chapter).\item You want the largest values per year, such as yearly floods. Use \code{fit\_\allowbreak{}distribution\_\allowbreak{}to(distribution=\textquotedbl{}gev\textquotedbl{})} (chapter 19).\item The values depend on other columns, such as sales on the day of the week. Use \code{table.\allowbreak{}explain} (chapter 8).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("shop"))
+fit = table.fit_distribution_to("sales", "lognormal")
+fit.find_chance_that_value(is_above=600)
+fit.turn_into_table()
+marks = sdata.get_example("marks")
+chart = sdata.chart(marks)
+chart.draw_histogram(x="marks", show="density")
+chart.fit_distribution("normal")
+chart.save("fit_distribution.png")
+\end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry09.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch02_probability_entry09_fit_distribution.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} The first line says 10 rows of \code{\textquotedbl{}sales\textquotedbl{}} were empty and were skipped. The next line gives the fit: a lognormal on 170 values. Its parameters are on the log scale: log average 6.08 and log standard deviation 0.273. The numbers in brackets, 0.0209 and 0.0148, are their wobble. The log-likelihood is -1053.6 and the AIC is 2111.1; the entry after next uses the AIC. The method line names the R call that gives the same fit. It also points to a test of the shape. The fitted distribution says a day above 600 sales has a chance of 12.1 \%. The table that follows comes from \code{turn\_\allowbreak{}into\_\allowbreak{}table()}. It holds the fit, in 13 columns. The chart code fits a normal distribution to all 54 marks. The average is 64.9 and the standard deviation 14.9. A note warns that maximum likelihood divides by n, not n - 1. So this standard deviation is a little smaller than R \code{sd()} gives. The chart draws the fitted curve over the histogram. In a report, give the family, the parameters with their wobble, and the method.
+
+\par\noindent\textbf{Why simplydata chose this.} The normal distribution, fitted by maximum likelihood (as R MASS::\code{fitdistr()} or fitdistrplus). Maximum likelihood is the standard estimator (Venables \& Ripley 2002; Delignette-Muller \& Dutang 2015). The normal's standard deviation by maximum likelihood divides by n, which a note says.
+
+\par\noindent\textbf{Underneath.} \code{nums.\allowbreak{}fit\_\allowbreak{}distribution}: SciPy \code{gamma.\allowbreak{}fit()}, \code{gamma.\allowbreak{}logpdf()}.sum()
+
+\par\noindent\textbf{Why simplydata chose this.} The same fit as \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to}. As \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to}.
+
+\par\noindent\textbf{Underneath.} \code{fit\_\allowbreak{}distribution}: SciPy \code{histplot()}, \code{norm.\allowbreak{}fit()}, \code{dropna()}, \code{linspace()}, \code{patches.\allowbreak{}get\_\allowbreak{}width()}, \code{plot()}, \code{norm.\allowbreak{}pdf()}
+
+\par\noindent\textbf{Why simplydata chose this.} The normal distribution fitted by maximum likelihood (as R MASS::\code{fitdistr()}), scaled to the histogram. Maximum likelihood is the standard way to fit a distribution (Venables \& Ripley 2002; Delignette-Muller \& Dutang 2015); a note says how the curve was scaled to counts.
+
+\par\noindent\textbf{Underneath.} \code{dist.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}table}: pandas \code{DataFrame()}
+
+\par\noindent\textbf{Why simplydata chose this.} One row: the distribution's name and its parameters under their plain names; parameters not given are left out; a fitted distribution adds its standard errors, log-likelihood, AIC and BIC. Bookkeeping, not a method: the plain names are the ones the user typed.
+
+\par\noindent\textbf{Sources.} Venables WN, Ripley BD (2002). Modern Applied Statistics with S. Statistics and Computing. \url{https://doi.org/10.1007/978-0-387-21706-2}; Delignette-Muller ML, Dutang C (2015). fitdistrplus : An R Package for Fitting Distributions. Journal of Statistical Software 64(4):1-34. \url{https://doi.org/10.18637/jss.v064.i04}; Limpert E, Stahel WA, Abbt M (2001). Log-normal distributions across the sciences: keys and clues. BioScience 51:341-352. \url{https://doi.org/10.1641/0006-3568(2001)051[0341:LNDATS]2.0.CO;2}
+
+\section{Values you know only in part: censored fits and values below a detection limit}\label{entry:ch02_probability:10}
+
+\noindent\textbf{Your question.} How do I use values that I only know to be above or below a limit?
+
+\par\noindent\textbf{The idea.} In a trial, some patients are still alive when the study ends. You know they lived at least that long, but not how long. Their times are censored: you only know a limit. Dropping them throws away the patients who did best. Treating the limit as the real time makes the times too short. A censored fit uses each kind of value as it is. Its score is the log-likelihood of the fitting entry. A time you saw adds the log of its density to the score. A censored time adds the log of the chance of living longer than its limit. Labs meet the same problem from below. A detection limit is the smallest amount a lab can measure. Below it, the lab only reports \code{\textquotedbl{}below the limit\textquotedbl{}}. Regression on order statistics fills in likely values for those. It fits a line to the values it can see, on a log scale, and reads the hidden ones from the line. The filled values are for summaries of the whole set, not for single rows.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item Some values are only known to be above a limit, such as times of patients still alive.\item You want the shape of times until an event, with a family such as the Weibull.\item Some lab values are reported as below a detection limit.\item You want an average or spread of lab values that include values below the limit.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want the share still alive over time, with no family assumed. Use \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time} (chapter 11).\item You want to compare times until an event between groups. Use \code{table.\allowbreak{}compare\_\allowbreak{}survival} (chapter 11).\item No value is censored. Use \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} without \code{censored\_\allowbreak{}by=} (this chapter).\item Cells are empty for other reasons, not below a limit. See \code{table.\allowbreak{}count\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} (chapter 1).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("trial")
+table.add_group_column("still_alive", rules={'died == "no"': "yes"}, otherwise="no")
+fit = table.fit_distribution_to("days", "weibull", censored_by="still_alive")
+fit.find_percentile(50)
+table = sdata.table({"arsenic": [1.0, 1.0, 2.0, 3.1, 2.0, 5.2, 7.4, 1.0, 9.9, 4.3],
+                     "below_limit": [True, True, True, False, True, False, False, True, False, False]})
+likely = table.find_likely_values_below_limit_of("arsenic", flagged_in="below_limit")
+likely.find_average_of("arsenic")
+\end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry10.txt}
+
+\par\noindent\textbf{Reading the answer.} The table \code{\textquotedbl{}trial\textquotedbl{}} has a column \code{\textquotedbl{}died\textquotedbl{}}. The code makes the column \code{\textquotedbl{}still\_\allowbreak{}alive\textquotedbl{}}: 61 rows say yes and 59 say no. The next line says the rows with yes are censored. The fit is a Weibull, a family for times until an event. It used 120 values, 61 of them censored. The shape is 1.13 and the scale 916 days. No wobble is given for these two numbers, and the line after says why. The method line says how the fit works. It also names the R calls that give the same fit. The fitted Weibull puts half its values below 661 days. That is the median time, with the censored patients counted fairly. The second part uses 10 arsenic values typed in the code. 5 of them are flagged as below the limit. The method line names regression on order statistics. The next line warns that the filled values do not go back into their rows. The average of all 10 values is 3.69. In a report, say how many values were censored or below the limit, and the method.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to censored\_\allowbreak{}by=}: SciPy loc[], \code{CensoredData()}, \code{weibull\_\allowbreak{}min.\allowbreak{}fit()}, \code{weibull\_\allowbreak{}min()}.ppf()
+
+\par\noindent\textbf{Why simplydata chose this.} The rows where \code{censored\_\allowbreak{}by=} says yes are right-censored (the value is only a lower limit): maximum likelihood adds the log density of each value seen and the log chance above of each censored one, as SciPy \code{fit(CensoredData)} and R fitdistrplus::\code{fitdistcens()}; no location for the Weibull, as R survival::\code{survreg()}. This is the standard likelihood for right-censored data (Kalbfleisch \& Prentice 2002); simplydata polishes SciPy's search so the answers agree with R to about 5 digits.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}likely\_\allowbreak{}values\_\allowbreak{}below\_\allowbreak{}limit\_\allowbreak{}of}: statsmodels \code{DataFrame()}, \code{impute\_\allowbreak{}ros()}
+
+\par\noindent\textbf{Why simplydata chose this.} regression on order statistics with a lognormal model, the values given back in statsmodels' own order, not put back into the rows (statsmodels \code{impute\_\allowbreak{}ros}, the same values as R NADA::ros); with too few measured values each value below a limit is half its limit, as statsmodels does. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method. The method comes from Helsel \& Cohn 1988; the printout names Helsel's 2005 book, as statsmodels does. R NADA::ros is described in Lee \& Helsel 2005.
+
+\par\noindent\textbf{Sources.} Kalbfleisch JD, Prentice RL (2002). The Statistical Analysis of Failure Time Data (2nd ed.). Wiley Series in Probability and Statistics. \url{https://doi.org/10.1002/9781118032985}; Helsel DR, Cohn TA (1988). Estimation of descriptive statistics for multiply censored water quality data. Water Resources Research 24(12):1997-2004. \url{https://doi.org/10.1029/wr024i012p01997}; Helsel DR (2005). Nondetects and Data Analysis: Statistics for Censored Environmental Data. Wiley (Statistics in Practice). ISBN 978-0-471-67173-2. \url{https://openlibrary.org/isbn/9780471671732}; Delignette-Muller ML, Dutang C (2015). fitdistrplus : An R Package for Fitting Distributions. Journal of Statistical Software 64(4):1-34. \url{https://doi.org/10.18637/jss.v064.i04}
+
+\section{Which family fits best: comparing fitted distributions}\label{entry:ch02_probability:11}
+
+\noindent\textbf{Your question.} Which of several families describes my values best?
+
+\par\noindent\textbf{The idea.} The sales from the fitting entry could be lognormal. But a gamma or a Weibull shape might fit as well. Comparing fits answers which of a few families matches best. simplydata fits the normal, lognormal, gamma and Weibull families to the same values, each by maximum likelihood. It then ranks them by AIC. The AIC starts from minus twice the log-likelihood and adds 2 for each parameter. So a family does not win only by being more flexible. Lower AIC is better. Only the differences between AICs matter, and only for fits to the same values. A difference below 2 is too small to choose. The best AIC is only the best of the families you tried. It can still fit badly. So look at a picture too, such as a Q-Q plot.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item A column holds measured numbers, and you must choose a family to describe them.\item You want the best of the common families, ranked in one line.\item You plan a fit, and want to see first whether the choice of family matters.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want to know whether one family fits at all. Use \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to} (chapter 3).\item You want to compare the values of two groups, not families. Use \code{table.\allowbreak{}compare\_\allowbreak{}shapes\_\allowbreak{}of} (chapter 4).\item You want to know how far apart the values of groups are. Use \code{show=\textquotedbl{}wasserstein distance\textquotedbl{}} (this chapter).\item You want to choose between models with other columns. Use \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("shop"))
+table.compare_distributions_for("sales")
+\end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry11.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line says 10 empty rows of \code{\textquotedbl{}sales\textquotedbl{}} were skipped, as in the fitting entry. The second line is the answer. The lognormal has the lowest AIC, 2111.1, the same as in the fitting entry. Then come the gamma, 3.1 higher, the normal, 21.0 higher, and the Weibull, 28.0 higher. So the lognormal is best. The gap to the gamma is a little more than 2, so the lognormal is the better choice, but not by much. The normal and the Weibull are clearly worse. The last line repeats the rule that a difference below 2 is too small to choose. It names the R function that makes the same comparison. Check the winner with a picture as well. A Q-Q plot against the lognormal is the next step. In a report, give the families compared, the AIC differences and the family chosen. Say also that the choice was made on the same data that you then describe.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}distributions\_\allowbreak{}for}: SciPy \code{items()}, \code{fit()}, \code{logpdf()}.sum(), \code{min()}, \code{kstest()}
+
+\par\noindent\textbf{Why simplydata chose this.} Normal, lognormal, gamma and Weibull, ranked by AIC, with the goodness-of-fit statistics of fitdistrplus::gofstat (no p-values). AIC compares models fitted to the same data (Akaike 1974; Burnham \& Anderson 2002); a note says a difference below 2 is too small to choose.
+
+\par\noindent\textbf{Sources.} Akaike H (1974). A new look at the statistical model identification. IEEE Transactions on Automatic Control 19:716-723. \url{https://doi.org/10.1109/TAC.1974.1100705}; Burnham KP, Anderson DR (2002). Model Selection and Multimodel Inference (2nd ed.). Springer. \url{https://doi.org/10.1007/b97636}; Delignette-Muller ML, Dutang C (2015). fitdistrplus : An R Package for Fitting Distributions. Journal of Statistical Software 64(4):1-34. \url{https://doi.org/10.18637/jss.v064.i04}
+
+\section{Checking a shape by eye: the Q-Q plot}\label{entry:ch02_probability:12}
+
+\noindent\textbf{Your question.} Do my values follow the bell shape, and where do they depart from it?
+
+\par\noindent\textbf{The idea.} Fitting and comparing give numbers. A picture shows where a shape fits and where it does not. The Q-Q plot (quantile-quantile: value against value) sorts your values from small to large. It puts each one next to the value a bell shape would give in that place. The smallest of 54 values sits next to the smallest a bell shape would give for 54 values, and so on. If your values are bell-shaped, the dots lie close to a straight line. If they bend away from the line at one end, that tail differs from the bell. Dots below the line at the left end mean the low values are lower than a bell gives. Dots below the line at the right end mean the high values are lower than a bell gives. A few dots off the line at the ends are normal, even for bell-shaped values, because the ends hold few values.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You want to see whether values are close to bell-shaped before a method that assumes it.\item You want to see which end of the values departs from the bell shape.\item You want a picture to go with a fit or a test of the shape.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want a number and a test of the bell shape. Use \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to} (chapter 3).\item You want to check the leftovers of a model, not raw values. Use \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9).\item You want the overall shape of the values, humps and all. Use \code{draw\_\allowbreak{}histogram()} or \code{draw\_\allowbreak{}density()} (chapter 1).\item You want to choose among several families. Use \code{table.\allowbreak{}compare\_\allowbreak{}distributions\_\allowbreak{}for} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+marks = sdata.get_example("marks")
+chart = sdata.chart(marks)
+chart.draw_qq_dots("marks")
+chart.save("draw_qq_dots.png")
+\end{lstlisting}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch02_probability_entry12_draw_qq_dots.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} The chart shows all 54 marks of the table \code{\textquotedbl{}marks\textquotedbl{}}. Most dots lie close to the straight line. So the marks are near a bell shape. At the left end, the lowest few marks lie below the line. They are lower than a bell shape would give. At the right end, the highest marks also lie a little below the line. They are not as high as a bell shape would give. Both ends point the same way: the low tail is longer than the high tail. Chapter 1 saw the same from another side: in two classes the median was above the average. In the middle, a run of dots sits a little above the line. With 54 values, gaps this small are common, so do not read too much into them. The marks also hold 3 rows for each child, so they are not 54 separate children. In a report, a Q-Q plot goes in the supplement. Say what it showed in one sentence.
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}qq\_\allowbreak{}dots}: SciPy \code{probplot()}, \code{dropna()}, \code{scatter()}, \code{plot()}, \code{set\_\allowbreak{}xlabel()}, \code{set\_\allowbreak{}ylabel()}
+
+\par\noindent\textbf{Why simplydata chose this.} Against the normal distribution (SciPy probplot): dots at Filliben's positions, and the line by least squares through the dots. The Q-Q plot is Wilk \& Gnanadesikan's way to compare data with a distribution; Filliben's positions are SciPy's (Filliben 1975). R's \code{qqnorm()} uses slightly different positions and \code{qqline()} a line through the quartiles, which the help says.
+
+\par\noindent\textbf{Sources.} Wilk MB, Gnanadesikan R (1968). Probability plotting methods for the analysis of data. Biometrika 55:1-17. \url{https://doi.org/10.1093/biomet/55.1.1}; Filliben JJ (1975). The Probability Plot Correlation Coefficient Test for Normality. Technometrics 17:111-117. \url{https://doi.org/10.1080/00401706.1975.10489279}
+
+\section{A smooth shape from the data: kernel density estimates as numbers}\label{entry:ch02_probability:13}
+
+\noindent\textbf{Your question.} What is the shape of my values, without choosing a family first?
+
+\par\noindent\textbf{The idea.} Chapter 1 drew a density curve: a small bump on each value, added up. A kernel density is that curve, kept as a distribution you can ask questions. It needs no family. It follows the data, humps and all. The width of the bumps is the bandwidth. A small bandwidth shows every wiggle, a large one smooths them away. Bell-shaped bumps can spill below 0. That is wrong for times or amounts, which cannot be below 0. A gamma-shaped bump stays above 0, so \code{window\_\allowbreak{}shape=\textquotedbl{}gamma\textquotedbl{}} suits such values. A kernel density can cover two columns at once, such as east and north on a map. It then gives the height of a surface. It can also give the shape of one column for a chosen value of another, such as marks for pupils who study 5 hours.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item No family fits, or you do not want to choose one.\item You want heights and chances from the smooth curve of chapter 1, as numbers.\item Values cannot be below 0, such as days or amounts: use \code{window\_\allowbreak{}shape=\textquotedbl{}gamma\textquotedbl{}}.\item You want the joint shape of two columns, or the shape of one for a value of another.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item Theory names a family, or you want a few parameters to report. Use \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} with that family (this chapter).\item You only want a picture. Use \code{draw\_\allowbreak{}density()} (chapter 1).\item You want the average of one column for each value of another. Use \code{table.\allowbreak{}fit\_\allowbreak{}curve} (chapter 7).\item You have very few values. The curve then depends mostly on the bandwidth you choose; a family with \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} is steadier (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("trial")
+density = table.fit_distribution_to("days", "kernel density", window_shape="gamma", smoothness=20)
+density.find_density_at([10, 300])
+table = sdata.get_example("island")
+density = table.fit_distribution_to(["east", "north"], "kernel density")
+density.find_density_at({"east": [4, 10], "north": [7, 2.5]})
+table = sdata.get_example("school")
+density = table.fit_distribution_to("marks", "kernel density", given="hours")
+density.find_density_at({"marks": 60, "hours": 5})
+\end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry13.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part uses the 120 days of the table \code{\textquotedbl{}trial\textquotedbl{}}. The first line says the curve is made of small gamma curves, one on each value, so it never falls below 0. The bandwidth is 20 days, chosen in the code. The method line names the statsmodels functions underneath. The heights of the curve at 10 and 300 days are 0.000726 and 0.00144. So the curve is about twice as high at 300 days. The second part covers two columns of the table \code{\textquotedbl{}island\textquotedbl{}} together, 225 rows. Each column has the bandwidth 1.86. This comes from a rule of thumb, named in the method line. The heights of the surface are 0.00441 at east 4, north 7, and 0.00419 at east 10, north 2.5. The third part gives the shape of \code{\textquotedbl{}marks\textquotedbl{}} for a given value of \code{\textquotedbl{}hours\textquotedbl{}}, from 180 rows of the table \code{\textquotedbl{}school\textquotedbl{}}. The height at 60 marks, for 5 hours, is 0.0199. The line warns again that a height is not a chance. In a report, give the bandwidth and how it was chosen.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to window\_\allowbreak{}shape=\textquotedbl{}gamma\textquotedbl{}}: statsmodels \code{pdf\_\allowbreak{}kernel\_\allowbreak{}asym()}
+
+\par\noindent\textbf{Why simplydata chose this.} Chen's gamma kernel with the bandwidth \code{smoothness=} (statsmodels \code{pdf\_\allowbreak{}kernel\_\allowbreak{}asym} and \code{cdf\_\allowbreak{}kernel\_\allowbreak{}asym}, \code{kernel\_\allowbreak{}type=\textquotedbl{}gamma\textquotedbl{}}), so no density falls below 0. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to a list of columns}: statsmodels \code{KDEMultivariate()}, \code{to\_\allowbreak{}numpy()}, \code{pdf()}
+
+\par\noindent\textbf{Why simplydata chose this.} normal-reference bandwidths, one for each column (statsmodels \code{KDEMultivariate(bw=\textquotedbl{}normal\_\allowbreak{}reference\textquotedbl{})}); \code{smoothness=} gives them. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to given=}: statsmodels \code{KDEMultivariateConditional()}, \code{to\_\allowbreak{}numpy()}, \code{ravel()}, \code{pdf()}
+
+\par\noindent\textbf{Why simplydata chose this.} the conditional kernel density with normal-reference bandwidths (statsmodels KDEMultivariateConditional). The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Silverman BW (1986; reprinted 2018). Density Estimation for Statistics and Data Analysis. Chapman and Hall. \url{https://doi.org/10.1201/9781315140919}; Chen SX (2000). Probability density function estimation using gamma kernels. Annals of the Institute of Statistical Mathematics 52:471-480. \url{https://doi.org/10.1023/A:1004165218295}; Hall P, Racine J, Li Q (2004). Cross-validation and the estimation of conditional probability densities. Journal of the American Statistical Association 99:1015-1026. \url{https://doi.org/10.1198/016214504000000548}
+
+\section{How far apart two groups' values are: Wasserstein and energy distances}\label{entry:ch02_probability:14}
+
+\noindent\textbf{Your question.} How different are the whole sets of values of two groups, not just their averages?
+
+\par\noindent\textbf{The idea.} Two classes can have the same average mark but different spreads. An average misses that. A distance between distributions looks at all the values. The Wasserstein distance asks how far the values of one group must move to match the other. With groups of the same size, it is the average gap between the sorted values: smallest with smallest, and so on. It is in the units of the values, here marks. It is never smaller than the gap between the averages. It equals that gap when one group is at least as high at every place in the sorted order. The energy distance comes from the gaps between values within each group and across the groups. It is in the square root of the units: for marks, the square root of a mark. For both, 0 means the same values, and bigger means further apart. Neither is a test. They measure how far apart, not whether it could be chance.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You want one number for how different two groups' values are, in all respects.\item The groups may differ in spread or shape, not only in their averages.\item You want to rank pairs of groups by how far apart they are.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want to test whether two groups' values differ in shape. Use \code{table.\allowbreak{}compare\_\allowbreak{}shapes\_\allowbreak{}of} (chapter 4).\item You only care about the averages. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4).\item You compare whole rows of many columns, such as species counts. Use \code{table.\allowbreak{}find\_\allowbreak{}distances\_\allowbreak{}between\_\allowbreak{}rows} (chapter 17).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+result = table.compare_distributions_for("marks", for_each_group_in="class", show="wasserstein distance")
+result.get_cell_at(row=0, column="wasserstein distance")
+table = sdata.get_example("marks")
+result = table.compare_distributions_for("marks", for_each_group_in="class", show="energy distance")
+result.get_cell_at(row=2, column="energy distance")
+\end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry14.txt}
+
+\par\noindent\textbf{Reading the answer.} The first lines give the Wasserstein distance of the marks for each pair of classes. A and B are 7.556 marks apart, A and C 13.22, and B and C 6.111. Chapter 1 gave the averages: 71.83, 64.28 and 58.61. A and B differ by 7.55 in average, and A and C by 13.22. Both match their distances. So class A is at least as high as B and C at every place in the sorted order. B and C differ by only 5.67 in average, but their distance is 6.111. So their values also differ in another way. A note warns that each child has 3 rows, so the rows may not be independent. The number after the note is the distance of A and B again, read from the result table. The energy distances follow: 1.606, 2.764 and 1.47. They rank the pairs in the same order. Their unit is the square root of a mark, so compare them only with each other. The last number is the energy distance of B and C, read from its table.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}distributions\_\allowbreak{}for show=\textquotedbl{}wasserstein distance\textquotedbl{}}: SciPy loc[], \code{wasserstein\_\allowbreak{}distance()}
+
+\par\noindent\textbf{Why simplydata chose this.} One row per pair of groups, in sorted order (A and B first), each the area between the groups' cumulative shares (SciPy \code{wasserstein\_\allowbreak{}distance}, as R transport::\code{wasserstein1d()}); a list of columns uses \code{wasserstein\_\allowbreak{}distance\_\allowbreak{}nd}. Every pair is shown, in the order the groups sort, so the table is the same each time. SciPy's own default (scipy.stats), so the numbers agree with SciPy's; no study fixes this choice. Ramdas et al. 2017 explain this distance and the tests built on it.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}distributions\_\allowbreak{}for show=\textquotedbl{}energy distance\textquotedbl{}}: SciPy loc[], \code{energy\_\allowbreak{}distance()}
+
+\par\noindent\textbf{Why simplydata chose this.} Sz\'ekely's energy distance (SciPy \code{energy\_\allowbreak{}distance}) for each pair of groups in sorted order: A and B, A and C, then B and C. SciPy's energy distance is the square root of Sz\'ekely \& Rizzo's energy statistic; the pairs in sorted order make the table the same each time.
+
+\par\noindent\textbf{Sources.} Ramdas A, Garcia Trillos N, Cuturi M (2017). On Wasserstein two-sample testing and related families of nonparametric tests. Entropy 19:47. \url{https://doi.org/10.3390/e19020047}; Sz\'ekely GJ, Rizzo ML (2013). Energy statistics: A class of statistics based on distances. Journal of Statistical Planning and Inference 143:1249-1272. \url{https://doi.org/10.1016/j.jspi.2013.03.018}
+
 \backmatter
 
 \unchapter{Not in simplydata yet}{start:appendix}
@@ -1496,44 +2064,77 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \unchapter{Glossary}{start:glossary}
 \begin{description}
+\item[AIC] A score for comparing fits to the same values: minus twice the log-likelihood, plus 2 for each parameter. Lower is better. Chapter 2.
 \item[Likert scale] Answers in ordered steps, such as from strongly disagree to strongly agree. Chapter 1.
 \item[Q-Q plot] A chart of the sorted values against where they would lie if they were bell-shaped. Bell-shaped values lie close to a straight line. Chapter 1.
+\item[Wasserstein distance] How far the values of one group must move, on average, to match the other group, in the units of the values. Chapter 2.
+\item[Weibull distribution] A family of times until an event, with values above 0. Chapter 2.
 \item[average] The sum of the values divided by how many there are. One very large value pulls it. Chapter 1.
 \item[bandwidth] The width of the bumps that make a density curve: small shows every wiggle, large smooths them away. Chapter 1.
 \item[bell-shaped] Values are bell-shaped when most lie near the middle and fewer further out, the same on both sides. Chapter 1.
 \item[bin] A stretch of a scale, such as 2 to 4 hours, that values are sorted into for counting. Chapter 1.
+\item[binomial distribution] The chances of each number of successes in a fixed number of tries, each with the same chance of success. Chapter 2.
 \item[box plot] A chart of the median, the middle half as a box, whiskers to the last values inside the fences, and dots for the values beyond. Chapter 1.
+\item[censored value] A value you only know to lie above (or below) a limit, such as the time of a patient still alive at the end of a study. Chapter 2.
+\item[chance] How often something would happen in the long run, from 0 \% (never) to 100 \% (always). (textbook name: probability) Chapter 2.
 \item[coefficient of variation] The standard deviation divided by the average: a spread without units. Chapter 1.
 \item[complete case] A row with no empty cell in the columns used. Chapter 1.
+\item[covariance] A number for how two values move together: above 0 when they tend to rise together. Chapter 2.
 \item[cross table] A table that counts the rows of each pair of groups of two columns, such as each shop with each kind of fruit. Chapter 1.
 \item[cumulative share] For each value, the share of values at or below it, climbing from 0 to 1. (textbook name: empirical distribution function) Chapter 1.
+\item[cut-off] A value with a chosen chance beyond it, such as 2.5 \% above it. Tests compare their answers with cut-offs. (textbook name: critical value) Chapter 2.
+\item[density] The height of a distribution's curve at a value. It shows where values crowd; it is not a chance, which is an area under the curve. Chapter 2.
 \item[density curve] A smooth outline of where the values crowd together, made by adding a small bump for each value. Chapter 1.
+\item[detection limit] The smallest amount a lab method can measure. Below it, the lab reports only \code{\textquotedbl{}below the limit\textquotedbl{}}. Chapter 2.
+\item[distribution] A rule that says how likely each value, or each stretch of values, is. Chapter 2.
 \item[empty cell] A cell with no value: missing, not a number, or only spaces. (textbook name: missing value) Chapter 1.
+\item[energy distance] A distance between two groups' values from the gaps between values within and across the groups. 0 means the same values. Chapter 2.
 \item[error bar] A line above and below a point or a bar. It can show a standard deviation, how sure we are of an average, or a confidence interval, so the caption must say which. Chapter 1.
+\item[family] A set of distributions with the same kind of shape, such as all bell shapes. The parameters pick one member. Chapter 2.
 \item[filling] Putting one value into each empty cell, such as the median or the value above. (textbook name: single imputation) Chapter 1.
+\item[fitting] Choosing the parameters of a distribution or a model so that it matches the data as well as possible. Chapter 2.
 \item[frequency table] A list of each value of a column with how many rows have it. Chapter 1.
+\item[gamma distribution] A family of values above 0 with a long tail to the right, such as waiting times. Chapter 2.
 \item[geometric mean] The average for values that multiply, such as growth factors: multiply the values, then take the root. Chapter 1.
 \item[harmonic mean] The average for rates, such as speeds over the same distance. Chapter 1.
 \item[histogram] A chart that sorts values into bins and draws a bar for each, as tall as its count. Chapter 1.
+\item[joint distribution] A distribution of several values at once, such as height and weight. It also says how they go together. Chapter 2.
+\item[kernel density] A smooth distribution made from the data by putting a small bump on each value. Chapter 2.
 \item[kurtosis] A number for how heavy the tails are. simplydata gives the excess kurtosis, 0 for a bell shape. Chapter 1.
+\item[log-likelihood] The log of how likely the data are under a fitted distribution. It is only compared between fits to the same values. Chapter 2.
+\item[lognormal distribution] A family of values above 0 whose logs are bell-shaped. Chapter 2.
 \item[lopsided] Values are lopsided when a few of them lie far out on one side, such as long waiting times. (textbook name: skewed) Chapter 1.
+\item[maximum likelihood] The usual way of fitting: the parameters under which the data seen are most likely. Chapter 2.
 \item[median] The middle value when the values are sorted: half lie below it and half above. Chapter 1.
 \item[median absolute deviation] The median distance of the values from their median, a spread that extreme values hardly move. simplydata scales it to match the standard deviation of bell-shaped values. Chapter 1.
 \item[middle half] The values between the two quartiles. Its width is a spread that ignores the extreme quarter at each end. (textbook name: interquartile range) Chapter 1.
+\item[middle range] The values between two cut-offs that leave the same small chance at each end, such as the middle 95 \%. Chapter 2.
+\item[mixture] A distribution made of two or more distributions, each with a share, such as two groups in one column. Chapter 2.
 \item[most common value] The value that turns up most often in a column. Chapter 1.
+\item[multinomial distribution] The chances of each set of counts when a number of tries fall into three or more groups. Chapter 2.
+\item[normal distribution] The bell-shaped family, picked by its average and its standard deviation. Chapter 2.
+\item[order statistic] The value at a given place when several values are sorted, such as the smallest of 5. Chapter 2.
 \item[outlier] A value far from the others. It may be an error or a real, unusual value. Chapter 1.
 \item[pairs chart] A grid of dot charts, one for each pair of columns, with each column's own shape on the diagonal. Chapter 1.
+\item[parameter] One of the few numbers that pick one member of a family, such as the average and the standard deviation of a normal distribution. Chapter 2.
 \item[pattern of empty cells] A set of columns that are empty together in one row. Chapter 1.
 \item[percentile] The value below which a given percent of the values lie: 90 \% of the values lie below the 90th percentile. Chapter 1.
+\item[percentile of a distribution] The value with a given chance below it, such as the 95th percentile with 95 \% below it. Chapter 2.
 \item[quartile] The 25th or the 75th percentile: they cut off the lowest and the highest quarter of the values. Chapter 1.
+\item[random numbers] Numbers drawn by the computer so that they follow a chosen distribution. Chapter 2.
 \item[range] The biggest value minus the smallest. Chapter 1.
+\item[seed] The starting number of random numbers. The same seed gives the same numbers again. Chapter 2.
 \item[side histograms] Small histograms of each column along the edges of a dot chart. Chapter 1.
+\item[simulation] Learning about a distribution or a method by drawing many random numbers and looking at the results. Chapter 2.
 \item[skewness] A number for how lopsided the values are: 0 for values the same on both sides, above 0 when the long side is on the right. Chapter 1.
 \item[spread] How far the values lie from each other and from their middle. Chapter 1.
 \item[standard deviation] Roughly, the typical distance of a value from the average. simplydata divides by the number of values minus one. Chapter 1.
 \item[summary table] A table of several summaries, such as the count, average and standard deviation, with one line for each group. Chapter 1.
+\item[t distribution] A bell shape with heavier tails, picked by its degrees of freedom. Many tests use it. Chapter 2.
 \item[tails] The far ends of a set of values, where the rare low and high values lie. Chapter 1.
+\item[transformed distribution] The distribution of a function of a value, such as its log, worked out from the distribution of the value. Chapter 2.
 \item[trimmed average] The average after cutting a share of the lowest and the highest values. Chapter 1.
+\item[truncated distribution] A distribution cut off at one or both ends, for values that cannot pass a limit. Chapter 2.
 \item[variance] The standard deviation times itself. Its unit is squared. Chapter 1.
 \item[weight] How much a row counts in a summary, such as how many pieces one sale stands for. Chapter 1.
 \item[winsorised average] The average after the lowest and highest values are set to the nearest value kept. Chapter 1.

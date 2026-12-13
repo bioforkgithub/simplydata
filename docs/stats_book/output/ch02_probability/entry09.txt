@@ -1,0 +1,12 @@
+Note: 10 rows with an empty cell in "sales" were skipped.
+Fitted a lognormal distribution to "sales" (170 values): log average = 6.08 (standard error 0.0209), log standard deviation = 0.273 (0.0148). Log-likelihood -1053.6, AIC 2111.1.
+Method: maximum likelihood, as R MASS::fitdistr(x, "lognormal"). To check whether the shape fits, use table.compare_shape_to("sales", "lognormal").
+The chance of a value above 600 is 12.1 % (lognormal, log average 6.07741, log standard deviation 0.272844; R: plnorm(600, meanlog = 6.077409228, sdlog = 0.2728438595, lower.tail = FALSE)).
+simplydata table: 1 row, 13 columns
+  distribution column  ...                            method settled
+0    lognormal  sales  ...  maximum likelihood (closed form)     yes
+
+[1 rows x 13 columns]
+Fitted a normal distribution to "marks" (54 values): average = 64.9 (standard error 2.03), standard deviation = 14.9 (1.43). Log-likelihood -222.5, AIC 448.9.
+Method: maximum likelihood, as R MASS::fitdistr(x, "normal").
+Note: the maximum-likelihood standard deviation divides by n, so it is a little smaller than R sd().

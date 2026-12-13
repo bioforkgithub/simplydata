@@ -355,7 +355,7 @@ REFERENCES: dict[str, Reference] = {
     "houslay2017": _ref("Houslay & Wilson 2017", "Houslay TM, Wilson AJ (2017). Avoiding the misuse of BLUP in behavioural ecology. Behavioral Ecology 28:948-952.", doi="10.1093/beheco/arx023"),
     "venables2002": _ref("Venables & Ripley 2002", "Venables WN, Ripley BD (2002). Modern Applied Statistics with S. Statistics and Computing.", doi="10.1007/978-0-387-21706-2"),
     "legendre2001": _ref("Legendre & Gallagher 2001", "Legendre P, Gallagher ED (2001). Ecologically meaningful transformations for ordination of species data. Oecologia 129:271-280.", doi="10.1007/s004420100716"),
-    "delignette2015": _ref("Delignette-Muller & Dutang 2015", "Delignette-Muller ML, Dutang C (2015). fitdistrplus : An R Package for Fitting Distributions. Journal of Statistical Software 64.", doi="10.18637/jss.v064.i04"),
+    "delignette2015": _ref("Delignette-Muller & Dutang 2015", "Delignette-Muller ML, Dutang C (2015). fitdistrplus : An R Package for Fitting Distributions. Journal of Statistical Software 64(4):1-34.", doi="10.18637/jss.v064.i04"),
     "stephens1974": _ref("Stephens 1974", "Stephens MA (1974). EDF Statistics for Goodness of Fit and Some Comparisons. Journal of the American Statistical Association 69:730-737.", doi="10.1080/01621459.1974.10480196"),
     "nelder1965": _ref("Nelder & Mead 1965", "Nelder JA, Mead R (1965). A Simplex Method for Function Minimization. The Computer Journal 7:308-313.", doi="10.1093/comjnl/7.4.308"),
     "hall1990": _ref("Hall et al. 1990", "Hall P, Kay JW, Titterington DM (1990). Asymptotically optimal difference-based estimation of variance in nonparametric regression. Biometrika 77:521-528.", doi="10.1093/biomet/77.3.521"),
@@ -405,6 +405,17 @@ REFERENCES: dict[str, Reference] = {
     "ich_e9": _ref("ICH E9 1998", "International Council for Harmonisation (1998). E9: Statistical principles for clinical trials.", url="https://database.ich.org/sites/default/files/E9_Guideline.pdf"),
     "gum2008": _ref("JCGM 100:2008 (GUM)", "Joint Committee for Guides in Metrology (2008). JCGM 100:2008. Evaluation of measurement data: guide to the expression of uncertainty in measurement.", url="https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf"),
     "limpert2001": _ref("Limpert et al. 2001", "Limpert E, Stahel WA, Abbt M (2001). Log-normal distributions across the sciences: keys and clues. BioScience 51:341-352.", doi="10.1641/0006-3568(2001)051[0341:LNDATS]2.0.CO;2"),
+    "virtanen2020": _ref("Virtanen et al. 2020", "Virtanen P, Gommers R, Oliphant TE et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods 17:261-272.", doi="10.1038/s41592-019-0686-2"),
+    "harris2020": _ref("Harris et al. 2020", "Harris CR, Millman KJ, van der Walt SJ et al. (2020). Array programming with NumPy. Nature 585:357-362.", doi="10.1038/s41586-020-2649-2"),
+    "metropolis1949": _ref("Metropolis & Ulam 1949", "Metropolis N, Ulam S (1949). The Monte Carlo Method. Journal of the American Statistical Association 44:335-341.", doi="10.1080/01621459.1949.10483310"),
+    "forbes2010": _ref("Forbes et al. 2010", "Forbes C, Evans M, Hastings N, Peacock B (2010). Statistical Distributions (4th ed.). Wiley.", doi="10.1002/9780470627242"),
+    "wishart1928": _ref("Wishart 1928", "Wishart J (1928). The generalised product moment distribution in samples from a normal multivariate population. Biometrika 20A:32-52.", doi="10.1093/biomet/20A.1-2.32"),
+    "mclachlan2000": _ref("McLachlan & Peel 2000", "McLachlan G, Peel D (2000). Finite Mixture Models. Wiley Series in Probability and Statistics. Wiley.", doi="10.1002/0471721182"),
+    "david2003": _ref("David & Nagaraja 2003", "David HA, Nagaraja HN (2003). Order Statistics (3rd ed.). Wiley Series in Probability and Statistics. Wiley.", doi="10.1002/0471722162"),
+    "ramdas2017": _ref("Ramdas et al. 2017", "Ramdas A, Garcia Trillos N, Cuturi M (2017). On Wasserstein two-sample testing and related families of nonparametric tests. Entropy 19:47.", doi="10.3390/e19020047"),
+    "helsel2005": _ref("Helsel 2005", "Helsel DR (2005). Nondetects and Data Analysis: Statistics for Censored Environmental Data. Wiley (Statistics in Practice). ISBN 978-0-471-67173-2.", url="https://openlibrary.org/isbn/9780471671732"),
+    "helsel1988": _ref("Helsel & Cohn 1988", "Helsel DR, Cohn TA (1988). Estimation of descriptive statistics for multiply censored water quality data. Water Resources Research 24(12):1997-2004.", doi="10.1029/wr024i012p01997"),
+    "lee2005": _ref("Lee & Helsel 2005", "Lee L, Helsel D (2005). Statistical analysis of water-quality data containing multiple detection limits: S-language software for regression on order statistics. Computers & Geosciences 31:1241-1248.", doi="10.1016/j.cageo.2005.03.012"),
     "ferger1931": _ref("Ferger 1931", "Ferger WF (1931). The nature and use of the harmonic mean. Journal of the American Statistical Association 26:36-40.", doi="10.1080/01621459.1931.10503148"),
     "fpp3": _ref("Hyndman & Athanasopoulos 2021", "Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and Practice (3rd ed.). OTexts.", url="https://otexts.com/fpp3/"),
     "emmeans": _ref("Lenth (emmeans)", "Lenth RV. emmeans: Estimated Marginal Means, aka Least-Squares Means. R package.", url="https://CRAN.R-project.org/package=emmeans"),
@@ -3376,7 +3387,8 @@ BASIS["sdata.number_grid"] = _b(
 BASIS["sdata.distribution"] = _b(
     "Parameters with plain names (average=, standard_deviation=, tries=, chance=), turned into SciPy's.",
     "R's names (mean=, sd=, size=, prob=) work too; any SciPy distribution by its SciPy name.",
-    "The parameters are R's, so the answers match R's d/p/q/r functions, which each sentence names.", (), "P3", "",
+    "The parameters are R's, so the answers match R's d/p/q/r functions, which each sentence names. SciPy does "
+    "the sums (Virtanen et al. 2020).", ("virtanen2020",), "P3", "",
     "convention")
 BASIS["sdata.make_random_numbers"] = _b(
     "NumPy's random generator (default_rng) with the seed given; whole numbers include both ends.",
@@ -3662,13 +3674,16 @@ BASIS["dist.show_summary"] = _b(
     "distribution), entropy in nats and the lowest and highest possible values, all from SciPy.",
     "The single distribution words for one number each.",
     "Excess kurtosis is the form SciPy and most software give, so 0 means as heavy-tailed as the normal "
-    "distribution.", (), "P3", "An entropy SciPy cannot work out is left empty.", "convention")
+    "distribution. Forbes et al. 2010 list these properties for the common families.", ("forbes2010",), "P3",
+    "An entropy SciPy cannot work out is left empty.", "convention")
 BASIS["dist.make_random_numbers"] = _b(
     "NumPy's generator (PCG64) with no seed, so every call draws new numbers, as SciPy's rvs() and R's rnorm().",
     "with_seed= any whole number for the same numbers every time; rows= and columns= for a grid.",
     "A fixed default seed made every draw the same, so a loop of draws silently reused one sample (fix batch "
     "\"silent wrong answers\", 2026-11-30); the printout says whether a seed was used, and that R's generator "
-    "differs, so R's numbers will not match.", (), "P3", "", "starting value")
+    "differs, so R's numbers will not match. The generator is NumPy's (Harris et al. 2020); learning about a "
+    "distribution from numbers drawn at random is the Monte Carlo method (Metropolis & Ulam 1949).",
+    ("harris2020", "metropolis1949"), "P3", "", "starting value")
 BASIS["dist.draw_chart"] = _b(
     "The density curve from the 0.1 % to the 99.9 % point at 200 evenly spaced places; bars of each chance for "
     "count distributions.",
@@ -6017,8 +6032,9 @@ BASIS['table.compare_distributions_for show="wasserstein distance"'] = _b(
     "shares (SciPy wasserstein_distance, as R transport::wasserstein1d()); a list of columns uses "
     "wasserstein_distance_nd.",
     "show=\"energy distance\"; leave show= out to fit and rank distributions.",
-    "Every pair is shown, in the order the groups sort, so the table is the same each time. " + _SCIPY_STATS_OWN,
-    (), "P5", "At least 2 groups; needs for_each_group_in=; not with distributions=.", "convention")
+    "Every pair is shown, in the order the groups sort, so the table is the same each time. " + _SCIPY_STATS_OWN
+    + " Ramdas et al. 2017 explain this distance and the tests built on it.",
+    ("ramdas2017",), "P5", "At least 2 groups; needs for_each_group_in=; not with distributions=.", "convention")
 BASIS['table.compare_distributions_for show="energy distance"'] = _b(
     "Székely's energy distance (SciPy energy_distance) for each pair of groups in sorted order: A and B, A and C, "
     "then B and C.",
@@ -6066,14 +6082,15 @@ BASIS['sdata.distribution "multinomial"'] = _b(
 BASIS['sdata.distribution "wishart"'] = _b(
     "A value of a matrix distribution is a grid; random draws come as a block, one page per draw (SciPy wishart).",
     "None: a grid is the only form of a matrix value.",
-    "A grid holds a matrix as it is; one page per draw keeps each draw whole.", (), "P5",
+    "A grid holds a matrix as it is; one page per draw keeps each draw whole. The distribution is Wishart's "
+    "(Wishart 1928).", ("wishart1928",), "P5",
     "scale= must be a square, symmetric grid with no negative eigenvalue.", "convention")
 BASIS['sdata.distribution "mixture"'] = _b(
     "The shares times each distribution's density and chances, added up (as SciPy stats.Mixture); percentiles by "
     "root finding, random numbers by first picking a distribution with its share.",
     "None: of= and shares= say the mixture.",
-    "This is the definition of a mixture; picking the distribution first is the standard way to draw from one.", (),
-    "P3",
+    "This is the definition of a mixture (McLachlan & Peel 2000); picking the distribution first is the standard "
+    "way to draw from one.", ("mclachlan2000",), "P3",
     "At least 2 distributions of one value, all smooth or all counts; one share each, 0 or more, adding up to 1.",
     "convention")
 BASIS['sdata.distribution "from values"'] = _b(
@@ -6098,7 +6115,8 @@ BASIS["dist.take_function"] = _b(
 BASIS['dist.take_function "order statistic"'] = _b(
     "rank=1 is the smallest of out_of= values drawn (SciPy stats.order_statistic's r= and n=).",
     "rank=out_of for the biggest.",
-    "rank= is the order statistic's rank as SciPy's r= counts it (1 the smallest): a rank, not a position.", (), "P5",
+    "rank= is the order statistic's rank as SciPy's r= counts it (1 the smallest): a rank, not a position. The "
+    "chances come from the order statistic's own distribution (David & Nagaraja 2003).", ("david2003",), "P5",
     "Whole numbers with 1 <= rank <= out_of.", "convention")
 BASIS["sdata.find_parameter_that_gives"] = _b(
     "The one parameter left out is found with scipy.special's inverse function for it (stdtridf, bdtri, "
@@ -8125,8 +8143,9 @@ BASIS["table.find_likely_values_below_limit_of"] = _b(
     "value below a limit is half its limit, as statsmodels does.",
     "Leave the values below the limit as they are, or keep them out of the summaries.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("helsel2011", "sm_impute_ros"), "P3", "", "convention")
+    "fixes these settings, and the printout names the method. The method comes from Helsel & Cohn 1988; the "
+    "printout names Helsel's 2005 book, as statsmodels does. R NADA::ros is described in Lee & Helsel 2005.",
+    ("helsel2005", "helsel1988", "lee2005", "helsel2011", "sm_impute_ros"), "P3", "", "convention")
 BASIS["table.add_predicted_column effects="] = _b(
     'explain()\'s GEE with within_groups="alike" (statsmodels GEE with an exchangeable working correlation), its '
     'fitted values; show="residuals" gives resid_response.',

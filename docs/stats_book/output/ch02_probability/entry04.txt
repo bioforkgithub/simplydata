@@ -1,0 +1,10 @@
+The average of the distribution is 4 (gamma, shape 2, rate 0.5).
+The median of the distribution is 3.36 (gamma, shape 2, rate 0.5).
+The standard deviation of the distribution is 2.83 (gamma, shape 2, rate 0.5).
+The variance of the distribution is 8 (gamma, shape 2, rate 0.5).
+The distribution (gamma, shape 2, rate 0.5): average 4, median 3.36, standard deviation 2.83, skewness 1.41, excess kurtosis 3; values from 0 to infinity.
+  distribution         parameters  ...  lowest possible  highest possible
+0        gamma  shape 2, rate 0.5  ...              0.0               inf
+
+[1 rows x 11 columns]
+{'average': 50.0, 'standard_deviation': 10.0}

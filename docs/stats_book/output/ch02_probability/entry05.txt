@@ -1,0 +1,2 @@
+Drew 100 random numbers from the normal, average 50, standard deviation 10 distribution (with_seed=1; R: rnorm(100, mean = 50, sd = 10), whose numbers differ).
+The average of the numbers is 49.26 (100 numbers).
