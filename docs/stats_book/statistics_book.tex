@@ -219,7 +219,7 @@
 \vspace{3.6cm}
 {\sffamily\Large\bfseries\color{brand} Easy to do, and you know why you're doing it.\par}
 \vspace{0.6cm}
-{\sffamily\large Chapters 1-{}-2 of 21 are written. New chapters are added one at a time.\par}
+{\sffamily\large Chapters 1-{}-3 of 21 are written. New chapters are added one at a time.\par}
 \vfill
 {\sffamily
 \textbf{simplydata version 0.3.0}\\[0.3em]
@@ -231,7 +231,7 @@ Made from the code by \code{docs/make\_stats\_book.py}; every example in it was 
 
 \unchapter{How to read this book}{start:how}
 
-Chapters 1-{}-2 of 21 are written. New chapters are added one at a time.
+Chapters 1-{}-3 of 21 are written. New chapters are added one at a time.
 
 This book is for students and researchers who use statistics. It explains each statistics method that simplydata has. For each one, it says what the method does, when to use it, and how to read the answer. You need no maths beyond adding, multiplying and dividing. You need a little Python: enough to type a line and run it.
 
@@ -247,7 +247,7 @@ Statistics is large, and simplydata does not do all of it yet. The appendix `{}`
 
 \unsection{What is in this edition}{start:edition}
 
-The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data) and chapter 2 (Probability and distributions). The chapters come one at a time, in this order:
+The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions) and chapter 3 (Samples, confidence intervals and the idea of a test). The chapters come one at a time, in this order:
 
 \begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
 \toprule
@@ -255,7 +255,7 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 \midrule
 1 & Describing data & 25 & written \\
 2 & Probability and distributions & 7 & written \\
-3 & Samples, confidence intervals and the idea of a test & 12 & coming \\
+3 & Samples, confidence intervals and the idea of a test & 12 & written \\
 4 & One and two groups & 16 & coming \\
 5 & Several groups & 21 & coming \\
 6 & Counts and tables, risks and rates & 24 & coming \\
@@ -321,6 +321,16 @@ Do you know your question, but not the name of the method? Find the question her
 \item Do my values follow the bell shape, and where do they depart from it? \textbf{Checking a shape by eye: the Q-Q plot}: \code{draw\_\allowbreak{}qq\_\allowbreak{}dots} (chapter 2, page \pageref{entry:ch02_probability:12})
 \item What is the shape of my values, without choosing a family first? \textbf{A smooth shape from the data: kernel density estimates as numbers}: \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (chapter 2, page \pageref{entry:ch02_probability:13})
 \item How different are the whole sets of values of two groups, not just their averages? \textbf{How far apart two groups' values are: Wasserstein and energy distances}: \code{table.\allowbreak{}compare\_\allowbreak{}distributions\_\allowbreak{}for} (chapter 2, page \pageref{entry:ch02_probability:14})
+\item How far could the average of my rows be from the average of everyone? \textbf{How much an average wobbles: the standard error and the t interval of an average}: \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of} (chapter 3, page \pageref{entry:ch03_samples_and_tests:1})
+\item How sure can I be of a median, a standard deviation or another summary? \textbf{A range of likely values for any summary: the bootstrap confidence interval}: \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of} (chapter 3, page \pageref{entry:ch03_samples_and_tests:2})
+\item Is the average really different from a number I chose, or could the gap be chance? \textbf{One average against a number: the one-sample t-test and the z-test}: \code{table.\allowbreak{}compare\_\allowbreak{}average\_\allowbreak{}to} (chapter 3, page \pageref{entry:ch03_samples_and_tests:3})
+\item Are the averages of several columns, together, equal to the numbers I chose? \textbf{Several averages against numbers at once: Hotelling's T-squared test}: \code{table.\allowbreak{}compare\_\allowbreak{}average\_\allowbreak{}to} (chapter 3, page \pageref{entry:ch03_samples_and_tests:4})
+\item Is the percent of rows with one value really different from a percent I chose? \textbf{One percent against a number: the exact binomial test and intervals of a percent}: \code{table.\allowbreak{}compare\_\allowbreak{}percent\_\allowbreak{}to} (chapter 3, page \pageref{entry:ch03_samples_and_tests:5})
+\item Could my values come from a bell shape, or are they too far from it? \textbf{Bell-shaped or not: the Shapiro-Wilk test and other tests of the bell shape}: \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to} (chapter 3, page \pageref{entry:ch03_samples_and_tests:6})
+\item Do my values depart from a bell shape in their tails, or by leaning to one side? \textbf{Which part of the shape is off: the Anderson-Darling, skewness and kurtosis tests}: \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to} (chapter 3, page \pageref{entry:ch03_samples_and_tests:7})
+\item Do my values follow a family I chose, such as the lognormal, or one fixed distribution? \textbf{Does a chosen shape fit: Anderson-Darling with simulation, Kolmogorov-Smirnov and Cram\'er-von Mises}: \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to} (chapter 3, page \pageref{entry:ch03_samples_and_tests:8})
+\item Do high and low values follow each other at random, or do they cluster? \textbf{Random order or not: the runs test}: \code{table.\allowbreak{}check\_\allowbreak{}random\_\allowbreak{}order} (chapter 3, page \pageref{entry:ch03_samples_and_tests:9})
+\item Do the counts of each value match the shares I expected? \textbf{Counts against expected shares: the chi-square and G goodness-of-fit tests}: \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}to} (chapter 3, page \pageref{entry:ch03_samples_and_tests:10})
 \end{itemize}
 
 \mainmatter
@@ -576,7 +586,7 @@ table.describe_columns()
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of}: pandas \code{groupby()}.agg(), \code{reset\_\allowbreak{}index()}.assign() \textperiodcentered{} Polars \code{col()}, \code{group\_\allowbreak{}by()}.agg().sort(), \code{mean()}.alias(), \code{std()}.alias(), \code{count()}.alias(), \code{select()}, \code{lit()}.alias()
 
-\par\noindent\textbf{Why simplydata chose this.} Count, average, standard deviation (n - 1), smallest, median, biggest. When asked: skewness G1 and excess kurtosis G2 (the adjusted forms of SAS, SPSS and R e1071 type 2), the MAD scaled by 1.4826 (as R \code{mad()}), a 10 \% trimmed average, a 20 \% winsorised average. Joanes \& Gill 1998 compare the skewness and kurtosis formulas in use; the 1.4826 factor makes the MAD estimate the standard deviation of bell-shaped data (Rousseeuw \& Croux 1993). The 10 \% trimmed share is simplydata's starting value (R's \code{mean()} trims nothing unless asked); Wilcox \& Keselman 2003 recommend 20 \% for both trimmed and winsorised averages. The harmonic mean is the average for rates over equal amounts (Ferger 1931).
+\par\noindent\textbf{Why simplydata chose this.} Count, average, standard deviation (n - 1), smallest, median, biggest. When asked: skewness G1 and excess kurtosis G2 (the adjusted forms of SAS, SPSS and R e1071 type 2), the MAD scaled by 1.4826 (as R \code{mad()}), a 10 \% trimmed average, a 20 \% winsorised average. Joanes \& Gill 1998 compare the skewness and kurtosis formulas in use; the 1.4826 factor makes the MAD estimate the standard deviation of bell-shaped data (Rousseeuw \& Croux 1993). The 10 \% trimmed share is simplydata's starting value (R's \code{mean()} trims nothing unless asked); Wilcox \& Keselman 2003 recommend 20 \% for both trimmed and winsorised averages. The harmonic mean is the average for rates over equal amounts (Ferger 1931). The standard error is the standard deviation divided by the square root of the count: how much the average would vary from sample to sample, not how much the values vary (Altman \& Bland 2005).
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=}: pandas \code{groupby()}.agg(), \code{rename()}.reset\_index(), \code{insert()} \textperiodcentered{} Polars \code{col()}.drop\_nulls(), \code{group\_\allowbreak{}by()}.agg().select(), \code{lit()}.alias(), \code{first()}.alias(), \code{max()}.alias(), \code{min()}.alias(), \code{last()}.alias()
 
@@ -1808,6 +1818,340 @@ result.get_cell_at(row=2, column="energy distance")
 
 \par\noindent\textbf{Sources.} Ramdas A, Garcia Trillos N, Cuturi M (2017). On Wasserstein two-sample testing and related families of nonparametric tests. Entropy 19:47. \url{https://doi.org/10.3390/e19020047}; Sz\'ekely GJ, Rizzo ML (2013). Energy statistics: A class of statistics based on distances. Journal of Statistical Planning and Inference 143:1249-1272. \url{https://doi.org/10.1016/j.jspi.2013.03.018}
 
+\setcounter{chapter}{2}
+
+\chapter{Samples, confidence intervals and the idea of a test}\label{chapter:ch03_samples_and_tests}
+
+\begin{goodtoknow}Chapters 1 and 2 described the rows you have and the shapes values can follow. This chapter takes the next step. Your rows are usually a sample: a few of the people or things you care about. All of them together are the population. You want to learn about the population from the sample. Two tools do most of this work. A confidence interval gives a range of values for the population that fit your sample well. A test asks whether one chosen value, such as an average of 60, fits your sample. Its answer is a p-value: how often data this far from the chosen value would turn up by chance alone. Both rest on one idea. A number from a sample wobbles: another sample would give another number. The first entries measure this wobble and turn it into intervals. Then come tests of one column: its average, its percent, its shape, its order and its counts. Chapter 4 compares two groups. The examples use the practice tables \code{\textquotedbl{}marks\textquotedbl{}}, \code{\textquotedbl{}school\textquotedbl{}}, \code{\textquotedbl{}shop\textquotedbl{}} and \code{\textquotedbl{}growth\textquotedbl{}}.\end{goodtoknow}
+
+\section{How much an average wobbles: the standard error and the t interval of an average}\label{entry:ch03_samples_and_tests:1}
+
+\noindent\textbf{Your question.} How far could the average of my rows be from the average of everyone?
+
+\par\noindent\textbf{The idea.} A maths class has 18 children. Their average mark is 62.8. Test 18 other children, and the average comes out a little different. Test another 18, and it moves again. The children you measured are a sample. Everyone you could have measured is the population. The average of the population is the true average. You never see it. You only see the average of your sample. How much a sample average moves from sample to sample is its wobble. Textbooks call the wobble the standard error. It grows with the spread of the values. It shrinks as the sample grows: four times as many values halve it. A confidence interval turns the wobble into a range. The 95 \% interval of an average reaches about two wobbles to each side. Repeat the study many times, and about 95 of 100 such intervals hold the true average. This one is the t interval, because it uses the t distribution of chapter 2. With few values, t reaches further out than the bell shape. So small samples get wider intervals.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You report the average of a sample, and want to say how precise it is.\item The values are close to bell-shaped, or there are about 30 values or more.\item Each row is a separate person or thing, measured once.\item You need the wobble itself, for a table or for error bars.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want to say how far the values spread, not how sure the average is. Use \code{table.\allowbreak{}find\_\allowbreak{}standard\_\allowbreak{}deviation\_\allowbreak{}of} (chapter 1).\item The values are lopsided, and their median describes them better. Use \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of} with \code{\textquotedbl{}median\textquotedbl{}} (this chapter).\item You want to test the average against a fixed number. Use \code{table.\allowbreak{}compare\_\allowbreak{}average\_\allowbreak{}to} (this chapter).\item Rows come in clusters, such as several marks of each child. Use \code{grouped\_\allowbreak{}by=} in \code{table.\allowbreak{}explain} (chapter 12).\item The rows come from a survey with weights. Use \code{table.\allowbreak{}use\_\allowbreak{}survey\_\allowbreak{}design} (chapter 15).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.keep_rows_where("subject", is_equal_to="Maths")
+summary = table.find_summary_of("marks", show=["average", "standard error", "confidence interval"])
+summary.get_cell_at(row=0, column="standard error")
+\end{lstlisting}
+
+\printedoutput{output/ch03_samples_and_tests/entry01.txt}
+
+\par\noindent\textbf{Reading the answer.} The code keeps the 18 Maths rows, one for each child. The summary line gives three numbers. The average mark is 62.78. Its wobble is 3.83 marks. The 95 \% interval runs from 54.69 to 70.87. That is the average plus and minus 8.09 marks, a little more than two wobbles. With only 18 values, t asks for 2.11 wobbles instead of 2. The last line repeats the wobble with all its digits, read from the result table. How do you read the interval? True averages from 54.7 to 70.9 fit these 18 marks well. It does not say that 95 \% of the children score in it. Only 6 of the 18 marks lie inside it. Single values spread far more than their average wobbles. With 72 children of the same spread, the wobble would be about half as big. In a report, write: \code{\textquotedbl{}The average mark was 62.\allowbreak{}8 (95 \% confidence interval 54.\allowbreak{}7 to 70.\allowbreak{}9; t interval,\allowbreak{} n = 18).\allowbreak{}\textquotedbl{}} If a journal asks for the wobble, say which number it is.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}standard error\textquotedbl{}}: SciPy boolean indexing, \code{dropna()}.to\_numpy(), \code{sem()}
+
+\par\noindent\textbf{Sources.} Altman DG, Bland JM (2005). Standard deviations and standard errors. BMJ 331:903. \url{https://doi.org/10.1136/bmj.331.7521.903}; Student (1908). The Probable Error of a Mean. Biometrika 6:1. \url{https://doi.org/10.1093/biomet/6.1.1}
+
+\section{A range of likely values for any summary: the bootstrap confidence interval}\label{entry:ch03_samples_and_tests:2}
+
+\noindent\textbf{Your question.} How sure can I be of a median, a standard deviation or another summary?
+
+\par\noindent\textbf{The idea.} The last entry had a rule for the wobble of an average. Most other summaries have no simple rule. The median and the standard deviation are two of them. The bootstrap finds the wobble by trying. It treats your rows as a small copy of the population. It draws rows from them at random, as many as you have. A row can be drawn twice, or not at all. Each such draw is a resample. simplydata works out the summary in each of 9999 resamples. The spread of those 9999 answers shows how much the summary wobbles. The interval comes from them. simplydata uses the BCa interval (bias-corrected and accelerated). It moves the ends of the middle 95 \% of the answers a little. That corrects for answers that lean to one side, or sit off centre. The seed fixes the random draws, so the same code gives the same interval again. With fewer than about 20 values, bootstrap intervals tend to be too narrow.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You want an interval for a median, a standard deviation, a percentile or another summary.\item You want an interval that does not assume a bell shape.\item You have about 20 values or more, each from a separate person or thing.\item You have a summary of your own, written as a function that gets the numbers.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want the interval of an average from bell-shaped values. The t interval needs no resampling: use \code{find\_\allowbreak{}summary\_\allowbreak{}of(show=[\textquotedbl{}confidence interval\textquotedbl{}])} (this chapter).\item You have few values and want the interval of a median. Use \code{find\_\allowbreak{}median\_\allowbreak{}of(interval=)}, which is exact (chapter 1).\item You want the interval of a percent. Use \code{table.\allowbreak{}compare\_\allowbreak{}percent\_\allowbreak{}to} (this chapter).\item The rows are not independent, such as repeated marks of the same child. Plain resampling breaks the links; use \code{grouped\_\allowbreak{}by=} in \code{table.\allowbreak{}explain} (chapter 12).\item You want the interval of an estimate of a model. Use \code{interval\_\allowbreak{}by=\textquotedbl{}bootstrap\textquotedbl{}} in \code{table.\allowbreak{}explain} (chapter 14).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("marks"))
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.find_interval_of("marks", "median", for_each_group_in="class")
+table = sdata.get_example("marks")
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.find_interval_of("marks", "average")
+table = sdata.get_example("marks")
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.find_interval_of("marks", "standard deviation")
+\end{lstlisting}
+
+\printedoutput{output/ch03_samples_and_tests/entry02.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part keeps the Maths rows and asks for the median of each class, with its interval. Class A has a median of 73.5, with an interval from 60 to 77.5. Class B has 67.5, from 43.5 to 86. Class C has 57, from 39 to 67. Each class has only 6 children, so the intervals are wide. The note warns that with fewer than 20 values they are often too narrow, even so. Overlapping intervals do not show that the classes are alike. Chapter 5 compares several groups with a test. The second part gives the average of all 18 marks: 62.78, from 55 to 69.67. The t interval of the last entry ran from 54.69 to 70.87, so the two roughly agree. The third part gives the standard deviation: 16.26, from 12.3 to 21.92. That interval is not even around 16.26: it reaches further up than down. The method line names the seed, so a reader can repeat it. In a report, write: \code{\textquotedbl{}The median was 73.\allowbreak{}5 (95 \% BCa bootstrap interval 60 to 77.\allowbreak{}5; 9999 resamples,\allowbreak{} seed 1).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of}: SciPy boolean indexing, \code{reset\_\allowbreak{}index()}, \code{dropna()}.to\_numpy(), \code{bootstrap()}, \code{random.\allowbreak{}default\_\allowbreak{}rng()}, \code{DataFrame()}, \code{mean()}
+
+\par\noindent\textbf{Why simplydata chose this.} A BCa bootstrap interval (bias-corrected and accelerated) from 9999 resamples, seed 1, as R boot::\code{boot.\allowbreak{}ci(type = \textquotedbl{}bca\textquotedbl{})}. BCa intervals are second-order accurate and correct for bias and skew, where the simple percentile interval is not (Efron 1987; DiCiccio \& Efron 1996). The seed makes the answer repeat.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of summary=\textquotedbl{}standard deviation\textquotedbl{}}: SciPy boolean indexing, \code{reset\_\allowbreak{}index()}, \code{dropna()}.to\_numpy(), \code{bootstrap()}, \code{std()}, \code{random.\allowbreak{}default\_\allowbreak{}rng()}, \code{DataFrame()}
+
+\par\noindent\textbf{Sources.} Efron B (1987). Better Bootstrap Confidence Intervals. Journal of the American Statistical Association 82:171-185. \url{https://doi.org/10.1080/01621459.1987.10478410}; DiCiccio TJ, Efron B (1996). Bootstrap confidence intervals. Statistical Science 11:189-228. \url{https://doi.org/10.1214/ss/1032280214}; Hesterberg TC (2015). What Teachers Should Know About the Bootstrap: Resampling in the Undergraduate Statistics Curriculum. The American Statistician 69:371-386. \url{https://doi.org/10.1080/00031305.2015.1089789}
+
+\section{One average against a number: the one-sample t-test and the z-test}\label{entry:ch03_samples_and_tests:3}
+
+\noindent\textbf{Your question.} Is the average really different from a number I chose, or could the gap be chance?
+
+\par\noindent\textbf{The idea.} A national test is set so that the average mark is 60. The 18 children of one class average 62.8. Is this class really above 60? Or could 18 children average 62.8 by chance, when the true average is 60? A test answers this kind of question. It starts by supposing there is nothing to find: the true average is 60. Then it asks how surprising your data would be. The t-test divides the gap, 2.8, by the wobble of the average. The answer, t, is the gap measured in wobbles. A t near 0 is easy to get by chance. A t beyond about 2, either way, is hard to get. The p-value says how often a gap this big or bigger would turn up by chance alone, if the true average were 60. A small p-value, below 0.05 by custom, says chance alone is a poor explanation. A large p-value does not show that the average is 60. The z-test is the same, but it uses a spread known beforehand, not one taken from the data.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item One column holds numbers, and you have a fixed number to compare its average with.\item The number comes from outside the data: a standard, a target or a past value.\item The values are close to bell-shaped, or there are about 30 values or more.\item Use the z-test only when the spread is known beforehand, such as from the makers of a test.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You compare the averages of two groups. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4).\item The same people are measured twice, and you compare the two. Use \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 4).\item The values are lopsided and few. Compare ranks instead with \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}}, the Wilcoxon signed-rank test (chapter 4 explains ranks).\item You want to show that the average is close to the number. A large p-value cannot show that. Use \code{same\_\allowbreak{}within=} (equivalence, chapter 14).\item You compare several averages with several numbers at once. Use \code{compare\_\allowbreak{}average\_\allowbreak{}to()} with a list of columns (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("marks"))
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.compare_average_to("marks", 60)
+table = sdata.get_example("marks")
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.compare_average_to("marks", 60, test_method="z", standard_deviation=15)
+\end{lstlisting}
+
+\printedoutput{output/ch03_samples_and_tests/entry03.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part is the t-test on the 18 Maths marks. Line 2 gives the average, 62.8, which is 2.78 above 60. \code{\textquotedbl{}CI\textquotedbl{}} is short for confidence interval. It runs from 54.7 to 70.9, the t interval of the first entry. It holds 60, so 60 fits the data well. Line 3 gives the p-value: 0.479. If the true average were 60, a gap this big would turn up in about 48 studies of 100. So chance explains the gap easily. Line 4 names the test: t = 0.725, with 17 degrees of freedom (df). The degrees of freedom pick the member of the t family; here they are the count minus 1. Cohen's d, 0.171, gives the gap in standard deviations. The second part is the z-test, with a spread of 15 known beforehand. Its z is 0.786 and its p-value 0.432. Its interval, 55.85 to 69.71, is narrower here. The known spread, 15, is smaller than the data's, and z needs no allowance for a guessed spread. In a report, write: \code{\textquotedbl{}The average mark (62.\allowbreak{}8; 95 \% CI 54.\allowbreak{}7 to 70.\allowbreak{}9) did not differ clearly from 60 (one-sample t-test,\allowbreak{} t = 0.\allowbreak{}725,\allowbreak{} df = 17,\allowbreak{} p = 0.\allowbreak{}479).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Why simplydata chose this.} The one-sample t-test with Cohen's d. The one-sample t-test is the standard test of an average against a value (Student 1908).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}average\_\allowbreak{}to test\_\allowbreak{}method=\textquotedbl{}z\textquotedbl{}}: R BSDA::\code{z.\allowbreak{}test()} \textperiodcentered{} SciPy \code{sqrt()}, \code{norm.\allowbreak{}sf()}, \code{abs()}
+
+\par\noindent\textbf{Sources.} Student (1908). The Probable Error of a Mean. Biometrika 6:1. \url{https://doi.org/10.1093/biomet/6.1.1}; Wasserstein RL, Lazar NA (2016). The ASA Statement on p -Values: Context, Process, and Purpose. The American Statistician 70:129-133. \url{https://doi.org/10.1080/00031305.2016.1154108}
+
+\section{Several averages against numbers at once: Hotelling's T-squared test}\label{entry:ch03_samples_and_tests:4}
+
+\noindent\textbf{Your question.} Are the averages of several columns, together, equal to the numbers I chose?
+
+\par\noindent\textbf{The idea.} A school wants its pupils to average 60 marks and 8 hours of sleep. You could test each column on its own, as in the last entry. But each test is a chance of a false alarm: a small p-value when nothing is there. Two tests give two such chances. And the columns may be linked, as when pupils who sleep more also score more. Hotelling's T-squared test asks one question about all the columns at once. Are the averages, together, the numbers given? It is the t-test for several columns. It measures how far the averages lie from the numbers, in units of their joint wobble. The links between the columns count in that wobble. It looks for a difference in any direction. The answer comes as an F value with two degrees of freedom, and a p-value. A row with an empty cell in any of the columns is left out, because each row must give all the values. simplydata also gives the interval of each average on its own.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item Two or more columns of numbers are measured on the same rows.\item You have a target number for the average of each column.\item You want one answer for all the columns, not one test each.\item There are clearly more rows than columns.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You care about each column on its own. Use \code{table.\allowbreak{}compare\_\allowbreak{}average\_\allowbreak{}to} with one column (this chapter).\item You compare the averages of several columns between groups. Use \code{compare\_\allowbreak{}averages\_\allowbreak{}of()} with a list of columns (MANOVA, chapter 4).\item You compare the columns with each other, such as one score at three times. Use \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns} (chapter 12).\item You want to test one direction only. Hotelling's test has none; use \code{sides=1} on one column at a time (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.compare_average_to(["marks", "sleep"], [60, 8])
+\end{lstlisting}
+
+\printedoutput{output/ch03_samples_and_tests/entry04.txt}
+
+\par\noindent\textbf{Reading the answer.} The table \code{\textquotedbl{}school\textquotedbl{}} has 180 pupils. The first line says 19 rows had an empty cell in one of the two columns. They were left out, so 161 rows remain. The second line gives the averages: 48.9 marks, against 60, and 7.94 hours of sleep, against 8. The third line gives the test. T-squared is 165. As F it is 81.9, with 2 and 159 degrees of freedom. The p-value is below 0.0001. So the two averages, together, are far from 60 and 8. The next lines say what T-squared is and name the method. The last line gives the interval of each average on its own. Marks run from 47.2 to 50.6, far below 60. Sleep runs from 7.79 to 8.08, which holds 8. So the marks drive the result. The joint test does not say which column is off; the intervals do. In a report, write: \code{\textquotedbl{}Together,\allowbreak{} the average marks and sleep differed from 60 and 8 (one-sample Hotelling's T-squared = 165,\allowbreak{} F = 81.\allowbreak{}9,\allowbreak{} df = 2 and 159,\allowbreak{} p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}average\_\allowbreak{}to a list of columns}: statsmodels \code{test\_\allowbreak{}mvmean()}, \code{confint\_\allowbreak{}mvmean()}
+
+\par\noindent\textbf{Why simplydata chose this.} Hotelling's test of several averages at once (statsmodels \code{test\_\allowbreak{}mvmean}, as R DescTools::\code{HotellingsT2Test()}). the interval of each average on its own (statsmodels \code{confint\_\allowbreak{}mvmean}, as R \code{t.\allowbreak{}test()}); \code{interval=} sets their level. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Hotelling H (1931). The generalization of Student's ratio. The Annals of Mathematical Statistics 2:360-378. \url{https://doi.org/10.1214/aoms/1177732979}
+
+\section{One percent against a number: the exact binomial test and intervals of a percent}\label{entry:ch03_samples_and_tests:5}
+
+\noindent\textbf{Your question.} Is the percent of rows with one value really different from a percent I chose?
+
+\par\noindent\textbf{The idea.} 180 pupils sat a test, and 78 passed: 43.3 \%. The school hoped that half would pass. Is 43.3 \% really below 50 \%, or could it be chance? Each pupil passes or not. So the count of passes follows the binomial distribution of chapter 2. If the true percent were 50, each count from 0 to 180 would have a known chance. The exact binomial test adds up the chances of all counts as unlikely as 78, or more so. That sum is the p-value. It needs no rule of thumb, so it holds at any size. The interval of a percent comes in several versions. The exact one, by Clopper and Pearson, holds the true percent at least 95 times in 100. So it tends to be a little wide. Wilson's interval is a little narrower, and on average it comes closer to its 95 \%. The Agresti-Coull interval is close to Wilson's. The z-test uses a formula instead of the exact chances. With large counts, it gives nearly the same p-value.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item A column has two kinds of value, such as passed and not passed.\item You have a target percent from outside the data.\item You want the interval of a percent: exact, Wilson's or Agresti-Coull's.\item Each row is a separate person or thing.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You compare the percent in two groups. Use \code{table.\allowbreak{}compare\_\allowbreak{}risks} (chapter 6).\item The column has three kinds of value or more. Use \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}to} (this chapter).\item The same people answer twice, such as before and after a course. Use \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (McNemar's test, chapter 4).\item You want to show that the percent is close to a target. Use \code{same\_\allowbreak{}within=} (chapter 14).\item You only want the percent with its interval, and no test. Use \code{find\_\allowbreak{}percent\_\allowbreak{}of\_\allowbreak{}rows\_\allowbreak{}where(interval=)} (chapter 1).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("school"))
+table.compare_percent_to("passed", value="yes", percent=50)
+table = sdata.get_example("school")
+table.compare_percent_to("passed", value="yes", percent=50, interval_by="wilson")
+table = sdata.get_example("school")
+table.compare_percent_to("passed", value="yes", percent=50, p_value_by="formula")
+\end{lstlisting}
+
+\printedoutput{output/ch03_samples_and_tests/entry05.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part is the exact test. Line 1 says 78 of 180 pupils passed: 43.3 \%. The exact interval runs from 36.0 \% to 50.9 \%. It holds 50 \%, but only just. Cohen's h, -0.134, is the size of the gap on a scale made for percents; 0.2 counts as small. Line 2 gives the p-value, 0.086. If half truly passed, a gap this big would turn up in about 9 studies of 100. So chance is a fair explanation, if not a strong one. Line 3 names the test and the interval. The second part changes only the interval. Wilson's runs from 36.3 \% to 50.6 \%, a little narrower. The p-value stays 0.086, because the test is still the exact one. The third part uses the formula, the z-test: z = -1.79 and p = 0.074. With 180 pupils it comes close to the exact test. In a report, write: \code{\textquotedbl{}43.\allowbreak{}3 \% of pupils passed (78 of 180; 95 \% CI 36.\allowbreak{}0 \% to 50.\allowbreak{}9 \%,\allowbreak{} Clopper-Pearson); exact binomial test against 50 \%,\allowbreak{} p = 0.\allowbreak{}086.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}percent\_\allowbreak{}to}: SciPy \code{dropna()}, \code{sum()}, \code{binomtest()}, \code{proportion\_\allowbreak{}ci()}, \code{proportion\_\allowbreak{}effectsize()}
+
+\par\noindent\textbf{Why simplydata chose this.} The exact binomial test (as R \code{binom.\allowbreak{}test()}), with the exact (Clopper-Pearson) interval and Cohen's h. The exact test is valid at any size. The exact interval is conservative; Agresti \& Coull 1998 and Brown, Cai \& DasGupta 2001 prefer Wilson's or Agresti-Coull's, which \code{interval\_\allowbreak{}by=} gives.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}percent\_\allowbreak{}to interval\_\allowbreak{}by=\textquotedbl{}wilson\textquotedbl{}}: SciPy \code{dropna()}, \code{sum()}, \code{binomtest()}, \code{proportion\_\allowbreak{}ci()}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}percent\_\allowbreak{}to p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}formula\textquotedbl{}}: statsmodels \code{sum()}, \code{proportions\_\allowbreak{}ztest()}
+
+\par\noindent\textbf{Why simplydata chose this.} the z-test with the variance at the percent tested (statsmodels \code{proportions\_\allowbreak{}ztest(prop\_\allowbreak{}var=0.\allowbreak{}5)}, as R \code{prop.\allowbreak{}test(correct = FALSE)}); statsmodels' own default takes it at the data's percent. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Clopper CJ, Pearson ES (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. Biometrika 26:404-413. \url{https://doi.org/10.1093/biomet/26.4.404}; Wilson EB (1927). Probable Inference, the Law of Succession, and Statistical Inference. Journal of the American Statistical Association 22:209-212. \url{https://doi.org/10.1080/01621459.1927.10502953}; Agresti A, Coull BA (1998). Approximate is Better than `{}`Exact'{}' for Interval Estimation of Binomial Proportions. The American Statistician 52:119-126. \url{https://doi.org/10.1080/00031305.1998.10480550}; Brown LD, Cai TT, DasGupta A (2001). Interval Estimation for a Binomial Proportion. Statistical Science 16:101-133. \url{https://doi.org/10.1214/ss/1009213286}
+
+\section{Bell-shaped or not: the Shapiro-Wilk test and other tests of the bell shape}\label{entry:ch03_samples_and_tests:6}
+
+\noindent\textbf{Your question.} Could my values come from a bell shape, or are they too far from it?
+
+\par\noindent\textbf{The idea.} Many methods, such as the t-test, assume bell-shaped values. Chapter 2 checked the shape by eye, with a Q-Q plot. A test of the shape gives a number instead. It supposes the values come from a bell shape, and asks how far yours are from one. The Shapiro-Wilk test compares your sorted values with the values a bell shape would give in each place. Its W is close to 1 when they match. It is one of the strongest tests of the bell shape. The Jarque-Bera test looks only at two numbers of chapter 1: the skewness and the kurtosis. A bell shape has 0 for both. Two more tests can be chosen. Lilliefors' test finds the biggest gap between the cumulative share of your values and that of a fitted bell. D'Agostino and Pearson's test joins the skewness and the kurtosis in another way. Read every answer with care. With few values, a test can miss a shape that is far off. With many values, it flags tiny gaps that do no harm.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You want a check of the bell shape before a method that assumes it, as a guide.\item Each group has at least about 10 values (Shapiro-Wilk takes 3 to 5000).\item You want one test for each group, with \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}.\item A journal asks for a test of the bell shape; give it next to a Q-Q plot.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want to see where the shape departs. Use \code{draw\_\allowbreak{}qq\_\allowbreak{}dots()} (chapter 2).\item You test the leftovers of a model, not raw values. Use \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9).\item Your values should follow another family, such as the lognormal. Use \code{compare\_\allowbreak{}shape\_\allowbreak{}to(column,\allowbreak{} \textquotedbl{}lognormal\textquotedbl{})} (this chapter).\item You want the test to choose between the t-test and a rank test. Choosing after a look changes the meaning of the p-value; decide on \code{based\_\allowbreak{}on=} beforehand (chapter 4).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("marks"))
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.compare_shape_to("marks", "normal", for_each_group_in="class")
+table.compare_shape_to("marks", "normal", test_method="jarque-bera")
+\end{lstlisting}
+
+\printedoutput{output/ch03_samples_and_tests/entry06.txt}
+
+\par\noindent\textbf{Reading the answer.} The code keeps the Maths rows, one for each child. The first part tests each class with Shapiro-Wilk. Class A has W = 0.868 and p = 0.217. Class B has W = 0.968 and p = 0.882. Class C has W = 0.965 and p = 0.855. All three could well be bell-shaped. But each class has only 6 children. With so few values, a test finds only large departures. So \code{\textquotedbl{}could well be\textquotedbl{}} says little here. The next line says so: a large p-value does not prove the bell shape. The second part tests all 18 marks with Jarque-Bera. JB is 0.632, with p = 0.729. Again nothing argues against a bell shape. Jarque-Bera takes its p-value from a formula meant for large samples, so with 18 values it is rough. The last line says the test was chosen with \code{test\_\allowbreak{}method=}. In a report, write: \code{\textquotedbl{}The marks of each class did not depart clearly from a bell shape (Shapiro-Wilk test,\allowbreak{} p = 0.\allowbreak{}22 to 0.\allowbreak{}88,\allowbreak{} 6 values per class).\allowbreak{}\textquotedbl{}} Show a Q-Q plot next to it.
+
+\par\noindent\textbf{Why simplydata chose this.} Against the normal distribution: the Shapiro-Wilk test (as R \code{shapiro.\allowbreak{}test()}). Against another named shape: the Anderson-Darling test with a parametric-bootstrap p-value (9999 samples, seed 1). Shapiro-Wilk is among the most powerful normality tests against most alternatives (Shapiro \& Wilk 1965; Yap \& Sim 2011). With estimated parameters the Anderson-Darling table p-values do not hold (Stephens 1974), so the p-value comes from a parametric bootstrap (Stute, Gonz\'alez Manteiga \& Presedo Quindimil 1993). The other tests are those of Anderson \& Darling 1954, Lilliefors 1967, D'Agostino \& Pearson 1973 and Jarque \& Bera 1987.
+
+\par\noindent\textbf{Sources.} Shapiro SS, Wilk MB (1965). An analysis of variance test for normality (complete samples). Biometrika 52:591-611. \url{https://doi.org/10.1093/biomet/52.3-4.591}; Yap BW, Sim CH (2011). Comparisons of various types of normality tests. Journal of Statistical Computation and Simulation 81:2141-2155. \url{https://doi.org/10.1080/00949655.2010.520163}; Jarque CM, Bera AK (1987). A Test for Normality of Observations and Regression Residuals. International Statistical Review 55:163-172. \url{https://doi.org/10.2307/1403192}; D'Agostino R, Pearson ES (1973). Tests for Departure from Normality. Empirical Results for the Distributions of b2 and sqrt(b1). Biometrika 60:613-622. \url{https://doi.org/10.1093/biomet/60.3.613}
+
+\section{Which part of the shape is off: the Anderson-Darling, skewness and kurtosis tests}\label{entry:ch03_samples_and_tests:7}
+
+\noindent\textbf{Your question.} Do my values depart from a bell shape in their tails, or by leaning to one side?
+
+\par\noindent\textbf{The idea.} A shape can differ from a bell in several ways. One side can stretch further than the other: the values are lopsided. Or the tails can hold more extreme values than a bell gives. Some tests look at one of these only. D'Agostino's skewness test asks whether the values lean to one side. It turns the skewness of chapter 1 into a z: the skewness in units of its wobble for a bell shape. The Anscombe-Glynn test does the same for the kurtosis: are the tails heavier or lighter than a bell's? A z far from 0, either way, gives a small p-value. The Anderson-Darling test looks at the whole shape again, like Shapiro-Wilk. It compares the cumulative share of your values with that of a bell shape. It gives extra weight to the tails, where other tests look less closely. It takes the average and the standard deviation from your values, and its p-value from published formulas.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item You want to know whether the values lean to one side, apart from anything else.\item You want to know whether the tails are heavier or lighter than a bell's.\item You want a test of the whole shape that watches the tails closely.\item The skewness test needs at least 8 values; the kurtosis test 5, and about 20 for a good p-value.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want one general test of the bell shape. Use \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to} with its default, Shapiro-Wilk (this chapter).\item You only want the skewness or the kurtosis as numbers. Use \code{find\_\allowbreak{}summary\_\allowbreak{}of(show=[\textquotedbl{}skewness\textquotedbl{},\allowbreak{} \textquotedbl{}kurtosis\textquotedbl{}])} (chapter 1).\item Your values should follow another family, such as the gamma. Use \code{compare\_\allowbreak{}shape\_\allowbreak{}to(column,\allowbreak{} \textquotedbl{}gamma\textquotedbl{})} (this chapter).\item The rows are not independent, such as three marks of each child. Keep one row for each child first, with \code{keep\_\allowbreak{}rows\_\allowbreak{}where()} (as in this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.compare_shape_to("marks", "normal", test_method="anderson-darling")
+table = sdata.get_example("marks")
+result = table.compare_shape_to("marks", "normal", test_method="skewness")
+result.get_cell_at(row=0, column="p-value")
+table = sdata.get_example("marks")
+result = table.compare_shape_to("marks", "normal", test_method="kurtosis")
+result.get_cell_at(row=0, column="p-value")
+\end{lstlisting}
+
+\printedoutput{output/ch03_samples_and_tests/entry07.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line tests the 180 marks of the table \code{\textquotedbl{}school\textquotedbl{}} with Anderson-Darling. A2 is 0.483, and the p-value 0.227. So the tails do not argue against a bell shape. The next part tests the skewness of all 54 marks of the table \code{\textquotedbl{}marks\textquotedbl{}}. z is -0.793, and p = 0.428. The minus sign means a slight lean towards low values, as the Q-Q plot of chapter 2 showed. But a lean this small is common by chance. The note warns that each child has 3 rows. So the 54 marks are not 54 separate children, and the p-value may be off. The number after the note is that p-value again, read from the result table. The kurtosis test gives z = -0.483 and p = 0.629. So the tails are close to a bell's. Before a report, keep one row for each child and test again. Then write, for example: \code{\textquotedbl{}The marks showed no clear skewness (D'Agostino's test,\allowbreak{} z = -0.\allowbreak{}79,\allowbreak{} p = 0.\allowbreak{}43).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to test\_\allowbreak{}method=\textquotedbl{}anderson-darling\textquotedbl{}}: statsmodels \code{normal\_\allowbreak{}ad()}, \code{dropna()}.to\_numpy()
+
+\par\noindent\textbf{Why simplydata chose this.} the Anderson-Darling test with the average and standard deviation estimated from the values, and its p-value from Stephens' formulas (statsmodels \code{normal\_\allowbreak{}ad}, as R nortest::\code{ad.\allowbreak{}test()}). The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to test\_\allowbreak{}method=\textquotedbl{}skewness\textquotedbl{}}: SciPy \code{skewtest()}, \code{dropna()}
+
+\par\noindent\textbf{Why simplydata chose this.} D'Agostino's test of the skewness alone (SciPy skewtest, as R moments::\code{agostino.\allowbreak{}test()}). D'Agostino 1970 gives the transformation that makes the sample skewness close to normal from 8 values, which SciPy and R use.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to test\_\allowbreak{}method=\textquotedbl{}kurtosis\textquotedbl{}}: SciPy \code{kurtosistest()}, \code{dropna()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Anscombe-Glynn test of the kurtosis alone (SciPy kurtosistest, as R moments::\code{anscombe.\allowbreak{}test()}); SciPy's warning below 20 values is left out, as R gives the same z without it. Anscombe \& Glynn 1983 give the transformation of the sample kurtosis that SciPy and R use.
+
+\par\noindent\textbf{Sources.} Stephens MA (1974). EDF Statistics for Goodness of Fit and Some Comparisons. Journal of the American Statistical Association 69:730-737. \url{https://doi.org/10.1080/01621459.1974.10480196}; D'Agostino RB (1970). Transformation to normality of the null distribution of g1. Biometrika 57:679-681. \url{https://doi.org/10.1093/biomet/57.3.679}; Anscombe FJ, Glynn WJ (1983). Distribution of the kurtosis statistic b2 for normal samples. Biometrika 70:227-234. \url{https://doi.org/10.1093/biomet/70.1.227}
+
+\section{Does a chosen shape fit: Anderson-Darling with simulation, Kolmogorov-Smirnov and Cram\'er-von Mises}\label{entry:ch03_samples_and_tests:8}
+
+\noindent\textbf{Your question.} Do my values follow a family I chose, such as the lognormal, or one fixed distribution?
+
+\par\noindent\textbf{The idea.} Chapter 2 found that the lognormal fits the daily sales best of four families. But the best of four can still fit badly. A test against the lognormal asks whether it fits at all. simplydata first fits the family to your values, by maximum likelihood. Then it measures the gap with the Anderson-Darling statistic. The usual tables of p-values for it assume the parameters were known beforehand. Here they were fitted to the same values, which makes the gap look smaller. So simplydata finds the p-value by simulation. It draws 9999 samples of the same size from the fitted lognormal. It fits each sample again, and measures its gap. The p-value is about the share of samples with a gap at least as big as yours. Sometimes the distribution is fixed in advance, with all its numbers given. Then nothing is fitted. The Kolmogorov-Smirnov test finds the biggest gap between the cumulative share of your values and that of the distribution. The Cram\'er-von Mises test adds up the squared gaps along the whole range.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item Theory or chapter 2 points to a family, such as the lognormal or the gamma, and you want to check it.\item The parameters come from the same values: give the family's name, and the p-value allows for that.\item A distribution is fixed in advance, with all its numbers: give it with \code{sdata.\allowbreak{}distribution(.\allowbreak{}.\allowbreak{}.\allowbreak{})}.\item You want the p-value to repeat: the seed is printed, and \code{with\_\allowbreak{}seed=} sets it.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item The family is the bell shape. Use \code{compare\_\allowbreak{}shape\_\allowbreak{}to(column,\allowbreak{} \textquotedbl{}normal\textquotedbl{})}, the Shapiro-Wilk test (this chapter).\item You want to choose among several families. Use \code{table.\allowbreak{}compare\_\allowbreak{}distributions\_\allowbreak{}for} (chapter 2).\item You compare the values of two groups with each other. Use \code{table.\allowbreak{}compare\_\allowbreak{}shapes\_\allowbreak{}of} (chapter 4).\item The values are counts, such as days absent. Use \code{compare\_\allowbreak{}counts\_\allowbreak{}to(expected=)} with a fitted distribution (this chapter).\item You took the numbers of \code{sdata.\allowbreak{}distribution} from these same values. The p-value is then too large; give the family's name instead (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("shop")
+table.compare_shape_to("sales", "lognormal")
+table = sdata.get_example("marks")
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.compare_shape_to("marks", sdata.distribution("normal", average=60, standard_deviation=15))
+\end{lstlisting}
+
+\printedoutput{output/ch03_samples_and_tests/entry08.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line says 10 empty cells of \code{\textquotedbl{}sales\textquotedbl{}} were skipped. The next line tests the lognormal. A is 0.283, from 170 values. The fitted log average is 6.08, and the log standard deviation 0.273, as in chapter 2. The p-value is 0.652. If the sales were lognormal, a gap this big would turn up in about 65 studies of 100. So the lognormal fits well. The method line says the p-value came from 9999 simulated samples, each fitted again, with seed 1. The second part compares the 18 Maths marks with one fixed bell shape: average 60, standard deviation 15. The Kolmogorov-Smirnov D is 0.180. So at one point, the cumulative share of the marks and that of the bell differ by 18 percentage points. The p-value is 0.607, so this bell shape fits well enough. In a report, write: \code{\textquotedbl{}A lognormal distribution fitted the daily sales well (Anderson-Darling A = 0.\allowbreak{}283,\allowbreak{} p = 0.\allowbreak{}652 from 9999 simulated samples,\allowbreak{} each refitted).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to shape=\textquotedbl{}lognormal\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{lognorm.\allowbreak{}fit()}, \code{goodness\_\allowbreak{}of\_\allowbreak{}fit()}, \code{random.\allowbreak{}default\_\allowbreak{}rng()}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to shape=a distribution}: SciPy boolean indexing, \code{dropna()}.to\_numpy(), \code{ks\_\allowbreak{}1samp()}, \code{norm()}
+
+\par\noindent\textbf{Sources.} Anderson TW, Darling DA (1954). A Test of Goodness of Fit. Journal of the American Statistical Association 49:765-769. \url{https://doi.org/10.1080/01621459.1954.10501232}; Stute W, Gonz\'alez Manteiga W, Presedo Quindimil M (1993). Bootstrap based goodness-of-fit-tests. Metrika 40:243-256. \url{https://doi.org/10.1007/BF02613687}; Massey FJ (1951). The Kolmogorov-Smirnov Test for Goodness of Fit. Journal of the American Statistical Association 46:68-78. \url{https://doi.org/10.1080/01621459.1951.10500769}; Stephens MA (1974). EDF Statistics for Goodness of Fit and Some Comparisons. Journal of the American Statistical Association 69:730-737. \url{https://doi.org/10.1080/01621459.1974.10480196}
+
+\section{Random order or not: the runs test}\label{entry:ch03_samples_and_tests:9}
+
+\noindent\textbf{Your question.} Do high and low values follow each other at random, or do they cluster?
+
+\par\noindent\textbf{The idea.} Think of the forest cover of one country, measured year after year. If the years go up and down at random, high and low years mix. If there is a trend, the low years come first and the high years later. The runs test checks the order. It first finds the median. Each value is then above or below it. A run is a stretch of values on the same side, one after the other. The order above, above, below, above has three runs. Too few runs mean that values on one side stick together, as in a trend or a slow cycle. Too many runs mean that the values swing back and forth too regularly. The test compares the number of runs with the number a random order gives, on average. Values equal to the median are left out, as R does. The order is the order of the rows, unless \code{sorted\_\allowbreak{}by=} names a column, such as the year.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item The rows come in an order that matters, such as time or the place along a line.\item You want a simple check that values above and below the middle mix at random.\item You check a series before a method that assumes independent rows.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item You want the size and direction of a trend. Use \code{table.\allowbreak{}find\_\allowbreak{}trend\_\allowbreak{}of} (chapter 18).\item You want to know how strongly each value goes with the one before. Use \code{table.\allowbreak{}find\_\allowbreak{}autocorrelation\_\allowbreak{}of} (chapter 18).\item You want to test whether a series stays steady over time. Use \code{table.\allowbreak{}check\_\allowbreak{}steady\_\allowbreak{}over\_\allowbreak{}time} (chapter 18).\item The order of the rows means nothing, as in a list sorted by name. Then the test answers no real question; use \code{sorted\_\allowbreak{}by=} only with a real order (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("marks"))
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.check_random_order("marks")
+table = sdata.get_example("growth")
+table.keep_rows_where("country", is_equal_to="Applia")
+table.check_random_order("forest")
+\end{lstlisting}
+
+\printedoutput{output/ch03_samples_and_tests/entry09.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part takes the 18 Maths marks in the order of the rows. The median is 64.5. The marks make 9 runs above and below it. The line says this is fewer runs than a random order usually gives. But the p-value is 0.627, so 9 runs are common by chance. Read the p-value, not only the words. The second part takes the forest cover of the country \code{\textquotedbl{}Applia\textquotedbl{}} in the table \code{\textquotedbl{}growth\textquotedbl{}}. It keeps 13 rows. One value equals the median, 52.7, and is left out, so 12 values remain. They make only 2 runs: one stretch on one side of the median, then one on the other. The p-value is 0.002. A random order would rarely give so few runs. The low years come together, and so do the high years, as in a trend. The test line names the R function, and warns that statsmodels counts in another way. In a report, write: \code{\textquotedbl{}The yearly forest cover was not in random order (runs test about the median,\allowbreak{} 2 runs in 12 values,\allowbreak{} z = -3.\allowbreak{}03,\allowbreak{} p = 0.\allowbreak{}002).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}check\_\allowbreak{}random\_\allowbreak{}order}: statsmodels \code{loc.\allowbreak{}dropna()}.to\_numpy(), loc[], \code{median()}, boolean indexing, \code{Runs()}, \code{astype()}, \code{runs\_\allowbreak{}test()}, \code{sum()}
+
+\par\noindent\textbf{Why simplydata chose this.} The runs test about the median, without continuity correction (as R randtests::\code{runs.\allowbreak{}test()}); values equal to the median are dropped and counted. The runs test asks whether values above and below the middle alternate as often as chance would make them (Wald \& Wolfowitz 1940; Swed \& Eisenhart 1943 for the one-sample form).
+
+\par\noindent\textbf{Sources.} Wald A, Wolfowitz J (1940). On a Test Whether Two Samples are from the Same Population. The Annals of Mathematical Statistics 11:147-162. \url{https://doi.org/10.1214/aoms/1177731909}; Swed FS, Eisenhart C (1943). Tables for Testing Randomness of Grouping in a Sequence of Alternatives. The Annals of Mathematical Statistics 14:66-87. \url{https://doi.org/10.1214/aoms/1177731494}
+
+\section{Counts against expected shares: the chi-square and G goodness-of-fit tests}\label{entry:ch03_samples_and_tests:10}
+
+\noindent\textbf{Your question.} Do the counts of each value match the shares I expected?
+
+\par\noindent\textbf{The idea.} A school expects 60 \% of its pupils to eat breakfast, and 40 \% not to. Of 180 pupils, it expects 108 and 72. It counts 115 and 65. Is the gap more than chance? The chi-square goodness-of-fit test answers this. For each value it takes the gap between the count seen and the count expected. It squares the gap, divides it by the count expected, and adds these up. The sum is the chi-square. It is compared with the chi-square distribution. That has one degree of freedom fewer than there are values, because the counts must add up to the total. The G-test asks the same question with another measure of the gap, made from logs. With large counts the two agree. Cohen's w gives the size of the gap, whatever the number of pupils. The expected shares can also come from a fitted distribution, such as the Poisson for counts of days. Then one more degree of freedom is lost for each fitted parameter.
+
+\par\noindent\textbf{Use it when}\begin{itemize}\item A column has two or more kinds of value, and you expect a share for each.\item Each row is one person or thing, counted once.\item Every expected count is about 5 or more.\item You want to check whether counts, such as days absent, follow a fitted distribution.\end{itemize}
+
+\par\noindent\textbf{Do not use it when, and what to use instead}\begin{itemize}\item The column has only two kinds of value and the counts are small. Use \code{table.\allowbreak{}compare\_\allowbreak{}percent\_\allowbreak{}to}, which is exact (this chapter).\item You compare the counts of two or more groups with each other. Use \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6).\item The values are measured numbers, not kinds or counts. Use \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to} (this chapter).\item The same people are counted twice, such as before and after. Use \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 4).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("school"))
+table.compare_counts_to("breakfast", expected={"yes": 0.6, "no": 0.4})
+table = sdata.get_example("school")
+result = table.compare_counts_to("breakfast", expected={"yes": 0.6, "no": 0.4}, test_method="g")
+result.get_cell_at(row=0, column="p-value")
+table = sdata.get_example("school")
+fit = table.fit_distribution_to("days_absent", "poisson")
+table.compare_counts_to("days_absent", expected=fit)
+\end{lstlisting}
+
+\printedoutput{output/ch03_samples_and_tests/entry10.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part gives the counts: 115 pupils eat breakfast, against 108 expected, and 65 do not, against 72. Cohen's w is 0.0794, a small gap; 0.1 counts as small. The p-value is 0.287, so chance explains the gap well. The test line gives chi-square = 1.13, with 1 degree of freedom. The next line gives the interval of w. The G-test gives G = 1.15 and p = 0.284, nearly the same. The number below is that p-value, read from the result table. The last part fits a Poisson distribution to the days absent. The Poisson is a family for counts of events. Its fitted average is 3.09 days. Then come the counts of each number of days, next to the counts the Poisson expects. For 3 days, 29 were seen and 40.3 expected. The p-value is 0.008, so the Poisson does not fit these counts well. The test has 9 degrees of freedom: 11 cells, minus 1, minus 1 for the fitted average. The note warns that 4 expected counts are below 5, so this p-value is rough. In a report, write: \code{\textquotedbl{}The breakfast counts did not differ clearly from the expected shares (chi-square goodness-of-fit test,\allowbreak{} chi-square = 1.\allowbreak{}13,\allowbreak{} df = 1,\allowbreak{} p = 0.\allowbreak{}287).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}to}: SciPy \code{dropna()}.value\_counts().to\_numpy(), \code{chisquare()}, \code{sum()}, \code{chisquare\_\allowbreak{}effectsize()}, \code{min()}
+
+\par\noindent\textbf{Why simplydata chose this.} The chi-square goodness-of-fit test, against equal shares unless \code{expected=} gives them; Cohen's w. The goodness-of-fit chi-square (Pearson 1900) is the standard test of counts against expected shares. Cochran 1954 asks that no expected count be below 1 and at most 20 \% below 5; simplydata's note, at any expected count below 5, is stricter.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}to test\_\allowbreak{}method=\textquotedbl{}g\textquotedbl{}}: SciPy \code{value\_\allowbreak{}counts()}, \code{to\_\allowbreak{}numpy()}, \code{Series()}.to\_numpy(), \code{power\_\allowbreak{}divergence()}, \code{sum()}
+
+\par\noindent\textbf{Why simplydata chose this.} The G-test (SciPy \code{power\_\allowbreak{}divergence(lambda\_\allowbreak{}=\textquotedbl{}log-likelihood\textquotedbl{})}), as R DescTools::\code{GTest()}; \code{\textquotedbl{}freeman-tukey\textquotedbl{}}, \code{\textquotedbl{}neyman\textquotedbl{}}, \code{\textquotedbl{}modified g\textquotedbl{}} and \code{\textquotedbl{}cressie-read\textquotedbl{}} (lambda 2/3) are the other \code{lambda\_\allowbreak{}} values. All of them belong to Cressie \& Read's power-divergence family and share the chi-square limit; Cressie \& Read 1984 recommend lambda 2/3 as a compromise between Pearson's chi-square and G.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}to expected=a fitted distribution}: SciPy \code{unique()}, \code{concatenate()}, \code{poisson.\allowbreak{}cdf()}, \code{mean()}, \code{chisquare()}, \code{diff()}
+
+\par\noindent\textbf{Why simplydata chose this.} one cell for each value that turns up, the first and the last holding the tails. one degree of freedom less for each fitted parameter (SciPy \code{chisquare(ddof=)}, as R fitdistrplus::\code{gofstat()}). The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Pearson K (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50:157-175. \url{https://doi.org/10.1080/14786440009463897}; Cochran WG (1954). Some Methods for Strengthening the Common $\chi$\textsuperscript{2} Tests. Biometrics 10:417. \url{https://doi.org/10.2307/3001616}; Cressie N, Read TRC (1984). Multinomial Goodness-Of-Fit Tests. Journal of the Royal Statistical Society Series B: Statistical Methodology 46:440-464. \url{https://doi.org/10.1111/j.2517-6161.1984.tb01318.x}; Delignette-Muller ML, Dutang C (2015). fitdistrplus : An R Package for Fitting Distributions. Journal of Statistical Software 64(4):1-34. \url{https://doi.org/10.18637/jss.v064.i04}
+
 \backmatter
 
 \unchapter{Not in simplydata yet}{start:appendix}
@@ -2065,8 +2409,18 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \unchapter{Glossary}{start:glossary}
 \begin{description}
 \item[AIC] A score for comparing fits to the same values: minus twice the log-likelihood, plus 2 for each parameter. Lower is better. Chapter 2.
+\item[Anderson-Darling test] A test of a shape that compares the cumulative share of the values with that of the shape, with extra weight on the tails. Chapter 3.
+\item[Cohen's h] The size of the gap between two percents, on a scale made for percents; 0.2 counts as small. Chapter 3.
+\item[Cohen's w] The size of the gap between counts and expected shares, whatever the number of rows; 0.1 counts as small. Chapter 3.
+\item[Cram\'er-von Mises test] A test of a fixed distribution from the squared gaps between the cumulative shares, added up along the whole range. Chapter 3.
+\item[G-test] A test like the chi-square test, with the gap between counts measured with logs. Chapter 3.
+\item[Hotelling's T-squared test] The t-test for several columns at once. It asks whether their averages, together, are the numbers given. Chapter 3.
+\item[Jarque-Bera test] A test of the bell shape from the skewness and the kurtosis together. Chapter 3.
+\item[Kolmogorov-Smirnov test] A test of a fixed distribution from the biggest gap between the cumulative share of the values and that of the distribution. Chapter 3.
 \item[Likert scale] Answers in ordered steps, such as from strongly disagree to strongly agree. Chapter 1.
+\item[Poisson distribution] A family for counts of events, such as days absent, with one parameter: the average count. Chapter 3.
 \item[Q-Q plot] A chart of the sorted values against where they would lie if they were bell-shaped. Bell-shaped values lie close to a straight line. Chapter 1.
+\item[Shapiro-Wilk test] A test of the bell shape that compares the sorted values with those a bell shape would give. Chapter 3.
 \item[Wasserstein distance] How far the values of one group must move, on average, to match the other group, in the units of the values. Chapter 2.
 \item[Weibull distribution] A family of times until an event, with values above 0. Chapter 2.
 \item[average] The sum of the values divided by how many there are. One very large value pulls it. Chapter 1.
@@ -2074,15 +2428,19 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[bell-shaped] Values are bell-shaped when most lie near the middle and fewer further out, the same on both sides. Chapter 1.
 \item[bin] A stretch of a scale, such as 2 to 4 hours, that values are sorted into for counting. Chapter 1.
 \item[binomial distribution] The chances of each number of successes in a fixed number of tries, each with the same chance of success. Chapter 2.
+\item[bootstrap] Finding the wobble of a summary by drawing the rows again at random, with replacement, many times. Chapter 3.
 \item[box plot] A chart of the median, the middle half as a box, whiskers to the last values inside the fences, and dots for the values beyond. Chapter 1.
 \item[censored value] A value you only know to lie above (or below) a limit, such as the time of a patient still alive at the end of a study. Chapter 2.
 \item[chance] How often something would happen in the long run, from 0 \% (never) to 100 \% (always). (textbook name: probability) Chapter 2.
+\item[chi-square goodness-of-fit test] A test of whether the counts of each value match the counts expected from chosen shares. Chapter 3.
 \item[coefficient of variation] The standard deviation divided by the average: a spread without units. Chapter 1.
 \item[complete case] A row with no empty cell in the columns used. Chapter 1.
+\item[confidence interval] A range of values for the population that fit the sample well. A 95 \% interval holds the true value in about 95 of 100 studies. Chapter 3.
 \item[covariance] A number for how two values move together: above 0 when they tend to rise together. Chapter 2.
 \item[cross table] A table that counts the rows of each pair of groups of two columns, such as each shop with each kind of fruit. Chapter 1.
 \item[cumulative share] For each value, the share of values at or below it, climbing from 0 to 1. (textbook name: empirical distribution function) Chapter 1.
 \item[cut-off] A value with a chosen chance beyond it, such as 2.5 \% above it. Tests compare their answers with cut-offs. (textbook name: critical value) Chapter 2.
+\item[degrees of freedom] A number that picks the member of a test's family, such as t or chi-square. It often grows with the number of rows. Chapter 3.
 \item[density] The height of a distribution's curve at a value. It shows where values crowd; it is not a chance, which is an area under the curve. Chapter 2.
 \item[density curve] A smooth outline of where the values crowd together, made by adding a small bump for each value. Chapter 1.
 \item[detection limit] The smallest amount a lab method can measure. Below it, the lab reports only \code{\textquotedbl{}below the limit\textquotedbl{}}. Chapter 2.
@@ -2090,6 +2448,9 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[empty cell] A cell with no value: missing, not a number, or only spaces. (textbook name: missing value) Chapter 1.
 \item[energy distance] A distance between two groups' values from the gaps between values within and across the groups. 0 means the same values. Chapter 2.
 \item[error bar] A line above and below a point or a bar. It can show a standard deviation, how sure we are of an average, or a confidence interval, so the caption must say which. Chapter 1.
+\item[exact binomial test] A test of one percent that adds up the exact chances of the binomial distribution, so it holds at any size. Chapter 3.
+\item[expected count] The count a value would have if the chosen shares were exactly true: the share times the total. Chapter 3.
+\item[false alarm] A small p-value when there is nothing to find. Each extra test is one more chance of one. Chapter 3.
 \item[family] A set of distributions with the same kind of shape, such as all bell shapes. The parameters pick one member. Chapter 2.
 \item[filling] Putting one value into each empty cell, such as the median or the value above. (textbook name: single imputation) Chapter 1.
 \item[fitting] Choosing the parameters of a distribution or a model so that it matches the data as well as possible. Chapter 2.
@@ -2101,6 +2462,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[joint distribution] A distribution of several values at once, such as height and weight. It also says how they go together. Chapter 2.
 \item[kernel density] A smooth distribution made from the data by putting a small bump on each value. Chapter 2.
 \item[kurtosis] A number for how heavy the tails are. simplydata gives the excess kurtosis, 0 for a bell shape. Chapter 1.
+\item[kurtosis test] A test of whether the tails are heavier or lighter than those of a bell shape (the Anscombe-Glynn test). Chapter 3.
 \item[log-likelihood] The log of how likely the data are under a fitted distribution. It is only compared between fits to the same values. Chapter 2.
 \item[lognormal distribution] A family of values above 0 whose logs are bell-shaped. Chapter 2.
 \item[lopsided] Values are lopsided when a few of them lie far out on one side, such as long waiting times. (textbook name: skewed) Chapter 1.
@@ -2115,30 +2477,42 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[normal distribution] The bell-shaped family, picked by its average and its standard deviation. Chapter 2.
 \item[order statistic] The value at a given place when several values are sorted, such as the smallest of 5. Chapter 2.
 \item[outlier] A value far from the others. It may be an error or a real, unusual value. Chapter 1.
+\item[p-value] How often data this far from the starting claim, or further, would turn up by chance alone if the claim were true. It is not the chance that the claim is true. Chapter 3.
 \item[pairs chart] A grid of dot charts, one for each pair of columns, with each column's own shape on the diagonal. Chapter 1.
 \item[parameter] One of the few numbers that pick one member of a family, such as the average and the standard deviation of a normal distribution. Chapter 2.
 \item[pattern of empty cells] A set of columns that are empty together in one row. Chapter 1.
 \item[percentile] The value below which a given percent of the values lie: 90 \% of the values lie below the 90th percentile. Chapter 1.
 \item[percentile of a distribution] The value with a given chance below it, such as the 95th percentile with 95 \% below it. Chapter 2.
+\item[population] All the people or things you want to learn about, of which your rows are a sample. Chapter 3.
 \item[quartile] The 25th or the 75th percentile: they cut off the lowest and the highest quarter of the values. Chapter 1.
 \item[random numbers] Numbers drawn by the computer so that they follow a chosen distribution. Chapter 2.
 \item[range] The biggest value minus the smallest. Chapter 1.
+\item[resample] One draw of the bootstrap: as many rows as you have, drawn at random, each one put back after it is drawn. Chapter 3.
+\item[run] A stretch of values on the same side of the median, one after the other. Chapter 3.
+\item[runs test] A test of whether values above and below the median follow each other at random, from the number of runs. Chapter 3.
+\item[sample] The rows you measured: a few of the people or things you want to learn about. Chapter 3.
 \item[seed] The starting number of random numbers. The same seed gives the same numbers again. Chapter 2.
 \item[side histograms] Small histograms of each column along the edges of a dot chart. Chapter 1.
 \item[simulation] Learning about a distribution or a method by drawing many random numbers and looking at the results. Chapter 2.
 \item[skewness] A number for how lopsided the values are: 0 for values the same on both sides, above 0 when the long side is on the right. Chapter 1.
+\item[skewness test] A test of whether values lean to one side more than a bell shape allows (D'Agostino's test). Chapter 3.
 \item[spread] How far the values lie from each other and from their middle. Chapter 1.
 \item[standard deviation] Roughly, the typical distance of a value from the average. simplydata divides by the number of values minus one. Chapter 1.
 \item[summary table] A table of several summaries, such as the count, average and standard deviation, with one line for each group. Chapter 1.
 \item[t distribution] A bell shape with heavier tails, picked by its degrees of freedom. Many tests use it. Chapter 2.
+\item[t interval] The usual confidence interval of an average: the average plus and minus about two wobbles, from the t distribution. Chapter 3.
+\item[t-test] A test that measures a gap between averages in wobbles, and compares it with the t distribution. Chapter 3.
 \item[tails] The far ends of a set of values, where the rare low and high values lie. Chapter 1.
+\item[test] A method that supposes there is nothing to find, and asks how surprising the data would then be. Chapter 3.
 \item[transformed distribution] The distribution of a function of a value, such as its log, worked out from the distribution of the value. Chapter 2.
 \item[trimmed average] The average after cutting a share of the lowest and the highest values. Chapter 1.
 \item[truncated distribution] A distribution cut off at one or both ends, for values that cannot pass a limit. Chapter 2.
 \item[variance] The standard deviation times itself. Its unit is squared. Chapter 1.
 \item[weight] How much a row counts in a summary, such as how many pieces one sale stands for. Chapter 1.
 \item[winsorised average] The average after the lowest and highest values are set to the nearest value kept. Chapter 1.
+\item[wobble] How much a number worked out from a sample, such as an average, would move if you took another sample of the same size. Bigger samples wobble less. (textbook name: standard error) Chapter 3.
 \item[z-score] How many standard deviations a value lies above (or, below 0, under) the average. Chapter 1.
+\item[z-test] A test like the t-test, for when the spread is known beforehand; it uses the bell shape instead of t. Chapter 3.
 \end{description}
 
 \end{document}

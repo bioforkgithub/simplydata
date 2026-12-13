@@ -1,0 +1,9 @@
+"passed" is "yes" in 43.3 % of the rows (78 of 180; 95 % CI 36.0 % to 50.9 %), against 50 %. Cohen's h = -0.134.
+If the percent were truly 50 %, a difference this big or bigger would turn up in about 9 of 100 studies like this one (p = 0.086). This does not show that the percent is 50 %.
+Test: exact binomial test, as R binom.test(78, 180, p = 0.5); the 95 % CI is the exact Clopper-Pearson interval.
+"passed" is "yes" in 43.3 % of the rows (78 of 180; 95 % CI 36.3 % to 50.6 %), against 50 %. Cohen's h = -0.134.
+If the percent were truly 50 %, a difference this big or bigger would turn up in about 9 of 100 studies like this one (p = 0.086). This does not show that the percent is 50 %.
+Test: exact binomial test, as R binom.test(78, 180, p = 0.5); the 95 % CI is the Wilson score interval.
+"passed" is "yes" in 43.3 % of the rows (78 of 180; 95 % CI 36.0 % to 50.9 %), against 50 %. Cohen's h = -0.134.
+If the percent were truly 50 %, a difference this big or bigger would turn up in about 7 of 100 studies like this one (p = 0.074). This does not show that the percent is 50 %.
+Test: z-test of one percent (z = -1.79), statsmodels proportions_ztest() with the variance at 50 %, as R prop.test(78, 180, p = 0.5, correct = FALSE); the 95 % CI is the exact Clopper-Pearson interval.

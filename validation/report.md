@@ -1,10 +1,10 @@
 # simplydata reliability report
 
-Made by `python validation/make_report.py` on 2026-12-12. Generated: do not edit by hand.
+Made by `python validation/make_report.py` on 2026-12-13. Generated: do not edit by hand.
 
 Each simplydata word is run on real, published data and compared with the published answer, with the package simplydata uses underneath called directly, and with R. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which in the separate test study (simplydata_tests) and which have nothing to compare: its section "Which words are compared, and where".
 
-**50617 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**50659 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -12,7 +12,7 @@ Each simplydata word is run on real, published data and compared with the publis
 
 | | |
 |---|---|
-| system | Linux 7.0.0-1020-azure (x86_64) |
+| system | Linux 7.0.0-1018-aws (x86_64) |
 | Python | 3.12.16 |
 | simplydata | 0.3.0 (imported from src/simplydata of this copy) |
 | pandas | 3.1.2 |
@@ -526,9 +526,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
-| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
+| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
+| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -2111,15 +2111,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528136745999 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735820166316 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774116427263 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.27919300578362 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.24287738425777 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215939790728 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208631235415 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549707359498 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246554650181 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512527905669845 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736053564754 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774515769122 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193223603527 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877272661975 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215504994737 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208367767582 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549386559953 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246890459905 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -8786,9 +8786,9 @@ Note: R pracma::bvp solves y'' = f y' + g y + h by finite differences on 3001 po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | 1900 | SciPy interpolate.BarycentricInterpolator | 579.549076690674 | 579.549076690674 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037842 | 580.535695037842 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037841 | 580.535695037842 | relative 1e-09 | pass |
 | 1900 | R | 579.549076690674 | 579.549076690674 | relative 1e-08 | pass |
-| 1950 | R | 580.535695037842 | 580.535695037842 | relative 1e-08 | pass |
+| 1950 | R | 580.535695037841 | 580.535695037842 | relative 1e-08 | pass |
 
 ### `table.find_values_at joined_by="rational curve"`
 
@@ -9818,6 +9818,86 @@ Note: The line's numbers are R lm(mpg ~ wt + hp) on mtcars; the exact indices of
 | scale | R | 417.758654141712 | 417.758665363196 | relative 1e-05 | pass |
 
 Note: SciPy's search stops near the maximum; simplydata polishes it, so the fits agree to 4 or 5 digits.
+
+### `table.find_summary_of show="standard error"`
+
+**Michelson's speed of light (NIST): the standard error and the t interval of the average** (real data; data: NIST Michelso)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| standard error | SciPy stats.sem and stats.t.interval | 0.00790105478190507 | 0.00790105478190507 | relative 1e-12 | pass |
+| low | SciPy stats.sem and stats.t.interval | 299.836722593166 | 299.836722593166 | relative 1e-12 | pass |
+| high | SciPy stats.sem and stats.t.interval | 299.868077406834 | 299.868077406834 | relative 1e-12 | pass |
+| standard error | R | 0.00790105478190507 | 0.00790105478190507 | relative 1e-10 | pass |
+| low | R | 299.836722593166 | 299.836722593166 | relative 1e-10 | pass |
+| high | R | 299.868077406834 | 299.868077406834 | relative 1e-10 | pass |
+
+### `table.find_interval_of summary="standard deviation"`
+
+**Michelson's speed of light (NIST): the standard deviation with a 95 % BCa bootstrap interval** (real data; data: NIST Michelso)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| standard deviation | SciPy stats.bootstrap (BCa, 9999 resamples, seed 1) | 0.0790105478190507 | 0.0790105478190507 | relative 1e-12 | pass |
+| low | SciPy stats.bootstrap (BCa, 9999 resamples, seed 1) | 0.0689463494029434 | 0.0689463494029434 | relative 1e-12 | pass |
+| high | SciPy stats.bootstrap (BCa, 9999 resamples, seed 1) | 0.0936031856674831 | 0.0936031856674831 | relative 1e-12 | pass |
+
+Note: R boot::boot.ci() draws other random rows, so only SciPy, with the same seed, gives the same interval.
+
+### `table.compare_average_to test_method="z"`
+
+**Michelson's speed of light (NIST): the z-test of the average against 299.792458 (thousand km/s) with a known standard deviation of 0.08** (real data; data: NIST Michelso)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| z | SciPy stats.norm (the z formula) | 7.49274999999727 | 7.49274999999727 | relative 1e-10 | pass |
+| p-value | SciPy stats.norm (the z formula) | 6.74452947798509e-14 | 6.74452947798508e-14 | relative 1e-10 | pass |
+| low | SciPy stats.norm (the z formula) | 299.836720288124 | 299.836720288124 | relative 1e-10 | pass |
+| high | SciPy stats.norm (the z formula) | 299.868079711876 | 299.868079711876 | relative 1e-10 | pass |
+| z | R | 7.49274999999727 | 7.49274999999727 | relative 1e-10 | pass |
+| p-value | R | 6.74452947798509e-14 | 6.74452947798509e-14 | relative 1e-10 | pass |
+| low | R | 299.836720288124 | 299.836720288124 | relative 1e-10 | pass |
+| high | R | 299.868079711876 | 299.868079711876 | relative 1e-10 | pass |
+
+### `table.compare_percent_to interval_by="wilson"`
+
+**interval_by="wilson": the percent of low birth weights against 30 %, with Wilson's interval** (real data; data: birthwt)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| p-value | SciPy stats.binomtest and proportion_ci(method="wilson") | 0.750908765167366 | 0.750908765167366 | relative 1e-10 | pass |
+| low | SciPy stats.binomtest and proportion_ci(method="wilson") | 25.0403105059018 | 25.0403105059018 | relative 1e-10 | pass |
+| high | SciPy stats.binomtest and proportion_ci(method="wilson") | 38.1418804844617 | 38.1418804844617 | relative 1e-10 | pass |
+| p-value | R | 0.750908765167366 | 0.750908765167366 | relative 1e-10 | pass |
+| low | R | 25.0403105059018 | 25.0403105059018 | relative 1e-10 | pass |
+| high | R | 38.1418804844617 | 38.1418804844617 | relative 1e-10 | pass |
+
+Note: R prop.test(correct = FALSE) gives Wilson's interval; the test stays the exact binomial test.
+
+### `table.compare_shape_to shape="lognormal"`
+
+**mtcars: is the horsepower lognormal? (Anderson-Darling with a simulated p-value)** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| A2 | SciPy stats.goodness_of_fit (statistic="ad", 9999 samples, seed 1) | 0.406547061735594 | 0.406547061735594 | relative 1e-09 | pass |
+| p-value | SciPy stats.goodness_of_fit (statistic="ad", 9999 samples, seed 1) | 0.3577 | 0.3577 | relative 1e-09 | pass |
+| A2 | R | 0.406547061735594 | 0.406547061735594 | relative 1e-09 | pass |
+
+Note: R gives the statistic from the fitted lognormal (maximum likelihood); the simulated p-value comes from SciPy alone, with the same seed.
+
+### `table.compare_shape_to shape=a distribution`
+
+**Michelson's speed of light (NIST): Kolmogorov-Smirnov test against a normal distribution with average 299.85 and standard deviation 0.08** (real data; data: NIST Michelso)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| D | SciPy stats.ks_1samp | 0.073830233327403 | 0.073830233327403 | relative 1e-10 | pass |
+| p-value | SciPy stats.ks_1samp | 0.646882765088214 | 0.646882765088214 | relative 1e-10 | pass |
+| D | R | 0.073830233327403 | 0.073830233327403 | relative 1e-08 | pass |
+| p-value | R | 0.646882765088214 | 0.646882769923528 | relative 1e-08 | pass |
+
+Note: Michelson's values have ties, so R ks.test() uses the limiting distribution, as simplydata does.
 
 ### `table.fill_text_to_length_in`
 
@@ -62144,6 +62224,18 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `sdata.find_sensitivity_of` | SciPy | pandas | value | relative 1e-12 | pass |
 | `table.fit_distribution_to censored_by=` | SciPy | pandas | value | relative 0.0001 | pass |
 | `table.fit_distribution_to censored_by=` | SciPy | polars | value | relative 0.0001 | pass |
+| `table.find_summary_of show="standard error"` | SciPy | pandas | value | relative 1e-12 | pass |
+| `table.find_summary_of show="standard error"` | SciPy | polars | value | relative 1e-12 | pass |
+| `table.find_interval_of summary="standard deviation"` | SciPy | pandas | table | relative 1e-12 | pass |
+| `table.find_interval_of summary="standard deviation"` | SciPy | polars | table | relative 1e-12 | pass |
+| `table.compare_average_to test_method="z"` | R + SciPy | pandas | result | relative 1e-09 | pass |
+| `table.compare_average_to test_method="z"` | R + SciPy | polars | result | relative 1e-09 | pass |
+| `table.compare_percent_to interval_by="wilson"` | SciPy | pandas | result | relative 1e-10 | pass |
+| `table.compare_percent_to interval_by="wilson"` | SciPy | polars | result | relative 1e-10 | pass |
+| `table.compare_shape_to shape="lognormal"` | SciPy | pandas | result | relative 1e-09 | pass |
+| `table.compare_shape_to shape="lognormal"` | SciPy | polars | result | relative 1e-09 | pass |
+| `table.compare_shape_to shape=a distribution` | SciPy | pandas | result | relative 1e-10 | pass |
+| `table.compare_shape_to shape=a distribution` | SciPy | polars | result | relative 1e-10 | pass |
 | `sdata.distribution "studentized range"` | SciPy | pandas | value | relative 1e-09 | pass |
 | `sdata.distribution "multivariate normal"` | SciPy | pandas | value | relative 1e-12 | pass |
 | `sdata.distribution "multinomial"` | SciPy | pandas | value | relative 1e-12 | pass |
