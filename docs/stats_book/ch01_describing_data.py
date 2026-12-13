@@ -56,6 +56,16 @@ ENTRIES = [
         ),
         references=("lang2015", "sison1995"),
         terms=("frequency table",),
+        further=(
+            "A table of data is like a spreadsheet. Each row is one thing you looked at. That may be one person, one "
+            "sale or one day. Each column is one fact about it, such as a name, a kind of fruit or a price. Some "
+            "columns hold groups. The kind of fruit is one: apple, pear, grape. Textbooks call such a column "
+            "categorical. Other columns hold numbers, such as a price.",
+            "The frequency of a group is how often it turns up. If 9 rows say apple, the frequency of apple is 9. A "
+            "percent is a count out of 100. Divide the count by the number of rows, then multiply by 100. So 9 apples"
+            " in 33 sales are about 27 %. Counting is where all statistics starts. Before any clever question, you "
+            "need to know how many rows you have, and in which groups.",
+        ),
     ),
     Entry(
         keys=("table.count_rows with_totals=", "draw_count_bars"),
@@ -102,6 +112,19 @@ ENTRIES = [
         ),
         references=("lang2015",),
         terms=("cross table",),
+        further=(
+            "A cross table counts two things at once. Think of a class of pupils. Each pupil has a hair colour and a "
+            "favourite sport. One count says how many have dark hair. Another says how many like football. Neither "
+            "says whether dark-haired pupils like football more.",
+            "For that, count each pair: dark hair with football, dark hair with tennis, and so on. Put the counts in "
+            "a grid. Each line of the grid is one hair colour. Each column is one sport. Each box of the grid is a "
+            "cell. It holds the number of pupils with that pair. Add up a line, and you get the count of that hair "
+            "colour alone. Add up a column, and you get the count of that sport. These totals sit at the edges of the"
+            " grid. Textbooks call them the margins.",
+            "Suppose every hair colour splits between the sports in the same shares. Then hair and sport do not go "
+            "together. If the shares differ from line to line, they may go together. Chapter 6 shows how to test "
+            "that.",
+        ),
     ),
     # ---------------------------------------------------------------- the middle and the spread
     Entry(
@@ -152,6 +175,17 @@ ENTRIES = [
         ),
         references=("wilcox2003", "lang2015"),
         terms=("average", "median", "most common value", "lopsided"),
+        further=(
+            "Five friends have pocket money of 2, 3, 3, 4 and 18 euros. What is a typical amount? The average, also "
+            "called the mean, shares the total out equally. The total is 30 euros. Shared by five, that is 6 euros "
+            "each. But four of the five have 4 euros or less. The one rich friend pulls the average up.",
+            "The median comes from sorting. Line the amounts up from small to large. The one in the middle is the "
+            "median: here 3 euros. With an even number of values, two sit in the middle. The median is then halfway "
+            "between them. The rich friend could have 1000 euros, and the median would still be 3.",
+            "The most common value, also called the mode, is the amount that turns up most often. Here it is 3, "
+            "because two friends have 3. Each answers its own question. The average asks what each would get if all "
+            "were shared equally. The median asks what the middle person has. The mode asks what is most usual.",
+        ),
     ),
     Entry(
         keys=("table.find_standard_deviation_of", "table.find_smallest_of", "table.find_biggest_of"),
@@ -200,6 +234,20 @@ ENTRIES = [
         ),
         references=("gum2008", "lang2015"),
         terms=("spread", "range", "standard deviation", "variance", "bell-shaped"),
+        further=(
+            "Two buses both take 30 minutes on average. The first always takes 29 to 31 minutes. The second takes "
+            "anything from 15 to 45. You would plan your day very differently. The spread of the values tells them "
+            "apart.",
+            "The range is the easiest spread. It is the biggest value minus the smallest. For the second bus that is "
+            "45 minus 15: 30 minutes. The standard deviation looks at every value. Here is the idea in words. Find "
+            "how far each value lies from the average. Some lie above and some below. Square each distance: multiply "
+            "it by itself. This makes every distance positive, and it gives big distances more weight. Add the "
+            "squares up. Divide by the number of values minus one. That is the variance. Dividing by one less than "
+            "the count corrects a small bias: an error that always goes the same way.",
+            "The variance is in squared units, such as minutes times minutes. So take its square root to get back to "
+            "minutes. That is the standard deviation. Roughly, it is the typical distance of a value from the "
+            "average. A small one means the values huddle together. A large one means they scatter widely.",
+        ),
     ),
     # ---------------------------------------------------------------- where a value stands
     Entry(
@@ -249,6 +297,18 @@ ENTRIES = [
         ),
         references=("hyndman1996", "clopper1934"),
         terms=("percentile", "quartile", "middle half"),
+        further=(
+            "A hundred runners finish a race. Sort their times from fastest to slowest. The time of the 90th runner "
+            "is near the 90th percentile. About 90 % of the runners were as fast or faster. A percentile is a value "
+            "with a given share of the values below it. Growth charts for babies use them. A baby on the 75th "
+            "percentile for weight is heavier than about 75 in 100 babies of the same age.",
+            "Three percentiles have names of their own. The 25th is the lower quartile. The 50th is the median. The "
+            "75th is the upper quartile. The quartiles cut the sorted values into four equal parts. The middle half "
+            "lies between the two quartiles. Its width is the interquartile range. Unlike the range, it ignores the "
+            "most extreme quarter at each end. So one odd value hardly moves it.",
+            "A percentile goes from a share to a value. The opposite question goes from a value to a share. What "
+            "share of the runners finished in under an hour? That is a percent of rows.",
+        ),
     ),
     Entry(
         keys=("table.find_percentile_of test_method=",),
@@ -291,6 +351,19 @@ ENTRIES = [
             "works with for_each_group_in= for each group."
         ),
         references=("hyndman1996",),
+        further=(
+            "Take four sorted values: 10, 20, 30 and 40. Where is the median? No value sits in the middle. Most "
+            "people say 25, halfway between 20 and 30. That is already a rule. When the answer falls between two "
+            "values, read a point between them.",
+            "Now ask for the 90th percentile of the four values. It lies between 30 and 40, but where? One rule says "
+            "37. Another says 36. Several say 40. Each rule starts from its own idea of where each sorted value "
+            "stands. Some say the smallest value stands at 0 % and the largest at 100 %. Others leave a little room "
+            "beyond each end.",
+            "None of them is the one true answer. With only four values, nobody can know the 90th percentile of "
+            "everyone well anyway. With thousands of values, the rules give almost the same number. The differences "
+            "matter only with few values, or far out at the ends. The safe habit is simple. Keep to one rule, and "
+            "write down which one.",
+        ),
     ),
     # ---------------------------------------------------------------- many summaries at once
     Entry(
@@ -340,6 +413,18 @@ ENTRIES = [
         ),
         references=("lang2015",),
         terms=("summary table",),
+        further=(
+            "A summary is one number that stands for many. The average, the median and the standard deviation are all"
+            " summaries. Often you want several of them at once, for each group. Think of a school report on three "
+            "classes. For each class it gives the number of pupils, the average mark and the spread of the marks. "
+            "That is a summary table: one line for each group, one column for each summary.",
+            "Medical papers nearly always start with one. It is often called Table 1. It describes who was in the "
+            "study, group by group, before any test. Readers use it to see whether the groups were alike at the "
+            "start. It helps you too. It is a quick check that the data look sensible.",
+            "A column of numbers and a column of text need different summaries. For numbers you give an average or a "
+            "median. For text you count the different values. So a first look at a new table also names the kind of "
+            "each column.",
+        ),
     ),
     Entry(
         keys=("table.find_summary_of in_bins_of=", "table.find_summary_of in_bins_of= two columns",
@@ -386,6 +471,19 @@ ENTRIES = [
         ),
         references=("sturges1926", "freedman1981"),
         terms=("bin",),
+        further=(
+            "Ages are numbers, but people often talk about age groups: under 20, 20 to 39, 40 to 59, and so on. "
+            "Cutting a scale of numbers into such pieces is called binning. Each piece is a bin. It has a lower edge "
+            "and an upper edge. Every value falls into exactly one bin. A value right on an edge needs a rule, so "
+            "that it is not counted twice.",
+            "Once the values are in bins, each bin is a group. You can count the values in it. Or you can give the "
+            "average of another column, such as the average income of each age group. The share of a bin is its count"
+            " divided by the count of all the values. All the shares add up to 1, which is 100 %. The running count "
+            "adds up the counts as you go along the scale. After the bin 20 to 39, it says how many people are under "
+            "40.",
+            "Bins throw away some detail. Everyone aged 20 to 39 is treated alike. Narrow bins keep more detail, but "
+            "each holds fewer values.",
+        ),
     ),
     # ---------------------------------------------------------------- other averages and spreads
     Entry(
@@ -436,6 +534,18 @@ ENTRIES = [
         ),
         references=("wilcox2003",),
         terms=("trimmed average", "winsorised average"),
+        further=(
+            "Ten people sit in a room, and their average income is modest. Then a billionaire walks in. The average "
+            "income jumps to many millions. Nobody in the room got richer, except the billionaire. The plain average "
+            "reacts to every value. A single extreme one can drag it far.",
+            "A summary that a few wild values cannot drag far is called robust. The median is very robust. But it "
+            "ignores the sizes of most values. Trimming is a middle way. Sort the values, drop a few at each end, and"
+            " average the rest. Some sports judges work like this: they drop the highest and lowest scores and use "
+            "the rest. Winsorising is a gentler cousin. It does not drop the end values. It moves them in instead. "
+            "Each one is set to the most extreme value that was kept. Then all the values are averaged.",
+            "Choose how much to cut before you see the data. Otherwise you could pick the cut that gives the answer "
+            "you like.",
+        ),
     ),
     Entry(
         keys=('table.find_summary_of show="geometric mean"', 'table.find_summary_of show="harmonic mean"',
@@ -487,6 +597,20 @@ ENTRIES = [
         ),
         references=("limpert2001", "ferger1931"),
         terms=("geometric mean", "harmonic mean"),
+        further=(
+            "Most numbers we average add up. Marks, heights and prices are like this. Some numbers multiply instead. "
+            "Money in a savings account grows by a factor each year. A factor of 1.1 means 10 % more. Over two years "
+            "the factors multiply, such as 1.1 times 1.2.",
+            "For numbers that multiply, the fair average is the one factor that gives the same end result when used "
+            "every time. That is the geometric mean. In words: multiply all the values, then take the root that "
+            "matches how many there are. For two values it is the square root. Logs give another view. A log counts "
+            "how many times you multiply by ten to reach a number. The log of 100 is 2, and the log of 1000 is 3. "
+            "Logs turn multiplying into adding. The geometric mean is the plain average of the logs, turned back into"
+            " a value.",
+            "Rates such as speeds need a third kind of average. Drive the same distance at two speeds. You spend more"
+            " time at the slow speed, so it should count for more. The harmonic mean does exactly that. It averages "
+            "one divided by each value. Then it divides one by that average.",
+        ),
     ),
     Entry(
         keys=('table.find_summary_of show="coefficient of variation"',
@@ -537,6 +661,19 @@ ENTRIES = [
         ),
         references=("rousseeuw1993", "leys2013", "huber1964", "shannon1948"),
         terms=("coefficient of variation", "median absolute deviation"),
+        further=(
+            "A spread such as the standard deviation has a unit. The spread of heights is in cm, of weights in kg. Is"
+            " 7 cm more spread than 9 kg? Nobody can say. One fix is to compare each spread with its own average. A "
+            "spread of 7 cm around 170 cm is small. A spread of 9 kg around 60 kg is larger, for its size. That "
+            "ratio, the spread divided by the average, is the coefficient of variation. It has no unit, so any two "
+            "can be compared.",
+            "It needs a true zero, though. Zero kg means no weight at all. Zero degrees Celsius does not mean no "
+            "heat. So the ratio means nothing for degrees Celsius.",
+            "The median absolute deviation, or MAD, solves another problem. The standard deviation squares the "
+            "distances. So one far-out value counts heavily. The MAD uses medians instead. First find the median of "
+            "the values. Then find the distance of each value from it. The median of those distances is the MAD. A "
+            "few wild values hardly change it.",
+        ),
     ),
     Entry(
         keys=('table.find_summary_of show="skewness"', 'table.find_summary_of show="kurtosis"',
@@ -586,6 +723,19 @@ ENTRIES = [
         ),
         references=("joanes1998", "hosking1990"),
         terms=("skewness", "kurtosis", "tails"),
+        further=(
+            "Draw the values as a histogram: bars as tall as the counts. Its shape tells a story. The heights of "
+            "adults give a shape that is the same on both sides of the middle. Such a shape is symmetric. House "
+            "prices are different. Most houses cost a moderate amount, and a few cost a great deal. The bars rise "
+            "quickly on the left and trail off slowly to the right. This shape is skewed, or lopsided. The long "
+            "trailing part is called a tail.",
+            "Skewness is a number for lopsidedness. A symmetric shape gives zero. A long tail on the right gives a "
+            "number above zero. A long tail on the left gives a number below zero.",
+            "Kurtosis is about the tails, not the middle. Some shapes have heavier tails than the bell shape. Then "
+            "extreme values turn up more often than a bell would suggest. Daily changes in share prices are an "
+            "example. Kurtosis is high for such shapes. Both numbers are easy to fool in small samples. A few values "
+            "can change them a lot.",
+        ),
     ),
     Entry(
         keys=('table.find_median_of weights=', 'table.find_percentile_of weights=',
@@ -636,6 +786,17 @@ ENTRIES = [
         ),
         references=("hyndman1996", "lumley2004"),
         terms=("weight",),
+        further=(
+            "A shop sells 1 box of fruit at 5 euros and 99 boxes at 2 euros. What is the typical price of a box sold?"
+            " The two prices alone suggest 3.50. But almost every box went for 2 euros. Each price should count as "
+            "often as it was paid. That is a weight: a number that says how much a row counts. A weight of 99 makes "
+            "the row count like 99 rows. Here the weighted average is just over 2 euros.",
+            "Surveys use weights for another reason. Say a survey asks 100 people, and only 10 of them are young. But"
+            " young people are a third of the country. So each young person in the survey stands for more people than"
+            " an older one. A larger weight for each young answer makes up for that.",
+            "Weights matter only when the rows differ in weight. If every weight is the same, the weighted average "
+            "equals the plain average.",
+        ),
     ),
     # ---------------------------------------------------------------- single values: z-scores and outliers
     Entry(
@@ -681,6 +842,18 @@ ENTRIES = [
         ),
         references=("leys2013",),
         terms=("z-score",),
+        further=(
+            "You are 185 cm tall, and your cousin weighs 90 kg. Who is more unusual? Height and weight are in "
+            "different units. So they cannot be compared directly. But each can be compared with its own group. "
+            "Suppose adults are 175 cm on average, with a standard deviation of 7 cm. Then 185 cm is 10 cm above the "
+            "average. That is about one and a half standard deviations.",
+            "This number is the z-score: the distance from the average, counted in standard deviations. A z-score of "
+            "0 is exactly average. Plus 2 is two standard deviations above. Minus 1 is one below. Now height and "
+            "weight speak the same language. If your cousin's z-score is 2, your cousin is more unusual than you.",
+            "A z-score moves the zero to the average and changes the unit. It does not change the shape. Values that "
+            "were lopsided stay lopsided. And a z-score depends on its group: 185 cm is ordinary among basketball "
+            "players.",
+        ),
     ),
     Entry(
         keys=(),
@@ -725,6 +898,19 @@ ENTRIES = [
         ),
         references=("hoaglin1986", "hoaglin1987", "ich_e9"),
         terms=("outlier",),
+        further=(
+            "An outlier is a value that lies far from the rest. Some outliers are mistakes. An age of 250 years is "
+            "surely a typing error. Others are real and important. A patient who reacts very badly to a drug is a "
+            "real outlier. Such a value must not be hidden. So the first job is to find outliers. The second is to "
+            "ask why they are there.",
+            "How far is far? A common answer uses the quartiles. The middle half of the values lies between the lower"
+            " and the upper quartile. Its width is the interquartile range, or IQR. Build a fence one and a half IQR "
+            "below the lower quartile. Build another one and a half IQR above the upper quartile. Values beyond the "
+            "fences are flagged. The fences come from the middle of the data. So the outliers cannot push the fences "
+            "out and hide.",
+            "Formal outlier tests exist too. They ask how likely so extreme a value would be if all the values came "
+            "from one bell shape.",
+        ),
     ),
     # ---------------------------------------------------------------- answers on a scale
     Entry(
@@ -771,6 +957,17 @@ ENTRIES = [
         ),
         references=("jamieson2004", "norman2010", "heiberger2014"),
         terms=("Likert scale",),
+        further=(
+            "Some answers have an order but no real distance. Think of a pain scale: none, mild, moderate, severe. "
+            "Severe is worse than moderate. But is the gap from mild to moderate the same as from moderate to severe?"
+            " Nobody can say. Such answers are on an ordinal scale: ordered, but not measured.",
+            "A Likert scale is a common case. People say how much they agree with a statement, often in five steps. "
+            "Numbers such as 1 to 5 are only labels for the steps. Their average treats the gaps as equal. That may "
+            "be fine, or it may mislead. Researchers still argue about it.",
+            "The safe summaries use only the order. Count how many chose each step. Give the share who agree or "
+            "strongly agree. Give the median: sort all the answers, and take the one in the middle. These summaries "
+            "hold whatever the true gaps are.",
+        ),
     ),
     # ---------------------------------------------------------------- charts
     Entry(
@@ -817,6 +1014,18 @@ ENTRIES = [
         ),
         references=("mcgill1978", "wilk1968", "weissgerber2015", "hintze1998"),
         terms=("histogram", "box plot", "Q-Q plot"),
+        further=(
+            "A column of numbers is hard to take in by reading it. A picture shows its shape at a glance. A histogram"
+            " is the most common picture. Cut the scale into bins of equal width. Draw a bar over each bin, as tall "
+            "as the number of values in it. Tall bars show where the values crowd.",
+            "A box plot is a summary drawn as a picture. A line inside a box marks the median. The box holds the "
+            "middle half of the values, from the lower to the upper quartile. Lines called whiskers reach out to the "
+            "furthest values inside the fences of the outlier rule. Separate dots mark the values beyond them.",
+            "A Q-Q plot answers one question: are these values bell-shaped? It sorts the values. Then it sets each "
+            "one against the value a perfect bell shape would put in the same place. If the values are bell-shaped, "
+            "the dots follow a straight line. If they curve away, the shape differs from a bell. Q-Q stands for "
+            "quantile-quantile. A quantile is the same idea as a percentile, given as a share instead of a percent.",
+        ),
     ),
     Entry(
         keys=("draw_density", "draw_density y=", "draw_cumulative_share"),
@@ -862,6 +1071,18 @@ ENTRIES = [
         ),
         references=("scott1992", "silverman1986"),
         terms=("density curve", "bandwidth", "cumulative share"),
+        further=(
+            "A histogram depends on where you cut the bins. Move the cuts a little, and the bars can change shape. A "
+            "density curve avoids the cuts. Picture each value as a small pile of sand, shaped like a bell. Pour all "
+            "the piles onto one line. Where many values sit close together, the sand heaps up high. The outline of "
+            "all the sand is the density curve. The width of each little pile is the bandwidth. Wide piles blur into "
+            "one smooth hill. Narrow piles leave a bump for each value. The area under the whole curve is 1, which "
+            "stands for all the values.",
+            "A cumulative share chart works another way. Walk along the scale from the lowest value. At each point, "
+            "ask what share of the values you have passed. The line starts at 0 and climbs to 1. It climbs fast where"
+            " values crowd, and slowly where they are sparse. It needs no bins and no bandwidth. Every value lifts "
+            "the line by the same small amount.",
+        ),
     ),
     Entry(
         keys=("draw_side_histograms", "draw_side_histograms drawn_as=", "sdata.draw_all_pairs"),
@@ -907,6 +1128,18 @@ ENTRIES = [
         ),
         references=("sturges1926", "freedman1981", "scott1992"),
         terms=("side histograms", "pairs chart"),
+        further=(
+            "A dot chart, also called a scatter plot, shows two columns at once. Each row becomes one dot. Its place "
+            "across the page is its value in one column. Its height is its value in the other. Think of hours of "
+            "sleep across and mood up the side. If the dots rise from left to right, the two go up together. If they "
+            "fall, one goes down as the other goes up. A shapeless cloud means no clear link.",
+            "A dot chart shows how two columns relate. It hides how each column is spread on its own. Side histograms"
+            " add that. Each edge of the chart gets a small histogram of its column. They sit in the margins of the "
+            "chart.",
+            "A pairs chart goes further. It makes a small dot chart for each pair of columns, laid out in a grid. "
+            "With four columns, the grid is four by four. Each line and each column of the grid belongs to one column"
+            " of the table.",
+        ),
     ),
     Entry(
         keys=("show=", "error=", "draw_error_bars", "draw_error_bars column=", "draw_error_bars column_x=",
@@ -954,6 +1187,18 @@ ENTRIES = [
         ),
         references=("cumming2007", "belia2005", "weissgerber2015"),
         terms=("error bar",),
+        further=(
+            "An error bar is a line drawn above and below a point, or the top of a bar. It shows spread or "
+            "uncertainty. The trouble is that it can mean three different things.",
+            "First, it can show the standard deviation. That describes how much the single values vary. It stays "
+            "about the same however many values you collect. Second, it can show the standard error. That is how much"
+            " the average itself would wobble if you repeated the study. It shrinks as you collect more values. With "
+            "100 values it is a tenth of the standard deviation. Third, it can show a confidence interval: a range of"
+            " likely values for the true average. For large groups, a 95 % interval reaches about two standard errors"
+            " on each side.",
+            "So the same chart can carry bars of very different lengths. A reader cannot tell which kind they are "
+            "unless you say. That is why a caption must always name the kind of error bar.",
+        ),
     ),
     # ---------------------------------------------------------------- empty cells
     Entry(
@@ -1002,6 +1247,18 @@ ENTRIES = [
         ),
         references=("vanbuuren2011", "schafer2002"),
         terms=("empty cell", "pattern of empty cells"),
+        further=(
+            "Real data have holes. A patient skips a visit. A sensor runs out of battery. Someone leaves a question "
+            "blank. Each hole is an empty cell, or in textbook words, a missing value.",
+            "Holes matter for two reasons. The first is plain: fewer values mean less information. The second is "
+            "subtle. The holes may not fall at random. Suppose people with high incomes skip the income question more"
+            " often. Then the incomes you see are lower than the true ones. Any summary of them is biased: wrong in "
+            "one direction.",
+            "Textbooks sort holes by why they happen. Some are missing completely at random, as if by a coin toss. "
+            "Some depend on things you can see, such as age. Some depend on the missing value itself, like the high "
+            "incomes. The last kind is the hardest to deal with. You can rarely prove which kind you have. But where "
+            "the holes fall gives strong hints. That is why the first step is always to count them and map them.",
+        ),
     ),
     Entry(
         keys=("table.remove_rows_with_empty_cells_in", "table.remove_rows_that_are_all_empty",
@@ -1047,6 +1304,17 @@ ENTRIES = [
         ),
         references=("schafer2002",),
         terms=("complete case",),
+        further=(
+            "The quickest way to deal with holes is to drop every row that has one in the columns you need. The rows "
+            "left are the complete cases: rows with nothing missing. Most programs do this quietly.",
+            "It is a fair choice in one situation: the holes have nothing to do with the values. A machine that broke"
+            " on random days is such a case. The rows left are then a smaller but fair sample of the whole.",
+            "When the holes are linked to the values, dropping rows misleads. Imagine a weight-loss study. People who"
+            " fail to lose weight may stop coming. Drop them, and the treatment looks better than it is. Dropping "
+            "rows also wastes data. A row with one empty cell may hold ten good ones. If many columns each have a few"
+            " holes, a large part of the table can be lost. So always say how many rows you dropped, and why the "
+            "holes came.",
+        ),
     ),
     Entry(
         keys=("table.fill_empty_cells_in", 'table.fill_empty_cells_in with_the="value above"',
@@ -1093,5 +1361,18 @@ ENTRIES = [
         ),
         references=("schafer2002", "vanbuuren2011"),
         terms=("filling",),
+        further=(
+            "Filling an empty cell means writing in a guess. The guess can come from the column, such as its average "
+            "or its median. It can come from the row above, if the value tends to stay the same. In a series over "
+            "time, it can lie on a straight line between the days before and after. A filled table is easier to chart"
+            " and to work with.",
+            "But a guess is not a measurement. A filled value is too tidy. It sits right at the middle, or on a neat "
+            "line. Real values would have scattered around it. So a filled column looks less spread out than it "
+            "really is. Tests built on it act more sure than they should. Textbooks call this single imputation: one "
+            "guess for each hole.",
+            "A better method makes several sets of guesses, each with some natural scatter. Then it combines the "
+            "results. That is multiple imputation, and chapter 8 uses it. Single filling is fine for charts and "
+            "smoothing, and for a few holes.",
+        ),
     ),
 ]

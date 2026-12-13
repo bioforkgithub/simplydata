@@ -7,6 +7,18 @@ working for one release and prints a one-line note with its new name.
 
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, boxes "Further explanation" (2026-12-13)
+
+- Every entry of chapters 1 and 2 (37 entries) has a shaded box "Further explanation", right after "Your
+  question". It explains the ideas the entry rests on from zero, for readers new to statistics: everyday words, an
+  example first, no formulas (for example what a gamma distribution is, and what its shape and rate do). Readers
+  who know the ideas skip it; the entry reads the same without it. "How to read this book" says so.
+- `docs/stats_book/plan.py`: a new field `Entry.further` (one string per paragraph); `docs/make_stats_book.py`
+  draws the box and prints its plain-English measure (about 9 to 10 words a sentence).
+- `tests/test_stats_book.py`: every entry of a written chapter has its box, once, in the .tex, between the question
+  and the idea; the boxes average 12 words a sentence or fewer (15 or fewer for each box), with no formulas or code.
+  No word, option or result name changed.
+
 ### Added: the statistics book, chapter 2: Probability and distributions (2026-12-12)
 
 - `docs/stats_book/ch02_probability.py`: 14 entries (chances and densities, percentiles, cut-offs and middle

@@ -222,6 +222,38 @@ def test_each_entry_keeps_the_template(chapter):
 
 
 @pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
+def test_each_entry_has_its_box_further_explanation(chapter):
+    """Every entry explains the ideas it rests on from zero, in a box a reader who knows them can skip."""
+    _need_written(chapter)
+    assert "“Further explanation”" in " ".join(plan.FRONT["how"]), "How to read this book: say what the box is"
+    tex = make_stats_book.TEX.read_text(encoding="utf-8")
+    for n, e in enumerate(plan.entries(chapter), start=1):
+        assert e.further and all(_words(p) for p in e.further), f"{e.title}: no box “Further explanation”"
+        assert 80 <= _words(" ".join(e.further)) <= 400, f"{e.title}: the box has {_words(' '.join(e.further))} words"
+        box = make_stats_book.further_tex(e)
+        assert tex.count(box) == 1, f"{e.title}: its box is not in statistics_book.tex once"
+        entry = make_stats_book._entry_tex(chapter, n, e)  # the box: after the question, before the idea
+        at = entry.index(box)
+        assert entry.index(r"\textbf{Your question.}") < at < entry.index(r"\textbf{The idea.}"), e.title
+
+
+@pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
+def test_the_further_explanations_are_as_easy_as_possible(chapter):
+    """Short sentences (target 15 words or fewer on average, aim 12), and words, not formulas or code."""
+    _need_written(chapter)
+    words, long = make_stats_book.readability(make_stats_book.further_text(chapter))
+    assert words <= 12, f"chapter {chapter.number}: the boxes average {words:.1f} words a sentence (aim 12 or fewer)"
+    assert long <= 0.10, f"chapter {chapter.number}: {100 * long:.0f} % long words in the boxes (10 % or fewer)"
+    for e in plan.entries(chapter):
+        text = " ".join(e.further)
+        words, _ = make_stats_book.readability(text)
+        assert words <= 15, f"{e.title}: its box averages {words:.1f} words a sentence (15 or fewer)"
+        longest = max((_words(s) for s in _sentences(text)), default=0)
+        assert longest <= 25, f"{e.title}: a sentence of the box has {longest} words (25 or fewer)"
+        assert not re.search(r"[=_^\"\\]|[\u0370-\u03ff]", text), f"{e.title}: the box holds a formula, code or Greek"
+
+
+@pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
 def test_the_sources_of_an_entry_are_known_references(chapter):
     _need_written(chapter)
     for e in plan.entries(chapter):
