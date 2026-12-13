@@ -152,6 +152,22 @@ def test_every_python_package_is_in_the_packages_table():
     assert f"{len(names)} Python packages" in README
 
 
+def test_package_counts_on_the_handles_page_match_the_code():
+    """The reduction table of docs/what_simplydata_handles.md counts the packages the same way as the README."""
+    import tomllib
+
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    wanted = list(project["dependencies"])
+    for extra, packages in project["optional-dependencies"].items():
+        if extra != "test":
+            wanted += packages
+    python = len({re.split(r"[<>=!~\[ ]", w, maxsplit=1)[0].lower() for w in wanted})
+    checking = _checking_packages()
+    run = _run_packages(checking)
+    assert (f"| {python + len(run)} packages run by simplydata ({python} Python, {len(run)} R), plus "
+            f"{len(checking - run)} R ones that only check its answers, in Python and R |") in HANDLES
+
+
 def _options_of(func):
     out = []
     for p in inspect.signature(func).parameters.values():
@@ -245,6 +261,8 @@ def test_words_compared_in_the_reliability_study_match_the_report():
             cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:-1]]
             word = cells[0].strip("`").split(" ")[0].split("(")[0]
             run_names.add(word)
+            # a new spelling of "how" must not make a word count as compared by mistake
+            assert cells[3] in {"table", "value", "result", "chart", "printed", "none"}, (word, cells[3])
             if cells[3] != "none":
                 compared_names.add(word)
     compared = sum(1 for word in words if word in compared_names)
@@ -255,13 +273,16 @@ def test_words_compared_in_the_reliability_study_match_the_report():
             f"method ({checks} checks)") in README
     assert f"{run_only} more words are run there\nbut give no number to compare" in README
     assert f"The other {len(words) - compared - run_only} words are not compared in the reliability study yet." in README
-    assert f"most words ({compared} of the {len(words)} so far)" in README
+    assert (f"most words ({compared} of the {len(words)} so far) with that\n  package, with R where R has the method, "
+            "and with published certified values") in README
 
 
 def test_readme_links_work_on_pypi():
     """README.md is also the PyPI page, where a link relative to the repository leads nowhere (Manish 2026-12-13): every
     link is a full address or a heading of the README itself."""
-    targets = re.findall(r"\]\(([^)\s]+)\)", README) + re.findall(r'(?:href|src)="([^"]+)"', README)
+    targets = (re.findall(r"\]\(\s*<?([^)\s>]+)>?(?:\s+[\"'(][^)]*)?\)", README)  # [x](url) and [x](url "title")
+               + re.findall(r"^ {0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s|$)", README, flags=re.M)  # [x]: url
+               + re.findall(r'(?:href|src)="([^"]+)"', README))
     relative = [t for t in targets if not t.startswith(("https://", "http://", "#"))]
     assert not relative, f"use the full https://github.com/bioforkgithub/simplydata/blob/main/... address: {relative}"
 

@@ -309,4 +309,5 @@ def test_the_readme_points_to_the_page():
     top = readme[:readme.index("## Install")]
     assert ("If you know Python, you know simplydata: it follows [the Zen of Python]"
             "(https://github.com/bioforkgithub/simplydata/blob/main/docs/zen_of_python.md).") in top
-    assert "https://github.com/bioforkgithub/simplydata/blob/main/docs/zen_of_python.md)" in top
+    assert ("**[simplydata follows the Zen of Python](https://github.com/bioforkgithub/simplydata/blob/main/docs/"
+            "zen_of_python.md)**") in top  # the row of the documents table

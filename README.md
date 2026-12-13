@@ -617,7 +617,7 @@ The design follows what the research on learning and on programming languages sa
   whenever you want.
 - **Trust comes from checking.** simplydata does not compute statistics itself: every number comes from the
   established package, and a public reliability study compares most words (709 of the 766 so far) with that
-  package, with R and with published certified values.
+  package, with R where R has the method, and with published certified values.
 
 ### References
 

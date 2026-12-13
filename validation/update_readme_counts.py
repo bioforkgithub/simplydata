@@ -39,6 +39,10 @@ def _options_of(func) -> list[str]:
     return out
 
 
+# the kinds of comparison of part 2 of the report ("how"); "none" compares nothing
+HOW = {"table", "value", "result", "chart", "printed", "none"}
+
+
 def compared_words(report: str) -> tuple[int, int]:
     """(words the study compares, words it only runs), as the README test counts them.
 
@@ -55,6 +59,9 @@ def compared_words(report: str) -> tuple[int, int]:
             cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:-1]]
             word = cells[0].strip("`").split(" ")[0].split("(")[0]
             run.add(word)
+            if cells[3] not in HOW:
+                raise SystemExit(f"validation/report.md part 2: unknown kind of comparison {cells[3]!r} for {word}; "
+                                 "add it to HOW in this script and in tests/test_readme_handles.py")
             if cells[3] != "none":
                 compared.add(word)
     words = [key for _, keys in learn.GROUPS for key in keys if learn._kind(key) != "option"]
@@ -97,7 +104,9 @@ def update(texts: dict, c: dict) -> dict:
         (r"\d+ more words are run there\nbut give no number to compare", f"{c['run_only']} more words are run there\nbut give no number to compare"),
         (r"The other \d+ words are not compared in the reliability study yet",
          f"The other {c['words'] - c['compared'] - c['run_only']} words are not compared in the reliability study yet"),
-        (r"most words \(\d+ of the \d+ so far\)", f"most words ({c['compared']} of the {c['words']} so far)"),
+        (r"most words \(\d+ of the \d+ so far\) with that\n  package, with R where R has the method, and with published",
+         f"most words ({c['compared']} of the {c['words']} so far) with that\n  package, with R where R has the method, "
+         "and with published"),
     ]
     for pattern, new in swaps:
         found = 0

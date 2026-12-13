@@ -78,14 +78,15 @@ have a same-underneath box (part 2), and most of those also have a case here (pa
 - **709 are compared with a reference here**: a case (part 1), or a box that compares a number, a table or a drawn
   chart with the package underneath.
 - **27 are run but have nothing to compare**: the help and learning words (`sdata.help`, `sdata.show_all_words`,
-  `sdata.show_lesson`, the 30-day words ...), the steps words (`undo`, `show_steps`, `start_again` of tables, numbers,
-  charts and formulas), settings and notes (`sdata.use_memory_up_to`, `sdata.hide_answer_lines`,
-  `sdata.show_stretching_notes` ...), and words that only describe or give back what they were given
-  (`distribution.show_parameters`, `sdata.show_whats_inside`, `chart.say_what_it_shows` ...). They compute no number,
-  so there is no published answer or parent package to compare them with. Their box is run to show that it runs, and
-  the report marks it "none".
-- **30 are not compared yet**: small chart settings (show or hide a title, a frame, ticks or the counts on a colour
-  bar, the space around the data, a small title under the title), `sdata.use_colours`, `sdata.use_style`, the copy
+  `sdata.show_lesson`, the 30-day words ...), the steps words (`undo` of tables, numbers, charts and formulas;
+  `show_steps` and `start_again` of tables and numbers), settings and notes (`sdata.use_memory_up_to`,
+  `sdata.hide_answer_lines`, `sdata.show_stretching_notes`, `sdata.pick_colours_with_sliders`, `use_frame_colour`
+  ...), and words that only describe or give back what they were given (`distribution.show_parameters`,
+  `sdata.show_whats_inside`, `chart.say_what_it_shows` ...). They compute no number to compare, or the report marks
+  them "none": there is no published answer or parent package to compare them with. Their box is run to show that it
+  runs.
+- **30 are not compared yet**: small chart settings (show or hide a title, a frame, ticks, a colour bar or its counts,
+  the space around the data, a small title under the title), `sdata.use_colours`, `sdata.use_style`, the copy
   and redo words (`make_copy`, `redo`), and a few number and table words: `numbers.count_different_values`,
   `numbers.find_correlation_with`, `numbers.find_interval`, `numbers.find_most_common`, `numbers.turn_into_ranks`,
   `numbers.turn_into_z_scores`, `table.add_columns_from`, `table.remove_biggest_rows`,
