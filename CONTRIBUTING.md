@@ -16,11 +16,11 @@ it should do and how you would write it.
 
 A new word should pass these checks before it is added:
 
-1. **Read it aloud.** `table.keep_rows_where("marks", above=50)` should sound like a short sentence.
-2. **The word names the idea.** `compare_averages`, not `ttest`. Keep mathematical words as
+1. **Read it aloud.** `table.keep_rows_where("marks", is_above=50)` should sound like a short sentence.
+2. **The word names the idea.** `compare_averages_of`, not `ttest`. Keep mathematical words as
    they are (log, median, standard deviation).
 3. **Guess it from its sibling.** Reuse the place words (`top`, `bottom`, `x`, `y`, `at`,
-   `between`) and the patterns that already exist (`keep_rows`, `keep_first_rows`).
+   `between`) and the patterns that already exist (`keep_rows_where`, `keep_first_rows`).
 4. **Simple words, full power.** Simplicity is in the words, never a limit on what the
    libraries underneath can do.
 5. **Say what was done.** Results name the method used (for example "Welch's t-test"), and
@@ -40,10 +40,10 @@ python -m pytest -q
   or statsmodels) with the reference values written in the test.
 - Each new word needs an entry in `src/simplydata/learn.py` (for `sdata.show_all_words()` and
   `sdata.help()`); the tests fail until it has one.
-- If you change words or lessons and you have LaTeX, rebuild the three documents (the manual, the
-  dictionary, whose first pages list every word at a glance, and the 30-day guide) with
-  `python docs/make_manual.py`.
-- Tests must pass on Python 3.10 to 3.13; GitHub runs them on Windows, macOS and Linux for
+- If you change words or lessons, the documents made from the code (the manual, the dictionary, the 30-day
+  guide, the cheat sheet and the books) are rebuilt on GitHub by the `rebuild docs` workflow; with LaTeX you can
+  also build the manual, the dictionary and the 30-day guide yourself with `python docs/make_manual.py`.
+- Tests must pass on Python 3.11 to 3.13; GitHub runs them on Windows, macOS and Linux for
   every pull request.
 
 By contributing you agree that your work is shared under the MIT licence.

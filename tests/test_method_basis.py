@@ -87,5 +87,5 @@ def test_the_document_is_up_to_date():
 
 def test_the_readme_gives_the_count_and_the_link():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "(docs/how_simplydata_chooses.md)" in readme
+    assert "(https://github.com/bioforkgithub/simplydata/blob/main/docs/how_simplydata_chooses.md)" in readme
     assert f"gives all {len(BASIS)} defaults" in readme, "update the count in the README's 'How simplydata chooses methods'"

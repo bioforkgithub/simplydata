@@ -21,7 +21,8 @@ pull requests and look after the warning issues and the Dependabot pull requests
 ## The core rules
 
 1. **No own computation.** Every number comes from the parent package (pandas, Polars, NumPy,
-   SciPy, statsmodels, matplotlib, seaborn, python-control) or from R. simplydata chooses,
+   SciPy, statsmodels, matplotlib, seaborn, SymPy and the others listed in
+   [What simplydata handles](docs/what_simplydata_handles.md#packages-underneath)) or from R. simplydata chooses,
    checks and explains; it does not compute results itself.
 2. **No network.** simplydata never sends data anywhere: no telemetry, no logging of user data.
    Tests enforce this ([SECURITY.md](SECURITY.md)).

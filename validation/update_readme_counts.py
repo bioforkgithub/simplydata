@@ -39,21 +39,39 @@ def _options_of(func) -> list[str]:
     return out
 
 
+def compared_words(report: str) -> tuple[int, int]:
+    """(words the study compares, words it only runs), as the README test counts them.
+
+    A word is compared when part 1 of the report has a case for it, or a row of part 2 (the same underneath) for it
+    compares something; a word whose part 2 rows all say "none" (help, lessons, undo: no number to compare) is only
+    run.
+    """
+    part1 = report[report.index("## 1."):report.index("## 2.")]
+    part2 = report[report.index("## 2."):report.index("## Choices")]
+    compared = set(re.findall(r"^### `([^ `(]+)", part1, flags=re.M))
+    run = set(compared)
+    for line in part2.splitlines():
+        if line.startswith("| `"):
+            cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:-1]]
+            word = cells[0].strip("`").split(" ")[0].split("(")[0]
+            run.add(word)
+            if cells[3] != "none":
+                compared.add(word)
+    words = [key for _, keys in learn.GROUPS for key in keys if learn._kind(key) != "option"]
+    return sum(1 for w in words if w in compared), sum(1 for w in words if w in run and w not in compared)
+
+
 def counts() -> dict:
     words = sum(1 for _, keys in learn.GROUPS for key in keys if learn._kind(key) != "option")
     options = {opt for _, func in learn._words_with_options() if func is not None for opt in _options_of(func)}
     report = (ROOT / "validation" / "report.md").read_text(encoding="utf-8")
     checks = int(re.search(r"\*\*(\d+) checks passed", report).group(1))
-    # the words the study compares: named in part 1's headings or part 2's table (as the README test counts them)
-    part1 = report[report.index("## 1."):report.index("## 2.")]
-    part2 = report[report.index("## 2."):report.index("## Choices")]
-    named = set(re.findall(r"^### `([^ `(]+)", part1, flags=re.M)) | set(re.findall(r"^\| `([^ `(]+)`", part2, flags=re.M))
-    compared = sum(1 for _, keys in learn.GROUPS for key in keys if learn._kind(key) != "option" and key in named)
+    compared, run_only = compared_words(report)
     spec = importlib.util.spec_from_file_location("count_reduction", ROOT / "validation" / "count_reduction.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return {"words": words, "groups": len(learn.GROUPS), "options": len(options), "checks": checks,
-            "compared": compared, "reduction": module.count()}
+            "compared": compared, "run_only": run_only, "reduction": module.count()}
 
 
 def update(texts: dict, c: dict) -> dict:
@@ -73,10 +91,12 @@ def update(texts: dict, c: dict) -> dict:
          f"(median {lib_median:g} lines a task); this library code"),
         (r"\d+ lines and \d+ calls \(median [\d.]+ lines a task\), about \d+ % fewer lines",
          f"{ours_lines} lines and {ours_calls} calls (median {ours_median:g} lines a task), about {fewer} % fewer lines"),
-        (r"compares \d+ of the\n\d+ words with the package underneath and with R \(\d+ checks\)",
-         f"compares {c['compared']} of the\n{c['words']} words with the package underneath and with R ({c['checks']} checks)"),
+        (r"compares \d+ of the\n\d+ words with the package underneath, and with R where R has the method \(\d+ checks\)",
+         f"compares {c['compared']} of the\n{c['words']} words with the package underneath, and with R where R has the "
+         f"method ({c['checks']} checks)"),
+        (r"\d+ more words are run there\nbut give no number to compare", f"{c['run_only']} more words are run there\nbut give no number to compare"),
         (r"The other \d+ words are not compared in the reliability study yet",
-         f"The other {c['words'] - c['compared']} words are not compared in the reliability study yet"),
+         f"The other {c['words'] - c['compared'] - c['run_only']} words are not compared in the reliability study yet"),
         (r"most words \(\d+ of the \d+ so far\)", f"most words ({c['compared']} of the {c['words']} so far)"),
     ]
     for pattern, new in swaps:

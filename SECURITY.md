@@ -39,7 +39,7 @@ simplydata.
 ## Supported versions
 
 Security and privacy fixes go into the latest release. Please update to it:
-`pip install --upgrade simplydata` or `conda update -c conda-forge simplydata`.
+`pip install --upgrade simplydata` (in the full conda environment too). A conda-forge package is coming soon.
 
 ## Reporting a problem
 
