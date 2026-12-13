@@ -307,5 +307,6 @@ def test_every_habit_on_the_page_works(habit, quiet_place):
 def test_the_readme_points_to_the_page():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     top = readme[:readme.index("## Install")]
-    assert ("If you know Python, you know simplydata: it follows [the Zen of Python](docs/zen_of_python.md).") in top
+    assert ("If you know Python, you know simplydata: it follows [the Zen of Python]"
+            "(https://github.com/bioforkgithub/simplydata/blob/main/docs/zen_of_python.md).") in top
     assert "https://github.com/bioforkgithub/simplydata/blob/main/docs/zen_of_python.md)" in top
