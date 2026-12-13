@@ -18,7 +18,8 @@ ENTRIES = [
         idea=(
             "Throw a fair dice. Each side comes up about one time in six. Now think of the heights of adults, or "
             "the marks in a large test. Most values sit near the middle, and fewer lie further out. A distribution "
-            "is a rule that says how likely each value is. A chance runs from 0 % (practically never) to 100 % (always). A "
+            "is a rule that says how likely each value is. A chance runs from 0 % (practically never) to 100 % "
+            "(practically always). A "
             "chance is what textbooks call a probability. Some distributions are for counts, such as the number "
             "of heads in 10 throws of a coin. Each count then has a chance of its own. Other distributions are for "
             "measured numbers, such as a weight. There, one exact value has no chance of its own. You ask for a "
@@ -61,8 +62,8 @@ ENTRIES = [
         terms=("distribution", "chance", "density", "family", "parameter", "normal distribution"),
         further=(
             "A chance is a number for how likely something is. It runs from 0, which means it practically never "
-            "happens, to 1, which means it always happens. Textbooks call a chance a probability. In percent, that is"
-            " 0 % to 100 %. A fair coin lands heads with a chance of one half.",
+            "happens, to 1, which means it practically always happens. Textbooks call a chance a probability. In "
+            "percent, that is 0 % to 100 %. A fair coin lands heads with a chance of one half.",
             "Now think of all the possible results at once. A distribution lists every possible result and how likely"
             " each is. For a die the list is short: six sides, each with a chance of one in six. The chances of all "
             "the results add up to 1.",
@@ -243,19 +244,19 @@ ENTRIES = [
             "way. They describe the shape itself, not one sample. A few odd distributions have no average at all, but"
             " you will rarely meet them.",
             "This entry uses the gamma distribution, so here it is from the start. The gamma family is for amounts "
-            "that are never below zero and often lopsided. Think of the time until the next bus, the rain on a rainy "
-            "day, or the size of an insurance claim. Most values are small or moderate. A few are large. So the shape"
-            " has a long tail to the right.",
+            "that are never below zero and often lopsided. Think of the time until the next bus, when buses come at "
+            "random. Or think of the rain on a rainy day, or the size of an insurance claim. Most values are small or"
+            " moderate. A few are large. So the shape has a long tail to the right.",
             "The family has two parameters. The first is called the shape parameter. It says how lopsided the curve "
             "is. A shape parameter of 1 is the simplest case. Then most values lie near zero, and fewer and fewer lie"
             " further out. A larger shape parameter moves the peak away from zero and makes the curve less lopsided. "
             "With a very large shape parameter, it looks almost like a bell. The second parameter is the rate. It "
             "says how fast things happen. A higher rate squeezes the curve towards zero, so the values get smaller.",
-            "Here is one way to picture it. You wait for several events in a row, such as 2 buses. The total waiting "
-            "time has a gamma shape. The shape parameter is how many events you wait for. The rate is how many happen"
-            " per minute, on average. Wait for 2 buses that come at a rate of 0.5 per minute: one every 2 minutes, on"
-            " average. Each wait takes 2 minutes on average, so 4 in all. With a shape parameter of 1, you wait for "
-            "just one event. That special case is called the exponential distribution.",
+            "Here is one way to picture it. You wait for several events that happen at random, such as 2 buses. The "
+            "total waiting time has a gamma shape. The shape parameter is how many events you wait for. The rate is "
+            "how many happen per minute, on average. Wait for 2 buses that arrive at random, at a rate of 0.5 per "
+            "minute: one every 2 minutes, on average. Each wait takes 2 minutes on average, so 4 in all. With a shape"
+            " parameter of 1, you wait for just one event. That special case is called the exponential distribution.",
         ),
     ),
     Entry(
@@ -377,9 +378,9 @@ ENTRIES = [
             "has its outline lined up with the edges of the map. A hill with a link is stretched along a slanted "
             "line. That hill is the bell shape for several values at once: the multivariate normal.",
             "The multinomial is for counts. Throw 30 balls into three buckets, each with a set chance. It gives the "
-            "chance of each way the counts can fall. The Wishart distribution is for a grid, or matrix, of "
-            "covariances: one for each pair of columns. The grid is worked out from a sample of bell-shaped values. "
-            "It says how that grid varies from sample to sample.",
+            "chance of each way the counts can fall. The Wishart distribution is for a grid, or matrix, with one "
+            "number for each pair of columns. Each number is a covariance times the sample size minus one. The grid "
+            "is worked out from a sample of bell-shaped values. It says how that grid varies from sample to sample.",
         ),
     ),
     Entry(
@@ -497,9 +498,9 @@ ENTRIES = [
             " have a lognormal shape: their logs follow the bell shape, the normal distribution. Undoing the log is "
             "called taking the exp. It turns the bell back into the lopsided shape.",
             "Sorting is another kind of change. You buy 5 light bulbs. Sort them by how long they last. The first to "
-            "fail is the smallest of 5. Its lifetime has a distribution of its own, called an order statistic. The "
-            "smallest of 5 tends to be lower than a single bulb. The largest of 5 tends to be higher. Engineers use "
-            "this to plan for the weakest part.",
+            "fail is the smallest of 5. The smallest of 5 is called an order statistic. Its lifetime has a "
+            "distribution of its own. The smallest of 5 tends to be lower than a single bulb. The largest of 5 tends "
+            "to be higher. Engineers use this to plan for the weakest part.",
         ),
     ),
     # ---------------------------------------------------------------- from data to a distribution
@@ -616,8 +617,9 @@ ENTRIES = [
             "well when the study ends. You know she stayed well for at least five years. You do not know for how "
             "long. Her time is censored: you know a limit, not the value.",
             "Throwing such patients out would drop the ones who did best. Counting their five years as the real time "
-            "would make the times too short. A censored fit uses what you do know. A time you saw adds the height of "
-            "the curve at that time. A censored time adds the chance of lasting longer than its limit.",
+            "would make the times too short. A censored fit uses what you do know. The fit adds up a score. A time "
+            "you saw adds the log of the height of the curve at that time. A censored time adds the log of the chance"
+            " of lasting longer than its limit. Chapter 1 explained logs, in the box on the geometric mean.",
             "Labs meet the same problem at the low end. Every test has a detection limit: the smallest amount it can "
             "see. Below it, the lab only says that the value is less than the limit. Setting those values to zero, or"
             " to the limit, gives wrong averages. Better methods use the values that were seen to fit the whole "
@@ -676,8 +678,8 @@ ENTRIES = [
             "charges a penalty for each parameter. Lower is better. Think of a tailor who charges for every change to"
             " a suit. Ten changes may make it fit a little better. But is that worth the price? The AIC asks the same"
             " of each extra parameter.",
-            "Only the differences between AIC values mean anything. Their size on its own does not. And the winner is"
-            " only the best of the families you tried. It may still fit badly.",
+            "Only the differences between AIC values on the same data mean anything. Their size on its own does not. "
+            "And the winner is only the best of the families you tried. It may still fit badly.",
         ),
     ),
     Entry(

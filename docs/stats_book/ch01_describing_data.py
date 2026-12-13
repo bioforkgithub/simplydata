@@ -244,7 +244,7 @@ ENTRIES = [
             "it by itself. This makes every distance positive, and it gives big distances more weight. Add the "
             "squares up. Divide by the number of values minus one. That is the variance. Dividing by one less than "
             "the count corrects a small bias: an error that always goes the same way. Without it, the variance comes "
-            "out a little too small.",
+            "out a little too small on average.",
             "The variance is in squared units, such as minutes times minutes. So take its square root to get back to "
             "minutes. That is the standard deviation. Roughly, it is the typical distance of a value from the "
             "average. A small one means the values huddle together. A large one means they scatter widely.",
@@ -605,10 +605,10 @@ ENTRIES = [
             "the factors multiply, such as 1.1 times 1.2.",
             "For numbers that multiply, the fair average is the one factor that gives the same end result when used "
             "every time. That is the geometric mean. In words: multiply all the values, then take a root. For two "
-            "values it is the square root, for three the cube root, and so on. Logs give another view. A log counts "
-            "how many times you multiply by ten to reach a number. The log of 100 is 2, and the log of 1000 is 3. Logs "
-            "turn multiplying into adding. The geometric mean is the plain average of the logs, turned back into a "
-            "value. Any kind of log gives the same geometric mean.",
+            "values it is the square root, for three the cube root, and so on. Logs give another view. A log to base "
+            "ten counts how many times you multiply by ten, starting from 1, to reach a number. The log of 100 is 2, "
+            "and the log of 1000 is 3. Logs turn multiplying into adding. The geometric mean is the plain average of "
+            "the logs, turned back into a value. Any kind of log gives the same geometric mean.",
             "Rates such as speeds need a third kind of average. Drive the same distance at two speeds. You spend more"
             " time at the slow speed, so it should count for more. The harmonic mean does exactly that. It averages "
             "one divided by each value. Then it divides one by that average. Drive 60 km at 60 km/h and 60 km at 30 "
@@ -675,8 +675,9 @@ ENTRIES = [
             "The median absolute deviation, or MAD, solves another problem. The standard deviation squares the "
             "distances. So one far-out value counts heavily. The MAD uses medians instead. First find the median of "
             "the values. Then find the distance of each value from it. The median of those distances is the MAD. "
-            "simplydata then multiplies it by 1.4826. For values that are high in the middle and low at both sides, "
-            "like heights, this makes it close to the standard deviation. A few wild values hardly change it.",
+            "simplydata then multiplies it by 1.4826. For bell-shaped values, like heights, this makes it close to "
+            "the standard deviation. A bell shape is high in the middle and low at both sides. A few wild values "
+            "hardly change it.",
         ),
     ),
     Entry(
@@ -737,8 +738,8 @@ ENTRIES = [
             "number above zero. A long tail on the left gives a number below zero.",
             "Kurtosis is about the tails, not the middle. Some shapes have heavier tails than the bell shape. Then "
             "extreme values turn up more often than a bell would suggest. Daily changes in stock prices are an "
-            "example. Kurtosis is high for such shapes. Both numbers are easy to fool with few values. A few values "
-            "can change them a lot.",
+            "example. Kurtosis is high for such shapes. simplydata gives 0 for a bell shape, and a number above 0 for"
+            " heavier tails. Both numbers are easy to fool with few values. A few values can change them a lot.",
         ),
     ),
     Entry(
@@ -1138,8 +1139,8 @@ ENTRIES = [
             "sleep across and mood up the side. If the dots rise from left to right, the two go up together. If they "
             "fall, one goes down as the other goes up. A shapeless cloud means no clear link.",
             "A dot chart shows how two columns relate. It hides how each column is spread on its own. Side histograms"
-            " add that. Each edge of the chart gets a small histogram of its column. So you see each column alone, and "
-            "the two together.",
+            " add that. Each edge of the chart gets a small histogram of its column. So you see each column alone, "
+            "and the two together.",
             "A pairs chart goes further. It makes a small dot chart for each pair of columns, laid out in a grid. "
             "With four columns in the table, the grid has four by four small charts. Across and down, the grid lists "
             "the same four columns in the same order. The squares on the diagonal show each column alone.",
@@ -1198,9 +1199,9 @@ ENTRIES = [
             "about the same however many values you collect. Second, it can show the standard error. That is how much"
             " the average itself would wobble if you repeated the study. It shrinks as you collect more values. With "
             "100 values it is a tenth of the standard deviation. Third, it can show a confidence interval: a range of"
-            " likely values for the true average: the average of everyone, not just your sample. Your sample is the "
-            "values you happen to have. For large groups, a 95 % interval reaches about two standard errors on each "
-            "side.",
+            " likely values for the true average. The true average is the average of everyone, not just your sample. "
+            "Your sample is the values you happen to have. For large groups, a 95 % interval reaches about two "
+            "standard errors on each side.",
             "So the same chart can carry bars of very different lengths. A reader cannot tell which kind they are "
             "unless you say. That is why a caption must always name the kind of error bar.",
         ),
@@ -1374,11 +1375,12 @@ ENTRIES = [
             " and to work with.",
             "But a guess is not a measurement. A filled value is too tidy. It sits right at the middle, or on a neat "
             "line. Real values would have scattered around it. So a filled column looks less spread out than it "
-            "really is. Tests built on it act more sure than they should. Textbooks call this single imputation: one "
-            "guess for each hole.",
+            "really is. Filling with the average also weakens the links between columns, which textbooks call "
+            "correlations. Tests built on it act more sure than they should. Textbooks call this single imputation: "
+            "one guess for each hole.",
             "A better method makes several sets of guesses, each with some natural scatter. It analyses each set, "
-            "then combines the answers. That is multiple imputation, and chapter 8 uses it. Single imputation is fine"
-            " for charts, and when only a few cells are empty.",
+            "then combines the answers. That is multiple imputation, and chapter 8 uses it. Single imputation is "
+            "usually acceptable for charts, and when only a few cells are empty.",
         ),
     ),
 ]
