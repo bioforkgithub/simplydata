@@ -145,6 +145,59 @@ TERMS: dict[str, Term] = {
     "energy distance": Term("A distance between two groups' values from the gaps between values within and "
                             "across the groups. 0 means the same values.", 2),
     # chapter 3
+    "sample": Term("The rows you measured: a few of the people or things you want to learn about.", 3),
+    "population": Term("All the people or things you want to learn about, of which your rows are a sample.", 3),
     "wobble": Term("How much a number worked out from a sample, such as an average, would move if you took another "
                    "sample of the same size. Bigger samples wobble less.", 3, textbook="standard error"),
+    "confidence interval": Term("A range of values for the population that fit the sample well. A 95 % interval "
+                                "holds the true value in about 95 of 100 studies.", 3),
+    "t interval": Term("The usual confidence interval of an average: the average plus and minus about two "
+                       "wobbles, from the t distribution.", 3),
+    "bootstrap": Term("Finding the wobble of a summary by drawing the rows again at random, with replacement, many "
+                      "times.", 3),
+    "resample": Term("One draw of the bootstrap: as many rows as you have, drawn at random, each one put back after "
+                     "it is drawn.", 3),
+    "test": Term("A method that supposes there is nothing to find, and asks how surprising the data would then "
+                 "be.", 3),
+    "p-value": Term("How often data this far from the starting claim, or further, would turn up by chance alone if "
+                    "the claim were true. It is not the chance that the claim is true.", 3),
+    "t-test": Term("A test that measures a gap between averages in wobbles, and compares it with the t "
+                   "distribution.", 3),
+    "degrees of freedom": Term("A number that picks the member of a test's family, such as t or chi-square. It "
+                               "often grows with the number of rows.", 3),
+    "z-test": Term("A test like the t-test, for when the spread is known beforehand; it uses the bell shape "
+                   "instead of t.", 3),
+    "false alarm": Term("A small p-value when there is nothing to find. Each extra test is one more chance of "
+                        "one.", 3),
+    "Hotelling's T-squared test": Term("The t-test for several columns at once. It asks whether their "
+                                       "averages, together, are the numbers given.", 3),
+    "exact binomial test": Term("A test of one percent that adds up the exact chances of the binomial "
+                                "distribution, so it holds at any size.", 3),
+    "Cohen's h": Term("The size of the gap between two percents, on a scale made for percents; 0.2 counts as "
+                      "small.", 3),
+    "Shapiro-Wilk test": Term("A test of the bell shape that compares the sorted values with those a bell shape "
+                              "would give.", 3),
+    "Jarque-Bera test": Term("A test of the bell shape from the skewness and the kurtosis together.", 3),
+    "skewness test": Term("A test of whether values lean to one side more than a bell shape allows (D'Agostino's "
+                          "test).", 3),
+    "kurtosis test": Term("A test of whether the tails are heavier or lighter than those of a bell shape "
+                          "(the Anscombe-Glynn test).", 3),
+    "Anderson-Darling test": Term("A test of a shape that compares the cumulative share of the values with that "
+                                  "of the shape, with extra weight on the tails.", 3),
+    "Kolmogorov-Smirnov test": Term("A test of a fixed distribution from the biggest gap between the cumulative "
+                                    "share of the values and that of the distribution.", 3),
+    "Cramér-von Mises test": Term("A test of a fixed distribution from the squared gaps between the cumulative "
+                                  "shares, added up along the whole range.", 3),
+    "run": Term("A stretch of values on the same side of the median, one after the other.", 3),
+    "runs test": Term("A test of whether values above and below the median follow each other at random, from "
+                      "the number of runs.", 3),
+    "chi-square goodness-of-fit test": Term("A test of whether the counts of each value match the counts "
+                                            "expected from chosen shares.", 3),
+    "expected count": Term("The count a value would have if the chosen shares were exactly true: the share times "
+                           "the total.", 3),
+    "G-test": Term("A test like the chi-square test, with the gap between counts measured with logs.", 3),
+    "Cohen's w": Term("The size of the gap between counts and expected shares, whatever the number of rows; 0.1 "
+                      "counts as small.", 3),
+    "Poisson distribution": Term("A family for counts of events, such as days absent, with one parameter: the "
+                                 "average count.", 3),
 }

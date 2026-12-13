@@ -410,6 +410,12 @@ REFERENCES: dict[str, Reference] = {
     "metropolis1949": _ref("Metropolis & Ulam 1949", "Metropolis N, Ulam S (1949). The Monte Carlo Method. Journal of the American Statistical Association 44:335-341.", doi="10.1080/01621459.1949.10483310"),
     "forbes2010": _ref("Forbes et al. 2010", "Forbes C, Evans M, Hastings N, Peacock B (2010). Statistical Distributions (4th ed.). Wiley.", doi="10.1002/9780470627242"),
     "wishart1928": _ref("Wishart 1928", "Wishart J (1928). The generalised product moment distribution in samples from a normal multivariate population. Biometrika 20A:32-52.", doi="10.1093/biomet/20A.1-2.32"),
+    "jarque1987": _ref("Jarque & Bera 1987", "Jarque CM, Bera AK (1987). A Test for Normality of Observations and Regression Residuals. International Statistical Review 55:163-172.", doi="10.2307/1403192"),
+    "lilliefors1967": _ref("Lilliefors 1967", "Lilliefors HW (1967). On the Kolmogorov-Smirnov Test for Normality with Mean and Variance Unknown. Journal of the American Statistical Association 62:399-402.", doi="10.1080/01621459.1967.10482916"),
+    "dagostino1973": _ref("D'Agostino & Pearson 1973", "D'Agostino R, Pearson ES (1973). Tests for Departure from Normality. Empirical Results for the Distributions of b2 and sqrt(b1). Biometrika 60:613-622.", doi="10.1093/biomet/60.3.613"),
+    "anderson1954": _ref("Anderson & Darling 1954", "Anderson TW, Darling DA (1954). A Test of Goodness of Fit. Journal of the American Statistical Association 49:765-769.", doi="10.1080/01621459.1954.10501232"),
+    "altman2005": _ref("Altman & Bland 2005", "Altman DG, Bland JM (2005). Standard deviations and standard errors. BMJ 331:903.", doi="10.1136/bmj.331.7521.903"),
+    "pearson1900": _ref("Pearson 1900", "Pearson K (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50:157-175.", doi="10.1080/14786440009463897"),
     "mclachlan2000": _ref("McLachlan & Peel 2000", "McLachlan G, Peel D (2000). Finite Mixture Models. Wiley Series in Probability and Statistics. Wiley.", doi="10.1002/0471721182"),
     "david2003": _ref("David & Nagaraja 2003", "David HA, Nagaraja HN (2003). Order Statistics (3rd ed.). Wiley Series in Probability and Statistics. Wiley.", doi="10.1002/0471722162"),
     "ramdas2017": _ref("Ramdas et al. 2017", "Ramdas A, Garcia Trillos N, Cuturi M (2017). On Wasserstein two-sample testing and related families of nonparametric tests. Entropy 19:47.", doi="10.3390/e19020047"),
@@ -839,8 +845,10 @@ BASIS["table.find_summary_of"] = _b(
     "Joanes & Gill 1998 compare the skewness and kurtosis formulas in use; the 1.4826 factor makes the MAD estimate "
     "the standard deviation of bell-shaped data (Rousseeuw & Croux 1993). The 10 % trimmed share is simplydata's "
     "starting value (R's mean() trims nothing unless asked); Wilcox & Keselman 2003 recommend 20 % for both "
-    "trimmed and winsorised averages. The harmonic mean is the average for rates over equal amounts (Ferger 1931).",
-    ("joanes1998", "rousseeuw1993", "wilcox2003", "ferger1931"), "P3",
+    "trimmed and winsorised averages. The harmonic mean is the average for rates over equal amounts (Ferger 1931). "
+    "The standard error is the standard deviation divided by the square root of the count: how much the average "
+    "would vary from sample to sample, not how much the values vary (Altman & Bland 2005).",
+    ("joanes1998", "rousseeuw1993", "wilcox2003", "ferger1931", "altman2005"), "P3",
     "Skewness needs 3 values and kurtosis 4; a trimmed share of 50 % or more is refused.", "convention")
 BASIS["table.find_percent_of_rows_where"] = _b(
     "The exact (Clopper-Pearson) 95 % interval, as R binom.test(); rows with an empty cell are left out of the "
@@ -1014,10 +1022,11 @@ BASIS["sdata.compare_counts"] = _b(
 BASIS["table.compare_counts_to"] = _b(
     "The chi-square goodness-of-fit test, against equal shares unless expected= gives them; Cohen's w.",
     "expected= the shares you expect.",
-    "The goodness-of-fit chi-square is the standard test of counts against expected shares. Cochran 1954 asks that "
+    "The goodness-of-fit chi-square (Pearson 1900) is the standard test of counts against expected shares. Cochran "
+    "1954 asks that "
     "no expected count be below 1 and at most 20 % below 5; simplydata's note, at any expected count below 5, is "
     "stricter.",
-    ("cochran1954",), "P3",
+    ("pearson1900", "cochran1954"), "P3",
     "Shares at or below 0 and totals other than 1 or 100 are refused; expected counts below 5 get a note "
     "(compare_percent_to for two values, or merge small groups).", "convention")
 BASIS["table.compare_percent_to"] = _b(
@@ -1052,8 +1061,10 @@ BASIS["table.compare_shape_to"] = _b(
     "p-value is not simulated).",
     "Shapiro-Wilk is among the most powerful normality tests against most alternatives (Shapiro & Wilk 1965; Yap & "
     "Sim 2011). With estimated parameters the Anderson-Darling table p-values do not hold (Stephens 1974), so the "
-    "p-value comes from a parametric bootstrap (Stute, González Manteiga & Presedo Quindimil 1993).",
-    ("shapiro1965", "yap2011", "stephens1974", "stute1993"), "P2",
+    "p-value comes from a parametric bootstrap (Stute, González Manteiga & Presedo Quindimil 1993). The other tests "
+    "are those of Anderson & Darling 1954, Lilliefors 1967, D'Agostino & Pearson 1973 and Jarque & Bera 1987.",
+    ("shapiro1965", "yap2011", "stephens1974", "stute1993", "anderson1954", "lilliefors1967", "dagostino1973",
+     "jarque1987"), "P2",
     "Each test's smallest size is checked; Shapiro-Wilk above 5000 values is refused; with 30 or more values a "
     "note says the test flags even harmless differences.")
 BASIS["table.compare_shapes_of"] = _b(

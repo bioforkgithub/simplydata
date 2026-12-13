@@ -175,7 +175,20 @@ CHAPTERS = [
         built=True),
     Chapter(3, "ch03_samples_and_tests", "Samples, confidence intervals and the idea of a test", (
         "table.find_interval_of", "table.compare_average_to", "table.compare_percent_to",
-        "table.compare_shape_to", "table.check_random_order", "table.compare_counts_to")),
+        "table.compare_shape_to", "table.check_random_order", "table.compare_counts_to"),
+        opening=(
+            "Chapters 1 and 2 described the rows you have and the shapes values can follow. This chapter takes "
+            "the next step. Your rows are usually a sample: a few of the people or things you care about. All of "
+            "them together are the population. You want to learn about the population from the sample. Two tools "
+            "do most of this work. A confidence interval gives a range of values for the population that fit your "
+            "sample well. A test asks whether one chosen value, such as an average of 60, fits your sample. Its "
+            "answer is a p-value: how often data this far from the chosen value would turn up by chance alone. "
+            "Both rest on one idea. A number from a sample wobbles: another sample would give another number. The "
+            "first entries measure this wobble and turn it into intervals. Then come tests of one column: its "
+            "average, its percent, its shape, its order and its counts. Chapter 4 compares two groups. The "
+            "examples use the practice tables \"marks\", \"school\", \"shop\" and \"growth\"."
+        ),
+        built=True),
     Chapter(4, "ch04_two_groups", "One and two groups", (
         "table.compare_averages_of", "table.compare_before_and_after", "sdata.compare_averages",
         "table.compare_shapes_of")),
@@ -238,6 +251,8 @@ CHAPTERS = [
 # Option entries taught in another chapter than their word's home: key -> chapter. Every other option entry of a
 # statistics word is taught in its word's home chapter.
 OPTION_CHAPTERS = {
+    # chapter 3: the wobble of an average (find_summary_of is taught in chapter 1)
+    'table.find_summary_of show="standard error"': 3,
     # chapter 9: checking and comparing models
     'table.explain interval_by="profile"': 9,
     'table.explain p_value_by="likelihood ratio"': 9,

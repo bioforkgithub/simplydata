@@ -7,6 +7,26 @@ working for one release and prints a one-line note with its new name.
 
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 3: Samples, confidence intervals and the idea of a test (2026-12-13)
+
+- `docs/stats_book/ch03_samples_and_tests.py`: 10 entries (the wobble of an average and its t interval, bootstrap
+  intervals of any summary, the one-sample t-test and z-test, Hotelling's T-squared test of several averages, the
+  exact binomial test and the intervals of a percent, Shapiro-Wilk and the other tests of the bell shape, the
+  skewness, kurtosis and Anderson-Darling tests, tests against a fitted family or a fixed distribution, the runs
+  test, and the chi-square and G goodness-of-fit tests), with the chapter's opening, 30 glossary terms ("wobble" is
+  paired once with "standard error") and, for each entry, a "further explanation" text for readers who start from
+  zero (`FURTHER`, kept ready for the book's skippable box).
+- New tested examples, only where none existed: six "same underneath" entries in
+  `src/simplydata/_underneath/full_stats.py` (`find_summary_of(show=["standard error"])`,
+  `find_interval_of(summary="standard deviation")`, `compare_average_to(test_method="z")`,
+  `compare_percent_to(interval_by="wilson")`, `compare_shape_to(shape="lognormal")` and `compare_shape_to` with a
+  distribution), each run next to SciPy (and R BSDA for the z-test) by tests/test_underneath.py, and six reliability
+  cases on Michelson's data, mtcars and birthwt against SciPy and base R (1696 -> 1702 cases). No word, option,
+  option value or result column was created or renamed.
+- `src/simplydata/_method_basis.py`: six new references, each checked in Crossref: Pearson 1900, Anderson & Darling
+  1954, Lilliefors 1967, D'Agostino & Pearson 1973, Jarque & Bera 1987 and Altman & Bland 2005, cited in the BASIS
+  entries of compare_counts_to, compare_shape_to and find_summary_of and in the chapter.
+
 ### Added: the statistics book, chapter 2: Probability and distributions (2026-12-12)
 
 - `docs/stats_book/ch02_probability.py`: 14 entries (chances and densities, percentiles, cut-offs and middle
