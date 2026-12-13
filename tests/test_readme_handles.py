@@ -152,6 +152,22 @@ def test_every_python_package_is_in_the_packages_table():
     assert f"{len(names)} Python packages" in README
 
 
+def test_package_counts_on_the_handles_page_match_the_code():
+    """The reduction table of docs/what_simplydata_handles.md counts the packages the same way as the README."""
+    import tomllib
+
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    wanted = list(project["dependencies"])
+    for extra, packages in project["optional-dependencies"].items():
+        if extra != "test":
+            wanted += packages
+    python = len({re.split(r"[<>=!~\[ ]", w, maxsplit=1)[0].lower() for w in wanted})
+    checking = _checking_packages()
+    run = _run_packages(checking)
+    assert (f"| {python + len(run)} packages run by simplydata ({python} Python, {len(run)} R), plus "
+            f"{len(checking - run)} R ones that only check its answers, in Python and R |") in HANDLES
+
+
 def _options_of(func):
     out = []
     for p in inspect.signature(func).parameters.values():
@@ -180,7 +196,7 @@ def test_readme_starts_with_the_quick_start_and_links_the_full_lists():
     """A new user meets install and a quick start before the long parts; the long lists are one link away."""
     assert README.index("## Install") < README.index("## Quick start") < README.index("## Questions new users ask")
     assert README.index("## Quick start") < README.index("## What simplydata handles")
-    assert f"({HANDLES_PAGE})" in _section("## What simplydata handles", "### Can I trust it?", README)
+    assert f"(https://github.com/bioforkgithub/simplydata/blob/main/{HANDLES_PAGE})" in _section("## What simplydata handles", "### Can I trust it?", README)
     for heading in ("## How much simplydata reduces the problem", "## Packages underneath", "## By task",
                     "## Across the sciences", "## The lessons, one by one"):
         assert heading in HANDLES, heading
@@ -231,18 +247,44 @@ def test_reduction_table_matches_the_code():
 
 
 def test_words_compared_in_the_reliability_study_match_the_report():
-    """The README says how many words the reliability study compares; count them in validation/report.md (the words
-    named in its part 1 headings and its part 2 table), so the claim stays true when either changes."""
+    """The README says how many words the reliability study compares; count them in validation/report.md, so the
+    claim stays true when either changes. A word is compared when its part 1 has a case for it or a row of its part 2
+    table compares something; a word whose part 2 rows all say "none" (help, lessons, undo) is only run there."""
     words = [key for _, keys in learn.GROUPS for key in keys if learn._kind(key) != "option"]
     report = (ROOT / "validation" / "report.md").read_text(encoding="utf-8")
     part1 = report[report.index("## 1."):report.index("## 2.")]
     part2 = report[report.index("## 2."):report.index("## Choices")]
-    named = set(re.findall(r"^### `([^ `(]+)", part1, flags=re.M)) | set(re.findall(r"^\| `([^ `(]+)`", part2, flags=re.M))
-    compared = sum(1 for word in words if word in named)
+    compared_names = set(re.findall(r"^### `([^ `(]+)", part1, flags=re.M))
+    run_names = set(compared_names)
+    for line in part2.splitlines():
+        if line.startswith("| `"):
+            cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:-1]]
+            word = cells[0].strip("`").split(" ")[0].split("(")[0]
+            run_names.add(word)
+            # a new spelling of "how" must not make a word count as compared by mistake
+            assert cells[3] in {"table", "value", "result", "chart", "printed", "none"}, (word, cells[3])
+            if cells[3] != "none":
+                compared_names.add(word)
+    compared = sum(1 for word in words if word in compared_names)
+    run_only = sum(1 for word in words if word in run_names and word not in compared_names)
+    assert run_only > 0 and "sdata.help" in run_names - compared_names  # the help word computes nothing to compare
     checks = re.search(r"\*\*(\d+) checks passed", report).group(1)
-    assert f"compares {compared} of the\n{len(words)} words with the package underneath and with R ({checks} checks)" in README
-    assert f"The other {len(words) - compared} words are not compared in the reliability study yet." in README
-    assert f"most words ({compared} of the {len(words)} so far)" in README
+    assert (f"compares {compared} of the\n{len(words)} words with the package underneath, and with R where R has the "
+            f"method ({checks} checks)") in README
+    assert f"{run_only} more words are run there\nbut give no number to compare" in README
+    assert f"The other {len(words) - compared - run_only} words are not compared in the reliability study yet." in README
+    assert (f"most words ({compared} of the {len(words)} so far) with that\n  package, with R where R has the method, "
+            "and with published certified values") in README
+
+
+def test_readme_links_work_on_pypi():
+    """README.md is also the PyPI page, where a link relative to the repository leads nowhere (Manish 2026-12-13): every
+    link is a full address or a heading of the README itself."""
+    targets = (re.findall(r"\]\(\s*<?([^)\s>]+)>?(?:\s+[\"'(][^)]*)?\)", README)  # [x](url) and [x](url "title")
+               + re.findall(r"^ {0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s|$)", README, flags=re.M)  # [x]: url
+               + re.findall(r'(?:href|src)="([^"]+)"', README))
+    relative = [t for t in targets if not t.startswith(("https://", "http://", "#"))]
+    assert not relative, f"use the full https://github.com/bioforkgithub/simplydata/blob/main/... address: {relative}"
 
 
 def test_the_readme_comparison_shows_the_tested_same_underneath_code():

@@ -2,12 +2,15 @@
 
 *Status: version 0.3.0 released (old word names stop with the name of the new word, the Colab first steps, the start of the statistics book); the statistics book is being written.*
 
+*This is the design plan, written as simplydata was built. Where a detail here differs from the code, the
+README and the documents made from the code are right.*
+
 ## 1. The idea
 
 simplydata is **a dictionary, not a new engine**. One small, plain-English vocabulary
-that translates into the right calls in **matplotlib, seaborn, plotnine, pandas and NumPy**
-(plus SciPy for statistics). Learn simplydata, and you never have to learn the five
-libraries underneath.
+that translates into the right calls in **matplotlib, seaborn, pandas, Polars and NumPy**
+(plus SciPy, statsmodels and R for statistics). Learn simplydata, and you do not have to learn the
+libraries underneath first.
 
 Like a phrasebook that lets you speak Spanish, Italian and French without learning each
 grammar.
@@ -19,8 +22,9 @@ grammar.
 - simplydata's job is the **translation**: each word must map to the right call with the
   right settings. That is what we test.
 - Users never need the libraries underneath; the manual shows the same work in them for anyone
-  who wants to learn them ("The same underneath", tested against each word). There is still
-  **no bridge** in the code (no `show_code()`, no `.matplotlib()`).
+  who wants to learn them ("The same underneath", tested against each word). Each object hands its
+  result back to the library underneath when you want to go on there (`table.as_pandas()`,
+  `table.as_polars()`, `numbers.as_numpy()`, `chart.as_matplotlib()`).
 
 ## 2. Goals
 
@@ -29,7 +33,7 @@ grammar.
 2. **Learn everything in one day**, write programs the next day.
 3. **The hardest plots are as easy as the simplest** (multi-panel figures, second
    y-axis, zoom inset, notes with arrows, small multiples, animation, polar, 3D).
-4. **Better than seaborn and plotnine** for learners, while covering what they do.
+4. **Easier than seaborn** for learners, while covering what it does.
 5. Later: replace everyday use of pandas and NumPy as well (tables first, then arrays).
 
 ## 3. Basics
@@ -38,7 +42,7 @@ grammar.
 |---|---|
 | Name | `simplydata`, used as `import simplydata as sdata` (name free on PyPI on 2026-11-12) |
 | Licence | MIT, open on GitHub, contributions welcome |
-| Python | 3.10 and newer |
+| Python | 3.11 and newer |
 | Audience | Everyone: beginners, students, teachers and researchers. "Simple enough for a school child to read" is the test for every word, not a limit on what it can do |
 | Data | Plain lists, Excel/CSV files, pandas tables, Polars tables; results stay plain pandas/NumPy (or Polars, if Polars went in) |
 | Speed | Automatic: Polars tables stay Polars, files over 100 MB use Polars, everything else pandas. Override in plain words: `fast=True`. A one-line message says when fast mode is used. |
@@ -48,8 +52,8 @@ grammar.
 | Saving | `chart.save("x.png")` or `chart.save("x.pdf")`, format from the file name |
 | Spelling | Both `colour` and `color`, `grey` and `gray` |
 | Errors | Friendly message, "did you mean …?", list of columns, link to request a missing word on GitHub |
-| Learning | Built-in lessons `sdata.show_lesson(1)` … `sdata.show_lesson(20)`, `sdata.help("draw_bars")`, `sdata.show_all_words()` |
-| Renaming | A renamed word or option keeps working for one release and prints one line, once per session: `Note: "remove_rows_with_empty_cells" is now called "remove_rows_with_empty_cells_in".` Old names are never listed in `sdata.show_all_words()`, the dictionary's word list or the lessons; `sdata.help("old_name")` points to the new one |
+| Learning | Built-in lessons `sdata.show_lesson(1)` … `sdata.show_lesson(37)`, `sdata.help("draw_bars")`, `sdata.show_all_words()` |
+| Renaming | A renamed option keeps working for one release and prints one line, once per session (`Note: "old" is now called "new".`); since version 0.3.0 an old word name stops with one line that names the new word. Old names are never listed in `sdata.show_all_words()`, the dictionary's word list or the lessons; `sdata.help("old_name")` points to the new one |
 
 ## 4. Grammar rules
 
@@ -205,7 +209,7 @@ chart.save("marks.png")
 ### 5.8 Help and learning
 | Word | Example |
 |---|---|
-| `sdata.show_lesson` | `sdata.show_lesson(1)` … `sdata.show_lesson(20)` |
+| `sdata.show_lesson` | `sdata.show_lesson(1)` … `sdata.show_lesson(37)` |
 | `sdata.help` | `sdata.help("draw_bars")` |
 | `sdata.show_all_words` | `sdata.show_all_words()` prints the whole list |
 
@@ -215,17 +219,19 @@ chart.save("marks.png")
 |---|---|
 | matplotlib | Drawing, axes, layout, saving, animation |
 | seaborn | Statistical charts (averages with error bars, density, violins, pairs, clustered heatmap) |
-| plotnine | Grammar-style layered charts and two-way panels where it is the best fit |
 | pandas | Reading files, tables, grouping (default for normal-sized data) |
 | Polars | Fast engine for large data and Polars input; charts convert it to pandas before drawing |
-| narwhals | Candidate helper so the same table code runs on both pandas and Polars |
+| narwhals | Lets the same table code run on both pandas and Polars |
 | NumPy | Arrays and arithmetic |
-| SciPy | t-based confidence intervals, curve fitting, KDE, clustering |
+| SciPy | t-based confidence intervals, tests, curve fitting, KDE, clustering, signals |
+| statsmodels | Models and many tests |
+| R (through rpy2) | The methods only R has, or that Python does not compute the way R does |
+
+The full list, with the optional extras (DuckDB, plotly, xarray, SymPy, python-control and more), is in
+`docs/what_simplydata_handles.md`.
 
 Design rule: each simplydata word translates to **one** library. seaborn draws on matplotlib
-charts, so those two mix freely; plotnine builds its own charts, so words that use it must
-not be mixed with matplotlib/seaborn words on the same chart. Which library each word uses
-is decided per word.
+charts, so those two mix freely. Which library each word uses is decided per word.
 
 ## 7. Our responsibility
 
@@ -243,7 +249,10 @@ statistics are checked against SciPy, seaborn and R on reference data.
 
 ## 8. Releases
 
-| Version | Content |
+The stages in which simplydata was planned. They are not the release numbers on PyPI: the releases and what each
+holds are in `CHANGELOG.md` (0.1.0, 0.2.0 and 0.3.0 so far).
+
+| Stage | Content |
 |---|---|
 | v0.1 | Charts (sections 5.1–5.8), lessons 1–8, friendly errors |
 | v0.1 (also) | Accept Polars tables as chart input |
@@ -252,24 +261,26 @@ statistics are checked against SciPy, seaborn and R on reference data.
 | v0.4 | More statistics: regression with several predictors, mixed models, survival curves, multiple-testing correction, power analysis, PCA and ordination |
 | v0.4.x | Charts and statistics polish: colour scales, transparency, line thickness, tick formats, histogram options, 1:1 lines, Q-Q plots, cumulative share (ECDF), comparing spreads, Tukey pairs, goodness of fit, more summary measures, special maths functions (erf, gamma ...) inside formulas |
 | v0.5 | Curve fitting and optimisation: fit any formula, find minima and maxima, solve equations; interpolation; probability distributions (`sdata.distribution`) (done) |
-| v0.5.x | Choosing parts by position: rows, columns and cells by their place (counting from 1, both ends included), every n-th row, columns by kind or name pattern, replacing values by a condition; a printable dictionary of every word; the course "30 days of simplydata" (done) |
+| v0.5.x | Choosing parts by position: rows, columns and cells by their place (counting from 0 as in Python, both ends included), every n-th row, columns by kind or name pattern, replacing values by a condition; a printable dictionary of every word; the course "30 days of simplydata" (done) |
 | Statistics I | Tests: effect sizes with intervals, 2x2 tables, agreement between raters, diagnostic accuracy, bootstrap and permutation tests, equivalence tests, one-sided tests |
 | v0.6 | Signals, time series and control systems: smoothing, filtering, peaks, Fourier transforms, rolling averages, resampling dates; transfer functions and step responses |
 | Statistics II | The full model family: ANOVA tables, extensions of generalised linear models, mixed models for yes/no answers and counts, GEE, model diagnostics |
 | Statistics III | Survival II, meta-analysis, power and sample size II (done); communities and resistomes (done); hidden factors, directions, places and extremes, small additions; then study design, surveys, causal questions and Bayesian statistics (as an optional extra) |
 
-### Order from here (2026-11-20)
+### Order from here (planned 2026-11-20; status on 2026-12-13)
 
 One package group at a time, each to 100 % of its important tasks before the next. Optional extras use the same
 simple words, and plain words are added only where the package's own syntax is hard.
 
-| Step | Packages | Content |
-|---|---|---|
-| 1 | Statistics (in progress) | Importance 1 done; importance 2 being finished (Statistics III above) |
-| 2 | pandas, Polars, DuckDB | The remaining table and data-handling tasks; SQL queries on tables and files (DuckDB) |
-| 3 | matplotlib, seaborn, plotly, GeoPandas + Cartopy | Charts II (page layouts, insets, polar and 3D, colour maps); interactive charts with the same chart words (plotly); maps and geographic data (GeoPandas, Cartopy) |
-| 4 | NumPy, SciPy, xarray + netCDF, SymPy | The remaining array and maths tasks: integration, differential equations, linear algebra; labelled multi-dimensional data such as ocean and climate grids (xarray, netCDF); exact and symbolic maths (SymPy) |
-| 5 | NetworkX, scikit-image | Networks (shortest paths, connected parts) and images (filters, labelling, measuring shapes) |
+| Step | Packages | Content | Status |
+|---|---|---|---|
+| 1 | Statistics | Importance 1 and 2 (Statistics I to III above) | built; the statistics book that explains it is being written |
+| 2 | pandas, Polars, DuckDB | The remaining table and data-handling tasks; SQL queries on tables and files (DuckDB) | built |
+| 3 | matplotlib, seaborn, plotly, GeoPandas + Cartopy | Charts II (page layouts, insets, polar and 3D, colour maps); interactive charts with the same chart words (plotly); maps and geographic data (GeoPandas, Cartopy) | built, except geographic maps (coming soon) |
+| 4 | NumPy, SciPy, xarray + netCDF, SymPy | The remaining array and maths tasks: integration, differential equations, linear algebra; labelled multi-dimensional data such as ocean and climate grids (xarray, netCDF); exact and symbolic maths (SymPy) | built |
+| 5 | NetworkX, scikit-image | Networks (shortest paths, connected parts) and images (filters, labelling, measuring shapes) | coming soon |
+
+Also coming soon: circular (Circos-style) plots, and a conda-forge package.
 
 Goal: every important task in pandas, Polars, NumPy, SciPy, statsmodels, matplotlib and seaborn, and in the optional extras above, has a simple simplydata word. Cells hold
 one value each (lists inside cells are split into rows instead). Machine learning, deep learning and language models
