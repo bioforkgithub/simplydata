@@ -25,7 +25,8 @@ working for one release and prints a one-line note with its new name.
   option value or result column was created or renamed.
 - `src/simplydata/_method_basis.py`: six new references, each checked in Crossref: Pearson 1900, Anderson & Darling
   1954, Lilliefors 1967, D'Agostino & Pearson 1973, Jarque & Bera 1987 and Altman & Bland 2005, cited in the BASIS
-  entries of compare_counts_to, compare_shape_to and find_summary_of and in the chapter.
+  entries of compare_counts_to, compare_shape_to and find_summary_of (all but Lilliefors 1967 also in the chapter's
+  sources).
 
 ### Added: the statistics book, chapter 2: Probability and distributions (2026-12-12)
 
