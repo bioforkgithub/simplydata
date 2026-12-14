@@ -285,6 +285,8 @@ takes you further. It is built on matplotlib, seaborn, pandas, Polars, NumPy, Sc
 pandas and Polars), and on R through rpy2 for the methods only R has, so you don't have to learn
 them first.
 
+**<ins>[See every package underneath simplydata, Python and R, and what each one does](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md#packages-underneath)</ins>**
+
 The full lists are in **[What simplydata handles](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md)**: how much simplydata reduces
 the problem, every Python and R package it runs and what for, what you can do task by task and field by field, the
 lessons one by one, and short examples by area.
@@ -677,3 +679,9 @@ This DOI always points to the latest version; each release also has its own DOI 
 MIT, for the code and the practice tables, which are all made up. The reliability study's NIST files are public
 domain and its few stored tables are published facts; every real dataset simplydata was tested on, with its source,
 citation and licence, is listed in [DATA_LICENSES.md](https://github.com/bioforkgithub/simplydata/blob/main/DATA_LICENSES.md).
+
+**The packages underneath.** The light install (`pip install simplydata` and its Python extras) uses only
+permissive licences, such as MIT, BSD, Apache 2.0 and matplotlib's PSF-style licence. The words that need R use rpy2 and
+R, which are under the GPL, as are many R packages. simplydata does not include them: you install them yourself
+with the `[r]` extra or the full conda install, and simplydata's own code stays MIT. If you share a product that
+bundles simplydata together with rpy2 or R, the GPL applies to that bundle. simplydata adds no AGPL package.
