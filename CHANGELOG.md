@@ -15,7 +15,7 @@ names the new word; a renamed option keeps working for one release and prints a 
   Brunner-Munzel, Yuen and Baumgartner-Weiss-Schindler tests, Welch's t-test from summary numbers, the paired
   t-test with Cohen's d_z, the Wilcoxon signed-rank and sign tests, McNemar's test, the two-sample
   Kolmogorov-Smirnov, Cramér-von Mises and Epps-Singleton tests, and the k-sample Anderson-Darling and runs tests),
-  with the chapter's opening, 29 glossary terms and a "Further explanation" box for each entry. The runs test entry
+  with the chapter's opening, 37 glossary terms and a "Further explanation" box for each entry. The runs test entry
   warns that its p-value cannot be trusted with many tied values.
 - New tested examples, only where none existed: nine "same underneath" entries in
   `src/simplydata/_underneath/full_stats.py` (compare_averages_of with test_method="student", sides=, p_value_by=,

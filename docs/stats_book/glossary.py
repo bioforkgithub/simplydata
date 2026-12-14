@@ -251,4 +251,17 @@ TERMS: dict[str, Term] = {
                                            "the ends.", 4),
     "Wald-Wolfowitz runs test": Term("A test of whether two groups mix like random draws, from the number of runs "
                                      "in the sorted values.", 4),
+    "randomised trial": Term("A study where chance alone, such as a coin, decides who goes in which group.", 4),
+    "analysis of variance": Term("A test of whether three averages or more differ. Chapter 5 explains it.", 4),
+    "continuity correction": Term("A small fix to a p-value from the smooth bell shape, when the numbers behind "
+                                  "it can only take whole steps.", 4),
+    "matched-pairs rank-biserial correlation": Term("An effect size for paired changes, from -1 to 1: the rank "
+                                                    "total of the rises minus that of the falls, as a share of all "
+                                                    "the ranks.", 4),
+    "mid-p test": Term("A version of an exact test that counts only half the chance of the result seen, so it is "
+                       "less cautious.", 4),
+    "Bowker's test": Term("McNemar's test for answers of three kinds or more, asked twice of the same people.", 4),
+    "percentage point": Term("One step on the percent scale: from 50 % to 40 % is a fall of 10 percentage points.",
+                             4),
+    "k-sample": Term("Of any number of groups; k stands for the number of groups.", 4),
 }

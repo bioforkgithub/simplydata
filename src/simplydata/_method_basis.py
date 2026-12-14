@@ -967,8 +967,9 @@ BASIS['table.compare_averages_of test_method="yuen"'] = _b(
     ("yuen1974",), "P3", "", "published")
 BASIS["table.compare_before_and_after based_on="] = _b(
     "The Wilcoxon signed-rank test with the matched-pairs rank-biserial correlation; rows with no change are left "
-    "out; with ties or 50 changes or more the normal approximation with continuity correction, otherwise the exact "
-    "p-value, as R wilcox.test().",
+    "out; with ties, zero changes or 50 changes or more the normal approximation with continuity correction, as R "
+    "wilcox.test(exact = FALSE) and R before 4.6.0 (R 4.6 gives an exact conditional p-value with ties); otherwise "
+    "the exact p-value.",
     "based_on=\"averages\" (the paired t-test, the default); test_method=\"sign\".",
     "The signed-rank test needs no bell shape, but it assumes the changes are symmetric about their centre "
     "(Wilcoxon 1945; Hollander, Wolfe & Chicken 2015), so it is an option, not the default.",
@@ -985,7 +986,8 @@ BASIS["table.compare_before_and_after yes or no columns"] = _b(
     "from R exact2x2::mcnemarExactDP().",
     "p_value_by=\"exact\" (the exact binomial test on the rows that changed).",
     "Only the rows that changed carry information about the change (McNemar 1947). The corrected test is R's "
-    "default; Fagerland, Lydersen & Laake 2013 found the exact test conservative.",
+    "default; Fagerland, Lydersen & Laake 2013 found the uncorrected asymptotic and mid-p tests better, and the "
+    "exact test conservative.",
     ("mcnemar1947", "fagerland2013"), "P3", "", "convention")
 BASIS["table.compare_averages_of same_within="] = _b(
     "Two one-sided tests (TOST) with Welch's t, the larger p-value counting, with the 90 % interval (as R "

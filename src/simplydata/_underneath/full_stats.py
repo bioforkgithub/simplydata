@@ -954,8 +954,9 @@ ENTRIES += [
         fields=("statistic", "p-value"),
         tolerance=1e-10,
         choices=(BREAKFAST_ORDER,
-                 "with 50 values or more in each group, the normal approximation with continuity correction, as R "
-                 "wilcox.test(); below 50, the exact p-value."),
+                 "with 50 values or more in either group, the normal approximation with continuity correction, as "
+                 "R wilcox.test(); below 50, the exact p-value (from SciPy without ties; with ties the exact "
+                 "conditional one from R, or the normal approximation when R is not there)."),
         also="The rank-biserial correlation and the Hodges-Lehmann shift, each with its interval, come from R "
              "(effectsize and wilcox.test(conf.int = TRUE)). " + TESTED,
     ),
@@ -1026,8 +1027,9 @@ ENTRIES += [
         fields=("p-value",),
         tolerance=1e-10,
         choices=("rows with no change are left out, as R wilcox.test() does.",
-                 "with ties or 50 changes or more, the normal approximation with continuity correction, as R "
-                 "wilcox.test(); otherwise the exact p-value."),
+                 "with ties, zero changes or 50 changes or more, the normal approximation with continuity "
+                 "correction, as R wilcox.test(exact = FALSE) and R before 4.6.0 (R 4.6 gives an exact conditional "
+                 "p-value with ties); otherwise the exact p-value."),
         also="simplydata also gives V (the sum of the ranks of the rises, as R) and the matched-pairs rank-biserial "
              "correlation with its interval (R effectsize). " + TESTED,
     ),
