@@ -226,7 +226,7 @@ ENTRIES = [
         not_when=(
             "You care about each column on its own. Use table.compare_average_to with one column (this chapter).",
             "You compare the averages of several columns between groups. Use compare_averages_of() with a list of "
-            "columns (MANOVA, chapter 4).",
+            "columns (MANOVA, chapter 5).",
             "You compare the columns with each other, such as one score at three times. Use "
             "table.compare_matched_columns (chapter 12).",
             "You want to test one direction only. Hotelling's test has none. Use sides=1 on one column at a time "
@@ -565,7 +565,7 @@ ENTRIES = [
     Entry(
         keys=("table.compare_counts_to", 'table.compare_counts_to test_method="g"',
               "table.compare_counts_to expected=a fitted distribution"),
-        checklist=(),
+        checklist=("F04",),
         title="Counts against expected shares: the chi-square and G goodness-of-fit tests",
         question="Do the counts of each value match the shares I expected?",
         idea=(

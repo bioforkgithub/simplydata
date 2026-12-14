@@ -152,6 +152,13 @@ DATASETS = {d.name: d for d in [
             "Software 27(8), 1-25. Copy from the R package AER (NMES1988), through Rdatasets.",
             "A US Government survey (public domain); the AER copy is GPL-2 | GPL-3; the JSS article is CC BY.",
             "https://www.jstatsoft.org/v027/i08"),
+    Dataset("presidential approval (Agresti)", "presidential_approval.csv",
+            "approval of the US President's performance by 1600 voting-age Americans in two surveys one month apart: "
+            "the four counts of approve or not in the first and in the second survey",
+            "Agresti, A. (1990). Categorical Data Analysis. Wiley, p. 350; the example of R's mcnemar.test help "
+            "(Performance).",
+            "Published 1990 (facts); numbers stored unchanged.",
+            "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/mcnemar.test.html"),
     Dataset("made-up", "", "small made-up tables for edge cases (empty cells, no rows left, an exact line)",
             "simplydata's validation/cases.py.", "Same as simplydata (see LICENSE).", ""),
     Dataset("published special-function tables (no data)", "",

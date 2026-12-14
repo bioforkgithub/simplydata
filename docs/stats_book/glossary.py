@@ -208,4 +208,47 @@ TERMS: dict[str, Term] = {
                       "counts as small.", 3),
     "Poisson distribution": Term("A family for counts of events, such as days absent, with one parameter: the "
                                  "average count.", 3),
+    "independent groups": Term("Groups with different people or things in each, so that no value in one group "
+                               "is linked to a value in the other.", 4),
+    "Welch's t-test": Term("A test of whether two averages differ, which lets each group keep its own spread.", 4),
+    "Student's t-test": Term("The older test of two averages, which pools the two spreads into one.", 4),
+    "effect size": Term("A number for how big a gap or link is, whatever the units of the values.", 4),
+    "Hedges' g": Term("Cohen's d for two groups, with a small correction for small groups; 0.2 counts as small "
+                      "and 0.5 as medium.", 4),
+    "two-sided test": Term("A test that looks for a gap in either direction.", 4),
+    "one-sided test": Term("A test that looks for a gap in one direction only, chosen before the data are seen.", 4),
+    "shuffling test": Term("A test that shuffles the group labels many times and asks how often the shuffled gap "
+                           "is as big as the real one.", 4, "permutation test"),
+    "rank": Term("The place of a value when all values are put in order, from low to high.", 4),
+    "tied values": Term("Values that are exactly equal. With ranks, they share the average of their places.", 4),
+    "Mann-Whitney U test": Term("A rank test of whether values of one group tend to lie higher than values of "
+                                "another.", 4),
+    "Wilcoxon rank-sum test": Term("The Mann-Whitney U test, written as a sum of the ranks of one group.", 4),
+    "Hodges-Lehmann shift": Term("The median of the gaps between every value of one group and every value of the "
+                                 "other.", 4),
+    "rank-biserial correlation": Term("An effect size for rank tests, from -1 to 1; 0 means neither side tends "
+                                      "higher.", 4),
+    "Brunner-Munzel test": Term("A rank test of whether one group tends to lie higher, which allows different "
+                                "spreads.", 4),
+    "Yuen's test": Term("A t-test of trimmed averages, which lets each group keep its own spread.", 4),
+    "Baumgartner-Weiss-Schindler test": Term("A rank test of two groups that looks closely at the ends of the "
+                                             "groups.", 4),
+    "summary numbers": Term("The average, standard deviation and count of each group, as papers often give them.", 4),
+    "paired data": Term("Two values that belong together, such as the same person measured twice.", 4),
+    "paired t-test": Term("A test of whether the average change within pairs is 0.", 4),
+    "Cohen's d_z": Term("The average change divided by the standard deviation of the changes.", 4),
+    "Wilcoxon signed-rank test": Term("A rank test of paired changes, which assumes they spread evenly about "
+                                      "their centre.", 4),
+    "sign test": Term("A test of paired changes from the counts of ups and downs alone.", 4),
+    "McNemar's test": Term("A test of whether a share of yes changed, from the people whose answer changed.", 4),
+    "two-sample Kolmogorov-Smirnov test": Term("A test of whether two groups share a shape, from the biggest gap "
+                                               "between their cumulative shares.", 4),
+    "two-sample Cramér-von Mises test": Term("A test of whether two groups share a shape, from the squared gaps "
+                                             "between their cumulative shares.", 4),
+    "Epps-Singleton test": Term("A test of whether two groups share a shape, built from waves; it copes with tied "
+                                "values.", 4),
+    "k-sample Anderson-Darling test": Term("A test of whether several groups share a shape, with extra weight on "
+                                           "the ends.", 4),
+    "Wald-Wolfowitz runs test": Term("A test of whether two groups mix like random draws, from the number of runs "
+                                     "in the sorted values.", 4),
 }

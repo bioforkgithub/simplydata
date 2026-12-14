@@ -839,3 +839,243 @@ ENTRIES += [
              "distribution (these marks have ties). " + TESTED,
     ),
 ]
+
+BREAKFAST_DF = ('df = pd.read_csv("school.csv")\n'
+                '            no, yes = (df.loc[df["breakfast"] == g, "marks"].dropna() for g in ("no", "yes"))'
+                '   # (1)')
+BREAKFAST_ORDER = "the groups in sorted order, no then yes, so a difference is no minus yes."
+PAIN_DF = ('df = pd.read_csv("clinic.csv")\n'
+           '            change = (df["pain_week_8"] - df["pain_week_0"]).dropna()')
+
+# ---------------------------------------------------------------- the statistics book, chapter 4: one tested example for
+# each method of the chapter that had none (one and two groups); the choices are those of the word's own BASIS entry and
+# of its help
+ENTRIES += [
+    Entry(
+        word="table.compare_averages_of",
+        option='test_method="student"',
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.compare_averages_of("marks", for_each_group_in="breakfast")
+            table.compare_averages_of("marks", for_each_group_in="breakfast", test_method="student")
+        """,
+        code={"SciPy": f"""
+            import pandas as pd
+            from scipy import stats
+            {BREAKFAST_DF}
+            # compare_averages_of("marks", for_each_group_in="breakfast"): Welch's t-test, the word's default
+            welch = stats.ttest_ind(no, yes, equal_var=False)
+            # compare_averages_of(..., test_method="student"): Student's t-test, one spread for both groups
+            found = stats.ttest_ind(no, yes, equal_var=True)
+            low, high = found.confidence_interval(0.95)
+            {{"statistic": found.statistic, "degrees of freedom": found.df, "p-value": found.pvalue,
+             "difference 95 % CI low": low, "difference 95 % CI high": high}}
+        """},
+        compare="result",
+        fields=("statistic", "degrees of freedom", "p-value", "difference 95 % CI low", "difference 95 % CI high"),
+        tolerance=1e-10,
+        choices=(BREAKFAST_ORDER,),
+        also="The first line is Welch's t-test, the default, for comparison; Hedges' g with its interval comes from R "
+             "effectsize. " + TESTED,
+    ),
+    Entry(
+        word="table.compare_averages_of",
+        option="sides=",
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.compare_averages_of("marks", for_each_group_in="breakfast", sides=1, higher="yes")
+        """,
+        code={"SciPy": f"""
+            import pandas as pd
+            from scipy import stats
+            {BREAKFAST_DF}
+            # compare_averages_of("marks", for_each_group_in="breakfast", sides=1, higher="yes")
+            found = stats.ttest_ind(no, yes, equal_var=False, alternative="less")   # (2)
+            low, high = found.confidence_interval(0.95)
+            {{"statistic": found.statistic, "p-value": found.pvalue, "difference 95 % CI high": high}}
+        """},
+        compare="result",
+        fields=("statistic", "p-value", "difference 95 % CI high"),
+        tolerance=1e-10,
+        choices=(BREAKFAST_ORDER,
+                 "higher=\"yes\" asks whether yes is higher, so no minus yes is tested for being below 0; the interval "
+                 "is one-sided too (no upper end for yes higher, so no lower end here)."),
+        also="simplydata also says in a sentence that the test looks in one direction only, as asked before seeing "
+             "the data. " + TESTED,
+    ),
+    Entry(
+        word="table.compare_averages_of",
+        option="p_value_by=",
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.compare_averages_of("marks", for_each_group_in="breakfast", p_value_by="shuffling")
+        """,
+        code={"SciPy": f"""
+            import numpy as np
+            import pandas as pd
+            from scipy import stats
+            {BREAKFAST_DF}
+            # compare_averages_of("marks", for_each_group_in="breakfast", p_value_by="shuffling")
+            def difference(x, y, axis=-1):
+                return np.mean(x, axis=axis) - np.mean(y, axis=axis)
+            found = stats.permutation_test((no.to_numpy(float), yes.to_numpy(float)), difference,
+                                           permutation_type="independent", n_resamples=9999,
+                                           rng=np.random.default_rng(1))                # (2)
+            {{"p-value": found.pvalue}}
+        """},
+        compare="result",
+        fields=("p-value",),
+        tolerance=1e-12,
+        choices=(BREAKFAST_ORDER,
+                 "9999 shuffles of the group labels with seed 1; every arrangement when there are no more than that."),
+        also="The t, the interval and Hedges' g stay those of Welch's t-test; only the p-value comes from shuffling. "
+             + TESTED,
+    ),
+    Entry(
+        word="table.compare_averages_of",
+        option="based_on=",
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.compare_averages_of("marks", for_each_group_in="breakfast", based_on="ranks")
+        """,
+        code={"SciPy": f"""
+            import pandas as pd
+            from scipy import stats
+            {BREAKFAST_DF}
+            # compare_averages_of("marks", for_each_group_in="breakfast", based_on="ranks")
+            found = stats.mannwhitneyu(no, yes, method="asymptotic", use_continuity=True)   # (2)
+            {{"statistic": found.statistic, "p-value": found.pvalue}}
+        """},
+        compare="result",
+        fields=("statistic", "p-value"),
+        tolerance=1e-10,
+        choices=(BREAKFAST_ORDER,
+                 "with 50 values or more in each group, the normal approximation with continuity correction, as R "
+                 "wilcox.test(); below 50, the exact p-value."),
+        also="The rank-biserial correlation and the Hodges-Lehmann shift, each with its interval, come from R "
+             "(effectsize and wilcox.test(conf.int = TRUE)). " + TESTED,
+    ),
+    Entry(
+        word="table.compare_averages_of",
+        option='test_method="brunner-munzel"',
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.compare_averages_of("marks", for_each_group_in="breakfast", test_method="brunner-munzel")
+        """,
+        code={"SciPy": f"""
+            import pandas as pd
+            from scipy import stats
+            {BREAKFAST_DF}
+            # compare_averages_of("marks", for_each_group_in="breakfast", test_method="brunner-munzel")
+            found = stats.brunnermunzel(no, yes)                     # (2)
+            {{"statistic": found.statistic, "p-value": found.pvalue}}
+        """},
+        compare="result",
+        fields=("statistic", "p-value"),
+        tolerance=1e-10,
+        choices=(BREAKFAST_ORDER, "the t distribution for the p-value (SciPy's default), as R brunnermunzel.test()."),
+        also=TESTED,
+    ),
+    Entry(
+        word="table.compare_averages_of",
+        option='test_method="yuen"',
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.compare_averages_of("marks", for_each_group_in="breakfast", test_method="yuen")
+        """,
+        code={"SciPy": f"""
+            import pandas as pd
+            from scipy import stats
+            {BREAKFAST_DF}
+            # compare_averages_of("marks", for_each_group_in="breakfast", test_method="yuen")
+            found = stats.ttest_ind(no, yes, equal_var=False, trim=0.2)   # (2)
+            low, high = found.confidence_interval(0.95)
+            {{"statistic": found.statistic, "degrees of freedom": found.df, "p-value": found.pvalue,
+             "difference 95 % CI low": low, "difference 95 % CI high": high}}
+        """},
+        compare="result",
+        fields=("statistic", "degrees of freedom", "p-value", "difference 95 % CI low", "difference 95 % CI high"),
+        tolerance=1e-10,
+        choices=(BREAKFAST_ORDER, "20 % cut from each end of each group, as R WRS2::yuen(tr = 0.2)."),
+        also="simplydata also gives the trimmed average of each group. " + TESTED,
+    ),
+    Entry(
+        word="table.compare_before_and_after",
+        option="based_on=",
+        data="clinic",
+        ours="""
+            table = sdata.get_example("clinic")
+            table.compare_before_and_after("pain_week_0", "pain_week_8", based_on="ranks")
+        """,
+        code={"SciPy": f"""
+            import pandas as pd
+            from scipy import stats
+            {PAIN_DF}
+            # compare_before_and_after("pain_week_0", "pain_week_8", based_on="ranks")
+            moved = change[change != 0]                                  # (1)
+            found = stats.wilcoxon(moved, zero_method="wilcox", correction=True, method="approx")   # (2)
+            {{"p-value": found.pvalue}}
+        """},
+        compare="result",
+        fields=("p-value",),
+        tolerance=1e-10,
+        choices=("rows with no change are left out, as R wilcox.test() does.",
+                 "with ties or 50 changes or more, the normal approximation with continuity correction, as R "
+                 "wilcox.test(); otherwise the exact p-value."),
+        also="simplydata also gives V (the sum of the ranks of the rises, as R) and the matched-pairs rank-biserial "
+             "correlation with its interval (R effectsize). " + TESTED,
+    ),
+    Entry(
+        word="table.compare_before_and_after",
+        option='test_method="sign"',
+        data="clinic",
+        ours="""
+            table = sdata.get_example("clinic")
+            table.compare_before_and_after("pain_week_0", "pain_week_8", test_method="sign")
+        """,
+        code={"statsmodels": f"""
+            import pandas as pd
+            from statsmodels.stats.descriptivestats import sign_test
+            {PAIN_DF}
+            # compare_before_and_after("pain_week_0", "pain_week_8", test_method="sign")
+            m, p = sign_test(change.to_numpy(float), 0)                  # (1)
+            {{"p-value": p}}
+        """},
+        compare="result",
+        fields=("p-value",),
+        tolerance=1e-10,
+        choices=("rows with no change are left out; the p-value is the exact binomial one, as R DescTools::SignTest().",),
+        also="simplydata also counts the rows that went up, went down and did not change. " + TESTED,
+    ),
+    Entry(
+        word="table.compare_before_and_after",
+        option="yes or no columns",
+        data="clinic",
+        ours="""
+            table = sdata.get_example("clinic")
+            table.compare_before_and_after("in_pain_before", "in_pain_after")
+        """,
+        code={"statsmodels": """
+            import pandas as pd
+            from statsmodels.stats.contingency_tables import mcnemar
+            df = pd.read_csv("clinic.csv")
+            # compare_before_and_after("in_pain_before", "in_pain_after"): two yes/no columns
+            counts = pd.crosstab(df["in_pain_before"], df["in_pain_after"])
+            found = mcnemar(counts.to_numpy(), exact=False, correction=True)    # (1)
+            {"statistic": found.statistic, "p-value": found.pvalue}
+        """},
+        compare="result",
+        fields=("statistic", "p-value"),
+        tolerance=1e-10,
+        choices=("McNemar's test with continuity correction, as R mcnemar.test(); p_value_by=\"exact\" gives the "
+                 "exact binomial test on the rows that changed.",),
+        also="simplydata also gives the change in the percent of yes, with its 95 % interval from R exact2x2 "
+             "(mcnemarExactDP). " + TESTED,
+    ),
+]

@@ -46,6 +46,7 @@ drawn with a fixed seed by [`docs/make_practice_tables.py`](docs/make_practice_t
 | `chest_sizes.csv` | Quetelet, A. (1846). Lettres sur la théorie des probabilités; Stigler, S. M. (1986). The History of Statistics | Published 1846 (public domain) |
 | `rounding_first_base.csv` | Hollander, M. & Wolfe, D. A. (1973). Nonparametric Statistical Methods, p. 140 (the example of R's `friedman.test` help) | Published facts |
 | `smokers.csv` | Fleiss, J. L. (1981). Statistical Methods for Rates and Proportions, 2nd ed., p. 139 (the example of R's `prop.test` help) | Published facts |
+| `presidential_approval.csv` | Agresti, A. (1990). Categorical Data Analysis, p. 350 (the example of R's `mcnemar.test` help) | Published counts (facts) |
 | `flutd.csv` | Willeberg, P. (1977). Acta Veterinaria Scandinavica 18 (Suppl. 64) (the first example of R `epiR::epi.2by2`) | Published counts (facts) |
 | `down_syndrome.csv` | Selvin, S. (2004). Statistical Analysis of Epidemiologic Data, 3rd ed. (the example of R `epitools::ageadjust.direct`) | Published counts (facts) |
 | `crowder_seeds.csv` | Crowder, M. J. (1978). Applied Statistics 27, 34-37; the copy in the R package agridat (`crowder.seeds`) | Published counts (facts); agridat is MIT licensed |
