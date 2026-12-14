@@ -620,3 +620,142 @@ def test_an_rds_file_is_not_downloaded(monkeypatch):
         sdata.table("https://example.org/data/results.rds")
     assert "only from your computer" in str(error.value)
     assert 'sdata.table("results.rds")' in str(error.value)
+
+
+# ---------------------------------------------------------------- .rds review fixes: every kind of R column
+def _read_rds_written(code, tmp_path, name="kinds.rds"):
+    path = tmp_path / name
+    _save_rds(code, path)
+    return path, sdata.table(path).as_pandas()
+
+
+def test_an_rds_column_of_lists_stops_naming_the_column_only(needs_r, tmp_path):
+    path = tmp_path / "nested.rds"
+    _save_rds('local({ x <- data.frame(id = 1:2); x$samples <- I(list(1:3, "q")); x })', path)
+    with pytest.raises(SimplydataError) as error:
+        sdata.table(path)
+    message = str(error.value)
+    assert 'has a column of lists, "samples"' in message
+    assert "tidyr::unnest" in message and "saveRDS" in message
+    assert "1:3" not in message and '"q"' not in message  # never the values
+
+
+def test_a_column_of_lists_from_r_stops_for_get_example_too():
+    """The same conversion serves get_example(from_r_package=): R's answer for a column of lists (only its kind)."""
+    from simplydata.data import from_r
+
+    out = {"names": np.array(["id", "samples"]),
+           "columns": {"0": {"kind": np.array(["number"]), "values": np.array([1.0, 2.0]), "gone": None},
+                       "1": {"kind": np.array(["list"]), "values": np.array([], dtype=str), "gone": None}}}
+    with pytest.raises(SimplydataError, match='"lung" in the R package survival has a column of lists, "samples"'):
+        from_r._frame(out, '"lung" in the R package survival')
+
+
+def test_an_rds_column_of_64_bit_whole_numbers_stops_with_advice(needs_r, tmp_path):
+    path = tmp_path / "big.rds"
+    # bit64's integer64 is a double with a class: written here without the bit64 package
+    _save_rds('local({ x <- data.frame(id = 1:2); x$reads <- structure(c(1, 2), class = "integer64"); x })', path)
+    with pytest.raises(SimplydataError) as error:
+        sdata.table(path)
+    assert 'bit64 integer64), "reads"' in str(error.value)
+    assert "as.character" in str(error.value) and "saveRDS" in str(error.value)
+
+
+def test_rds_date_times_keep_their_time_zone(needs_r, tmp_path, capsys):
+    code = ('data.frame(oslo = as.POSIXct(c("2024-03-31 01:30:00", NA, "2024-07-01 12:00:00"), tz = "Europe/Oslo"),'
+            ' utc = as.POSIXct(c("2024-01-01 00:00:00", "2024-01-01 06:00:00", NA), tz = "UTC"))')
+    path, got = _read_rds_written(code, tmp_path)
+    assert str(got["oslo"].dt.tz) == "Europe/Oslo" and str(got["utc"].dt.tz) == "UTC"
+    ro = _r()
+    r_frame = ro.r["readRDS"](str(path))
+    for column, number in (("oslo", 0), ("utc", 1)):  # R's own clock times in the column's zone
+        shown = ro.r("function(v) ifelse(is.na(v), NA, format(v, '%Y-%m-%d %H:%M:%S'))")(r_frame[number])
+        assert [None if pd.isna(v) else v.strftime("%Y-%m-%d %H:%M:%S") for v in got[column]] == [
+            None if v is ro.NA_Character else str(v) for v in shown]
+    assert "no time zone" not in capsys.readouterr().out
+
+
+def test_rds_date_times_without_a_zone_are_said(needs_r, tmp_path, capsys):
+    _, got = _read_rds_written('data.frame(at = as.POSIXct(c("2024-01-01 08:00:00", "2024-01-02 09:30:00")))',
+                               tmp_path)
+    assert got["at"].dt.tz is None
+    assert got["at"].dt.strftime("%Y-%m-%d %H:%M:%S").tolist() == ["2024-01-01 08:00:00", "2024-01-02 09:30:00"]
+    assert '"at" had no time zone in R' in capsys.readouterr().out
+
+
+def test_rds_durations_become_time_spans(needs_r, tmp_path):
+    code = ('data.frame(stay = as.difftime(c(1.5, NA, 3), units = "hours"),'
+            ' wait = structure(c(30, 90, 3600), class = c("hms", "difftime"), units = "secs"),'
+            ' gap = as.difftime(c(2, 7, 1), units = "weeks"))')
+    _, got = _read_rds_written(code, tmp_path)
+    assert got["stay"].tolist()[0] == pd.Timedelta(hours=1.5) and pd.isna(got["stay"][1])
+    assert got["stay"][2] == pd.Timedelta(hours=3)
+    assert got["wait"].tolist() == [pd.Timedelta(seconds=30), pd.Timedelta(seconds=90), pd.Timedelta(hours=1)]
+    assert got["gap"].tolist() == [pd.Timedelta(weeks=2), pd.Timedelta(weeks=7), pd.Timedelta(weeks=1)]
+
+
+def test_rds_row_names_logicals_and_a_tibble(needs_r, tmp_path, capsys):
+    code = ('structure(data.frame(passed = c(TRUE, NA, FALSE), row.names = c("Ana", "Ben", "Cy")),'
+            ' class = c("tbl_df", "tbl", "data.frame"))')
+    path, got = _read_rds_written(code, tmp_path)
+    ro = _r()
+    r_frame = ro.r["readRDS"](str(path))
+    assert list(ro.r["class"](r_frame)) == ["tbl_df", "tbl", "data.frame"]
+    assert list(got.columns) == ["row name", "passed"]
+    assert got["row name"].tolist() == [str(n) for n in ro.r["rownames"](r_frame)] == ["Ana", "Ben", "Cy"]
+    assert got["passed"].tolist() == [True, None, False]
+    assert 'Its row names are the first column, "row name".' in capsys.readouterr().out
+
+
+def test_an_rds_data_frame_with_no_rows(needs_r, tmp_path):
+    _, got = _read_rds_written("data.frame(weight = numeric(0), site = character(0))", tmp_path)
+    assert list(got.columns) == ["weight", "site"] and len(got) == 0
+
+
+@pytest.mark.parametrize("text, reads", [("4.10.0", True), ("4.4.0", True), ("4.3.3", False), ("3.6.3", False)])
+def test_r_version_strings_are_compared_as_numbers(tmp_path, monkeypatch, text, reads):
+    from simplydata import _r
+    from simplydata.data import from_r
+
+    assert (from_r._version_numbers(text) >= from_r.SAFE_R_FOR_RDS) == reads
+    path = tmp_path / "results.rds"
+    path.write_bytes(b"not read")
+    asked = []
+    monkeypatch.setattr(from_r, "_R_VERSION", {})
+    monkeypatch.setattr(_r, "need_r", lambda *a, **k: None)
+
+    def r_call(code, **values):
+        asked.append(code)
+        if "getRversion" in code:
+            return np.array([text])
+        raise SimplydataError("R read it")
+
+    monkeypatch.setattr(_r, "r_call", r_call)
+    for _ in range(2):
+        with pytest.raises(SimplydataError) as error:
+            sdata.table(path)
+        assert (str(error.value) == "R read it") == reads
+        if not reads:
+            assert f"Your R is version {text}, which is too old" in str(error.value)
+    assert sum("getRversion" in code for code in asked) == 1  # asked once a session, not once a file
+
+
+def test_a_folder_leaves_rds_files_out(tmp_path, monkeypatch):
+    from simplydata.data import from_r
+
+    def read_rds(path, label):
+        raise AssertionError("a folder must not read its .rds files")
+
+    monkeypatch.setattr(from_r, "read_rds", read_rds)
+    folder = tmp_path / "data"
+    folder.mkdir()
+    (folder / "site_1.csv").write_text("site,count\nN1,3\n", encoding="utf-8")
+    (folder / "old.rds").write_bytes(b"not read")
+    got = sdata.table(folder).as_pandas()
+    assert got["count"].tolist() == [3]
+    only = tmp_path / "only_rds"
+    only.mkdir()
+    (only / "old.rds").write_bytes(b"not read")
+    with pytest.raises(SimplydataError) as error:
+        sdata.table(only)
+    assert "An .rds file is read on its own, with R" in str(error.value)

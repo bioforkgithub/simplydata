@@ -160,8 +160,11 @@ def table(data=None, sheet=None, fast: bool = False, separator=None, decimal_mar
     sdata.table("store.h5", in_table="samples")
     .rds files (an R data frame saved with saveRDS) are read by R's own readRDS, compressed or not; this needs
     pip install "simplydata[r]" and R 4.4.0 or later (older R could run code hidden in an .rds file,
-    CVE-2024-27322). Factors become categories in the order of R's levels, as get_example(from_r_package=)
-    makes them. .RData and .rda files (R workspaces) are not read: save the one data frame with saveRDS in R.
+    CVE-2024-27322). Open only .rds files you trust. R 4.4.0 or newer closes the known hole, and simplydata
+    refuses older R. Factors become categories in the order of R's levels, as get_example(from_r_package=)
+    makes them; date-times keep their time zone and R durations become time spans. A column of lists or of
+    64-bit whole numbers (bit64) stops with advice. A folder is read without its .rds files. .RData and .rda
+    files (R workspaces) are not read: save the one data frame with saveRDS in R.
     sdata.table("results.rds")
     """
     if not isinstance(fast, bool):

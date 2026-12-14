@@ -1353,10 +1353,21 @@ def _list_some(names) -> str:
     return ", ".join(names[:15]) + (" ..." if len(names) > 15 else "")
 
 
+# Read one at a time, never as part of a folder: an .rds file needs R, so a folder of CSV files with a stray .rds
+# file does not suddenly need R too
+_NOT_IN_FOLDERS = (".rds",)
+
+
+def _in_a_folder(path: Path) -> bool:
+    """A file that sdata.table("folder/") reads: readable, of a kind simplydata reads, and not an .rds file."""
+    suffix = _file_suffix(path.name)
+    return _readable(path) and suffix in _READERS and suffix not in _NOT_IN_FOLDERS
+
+
 def _group_folders(folder: Path) -> list[Path]:
     """The files of a folder written by table.save(..., one_file_for_each="site"): no readable file at the top, and
     .parquet or .csv files inside folders named key=value (as Polars and Hive lay them out)."""
-    if any(_readable(p) and _file_suffix(p.name) in _READERS for p in folder.iterdir()):
+    if any(_in_a_folder(p) for p in folder.iterdir()):
         return []
     if not any(p.is_dir() and "=" in p.name for p in folder.iterdir()):
         return []
@@ -1387,13 +1398,15 @@ def _read_group_folders(folder: Path, fast, keep_fast, options):
 
 
 def _files_in_folder(folder: Path) -> list[Path]:
-    files = sorted((p for p in folder.iterdir() if _readable(p) and _file_suffix(p.name) in _READERS),
-                   key=_natural_key)
+    files = sorted((p for p in folder.iterdir() if _in_a_folder(p)), key=_natural_key)
     if not files:
         there = [p.name for p in folder.iterdir() if p.is_file()]
         lines = [f'The folder "{folder}" has no files simplydata can read.',
                  "It can read: " + ", ".join(sorted(_READERS))]
         lines.append("Files in the folder: " + _list_some(there) if there else "The folder is empty.")
+        rds = sorted(name for name in there if _file_suffix(name) in _NOT_IN_FOLDERS)
+        if rds:
+            lines.append(f'An .rds file is read on its own, with R: sdata.table("{folder / rds[0]}")')
         raise SimplydataError("\n".join(lines))
     return files
 

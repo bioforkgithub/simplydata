@@ -41,7 +41,7 @@ Python packages:
 | SymPy | exact maths: `sdata.formula(...)` and its words, `sdata.solve(exactly=True)`, `find_area_under(exactly=True)`, `find_path_over_time(exactly=True)`, `numbers.show_as_fraction()` | [exact] |
 | python-control | rise time, settling time and overshoot of `system.find_step_response()`; gain and phase margins of `system.find_frequency_response()` | [systems] |
 | plotly | web pages you can point at: `chart.save("chart.html")` and `chart.show_in_web_page()` copy what matplotlib drew into a plotly figure, with plotly.js written inside the page, so it opens with no internet | [web] |
-| rpy2 | the bridge to R: runs the R package itself and brings the answer back; reads an R data frame saved in an .rds file with R's own readRDS (`sdata.table("results.rds")`, R 4.4.0 or later) | [r] |
+| rpy2 | the bridge to R: runs the R package itself and brings the answer back; reads an R data frame saved in an .rds file with R's own readRDS (`sdata.table("results.rds")`). Open only .rds files you trust. R 4.4.0 or newer closes the known hole, and simplydata refuses older R. | [r] |
 
 R packages that simplydata runs, where Python has no method of its own or none that gives R's answer (all need `[r]` and R):
 
