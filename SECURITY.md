@@ -16,6 +16,10 @@ data never leaves your computer.
   `simplydata._r.r_call()` refuses R code that names a known network, install or file-writing function. This is a
   check of simplydata's own R code, not a sandbox: R also runs your own `.Rprofile` and the start-up code of the R
   packages, which simplydata does not control. R draws into nothing, never into an `Rplots.pdf` file.
+- **R's .rds files are opened by R itself.** `sdata.table("results.rds")` lets R's own readRDS read the file where
+  it is: nothing is copied, and an .rds web address is not downloaded. Before R 4.4.0, reading an .rds file could
+  run code hidden in it (CVE-2024-27322); R Core's statement asks users to use only R code and data from trusted
+  sources. Open only .rds files you trust. R 4.4.0 or newer closes the known hole, and simplydata refuses older R.
 - **Files are written only where you ask:** `table.save(...)`, `chart.save(...)`, `numbers.save(...)` and `save_as=`.
   The one exception holds no data: `sdata.start_30_days()` keeps the dates of your learning days in
   `.simplydata/progress.json` in your home folder (the environment variable `SIMPLYDATA_PROGRESS_FILE` chooses

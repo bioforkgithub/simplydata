@@ -5,6 +5,18 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Reading R's .rds files: `sdata.table("results.rds")` opens an R data frame saved with saveRDS. R's own readRDS
+  reads it (through rpy2, so it needs `pip install "simplydata[r]"` and R), compressed with gzip, bzip2 or xz or
+  not at all. Factors become categories in the order of R's levels, NA becomes an empty cell and dates stay dates,
+  as `sdata.get_example(from_r_package=)` makes them (the same code). R older than 4.4.0 is refused before
+  anything is read, because it could run code hidden in an .rds file (CVE-2024-27322). A file that holds something
+  else (a model, a list, a vector) stops and says what it holds; .RData and .rda workspaces stop with the advice
+  to save one data frame with saveRDS; an .rds web address is not downloaded. No new word or option.
+  Open only .rds files you trust. R 4.4.0 or newer closes the known hole, and simplydata refuses older R. Date-times keep their time zone (R's tzone), and durations (difftime, hms) become time spans; a column of
+  lists or of 64-bit whole numbers (bit64 integer64) stops with advice, naming the column only. This also holds for
+  `sdata.get_example(from_r_package=)`, which used to turn a column of lists into text and time zones into plain
+  times. `sdata.table("folder/")` leaves .rds files out, so a folder of CSV files with one .rds file does not need R.
+  R's version is asked once a session.
 - The public pages say what simplydata is and does today (README, its links on PyPI, docs, validation/README.md, PLAN.md, CONTRIBUTING.md, SECURITY.md, GOVERNANCE.md): the test repository's sixth pass with 0.3.0, the words compared counted from the report, no old word names, and what is coming soon.
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
