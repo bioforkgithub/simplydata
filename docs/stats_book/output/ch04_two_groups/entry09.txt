@@ -1,0 +1,3 @@
+"yes": 121 of 200 in "in_pain_before" and 47 of 200 in "in_pain_after". 79 rows changed from "yes" to the other value, and 5 the other way. The percent changed by -37.0 percentage points (95 % CI -44.7 to -28.5).
+If there were truly no change, a split of the changes this uneven or more would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
+Test: McNemar's test, with continuity correction (chi-square = 63.4, df = 1), as R mcnemar.test(), because both columns are yes/no; it uses only the rows that changed. The interval of the difference is R exact2x2::mcnemarExactDP().

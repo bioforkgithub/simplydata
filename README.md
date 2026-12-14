@@ -275,7 +275,7 @@ Please tell us with [A chain that didn't work](https://github.com/bioforkgithub/
 ## What simplydata handles
 
 **766 words (commands) in 67 groups, with 687 different options, on top of 24 Python packages (10 installed always, 14 with an extra; patsy comes with statsmodels) and
-87 R packages that it runs (plus R's own `stats`, and 24 more used only to check its answers), checked by 50659 reliability checks.** Every word hands the work to
+87 R packages that it runs (plus R's own `stats`, and 24 more used only to check its answers), checked by 50713 reliability checks.** Every word hands the work to
 an established package; simplydata chooses the settings, prints the answer in words and names the
 method it used. Words that need an extra say so: `pip install "simplydata[files]"`,
 `[systems]`, `[sql]`, `[web]`, `[xarray]`, `[exact]` or `[r]` (the R words also need R itself; see [Using the words that need R](#using-the-words-that-need-r)).
@@ -284,6 +284,8 @@ method it used. Words that need an extra say so: `pip install "simplydata[files]
 takes you further. It is built on matplotlib, seaborn, pandas, Polars, NumPy, SciPy and statsmodels (with narwhals linking
 pandas and Polars), and on R through rpy2 for the methods only R has, so you don't have to learn
 them first.
+
+**<ins>[See every package underneath simplydata, Python and R, and what each one does](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md#packages-underneath)</ins>**
 
 The full lists are in **[What simplydata handles](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md)**: how much simplydata reduces
 the problem, every Python and R package it runs and what for, what you can do task by task and field by field, the
@@ -294,7 +296,7 @@ lessons one by one, and short examples by area.
 Every number comes from an established package, named in
 [What simplydata handles](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md#packages-underneath). How much of that is checked: the public
 [reliability study](https://github.com/bioforkgithub/simplydata/blob/main/validation/report.md) compares 709 of the
-766 words with the package underneath, and with R where R has the method (50659 checks). 27 more words are run there
+766 words with the package underneath, and with R where R has the method (50713 checks). 27 more words are run there
 but give no number to compare (help, lessons, undo and the like). The other 30 words are not compared in the reliability study yet. These
 counts are made again from the code and the report with every change.
 
@@ -569,7 +571,7 @@ shows the same job written in the package underneath, in a grey box that a test 
   every entry the table below had then, with its references, was read again by automated review passes told to act
   as hostile statistical referees (AI review, not named human reviewers). Their findings were applied.
 
-[How simplydata chooses methods](https://github.com/bioforkgithub/simplydata/blob/main/docs/how_simplydata_chooses.md) gives all 1020 defaults: for each, the default,
+[How simplydata chooses methods](https://github.com/bioforkgithub/simplydata/blob/main/docs/how_simplydata_chooses.md) gives all 1027 defaults: for each, the default,
 the alternatives, why it was chosen, what simplydata checks in the data, and its references (each DOI checked in
 Crossref). The manual has the same table as its last part.
 
@@ -677,3 +679,9 @@ This DOI always points to the latest version; each release also has its own DOI 
 MIT, for the code and the practice tables, which are all made up. The reliability study's NIST files are public
 domain and its few stored tables are published facts; every real dataset simplydata was tested on, with its source,
 citation and licence, is listed in [DATA_LICENSES.md](https://github.com/bioforkgithub/simplydata/blob/main/DATA_LICENSES.md).
+
+**The packages underneath.** The light install (`pip install simplydata` and its Python extras) uses only
+permissive licences, such as MIT, BSD, Apache 2.0 and matplotlib's PSF-style licence. The words that need R use rpy2 and
+R, which are under the GPL, as are many R packages. simplydata does not include them: you install them yourself
+with the `[r]` extra or the full conda install, and simplydata's own code stays MIT. If you share a product that
+bundles simplydata together with rpy2 or R, the GPL applies to that bundle. simplydata adds no AGPL package.

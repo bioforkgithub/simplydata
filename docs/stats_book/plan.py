@@ -198,7 +198,19 @@ CHAPTERS = [
         built=True),
     Chapter(4, "ch04_two_groups", "One and two groups", (
         "table.compare_averages_of", "table.compare_before_and_after", "sdata.compare_averages",
-        "table.compare_shapes_of")),
+        "table.compare_shapes_of"),
+        opening=(
+            "Chapter 3 tested one column against a value chosen beforehand. This chapter compares two sets of "
+            "values. There are two kinds of comparison. In the first, the groups hold different people, such as "
+            "pupils with and without breakfast. These are independent groups. In the second, the same people are "
+            "measured twice, such as pain before and after a treatment. This is paired data. The two kinds need "
+            "different tests. The first entries compare two averages, then two groups by ranks. Then come tests "
+            "for groups with different spreads or extreme values, and a test from a paper's summary numbers. "
+            "Next come paired values: numbers, scores and yes or no answers. The last entries compare whole "
+            "shapes, of two groups or more. The examples use the practice tables \"school\", \"marks\" and "
+            "\"clinic\". Chapter 5 compares three groups or more."
+        ),
+        built=True),
     Chapter(5, "ch05_several_groups", "Several groups", (
         "table.compare_each_pair_of", "table.compare_spreads_of")),
     Chapter(6, "ch06_counts_risks_rates", "Counts and tables, risks and rates", (
@@ -260,6 +272,8 @@ CHAPTERS = [
 OPTION_CHAPTERS = {
     # chapter 3: the wobble of an average (find_summary_of is taught in chapter 1)
     'table.find_summary_of show="standard error"': 3,
+    # chapter 5: several groups (MANOVA compares several columns at once)
+    'table.compare_averages_of for_each_group_in= with a list of columns': 5,
     # chapter 9: checking and comparing models
     'table.explain interval_by="profile"': 9,
     'table.explain p_value_by="likelihood ratio"': 9,

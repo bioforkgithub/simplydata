@@ -1,0 +1,7 @@
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+The median "marks" (and the middle half of the values) is 73.5 (64.0 to 74.0) in A, 67.5 (57.2 to 77.8) in B and 57.0 (49.0 to 61.2) in C.
+If the groups truly had the same shape, differences in shape this big or bigger would turn up in about 29 of 100 studies like this one (p = 0.291). This does not show that the groups have the same shape.
+Test: Anderson-Darling k-sample test (T = 0.378, the midrank version for tied values, as R kSamples::ad.test() version 2), which compares the whole shapes. The p-value comes from shuffling the group labels 9999 times (seed 1); the same seed gives the same p-value.
+The median "marks" is 45.0 in no and 48.0 in yes.
+If the two groups truly came from the same shape, runs this far from the expected number would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
+Test: Wald-Wolfowitz runs test (z = -4.55): all the values put in order, and the runs (unbroken stretches of one group) counted; too few runs means the groups do not mix like random draws. statsmodels runstest_2samp, normal approximation. Some values are tied: statsmodels breaks the ties both ways and keeps the larger p-value.

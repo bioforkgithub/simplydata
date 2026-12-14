@@ -755,7 +755,183 @@ def _chapter_3(Case):
     ]
 
 
+SLEEP = "Student's sleep data"
+SLEEP_WIDE = 't = sdata.table(data).spread_into_columns(names_from="group", values_from="extra")'
+IRIS_TWO = """
+    t = sdata.table(data)
+    t.keep_rows_where("Species", is_one_of=["versicolor", "virginica"])
+"""
+IRIS_AB = """
+    from scipy import stats
+    a, b = (data.loc[data["Species"] == s, "Sepal.Width"].to_numpy(float) for s in ("versicolor", "virginica"))
+"""
+
+
+def _chapter_4(Case):
+    """The new underneath boxes of the statistics book, chapter 4 (Student's t-test, the one-sided test, the p-value
+    from shuffling, the Mann-Whitney U test, the Brunner-Munzel and Yuen tests, the Wilcoxon signed-rank test, the sign
+    test and McNemar's test), each against SciPy or statsmodels and, where base R or R DescTools does the same job in a
+    few plain lines, against R."""
+    return [
+        Case("table.compare_averages_of", "Student's sleep data: the two drugs as two groups, Student's t-test (one "
+             "spread for both)", SLEEP, "real data", option='test_method="student"',
+             ours="""
+                 r = sdata.table(data).compare_averages_of("extra", for_each_group_in="group", test_method="student")
+                 {"t": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value"),
+                  "low": r.get_cell_at(row=0, column="difference 95 % CI low")}
+             """,
+             parent="""
+                 from scipy import stats
+                 a, b = (data.loc[data["group"] == g, "extra"] for g in ("drug 1", "drug 2"))
+                 found = stats.ttest_ind(a, b, equal_var=True)
+                 {"t": found.statistic, "p-value": found.pvalue, "low": found.confidence_interval(0.95).low}
+             """, parent_label="SciPy stats.ttest_ind(equal_var=True)", parent_tolerance=1e-10,
+             r="""
+                 t <- t.test(extra[group == "drug 1"], extra[group == "drug 2"], var.equal = TRUE)
+                 list(t = unname(t$statistic), `p-value` = t$p.value, low = t$conf.int[1])
+             """, r_tolerance=1e-10),
+        Case("table.compare_averages_of", "Student's sleep data: is drug 2 higher? Welch's t-test on one side",
+             SLEEP, "real data", option="sides=",
+             ours="""
+                 r = sdata.table(data).compare_averages_of("extra", for_each_group_in="group", sides=1,
+                                                           higher="drug 2")
+                 {"t": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value"),
+                  "high": r.get_cell_at(row=0, column="difference 95 % CI high")}
+             """,
+             parent="""
+                 from scipy import stats
+                 a, b = (data.loc[data["group"] == g, "extra"] for g in ("drug 1", "drug 2"))
+                 found = stats.ttest_ind(a, b, equal_var=False, alternative="less")
+                 {"t": found.statistic, "p-value": found.pvalue, "high": found.confidence_interval(0.95).high}
+             """, parent_label='SciPy stats.ttest_ind(alternative="less")', parent_tolerance=1e-10,
+             r="""
+                 t <- t.test(extra[group == "drug 1"], extra[group == "drug 2"], alternative = "less")
+                 list(t = unname(t$statistic), `p-value` = t$p.value, high = t$conf.int[2])
+             """, r_tolerance=1e-10),
+        Case("table.compare_averages_of", "Student's sleep data: the p-value of the difference in averages from "
+             "9999 shuffles of the drug labels (seed 1)", SLEEP, "real data", option="p_value_by=",
+             ours="""
+                 r = sdata.table(data).compare_averages_of("extra", for_each_group_in="group", p_value_by="shuffling")
+                 {"p-value": r.get_cell_at(row=0, column="p-value")}
+             """,
+             parent="""
+                 import numpy as np
+                 from scipy import stats
+                 a, b = (data.loc[data["group"] == g, "extra"].to_numpy(float) for g in ("drug 1", "drug 2"))
+                 found = stats.permutation_test((a, b), lambda x, y, axis=-1: x.mean(axis=axis) - y.mean(axis=axis),
+                                                permutation_type="independent", n_resamples=9999,
+                                                rng=np.random.default_rng(1))
+                 {"p-value": found.pvalue}
+             """, parent_label="SciPy stats.permutation_test (9999 shuffles, seed 1)", parent_tolerance=1e-12,
+             note="R perm::permTS() draws other random shuffles, so only SciPy, with the same seed, gives the same "
+                  "p-value."),
+        Case("table.compare_averages_of", "Fisher's iris: the sepal widths of versicolor and virginica, the "
+             "Mann-Whitney U test", "iris", "real data", option="based_on=",
+             ours=_code(IRIS_TWO, """
+                 r = t.compare_averages_of("Sepal.Width", for_each_group_in="Species", based_on="ranks")
+                 {"U": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}
+             """),
+             parent=_code(IRIS_AB, """
+                 found = stats.mannwhitneyu(a, b, method="asymptotic", use_continuity=True)
+                 {"U": found.statistic, "p-value": found.pvalue}
+             """), parent_label="SciPy stats.mannwhitneyu (normal approximation, continuity correction)",
+             parent_tolerance=1e-10,
+             r="""
+                 w <- wilcox.test(Sepal.Width[Species == "versicolor"], Sepal.Width[Species == "virginica"],
+                                  exact = FALSE, correct = TRUE)
+                 list(U = unname(w$statistic), `p-value` = w$p.value)
+             """, r_tolerance=1e-10,
+             note="50 flowers in each group, so the normal approximation with continuity correction, as R gives it."),
+        Case("table.compare_averages_of", "Fisher's iris: the sepal widths of versicolor and virginica, the "
+             "Brunner-Munzel test", "iris", "real data", option='test_method="brunner-munzel"',
+             ours=_code(IRIS_TWO, """
+                 r = t.compare_averages_of("Sepal.Width", for_each_group_in="Species", test_method="brunner-munzel")
+                 {"W": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}
+             """),
+             parent=_code(IRIS_AB, """
+                 found = stats.brunnermunzel(a, b)
+                 {"W": found.statistic, "p-value": found.pvalue}
+             """), parent_label="SciPy stats.brunnermunzel", parent_tolerance=1e-10),
+        Case("table.compare_averages_of", "Fisher's iris: the sepal widths of versicolor and virginica, Yuen's test "
+             "of the 20 % trimmed averages", "iris", "real data", option='test_method="yuen"',
+             ours=_code(IRIS_TWO, """
+                 r = t.compare_averages_of("Sepal.Width", for_each_group_in="Species", test_method="yuen")
+                 {"t": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value"),
+                  "degrees of freedom": r.get_cell_at(row=0, column="degrees of freedom")}
+             """),
+             parent=_code(IRIS_AB, """
+                 found = stats.ttest_ind(a, b, equal_var=False, trim=0.2)
+                 {"t": found.statistic, "p-value": found.pvalue, "degrees of freedom": found.df}
+             """), parent_label="SciPy stats.ttest_ind(trim=0.2)", parent_tolerance=1e-10,
+             r="""
+                 y <- DescTools::YuenTTest(Sepal.Width[Species == "versicolor"], Sepal.Width[Species == "virginica"],
+                                           trim = 0.2)
+                 list(t = unname(y$statistic), `p-value` = y$p.value, `degrees of freedom` = unname(y$parameter))
+             """, r_packages=("DescTools",), r_tolerance=1e-9),
+        Case("table.compare_before_and_after", "Student's sleep data: each patient on both drugs, the Wilcoxon "
+             "signed-rank test (one patient with no change, tied changes)", SLEEP, "real data", option="based_on=",
+             ours=_code(SLEEP_WIDE, """
+                 r = t.compare_before_and_after("drug 1", "drug 2", based_on="ranks")
+                 {"V": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}
+             """),
+             parent="""
+                 from scipy import stats
+                 wide = data.pivot(index="ID", columns="group", values="extra")
+                 change = (wide["drug 2"] - wide["drug 1"]).to_numpy(float)
+                 found = stats.wilcoxon(change[change != 0], zero_method="wilcox", correction=True, method="approx")
+                 {"p-value": found.pvalue}
+             """, parent_label="SciPy stats.wilcoxon (zero changes left out, normal approximation)",
+             parent_tolerance=1e-10,
+             r="""
+                 x <- extra[group == "drug 1"][order(ID[group == "drug 1"])]
+                 y <- extra[group == "drug 2"][order(ID[group == "drug 2"])]
+                 w <- suppressWarnings(wilcox.test(y, x, paired = TRUE, exact = FALSE, correct = TRUE))
+                 list(V = unname(w$statistic), `p-value` = w$p.value)
+             """, r_tolerance=1e-10,
+             note="R's default now differs: since R 4.6.0, wilcox.test() gives an exact conditional p-value with "
+                  "ties (p = 0.003906 here), where simplydata, like R wilcox.test(exact = FALSE) and R before 4.6.0, "
+                  "uses the normal approximation with continuity correction (p = 0.00909)."),
+        Case("table.compare_before_and_after", "Student's sleep data: each patient on both drugs, the sign test",
+             SLEEP, "real data", option='test_method="sign"',
+             ours=_code(SLEEP_WIDE, """
+                 r = t.compare_before_and_after("drug 1", "drug 2", test_method="sign")
+                 {"p-value": r.get_cell_at(row=0, column="p-value")}
+             """),
+             parent="""
+                 from scipy import stats
+                 wide = data.pivot(index="ID", columns="group", values="extra")
+                 change = (wide["drug 2"] - wide["drug 1"]).to_numpy(float)
+                 {"p-value": stats.binomtest(int((change > 0).sum()), int((change != 0).sum())).pvalue}
+             """, parent_label="SciPy stats.binomtest on the rows that changed", parent_tolerance=1e-12,
+             r="""
+                 d <- extra[group == "drug 2"][order(ID[group == "drug 2"])] -
+                      extra[group == "drug 1"][order(ID[group == "drug 1"])]
+                 list(`p-value` = binom.test(sum(d > 0), sum(d != 0))$p.value)
+             """, r_tolerance=1e-12),
+        Case("table.compare_before_and_after", "Agresti's presidential approval: 1600 people asked twice, McNemar's "
+             "test", "presidential approval (Agresti)", "real data", option="yes or no columns",
+             ours="""
+                 t = sdata.table(data)
+                 t.repeat_each_row_by("count")
+                 r = t.compare_before_and_after("approve_first", "approve_second")
+                 {"chi-square": r.get_cell_at(row=0, column="statistic"),
+                  "p-value": r.get_cell_at(row=0, column="p-value")}
+             """,
+             parent="""
+                 from statsmodels.stats.contingency_tables import mcnemar
+                 counts = data.pivot(index="approve_first", columns="approve_second", values="count").to_numpy()
+                 found = mcnemar(counts, exact=False, correction=True)
+                 {"chi-square": found.statistic, "p-value": found.pvalue}
+             """, parent_label="statsmodels mcnemar(exact=False, correction=True)", parent_tolerance=1e-10,
+             r="""
+                 m <- mcnemar.test(matrix(count, nrow = 2))
+                 list(`chi-square` = unname(m$statistic), `p-value` = m$p.value)
+             """, r_tolerance=1e-10,
+             note="R's mcnemar.test help gives the same table: McNemar's chi-squared = 16.818, p-value = 4.115e-05."),
+    ]
+
+
 def cases(Case):
     return (_summaries(Case) + _classic(Case) + _cumulants(Case) + _circular(Case) + _bins(Case) + _tests(Case)
             + _powers_and_distances(Case)
-            + _sensitivity_and_censoring(Case) + _chapter_3(Case))
+            + _sensitivity_and_censoring(Case) + _chapter_3(Case) + _chapter_4(Case))
