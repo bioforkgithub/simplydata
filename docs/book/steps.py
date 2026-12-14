@@ -4580,13 +4580,28 @@ STEPS = {
         "a t-test from summary numbers (tsum.test).",
         "sdata.compare_averages(averages=[63.2, 68.9], standard_deviations=[8.1, 9.0], counts=[20, 22])",
         who="R (BSDA)"),
-    'doc:compare_counts_of(test_method="barnard") - Exact': Step(
+    'table.compare_counts_of test_method="barnard"': Step(
         "An exact test of a small two-by-two table",
         "Barnard's test asks whether infections are more common in one ward. It is exact like Fisher's test, and "
         "often finds a real difference more easily.",
         "Barnard's unconditional exact test (exact.test).",
         'table.compare_counts_of("infected", for_each_group_in="ward", test_method="barnard")',
         who="R (Exact)"),
+    'table.compare_counts_of test_method="boschloo"': Step(
+        "The same table with Boschloo's test",
+        "Boschloo's test is another exact test of a two-by-two table. It uses Fisher's p-value as its measure, and "
+        "it is never weaker than Fisher's test.",
+        "Boschloo's unconditional exact test (exact.test).",
+        'table.compare_counts_of("infected", for_each_group_in="ward", test_method="boschloo")',
+        who="R (Exact)"),
+    'table.compare_counts_of test_method="trend"': Step(
+        "A trend in a percent across age groups",
+        "The age groups have a natural order. The Cochran-Armitage test asks whether the percent infected rises or "
+        "falls steadily from the youngest group to the oldest.",
+        "the test for a trend in proportions (prop.trend.test).",
+        'table.compare_counts_of("infected", for_each_group_in="age_group", test_method="trend",\n'
+        '                        in_order=["under 50", "50 to 69", "70 or over"])',
+        who="R (stats)"),
     "doc:the exact interval of McNemar's test - exact2x2": Step(
         "Yes or no before and after, in the same patients",
         "Each patient said yes or no to being in pain, before and after. McNemar's test looks at the patients who "

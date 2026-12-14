@@ -163,7 +163,7 @@ REFERENCES: dict[str, Reference] = {
     "dersimonian1986": _ref("DerSimonian & Laird 1986", "DerSimonian R, Laird N (1986). Meta-analysis in clinical trials. Controlled Clinical Trials 7:177-188.", doi="10.1016/0197-2456(86)90046-2"),
     "paule1982": _ref("Paule & Mandel 1982", "Paule RC, Mandel J (1982). Consensus Values and Weighting Factors. Journal of Research of the National Bureau of Standards 87:377.", doi="10.6028/jres.087.022"),
     "viechtbauer2010": _ref("Viechtbauer 2010", "Viechtbauer W (2010). Conducting Meta-Analyses in R with the metafor Package. Journal of Statistical Software 36.", doi="10.18637/jss.v036.i03"),
-    "mantel1959": _ref("Mantel & Haenszel 1959", "Mantel N, Haenszel W (1959). Statistical Aspects of the Analysis of Data From Retrospective Studies of Disease. Journal of the National Cancer Institute 22:719-748.", doi="10.1093/jnci/22.4.719"),
+    "mantel1959": _ref("Mantel & Haenszel 1959", "Mantel N, Haenszel W (1959). Statistical Aspects of the Analysis of Data From Retrospective Studies of Disease. Journal of the National Cancer Institute 22(4):719-748.", doi="10.1093/jnci/22.4.719"),
     "yusuf1985": _ref("Yusuf et al. 1985", "Yusuf S, Peto R, Lewis J et al. (1985). Beta blockade during and after myocardial infarction: An overview of the randomized trials. Progress in Cardiovascular Diseases 27:335-371.", doi="10.1016/S0033-0620(85)80003-7"),
     "bradburn2007": _ref("Bradburn et al. 2007", "Bradburn MJ, Deeks JJ, Berlin JA et al. (2007). Much ado about nothing: a comparison of the performance of meta-analytical methods with rare events. Statistics in Medicine 26:53-77.", doi="10.1002/sim.2528"),
     "sweeting2004": _ref("Sweeting et al. 2004", "Sweeting MJ, Sutton AJ, Lambert PC (2004). What to add to nothing? Use and avoidance of continuity corrections in meta-analysis of sparse data. Statistics in Medicine 23:1351-1375.", doi="10.1002/sim.1761"),
@@ -224,8 +224,8 @@ REFERENCES: dict[str, Reference] = {
     "brown1974": _ref("Brown & Forsythe 1974", "Brown MB, Forsythe AB (1974). Robust Tests for the Equality of Variances. Journal of the American Statistical Association 69:364-367.", doi="10.1080/01621459.1974.10482955"),
     "conover1981": _ref("Conover et al. 1981", "Conover WJ, Johnson ME, Johnson MM (1981). A Comparative Study of Tests for Homogeneity of Variances, with Applications to the Outer Continental Shelf Bidding Data. Technometrics 23:351-361.", doi="10.1080/00401706.1981.10487680"),
     "cochran1954": _ref("Cochran 1954", "Cochran WG (1954). Some Methods for Strengthening the Common χ² Tests. Biometrics 10(4):417-451.", doi="10.2307/3001616"),
-    "campbell2007": _ref("Campbell 2007", "Campbell I (2007). Chi-squared and Fisher–Irwin tests of two-by-two tables with small sample recommendations. Statistics in Medicine 26:3661-3675.", doi="10.1002/sim.2832"),
-    "haviland1990": _ref("Haviland 1990", "Haviland MG (1990). Yates's correction for continuity and the analysis of 2 × 2 contingency tables. Statistics in Medicine 9:363-367.", doi="10.1002/sim.4780090403"),
+    "campbell2007": _ref("Campbell 2007", "Campbell I (2007). Chi-squared and Fisher–Irwin tests of two-by-two tables with small sample recommendations. Statistics in Medicine 26(19):3661-3675.", doi="10.1002/sim.2832"),
+    "haviland1990": _ref("Haviland 1990", "Haviland MG (1990). Yates's correction for continuity and the analysis of 2 × 2 contingency tables. Statistics in Medicine 9(4):363-367.", doi="10.1002/sim.4780090403"),
     "thompson1936": _ref("Thompson 1936", "Thompson WR (1936). On Confidence Ranges for the Median and Other Expectation Distributions for Populations of Unknown Distribution Form. The Annals of Mathematical Statistics 7:122-128.", doi="10.1214/aoms/1177732502"),
     "best1975": _ref("Best & Roberts 1975", "Best DJ, Roberts DE (1975). Algorithm AS 89: The Upper Tail Probabilities of Spearman's Rho. Applied Statistics 24:377-379.", doi="10.2307/2347111"),
     "mann1947": _ref("Mann & Whitney 1947", "Mann HB, Whitney DR (1947). On a Test of Whether one of Two Random Variables is Stochastically Larger than the Other. The Annals of Mathematical Statistics 18(1):50-60.", doi="10.1214/aoms/1177730491"),
@@ -239,10 +239,10 @@ REFERENCES: dict[str, Reference] = {
     "mcnemar1947": _ref("McNemar 1947", "McNemar Q (1947). Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages. Psychometrika 12(2):153-157.", doi="10.1007/BF02295996"),
     "fagerland2013": _ref("Fagerland et al. 2013", "Fagerland MW, Lydersen S, Laake P (2013). The McNemar test for binary matched-pairs data: mid-p and asymptotic are better than exact conditional. BMC Medical Research Methodology 13:91.", doi="10.1186/1471-2288-13-91"),
     "clopper1934": _ref("Clopper & Pearson 1934", "Clopper CJ, Pearson ES (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. Biometrika 26:404-413.", doi="10.1093/biomet/26.4.404"),
-    "garwood1936": _ref("Garwood 1936", "Garwood F (1936). (i) Fiducial Limits for the Poisson Distribution. Biometrika 28:437-442.", doi="10.1093/biomet/28.3-4.437"),
-    "katz1978": _ref("Katz et al. 1978", "Katz D, Baptista J, Azen SP et al. (1978). Obtaining Confidence Intervals for the Risk Ratio in Cohort Studies. Biometrics 34:469.", doi="10.2307/2530610"),
-    "woolf1955": _ref("Woolf 1955", "Woolf B (1955). On estimating the relation between blood group and disease. Annals of Human Genetics 19:251-253.", doi="10.1111/j.1469-1809.1955.tb01348.x"),
-    "newcombe1998": _ref("Newcombe 1998", "Newcombe RG (1998). Interval estimation for the difference between independent proportions: comparison of eleven methods. Statistics in Medicine 17:873-890.", doi="10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I"),
+    "garwood1936": _ref("Garwood 1936", "Garwood F (1936). (i) Fiducial Limits for the Poisson Distribution. Biometrika 28(3-4):437-442.", doi="10.1093/biomet/28.3-4.437"),
+    "katz1978": _ref("Katz et al. 1978", "Katz D, Baptista J, Azen SP et al. (1978). Obtaining Confidence Intervals for the Risk Ratio in Cohort Studies. Biometrics 34(3):469-474.", doi="10.2307/2530610"),
+    "woolf1955": _ref("Woolf 1955", "Woolf B (1955). On estimating the relation between blood group and disease. Annals of Human Genetics 19(4):251-253.", doi="10.1111/j.1469-1809.1955.tb01348.x"),
+    "newcombe1998": _ref("Newcombe 1998", "Newcombe RG (1998). Interval estimation for the difference between independent proportions: comparison of eleven methods. Statistics in Medicine 17(8):873-890.", doi="10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I"),
     "wald1940": _ref("Wald & Wolfowitz 1940", "Wald A, Wolfowitz J (1940). On a Test Whether Two Samples are from the Same Population. The Annals of Mathematical Statistics 11(2):147-162.", doi="10.1214/aoms/1177731909"),
     "mann1945": _ref("Mann 1945", "Mann HB (1945). Nonparametric Tests Against Trend. Econometrica 13:245.", doi="10.2307/1907187"),
     "hamed1998": _ref("Hamed & Ramachandra Rao 1998", "Hamed KH, Ramachandra Rao A (1998). A modified Mann-Kendall trend test for autocorrelated data. Journal of Hydrology 204:182-196.", doi="10.1016/S0022-1694(97)00125-X"),
@@ -292,7 +292,7 @@ REFERENCES: dict[str, Reference] = {
     "feldt1965": _ref("Feldt 1965", "Feldt LS (1965). The Approximate Sampling Distribution of Kuder-Richardson Reliability Coefficient Twenty. Psychometrika 30:357-370.", doi="10.1007/BF02289499"),
     "cronbach1951": _ref("Cronbach 1951", "Cronbach LJ (1951). Coefficient Alpha and the Internal Structure of Tests. Psychometrika 16:297-334.", doi="10.1007/BF02310555"),
     "fleiss1971": _ref("Fleiss 1971", "Fleiss JL (1971). Measuring nominal scale agreement among many raters. Psychological Bulletin 76:378-382.", doi="10.1037/h0031619"),
-    "sison1995": _ref("Sison & Glaz 1995", "Sison CP, Glaz J (1995). Simultaneous Confidence Intervals and Sample Size Determination for Multinomial Proportions. Journal of the American Statistical Association 90:366-369.", doi="10.1080/01621459.1995.10476521"),
+    "sison1995": _ref("Sison & Glaz 1995", "Sison CP, Glaz J (1995). Simultaneous Confidence Intervals and Sample Size Determination for Multinomial Proportions. Journal of the American Statistical Association 90(429):366-369.", doi="10.1080/01621459.1995.10476521"),
     "zou2007": _ref("Zou 2007", "Zou GY (2007). Toward using confidence intervals to compare correlations. Psychological Methods 12:399-413.", doi="10.1037/1082-989X.12.4.399"),
     "steiger1980": _ref("Steiger 1980", "Steiger JH (1980). Tests for comparing elements of a correlation matrix. Psychological Bulletin 87:245-251.", doi="10.1037/0033-2909.87.2.245"),
     "lin1989": _ref("Lin 1989", "Lin LIK (1989). A Concordance Correlation Coefficient to Evaluate Reproducibility. Biometrics 45:255.", doi="10.2307/2532051"),
@@ -375,7 +375,7 @@ REFERENCES: dict[str, Reference] = {
     "greenhouse1959": _ref("Greenhouse & Geisser 1959", "Greenhouse SW, Geisser S (1959). On Methods in the Analysis of Profile Data. Psychometrika 24:95-112.", doi="10.1007/BF02289823"),
     "haverkamp2017": _ref("Haverkamp & Beauducel 2017", "Haverkamp N, Beauducel A (2017). Violation of the Sphericity Assumption and Its Effect on Type-I Error Rates in Repeated Measures ANOVA and Multi-Level Linear Models (MLM). Frontiers in Psychology 8.", doi="10.3389/fpsyg.2017.01841"),
     "hurlbert1984": _ref("Hurlbert 1984", "Hurlbert SH (1984). Pseudoreplication and the Design of Ecological Field Experiments. Ecological Monographs 54:187-211.", doi="10.2307/1942661"),
-    "zhang1998": _ref("Zhang & Yu 1998", "Zhang J, Yu KF (1998). What's the Relative Risk? JAMA 280:1690.", doi="10.1001/jama.280.19.1690"),
+    "zhang1998": _ref("Zhang & Yu 1998", "Zhang J, Yu KF (1998). What's the Relative Risk? JAMA 280(19):1690-1691.", doi="10.1001/jama.280.19.1690"),
     "wasserstein2016": _ref("Wasserstein & Lazar 2016", "Wasserstein RL, Lazar NA (2016). The ASA Statement on p -Values: Context, Process, and Purpose. The American Statistician 70:129-133.", doi="10.1080/00031305.2016.1154108"),
     "bland1994": _ref("Bland & Altman 1994", "Bland JM, Altman DG (1994). Statistics Notes: One and two sided tests of significance. BMJ 309:248.", doi="10.1136/bmj.309.6949.248"),
     "lang2015": _ref("Lang & Altman 2015", "Lang TA, Altman DG (2015). Basic statistical reporting for articles published in Biomedical Journals: The “Statistical Analyses and Methods in the Published Literature” or the SAMPL Guidelines. International Journal of Nursing Studies 52:5-9.", doi="10.1016/j.ijnurstu.2014.09.006"),
@@ -392,7 +392,7 @@ REFERENCES: dict[str, Reference] = {
     "gelman2006": _ref("Gelman & Stern 2006", "Gelman A, Stern H (2006). The Difference Between “Significant” and “Not Significant” is not Itself Statistically Significant. The American Statistician 60:328-331.", doi="10.1198/000313006X152649"),
     "schuirmann1987": _ref("Schuirmann 1987", "Schuirmann DJ (1987). A comparison of the Two One-Sided Tests Procedure and the Power Approach for assessing the equivalence of average bioavailability. Journal of Pharmacokinetics and Biopharmaceutics 15:657-680.", doi="10.1007/BF01068419"),
     "lakens2017": _ref("Lakens 2017", "Lakens D (2017). Equivalence Tests. Social Psychological and Personality Science 8:355-362.", doi="10.1177/1948550617697177"),
-    "altman1998": _ref("Altman 1998", "Altman DG (1998). Confidence intervals for the number needed to treat. BMJ 317:1309-1312.", doi="10.1136/bmj.317.7168.1309"),
+    "altman1998": _ref("Altman 1998", "Altman DG (1998). Confidence intervals for the number needed to treat. BMJ 317(7168):1309-1312.", doi="10.1136/bmj.317.7168.1309"),
     "davies1998": _ref("Davies et al. 1998", "Davies HTO, Crombie IK, Tavakoli M (1998). When can odds ratios mislead? BMJ 316:989-991.", doi="10.1136/bmj.316.7136.989"),
     "lakens2013": _ref("Lakens 2013", "Lakens D (2013). Calculating and reporting effect sizes to facilitate cumulative science: a practical primer for t-tests and ANOVAs. Frontiers in Psychology 4:863.", doi="10.3389/fpsyg.2013.00863"),
     "bossuyt2015": _ref("Bossuyt et al. 2015", "Bossuyt PM, Reitsma JB, Bruns DE et al. (2015). STARD 2015: an updated list of essential items for reporting diagnostic accuracy studies. Bmj:h5527.", doi="10.1136/bmj.h5527"),
@@ -421,7 +421,7 @@ REFERENCES: dict[str, Reference] = {
     "dixon1946": _ref("Dixon & Mood 1946", "Dixon WJ, Mood AM (1946). The Statistical Sign Test. Journal of the American Statistical Association 41(236):557-566.", doi="10.1080/01621459.1946.10501898"),
     "hollander2015": _ref("Hollander et al. 2015", "Hollander M, Wolfe DA, Chicken E (2015). Nonparametric Statistical Methods (3rd ed.). Wiley Series in Probability and Statistics. Wiley.", doi="10.1002/9781119196037"),
     "smirnov1948": _ref("Smirnov 1948", "Smirnov N (1948). Table for Estimating the Goodness of Fit of Empirical Distributions. The Annals of Mathematical Statistics 19(2):279-281.", doi="10.1214/aoms/1177730256"),
-    "pearson1900": _ref("Pearson 1900", "Pearson K (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50:157-175.", doi="10.1080/14786440009463897"),
+    "pearson1900": _ref("Pearson 1900", "Pearson K (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50(302):157-175.", doi="10.1080/14786440009463897"),
     "mclachlan2000": _ref("McLachlan & Peel 2000", "McLachlan G, Peel D (2000). Finite Mixture Models. Wiley Series in Probability and Statistics. Wiley.", doi="10.1002/0471721182"),
     "david2003": _ref("David & Nagaraja 2003", "David HA, Nagaraja HN (2003). Order Statistics (3rd ed.). Wiley Series in Probability and Statistics. Wiley.", doi="10.1002/0471722162"),
     "ramdas2017": _ref("Ramdas et al. 2017", "Ramdas A, Garcia Trillos N, Cuturi M (2017). On Wasserstein two-sample testing and related families of nonparametric tests. Entropy 19:47.", doi="10.3390/e19020047"),
@@ -495,14 +495,14 @@ REFERENCES: dict[str, Reference] = {
     "yap2011": _ref("Yap & Sim 2011", "Yap BW, Sim CH (2011). Comparisons of various types of normality tests. Journal of Statistical Computation and Simulation 81:2141-2155.", doi="10.1080/00949655.2010.520163"),
     "stute1993": _ref("Stute et al. 1993", "Stute W, González Manteiga W, Presedo Quindimil M (1993). Bootstrap based goodness-of-fit-tests. Metrika 40:243-256.", doi="10.1007/BF02613687"),
     "wilcox2003": _ref("Wilcox & Keselman 2003", "Wilcox RR, Keselman HJ (2003). Modern Robust Data Analysis Methods: Measures of Central Tendency. Psychological Methods 8:254-274.", doi="10.1037/1082-989X.8.3.254"),
-    "przyborowski1940": _ref("Przyborowski & Wilenski 1940", "Przyborowski J, Wilenski H (1940). Homogeneity of results in testing samples from poisson series. Biometrika 31:313-323.", doi="10.1093/biomet/31.3-4.313"),
-    "fay2010b": _ref("Fay 2010", "Fay M (2010). Two-sided Exact Tests and Matching Confidence Intervals for Discrete Data. The R Journal 2:53.", doi="10.32614/RJ-2010-008"),
-    "greenland1985": _ref("Greenland & Robins 1985", "Greenland S, Robins JM (1985). Estimation of a Common Effect Parameter from Sparse Follow-Up Data. Biometrics 41:55.", doi="10.2307/2530643"),
-    "tarone1985": _ref("Tarone 1985", "Tarone RE (1985). On heterogeneity tests based on efficient scores. Biometrika 72:91-95.", doi="10.1093/biomet/72.1.91"),
+    "przyborowski1940": _ref("Przyborowski & Wilenski 1940", "Przyborowski J, Wilenski H (1940). Homogeneity of results in testing samples from poisson series. Biometrika 31(3-4):313-323.", doi="10.1093/biomet/31.3-4.313"),
+    "fay2010b": _ref("Fay 2010", "Fay M (2010). Two-sided Exact Tests and Matching Confidence Intervals for Discrete Data. The R Journal 2(1):53-58.", doi="10.32614/RJ-2010-008"),
+    "greenland1985": _ref("Greenland & Robins 1985", "Greenland S, Robins JM (1985). Estimation of a Common Effect Parameter from Sparse Follow-Up Data. Biometrics 41(1):55-68.", doi="10.2307/2530643"),
+    "tarone1985": _ref("Tarone 1985", "Tarone RE (1985). On heterogeneity tests based on efficient scores. Biometrika 72(1):91-95.", doi="10.1093/biomet/72.1.91"),
     "mckinnon1998": _ref("McKinnon 1998", "McKinnon KIM (1998). Convergence of the Nelder--Mead Simplex Method to a Nonstationary Point. SIAM Journal on Optimization 9:148-158.", doi="10.1137/S1052623496303482"),
     "carkeet2015": _ref("Carkeet 2015", "Carkeet A (2015). Exact Parametric Confidence Intervals for Bland-Altman Limits of Agreement. Optometry and Vision Science 92.", doi="10.1097/OPX.0000000000000513"),
     "bonett2006": _ref("Bonett 2006", "Bonett DG (2006). Approximate confidence interval for standard deviation of nonnormal distributions. Computational Statistics & Data Analysis 50:775-782.", doi="10.1016/j.csda.2004.10.003"),
-    "may2000": _ref("May & Johnson 2000", "May WL, Johnson WD (2000). Constructing Two-Sided Simultaneous Confidence Intervals for Multinomial Proportions for Small Counts in a Large Number of Cells. Journal of Statistical Software 5.", doi="10.18637/jss.v005.i06"),
+    "may2000": _ref("May & Johnson 2000", "May WL, Johnson WD (2000). Constructing Two-Sided Simultaneous Confidence Intervals for Multinomial Proportions for Small Counts in a Large Number of Cells. Journal of Statistical Software 5(6):1-24.", doi="10.18637/jss.v005.i06"),
     "swed1943": _ref("Swed & Eisenhart 1943", "Swed FS, Eisenhart C (1943). Tables for Testing Randomness of Grouping in a Sequence of Alternatives. The Annals of Mathematical Statistics 14:66-87.", doi="10.1214/aoms/1177731494"),
     "mcneish2018": _ref("McNeish 2018", "McNeish D (2018). Thanks coefficient alpha, we’ll take it from here. Psychological Methods 23:412-433.", doi="10.1037/met0000144"),
     "leys2013": _ref("Leys et al. 2013", "Leys C, Ley C, Klein O et al. (2013). Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median. Journal of Experimental Social Psychology 49:764-766.", doi="10.1016/j.jesp.2013.03.013"),
@@ -535,9 +535,9 @@ REFERENCES: dict[str, Reference] = {
     "ho2011": _ref("Ho et al. 2011", "Ho DE, Imai K, King G, Stuart EA (2011). MatchIt: Nonparametric Preprocessing for Parametric Causal Inference. Journal of Statistical Software 42(8).", doi="10.18637/jss.v042.i08"),
     "imai2010": _ref("Imai et al. 2010", "Imai K, Keele L, Tingley D (2010). A general approach to causal mediation analysis. Psychological Methods 15:309-334.", doi="10.1037/a0020761"),
     "tingley2014": _ref("Tingley et al. 2014", "Tingley D, Yamamoto T, Hirose K, Keele L, Imai K (2014). mediation: R Package for Causal Mediation Analysis. Journal of Statistical Software 59(5).", doi="10.18637/jss.v059.i05"),
-    "rockhill1998": _ref("Rockhill et al. 1998", "Rockhill B, Newman B, Weinberg C (1998). Use and misuse of population attributable fractions. American Journal of Public Health 88:15-19.", doi="10.2105/AJPH.88.1.15"),
-    "fay1997": _ref("Fay & Feuer 1997", "Fay MP, Feuer EJ (1997). Confidence intervals for directly standardized rates: a method based on the gamma distribution. Statistics in Medicine 16:791-801.", doi="10.1002/(SICI)1097-0258(19970415)16:7<791::AID-SIM500>3.0.CO;2-#"),
-    "ulm1990": _ref("Ulm 1990", "Ulm K (1990). Simple method to calculate the confidence interval of a standardized mortality ratio (SMR). American Journal of Epidemiology 131:373-375.", doi="10.1093/oxfordjournals.aje.a115507"),
+    "rockhill1998": _ref("Rockhill et al. 1998", "Rockhill B, Newman B, Weinberg C (1998). Use and misuse of population attributable fractions. American Journal of Public Health 88(1):15-19.", doi="10.2105/AJPH.88.1.15"),
+    "fay1997": _ref("Fay & Feuer 1997", "Fay MP, Feuer EJ (1997). Confidence intervals for directly standardized rates: a method based on the gamma distribution. Statistics in Medicine 16(7):791-801.", doi="10.1002/(SICI)1097-0258(19970415)16:7<791::AID-SIM500>3.0.CO;2-#"),
+    "ulm1990": _ref("Ulm 1990", "Ulm K (1990). Simple method to calculate the confidence interval of a standardized mortality ratio (SMR). American Journal of Epidemiology 131(2):373-375.", doi="10.1093/oxfordjournals.aje.a115507"),
     "ema2010": _ref("EMA 2010", "European Medicines Agency, Committee for Medicinal Products for Human Use (2010). Guideline on the Investigation of Bioequivalence. CPMP/EWP/QWP/1401/98 Rev. 1/Corr**.", url="https://www.ema.europa.eu/en/documents/scientific-guideline/guideline-investigation-bioequivalence-rev1_en.pdf"),
     "freeman1989": _ref("Freeman 1989", "Freeman PR (1989). The performance of the two-stage analysis of two-treatment, two-period crossover trials. Statistics in Medicine 8:1421-1432.", doi="10.1002/sim.4780081202"),
     "schutz2014": _ref("Schütz et al. 2014", "Schütz H, Labes D, Fuglsang A (2014). Reference Datasets for 2-Treatment, 2-Sequence, 2-Period Bioequivalence Studies. The AAPS Journal 16:1292-1297.", doi="10.1208/s12248-014-9661-0"),
@@ -549,7 +549,7 @@ REFERENCES: dict[str, Reference] = {
     "efron2001": _ref("Efron et al. 2001", "Efron B, Tibshirani R, Storey JD, Tusher V (2001). Empirical Bayes Analysis of a Microarray Experiment. Journal of the American Statistical Association 96:1151-1160.", doi="10.1198/016214501753382129"),
     "hyndman2008auto": _ref("Hyndman & Khandakar 2008", "Hyndman RJ, Khandakar Y (2008). Automatic Time Series Forecasting: The forecast Package for R. Journal of Statistical Software 27(3).", doi="10.18637/jss.v027.i03"),
     "lumley2004": _ref("Lumley 2004", "Lumley T (2004). Analysis of Complex Survey Samples. Journal of Statistical Software 9(8).", doi="10.18637/jss.v009.i08"),
-    "yates1934": _ref("Yates 1934", "Yates F (1934). Contingency Tables Involving Small Numbers and the χ2 Test. Supplement to the Journal of the Royal Statistical Society 1:217-235.", doi="10.2307/2983604"),
+    "yates1934": _ref("Yates 1934", "Yates F (1934). Contingency Tables Involving Small Numbers and the χ2 Test. Supplement to the Journal of the Royal Statistical Society 1(2):217-235.", doi="10.2307/2983604"),
     "demsar2006": _ref("Demšar 2006", "Demšar J (2006). Statistical Comparisons of Classifiers over Multiple Data Sets. Journal of Machine Learning Research 7:1-30.", url="https://jmlr.org/papers/v7/demsar06a.html"),
     "benavoli2016": _ref("Benavoli et al. 2016", "Benavoli A, Corani G, Mangili F (2016). Should We Really Use Post-Hoc Tests Based on Mean-Ranks? Journal of Machine Learning Research 17(5):1-10.", url="https://jmlr.org/papers/v17/benavoli16a.html"),
     "conover1979": _ref("Conover & Iman 1979", "Conover WJ, Iman RL (1979). On multiple-comparisons procedures. Technical Report LA-7677-MS, Los Alamos Scientific Laboratory.", url="https://www.osti.gov/biblio/6057803"),
@@ -576,6 +576,18 @@ REFERENCES: dict[str, Reference] = {
     "gabry2019": _ref("Gabry et al. 2019", "Gabry J, Simpson D, Vehtari A, Betancourt M, Gelman A (2019). Visualization in Bayesian Workflow. Journal of the Royal Statistical Society Series A 182:389-402.", doi="10.1111/rssa.12378"),
     "gelman2008prior": _ref("Gelman et al. 2008", "Gelman A, Jakulin A, Pittau MG, Su YS (2008). A weakly informative default prior distribution for logistic and other regression models. The Annals of Applied Statistics 2:1360-1383.", doi="10.1214/08-AOAS191"),
     "kruschke2021": _ref("Kruschke 2021", "Kruschke JK (2021). Bayesian Analysis Reporting Guidelines. Nature Human Behaviour 5:1282-1291.", doi="10.1038/s41562-021-01177-7"),
+    # the statistics book, chapter 6: counts and tables, risks and rates (each DOI looked up in Crossref on 2026-12-14)
+    "fisher1922": _ref("Fisher 1922", "Fisher RA (1922). On the Interpretation of χ2 from Contingency Tables, and the Calculation of P. Journal of the Royal Statistical Society 85(1):87-94.", doi="10.2307/2340521"),
+    "agresti1992": _ref("Agresti 1992", "Agresti A (1992). A Survey of Exact Inference for Contingency Tables. Statistical Science 7(1):131-153.", doi="10.1214/ss/1177011454"),
+    "barnard1945": _ref("Barnard 1945", "Barnard GA (1945). A New Test for 2 × 2 Tables. Nature 156(3954):177.", doi="10.1038/156177a0"),
+    "boschloo1970": _ref("Boschloo 1970", "Boschloo RD (1970). Raised conditional level of significance for the 2 × 2-table when testing the equality of two probabilities. Statistica Neerlandica 24(1):1-9.", doi="10.1111/j.1467-9574.1970.tb00104.x"),
+    "lydersen2009": _ref("Lydersen et al. 2009", "Lydersen S, Fagerland MW, Laake P (2009). Recommended tests for association in 2×2 tables. Statistics in Medicine 28(7):1159-1175.", doi="10.1002/sim.3531"),
+    "woolf1957": _ref("Woolf 1957", "Woolf B (1957). The log likelihood ratio test (the G-test). Annals of Human Genetics 21(4):397-409.", doi="10.1111/j.1469-1809.1972.tb00293.x"),
+    "hope1968": _ref("Hope 1968", "Hope ACA (1968). A Simplified Monte Carlo Significance Test Procedure. Journal of the Royal Statistical Society Series B 30(3):582-598.", doi="10.1111/j.2517-6161.1968.tb00759.x"),
+    "patefield1981": _ref("Patefield 1981", "Patefield WM (1981). Algorithm AS 159: An Efficient Method of Generating Random R × C Tables with Given Row and Column Totals. Applied Statistics 30(1):91-97.", doi="10.2307/2346669"),
+    "haberman1973": _ref("Haberman 1973", "Haberman SJ (1973). The Analysis of Residuals in Cross-Classified Tables. Biometrics 29(1):205-220.", doi="10.2307/2529686"),
+    "armitage1955": _ref("Armitage 1955", "Armitage P (1955). Tests for Linear Trends in Proportions and Frequencies. Biometrics 11(3):375-386.", doi="10.2307/3001775"),
+    "cramer1946": _ref("Cramér 1946", "Cramér H (1946). Mathematical Methods of Statistics. Princeton University Press (Princeton Mathematical Series 9).", doi="10.1515/9781400883868"),
 }
 
 
@@ -1068,8 +1080,9 @@ BASIS["table.compare_counts_of"] = _b(
     "simplydata matches R chisq.test() so that results agree with R. The evidence on small tables favours other "
     "choices: Campbell 2007 recommends the 'N - 1' chi-square without Yates' correction (and Fisher's test when an "
     "expected count is below 1), and Yates' correction is conservative (Haviland 1990). Cochran 1954's rule is no "
-    "expected count below 1 and at most 20 % below 5; simplydata's note is stricter.",
-    ("cochran1954", "campbell2007", "haviland1990"), "P3",
+    "expected count below 1 and at most 20 % below 5; simplydata's note is stricter. The test is Pearson's (Pearson "
+    "1900); V is Cramér's measure of the strength of the link (Cramér 1946).",
+    ("cochran1954", "campbell2007", "haviland1990", "pearson1900", "cramer1946"), "P3",
     "A row or column of zeros is refused; when an expected count is below 5, a note suggests test_method=\"fisher\" or "
     "p_value_by=\"shuffling\" (never a silent switch).", "convention")
 BASIS["sdata.compare_counts"] = _b(
@@ -5829,7 +5842,7 @@ REFERENCES.update({
                            doi="10.7554/eLife.41690"),
     "krishnamoorthy2004": _ref("Krishnamoorthy & Thomson 2004", "Krishnamoorthy K, Thomson J (2004). A more powerful "
                                "test for comparing two Poisson means. Journal of Statistical Planning and Inference "
-                               "119:23-35.", doi="10.1016/S0378-3758(02)00408-1"),
+                               "119(1):23-35.", doi="10.1016/S0378-3758(02)00408-1"),
     "oliphant2006": _ref("Oliphant 2006", "Oliphant TE (2006). A Bayesian perspective on estimating mean, variance, "
                          "and standard-deviation from data. Brigham Young University, Faculty Publications 278.",
                          url="https://scholarsarchive.byu.edu/facpub/278"),
@@ -8375,3 +8388,65 @@ REFERENCES.update({
     "sm_gee_fittedvalues": _ref("statsmodels GEEResults.fittedvalues", "statsmodels developers. statsmodels.genmod.generalized_estimating_equations.GEEResults.fittedvalues (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_estimating_equations.GEEResults.fittedvalues.html"),
     "sm_gee_score_test": _ref("statsmodels GEE.compare_score_test", "statsmodels developers. statsmodels.genmod.generalized_estimating_equations.GEE.compare_score_test (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_estimating_equations.GEE.compare_score_test.html"),
 })
+
+# the statistics book, chapter 6: counts and tables, risks and rates (the options of compare_counts_of and count_each that
+# had no tested example)
+BASIS['table.compare_counts_of test_method="fisher"'] = _b(
+    "Fisher's exact test, two-sided (SciPy fisher_exact, as R fisher.test()); on a table bigger than 2 x 2 its "
+    "p-value from 100,000 random tables with the same totals (seed 1), or from every such table in R with "
+    "p_value_by=\"exact\".",
+    "The chi-square test (the default); test_method=\"barnard\" or \"boschloo\" on a 2 x 2 table.",
+    "Fisher's test holds the row and column totals fixed and needs no large counts (Fisher 1922; Agresti 1992). It is "
+    "conservative on a 2 x 2 table: its p-values tend to be too large, and Lydersen, Fagerland & Laake 2009 recommend "
+    "unconditional tests or the mid-p version instead; simplydata offers Boschloo's and Barnard's tests for that.",
+    ("fisher1922", "agresti1992", "lydersen2009"), "P3", "", "published")
+BASIS['table.compare_counts_of test_method="barnard"'] = _b(
+    "Barnard's unconditional exact test with the pooled z statistic, R Exact::exact.test(method = \"z-pooled\"), "
+    "with the two for_each_group_in= groups as the two samples (their totals fixed).",
+    "test_method=\"boschloo\" (Boschloo's test); test_method=\"fisher\".",
+    "Barnard 1945 fixes only the totals of the two samples, not the total of events, so the test is less "
+    "conservative than Fisher's; Lydersen, Fagerland & Laake 2009 recommend unconditional tests such as this one "
+    "for 2 x 2 tables.",
+    ("barnard1945", "lydersen2009"), "P2", "2 x 2 tables only.", "published")
+BASIS['table.compare_counts_of test_method="boschloo"'] = _b(
+    "Boschloo's unconditional exact test, R Exact::exact.test(method = \"boschloo\"), with the two "
+    "for_each_group_in= groups as the two samples.",
+    "test_method=\"barnard\"; test_method=\"fisher\".",
+    "Boschloo 1970 uses Fisher's p-value as the statistic of an unconditional test, so it is never less powerful than "
+    "Fisher's test; Lydersen, Fagerland & Laake 2009 name it among the tests they recommend for 2 x 2 tables.",
+    ("boschloo1970", "lydersen2009"), "P2", "2 x 2 tables only.", "published")
+BASIS['table.compare_counts_of test_method="g"'] = _b(
+    "The G-test (likelihood-ratio chi-square) without a continuity correction (SciPy chi2_contingency(lambda_="
+    "\"log-likelihood\"), as R DescTools::GTest()).",
+    "The chi-square test (the default).",
+    "The G statistic is the likelihood-ratio form of the chi-square; with large counts the two agree (Woolf 1957). "
+    "simplydata keeps Pearson's chi-square as the default because it is the one most software and readers expect.",
+    ("woolf1957",), "P3", "", "convention")
+BASIS['table.compare_counts_of p_value_by="shuffling"'] = _b(
+    "The chi-square without Yates' correction, its p-value from 9999 random tables with the same row and column "
+    "totals (SciPy chi2_contingency with MonteCarloMethod, seed 1), as R chisq.test(simulate.p.value = TRUE).",
+    "The p-value from the chi-square distribution (the default); test_method=\"fisher\".",
+    "A Monte Carlo p-value needs no large expected counts (Hope 1968); R draws its random tables with Patefield's "
+    "algorithm (Patefield 1981). With 9999 tables and a fixed seed the p-value can be repeated.",
+    ("hope1968", "patefield1981"), "P3", "", "published")
+BASIS['table.compare_counts_of show="cells"'] = _b(
+    "One row per cell with its count, its expected count and its standardised (adjusted) residual (statsmodels "
+    "Table(shift_zeros=False).standardized_resids, as R chisq.test()$stdres); cells beyond 2 or -2 are named.",
+    "Leave out show= for the test alone.",
+    "The adjusted residual follows roughly the standard normal distribution when there is no link, so a cell beyond "
+    "2 or -2 stands out (Haberman 1973). With many cells, some pass 2 by chance alone.",
+    ("haberman1973",), "P3", "", "published")
+BASIS['table.compare_counts_of test_method="trend"'] = _b(
+    "The Cochran-Armitage test for a trend in a percent across ordered groups, scored 1, 2, 3 ... in the order of "
+    "in_order= (R prop.trend.test()).",
+    "The chi-square test (the default), which ignores the order of the groups.",
+    "When the groups have a natural order, a test of a straight-line trend in the percent asks one focused question "
+    "and finds a steady rise or fall more easily than the general chi-square test (Cochran 1954; Armitage 1955).",
+    ("cochran1954", "armitage1955"), "P3", "A yes/no column and in_order= are required.", "published")
+BASIS["table.count_each interval="] = _b(
+    "Sison and Glaz's simultaneous intervals for all the percents at once (statsmodels "
+    "multinomial_proportions_confint(method=\"sison-glaz\"), as R DescTools::MultinomCI()).",
+    "interval= sets the level; leave it out for the counts and percents alone.",
+    "Separate intervals for each share would together cover less than 95 %; Sison & Glaz 1995 give intervals that "
+    "cover all the shares together, and May & Johnson 2000 found them good with many groups and small counts.",
+    ("sison1995", "may2000"), "P2", "Needs in_percent=True.", "published")

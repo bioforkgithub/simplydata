@@ -215,7 +215,11 @@ CHAPTERS = [
         "table.compare_each_pair_of", "table.compare_spreads_of")),
     Chapter(6, "ch06_counts_risks_rates", "Counts and tables, risks and rates", (
         "table.compare_counts_of", "sdata.compare_counts", "table.compare_risks", "table.compare_rates",
-        "table.find_rate_of", "sdata.compare_risks", "sdata.compare_rates")),
+        "table.find_rate_of", "sdata.compare_risks", "sdata.compare_rates"),
+        opening=(
+            "OPENING"
+        ),
+        built=True),
     Chapter(7, "ch07_correlation_and_lines", "Correlation, lines and curves", (
         "table.find_correlation_between", "table.compare_correlations", "table.fit_line", "table.fit_curve",
         "table.fit_formula", "table.fit_dose_response", "table.find_best_power_of", "fit_line", "fit_curve",
@@ -274,6 +278,11 @@ OPTION_CHAPTERS = {
     'table.find_summary_of show="standard error"': 3,
     # chapter 5: several groups (MANOVA compares several columns at once)
     'table.compare_averages_of for_each_group_in= with a list of columns': 5,
+    # chapter 6: counts (the share of each value with intervals that hold for all of them at once)
+    "table.count_each interval=": 6,
+    # chapter 6: counts (each pair of percents, beside the other tests of percents)
+    'table.compare_each_pair_of based_on="percents"': 6,
+    'table.compare_each_pair_of based_on="percents" against=': 6,
     # chapter 9: checking and comparing models
     'table.explain interval_by="profile"': 9,
     'table.explain p_value_by="likelihood ratio"': 9,

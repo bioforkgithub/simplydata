@@ -497,7 +497,7 @@ ENTRIES = [
     ),
     Entry(
         keys=("table.compare_before_and_after yes or no columns",),
-        checklist=("D08",),
+        checklist=("D08", "D10"),
         title="Yes or no, asked twice: McNemar's test",
         question="Did the share of yes answers change, when the same people answered twice?",
         idea=(
