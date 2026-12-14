@@ -4614,6 +4614,13 @@ STEPS = {
         "the two-sample Kolmogorov-Smirnov test (ks.test).",
         'table.compare_shapes_of("crp", for_each_group_in="ward")',
         who="R"),
+    'table.compare_average_to test_method="z"': Step(
+        "One average against a number, with the spread known",
+        "Suppose a large earlier survey gives the standard deviation of CRP as 2. The z-test then uses that "
+        "number instead of the spread of these 200 patients.",
+        "the one-sample z-test (z.test).",
+        'table.compare_average_to("crp", 5, test_method="z", standard_deviation=2)',
+        who="R (BSDA)"),
     # ---------------------------------------------------------------- 11.3 Correlations and many tests
     "table.compare_correlations": Step(
         "Is the correlation the same in two groups",

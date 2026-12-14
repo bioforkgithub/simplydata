@@ -1,0 +1,8 @@
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+"marks" in table order: 9 runs above and below the median (64.5) among 18 values, fewer runs than a random order usually gives: values on one side of the median tend to come together.
+If the order were truly random, a number of runs this far from the usual or further would turn up in about 63 of 100 studies like this one (p = 0.627). This does not show that the order is random.
+Test: runs test (z = -0.486), as R randtests::runs.test(): values equal to the median left out, no continuity correction. statsmodels runstest_1samp(x, cutoff="median") counts them as below the median and corrects below 50 values, so its numbers can differ.
+Kept 13 of 52 rows where country is "Applia". The table was changed (table.undo() takes it back).
+"forest" in table order: 2 runs above and below the median (52.7) among 12 values, fewer runs than a random order usually gives: values on one side of the median tend to come together.
+If the order were truly random, a number of runs this far from the usual or further would turn up in about 2 of 1000 studies like this one (p = 0.002).
+Test: runs test (z = -3.03), as R randtests::runs.test(): values equal to the median left out, no continuity correction. statsmodels runstest_1samp(x, cutoff="median") counts them as below the median and corrects below 50 values, so its numbers can differ. 1 value was equal to the median and left out, as R does.

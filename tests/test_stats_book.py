@@ -238,6 +238,19 @@ def test_each_entry_has_its_box_further_explanation(chapter):
 
 
 @pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
+def test_no_heading_of_an_entry_is_left_alone_at_a_page_foot(chapter):
+    """\\needspace before the title (with "Your question" and the box) and before the headings of the two lists,
+    and \\nopagebreak after those headings, as "What it prints" does."""
+    _need_written(chapter)
+    for n, e in enumerate(plan.entries(chapter), start=1):
+        entry = make_stats_book._entry_tex(chapter, n, e)
+        assert re.match(r"\\needspace\{\d+\\baselineskip\}\\section\{", entry), f"{e.title}: no needspace before it"
+        for heading in (r"\textbf{Use it when}", r"\textbf{Do not use it when, and what to use instead}"):
+            assert re.search(r"\\needspace\{\d+\\baselineskip\}\\noindent" + re.escape(heading) + r"\\nopagebreak",
+                             entry), f"{e.title}: {heading} can be left alone at a page foot"
+
+
+@pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
 def test_the_further_explanations_are_as_easy_as_possible(chapter):
     """Short sentences (target 15 words or fewer on average, aim 12), and words, not formulas or code."""
     _need_written(chapter)

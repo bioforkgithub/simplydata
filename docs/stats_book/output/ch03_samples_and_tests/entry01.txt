@@ -1,0 +1,4 @@
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+Summary of "marks":
+  average 62.78, standard error 3.83, 95 % CI 54.69 to 70.87
+3.833593815152931

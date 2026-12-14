@@ -252,7 +252,10 @@ R_PACKAGES = ("survival", "vegan", "mice", "lme4", "betareg", "pscl", "car", "ef
               # statsmodels batches 1 and 4: tests only: fitdistrplus (gofstat's chi-square of a fitted distribution),
               # statmod (tweedie() for the Tweedie GLM) and VGAM (generalised Poisson, truncated and zero-inflated
               # counts); NADA (ros) is archived on CRAN, so its check runs only where it is installed
-              "fitdistrplus", "statmod", "VGAM")
+              "fitdistrplus", "statmod", "VGAM",
+              # statistics book chapter 3: reliability study only: goftest (the Anderson-Darling statistic of a
+              # fitted lognormal)
+              "goftest")
 # S3d-3: the large optional packages of the Bayesian models (rstanarm with Stan). CI installs them in a step of their
 # own; the needs_r fixture does not ask for them, so without rstanarm only its own tests skip (test_s3d3_bayesian.py)
 R_PACKAGES_HEAVY = ("rstanarm", "rstan", "posterior")
