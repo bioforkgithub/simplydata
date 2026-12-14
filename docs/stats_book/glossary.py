@@ -252,7 +252,8 @@ TERMS: dict[str, Term] = {
     "Wald-Wolfowitz runs test": Term("A test of whether two groups mix like random draws, from the number of runs "
                                      "in the sorted values.", 4),
     "randomised trial": Term("A study where chance alone, such as a coin, decides who goes in which group.", 4),
-    "analysis of variance": Term("A test of whether three averages or more differ. Chapter 5 explains it.", 4),
+    "analysis of variance": Term("A test of whether three averages or more differ, ANOVA for short. It compares two "
+                                 "kinds of spread, and chapter 5 explains it.", 4),
     "continuity correction": Term("A small fix to a p-value from the smooth bell shape, when the numbers behind "
                                   "it can only take whole steps.", 4),
     "matched-pairs rank-biserial correlation": Term("An effect size for paired changes, from -1 to 1: the rank "
@@ -271,7 +272,7 @@ TERMS: dict[str, Term] = {
     "F": Term("The number an ANOVA works out: how far apart the group averages lie, compared with the spread inside "
               "the groups.", 5),
     "omega-squared": Term("An effect size for several groups: the share of the differences in a column that the "
-                          "groups explain, from 0 to 1.", 5),
+                          "groups explain, from about 0 to 1 (shown as 0 when it falls below).", 5),
     "Alexander-Govern test": Term("A test of several averages that, like Welch's ANOVA, lets each group keep its "
                                   "own spread.", 5),
     "Kruskal-Wallis test": Term("A rank test of whether the values of some of several groups tend to lie higher "
@@ -290,11 +291,14 @@ TERMS: dict[str, Term] = {
                                 "leaving out what the other parts explain.", 5),
     "follow-up test": Term("A test of which groups differ, run after an overall test found a difference.", 5,
                            textbook="post hoc test"),
+    "Bonferroni method": Term("The simplest way of adjusting p-values for many tests: multiply each by the number "
+                              "of tests.", 5),
     "Holm's method": Term("A way of adjusting p-values for many tests. It keeps the chance of any false alarm at "
                           "5 % or less.", 5),
     "adjusted p-value": Term("A p-value made larger to allow for the number of tests run.", 5),
     "Tukey's test": Term("A test of every pair of averages, with intervals that hold for all the pairs at once. It "
                          "assumes equal spreads.", 5),
+    "Tukey-Kramer test": Term("Tukey's test for groups of different sizes.", 5),
     "Games-Howell test": Term("Tukey's test for groups with different spreads: each pair keeps its own spread.", 5),
     "Scheffé's test": Term("A cautious follow-up test whose intervals hold for every comparison of the averages, "
                            "not only the pairs.", 5),
@@ -308,6 +312,8 @@ TERMS: dict[str, Term] = {
                            "comparisons at once.", 5),
     "group letters": Term("Letters next to each group: groups that share a letter do not differ clearly.", 5,
                           textbook="compact letter display"),
+    "Friedman test": Term("A rank test of whether matched groups differ, such as the same patients at three visits. "
+                          "It ranks the groups within each row.", 5),
     "Nemenyi's test": Term("A rank test of each pair of matched groups that allows for all the pairs at once, like "
                            "Tukey's test.", 5),
     "Conover's test": Term("A t-test on the ranks within each matched row, for each pair of groups.", 5),

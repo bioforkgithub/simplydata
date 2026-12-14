@@ -16,18 +16,19 @@ ENTRIES = [
         title="Three averages or more: Welch's ANOVA and the one-way ANOVA",
         question="Do the averages of three groups or more differ, or could the differences be chance?",
         idea=(
-            "A farmer counted buttercups in 30 plots, 10 in each of three fields. North field averages 13.9 plants "
-            "a plot, River field 11.3 and South field 5.30. Do the fields really differ? You could run a t-test "
-            "on each pair of fields. But three tests give three chances of a false alarm. An analysis of variance "
-            "asks one question first: do any of the averages differ? Its starting claim is that all the true "
-            "averages are equal. One-way means that one column sorts the rows into groups. The test compares two "
-            "kinds of spread. One is how far the group averages lie from each other. The other is how much the "
-            "plots vary inside each group. Their ratio is called F. A large F means the averages differ more than "
-            "the spread inside the groups would explain. The classic one-way ANOVA pools one spread for all the "
-            "groups. That is fair only if the true spreads are equal. Welch's ANOVA lets each group keep its own "
-            "spread, as Welch's t-test does. It loses little when the spreads are equal. So simplydata uses it "
-            "unless you ask for test_method=\"anova\". The answer also gives omega-squared: the share of the "
-            "differences between plots that the groups explain."
+            "A farmer counted buttercups in 30 plots, 10 in each of three fields. North field averages 13.9 plants a "
+            "plot, River field 11.3 and South field 5.30. Do the fields really differ? You could run a t-test on each "
+            "pair of fields. But three tests give three chances of a false alarm. An analysis of variance asks one "
+            "question first: do any of the averages differ? Its short name is ANOVA. The name says how it works: it "
+            "compares two kinds of spread, and variance is a measure of spread. Its starting claim is that all the "
+            "true averages are equal. One-way means that one column sorts the rows into groups. The first spread is "
+            "how far the group averages lie from each other. The second is how much the plots vary inside each group. "
+            "F is the first spread divided by the second. A large F means the averages differ more than the spread "
+            "inside the groups would explain. The classic one-way ANOVA pools one spread for all the groups. That is "
+            "fair only if the true spreads are equal. Welch's ANOVA lets each group keep its own spread, as Welch's "
+            "t-test does. It loses little when the spreads are equal. So simplydata uses it unless you ask for "
+            "test_method=\"anova\". The answer also gives omega-squared: the share of the differences between plots "
+            "that the groups explain."
         ),
         use_when=(
             "You compare the averages of three groups or more, and each row is in one group only.",
@@ -45,7 +46,7 @@ ENTRIES = [
         code=('underneath:table.compare_averages_of test_method="anova"',),
         reading=(
             "The code runs the word twice. The first three lines are Welch's ANOVA, the default. Line 1 repeats "
-            "the averages: 13.9 in North field, 11.3 in River field and 5.30 in South field. Omega-squared is "
+            "the averages. Omega-squared is "
             "0.145, with a 95 % interval from 0 to 0.371. So the fields explain about 14 % of the differences "
             "between plots. The interval is wide, because 30 plots are few. Line 2 gives p = 0.020. If the fields "
             "truly had the same average, differences this big or bigger would turn up in about 2 studies of 100. "
@@ -53,8 +54,10 @@ ENTRIES = [
             "one-way ANOVA. Its F is 3.54, with 2 and 27 degrees of freedom, and p = 0.043. These are 3 groups "
             "minus 1, and 30 plots minus 3. simplydata works out omega-squared from the classic ANOVA, so both "
             "parts give the same value. The two tests agree here: some sign that the fields differ. Neither says "
-            "which fields differ. In a report, write: \"Buttercup counts differed between fields (Welch's ANOVA, "
-            "F = 5.10, df = 2 and 15.0, p = 0.020). Omega-squared was 0.15 (95 % CI 0 to 0.37).\""
+            "which fields differ. Each field has only 10 counts, and plant counts are often lopsided. So the "
+            "bell shape is in doubt. The Kruskal-Wallis test, later in this chapter, uses ranks and agrees "
+            "(p = 0.032). In a report, write: \"Buttercup counts differed between fields (Welch's ANOVA, "
+            "F = 5.10, df = 2 and 15.0, p = 0.020). Omega-squared was 0.145 (95 % CI 0 to 0.371).\""
         ),
         references=("welch1951", "delacre2019", "okada2013"),
         terms=("one-way ANOVA", "Welch's ANOVA", "F", "omega-squared"),
@@ -62,10 +65,10 @@ ENTRIES = [
             "Picture three fields, with plants counted in small squares. Even in one field, the counts differ "
             "from square to square. So three fields will never have just the same average, even if they are "
             "truly alike.",
-            "The question is whether the field averages differ more than such changes would make. The test "
-            "compares two things. The first is how far apart the field averages are. The second is how much the "
-            "counts vary inside each field. If the averages lie far apart while each field is fairly even, the "
-            "fields likely differ.",
+            "The question is whether the field averages differ more than square-to-square changes would explain. The "
+            "test compares two things. The first is how far apart the field averages are. The second is how much the "
+            "counts vary inside each field. If the averages lie far apart while each field is fairly even, the fields "
+            "likely differ.",
             "Testing one pair of fields at a time seems simpler. But every test is a fresh chance of a false "
             "alarm. With three pairs, the chance of at least one grows. One overall test avoids that. It asks a "
             "single question: is there any difference at all?",
@@ -80,15 +83,15 @@ ENTRIES = [
         question="Is there a second test of several averages that allows for different spreads?",
         idea=(
             "Welch's ANOVA is not the only test that lets each group keep its own spread. In 1994, Alexander and "
-            "Govern gave another. Take the buttercup fields again. Each field's average has its own wobble. It "
-            "comes from the field's own spread and size. The test first finds a joint average of all the fields. "
-            "It weights each field by how sure its average is. A sure average counts for more. Then it asks how "
-            "far each field's average lies from that joint average, in wobbles. Each of those distances is turned "
-            "into a value on the bell-shaped scale. The test adds up their squares into one number, A. If the true "
-            "averages are equal, A follows a chi-square distribution. Its degrees of freedom are the number of "
-            "groups minus 1. Alexander and Govern found that the test keeps false alarms close to 5 %, much like "
-            "Welch's test. Choose one of the two before you see the data. Do not run both and report the smaller "
-            "p-value."
+            "Govern gave another. Take the buttercup fields again. Each field's average has its own wobble, as in "
+            "chapter 3: how much it would move in another sample. The wobble comes from the field's own spread and "
+            "size. The test first finds a joint average of all the fields. It weights each field by how sure its "
+            "average is. A sure average counts for more. Then it asks how far each field's average lies from that "
+            "joint average, in wobbles. Each distance is then turned into a z-score, the scale of chapter 1 with "
+            "average 0 and standard deviation 1. The test adds up their squares into one number, A. If the true "
+            "averages are equal, A follows a chi-square distribution. Its degrees of freedom are the number of groups "
+            "minus 1. Alexander and Govern found that the test keeps false alarms close to 5 %, much like Welch's "
+            "ANOVA. Choose one of the two before you see the data. Do not run both and report the smaller p-value."
         ),
         use_when=(
             "You compare the averages of three groups or more, and the spreads may differ.",
@@ -122,7 +125,7 @@ ENTRIES = [
             "This test treats group averages the same way. A group with many values and little spread has a sure "
             "average. A small group with a wide spread has a shaky one. The test gives each group a weight from "
             "how sure its average is.",
-            "Then it asks how far each group's average lies from the weighted middle. A shaky group may lie far "
+            "Then it asks how far each group's average lies from the joint average. A shaky group may lie far "
             "off by luck, so its distance counts for less.",
             "This matters when groups differ in spread. A test that treats all groups as equally sure can then "
             "raise false alarms too often.",
@@ -218,17 +221,17 @@ ENTRIES = [
         ),
         code=('underneath:table.compare_averages_of test_method="jonckheere"',),
         reading=(
-            "Line 1 keeps the 24 rows of chemical A: eight doses with three dishes each. Line 2 gives the median "
-            "root length at each dose, in the order given. It falls from 43.5 at dose 0 to 7.50 at dose 32. Line "
-            "3 gives p < 0.0001. If there were truly no trend, a trend this strong or stronger would turn up in "
-            "fewer than 1 in 1000 studies. Line 4 gives JT = 9. That is the number of pairs, lower dose first, "
-            "where the root at the lower dose was shorter. There are hundreds of such pairs, and only 9 went that "
-            "way. So the roots got shorter as the dose rose. The p-value comes from the bell-shaped scale, which "
-            "allows for ties. The test does not say where the fall starts. For that, compare each dose with the "
-            "control, with Dunnett's test later in this chapter. In a report, write: \"Root length fell as the "
-            "dose rose (Jonckheere-Terpstra test, JT = 9, p < 0.0001).\""
+            "Line 1 keeps the 24 rows of chemical A: eight doses with three dishes each. Line 2 gives the median root "
+            "length at each dose, in the order given. It falls from 43.5 at dose 0 to 7.50 at dose 32. Line 3 gives p "
+            "< 0.0001. If there were truly no trend, a trend this strong or stronger would turn up in fewer than 1 in "
+            "1000 studies. Line 4 gives JT = 9. That is the number of pairs, lower dose first, where the root at the "
+            "lower dose was shorter (ties count one half). There are 252 such pairs, and only 9 went that way. So the "
+            "roots got shorter as the dose rose. The p-value uses the bell shape as a shortcut, corrected for ties. "
+            "The test does not say where the fall starts. For that, compare each dose with the control, with Dunnett's "
+            "test later in this chapter. In a report, write: \"Root length fell as the dose rose (Jonckheere-Terpstra "
+            "test, JT = 9, p < 0.0001).\""
         ),
-        references=("jonckheere1954", "hollander2015"),
+        references=("jonckheere1954", "terpstra1952", "hollander2015"),
         terms=("trend", "Jonckheere-Terpstra test"),
         further=(
             "Think of a row of shelves, from the lowest dose to the highest. On each shelf are three dishes of "
@@ -250,13 +253,16 @@ ENTRIES = [
             "The practice table \"school\" has pupils in three classes. Each pupil has marks and hours of study. "
             "You could compare the classes on marks, and then on hours. That is two tests, and two chances of a "
             "false alarm. It also ignores how marks and hours move together. A MANOVA tests all the columns at "
-            "once. Its starting claim is that the classes have the same average in every column. It treats the "
+            "once. The name is short for multivariate analysis of variance: an ANOVA of many columns. Its starting "
+            "claim is that the classes have the same average in every column. It treats the "
             "averages of each class as one point. Then it asks if the points lie further apart than the spread "
             "within the classes would explain. There are four ways to turn this into one number. simplydata "
-            "reports Pillai's trace. It is the safest of the four when groups differ in size or in spread. The "
+            "reports Pillai's trace. It is 0 when the class points sit together, and grows as they move apart. It "
+            "is the safest of the four when groups differ in size or in spread. The "
             "answer turns it into an approximate F, which gives the p-value. A small p-value says that the "
-            "classes differ somewhere. It does not say in which column. Test each column next, and adjust their "
-            "p-values."
+            "classes differ somewhere. It does not say in which column. Test each column next. Then adjust their "
+            "p-values: make them larger to allow for the number of tests. The next entry, on Holm's method, shows "
+            "how."
         ),
         use_when=(
             "Each row has two or more number columns, and you compare groups on all of them.",
@@ -280,19 +286,23 @@ ENTRIES = [
             "differences this big or bigger would turn up in about 20 studies of 100. So there is no clear sign "
             "that the classes differ. That is no proof that they are alike. The effect size is partial "
             "eta-squared, 0.0166. The classes explain under 2 % of the differences in the two columns together. "
-            "A later line says how to test each column, and to adjust the p-values. In a report, write: \"The "
-            "classes did not clearly differ in marks and study hours together (MANOVA, Pillai's trace = 0.033, "
-            "approximate F = 1.49, df = 4 and 354, p = 0.204).\""
+            "Partial means that the share leaves out what any other parts of a model explain. Here there are "
+            "none. A later line says how to test each column, and to adjust the p-values. In a report, write: \"The "
+            "classes did not clearly differ in marks and study hours together (MANOVA, p = 0.204). Pillai's trace "
+            "was 0.033, and the approximate F was 1.49 (df = 4 and 354).\""
         ),
-        references=("pillai1955", "olson1974", "olson1976"),
+        references=("pillai1955", "olson1974", "olson1976", "huberty1989"),
         terms=("MANOVA", "Pillai's trace", "partial eta-squared"),
         further=(
             "Suppose each pupil has two numbers: marks and hours of study. You can picture each pupil as a dot on "
             "a chart, with marks across and hours up. Each class is then a cloud of dots.",
             "The question is whether the clouds sit in different places. A test of marks alone looks only from "
             "one side. A test of hours alone looks from another side. Two clouds can overlap from both sides and "
-            "still sit apart on a slant. One test of both columns together can see that.",
-            "It also keeps the chance of a false alarm in check. Many separate tests give many chances.",
+            "still sit apart on a slant. Say pupils who study longer usually get higher marks. One class could have "
+            "higher marks than its hours would suggest. Its marks alone and its hours alone may not stand out. One "
+            "test of both columns together can see that.",
+            "It also gives one first answer, where separate tests give many chances of a false alarm. But it does "
+            "not guard the tests of each column that follow. Adjust their p-values too.",
             "If this test finds a difference, look at each column next. If it finds none, that is no proof that "
             "the clouds sit in the same place.",
         ),
@@ -337,11 +347,12 @@ ENTRIES = [
             "big or bigger would turn up in about 6 studies of 100. That allows for the 3 pairs. The overall test "
             "found some sign of a difference, yet no pair stands out. That can happen. The overall test pools the "
             "evidence from all the groups. Each pair uses only two. In a report, write: \"Welch's t-tests with "
-            "Holm's adjustment: North field had 8.6 more plants than South field (p = 0.056). The other pairs "
-            "gave p = 0.107 and 0.515.\""
+            "Holm's adjustment compared each pair of fields. On average, North field had 8.6 more plants per plot "
+            "than South field, but the difference was not clear (Holm-adjusted p = 0.056). The other pairs gave "
+            "p = 0.107 and 0.515.\""
         ),
         references=("holm1979", "aickin1996"),
-        terms=("follow-up test", "Holm's method", "adjusted p-value"),
+        terms=("follow-up test", "Holm's method", "adjusted p-value", "Bonferroni method"),
         further=(
             "Think of buying lottery tickets. One ticket rarely wins. Buy twenty, and your chance of some win "
             "grows a lot. Tests work the same way. Each test has a small chance of a false alarm. Run many, and "
@@ -366,7 +377,9 @@ ENTRIES = [
             "groups differ in size, this is called the Tukey-Kramer test. It is then a little cautious: its "
             "chance of any false alarm is at most 5 %. Tukey's test pools one spread for all the groups. That is "
             "fair only if the true spreads are equal. The Games-Howell test drops that need. Each pair keeps its "
-            "own spread, as in Welch's t-test. Use it when the spreads may differ. simplydata warns when the "
+            "own spread, as in Welch's t-test. Use it when the spreads may differ. "
+            "Choose between the two before you see the data. The Games-Howell test is approximate. With very small "
+            "groups, under about 6 values each, its false alarms can stray from 5 %. simplydata warns when the "
             "largest standard deviation is more than twice the smallest."
         ),
         use_when=(
@@ -390,12 +403,14 @@ ENTRIES = [
             "deviation is 2.66 times the smallest. So Tukey's need for equal spreads is in doubt. The second part "
             "is the Games-Howell test, which does not need it. North against South gives p = 0.045. The interval "
             "runs from 0.175 to 17.0. The other pairs give p = 0.786 and p = 0.123. Tukey's numbers come from "
-            "SciPy and agree with R's TukeyHSD(). The Games-Howell numbers come from R's rstatix package. Given "
-            "the note, report the Games-Howell test: \"North field had 8.6 more plants than South field "
-            "(Games-Howell test, 95 % CI 0.2 to 17.0, p = 0.045).\""
+            "SciPy and agree with R's TukeyHSD(). The Games-Howell numbers come from R's rstatix package. Plant "
+            "counts often vary more where there are more plants. So choose the Games-Howell test for counts like "
+            "these before you look. The note bears that out. In a report, write: \"On average, North field had "
+            "8.6 more plants per plot than South field (Games-Howell test, p = 0.045). The 95 % CI ran from 0.2 to "
+            "17.0.\""
         ),
         references=("kramer1956", "hayter1984", "games1976"),
-        terms=("Tukey's test", "Games-Howell test"),
+        terms=("Tukey's test", "Tukey-Kramer test", "Games-Howell test"),
         further=(
             "Picture three runners. You time each one several times, and the times vary. You want to say who is "
             "faster than whom, with a margin for each pair.",
@@ -440,16 +455,17 @@ ENTRIES = [
         code=('underneath:table.compare_each_pair_of test_method="scheffe"',
               'underneath:table.compare_each_pair_of test_method="lsd"'),
         reading=(
-            "The first part is Scheffé's test. North field averages 8.60 more plants than South field. The "
-            "interval runs from 0.00955 to 17.2, and p = 0.050. Tukey's interval for the same pair ran from 0.376 "
-            "to 16.8. Scheffé's is wider, as expected. The other pairs give p = 0.738 and p = 0.213. The second "
-            "part is Fisher's LSD. Its first line says it plainly: the p-values are not adjusted. North against "
-            "South gives p = 0.015, with an interval from 1.79 to 15.4. River against South gives p = 0.082, and "
-            "North against River p = 0.440. The LSD intervals are the narrowest. There are three fields, and the "
-            "classic ANOVA of the first entry gave p = 0.043. So the LSD keeps its promise here. But recall the "
-            "note on spreads: the largest standard deviation is 2.66 times the smallest. Both tests pool one "
-            "spread, so they suit these fields poorly. If you use the LSD, say so: \"Fisher's LSD, not adjusted: "
-            "North field had 8.6 more plants than South field (p = 0.015).\""
+            "The first part is Scheffé's test. North field averages 8.60 more plants than South field. The interval "
+            "runs from 0.00955 to 17.2, and p = 0.050. Tukey's interval for the same pair ran from 0.376 to 16.8. "
+            "Scheffé's is wider, as expected. The other pairs give p = 0.738 and p = 0.213. The second part is "
+            "Fisher's LSD. Its first line says it plainly: the p-values are not adjusted. North against South gives p "
+            "= 0.015, with an interval from 1.79 to 15.4. River against South gives p = 0.082, and North against River "
+            "p = 0.440. The LSD intervals are the narrowest. There are three fields, and the classic ANOVA of the "
+            "first entry gave p = 0.043. So the LSD rule is met: three groups, and the overall test found a "
+            "difference. But recall the note on spreads: the largest standard deviation is 2.66 times the smallest. "
+            "Both tests pool one spread, so they suit these fields poorly. If you use the LSD, say so. Write: "
+            "\"Fisher's LSD, not adjusted: on average, North field had 8.6 more plants per plot than South field (p = "
+            "0.015).\""
         ),
         references=("scheffe1953", "hayter1986"),
         terms=("Scheffé's test", "Fisher's least significant difference"),
@@ -459,7 +475,7 @@ ENTRIES = [
             "people too.",
             "Follow-up tests make the same trade. Scheffé's test is the strict judge. It guards against false "
             "alarms for every question you could ask of the groups. So it is slow to find a real difference.",
-            "Fisher's test is the mild judge. It makes no allowance for the number of pairs. With three groups, "
+            "Fisher's LSD is the mild judge. It makes no allowance for the number of pairs. With three groups, "
             "a first overall test keeps it honest. With more groups, it raises false alarms too often.",
             "For pairs, Tukey's test sits between the two.",
         ),
@@ -470,15 +486,15 @@ ENTRIES = [
         title="Pairs by ranks: Dunn's test",
         question="After a Kruskal-Wallis test, which pairs of groups differ?",
         idea=(
-            "The Kruskal-Wallis test found some sign that the fields differ in their ranks. Dunn's test asks "
-            "which pairs differ. It uses the same ranks as the overall test. All 30 plots are put in order, from "
-            "the fewest buttercups to the most. Each field then has a mean rank: the average of its plots' ranks. "
-            "For each pair of fields, the test compares their mean ranks. It measures the gap in wobbles, and "
-            "turns that into a p-value. Holm's method then adjusts the p-values for the number of pairs. There "
-            "is one catch. The ranks come from all the groups. So the answer for one pair depends on the other "
-            "groups. Add a fourth field, and the result for North against South can change. The other choice, "
-            "based_on=\"ranks\", runs a Mann-Whitney U test on each pair alone. That avoids the catch, and Holm's "
-            "method adjusts it too."
+            "The Kruskal-Wallis test found some sign that the fields differ in their ranks. Dunn's test asks which "
+            "pairs differ. It uses the same ranks as the overall test. All 30 plots are put in order, from the fewest "
+            "buttercups to the most. Each field then has a mean rank: the average rank of the Kruskal-Wallis test. For "
+            "each pair of fields, the test compares their mean ranks. It measures the gap in wobbles: how much mean "
+            "ranks move by chance alone. Then it turns that into a p-value. Holm's method then adjusts the p-values "
+            "for the number of pairs. There is one catch. The ranks come from all the groups. So the answer for one "
+            "pair depends on the other groups. Add a fourth field, and the result for North against South can change. "
+            "The other choice, based_on=\"ranks\", runs a Mann-Whitney U test on each pair alone. That avoids the "
+            "catch. Holm's method adjusts those p-values too."
         ),
         use_when=(
             "An overall rank test, such as the Kruskal-Wallis test, found a difference.",
@@ -500,7 +516,7 @@ ENTRIES = [
             "alike, a difference this big or bigger would turn up in about 4 studies of 100. That allows for the "
             "3 pairs. The medians only describe the gaps. The test itself compares mean ranks. The other two "
             "pairs show no clear sign. That is no proof that those fields are alike. In a report, "
-            "write: \"After a Kruskal-Wallis test, Dunn's test with Holm's adjustment found that North field had "
+            "write: \"Dunn's test with Holm's adjustment followed a Kruskal-Wallis test. North field tended to have "
             "more plants than South field (p = 0.035). The other pairs gave p = 0.122 and 0.516.\""
         ),
         references=("dunn1964", "holm1979", "benavoli2016"),
@@ -524,7 +540,7 @@ ENTRIES = [
         idea=(
             "The seedling study has a control: dishes with no chemical, dose 0.0. The question is which doses "
             "change the roots, compared with the control. Comparing the doses with each other is not needed. With "
-            "eight groups there are many pairs, but only 7 against the control. Fewer comparisons need less "
+            "eight groups there are 28 pairs, but only 7 against the control. Fewer comparisons need less "
             "adjustment. So Dunnett's test finds real differences more easily than Tukey's test. It compares each "
             "group's average with the control's. Its intervals hold for all the comparisons at once. Like Tukey's "
             "test, it pools one spread from all the groups. So it needs about equal spreads. You name the control "
@@ -545,15 +561,16 @@ ENTRIES = [
         ),
         code=("underneath:table.compare_each_pair_of against=",),
         reading=(
-            "Line 1 keeps the 24 rows of chemical A. Line 2 names the control, 0.0, and the 7 other groups. It "
-            "adds that SciPy uses random numbers, with seed 1, so R's last digit can differ. Then each dose has a "
-            "line. At 0.5, the roots average 2.23 shorter than the control. The interval runs from -8.28 to 3.82, "
-            "and p = 0.806. At 1.0, they are 4.23 shorter, with p = 0.242. At 2.0, they are 10.6 shorter. The "
-            "interval runs from -16.6 to -4.55, and p = 0.0006. If dose 2.0 truly did not change the roots, a gap "
-            "this big or bigger would turn up in fewer than 1 in 1000 studies. The higher doses give p < 0.0001, "
-            "with gaps from 18.7 to 36.4. So the roots are clearly shorter from dose 2.0 on. Doses 0.5 and 1.0 "
-            "show no clear sign. That does not prove they are harmless. In a report, write: \"Roots were 10.6 "
-            "shorter at dose 2.0 than in the control (Dunnett's test, 95 % CI 4.6 to 16.6 shorter, p = 0.0006).\""
+            "Line 1 keeps the 24 rows of chemical A. Line 2 names the control, 0.0, and the 7 other groups. It adds "
+            "that SciPy uses random numbers, with seed 1, so the last digit can differ from R's. Then each dose has a "
+            "line. At 0.5, the roots average 2.23 shorter than the control. The interval runs from -8.28 to 3.82, and "
+            "p = 0.806. A minus sign means shorter than the control. At 1.0, they are 4.23 shorter, with p = 0.242. At "
+            "2.0, they are 10.6 shorter. The interval runs from -16.6 to -4.55, and p = 0.0006. If dose 2.0 truly did "
+            "not change the roots, a gap this big or bigger would turn up in fewer than 1 in 1000 studies. The higher "
+            "doses give p < 0.0001, with gaps from 18.7 to 36.4. So the roots are clearly shorter from dose 2.0 on. "
+            "Doses 0.5 and 1.0 show no clear sign. That does not prove they are harmless. In a report, write: \"On "
+            "average, roots were 10.6 shorter at dose 2.0 than in the control (Dunnett's test, p = 0.0006). The 95 % "
+            "CI ran from 4.6 to 16.6 shorter.\""
         ),
         references=("dunnett1955",),
         terms=("control group", "Dunnett's test"),
@@ -578,7 +595,8 @@ ENTRIES = [
             "instead. Groups that share a letter do not differ clearly. Groups with no letter in common do. Take "
             "the buttercup fields and Tukey's test. North field gets a, River field ab and South field b. North "
             "and South share no letter, so they differ. River shares a with North and b with South. So it differs "
-            "clearly from neither. Textbooks call group letters a compact letter display. The letters "
+            "clearly from neither. Papers and software call group letters a compact "
+            "letter display. The letters "
             "come from the adjusted p-values of all the pairs. A pair counts as different when its p-value is "
             "below 0.05. Letters hide the size of each gap. They also turn a p-value of 0.049 and one of 0.051 "
             "into opposite answers. So give the gaps and their intervals as well. Choose the test for the pairs "
@@ -598,16 +616,19 @@ ENTRIES = [
         ),
         code=('underneath:table.compare_each_pair_of show="letters"',),
         reading=(
-            "The code runs Tukey's test and asks for letters with show=\"letters\". The first lines are Tukey's "
-            "test, as in the entry on Tukey's test. The note says the largest standard deviation is 2.66 times "
-            "the smallest. The last line gives the letters: North field a, River field ab and South field b. "
-            "Groups that share a letter could not be told apart. Their Tukey p-value is 0.05 or more. North and "
-            "South share no letter. Their Tukey p-value is 0.039, below 0.05. River shares a letter with each. "
-            "Its p-values are 0.716 against North and 0.186 against South. The letters come from R's "
-            "multcompView package. The default, Welch's t-tests with Holm's method, gave no adjusted p-value "
-            "below 0.05. With it, all three fields would share the letter a. So the letters depend on the test "
-            "you choose. Choose it before you look. In a report, put the letters next to each field. Say that "
-            "they come from Tukey's test at the 5 % level."
+            "The code runs Tukey's test and asks for letters with show=\"letters\". The first lines are Tukey's test, "
+            "as in the entry on Tukey's test. The note says the largest standard deviation is 2.66 times the smallest. "
+            "So the spreads may differ, and the entry on Tukey's test chose the Games-Howell test. Here Tukey's test "
+            "only shows how letters work. show=\"letters\" works with test_method=\"games-howell\" too, and gives the "
+            "same letters here. The last line gives the letters: North field a, River field ab and South field b. "
+            "Groups that share a letter could not be told apart. Their Tukey p-value is 0.05 or more. North and South "
+            "share no letter. Their Tukey p-value is 0.039, below 0.05. River shares a letter with each. Its p-values "
+            "are 0.716 against North and 0.186 against South. The letters come from R's multcompView package. The "
+            "default, Welch's t-tests with Holm's method, gave no adjusted p-value below 0.05. With it, all three "
+            "fields would share the letter a. So the letters depend on the test you choose. Choose it before you look. "
+            "In a report, put the letters next to each field. Say that they come from Tukey's test at the 5 % level. "
+            "With only three fields, a list of the pairs would be easy to read too. Three fields keep the example "
+            "small."
         ),
         references=("piepho2004",),
         terms=("group letters",),
@@ -616,7 +637,7 @@ ENTRIES = [
             "is hard to take in at a glance.",
             "Letters squeeze it into one line. Each brand gets one or more letters. If two brands share a letter, "
             "the test could not tell them apart. If they share none, it could.",
-            "A brand with two letters sits between groups. It is not clearly different from either side.",
+            "A brand with two letters sits between the others. It is not clearly different from either side.",
             "Letters are handy, but they hide a lot. They do not say how big a gap is. A gap that only just "
             "misses the cut-off looks the same as no gap at all.",
         ),
@@ -629,14 +650,15 @@ ENTRIES = [
         question="When the same rows are measured in each group, which pairs of groups differ?",
         idea=(
             "A clinic measured pain in 200 patients at weeks 0, 4 and 8. Each patient is in all three weeks. So "
-            "the weeks are not independent groups. A patient with much pain at week 0 likely has more at week 8 "
-            "too. matched_by=\"patient\" tells simplydata which rows belong together. By default, each pair of "
-            "weeks gets a Wilcoxon signed-rank test, as in chapter 4. Holm's method adjusts the p-values. Two "
-            "other tests go with the Friedman test of chapter 12. They rank the weeks within each patient: 1 for "
-            "the lowest pain and 3 for the highest. Then they compare the mean rank of each week. Nemenyi's test "
-            "allows for all the pairs at once, like Tukey's test. Conover's test is a t-test on the same ranks, "
-            "and less cautious. Holm's method adjusts its p-values. Both share the catch of Dunn's test. The "
-            "answer for one pair depends on the other groups."
+            "the weeks are not independent groups. A patient with much pain at week 0 likely still has more pain "
+            "than other patients at week 8. matched_by=\"patient\" tells simplydata which rows belong together. "
+            "By default, each pair of weeks gets its own signed-rank test, as in chapter 4. Holm's method adjusts "
+            "the p-values. Two other tests rank the weeks within each patient: 1 for the lowest pain and 3 for "
+            "the highest. Then they compare the mean rank of each week. The Friedman test does the same for all "
+            "the weeks at once. It is the rank test of matched groups, and chapter 12 covers it. Nemenyi's test "
+            "allows for all the pairs at once. Conover's test is a t-test on the same ranks, and less cautious. "
+            "Holm's method adjusts its p-values too. Both tests share a catch seen earlier in this chapter. The answer "
+            "for one pair depends on the other groups."
         ),
         use_when=(
             "The same rows, such as patients, are measured in each group, such as visits.",
@@ -664,7 +686,7 @@ ENTRIES = [
             "each pair).\""
         ),
         references=("demsar2006", "conover1979", "benavoli2016"),
-        terms=("Nemenyi's test", "Conover's test"),
+        terms=("Friedman test", "Nemenyi's test", "Conover's test"),
         further=(
             "Suppose you ask the same patients about their pain three times. Some patients always feel more pain "
             "than others. That is part of who they are, not part of the weeks.",
@@ -685,17 +707,19 @@ ENTRIES = [
         idea=(
             "Sometimes the spread itself is the question. A new machine may cut parts more evenly than an old "
             "one. Spreads also matter when you choose a test. Tukey's test and the classic ANOVA need equal "
-            "spreads. Levene's test turns spread into distances. For each value, it finds the distance from its "
-            "group's median. A group with a wide spread has large distances. Then it runs a one-way ANOVA on "
-            "those distances. simplydata uses the median, not the average, as the centre. This is the "
-            "Brown-Forsythe test. It copes well with values that are not bell-shaped. O'Brien's test works in a "
+            "spreads. Levene's test turns spread into distances. For each value, it finds the distance from the "
+            "centre of its group. A group with a wide spread has large distances. Then it runs a one-way ANOVA on "
+            "those distances. Levene's own test, from 1960, took the group average as the centre. In 1974, Brown "
+            "and Forsythe took the median instead. That copes better with values that are not bell-shaped. "
+            "simplydata uses the median, so its test is the Brown-Forsythe test. Many programs still call it "
+            "Levene's test. O'Brien's test works in a "
             "similar way. It turns each value into a score. In each group, the average score is the group's "
             "variance. Then it runs a one-way ANOVA on the scores. Do not use a spread test as a gate before "
             "Welch's ANOVA. Welch's test does not need equal spreads, so simply use it."
         ),
         use_when=(
             "The spread itself is your question, such as which machine works more evenly.",
-            "You check equal spreads before a test that needs them, such as Tukey's test.",
+            "You want to describe how much the spreads differ, next to the averages.",
             "The values may not be bell-shaped. Levene's test copes with that.",
         ),
         not_when=(
@@ -708,15 +732,15 @@ ENTRIES = [
         ),
         code=("underneath:table.compare_spreads_of", "underneath:table.compare_spreads_of test_method=\"o'brien\""),
         reading=(
-            "The code keeps the Maths marks: 18 children in three classes. The first part is Levene's test. Line "
-            "2 gives each class's standard deviation: 12.3 in A, 20.4 in B and 14.1 in C. Line 3 gives p = 0.609. "
-            "If the classes truly had the same spread, differences this big or bigger would turn up in about 61 "
-            "studies of 100. That does not show that the spreads are equal. With only 18 children, the test sees "
-            "little. Line 4 gives F = 0.513, with 2 and 15 degrees of freedom. The second part is O'Brien's test, "
-            "on the same marks. It gives F = 0.781 and p = 0.476. The last line, 0.4758710637074666, is the same "
-            "p-value. The code read it from the result with get_cell_at(). So nothing argues against equal "
-            "spreads, but the classes are small. In a report, write: \"There was no clear sign that the spread of "
-            "marks differed between classes (Levene's test, median-centred, F = 0.51, df = 2 and 15, p = 0.61).\""
+            "The code keeps the Maths marks: 18 children in three classes. The first part is Levene's test. Line 2 "
+            "gives each class's standard deviation: 12.3 in A, 20.4 in B and 14.1 in C. Line 3 gives p = 0.609. If the "
+            "classes truly had the same spread, differences this big or bigger would turn up in about 61 studies of "
+            "100. That does not show that the spreads are equal. Line 4 gives F = 0.513, with 2 and 15 degrees of "
+            "freedom. The second part is O'Brien's test, on the same marks. It gives F = 0.781 and p = 0.476. The last "
+            "line, 0.4758710637074666, is the same p-value with all its digits. The code read it from the result with "
+            "get_cell_at(). The test found no clear sign, but with 18 children it could easily miss one. In a report, "
+            "write: \"The spread of marks showed no clear difference between classes (Levene's test, median-centred, p "
+            "= 0.61). F was 0.51, with 2 and 15 degrees of freedom.\""
         ),
         references=("brown1974", "conover1981", "obrien1981"),
         terms=("Levene's test", "Brown-Forsythe test", "O'Brien's test"),
@@ -738,20 +762,19 @@ ENTRIES = [
         title="Spreads, two more ways: Bartlett's test and the Fligner-Killeen test",
         question="Which other tests compare the spreads of several groups, and how do they differ from Levene's?",
         idea=(
-            "Bartlett's test compares the variances of the groups directly. If the values are bell-shaped, it is "
-            "the most sensitive test of spread. But it is badly misled when they are not. To it, values with long "
-            "tails look like unequal spreads. It then raises false alarms far too often. A large study by Conover "
-            "and two colleagues showed this in 1981. So simplydata notes any group that does not look "
-            "bell-shaped. The Fligner-Killeen test goes the other way. It takes each value's distance from its "
-            "group's median. Then it ranks those distances, and compares the groups' ranks. Lopsided values and "
-            "outliers barely move it. In the same study, it was among the few tests that kept false alarms near "
-            "5 % without a bell shape. The median-centred Levene's test was another. Choose your test of spread "
-            "before you see the data."
+            "Bartlett's test compares the variances of the groups directly. It is one of the most sensitive tests of "
+            "spread, when values are bell-shaped. But it is badly misled when they are not. To it, values with long "
+            "tails look like unequal spreads. It then raises false alarms far too often. A large study by Conover and "
+            "two colleagues showed this in 1981. So simplydata's answer says that it assumes bell-shaped values. The "
+            "Fligner-Killeen test goes the other way. It takes each value's distance from its group's median. Then it "
+            "ranks those distances, and compares the groups' ranks. Lopsided values and outliers barely move it. In "
+            "the same study, it was among the few tests that kept false alarms near 5 % without a bell shape. The "
+            "median-centred Levene's test was another. Choose your test of spread before you see the data."
         ),
         use_when=(
             "Use Bartlett's test only when you are sure the values in each group are bell-shaped.",
             "Use the Fligner-Killeen test when the values may be lopsided or have outliers.",
-            "The spread itself is your question, or you check it before a test that needs equal spreads.",
+            "The spread itself is your question, or you want to describe how much the spreads differ.",
         ),
         not_when=(
             "The values may not be bell-shaped. Do not use Bartlett's test. Use the default, Levene's test, or "
@@ -771,8 +794,10 @@ ENTRIES = [
             "p = 0.037. So the tests disagree a little. Two give p below 0.05, and Levene's does not. All three "
             "point the same way, though: South field varies less. Counts of plants are rarely bell-shaped. So "
             "Fligner-Killeen or Levene suits them better than Bartlett. The note after each test says that "
-            "Welch's ANOVA needs no equal spreads. In a report, write: \"The spread differed between fields "
-            "(Fligner-Killeen test, chi-square = 6.60, df = 2, p = 0.037).\""
+            "Welch's ANOVA needs no equal spreads. Report the test you chose before the look, here the default. Do "
+            "not switch to the test with the smallest p-value. In a report, write: \"The spread of plant counts "
+            "showed no clear difference between fields (Levene's test, median-centred, p = 0.068). F was 2.97, "
+            "with 2 and 27 degrees of freedom.\""
         ),
         references=("bartlett1937", "fligner1976", "conover1981"),
         terms=("Bartlett's test", "Fligner-Killeen test"),
@@ -800,7 +825,8 @@ ENTRIES = [
             "fool it badly. The Ansari-Bradley test and Mood's test use ranks instead. They put both groups in "
             "one queue. If one group varies more, its values crowd at both ends of the queue. The other group's "
             "values crowd in the middle. The Ansari-Bradley test scores each value by how near it is to an end. "
-            "Mood's test scores it by the squared distance from the middle of the queue. Both assume that the two "
+            "Mood's test scores it by the squared distance from the middle of the queue. "
+            "This is not Mood's median test, earlier in this chapter. Both assume that the two "
             "groups share the same middle. If the medians differ, they can mistake a shift for a spread."
         ),
         use_when=(
@@ -821,16 +847,16 @@ ENTRIES = [
               'underneath:table.compare_spreads_of test_method="ansari"',
               'underneath:table.compare_spreads_of test_method="mood"'),
         reading=(
-            "The data are the ages of patients in two wards. The standard deviation is 12.6 in intensive care "
-            "and 15.4 in surgery. The first part is the F test. The ratio of the variances, intensive care over "
-            "surgery, is 0.674. Its 95 % interval runs from 0.485 to 0.952, below 1. The p-value is 0.025. The "
-            "degrees of freedom, 106 and 192, are each ward's size minus 1. The second part is the "
-            "Ansari-Bradley test, with p = 0.0002. The third part is Mood's test, with z = -3.30 and p = 0.0010. "
-            "Take Mood's test. If the two wards truly had the same spread, a difference this big or bigger would "
-            "turn up in about 1 study of 1000. All three agree: ages in intensive care vary less. Ages have many "
-            "tied values. Then R's ansari.test() works out the p-value a little differently from SciPy, which "
-            "simplydata uses. In a report, write: \"Ages varied less in intensive care than in surgery "
-            "(Ansari-Bradley test, p = 0.0002).\""
+            "The data are the ages of patients in two wards. This entry reports Mood's test, chosen beforehand. Ages "
+            "have many tied values. With ties, SciPy's Ansari-Bradley p-value, which simplydata gives, differs from "
+            "R's. Mood's test gives the same p-value in both. The standard deviation is 12.6 in intensive care and "
+            "15.4 in surgery. The first part is the F test. The ratio of the variances, intensive care over surgery, "
+            "is 0.674. Its 95 % interval runs from 0.485 to 0.952, below 1. The p-value is 0.025. The degrees of "
+            "freedom, 106 and 192, are each ward's size minus 1. The second part is the Ansari-Bradley test, with p = "
+            "0.0002. The third part is Mood's test, with z = -3.30 and p = 0.0010. If the two wards truly had the same "
+            "spread, a difference this big or bigger would turn up in fewer than 1 in 1000 studies. All three agree: "
+            "ages in intensive care vary less. In a report, write: \"Ages varied less in intensive care than in "
+            "surgery (Mood's test, z = -3.30, p = 0.001).\""
         ),
         references=("box1953", "ansari1960", "mood1954"),
         terms=("F test of two variances", "Ansari-Bradley test", "Mood's test of scale"),

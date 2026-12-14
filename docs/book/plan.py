@@ -674,8 +674,10 @@ HOME_OVERRIDES = {
     # on main, draw_bars has one entry each for seaborn (the word), pandas (stacked=) and matplotlib (drawn_as=), so
     # the tie order would give pandas; the outline counted it on a newer branch, where seaborn wins
     "draw_bars": "seaborn",
-    # the statistics book, chapter 5 added SciPy boxes for compare_each_pair_of (Tukey, Dunnett, Bartlett ...); its own
-    # box is Welch's t-tests with statsmodels' Holm correction, so it stays in the statsmodels chapter
+    # the statistics book, chapter 5 added SciPy boxes for compare_each_pair_of (Tukey, Dunnett ...) and for
+    # compare_spreads_of (Bartlett, Fligner-Killeen ...). compare_each_pair_of's own box is Welch's t-tests with
+    # statsmodels' Holm correction. compare_spreads_of's own box is SciPy's Levene test, but on main the word had 4
+    # statsmodels boxes to 1 SciPy box. So both words stay in the statsmodels chapter.
     "table.compare_each_pair_of": "statsmodels", "table.compare_spreads_of": "statsmodels",
     # Words added on main after 2026-11-30 that have no UNDERNEATH entry yet, so rule 2 cannot see their library.
     # Each goes to the library its code hands the work to (as its help text says), next to its sibling word.

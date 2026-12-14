@@ -424,6 +424,8 @@ REFERENCES: dict[str, Reference] = {
     "alexander1994": _ref("Alexander & Govern 1994", "Alexander RA, Govern DM (1994). A New and Simpler Approximation for ANOVA under Variance Heterogeneity. Journal of Educational Statistics 19(2):91-101.", doi="10.3102/10769986019002091"),
     "freidlin2000": _ref("Freidlin & Gastwirth 2000", "Freidlin B, Gastwirth JL (2000). Should the Median Test be Retired from General Use? The American Statistician 54(3):161-164.", doi="10.1080/00031305.2000.10474539"),
     "jonckheere1954": _ref("Jonckheere 1954", "Jonckheere AR (1954). A Distribution-Free k-Sample Test Against Ordered Alternatives. Biometrika 41(1-2):133-145.", doi="10.1093/biomet/41.1-2.133"),
+    "terpstra1952": _ref("Terpstra 1952", "Terpstra TJ (1952). The Asymptotic Normality and Consistency of Kendall's Test Against Trend, When Ties Are Present in One Ranking. Indagationes Mathematicae (Proceedings) 55:327-333.", doi="10.1016/S1385-7258(52)50043-X"),
+    "huberty1989": _ref("Huberty & Morris 1989", "Huberty CJ, Morris JD (1989). Multivariate Analysis Versus Multiple Univariate Analyses. Psychological Bulletin 105(2):302-308.", doi="10.1037/0033-2909.105.2.302"),
     "hayter1984": _ref("Hayter 1984", "Hayter AJ (1984). A Proof of the Conjecture that the Tukey-Kramer Multiple Comparisons Procedure is Conservative. The Annals of Statistics 12(1):61-75.", doi="10.1214/aos/1176346392"),
     "scheffe1953": _ref("Scheffé 1953", "Scheffé H (1953). A Method for Judging All Contrasts in the Analysis of Variance. Biometrika 40(1-2):87-110.", doi="10.1093/biomet/40.1-2.87"),
     "hayter1986": _ref("Hayter 1986", "Hayter AJ (1986). The Maximum Familywise Error Rate of Fisher's Least Significant Difference Test. Journal of the American Statistical Association 81(396):1000-1004.", doi="10.1080/01621459.1986.10478364"),
@@ -1035,9 +1037,9 @@ BASIS['table.compare_averages_of test_method="jonckheere"'] = _b(
     "The Jonckheere-Terpstra test for a trend across the groups in the order in_order= gives (statsmodels "
     "jonckheere_terpstra, two-sided, normal approximation).",
     "based_on=\"ranks\" (Kruskal-Wallis, any difference).",
-    "Jonckheere 1954 gives a rank test against ordered alternatives: values that rise or fall along an order chosen "
-    "beforehand, such as doses.",
-    ("jonckheere1954",), "P3", "in_order= must list every group once.", "published")
+    "Jonckheere 1954 and Terpstra 1952 give this rank test against ordered alternatives: values that rise or fall along "
+    "an order chosen beforehand, such as doses; Terpstra shows that its normal approximation holds with ties.",
+    ("jonckheere1954", "terpstra1952"), "P3", "in_order= must list every group once.", "published")
 BASIS['table.compare_each_pair_of test_method="tukey"'] = _b(
     "Tukey's honest significant difference with one pooled spread, the Tukey-Kramer form when the groups differ in "
     "size (SciPy tukey_hsd, as R TukeyHSD(aov())), with intervals that hold for all the pairs at once.",
@@ -1099,7 +1101,7 @@ BASIS['table.compare_spreads_of test_method="f"'] = _b(
     "not the default.",
     ("box1953",), "P2", "Two groups only.", "published")
 BASIS['table.compare_spreads_of test_method="ansari"'] = _b(
-    "The Ansari-Bradley test (SciPy ansari, as R ansari.test()).",
+    "The Ansari-Bradley test (SciPy ansari; R ansari.test() gives a different p-value when values are tied).",
     "Levene's test (the default); test_method=\"mood\" or \"f\".",
     "Ansari & Bradley 1960 give a rank test of spread for two groups; it needs no bell shape, but it assumes both "
     "groups have the same middle.",
@@ -1140,8 +1142,9 @@ BASIS["table.compare_averages_of for_each_group_in= with a list of columns"] = _
     "MANOVA with Pillai's trace first, as R summary(manova()).",
     "The other three statistics stay in the table.",
     "Pillai's trace is the most robust of the four MANOVA statistics when groups differ in size or spread (Olson "
-    "1974, 1976).",
-    ("olson1974", "olson1976"), "P2", "Groups with no more rows than columns, and rank deficiency, are refused.")
+    "1974, 1976). A MANOVA first does not by itself guard the tests of each column that follow, so the printout "
+    "says to adjust their p-values too (Huberty & Morris 1989).",
+    ("olson1974", "olson1976", "huberty1989"), "P2", "Groups with no more rows than columns, and rank deficiency, are refused.")
 BASIS["table.compare_each_pair_of"] = _b(
     "Each pair by Welch's t-test, the p-values adjusted with Holm's method (as R pairwise.t.test(pool.sd = FALSE, "
     "p.adjust.method = \"holm\")); with based_on=\"ranks\" Mann-Whitney U as R 4.6 pairwise.wilcox.test() (exact "

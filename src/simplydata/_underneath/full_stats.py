@@ -1549,8 +1549,9 @@ ENTRIES += [
         fields=("statistic", "p-value"),
         tolerance=1e-10,
         choices=("the wards in sorted order (intensive care, then surgery), as R ansari.test(x, y) with x the first. "
-                 "With tied values (as here) R's p-value differs a little: R takes the average of AB from the tied "
-                 "ranks, SciPy keeps the one for untied values (R gives p = 0.000179 here).",),
+                 "With tied values (as here) R's p-value differs: R takes the average of AB from the tied ranks, "
+                 "SciPy keeps the one for untied values. Here the gap is small (SciPy p = 0.000171, R 0.000179); on the "
+                 "iris sepal widths of versicolor and virginica it is large (SciPy p = 0.66, R 0.74).",),
         also=TESTED,
     ),
     Entry(

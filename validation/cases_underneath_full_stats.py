@@ -1160,12 +1160,18 @@ def _chapter_5(Case):
                  f <- fligner.test(breaks ~ factor(tension))
                  list(`chi-square` = unname(f$statistic), `p-value` = f$p.value)
              """),
-        iris("the F test of two variances", 'test_method="f"', "f", "", "", """
+        iris("the F test of two variances", 'test_method="f"', "f", """
+                 ratio = a.var(ddof=1) / b.var(ddof=1)
+                 df_a, df_b = len(a) - 1, len(b) - 1
+                 p = 2 * min(stats.f.cdf(ratio, df_a, df_b), stats.f.sf(ratio, df_a, df_b))
+                 {"statistic": ratio, "p-value": p}
+             """, "SciPy stats.f (the F test worked out from its formula)", """
                  f <- var.test(Sepal.Width[Species == "versicolor"], Sepal.Width[Species == "virginica"])
                  list(statistic = unname(f$statistic), `p-value` = f$p.value)
              """, ours_r=(),
-             note="simplydata runs R var.test() itself; SciPy has no F test of two variances, so this check is the "
-                  "same R call on the same values."),
+             note="simplydata runs R var.test() itself, so the R check is the same R call on the same values; SciPy "
+                  "has no F test of two variances, so the independent check works it out from the F distribution: "
+                  "the ratio of the two variances, and twice the smaller tail."),
         iris("the Ansari-Bradley test", 'test_method="ansari"', "ansari", """
                  found = stats.ansari(a, b)
                  {"statistic": found.statistic, "p-value": found.pvalue}

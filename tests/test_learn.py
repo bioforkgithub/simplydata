@@ -658,6 +658,8 @@ def test_dictionary_lists_every_other_name_and_old_name():
 @pytest.mark.parametrize("text, expected", [
     ("50 % & $5 #1 {a} ~ ^ \\ _", r"50 \% \& \$5 \#1 \{a\} \textasciitilde{} \textasciicircum{} \textbackslash{} \_"),
     ("20 °C, R²", r"20 \textdegree{}C, R\textsuperscript{2}"),
+    # a dash in the text prints as a dash: "Chapters 1–5" once came out as "Chapters 1--5" in the statistics book
+    ("Chapters 1–5 — done -- a--b", r"Chapters 1\textendash{}5 \textemdash{} done -{}- a-{}-b"),
 ])
 def test_manual_escapes_latex_special_characters(text, expected):
     assert _make_manual().esc(text) == expected
