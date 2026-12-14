@@ -20,6 +20,30 @@ names the new word; a renamed option keeps working for one release and prints a 
 - The public pages say what simplydata is and does today (README, its links on PyPI, docs, validation/README.md, PLAN.md, CONTRIBUTING.md, SECURITY.md, GOVERNANCE.md): the test repository's sixth pass with 0.3.0, the words compared counted from the report, no old word names, and what is coming soon.
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 3: Samples, confidence intervals and the idea of a test (2026-12-13)
+
+- `docs/stats_book/ch03_samples_and_tests.py`: 10 entries (the wobble of an average and its t interval, bootstrap
+  intervals of any summary, the one-sample t-test and z-test, Hotelling's T-squared test of several averages, the
+  exact binomial test and the intervals of a percent, Shapiro-Wilk and the other tests of the bell shape, the
+  skewness, kurtosis and Anderson-Darling tests, tests against a fitted family or a fixed distribution, the runs
+  test, and the chi-square and G goodness-of-fit tests), with the chapter's opening, 34 glossary terms ("wobble" is
+  paired once with "standard error") and, for each entry, a "further explanation" text for readers who start from
+  zero (`FURTHER`, kept ready for the book's skippable box).
+- New tested examples, only where none existed: six "same underneath" entries in
+  `src/simplydata/_underneath/full_stats.py` (`find_summary_of(show=["standard error"])`,
+  `find_interval_of(summary="standard deviation")`, `compare_average_to(test_method="z")`,
+  `compare_percent_to(interval_by="wilson")`, `compare_shape_to(shape="lognormal")` and `compare_shape_to` with a
+  distribution), each run next to SciPy (and R BSDA for the z-test) by tests/test_underneath.py, and six reliability
+  cases on Michelson's data, mtcars and birthwt against SciPy and R (1696 -> 1702 cases; the Anderson-Darling
+  statistic of the fitted lognormal against R goftest::ad.test(), so goftest joins the R packages CI installs, the
+  full install (environment-full.yml) and
+  the README's table of packages used only to check). No word, option, option value or result column was created
+  or renamed.
+- `src/simplydata/_method_basis.py`: six new references, each checked in Crossref: Pearson 1900, Anderson & Darling
+  1954, Lilliefors 1967, D'Agostino & Pearson 1973, Jarque & Bera 1987 and Altman & Bland 2005, cited in the BASIS
+  entries of compare_counts_to, compare_shape_to and find_summary_of (all but D'Agostino & Pearson 1973 also in the
+  chapter's sources). Student 1908 and Cochran 1954 now give their issue and full page range.
+
 ### Added: the statistics book, boxes "Further explanation" (2026-12-13)
 
 - Every entry of chapters 1 and 2 (37 entries) has a shaded box "Further explanation", right after "Your

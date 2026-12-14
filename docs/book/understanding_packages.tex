@@ -8719,6 +8719,14 @@ table.compare_shapes_of("crp", for_each_group_in="ward")
 \end{lstlisting}
 \printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step07.txt}
 
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: One average against a number, with the spread known}\par\nopagebreak
+Suppose a large earlier survey gives the standard deviation of CRP as 2. The z-test then uses that number instead of the spread of these 200 patients.
+\par\noindent{\sffamily\small\color{inkgrey}R (BSDA) job: the one-sample z-test (z.test).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_average_to("crp", 5, test_method="z", standard_deviation=2)
+\end{lstlisting}
+\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step08.txt}
+
 \begin{learnedbox}You can test averages from summary numbers, use exact tests for small tables and for yes or no before and after, check for a bell shape, test an outlier, and compare the shapes of two groups.\end{learnedbox}
 
 \section{Correlations and many tests at once}

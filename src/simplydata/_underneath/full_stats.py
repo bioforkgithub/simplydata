@@ -663,3 +663,179 @@ ENTRIES = [
              "standard errors for a censored fit (no package it uses gives them).",
     ),
 ]
+
+
+MATHS_X = """
+    import pandas as pd
+    df = pd.read_csv("marks.csv")
+    x = df.loc[df["subject"] == "Maths", "marks"].dropna().to_numpy(dtype=float)   # the 18 Maths marks
+"""
+
+# ---------------------------------------------------------------- the statistics book, chapter 3: one tested example for
+# each method of the chapter that had none (samples, confidence intervals and tests of one column); the choices are those
+# of the word's own BASIS entry
+ENTRIES += [
+    Entry(
+        word="table.find_summary_of",
+        option='show="standard error"',
+        data="marks",
+        ours="""
+            table = sdata.get_example("marks")
+            table.keep_rows_where("subject", is_equal_to="Maths")
+            summary = table.find_summary_of("marks", show=["average", "standard error", "confidence interval"])
+            summary.get_cell_at(row=0, column="standard error")
+        """,
+        code={"SciPy": """
+            import pandas as pd
+            from scipy import stats
+            df = pd.read_csv("marks.csv")
+            maths = df[df["subject"] == "Maths"]                     # one row per child
+            # find_summary_of("marks", show=["average", "standard error", "confidence interval"])
+            values = maths["marks"].dropna().to_numpy(dtype=float)
+            stats.sem(values)
+        """},
+        compare="value",
+        tolerance=1e-12,
+        also="simplydata also prints the average and its 95 % t interval (\"confidence interval\", as R t.test()) in "
+             "a sentence.",
+    ),
+    Entry(
+        word="table.find_interval_of",
+        option='summary="standard deviation"',
+        data="marks",
+        ours="""
+            table = sdata.get_example("marks")
+            table.keep_rows_where("subject", is_equal_to="Maths")
+            table.find_interval_of("marks", "standard deviation")
+        """,
+        code={"SciPy": """
+            import numpy as np
+            import pandas as pd
+            from scipy import stats
+            df = pd.read_csv("marks.csv")
+            df = df[df["subject"] == "Maths"].reset_index(drop=True)   # one row per child
+            # find_interval_of("marks", "standard deviation")
+            x = df["marks"].dropna().to_numpy(dtype=float)
+            ci = stats.bootstrap((x,), lambda v: np.std(v, ddof=1), n_resamples=9999,
+                                 method="BCa", vectorized=False,
+                                 rng=np.random.default_rng(1)).confidence_interval
+            pd.DataFrame({"marks": [np.std(x, ddof=1)], "marks 95 % CI low": [ci.low],
+                          "marks 95 % CI high": [ci.high], "count": [len(x)]})
+        """},
+        compare="table",
+        tolerance=1e-12,
+        also="simplydata also prints the interval in a sentence, with a note below 20 values; the standard "
+             "deviation is the one with n - 1, as find_standard_deviation_of().",
+    ),
+    Entry(
+        word="table.compare_average_to",
+        option='test_method="z"',
+        data="marks",
+        ours="""
+            table = sdata.get_example("marks")
+            table.keep_rows_where("subject", is_equal_to="Maths")
+            table.compare_average_to("marks", 60, test_method="z", standard_deviation=15)
+        """,
+        code={
+            "R": """
+                # compare_average_to("marks", 60, test_method="z", standard_deviation=15)
+                # x: the 18 Maths marks
+                z <- BSDA::z.test(x, mu = 60, sigma.x = 15)
+                list(z = unname(z$statistic), p = z$p.value, average = mean(x), n = length(x),
+                     low = z$conf.int[1], high = z$conf.int[2])
+            """,
+            "SciPy": """
+                import numpy as np
+                from scipy import stats
+                z_scipy = (average - 60) / (15 / np.sqrt(n))                 # the known 15, not the data's spread
+                p_scipy = 2 * stats.norm.sf(abs(z_scipy))                    # the same as R's z and p
+                {"statistic": z, "p-value": p,
+                 "average 95 % CI low": low, "average 95 % CI high": high}
+            """,
+        },
+        r_inputs=MATHS_X,
+        r_packages=("BSDA",),
+        compare="result",
+        fields=("statistic", "p-value", "average 95 % CI low", "average 95 % CI high"),
+        tolerance=1e-9,
+        python_note="statsmodels ztest uses the standard deviation of the values, not a known one, so the test "
+                    "comes from R BSDA::z.test(); SciPy's normal distribution gives the same z and p-value.",
+        also="simplydata also prints the average, the interval and the test in sentences.",
+    ),
+    Entry(
+        word="table.compare_percent_to",
+        option='interval_by="wilson"',
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.compare_percent_to("passed", value="yes", percent=50, interval_by="wilson")
+        """,
+        code={"SciPy": """
+            import pandas as pd
+            from scipy import stats
+            df = pd.read_csv("school.csv")
+            # compare_percent_to("passed", value="yes", percent=50, interval_by="wilson")
+            passed = df["passed"].dropna()
+            hits, n = int((passed == "yes").sum()), len(passed)
+            res = stats.binomtest(hits, n, 0.5)
+            ci = res.proportion_ci(confidence_level=0.95, method="wilson")
+            {"p-value": res.pvalue, "percent 95 % CI low": ci.low * 100, "percent 95 % CI high": ci.high * 100}
+        """},
+        compare="result",
+        fields=("p-value", "percent 95 % CI low", "percent 95 % CI high"),
+        tolerance=1e-10,
+        also="The test stays the exact binomial test; only the interval changes (Wilson's, as R prop.test(correct = "
+             "FALSE)). " + TESTED,
+    ),
+    Entry(
+        word="table.compare_shape_to",
+        option='shape="lognormal"',
+        data="shop",
+        ours="""
+            table = sdata.get_example("shop")
+            table.compare_shape_to("sales", "lognormal")
+        """,
+        code={"SciPy": """
+            import numpy as np
+            import pandas as pd
+            from scipy import stats
+            df = pd.read_csv("shop.csv")
+            # compare_shape_to("sales", "lognormal")
+            x = df["sales"].dropna().to_numpy(dtype=float)
+            s, _, scale = stats.lognorm.fit(x, floc=0)
+            found = stats.goodness_of_fit(stats.lognorm, x, known_params={"loc": 0},
+                                          fit_params={"s": s, "scale": scale}, statistic="ad",
+                                          n_mc_samples=9999, rng=np.random.default_rng(1))
+            {"statistic": found.statistic, "p-value": found.pvalue}
+        """},
+        compare="result",
+        fields=("statistic", "p-value"),
+        tolerance=1e-9,
+        also="The p-value comes from 9999 simulated samples, each fitted again (seed 1). " + TESTED,
+    ),
+    Entry(
+        word="table.compare_shape_to",
+        option="shape=a distribution",
+        data="marks",
+        ours="""
+            table = sdata.get_example("marks")
+            table.keep_rows_where("subject", is_equal_to="Maths")
+            table.compare_shape_to("marks", sdata.distribution("normal", average=60, standard_deviation=15))
+        """,
+        code={"SciPy": """
+            import pandas as pd
+            from scipy import stats
+            df = pd.read_csv("marks.csv")
+            maths = df[df["subject"] == "Maths"]                     # one row per child
+            # compare_shape_to("marks", a normal distribution with average 60 and standard deviation 15)
+            x = maths["marks"].dropna().to_numpy(dtype=float)
+            found = stats.ks_1samp(x, stats.norm(60, 15).cdf, method="asymp")
+            {"statistic": found.statistic, "p-value": found.pvalue}
+        """},
+        compare="result",
+        fields=("statistic", "p-value"),
+        tolerance=1e-10,
+        also="As R ks.test(), the p-value is exact below 100 values without ties, otherwise from the limiting "
+             "distribution (these marks have ties). " + TESTED,
+    ),
+]

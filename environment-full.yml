@@ -112,6 +112,7 @@ dependencies:
   - r-fitdistrplus
   - r-statmod
   - r-vgam
+  - r-goftest
   - r-rstanarm  # Bayesian models (explain(bayesian=True)); with Stan, the largest R package here
   - r-rstan
   - r-posterior
