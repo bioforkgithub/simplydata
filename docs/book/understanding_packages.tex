@@ -8614,45 +8614,77 @@ table.compare_averages_of("crp", for_each_group_in="ward")
 \printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step02.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Compare every pair of groups when the spreads differ}\par\nopagebreak
-The three age groups are compared two at a time. Games-Howell's test does not need the groups to have the same spread; \code{\textquotedbl{}scheffe\textquotedbl{}}, \code{\textquotedbl{}dunn\textquotedbl{}} and \code{\textquotedbl{}conover\textquotedbl{}} are other choices for \code{test\_\allowbreak{}method=}.
-\par\noindent{\sffamily\small\color{inkgrey}R (rstatix, DescTools, FSA) job: pair tests after an ANOVA or a rank test (\code{games\_\allowbreak{}howell\_\allowbreak{}test}, PostHocTest, dunnTest).}\par\nopagebreak
+The three age groups are compared two at a time. Games-Howell's test does not need the groups to have the same spread.
+\par\noindent{\sffamily\small\color{inkgrey}R (rstatix) job: pair tests after an ANOVA (\code{games\_\allowbreak{}howell\_\allowbreak{}test}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_each_pair_of("crp", for_each_group_in="age_group", test_method="games-howell")
 \end{lstlisting}
 \printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step03.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Letters for groups that do not differ}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: The same pairs with Scheffe's test}\par\nopagebreak
+Scheffe's test is more cautious: its intervals hold for any comparison of the averages, not only the pairs, so they are wider.
+\par\noindent{\sffamily\small\color{inkgrey}R (DescTools) job: Scheffe's pair test after an ANOVA (ScheffeTest).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_each_pair_of("crp", for_each_group_in="age_group", test_method="scheffe")
+\end{lstlisting}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: The same pairs, not adjusted}\par\nopagebreak
+Fisher's least significant difference runs a t-test on each pair and does not adjust the p-values for the number of pairs. The answer says so.
+\par\noindent{\sffamily\small\color{inkgrey}R (DescTools) job: Fisher's LSD after an ANOVA (PostHocTest).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_each_pair_of("crp", for_each_group_in="age_group", test_method="lsd")
+\end{lstlisting}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: The same pairs by ranks}\par\nopagebreak
+Dunn's test compares the pairs on the ranks of all the groups together, the usual follow-up to a Kruskal-Wallis test, with Holm's correction.
+\par\noindent{\sffamily\small\color{inkgrey}R (FSA) job: Dunn's pair test after a rank test (dunnTest, then p.adjust).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_each_pair_of("crp", for_each_group_in="age_group", test_method="dunn")
+\end{lstlisting}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Letters for groups that do not differ}\par\nopagebreak
 Instead of a row for each pair, each group gets letters. Groups that share a letter do not differ clearly.
 \par\noindent{\sffamily\small\color{inkgrey}R (multcompView) job: a compact letter display (multcompLetters).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_each_pair_of("crp", for_each_group_in="age_group", show="letters")
 \end{lstlisting}
-\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step04.txt}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step07.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Compare three columns of the same patients}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Compare the spreads of two wards}\par\nopagebreak
+The F test divides the variance of one ward by that of the other and gives an interval for the ratio. It needs bell-shaped values.
+\par\noindent{\sffamily\small\color{inkgrey}R (stats) job: the F test of two variances (var.test).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_spreads_of("crp", for_each_group_in="ward", test_method="f")
+\end{lstlisting}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Compare three columns of the same patients}\par\nopagebreak
 Each patient gave a pain score in week 0, week 4 and week 8. Friedman's test compares the three weeks patient by patient, and Kendall's W says how alike the patients rank the weeks.
 \par\noindent{\sffamily\small\color{inkgrey}R (effectsize) job: Friedman's test with Kendall's W and its interval (friedman.test, \code{kendalls\_\allowbreak{}w}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_matched_columns("pain_week_0", "pain_week_4", "pain_week_8")
 \end{lstlisting}
-\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step05.txt}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step09.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Which weeks differ, patient by patient}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Which weeks differ, patient by patient}\par\nopagebreak
 First the three week columns go into one column, one row per patient and week. Then Nemenyi's test compares each pair of weeks, matched by patient.
 \par\noindent{\sffamily\small\color{inkgrey}R (PMCMRplus) job: Nemenyi's pair test after Friedman's test (frdAllPairsNemenyiTest).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
 table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="nemenyi")
 \end{lstlisting}
-\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step06.txt}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step10.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: The same pairs with Conover's test}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: The same pairs with Conover's test}\par\nopagebreak
 Conover's test asks the same question as Nemenyi's and often finds a difference more easily.
 \par\noindent{\sffamily\small\color{inkgrey}R (PMCMRplus) job: Conover's pair test after Friedman's test (frdAllPairsConoverTest).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="conover")
 \end{lstlisting}
-\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step07.txt}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step11.txt}
 
 \begin{learnedbox}You can see how big a difference is, compare every pair of groups with the test that suits them, show the result as letters, and compare columns of the same patients, with the pairs after Friedman's test.\end{learnedbox}
 
