@@ -285,6 +285,8 @@ takes you further. It is built on matplotlib, seaborn, pandas, Polars, NumPy, Sc
 pandas and Polars), and on R through rpy2 for the methods only R has, so you don't have to learn
 them first.
 
+**<ins>[See every package underneath simplydata, Python and R, and what each one does](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md#packages-underneath)</ins>**
+
 The full lists are in **[What simplydata handles](https://github.com/bioforkgithub/simplydata/blob/main/docs/what_simplydata_handles.md)**: how much simplydata reduces
 the problem, every Python and R package it runs and what for, what you can do task by task and field by field, the
 lessons one by one, and short examples by area.
