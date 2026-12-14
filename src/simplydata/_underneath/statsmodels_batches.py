@@ -118,7 +118,7 @@ ENTRIES = [
         choices=("with tied values across the groups statsmodels runstest_2samp tries both orders of the ties and "
                  "keeps the larger p-value; simplydata says so in a sentence instead of statsmodels' printed "
                  "note, and a note says the runs test is unreliable with values tied across the groups, with "
-                 "test_method=\"epps-singleton\" or the default test as the advice.",),
+                 "test_method=\"epps-singleton\" as the advice.",),
         also="simplydata says what the runs test asks and that it compares exactly two groups.",
     ),
     Entry(

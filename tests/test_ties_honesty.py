@@ -120,6 +120,40 @@ def test_ansari_without_ties_stays_scipy_as_r(capsys):
     assert "as R ansari.test()" in " ".join(capsys.readouterr().out.split())
 
 
+# 52 and 30 values without ties (numpy default_rng(7), normal, rounded to 4 decimals): SciPy ansari is exact below
+# 55 values per group, R ansari.test() only below 50, so with 50 to 54 values R's normal approximation is R's answer
+SPREAD_52 = [10.0037, 10.8962, 9.1776, 7.3282, 8.636, 7.0251, 10.1804, 14.0206, 8.5234, 8.1386, 11.4695, 11.0707,
+             10.3162, 7.2086, 9.9122, 12.0859, 5.9674, 8.6272, 4.2963, 6.1314, 4.4748, 9.2947, 6.1977,
+             10.8138, 10.4703, 9.4392, 2.4497, 8.3839, 9.8545, 10.3399, 5.4096, 8.5667, 7.0644, 7.5735,
+             13.1827, 7.5774, 9.9024, 12.6532, 8.2492, 9.6649, 10.3314, 10.1913, 6.3248, 10.2284,
+             14.0765, 5.3586, 12.5781, 10.3581, 8.0756, 16.0012, 12.2868, 6.4021]
+NARROW_30 = [10.1341, 11.038, 9.6602, 11.2292, 9.8803, 11.201, 12.5893, 8.7838, 10.3656, 9.166, 10.2291, 7.863,
+             8.9573, 9.6468, 11.6178, 12.0614, 7.6176, 8.5696, 11.1644, 6.4136, 9.1663, 9.8249, 12.2626,
+             11.2409, 9.411, 9.3366, 9.5496, 12.7424, 9.2296, 9.4534]
+
+
+def spread_52_30():
+    return sdata.table(pd.DataFrame({"g": ["a"] * 52 + ["b"] * 30, "x": SPREAD_52 + NARROW_30}))
+
+
+def test_ansari_with_50_to_54_values_is_r_ansari_test(needs_r, capsys):
+    got = spread_52_30().compare_spreads_of("x", for_each_group_in="g", test_method="ansari").get_row(0)
+    # R: ansari.test(a, b): AB = 963, p-value = 0.0129802515191579 (normal approximation; SciPy exact: 0.012733)
+    assert got["statistic"] == 963
+    assert got["p-value"] == pytest.approx(0.0129802515191579, rel=1e-9)
+    assert "run in R (ansari.test())" in " ".join(capsys.readouterr().out.split())
+
+
+def test_ansari_with_50_to_54_values_without_r_does_not_claim_r(monkeypatch, capsys):
+    from scipy import stats
+
+    no_r(monkeypatch)
+    got = spread_52_30().compare_spreads_of("x", for_each_group_in="g", test_method="ansari").get_row(0)
+    assert got["p-value"] == pytest.approx(stats.ansari(SPREAD_52, NARROW_30).pvalue, rel=1e-12)
+    out = " ".join(capsys.readouterr().out.split())
+    assert "as R ansari.test()" not in out, out
+    assert "SciPy ansari" in out and "50 to 54 values" in out, out
+
 # ------------------------------------------------------------------------------------------- 3. the runs tests
 def test_two_sample_runs_with_tied_values_gives_advice(capsys):
     table = sdata.get_example("school")

@@ -388,9 +388,9 @@ class MoreTestWords:
             rows = int(np.isin(a, shared).sum() + np.isin(b, shared).sum())
             print(f"Note: {rows} of the {len(a) + len(b)} values are tied with a value in the other group, so the "
                   "number of runs depends on how the ties are ordered, and the runs test is unreliable here (the "
-                  "test is meant for values without ties; statsmodels' way of breaking them can count far too few "
-                  'runs). For values with many ties, use test_method="epps-singleton", which works with ties, or leave '
-                  "out test_method= (the Kolmogorov-Smirnov test).")
+                  "test is meant for values without ties; even taking the larger p-value, within each tie the groups "
+                  "stay apart, so it can count far too few runs). For values with many ties, use "
+                  'test_method="epps-singleton", which works with ties.')
         return self._result_table(row)
 
     def _ks_two(self, column, for_each, groups):

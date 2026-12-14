@@ -417,7 +417,8 @@ def _no_interval(level, why):
 
 SPREAD_PARENTS = {"levene": "Levene's test (SciPy levene)", "bartlett": "Bartlett's test (SciPy bartlett)",
                   "fligner": "the Fligner-Killeen test (SciPy fligner)", "o'brien": "O'Brien's test (SciPy f_oneway)",
-                  "ansari": "the Ansari-Bradley test (SciPy ansari)", "mood": "Mood's test (SciPy mood)",
+                  "ansari": "the Ansari-Bradley test (SciPy ansari; R ansari.test() with tied values or 50 to 54 "
+                            "values per group)", "mood": "Mood's test (SciPy mood)",
                   "f": "the F test (R var.test())"}
 
 
@@ -483,15 +484,21 @@ def _mann_whitney(a, b, alternative="two-sided"):
 
 
 def _ansari(a, b, alternative="two-sided"):
-    """The Ansari-Bradley test as R ansari.test() gives it. Without tied values SciPy ansari is R's. With ties R
-    takes the average of AB from the tied scores (R PR#19013), where SciPy keeps the one for untied values, so the
-    p-value comes from R ansari.test() itself; without R it is SciPy's, and the words say how it differs.
+    """The Ansari-Bradley test as R ansari.test() gives it. Without tied values and with fewer than 50 values per
+    group, or 55 or more, SciPy ansari is R's. With ties R takes the average of AB from the tied scores (R PR#19013),
+    where SciPy keeps the one for untied values; with 50 to 54 values in a group SciPy is still exact (below 55)
+    and R already uses its normal approximation (exact only below 50). In those cases the p-value comes from R
+    ansari.test() itself; without R it is SciPy's, and the words say how it differs.
     Gives AB, p and the words that name the source."""
     from scipy import stats
 
     result = stats.ansari(a, b, alternative=alternative)
-    if not _has_ties(np.concatenate([a, b])):
+    ties = _has_ties(np.concatenate([a, b]))
+    between = max(len(a), len(b)) >= EXACT_LIMIT and min(len(a), len(b)) < 55  # SciPy exact, R not
+    if not ties and not between:
         return float(result.statistic), float(result.pvalue), "as R ansari.test()"
+    why = ("with tied values R takes the average of AB from the tied ranks, SciPy the one for untied values" if ties
+           else "with 50 to 54 values in a group R uses its normal approximation, SciPy still its exact p-value")
     from .._r import RMissing, r_call
 
     side = {"two-sided": "two.sided", "greater": "greater", "less": "less"}[alternative]
@@ -499,16 +506,13 @@ def _ansari(a, b, alternative="two-sided"):
         # suppressWarnings: R warns that it cannot give the exact p-value with ties; its normal approximation is used
         found = r_call("t <- suppressWarnings(stats::ansari.test(a, b, alternative = side)); "
                        "list(ab = unname(t$statistic), p = t$p.value)", packages=(),
-                       what="the Ansari-Bradley p-value with tied values (R ansari.test())",
+                       what="the Ansari-Bradley p-value as R gives it (R ansari.test())",
                        a=np.asarray(a, dtype=float), b=np.asarray(b, dtype=float), side=side)
     except RMissing:
         return float(result.statistic), float(result.pvalue), (
-            "SciPy ansari; with tied values R ansari.test() gives a somewhat different p-value (R takes the average of "
-            "AB from the tied ranks, SciPy the one for untied values); for R's: pip install \"simplydata[r]\" and "
-            "install R")
-    return (float(np.asarray(found["ab"])[0]), float(np.asarray(found["p"])[0]),
-            "run in R (ansari.test()), because with tied values R takes the average of AB from the tied ranks and "
-            "SciPy ansari does not")
+            f"SciPy ansari; R ansari.test() gives a somewhat different p-value here ({why}); for R's: pip install "
+            "\"simplydata[r]\" and install R")
+    return float(np.asarray(found["ab"])[0]), float(np.asarray(found["p"])[0]), f"run in R (ansari.test()), because {why}"
 
 
 def _hodges_lehmann(a, b, exact, alternative="two-sided", level=95):
@@ -579,6 +583,7 @@ def _signed_rank(changes, alternative="two-sided"):
     if not bool(np.asarray(found["exact"])[0]):  # R before 4.6.0: the same normal approximation
         return (v, float(result.pvalue), f"{approximate}, because of {what} (R before 4.6 has no exact p-value then)",
                 zeros, left_out, lean)
+    # R's V includes the ranks the zero changes took up; the lean above is worked out without the zeros
     return (float(np.asarray(found["v"])[0]), float(np.asarray(found["p"])[0]),
             f"exact p-value given the {what}, from R wilcox.test()", zeros,
             "ranked with the others and then left out of the test, as R 4.6 does for its exact p-value", lean)
@@ -2748,7 +2753,7 @@ class StatTestWords:
                      f"{r['lean']}{size}.")
             second = (f"Test: Wilcoxon signed-rank test (V = {_whole(r['v'])}, {r['how']}), which uses the ranks of "
                       "the changes, so it does not need bell-shaped values.")
-            if r["zeros"]:
+            if r["zeros"]:  # with R's exact p-value V counts the zero ranks; the lean is worked out without zeros
                 second += f" {r['zeros']} rows with no change were {r['zero_words']}."
         row.update({"rows": len(changes), f"average of {before}": float(b.mean()), f"average of {after}": float(a.mean())})
         if_none = "there were truly no change"
@@ -2939,7 +2944,7 @@ class StatTestWords:
             first = f'The median "{column}" is {_num(median)}, against {shown}{size}.'
             second = (f"Test: Wilcoxon signed-rank test (V = {_whole(r['v'])}, {r['how']}), which uses ranks, so it "
                       "does not need bell-shaped values.")
-            if r["zeros"]:
+            if r["zeros"]:  # with R's exact p-value V counts the zero ranks; the lean is worked out without zeros
                 second += f" {r['zeros']} values exactly equal to {shown} were {r['zero_words']}."
         row["rows"] = len(values)
         centre = "average" if based_on == "averages" else "median"
