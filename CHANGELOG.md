@@ -23,7 +23,8 @@ names the new word; a renamed option keeps working for one release and prints a 
   `compare_percent_to(interval_by="wilson")`, `compare_shape_to(shape="lognormal")` and `compare_shape_to` with a
   distribution), each run next to SciPy (and R BSDA for the z-test) by tests/test_underneath.py, and six reliability
   cases on Michelson's data, mtcars and birthwt against SciPy and R (1696 -> 1702 cases; the Anderson-Darling
-  statistic of the fitted lognormal against R goftest::ad.test(), so goftest joins the R packages CI installs and
+  statistic of the fitted lognormal against R goftest::ad.test(), so goftest joins the R packages CI installs, the
+  full install (environment-full.yml) and
   the README's table of packages used only to check). No word, option, option value or result column was created
   or renamed.
 - `src/simplydata/_method_basis.py`: six new references, each checked in Crossref: Pearson 1900, Anderson & Darling
