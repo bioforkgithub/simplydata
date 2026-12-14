@@ -1081,3 +1081,498 @@ ENTRIES += [
              "(mcnemarExactDP). " + TESTED,
     ),
 ]
+
+MEADOW_DF = ('df = pd.read_csv("meadow.csv")\n'
+             '            north, river, south = (df.loc[df["field"] == f, "buttercup"].astype(float)\n'
+             '                                   for f in ("North field", "River field", "South field"))   # (1)')
+MEADOW_ORDER = "the fields in sorted order (North, River, South), so a difference is the first minus the second."
+MEADOW_R = """
+    import pandas as pd
+    df = pd.read_csv("meadow.csv")
+    y = df["buttercup"].to_numpy(dtype=float)
+    g = df["field"].to_numpy(dtype=str)
+"""
+POST_HOC_NOTE = ("SciPy has Tukey's test (test_method=\"tukey\") and Dunnett's (against=) but not this one, so the numbers "
+                 "come from R; without R, leave out test_method= for Welch's t-tests with Holm's correction.")
+TOXICITY_OURS = """
+            table = sdata.get_example("toxicity")
+            table.keep_rows_where("chemical", is_equal_to="A")
+"""
+TOXICITY_DF = ('df = pd.read_csv("toxicity.csv")\n'
+               '            a = df[df["chemical"] == "A"]\n'
+               '            doses = [a.loc[a["concentration"] == c, "root_length"]\n'
+               '                     for c in sorted(a["concentration"].unique())]       # (1)')
+TOXICITY_ORDER = "the concentrations in the order of their numbers, from 0 to 32."
+WARD_DF = ('df = pd.read_csv("admissions.csv")\n'
+           '            icu, surgery = (df.loc[df["ward"] == w, "age"] for w in ("intensive care", "surgery"))   # (1)')
+WARD_ORDER = "the wards in sorted order (intensive care, then surgery), so a ratio is intensive care over surgery."
+
+# ---------------------------------------------------------------- the statistics book, chapter 5: one tested example for
+# each method of the chapter that had none (several groups: their averages, their pairs and their spreads); the choices
+# are those of the word's own BASIS entry and of its help
+ENTRIES += [
+    Entry(
+        word="table.compare_averages_of",
+        option='test_method="anova"',
+        data="meadow",
+        ours="""
+            table = sdata.get_example("meadow")
+            table.compare_averages_of("buttercup", for_each_group_in="field")
+            table.compare_averages_of("buttercup", for_each_group_in="field", test_method="anova")
+        """,
+        code={"SciPy": f"""
+            import pandas as pd
+            from scipy import stats
+            {MEADOW_DF}
+            # compare_averages_of("buttercup", for_each_group_in="field"): Welch's ANOVA, the word's default
+            welch = stats.f_oneway(north, river, south, equal_var=False)
+            # compare_averages_of(..., test_method="anova"): the one-way ANOVA, one spread for all groups
+            found = stats.f_oneway(north, river, south)                    # (2)
+            {{"statistic": found.statistic, "p-value": found.pvalue}}
+        """},
+        compare="result",
+        fields=("statistic", "p-value"),
+        tolerance=1e-10,
+        choices=(MEADOW_ORDER, "one spread pooled from all the groups, as R summary(aov()) and oneway.test(var.equal "
+                               "= TRUE)."),
+        also="The first line is Welch's ANOVA, the default, for comparison; omega-squared with its interval comes from R "
+             "effectsize. " + TESTED,
+    ),
+    Entry(
+        word="table.compare_averages_of",
+        option='test_method="alexander-govern"',
+        data="meadow",
+        ours="""
+            table = sdata.get_example("meadow")
+            table.compare_averages_of("buttercup", for_each_group_in="field", test_method="alexander-govern")
+        """,
+        code={"SciPy": f"""
+            import pandas as pd
+            from scipy import stats
+            {MEADOW_DF}
+            # compare_averages_of("buttercup", for_each_group_in="field", test_method="alexander-govern")
+            found = stats.alexandergovern(north, river, south)
+            {{"statistic": found.statistic, "p-value": found.pvalue}}
+        """},
+        compare="result",
+        fields=("statistic", "p-value"),
+        tolerance=1e-10,
+        choices=(MEADOW_ORDER,),
+        also=TESTED,
+    ),
+    Entry(
+        word="table.compare_averages_of",
+        option="based_on= (3 groups)",
+        data="meadow",
+        ours="""
+            table = sdata.get_example("meadow")
+            table.compare_averages_of("buttercup", for_each_group_in="field", based_on="ranks")
+        """,
+        code={"SciPy": f"""
+            import pandas as pd
+            from scipy import stats
+            {MEADOW_DF}
+            # compare_averages_of("buttercup", for_each_group_in="field", based_on="ranks")
+            found = stats.kruskal(north, river, south)                     # (2)
+            {{"statistic": found.statistic, "p-value": found.pvalue}}
+        """},
+        compare="result",
+        fields=("statistic", "p-value"),
+        tolerance=1e-10,
+        choices=(MEADOW_ORDER, "the Kruskal-Wallis test with the correction for tied values, as R kruskal.test()."),
+        also="simplydata also gives each group's median and rank epsilon-squared with its bootstrap interval (R "
+             "effectsize, seed 1). " + TESTED,
+    ),
+    Entry(
+        word="table.compare_averages_of",
+        option='test_method="median"',
+        data="meadow",
+        ours="""
+            table = sdata.get_example("meadow")
+            table.compare_averages_of("buttercup", for_each_group_in="field", test_method="median")
+        """,
+        code={"SciPy": f"""
+            import pandas as pd
+            from scipy import stats
+            {MEADOW_DF}
+            # compare_averages_of("buttercup", for_each_group_in="field", test_method="median")
+            found = stats.median_test(north, river, south)                 # (2)
+            {{"statistic": found.statistic, "p-value": found.pvalue}}
+        """},
+        compare="result",
+        fields=("statistic", "p-value"),
+        tolerance=1e-10,
+        choices=(MEADOW_ORDER,
+                 "values equal to the overall median count as not above it, and the chi-square test of those counts "
+                 "(SciPy's defaults), as R chisq.test(table(group, x > median(x)))."),
+        also="simplydata also counts the values above the overall median in each group. " + TESTED,
+    ),
+    Entry(
+        word="table.compare_averages_of",
+        option='test_method="jonckheere"',
+        data="toxicity",
+        ours=TOXICITY_OURS + """
+            table.compare_averages_of("root_length", for_each_group_in="concentration", test_method="jonckheere",
+                                      in_order=["0.0", "0.5", "1.0", "2.0", "4.0", "8.0", "16.0", "32.0"])
+        """,
+        code={"statsmodels": f"""
+            import pandas as pd
+            from statsmodels.stats.nonparametric import jonckheere_terpstra
+            {TOXICITY_DF}
+            # compare_averages_of("root_length", ..., test_method="jonckheere", in_order=[...])
+            found = jonckheere_terpstra(doses, alternative="two-sided")    # (2)
+            {{"statistic": found.statistic, "p-value": found.pvalue}}
+        """},
+        compare="result",
+        fields=("statistic", "p-value"),
+        tolerance=1e-10,
+        choices=(TOXICITY_ORDER + " in_order= gives that order; the test needs it.",
+                 "two-sided, with the normal approximation (statsmodels' way with ties); R clinfun::jonckheere.test() "
+                 "agrees to about 4 digits, as the two allow for ties a little differently."),
+        also="simplydata also gives the median of each group, in the order given. " + TESTED,
+    ),
+    Entry(
+        word="table.compare_each_pair_of",
+        data="meadow",
+        ours="""
+            table = sdata.get_example("meadow")
+            table.compare_each_pair_of("buttercup", for_each_group_in="field")
+        """,
+        code={"SciPy and statsmodels": f"""
+            import pandas as pd
+            from scipy import stats
+            from statsmodels.stats.multitest import multipletests
+            {MEADOW_DF}
+            # compare_each_pair_of("buttercup", for_each_group_in="field")
+            pairs = [(north, river), (north, south), (river, south)]
+            found = [stats.ttest_ind(a, b, equal_var=False) for a, b in pairs]   # (2)
+            holm = multipletests([f.pvalue for f in found], method="holm")[1]    # (3)
+            {{"statistic": found[0].statistic, "p-value": found[0].pvalue, "p-value (Holm)": holm[0]}}
+        """},
+        compare="result",
+        fields=("statistic", "p-value", "p-value (Holm)"),
+        tolerance=1e-10,
+        choices=(MEADOW_ORDER + " The pairs come in that order too.",
+                 "Welch's t-test for each pair, each with its own spread, as R pairwise.t.test(pool.sd = FALSE).",
+                 "Holm's adjustment for the number of pairs, as R pairwise.t.test(p.adjust.method = \"holm\")."),
+        also="simplydata also gives each difference with its 95 % interval, and says the result for each pair in a "
+             "sentence; it gives back one row per pair.",
+    ),
+    Entry(
+        word="table.compare_each_pair_of",
+        option='test_method="tukey"',
+        data="meadow",
+        ours="""
+            table = sdata.get_example("meadow")
+            table.compare_each_pair_of("buttercup", for_each_group_in="field", test_method="tukey")
+        """,
+        code={"SciPy": f"""
+            import pandas as pd
+            from scipy import stats
+            {MEADOW_DF}
+            # compare_each_pair_of("buttercup", for_each_group_in="field", test_method="tukey")
+            found = stats.tukey_hsd(north, river, south)                    # (2)
+            ci = found.confidence_interval(0.95)
+            {{"difference": found.statistic[0, 1], "p-value (Tukey)": found.pvalue[0, 1],
+             "difference 95 % CI low": ci.low[0, 1], "difference 95 % CI high": ci.high[0, 1]}}
+        """},
+        compare="result",
+        fields=("difference", "p-value (Tukey)", "difference 95 % CI low", "difference 95 % CI high"),
+        tolerance=1e-8,
+        choices=(MEADOW_ORDER,
+                 "Tukey's honest significant difference with one pooled spread (the Tukey-Kramer form when the groups "
+                 "differ in size), as R TukeyHSD(aov())."),
+        also="simplydata also notes when the biggest standard deviation is more than twice the smallest. " + TESTED,
+    ),
+    Entry(
+        word="table.compare_each_pair_of",
+        option='test_method="games-howell"',
+        data="meadow",
+        ours="""
+            table = sdata.get_example("meadow")
+            table.compare_each_pair_of("buttercup", for_each_group_in="field", test_method="games-howell")
+        """,
+        code={
+            "R": """
+                # compare_each_pair_of("buttercup", for_each_group_in="field", test_method="games-howell")
+                r <- rstatix::games_howell_test(data.frame(y = y, g = factor(g)), y ~ g)   # (1)
+                list(d = -r$estimate[1], p = r$p.adj[1], low = -r$conf.high[1], high = -r$conf.low[1])
+            """,
+            "Python": """
+                {"difference": d, "p-value (adjusted)": p, "difference 95 % CI low": low,
+                 "difference 95 % CI high": high}
+            """,
+        },
+        r_inputs=MEADOW_R, r_packages=("rstatix",), compare="result",
+        fields=("difference", "p-value (adjusted)", "difference 95 % CI low", "difference 95 % CI high"),
+        tolerance=1e-9,
+        choices=("the groups in sorted order; rstatix gives the second group minus the first, so its difference and "
+                 "interval are turned round to give the first minus the second.",),
+        python_note=POST_HOC_NOTE,
+        also=TESTED,
+    ),
+    Entry(
+        word="table.compare_each_pair_of",
+        option='test_method="scheffe"',
+        data="meadow",
+        ours="""
+            table = sdata.get_example("meadow")
+            table.compare_each_pair_of("buttercup", for_each_group_in="field", test_method="scheffe")
+        """,
+        code={
+            "R": """
+                # compare_each_pair_of("buttercup", for_each_group_in="field", test_method="scheffe")
+                r <- DescTools::ScheffeTest(aov(y ~ factor(g)))[[1]]                # (1)
+                list(d = -r[1, "diff"], p = r[1, "pval"], low = -r[1, "upr.ci"], high = -r[1, "lwr.ci"])
+            """,
+            "Python": """
+                {"difference": d, "p-value (adjusted)": p, "difference 95 % CI low": low,
+                 "difference 95 % CI high": high}
+            """,
+        },
+        r_inputs=MEADOW_R, r_packages=("DescTools",), compare="result",
+        fields=("difference", "p-value (adjusted)", "difference 95 % CI low", "difference 95 % CI high"),
+        tolerance=1e-9,
+        choices=("the groups in sorted order; DescTools gives the second group minus the first, so its difference and "
+                 "interval are turned round.",),
+        python_note=POST_HOC_NOTE,
+        also=TESTED,
+    ),
+    Entry(
+        word="table.compare_each_pair_of",
+        option='test_method="lsd"',
+        data="meadow",
+        ours="""
+            table = sdata.get_example("meadow")
+            table.compare_each_pair_of("buttercup", for_each_group_in="field", test_method="lsd")
+        """,
+        code={
+            "R": """
+                # compare_each_pair_of("buttercup", for_each_group_in="field", test_method="lsd")
+                r <- DescTools::PostHocTest(aov(y ~ factor(g)), method = "lsd")[[1]]   # (1)
+                list(d = -r[1, "diff"], p = r[1, "pval"], low = -r[1, "upr.ci"], high = -r[1, "lwr.ci"])
+            """,
+            "Python": """
+                {"difference": d, "p-value": p, "difference 95 % CI low": low, "difference 95 % CI high": high}
+            """,
+        },
+        r_inputs=MEADOW_R, r_packages=("DescTools",), compare="result",
+        fields=("difference", "p-value", "difference 95 % CI low", "difference 95 % CI high"),
+        tolerance=1e-9,
+        choices=("the groups in sorted order; DescTools gives the second group minus the first, so its difference and "
+                 "interval are turned round. The p-values are not adjusted for the number of pairs.",),
+        python_note=POST_HOC_NOTE,
+        also="simplydata also says in its sentence that the p-values are NOT adjusted. " + TESTED,
+    ),
+    Entry(
+        word="table.compare_each_pair_of",
+        option='test_method="dunn"',
+        data="meadow",
+        ours="""
+            table = sdata.get_example("meadow")
+            table.compare_each_pair_of("buttercup", for_each_group_in="field", test_method="dunn")
+        """,
+        code={
+            "R": """
+                # compare_each_pair_of("buttercup", for_each_group_in="field", test_method="dunn")
+                r <- FSA::dunnTest(y ~ factor(g), method = "none")$res               # (1)
+                holm <- p.adjust(r$P.unadj, method = "holm")                         # (2)
+                list(z = r$Z[1], p = r$P.unadj[1], p_holm = holm[1])
+            """,
+            "Python": """
+                {"statistic": z, "p-value": p, "p-value (adjusted)": p_holm}
+            """,
+        },
+        r_inputs=MEADOW_R, r_packages=("FSA",), compare="result",
+        fields=("statistic", "p-value", "p-value (adjusted)"),
+        tolerance=1e-9,
+        choices=("Dunn's z from the mean ranks of all the groups together, with the correction for tied values, "
+                 "first group minus second.",
+                 "Holm's adjustment from R's own p.adjust(), as PMCMRplus::kwAllPairsDunnTest(p.adjust.method = "
+                 "\"holm\"); FSA's own \"holm\" leaves out Holm's running maximum."),
+        python_note=POST_HOC_NOTE,
+        also="simplydata also gives the difference in medians of each pair. " + TESTED,
+    ),
+    Entry(
+        word="table.compare_each_pair_of",
+        option="against=",
+        data="toxicity",
+        ours=TOXICITY_OURS + """
+            table.compare_each_pair_of("root_length", for_each_group_in="concentration", against="0.0")
+        """,
+        code={"SciPy": f"""
+            import numpy as np
+            import pandas as pd
+            from scipy import stats
+            {TOXICITY_DF}
+            # compare_each_pair_of("root_length", for_each_group_in="concentration", against="0.0")
+            found = stats.dunnett(*doses[1:], control=doses[0],
+                                  rng=np.random.default_rng(1))              # (2)
+            {{"statistic": found.statistic[0], "p-value (adjusted)": found.pvalue[0]}}
+        """},
+        compare="result",
+        fields=("statistic", "p-value (adjusted)"),
+        tolerance=1e-10,
+        choices=(TOXICITY_ORDER + " Each other group is compared with the one named in against=.",
+                 "SciPy works the p-values out with random numbers, so they are seeded (with_seed=1, printed); R "
+                 "multcomp::glht(mcp(group = \"Dunnett\")) can differ in the last digit."),
+        also="simplydata also gives each difference with its interval that holds for all the comparisons at once. "
+             + TESTED,
+    ),
+    Entry(
+        word="table.compare_each_pair_of",
+        option='show="letters"',
+        data="meadow",
+        ours="""
+            table = sdata.get_example("meadow")
+            table.compare_each_pair_of("buttercup", for_each_group_in="field", test_method="tukey", show="letters")
+        """,
+        code={
+            "R": """
+                # compare_each_pair_of("buttercup", for_each_group_in="field", test_method="tukey", show="letters")
+                tukey <- TukeyHSD(aov(y ~ factor(g)))[[1]]
+                lv <- sort(unique(g))
+                p <- matrix(1, 3, 3, dimnames = list(lv, lv))
+                p[lower.tri(p)] <- tukey[, "p adj"]
+                p[upper.tri(p)] <- t(p)[upper.tri(p)]
+                l <- multcompView::multcompLetters(p, threshold = 0.05)$Letters      # (1)
+                list(a = grepl("a", l[["North field"]]), b = grepl("b", l[["North field"]]))
+            """,
+            "Python": """
+                {"letters": "a" * bool(a) + "b" * bool(b)}
+            """,
+        },
+        r_inputs=MEADOW_R, r_packages=("multcompView",), compare="result", fields=("letters",),
+        choices=("groups that share a letter have an adjusted p-value of 0.05 or more between them "
+                 "(multcompLetters' default threshold).",),
+        python_note="No Python package gives the letters, so they come from R multcompView; without R, leave out "
+                    "show= to see each pair with its p-value.",
+        also="simplydata also prints every pair first, and gives back one row per group with its letters, its average "
+             "and its count.",
+    ),
+    Entry(
+        word="table.compare_spreads_of",
+        option='test_method="bartlett"',
+        data="meadow",
+        ours="""
+            table = sdata.get_example("meadow")
+            table.compare_spreads_of("buttercup", for_each_group_in="field")
+            table.compare_spreads_of("buttercup", for_each_group_in="field", test_method="bartlett")
+        """,
+        code={"SciPy": f"""
+            import pandas as pd
+            from scipy import stats
+            {MEADOW_DF}
+            # compare_spreads_of("buttercup", for_each_group_in="field"): Levene's test, the word's default
+            levene = stats.levene(north, river, south, center="median")
+            # compare_spreads_of(..., test_method="bartlett")
+            found = stats.bartlett(north, river, south)
+            {{"statistic": found.statistic, "p-value": found.pvalue}}
+        """},
+        compare="result",
+        fields=("statistic", "p-value"),
+        tolerance=1e-10,
+        choices=(MEADOW_ORDER,),
+        also="The first line is Levene's test, the default, for comparison. simplydata also notes each group that does "
+             "not look bell-shaped, as Bartlett's test is easily fooled by that. " + TESTED,
+    ),
+    Entry(
+        word="table.compare_spreads_of",
+        option='test_method="fligner"',
+        data="meadow",
+        ours="""
+            table = sdata.get_example("meadow")
+            table.compare_spreads_of("buttercup", for_each_group_in="field", test_method="fligner")
+        """,
+        code={"SciPy": f"""
+            import pandas as pd
+            from scipy import stats
+            {MEADOW_DF}
+            # compare_spreads_of("buttercup", for_each_group_in="field", test_method="fligner")
+            found = stats.fligner(north, river, south, center="median")      # (2)
+            {{"statistic": found.statistic, "p-value": found.pvalue}}
+        """},
+        compare="result",
+        fields=("statistic", "p-value"),
+        tolerance=1e-10,
+        choices=(MEADOW_ORDER, "the distances from each group's median, as R fligner.test()."),
+        also=TESTED,
+    ),
+    Entry(
+        word="table.compare_spreads_of",
+        option='test_method="f"',
+        data="admissions",
+        ours="""
+            table = sdata.get_example("admissions")
+            table.compare_spreads_of("age", for_each_group_in="ward", test_method="f")
+        """,
+        code={
+            "R": """
+                # compare_spreads_of("age", for_each_group_in="ward", test_method="f")
+                f <- stats::var.test(age[ward == "intensive care"], age[ward == "surgery"])   # (1)
+                list(f = unname(f$statistic), p = f$p.value, low = f$conf.int[1], high = f$conf.int[2])
+            """,
+            "Python": """
+                {"statistic": f, "p-value": p, "ratio 95 % CI low": low, "ratio 95 % CI high": high}
+            """,
+        },
+        r_inputs="""
+            import pandas as pd
+            df = pd.read_csv("admissions.csv")
+            age = df["age"].to_numpy(dtype=float)
+            ward = df["ward"].to_numpy(dtype=str)
+        """,
+        compare="result",
+        fields=("statistic", "p-value", "ratio 95 % CI low", "ratio 95 % CI high"),
+        tolerance=1e-10,
+        choices=(WARD_ORDER,),
+        python_note="SciPy has no F test of two variances, so it runs in R; Levene's test (the default) needs no R.",
+        also=TESTED,
+    ),
+    Entry(
+        word="table.compare_spreads_of",
+        option='test_method="ansari"',
+        data="admissions",
+        ours="""
+            table = sdata.get_example("admissions")
+            table.compare_spreads_of("age", for_each_group_in="ward", test_method="ansari")
+        """,
+        code={"SciPy": f"""
+            import pandas as pd
+            from scipy import stats
+            {WARD_DF}
+            # compare_spreads_of("age", for_each_group_in="ward", test_method="ansari")
+            found = stats.ansari(icu, surgery)
+            {{"statistic": found.statistic, "p-value": found.pvalue}}
+        """},
+        compare="result",
+        fields=("statistic", "p-value"),
+        tolerance=1e-10,
+        choices=("the wards in sorted order (intensive care, then surgery), as R ansari.test(x, y) with x the first. "
+                 "With tied values (as here) R's p-value differs a little: R takes the average of AB from the tied "
+                 "ranks, SciPy keeps the one for untied values (R gives p = 0.000179 here).",),
+        also=TESTED,
+    ),
+    Entry(
+        word="table.compare_spreads_of",
+        option='test_method="mood"',
+        data="admissions",
+        ours="""
+            table = sdata.get_example("admissions")
+            table.compare_spreads_of("age", for_each_group_in="ward", test_method="mood")
+        """,
+        code={"SciPy": f"""
+            import pandas as pd
+            from scipy import stats
+            {WARD_DF}
+            # compare_spreads_of("age", for_each_group_in="ward", test_method="mood")
+            found = stats.mood(icu, surgery)
+            {{"statistic": found.statistic, "p-value": found.pvalue}}
+        """},
+        compare="result",
+        fields=("statistic", "p-value"),
+        tolerance=1e-10,
+        choices=("the wards in sorted order (intensive care, then surgery), as R mood.test(x, y) with x the first.",),
+        also=TESTED,
+    ),
+]

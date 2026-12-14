@@ -1,0 +1,8 @@
+Each pair of "field" groups compared on "buttercup" with Scheffe's test, run in R as DescTools::ScheffeTest(): 3 pairs; the p-values and 95 % intervals hold for all pairs at once (and for any other comparison of the averages), so the chance of any false alarm is at most 5 %.
+  North field vs River field: the average of North field is 2.60 higher (95 % CI -5.99 to 11.2); adjusted p = 0.738.
+  North field vs South field: the average of North field is 8.60 higher (95 % CI 0.00955 to 17.2); adjusted p = 0.050.
+  River field vs South field: the average of River field is 6.00 higher (95 % CI -2.59 to 14.6); adjusted p = 0.213.
+Each pair of "field" groups compared on "buttercup" with Fisher's least significant difference, run in R as DescTools::PostHocTest(method = "lsd"): 3 pairs; the p-values are NOT adjusted for the number of pairs, so with many pairs a false alarm is more likely.
+  North field vs River field: the average of North field is 2.60 higher (95 % CI -4.21 to 9.41); p = 0.440.
+  North field vs South field: the average of North field is 8.60 higher (95 % CI 1.79 to 15.4); p = 0.015.
+  River field vs South field: the average of River field is 6.00 higher (95 % CI -0.805 to 12.8); p = 0.082.

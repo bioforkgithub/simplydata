@@ -264,4 +264,66 @@ TERMS: dict[str, Term] = {
     "percentage point": Term("One step on the percent scale: from 50 % to 40 % is a fall of 10 percentage points.",
                              4),
     "k-sample": Term("Of any number of groups; k stands for the number of groups.", 4),
+    # chapter 5: several groups
+    "one-way ANOVA": Term("The analysis of variance with one column that sorts the rows into groups. The classic "
+                          "form pools one spread for all the groups.", 5),
+    "Welch's ANOVA": Term("The one-way ANOVA that lets each group keep its own spread, as Welch's t-test does.", 5),
+    "F": Term("The number an ANOVA works out: how far apart the group averages lie, compared with the spread inside "
+              "the groups.", 5),
+    "omega-squared": Term("An effect size for several groups: the share of the differences in a column that the "
+                          "groups explain, from 0 to 1.", 5),
+    "Alexander-Govern test": Term("A test of several averages that, like Welch's ANOVA, lets each group keep its "
+                                  "own spread.", 5),
+    "Kruskal-Wallis test": Term("A rank test of whether the values of some of several groups tend to lie higher "
+                                "than others.", 5),
+    "epsilon-squared": Term("An effect size for the Kruskal-Wallis test: the share of the differences in the ranks "
+                            "that the groups explain.", 5),
+    "Mood's median test": Term("A test that counts, in each group, the values above the median of all the values "
+                               "together.", 5),
+    "trend": Term("A steady rise or fall along an order, such as time or dose.", 5),
+    "Jonckheere-Terpstra test": Term("A rank test of whether values rise or fall along groups in a natural "
+                                     "order.", 5),
+    "MANOVA": Term("A test of whether groups differ in several columns taken together.", 5),
+    "Pillai's trace": Term("The number a MANOVA usually reports. It is the safest of four choices when groups "
+                           "differ in size or spread.", 5),
+    "partial eta-squared": Term("An effect size: the share of the differences that one part of a model explains, "
+                                "leaving out what the other parts explain.", 5),
+    "follow-up test": Term("A test of which groups differ, run after an overall test found a difference.", 5,
+                           textbook="post hoc test"),
+    "Holm's method": Term("A way of adjusting p-values for many tests. It keeps the chance of any false alarm at "
+                          "5 % or less.", 5),
+    "adjusted p-value": Term("A p-value made larger to allow for the number of tests run.", 5),
+    "Tukey's test": Term("A test of every pair of averages, with intervals that hold for all the pairs at once. It "
+                         "assumes equal spreads.", 5),
+    "Games-Howell test": Term("Tukey's test for groups with different spreads: each pair keeps its own spread.", 5),
+    "Scheffé's test": Term("A cautious follow-up test whose intervals hold for every comparison of the averages, "
+                           "not only the pairs.", 5),
+    "Fisher's least significant difference": Term("A t-test for each pair, with a pooled spread and no adjustment "
+                                                  "for the number of pairs.", 5),
+    "Dunn's test": Term("A rank test of each pair of groups, from the mean ranks of all the groups together.", 5),
+    "mean rank": Term("The average of the ranks of a group's values, when all the groups are ranked together.", 5),
+    "control group": Term("The group that gets no treatment, or the usual one. The other groups are judged against "
+                          "it.", 5),
+    "Dunnett's test": Term("A test of each group against one control group, with intervals that hold for all the "
+                           "comparisons at once.", 5),
+    "group letters": Term("Letters next to each group: groups that share a letter do not differ clearly.", 5,
+                          textbook="compact letter display"),
+    "Nemenyi's test": Term("A rank test of each pair of matched groups that allows for all the pairs at once, like "
+                           "Tukey's test.", 5),
+    "Conover's test": Term("A t-test on the ranks within each matched row, for each pair of groups.", 5),
+    "Levene's test": Term("A test of whether groups differ in spread, from each value's distance to its group's "
+                          "middle.", 5),
+    "Brown-Forsythe test": Term("Levene's test with the median as the middle. It copes with values that are not "
+                                "bell-shaped.", 5),
+    "O'Brien's test": Term("A test of spread: a one-way ANOVA on a score whose group average is the group's "
+                           "variance.", 5),
+    "Bartlett's test": Term("A test of whether groups differ in variance. It is badly misled by values that are not "
+                            "bell-shaped.", 5),
+    "Fligner-Killeen test": Term("A rank test of whether groups differ in spread. It copes with lopsided values and "
+                                 "outliers.", 5),
+    "F test of two variances": Term("A test of the ratio of two groups' variances. It needs bell-shaped values.", 5),
+    "Ansari-Bradley test": Term("A rank test of whether one of two groups spreads more. It assumes both share the "
+                                "same middle.", 5),
+    "Mood's test of scale": Term("A rank test of whether one of two groups spreads more, from squared distances to "
+                                 "the middle rank.", 5),
 }
