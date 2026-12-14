@@ -796,7 +796,7 @@ ENTRIES = [
         idea=(
             "With two groups, the spreads can be compared as a ratio. The F test divides the variance of one "
             "group by that of the other. A ratio near 1 means similar spreads. The answer gives an interval for "
-            "the ratio. But the F test needs bell-shaped values, even more than Bartlett's test does. Long tails "
+            "the ratio. But the F test needs bell-shaped values, just as Bartlett's test does. Long tails "
             "fool it badly. The Ansari-Bradley test and Mood's test use ranks instead. They put both groups in "
             "one queue. If one group varies more, its values crowd at both ends of the queue. The other group's "
             "values crowd in the middle. The Ansari-Bradley test scores each value by how near it is to an end. "
