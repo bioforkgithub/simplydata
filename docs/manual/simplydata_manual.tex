@@ -24860,7 +24860,7 @@ with contextlib.redirect_stdout(io.StringIO()):                 # (1)
 {"statistic": z, "p-value": p}
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
-\undertext{(1) with tied values across the groups statsmodels \code{runstest\_\allowbreak{}2samp} tries both orders of the ties and keeps the larger p-value; simplydata says so in a sentence instead of statsmodels' printed note, and a note says the runs test is unreliable with values tied across the groups, with \code{test\_\allowbreak{}method=\textquotedbl{}epps-singleton\textquotedbl{}} or the default test as the advice.}
+\undertext{(1) with tied values across the groups statsmodels \code{runstest\_\allowbreak{}2samp} tries both orders of the ties and keeps the larger p-value; simplydata says so in a sentence instead of statsmodels' printed note, and a note says the runs test is unreliable with values tied across the groups, with \code{test\_\allowbreak{}method=\textquotedbl{}epps-singleton\textquotedbl{}} as the advice.}
 \undertext{simplydata says what the runs test asks and that it compares exactly two groups.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
