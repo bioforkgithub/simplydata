@@ -1,0 +1,3 @@
+"infected" = "yes": 14.8 % in "under 50", 26.8 % in "50 to 69" and 31.2 % in "70 or over" (in this order).
+If the percent truly had no trend across the groups, a trend this strong or stronger would turn up in about 4 of 100 studies like this one (p = 0.043).
+Test: Cochran-Armitage test for trend (chi-square = 4.10, df = 1), as R prop.trend.test(), with scores 1 to 3 for the "age_group" groups in the order given.

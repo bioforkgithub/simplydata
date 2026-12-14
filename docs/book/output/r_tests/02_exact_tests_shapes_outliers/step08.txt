@@ -1,3 +1,9 @@
-The average "crp" is 2.64, which is 2.36 lower than 5 (95 % CI of the average 2.36 to 2.92).
-If the average were truly 5, a difference this big or bigger would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
-Test: z-test with the known standard deviation 2 (z = -16.7), as R BSDA::z.test(); use it only when the spread is known beforehand, otherwise the t-test (leave out test_method=).
+Outliers in "crp" by Grubbs's test (R outliers::grubbs.test(), at the 5 % level), here:
+  the value farthest from the average, 12.7, is an outlier (p = 0.000373)
+Note: these tests assume the other values are roughly bell-shaped; a value that is an outlier is not automatically wrong, so check it before you remove it.
+Found 1 row with an outlier, of 200 rows.
+  patient    ward age_group infected  ...  item_2  item_3  item_4  item_5
+1    C002  ward B  50 to 69      yes  ...       2       1       1       1
+
+[1 rows x 24 columns]
+The numbers on the left are the rows' places in the whole table, so table.remove_rows_by_position(1) would remove them.
