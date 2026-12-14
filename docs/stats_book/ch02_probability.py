@@ -18,7 +18,8 @@ ENTRIES = [
         idea=(
             "Throw a fair dice. Each side comes up about one time in six. Now think of the heights of adults, or "
             "the marks in a large test. Most values sit near the middle, and fewer lie further out. A distribution "
-            "is a rule that says how likely each value is. A chance runs from 0 % (practically never) to 100 % (always). A "
+            "is a rule that says how likely each value is. A chance runs from 0 % (practically never) to 100 % "
+            "(practically always). A "
             "chance is what textbooks call a probability. Some distributions are for counts, such as the number "
             "of heads in 10 throws of a coin. Each count then has a chance of its own. Other distributions are for "
             "measured numbers, such as a weight. There, one exact value has no chance of its own. You ask for a "
@@ -59,6 +60,22 @@ ENTRIES = [
         ),
         references=("venables2002", "forbes2010"),
         terms=("distribution", "chance", "density", "family", "parameter", "normal distribution"),
+        further=(
+            "A chance is a number for how likely something is. It runs from 0, which means it practically never "
+            "happens, to 1, which means it practically always happens. Textbooks call a chance a probability. In "
+            "percent, that is 0 % to 100 %. A fair coin lands heads with a chance of one half.",
+            "Now think of all the possible results at once. A distribution lists every possible result and how likely"
+            " each is. For a die the list is short: six sides, each with a chance of one in six. The chances of all "
+            "the results add up to 1.",
+            "Some things are measured, not counted, such as height. A height can be 170 cm, or 170.1, or 170.12. "
+            "There are endless possible values. So the chance of one exact value is zero. Instead you ask about a "
+            "stretch, such as between 165 and 175 cm. Picture a smooth curve over the scale. The chance of a stretch "
+            "is the area under the curve above it. The height of the curve is the density. Where the curve is high, "
+            "values are common.",
+            "Many distributions belong to named families. A family is one kind of shape that you can move, stretch or"
+            " bend. A few numbers, the parameters, choose one member. For example, they say where it sits and how "
+            "wide it is.",
+        ),
     ),
     Entry(
         keys=("dist.find_percentile", "dist.find_cut_off", "dist.find_middle_range",
@@ -109,6 +126,18 @@ ENTRIES = [
         ),
         references=("venables2002", "forbes2010"),
         terms=("percentile of a distribution", "cut-off", "middle range"),
+        further=(
+            "The previous entry asked: given a value, what is the chance? This entry asks the reverse: given a "
+            "chance, what is the value? A builder wants a door that 99 % of adults can pass without ducking. Adult "
+            "heights follow a bell shape. Textbooks call the bell shape the normal distribution. So the builder needs"
+            " the height with 99 % of the distribution below it. That is the 99th percentile.",
+            "A cut-off is the same kind of value. It is often given from the top: the value with only a 1 % chance "
+            "above it. Tests in later chapters use cut-offs a lot. A result past a cut-off would be rare by chance "
+            "alone.",
+            "A middle range holds a chosen share of the distribution in its centre. The middle 95 % leaves 2.5 % out "
+            "at each end. For a bell shape, it runs from about two standard deviations below the average to two "
+            "above. Labs set the normal range of a blood test in much this way, from the values of healthy people.",
+        ),
     ),
     Entry(
         keys=("sdata.find_parameter_that_gives",),
@@ -149,6 +178,18 @@ ENTRIES = [
         ),
         references=("virtanen2020",),
         terms=("binomial distribution", "t distribution"),
+        further=(
+            "A distribution has inputs and outputs. The inputs are its parameters, such as the average and the "
+            "standard deviation. The outputs are chances and values. Usually you give the inputs and read the "
+            "outputs. Sometimes you know an output and want an input.",
+            "A coffee machine fills cups with an average of 200 ml. The amount varies a little each time, in a bell "
+            "shape. The owner wants at most 1 cup in 100 to hold less than 190 ml. How small must the spread be? You "
+            "know the value, 190 ml. You know the chance, 1 %. You know the average. Only the standard deviation is "
+            "unknown. It must be at most about 4.3 ml.",
+            "Solving means trying values of the unknown parameter until the chance comes out right. A computer tries "
+            "them in a clever order, so it closes in on the answer fast. Then it puts the answer back in, as a check."
+            " The same idea works for any family with one parameter unknown.",
+        ),
     ),
     Entry(
         keys=("dist.find_average", "dist.find_median", "dist.find_standard_deviation", "dist.find_variance",
@@ -195,6 +236,28 @@ ENTRIES = [
         ),
         references=("forbes2010", "virtanen2020"),
         terms=("gamma distribution",),
+        further=(
+            "A distribution has an average, just like a column of numbers. Think of it as the long-run average. Draw "
+            "values from the distribution again and again, and average them. The more you draw, the closer that "
+            "average comes to one fixed number. That number is the average of the distribution. Textbooks also call "
+            "it the mean or the expected value. The median, the standard deviation and the variance work the same "
+            "way. They describe the shape itself, not one sample. A few odd distributions have no average at all, but"
+            " you will rarely meet them.",
+            "This entry uses the gamma distribution, so here it is from the start. The gamma family is for amounts "
+            "that are never below zero and often lopsided. Think of the time until the next bus, when buses come at "
+            "random. Or think of the rain on a rainy day, or the size of an insurance claim. Most values are small or"
+            " moderate. A few are large. So the shape has a long tail to the right.",
+            "The family has two parameters. The first is called the shape parameter. It says how lopsided the curve "
+            "is. A shape parameter of 1 is the simplest case. Then most values lie near zero, and fewer and fewer lie"
+            " further out. A larger shape parameter moves the peak away from zero and makes the curve less lopsided. "
+            "With a very large shape parameter, it looks almost like a bell. The second parameter is the rate. It "
+            "says how fast things happen. A higher rate squeezes the curve towards zero, so the values get smaller.",
+            "Here is one way to picture it. You wait for several events that happen at random, such as 2 buses. The "
+            "total waiting time has a gamma shape. The shape parameter is how many events you wait for. The rate is "
+            "how many happen per minute, on average. Wait for 2 buses that arrive at random, at a rate of 0.5 per "
+            "minute: one every 2 minutes, on average. Each wait takes 2 minutes on average, so 4 in all. With a shape"
+            " parameter of 1, you wait for just one event. That special case is called the exponential distribution.",
+        ),
     ),
     Entry(
         keys=("dist.make_random_numbers",),
@@ -240,6 +303,18 @@ ENTRIES = [
         ),
         references=("metropolis1949", "harris2020"),
         terms=("random numbers", "seed", "simulation"),
+        further=(
+            "Random means you cannot predict the next value, even though the overall pattern is known. A fair die is "
+            "random. You cannot say what the next throw will show. But over many throws, each side comes up about one"
+            " time in six.",
+            "Computers cannot really throw dice. They follow a fixed recipe that turns one number into the next. The "
+            "numbers look random, and good recipes pass strict tests of randomness. Textbooks call them "
+            "pseudo-random. The recipe needs a first number to start from. That is the seed. Start from the same "
+            "seed, and you get exactly the same numbers again. So others can repeat your work.",
+            "Simulation means using random numbers to study a question. Suppose you want to know how often a method "
+            "fails. Make up a thousand sets of data where you know the true answer. Run the method on each. Count how"
+            " often it gets it wrong. The more sets you make, the more precise your count.",
+        ),
     ),
     # ---------------------------------------------------------------- more kinds of distribution
     Entry(
@@ -291,6 +366,22 @@ ENTRIES = [
         ),
         references=("wishart1928", "virtanen2020"),
         terms=("joint distribution", "covariance", "multinomial distribution"),
+        further=(
+            "So far each distribution was about one value at a time. But values often come in sets. A person has a "
+            "height and a weight. A joint distribution describes such a set. It gives the chance of each combination "
+            "of values at once.",
+            "The key new idea is how values move together. Tall people tend to be heavier. So a tall, light person is"
+            " less likely than a tall, heavy one. The covariance measures this. It is above zero when two values tend"
+            " to rise together. It is below zero when one tends to fall as the other rises. It is zero when there is "
+            "no straight-line link.",
+            "For two values, picture a bell-shaped hill standing on a flat map. Seen from above, a hill with no link "
+            "has its outline lined up with the edges of the map. A hill with a link is stretched along a slanted "
+            "line. That hill is the bell shape for several values at once: the multivariate normal.",
+            "The multinomial is for counts. Throw 30 balls into three buckets, each with a set chance. It gives the "
+            "chance of each way the counts can fall. The Wishart distribution is for a grid, or matrix, with one "
+            "number for each pair of columns. Each number is a covariance times the sample size minus one. The grid "
+            "is worked out from a sample of bell-shaped values. It says how that grid varies from sample to sample.",
+        ),
     ),
     Entry(
         keys=('sdata.distribution "mixture"', 'sdata.distribution "from values"', 'sdata.distribution "histogram"'),
@@ -339,6 +430,19 @@ ENTRIES = [
         ),
         references=("mclachlan2000", "virtanen2020"),
         terms=("mixture", "truncated distribution"),
+        further=(
+            "Real data do not always fit one neat shape. Think of the heights of everyone at a school, children and "
+            "teachers together. The children make one bell. The adults make another, higher up. A histogram of all "
+            "the heights shows two humps.",
+            "A mixture describes this. It is a blend of two or more distributions, each with its share. If 90 % of "
+            "the people are children, the bell of the children gets a share of 0.9. To draw one value from a mixture,"
+            " first pick a group by its share. Then draw a value from the shape of that group.",
+            "A truncated distribution is a shape with an end cut off. Think of fish caught in a net. Fish smaller "
+            "than the holes slip through. So the catch holds no fish below that size. The part of the shape below the"
+            " cut is gone. The rest is scaled up, so that its area is still 1.",
+            "A hand-made distribution needs no family. You simply list the possible values and the chance of each. Or"
+            " you give counts in bins, and the values are spread evenly within each bin.",
+        ),
     ),
     Entry(
         keys=("dist.take_function", 'dist.take_function "order statistic"'),
@@ -385,6 +489,19 @@ ENTRIES = [
         ),
         references=("david2003", "virtanen2020"),
         terms=("transformed distribution", "order statistic", "lognormal distribution"),
+        further=(
+            "If you know the shape of some values, you also know the shape of anything worked out from them. Take "
+            "prices with a known shape. Double every price, and the shape keeps its form but stretches to twice the "
+            "width.",
+            "Other changes bend the shape. The log is one. A log turns multiplying into adding. Values that grow by "
+            "multiplying often have a long tail to the right. Their logs often have a bell shape instead. Such values"
+            " have a lognormal shape: their logs follow the bell shape, the normal distribution. Undoing the log is "
+            "called taking the exp. It turns the bell back into the lopsided shape.",
+            "Sorting is another kind of change. You buy 5 light bulbs. Sort them by how long they last. The first to "
+            "fail is the smallest of 5. The smallest of 5 is called an order statistic. Its lifetime has a "
+            "distribution of its own. The smallest of 5 tends to be lower than a single bulb. The largest of 5 tends "
+            "to be higher. Engineers use this to plan for the weakest part.",
+        ),
     ),
     # ---------------------------------------------------------------- from data to a distribution
     Entry(
@@ -435,6 +552,18 @@ ENTRIES = [
         ),
         references=("venables2002", "delignette2015", "limpert2001"),
         terms=("fitting", "maximum likelihood", "log-likelihood"),
+        further=(
+            "A family is one kind of shape that you can move, stretch or bend. Fitting means finding the member that "
+            "best matches your data. Imagine a bell shape drawn on a clear sheet. You slide it along your histogram, "
+            "and change its width, until it lies over the bars as well as it can.",
+            "Maximum likelihood is a precise way to do this. Pick some values for the parameters. Ask how likely your"
+            " actual data would be if those values were true. That number is the likelihood. Now try other values. "
+            "Keep the ones that make your data most likely.",
+            "A simple case shows the idea. You toss a coin 10 times and see 7 heads. Which chance of heads makes 7 "
+            "out of 10 most likely? The answer is 0.7, and maximum likelihood picks it. The likelihood is often a "
+            "tiny number. So programs use its log, which is easier to handle. Fitting always gives an answer, even "
+            "when the family is wrong. So check the fit with a chart afterwards.",
+        ),
     ),
     Entry(
         keys=("table.fit_distribution_to censored_by=", "table.find_likely_values_below_limit_of"),
@@ -483,6 +612,19 @@ ENTRIES = [
         ),
         references=("kalbfleisch2002", "helsel1988", "helsel2005", "delignette2015"),
         terms=("censored value", "detection limit", "Weibull distribution"),
+        further=(
+            "Sometimes you know only part of a value. A study follows patients for five years. One patient is still "
+            "well when the study ends. You know she stayed well for at least five years. You do not know for how "
+            "long. Her time is censored: you know a limit, not the value.",
+            "Throwing such patients out would drop the ones who did best. Counting their five years as the real time "
+            "would make the times too short. A censored fit uses what you do know. The fit adds up a score. A time "
+            "you saw adds the log of the height of the curve at that time. A censored time adds the log of the chance"
+            " of lasting longer than its limit. Chapter 1 explained logs, in the box on the geometric mean.",
+            "Labs meet the same problem at the low end. Every test has a detection limit: the smallest amount it can "
+            "see. Below it, the lab only says that the value is less than the limit. Setting those values to zero, or"
+            " to the limit, gives wrong averages. Better methods use the values that were seen to fit the whole "
+            "shape, the hidden part included.",
+        ),
     ),
     Entry(
         keys=("table.compare_distributions_for",),
@@ -526,6 +668,19 @@ ENTRIES = [
         ),
         references=("akaike1974", "burnham2002", "delignette2015"),
         terms=("AIC",),
+        further=(
+            "You can fit several families to the same data. Each gives its best member. Which family is best? A "
+            "natural idea is to pick the one with the highest likelihood. But a family with more parameters can bend "
+            "more. It nearly always matches the data a bit better, even when the extra bending only follows chance. "
+            "That is overfitting: matching the noise, not the pattern. Noise means the chance ups and downs in any "
+            "data.",
+            "The AIC, short for Akaike information criterion, balances the two. It rewards a good match, and it "
+            "charges a penalty for each parameter. Lower is better. Think of a tailor who charges for every change to"
+            " a suit. Ten changes may make it fit a little better. But is that worth the price? The AIC asks the same"
+            " of each extra parameter.",
+            "Only the differences between AIC values on the same data mean anything. Their size on its own does not. "
+            "And the winner is only the best of the families you tried. It may still fit badly.",
+        ),
     ),
     Entry(
         keys=("draw_qq_dots",),
@@ -569,6 +724,18 @@ ENTRIES = [
         ),
         references=("wilk1968", "filliben1975"),
         terms=(),
+        further=(
+            "A Q-Q plot compares two sets of values, place by place. Here one set is your data. The other is what a "
+            "perfect bell shape would give. Sort your values from smallest to largest. Now imagine a perfect "
+            "bell-shaped sample of the same size, also sorted. Pair them up: smallest with smallest, second with "
+            "second, and so on. Draw each pair as a dot.",
+            "If your data are bell-shaped, each value sits about where the bell puts its partner. Then the dots lie "
+            "on a straight line. If your data differ, the dots bend away. The place of the bend says where. A bend at"
+            " the ends means the tails differ from a bell. Dots that curve like a bow mean the values are lopsided.",
+            "The name means quantile against quantile. A quantile is a value with a given share below it, like a "
+            "percentile. Small wobbles are expected, because a random sample is never perfect. Judge the overall "
+            "pattern, not every dot.",
+        ),
     ),
     Entry(
         keys=('table.fit_distribution_to window_shape="gamma"', "table.fit_distribution_to a list of columns",
@@ -616,6 +783,18 @@ ENTRIES = [
         ),
         references=("silverman1986", "chen2000", "hall2004"),
         terms=("kernel density",),
+        further=(
+            "A family gives a smooth shape with a few parameters. But sometimes no family fits. The data may have two"
+            " humps, or an odd tail. A kernel density makes a smooth shape from the data alone. Place a small smooth "
+            "bump on every value. Add all the bumps up. Where values crowd, the bumps pile up high. Where values are "
+            "few, the curve stays low. The bump is called the kernel.",
+            "The width of each bump is the bandwidth. It is the one big choice you make. Too narrow, and the curve "
+            "shows a spike for each value, which is mostly noise. Too wide, and real humps melt into one smooth hill."
+            " Rules of thumb pick a sensible width from the data.",
+            "Usually the bump is a little bell. But a bell placed near zero spills over below zero. For amounts that "
+            "cannot be below zero, such as days or weights, a lopsided bump that stays above zero works better. The "
+            "same idea works for two columns at once. The bumps then become little hills on a map.",
+        ),
     ),
     Entry(
         keys=('table.compare_distributions_for show="wasserstein distance"',
@@ -662,5 +841,21 @@ ENTRIES = [
         ),
         references=("ramdas2017", "szekely2013"),
         terms=("Wasserstein distance", "energy distance"),
+        further=(
+            "An average sums up a whole group in one number. Two groups can share an average and still look very "
+            "different. In one class all the marks may lie near 60. In another they may be split between 30 and 90. A"
+            " distance between distributions compares the whole groups.",
+            "The Wasserstein distance has a simple picture. Think of the values of each group as piles of earth along"
+            " a line. How much earth must you move, and how far, to turn one set of piles into the other? The least "
+            "total effort is the distance. So it is also called the earth mover's distance. Its unit is the unit of "
+            "the values.",
+            "The energy distance takes another route. Pick one value from each group, and measure the gap between "
+            "them. That is a gap across the groups. Now pick two values from the same group. That is a gap within a "
+            "group. If the groups are alike, gaps across are about as big as gaps within. If they differ, gaps across"
+            " are bigger. The energy distance measures that extra size.",
+            "For both distances, zero means the two sets of values match exactly. Two samples from one distribution "
+            "give a value near zero, but rarely exactly zero. Both distances grow as the groups differ more, in any "
+            "way at all.",
+        ),
     ),
 ]
