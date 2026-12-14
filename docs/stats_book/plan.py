@@ -217,7 +217,15 @@ CHAPTERS = [
         "table.compare_counts_of", "sdata.compare_counts", "table.compare_risks", "table.compare_rates",
         "table.find_rate_of", "sdata.compare_risks", "sdata.compare_rates"),
         opening=(
-            "OPENING"
+            "Chapters 3 to 5 compared numbers, such as marks and waiting times. This chapter is about counts. "
+            "Many questions ask how often something happens: who caught an infection, who died, who passed. The "
+            "first entries ask whether two columns of kinds are linked, from a cross table of counts. They cover "
+            "large tables and small ones, and show which cells and which pairs of groups stand out. Then come "
+            "risks: how much more often an event happens in one group than in another. Some people are followed "
+            "longer than others, so the next entries count events per unit of time. These are rates. The last "
+            "entries make rates fair across ages, and give the share of each kind with intervals. The examples "
+            "use the practice tables \"clinic\", \"marks\", \"school\" and \"deaths_by_age\". Chapter 7 "
+            "turns to links between two columns of numbers."
         ),
         built=True),
     Chapter(7, "ch07_correlation_and_lines", "Correlation, lines and curves", (

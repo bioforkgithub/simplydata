@@ -1272,7 +1272,7 @@ ENTRIES += [
         data="clinic",
         ours=INFECTED_OURS + """
             cells = table.compare_counts_of("infected", for_each_group_in="age_group", show="cells")
-            cells
+            cells.show_first_rows(6)
         """,
         code={"statsmodels": f"""
             import pandas as pd
@@ -1367,7 +1367,7 @@ ENTRIES += [
         ours="""
             table = sdata.get_example("clinic")
             shares = table.count_each("age_group", in_percent=True, interval=95)
-            shares
+            shares.show_first_rows(3)
         """,
         code={"statsmodels": """
             import pandas as pd

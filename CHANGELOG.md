@@ -20,6 +20,30 @@ names the new word; a renamed option keeps working for one release and prints a 
 - The public pages say what simplydata is and does today (README, its links on PyPI, docs, validation/README.md, PLAN.md, CONTRIBUTING.md, SECURITY.md, GOVERNANCE.md): the test repository's sixth pass with 0.3.0, the words compared counted from the report, no old word names, and what is coming soon.
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 6: Counts and tables, risks and rates (2026-12-14)
+
+- `docs/stats_book/ch06_counts_risks_rates.py`: 16 entries (the chi-square test of independence with Cramér's V,
+  the same test from a paper's counts, Fisher's exact test, Barnard's and Boschloo's tests, the G-test and the
+  p-value from random tables, standardised residuals, the Cochran-Armitage test for trend, pairs of percents with
+  Holm's adjustment, the risk difference, risk ratio, odds ratio and number needed to treat, the same from counts,
+  the Mantel-Haenszel method with the Breslow-Day test, attributable fractions, rates with exact intervals and the
+  rate ratio, rates from counts and the E-test, direct and indirect standardisation, and Sison and Glaz's
+  simultaneous intervals), with the chapter's opening, 34 glossary terms and a "Further explanation" box for each
+  entry.
+- New tested examples, only where none existed: ten "same underneath" entries in
+  `src/simplydata/_underneath/full_stats.py` (compare_counts_of itself and with test_method="fisher", "barnard",
+  "boschloo", "g" and "trend", p_value_by="shuffling" and show="cells"; compare_risks with allowing_for=;
+  count_each with interval=), each run next to SciPy, statsmodels or R, with their BASIS entries
+  (1511 -> 1521 entries, 1027 -> 1035 defaults). No word, option, option value or result column was created or
+  renamed.
+- `src/simplydata/_method_basis.py`: eleven new references, each checked in Crossref (Fisher 1922, Agresti 1992,
+  Barnard 1945, Boschloo 1970, Lydersen et al. 2009, Woolf 1957, Hope 1968, Patefield 1981, Haberman 1973,
+  Armitage 1955 and Cramér 1946); twenty-one references the chapter cites now give their issue and full page range.
+- The checklist: the chi-square goodness-of-fit test (D04) and the exact binomial test (D05) move to chapter 3,
+  Bowker's symmetry test (D10) to chapter 4, Cochran's Q (D09) to chapter 12 and person-time from dates (S06) to
+  chapter 11, where their words are taught; count_each with interval= and compare_each_pair_of with
+  based_on="percents" move to chapter 6.
+
 ### Added: the statistics book, chapter 4: One and two groups (2026-12-14)
 
 - `docs/stats_book/ch04_two_groups.py`: 11 entries (Welch's and Student's t-tests with Hedges' g, the one-sided

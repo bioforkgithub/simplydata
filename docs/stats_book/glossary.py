@@ -264,4 +264,62 @@ TERMS: dict[str, Term] = {
     "percentage point": Term("One step on the percent scale: from 50 % to 40 % is a fall of 10 percentage points.",
                              4),
     "k-sample": Term("Of any number of groups; k stands for the number of groups.", 4),
+    # chapter 6: counts and tables, risks and rates
+    "independent": Term("Two columns are independent when knowing one tells you nothing about the other.", 6),
+    "chi-square test of independence": Term("A test of whether two columns of kinds are linked, from the gaps "
+                                            "between the counts of a cross table and the counts no link gives.", 6),
+    "Yates' continuity correction": Term("The continuity correction of the chi-square test on a table of two rows "
+                                         "and two columns.", 6),
+    "Cramér's V": Term("The strength of the link between two columns of kinds, from 0 for none to 1 for a complete "
+                       "link.", 6),
+    "Fisher's exact test": Term("A test of a cross table that keeps all its row and column totals fixed and counts "
+                                "every way to fill the cells.", 6),
+    "unconditional exact test": Term("An exact test that keeps only the group sizes fixed, so it is less cautious "
+                                     "than Fisher's exact test.", 6),
+    "Barnard's test": Term("An unconditional exact test of two groups' shares of yes, which measures how uneven a "
+                           "table is with a z-score.", 6),
+    "Boschloo's test": Term("An unconditional exact test of two groups' shares of yes, which uses Fisher's p-value "
+                            "as its measure. It is never weaker than Fisher's test.", 6),
+    "random tables": Term("Tables made by dealing the rows out again at random, keeping every row and column "
+                          "total.", 6),
+    "standardised residual": Term("A cell's count minus its expected count, divided by how much that gap wobbles "
+                                  "when there is no link.", 6),
+    "Cochran-Armitage test": Term("A test of whether a share of yes rises or falls steadily across groups in a "
+                                  "natural order.", 6),
+    "Newcombe's interval": Term("An interval for the difference between two percents, built from the Wilson "
+                                "interval of each.", 6),
+    "risk": Term("The share of people who have an event, such as 25 of 60 who died.", 6),
+    "risk difference": Term("One group's risk minus another's, in percentage points.", 6),
+    "risk ratio": Term("One group's risk divided by another's. A ratio of 1 means the same risk.", 6),
+    "odds": Term("The chance of an event divided by the chance of no event: 25 deaths and 35 survivors give odds "
+                 "of 25 to 35.", 6),
+    "odds ratio": Term("One group's odds divided by another's. For rare events it is close to the risk ratio.", 6),
+    "number needed to treat": Term("How many people must have a treatment for one event fewer: 100 divided by the "
+                                   "risk difference in percentage points.", 6),
+    "prevalence": Term("The share of people who have a condition at one time.", 6),
+    "confounder": Term("A third column that goes with both the groups and the outcome, and so can make a "
+                       "comparison look stronger or weaker than it is.", 6),
+    "Mantel-Haenszel method": Term("A way to compare two groups inside each group of a third column, then pool the "
+                                   "comparisons into one.", 6),
+    "Breslow-Day test": Term("A test of whether an odds ratio changes from one group of a third column to "
+                             "another.", 6),
+    "attributable fraction": Term("The share of the events among the exposed that goes with the exposure.", 6),
+    "population attributable fraction": Term("The share of all the events, exposed or not, that goes with the "
+                                             "exposure.", 6),
+    "cohort study": Term("A study that follows people with and without an exposure, and counts the events that "
+                         "follow.", 6),
+    "rate": Term("The number of events divided by the time followed, such as 2 infections per 1000 patient-days.",
+                 6),
+    "person-time": Term("The time of all the people followed, added up, such as patient-days or person-years.", 6),
+    "rate ratio": Term("One group's rate divided by another's. A ratio of 1 means the same rate.", 6),
+    "E-test": Term("A test of two rates that lets the total number of events vary, so it is less cautious than the "
+                   "exact test.", 6),
+    "crude rate": Term("The events divided by the time, with no allowance for age or anything else.", 6),
+    "direct standardisation": Term("The rate each group would have with one standard age mix.", 6),
+    "indirect standardisation": Term("The events a group would have with standard rates for each age band, compared "
+                                     "with the events it had.", 6),
+    "standardised mortality ratio": Term("The deaths a group had divided by the deaths standard rates would give "
+                                         "it.", 6),
+    "simultaneous intervals": Term("Intervals made to hold the truth all together, not each on its own, 95 times "
+                                   "in 100.", 6),
 }
