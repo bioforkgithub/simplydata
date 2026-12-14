@@ -280,18 +280,43 @@ def _underneath_lines(entry: plan.Entry) -> list[str]:
     return out
 
 
+# The box "Further explanation": the ideas behind an entry, from zero, for readers new to statistics (skippable)
+FURTHER_BOX = r"""\definecolor{furtherbg}{HTML}{EEF3FA}
+\definecolor{furtherframe}{HTML}{4A6FA5}
+\newtcolorbox{furtherbox}{boxbase,colback=furtherbg,colframe=furtherframe,
+  title={\color{furtherframe}Further explanation\par}}"""
+FURTHER_SKIP = "New to this? Read on. If you know it, skip to “The idea”."
+
+
+def further_tex(entry: plan.Entry) -> str:
+    """The box "Further explanation" of an entry. \needspace keeps its title with its first lines on one page."""
+    return (r"\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{" + esc(FURTHER_SKIP) + "}"
+            + "".join(r"\par\smallskip\noindent " + rich(p) for p in entry.further) + r"\end{furtherbox}")
+
+
+def further_text(chapter: plan.Chapter) -> str:
+    """All the boxes "Further explanation" of a chapter, as plain text (for the plain-English measure)."""
+    return "\n".join(p for e in plan.entries(chapter) for p in e.further)
+
+
 def _entry_tex(chapter: plan.Chapter, n: int, entry: plan.Entry) -> str:
     from simplydata._method_basis import REFERENCES
 
     def items(lines):
         return r"\begin{itemize}" + "".join(r"\item " + rich(line) for line in lines) + r"\end{itemize}"
 
-    out = [r"\section{" + esc(entry.title) + r"}\label{entry:" + f"{chapter.folder}:{n}" + "}",
-           r"\noindent\textbf{Your question.} " + rich(entry.question),
-           r"\par\noindent\textbf{The idea.} " + rich(entry.idea),
-           r"\par\noindent\textbf{Use it when}" + items(entry.use_when),
-           r"\par\noindent\textbf{Do not use it when, and what to use instead}" + items(entry.not_when),
-           r"\par\noindent\textbf{In simplydata}", listing(entry_code(entry))]
+    # \needspace keeps the title, "Your question" and the start of the box (or of "The idea") on one page; the headings
+    # of the two lists keep their first lines with them, as "What it prints" does
+    out = [r"\needspace{" + ("16" if entry.further else "8") + r"\baselineskip}\section{" + esc(entry.title)
+           + r"}\label{entry:" + f"{chapter.folder}:{n}" + "}",
+           r"\noindent\textbf{Your question.} " + rich(entry.question)]
+    if entry.further:
+        out.append(further_tex(entry))
+    out += [r"\par\noindent\textbf{The idea.} " + rich(entry.idea),
+            r"\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak" + items(entry.use_when),
+            r"\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak"
+            + items(entry.not_when),
+            r"\par\noindent\textbf{In simplydata}", listing(entry_code(entry))]
     if (BOOK / _output_name(chapter, n)).exists():
         out.append(r"\printedoutput{" + _output_name(chapter, n) + "}")
     code = entry_code(entry)
@@ -361,7 +386,7 @@ def make() -> str:
     """The whole book as LaTeX text, from the entries and the outputs already written. Runs nothing."""
     preamble = (HERE / "manual" / "preamble.tex").read_text(encoding="utf-8").strip()
     body = [HEADER, preamble,
-            r"\hypersetup{pdftitle={" + esc(plan.TITLE) + r"},pdfsubject={" + esc(plan.SUBTITLE) + "}}",
+            FURTHER_BOX, r"\hypersetup{pdftitle={" + esc(plan.TITLE) + r"},pdfsubject={" + esc(plan.SUBTITLE) + "}}",
             r"\begin{document}", r"\frontmatter", _title_page(), _front_matter()]
     if any(plan.entries(c) for c in _built()):
         body.append(_question_table())
@@ -388,6 +413,7 @@ def compile_pdf() -> None:
 def _print_readability() -> None:
     texts = [("How to read this book", "\n".join(plan.FRONT["how"]))]
     texts += [(f"Chapter {c.number}", chapter_text(c)) for c in _built()]
+    texts += [(f"Chapter {c.number}, further explanations", further_text(c)) for c in _built()]
     for name, text in texts:
         words, long = readability(text)
         print(f"  plain English, {name}: {words:.1f} words a sentence, {100 * long:.0f} % long words")

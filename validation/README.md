@@ -72,27 +72,37 @@ when its checks pass.
 
 ### Which words are compared, and where
 
-simplydata has 402 words (and 2 options listed as words, `show=` and `error=`). Every one of the 402 has a
-same-underneath box (part 2). Of the 402:
+Counted on 2026-12-13: simplydata has 766 words (and 2 options listed as words, `show=` and `error=`). 736 of them
+have a same-underneath box (part 2), and most of those also have a case here (part 1). Of the 766:
 
-- **386 are compared with a reference here**: each has a case (part 1), and its box compares a number, a table or a
-  drawn chart with the package underneath.
-- **16 have nothing to compare**: the help and learning words `sdata.help`, `sdata.show_all_words`,
-  `sdata.show_lesson`, `sdata.show_day`, `sdata.show_today`, `sdata.show_answers`, `sdata.start_30_days`,
-  `sdata.go_to_next_day`, `sdata.show_packages_used`, the steps words `table.undo`, `table.show_steps`,
-  `table.start_again`, `numbers.undo`, `numbers.show_steps` and `numbers.start_again`, and
-  `distribution.show_parameters`, which gives back the parameters it was given. They print help, a lesson, the
-  list of packages used or the steps taken, or put a table back as it was: they compute no number, so there is no
-  published answer or parent package to compare them with. Their box is run to show that it runs, and the report
-  marks it "none".
+- **709 are compared with a reference here**: a case (part 1), or a box that compares a number, a table or a drawn
+  chart with the package underneath.
+- **27 are run but have nothing to compare**: the help and learning words (`sdata.help`, `sdata.show_all_words`,
+  `sdata.show_lesson`, the 30-day words ...), the steps words (`undo` of tables, numbers, charts and formulas;
+  `show_steps` and `start_again` of tables and numbers), settings and notes (`sdata.use_memory_up_to`,
+  `sdata.hide_answer_lines`, `sdata.show_stretching_notes`, `sdata.pick_colours_with_sliders`, `use_frame_colour`
+  ...), and words that only describe or give back what they were given (`distribution.show_parameters`,
+  `sdata.show_whats_inside`, `chart.say_what_it_shows` ...). They compute no number to compare, or the report marks
+  them "none": there is no published answer or parent package to compare them with. Their box is run to show that it
+  runs.
+- **30 are not compared yet**: small chart settings (show or hide a title, a frame, ticks, a colour bar or its counts,
+  the space around the data, a small title under the title), `sdata.use_colours`, `sdata.use_style`, the copy
+  and redo words (`make_copy`, `redo`), and a few number and table words: `numbers.count_different_values`,
+  `numbers.find_correlation_with`, `numbers.find_interval`, `numbers.find_most_common`, `numbers.turn_into_ranks`,
+  `numbers.turn_into_z_scores`, `table.add_columns_from`, `table.remove_biggest_rows`,
+  `table.remove_smallest_rows`, `table.run`, `table.turn_into_lengths_of_time` and `table.turn_into_yes_or_no`.
 
-The separate test study (the notebooks of `simplydata_tests`, 26,718 comparisons, each difference explained) compares
-many of these words a second time, on other published data.
+The README gives the compared and run counts as they are now, counted again from this report with every change.
 
-No word is left without a comparison. 46 words had no case here before 2026-11-23: cycles, peaks, filters,
+The separate test study (the notebooks of `simplydata_tests`; its sixth pass, counted on 2026-12-13 with simplydata
+0.3.0: 28,201 comparisons, each difference explained) compares many of these words a second time, on other
+published data.
+
+46 words had no case here before 2026-11-23: cycles, peaks, filters,
 the Fourier transform, the time-series charts, joining the dots, solving and optimising, waves and linear systems. 5 of
-them, the chart words `autocorrelation_bars`, `cross_correlation_bars`, `lag_dots`, `trend_and_season` and `forecast`,
-were already compared in notebook 29 of the test study; the other 41 were compared nowhere. All 46 now have a case in
+them, the chart words `draw_autocorrelation_bars`, `draw_cross_correlation_bars`, `draw_lag_dots`,
+`draw_trend_and_season` and `draw_forecast`, were already compared in notebook 29 of the test study; the other 41 were
+compared nowhere. All 46 now have a case in
 `cases_signals.py`: on the yearly sunspot numbers, the El Nino sea temperatures and US inflation and unemployment (all
 public domain, read from the installed statsmodels), on published worked examples (Newton's cubic, Rosenbrock's valley,
 the Wyndor Glass linear program of Hillier & Lieberman), and, for the system words, which take a formula and no data,

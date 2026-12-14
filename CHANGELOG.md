@@ -1,10 +1,11 @@
 # Changes
 
-Each release lists what was added, changed or fixed. When a word is renamed, the old word keeps
-working for one release and prints a one-line note with its new name.
+Each release lists what was added, changed or fixed. Since 0.3.0 an old word name stops with a message that
+names the new word; a renamed option keeps working for one release and prints a one-line note with its new name.
 
 ## Unreleased
 
+- The public pages say what simplydata is and does today (README, its links on PyPI, docs, validation/README.md, PLAN.md, CONTRIBUTING.md, SECURITY.md, GOVERNANCE.md): the test repository's sixth pass with 0.3.0, the words compared counted from the report, no old word names, and what is coming soon.
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
 ### Added: the statistics book, chapter 3: Samples, confidence intervals and the idea of a test (2026-12-13)
@@ -29,6 +30,18 @@ working for one release and prints a one-line note with its new name.
   1954, Lilliefors 1967, D'Agostino & Pearson 1973, Jarque & Bera 1987 and Altman & Bland 2005, cited in the BASIS
   entries of compare_counts_to, compare_shape_to and find_summary_of (all but D'Agostino & Pearson 1973 also in the
   chapter's sources). Student 1908 and Cochran 1954 now give their issue and full page range.
+
+### Added: the statistics book, boxes "Further explanation" (2026-12-13)
+
+- Every entry of chapters 1 and 2 (37 entries) has a shaded box "Further explanation", right after "Your
+  question". It explains the ideas the entry rests on from zero, for readers new to statistics: everyday words, an
+  example first, no formulas (for example what a gamma distribution is, and what its shape and rate do). Readers
+  who know the ideas skip it; the entry reads the same without it. "How to read this book" says so.
+- `docs/stats_book/plan.py`: a new field `Entry.further` (one string per paragraph); `docs/make_stats_book.py`
+  draws the box and prints its plain-English measure (about 9 to 10 words a sentence).
+- `tests/test_stats_book.py`: every entry of a written chapter has its box, once, in the .tex, between the question
+  and the idea; the boxes average 12 words a sentence or fewer (15 or fewer for each box), with no formulas or code.
+  No word, option or result name changed.
 
 ### Added: the statistics book, chapter 2: Probability and distributions (2026-12-12)
 

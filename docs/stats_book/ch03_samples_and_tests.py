@@ -2,9 +2,6 @@
 
 One Entry per method (docs/stats_book/plan.py says what an entry holds). The code of each entry is taken by key from
 an example that a test already runs; the text is written for this book (CC BY 4.0, docs/stats_book/LICENSE).
-
-FURTHER holds, for each entry (by its title), a "further explanation" for a reader who starts from zero: the idea
-under the method, without the method itself. The book shows it in a box the reader can skip.
 """
 
 from __future__ import annotations
@@ -61,6 +58,19 @@ ENTRIES = [
         ),
         references=("altman2005", "student1908"),
         terms=("sample", "population", "wobble", "confidence interval", "t interval"),
+        further=(
+            "Picture a large bag of marbles, each with a number on it. You may take out 18 marbles, but never look at "
+            "all of them. The 18 you take are your sample; the whole bag is the population. Work out the average of "
+            "your 18. Put them back, shake the bag, and take 18 again. The new average is a little different, because "
+            "other marbles came out.",
+            "Do this a thousand times, and the averages pile up around the average of the whole bag. The width of that "
+            "pile is the wobble. Two things make it wide. The numbers in the bag may lie far apart. Or you may take "
+            "only a few marbles.",
+            "With more marbles each time, the averages crowd closer together. A confidence interval uses this. It is a "
+            "range around your one average, wide enough to catch the bag's average in most samples. A 95 % interval "
+            "catches it in about 95 samples of 100. You cannot know whether yours is one of the 95. That is why it is "
+            "a range, not a promise.",
+        ),
     ),
     Entry(
         keys=("table.find_interval_of", 'table.find_interval_of summary="standard deviation"'),
@@ -112,6 +122,17 @@ ENTRIES = [
         ),
         references=("efron1987", "diciccio1996", "hesterberg2015"),
         terms=("bootstrap", "resample"),
+        further=(
+            "Suppose you have no rule for how much a median wobbles. You could take many samples from the population "
+            "and watch. But you have only one sample. The bootstrap makes your sample stand in for the population. "
+            "Write each of your values on a slip and put the slips in a hat.",
+            "Draw a slip, note it, and put it back. Do this as many times as you have values. Some slips come out "
+            "twice, others not at all. Work out the median of what you drew.",
+            "Repeat this thousands of times. The medians you get spread out, much as the medians of real new samples "
+            "would. A computer does the drawing in a moment. The method works because a fair sample looks, roughly, "
+            "like the population it came from. With very few values that is less true, so the result is less "
+            "trustworthy.",
+        ),
     ),
     # ---------------------------------------------------------------- the idea of a test: one average
     Entry(
@@ -167,6 +188,17 @@ ENTRIES = [
         ),
         references=("student1908", "wasserstein2016"),
         terms=("test", "starting claim", "p-value", "t-test", "degrees of freedom", "z-test", "Cohen's d"),
+        further=(
+            "A test works like a court that starts from “not guilty”. The starting claim is that nothing is going on: "
+            "the true average is the number you chose. The data are the evidence. The test asks how often evidence "
+            "this strong or stronger would turn up if the starting claim were true.",
+            "That share is the p-value. If it is small, the starting claim is hard to believe. If it is large, the "
+            "claim survives, but it is not proven. A court that lets someone go has not shown that they are innocent. "
+            "The cut at 0.05 is only a custom.",
+            "A p-value of 0.04 and one of 0.06 say almost the same thing. A p-value also says nothing about how big or "
+            "how important a gap is. For that, look at the gap itself and its confidence interval. So report all "
+            "three: the gap, the interval and the p-value.",
+        ),
     ),
     Entry(
         keys=("table.compare_average_to a list of columns",),
@@ -215,6 +247,17 @@ ENTRIES = [
         ),
         references=("hotelling1931",),
         terms=("false alarm", "Hotelling's T-squared test"),
+        further=(
+            "Imagine a doctor who runs 20 different checks on a healthy person. Each check has a small chance of a "
+            "false alarm: one in 20. Run 20 of them, and at least one false alarm becomes likely. The same happens "
+            "with tests.",
+            "Each test you run on the same data adds one more chance of a false alarm. One way out is to ask one "
+            "question instead of many. A joint test does that. It looks at all the columns together, and keeps the "
+            "chance of a false alarm at 5 %, the usual cut.",
+            "It also knows that the columns can move together. Two columns that tend to rise together are often both a "
+            "little high at once. So that surprises less than it would for two unrelated columns. The price is that a "
+            "joint test does not say which column is off. The intervals of each column, side by side, help with that.",
+        ),
     ),
     # ---------------------------------------------------------------- one percent
     Entry(
@@ -265,6 +308,16 @@ ENTRIES = [
         ),
         references=("clopper1934", "wilson1927", "agresti1998", "brown2001"),
         terms=("exact binomial test", "Cohen's h"),
+        further=(
+            "Toss a fair coin 10 times. You expect 5 heads, but 4 or 6 come up often too. Even 2 or 8 come up "
+            "sometimes. For each number of heads there is a chance, and these chances add up to 100 %. This list of "
+            "chances is the binomial distribution.",
+            "A test of a percent compares your count with this list. Suppose you saw 2 heads. How often would a fair "
+            "coin give a result as far from 5 as that, or further? Add up the chances of 0, 1, 2, 8, 9 and 10 heads.",
+            "That sum is the p-value. An interval of a percent works the other way round. It asks which true percents "
+            "would make your count an ordinary result. Those percents form the interval. Different versions draw this "
+            "line a little differently, so their ends differ a little.",
+        ),
     ),
     # ---------------------------------------------------------------- the shape of one column
     Entry(
@@ -313,6 +366,18 @@ ENTRIES = [
         ),
         references=("shapiro1965", "yap2011", "jarque1987", "lilliefors1967"),
         terms=("Shapiro-Wilk test", "Jarque-Bera test", "central limit theorem"),
+        further=(
+            "Many methods assume that the values, or the leftovers of a model, are bell-shaped. The bell shape is the "
+            "normal distribution of chapter 2. Real data are never exactly bell-shaped. The real question is whether "
+            "they are close enough for the method to work.",
+            "A test of the shape cannot answer that directly. It only asks whether the data could have come from a "
+            "perfect bell. With few values, almost anything could have. With thousands of values, almost nothing could "
+            "have, even data that are fine to use.",
+            "Averages of many values behave as if bell-shaped even when the values are not. That is the central limit "
+            "theorem. The t-test works with averages. So with many values it works well, even if the values are not "
+            "bell-shaped. So the test of the shape is a guide, not a gate. A picture, such as a Q-Q plot, and your "
+            "knowledge of how the data arose matter as much.",
+        ),
     ),
     Entry(
         keys=('table.compare_shape_to test_method="anderson-darling"', 'table.compare_shape_to test_method="skewness"',
@@ -364,6 +429,16 @@ ENTRIES = [
         ),
         references=("stephens1974", "dagostino1970", "anscombe1983", "anderson1954"),
         terms=("skewness test", "kurtosis test", "Anderson-Darling test"),
+        further=(
+            "Look at a histogram of bell-shaped values. It is the same on both sides, and it thins out smoothly "
+            "towards the ends. A real shape can break this in two simple ways. It can lean: one side runs out further, "
+            "like waiting times with a few very long waits. Skewness measures this lean. Or it can have heavy tails: "
+            "more values far out on both sides than a bell would hold. Kurtosis measures this.",
+            "Both are 0 for a perfect bell. In a sample they are never exactly 0, and they wobble like an average "
+            "does.",
+            "A test of skewness asks whether the lean is bigger than this wobble. A test of kurtosis asks the same of "
+            "the tails. Tests of the whole shape, such as Anderson-Darling, sum up all kinds of gaps in one number.",
+        ),
     ),
     Entry(
         keys=('table.compare_shape_to shape="lognormal"', "table.compare_shape_to shape=a distribution"),
@@ -415,6 +490,17 @@ ENTRIES = [
         ),
         references=("anderson1954", "stute1993", "massey1951", "stephens1974"),
         terms=("Kolmogorov-Smirnov test", "Cramér-von Mises test"),
+        further=(
+            "Line up your values from small to large. At each value, ask what share of your values lies at or below "
+            "it. These shares climb from 0 to 1 in steps: this is the cumulative share of chapter 1. A distribution "
+            "has its own smooth climbing curve.",
+            "If your values follow it, the steps stay close to the curve. The tests in this entry measure how far "
+            "apart the steps and the curve are. One takes the biggest gap. Another adds up all the gaps. A third adds "
+            "them up but counts the ends more.",
+            "Then each asks how big a gap would be common by chance alone. When the curve was fitted to your own "
+            "values, it hugs the steps more closely than it would hug new data. A fair test must allow for that, which "
+            "is why simplydata simulates.",
+        ),
     ),
     # ---------------------------------------------------------------- the order of one column
     Entry(
@@ -463,6 +549,17 @@ ENTRIES = [
         ),
         references=("wald1940", "swed1943"),
         terms=("run", "runs test"),
+        further=(
+            "Toss a coin 20 times and write H or T. A random list has some streaks, such as HHH, but not too many. If "
+            "someone writes HHHHHHHHHHTTTTTTTTTT, you would not believe it came from a coin. The streaks are too long "
+            "and too few.",
+            "If they write HTHTHTHTHT..., you would not believe that either. The coin seems to know what came last. A "
+            "run is one streak.",
+            "Counting the runs is a simple way to tell whether the order looks like chance. For numbers, the coin's "
+            "two sides become “above the median” and “below the median”. The test does not care how far above or below "
+            "a value lies, only on which side. That makes it simple and hard to throw off by extreme values. But it "
+            "can miss patterns that change the size of values without changing the side.",
+        ),
     ),
     # ---------------------------------------------------------------- the counts of one column
     Entry(
@@ -515,117 +612,15 @@ ENTRIES = [
         references=("pearson1900", "cochran1954", "cressie1984", "delignette2015"),
         terms=("chi-square goodness-of-fit test", "chi-square", "expected count", "G-test", "Cohen's w",
                "Poisson distribution"),
+        further=(
+            "Roll a die 60 times. You expect each face about 10 times, but not exactly 10. Some faces come up 7 times, "
+            "others 13. The question is whether the gaps from 10 are the usual size for a fair die, or too big.",
+            "The chi-square test sums up all the gaps in one number. It squares each gap, so gaps up and down both "
+            "count. It divides each by the count expected, so a gap of 3 counts more when 10 were expected than when "
+            "100 were.",
+            "A fair die gives a chi-square near the number of faces minus 1, on average. Much bigger values are rare "
+            "for a fair die. The test works well only when each expected count is not too small, about 5 or more. With "
+            "smaller counts, merge neighbouring groups.",
+        ),
     ),
 ]
-
-# ------------------------------------------------------------ further explanation, for a reader who starts from zero
-# (one paragraph per string; the box "Further explanation" of each entry)
-FURTHER = {
-    ENTRIES[0].title: (
-        "Picture a large bag of marbles, each with a number on it. You may take out 18 marbles, but never look at all"
-        " of them. The 18 you take are your sample; the whole bag is the population. Work out the average of your 18."
-        " Put them back, shake the bag, and take 18 again. The new average is a little different, because other "
-        "marbles came out.",
-        "Do this a thousand times, and the averages pile up around the average of the whole bag. The width of that "
-        "pile is the wobble. Two things make it wide. The numbers in the bag may lie far apart. Or you may take only "
-        "a few marbles.",
-        "With more marbles each time, the averages crowd closer together. A confidence interval uses this. It is a "
-        "range around your one average, wide enough to catch the bag's average in most samples. A 95 % interval "
-        "catches it in about 95 samples of 100. You cannot know whether yours is one of the 95. That is why it is a "
-        "range, not a promise.",
-    ),
-    ENTRIES[1].title: (
-        "Suppose you have no rule for how much a median wobbles. You could take many samples from the population and "
-        "watch. But you have only one sample. The bootstrap makes your sample stand in for the population. Write each"
-        " of your values on a slip and put the slips in a hat.",
-        "Draw a slip, note it, and put it back. Do this as many times as you have values. Some slips come out twice, "
-        "others not at all. Work out the median of what you drew.",
-        "Repeat this thousands of times. The medians you get spread out, much as the medians of real new samples "
-        "would. A computer does the drawing in a moment. The method works because a fair sample looks, roughly, like "
-        "the population it came from. With very few values that is less true, so the result is less trustworthy.",
-    ),
-    ENTRIES[2].title: (
-        "A test works like a court that starts from “not guilty”. The starting claim is that nothing is going on: the"
-        " true average is the number you chose. The data are the evidence. The test asks how often evidence this "
-        "strong or stronger would turn up if the starting claim were true.",
-        "That share is the p-value. If it is small, the starting claim is hard to believe. If it is large, the claim "
-        "survives, but it is not proven. A court that lets someone go has not shown that they are innocent. The cut "
-        "at 0.05 is only a custom.",
-        "A p-value of 0.04 and one of 0.06 say almost the same thing. A p-value also says nothing about how big or "
-        "how important a gap is. For that, look at the gap itself and its confidence interval. So report all three: "
-        "the gap, the interval and the p-value.",
-    ),
-    ENTRIES[3].title: (
-        "Imagine a doctor who runs 20 different checks on a healthy person. Each check has a small chance of a false "
-        "alarm: one in 20. Run 20 of them, and at least one false alarm becomes likely. The same happens with tests.",
-        "Each test you run on the same data adds one more chance of a false alarm. One way out is to ask one question"
-        " instead of many. A joint test does that. It looks at all the columns together, and keeps the chance of a "
-        "false alarm at 5 %, the usual cut.",
-        "It also knows that the columns can move together. Two columns that tend to rise together are often both a "
-        "little high at once. So that surprises less than it would for two unrelated columns. The price is that a "
-        "joint test does not say which column is off. The intervals of each column, side by side, help with that.",
-    ),
-    ENTRIES[4].title: (
-        "Toss a fair coin 10 times. You expect 5 heads, but 4 or 6 come up often too. Even 2 or 8 come up sometimes. "
-        "For each number of heads there is a chance, and these chances add up to 100 %. This list of chances is the "
-        "binomial distribution.",
-        "A test of a percent compares your count with this list. Suppose you saw 2 heads. How often would a fair coin"
-        " give a result as far from 5 as that, or further? Add up the chances of 0, 1, 2, 8, 9 and 10 heads.",
-        "That sum is the p-value. An interval of a percent works the other way round. It asks which true percents "
-        "would make your count an ordinary result. Those percents form the interval. Different versions draw this "
-        "line a little differently, so their ends differ a little.",
-    ),
-    ENTRIES[5].title: (
-        "Many methods assume that the values, or the leftovers of a model, are bell-shaped. The bell shape is the "
-        "normal distribution of chapter 2. Real data are never exactly bell-shaped. The real question is whether they"
-        " are close enough for the method to work.",
-        "A test of the shape cannot answer that directly. It only asks whether the data could have come from a "
-        "perfect bell. With few values, almost anything could have. With thousands of values, almost nothing could "
-        "have, even data that are fine to use.",
-        "Averages of many values behave as if bell-shaped even when the values are not. That is the central limit "
-        "theorem. The t-test works with averages. So with many values it works well, even if the values are not "
-        "bell-shaped. So the test of the shape is a guide, not a gate. A picture, such as a Q-Q plot, and your "
-        "knowledge of how the data arose matter as much.",
-    ),
-    ENTRIES[6].title: (
-        "Look at a histogram of bell-shaped values. It is the same on both sides, and it thins out smoothly "
-        "towards the ends. A real shape can break this in two simple ways. It can lean: one side runs out further, "
-        "like waiting times with a few very long waits. Skewness measures this lean. Or it can have heavy tails: "
-        "more values far out on both sides than a bell would hold. Kurtosis measures this.",
-        "Both are 0 for a perfect bell. In a sample they are never exactly 0, and they wobble like an average does.",
-        "A test of skewness asks whether "
-        "the lean is bigger than this wobble. A test of kurtosis asks the same of the tails. Tests of the whole "
-        "shape, such as Anderson-Darling, sum up all kinds of gaps in one number.",
-    ),
-    ENTRIES[7].title: (
-        "Line up your values from small to large. At each value, ask what share of your values lies at or below it. "
-        "These shares climb from 0 to 1 in steps: this is the cumulative share of chapter 1. A distribution has its "
-        "own smooth climbing curve.",
-        "If your values follow it, the steps stay close to the curve. The tests in this entry measure how far apart "
-        "the steps and the curve are. One takes the biggest gap. Another adds up all the gaps. A third adds them up "
-        "but counts the ends more.",
-        "Then each asks how big a gap would be common by chance alone."
-        " When the curve was fitted to your own values, it hugs the steps more closely than it would hug new data. A "
-        "fair test must allow for that, which is why simplydata simulates.",
-    ),
-    ENTRIES[8].title: (
-        "Toss a coin 20 times and write H or T. A random list has some streaks, such as HHH, but not too many. If "
-        "someone writes HHHHHHHHHHTTTTTTTTTT, you would not believe it came from a coin. The streaks are too long and"
-        " too few.",
-        "If they write HTHTHTHTHT..., you would not believe that either. The coin seems to know what came last. A run"
-        " is one streak.",
-        "Counting the runs is a simple way to tell whether the order looks like chance. For numbers, the coin's two "
-        "sides become “above the median” and “below the median”. The test does not care how far above or below a value "
-        "lies, only on which side. That makes it simple and hard to throw off by extreme values. But it can miss "
-        "patterns that change the size of values without changing the side.",
-    ),
-    ENTRIES[9].title: (
-        "Roll a die 60 times. You expect each face about 10 times, but not exactly 10. Some faces come up 7 times, "
-        "others 13. The question is whether the gaps from 10 are the usual size for a fair die, or too big.",
-        "The chi-square test sums up all the gaps in one number. It squares each gap, so gaps up and down both count."
-        " It divides each by the count expected, so a gap of 3 counts more when 10 were expected than when 100 were.",
-        "A fair die gives a chi-square near the number of faces minus 1, on average. Much bigger values are rare for"
-        " a fair die. The test works well only when each expected count is not too small, about 5 or more. With "
-        "smaller counts, merge neighbouring groups.",
-    ),
-}

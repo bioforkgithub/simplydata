@@ -355,11 +355,11 @@ def report(case_rows: list[dict], box_rows: list[dict], setup: dict, when: str) 
         "",
         f"Made by `python validation/make_report.py` on {when}. Generated: do not edit by hand.",
         "",
-        "Each simplydata word is run on real, published data and compared with the published answer, with the "
-        "package simplydata uses underneath called directly, and with R. Each \"same underneath\" box of the "
-        "manual is run next to its word and compared too. How it works, and the datasets with their licences: "
-        "[validation/README.md](README.md); which words are compared here, which in the separate test study "
-        "(simplydata_tests) and which have nothing to compare: its section \"Which words are compared, and where\".",
+        "Each case runs a simplydata word on real or published data and compares it with the published answer, "
+        "with the package simplydata uses underneath called directly, and with R where R has the method. Each "
+        "\"same underneath\" box of the manual is run next to its word and compared too. How it works, and the "
+        "datasets with their licences: [validation/README.md](README.md); which words are compared here, which have "
+        "nothing to compare and which are not compared yet: its section \"Which words are compared, and where\".",
         "",
         f"**{passed} checks passed, {explained} explained differences, {failed} failed, {skipped} skipped** "
         f"(skipped: R or an R package is not installed on this computer, or, for {local}, the data may not be "

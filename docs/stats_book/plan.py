@@ -53,6 +53,10 @@ FRONT = {
         "use it when” say which data it fits, and what to use instead. “In simplydata” gives the code, and below "
         "it what the code printed. “Reading the answer” goes through that answer line by line. “Underneath” names "
         "the package that does the work. “Sources” lists the papers and books behind the method.",
+        "Right after “Your question”, every entry has a shaded box called “Further explanation”. It is for "
+        "readers new to statistics. It explains the ideas behind the method from the very start. It uses everyday "
+        "words and examples, and no formulas. If you know these ideas already, skip the box and go on to “The "
+        "idea”. The rest of the entry reads well without it.",
         "Every example runs as it is. Install simplydata with pip install simplydata, start Python and type the "
         "lines. The examples use practice tables that come with simplydata, read with sdata.get_example(...). So "
         "you need no files of your own.",
@@ -93,6 +97,8 @@ class Entry(NamedTuple):
     reading:    how to read the printed answer, line by line, and what to write in a report
     references: keys of simplydata._method_basis.REFERENCES
     terms:      the terms of glossary.py this entry explains for the first time in its chapter
+    further:    the box "Further explanation": the ideas the entry rests on, explained from zero for a reader new to
+                statistics, one paragraph per string. Readers who know them skip it; the entry reads well without it.
     """
 
     keys: tuple
@@ -106,6 +112,7 @@ class Entry(NamedTuple):
     reading: str
     references: tuple
     terms: tuple = ()
+    further: tuple = ()
 
 
 class Chapter(NamedTuple):
