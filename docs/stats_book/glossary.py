@@ -303,6 +303,7 @@ TERMS: dict[str, Term] = {
                                    "comparisons into one.", 6),
     "Breslow-Day test": Term("A test of whether an odds ratio changes from one group of a third column to "
                              "another.", 6),
+    "exposure": Term("Anything people meet that may change their risk, such as a ward, a medicine or a habit.", 6),
     "attributable fraction": Term("The share of the events among the exposed that goes with the exposure.", 6),
     "population attributable fraction": Term("The share of all the events, exposed or not, that goes with the "
                                              "exposure.", 6),

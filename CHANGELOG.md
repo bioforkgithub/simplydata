@@ -28,7 +28,7 @@ names the new word; a renamed option keeps working for one release and prints a 
   Holm's adjustment, the risk difference, risk ratio, odds ratio and number needed to treat, the same from counts,
   the Mantel-Haenszel method with the Breslow-Day test, attributable fractions, rates with exact intervals and the
   rate ratio, rates from counts and the E-test, direct and indirect standardisation, and Sison and Glaz's
-  simultaneous intervals), with the chapter's opening, 34 glossary terms and a "Further explanation" box for each
+  simultaneous intervals), with the chapter's opening, 35 glossary terms and a "Further explanation" box for each
   entry.
 - New tested examples, only where none existed: ten "same underneath" entries in
   `src/simplydata/_underneath/full_stats.py` (compare_counts_of itself and with test_method="fisher", "barnard",

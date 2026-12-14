@@ -632,14 +632,16 @@ ENTRIES = [
         question="What share of the events goes with being in the exposed group?",
         idea=(
             "In the clinic, 30 % of patients in ward B were infected, and 20 % in ward A. Suppose ward B is the "
-            "exposure, and ward A the usual state. Among ward B's infections, what share goes with being in ward "
+            "exposure, and ward A the usual state. An exposure is anything that may change the risk, such as a "
+            "ward or a habit. Among ward B's infections, what share goes with being in ward "
             "B? Ward A's risk would give 20 of every 100. Ward B has 30. So 10 of every 30 infections, a third, go "
             "with ward B. That is the attributable fraction among the exposed. The population attributable "
             "fraction asks the same for all the patients of both wards. It depends on how many patients are "
             "exposed. If the exposure goes with fewer events, the answer is the preventable fraction instead. These "
             "fractions are crude: they do not allow for other columns. They mean \"caused by\" only if the exposure "
-            "truly causes the events. They also need risks from a cohort or a survey of everyone, not from a study "
-            "that picked its cases. against= names the group without the exposure. The numbers come from R, with "
+            "truly causes the events. They also need true risks. A cohort study gives them: it follows people "
+            "with and without the exposure, and counts the events. A study that picked people for having the "
+            "event does not. against= names the group without the exposure. The numbers come from R, with "
             "the package epiR."
         ),
         use_when=(
@@ -669,7 +671,7 @@ ENTRIES = [
             "The fraction is crude.\""
         ),
         references=("rockhill1998",),
-        terms=("attributable fraction", "population attributable fraction", "cohort study"),
+        terms=("exposure", "attributable fraction", "population attributable fraction", "cohort study"),
         further=(
             "Picture two wards. In the first, 20 of every 100 patients catch an infection. In the second, 30 do. "
             "If the second ward were like the first, it would have 20, not 30.",
