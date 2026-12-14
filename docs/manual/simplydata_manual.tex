@@ -23653,7 +23653,7 @@ found = stats.mannwhitneyu(no, yes, method="asymptotic", use_continuity=True)   
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) the groups in sorted order, no then yes, so a difference is no minus yes.}
-\undertext{(2) with 50 values or more in each group, the normal approximation with continuity correction, as R \code{wilcox.\allowbreak{}test()}; below 50, the exact p-value.}
+\undertext{(2) with 50 values or more in either group, the normal approximation with continuity correction, as R \code{wilcox.\allowbreak{}test()}; below 50, the exact p-value (from SciPy without ties; with ties the exact conditional one from R, or the normal approximation when R is not there).}
 \undertext{The rank-biserial correlation and the Hodges-Lehmann shift, each with its interval, come from R (effectsize and \code{wilcox.\allowbreak{}test(conf.\allowbreak{}int = TRUE)}). simplydata also prints the answer in words, with the test it used, and gives back a one-row result table.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
@@ -23901,7 +23901,7 @@ found = stats.wilcoxon(moved, zero_method="wilcox", correction=True, method="app
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) rows with no change are left out, as R \code{wilcox.\allowbreak{}test()} does.}
-\undertext{(2) with ties or 50 changes or more, the normal approximation with continuity correction, as R \code{wilcox.\allowbreak{}test()}; otherwise the exact p-value.}
+\undertext{(2) with ties, zero changes or 50 changes or more, the normal approximation with continuity correction, as R \code{wilcox.\allowbreak{}test(exact = FALSE)} and R before 4.6.0 (R 4.6 gives an exact conditional p-value with ties); otherwise the exact p-value.}
 \undertext{simplydata also gives V (the sum of the ranks of the rises, as R) and the matched-pairs rank-biserial correlation with its interval (R effectsize). simplydata also prints the answer in words, with the test it used, and gives back a one-row result table.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
@@ -53757,7 +53757,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{References}{Holm 1979; statsmodels proportions\_chisquare\_pairscontrol}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-each-pair-of]{page \pageref{word:table.compare-each-pair-of}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-before-and-after-based-on-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after()} \code{based\_\allowbreak{}on=}}\par\nopagebreak
-\wordfield{Default}{The Wilcoxon signed-rank test with the matched-pairs rank-biserial correlation; rows with no change are left out; with ties or 50 changes or more the normal approximation with continuity correction, otherwise the exact p-value, as R \code{wilcox.\allowbreak{}test()}.}
+\wordfield{Default}{The Wilcoxon signed-rank test with the matched-pairs rank-biserial correlation; rows with no change are left out; with ties, zero changes or 50 changes or more the normal approximation with continuity correction, as R \code{wilcox.\allowbreak{}test(exact = FALSE)} and R before 4.6.0 (R 4.6 gives an exact conditional p-value with ties); otherwise the exact p-value.}
 \wordfield{Alternatives}{\code{based\_\allowbreak{}on=\textquotedbl{}averages\textquotedbl{}} (the paired t-test, the default); \code{test\_\allowbreak{}method=\textquotedbl{}sign\textquotedbl{}}.}
 \wordfield{Why (P3)}{The signed-rank test needs no bell shape, but it assumes the changes are symmetric about their centre (Wilcoxon 1945; Hollander, Wolfe \& Chicken 2015), so it is an option, not the default. \textit{Basis: convention.}}
 \wordfield{References}{Wilcoxon 1945; Hollander et al. 2015}
@@ -53771,7 +53771,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-before-and-after-yes-or-no-columns}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after()} \code{yes or no columns}}\par\nopagebreak
 \wordfield{Default}{McNemar's test with continuity correction (as R \code{mcnemar.\allowbreak{}test()}), with the change in percent and its interval from R exact2x2::\code{mcnemarExactDP()}.}
 \wordfield{Alternatives}{\code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}exact\textquotedbl{}} (the exact binomial test on the rows that changed).}
-\wordfield{Why (P3)}{Only the rows that changed carry information about the change (McNemar 1947). The corrected test is R's default; Fagerland, Lydersen \& Laake 2013 found the exact test conservative. \textit{Basis: convention.}}
+\wordfield{Why (P3)}{Only the rows that changed carry information about the change (McNemar 1947). The corrected test is R's default; Fagerland, Lydersen \& Laake 2013 found the uncorrected asymptotic and mid-p tests better, and the exact test conservative. \textit{Basis: convention.}}
 \wordfield{References}{McNemar 1947; Fagerland et al. 2013}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-before-and-after]{page \pageref{word:table.compare-before-and-after}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-before-and-after}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after()}}\par\nopagebreak
