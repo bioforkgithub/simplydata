@@ -8,6 +8,29 @@ names the new word; a renamed option keeps working for one release and prints a 
 - The public pages say what simplydata is and does today (README, its links on PyPI, docs, validation/README.md, PLAN.md, CONTRIBUTING.md, SECURITY.md, GOVERNANCE.md): the test repository's sixth pass with 0.3.0, the words compared counted from the report, no old word names, and what is coming soon.
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 4: One and two groups (2026-12-14)
+
+- `docs/stats_book/ch04_two_groups.py`: 11 entries (Welch's and Student's t-tests with Hedges' g, the one-sided
+  test, the shuffling p-value, Mann-Whitney with the Hodges-Lehmann shift and the rank-biserial correlation, the
+  Brunner-Munzel, Yuen and Baumgartner-Weiss-Schindler tests, Welch's t-test from summary numbers, the paired
+  t-test with Cohen's d_z, the Wilcoxon signed-rank and sign tests, McNemar's test, the two-sample
+  Kolmogorov-Smirnov, Cramér-von Mises and Epps-Singleton tests, and the k-sample Anderson-Darling and runs tests),
+  with the chapter's opening, 37 glossary terms and a "Further explanation" box for each entry. The runs test entry
+  warns that its p-value cannot be trusted with many tied values.
+- New tested examples, only where none existed: nine "same underneath" entries in
+  `src/simplydata/_underneath/full_stats.py` (compare_averages_of with test_method="student", sides=, p_value_by=,
+  based_on=, "brunner-munzel" and "yuen"; compare_before_and_after with based_on=, test_method="sign" and yes/no
+  columns), each run next to SciPy or statsmodels, and nine reliability cases on the sleep, iris and presidential
+  approval data against SciPy, statsmodels and R (1702 -> 1711 cases; the new dataset
+  `validation/data/presidential_approval.csv` is Agresti's 2 x 2 table). No word, option, option value or result
+  column was created or renamed.
+- `src/simplydata/_method_basis.py`: six new references, each checked in Crossref: Ruxton & Neuhäuser 2010,
+  Brunner & Munzel 2000, Yuen 1974, Dixon & Mood 1946, Hollander, Wolfe & Chicken 2015 and Smirnov 1948, cited in
+  the BASIS entries of compare_averages_of, compare_before_and_after and compare_shapes_of. Sixteen references the
+  chapter cites now give their issue and full page range (or article number).
+- The checklist: McNemar's test (D08) moves to chapter 4 and Cohen's w and h (F04) to chapter 3, where they are
+  taught; MANOVA (compare_averages_of with a list of columns) moves to chapter 5.
+
 ### Added: the statistics book, chapter 3: Samples, confidence intervals and the idea of a test (2026-12-13)
 
 - `docs/stats_book/ch03_samples_and_tests.py`: 10 entries (the wobble of an average and its t interval, bootstrap

@@ -1,0 +1,5 @@
+Kept 3 columns: name, subject, marks.
+Spread "subject" into 3 new columns, filled from "marks": the table now has 18 rows and 4 columns.
+On average "Science" is 6.89 higher than "Maths" (95 % CI of the average change -3.09 to 16.9; Cohen's d_z = 0.343 (95 % CI -0.138 to 0.814)).
+If there were truly no change, a change this big or bigger would turn up in about 16 of 100 studies like this one (p = 0.164). This does not show that there is no change.
+Test: paired t-test (t = 1.46, df = 17), the usual test when each row is measured twice; it looks at the change in each row.

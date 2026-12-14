@@ -1,0 +1,17 @@
+Kept 36 of 54 rows where class is one of "A", "B". The table was changed (table.undo() takes it back).
+The biggest gap between the groups is at "marks" = 71.0: 72 % of B's values are at or below it, but only 39 % of A's (D = 0.333), so A's values lie higher there.
+If the two groups truly had the same shape, a gap this big or bigger would turn up in about 25 of 100 studies like this one (p = 0.247). This does not show that the groups have the same shape.
+Test: two-sample Kolmogorov-Smirnov test (exact, with the tied values taken into account, run in R), which compares the whole shapes, as R ks.test().
+Note: "name" repeats (each value appears 3 times), so these rows may not be independent. If the same person was measured more than once, use compare_matched_columns or one row per person (see lesson 14).
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+Kept 12 of 18 rows where class is one of "A", "B". The table was changed (table.undo() takes it back).
+The median "marks" is 73.5 in A and 67.5 in B.
+If the two groups truly had the same shape, differences in shape this big or bigger would turn up in about 76 of 100 studies like this one (p = 0.758). This does not show that the groups have the same shape.
+Test: two-sample Cramer-von Mises test (T = 0.0833), which compares the whole shapes: the squared gaps between the groups' cumulative shares, added up (p-value exact); SciPy cramervonmises_2samp (R twosamples::cvm_test has the same idea with another statistic and a bootstrap p-value, so its numbers differ).
+0.7575757575757576
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+Kept 12 of 18 rows where class is one of "A", "B".
+The median "marks" is 73.5 in A and 67.5 in B.
+If the two groups truly had the same shape, differences in shape this big or bigger would turn up in about 71 of 100 studies like this one (p = 0.712). This does not show that the groups have the same shape.
+Test: Epps-Singleton test (W2 = 2.13), which compares the whole shapes: the groups' empirical characteristic functions at two points (with the small-sample correction), so it also works for values with many ties; SciPy epps_singleton_2samp.
+0.7116351674021225
