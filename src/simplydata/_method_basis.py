@@ -966,10 +966,11 @@ BASIS['table.compare_averages_of test_method="yuen"'] = _b(
     "amount cut from each end.",
     ("yuen1974",), "P3", "", "published")
 BASIS["table.compare_before_and_after based_on="] = _b(
-    "The Wilcoxon signed-rank test with the matched-pairs rank-biserial correlation; rows with no change are left "
-    "out; with ties, zero changes or 50 changes or more the normal approximation with continuity correction, as R "
-    "wilcox.test(exact = FALSE) and R before 4.6.0 (R 4.6 gives an exact conditional p-value with ties); otherwise "
-    "the exact p-value.",
+    "The Wilcoxon signed-rank test with the matched-pairs rank-biserial correlation, as R 4.6 wilcox.test(): below "
+    "50 rows an exact p-value (without ties or zero changes from SciPy; with tied or zero changes the exact "
+    "conditional one, V and p from R wilcox.test() itself, the zero changes ranked and then left out); from 50 "
+    "rows, or with ties and no R, the normal approximation with continuity correction, rows with no change left "
+    "out (as R wilcox.test(exact = FALSE)).",
     "based_on=\"averages\" (the paired t-test, the default); test_method=\"sign\".",
     "The signed-rank test needs no bell shape, but it assumes the changes are symmetric about their centre "
     "(Wilcoxon 1945; Hollander, Wolfe & Chicken 2015), so it is an option, not the default.",
@@ -1135,7 +1136,7 @@ BASIS["table.compare_shapes_of"] = _b(
     ("massey1951", "scholz1987"), "P3", "Fewer than 99 shuffles are refused.", "convention")
 BASIS["table.check_random_order"] = _b(
     "The runs test about the median, without continuity correction (as R randtests::runs.test()); values equal "
-    "to the median are dropped and counted.",
+    "to the median are dropped and counted, with a note when several are tied there.",
     "sorted_by= for the order.",
     "The runs test asks whether values above and below the middle alternate as often as chance would make them "
     "(Wald & Wolfowitz 1940; Swed & Eisenhart 1943 for the one-sample form).",

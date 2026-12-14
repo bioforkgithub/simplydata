@@ -383,6 +383,14 @@ class MoreTestWords:
               f"stretches of one group) counted; too few runs means the groups do not mix like random draws. "
               f"statsmodels runstest_2samp, normal approximation"
               f"{' with a continuity correction (fewer than 50 values)' if len(a) + len(b) < 50 else ''}.{tie_words}")
+        shared = np.intersect1d(a, b)
+        if len(shared):  # within a tie shared by both groups the order of the groups, and so the runs, is not fixed
+            rows = int(np.isin(a, shared).sum() + np.isin(b, shared).sum())
+            print(f"Note: {rows} of the {len(a) + len(b)} values are tied with a value in the other group, so the "
+                  "number of runs depends on how the ties are ordered, and the runs test is unreliable here (the "
+                  "test is meant for values without ties; statsmodels' way of breaking them can count far too few "
+                  'runs). For values with many ties, use test_method="epps-singleton", which works with ties, or leave '
+                  "out test_method= (the Kolmogorov-Smirnov test).")
         return self._result_table(row)
 
     def _ks_two(self, column, for_each, groups):
@@ -499,6 +507,10 @@ class MoreTestWords:
         lean = ("fewer runs than a random order usually gives: values on one side of the median tend to come "
                 "together" if z < 0 else "more runs than a random order usually gives: values tend to flip from "
                 "one side of the median to the other")
+        if p >= 0.05:  # a large p-value is no sign of clumps or flips (and no proof of a random order either)
+            lean = ("fewer runs than a random order usually gives, but" if z < 0 else "more runs than a random order "
+                    "usually gives, but" if z > 0 else "as many runs as a random order usually gives:") + \
+                " no clear sign of a pattern"
         if math.isnan(z):
             lean = "too few values for the runs test to compare with a random order"
         print(f'"{column}" in {order}: {n_runs} runs above and below the median ({_num(median)}) among {len(x)} '
@@ -509,6 +521,11 @@ class MoreTestWords:
         if left_out:
             dropped = (f" {left_out} value{' was' if left_out == 1 else 's were'} equal to the median and left out, "
                        "as R does.")
+        if left_out > 1:  # values tied at the median: the test cannot see where they lie in the order
+            dropped += (f" The test sees only the other {len(x)} values, so a clump of the tied values goes unseen; "
+                        "with many tied values the runs test is unreliable. For a rise or fall along the order, "
+                        f'table.find_trend_of("{column}"' + ("" if sorted_by is None else f', sorted_by="{sorted_by}"')
+                        + ") allows for ties.")
         print(f"Test: runs test (z = {_num(z)}), as R randtests::runs.test(): values equal to the median left out, no "
               'continuity correction. statsmodels runstest_1samp(x, cutoff="median") counts them as below the median '
               f"and corrects below 50 values, so its numbers can differ.{dropped}")

@@ -1027,9 +1027,10 @@ ENTRIES += [
         fields=("p-value",),
         tolerance=1e-10,
         choices=("rows with no change are left out, as R wilcox.test() does.",
-                 "with ties, zero changes or 50 changes or more, the normal approximation with continuity "
-                 "correction, as R wilcox.test(exact = FALSE) and R before 4.6.0 (R 4.6 gives an exact conditional "
-                 "p-value with ties); otherwise the exact p-value."),
+                 "with 50 changes or more (176 here), the normal approximation with continuity correction, as R "
+                 "wilcox.test(). Below 50 rows: the exact p-value, from SciPy without ties or zero changes, and with "
+                 "them R 4.6's exact conditional p-value, run in R wilcox.test() (without R the normal "
+                 "approximation, and the printout says so)."),
         also="simplydata also gives V (the sum of the ranks of the rises, as R) and the matched-pairs rank-biserial "
              "correlation with its interval (R effectsize). " + TESTED,
     ),

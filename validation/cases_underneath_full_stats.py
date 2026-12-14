@@ -874,23 +874,17 @@ def _chapter_4(Case):
                  r = t.compare_before_and_after("drug 1", "drug 2", based_on="ranks")
                  {"V": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}
              """),
-             parent="""
-                 from scipy import stats
-                 wide = data.pivot(index="ID", columns="group", values="extra")
-                 change = (wide["drug 2"] - wide["drug 1"]).to_numpy(float)
-                 found = stats.wilcoxon(change[change != 0], zero_method="wilcox", correction=True, method="approx")
-                 {"p-value": found.pvalue}
-             """, parent_label="SciPy stats.wilcoxon (zero changes left out, normal approximation)",
-             parent_tolerance=1e-10,
              r="""
                  x <- extra[group == "drug 1"][order(ID[group == "drug 1"])]
                  y <- extra[group == "drug 2"][order(ID[group == "drug 2"])]
-                 w <- suppressWarnings(wilcox.test(y, x, paired = TRUE, exact = FALSE, correct = TRUE))
+                 w <- wilcox.test(y, x, paired = TRUE)
                  list(V = unname(w$statistic), `p-value` = w$p.value)
-             """, r_tolerance=1e-10,
-             note="R's default now differs: since R 4.6.0, wilcox.test() gives an exact conditional p-value with "
-                  "ties (p = 0.003906 here), where simplydata, like R wilcox.test(exact = FALSE) and R before 4.6.0, "
-                  "uses the normal approximation with continuity correction (p = 0.00909)."),
+             """, r_tolerance=1e-10, ours_r=(),
+             note="Fewer than 50 changes with ties and a zero change: simplydata takes R 4.6 wilcox.test()'s exact "
+                  "conditional p-value from R itself (V = 54, p = 0.003906; the zero change is ranked with the others "
+                  "and then left out). SciPy wilcoxon has no exact p-value with ties, so there is no SciPy check. "
+                  "Without R, or with R before 4.6.0, simplydata gives the normal approximation with continuity "
+                  "correction (V = 45, p = 0.00909) and says so."),
         Case("table.compare_before_and_after", "Student's sleep data: each patient on both drugs, the sign test",
              SLEEP, "real data", option='test_method="sign"',
              ours=_code(SLEEP_WIDE, """
