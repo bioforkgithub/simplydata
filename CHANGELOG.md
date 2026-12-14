@@ -34,7 +34,9 @@ names the new word; a renamed option keeps working for one release and prints a 
   `src/simplydata/_underneath/full_stats.py` (compare_counts_of itself and with test_method="fisher", "barnard",
   "boschloo", "g" and "trend", p_value_by="shuffling" and show="cells"; compare_risks with allowing_for=;
   count_each with interval=), each run next to SciPy, statsmodels or R, with their BASIS entries
-  (1511 -> 1521 entries, 1027 -> 1035 defaults). No word, option, option value or result column was created or
+  (1511 -> 1521 entries, 1027 -> 1035 defaults), and ten reliability cases on Fleiss's smokers, mtcars, birthwt
+  and Quetelet's chest sizes against SciPy, statsmodels and R (1711 -> 1721 cases; the chi-square and trend
+  tests also against the numbers printed in R's help). No word, option, option value or result column was created or
   renamed.
 - `src/simplydata/_method_basis.py`: eleven new references, each checked in Crossref (Fisher 1922, Agresti 1992,
   Barnard 1945, Boschloo 1970, Lydersen et al. 2009, Woolf 1957, Hope 1968, Patefield 1981, Haberman 1973,
