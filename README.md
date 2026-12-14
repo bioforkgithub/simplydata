@@ -458,7 +458,7 @@ words.
 pip install simplydata            # with pandas, Polars, NumPy, SciPy, statsmodels, matplotlib and seaborn
 pip install "simplydata[files]"   # adds Word, SPSS, Stata, HDF5 and .ods files, .tex tables and tables from web pages
 pip install "simplydata[systems]" # adds python-control: rise time, settling time and margins of systems
-pip install "simplydata[r]"       # adds rpy2, the bridge from Python to R (install R itself from https://cran.r-project.org)
+pip install "simplydata[r]"       # adds rpy2, the bridge from Python to R, and R's .rds files (install R itself from https://cran.r-project.org)
 pip install "simplydata[sql]"     # adds DuckDB: SQL on a table or on files (run_sql), kept on this computer
 pip install "simplydata[web]"     # adds plotly: charts as web pages (chart.save("marks.html")), no internet needed
 pip install "simplydata[xarray]"  # adds xarray: blocks of numbers line up by the names of their directions

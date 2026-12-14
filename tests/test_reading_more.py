@@ -484,3 +484,139 @@ def test_blank_lines_with_note_lines_and_skip_rows(tmp_path):
     on_polars = sdata.table(path, skip_lines_starting_with="#", fast=True).as_pandas()
     pd.testing.assert_frame_equal(on_polars, on_pandas)
     assert on_pandas.values.tolist() == [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+
+
+# ---------------------------------------------------------------- R's .rds files: R's own readRDS (simplydata[r])
+_R_FRAME = """data.frame(
+  weight = c(1.5, 2, NA, 4.25),
+  count = c(1L, NA, 3L, 4L),
+  site = c("north", NA, "east", "south"),
+  dose = factor(c("low", "high", NA, "low"), levels = c("low", "high")),
+  day = as.Date(c("2024-01-02", NA, "2024-03-04", "2024-12-31")),
+  stringsAsFactors = FALSE)"""
+
+
+def _r():
+    from simplydata._r import _STATE
+
+    return _STATE["r"]
+
+
+def _save_rds(code, path, compress=True):
+    """Write an .rds file with R's own saveRDS (the test's file; simplydata itself never writes one)."""
+    ro = _r()
+    ro.r["saveRDS"](ro.r(code), file=str(path), compress=compress)
+
+
+@pytest.mark.parametrize("compress", [True, "bzip2", "xz", False], ids=["gzip", "bzip2", "xz", "none"])
+def test_an_rds_file_is_read_by_r_itself(needs_r, tmp_path, fast, compress, capsys):
+    path = tmp_path / "results.rds"
+    _save_rds(_R_FRAME, path, compress)
+    table = sdata.table(path, fast=fast)
+    said = capsys.readouterr().out
+    got = as_pandas(table)
+    # what R itself says about the file
+    ro = _r()
+    r_frame = ro.r["readRDS"](str(path))
+    names = [str(n) for n in ro.r["names"](r_frame)]
+    rows = int(ro.r["nrow"](r_frame)[0])
+    missing = [int(n) for n in ro.r("function(x) colSums(is.na(x))")(r_frame)]
+    as_text = ro.r("function(x) lapply(x, function(v) ifelse(is.na(v), NA, as.character(v)))")(r_frame)
+    assert list(got.columns) == names == ["weight", "count", "site", "dose", "day"]
+    assert len(got) == rows == 4
+    assert got.isna().sum().tolist() == missing == [1, 1, 1, 1, 1]
+    assert got["weight"].tolist()[:2] == [float(v) for v in as_text[0][:2]]
+    assert got["weight"].tolist()[3] == float(as_text[0][3])
+    assert [None if pd.isna(v) else int(v) for v in got["count"]] == [
+        None if v is ro.NA_Character else int(v) for v in as_text[1]]
+    assert [None if pd.isna(v) else v for v in got["site"]] == [
+        None if v is ro.NA_Character else str(v) for v in as_text[2]]
+    # a factor becomes categories in the order of R's levels, as get_example(from_r_package=) makes them
+    assert list(got["dose"].cat.categories) == [str(v) for v in ro.r["levels"](r_frame[3])] == ["low", "high"]
+    assert [None if pd.isna(v) else v for v in got["dose"]] == [
+        None if v is ro.NA_Character else str(v) for v in as_text[3]]
+    # a date stays a date
+    assert pd.api.types.is_datetime64_any_dtype(got["day"])
+    assert [None if pd.isna(v) else v.strftime("%Y-%m-%d") for v in got["day"]] == [
+        None if v is ro.NA_Character else str(v) for v in as_text[4]]
+    assert "readRDS: 4 rows, 5 columns" in said
+    for value in ("north", "east", "south", "4.25"):  # the note never shows the data
+        assert value not in said
+
+
+@pytest.mark.parametrize("code, holds", [
+    ("list(a = 1, b = 'x')", "list"),
+    ("c(1, 2, 3)", "numeric"),
+    ("lm(dist ~ speed, data = cars)", "lm"),
+])
+def test_an_rds_file_that_is_not_a_data_frame_stops_with_advice(needs_r, tmp_path, code, holds):
+    path = tmp_path / "model.rds"
+    _save_rds(code, path)
+    with pytest.raises(SimplydataError) as error:
+        sdata.table(path)
+    message = str(error.value)
+    assert f'holds an R "{holds}", not a data frame' in message
+    assert "as.data.frame" in message and "saveRDS" in message
+
+
+@pytest.mark.parametrize("version, reads", [((4, 3, 3), False), ((3, 6, 0), False), ((4, 4, 0), True)])
+def test_an_rds_file_is_refused_on_r_older_than_4_4_0(tmp_path, monkeypatch, version, reads):
+    """R before 4.4.0 could run code hidden in an .rds file (CVE-2024-27322): the version is checked before R reads
+    anything. The check is faked here, so no old R is needed."""
+    from simplydata import _r
+    from simplydata.data import from_r
+
+    path = tmp_path / "results.rds"
+    path.write_bytes(b"not read")
+    read = []
+    monkeypatch.setattr(_r, "need_r", lambda *a, **k: None)
+    monkeypatch.setattr(from_r, "_r_version", lambda: version)
+
+    def reading(code, **values):
+        read.append(values.get("path"))
+        raise SimplydataError("R read it")
+
+    monkeypatch.setattr(_r, "r_call", reading)
+    with pytest.raises(SimplydataError) as error:
+        sdata.table(path)
+    if reads:
+        assert str(error.value) == "R read it" and read == [str(path)]
+    else:
+        assert read == []
+        assert f"Your R is version {'.'.join(map(str, version))}, which is too old to read .rds files safely" in str(
+            error.value)
+        assert "CVE-2024-27322" in str(error.value) and "Update R" in str(error.value)
+
+
+def test_an_rds_file_without_r_says_what_to_install(tmp_path, monkeypatch):
+    from simplydata import _r
+
+    path = tmp_path / "results.rds"
+    path.write_bytes(b"not read")
+    monkeypatch.setattr(_r, "_STATE", {"error": "No module named 'rpy2'", "missing": "rpy2"})
+    with pytest.raises(_r.RMissing) as error:
+        sdata.table(path)
+    message = str(error.value)
+    assert message.startswith("Reading an .rds file is done by R")
+    assert 'pip install "simplydata[r]"' in message and "https://cran.r-project.org" in message
+    assert "write the data frame to a CSV or Parquet file" in message
+
+
+@pytest.mark.parametrize("name", ["work.RData", "work.rda"])
+def test_an_r_workspace_stops_with_the_saverds_advice(tmp_path, name):
+    path = tmp_path / name
+    path.write_bytes(b"not read")
+    with pytest.raises(SimplydataError) as error:
+        sdata.table(path)
+    assert "is an R workspace" in str(error.value) and "saveRDS" in str(error.value)
+
+
+def test_an_rds_file_is_not_downloaded(monkeypatch):
+    def download(url):
+        raise AssertionError("an .rds file must not be downloaded")
+
+    monkeypatch.setattr(_data, "_download", download)
+    with pytest.raises(SimplydataError) as error:
+        sdata.table("https://example.org/data/results.rds")
+    assert "only from your computer" in str(error.value)
+    assert 'sdata.table("results.rds")' in str(error.value)

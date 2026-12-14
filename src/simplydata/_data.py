@@ -75,6 +75,8 @@ _READERS = {
     ".h5": "hdf5",
     ".hdf5": "hdf5",
     ".ods": "ods",
+    # an R data frame saved with saveRDS: R's own readRDS reads it (simplydata[r] and R 4.4.0 or later)
+    ".rds": "rds",
 }
 CLIPBOARD = "clipboard"  # sdata.table("clipboard") and table.save("clipboard"): pandas read_clipboard / to_clipboard
 # file endings of two parts: the compressed text files
@@ -85,7 +87,7 @@ _KIND_NAMES = {
     "word": "Word", "spss": "SPSS", "stata": "Stata",
     "feather": "Feather (Arrow)", "jsonl": "JSON lines", "xml": "XML", "sas": "SAS", "sqlite": "SQLite",
     "duckdb": "DuckDB", "html": "web page (HTML)", "avro": "Avro", "orc": "ORC", "lines": "text read line by line",
-    "hdf5": "HDF5", "ods": "OpenDocument spreadsheet",
+    "hdf5": "HDF5", "ods": "OpenDocument spreadsheet", "rds": "R data (.rds)",
 }
 
 # Which reading options make sense for which kind of file.
@@ -405,6 +407,11 @@ def _compression(label) -> str | None:
 
 def _kind_of(suffix: str, label: str) -> str:
     kind = _READERS.get(suffix.lower())
+    if kind is None and suffix.lower() in (".rdata", ".rda"):
+        raise SimplydataError(
+            f'"{label}" is an R workspace ({suffix}), which can hold many objects; simplydata reads one data frame '
+            "from an .rds file.\nIn R, load the workspace and save the data frame you want with saveRDS, then read "
+            "that .rds file.")
     if kind is None:
         raise SimplydataError(
             f'simplydata cannot read "{suffix or label}" files yet.\n'
@@ -915,6 +922,10 @@ def _read_one_file(source, kind, size, label, sheet, fast, keep_fast, options):
         return _read_word(source, label, options)
     if kind == "spss":
         return _read_spss(source)
+    if kind == "rds":  # R's own readRDS (simplydata[r])
+        from .data.from_r import read_rds
+
+        return read_rds(source, label)
     if kind in _MORE_KINDS:  # tables phase, batch 3 (P38)
         return _read_more(source, kind, label, options)
     return pd.read_stata(_rewind(source))
@@ -1613,6 +1624,10 @@ def _read_web(url, sheet, fast, keep_fast, options):
     if not suffix:
         print("The web address does not say what kind of file it is, so simplydata reads it as CSV text.")
         suffix = ".csv"
+    if _READERS[suffix] == "rds":  # R reads an .rds file where it is; it is never downloaded or copied
+        raise SimplydataError(
+            "simplydata reads .rds files only from your computer, not from a web address.\n"
+            f'Download the file, then read it, for example sdata.table("{name}").')
     data = _download(url)
     print(f"Downloaded {name} ({_size_in_words(len(data))}).")
     return _read_one(io.BytesIO(data), _READERS[suffix], len(data), name, sheet=sheet, fast=fast,
