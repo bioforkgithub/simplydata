@@ -23839,14 +23839,16 @@ list(bf = BayesFactor::extractBF(b)$bf, low = q[[1]], mid = q[[2]], high = q[[3]
 # compare_average_to("marks", 60, test_method="z", standard_deviation=15)
 # x: the 18 Maths marks
 z <- BSDA::z.test(x, mu = 60, sigma.x = 15)
-list(average = mean(x), n = length(x), low = z$conf.int[1], high = z$conf.int[2])
+list(z = unname(z$statistic), p = z$p.value, average = mean(x), n = length(x),
+     low = z$conf.int[1], high = z$conf.int[2])
 \end{lstlisting}
 \underlib{SciPy (with what R gives back)}
 \begin{lstlisting}[style=under]
 import numpy as np
 from scipy import stats
-z = (average - 60) / (15 / np.sqrt(n))                       # the known 15, not the data's spread
-{"statistic": z, "p-value": 2 * stats.norm.sf(abs(z)),
+z_scipy = (average - 60) / (15 / np.sqrt(n))                 # the known 15, not the data's spread
+p_scipy = 2 * stats.norm.sf(abs(z_scipy))                    # the same as R's z and p
+{"statistic": z, "p-value": p,
  "average 95 % CI low": low, "average 95 % CI high": high}
 \end{lstlisting}
 \undertext{\textit{In Python only:} statsmodels ztest uses the standard deviation of the values, not a known one, so the test comes from R BSDA::\code{z.\allowbreak{}test()}; SciPy's normal distribution gives the same z and p-value.}
@@ -57792,7 +57794,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Cleveland WS, Devlin SJ (1988). Locally Weighted Regression: An Approach to Regression Analysis by Local Fitting. Journal of the American Statistical Association 83:596-610. \href{https://doi.org/10.1080/01621459.1988.10478639}{doi:10.1080/01621459.1988.10478639}
 \par\noindent\hangindent=1.5em Clopper CJ, Pearson ES (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. Biometrika 26:404-413. \href{https://doi.org/10.1093/biomet/26.4.404}{doi:10.1093/biomet/26.4.404}
 \par\noindent\hangindent=1.5em Cochran WG (1950). The comparison of percentages in matched samples. Biometrika 37:256-266. \href{https://doi.org/10.1093/biomet/37.3-4.256}{doi:10.1093/biomet/37.3-4.256}
-\par\noindent\hangindent=1.5em Cochran WG (1954). Some Methods for Strengthening the Common $\chi$\textsuperscript{2} Tests. Biometrics 10:417. \href{https://doi.org/10.2307/3001616}{doi:10.2307/3001616}
+\par\noindent\hangindent=1.5em Cochran WG (1954). Some Methods for Strengthening the Common $\chi$\textsuperscript{2} Tests. Biometrics 10(4):417-451. \href{https://doi.org/10.2307/3001616}{doi:10.2307/3001616}
 \par\noindent\hangindent=1.5em Cohen J (1960). A Coefficient of Agreement for Nominal Scales. Educational and Psychological Measurement 20:37-46. \href{https://doi.org/10.1177/001316446002000104}{doi:10.1177/001316446002000104}
 \par\noindent\hangindent=1.5em Cohen J (1968). Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit. Psychological Bulletin 70:213-220. \href{https://doi.org/10.1037/h0026256}{doi:10.1037/h0026256}
 \par\noindent\hangindent=1.5em Cohen J (1988; reprinted 2013). Statistical Power Analysis for the Behavioral Sciences (2nd ed.). Routledge. \href{https://doi.org/10.4324/9780203771587}{doi:10.4324/9780203771587}
@@ -58263,7 +58265,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Storey JD (2002). A Direct Approach to False Discovery Rates. Journal of the Royal Statistical Society Series B: Statistical Methodology 64:479-498. \href{https://doi.org/10.1111/1467-9868.00346}{doi:10.1111/1467-9868.00346}
 \par\noindent\hangindent=1.5em Storey JD, Tibshirani R (2003). Statistical significance for genomewide studies. Proceedings of the National Academy of Sciences 100:9440-9445. \href{https://doi.org/10.1073/pnas.1530509100}{doi:10.1073/pnas.1530509100}
 \par\noindent\hangindent=1.5em Stuart EA (2010). Matching Methods for Causal Inference: A Review and a Look Forward. Statistical Science 25:1-21. \href{https://doi.org/10.1214/09-STS313}{doi:10.1214/09-STS313}
-\par\noindent\hangindent=1.5em Student (1908). The Probable Error of a Mean. Biometrika 6:1. \href{https://doi.org/10.1093/biomet/6.1.1}{doi:10.1093/biomet/6.1.1}
+\par\noindent\hangindent=1.5em Student (1908). The Probable Error of a Mean. Biometrika 6(1):1-25. \href{https://doi.org/10.1093/biomet/6.1.1}{doi:10.1093/biomet/6.1.1}
 \par\noindent\hangindent=1.5em Sturges HA (1926). The Choice of a Class Interval. Journal of the American Statistical Association 21:65-66. \href{https://doi.org/10.1080/01621459.1926.10502161}{doi:10.1080/01621459.1926.10502161}
 \par\noindent\hangindent=1.5em Stute W, Gonz\'alez Manteiga W, Presedo Quindimil M (1993). Bootstrap based goodness-of-fit-tests. Metrika 40:243-256. \href{https://doi.org/10.1007/BF02613687}{doi:10.1007/BF02613687}
 \par\noindent\hangindent=1.5em Suissa S (2008). Immortal Time Bias in Pharmacoepidemiology. American Journal of Epidemiology 167:492-499. \href{https://doi.org/10.1093/aje/kwm324}{doi:10.1093/aje/kwm324}
