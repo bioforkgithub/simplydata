@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-14. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**50659 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**50711 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -2111,15 +2111,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528366664565 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735949832422 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774191987678 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.27919311403831 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877137528318 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305216000867476 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208517758583 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549846747828 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246261905095 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528025193708 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.74873550184633 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774129542753 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193178324098 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.24287737770621 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215654571828 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208616289358 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549510613361 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543247017786143 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -9898,6 +9898,109 @@ Note: R goftest::ad.test() gives the statistic from the fitted lognormal (maximu
 | p-value | R | 0.646882765088214 | 0.646882769923528 | relative 1e-08 | pass |
 
 Note: Michelson's values have ties, so R ks.test() uses the limiting distribution, as simplydata does.
+
+### `table.compare_averages_of test_method="student"`
+
+**Student's sleep data: the two drugs as two groups, Student's t-test (one spread for both)** (real data; data: Student's sleep data)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| t | SciPy stats.ttest_ind(equal_var=True) | -1.86081346748685 | -1.86081346748685 | relative 1e-10 | pass |
+| p-value | SciPy stats.ttest_ind(equal_var=True) | 0.0791867142159382 | 0.0791867142159382 | relative 1e-10 | pass |
+| low | SciPy stats.ttest_ind(equal_var=True) | -3.3638740322876 | -3.3638740322876 | relative 1e-10 | pass |
+| t | R | -1.86081346748685 | -1.86081346748685 | relative 1e-10 | pass |
+| p-value | R | 0.0791867142159382 | 0.0791867142159382 | relative 1e-10 | pass |
+| low | R | -3.3638740322876 | -3.3638740322876 | relative 1e-10 | pass |
+
+### `table.compare_averages_of sides=`
+
+**Student's sleep data: is drug 2 higher? Welch's t-test on one side** (real data; data: Student's sleep data)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| t | SciPy stats.ttest_ind(alternative="less") | -1.86081346748685 | -1.86081346748685 | relative 1e-10 | pass |
+| p-value | SciPy stats.ttest_ind(alternative="less") | 0.0396970700936791 | 0.0396970700936791 | relative 1e-10 | pass |
+| high | SciPy stats.ttest_ind(alternative="less") | -0.106618502668393 | -0.106618502668393 | relative 1e-10 | pass |
+| t | R | -1.86081346748685 | -1.86081346748685 | relative 1e-10 | pass |
+| p-value | R | 0.0396970700936791 | 0.0396970700936791 | relative 1e-10 | pass |
+| high | R | -0.106618502668393 | -0.106618502668394 | relative 1e-10 | pass |
+
+### `table.compare_averages_of p_value_by=`
+
+**Student's sleep data: the p-value of the difference in averages from 9999 shuffles of the drug labels (seed 1)** (real data; data: Student's sleep data)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| p-value | SciPy stats.permutation_test (9999 shuffles, seed 1) | 0.0834 | 0.0834 | relative 1e-12 | pass |
+
+Note: R perm::permTS() draws other random shuffles, so only SciPy, with the same seed, gives the same p-value.
+
+### `table.compare_averages_of based_on=`
+
+**Fisher's iris: the sepal widths of versicolor and virginica, the Mann-Whitney U test** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| U | SciPy stats.mannwhitneyu (normal approximation, continuity correction) | 841 | 841 | relative 1e-10 | pass |
+| p-value | SciPy stats.mannwhitneyu (normal approximation, continuity correction) | 0.00457214220687986 | 0.00457214220687986 | relative 1e-10 | pass |
+| U | R | 841 | 841 | relative 1e-10 | pass |
+| p-value | R | 0.00457214220687986 | 0.00457214220687986 | relative 1e-10 | pass |
+
+Note: 50 flowers in each group, so the normal approximation with continuity correction, as R gives it.
+
+### `table.compare_averages_of test_method="brunner-munzel"`
+
+**Fisher's iris: the sepal widths of versicolor and virginica, the Brunner-Munzel test** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| W | SciPy stats.brunnermunzel | 3.05008333100419 | 3.05008333100419 | relative 1e-10 | pass |
+| p-value | SciPy stats.brunnermunzel | 0.00294273216268561 | 0.00294273216268561 | relative 1e-10 | pass |
+
+### `table.compare_averages_of test_method="yuen"`
+
+**Fisher's iris: the sepal widths of versicolor and virginica, Yuen's test of the 20 % trimmed averages** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| t | SciPy stats.ttest_ind(trim=0.2) | -2.51272582296866 | -2.51272582296866 | relative 1e-10 | pass |
+| p-value | SciPy stats.ttest_ind(trim=0.2) | 0.014792472513969 | 0.014792472513969 | relative 1e-10 | pass |
+| degrees of freedom | SciPy stats.ttest_ind(trim=0.2) | 57.8020360633549 | 57.8020360633549 | relative 1e-10 | pass |
+| t | R | -2.51272582296866 | -2.51272582296867 | relative 1e-09 | pass |
+| p-value | R | 0.014792472513969 | 0.0147924725139687 | relative 1e-09 | pass |
+| degrees of freedom | R | 57.8020360633549 | 57.8020360633549 | relative 1e-09 | pass |
+
+### `table.compare_before_and_after based_on=`
+
+**Student's sleep data: each patient on both drugs, the Wilcoxon signed-rank test (one patient with no change, tied changes)** (real data; data: Student's sleep data)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| p-value | SciPy stats.wilcoxon (zero changes left out, normal approximation) | 0.00909069801592504 | 0.00909069801592504 | relative 1e-10 | pass |
+| V | R | 45 | 45 | relative 1e-10 | pass |
+| p-value | R | 0.00909069801592504 | 0.0090906980159251 | relative 1e-10 | pass |
+
+### `table.compare_before_and_after test_method="sign"`
+
+**Student's sleep data: each patient on both drugs, the sign test** (real data; data: Student's sleep data)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| p-value | SciPy stats.binomtest on the rows that changed | 0.00390625 | 0.00390625 | relative 1e-12 | pass |
+| p-value | R | 0.00390625 | 0.00390625 | relative 1e-12 | pass |
+
+### `table.compare_before_and_after yes or no columns`
+
+**Agresti's presidential approval: 1600 people asked twice, McNemar's test** (real data; data: presidential approval (Agresti))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| chi-square | statsmodels mcnemar(exact=False, correction=True) | 16.8177966101695 | 16.8177966101695 | relative 1e-10 | pass |
+| p-value | statsmodels mcnemar(exact=False, correction=True) | 4.11456228134594e-05 | 4.11456228134594e-05 | relative 1e-10 | pass |
+| chi-square | R | 16.8177966101695 | 16.8177966101695 | relative 1e-10 | pass |
+| p-value | R | 4.11456228134594e-05 | 4.11456228134594e-05 | relative 1e-10 | pass |
+
+Note: R's mcnemar.test help gives the same table: McNemar's chi-squared = 16.818, p-value = 4.115e-05.
 
 ### `table.fill_text_to_length_in`
 
@@ -62236,6 +62339,24 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.compare_shape_to shape="lognormal"` | SciPy | polars | result | relative 1e-09 | pass |
 | `table.compare_shape_to shape=a distribution` | SciPy | pandas | result | relative 1e-10 | pass |
 | `table.compare_shape_to shape=a distribution` | SciPy | polars | result | relative 1e-10 | pass |
+| `table.compare_averages_of test_method="student"` | SciPy | pandas | result | relative 1e-10 | pass |
+| `table.compare_averages_of test_method="student"` | SciPy | polars | result | relative 1e-10 | pass |
+| `table.compare_averages_of sides=` | SciPy | pandas | result | relative 1e-10 | pass |
+| `table.compare_averages_of sides=` | SciPy | polars | result | relative 1e-10 | pass |
+| `table.compare_averages_of p_value_by=` | SciPy | pandas | result | relative 1e-12 | pass |
+| `table.compare_averages_of p_value_by=` | SciPy | polars | result | relative 1e-12 | pass |
+| `table.compare_averages_of based_on=` | SciPy | pandas | result | relative 1e-10 | pass |
+| `table.compare_averages_of based_on=` | SciPy | polars | result | relative 1e-10 | pass |
+| `table.compare_averages_of test_method="brunner-munzel"` | SciPy | pandas | result | relative 1e-10 | pass |
+| `table.compare_averages_of test_method="brunner-munzel"` | SciPy | polars | result | relative 1e-10 | pass |
+| `table.compare_averages_of test_method="yuen"` | SciPy | pandas | result | relative 1e-10 | pass |
+| `table.compare_averages_of test_method="yuen"` | SciPy | polars | result | relative 1e-10 | pass |
+| `table.compare_before_and_after based_on=` | SciPy | pandas | result | relative 1e-10 | pass |
+| `table.compare_before_and_after based_on=` | SciPy | polars | result | relative 1e-10 | pass |
+| `table.compare_before_and_after test_method="sign"` | statsmodels | pandas | result | relative 1e-10 | pass |
+| `table.compare_before_and_after test_method="sign"` | statsmodels | polars | result | relative 1e-10 | pass |
+| `table.compare_before_and_after yes or no columns` | statsmodels | pandas | result | relative 1e-10 | pass |
+| `table.compare_before_and_after yes or no columns` | statsmodels | polars | result | relative 1e-10 | pass |
 | `sdata.distribution "studentized range"` | SciPy | pandas | value | relative 1e-09 | pass |
 | `sdata.distribution "multivariate normal"` | SciPy | pandas | value | relative 1e-12 | pass |
 | `sdata.distribution "multinomial"` | SciPy | pandas | value | relative 1e-12 | pass |
@@ -63971,6 +64092,21 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `sdata.find_sensitivity_of` (2): 1024 points in each base sample and seed 1 unless how_many= and with_seed= say otherwise.
 - `table.fit_distribution_to censored_by=` (1): the rows where censored_by= says yes are right-censored: their value is only a lower limit.
 - `table.fit_distribution_to censored_by=` (2): no location for the Weibull, as R; simplydata polishes SciPy's search, so the two agree to about 5 digits.
+- `table.compare_averages_of test_method="student"` (1): the groups in sorted order, no then yes, so a difference is no minus yes.
+- `table.compare_averages_of sides=` (1): the groups in sorted order, no then yes, so a difference is no minus yes.
+- `table.compare_averages_of sides=` (2): higher="yes" asks whether yes is higher, so no minus yes is tested for being below 0; the interval is one-sided too (no upper end for yes higher, so no lower end here).
+- `table.compare_averages_of p_value_by=` (1): the groups in sorted order, no then yes, so a difference is no minus yes.
+- `table.compare_averages_of p_value_by=` (2): 9999 shuffles of the group labels with seed 1; every arrangement when there are no more than that.
+- `table.compare_averages_of based_on=` (1): the groups in sorted order, no then yes, so a difference is no minus yes.
+- `table.compare_averages_of based_on=` (2): with 50 values or more in each group, the normal approximation with continuity correction, as R wilcox.test(); below 50, the exact p-value.
+- `table.compare_averages_of test_method="brunner-munzel"` (1): the groups in sorted order, no then yes, so a difference is no minus yes.
+- `table.compare_averages_of test_method="brunner-munzel"` (2): the t distribution for the p-value (SciPy's default), as R brunnermunzel.test().
+- `table.compare_averages_of test_method="yuen"` (1): the groups in sorted order, no then yes, so a difference is no minus yes.
+- `table.compare_averages_of test_method="yuen"` (2): 20 % cut from each end of each group, as R WRS2::yuen(tr = 0.2).
+- `table.compare_before_and_after based_on=` (1): rows with no change are left out, as R wilcox.test() does.
+- `table.compare_before_and_after based_on=` (2): with ties or 50 changes or more, the normal approximation with continuity correction, as R wilcox.test(); otherwise the exact p-value.
+- `table.compare_before_and_after test_method="sign"` (1): rows with no change are left out; the p-value is the exact binomial one, as R DescTools::SignTest().
+- `table.compare_before_and_after yes or no columns` (1): McNemar's test with continuity correction, as R mcnemar.test(); p_value_by="exact" gives the exact binomial test on the rows that changed.
 - `sdata.distribution "studentized range"` (1): every SciPy distribution by a plain name, with a plain name for each parameter (here k is groups= and df degrees_of_freedom=); SciPy's names work too.
 - `sdata.distribution "multivariate normal"` (1): joint distributions are names of sdata.distribution too (averages= is SciPy's mean, covariance= its cov); make_random_numbers gives one row per draw.
 - `sdata.distribution "multinomial"` (1): for counts find_density_at gives the chance of exactly those counts (SciPy pmf).
@@ -64459,6 +64595,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 | [lung with weight loss (survival)](https://doi.org/10.1200/JCO.1994.12.3.601) | 228 patients with advanced lung cancer: survival time, status, age, sex, Karnofsky score (empty cells) and weight loss (14 empty cells) | Loprinzi, C. L. et al. (1994). Journal of Clinical Oncology 12, 601-607. As shipped by the R package survival (lung). | LGPL (>= 2) (survival); read from the installed package, so it needs R. |
 | closed form (no data) | no data: systems, waves and window shapes made from a formula, and formulas, areas, volumes and paths over time (numbers phase, batch 3), checked against the answer worked out by hand from the same formula | The formulas are worked out for the check in simplydata's validation/cases_underneath_signals.py and cases_underneath_numbers_3.py. | No data, so no licence; the worked answers are the same as simplydata's (see LICENSE). |
 | [state.center (R datasets)](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/state.html) | the longitude and latitude of the centres of the 50 US states (Alaska and Hawaii placed off the coast, as R documents) | U.S. Department of Commerce, Bureau of the Census (1977). Statistical Abstract of the United States; and (1977) County and City Data Book. Copy from R's datasets package (state.center). | Published 1977 (facts); R's datasets copy is GPL-2 \| GPL-3. Not stored here: read from the installed R package, so it needs R. |
+| [presidential approval (Agresti)](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/mcnemar.test.html) | approval of the US President's performance by 1600 voting-age Americans in two surveys one month apart: the four counts of approve or not in the first and in the second survey | Agresti, A. (1990). Categorical Data Analysis. Wiley, p. 350; the example of R's mcnemar.test help (Performance). | Published 1990 (facts); numbers stored unchanged. |
 | [published special-function tables (no data)](https://dlmf.nist.gov) | no data: values of the special functions printed in published tables (Bessel, Airy, error, elliptic and exponential integrals, zeta, Lambert W, the zeros of J and Ai, Gauss-Legendre points), for the maths family (families for 100 %, plan section 2.3) | Olver, F. W. J. et al. (eds.), NIST Digital Library of Mathematical Functions, release 1.2 (2024); Abramowitz, M. & Stegun, I. A. (1964). Handbook of Mathematical Functions. National Bureau of Standards Applied Mathematics Series 55. | Works of the US Government (public domain in the United States); a few numbers are quoted, nothing stored. |
 | [El Nino sea surface temperatures](https://www.statsmodels.org/stable/datasets/generated/elnino.html) | 732 monthly averages of the sea surface temperature (degrees Celsius) of the Pacific between 0 and 10 degrees south and 90 and 80 degrees west (Nino 1+2), January 1950 to December 2010 | NOAA Climate Prediction Center, ERSST v3b, Nino 1+2 index. Copy from statsmodels (statsmodels.datasets.elnino). | Public domain (a US Government work), as statsmodels states for this dataset. Not stored here: read from the installed statsmodels. |
 | [yearly sunspot numbers](https://www.statsmodels.org/stable/datasets/generated/sunspots.html) | 309 yearly mean sunspot numbers (Wolf's relative numbers), 1700 to 2008 | NOAA National Geophysical Data Center, yearly sunspot numbers (compiled from the Royal Observatory of Belgium, SIDC). Copy from statsmodels (statsmodels.datasets.sunspots). The solar cycle of about 11 years: Schwabe, H. (1844). Astronomische Nachrichten 21, 233-236; its average length 11.0 years: Hathaway, D. H. (2015). The solar cycle. Living Reviews in Solar Physics 12, 4. | Public domain (a US Government work), as statsmodels states for this dataset. Not stored here: read from the installed statsmodels. |

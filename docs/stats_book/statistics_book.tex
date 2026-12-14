@@ -224,7 +224,7 @@
 \vspace{3.6cm}
 {\sffamily\Large\bfseries\color{brand} Easy to do, and you know why you're doing it.\par}
 \vspace{0.6cm}
-{\sffamily\large Chapters 1-{}-3 of 21 are written. New chapters are added one at a time.\par}
+{\sffamily\large Chapters 1-{}-4 of 21 are written. New chapters are added one at a time.\par}
 \vfill
 {\sffamily
 \textbf{simplydata version 0.3.0}\\[0.3em]
@@ -236,7 +236,7 @@ Made from the code by \code{docs/make\_stats\_book.py}; every example in it was 
 
 \unchapter{How to read this book}{start:how}
 
-Chapters 1-{}-3 of 21 are written. New chapters are added one at a time.
+Chapters 1-{}-4 of 21 are written. New chapters are added one at a time.
 
 This book is for students and researchers who use statistics. It explains each statistics method that simplydata has. For each one, it says what the method does, when to use it, and how to read the answer. You need no maths beyond adding, multiplying and dividing. You need a little Python: enough to type a line and run it.
 
@@ -254,7 +254,7 @@ Statistics is large, and simplydata does not do all of it yet. The appendix `{}`
 
 \unsection{What is in this edition}{start:edition}
 
-The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions) and chapter 3 (Samples, confidence intervals and the idea of a test). The chapters come one at a time, in this order:
+The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test) and chapter 4 (One and two groups). The chapters come one at a time, in this order:
 
 \begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
 \toprule
@@ -262,10 +262,10 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 \midrule
 1 & Describing data & 25 & written \\
 2 & Probability and distributions & 7 & written \\
-3 & Samples, confidence intervals and the idea of a test & 12 & written \\
-4 & One and two groups & 16 & coming \\
+3 & Samples, confidence intervals and the idea of a test & 13 & written \\
+4 & One and two groups & 16 & written \\
 5 & Several groups & 21 & coming \\
-6 & Counts and tables, risks and rates & 24 & coming \\
+6 & Counts and tables, risks and rates & 23 & coming \\
 7 & Correlation, lines and curves & 23 & coming \\
 8 & Multiple regression, ANOVA tables and multiple imputation & 25 & coming \\
 9 & Checking, comparing and choosing models & 19 & coming \\
@@ -338,6 +338,17 @@ Do you know your question, but not the name of the method? Find the question her
 \item Do my values follow a family I chose, such as the lognormal, or one fixed distribution? \textbf{Does a chosen shape fit: Anderson-Darling with simulation, Kolmogorov-Smirnov and Cram\'er-von Mises}: \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to} (chapter 3, page \pageref{entry:ch03_samples_and_tests:8})
 \item Do high and low values follow each other at random, or do they cluster? \textbf{Random order or not: the runs test}: \code{table.\allowbreak{}check\_\allowbreak{}random\_\allowbreak{}order} (chapter 3, page \pageref{entry:ch03_samples_and_tests:9})
 \item Do the counts of each value match the shares I expected? \textbf{Counts against expected shares: the chi-square and G goodness-of-fit tests}: \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}to} (chapter 3, page \pageref{entry:ch03_samples_and_tests:10})
+\item Is the average of one group really different from the average of another, or could the gap be chance? \textbf{Two averages: Welch's t-test and Student's t-test}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4, page \pageref{entry:ch04_two_groups:1})
+\item I only care whether one group is higher. Can the test look in that direction alone? \textbf{One direction only: the one-sided t-test}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4, page \pageref{entry:ch04_two_groups:2})
+\item Can I get a p-value for the gap between two averages without the t distribution? \textbf{A p-value from shuffling the groups: the shuffling test of two averages}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4, page \pageref{entry:ch04_two_groups:3})
+\item Do the values of one group tend to lie higher than those of the other, without assuming a bell shape? \textbf{Two groups by ranks: the Mann-Whitney U test and the Hodges-Lehmann shift}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4, page \pageref{entry:ch04_two_groups:4})
+\item Which test of two groups still works when the groups differ in spread, or have extreme values? \textbf{When spreads or tails differ: the Brunner-Munzel, Yuen and Baumgartner-Weiss-Schindler tests}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4, page \pageref{entry:ch04_two_groups:5})
+\item I only have the averages, standard deviations and counts of two groups. Can I still compare them? \textbf{Two averages from a paper's numbers: Welch's t-test from summary numbers}: \code{sdata.\allowbreak{}compare\_\allowbreak{}averages} (chapter 4, page \pageref{entry:ch04_two_groups:6})
+\item Did the values change from one column to the other, row by row? \textbf{The same rows measured twice: the paired t-test}: \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 4, page \pageref{entry:ch04_two_groups:7})
+\item Did the values change, row by row, when the changes are not close to bell-shaped? \textbf{Changes without a bell shape: the Wilcoxon signed-rank test and the sign test}: \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 4, page \pageref{entry:ch04_two_groups:8})
+\item Did the share of yes answers change, when the same people answered twice? \textbf{Yes or no, asked twice: McNemar's test}: \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 4, page \pageref{entry:ch04_two_groups:9})
+\item Do two groups differ anywhere in their values, not only in their middle? \textbf{Two whole shapes: the two-sample Kolmogorov-Smirnov, Cram\'er-von Mises and Epps-Singleton tests}: \code{table.\allowbreak{}compare\_\allowbreak{}shapes\_\allowbreak{}of} (chapter 4, page \pageref{entry:ch04_two_groups:10})
+\item Do three or more groups share the same shape of values, and do two groups mix like random draws? \textbf{The shapes of several groups, and how two groups mix: the k-sample Anderson-Darling test and the Wald-Wolfowitz runs test}: \code{table.\allowbreak{}compare\_\allowbreak{}shapes\_\allowbreak{}of} (chapter 4, page \pageref{entry:ch04_two_groups:11})
 \end{itemize}
 
 \mainmatter
@@ -2015,7 +2026,7 @@ table.compare_average_to("marks", 60, test_method="z", standard_deviation=15)
 
 \par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Two or more columns of numbers are measured on the same rows.\item You have a target number for the average of each column.\item You want one answer for all the columns, not one test each.\item There are many more rows than columns.\end{itemize}
 
-\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You care about each column on its own. Use \code{table.\allowbreak{}compare\_\allowbreak{}average\_\allowbreak{}to} with one column (this chapter).\item You compare the averages of several columns between groups. Use \code{compare\_\allowbreak{}averages\_\allowbreak{}of()} with a list of columns (MANOVA, chapter 4).\item You compare the columns with each other, such as one score at three times. Use \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns} (chapter 12).\item You want to test one direction only. Hotelling's test has none. Use \code{sides=1} on one column at a time (this chapter). It tests only one direction, such as above 60.\end{itemize}
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You care about each column on its own. Use \code{table.\allowbreak{}compare\_\allowbreak{}average\_\allowbreak{}to} with one column (this chapter).\item You compare the averages of several columns between groups. Use \code{compare\_\allowbreak{}averages\_\allowbreak{}of()} with a list of columns (MANOVA, chapter 5).\item You compare the columns with each other, such as one score at three times. Use \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns} (chapter 12).\item You want to test one direction only. Hotelling's test has none. Use \code{sides=1} on one column at a time (this chapter). It tests only one direction, such as above 60.\end{itemize}
 
 \par\noindent\textbf{In simplydata}
 
@@ -2208,7 +2219,7 @@ table.check_random_order("forest")
 
 \par\noindent\textbf{Why simplydata chose this.} The runs test about the median, without continuity correction (as R randtests::\code{runs.\allowbreak{}test()}); values equal to the median are dropped and counted. The runs test asks whether values above and below the middle alternate as often as chance would make them (Wald \& Wolfowitz 1940; Swed \& Eisenhart 1943 for the one-sample form).
 
-\par\noindent\textbf{Sources.} Wald A, Wolfowitz J (1940). On a Test Whether Two Samples are from the Same Population. The Annals of Mathematical Statistics 11:147-162. \url{https://doi.org/10.1214/aoms/1177731909}; Swed FS, Eisenhart C (1943). Tables for Testing Randomness of Grouping in a Sequence of Alternatives. The Annals of Mathematical Statistics 14:66-87. \url{https://doi.org/10.1214/aoms/1177731494}
+\par\noindent\textbf{Sources.} Wald A, Wolfowitz J (1940). On a Test Whether Two Samples are from the Same Population. The Annals of Mathematical Statistics 11(2):147-162. \url{https://doi.org/10.1214/aoms/1177731909}; Swed FS, Eisenhart C (1943). Tables for Testing Randomness of Grouping in a Sequence of Alternatives. The Annals of Mathematical Statistics 14:66-87. \url{https://doi.org/10.1214/aoms/1177731494}
 
 \needspace{16\baselineskip}\section{Counts against expected shares: the chi-square and G goodness-of-fit tests}\label{entry:ch03_samples_and_tests:10}
 
@@ -2252,6 +2263,391 @@ table.compare_counts_to("days_absent", expected=fit)
 \par\noindent\textbf{Why simplydata chose this.} one cell for each value that turns up, the first and the last holding the tails. one degree of freedom less for each fitted parameter (SciPy \code{chisquare(ddof=)}, as R fitdistrplus::\code{gofstat()}). The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
 
 \par\noindent\textbf{Sources.} Pearson K (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50:157-175. \url{https://doi.org/10.1080/14786440009463897}; Cochran WG (1954). Some Methods for Strengthening the Common $\chi$\textsuperscript{2} Tests. Biometrics 10(4):417-451. \url{https://doi.org/10.2307/3001616}; Cressie N, Read TRC (1984). Multinomial Goodness-Of-Fit Tests. Journal of the Royal Statistical Society Series B: Statistical Methodology 46:440-464. \url{https://doi.org/10.1111/j.2517-6161.1984.tb01318.x}; Delignette-Muller ML, Dutang C (2015). fitdistrplus : An R Package for Fitting Distributions. Journal of Statistical Software 64(4):1-34. \url{https://doi.org/10.18637/jss.v064.i04}
+
+\setcounter{chapter}{3}
+
+\chapter{One and two groups}\label{chapter:ch04_two_groups}
+
+\begin{goodtoknow}Chapter 3 tested one column against a value chosen beforehand. This chapter compares two sets of values. There are two kinds of comparison. In the first, the groups hold different people, such as pupils with and without breakfast. These are independent groups. In the second, the same people are measured twice, such as pain before and after a treatment. This is paired data. The two kinds need different tests. The first entries compare two averages, then two groups by ranks. Then come tests for groups with different spreads or extreme values, and a test from a paper's summary numbers. Next come paired values: numbers, scores and yes or no answers. The last entries compare whole shapes, of two groups or more. The examples use the practice tables \code{\textquotedbl{}school\textquotedbl{}}, \code{\textquotedbl{}marks\textquotedbl{}} and \code{\textquotedbl{}clinic\textquotedbl{}}. Chapter 5 compares three groups or more.\end{goodtoknow}
+
+\needspace{16\baselineskip}\section{Two averages: Welch's t-test and Student's t-test}\label{entry:ch04_two_groups:1}
+
+\noindent\textbf{Your question.} Is the average of one group really different from the average of another, or could the gap be chance?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Two groups of pupils took the same test. One group scored a bit higher on the whole. But pupils differ a lot from one to the next. So two groups picked at random will never score just the same. The real question is whether the gap is bigger than such luck tends to make.\par\smallskip\noindent Two things decide that. The first is how much the marks spread within each group. If marks run from 10 to 90, a gap of 3 is easy to get by luck. If they run from 45 to 55, it is not. The second is how many pupils there are. With many pupils, luck tends to cancel out, so the group means move less.\par\smallskip\noindent The test puts both things into one number, t. It is the gap divided by how much such a gap tends to move from sample to sample. A big t is hard to get by luck alone.\par\smallskip\noindent The p-value then says how often luck alone would give a gap this big. It does not say how big the gap is. For that, look at the gap itself, its interval, and the effect size.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} 180 pupils sat a test. 65 of them had no breakfast that morning, and 115 did. The pupils with no breakfast averaged 46.3 marks, and the others 49.7. Is the gap of 3.4 marks real, or chance? Each pupil is in one group only, so the groups are independent. The test starts from the claim that the two true averages are the same. Then it measures the gap in wobbles, as in chapter 3. The wobble of a gap comes from the spread and the size of both groups. Welch's t-test lets each group keep its own spread. Student's t-test, the older one, pools the two spreads into one. That is fair only when the true spreads are equal. Welch's test works well in both cases, so simplydata uses it unless you ask. The answer also gives an effect size: a number for how big the gap is, whatever the units. Hedges' g is the gap divided by the standard deviation of both groups together. It is Cohen's d of chapter 3, with a small correction for small groups.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You compare the averages of two groups, and each row is in one group only.\item The values are numbers, such as marks, weights or times.\item Each group is close to bell-shaped, or has 30 values or more that are not strongly lopsided.\item Use Student's t-test only when you know the true spreads are equal, which is rare.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The same people are measured twice. Use \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (this chapter).\item You care about typical values more than averages, and the values are lopsided. Use \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} (this chapter).\item There are three groups or more. Use the same word, \code{compare\_\allowbreak{}averages\_\allowbreak{}of()} (chapter 5).\item Rows come in clusters, such as pupils of the same school. Use \code{grouped\_\allowbreak{}by=} (chapter 12).\item You want to show that two averages are the same. A large p-value cannot show that. Use \code{same\_\allowbreak{}within=} (chapter 14).\item The values are times until an event, and some events have not happened yet. Use \code{table.\allowbreak{}compare\_\allowbreak{}survival} (chapter 11).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.compare_averages_of("marks", for_each_group_in="breakfast")
+table.compare_averages_of("marks", for_each_group_in="breakfast", test_method="student")
+\end{lstlisting}
+
+\printedoutput{output/ch04_two_groups/entry01.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part is Welch's t-test. The pupils with no breakfast average 46.3 marks, and the others 49.7. So \code{\textquotedbl{}no\textquotedbl{}} is 3.40 marks lower. The 95 \% interval of the gap runs from -6.82 to 0.00914. It just reaches 0. Hedges' g is -0.307, with an interval from -0.611 to -0.00187. A g of 0.2 counts as small and 0.5 as medium. So this gap is small. Line 2 gives p = 0.051. If there were truly no difference, a gap this big or bigger would turn up in about 5 studies of 100. Line 3 gives t = -1.97 with 130.432 degrees of freedom. Welch's degrees of freedom need not be whole numbers. The second part is Student's t-test. Its t is -1.99, with 178 degrees of freedom: 180 pupils minus 2. Its p is 0.049, just below 0.05. Both tests tell the same story: some sign of a gap, but weak. Do not call one result real and the other not. In a report, write: \code{\textquotedbl{}Pupils with no breakfast scored 3.\allowbreak{}4 marks lower (95 \% CI -6.\allowbreak{}8 to 0.\allowbreak{}0; Hedges' g = -0.\allowbreak{}31).\allowbreak{} Welch's t-test gave t = -1.\allowbreak{}97,\allowbreak{} df = 130.\allowbreak{}4,\allowbreak{} p = 0.\allowbreak{}051.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of}: SciPy \code{groupby()}, \code{ttest\_\allowbreak{}ind()}, \code{mean()}
+
+\par\noindent\textbf{Why simplydata chose this.} Two groups: Welch's t-test, which does not assume both groups have the same spread. Three or more: Welch's one-way ANOVA (as R \code{oneway.\allowbreak{}test()}). Effect sizes: Hedges' g with the pooled standard deviation (as R effectsize::\code{hedges\_\allowbreak{}g()}), or omega squared from the classic ANOVA. Welch's test keeps its error rate when the spreads differ and loses almost nothing when they are equal, so it is recommended as the default, without a preliminary test of the spreads (Welch 1947; Zimmerman 2004; Ruxton 2006; Delacre et al. 2017); the same holds for Welch's F against the classic ANOVA (Welch 1951; Delacre et al. 2019). The pooled-SD Hedges' g is approximate when the spreads differ; omega squared is much less biased than eta squared (Okada 2013; Albers \& Lakens 2018).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}student\textquotedbl{}}: SciPy \code{loc.\allowbreak{}dropna()}, loc[], \code{ttest\_\allowbreak{}ind()}, \code{confidence\_\allowbreak{}interval()}
+
+\par\noindent\textbf{Why simplydata chose this.} Student's t-test, with the two spreads pooled into one (as R \code{t.\allowbreak{}test(var.\allowbreak{}equal = TRUE)}); the groups in sorted order, so a difference is the first minus the second. Student's test is exact when the true spreads are equal, but its error rate drifts when they differ and the groups have different sizes; Welch's test loses almost nothing when they are equal (Welch 1947; Delacre et al. 2017). So Student's test is an option for readers who know the spreads are equal.
+
+\par\noindent\textbf{Sources.} Welch BL (1947). The generalization of 'Student's' problem when several different population variances are involved. Biometrika 34(1-2):28-35. \url{https://doi.org/10.1093/biomet/34.1-2.28}; Delacre M, Lakens D, Leys C (2017). Why Psychologists Should by Default Use Welch's t-test Instead of Student's t-test. International Review of Social Psychology 30(1):92-101. \url{https://doi.org/10.5334/irsp.82}; Hedges LV (1981). Distribution Theory for Glass's Estimator of Effect size and Related Estimators. Journal of Educational Statistics 6(2):107-128. \url{https://doi.org/10.3102/10769986006002107}; Lakens D (2013). Calculating and reporting effect sizes to facilitate cumulative science: a practical primer for t-tests and ANOVAs. Frontiers in Psychology 4:863. \url{https://doi.org/10.3389/fpsyg.2013.00863}
+
+\needspace{16\baselineskip}\section{One direction only: the one-sided t-test}\label{entry:ch04_two_groups:2}
+
+\noindent\textbf{Your question.} I only care whether one group is higher. Can the test look in that direction alone?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture a coin you think may land heads too often. You toss it and count. If you only want to know about too many heads, too many tails does not interest you. So you only look at one end of the results.\par\smallskip\noindent A test that looks at one end is one-sided. One that looks at both ends is two-sided. The one-sided test finds a gap in its direction more easily. That is fair only if you would truly have ignored a gap the other way.\par\smallskip\noindent The trap is to look at the data first, see which way they lean, and then pick that side. Then you have really looked at both ends, but report only half the chance of luck. So the side must be chosen before the data are seen, and written down.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Most tests are two-sided. They look for a gap in either direction: no breakfast could score higher or lower. Sometimes only one direction matters, and you knew that before you saw the data. A school may plan to hand out free breakfasts only if breakfast helps. A gap the other way would lead to the same choice as no gap. A one-sided test then asks only about the direction you chose. Its p-value counts only gaps in that direction. When the data lean that way, its p-value is half the two-sided one. So it is easier to get a small p-value. That is why the direction must be fixed beforehand. Choosing it after a look at the data doubles the chance of a false alarm. In simplydata, write \code{sides=1} and name the group that should be higher with \code{higher=}. The interval is then one-sided too. It has only one end.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item A gap in the other direction would mean the same to you as no gap at all.\item You fixed the direction before you saw the data, and you can say so in the report.\item The study plan, or the field's rules, name a one-sided test.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You chose the direction after looking at the data. Use the usual two-sided test, \code{sides=2} (this chapter).\item A gap in either direction would matter, such as a medicine that might harm. Use \code{sides=2} (this chapter).\item You want to show that a new treatment is not worse by more than a margin. Use \code{not\_\allowbreak{}lower=} with \code{same\_\allowbreak{}within=} (chapter 14).\item There are three groups or more. simplydata refuses \code{sides=1} there. Compare two groups at a time with \code{compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of()} (chapter 5).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.compare_averages_of("marks", for_each_group_in="breakfast", sides=1, higher="yes")
+\end{lstlisting}
+
+\printedoutput{output/ch04_two_groups/entry02.txt}
+
+\par\noindent\textbf{Reading the answer.} The code asks whether the pupils who had breakfast score higher, with \code{higher=\textquotedbl{}yes\textquotedbl{}}. The first line gives the same averages as before: 46.3 marks with no breakfast and 49.7 with breakfast. The gap is 3.40. The interval is one-sided now. It says the gap, no minus yes, is at most -0.546. In other words, breakfast pupils score at least about 0.5 marks more. Hedges' g is still -0.307. Line 2 gives p = 0.025. If breakfast truly did not raise the marks, a gap this big or bigger would turn up in about 3 studies of 100. That is half of the two-sided 0.051 of the last entry. The last line repeats that the test looks in one direction only, as asked before seeing the data. A result in the other direction, however large, would not count. Say when and why the direction was chosen. In a report, write: \code{\textquotedbl{}As planned,\allowbreak{} we tested one direction only.\allowbreak{} Pupils who had breakfast scored higher (one-sided Welch's t-test,\allowbreak{} t = -1.\allowbreak{}97,\allowbreak{} df = 130.\allowbreak{}4,\allowbreak{} p = 0.\allowbreak{}025).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of sides=}: SciPy \code{loc.\allowbreak{}dropna()}, loc[], \code{ttest\_\allowbreak{}ind()}, \code{confidence\_\allowbreak{}interval()}
+
+\par\noindent\textbf{Why simplydata chose this.} \code{sides=1} with \code{higher=} or \code{lower=} naming the group expected higher or lower: a one-sided test, with a one-sided interval (as R \code{t.\allowbreak{}test(alternative =)}). A one-sided test is right only when the direction was fixed before the data were seen and a result the other way would lead to the same decision as no difference (Ruxton \& Neuh\"auser 2010); the printout says so.
+
+\par\noindent\textbf{Sources.} Ruxton GD, Neuh\"auser M (2010). When should we use one-tailed hypothesis testing? Methods in Ecology and Evolution 1(2):114-117. \url{https://doi.org/10.1111/j.2041-210X.2010.00014.x}; Welch BL (1947). The generalization of 'Student's' problem when several different population variances are involved. Biometrika 34(1-2):28-35. \url{https://doi.org/10.1093/biomet/34.1-2.28}
+
+\needspace{16\baselineskip}\section{A p-value from shuffling the groups: the shuffling test of two averages}\label{entry:ch04_two_groups:3}
+
+\noindent\textbf{Your question.} Can I get a p-value for the gap between two averages without the t distribution?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Put the 180 marks on cards. Tag 115 of them with the word breakfast, and the other 65 with no breakfast. If breakfast truly does not matter, the tags could have gone on any cards. The marks would be the same.\par\smallskip\noindent So shuffle the tags and deal them out again, at random. Work out the gap between the two new groups. Do it thousands of times. You now have a pile of gaps that luck alone made.\par\smallskip\noindent Then look at the real gap. Is it out at the edge of the pile, where few shuffled gaps reach? Then luck is a poor reason for it. The share of shuffled gaps at least as big is the p-value.\par\smallskip\noindent This needs no bell shape and no formula. It needs only one thing: that swapping the tags is fair when nothing is going on. In a trial where a coin decided the groups, that is true by design.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} The t-test takes its p-value from the t distribution of chapter 2. That holds when the values are close to bell-shaped, or there are many of them. Shuffling needs neither. Suppose breakfast made no difference. Then the labels \code{\textquotedbl{}yes\textquotedbl{}} and \code{\textquotedbl{}no\textquotedbl{}} are just tags on the pupils. Any other way of handing out 65 \code{\textquotedbl{}no\textquotedbl{}} tags and 115 \code{\textquotedbl{}yes\textquotedbl{}} tags would be just as likely. So simplydata shuffles the tags at random and works out the gap in averages again. It does this 9999 times. It counts the shuffles with a gap at least as big as the real one, on the same side. The p-value is twice that share. This is a shuffling test, which textbooks call a permutation test. The seed fixes the shuffles, so the same code gives the same p-value. With few rows there are fewer ways to hand out the tags than 9999. Then simplydata tries every way, and the p-value is exact. The gap, its interval and Hedges' g stay those of the t-test.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You compare the averages of two groups, and you doubt the t distribution fits, such as with small, lopsided groups.\item Swapping the group labels makes sense when there is truly no difference, as in a randomised trial.\item You want a p-value that anyone can repeat with the same seed.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The groups differ in spread as well as in average. Then a shuffled label changes more than the average. Use Welch's t-test, the default of \code{compare\_\allowbreak{}averages\_\allowbreak{}of()} (this chapter).\item The same people are measured twice. Use \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{}} in \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (this chapter), which swaps the values within rows.\item You want an interval from resampling. Use \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of} (chapter 3), or \code{interval\_\allowbreak{}by=\textquotedbl{}bootstrap\textquotedbl{}} in \code{table.\allowbreak{}explain} (chapter 14).\item There are three groups or more. The same option then shuffles the F of the analysis of variance; see \code{compare\_\allowbreak{}averages\_\allowbreak{}of()} (chapter 5).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.compare_averages_of("marks", for_each_group_in="breakfast", p_value_by="shuffling")
+\end{lstlisting}
+
+\printedoutput{output/ch04_two_groups/entry03.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line is the same as for Welch's t-test. It gives 46.3 marks with no breakfast, 49.7 with breakfast, and a gap of 3.40. The interval, -6.82 to 0.00914, and Hedges' g, -0.307, are unchanged. Only the p-value is new. Line 2 gives p = 0.043. If there were truly no difference, a gap this big or bigger would turn up in about 4 studies of 100. The t distribution gave 0.051. Both say the same: the gap is on the edge of what luck makes. Line 3 says how the p-value was found. The group labels were shuffled 9999 times, with seed 1. The same seed gives the same p-value. Another seed would give a slightly different p-value. Name the number of shuffles and the seed, so a reader can repeat it. In a report, write: \code{\textquotedbl{}Pupils with no breakfast scored 3.\allowbreak{}4 marks lower (95 \% CI -6.\allowbreak{}8 to 0.\allowbreak{}0).\allowbreak{} The p-value from 9999 shuffles of the group labels (seed 1) was 0.\allowbreak{}043.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of p\_\allowbreak{}value\_\allowbreak{}by=}: SciPy \code{loc.\allowbreak{}dropna()}, loc[], \code{mean()}, \code{permutation\_\allowbreak{}test()}, \code{to\_\allowbreak{}numpy()}, \code{random.\allowbreak{}default\_\allowbreak{}rng()}
+
+\par\noindent\textbf{Why simplydata chose this.} The p-value from 9999 random shuffles of the group labels (seed 1), exact when there are fewer arrangements than that; two-sided p twice the smaller side, as R perm::\code{permTS()}. A permutation test needs only that the group labels could be swapped under the null hypothesis (Ernst 2004). 9999 shuffles and seed 1 are simplydata's starting values; the seed makes the answer repeat.
+
+\par\noindent\textbf{Sources.} Ernst MD (2004). Permutation Methods: A Basis for Exact Inference. Statistical Science 19(4):676-685. \url{https://doi.org/10.1214/088342304000000396}
+
+\needspace{16\baselineskip}\section{Two groups by ranks: the Mann-Whitney U test and the Hodges-Lehmann shift}\label{entry:ch04_two_groups:4}
+
+\noindent\textbf{Your question.} Do the values of one group tend to lie higher than those of the other, without assuming a bell shape?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Line up a class by height. You no longer need to know each child's height, only who stands where. The place in the line is the rank. The tallest child keeps rank 1 of 30 even if she grows a lot. So ranks do not mind a few extreme values.\par\smallskip\noindent Now line up two classes together. If one class tends to be taller, its children crowd at the tall end of the line. A rank test asks whether the ranks of one group sit higher than luck would put them.\par\smallskip\noindent Another way to see it is to pair each child of one class with each child of the other. Count how often the first child is taller. If it is close to half of the pairs, the classes are alike in height. If it is far from half, one class tends to be taller.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Put all 180 marks in one line, from low to high. Number them 1, 2, 3 and so on. A value's number is its rank. Tied values share the average of their places. The Mann-Whitney U test then asks one question. If you pick one pupil from each group, how often is the breakfast pupil's mark higher? If the groups do not differ, that happens about half the time. U counts it over all pairs of pupils. Ranks do not care how far out a value lies, so a few extreme values matter little. The test needs no bell shape. But it does not compare medians alone. Groups with the same median can still differ. The Hodges-Lehmann shift gives the size of the gap. It takes the gap of every pair of pupils, one from each group, and gives their median. The rank-biserial correlation is the effect size. It runs from -1 to 1, and 0 means neither group tends higher. The Wilcoxon rank-sum test is the same test, written as a sum of ranks.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You compare two groups, each row in one group only.\item The values are lopsided, have extreme values, or are ordered scores such as 1 to 5.\item You want to know whether one group's values tend to lie higher, with a shift and its interval.\item The groups have a similar spread and shape, so that a shift describes the gap well.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The groups differ much in spread or shape. Use \code{test\_\allowbreak{}method=\textquotedbl{}brunner-munzel\textquotedbl{}} (this chapter).\item You want to compare averages, such as total costs. Use Welch's t-test, the default of \code{compare\_\allowbreak{}averages\_\allowbreak{}of()} (this chapter).\item The same people are measured twice. Use \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} in \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (this chapter).\item There are three groups or more. \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} then gives the Kruskal-Wallis test (chapter 5).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.compare_averages_of("marks", for_each_group_in="breakfast", based_on="ranks")
+table = sdata.get_example("marks")
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.keep_rows_where("class", is_one_of=["A", "B"])
+result = table.compare_averages_of("marks", for_each_group_in="class", test_method="wilcoxon rank sum")
+result.get_cell_at(row=0, column="p-value")
+\end{lstlisting}
+
+\printedoutput{output/ch04_two_groups/entry04.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part is the Mann-Whitney U test on the breakfast data. The median mark is 45 with no breakfast and 48 with breakfast. The values in \code{\textquotedbl{}no\textquotedbl{}} tend to be lower. The rank-biserial correlation is -0.163, with an interval from -0.328 to 0.0111. The Hodges-Lehmann shift is -3.00 marks. Its interval runs from -7.00 to almost exactly 0; the printout writes 2.61e-05, which is 0.0000261. Line 2 gives p = 0.069. If there were truly no difference, a gap this big or bigger would turn up in about 7 studies of 100. Line 3 gives U = 3126.5. With 50 values or more in each group, the p-value comes from the bell shape, with a small correction. The second part keeps the Maths marks of classes A and B, 6 children each. The Wilcoxon rank-sum test gives z = 0.240 and p = 0.810. Here it leaves out the correction and the ties, as the line says. For small groups like these, \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} gives the exact p-value instead. In a report, write: \code{\textquotedbl{}Marks tended to be lower without breakfast (Hodges-Lehmann shift -3.\allowbreak{}0 marks,\allowbreak{} 95 \% CI -7.\allowbreak{}0 to 0.\allowbreak{}0).\allowbreak{} The Mann-Whitney U test gave U = 3126.\allowbreak{}5,\allowbreak{} p = 0.\allowbreak{}069.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of based\_\allowbreak{}on=}: SciPy \code{loc.\allowbreak{}dropna()}, loc[], \code{mannwhitneyu()}
+
+\par\noindent\textbf{Why simplydata chose this.} Mann-Whitney U for two groups (below 50 values per group an exact p-value: without ties from SciPy, with tied values the exact conditional one from R \code{wilcox.\allowbreak{}test()}, as R 4.6 gives it; from 50 values, or with ties and no R, the normal approximation with continuity correction), with the Hodges-Lehmann shift; Kruskal-Wallis for three or more. Rank tests need no bell shape, but they compare more than the medians, and are not robust to unequal spreads (Fagerland \& Sandvik 2009; Fay \& Proschan 2010): that is why they are an option, not the default.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}wilcoxon rank sum\textquotedbl{}}: SciPy boolean indexing, \code{loc.\allowbreak{}dropna()}, loc[], \code{ranksums()}
+
+\par\noindent\textbf{Why simplydata chose this.} The rank sum of the first group against the normal curve, with no continuity correction and no allowance for ties (SciPy ranksums), as R \code{wilcox.\allowbreak{}test(exact = FALSE,\allowbreak{} correct = FALSE)} without ties. Wilcoxon's rank-sum test and Mann-Whitney's U are the same test (Wilcoxon 1945; Mann \& Whitney 1947); this form is SciPy ranksums as it is, for those who need its z; the sentence names the exact test.
+
+\par\noindent\textbf{Sources.} Mann HB, Whitney DR (1947). On a Test of Whether one of Two Random Variables is Stochastically Larger than the Other. The Annals of Mathematical Statistics 18(1):50-60. \url{https://doi.org/10.1214/aoms/1177730491}; Wilcoxon F (1945). Individual Comparisons by Ranking Methods. Biometrics Bulletin 1(6):80-83. \url{https://doi.org/10.2307/3001968}; Hodges JL, Lehmann EL (1963). Estimates of Location Based on Rank Tests. The Annals of Mathematical Statistics 34(2):598-611. \url{https://doi.org/10.1214/aoms/1177704172}; Fay MP, Proschan MA (2010). Wilcoxon-Mann-Whitney or t-test? On assumptions for hypothesis tests and multiple interpretations of decision rules. Statistics Surveys 4:1-39. \url{https://doi.org/10.1214/09-SS051}
+
+\needspace{16\baselineskip}\section{When spreads or tails differ: the Brunner-Munzel, Yuen and Baumgartner-Weiss-Schindler tests}\label{entry:ch04_two_groups:5}
+
+\noindent\textbf{Your question.} Which test of two groups still works when the groups differ in spread, or have extreme values?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture two classes. In one, almost every child scores between 40 and 60. In the other, some score 10 and some 90. Both have a middle near 50. The second class is far more spread out.\par\smallskip\noindent Some tests quietly assume the two groups spread the same. When they do not, those tests can raise an alarm about the middle when the real change is in the spread. The tests in this entry are built to cope with that.\par\smallskip\noindent One way is to compare who tends to beat whom, while allowing for the spread. Another is to cut off the far ends of each group first, so a few wild values cannot pull the result. A third looks hard at the far ends on purpose. They answer slightly different questions, so pick the one that matches yours.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} The Mann-Whitney U test works best when the two groups have the same shape and spread. If one group spreads much more, its p-value can be off, even when neither group tends higher. The Brunner-Munzel test asks the same question as Mann-Whitney. How often does a value of one group beat a value of the other? But it allows the groups to differ in spread and shape. Yuen's test is a t-test of trimmed averages. It cuts the lowest and highest 20 \% of each group, then compares the averages of what is left. Like Welch's test, it lets each group keep its own spread. A few extreme values then do little harm. The Baumgartner-Weiss-Schindler test is another rank test. It looks more closely at the ends of the groups, where Mann-Whitney looks less. Its p-value comes from shuffling the group labels. Each test answers a slightly different question. Choose one before you see the data, from what you want to compare.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You compare two groups, each row in one group only.\item The groups may differ in spread or shape: use Brunner-Munzel for a rank test.\item There are a few extreme values, and you want to compare the middle of each group: use Yuen's test.\item You want a rank test that also looks at the ends of the groups: use Baumgartner-Weiss-Schindler.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The values are close to bell-shaped. Use Welch's t-test, the default of \code{compare\_\allowbreak{}averages\_\allowbreak{}of()} (this chapter).\item You want the size of the gap with its interval from ranks. Use \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}}, which gives the Hodges-Lehmann shift (this chapter).\item You want to know whether the whole shapes differ. Use \code{table.\allowbreak{}compare\_\allowbreak{}shapes\_\allowbreak{}of} (this chapter).\item There are three groups or more. Use \code{test\_\allowbreak{}method=\textquotedbl{}alexander-govern\textquotedbl{}} or \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} (chapter 5).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.compare_averages_of("marks", for_each_group_in="breakfast", test_method="brunner-munzel")
+table = sdata.get_example("school")
+table.compare_averages_of("marks", for_each_group_in="breakfast", test_method="yuen")
+table = sdata.get_example("marks")
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.keep_rows_where("class", is_one_of=["A", "B"])
+result = table.compare_averages_of("marks", for_each_group_in="class", test_method="baumgartner-weiss-schindler")
+result.get_cell_at(row=0, column="p-value")
+\end{lstlisting}
+
+\printedoutput{output/ch04_two_groups/entry05.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part is the Brunner-Munzel test on the breakfast data. The medians are 45 and 48 marks, as before. Line 2 gives p = 0.071. If neither group truly tended to lie higher, a gap this big or bigger would turn up in about 7 studies of 100. Its W is 1.82. Mann-Whitney gave 0.069, so here the two rank tests agree. The second part is Yuen's test. The trimmed averages are 46.5 marks with no breakfast and 49.1 with breakfast. The gap is 2.65 marks, with an interval from -6.47 to 1.16. The p-value is 0.170, and t = -1.39 with 71.1 degrees of freedom. The trimmed gap is smaller than the gap in averages, 3.40, and its p-value is larger. The third part keeps the Maths marks of classes A and B. The Baumgartner-Weiss-Schindler test gives B = 0.481 and p = 0.844. With 12 children there are fewer than 9999 ways to share them out, so every way was counted. In a report, write: \code{\textquotedbl{}The 20 \% trimmed marks did not differ clearly by breakfast.\allowbreak{} Yuen's test gave t = -1.\allowbreak{}39,\allowbreak{} df = 71.\allowbreak{}1,\allowbreak{} p = 0.\allowbreak{}170.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}brunner-munzel\textquotedbl{}}: SciPy \code{loc.\allowbreak{}dropna()}, loc[], \code{brunnermunzel()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Brunner-Munzel test, with the t distribution for the p-value (SciPy's default, as R \code{brunnermunzel.\allowbreak{}test()}). Brunner \& Munzel 2000 test whether values of one group tend to lie higher without assuming equal spreads or shapes, where Mann-Whitney can go wrong (Fay \& Proschan 2010).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}yuen\textquotedbl{}}: SciPy \code{loc.\allowbreak{}dropna()}, loc[], \code{ttest\_\allowbreak{}ind()}, \code{confidence\_\allowbreak{}interval()}
+
+\par\noindent\textbf{Why simplydata chose this.} Yuen's test of 20 \% trimmed averages, each group with its own spread (as R WRS2::\code{yuen(tr = 0.\allowbreak{}2)}). Yuen 1974 extends Welch's test to trimmed averages, so a few extreme values matter less; 20 \% is the usual amount cut from each end.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}baumgartner-weiss-schindler\textquotedbl{}}: SciPy boolean indexing, \code{loc.\allowbreak{}dropna()}, loc[], \code{random.\allowbreak{}default\_\allowbreak{}rng()}, \code{PermutationMethod()}, \code{bws\_\allowbreak{}test()}
+
+\par\noindent\textbf{Why simplydata chose this.} The p-value from shuffling the group labels: every way when there are fewer than 9999, otherwise 9999 random ways with seed 1 (SciPy \code{bws\_\allowbreak{}test} with PermutationMethod). Baumgartner, Wei\ss{} \& Schindler 1998 give the test and a large-sample formula (R BWStest's default p-value); a permutation p-value is exact at any size (Ernst 2004). 9999 shuffles and seed 1 are simplydata's usual starting values.
+
+\par\noindent\textbf{Sources.} Brunner E, Munzel U (2000). The Nonparametric Behrens-Fisher Problem: Asymptotic Theory and a Small-Sample Approximation. Biometrical Journal 42(1):17-25. \url{https://doi.org/10.1002/(SICI)1521-4036(200001)42:1<17::AID-BIMJ17>3.0.CO;2-U}; Yuen KK (1974). The two-sample trimmed t for unequal population variances. Biometrika 61(1):165-170. \url{https://doi.org/10.1093/biomet/61.1.165}; Baumgartner W, Wei\ss{} P, Schindler H (1998). A Nonparametric Test for the General Two-Sample Problem. Biometrics 54(3):1129-1135. \url{https://doi.org/10.2307/2533862}
+
+\needspace{16\baselineskip}\section{Two averages from a paper's numbers: Welch's t-test from summary numbers}\label{entry:ch04_two_groups:6}
+
+\noindent\textbf{Your question.} I only have the averages, standard deviations and counts of two groups. Can I still compare them?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A test of two averages does not need every single value. It needs three numbers from each group: the middle, how far the values spread around it, and how many values there are.\par\smallskip\noindent From those, it can work out how much the gap would move by luck from sample to sample. That is all the test uses. So a table in a paper is often enough to repeat its test.\par\smallskip\noindent Take care with one thing. Papers show the spread in two ways. One is how far single values spread. The other is how much the mean itself would move. The second is much smaller. Mixing them up makes a gap look far more certain than it is. Check which one the paper gives.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Papers and reports often give a table of summary numbers, not the rows. Group 1 averaged 63.2, with a standard deviation of 8.1, from 20 people. Group 2 averaged 68.9, with 9.0, from 22 people. That is all Welch's t-test needs. It uses each group's average, its spread and its size to find the wobble of the gap. So \code{sdata.\allowbreak{}compare\_\allowbreak{}averages} gives the same t, degrees of freedom and p-value as the test on the rows would. It is a quick way to check a test reported in a paper. The summary numbers must be the standard deviations of the values, not the wobbles of the averages. Some papers give the wobble instead, so read their table with care. Without the rows, simplydata cannot check the shape of each group, or give Hedges' g with its interval. \code{test\_\allowbreak{}method=\textquotedbl{}student\textquotedbl{}} gives Student's t-test instead. With three groups or more, the word gives Welch's analysis of variance.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You have each group's average, standard deviation and count, but not the rows.\item You want to check a test reported in a paper.\item The groups are independent, and each is close to bell-shaped or large.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You have the rows. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (this chapter), which also gives Hedges' g.\item The paper gives the wobble of each average, not the standard deviation. Turn it into a standard deviation first, or the p-value will be far too small. \code{find\_\allowbreak{}summary\_\allowbreak{}of()} can show both for your own rows (chapter 3).\item The two groups are the same people measured twice. The summary numbers cannot give the paired test; use \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} with the rows (this chapter).\item You want to plan how many people a new study needs. Use \code{sdata.\allowbreak{}find\_\allowbreak{}how\_\allowbreak{}many\_\allowbreak{}needed} (chapter 15).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+sdata.compare_averages(averages=[63.2, 68.9], standard_deviations=[8.1, 9.0], counts=[20, 22])
+\end{lstlisting}
+
+\printedoutput{output/ch04_two_groups/entry06.txt}
+
+\par\noindent\textbf{Reading the answer.} The code gives the averages 63.2 and 68.9, the standard deviations 8.1 and 9.0, and the counts 20 and 22. Line 1 says group 1 is 5.70 lower. The 95 \% interval of the gap runs from -11.0 to -0.367. It stays below 0. Line 2 gives p = 0.037. If there were truly no difference, a gap this big or bigger would turn up in about 4 studies of 100. Line 3 names Welch's t-test from summary numbers, with t = -2.16 and 40.0 degrees of freedom. It also names R BSDA::\code{tsum.\allowbreak{}test()}, which gives the same numbers. There is no effect size, because the word does not have the rows. Say that the test used summary numbers, not the rows. A reader then knows that the shape of each group was not checked. In a report, write: \code{\textquotedbl{}From the published summary numbers,\allowbreak{} group 1 averaged 5.\allowbreak{}7 lower (95 \% CI -11.\allowbreak{}0 to -0.\allowbreak{}4).\allowbreak{} Welch's t-test gave t = -2.\allowbreak{}16,\allowbreak{} df = 40.\allowbreak{}0,\allowbreak{} p = 0.\allowbreak{}037.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{sdata.\allowbreak{}compare\_\allowbreak{}averages}: R BSDA::\code{tsum.\allowbreak{}test()} \textperiodcentered{} SciPy \code{ttest\_\allowbreak{}ind\_\allowbreak{}from\_\allowbreak{}stats()}
+
+\par\noindent\textbf{Why simplydata chose this.} Welch's t-test (two groups) or Welch's ANOVA (three or more), from averages, standard deviations and counts. As \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of}: Welch's tests stay valid when the spreads differ (Delacre et al. 2017, 2019).
+
+\par\noindent\textbf{Sources.} Welch BL (1947). The generalization of 'Student's' problem when several different population variances are involved. Biometrika 34(1-2):28-35. \url{https://doi.org/10.1093/biomet/34.1-2.28}; Delacre M, Lakens D, Leys C (2017). Why Psychologists Should by Default Use Welch's t-test Instead of Student's t-test. International Review of Social Psychology 30(1):92-101. \url{https://doi.org/10.5334/irsp.82}
+
+\needspace{16\baselineskip}\section{The same rows measured twice: the paired t-test}\label{entry:ch04_two_groups:7}
+
+\noindent\textbf{Your question.} Did the values change from one column to the other, row by row?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Suppose you want to know whether a course helps. One way is to test some people who took it and some who did not. But people differ a lot to start with. A strong group may score high whatever the course does.\par\smallskip\noindent A better way is to test the same people before and after. Each person is then compared with themselves. Their own skill drops out, and only the change is left.\par\smallskip\noindent Two values that belong to the same person are paired. The test looks at the change in each pair. Since people differ less in how much they change than in where they start, the test sees a real change more easily. But it only works if you keep each pair together. Mixing up whose value is whose breaks it.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Each of 18 children took a Maths test and a Science test. You want to know whether they did better in one subject. The two marks of one child belong together: they form a pair. A child who is good at Maths is often good at Science too. So the marks of the two subjects are not independent groups. The paired t-test uses this. It takes each child's change: Science minus Maths. Then it asks whether the average change is 0. It is the one-sample t-test of chapter 3, on the changes. The large differences between children drop out, because each child is compared with themselves. So a paired test often finds a real change that a test of two groups would miss. The effect size is Cohen's \code{d\_\allowbreak{}z}. It is the average change divided by the standard deviation of the changes. simplydata gives it with its interval. Rows with an empty cell in either column are left out.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The same people or things are measured twice, such as before and after a course.\item Each row holds both values, side by side in two columns.\item The changes are close to bell-shaped, or there are 30 rows or more and the changes are not strongly lopsided.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The two columns hold different people. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (this chapter).\item The changes are lopsided or have extreme values. Use \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} or \code{test\_\allowbreak{}method=\textquotedbl{}sign\textquotedbl{}} (this chapter).\item The columns hold yes or no answers. \code{compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after()} then gives McNemar's test (this chapter).\item Each person is measured three times or more. Use \code{compare\_\allowbreak{}averages\_\allowbreak{}of()} with \code{matched\_\allowbreak{}by=} (chapter 12).\item The data are in one column with a column for the time. Use \code{spread\_\allowbreak{}into\_\allowbreak{}columns()} first, as in the code (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("marks"))
+table.keep_columns("name", "subject", "marks")
+table.spread_into_columns(names_from="subject", values_from="marks")
+table.compare_before_and_after("Maths", "Science")
+\end{lstlisting}
+
+\printedoutput{output/ch04_two_groups/entry07.txt}
+
+\par\noindent\textbf{Reading the answer.} The code keeps the name, subject and marks. Then \code{spread\_\allowbreak{}into\_\allowbreak{}columns} puts each subject in its own column, one row for each child. Line 3 says that on average Science is 6.89 marks higher than Maths. The 95 \% interval of the average change runs from -3.09 to 16.9. It holds 0, so no change at all is in line with these marks. Cohen's \code{d\_\allowbreak{}z} is 0.343, with an interval from -0.138 to 0.814. That interval is wide, because there are only 18 children. Line 4 gives p = 0.164. If there were truly no change, a change this big or bigger would turn up in about 16 studies of 100. The last line gives t = 1.46 with 17 degrees of freedom: 18 children minus 1. So these marks give no clear sign that the children do better in one subject. In a report, write: \code{\textquotedbl{}In the same children,\allowbreak{} Science marks averaged 6.\allowbreak{}9 more than Maths marks (95 \% CI -3.\allowbreak{}1 to 16.\allowbreak{}9).\allowbreak{} A paired t-test gave t = 1.\allowbreak{}46,\allowbreak{} df = 17,\allowbreak{} p = 0.\allowbreak{}164.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Why simplydata chose this.} Numbers: the paired t-test with Cohen's \code{d\_\allowbreak{}z}. Yes/no: McNemar's test with continuity correction (as R \code{mcnemar.\allowbreak{}test()}). Three or more kinds: Bowker's test of symmetry. Chosen from the kind of column. The paired t-test uses the changes within each subject. McNemar's test with continuity correction is R's default; Fagerland, Lydersen \& Laake 2013 found the uncorrected asymptotic and mid-p tests better, and the exact test conservative.
+
+\par\noindent\textbf{Sources.} Student (1908). The Probable Error of a Mean. Biometrika 6(1):1-25. \url{https://doi.org/10.1093/biomet/6.1.1}; Lakens D (2013). Calculating and reporting effect sizes to facilitate cumulative science: a practical primer for t-tests and ANOVAs. Frontiers in Psychology 4:863. \url{https://doi.org/10.3389/fpsyg.2013.00863}
+
+\needspace{16\baselineskip}\section{Changes without a bell shape: the Wilcoxon signed-rank test and the sign test}\label{entry:ch04_two_groups:8}
+
+\noindent\textbf{Your question.} Did the values change, row by row, when the changes are not close to bell-shaped?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of 10 people who tried a new diet. For each one, you know whether they lost or gained weight. If the diet did nothing, about half would lose and half would gain, by luck. If 9 of 10 lost weight, luck is a poor reason. That is the sign test. It only counts ups and downs.\par\smallskip\noindent The signed-rank test also uses how big each change is, but only by its rank. A big loss counts more than a small one. So it can find a change that the sign test misses.\par\smallskip\noindent There is a price. The signed-rank test supposes that, with no real change, the ups and downs would mirror each other in size. If the changes lean to one side by nature, that is not so. Then the sign test is the safer choice.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} 200 patients rated their pain from 0 to 10 at the start, and again 8 weeks later. The scores are whole numbers, so the changes are not bell-shaped. Two tests need no bell shape. The Wilcoxon signed-rank test leaves out the rows with no change. It ranks the other changes by size, ignoring the sign. Then it adds up the ranks of the changes that went up. If ups and downs were equally likely, that sum would be about half of all the ranks. The test assumes the changes spread evenly on both sides of their centre. So it is not a fix for lopsided changes. The sign test assumes less. It counts only how many rows went up and how many went down. If nothing changed, each would be about half. It ignores how big each change is, so it can miss a real change. The effect size of the signed-rank test is the matched-pairs rank-biserial correlation, from -1 to 1.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The same people are measured twice, and the changes are not close to bell-shaped.\item The values are scores on a scale, such as pain from 0 to 10.\item For the signed-rank test: the changes spread about evenly on both sides of their centre.\item For the sign test: only the direction of each change counts, or the changes are lopsided.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The changes are close to bell-shaped, or there are many rows. Use the paired t-test, \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (this chapter).\item The two columns hold different people. Use \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} in \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (this chapter).\item The columns hold yes or no answers. \code{compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after()} gives McNemar's test (this chapter).\item Each person is measured three times or more. Use \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns}, the Friedman test (chapter 12).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.compare_before_and_after("pain_week_0", "pain_week_8", based_on="ranks")
+table = sdata.get_example("clinic")
+table.compare_before_and_after("pain_week_0", "pain_week_8", test_method="sign")
+\end{lstlisting}
+
+\printedoutput{output/ch04_two_groups/entry08.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part is the Wilcoxon signed-rank test. The median change is -2.00: the typical patient lost 2 points of pain. The changes lean down. The rank-biserial correlation is -0.977, with an interval from -0.984 to -0.968. That is close to -1, the largest possible lean down. The p-value is below 0.0001. If there were truly no change, a change this big would turn up in fewer than 1 study in 1000. V = 179 is the sum of the ranks of the changes that went up. It is small, because few changes went up. The last line says 24 rows with no change were left out. The second part is the sign test. Pain went up in 5 patients and down in 171. The other 24 did not change. If ups and downs were equally likely, a split this uneven would turn up in fewer than 1 study in 1000. Both tests agree. In a report, write: \code{\textquotedbl{}Pain fell in 171 patients and rose in 5; 24 did not change.\allowbreak{} The median change was -2 points (sign test,\allowbreak{} p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after based\_\allowbreak{}on=}: SciPy \code{dropna()}, boolean indexing, \code{wilcoxon()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Wilcoxon signed-rank test with the matched-pairs rank-biserial correlation; rows with no change are left out; with ties or 50 changes or more the normal approximation with continuity correction, otherwise the exact p-value, as R \code{wilcox.\allowbreak{}test()}. The signed-rank test needs no bell shape, but it assumes the changes are symmetric about their centre (Wilcoxon 1945; Hollander, Wolfe \& Chicken 2015), so it is an option, not the default.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after test\_\allowbreak{}method=\textquotedbl{}sign\textquotedbl{}}: statsmodels \code{dropna()}, \code{sign\_\allowbreak{}test()}, \code{to\_\allowbreak{}numpy()}
+
+\par\noindent\textbf{Why simplydata chose this.} The sign test: rows with no change left out, the exact binomial p-value on the ups and downs (as R DescTools::\code{SignTest()}). The sign test assumes only that the changes are independent; it ignores their size, so it is safe for lopsided changes but finds less (Dixon \& Mood 1946).
+
+\par\noindent\textbf{Sources.} Wilcoxon F (1945). Individual Comparisons by Ranking Methods. Biometrics Bulletin 1(6):80-83. \url{https://doi.org/10.2307/3001968}; Dixon WJ, Mood AM (1946). The Statistical Sign Test. Journal of the American Statistical Association 41(236):557-566. \url{https://doi.org/10.1080/01621459.1946.10501898}; Hollander M, Wolfe DA, Chicken E (2015). Nonparametric Statistical Methods (3rd ed.). Wiley Series in Probability and Statistics. Wiley. \url{https://doi.org/10.1002/9781119196037}
+
+\needspace{16\baselineskip}\section{Yes or no, asked twice: McNemar's test}\label{entry:ch04_two_groups:9}
+
+\noindent\textbf{Your question.} Did the share of yes answers change, when the same people answered twice?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Ask 100 people a yes or no question, and ask them again a month later. Most give the same answer twice. They show no change, so they cannot tell you about one.\par\smallskip\noindent The people who switched are the ones that matter. Some went from yes to no, and some from no to yes. If nothing real happened, those two groups should be about the same size, give or take some luck. It is like tossing a coin once for each person who switched.\par\smallskip\noindent If many more switched one way than the other, luck is a poor reason. McNemar's test checks just that. This is why a test of two separate shares is wrong here. It would treat the same people as two unlinked groups, and miss that each person is paired with themselves.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} 200 patients said whether they were in pain before a treatment, and again after it. Before, 121 said yes. After, 47 said yes. The same patients answered twice, so the two shares are paired. Most patients gave the same answer twice. They tell you nothing about a change. Only the patients whose answer changed count. Some went from yes to no, and some from no to yes. If nothing changed in truth, these two counts would be about equal. McNemar's test asks whether they are too far apart for chance. It works out a chi-square from the two counts, with a small correction, as R does. With few patients who changed, \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}exact\textquotedbl{}} gives the exact binomial test of chapter 3 on them. simplydata also gives the change in the percent of yes, with its interval. When the answers have three kinds or more, such as mild, moderate or severe, the same word gives Bowker's test.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The same people give a yes or no answer twice, such as before and after a treatment.\item Each row holds both answers, in two columns.\item You want to know whether the share of yes changed.\item Few people changed their answer: add \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}exact\textquotedbl{}} for the exact test.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The two answers come from different people. Use \code{table.\allowbreak{}compare\_\allowbreak{}risks} (chapter 6).\item The answers have three kinds or more. \code{compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after()} then gives Bowker's test (this chapter); see also \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6).\item The same people answer three times or more. Use \code{compare\_\allowbreak{}matched\_\allowbreak{}columns()}, Cochran's Q test (chapter 12).\item You want to know how well two raters agree, not whether the share changed. Use \code{table.\allowbreak{}find\_\allowbreak{}agreement\_\allowbreak{}between} (chapter 13).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.compare_before_and_after("in_pain_before", "in_pain_after")
+\end{lstlisting}
+
+\printedoutput{output/ch04_two_groups/entry09.txt}
+
+\par\noindent\textbf{Reading the answer.} Line 1 gives the counts. 121 of 200 patients were in pain before, and 47 of 200 after. 79 patients went from yes to no, and 5 from no to yes. The others gave the same answer twice. The percent in pain fell by 37.0 percentage points. The 95 \% interval runs from -44.7 to -28.5. Line 2 gives the p-value. If there were truly no change, a split of 79 against 5, or more uneven, would turn up in fewer than 1 study in 1000. Line 3 names McNemar's test with continuity correction: chi-square = 63.4 with 1 degree of freedom. It uses only the patients who changed. The interval of the change comes from R exact2x2. Note that the test does not say why the pain eased. Without a group that had no treatment, pain may simply have eased with time. In a report, write: \code{\textquotedbl{}121 of 200 patients were in pain before the treatment and 47 after.\allowbreak{} The difference was -37.\allowbreak{}0 percentage points (95 \% CI -44.\allowbreak{}7 to -28.\allowbreak{}5).\allowbreak{} McNemar's test gave chi-square = 63.\allowbreak{}4,\allowbreak{} df = 1,\allowbreak{} p \textless{} 0.\allowbreak{}0001.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after yes or no columns}: statsmodels \code{crosstab()}, \code{mcnemar()}, \code{to\_\allowbreak{}numpy()}
+
+\par\noindent\textbf{Why simplydata chose this.} McNemar's test with continuity correction (as R \code{mcnemar.\allowbreak{}test()}), with the change in percent and its interval from R exact2x2::\code{mcnemarExactDP()}. Only the rows that changed carry information about the change (McNemar 1947). The corrected test is R's default; Fagerland, Lydersen \& Laake 2013 found the exact test conservative.
+
+\par\noindent\textbf{Sources.} McNemar Q (1947). Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages. Psychometrika 12(2):153-157. \url{https://doi.org/10.1007/BF02295996}; Fagerland MW, Lydersen S, Laake P (2013). The McNemar test for binary matched-pairs data: mid-p and asymptotic are better than exact conditional. BMC Medical Research Methodology 13:91. \url{https://doi.org/10.1186/1471-2288-13-91}; Bowker AH (1948). A Test for Symmetry in Contingency Tables. Journal of the American Statistical Association 43(244):572-574. \url{https://doi.org/10.1080/01621459.1948.10483284}
+
+\needspace{16\baselineskip}\section{Two whole shapes: the two-sample Kolmogorov-Smirnov, Cram\'er-von Mises and Epps-Singleton tests}\label{entry:ch04_two_groups:10}
+
+\noindent\textbf{Your question.} Do two groups differ anywhere in their values, not only in their middle?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Sort the marks of one class from low to high. Walk along the scale, from the lowest mark to the highest. At each mark, note what share of the class scored that much or less. The share climbs from 0 to 1. Do the same for a second class.\par\smallskip\noindent If the two classes have the same shape of marks, the two climbing lines lie close together. If one class has more low marks, its line climbs sooner. If one class is more spread out, its line climbs more slowly.\par\smallskip\noindent A test of two shapes measures how far apart the two lines are. One test takes the widest gap. Another adds up the gaps all along the way. Then each asks how big a gap luck alone tends to make, with groups of these sizes.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Two groups can have the same average and still differ. One can spread wider, or have two humps. The tests in this entry compare the whole shapes. Chapter 1 drew the cumulative share of a column: for each value, the share of values at or below it. Draw it for each group. If the groups come from the same shape, the two lines stay close. The two-sample Kolmogorov-Smirnov test takes the biggest gap between them, D. The Cram\'er-von Mises test adds up the squared gaps along the whole range. So it notices many small gaps, not just the biggest one. The Epps-Singleton test compares the groups through a smooth summary of their values, built from waves. It works well even when many values are tied. All three ask whether the shapes differ, not which group is higher. With small groups they find only large differences. With tied values, simplydata takes the exact Kolmogorov-Smirnov p-value from R, which allows for the ties.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want to know whether two groups differ in any way: middle, spread or shape.\item Each row is in one group only, and the rows are independent.\item Use Epps-Singleton when many values are tied, such as counts or scores.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want to know which group is higher. Use \code{compare\_\allowbreak{}averages\_\allowbreak{}of()} or \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} (this chapter).\item You compare one group with a fixed distribution. Use \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to} (chapter 3).\item There are three groups or more. \code{compare\_\allowbreak{}shapes\_\allowbreak{}of()} then gives the k-sample Anderson-Darling test (this chapter).\item Each person has several rows, as in the first part of the code. Keep one row for each person first, with \code{keep\_\allowbreak{}rows\_\allowbreak{}where()} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.keep_rows_where("class", is_one_of=["A", "B"])
+table.compare_shapes_of("marks", for_each_group_in="class")
+table = sdata.get_example("marks")
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.keep_rows_where("class", is_one_of=["A", "B"])
+result = table.compare_shapes_of("marks", for_each_group_in="class", test_method="cramer-von mises")
+result.get_cell_at(row=0, column="p-value")
+table = sdata.get_example("marks")
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.keep_rows_where("class", is_one_of=["A", "B"])
+result = table.compare_shapes_of("marks", for_each_group_in="class", test_method="epps-singleton")
+result.get_cell_at(row=0, column="p-value")
+\end{lstlisting}
+
+\printedoutput{output/ch04_two_groups/entry10.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part keeps classes A and B, with all three subjects: 36 marks. The biggest gap is at 71 marks. 72 \% of B's marks are at or below 71, but only 39 \% of A's. So D = 0.333. The p-value is 0.247. If the two groups truly had the same shape, a gap this big or bigger would turn up in about 25 studies of 100. The marks have ties, so the exact p-value came from R. But the note warns that each name appears 3 times. The 36 marks are not 36 separate children, so this p-value may be off. The other two parts keep only the Maths marks of A and B, 6 children each. The Cram\'er-von Mises test gives T = 0.0833 and p = 0.758. The Epps-Singleton test gives W2 = 2.13 and p = 0.712. Neither finds a clear sign of a difference in shape. With only 6 children in each class, they could find only a large one. In a report, write: \code{\textquotedbl{}The Maths marks of classes A and B,\allowbreak{} 6 children each,\allowbreak{} showed no clear difference in shape.\allowbreak{} The two-sample Cram\'er-von Mises test gave T = 0.\allowbreak{}083,\allowbreak{} p = 0.\allowbreak{}76.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}shapes\_\allowbreak{}of two groups}: SciPy loc[], \code{ks\_\allowbreak{}2samp()}
+
+\par\noindent\textbf{Why simplydata chose this.} Two groups: the two-sample Kolmogorov-Smirnov test, exact while the groups make fewer than 10000 pairs of values; with tied values the exact p-value comes from R \code{ks.\allowbreak{}test()}, which allows for the ties. Kolmogorov-Smirnov is the standard test of two whole distributions (Smirnov 1948; Massey 1951). SciPy's exact p-value assumes no ties, so with ties the p-value of R, which counts them, is used: the field's standard software decides.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}shapes\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}cramer-von mises\textquotedbl{}}: SciPy boolean indexing, \code{loc.\allowbreak{}dropna()}, loc[], \code{cramervonmises\_\allowbreak{}2samp()}
+
+\par\noindent\textbf{Why simplydata chose this.} SciPy \code{cramervonmises\_\allowbreak{}2samp}'s \code{method=\textquotedbl{}auto\textquotedbl{}}: the exact p-value when both groups have 20 values or fewer, Anderson's approximation above. The exact distribution is used where it can be worked out quickly, and Anderson 1962's limiting distribution otherwise. SciPy's own default (scipy.stats), so the numbers agree with SciPy's; no study fixes this choice.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}shapes\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}epps-singleton\textquotedbl{}}: SciPy boolean indexing, \code{loc.\allowbreak{}dropna()}, loc[], \code{epps\_\allowbreak{}singleton\_\allowbreak{}2samp()}
+
+\par\noindent\textbf{Why simplydata chose this.} SciPy \code{epps\_\allowbreak{}singleton\_\allowbreak{}2samp}'s two points t = (0.4, 0.8) and its small-sample correction (used when a group has fewer than 25 values). Epps \& Singleton 1986 recommend these two points and give the correction; the test works on characteristic functions, so it also suits values with many ties.
+
+\par\noindent\textbf{Sources.} Smirnov N (1948). Table for Estimating the Goodness of Fit of Empirical Distributions. The Annals of Mathematical Statistics 19(2):279-281. \url{https://doi.org/10.1214/aoms/1177730256}; Anderson TW (1962). On the Distribution of the Two-Sample Cramer-von Mises Criterion. The Annals of Mathematical Statistics 33(3):1148-1159. \url{https://doi.org/10.1214/aoms/1177704477}; Epps TW, Singleton KJ (1986). An omnibus test for the two-sample problem using the empirical characteristic function. Journal of Statistical Computation and Simulation 26(3-4):177-203. \url{https://doi.org/10.1080/00949658608810963}
+
+\needspace{16\baselineskip}\section{The shapes of several groups, and how two groups mix: the k-sample Anderson-Darling test and the Wald-Wolfowitz runs test}\label{entry:ch04_two_groups:11}
+
+\noindent\textbf{Your question.} Do three or more groups share the same shape of values, and do two groups mix like random draws?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Take the marks of two classes and write each one on a card, red for one class and blue for the other. Lay all the cards in a row, from the lowest mark to the highest.\par\smallskip\noindent If the classes are alike, the colours mix: red, blue, blue, red and so on. A stretch of one colour is a run. Well mixed cards make many short runs. If one class scored lower, its cards pile up at one end. Then there are only a few long runs.\par\smallskip\noindent A problem comes when two cards show the same mark. Which one goes first? The answer changes the count of runs. With many equal marks, the count, and the test, can go badly wrong.\par\smallskip\noindent For three or more classes, a test can compare each class's climbing share line with the line of all the marks together. That is the idea of the k-sample test.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} The last entry compared the shapes of two groups. With three groups or more, \code{compare\_\allowbreak{}shapes\_\allowbreak{}of} gives the k-sample Anderson-Darling test. It compares each group's cumulative share with that of all the values together. Like the test of chapter 3, it gives the ends extra weight. Its p-value comes from shuffling the group labels 9999 times, with seed 1. The Wald-Wolfowitz runs test asks about two groups in another way. Put all the values in one line, from low to high, and note each one's group. A run is an unbroken stretch from one group, as in chapter 3. If the groups come from the same shape, they mix well, and there are many runs. Too few runs means the groups keep apart. The runs test is simple, but it often misses differences that the tests of the last entry find. Tied values are a problem for it. Within a tie, the order of the groups is not fixed, but the count of runs depends on it.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You compare the whole shapes of three groups or more, each row in one group only.\item Use the Anderson-Darling test when differences in the ends of the groups matter.\item Use the runs test only for two groups of values with few or no ties.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item There are two groups only. The default is then the Kolmogorov-Smirnov test of \code{compare\_\allowbreak{}shapes\_\allowbreak{}of()} (this chapter).\item You want to know which groups differ in their averages. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 5).\item Many values are tied, such as whole marks or counts. Do not use the runs test; use \code{test\_\allowbreak{}method=\textquotedbl{}epps-singleton\textquotedbl{}} (this chapter).\item You want to know whether one column comes in random order. Use \code{table.\allowbreak{}check\_\allowbreak{}random\_\allowbreak{}order} (chapter 3).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("marks"))
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.compare_shapes_of("marks", for_each_group_in="class")
+table = sdata.get_example("school")
+table.compare_shapes_of("marks", for_each_group_in="breakfast", test_method="runs")
+\end{lstlisting}
+
+\printedoutput{output/ch04_two_groups/entry11.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part keeps the Maths marks of all three classes, 6 children each. Line 2 gives each class's median and middle half. Class A has 73.5 (64.0 to 74.0). B has 67.5 (57.2 to 77.8), and C has 57.0 (49.0 to 61.2). The k-sample Anderson-Darling test gives T = 0.378 and p = 0.291. If the groups truly had the same shape, differences this big or bigger would turn up in about 29 studies of 100. With 6 children each, that is no clear sign of a difference. The second part is the runs test on the breakfast data. It gives z = -4.55 and p below 0.0001. Do not trust this. The last line warns that some values are tied, and the marks are whole numbers with many ties. Within each tie, statsmodels keeps the two groups apart, so it counts too few runs. Mann-Whitney gave p = 0.069 on the same marks. Here the runs test is the wrong tool. In a report, write: \code{\textquotedbl{}The Maths marks of the three classes showed no clear difference in shape.\allowbreak{} The k-sample Anderson-Darling test gave T = 0.\allowbreak{}378,\allowbreak{} p = 0.\allowbreak{}29 (9999 shuffles).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}shapes\_\allowbreak{}of}: SciPy \code{dropna()}.to\_numpy(), \code{groupby()}, \code{anderson\_\allowbreak{}ksamp()}, \code{PermutationMethod()}, \code{random.\allowbreak{}default\_\allowbreak{}rng()}
+
+\par\noindent\textbf{Why simplydata chose this.} Two groups: the two-sample Kolmogorov-Smirnov test (exact below 10000 pairs, as R \code{ks.\allowbreak{}test()}). Three or more: the k-sample Anderson-Darling test with a permutation p-value (9999, seed 1). Kolmogorov-Smirnov is the standard test of two whole distributions and matches R \code{ks.\allowbreak{}test()} (Massey 1951). The k-sample Anderson-Darling test (Scholz \& Stephens 1987) also works for two groups and is usually more powerful, especially in the tails; simplydata keeps Kolmogorov-Smirnov for two groups to match R.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}shapes\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}runs\textquotedbl{}}: statsmodels \code{redirect\_\allowbreak{}stdout()}, \code{StringIO()}, \code{runstest\_\allowbreak{}2samp()}, \code{loc.\allowbreak{}to\_\allowbreak{}numpy()}, loc[]
+
+\par\noindent\textbf{Why simplydata chose this.} with tied values across the groups statsmodels \code{runstest\_\allowbreak{}2samp} tries both orders of the ties and keeps the larger p-value; simplydata says so in a sentence instead of statsmodels' printed note. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Scholz FW, Stephens MA (1987). K-Sample Anderson-{}-Darling Tests. Journal of the American Statistical Association 82(399):918-924. \url{https://doi.org/10.1080/01621459.1987.10478517}; Wald A, Wolfowitz J (1940). On a Test Whether Two Samples are from the Same Population. The Annals of Mathematical Statistics 11(2):147-162. \url{https://doi.org/10.1214/aoms/1177731909}
 
 \backmatter
 
@@ -2511,20 +2907,34 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \begin{description}
 \item[AIC] A score for comparing fits to the same values: minus twice the log-likelihood, plus 2 for each parameter. Lower is better. Chapter 2.
 \item[Anderson-Darling test] A test of a shape that compares the cumulative share of the values with that of the shape, with extra weight on the tails. Chapter 3.
+\item[Baumgartner-Weiss-Schindler test] A rank test of two groups that looks closely at the ends of the groups. Chapter 4.
+\item[Brunner-Munzel test] A rank test of whether one group tends to lie higher, which allows different spreads. Chapter 4.
 \item[Cohen's d] The gap divided by the standard deviation. It tells how big the gap is, whatever the units. Chapter 3.
+\item[Cohen's d\_z] The average change divided by the standard deviation of the changes. Chapter 4.
 \item[Cohen's h] The size of the gap between two percents, on a scale made for percents; 0.2 counts as small. Chapter 3.
 \item[Cohen's w] The size of the gap between counts and expected shares, whatever the number of rows; 0.1 counts as small. Chapter 3.
 \item[Cram\'er-von Mises test] A test of a fixed distribution from the squared gaps between the cumulative shares, added up along the whole range. Chapter 3.
+\item[Epps-Singleton test] A test of whether two groups share a shape, built from waves; it copes with tied values. Chapter 4.
 \item[G-test] A test like the chi-square test, with the gap between counts measured with logs. Chapter 3.
+\item[Hedges' g] Cohen's d for two groups, with a small correction for small groups; 0.2 counts as small and 0.5 as medium. Chapter 4.
+\item[Hodges-Lehmann shift] The median of the gaps between every value of one group and every value of the other. Chapter 4.
 \item[Hotelling's T-squared test] The t-test for several columns at once. It asks whether their averages, together, are the numbers given. Chapter 3.
 \item[Jarque-Bera test] A test of the bell shape from the skewness and the kurtosis together. Chapter 3.
 \item[Kolmogorov-Smirnov test] A test of a fixed distribution from the biggest gap between the cumulative share of the values and that of the distribution. Chapter 3.
 \item[Likert scale] Answers in ordered steps, such as from strongly disagree to strongly agree. Chapter 1.
+\item[Mann-Whitney U test] A rank test of whether values of one group tend to lie higher than values of another. Chapter 4.
+\item[McNemar's test] A test of whether a share of yes changed, from the people whose answer changed. Chapter 4.
 \item[Poisson distribution] A family for counts of events, such as days absent, with one parameter: the average count. Chapter 3.
 \item[Q-Q plot] A chart of the sorted values against where they would lie if they were bell-shaped. Bell-shaped values lie close to a straight line. Chapter 1.
 \item[Shapiro-Wilk test] A test of the bell shape that compares the sorted values with those a bell shape would give. Chapter 3.
+\item[Student's t-test] The older test of two averages, which pools the two spreads into one. Chapter 4.
+\item[Wald-Wolfowitz runs test] A test of whether two groups mix like random draws, from the number of runs in the sorted values. Chapter 4.
 \item[Wasserstein distance] How far the values of one group must move, on average, to match the other group, in the units of the values. Chapter 2.
 \item[Weibull distribution] A family of times until an event, with values above 0. Chapter 2.
+\item[Welch's t-test] A test of whether two averages differ, which lets each group keep its own spread. Chapter 4.
+\item[Wilcoxon rank-sum test] The Mann-Whitney U test, written as a sum of the ranks of one group. Chapter 4.
+\item[Wilcoxon signed-rank test] A rank test of paired changes, which assumes they spread evenly about their centre. Chapter 4.
+\item[Yuen's test] A t-test of trimmed averages, which lets each group keep its own spread. Chapter 4.
 \item[average] The sum of the values divided by how many there are. One very large value pulls it. Chapter 1.
 \item[bandwidth] The width of the bumps that make a density curve: small shows every wiggle, large smooths them away. Chapter 1.
 \item[bell-shaped] Values are bell-shaped when most lie near the middle and fewer further out, the same on both sides. Chapter 1.
@@ -2549,6 +2959,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[density curve] A smooth outline of where the values crowd together, made by adding a small bump for each value. Chapter 1.
 \item[detection limit] The smallest amount a lab method can measure. Below it, the lab reports only \code{\textquotedbl{}below the limit\textquotedbl{}}. Chapter 2.
 \item[distribution] A rule that says how likely each value, or each stretch of values, is. Chapter 2.
+\item[effect size] A number for how big a gap or link is, whatever the units of the values. Chapter 4.
 \item[empty cell] A cell with no value: missing, not a number, or only spaces. (textbook name: missing value) Chapter 1.
 \item[energy distance] A distance between two groups' values from the gaps between values within and across the groups. 0 means the same values. Chapter 2.
 \item[error bar] A line above and below a point or a bar. It can show a standard deviation, how sure we are of an average, or a confidence interval, so the caption must say which. Chapter 1.
@@ -2563,7 +2974,9 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[geometric mean] The average for values that multiply, such as growth factors: multiply the values, then take the root. Chapter 1.
 \item[harmonic mean] The average for rates, such as speeds over the same distance. Chapter 1.
 \item[histogram] A chart that sorts values into bins and draws a bar for each, as tall as its count. Chapter 1.
+\item[independent groups] Groups with different people or things in each, so that no value in one group is linked to a value in the other. Chapter 4.
 \item[joint distribution] A distribution of several values at once, such as height and weight. It also says how they go together. Chapter 2.
+\item[k-sample Anderson-Darling test] A test of whether several groups share a shape, with extra weight on the ends. Chapter 4.
 \item[kernel density] A smooth distribution made from the data by putting a small bump on each value. Chapter 2.
 \item[kurtosis] A number for how heavy the tails are. simplydata gives the excess kurtosis, 0 for a bell shape. Chapter 1.
 \item[kurtosis test] A test of whether the tails are heavier or lighter than those of a bell shape (the Anscombe-Glynn test). Chapter 3.
@@ -2579,9 +2992,12 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[most common value] The value that turns up most often in a column. Chapter 1.
 \item[multinomial distribution] The chances of each set of counts when a number of tries fall into three or more groups. Chapter 2.
 \item[normal distribution] The bell-shaped family, picked by its average and its standard deviation. Chapter 2.
+\item[one-sided test] A test that looks for a gap in one direction only, chosen before the data are seen. Chapter 4.
 \item[order statistic] The value at a given place when several values are sorted, such as the smallest of 5. Chapter 2.
 \item[outlier] A value far from the others. It may be an error or a real, unusual value. Chapter 1.
 \item[p-value] How often data this far from the starting claim (the null hypothesis), or further, would turn up by chance alone if the claim were true. It is not the chance that the claim is true. Chapter 3.
+\item[paired data] Two values that belong together, such as the same person measured twice. Chapter 4.
+\item[paired t-test] A test of whether the average change within pairs is 0. Chapter 4.
 \item[pairs chart] A grid of dot charts, one for each pair of columns, with each column's own shape on the diagonal. Chapter 1.
 \item[parameter] One of the few numbers that pick one member of a family, such as the average and the standard deviation of a normal distribution. Chapter 2.
 \item[pattern of empty cells] A set of columns that are empty together in one row. Chapter 1.
@@ -2591,27 +3007,36 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[quartile] The 25th or the 75th percentile: they cut off the lowest and the highest quarter of the values. Chapter 1.
 \item[random numbers] Numbers drawn by the computer so that they follow a chosen distribution. Chapter 2.
 \item[range] The biggest value minus the smallest. Chapter 1.
+\item[rank] The place of a value when all values are put in order, from low to high. Chapter 4.
+\item[rank-biserial correlation] An effect size for rank tests, from -1 to 1; 0 means neither side tends higher. Chapter 4.
 \item[resample] One draw of the bootstrap: as many rows as you have, drawn at random, each one put back after it is drawn. Chapter 3.
 \item[run] A stretch of values on the same side of the median, one after the other. Chapter 3.
 \item[runs test] A test of whether values above and below the median follow each other at random, from the number of runs. Chapter 3.
 \item[sample] The rows you measured: a few of the people or things you want to learn about. Chapter 3.
 \item[seed] The starting number of random numbers. The same seed gives the same numbers again. Chapter 2.
+\item[shuffling test] A test that shuffles the group labels many times and asks how often the shuffled gap is as big as the real one. (textbook name: permutation test) Chapter 4.
 \item[side histograms] Small histograms of each column along the edges of a dot chart. Chapter 1.
+\item[sign test] A test of paired changes from the counts of ups and downs alone. Chapter 4.
 \item[simulation] Learning about a distribution or a method by drawing many random numbers and looking at the results. Chapter 2.
 \item[skewness] A number for how lopsided the values are: 0 for values the same on both sides, above 0 when the long side is on the right. Chapter 1.
 \item[skewness test] A test of whether values lean to one side more than a bell shape allows (D'Agostino's test). Chapter 3.
 \item[spread] How far the values lie from each other and from their middle. Chapter 1.
 \item[standard deviation] Roughly, the typical distance of a value from the average. simplydata divides by the number of values minus one. Chapter 1.
 \item[starting claim] The claim a test starts from: that there is nothing to find, such as no gap from the number chosen. (textbook name: null hypothesis) Chapter 3.
+\item[summary numbers] The average, standard deviation and count of each group, as papers often give them. Chapter 4.
 \item[summary table] A table of several summaries, such as the count, average and standard deviation, with one line for each group. Chapter 1.
 \item[t distribution] A bell shape with heavier tails, picked by its degrees of freedom. Many tests use it. Chapter 2.
 \item[t interval] The usual confidence interval of an average: the average plus and minus about two wobbles, from the t distribution. Chapter 3.
 \item[t-test] A test that measures a gap between averages in wobbles, and compares it with the t distribution. Chapter 3.
 \item[tails] The far ends of a set of values, where the rare low and high values lie. Chapter 1.
 \item[test] A method that supposes there is nothing to find, and asks how surprising the data would then be. Chapter 3.
+\item[tied values] Values that are exactly equal. With ranks, they share the average of their places. Chapter 4.
 \item[transformed distribution] The distribution of a function of a value, such as its log, worked out from the distribution of the value. Chapter 2.
 \item[trimmed average] The average after cutting a share of the lowest and the highest values. Chapter 1.
 \item[truncated distribution] A distribution cut off at one or both ends, for values that cannot pass a limit. Chapter 2.
+\item[two-sample Cram\'er-von Mises test] A test of whether two groups share a shape, from the squared gaps between their cumulative shares. Chapter 4.
+\item[two-sample Kolmogorov-Smirnov test] A test of whether two groups share a shape, from the biggest gap between their cumulative shares. Chapter 4.
+\item[two-sided test] A test that looks for a gap in either direction. Chapter 4.
 \item[variance] The standard deviation times itself. Its unit is squared. Chapter 1.
 \item[weight] How much a row counts in a summary, such as how many pieces one sale stands for. Chapter 1.
 \item[winsorised average] The average after the lowest and highest values are set to the nearest value kept. Chapter 1.
