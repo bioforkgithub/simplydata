@@ -629,7 +629,133 @@ def _sensitivity_and_censoring(Case):
     ]
 
 
+def _chapter_3(Case):
+    """The new underneath boxes of the statistics book, chapter 3 (the standard error, the interval of a standard
+    deviation, the z-test, Wilson's interval of a percent, the Anderson-Darling test of a fitted lognormal and the
+    Kolmogorov-Smirnov test against a given normal distribution), each against SciPy and, where R does the same job
+    in a few plain lines, against R."""
+    return [
+        Case("table.find_summary_of", "Michelson's speed of light (NIST): the standard error and the t interval of "
+             "the average", MICHELSON, "real data", option='show="standard error"',
+             ours="""
+                 s = sdata.table(data).find_summary_of("y", show=["average", "standard error", "confidence interval"])
+                 {"standard error": s.get_cell_at(row=0, column="standard error"),
+                  "low": s.get_cell_at(row=0, column="average 95 % CI low"),
+                  "high": s.get_cell_at(row=0, column="average 95 % CI high")}
+             """,
+             parent="""
+                 from scipy import stats
+                 y = data["y"].to_numpy(float)
+                 low, high = stats.t.interval(0.95, len(y) - 1, loc=y.mean(), scale=stats.sem(y))
+                 {"standard error": stats.sem(y), "low": low, "high": high}
+             """, parent_label="SciPy stats.sem and stats.t.interval", parent_tolerance=1e-12,
+             r="""
+                 ci <- t.test(y)$conf.int
+                 list(`standard error` = sd(y) / sqrt(length(y)), low = ci[1], high = ci[2])
+             """, r_tolerance=1e-10),
+        Case("table.find_interval_of", "Michelson's speed of light (NIST): the standard deviation with a 95 % BCa "
+             "bootstrap interval", MICHELSON, "real data", option='summary="standard deviation"',
+             ours="""
+                 s = sdata.table(data).find_interval_of("y", "standard deviation")
+                 {"standard deviation": s.get_cell_at(row=0, column="y"),
+                  "low": s.get_cell_at(row=0, column="y 95 % CI low"),
+                  "high": s.get_cell_at(row=0, column="y 95 % CI high")}
+             """,
+             parent="""
+                 import numpy as np
+                 from scipy import stats
+                 y = data["y"].to_numpy(float)
+                 ci = stats.bootstrap((y,), lambda v: np.std(v, ddof=1), n_resamples=9999, method="BCa",
+                                      vectorized=False, rng=np.random.default_rng(1)).confidence_interval
+                 {"standard deviation": np.std(y, ddof=1), "low": ci.low, "high": ci.high}
+             """, parent_label="SciPy stats.bootstrap (BCa, 9999 resamples, seed 1)", parent_tolerance=1e-12,
+             note="R boot::boot.ci() draws other random rows, so only SciPy, with the same seed, gives the same "
+                  "interval."),
+        Case("table.compare_average_to", "Michelson's speed of light (NIST): the z-test of the average against "
+             "299.792458 (thousand km/s) with a known standard deviation of 0.08", MICHELSON, "real data",
+             option='test_method="z"', ours_r=("BSDA",),
+             ours="""
+                 r = sdata.table(data).compare_average_to("y", 299.792458, test_method="z", standard_deviation=0.08)
+                 {"z": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value"),
+                  "low": r.get_cell_at(row=0, column="average 95 % CI low"),
+                  "high": r.get_cell_at(row=0, column="average 95 % CI high")}
+             """,
+             parent="""
+                 import numpy as np
+                 from scipy import stats
+                 y = data["y"].to_numpy(float)
+                 se = 0.08 / np.sqrt(len(y))
+                 z = (y.mean() - 299.792458) / se
+                 {"z": z, "p-value": 2 * stats.norm.sf(abs(z)), "low": y.mean() - stats.norm.ppf(0.975) * se,
+                  "high": y.mean() + stats.norm.ppf(0.975) * se}
+             """, parent_label="SciPy stats.norm (the z formula)", parent_tolerance=1e-10,
+             r="""
+                 z <- BSDA::z.test(y, mu = 299.792458, sigma.x = 0.08)
+                 list(z = unname(z$statistic), `p-value` = z$p.value, low = z$conf.int[1], high = z$conf.int[2])
+             """, r_packages=("BSDA",), r_tolerance=1e-10),
+        Case("table.compare_percent_to", "interval_by=\"wilson\": the percent of low birth weights against 30 %, with "
+             "Wilson's interval", "birthwt", "real data", option='interval_by="wilson"',
+             ours="""
+                 r = sdata.table(data).compare_percent_to("low", percent=30, interval_by="wilson").get_row(0)
+                 {"p-value": r["p-value"], "low": r["percent 95 % CI low"], "high": r["percent 95 % CI high"]}
+             """,
+             parent="""
+                 from scipy import stats
+                 res = stats.binomtest(int(data["low"].sum()), len(data), 0.3)
+                 ci = res.proportion_ci(confidence_level=0.95, method="wilson")
+                 {"p-value": res.pvalue, "low": ci.low * 100, "high": ci.high * 100}
+             """, parent_label="SciPy stats.binomtest and proportion_ci(method=\"wilson\")", parent_tolerance=1e-10,
+             r="""
+                 ci <- prop.test(sum(low), length(low), correct = FALSE)$conf.int
+                 list(`p-value` = binom.test(sum(low), length(low), 0.3)$p.value, low = ci[1] * 100,
+                      high = ci[2] * 100)
+             """, r_tolerance=1e-10,
+             note="R prop.test(correct = FALSE) gives Wilson's interval; the test stays the exact binomial test."),
+        Case("table.compare_shape_to", "mtcars: is the horsepower lognormal? (Anderson-Darling with a simulated "
+             "p-value)", "mtcars", "real data", option='shape="lognormal"',
+             ours="""
+                 r = sdata.table(data).compare_shape_to("hp", "lognormal")
+                 {"A2": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}
+             """,
+             parent="""
+                 import numpy as np
+                 from scipy import stats
+                 x = data["hp"].to_numpy(float)
+                 s, _, scale = stats.lognorm.fit(x, floc=0)
+                 found = stats.goodness_of_fit(stats.lognorm, x, known_params={"loc": 0},
+                                               fit_params={"s": s, "scale": scale}, statistic="ad",
+                                               n_mc_samples=9999, rng=np.random.default_rng(1))
+                 {"A2": found.statistic, "p-value": found.pvalue}
+             """, parent_label="SciPy stats.goodness_of_fit (statistic=\"ad\", 9999 samples, seed 1)",
+             parent_tolerance=1e-9,
+             r="""
+                 m <- mean(log(hp)); s <- sqrt(mean((log(hp) - m)^2))
+                 list(A2 = unname(goftest::ad.test(hp, "plnorm", meanlog = m, sdlog = s)$statistic))
+             """, r_packages=("goftest",), r_tolerance=1e-9,
+             note="R goftest::ad.test() gives the statistic from the fitted lognormal (maximum likelihood); the "
+                  "simulated p-value comes from SciPy alone, with the same seed."),
+        Case("table.compare_shape_to", "Michelson's speed of light (NIST): Kolmogorov-Smirnov test against a normal "
+             "distribution with average 299.85 and standard deviation 0.08", MICHELSON, "real data",
+             option="shape=a distribution",
+             ours="""
+                 r = sdata.table(data).compare_shape_to("y", sdata.distribution("normal", average=299.85,
+                                                                               standard_deviation=0.08))
+                 {"D": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}
+             """,
+             parent="""
+                 from scipy import stats
+                 found = stats.ks_1samp(data["y"].to_numpy(float), stats.norm(299.85, 0.08).cdf, method="asymp")
+                 {"D": found.statistic, "p-value": found.pvalue}
+             """, parent_label="SciPy stats.ks_1samp", parent_tolerance=1e-10,
+             r="""
+                 k <- suppressWarnings(ks.test(y, "pnorm", 299.85, 0.08))
+                 list(D = unname(k$statistic), `p-value` = k$p.value)
+             """, r_tolerance=1e-8,
+             note="Michelson's values have ties, so R ks.test() uses the limiting distribution, as simplydata does."),
+    ]
+
+
 def cases(Case):
     return (_summaries(Case) + _classic(Case) + _cumulants(Case) + _circular(Case) + _bins(Case) + _tests(Case)
             + _powers_and_distances(Case)
-            + _sensitivity_and_censoring(Case))
+            + _sensitivity_and_censoring(Case) + _chapter_3(Case))

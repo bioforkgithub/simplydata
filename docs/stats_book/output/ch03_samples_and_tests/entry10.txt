@@ -1,0 +1,13 @@
+Counts of "breakfast" (180 rows): yes 115 (expected 108), no 65 (expected 72.0). Cohen's w = 0.0794 (95 % CI 0 to 0.225).
+If the expected shares were true, differences this big or bigger from the expected counts would turn up in about 29 of 100 studies like this one (p = 0.287). This does not show that the expected shares are right.
+Test: chi-square goodness-of-fit test (chi-square = 1.13, df = 1), as R chisq.test(x, p = ...); the usual test of counts against expected shares.
+Counts of "breakfast" (180 rows): yes 115 (expected 108), no 65 (expected 72.0). Cohen's w = 0.0794 (95 % CI 0 to 0.225).
+If the expected shares were true, differences this big or bigger from the expected counts would turn up in about 28 of 100 studies like this one (p = 0.284). This does not show that the expected shares are right.
+Test: G-test of goodness of fit (G = 1.15, df = 1), chosen with test_method=: a statistic of the Cressie-Read power divergence family (SciPy power_divergence(lambda_="log-likelihood"), as R DescTools::GTest()), with its p-value from the chi-square distribution.
+0.28397725085948056
+Fitted a Poisson distribution to "days_absent" (180 values): average = 3.09 (standard error 0.131). Log-likelihood -374.7, AIC 751.4.
+Method: maximum likelihood, as R MASS::fitdistr(x, "poisson").
+Counts of "days_absent" (180 rows): 0 11 (expected 8.15), 1 29 (expected 25.2), 2 44 (expected 39.0), 3 29 (expected 40.3), 4 30 (expected 31.2), 5 15 (expected 19.3), 6 7 (expected 9.94), 7 7 (expected 4.40) ....
+If the values came from this distribution, differences this big or bigger from the expected counts would turn up in about 1 of 100 studies like this one (p = 0.008).
+Test: chi-square goodness-of-fit test (chi-square = 22.2, 1 fitted parameter, so df = 11 cells - 1 - 1 = 9; SciPy chisquare(ddof=1)). One cell for each value that turns up: the first holds the chance of that value or less, the last of anything above the value before it, and each other cell the values above the one before it, as R fitdistrplus::gofstat(chisqbreaks =) cuts them.
+Note: 4 of the 11 expected counts are below 5, so the chi-square p-value may be off.

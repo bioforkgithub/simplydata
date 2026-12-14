@@ -1,0 +1,6 @@
+Note: 19 rows with an empty cell in "marks" or "sleep" were skipped.
+Comparing the averages of "marks" and "sleep" together with the numbers given (161 rows): the averages are 48.9 in "marks" (against 60) and 7.94 in "sleep" (against 8).
+  Hotelling's T-squared = 165, F = 81.9, df = 2 and 159; fewer than 1 in 1000 studies would show this much if the averages were truly the numbers given (p < 0.0001).
+Hotelling's T-squared is the several-columns version of the t-test's t.
+Method: the one-sample Hotelling's T-squared test, statsmodels test_mvmean(), one test for all the columns at once (as R DescTools::HotellingsT2Test()). It looks for a difference in any direction.
+The 95 % interval of each average: "marks" 47.2 to 50.6 and "sleep" 7.79 to 8.08 (statsmodels confint_mvmean(), each on its own, as R t.test(); not a joint region).

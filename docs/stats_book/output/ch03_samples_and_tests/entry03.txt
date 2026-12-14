@@ -1,0 +1,8 @@
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+The average "marks" is 62.8, which is 2.78 higher than 60 (95 % CI of the average 54.7 to 70.9; Cohen's d = 0.171 (95 % CI -0.297 to 0.634)).
+If the average were truly 60, a difference this big or bigger would turn up in about 48 of 100 studies like this one (p = 0.479). This does not show that the average is 60.
+Test: one-sample t-test (t = 0.725, df = 17), the usual test for one average against a fixed number.
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+The average "marks" is 62.8, which is 2.78 higher than 60 (95 % CI of the average 55.8 to 69.7).
+If the average were truly 60, a difference this big or bigger would turn up in about 43 of 100 studies like this one (p = 0.432). This does not show that the average is 60.
+Test: z-test with the known standard deviation 15 (z = 0.786), as R BSDA::z.test(); use it only when the spread is known beforehand, otherwise the t-test (leave out test_method=).

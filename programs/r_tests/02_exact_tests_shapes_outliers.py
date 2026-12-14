@@ -56,6 +56,12 @@ table.show_rows_with_outliers("crp", test_method="grubbs")
 # R job: the two-sample Kolmogorov-Smirnov test (ks.test).
 table.compare_shapes_of("crp", for_each_group_in="ward")
 
+# ---- Step 8: One average against a number, with the spread known
+# Suppose a large earlier survey gives the standard deviation of CRP as 2. The z-test then uses that number
+# instead of the spread of these 200 patients.
+# R (BSDA) job: the one-sample z-test (z.test).
+table.compare_average_to("crp", 5, test_method="z", standard_deviation=2)
+
 
 # ---- What you learned
 # You can test averages from summary numbers, use exact tests for small tables and for yes or no before and
