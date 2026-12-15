@@ -34,22 +34,26 @@ def _indent(text: str, by: str = "            ") -> str:
 ENTRIES = [
     Entry(
         word="table.explain", option="weights=",
-        data="fruit",
+        data="school",
         ours="""
-            table = sdata.get_example("fruit")
-            table.explain("price", using=["shop"], weights="count")
+            table = sdata.get_example("school")
+            averages = table.find_average_of("marks", for_each_group_in=["school", "breakfast"], interval=95)
+            averages.explain("marks", using=["breakfast"], weights="count")
         """,
         code={"statsmodels": """
             import statsmodels.api as sm
             import pandas as pd
-            df = pd.read_csv("fruit.csv")
-            # explain("price", using=["shop"], weights="count")
-            X = sm.add_constant((df["shop"] == "Market stall").astype(float))
-            fit = sm.WLS(df["price"], X, weights=df["count"]).fit()     # (1)
+            df = pd.read_csv("school.csv")
+            # find_average_of("marks", for_each_group_in=["school", "breakfast"], interval=95): each row an average
+            averages = df.groupby(["school", "breakfast"], as_index=False).agg(
+                marks=("marks", "mean"), count=("marks", "count"))
+            # explain("marks", using=["breakfast"], weights="count")
+            X = sm.add_constant((averages["breakfast"] == "yes").astype(float))
+            fit = sm.WLS(averages["marks"], X, weights=averages["count"]).fit()     # (1)
             {"estimate": fit.params.iloc[1], "standard error": fit.bse.iloc[1],
              "p-value": fit.pvalues.iloc[1]}
         """},
-        compare="result", row="shop (Market stall)", fields=("estimate", "standard error", "p-value"),
+        compare="result", row="breakfast (yes)", fields=("estimate", "standard error", "p-value"),
         tolerance=1e-9,
         choices=("precision weights, as R lm(weights =): statsmodels WLS; for the other outcomes GLM(var_weights=). "
                  "Not freq_weights, which would change the degrees of freedom.",),
@@ -522,8 +526,8 @@ ENTRIES = [
         """},
         compare="result", row="class (test, type 3)", fields=("statistic", "p-value"), tolerance=1e-9,
         choices=("type 3 tests need sum-to-zero coding to mean anything, so simplydata sets it for them (as R "
-                 "car::Anova(type = 3) after options(contrasts = c(\"contr.sum\", \"contr.poly\"))); type 2, the "
-                 "usual choice, does not depend on the coding.",
+                 "car::Anova(type = 3) after options(contrasts = c(\"contr.sum\", \"contr.poly\"))); type 2, R car's "
+                 "default, does not depend on the coding.",
                  "statsmodels anova_lm(typ=1, 2 or 3) on the same least-squares model gives the F tests and sums "
                  "of squares.",),
         python_note="statsmodels has no eta-squared: simplydata takes the partial eta-squared from R "
@@ -545,16 +549,18 @@ ENTRIES = [
             df = pd.read_csv("school.csv")
             # explain("marks", using=["hours", "breakfast", "class"], robust_errors="school")
             X = sm.add_constant(pd.get_dummies(df[["hours", "breakfast", "class"]], drop_first=True, dtype=float))
-            fit = sm.OLS(df["marks"], X).fit(cov_type="cluster",
+            fit = sm.OLS(df["marks"], X).fit(cov_type="cluster", use_t=True,
                                              cov_kwds={"groups": pd.factorize(df["school"])[0]})   # (1)
-            {"estimate": fit.params["breakfast_yes"], "standard error": fit.bse["breakfast_yes"]}
+            {"estimate": fit.params["breakfast_yes"], "standard error": fit.bse["breakfast_yes"],
+             "p-value": fit.pvalues["breakfast_yes"]}
         """},
-        compare="result", row="breakfast (yes)", fields=("estimate", "standard error"), tolerance=1e-9,
+        compare="result", row="breakfast (yes)", fields=("estimate", "standard error", "p-value"), tolerance=1e-9,
         choices=("a column gives errors that allow rows of the same group to be alike (cluster-robust, as R "
                  "sandwich::vcovCL(m, cluster = ~school)); robust_errors=True gives HC3 errors instead (statsmodels "
                  "cov_type=\"HC3\", as R sandwich::vcovHC(m, type = \"HC3\")).",),
         python_note="statsmodels' cluster errors use the same small-sample factor as R vcovCL()'s default (HC1 "
-                    "with the cluster adjustment).",
+                    "with the cluster adjustment). With use_t=True its t-tests use the number of groups - 1 as "
+                    "degrees of freedom (11 here), as simplydata's do; R lmtest::coeftest() needs df = 11 for that.",
         also="simplydata also tests each group column as a whole with the robust errors (a Wald F test), keeps the "
              "effects themselves, and warns when there are fewer than about 20 groups. " + SENTENCE,
     ),
@@ -580,20 +586,25 @@ ENTRIES = [
             import numpy as np
             import pandas as pd
             import statsmodels.api as sm
-            from statsmodels.imputation.mice import MICEData
-            import simplydata._r as r
-            r.need_r(("mice",), "mice")                                     # R first, as simplydata does
+            import statsmodels.imputation.mice as mice
+            from unittest import mock
             df = pd.read_csv("school.csv")
-            imputer = MICEData(pd.DataFrame({"v0": df["marks"].astype(float), "v1": df["hours"],
-                                             "v2": df["sleep"]}), k_pmm=5, rng=1)
-            imputer.update_all(10)                                          # 10 cycles before the first table
+            class StableSort:                         # as simplydata: tied predictions keep their row order,
+                def __getattr__(self, name):          # so the same seed fills in the same values on every
+                    return getattr(np, name)          # computer (NumPy's default sort is not stable)
+                def argsort(self, a, axis=-1):
+                    return np.argsort(a, axis=axis, kind="stable")
             q, u = [], []
-            for _ in range(20):                                             # 20 tables, 3 cycles apart
-                imputer.update_all(3)
-                d = imputer.data
-                fit = sm.OLS(d["v0"], sm.add_constant(d[["v1", "v2"]])).fit()
-                q.append(fit.params.to_numpy())
-                u.append(fit.bse.to_numpy() ** 2)
+            with mock.patch.object(mice, "np", StableSort()):
+                imputer = mice.MICEData(pd.DataFrame({"v0": df["marks"].astype(float), "v1": df["hours"],
+                                                      "v2": df["sleep"]}), k_pmm=5, rng=1)
+                imputer.update_all(10)                                      # 10 cycles before the first table
+                for _ in range(20):                                         # 20 tables, 3 cycles apart
+                    imputer.update_all(3)
+                    d = imputer.data
+                    fit = sm.OLS(d["v0"], sm.add_constant(d[["v1", "v2"]])).fit()
+                    q.append(fit.params.to_numpy())
+                    u.append(fit.bse.to_numpy() ** 2)
             q, u = np.array(q), np.array(u)
         """,
         r_packages=("mice",),
@@ -602,8 +613,9 @@ ENTRIES = [
                  "average over the 20 filled-in tables, and its variance adds the spread between the tables to the "
                  "average variance within them.",),
         python_note="statsmodels fills in the empty cells (MICEData, predictive mean matching with 5 donors, as R "
-                    "mice()'s default); statsmodels MICE pools with Rubin's rules but without the Barnard-Rubin "
-                    "degrees of freedom, so the pooling comes from R mice.",
+                    "mice()'s default, with its two sorts made stable so that ties come out the same on every "
+                    "computer); statsmodels MICE pools with Rubin's rules but without the Barnard-Rubin degrees of "
+                    "freedom, so the pooling comes from R mice.",
         also="simplydata also says how many rows had cells filled in and how much of each effect's variance comes "
              "from the filling-in, and leaves out rows whose empty cells are in text columns, with a note. " + SENTENCE,
     ),

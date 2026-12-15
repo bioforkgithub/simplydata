@@ -41,7 +41,18 @@ names the new word; a renamed option keeps working for one release and prints a 
   The R book's step for empty_cells="multiple imputation" now has the option's key, so the R chapter teaches it.
 - Fixed: explain() with an interaction now says that the effect printed for a column inside it holds only where
   the other columns of the interaction are at their first group or 0, not over all the rows, and points to
-  find_model_averages_of() (tests/test_ch8_review_fixes.py, which fails on the old code). The basis of explain,
+  find_model_averages_of() (tests/test_ch8_review_fixes.py, which fails on the old code). After review, also
+  fixed (each with a test in the same file that fails on the old code): the weights line says that a row with
+  weight 2 counts like the average of 2 rows (half the variance, not half the spread); robust_errors= with one
+  or two cluster columns now gives statsmodels' t-tests and F tests with the number of groups - 1 degrees of
+  freedom (use_t=True, as Cameron and Miller 2015 advise), and the R validation cases use coeftest(df = G - 1);
+  "in time order" says when rows left out for empty cells leave gaps; the panel Newey-West form says it rests on
+  long runs within each group, not on many groups; the "S" and "MM" robust fits no longer say R gives no R
+  squared (robustbase::lmrob() does); slopes of a number column within groups are no longer called an
+  interaction; two-way terms inside a three-way model get the interaction note; multiple imputation no longer
+  depends on how NumPy orders tied predictions (stable sorts in predictive mean matching, so the same seed gives
+  the same numbers on every computer); the missing-at-random wording in the basis is corrected, and the
+  airquality case also checks pooled standard errors and degrees of freedom against mice. The basis of explain,
   weights=, robust_errors=, table_of_tests=, empty_cells=, curve_for= and add_predicted_column cites eight new
   sources (each DOI looked up in Crossref).
 - Options moved to the chapters that teach them: robust_errors= with link="cauchit" and spread_power= to

@@ -27,6 +27,12 @@ MARKS = """
     hours = marks_table["hours"].to_numpy(dtype=float)
     marks = marks_table["marks"].to_numpy(dtype=float)
 """
+SCHOOL = """
+    import pandas as pd
+    school = pd.read_csv("school.csv")
+    hours = school["hours"].to_numpy(dtype=float)
+    marks = school["marks"].to_numpy(dtype=float)
+"""
 
 ENTRIES = [
     Entry(
@@ -351,10 +357,9 @@ OPTION_ENTRIES = [
     Entry(
         word="table.explain",
         option="for_percentile=",
-        data="marks",
+        data="school",
         ours="""
-            table = sdata.get_example("marks")
-            table.keep_rows_where("subject", is_equal_to="Maths")
+            table = sdata.get_example("school")
             table.explain("marks", using=["hours"], for_percentile=90)
         """,
         code={
@@ -368,7 +373,7 @@ OPTION_ENTRIES = [
                 {"estimate": estimate, "standard error": se, "p-value": p}
             """,
         },
-        r_inputs=MARKS,
+        r_inputs=SCHOOL,
         r_packages=("quantreg",),
         compare="result",
         fields=("estimate", "standard error", "p-value"),

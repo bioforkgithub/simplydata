@@ -200,7 +200,7 @@ OPTION_ENTRIES = [
         option="neighbours_alike_in_order_of=",
         data="made-up",
         ours="""
-            years = list(range(1, 41))
+            years = [t for t in range(1, 41)]
             level = [10 + 0.1 * t + (1.5 if t % 7 < 3 else -1.0) + (0.5 if t % 3 else -0.4) for t in years]
             table = sdata.table({"year": years, "level": level})
             result = table.explain("level", using=["year"], neighbours_alike_in_order_of="year")

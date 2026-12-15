@@ -1028,34 +1028,47 @@ CASES += [
          parent="""
              import statsmodels.api as sm
              f = sm.OLS(data["Reaction"], sm.add_constant(data["Days"])).fit(
-                 cov_type="cluster", cov_kwds={"groups": pd.factorize(data["Subject"])[0]})
-             {"standard error (Days)": f.bse.iloc[1]}
-         """, parent_label="statsmodels OLS(cov_type=\"cluster\")",
+                 cov_type="cluster", cov_kwds={"groups": pd.factorize(data["Subject"])[0]}, use_t=True)
+             {"standard error (Days)": f.bse.iloc[1], "p-value (Days)": f.pvalues.iloc[1]}
+         """, parent_label="statsmodels OLS(cov_type=\"cluster\", use_t=True)",
          r="""
              m <- lm(Reaction ~ Days)
-             ct <- lmtest::coeftest(m, vcov. = sandwich::vcovCL(m, cluster = Subject))
+             groups <- length(unique(Subject))
+             ct <- lmtest::coeftest(m, vcov. = sandwich::vcovCL(m, cluster = Subject), df = groups - 1)
              list(`standard error (Days)` = ct[2, 2], `p-value (Days)` = ct[2, 4])
          """, r_packages=("sandwich", "lmtest"), r_tolerance=1e-8,
-         note="R sandwich::vcovCL() with its default small-sample adjustment, and lmtest::coeftest() for the t-test."),
+         note="R sandwich::vcovCL() with its default small-sample adjustment, and lmtest::coeftest() for the t-test "
+              "with the number of groups - 1 (17) as degrees of freedom, as statsmodels gives it and Cameron and "
+              "Miller (2015) advise."),
     Case("table.explain", "multiple imputation: ozone from temperature and wind, with 37 empty ozone cells",
          "airquality (R datasets)", "real data", option="empty_cells=", ours_r=("mice",),
          ours="""
              r = _rows(sdata.table(data).explain("Ozone", using=["Temp", "Wind"], empty_cells="multiple imputation"))
-             {"Temp": r["Temp"]["estimate"], "Wind": r["Wind"]["estimate"]}
+             {"Temp": r["Temp"]["estimate"], "Wind": r["Wind"]["estimate"],
+              "standard error (Temp)": r["Temp"]["standard error"], "standard error (Wind)": r["Wind"]["standard error"],
+              "degrees of freedom (Temp)": r["Temp"]["degrees of freedom"],
+              "degrees of freedom (Wind)": r["Wind"]["degrees of freedom"]}
          """,
          r="""
              d <- data.frame(Ozone = Ozone, Temp = Temp, Wind = Wind)
              runs <- sapply(1:10, function(seed) {
                imp <- mice::mice(d, m = 20, method = "pmm", seed = seed, printFlag = FALSE)
-               summary(mice::pool(with(imp, lm(Ozone ~ Temp + Wind))))$estimate[2:3]
+               s <- summary(mice::pool(with(imp, lm(Ozone ~ Temp + Wind))))
+               c(s$estimate[2:3], s$std.error[2:3], s$df[2:3])
              })
+             mean_of <- rowMeans(runs)
              spread <- apply(runs, 1, stats::sd) * sqrt(1 + 1 / ncol(runs))
-             list(Temp = mean(runs[1, ]), Wind = mean(runs[2, ]), `Temp MCSE` = spread[1], `Wind MCSE` = spread[2])
+             list(Temp = mean_of[1], Wind = mean_of[2], `Temp MCSE` = spread[1], `Wind MCSE` = spread[2],
+                  `standard error (Temp)` = mean_of[3], `standard error (Wind)` = mean_of[4],
+                  `standard error (Temp) MCSE` = spread[3], `standard error (Wind) MCSE` = spread[4],
+                  `degrees of freedom (Temp)` = mean_of[5], `degrees of freedom (Wind)` = mean_of[6],
+                  `degrees of freedom (Temp) MCSE` = spread[5], `degrees of freedom (Wind) MCSE` = spread[6])
          """, r_packages=("mice",), r_tolerance=MONTE_CARLO,
          note="R mice fills in with its own random draws, so the check is within the simulation error: R runs 10 times "
               "(seeds 1 to 10, 20 filled-in tables each), the reference is their average, and the difference may be "
-              "4 Monte Carlo standard errors from the spread of R's runs. The pooling itself is checked exactly in the "
-              "same underneath."),
+              "4 Monte Carlo standard errors from the spread of R's runs. The pooled standard errors and Barnard-Rubin "
+              "degrees of freedom are checked the same way, as they show whether the filled-in tables differ as much "
+              "as mice's do. The pooling itself is checked exactly in the same underneath."),
     Case("table.find_model_averages_of", "fuel use of 4, 6 and 8 cylinder cars at the same weight (ANCOVA)", "mtcars",
          "real data", ours_r=("emmeans",),
          ours="""

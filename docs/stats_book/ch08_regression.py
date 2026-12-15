@@ -32,7 +32,7 @@ ENTRIES = [
             "The outcome is a number, such as a mark or a weight.",
             "You want the link of each column with the outcome, with the others held fixed.",
             "You want to allow for a confounder that you have measured.",
-            "Each row is a different person or thing.",
+            "Each row is a different person or thing, and the rows do not come in groups that are alike.",
         ),
         not_when=(
             "The outcome is yes or no, a count or a share. Use outcome= on table.explain (chapter 10).",
@@ -45,17 +45,20 @@ ENTRIES = [
         ),
         code=("underneath:table.explain using=",),
         reading=(
-            "The answer has one line for each effect. Each more hour of study goes with 2.85 more marks (95 % CI "
+            "The answer has one line for each effect. Each extra hour of study goes with 2.85 more marks (95 % CI "
             "2.33 to 3.37). That holds among pupils with the same breakfast and class. If hours truly made no "
-            "difference, an effect this big or bigger would turn up in fewer than 1 study in 1000 (p < 0.0001). "
-            "Pupils who eat breakfast score 2.85 marks higher (95 % CI 0.182 to 5.53, p = 0.036). Green scores 3.15 "
-            "higher than blue (p = 0.049), and red 1.45 higher (p = 0.356). The line for class as a whole asks if "
-            "the three classes differ at all. Its F test gives p = 0.143. So there is no clear sign that class "
-            "matters, once hours and breakfast are held fixed. R squared is 0.417 (chapter 7): the model explains "
-            "about 42 % of the differences in marks. The adjusted R squared, 0.403, takes a little off for each "
-            "column. The pupils come from 12 schools, which this model leaves out. robust_errors= allows for that, "
-            "later in this chapter. Write it like this. \"Holding breakfast and class fixed, each hour of study went "
-            "with 2.85 more marks (95 % CI 2.33 to 3.37, p < 0.0001).\""
+            "difference, an effect this big or bigger would turn up in fewer than 1 study in 10,000 (p < 0.0001). "
+            "Pupils who eat breakfast score 2.85 marks higher (95 % CI 0.182 to 5.53, p = 0.036). By chance, this "
+            "is the same number as for hours. Green scores 3.15 higher than blue (p = 0.049), and red 1.45 higher "
+            "(p = 0.356). Green against blue is only one of three pairs. The line for class as a whole asks once "
+            "if the classes differ at all. Its F test gives p = 0.143. So there is no clear sign that class "
+            "matters. R squared is 0.417 (chapter 7): the model explains about 42 % of the differences "
+            "in marks. The adjusted R squared, 0.403, takes a little off for each column. The pupils come from 12 "
+            "schools, which differ a lot. This model leaves them out. Cluster-robust errors, later in this chapter, "
+            "allow for them in the intervals. But 12 schools are few, so grouped_by= (chapter 12) is better. In a "
+            "report, write: \"Holding "
+            "breakfast and class fixed, each hour of study went with 2.85 more marks (95 % CI 2.33 to 3.37, "
+            "p < 0.0001).\""
         ),
         references=("harrell2015",),
         terms=("multiple regression", "baseline group", "adjusted R squared"),
@@ -105,23 +108,23 @@ ENTRIES = [
         reading=(
             "This model has hours and breakfast. Each standard deviation more hours goes with 0.618 standard "
             "deviations more marks (95 % CI 0.503 to 0.733). If hours truly made no difference, an effect this big "
-            "or bigger would turn up in fewer than 1 study in 1000 (p < 0.0001). Pupils who eat breakfast score "
+            "or bigger would turn up in fewer than 1 study in 10,000 (p < 0.0001). Pupils who eat breakfast score "
             "0.288 standard deviations higher (95 % CI 0.0503 to 0.526). If breakfast truly made no difference, a "
             "gap this big or bigger would turn up in about 2 studies of 100 (p = 0.018). A line near the end gives "
             "one standard deviation in these rows: 2.44 hours and 11.1 marks. These turn the effects back into "
-            "units. R squared is 0.403, the same as on the columns' own scale. z-scores do not change the fit. The "
-            "last note warns that standardised effects do not measure importance. In a report, give both scales. For "
-            "example: \"Each 2.44 hours more study went with 0.62 standard deviations more marks (95 % CI 0.50 to "
-            "0.73).\""
+            "units. R squared is 0.403. The same model on the columns' own scale gives the same R squared: z-scores "
+            "do not change the fit. The last note warns that standardised effects do not measure importance. So in a "
+            "report, give the effects in their own units too, from table.explain without show=. In a report, write: "
+            "\"Each 2.44 hours more study went with 0.62 standard deviations more marks (95 % CI 0.50 to 0.73).\""
         ),
         references=("greenland1986", "gelman2008"),
         terms=("standardised effect",),
         further=(
             "Marks are counted in points. Study time is counted in hours. You cannot say if one point is more than "
             "one hour. They are different things.",
-            "A z-score puts them on the same ruler. It says how far a value is from the middle of its column, "
-            "counted in standard deviations. A mark 1 standard deviation above the middle is a good mark for this "
-            "group. Study time 1 standard deviation above the middle is a lot of study for this group.",
+            "A z-score puts them on the same ruler. It says how far a value is from the average of its column, "
+            "counted in standard deviations. A mark 1 standard deviation above the average is a good mark for this "
+            "group. Study time 1 standard deviation above the average is a lot of study for this group.",
             "Now the model can say: one step up the hours ruler goes with so many steps up the marks ruler.",
             "But the ruler comes from this group of pupils. In a group where study time varies more, one step "
             "is longer. Then the same link gives a bigger number. That is why the number is not a measure of "
@@ -141,9 +144,10 @@ ENTRIES = [
             "Parallel lines mean the same breakfast gap in every class. Lines that spread apart or cross mean the "
             "gap changes. Do not judge it by eye, though. In small samples the lines wobble a lot by chance. In "
             "using=, \"class * breakfast\" asks for both columns and their interaction. The interaction test asks "
-            "if the gaps differ more than chance would make them. If they do, breakfast has no single effect. "
-            "Report it within each class instead: these are the simple effects. find_model_averages_of with "
-            "within_each_group_in= gives them, with the interaction test first. An interaction also changes how "
+            "if the gaps differ more than chance would make them. If the gaps clearly differ, there is no single "
+            "effect. Report it group by group instead: these are the simple effects. find_model_averages_of with "
+            "within_each_group_in= gives them, with the interaction test first. The example looks at class within "
+            "each breakfast group. The question is the same either way round. An interaction also changes how "
             "the other effects read. In a model with \"class * breakfast\", the effect of breakfast holds only in "
             "the baseline class. simplydata prints a note that says so."
         ),
@@ -170,11 +174,12 @@ ENTRIES = [
             "they are 47.6, 49.8 and 51.2. So the lines cross near red. The error bars are long and overlap a lot. "
             "The printed line under the chart warns not to judge this by eye. The interaction test gives F = 1.48, "
             "with 2 and 174 degrees of freedom. Say the effect of class were truly the same with and without "
-            "breakfast. Then gaps this big or bigger would turn up in about 23 studies of 100 (p = 0.230). So there "
+            "breakfast. This is the same question turned round. Then gaps this big or bigger would turn up in about "
+            "23 studies of 100 (p = 0.230). So there "
             "is no clear sign of an interaction. That does not show that there is none: the data cannot tell. Within "
             "each breakfast group, the classes do not clearly differ either (p = 0.369 and p = 0.371). The pairs "
             "below come with Tukey's adjustment (chapter 5). The last line keeps the row of the interaction test as "
-            "a table. Write it like this. \"There was no clear sign that the effect of class depended on breakfast "
+            "a table. In a report, write: \"There was no clear sign that the effect of class depended on breakfast "
             "(F = 1.48, df = 2 and 174, p = 0.23).\""
         ),
         references=("brambor2006", "gelman2006"),
@@ -198,14 +203,18 @@ ENTRIES = [
         question="Does each column of a model matter, tested as a whole?",
         idea=(
             "A model with class and breakfast has several lines for class: one for each step from blue. "
-            "table_of_tests= adds one test for each column as a whole. This is the two-way ANOVA table. When "
+            "table_of_tests= adds one test for each column as a whole. With two group columns, this is called a "
+            "two-way ANOVA table. When "
             "every class has the same number of pupils with and without breakfast, the data are balanced. Then "
             "all ways of testing agree. In real data the numbers are unequal. Then the order of testing matters, "
             "and there are three common kinds of table. \"in order\" tests each column after the ones before it "
             "in using=, as R anova() does. \"type 2\" tests each column after the others, but not after its own "
             "interactions, as R car::Anova() does by default. \"type 3\" tests each column after everything, "
-            "interactions too. It needs sum-to-zero coding, and simplydata sets that for you. Type 2 is the usual "
-            "choice. With an interaction in the model, the type 3 test of a column is about its effect averaged "
+            "interactions too. It needs each group to be compared with the average of all groups, not with the "
+            "baseline group. This is called sum-to-zero coding, and simplydata sets it for you. Many statisticians "
+            "prefer type 2 when the interaction is small. SPSS and SAS give type 3 by default. Whichever you use, "
+            "choose it before you look, and name it. With an interaction in the model, the type 3 test of a column "
+            "is about its effect averaged "
             "over the other groups. A block design, such as fields in a farm trial, is the same model. Put the "
             "block column in using= with the treatment."
         ),
@@ -226,16 +235,17 @@ ENTRIES = [
             "The code fits the same model twice, with a type 2 and a type 3 table. Each table ends its printout. In "
             "the type 2 table, class gives F = 0.517, with 2 and 174 degrees of freedom (p = 0.597). Breakfast gives "
             "F = 3.26 (p = 0.073), and the interaction F = 1.48 (p = 0.230). If breakfast truly made no difference, "
-            "a test this big or bigger would turn up in about 7 studies of 100. So there is no clear sign that "
-            "breakfast matters, in this model. In the type 3 table, class gives F = 0.379 (p = 0.685), and breakfast "
+            "an F this big or bigger would turn up in about 7 studies of 100. So there is no clear sign that "
+            "breakfast matters, in this model. It leaves out hours, so it differs from the first entry. In the type "
+            "3 table, class gives F = 0.379 (p = 0.685), and breakfast "
             "F = 3.53 (p = 0.062). The numbers differ because the groups are unequal. The interaction is the same in "
             "both, as it should be. Each test also gives a partial eta-squared (chapter 5). In the type 2 table it "
             "is 0.00591 for class and 0.0184 for breakfast: small shares. Above the tables, a note says where each "
-            "effect of the model holds. In a report, name the type. Write it like this. \"With type 2 tests, there "
+            "effect of the model holds. Name the type. In a report, write: \"With type 2 tests, there "
             "was no clear sign of an effect of class (F = 0.52, df = 2 and 174, p = 0.60).\""
         ),
         references=("langsrud2003", "yates1934unequal"),
-        terms=("ANOVA table", "balanced", "type 2 test", "type 3 test", "block"),
+        terms=("ANOVA table", "balanced", "type 2 test", "type 3 test", "sum-to-zero coding", "block"),
         further=(
             "An ANOVA table splits the differences between pupils into parts. One part goes with class. One part "
             "goes with breakfast. What is left over is the spread inside the groups.",
@@ -244,7 +254,8 @@ ENTRIES = [
             "breakfast share some of the differences. Who gets the shared part? Each type of table answers that "
             "in its own way.",
             "In order: the first column takes the shared part. Type 2: no column takes it, but an interaction "
-            "waits until its columns are in. Type 3: no column takes it, not even before the interactions.",
+            "waits until its columns are in. Type 3: no column takes it, and each column is tested after the "
+            "interactions too.",
             "None of them is wrong. They answer different questions. So choose one before you look, and name it "
             "in the report.",
         ),
@@ -258,7 +269,8 @@ ENTRIES = [
             "The classes may differ in how much their pupils study. Then their plain averages mix class and "
             "study time. find_model_averages_of fits a model first, here marks from hours and class. Then it "
             "asks what the average mark of each class would be, at the same hours for all. simplydata holds a "
-            "number column at its average and counts the groups of other group columns equally. These are model "
+            "number column at its average. If the model has another group column, each of its groups counts the "
+            "same. These are model "
             "averages, also called estimated marginal means. Comparing groups this way, with a number column held "
             "fixed, is the analysis of covariance, ANCOVA for short. Every pair of groups is then compared, with "
             "Tukey's adjustment (chapter 5). The numbers come from R's emmeans package. ANCOVA takes for granted "
@@ -280,7 +292,7 @@ ENTRIES = [
             "You compare each group with a control group only. Use comparing=\"each with the first\" (this "
             "chapter).",
             "The groups were not formed at random and you want a cause. Use table.compare_balanced_groups_of "
-            "(chapter 20).",
+            "(chapter 20), and still be careful.",
         ),
         code=("underneath:table.find_model_averages_of",),
         reading=(
@@ -291,7 +303,7 @@ ENTRIES = [
             "about 7 studies of 100 (Tukey-adjusted p = 0.065). The other pairs give p = 0.667 and p = 0.344. So "
             "there is no clear sign that any two classes differ, with hours held fixed. The intervals of the pairs "
             "allow for making three comparisons. The method line names the R code: the model, then emmeans and "
-            "pairs(). Write it like this. \"With study hours held at 5.0, the model averages were 46.8 (blue), 50.4 "
+            "pairs(). In a report, write: \"With study hours held at 5.0, the model averages were 46.8 (blue), 50.4 "
             "(green) and 48.2 (red) marks. No pair differed clearly (Tukey-adjusted p from 0.065 to 0.67).\""
         ),
         references=("searle1980", "emmeans", "kramer1956"),
@@ -317,8 +329,9 @@ ENTRIES = [
             "Sometimes one group is special. It may be the control group of a trial, or the usual way of doing "
             "things. Then you only care how each other group differs from it. comparing=\"each with the first\" "
             "compares each group with the first one. That makes fewer comparisons than all pairs, so each one "
-            "needs less adjustment. The adjustment is Dunnett's (chapter 5), in the close form that R's emmeans "
-            "package uses. The first group is the first in sorted order. in_order= puts another group first. "
+            "needs less adjustment. The adjustment is a close approximation to Dunnett's (chapter 5), the one that "
+            "R's emmeans package uses. The first group is the first in sorted order. in_order= puts another group "
+            "first. "
             "The same option offers other planned comparisons, which textbooks call contrasts. \"each with the "
             "next\" compares neighbours in order. \"each with the average\" compares each group with the average "
             "of all. \"trend\" tests a straight-line trend across ordered groups. Choose the comparison before "
@@ -344,7 +357,7 @@ ENTRIES = [
             "4.92, adjusted p = 0.597). The output says how to put another group first. The last part keeps the row "
             "of green minus blue as a table. Compare this with the last entry. There, blue against green gave p = "
             "0.065, with three comparisons. Fewer comparisons give a smaller p for the same gap. That is why the "
-            "choice must come before the data. Write it like this. \"With hours held fixed, green scored 3.58 marks "
+            "choice must come before the data. In a report, write: \"With hours held fixed, green scored 3.58 marks "
             "more than blue (95 % CI 0.02 to 7.14, Dunnett-adjusted p = 0.048).\""
         ),
         references=("dunnett1955", "emmeans"),
@@ -370,7 +383,9 @@ ENTRIES = [
             "expects. That is the predicted value. There are two kinds of interval around it. The confidence "
             "interval is about the average mark of all pupils with these values. It narrows as the sample grows. "
             "The prediction interval is about one new pupil with these values. It adds the spread of single "
-            "pupils around their average. So it is always wider, and it does not shrink much with more data. "
+            "pupils around their average. So it is always wider, and it does not shrink much with more data. It "
+            "also takes for granted that the spread is the same everywhere and roughly bell-shaped. A large sample "
+            "does not fix that. "
             "over_range_of= on find_model_averages_of gives the expected mark along a number column, with a "
             "confidence interval. add_predicted_column adds the expected value to each row. With interval=95 it "
             "adds the confidence interval. With for_new_rows=True as well, it adds the prediction interval "
@@ -383,8 +398,8 @@ ENTRIES = [
             "The new values lie inside the range of the data.",
         ),
         not_when=(
-            "The new values lie far outside the data, such as 30 hours of study. The model cannot know. Stay "
-            "inside the range with over_range_of= (this chapter).",
+            "The new values lie far outside the data, such as 20 hours of study. The model still gives a number, "
+            "but nothing in the data backs it. Stay inside the range with over_range_of= (this chapter).",
             "You want to know how well the model predicts new data. Use table.compare_models (chapter 9).",
             "The outcome is yes or no or a count. Use outcome= on table.add_predicted_column (chapter 10).",
             "The rows are in time order and you want the next values. Use table.add_trend_and_season (chapter 18).",
@@ -392,15 +407,15 @@ ENTRIES = [
         code=("underneath:table.find_model_averages_of over_range_of=",
               "underneath:table.add_predicted_column for_new_rows="),
         reading=(
-            "The first part uses a model of marks from hours and breakfast. It holds the two breakfast groups equal "
-            "and moves along 50 values of hours. At 0.600 hours, the expected average is 35.6 marks (95 % CI 33.0 to "
+            "The first part uses a model of marks from hours and breakfast. It counts the two breakfast groups "
+            "equally and moves along 50 values of hours. At 0.600 hours, the expected average is 35.6 marks (95 % CI "
+            "33.0 to "
             "38.3). At 6.57 hours it is 52.4 (95 % CI 50.9 to 54.0), and at 12.3 hours 68.6 (95 % CI 64.5 to 72.6). "
-            "The interval is widest at the ends, where there are fewest pupils. The output says how to draw the line "
+            "The interval is widest at the ends, far from the average hours. The output says how to draw the line "
             "with its band. The second part adds three columns to each pupil. The first pupil has an expected mark "
-            "of 44.5. One new pupil like this one could score anything from 27.2 to 61.7. That is a wide range, "
-            "because single pupils vary a lot around their average. Write it like this. \"For a pupil like pupil 1, "
-            "the model expected 44.5 marks. One new pupil like this one would score between 27.2 and 61.7 (95 % "
-            "prediction interval).\""
+            "of 44.5. One new pupil like this one would score between 27.2 and 61.7, 95 times in 100. That is a wide "
+            "range, because single pupils vary a lot around their average. In a report, write: \"For a pupil like "
+            "pupil 1, the model expected 44.5 marks (95 % prediction interval for one new pupil 27.2 to 61.7).\""
         ),
         references=("meeker2017", "emmeans"),
         terms=("predicted value", "prediction interval"),
@@ -413,8 +428,8 @@ ENTRIES = [
             "wider.",
             "A weather forecast works the same way. The average July day is easy to forecast. Next Tuesday is "
             "not.",
-            "Both answers hold only for pupils like the ones in the data. Ask about 30 hours of study a day, and "
-            "the model has no idea.",
+            "Both answers hold only for pupils like the ones in the data. Ask about 20 hours of study, far beyond "
+            "the data, and the model still gives a number. Nothing in the data backs it.",
         ),
     ),
     # ---------------------------------------------------------------- when the rows are not all alike
@@ -424,14 +439,16 @@ ENTRIES = [
         title="Rows that count more: weighted least squares",
         question="How can rows that are more precise count more in a model?",
         idea=(
-            "In the practice table \"fruit\", each row is one fruit in one shop on one day. Its price is the "
-            "price of one piece. The column \"count\" says how many pieces were sold. A row of 39 apples tells "
-            "more about the usual price than a row of 6 pears. weights= makes each row count as much as its "
-            "weight says. A row with weight 2 counts like a row whose spread is half as large. This is weighted "
-            "least squares. simplydata uses these precision weights, as R lm(weights =) does. They are not the "
-            "same as copying each row as often as its count. That would claim 39 separate prices, and give "
-            "intervals that are far too narrow. Weights should come from what you know about the rows, such as "
-            "group sizes. Do not choose them to make the answer look better. A weight of 0 leaves a row out."
+            "Sometimes each row of a table is an average of several values. Take the school table, and find the "
+            "average mark of the pupils with and without breakfast in each school. That gives 24 rows. The column "
+            "\"count\" says how many pupils each average is made of. An average of 12 pupils is surer than an "
+            "average of 3. weights= makes each row count as much as its weight says. A row with weight 2 counts "
+            "like the average of 2 rows: its variance (chapter 1) is half as large. This is weighted least "
+            "squares. simplydata uses these precision weights, as R lm(weights =) does. They are not the same as "
+            "copying each row as often as its count. That would claim 12 separate marks where there is one "
+            "average, and give intervals that are far too narrow. Weights should come from what you know about "
+            "the rows, such as group sizes. Do not choose them to make the answer look better. A weight of 0 "
+            "leaves a row out."
         ),
         use_when=(
             "Each row is an average of several values, and you know how many.",
@@ -449,25 +466,26 @@ ENTRIES = [
         ),
         code=("underneath:table.explain weights=",),
         reading=(
-            "The model explains price from shop, with each row weighted by its count. Prices at the market stall are "
-            "0.116 lower than at the corner shop (95 % CI -0.216 to -0.0151). If the shops truly charged the same, a "
-            "gap this big or bigger would turn up in about 3 studies of 100 (p = 0.026). R squared is 0.151. The "
-            "weights line says that these are precision weights, as R lm(weights = count) uses them. The note on the "
-            "residuals says that they do not look bell-shaped (Shapiro-Wilk p = 0.015, chapter 3). With 33 rows the "
-            "test of the effect is usually still fine. But say it in the report. Write it like this. \"Weighting "
-            "each row by the pieces sold, market-stall prices were 0.116 lower than corner-shop prices (95 % CI "
-            "0.015 to 0.216, p = 0.026).\""
+            "The first line lists the average mark of each school and breakfast group, with its interval. The "
+            "column \"marks\" now holds these averages, and \"count\" the pupils behind each. The model explains the "
+            "24 averages from breakfast, each weighted by its count. Pupils who eat breakfast score 3.40 marks "
+            "higher (95 % CI -2.12 to 8.93). That is the same gap as from the 180 pupils one by one, because each "
+            "average counts as much as its pupils. Say breakfast truly made no difference. Then a gap this big or "
+            "bigger would turn up in about 21 studies of 100 (p = 0.215). So there is no clear sign of a gap here. "
+            "The interval is wide because it rests on how far the 24 averages lie from the model. Those distances "
+            "hold the big differences between schools. The weights line says that these are precision weights, as "
+            "R lm(weights = count) uses them. In a report, write: \"Weighting each group average by its number of "
+            "pupils, pupils who ate breakfast scored 3.40 marks more (95 % CI -2.12 to 8.93, p = 0.22).\""
         ),
         references=("aitken1936",),
         terms=("weighted least squares", "precision weight"),
         further=(
-            "Think of two notes about the price of apples. One comes from a shop that sold 39 apples. The other "
-            "comes from a shop that sold 6 pears. Which note tells you more about the usual price? The one with "
-            "more sales behind it.",
+            "Think of two notes about the marks in a school. One is the average of 12 pupils. The other is the "
+            "average of 3 pupils. Which note tells you more? The one with more pupils behind it.",
             "Weights let the model listen more to some rows than to others. A row with twice the weight pulls "
             "the line twice as hard.",
-            "But a weight is not a copy. A row of 39 apples is still one price on one day. Copying it 39 times "
-            "would pretend you had 39 separate prices. The model would then be far too sure of itself.",
+            "But a weight is not a copy. An average of 12 pupils is still one number. Copying it 12 times would "
+            "pretend you had 12 separate marks. The model would then be far too sure of itself.",
             "So choose weights from how the rows were made, never from which answer you like.",
         ),
     ),
@@ -484,13 +502,14 @@ ENTRIES = [
             "uses the HC3 form, which works well in small samples. With a group column, the test of the column "
             "as a whole uses the robust errors too. That is the White-adjusted ANOVA test. robust_errors= with a "
             "column name allows rows of the same group to be alike. These are cluster-robust errors. They need "
-            "many groups, about 20 or more, to be right. A list of two columns allows for two groupings at once, "
-            "such as country and year."
+            "many groups to be right: at least 20 to 50, and more if the groups differ a lot in size. Their tests "
+            "use the number of groups minus 1 as degrees of freedom, as statsmodels does. A list of two columns "
+            "allows for two groupings at once, such as country and year."
         ),
         use_when=(
             "The spread around the model changes from one part of the data to another.",
             "Rows come in groups, such as pupils in schools, and you want the effect over all rows.",
-            "There are many groups, about 20 or more, for cluster-robust errors.",
+            "There are many groups, at least 20 to 50, for cluster-robust errors.",
             "You want the effects themselves to stay as least squares gives them.",
         ),
         not_when=(
@@ -505,11 +524,14 @@ ENTRIES = [
             "The first model is the one from the start of the chapter, with HC3 errors. The effects stay the "
             "same: hours 2.85, breakfast 2.85, green 3.15. Only the intervals move. Green against blue now runs "
             "from -0.0332 to 6.33 (p = 0.052). Class as a whole gets a robust test: F = 1.91, with 2 and 175 "
-            "degrees of freedom (p = 0.151). The second model allows pupils of one school to be alike. Breakfast "
-            "now has an interval from 0.461 to 5.25 (p = 0.020). If breakfast truly made no difference, a gap this "
-            "big or bigger would turn up in about 2 studies of 100. A note warns that 12 schools "
-            "are too few for cluster-robust errors, which can then be too narrow. The third model, of forest "
-            "cover, allows for country and year at once, with notes for both. In a report: \"With HC3 robust "
+            "degrees of freedom (p = 0.151). The second model allows pupils of one school to be alike. Its tests "
+            "use 11 degrees of freedom: 12 schools minus 1. Breakfast now runs from 0.185 to 5.52 (p = 0.038). If "
+            "breakfast truly made no difference, a gap this big or bigger would turn up in about 4 studies of 100. "
+            "The interval is about as wide as the plain one of the first entry. The schools differ a lot, but "
+            "breakfast and class vary inside each school. So their errors come out smaller, and the 11 degrees of "
+            "freedom widen the interval again. A note warns that 12 schools are too few for cluster-robust errors. "
+            "The third model, of forest cover, allows for country and year at once. With only 4 countries this is "
+            "far too few groups, so take it only as a pattern for the code. In a report, write: \"With HC3 robust "
             "errors, each hour of study went with 2.85 more marks (95 % CI 2.32 to 3.38).\""
         ),
         references=("white1980", "long2000", "cameron2015"),
@@ -522,7 +544,7 @@ ENTRIES = [
             "Robust errors drop the first assumption. They look at how far each row really lies from the model, "
             "and build the interval from that.",
             "Cluster-robust errors also drop the second. They treat each school as one piece of news. That only "
-            "works with many schools. With a handful, the intervals can still come out too narrow.",
+            "works with many schools. With a handful, the intervals can come out too narrow.",
             "Neither kind changes the effects. They only change how sure you may be about them.",
         ),
     ),
@@ -534,13 +556,14 @@ ENTRIES = [
         idea=(
             "A shop counts its customers and sales each day. A busy week makes several days in a row high. So "
             "what the model misses on one day is like what it misses on the next. Ordinary intervals take each "
-            "day as separate news. They are then too narrow. robust_errors=\"in time order\" works out the "
+            "day as separate news. They are then usually too narrow. robust_errors=\"in time order\" works out the "
             "wobble of the effects in a way that allows neighbours to be alike. It also allows the spread to "
             "change. These are the Newey-West errors. They look up to a few rows back. Without rows_back=, "
             "simplydata uses Newey and West's rule, which grows slowly with the number of rows. The rows are "
-            "taken in the order of the table. So sort the table by time first. A list of a group column and "
-            "\"in time order\" does the same within each group, such as each shop. The effects do not change: "
-            "only their intervals do."
+            "taken in the order of the table. So sort it by time first. If it holds several shops, keep one shop. "
+            "Or use a list of a group column and \"in time order\". It does the same within each shop. Then sort "
+            "by shop and then by time. Rows left out for empty cells leave gaps, and the rows on either side "
+            "then count as neighbours. simplydata says so. The effects do not change: only their intervals do."
         ),
         use_when=(
             "The rows are in time order, one after the other.",
@@ -553,21 +576,24 @@ ENTRIES = [
             "You want to forecast the next values. Use table.add_trend_and_season (chapter 18).",
             "There are many groups, each with only a few rows. Use robust_errors= with the group column (this "
             "chapter).",
+            "The rows hold several groups, such as shops, mixed together by date. Sort them by group and time and "
+            "use robust_errors=[\"shop\", \"in time order\"] (this chapter).",
         ),
         code=('underneath:table.explain robust_errors="in time order"',
               'underneath:table.explain robust_errors=["a", "in time order"]'),
         reading=(
-            "The first line says that 15 rows with empty cells were left out, so 165 days remain. Each customer more "
-            "goes with 7.44 more in sales (95 % CI 7.08 to 7.81). If customers truly made no difference, an effect "
-            "this big or bigger would turn up in fewer than 1 study in 1000 (p < 0.0001). R squared is 0.926. The "
-            "method line says the errors look up to 4 rows back, by Newey and West's rule. The next line reminds you "
-            "to sort the table by time first. The second model does the same within each shop, 3 rows back. The "
-            "effect is again 7.44, with an interval from 7.06 to 7.82. A note warns that 2 shops are far too few "
-            "groups for errors of this kind. So the first answer is the one to use here. Write it like this. \"Each "
-            "extra customer went with 7.44 more in sales (95 % CI 7.08 to 7.81; Newey-West errors, 4 days back; n = "
-            "165 days).\""
+            "The code keeps the 90 days of the shop Northgate, in date order. 7 days with empty cells are left out, "
+            "so 83 days remain. Each extra customer goes with 7.12 more in sales (95 % CI 6.41 to 7.83). If "
+            "customers truly made no difference, an effect this big or bigger would turn up in fewer than 1 study "
+            "in 10,000 (p < 0.0001). R squared is 0.873. The method line says the errors look up to 3 rows back, by "
+            "Newey and West's rule. The next line reminds you to sort the table by time first. A note says that "
+            "the 7 days left out leave gaps, so the days on either side count as neighbours. The second model uses "
+            "both shops: 165 shop-days, sorted by shop and then by date. It looks 3 rows back within each shop. The "
+            "effect is 7.44, with an interval from 7.06 to 7.82. A line says that these errors rest on long runs of "
+            "days in each shop, here at least 82. In a report, write: \"Each extra customer went with 7.12 more in "
+            "sales (95 % CI 6.41 to 7.83; Newey-West errors, 3 days back; n = 83 days of one shop).\""
         ),
-        references=("neweywest1987",),
+        references=("neweywest1987", "neweywest1994"),
         terms=("Newey-West errors",),
         further=(
             "Think of daily sales in a shop. A sunny week brings crowds for several days. A rainy week keeps "
@@ -589,12 +615,13 @@ ENTRIES = [
             "Robust errors only correct the intervals. Generalised least squares goes further. It puts the "
             "uneven spread, or the likeness of neighbours, into the model itself. Then rows with less spread count "
             "more, and the effects can change a little. spread_changes_with= a group column gives each group its "
-            "own spread. With a number column, the spread grows as a power of it. neighbours_alike_in_order_of= "
-            "lets rows next to each other in that order be alike. The likeness fades with each step further "
-            "apart. This is the AR(1) pattern. With uneven gaps between the values, simplydata uses a form that "
-            "allows for the size of each gap. Each time, simplydata compares the model with and without the "
-            "extra part. It gives the AIC of both and a likelihood-ratio test. The model is fitted in R, by the "
-            "nlme package, as R users fit it."
+            "own spread. With a number column, the spread grows or shrinks steadily with that column, and the "
+            "model finds how fast. neighbours_alike_in_order_of= lets rows next to each other in that order be "
+            "alike, such as years in time order. The likeness fades with each step further apart. Textbooks call "
+            "this the AR(1) pattern. With uneven gaps between the values, simplydata uses a form that allows for "
+            "the size of each gap. Each time, simplydata compares the model with and without the extra part. It "
+            "gives the AIC of both, and a test of whether the extra part fits clearly better. That is a "
+            "likelihood-ratio test. The model is fitted in R, by the nlme package."
         ),
         use_when=(
             "The spread clearly differs between groups, and you want to describe how.",
@@ -607,19 +634,19 @@ ENTRIES = [
             "(chapter 12).",
             "The outcome is yes or no or a count. Use outcome= on table.explain (chapter 10).",
         ),
-        code=("underneath:table.explain spread_changes_with=", "steps:table.explain neighbours_alike_in_order_of="),
+        code=("underneath:table.explain spread_changes_with=", "underneath:table.explain neighbours_alike_in_order_of="),
         reading=(
-            "The first model explains marks from hours, with its own spread for each of the 12 schools. Each more "
+            "The first model explains marks from hours, with its own spread for each of the 12 schools. Each extra "
             "hour goes with 2.75 more marks (95 % CI 2.31 to 3.20). Next come the spreads, each against School A. "
             "School C spreads 1.60 times as much, and School F 0.618 times. With these spreads the AIC is 1286, "
             "against 1296 without. The likelihood-ratio test gives chi-square = 31.8, with 11 degrees of freedom. "
             "Say the spread were truly the same in every school. Then a difference this big or bigger would turn up "
-            "in about 8 studies of 10000 (p = 0.0008). The second part numbers the rows in a new column, \"order\". "
-            "The table is sorted by school, so neighbours mostly share a school. The model lets neighbouring rows be "
-            "alike. Their correlation is 0.342 (95 % CI 0.196 to 0.473), and the AIC falls from 1296 to 1276. Hours "
-            "now goes with 2.92 more marks (95 % CI 2.43 to 3.40). Here the likeness comes from the schools, so "
-            "grouped_by= (chapter 12) is the better model. Write it like this. \"Allowing each school its own "
-            "spread, each hour of study went with 2.75 more marks (95 % CI 2.31 to 3.20).\""
+            "in about 8 studies of 10000 (p = 0.0008). The second part makes a small table: a made-up level, "
+            "measured once a year for 40 years. It rises slowly, with runs of high and low years. The model lets "
+            "neighbouring years be alike. Their correlation is 0.387 (95 % CI 0.0282 to 0.657), and the AIC falls "
+            "from 149 to 146. The likelihood-ratio test gives p = 0.019. The level rises by 0.0867 a year (95 % CI "
+            "0.0309 to 0.142). In a report, write: \"Allowing each school its own spread, each hour of study went "
+            "with 2.75 more marks (95 % CI 2.31 to 3.20).\""
         ),
         references=("aitken1936", "pinheiro2000"),
         terms=("generalised least squares",),
@@ -646,10 +673,13 @@ ENTRIES = [
             "regression gives such rows less weight. It fits the model, sees which rows lie far from it, and "
             "turns their weight down. Then it fits again, and repeats until the weights settle. "
             "giving_outliers_less_weight=True uses Huber's weights, as R MASS::rlm() does. Rows near the line "
-            "keep full weight; far rows get less, but never none. \"S\" gives the S-estimator. It can withstand "
+            "keep full weight; far rows get less, but never none. Huber's weights only help with strange marks. A "
+            "pupil with a strange number of hours can still drag the line. \"S\" gives the S-estimator. It can "
+            "withstand "
             "up to half the rows being far out, but it wobbles more. \"MM\" starts from the S-estimator, then "
-            "tunes the fit to be nearly as precise as least squares. It is the usual choice when many rows may be "
-            "odd. simplydata lists the rows given less weight. Look at them. A far-out row may be a typing error "
+            "tunes the fit to be nearly as precise as least squares. It helps with strange marks and strange hours "
+            "alike, and is the usual choice when many rows may be odd. simplydata lists the rows given less weight. "
+            "Look at them. A far-out row may be a typing error "
             "to fix, or the most interesting pupil in the table."
         ),
         use_when=(
@@ -667,21 +697,23 @@ ENTRIES = [
         code=("underneath:table.explain giving_outliers_less_weight=",
               'underneath:table.explain giving_outliers_less_weight="MM"'),
         reading=(
-            "The first model uses the 18 pupils of Maths, with Huber's weights. Each more hour goes with 6.01 more "
-            "marks (95 % CI 4.72 to 7.31, p < 0.0001). The scale line gives the typical distance of a pupil from the "
-            "line: 6.47 marks. Robust regression has no R squared, and the output says so. Two pupils got less "
-            "weight: row 7 (weight 0.36) and row 5 (weight 0.86). The others kept full weight. The second model uses "
-            "all classes with the MM-estimator. 19 rows with empty cells were left out, so 161 remain. Each more "
-            "hour goes with 2.70 more marks (95 % CI 2.16 to 3.24). Each more hour of sleep goes with 2.66 more (95 "
-            "% CI 1.25 to 4.07). If sleep truly made no difference, an effect this big or bigger would turn up in "
-            "about 2 studies of 10000 (p = 0.0002). Write it like this. \"With MM-estimation, each hour of study "
-            "went with 2.70 more marks (95 % CI 2.16 to 3.24, n = 161).\""
+            "The first model uses the practice table \"marks\". It keeps the 18 pupils of Maths and uses Huber's "
+            "weights. Each extra hour goes with 6.01 more marks (95 % CI 4.72 to 7.31, p < 0.0001). The scale line "
+            "gives the typical distance of a pupil from the line: 6.47 marks. Huber's fit, like R's rlm(), gives no "
+            "R squared, and the output says so. Two pupils got less weight: row 7 (weight 0.36) and row 5 (weight "
+            "0.86). The others kept full weight. The second model goes back to the school table, with the "
+            "MM-estimator. 19 rows with empty cells were left out, so 161 remain. Each extra hour goes with 2.70 "
+            "more marks (95 % CI 2.16 to 3.24). Each extra hour of sleep goes with 2.66 more (95 % CI 1.25 to 4.07). "
+            "If sleep truly made no difference, an effect this big or bigger would turn up in about 2 studies of "
+            "10000 (p = 0.0002). With \"MM\", every row gets a weight a little under 1, so look at the lowest: row "
+            "47 has 0.10. In a report, write: \"With MM-estimation, each hour of study went with 2.70 more marks "
+            "(95 % CI 2.16 to 3.24, n = 161).\""
         ),
         references=("huber1964", "yohai1987", "rousseeuwyohai1984"),
         terms=("robust regression",),
         further=(
-            "Picture a line drawn through dots. Least squares pulls the line toward every dot with the same force. "
-            "A dot far away pulls hard, because the force grows with the distance.",
+            "Picture a line drawn through dots. Least squares pulls the line toward every dot by the same rule. "
+            "The further away a dot is, the harder it pulls.",
             "Robust regression changes the rule. Near dots pull as usual. Far dots pull more gently, as if on a "
             "weaker spring. Some ways cut the spring for dots very far away.",
             "The line then follows the bulk of the dots, not the few strays.",
@@ -695,13 +727,14 @@ ENTRIES = [
         title="Lines for the top or bottom of the values: quantile regression",
         question="How does the top, the bottom or the middle of a column change with another column?",
         idea=(
-            "Least squares follows the average. But sometimes the edges matter more. A teacher may care how the best "
-            "pupils gain from study, or how the weakest do. for_percentile=90 fits the line under which 90 % of the "
-            "marks fall, at each number of hours. This is quantile regression. The slope of each line says how that "
-            "part of the marks changes with each hour. for_percentile=50 fits the line of the median. Such a line is "
-            "not pulled by a few far-out marks, as an average is. If the lines for 10, 50 and 90 have different "
-            "slopes, the spread changes with hours. The fit is done by R's quantreg package. simplydata asks it for "
-            "intervals and p-values at every size of sample. Lines near the very top or bottom need many rows, "
+            "Least squares follows the average. But sometimes the edges matter more. A teacher may care how the top "
+            "marks change with study, or how the bottom marks do. for_percentile=90 fits the line under which 90 % "
+            "of the marks fall, at each number of hours. This is quantile regression. The slope of each line says "
+            "how that part of the marks changes with each hour. for_percentile=50 fits the line of the median. Such "
+            "a line is hardly pulled by a few far-out marks, as an average is. A row far out in hours can still pull "
+            "it. If the lines for 10, 50 and 90 have different slopes, the spread changes with hours. The fit is "
+            "done by R's quantreg package. simplydata asks it for intervals and p-values for any number of rows. "
+            "Lines near the very top or bottom need many rows, "
             "because few rows lie out there. Choose the percentiles before you look, from the question you want to "
             "answer."
         ),
@@ -714,22 +747,21 @@ ENTRIES = [
         not_when=(
             "You want the line for the average. Use table.explain without for_percentile= (this chapter).",
             "You want percentiles of one column, with no other column. Use table.find_percentile_of (chapter 1).",
-            "There are very few rows, such as under 20. A percentile line then has wide intervals. Use "
-            "giving_outliers_less_weight= (this chapter) for a robust line.",
+            "There are very few rows, such as under 20. A line near the top then rests on one or two rows. For the "
+            "middle line, use giving_outliers_less_weight= (this chapter). For the top, collect more rows.",
             "The outcome is yes or no, or a count. Use outcome= on table.explain (chapter 10).",
         ),
         code=("underneath:table.explain for_percentile=",),
         reading=(
-            "The code keeps the 18 pupils of Maths and fits the 90th percentile line of marks from hours. Each more "
-            "hour moves the line up by 8.04 marks (95 % CI -5.85 to 21.9). Say hours truly made no difference at the "
-            "top. Then a slope this big or bigger would turn up in about 24 studies of 100 (p = 0.238). So there is "
-            "no clear sign of a slope at the top. That does not show that there is none. The interval is very wide, "
-            "because few pupils lie near the top. A note from R warns that the intervals may be unreliable here. The "
-            "last note says that 18 rows are few for a line near the edge. So this small example cannot give a firm "
-            "answer, as the advice above says. The method line names the R code, quantreg::rq() with tau = 0.9. It "
-            "also says that simplydata asks for the \"nid\" intervals, which give a p-value at every size. Write it "
-            "like this. \"At the 90th percentile of Maths marks, each hour of study went with 8.04 more marks (95 % "
-            "CI -5.85 to 21.9, n = 18).\""
+            "The code fits the 90th percentile line of marks from hours, for all 180 pupils of the school table. The "
+            "first line says what a percentile line is. Each extra hour moves the line up by 3.03 marks (95 % CI "
+            "2.08 to 3.98). Say hours truly made no difference at the top. Then a slope this big or bigger would "
+            "turn up in fewer than 1 study in 10,000 (p < 0.0001). So the top marks clearly rise with hours. With "
+            "180 rows, about 18 pupils lie above the line, enough for a firm answer. The method line names the R "
+            "code, quantreg::rq() with tau = 0.9. It also says that simplydata asks for the \"nid\" intervals, which "
+            "give a p-value for any number of rows. for_percentile=[10, 50, 90] gives three lines at once. If their "
+            "slopes differ, the spread of the marks changes with hours. In a report, write: \"At the 90th "
+            "percentile of marks, each hour of study went with 3.03 more marks (95 % CI 2.08 to 3.98, n = 180).\""
         ),
         references=("koenker1978", "hendricks1992"),
         terms=("quantile regression",),
@@ -738,8 +770,9 @@ ENTRIES = [
             "few high. The same holds at 3 hours, and at 8.",
             "An ordinary line goes through the middle of each spread. A 90th percentile line goes near the top "
             "of each spread instead. Only one pupil in ten lies above it.",
-            "Now compare the slopes. If the top line climbs faster than the middle line, the best pupils gain "
-            "more from each hour. If the two climb at the same rate, all pupils gain alike.",
+            "Now compare the slopes. If the top line climbs faster than the middle line, the top marks rise faster "
+            "with hours than the middle marks. The marks spread out more as hours grow. If the two climb at the "
+            "same rate, the spread stays the same.",
             "Lines near the edges rest on few pupils, so they wobble more. Use them with plenty of rows.",
         ),
     ),
@@ -751,8 +784,9 @@ ENTRIES = [
         idea=(
             "Some links bend, and you do not know the shape. curve_for= lets a number column follow a smooth curve "
             "inside the model. The other columns stay as they are. This is a generalised additive model. The "
-            "curve is made of many small pieces joined smoothly. A penalty keeps it from wiggling too much. R's "
-            "mgcv package chooses how smooth it should be, by a method called REML. The answer gives the "
+            "curve is built from many simple curves added together. A rule that punishes extra bends keeps it from "
+            "wiggling too much. simplydata asks R's mgcv package to choose how smooth it should be, by a method "
+            "called REML. The answer gives the "
             "effective degrees of freedom of the curve. A value near 1 means a straight line. Larger values mean "
             "more bends. A test asks if the curve is flat. Some columns go round in a circle, such as month of the "
             "year. December is next to January. repeats_every=12 makes the end of the curve join its start. The "
@@ -774,14 +808,16 @@ ENTRIES = [
         ),
         code=("underneath:table.explain repeats_every=",),
         reading=(
-            "The practice table \"weather\" has 36 months of temperature. The month number goes round from 1 to 12. "
-            "The curve has 2.65 effective degrees of freedom: more than a straight line, with a few gentle bends. Is "
-            "the curve flat? F = 2.99. If month truly made no difference, a curve this far from flat would turn up "
-            "in about 1 study in 10000 (p = 0.0001). The next line says how the ends join: at 0.5 and 12.5, one "
-            "cycle of 12 apart. So December leads smoothly into January. The model explains 45.1 % of the deviance, "
-            "a measure like R squared, and the adjusted R squared is 0.406. Write it like this. \"Temperature "
-            "followed a smooth yearly cycle (cyclic smooth of month, 2.65 effective degrees of freedom, F = 2.99, p "
-            "= 0.0001).\""
+            "The practice table \"weather\" has the temperature of each month in three cities: 36 rows. The month "
+            "number goes round from 1 to 12. This small model leaves out the city. The curve has 2.65 effective "
+            "degrees of freedom: more than a straight line, with a few gentle bends. Is the curve flat? F = 2.99. If "
+            "month truly made no difference, a curve this far from flat would turn up in about 1 study in 10000 (p "
+            "= 0.0001). The next line says how the ends join: at 0.5 and 12.5, one cycle of 12 apart. So December "
+            "leads smoothly into January. The model explains 45.1 % of the differences in temperature. Textbooks "
+            "call this the deviance explained. The adjusted R squared is 0.406. Much of the rest is the gap between "
+            "the cities, which a city column in using= would take up. In a report, write: \"Temperature followed a "
+            "smooth yearly cycle (cyclic smooth of month, 2.65 effective degrees of freedom, F = 2.99, p = "
+            "0.0001).\""
         ),
         references=("hastie1986", "wood2011"),
         terms=("generalised additive model", "effective degrees of freedom"),
@@ -792,8 +828,8 @@ ENTRIES = [
             "straight. If it is soft, it follows every dot, even the chance ups and downs.",
             "The model picks the stiffness for you. It looks for the softest ruler that still ignores the chance "
             "ups and downs.",
-            "The number of bends it ends up with is the curve's degrees of freedom. One means straight. Three or "
-            "four means a few gentle bends.",
+            "How bendy the curve ends up is given by its effective degrees of freedom. A value of 1 means "
+            "straight. Three or four means a few gentle bends.",
             "Months need one more trick. December and January are neighbours, but on a ruler they sit at opposite "
             "ends. Joining the ends makes the ruler into a ring.",
         ),
@@ -805,12 +841,13 @@ ENTRIES = [
         question="How can a number column bend inside a model, with the amount of bending chosen beforehand?",
         idea=(
             "A generalised additive model lets the data choose how much a curve bends. Sometimes you want to fix "
-            "that beforehand, for a planned analysis. with_knots= does this. The curve is made of pieces of cubic "
-            "curve, joined smoothly at points called knots. with_knots=3 puts three inner knots at the quartiles of "
+            "that beforehand, for a planned analysis. with_knots= does this. The curve is made of smooth curved "
+            "pieces, joined smoothly at points called knots. with_knots=3 puts three inner knots at the quartiles of "
             "the column. They split the rows into four groups of about the same size. The curve is a natural spline: "
-            "beyond the outer knots it runs straight. That keeps the ends from flying off. The output names the R "
-            "code for the same curve, splines::ns(). The answer gives one test for the whole curve, since the pieces "
-            "have no meaning on their own. Three to five knots suit most data. More knots allow more bends, but each "
+            "beyond the outer knots, at the smallest and largest values, it runs straight. That keeps the ends from "
+            "flying off. The output names the R code for the same curve, splines::ns(). The answer gives one test "
+            "for the whole curve, since the pieces have no meaning on their own. Harrell advises 3 to 5 knots in "
+            "all, counting the two at the ends. That is 1 to 3 inner knots. More knots allow more bends, but each "
             "one costs a degree of freedom. Choose the number before you see the answer."
         ),
         use_when=(
@@ -834,7 +871,7 @@ ENTRIES = [
             "curve for hours gets one test: is it flat? F = 28.0 with 4 and 174 degrees of freedom (p < 0.0001). The "
             "4 degrees of freedom are the 3 inner knots plus 1. R squared is 0.405. The model with a straight line "
             "for hours, in the entry on standardised effects, had R squared 0.403. So the bends add little here. The "
-            "method line names the R code, lm() with splines::ns(). Write it like this. \"With hours as a natural "
+            "method line names the R code, lm() with splines::ns(). In a report, write: \"With hours as a natural "
             "spline (3 inner knots), breakfast went with 3.23 more marks (95 % CI 0.52 to 5.94, p = 0.020).\""
         ),
         references=("perperoglou2019", "harrell2015"),
@@ -842,8 +879,8 @@ ENTRIES = [
         further=(
             "Think of a curve made from a few short pieces of wire. Each piece can bend a little. Where two pieces "
             "meet, they are joined so smoothly that you cannot see the join. The joins are the knots.",
-            "With no knots, you get one piece: nearly a straight line. With three knots, you get four pieces, "
-            "enough for a few gentle bends.",
+            "With no inner knots, you get a straight line. With three inner knots, you get four pieces, enough for "
+            "a few gentle bends.",
             "At the two ends, the wire is kept straight. Ends with few dots would otherwise swing wildly.",
             "You pick the number of knots before you look. That keeps you from adding bends until the answer "
             "looks the way you hoped.",
@@ -862,7 +899,8 @@ ENTRIES = [
             "them are sleep and class. The effects on each outcome are the same as from its own model. What is new "
             "is one test for each column on all the outcomes at once. simplydata uses Pillai's trace (chapter 5) for "
             "this test. It asks if sleep goes with the pair of outcomes, taking into account that they are linked. "
-            "One test keeps the false alarms lower than one test for each outcome. With one group column and nothing "
+            "One test keeps the false alarms lower than one test for each outcome. Tests of each outcome after it "
+            "are not protected. With one group column and nothing "
             "else, this is MANOVA (chapter 5). Rows with an empty cell in any of the columns are left out."
         ),
         use_when=(
@@ -883,11 +921,12 @@ ENTRIES = [
         reading=(
             "The first line says that 19 rows with empty cells were left out, so 161 remain. Sleep gives Pillai's "
             "trace 0.0722 (approximate F = 6.07, with 2 and 156 degrees of freedom). If sleep truly went with "
-            "neither outcome, a test this big or bigger would turn up in about 3 studies of 1000 (p = 0.003). Class "
-            "gives 0.0485 (F = 1.95, with 4 and 314 degrees of freedom, p = 0.102). So there is no clear sign that "
-            "class goes with the pair. That does not show that it does not: the data cannot tell. The method line "
+            "neither outcome, a Pillai's trace this big or bigger would turn up in about 3 studies of 1000 (p = "
+            "0.003). Class gives 0.0485 (F = 1.95, with 4 and 314 degrees of freedom, p = 0.102). So there is no "
+            "clear sign that class goes with the pair. That does not show that class has no link: the data cannot "
+            "tell. The method line "
             "names the statsmodels code that does the work. The effects on each outcome are in the table that comes "
-            "back, one row for each effect. Write it like this. \"Sleep went with marks and study hours taken "
+            "back, one row for each effect. In a report, write: \"Sleep went with marks and study hours taken "
             "together (Pillai's trace 0.072, approximate F = 6.07, df = 2 and 156, p = 0.003).\""
         ),
         references=("pillai1955",),
@@ -915,8 +954,8 @@ ENTRIES = [
             "still score differently. This is the Oaxaca-Blinder decomposition, from studies of pay gaps between "
             "groups. simplydata uses the two-fold form from statsmodels. A model of both groups together sets the "
             "yardstick for each column. The group with the higher average comes first. The part not explained is not "
-            "proof of a cause. It holds everything the model leaves out, measured or not. The split has no "
-            "intervals, so it describes a gap but does not test it."
+            "proof of a cause. It holds everything the model leaves out, measured or not. simplydata gives no "
+            "intervals for the split, so it describes a gap but does not test it."
         ),
         use_when=(
             "You want to know how much of a gap between two groups other columns account for.",
@@ -938,10 +977,11 @@ ENTRIES = [
             "score 3.44 marks more on average. Of that gap, 0.206 marks is the explained part. Pupils who eat "
             "breakfast differ a little in hours and sleep, and that accounts for 0.206 marks. The other 3.24 marks "
             "are not explained: pupils with the same hours and sleep still score differently. So most of the gap is "
-            "not explained by study and sleep. A bigger explained part would mean that the groups differ mostly in "
-            "hours and sleep. The method line names the statsmodels code. The table that comes back holds the three "
-            "numbers. There are no intervals here, so the split is a description, not a test. Write it like this. "
-            "\"Of the 3.44-mark gap between pupils with and without breakfast, 0.21 marks was explained by study and "
+            "not explained by study and sleep. A bigger explained part would mean that more of the gap goes with the "
+            "differences in hours and sleep. The method line names the statsmodels code. The table that comes back "
+            "holds the three numbers. There are no intervals here, so the split is a description, not a test. In a "
+            "report, write: \"Of the 3.44-mark gap between pupils with and without breakfast, 0.21 marks were "
+            "explained by study and "
             "sleep (two-fold Oaxaca-Blinder decomposition).\""
         ),
         references=("oaxaca1973", "blinder1973"),
@@ -970,13 +1010,14 @@ ENTRIES = [
             "similar pupil, chosen at random from 5 close ones. This is predictive mean matching, the default of R's "
             "mice package. statsmodels does the filling, and R's mice does the pooling. The model is fitted to each "
             "table. Rubin's rules then pool the 20 answers. The interval adds the wobble within each table to the "
-            "differences between them. This rests on the cells being missing at random. That means the other columns "
-            "in the model explain which cells are empty. It cannot be checked from the data. On "
+            "differences between them. This rests on the cells being missing at random. Once you know the other "
+            "columns, whether a cell is empty must have nothing more to do with what would have been in it. It "
+            "cannot be checked from the data. On "
             "find_correlation_between, the same option gives a correlation from filled-in tables."
         ),
         use_when=(
             "Some cells are empty, and leaving out those rows would waste data.",
-            "The columns in the table explain which cells are empty.",
+            "Which cells are empty depends only on things the table records, not on what the empty cells would hold.",
             "You report how many rows had cells filled in.",
             "You want a correlation from all the rows: use the option on find_correlation_between.",
         ),
@@ -986,21 +1027,24 @@ ENTRIES = [
             "several answers.",
             "Only a few rows have empty cells. Use table.explain with its default of complete rows (this "
             "chapter).",
-            "The empty cells are in a text column. Fill them with table.fill_empty_cells_in (chapter 1), and say so.",
+            "The empty cells are in a text column. simplydata cannot fill those many times yet. Use complete rows "
+            "with table.explain (this chapter), or fill once with table.fill_empty_cells_in (chapter 1) and say that "
+            "the intervals are then too narrow.",
             "You only want a picture of where the cells are empty. Use table.count_empty_cells_in (chapter 1).",
         ),
         code=("underneath:table.explain empty_cells=",
               'underneath:table.find_correlation_between empty_cells="multiple imputation"'),
         reading=(
-            "The first line says that 19 of the 180 rows had cells filled in. Each more hour of study goes with 2.75 "
-            "more marks (95 % CI 2.23 to 3.27). Each more hour of sleep goes with 2.19 more marks (95 % CI 0.801 to "
-            "3.58). If sleep truly made no difference, an effect this big or bigger would turn up in about 2 studies "
+            "The first line says that 19 of the 180 rows had cells filled in. Each extra hour of study goes with 2.75 "
+            "more marks (95 % CI 2.23 to 3.27). Each extra hour of sleep goes with 2.18 more marks (95 % CI 0.788 to "
+            "3.57). If sleep truly made no difference, an effect this big or bigger would turn up in about 2 studies "
             "of 1000 (p = 0.002). The method line names the seed, 1, so the same code gives the same numbers. Up to "
-            "6 % of the variance of an effect comes from the differences between the filled-in tables. That is "
-            "small, as only 19 rows had gaps. The second part is the correlation of sleep and marks, from all 180 "
-            "rows. It is r = 0.242 (95 % CI 0.0916 to 0.382, p = 0.002). Write it like this. \"Empty sleep values "
-            "(19 of 180 pupils) were filled in 20 times by predictive mean matching. Pooled by Rubin's rules, each "
-            "hour of sleep went with 2.19 more marks (95 % CI 0.80 to 3.58, p = 0.002).\""
+            "6 % of the wobble of an effect, counted as a variance, comes from the differences between the filled-in "
+            "tables. That is small, as only 19 rows had gaps. The second part is the correlation of sleep and marks, "
+            "from all 180 rows. It is r = 0.251 (95 % CI 0.0976 to 0.392, p = 0.002). In a report, write: \"Empty "
+            "sleep values (19 of 180 pupils) were filled in 20 times by predictive mean matching. Pooled by Rubin's "
+            "rules, each hour of sleep went with 2.18 more marks, with study hours held fixed (95 % CI 0.79 to 3.57, "
+            "p = 0.002).\""
         ),
         references=("rubin1976", "rubin1987", "barnard1999", "vanbuuren2011"),
         terms=("multiple imputation", "predictive mean matching", "Rubin's rules", "missing at random"),

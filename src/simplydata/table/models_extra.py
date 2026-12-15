@@ -137,8 +137,8 @@ def weights_line(name, zero):
     left = (f" {zero} {'row' if zero == 1 else 'rows'} with weight 0 {'was' if zero == 1 else 'were'} left out "
             "first, as R does (they add nothing, and R does not count them in the degrees of freedom)." if zero else "")
     return (f'Weights: each row counts as much as its value in "{name}" says (precision weights: a row with weight 2 '
-            f"counts like a row whose spread is half as large, as R lm(..., weights = {name}) and glm(..., weights = "
-            f"{name}); not frequency weights).{left}")
+            f"counts like the average of 2 rows, so its variance is half as large, as R lm(..., weights = {name}) and "
+            f"glm(..., weights = {name}); not frequency weights).{left}")
 
 
 # ---------------------------------------------------------------------------- splines (with_knots=)

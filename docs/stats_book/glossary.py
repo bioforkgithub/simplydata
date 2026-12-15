@@ -412,6 +412,8 @@ TERMS: dict[str, Term] = {
     "type 2 test": Term("A test of a column after the other columns, but not after its own interactions.", 8),
     "type 3 test": Term("A test of a column after all the other columns and interactions, with sum-to-zero "
                         "coding.", 8),
+    "sum-to-zero coding": Term("A way to put a group column in a model in which each group is compared with the "
+                               "average of all groups, not with a baseline group.", 8),
     "block": Term("A set of rows that are alike before the study starts, such as plots in one field. Each block "
                   "gets every treatment.", 8),
     "model average": Term("The average a model expects for a group, with the other columns held at chosen values.",
@@ -422,12 +424,12 @@ TERMS: dict[str, Term] = {
     "prediction interval": Term("A range where one new row with given values would fall, 95 times in 100. It is "
                                 "wider than the confidence interval of the average.", 8),
     "weighted least squares": Term("Least squares in which some rows count more than others, by their weights.", 8),
-    "precision weight": Term("A weight that says how precise a row is: a row with weight 2 counts like one whose "
-                             "spread is half as large.", 8),
+    "precision weight": Term("A weight that says how precise a row is: a row with weight 2 counts like the average "
+                             "of 2 rows, so its variance is half as large.", 8),
     "robust errors": Term("A way of working out the wobble of the effects that stays right when the spread is "
                           "uneven.", 8),
     "cluster-robust errors": Term("Robust errors that also allow rows of the same group to be alike. They need many "
-                                  "groups.", 8),
+                                  "groups, 20 to 50 or more.", 8),
     "Newey-West errors": Term("Robust errors that also allow neighbouring rows in time to be alike.", 8),
     "generalised least squares": Term("Least squares with an uneven spread or alike neighbours built into the "
                                       "model.", 8),
@@ -436,7 +438,7 @@ TERMS: dict[str, Term] = {
                                 "percentile, instead of its average.", 8),
     "generalised additive model": Term("A model in which a number column can follow a smooth curve whose shape the "
                                        "data choose.", 8),
-    "effective degrees of freedom": Term("How many bends a smooth curve uses. A value of 1 is a straight line.", 8),
+    "effective degrees of freedom": Term("How bendy a smooth curve is. A value of 1 is a straight line.", 8),
     "natural spline": Term("A curve made of smoothly joined pieces that runs straight beyond its outer knots.", 8),
     "knot": Term("A point where two pieces of a spline curve join.", 8),
     "multivariate linear model": Term("A model of several outcome columns at once, with one joint test for each "
@@ -449,6 +451,7 @@ TERMS: dict[str, Term] = {
                                      "a few close ones.", 8),
     "Rubin's rules": Term("The rules that pool the answers of the filled-in tables. The wobble adds the spread "
                           "between the tables to the wobble within them.", 8),
-    "missing at random": Term("Cells are missing at random when the other columns explain which cells are empty. "
-                              "It cannot be checked from the data.", 8),
+    "missing at random": Term("Cells are missing at random when, once you know the other columns, whether a cell is "
+                              "empty has nothing more to do with what would have been in it. It cannot be checked "
+                              "from the data.", 8),
 }
