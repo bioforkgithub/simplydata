@@ -8,4 +8,4 @@ Best power (Yeo-Johnson): -0.515: the power that brings the values of "crp" clos
 Method: SciPy stats.yeojohnson(x): the power by maximum likelihood (SciPy gives no interval; with R, car::powerTransform(x ~ 1, family = "yjPower") gives a Wald interval).
 Note: for counts or shares, a model made for them (explain(..., outcome="counts" or "shares")) is usually better than a power.
 Best Box-Cox power for "crp" by the normal plot: 0.0354, the power whose normal probability plot is straightest (SciPy boxcox_normmax(method="pearsonr")); show="power" gives the one by maximum likelihood.
-0.03537286839905327
+0.03537290531524007

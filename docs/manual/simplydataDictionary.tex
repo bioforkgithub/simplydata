@@ -3,7 +3,7 @@
 % code and the page numbers of the compiled manual. Do not edit it by hand: run
 %     python docs/make_manual.py --no-run
 % ---------------------------------------------------------------------------------------------
-% Page numbers from simplydata_manual.tex d5cae9746922faf3
+% Page numbers from simplydata_manual.tex b14faf7b001131b6
 
 \documentclass[10pt,a4paper]{article}
 % no dates or random IDs in the PDF, so it only changes when the dictionary changes
@@ -555,7 +555,7 @@ entry, and \code{sdata.help("word")} shows its example ready to run.
 \glanceword{\hyperref[dict:fit-curve]{\code{fit\_\allowbreak{}curve}}}{\code{table.\allowbreak{}fit\_\allowbreak{}curve(x=\textquotedbl{}hours\textquotedbl{},\allowbreak{} y=\textquotedbl{}marks\textquotedbl{},\allowbreak{} of\_\allowbreak{}degree=2)} \practice{marks}}{Fit a curve y = b0 + b1 * x + b2 * x**2 ... that best follows the points.}
 \glanceword{\hyperref[dict:fit-formula]{\code{fit\_\allowbreak{}formula}}}{\code{table.\allowbreak{}fit\_\allowbreak{}formula(\textquotedbl{}population = a * exp(b * (year - 2000))\textquotedbl{})} \practice{growth}}{Find the values in a formula that make it follow the data best.}
 \glanceword{\hyperref[dict:fit-dose-response]{\code{fit\_\allowbreak{}dose\_\allowbreak{}response}}}{\code{table.\allowbreak{}fit\_\allowbreak{}dose\_\allowbreak{}response(x=\textquotedbl{}concentration\textquotedbl{},\allowbreak{} y=\textquotedbl{}root\_\allowbreak{}length\textquotedbl{})} \practice{toxicity}}{Fit a dose-response curve and find the dose for 50 \% of the effect (ED50, EC50, LD50).}
-\glanceword{\hyperref[dict:find-best-power-of]{\code{find\_\allowbreak{}best\_\allowbreak{}power\_\allowbreak{}of}}}{\code{table.\allowbreak{}find\_\allowbreak{}best\_\allowbreak{}power\_\allowbreak{}of(\textquotedbl{}days\textquotedbl{})} \practice{trial}}{Find the power to raise a column to that brings it closest to a normal shape (Box-Cox).}
+\glanceword{\hyperref[dict:find-best-power-of]{\code{find\_\allowbreak{}best\_\allowbreak{}power\_\allowbreak{}of}}}{\code{table.\allowbreak{}find\_\allowbreak{}best\_\allowbreak{}power\_\allowbreak{}of(\textquotedbl{}crp\textquotedbl{})} \practice{clinic}}{Find the power to raise a column to that brings it closest to a normal shape (Box-Cox).}
 \glancegroup{Finding and solving}
 \glanceword{\hyperref[dict:find-where-smallest]{\code{sdata.\allowbreak{}find\_\allowbreak{}where\_\allowbreak{}smallest}}}{\code{sdata.\allowbreak{}find\_\allowbreak{}where\_\allowbreak{}smallest(\textquotedbl{}x**2 - 4*x + 1\textquotedbl{},\allowbreak{} between=[0,\allowbreak{} 5])}}{Find where a formula is smallest, and its value there.}
 \glanceword{\hyperref[dict:find-where-biggest]{\code{sdata.\allowbreak{}find\_\allowbreak{}where\_\allowbreak{}biggest}}}{\code{sdata.\allowbreak{}find\_\allowbreak{}where\_\allowbreak{}biggest(\textquotedbl{}3*x + 2*y\textquotedbl{},\allowbreak{} rules=[\textquotedbl{}x + y \textless{}= 4\textquotedbl{},\allowbreak{} \textquotedbl{}x + 3*y \textless{}= 6\textquotedbl{},\allowbreak{} \textquotedbl{}x \textgreater{}= 0\textquotedbl{},\allowbreak{} \textquotedbl{}y \textgreater{}= 0\textquotedbl{}])}}{Find where a formula is biggest, and its value there.}
@@ -3219,7 +3219,7 @@ out\_\allowbreak{}of=[\textquotedbl{}vaccinated\textquotedbl{},\allowbreak{} \te
 \headword{find\_best\_power\_of}{dict:find-best-power-of}
 \sense{table}{\code{table.\allowbreak{}find\_\allowbreak{}best\_\allowbreak{}power\_\allowbreak{}of()}}
 \means{Find the power to raise a column to that brings it closest to a normal shape (Box-Cox).}
-\eg{\code{table.\allowbreak{}find\_\allowbreak{}best\_\allowbreak{}power\_\allowbreak{}of(\textquotedbl{}days\textquotedbl{})} \practice{trial}}
+\eg{\code{table.\allowbreak{}find\_\allowbreak{}best\_\allowbreak{}power\_\allowbreak{}of(\textquotedbl{}crp\textquotedbl{})} \practice{clinic}}
 \field{Options}{\code{column=}, \code{using=}, \code{test\_\allowbreak{}method=}, \code{show=}}
 \field{Other tools}{\code{box\_\allowbreak{}cox}, \code{boxcox}, \code{stats.\allowbreak{}boxcox\_\allowbreak{}llf}, \code{stats.\allowbreak{}boxcox\_\allowbreak{}normmax}, \code{stats.\allowbreak{}boxcox\_\allowbreak{}normplot}, \code{lambda}, \code{powerTransform}, \code{stats.\allowbreak{}ppcc\_\allowbreak{}max}, \code{stats.\allowbreak{}ppcc\_\allowbreak{}plot}, \code{yeo\_\allowbreak{}johnson}, \code{yeojohnson}, \code{stats.\allowbreak{}yeojohnson\_\allowbreak{}llf}, \code{stats.\allowbreak{}yeojohnson\_\allowbreak{}normmax}, \code{stats.\allowbreak{}yeojohnson\_\allowbreak{}normplot}}
 \field{Underneath}{SciPy \code{boxcox()}, \code{dropna()}}

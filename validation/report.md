@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-15. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**50916 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**50919 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -1062,15 +1062,18 @@ Note: R lowess() with its defaults (f = 2/3, iter = 3, delta = 1 % of the range 
 
 ### `draw_smooth_line test_method="spline"`
 
-**mtcars: the smoothing spline of fuel use against weight, smoothness chosen by R** (real data; data: mtcars)
+**mtcars: the smoothing spline of fuel use against engine size, smoothness chosen by R** (real data; data: mtcars)
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| points | R | 200 | 200 | relative 0.001 | pass |
-| curve at the lightest car | R | 30.3999715443019 | 30.39997164614 | relative 0.001 | pass |
-| curve at the heaviest car | R | 10.4001210180156 | 10.4001210489461 | relative 0.001 | pass |
+| curve at point 1 of 200 | R | 31.9711681522579 | 31.9711741874041 | relative 0.0001 | pass |
+| curve at point 41 of 200 | R | 20.889460031871 | 20.8894970689023 | relative 0.0001 | pass |
+| curve at point 81 of 200 | R | 18.4750525053265 | 18.4753926717271 | relative 0.0001 | pass |
+| curve at point 121 of 200 | R | 15.3418644321727 | 15.3418325484969 | relative 0.0001 | pass |
+| curve at point 161 of 200 | R | 17.0390991601625 | 17.0398034798604 | relative 0.0001 | pass |
+| curve at point 200 of 200 | R | 10.3125811520753 | 10.3125668077884 | relative 0.0001 | pass |
 
-Note: The curve is SciPy's make_smoothing_spline at the lambda R chooses by generalised cross-validation. R works in a B-spline basis, and on mtcars (several cars share a weight) its curve differs from SciPy's by up to about 2e-4 of the values (simplydata's SmoothingSpline), so the case allows 1e-3.
+Note: The curve is SciPy's make_smoothing_spline at the lambda R chooses by generalised cross-validation (here about 2.8e-4, 7.2 equivalent degrees of freedom for 27 engine sizes: a real smooth, not a curve through every average). It is checked at both ends and at four points inside. R works in a B-spline basis, and its curve differs from SciPy's by up to about 5e-5 of the values here, with or without repeated x, so the case allows 1e-4.
 
 ### `table.explain spread_changes_with=`
 
@@ -2207,15 +2210,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528124084689 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735229709769 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774041206851 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192972781044 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877406646422 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215693910185 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208621278623 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549619319051 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.54324646959512 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.51252802933703 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735724081687 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774357732058 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193135716021 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877202697499 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215766901959 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.50220858845033 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549583540287 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246762109424 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
