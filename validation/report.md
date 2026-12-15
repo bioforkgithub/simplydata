@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-15. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**50934 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**50941 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -628,11 +628,12 @@ Note: The test of tension as a whole with HC3 errors is the heteroscedasticity-r
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| standard error (Days) | statsmodels OLS(cov_type="cluster") | 1.55012491854643 | 1.55012491854643 | relative 1e-09 | pass |
+| standard error (Days) | statsmodels OLS(cov_type="cluster", use_t=True) | 1.55012491854643 | 1.55012491854643 | relative 1e-09 | pass |
+| p-value (Days) | statsmodels OLS(cov_type="cluster", use_t=True) | 3.38129827729295e-06 | 3.38129827729289e-06 | relative 1e-09 | pass |
 | standard error (Days) | R | 1.55012491854643 | 1.55012491854643 | relative 1e-08 | pass |
-| p-value (Days) | R | 1.98317182808613e-10 | 1.98317182808654e-10 | relative 1e-08 | pass |
+| p-value (Days) | R | 3.38129827729295e-06 | 3.38129827729318e-06 | relative 1e-08 | pass |
 
-Note: R sandwich::vcovCL() with its default small-sample adjustment, and lmtest::coeftest() for the t-test.
+Note: R sandwich::vcovCL() with its default small-sample adjustment, and lmtest::coeftest() for the t-test with the number of groups - 1 (17) as degrees of freedom, as statsmodels gives it and Cameron and Miller (2015) advise.
 
 ### `table.explain empty_cells=`
 
@@ -640,10 +641,14 @@ Note: R sandwich::vcovCL() with its default small-sample adjustment, and lmtest:
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| Temp | R | 1.74510899292297 | 1.73002128325254 | within 4 Monte Carlo SE (0.113) | pass |
-| Wind | R | -3.05003364406235 | -3.04300938195339 | within 4 Monte Carlo SE (0.381) | pass |
+| Temp | R | 1.74616761230992 | 1.73002128325254 | within 4 Monte Carlo SE (0.113) | pass |
+| Wind | R | -3.04159224492194 | -3.04300938195339 | within 4 Monte Carlo SE (0.381) | pass |
+| standard error (Temp) | R | 0.244191704185917 | 0.252902873017041 | within 4 Monte Carlo SE (0.0473) | pass |
+| standard error (Wind) | R | 0.680114375664097 | 0.687690764529425 | within 4 Monte Carlo SE (0.177) | pass |
+| degrees of freedom (Temp) | R | 81.2845069462926 | 75.4823861265833 | within 4 Monte Carlo SE (63.8) | pass |
+| degrees of freedom (Wind) | R | 69.017976471476 | 72.9273398516532 | within 4 Monte Carlo SE (77) | pass |
 
-Note: R mice fills in with its own random draws, so the check is within the simulation error: R runs 10 times (seeds 1 to 10, 20 filled-in tables each), the reference is their average, and the difference may be 4 Monte Carlo standard errors from the spread of R's runs. The pooling itself is checked exactly in the same underneath.
+Note: R mice fills in with its own random draws, so the check is within the simulation error: R runs 10 times (seeds 1 to 10, 20 filled-in tables each), the reference is their average, and the difference may be 4 Monte Carlo standard errors from the spread of R's runs. The pooled standard errors and Barnard-Rubin degrees of freedom are checked the same way, as they show whether the filled-in tables differ as much as mice's do. The pooling itself is checked exactly in the same underneath.
 
 ### `table.find_model_averages_of`
 
@@ -2222,15 +2227,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528087151094 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736320701805 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774176358893 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192934764572 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877389369656 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215647574823 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208467489605 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549427751386 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246822428098 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512527957681735 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736049535053 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774140809076 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193274649335 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242876993537278 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.30521584957374 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208445678017 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549843080277 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246889174366 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -3018,7 +3023,7 @@ Note: R lm() gives NA for the sequence (subject lies within it), as the EMA mode
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| r | R | 0.666261392680928 | 0.667755537160058 | within 4 Monte Carlo SE (0.0144) | pass |
+| r | R | 0.669260814436043 | 0.667755537160058 | within 4 Monte Carlo SE (0.0144) | pass |
 
 Note: R mice fills in with its own random draws, so the check is within the simulation error: R runs 10 times (seeds 1 to 10, 20 filled-in tables each), the reference is their average, and the difference may be 4 Monte Carlo standard errors, from the spread of R's runs (simplydata's one run of 20 tables is taken to vary as much as one of R's). The pooling itself is checked exactly in the same underneath.
 
@@ -8897,9 +8902,9 @@ Note: R pracma::bvp solves y'' = f y' + g y + h by finite differences on 3001 po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | 1900 | SciPy interpolate.BarycentricInterpolator | 579.549076690674 | 579.549076690674 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037841 | 580.535695037842 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037842 | 580.535695037842 | relative 1e-09 | pass |
 | 1900 | R | 579.549076690674 | 579.549076690674 | relative 1e-08 | pass |
-| 1950 | R | 580.535695037841 | 580.535695037842 | relative 1e-08 | pass |
+| 1950 | R | 580.535695037842 | 580.535695037842 | relative 1e-08 | pass |
 
 ### `table.find_values_at joined_by="rational curve"`
 
@@ -60566,8 +60571,12 @@ Note: The three explained differences are statsmodels' own settings; the word ke
 |---|---|---|---|---|---|
 | standard error (intercept) | statsmodels cov_cluster_2groups | 5.39005560188823 | 5.39005560188828 | relative 1e-09 | pass |
 | standard error (Days) | statsmodels cov_cluster_2groups | 1.04150478813199 | 1.04150478813199 | relative 1e-09 | pass |
+| p-value (Days) | statsmodels cov_cluster_2groups | 3.43223273814443e-06 | 3.4322327381444e-06 | relative 1e-09 | pass |
 | standard error (intercept) | R | 5.39005560188823 | 5.39005560188835 | relative 1e-09 | pass |
 | standard error (Days) | R | 1.04150478813199 | 1.04150478813201 | relative 1e-09 | pass |
+| p-value (Days) | R | 3.43223273814443e-06 | 3.43223273814487e-06 | relative 1e-09 | pass |
+
+Note: t-tests with the smaller number of groups - 1 (9 days) as degrees of freedom, as statsmodels gives them; R lmtest::coeftest(df = 9).
 
 ### `table.explain robust_errors=["a", "in time order"]`
 
@@ -64106,7 +64115,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.explain zero_part_using=` (1): the zero part gets its own columns, pscl's y ~ x \| z; without zero_part_using= both parts use the columns of using=.
 - `table.explain using=` (1): each group column is compared with its first group in sorted order ("no", "blue"), as R's treatment contrasts: pandas get_dummies(drop_first=True) makes the same columns.
 - `table.explain using=` (2): a linear model by least squares, as R lm(marks ~ hours + breakfast + class).
-- `table.explain table_of_tests=` (1): type 3 tests need sum-to-zero coding to mean anything, so simplydata sets it for them (as R car::Anova(type = 3) after options(contrasts = c("contr.sum", "contr.poly"))); type 2, the usual choice, does not depend on the coding.
+- `table.explain table_of_tests=` (1): type 3 tests need sum-to-zero coding to mean anything, so simplydata sets it for them (as R car::Anova(type = 3) after options(contrasts = c("contr.sum", "contr.poly"))); type 2, R car's default, does not depend on the coding.
 - `table.explain table_of_tests=` (2): statsmodels anova_lm(typ=1, 2 or 3) on the same least-squares model gives the F tests and sums of squares.
 - `table.explain robust_errors=` (1): a column gives errors that allow rows of the same group to be alike (cluster-robust, as R sandwich::vcovCL(m, cluster = ~school)); robust_errors=True gives HC3 errors instead (statsmodels cov_type="HC3", as R sandwich::vcovHC(m, type = "HC3")).
 - `table.explain empty_cells=` (1): Rubin's rules with the Barnard-Rubin degrees of freedom, as R mice::pool(): the estimate is the average over the 20 filled-in tables, and its variance adds the spread between the tables to the average variance within them.
@@ -64986,10 +64995,12 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.compare_counts_to expected=a fitted distribution` (2): one degree of freedom less for each fitted parameter (SciPy chisquare(ddof=), as R fitdistrplus::gofstat()).
 - `table.check_model_of sorted_by=` (1): with sorted_by= the rows are put in that order and the time-order tests are added: Breusch-Godfrey with rows_back= lags (statsmodels acorr_breusch_godfrey, as R lmtest::bgtest()), acorr_lm, ARCH, OLS-CUSUM and Hansen's test.
 - `table.check_model_of show="numbers" (Rainbow, Goldfeld-Quandt, Harvey-Collier)` (1): statsmodels' own settings, rows in table order: the Rainbow test's middle half starts at ceil(n/4) + 1 (R lmtest::raintest(center =) gives the same), Goldfeld-Quandt splits at the middle and Harvey-Collier starts its recursive residuals at index 3.
-- `table.explain robust_errors="in time order"` (1): Newey and West's lag, floor(4 (n / 100)^(2/9)), unless rows_back= gives it.
-- `table.explain robust_errors="in time order"` (2): Newey-West errors with Bartlett weights in table order (statsmodels cov_type="HAC", as R sandwich::NeweyWest(m, lag = , prewhite = FALSE, adjust = TRUE)).
+- `table.explain robust_errors="in time order"` (1): Newey and West's (1994) lag, floor(4 (n / 100)^(2/9)), the rule statsmodels uses in S_hac_simple, unless rows_back= gives it.
+- `table.explain robust_errors="in time order"` (2): Newey-West errors with Bartlett weights in table order (statsmodels cov_type="HAC", as R sandwich::NeweyWest(m, lag = , prewhite = FALSE, adjust = FALSE)).
 - `table.explain robust_errors=["a", "b"]` (1): two-way cluster-robust errors, rows alike within a country and within a year (statsmodels cov_type="cluster" with two group columns, as R sandwich::vcovCL(cluster = ~country + year)).
+- `table.explain robust_errors=["a", "b"]` (2): t-tests with the smaller number of groups - 1 as degrees of freedom, as statsmodels gives them (use_t=True).
 - `table.explain robust_errors=["a", "in time order"]` (1): Newey-West errors within each shop, rows in table order (statsmodels cov_type="hac-panel").
+- `table.explain robust_errors=["a", "in time order"]` (2): t-tests with the residual degrees of freedom (statsmodels itself gives z-tests here).
 - `table.compare_models test_method="j"` (1): Davidson and MacKinnon's J test both ways; the row compared asks whether the against= model adds to the using= model (statsmodels compare_j, as R lmtest::jtest()).
 - `table.compare_models test_method="cox"` (1): Cox's test both ways (statsmodels compare_cox, as R lmtest::coxtest()); test_method="combined model" is the encompassing test (compare_encompassing, as R lmtest::encomptest()).
 - `table.forecast trend="automatic", season="automatic"` (1): R forecast::ets chooses the form (errors, trend, season) by AICc, model = "ZZZ".
