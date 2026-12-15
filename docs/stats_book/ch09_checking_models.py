@@ -43,16 +43,17 @@ ENTRIES = [
         ),
         code=("help:table.check_model_of",),
         reading=(
-            "The first part checks the model of marks from hours and breakfast. In the first picture, the dots form "
-            "an even band around 0, and the smooth line stays flat. So the form fits. In the Q-Q plot, the dots lie "
-            "close to the line. The scale-location line is nearly flat, so the spread is about the same everywhere. "
-            "No row has a Cook's distance above 0.5, or a note would say so. Two tests of equal spread agree with the "
+            "The first part checks the model of marks from hours and breakfast. In the first picture, the dots form an "
+            "even band around 0, and the smooth line stays flat. So the form fits. In the Q-Q plot, the dots lie close "
+            "to the line. The scale-location line is nearly flat, so the spread is about the same everywhere. No row "
+            "has a Cook's distance above 0.5, or a note would say so. Two tests of equal spread agree with the "
             "pictures (p = 0.783 and p = 0.804). The Harvey-Collier test flags a problem (p = 0.007). The note under "
             "it says it reads the rows in table order. This table is sorted by school, so the flag may come from the "
-            "schools. The second part checks a yes-or-no model of passing. Its Brier score is 0.185. Always "
-            "guessing the share of yes would give 0.246. So the model's chances help. HOSMER. The last part draws "
-            "the pictures of a model that gives each school its own level. Write it like this. \"Residual plots "
-            "showed no clear curve and no clear change in spread.\""
+            "schools. The second part checks a yes-or-no model of passing. Its Brier score is 0.185. Always guessing "
+            "the share of yes would give 0.246. So the model's chances help. The Hosmer-Lemeshow test gives chi-square "
+            "= 4.42 with 8 degrees of freedom (p = 0.817), so it finds no misfit. The last part draws the pictures of "
+            "a model that gives each school its own level. Write it like this. \"Residual plots showed no clear curve "
+            "and no clear change in spread.\""
         ),
         references=("cook1977", "hosmer1997", "vancalster2019", "brier1950"),
         terms=("scale-location picture", "calibration", "Brier score", "Hosmer-Lemeshow test"),
@@ -213,7 +214,7 @@ ENTRIES = [
             "were truly even, a test this big or bigger would turn up in fewer than 1 study in "
             "1000 (p = 0.0002). So the spread changes with the number of customers. Three further checks flag too: "
             "Goldfeld-Quandt (p = 0.048), White's specification test (p = 0.006) and Rainbow (p = 0.020). The "
-            "Breusch-Godfrey test, the ARCH test and the tests of steady effects do not flag. So there is no clear "
+            "Breusch-Godfrey, ARCH and OLS-CUSUM tests do not flag. So there is no clear "
             "sign that next-door days are alike. The flags point to uneven spread, and perhaps a bend. Use "
             "robust_errors= for the p-values, and look at the pictures. Write it like this. \"Residuals showed "
             "uneven spread (Breusch-Pagan test: chi-square = 13.9, df = 1, p = 0.0002).\""
@@ -239,13 +240,14 @@ ENTRIES = [
         idea=(
             "Some rows change a model more than others. Leverage says how unusual a row's values are in the "
             "columns of using=. A pupil who studied far more than the others has high leverage. A studentised "
-            "residual says how far a row lies from the model, in standard deviations of its residual. It comes from a model fitted "
-            "without that row, so a far-out row cannot hide itself. Cook's distance joins the two. It says how much "
-            "all the effects together would move if the row were left out. A row needs both unusual values and a "
-            "big residual to pull hard. show_rows_that_pull_model lists the rows with a Cook's distance above 4 "
-            "divided by the number of rows, the biggest first. That cut-off is a rule of thumb, not a test. Above "
-            "1, a row pulls very strongly. A row that pulls is a row to look at, not a row to drop. Check it for a "
-            "typing mistake first. If it is real, fit the model with and without it, and report both."
+            "residual says how far a row lies from the model, in standard deviations of its residual. It comes "
+            "from a model fitted without that row, so a far-out row cannot hide itself. Cook's distance joins the "
+            "two. It says how much all the effects together would move if the row were left out. A row needs "
+            "both unusual values and a big residual to pull hard. show_rows_that_pull_model lists the rows with a "
+            "Cook's distance above 4 divided by the number of rows, the biggest first. That cut-off is a rule of "
+            "thumb, not a test. Above 1, a row pulls very strongly. A row that pulls is a row to look at, not a row "
+            "to drop. Check it for a typing mistake first. If it is real, fit the model with and without it, and "
+            "report both."
         ),
         use_when=(
             "You want to know if a few rows decide the answer of a model.",
@@ -294,8 +296,8 @@ ENTRIES = [
             "Does breakfast add anything once hours are in the model? compare_models fits two models on the same "
             "rows. The bigger one, against=, holds every column of the smaller one, using=, and more. Such models "
             "are nested. For a number outcome, the F test asks if the extra columns explain more than chance would. "
-            "For yes or no and for counts, the likelihood-ratio test asks the same. It compares how likely the data "
-            "are under each model. Both models use the rows with a value in every column of either. Otherwise "
+            "For yes or no and for most counts, the likelihood-ratio test asks the same. It compares how likely "
+            "the data are under each model. Both models use the rows with a value in every column of either. Otherwise "
             "they would not be compared on the same data. The printout also gives AIC and BIC for each model. "
             "Smaller is better for both. BIC takes more off for each value estimated, so it leans towards smaller "
             "models. A difference under 2 means the two fit about equally well. With grouped_by=, both mixed "
@@ -352,8 +354,8 @@ ENTRIES = [
             "likelihood, so there is no AIC, no BIC and no likelihood-ratio test. compare_models then uses the "
             "generalised score test. It fits only the smaller model. Then it asks how hard the extra column would "
             "pull on that fit if it were let in. The test uses errors that allow the rows of one school to be "
-            "alike, as robust_errors= does (chapter 8). It works only for nested models. With few groups, say "
-            "fewer than about 40, its p-values can be too small or too large, so read them with care."
+            "alike, as robust_errors= does (chapter 8). It works only for nested models. With few groups, such "
+            "as 12 schools, its p-values are only rough, so read them with care."
         ),
         use_when=(
             "The rows come in groups, such as pupils in schools.",
@@ -468,8 +470,8 @@ ENTRIES = [
             "You want to know if one column helps. Use table.compare_models (this chapter).",
             "You want to know how well the model predicts new rows. Use check_on_left_out_rows=True on "
             "table.compare_models (this chapter).",
-            "The outcome is yes or no. The same option gives pseudo R squared instead; see p_value_by= in this "
-            "chapter, and outcome= (chapter 10).",
+            "You want to know if the model keeps its promises. A good fit does not show that; use "
+            "table.check_model_of (this chapter).",
         ),
         code=('underneath:table.explain show="how well it fits"',),
         reading=(
@@ -520,8 +522,8 @@ ENTRIES = [
             "You want a p-value for one extra column. Use table.compare_models with against= (this chapter).",
             "You want the data to search through many columns. Use table.find_columns_that_predict, and treat the "
             "answer as a lead only (this chapter).",
-            "The outcome is counts that vary a lot, fitted by quasi-Poisson, which has no AIC. Use "
-            "outcome=\"counts that vary a lot\" on table.explain (chapter 10).",
+            "The models use outcome=\"counts (overdispersed)\", which has no AIC. Use outcome=\"counts that vary a "
+            "lot\" instead (chapter 10).",
         ),
         code=("underneath:table.compare_models using=[[...], [...]]",),
         reading=(
@@ -575,16 +577,20 @@ ENTRIES = [
             "Some effect has no finite best value, because a column splits yes from no perfectly. Then no interval "
             "works well; see outcome=\"yes or no\" on table.explain (chapter 10).",
         ),
-        code=('underneath:table.explain interval_by="profile"', 'underneath:table.explain p_value_by="likelihood ratio"'),
+        code=('underneath:table.explain interval_by="profile"',
+              'underneath:table.explain p_value_by="likelihood ratio"'),
         reading=(
-            "PROFILE. The second part explains passing from hours and breakfast, on 180 rows. Each more hour "
-            "multiplies the odds of passing by 1.66 (95 % CI 1.40 to 1.98). The likelihood-ratio test gives "
-            "p < 0.0001. Breakfast multiplies the odds by 1.52 (95 % CI 0.747 to 3.07). If breakfast truly made no "
-            "difference, a gap this big or bigger would turn up in about 25 studies of 100 (p = 0.246). The "
-            "intervals of this part are Wald intervals, as the method line says. McFadden's pseudo R squared is "
-            "0.192, Nagelkerke's 0.310 and Tjur's 0.243. Of the pupils, 43 % passed, so an odds ratio is not a "
-            "risk ratio here. Write it like this. \"Each extra hour of study multiplied the odds of passing by "
-            "1.66 (95 % CI 1.40 to 1.98).\""
+            "The first part explains passing from hours alone, on 180 rows. Each more hour multiplies the odds of "
+            "passing by 1.65. Its profile-likelihood interval runs from 1.40 to 1.98. The printout says how it is "
+            "made: from the values whose log-likelihood is within 1.92 of the best. The p-values of this part are "
+            "still Wald z-tests. The second part explains passing from hours and breakfast, on 180 rows. Each more "
+            "hour multiplies the odds of passing by 1.66 (95 % CI 1.40 to 1.98). The likelihood-ratio test gives p < "
+            "0.0001. Breakfast multiplies the odds by 1.52 (95 % CI 0.747 to 3.07). If breakfast truly made no "
+            "difference, a gap this big or bigger would turn up in about 25 studies of 100 (p = 0.246). The intervals "
+            "of this part are Wald intervals, as the method line says. McFadden's pseudo R squared is 0.192, "
+            "Nagelkerke's 0.310 and Tjur's 0.243. Of the pupils, 43 % passed, so an odds ratio is not a risk ratio "
+            "here. Write it like this. \"Each extra hour of study multiplied the odds of passing by 1.66 (95 % CI 1.40 "
+            "to 1.98).\""
         ),
         references=("venzon1988", "hosmer2013", "nagelkerke1991", "tjur2009"),
         terms=("Wald interval", "profile-likelihood interval", "pseudo R squared"),
@@ -628,7 +634,15 @@ ENTRIES = [
         ),
         code=("underneath:table.compare_models check_on_left_out_rows=True",),
         reading=(
-            "CROSSVALIDATION"
+            "The code checks one model, marks from hours, on 180 rows. The rows are split into 10 parts, with "
+            "with_seed=1. On the left-out rows, the mean squared error is 78.0. The bias-corrected error is 77.9. On "
+            "the rows the model was fitted to, it is 75.9. Mean squared error is the average squared distance between "
+            "a mark and its prediction. Lower is better. The gap between 78.0 and 75.9 is small. So this model of one "
+            "column hardly flatters itself. A model with many columns and few rows would show a bigger gap. Another "
+            "seed would give slightly different numbers. To compare models, give using= a list of models as well. They "
+            "then share the same split. The method line names the R call, and says that cv.glm's own default leaves "
+            "out one row at a time. Write it like this. \"In 10-fold cross-validation, the mean squared error was 78.0 "
+            "on left-out rows and 75.9 on the rows used for fitting.\""
         ),
         references=("breiman1992", "hastie2009", "babyak2004"),
         terms=("overfitting", "cross-validation"),
@@ -674,7 +688,16 @@ ENTRIES = [
         ),
         code=("help:table.find_columns_that_predict",),
         reading=(
-            "LASSO"
+            "The first part chooses columns for marks from hours, sleep, breakfast and class. 19 rows have an empty "
+            "cell, so 161 rows are used. Breakfast and class become 0/1 columns, so there are 5 to choose from. The "
+            "lasso keeps 2: hours, with an effect of 2.07, and sleep, with 0.603. Both are shrunk towards 0. It leaves "
+            "out breakfast and the two class columns. Cross-validation tried 65 penalties. The chosen one, 1.68, is "
+            "the largest within one wobble of the best, 0.0281. Its error on left-out rows is 81.3, against 73.9 at "
+            "the best. So the simpler choice costs a little accuracy. There are no p-values, and the printout says "
+            "why. The second part does the same for passing. It keeps hours and sleep again, as odds ratios of 1.31 "
+            "and 1.16. Breakfast is dropped, though chapter 8 found it linked with marks. The lasso asks what helps to "
+            "predict, not what is linked. Write it like this. \"The lasso, with its penalty chosen by 10-fold "
+            "cross-validation, kept hours and sleep; these were not tested further.\""
         ),
         references=("tibshirani1996", "zou2005", "whittingham2006", "harrell2015"),
         terms=("stepwise selection", "lasso", "penalty", "elastic net", "ridge regression"),
