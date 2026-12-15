@@ -50,8 +50,9 @@ names the new word; a renamed option keeps working for one release and prints a 
   long runs within each group, not on many groups; the "S" and "MM" robust fits no longer say R gives no R
   squared (robustbase::lmrob() does); slopes of a number column within groups are no longer called an
   interaction; two-way terms inside a three-way model get the interaction note; multiple imputation no longer
-  depends on how NumPy orders tied predictions (stable sorts in predictive mean matching, so the same seed gives
-  the same numbers on every computer); the missing-at-random wording in the basis is corrected, and the
+  depends on how NumPy orders tied predictions (stable sorts in predictive mean matching; the same seed gives the
+  same numbers on one computer, and the third digit can still differ a little between computers, from tiny
+  floating-point differences in the fits); the missing-at-random wording in the basis is corrected, and the
   airquality case also checks pooled standard errors and degrees of freedom against mice. The basis of explain,
   weights=, robust_errors=, table_of_tests=, empty_cells=, curve_for= and add_predicted_column cites eight new
   sources (each DOI looked up in Crossref).
