@@ -8826,7 +8826,15 @@ table.find_median_of("crp", for_each_group_in="ward", interval=95)
 \end{lstlisting}
 \printedoutput{output/r_tests/03_correlations_many_tests_at/step04.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Q-values for many tests}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Pairs in the same order, ties left out}\par\nopagebreak
+Goodman and Kruskal's gamma counts the pairs of patients in the same order and in the opposite order at both weeks, and leaves the tied pairs out.
+\par\noindent{\sffamily\small\color{inkgrey}R (DescTools) job: Goodman and Kruskal's gamma (GoodmanKruskalGamma).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_correlation_between("pain_week_0", "pain_week_4", test_method="gamma")
+\end{lstlisting}
+\printedoutput{output/r_tests/03_correlations_many_tests_at/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Q-values for many tests}\par\nopagebreak
 A second practice table holds one p-value for each of 2000 genes. Storey's q-value of a gene is the share of false finds you accept if you call that gene and all lower ones real.
 \par\noindent{\sffamily\small\color{inkgrey}R (qvalue) job: Storey's q-values (qvalue).}\par\nopagebreak
 \begin{lstlisting}[style=py]
@@ -8834,16 +8842,16 @@ genes = sdata.get_example("many_tests")
 genes.add_adjusted_p_value_column("q_value", test_method="storey")
 genes.show_first_rows(5)
 \end{lstlisting}
-\printedoutput{output/r_tests/03_correlations_many_tests_at/step05.txt}
+\printedoutput{output/r_tests/03_correlations_many_tests_at/step06.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: The chance that one gene is a false find}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: The chance that one gene is a false find}\par\nopagebreak
 The local false discovery rate looks at each gene on its own: how likely is it that this gene has no real difference.
 \par\noindent{\sffamily\small\color{inkgrey}R (qvalue) job: the local false discovery rate (lfdr of qvalue).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 genes.add_adjusted_p_value_column("local_fdr", test_method="local fdr")
 genes.show_first_rows(5)
 \end{lstlisting}
-\printedoutput{output/r_tests/03_correlations_many_tests_at/step06.txt}
+\printedoutput{output/r_tests/03_correlations_many_tests_at/step07.txt}
 
 \begin{learnedbox}You can compare two correlations, find a partial correlation, measure how ordered scores go together, find the interval of a median, and turn many p-values into q-values and local false discovery rates.\end{learnedbox}
 

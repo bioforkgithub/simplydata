@@ -39,7 +39,13 @@ table.find_correlation_between("crp", "procalcitonin", allowing_for="patient_day
 table.find_correlation_between("pain_week_0", "pain_week_4", test_method="somers")
 table.find_median_of("crp", for_each_group_in="ward", interval=95)
 
-# ---- Step 5: Q-values for many tests
+# ---- Step 5: Pairs in the same order, ties left out
+# Goodman and Kruskal's gamma counts the pairs of patients in the same order and in the opposite order at both
+# weeks, and leaves the tied pairs out.
+# R (DescTools) job: Goodman and Kruskal's gamma (GoodmanKruskalGamma).
+table.find_correlation_between("pain_week_0", "pain_week_4", test_method="gamma")
+
+# ---- Step 6: Q-values for many tests
 # A second practice table holds one p-value for each of 2000 genes. Storey's q-value of a gene is the share of
 # false finds you accept if you call that gene and all lower ones real.
 # R (qvalue) job: Storey's q-values (qvalue).
@@ -47,7 +53,7 @@ genes = sdata.get_example("many_tests")
 genes.add_adjusted_p_value_column("q_value", test_method="storey")
 genes.show_first_rows(5)
 
-# ---- Step 6: The chance that one gene is a false find
+# ---- Step 7: The chance that one gene is a false find
 # The local false discovery rate looks at each gene on its own: how likely is it that this gene has no real
 # difference.
 # R (qvalue) job: the local false discovery rate (lfdr of qvalue).
