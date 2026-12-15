@@ -1,0 +1,6 @@
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+The correlation between "hours" and "marks" is r = 0.82 (Spearman, 18 rows): very strong, going up; values from 0.566 to 0.929 fit the data (95 % CI, Fisher's z, R DescTools).
+If there were truly no link, a link this strong or stronger would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+The correlation between "hours" and "marks" is r = 0.67 (Kendall's tau-b, 18 rows): strong, going up; values from 0.429 to 0.918 fit the data (95 % CI, asymptotic standard error, R DescTools).
+If there were truly no link, a link this strong or stronger would turn up in fewer than 1 in 1000 studies like this one (p = 0.0001).

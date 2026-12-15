@@ -186,7 +186,7 @@ REFERENCES: dict[str, Reference] = {
     "muggeo2003": _ref("Muggeo 2003", "Muggeo VMR (2003). Estimating regression models with unknown break-points. Statistics in Medicine 22:3055-3071.", doi="10.1002/sim.1545"),
     "warton2006": _ref("Warton et al. 2006", "Warton DI, Wright IJ, Falster DS et al. (2006). Bivariate line-fitting methods for allometry. Biological Reviews 81:259-291.", doi="10.1017/S1464793106007007"),
     "warton2012smatr": _ref("Warton et al. 2012 (smatr)", "Warton DI, Duursma RA, Falster DS et al. (2012). smatr 3– an R package for estimation and inference about allometric lines. Methods in Ecology and Evolution 3:257-259.", doi="10.1111/j.2041-210X.2011.00153.x"),
-    "passing1983": _ref("Passing & Bablok 1983", "Passing H, Bablok W (1983). A New Biometrical Procedure for Testing the Equality of Measurements from Two Different Analytical Methods. Application of linear regression procedures for method comparison studies in Clinical Chemistry, Part I. cclm 21:709-720.", doi="10.1515/cclm.1983.21.11.709"),
+    "passing1983": _ref("Passing & Bablok 1983", "Passing H, Bablok W (1983). A New Biometrical Procedure for Testing the Equality of Measurements from Two Different Analytical Methods. Application of linear regression procedures for method comparison studies in Clinical Chemistry, Part I. Journal of Clinical Chemistry and Clinical Biochemistry 21(11):709-720.", doi="10.1515/cclm.1983.21.11.709"),
     "sen1968": _ref("Sen 1968", "Sen PK (1968). Estimates of the Regression Coefficient Based on Kendall's Tau. Journal of the American Statistical Association 63:1379-1389.", doi="10.1080/01621459.1968.10480934"),
     "siegel1982": _ref("Siegel 1982", "Siegel AF (1982). Robust regression using repeated medians. Biometrika 69:242-244.", doi="10.1093/biomet/69.1.242"),
     "ritz2015": _ref("Ritz et al. 2015", "Ritz C, Baty F, Streibig JC et al. (2015). Dose-Response Analysis Using R. PLoS ONE 10:e0146021.", doi="10.1371/journal.pone.0146021"),
@@ -234,7 +234,7 @@ REFERENCES: dict[str, Reference] = {
     "kramer1956": _ref("Kramer 1956", "Kramer CY (1956). Extension of Multiple Range Tests to Group Means with Unequal Numbers of Replications. Biometrics 12(3):307-310.", doi="10.2307/3001469"),
     "games1976": _ref("Games & Howell 1976", "Games PA, Howell JF (1976). Pairwise Multiple Comparison Procedures with Unequal N’s and/or Variances: A Monte Carlo Study. Journal of Educational Statistics 1(2):113-125.", doi="10.3102/10769986001002113"),
     "dunn1964": _ref("Dunn 1964", "Dunn OJ (1964). Multiple Comparisons Using Rank Sums. Technometrics 6(3):241-252.", doi="10.1080/00401706.1964.10490181"),
-    "fisher1915": _ref("Fisher 1915", "Fisher RA (1915). Frequency Distribution of the Values of the Correlation Coefficient in Samples from an Indefinitely Large Population. Biometrika 10:507.", doi="10.2307/2331838"),
+    "fisher1915": _ref("Fisher 1915", "Fisher RA (1915). Frequency Distribution of the Values of the Correlation Coefficient in Samples from an Indefinitely Large Population. Biometrika 10(4):507-521.", doi="10.2307/2331838"),
     "bonett2000": _ref("Bonett & Wright 2000", "Bonett DG, Wright TA (2000). Sample Size Requirements for Estimating Pearson, Kendall and Spearman Correlations. Psychometrika 65:23-28.", doi="10.1007/BF02294183"),
     "mcnemar1947": _ref("McNemar 1947", "McNemar Q (1947). Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages. Psychometrika 12(2):153-157.", doi="10.1007/BF02295996"),
     "fagerland2013": _ref("Fagerland et al. 2013", "Fagerland MW, Lydersen S, Laake P (2013). The McNemar test for binary matched-pairs data: mid-p and asymptotic are better than exact conditional. BMC Medical Research Methodology 13:91.", doi="10.1186/1471-2288-13-91"),
@@ -348,6 +348,8 @@ REFERENCES: dict[str, Reference] = {
     "noether1987": _ref("Noether 1987", "Noether GE (1987). Sample Size Determination for Some Common Nonparametric Tests. Journal of the American Statistical Association 82:645-647.", doi="10.1080/01621459.1987.10478478"),
     "aickin1996": _ref("Aickin & Gensler 1996", "Aickin M, Gensler H (1996). Adjusting for multiple testing when reporting research results: the Bonferroni vs Holm methods. American Journal of Public Health 86(5):726-728.", doi="10.2105/AJPH.86.5.726"),
     "linnet1993": _ref("Linnet 1993", "Linnet K (1993). Evaluation of regression procedures for methods comparison studies. Clinical Chemistry 39:424-432.", doi="10.1093/clinchem/39.3.424"),
+    "nist_strd_lls": _ref("NIST StRD linear", "National Institute of Standards and Technology. Statistical Reference Datasets: Linear Least Squares Regression (11 problems with certified values, among them the polynomials Pontius, Filip and Wampler 1-5).", url="https://www.itl.nist.gov/div898/strd/lls/lls.shtml"),
+    "evans1996": _ref("Evans 1996", "Evans JD (1996). Straightforward Statistics for the Behavioral Sciences. Pacific Grove, CA: Brooks/Cole. ISBN 0-534-23100-4.", url="https://openlibrary.org/isbn/0534231004"),
     "nist_strd": _ref("NIST StRD", "National Institute of Standards and Technology. Statistical Reference Datasets: Nonlinear Regression (27 problems with certified values and two starting points each).", url="https://www.itl.nist.gov/div898/strd/nls/nls_main.shtml"),
     "bates1988": _ref("Bates & Watts 1988", "Bates DM, Watts DG (1988). Nonlinear Regression Analysis and Its Applications. Wiley Series in Probability and Statistics.", doi="10.1002/9780470316757"),
     "koenker2005": _ref("Koenker 2005", "Koenker R (2005). Quantile Regression. Cambridge University Press.", doi="10.1017/CBO9780511754098"),
@@ -921,14 +923,83 @@ BASIS["table.find_correlation_between"] = _b(
     "test_method=\"spearman\" (Fisher-z interval, DescTools::SpearmanRho), \"kendall\" (tau-b, asymptotic "
     "interval), \"somers\", \"gamma\"; allowing_for= (partial correlation); p_value_by=\"shuffling\"; "
     "interval_by=\"bootstrap\".",
-    "Pearson's r is the usual measure of a straight-line link and its Fisher-z interval the usual interval (Fisher "
-    "1915 for the distribution of r). Bonett & Wright 2000 propose a better standard error for Spearman's rho "
+    "Pearson's r is the usual measure of a straight-line link (Pearson 1896) and its Fisher-z interval the usual "
+    "interval (Fisher 1915 for the distribution of r). Bonett & Wright 2000 propose a better standard error for Spearman's rho "
     "than the plain Fisher-z one used here. Spearman's p-value for fewer than 1290 rows without ties is R "
-    "cor.test()'s default, algorithm AS 89 (Best & Roberts 1975), run in R. The strength words are a textbook scale chosen by simplydata; scales "
-    "differ between fields (Schober et al. 2018), so the number is always printed with the words.",
-    ("fisher1915", "bonett2000", "schober2018", "best1975"), "P3",
+    "cor.test()'s default, algorithm AS 89 (Best & Roberts 1975), run in R. The strength words follow Evans' "
+    "(1996) textbook scale, chosen by simplydata; scales differ between fields (Schober et al. 2018), so the number "
+    "is always printed with the words.",
+    ("pearson1896", "fisher1915", "bonett2000", "schober2018", "best1975", "evans1996"), "P3",
     "Fewer than 3 complete rows and constant columns are refused; with 3 or more columns the p-values are not "
     "adjusted, and a note points to add_adjusted_p_value_column.", "convention")
+
+# the statistics book, chapter 7: correlation, lines and curves (the options of find_correlation_between and
+# draw_smooth_line that had no tested example; each DOI looked up in Crossref on 2026-12-15)
+REFERENCES.update({
+    "pearson1896": _ref("Pearson 1896", "Pearson K (1896). Mathematical contributions to the theory of evolution. "
+                        "III. Regression, heredity, and panmixia. Philosophical Transactions of the Royal Society of "
+                        "London, Series A 187:253-318.", doi="10.1098/rsta.1896.0007"),
+    "spearman1904": _ref("Spearman 1904", "Spearman C (1904). The Proof and Measurement of Association between Two "
+                         "Things. The American Journal of Psychology 15(1):72-101.", doi="10.2307/1412159"),
+    "kendall1938": _ref("Kendall 1938", "Kendall MG (1938). A New Measure of Rank Correlation. Biometrika "
+                        "30(1-2):81-93.", doi="10.1093/biomet/30.1-2.81"),
+    "somers1962": _ref("Somers 1962", "Somers RH (1962). A New Asymmetric Measure of Association for Ordinal "
+                       "Variables. American Sociological Review 27(6):799-811.", doi="10.2307/2090408"),
+    "goodman1954": _ref("Goodman & Kruskal 1954", "Goodman LA, Kruskal WH (1954). Measures of Association for Cross "
+                        "Classifications. Journal of the American Statistical Association 49(268):732-764.",
+                        doi="10.1080/01621459.1954.10501231"),
+    "anscombe1973": _ref("Anscombe 1973", "Anscombe FJ (1973). Graphs in Statistical Analysis. The American "
+                         "Statistician 27(1):17-21.", doi="10.1080/00031305.1973.10478966"),
+    "kim2015": _ref("Kim 2015", "Kim S (2015). ppcor: An R Package for a Fast Calculation to Semi-partial "
+                    "Correlation Coefficients. Communications for Statistical Applications and Methods 22(6):665-674.",
+                    doi="10.5351/CSAM.2015.22.6.665"),
+    "craven1978": _ref("Craven & Wahba 1978", "Craven P, Wahba G (1978). Smoothing noisy data with spline functions. "
+                       "Numerische Mathematik 31(4):377-403.", doi="10.1007/BF01404567"),
+})
+BASIS['table.find_correlation_between test_method="spearman"'] = _b(
+    "Spearman's rho, Pearson's r of the ranks (SciPy spearmanr); its p-value from R cor.test() (algorithm AS 89) for "
+    "fewer than 1290 rows without tied values, SciPy's t approximation otherwise; its 95 % interval from R "
+    "DescTools::SpearmanRho().",
+    "Pearson's r (the default); test_method=\"kendall\".",
+    "Spearman 1904 measured a link by the ranks, so any link that keeps going one way counts, and a few far-out "
+    "values pull it little. AS 89 (Best & Roberts 1975) is R's p-value for small samples without ties.",
+    ("spearman1904", "best1975"), "P3", "", "convention")
+BASIS['table.find_correlation_between test_method="kendall"'] = _b(
+    "Kendall's tau-b (SciPy kendalltau, as R cor.test(method = \"kendall\")), its p-value from SciPy; its 95 % "
+    "interval from R DescTools::KendallTauB().",
+    "Pearson's r (the default); test_method=\"spearman\"; test_method=\"somers\" or \"gamma\" for ordered groups.",
+    "Kendall 1938 defined tau from the pairs of rows that agree and disagree in order; tau-b is the form that "
+    "allows for tied values, the default of SciPy and R.",
+    ("kendall1938",), "P3", "", "convention")
+BASIS['table.find_correlation_between test_method="somers"'] = _b(
+    "Somers' d of the second column given the first, with its 95 % interval, from R "
+    "DescTools::SomersDelta(direction = \"column\").",
+    "test_method=\"gamma\"; test_method=\"kendall\" (the same pairs, but symmetric).",
+    "Somers 1962 made an asymmetric measure for ordered groups: it asks how well the first column predicts the "
+    "order of the second. SciPy somersd gives the same d but no interval, so the numbers come from R.",
+    ("somers1962",), "P3", "Needs R (DescTools).", "convention")
+BASIS['table.find_correlation_between test_method="gamma"'] = _b(
+    "Goodman and Kruskal's gamma with its 95 % interval, from R DescTools::GoodmanKruskalGamma().",
+    "test_method=\"somers\"; test_method=\"kendall\".",
+    "Goodman & Kruskal 1954 defined gamma from the pairs in the same and in the opposite order, leaving tied pairs "
+    "out, so with many ties it is often further from 0 than tau. Python has no gamma, so it comes from R.",
+    ("goodman1954",), "P3", "Needs R (DescTools).", "convention")
+BASIS["table.find_correlation_between three or more columns"] = _b(
+    "The table of Pearson's r for every pair (pandas DataFrame.corr()), each pair on the rows where both columns have "
+    "a number, as R cor(use = \"pairwise.complete.obs\"); the strongest pairs printed with their p-values, not "
+    "adjusted.",
+    "show=\"p-value\" (the table of p-values); show=\"each pair\" (one row per pair, for "
+    "add_adjusted_p_value_column).",
+    "The table holds the same r as two columns at a time (Pearson 1896). Pairwise rows use every number; R's default "
+    "use = \"everything\" gives NA with an empty cell. The p-values are not adjusted, and a note says how to.",
+    ("pearson1896",), "P3", "", "convention")
+BASIS['draw_smooth_line test_method="spline"'] = _b(
+    "A natural cubic smoothing spline, as R smooth.spline(all.knots = TRUE), its smoothness chosen by R by "
+    "generalised cross-validation; the curve is SciPy make_smoothing_spline at R's lambda.",
+    "LOWESS (the default); test_method=\"loess\"; smoothness= a number (R's lambda, no R needed).",
+    "Generalised cross-validation chooses the smoothness from the data (Craven & Wahba 1978); the smoothing spline is "
+    "the curve that balances closeness to the dots against bending (Green & Silverman 1994).",
+    ("craven1978", "green1994"), "P3", "smoothness=\"auto\" needs R.", "published")
 
 # ---- Statistical tests
 BASIS["table.compare_averages_of"] = _b(
@@ -1463,8 +1534,9 @@ BASIS["table.fit_line"] = _b(
     "test_method=\"theil-sen\", \"siegel\", \"standardised major axis\", \"major axis\", \"deming\", "
     "\"passing-bablok\"; with_bends=; changes_at=.",
     "Least squares predicts y from x. When both columns carry error and the question is how they change together, "
-    "another line answers it (Warton et al. 2006), which test_method= offers.",
-    ("warton2006",), "P3", "Fewer than 3 rows and a constant x are refused; notes on the shape of the residuals.",
+    "another line answers it (Warton et al. 2006), which test_method= offers. The same line and R squared can come "
+    "from very different patterns of dots (Anscombe 1973), so draw the dots too.",
+    ("warton2006", "anscombe1973"), "P3", "Fewer than 3 rows and a constant x are refused; notes on the shape of the residuals.",
     "convention")
 BASIS["table.fit_line test_method=\"theil-sen\""] = _b(
     "Sen's slope (the median of all pairwise slopes) with its 95 % interval; the intercept is median(y) - slope x "
@@ -1513,8 +1585,8 @@ BASIS["table.fit_curve"] = _b(
     "their digits when the powers are nearly in proportion (NIST Filip).",
     "of_degree= 1 to 10; of_kind= a named curve; fit_formula() for any formula.",
     "Degree 2 is a starting value, not a published rule; from degree 4 a note says the curve wiggles and points "
-    "to smoothing or a formula.",
-    (), "P5", "Degrees outside 1 to 10 and too few distinct x are refused.", "starting value")
+    "to smoothing or a formula. The fit is checked on the polynomial problems of the NIST linear StRD.",
+    ("nist_strd_lls",), "P5", "Degrees outside 1 to 10 and too few distinct x are refused.", "starting value")
 BASIS["table.fit_curve of_kind=\"logistic growth\""] = _b(
     "Start values from R's self-starting model (stats::getInitial()), or a search of the whole range without R; "
     "then least squares.",
@@ -4685,7 +4757,8 @@ BASIS["table.find_correlation_between allowing_for=, show=\"result table\""] = _
     "leave out show= for the number r alone; leave out allowing_for= for the plain correlation with its interval.",
     "The same call as the printed sentence, so the table and the sentence agree; every number is ppcor's own, "
     "nothing is worked out again. The partial correlation is the correlation of what is left of the two columns "
-    "after the third is taken out (Fisher 1915 for the distribution of r).", ("fisher1915",), "P3",
+    "after the third is taken out (Fisher 1915 for the distribution of r); ppcor computes it and its test (Kim "
+    "2015).", ("fisher1915", "kim2015"), "P3",
     "Exactly two columns and one to allow for; sides=, p_value_by= and interval_by= are refused.", "convention")
 BASIS["draw_trade_off_curve get_numbers_drawn()"] = _b(
     "The row of the marked dot holds the best cut-off by Youden's index in its value column (R pROC::coords(roc, "
@@ -6167,12 +6240,13 @@ BASIS["table.compare_spreads_of test_method=\"o'brien\""] = _b(
 # ---- correlation, rates, intervals, combined p-values
 BASIS['table.find_correlation_between test_method="chatterjee xi"'] = _b(
     "xi of the second column given the first (it is not symmetric), with the one-sided p-value of the normal "
-    "approximation; ties in the first column are broken in SciPy's order, y_continuous=False (SciPy chatterjeexi, "
-    "as R XICOR::xicor()).",
+    "approximation; ties in the first column are broken by the row order, y_continuous=False (SciPy chatterjeexi, "
+    "as R XICOR::xicor() when the first column has no ties).",
     "Swap the columns for the other direction; test_method=\"spearman\" or \"kendall\" for a link that goes one way.",
     "Chatterjee 2021 defines xi and its p-value; y_continuous=False is the form that allows ties in the second "
-    "column. Chatterjee suggests breaking ties in the first column at random; SciPy breaks them by its own order, "
-    "so the answer repeats.", ("chatterjee2021",), "P3", "At least 3 rows with both values.", "convention")
+    "column. Chatterjee suggests breaking ties in the first column at random; SciPy breaks them by the row order, "
+    "so the answer repeats for the same table but can change when the rows are reordered; simplydata prints a note "
+    "saying so when the first column has ties.", ("chatterjee2021",), "P3", "At least 3 rows with both values.", "convention")
 BASIS['table.find_correlation_between test_method="weighted kendall"'] = _b(
     "SciPy weightedtau's hyperbolic weights, ranked by both columns (rank=True): the pairs near the top of the "
     "ranking count most; no p-value.",

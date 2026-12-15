@@ -136,7 +136,7 @@ J11,Regression: linear and nonlinear,"Model II regression (major axis, SMA, Demi
 J12,Regression: linear and nonlinear,Theil-Sen / Siegel robust line,2,covered,7,,
 J13,Regression: linear and nonlinear,Isotonic regression,3,covered,7,,
 J14,Regression: linear and nonlinear,"Generalised least squares (unequal variance, correlated errors)",2,covered,8,,
-J15,Regression: linear and nonlinear,Box-Cox / Yeo-Johnson transformation estimate,2,covered,8,,
+J15,Regression: linear and nonlinear,Box-Cox / Yeo-Johnson transformation estimate,2,covered,7,,
 K01,Generalised linear models,Logistic regression (odds ratios),1,covered,10,,
 K02,Generalised linear models,Poisson regression (rate ratios),1,covered,10,,
 K03,Generalised linear models,Quasi-Poisson,2,covered,10,,

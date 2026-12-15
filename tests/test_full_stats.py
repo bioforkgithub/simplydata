@@ -317,6 +317,24 @@ def test_new_correlation_measures_match_scipy(capsys):
     assert "Chatterjee's xi" in out and f"p = {found.pvalue:.3f}".replace("p = 0.000", "p < 0.001")[:5] in out
 
 
+def test_chatterjee_xi_says_when_ties_in_the_first_column_make_it_depend_on_the_row_order(capsys):
+    # Review of chapter 7: SciPy breaks ties in the first column by row order, so the same rows in another order give
+    # another xi; the answer must say so (and not claim to match R XICOR, which breaks ties at random).
+    maths = _frame("marks").query("subject == 'Maths'").reset_index(drop=True)
+    assert maths["hours"].duplicated().any()
+    first = sdata.table(maths).find_correlation_between("hours", "marks", test_method="chatterjee xi")
+    reversed_rows = maths.iloc[::-1].reset_index(drop=True)
+    second = sdata.table(reversed_rows).find_correlation_between("hours", "marks", test_method="chatterjee xi")
+    assert first != pytest.approx(second, abs=1e-6)
+    out = capsys.readouterr().out
+    assert out.count('Note: "hours" has tied values') == 2 and "depend on the row order" in out
+    assert "XICOR::xicor(pvalue = TRUE) when the first column has no ties" in out and "approximate" in out
+    # no ties in the first column: no note
+    sdata.table(maths.drop_duplicates("hours")).find_correlation_between("hours", "marks",
+                                                                         test_method="chatterjee xi")
+    assert "tied values" not in capsys.readouterr().out
+
+
 def test_new_correlation_measures_take_two_columns_only():
     with pytest.raises(SimplydataError, match="two columns"):
         _maths().find_correlation_between("hours", "marks", "height", test_method="chatterjee xi")

@@ -243,7 +243,21 @@ CHAPTERS = [
     Chapter(7, "ch07_correlation_and_lines", "Correlation, lines and curves", (
         "table.find_correlation_between", "table.compare_correlations", "table.fit_line", "table.fit_curve",
         "table.fit_formula", "table.fit_dose_response", "table.find_best_power_of", "fit_line", "fit_curve",
-        "fit_formula", "fit_dose_response", "draw_curve", "draw_smooth_line")),
+        "fit_formula", "fit_dose_response", "draw_curve", "draw_smooth_line"),
+        opening=(
+            "Chapter 6 linked columns of kinds, such as ward and infection. This chapter links columns of numbers, "
+            "such as hours of study and marks. The first entries measure how closely two columns go up or down "
+            "together. That number is a correlation, and it runs from -1 to 1. There are kinds for straight links, "
+            "for ranks, for ordered groups and for links of any shape. Then come lines. A line through the dots "
+            "says how much one column changes when the other goes up by one. Some lines suit two columns that both "
+            "carry error, and some are hard for outliers to pull. Then come curves: curves with a bend, curves from "
+            "a formula and dose-response curves. The last entries draw smooth lines and find a power that makes "
+            "values more bell-shaped. A link between two columns never shows on its own that one causes the "
+            "other. The examples use the practice tables \"marks\", \"clinic\", \"ability_tests\", "
+            "\"school\", \"culture\", \"growth\", \"toxicity\", \"weather\" and \"trial\". Chapter 8 "
+            "fits models with many columns."
+        ),
+        built=True),
     Chapter(8, "ch08_regression", "Multiple regression, ANOVA tables and multiple imputation", (
         "table.explain", "table.add_predicted_column", "table.find_model_averages_of",
         "draw_interaction_lines")),
@@ -309,6 +323,8 @@ OPTION_CHAPTERS = {
     # chapter 6: counts (each pair of percents, beside the other tests of percents)
     'table.compare_each_pair_of based_on="percents"': 6,
     'table.compare_each_pair_of based_on="percents" against=': 6,
+    # chapter 8: multiple imputation (a correlation from filled-in tables, beside the other uses of it)
+    'table.find_correlation_between empty_cells="multiple imputation"': 8,
     # chapter 9: checking and comparing models
     'table.explain interval_by="profile"': 9,
     'table.explain p_value_by="likelihood ratio"': 9,
@@ -371,7 +387,10 @@ OPTION_CHAPTERS = {
     'table.compare_spreads_of against= a list of lists': 17,
     'table.compare_spreads_of against="no links"': 17,
     'table.compare_spreads_of against="same spread and no links"': 17,
+    # chapter 17: many columns (the canonical correlation of two sets of columns)
+    "table.find_correlation_between two lists": 17,
     # chapter 18: time series
+    "table.fit_line changes_at=": 18,
     'table.explain show="long run"': 18,
     'table.explain sorted_by=, rows_back=': 18,
     # chapter 19: directions, places and extremes

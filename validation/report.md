@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-15. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**50872 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**50919 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -526,9 +526,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
-| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
+| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
+| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -975,6 +975,105 @@ Note: statsmodels solves by iteratively reweighted least squares and R quantreg 
 | first | R | 1644.03914048406 | 1644.03914048406 | relative 1e-09 | pass |
 | last | R | 1323.4857369989 | 1323.4857369989 | relative 1e-09 | pass |
 | first band low | R | 1511.97714881285 | 1511.97714881285 | relative 1e-09 | pass |
+
+### `table.find_correlation_between`
+
+**mtcars: Pearson's r of fuel use and weight** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| r | SciPy pearsonr | -0.867659376517228 | -0.867659376517228 | relative 1e-12 | pass |
+| r | R | -0.867659376517228 | -0.867659376517228 | relative 1e-12 | pass |
+
+### `table.find_correlation_between test_method="spearman"`
+
+**mtcars: Spearman's rho of fuel use and weight, with tied values** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| rho | SciPy spearmanr | -0.886422033270298 | -0.886422033270298 | relative 1e-10 | pass |
+| p-value | SciPy spearmanr | 1.48759485812749e-11 | 1.48759485812749e-11 | relative 1e-10 | pass |
+| rho | R | -0.886422033270298 | -0.886422033270298 | relative 1e-10 | pass |
+| p-value | R | 1.48759485812749e-11 | 1.48759485812743e-11 | relative 1e-10 | pass |
+
+Note: Both columns have tied values, so R gives no exact p-value: R and SciPy both use the t approximation.
+
+### `table.find_correlation_between test_method="kendall"`
+
+**mtcars: Kendall's tau-b of fuel use and weight, with tied values** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| tau | SciPy kendalltau | -0.727832149528431 | -0.727832149528431 | relative 1e-10 | pass |
+| p-value | SciPy kendalltau | 6.70577040559586e-09 | 6.70577040559586e-09 | relative 1e-10 | pass |
+| tau | R | -0.727832149528431 | -0.727832149528431 | relative 1e-09 | pass |
+| p-value | R | 6.70577040559586e-09 | 6.70577040559586e-09 | relative 1e-09 | pass |
+
+Note: With tied values both R and SciPy use the normal approximation with the variance corrected for ties.
+
+### `table.find_correlation_between test_method="somers"`
+
+**mtcars: Somers' d of the gears given the cylinders** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| d | SciPy somersd | -0.501519756838906 | -0.501519756838906 | relative 1e-12 | pass |
+| d | R | -0.501519756838906 | -0.501519756838906 | relative 1e-12 | pass |
+
+Note: The R side counts the pairs of cars in base R: the pairs in the same order minus those in the opposite order, over the pairs that differ in cylinders.
+
+### `table.find_correlation_between test_method="gamma"`
+
+**mtcars: Goodman and Kruskal's gamma of cylinders and gears** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| gamma | R | -0.657370517928287 | -0.657370517928287 | relative 1e-12 | pass |
+
+Note: Python has no gamma; the R side counts the pairs in the same and in the opposite order in base R.
+
+### `table.find_correlation_between three or more columns`
+
+**mtcars: the correlation table of fuel use, weight and horsepower** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| mpg with wt | pandas DataFrame.corr | -0.867659376517228 | -0.867659376517228 | relative 1e-12 | pass |
+| mpg with hp | pandas DataFrame.corr | -0.776168371826586 | -0.776168371826586 | relative 1e-12 | pass |
+| wt with hp | pandas DataFrame.corr | 0.658747887344759 | 0.658747887344759 | relative 1e-12 | pass |
+| mpg with wt | R | -0.867659376517228 | -0.867659376517228 | relative 1e-12 | pass |
+| mpg with hp | R | -0.776168371826586 | -0.776168371826586 | relative 1e-12 | pass |
+| wt with hp | R | 0.658747887344759 | 0.658747887344759 | relative 1e-12 | pass |
+
+### `draw_smooth_line`
+
+**mtcars: the LOWESS line of fuel use against weight is R's lowess()** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| points | statsmodels lowess | 32 | 32 | relative 1e-12 | pass |
+| curve at the lightest car | statsmodels lowess | 31.5070926733739 | 31.5070926733739 | relative 1e-12 | pass |
+| curve at the heaviest car | statsmodels lowess | 11.4782852544504 | 11.4782852544504 | relative 1e-12 | pass |
+| points | R | 32 | 32 | relative 1e-08 | pass |
+| curve at the lightest car | R | 31.5070926733739 | 31.5070926759829 | relative 1e-08 | pass |
+| curve at the heaviest car | R | 11.4782852544504 | 11.4782852549213 | relative 1e-08 | pass |
+
+Note: R lowess() with its defaults (f = 2/3, iter = 3, delta = 1 % of the range of weight).
+
+### `draw_smooth_line test_method="spline"`
+
+**mtcars: the smoothing spline of fuel use against engine size, smoothness chosen by R** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| curve at point 1 of 200 | R | 31.9711681522579 | 31.9711741874041 | relative 0.0001 | pass |
+| curve at point 41 of 200 | R | 20.889460031871 | 20.8894970689023 | relative 0.0001 | pass |
+| curve at point 81 of 200 | R | 18.4750525053265 | 18.4753926717271 | relative 0.0001 | pass |
+| curve at point 121 of 200 | R | 15.3418644321727 | 15.3418325484969 | relative 0.0001 | pass |
+| curve at point 161 of 200 | R | 17.0390991601625 | 17.0398034798604 | relative 0.0001 | pass |
+| curve at point 200 of 200 | R | 10.3125811520753 | 10.3125668077884 | relative 0.0001 | pass |
+
+Note: The curve is SciPy's make_smoothing_spline at the lambda R chooses by generalised cross-validation (here about 2.8e-4, 7.2 equivalent degrees of freedom for 27 engine sizes: a real smooth, not a curve through every average). It is checked at both ends and at four points inside. R works in a B-spline basis, and its curve differs from SciPy's by up to about 5e-5 of the values here, with or without repeated x, so the case allows 1e-4.
 
 ### `table.explain spread_changes_with=`
 
@@ -2111,15 +2210,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512527401352375 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735977857346 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542775671620166 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192898211318 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877337122631 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215726171858 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.50220883666347 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549153055308 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246233405076 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.51252802933703 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735724081687 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774357732058 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193135716021 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877202697499 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215766901959 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.50220858845033 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549583540287 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246762109424 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -61904,6 +62003,22 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.add_smoothed_column test_method="loess", interval=` | R + Python | pandas | result | relative 1e-09 | pass |
 | `table.add_smoothed_column test_method="loess", interval=` | R + Python | polars | result | relative 1e-09 | pass |
 | `draw_smooth_line test_method="loess", with_confidence_band=` | R + matplotlib | pandas | chart | relative 1e-09 | pass |
+| `table.find_correlation_between` | SciPy | pandas | value | relative 1e-12 | pass |
+| `table.find_correlation_between` | SciPy | polars | value | relative 1e-12 | pass |
+| `table.find_correlation_between test_method="spearman"` | SciPy | pandas | value | relative 1e-12 | pass |
+| `table.find_correlation_between test_method="spearman"` | SciPy | polars | value | relative 1e-12 | pass |
+| `table.find_correlation_between test_method="kendall"` | SciPy | pandas | value | relative 1e-12 | pass |
+| `table.find_correlation_between test_method="kendall"` | SciPy | polars | value | relative 1e-12 | pass |
+| `table.find_correlation_between test_method="somers"` | R + Python | pandas | value | relative 1e-10 | pass |
+| `table.find_correlation_between test_method="somers"` | R + Python | polars | value | relative 1e-10 | pass |
+| `table.find_correlation_between test_method="gamma"` | R + Python | pandas | value | relative 1e-10 | pass |
+| `table.find_correlation_between test_method="gamma"` | R + Python | polars | value | relative 1e-10 | pass |
+| `table.find_correlation_between three or more columns` | pandas | pandas | table | relative 1e-12 | pass |
+| `table.find_correlation_between three or more columns` | pandas | polars | table | relative 1e-12 | pass |
+| `table.fit_curve` | statsmodels | pandas | result | relative 1e-09 | pass |
+| `table.fit_curve` | statsmodels | polars | result | relative 1e-09 | pass |
+| `draw_smooth_line` | statsmodels | pandas | chart | relative 1e-09 | pass |
+| `draw_smooth_line test_method="spline"` | R + matplotlib | pandas | chart | relative 1e-09 | pass |
 | `table.find_columns_that_predict` | R + Python | pandas | result | relative 1e-09 | pass |
 | `table.find_columns_that_predict` | R + Python | polars | result | relative 1e-09 | pass |
 | `table.find_group_levels_of` | R + Python | pandas | result | relative 1e-06 | pass |
@@ -64003,6 +64118,16 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.add_smoothed_column test_method="loess", interval=` (1): R loess's own defaults: span 0.75 (smoothness=), local curves of degree 2, no robustness steps.
 - `table.add_smoothed_column test_method="loess", interval=` (2): the band uses loess's own degrees of freedom, as R's predict.loess intervals do.
 - `draw_smooth_line test_method="loess", with_confidence_band=` (1): R loess's own defaults: span 0.75, local curves of degree 2, no robustness steps (not lowess).
+- `table.find_correlation_between` (1): Pearson's r, the usual measure of a straight-line link; test_method= chooses another.
+- `table.find_correlation_between test_method="spearman"` (1): Spearman's rho: Pearson's r of the ranks, tied values sharing the average of their places.
+- `table.find_correlation_between test_method="kendall"` (1): Kendall's tau-b, which allows for tied values (SciPy kendalltau's default, as R cor.test(method = "kendall")).
+- `table.find_correlation_between test_method="somers"` (1): Somers' d of the second column given the first: of the pairs of rows that differ in the first column, the share where the second goes the same way minus the share where it goes the other way.
+- `table.find_correlation_between test_method="gamma"` (1): Goodman and Kruskal's gamma: of the pairs of rows that differ in both columns, the share in the same order minus the share in the opposite order (tied pairs left out).
+- `table.find_correlation_between three or more columns` (1): Pearson's r for each pair, on the rows where both columns have a number (pandas corr, as R cor(use = "pairwise.complete.obs")).
+- `table.fit_curve` (1): least squares on the raw powers of x, as R lm(marks ~ poly(hours, 2, raw = TRUE)); simplydata fits them on x mapped onto -1 to 1 and turns the answer back, which keeps the digits.
+- `draw_smooth_line` (1): LOWESS as R lowess() with its defaults: the nearest 2/3 of the dots, 3 robustness steps, and delta = 1 % of the x range (points that close are joined, not fitted).
+- `draw_smooth_line test_method="spline"` (1): smoothness="auto": R smooth.spline() chooses how smooth by generalised cross-validation.
+- `draw_smooth_line test_method="spline"` (2): the curve is SciPy's make_smoothing_spline at R's lambda, on x rescaled to run from 0 to 1 as R does, drawn at 200 points over the range of x.
 - `table.find_columns_that_predict` (1): the random split into 10 parts is made in R itself (with_seed=1 is set.seed(1)), so R's own random numbers give the same parts.
 - `table.find_columns_that_predict` (2): the lasso (alpha = 1) with 10 parts; test_method="elastic net" is alpha = 0.5.
 - `table.find_columns_that_predict` (3): the penalty is lambda.1se, the largest within one standard error of the best (fewer columns, steadier); simplydata names it, so a change of glmnet's default cannot change the answer.
