@@ -30,12 +30,14 @@ names the new word; a renamed option keeps working for one release and prints a 
   quantile regression, generalised additive models, natural splines, the multivariate linear model, the
   Oaxaca-Blinder decomposition and multiple imputation), with the chapter's opening, 35 glossary terms and a
   "Further explanation" box for each entry.
-- New tested examples, only where none existed: six "same underneath" entries (explain itself and with
-  table_of_tests=, robust_errors= and empty_cells="multiple imputation" in `src/simplydata/_underneath/models.py`;
-  add_predicted_column with for_new_rows=; find_model_averages_of itself in
-  `src/simplydata/_underneath/checking.py`), each run next to statsmodels or R (1539 -> 1545 entries; the new for_new_rows= entry also has its basis, 1051 -> 1052 defaults), and five
-  reliability cases on mtcars, warpbreaks, sleepstudy and airquality against statsmodels and R (car::Anova type 2
-  and 3 with effectsize, car::Anova(white.adjust = "hc3"), sandwich::vcovCL, mice, emmeans; 1739 -> 1744 cases).
+- New tested examples, only where none existed: six "same underneath" entries (explain with using= of several
+  columns, table_of_tests=, robust_errors= and empty_cells="multiple imputation", and add_predicted_column with
+  for_new_rows=, in `src/simplydata/_underneath/models.py`; find_model_averages_of itself in
+  `src/simplydata/_underneath/checking.py`), each run next to statsmodels or R (1539 -> 1545 entries), with the
+  basis of the two new option entries (1051 -> 1053 defaults), and seven reliability cases on mtcars, warpbreaks,
+  sleepstudy and airquality against statsmodels and R (lm, car::Anova type 2 and 3 with effectsize,
+  car::Anova(white.adjust = "hc3"), sandwich::vcovCL, mice, emmeans, predict(interval = "prediction");
+  1739 -> 1746 cases).
   The R book's step for empty_cells="multiple imputation" now has the option's key, so the R chapter teaches it.
 - Fixed: explain() with an interaction now says that the effect printed for a column inside it holds only where
   the other columns of the interaction are at their first group or 0, not over all the rows, and points to

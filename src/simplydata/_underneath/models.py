@@ -473,10 +473,10 @@ ENTRIES = [
                     "errors.",
         also=SENTENCE,
     ),
-    # ------------------------------------------------------------------ the statistics book, chapter 8: the word
-    # itself and the options that had no tested example of their own
+    # ------------------------------------------------------------------ the statistics book, chapter 8: the
+    # options that had no tested example of their own (using= with several columns: multiple regression)
     Entry(
-        word="table.explain",
+        word="table.explain", option="using=",
         data="school",
         ours="""
             table = sdata.get_example("school")
@@ -621,8 +621,10 @@ ENTRIES = [
             import statsmodels.formula.api as smf
             import pandas as pd
             df = pd.read_csv("school.csv")
-            fit = smf.ols("marks ~ hours + breakfast", data=df).fit()                       # (1)
-            p = fit.get_prediction(df).summary_frame(alpha=0.05)                            # (2)
+            # add_predicted_column("marks", using=["hours", "breakfast"], name="new pupil", interval=95,
+            #                      for_new_rows=True)
+            fit = smf.ols("marks ~ hours + breakfast", data=df).fit()
+            p = fit.get_prediction(df).summary_frame(alpha=0.05)                            # (1)
             out = pd.DataFrame({"new pupil": p["mean"],                                   # for_new_rows=True:
                                 "new pupil 95 % prediction low": p["obs_ci_lower"],         # one new row
                                 "new pupil 95 % prediction high": p["obs_ci_upper"]})

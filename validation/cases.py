@@ -1084,6 +1084,48 @@ CASES += [
          """, r_packages=("emmeans",), r_tolerance=1e-8,
          note="With one number column, emmeans' model average of a group is the prediction at the average weight, so "
               "statsmodels' get_prediction() checks it without emmeans; R emmeans checks the pairs too."),
+    Case("table.explain", "multiple regression: fuel use from weight, power and cylinders, each held fixed", "mtcars",
+         "real data", option="using=",
+         ours=f"""
+             r = _rows(sdata.table({CYL_AM}).explain("mpg", using=["wt", "hp", "cyl"]))
+             {{"wt": r["wt"]["estimate"], "standard error (wt)": r["wt"]["standard error"],
+              "cyl 8 against 4": r["cyl (8)"]["estimate"], "p-value (cyl 8)": r["cyl (8)"]["p-value"]}}
+         """,
+         parent=f"""
+             import statsmodels.formula.api as smf
+             f = smf.ols("mpg ~ wt + hp + C(cyl)", data={CYL_AM}).fit()
+             {{"wt": f.params["wt"], "standard error (wt)": f.bse["wt"], "cyl 8 against 4": f.params["C(cyl)[T.8]"],
+              "p-value (cyl 8)": f.pvalues["C(cyl)[T.8]"]}}
+         """, parent_label="statsmodels OLS (formula with C(cyl))",
+         r="""
+             m <- summary(lm(mpg ~ wt + hp + factor(cyl)))$coefficients
+             list(wt = m["wt", 1], `standard error (wt)` = m["wt", 2], `cyl 8 against 4` = m["factor(cyl)8", 1],
+                  `p-value (cyl 8)` = m["factor(cyl)8", 4])
+         """, r_tolerance=1e-8,
+         note="Each effect holds the other columns fixed; cylinders are compared with 4, the first group, as R's "
+              "treatment contrasts."),
+    Case("table.add_predicted_column", "95 % prediction intervals for one new car from its weight", "mtcars",
+         "real data", option="for_new_rows=",
+         ours="""
+             t = sdata.table(data)
+             t.add_predicted_column("mpg", using=["wt"], name="new car", interval=95, for_new_rows=True)
+             r = t.as_pandas()
+             {"first car": r["new car"].iloc[0], "first car low": r["new car 95 % prediction low"].iloc[0],
+              "first car high": r["new car 95 % prediction high"].iloc[0],
+              "last car high": r["new car 95 % prediction high"].iloc[-1]}
+         """,
+         parent="""
+             import statsmodels.formula.api as smf
+             p = smf.ols("mpg ~ wt", data=data).fit().get_prediction(data).summary_frame(alpha=0.05)
+             {"first car": p["mean"].iloc[0], "first car low": p["obs_ci_lower"].iloc[0],
+              "first car high": p["obs_ci_upper"].iloc[0], "last car high": p["obs_ci_upper"].iloc[-1]}
+         """, parent_label="statsmodels get_prediction() (obs_ci_lower, obs_ci_upper)",
+         r="""
+             p <- predict(lm(mpg ~ wt), interval = "prediction", level = 0.95)
+             list(`first car` = p[1, "fit"], `first car low` = p[1, "lwr"], `first car high` = p[1, "upr"],
+                  `last car high` = p[nrow(p), "upr"])
+         """, r_tolerance=1e-8,
+         note="The prediction interval is for one new car with this weight, as R predict(interval = \"prediction\")."),
 ]
 
 

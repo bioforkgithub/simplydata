@@ -11,7 +11,7 @@ from stats_book.plan import Entry
 ENTRIES = [
     # ---------------------------------------------------------------- one outcome, several columns
     Entry(
-        keys=("table.explain",),
+        keys=("table.explain", "table.explain using="),
         checklist=("J02", "S09"),
         title="Several columns at once: multiple regression",
         question="How does a column of numbers change with several other columns, each with the others held fixed?",
@@ -43,7 +43,7 @@ ENTRIES = [
             "in the report.",
             "You want to check what the model takes for granted. Use table.check_model_of (chapter 9).",
         ),
-        code=("underneath:table.explain",),
+        code=("underneath:table.explain using=",),
         reading=(
             "The answer has one line for each effect. Each more hour of study goes with 2.85 more marks (95 % CI "
             "2.33 to 3.37). That holds among pupils with the same breakfast and class. If hours truly made no "

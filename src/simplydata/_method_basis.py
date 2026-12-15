@@ -1676,6 +1676,14 @@ REFERENCES.update({
                        "Wood AM, Carpenter JR (2009). Multiple imputation for missing data in epidemiological and "
                        "clinical research: potential and pitfalls. BMJ 338:b2393.", doi="10.1136/bmj.b2393"),
 })
+BASIS["table.explain using="] = _b(
+    "Every column in using= enters one least-squares model (multiple regression, as R lm(y ~ a + b + c)); each "
+    "effect holds the other columns fixed; a group column is compared with its first group in sorted order "
+    "(treatment contrasts, R's default).",
+    "\"a * b\" in using= adds the interaction; table_of_tests= tests each column as a whole.",
+    "Holding the other columns fixed is how a regression allows for measured confounders; the columns are chosen "
+    "from the question, not from the data (Harrell 2015).",
+    ("harrell2015",), "P4", "Columns that say the same thing are refused.", "convention")
 BASIS["table.explain outcome=\"yes or no\""] = _b(
     "Logistic regression (as R glm(family = binomial)): odds ratios with Wald 95 % intervals (as R "
     "confint.default()) and z-tests, the model as a whole by a likelihood-ratio test; 'yes' chosen from the usual "
