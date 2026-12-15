@@ -1,0 +1,2 @@
+The closest curve that only rises: 4 levels through 6 rows (sum of squared distances 0.625).
+Method: isotonic regression (pool adjacent violators), SciPy optimize.isotonic_regression, as R isoreg(dose, response)$yf.

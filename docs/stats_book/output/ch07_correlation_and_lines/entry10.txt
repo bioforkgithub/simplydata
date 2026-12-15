@@ -1,0 +1,17 @@
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+"marks" goes up by 6.99 for each 1 more "hours" (95 % CI 5.45 to 8.97), by the standardised major axis line.
+Line: marks = 6.99 * hours + 25.9 (intercept 95 % CI 15.8 to 36.1), over 18 rows.
+This line answers another question than least squares: it describes how the two measures change together, when both carry error (it does not predict one from the other).
+R squared = 0.78 (how closely the two measures go together). If the two measures were truly uncorrelated, a correlation this strong or stronger would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
+Method: R smatr::sma(marks ~ hours, method = "SMA") (Warton et al. 2006); its 95 % intervals. Fit both columns on a log scale first (table.add_column) for allometry.
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+"marks" goes up by 7.80 for each 1 more "hours" (95 % CI 5.58 to 10.0), by the deming line.
+Line: marks = 7.80 * hours + 21.7 (intercept 95 % CI 8.91 to 34.4), over 18 rows.
+This line answers another question than least squares: it compares two measurement methods that both carry error, with a known ratio of their error variances.
+Method: R mcr::mcreg(x, y, method.reg = "Deming", error.ratio = 0.250, method.ci = "analytical"): the variance of the errors in "marks" is taken as 4.00 times that in "hours" (y_error_over_x_error=4.00; mcr's error.ratio is x over y, so it gets 1 / 4.00). Intervals by mcr's analytical method.
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+"marks" goes up by 7.58 for each 1 more "hours" (95 % CI 5.77 to 11.2), by the passing-bablok line.
+Line: marks = 7.58 * hours + 22.3 (intercept 95 % CI 2.44 to 30.4), over 18 rows.
+This line answers another question than least squares: it compares two measurement methods without assuming a shape for their errors, and outliers pull it little.
+Method: R mcr::mcreg(x, y, method.reg = "PaBa", method.ci = "analytical") (Passing & Bablok 1983); the intervals are Passing and Bablok's own, from the ranks of the slopes (no standard errors).
+Note: Passing-Bablok intervals are wide and rough with fewer than 30 pairs (here 18).
