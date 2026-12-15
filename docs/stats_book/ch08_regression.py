@@ -79,13 +79,13 @@ ENTRIES = [
         question="How can effects of columns with different units be put on one scale?",
         idea=(
             "An hour of study and a year of age are different units. Their effects cannot be set side by side "
-            "directly. One way out is to turn every number column into z-scores first (chapter 1). Then a step of "
-            "1 is one standard deviation. A standardised effect says how many standard deviations the outcome "
-            "moves for one standard deviation more of the column. For a group column, such as breakfast, it is the "
-            "gap between the groups, in standard deviations of the outcome. simplydata fits the model again on "
-            "z-scores, as R's effectsize package does. The numbers depend on the spread of this sample. A sample "
-            "with a wider range of hours gives a bigger standardised effect for the same link. So they do not say "
-            "how important a column is. They cannot be compared across studies with different spreads either. "
+            "directly. One way out is to turn every number column into z-scores first (chapter 1). Then a step of 1 "
+            "is one standard deviation. A standardised effect says how many standard deviations the outcome moves "
+            "for one standard deviation more of the column. For a group column, such as breakfast, it is the gap "
+            "between the groups, in standard deviations of the outcome. simplydata fits the model again on z-scores. "
+            "The output names the R code that does the same. The numbers depend on the spread of this sample. A "
+            "sample with a wider range of hours gives a bigger standardised effect for the same link. So they do not "
+            "say how important a column is. They cannot be compared across studies with different spreads either. "
             "Use them to describe one study, next to the effects in their own units."
         ),
         use_when=(
@@ -228,10 +228,10 @@ ENTRIES = [
             "a test this big or bigger would turn up in about 7 studies of 100. So there is no clear sign that "
             "breakfast matters, in this model. In the type 3 table, class gives F = 0.379 (p = 0.685), and breakfast "
             "F = 3.53 (p = 0.062). The numbers differ because the groups are unequal. The interaction is the same in "
-            "both, as it should be. Each test also gives a partial eta-squared (chapter 5). PARTIAL Above the "
-            "tables, a note says where each effect of the model holds. In a report, name the type. Write it like this. "
-            "\"With type 2 tests, there was no clear sign of an effect of class (F = 0.52, df = 2 and 174, p = "
-            "0.60).\""
+            "both, as it should be. Each test also gives a partial eta-squared (chapter 5). In the type 2 table it "
+            "is 0.00591 for class and 0.0184 for breakfast: small shares. Above the tables, a note says where each "
+            "effect of the model holds. In a report, name the type. Write it like this. \"With type 2 tests, there "
+            "was no clear sign of an effect of class (F = 0.52, df = 2 and 174, p = 0.60).\""
         ),
         references=("langsrud2003", "yates1934unequal"),
         terms=("ANOVA table", "balanced", "type 2 test", "type 3 test", "block"),
@@ -719,13 +719,16 @@ ENTRIES = [
         ),
         code=("underneath:table.explain for_percentile=",),
         reading=(
-            "The code keeps the 18 pupils of Maths and fits the 90th percentile line of marks from hours. QQ1 The "
-            "line rests on few pupils near the top, so its interval is wide. The method line names the R code, "
-            "quantreg::rq() with tau = 0.9. It also says that simplydata asks for the \"nid\" intervals, which give "
-            "a p-value at every size. R's own default for small samples gives intervals only. QQ2 Compare the slope "
-            "with the ordinary line of the same pupils, 6.01 marks an hour in the entry on robust regression. Write "
-            "it like this. \"At the 90th percentile of Maths marks, each hour of study went with QQ3 more marks (95 "
-            "% CI QQ4, n = 18).\""
+            "The code keeps the 18 pupils of Maths and fits the 90th percentile line of marks from hours. Each more "
+            "hour moves the line up by 8.04 marks (95 % CI -5.85 to 21.9). Say hours truly made no difference at the "
+            "top. Then a slope this big or bigger would turn up in about 24 studies of 100 (p = 0.238). So there is "
+            "no clear sign of a slope at the top. That does not show that there is none. The interval is very wide, "
+            "because few pupils lie near the top. A note from R warns that the intervals may be unreliable here. The "
+            "last note says that 18 rows are few for a line near the edge. So this small example cannot give a firm "
+            "answer, as the advice above says. The method line names the R code, quantreg::rq() with tau = 0.9. It "
+            "also says that simplydata asks for the \"nid\" intervals, which give a p-value at every size. Write it "
+            "like this. \"At the 90th percentile of Maths marks, each hour of study went with 8.04 more marks (95 % "
+            "CI -5.85 to 21.9, n = 18).\""
         ),
         references=("koenker1978", "hendricks1992"),
         terms=("quantile regression",),
@@ -804,10 +807,10 @@ ENTRIES = [
             "that beforehand, for a planned analysis. with_knots= does this. The curve is made of pieces of cubic "
             "curve, joined smoothly at points called knots. with_knots=3 puts three inner knots at the quartiles of "
             "the column. They split the rows into four groups of about the same size. The curve is a natural spline: "
-            "beyond the outer knots it runs straight. That keeps the ends from flying off. simplydata uses the same "
-            "curve as R splines::ns(). The answer gives one test for the whole curve, since the pieces have no "
-            "meaning on their own. Three to five knots suit most data. More knots allow more bends, but each one "
-            "costs a degree of freedom. Choose the number before you see the answer."
+            "beyond the outer knots it runs straight. That keeps the ends from flying off. The output names the R "
+            "code for the same curve, splines::ns(). The answer gives one test for the whole curve, since the pieces "
+            "have no meaning on their own. Three to five knots suit most data. More knots allow more bends, but each "
+            "one costs a degree of freedom. Choose the number before you see the answer."
         ),
         use_when=(
             "A number column may bend, and you want to fix how much beforehand.",
@@ -881,10 +884,10 @@ ENTRIES = [
             "trace 0.0722 (approximate F = 6.07, with 2 and 156 degrees of freedom). If sleep truly went with "
             "neither outcome, a test this big or bigger would turn up in about 3 studies of 1000 (p = 0.003). Class "
             "gives 0.0485 (F = 1.95, with 4 and 314 degrees of freedom, p = 0.102). So there is no clear sign that "
-            "class goes with the pair. The table below has one row for each effect on each outcome. Sleep goes with "
-            "marks (p = 0.0016) more clearly than with hours (p = 0.344). The last two rows hold the joint tests. "
-            "Write it like this. \"Sleep went with marks and study hours taken together (Pillai's trace 0.072, "
-            "approximate F = 6.07, df = 2 and 156, p = 0.003).\""
+            "class goes with the pair. That does not show that it does not: the data cannot tell. The method line "
+            "names the statsmodels code that does the work. The effects on each outcome are in the table that comes "
+            "back, one row for each effect. Write it like this. \"Sleep went with marks and study hours taken "
+            "together (Pillai's trace 0.072, approximate F = 6.07, df = 2 and 156, p = 0.003).\""
         ),
         references=("pillai1955",),
         terms=("multivariate linear model",),
@@ -933,13 +936,12 @@ ENTRIES = [
             "The note says that 19 rows with empty cells were left out, so 161 remain. Pupils who eat breakfast "
             "score 3.44 marks more on average. Of that gap, 0.206 marks is the explained part. Pupils who eat "
             "breakfast differ a little in hours and sleep, and that accounts for 0.206 marks. The other 3.24 marks "
-            "are not explained: pupils with the same hours and sleep still score differently. So most of the gap "
-            "is not explained by study and sleep. A bigger explained part would mean that the groups differ mostly "
-            "in hours and sleep. The method line names "
-            "the statsmodels code. The table below holds the three numbers. There are no intervals here, so the "
-            "split is a description, not a test. Write it like this. \"Of the 3.44-mark gap between pupils with and "
-            "without breakfast, 0.21 marks was explained by study and sleep (two-fold Oaxaca-Blinder "
-            "decomposition).\""
+            "are not explained: pupils with the same hours and sleep still score differently. So most of the gap is "
+            "not explained by study and sleep. A bigger explained part would mean that the groups differ mostly in "
+            "hours and sleep. The method line names the statsmodels code. The table that comes back holds the three "
+            "numbers. There are no intervals here, so the split is a description, not a test. Write it like this. "
+            "\"Of the 3.44-mark gap between pupils with and without breakfast, 0.21 marks was explained by study and "
+            "sleep (two-fold Oaxaca-Blinder decomposition).\""
         ),
         references=("oaxaca1973", "blinder1973"),
         terms=("Oaxaca-Blinder decomposition",),
@@ -961,15 +963,15 @@ ENTRIES = [
         question="How can a model use the rows with empty cells, without pretending to know what was in them?",
         idea=(
             "In the school table, 19 pupils have no value for sleep. A model normally leaves those rows out. That "
-            "wastes data, and it can bias the answer. Filling each cell once makes the answer look too sure "
-            "(chapter 1). Multiple imputation fills each empty cell many times, each time a little differently. "
+            "wastes data, and it can bias the answer. Filling each cell once makes the answer look too sure (chapter "
+            "1). Multiple imputation fills each empty cell many times, each time a little differently. "
             "empty_cells=\"multiple imputation\" makes 20 filled-in tables. Each cell is filled with the value of a "
-            "similar pupil, chosen at random from 5 close ones. This is predictive mean matching, as in R's mice "
-            "package. The model is fitted to each table. Rubin's rules then pool the 20 answers. The interval "
-            "adds the wobble within each table to the differences between them. This rests on the cells being "
-            "missing at random. That means the other columns in the model explain which cells are empty. It cannot "
-            "be checked from the data. On find_correlation_between, the same option gives a correlation from "
-            "filled-in tables."
+            "similar pupil, chosen at random from 5 close ones. This is predictive mean matching, the default of R's "
+            "mice package. statsmodels does the filling, and R's mice does the pooling. The model is fitted to each "
+            "table. Rubin's rules then pool the 20 answers. The interval adds the wobble within each table to the "
+            "differences between them. This rests on the cells being missing at random. That means the other columns "
+            "in the model explain which cells are empty. It cannot be checked from the data. On "
+            "find_correlation_between, the same option gives a correlation from filled-in tables."
         ),
         use_when=(
             "Some cells are empty, and leaving out those rows would waste data.",
