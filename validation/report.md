@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-15. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**50918 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**50934 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -662,6 +662,40 @@ Note: R mice fills in with its own random draws, so the check is within the simu
 | 4 - 8 p-value (Tukey) | R | 0.0027853713197783 | 0.0027853713197783 | relative 1e-08 | pass |
 
 Note: With one number column, emmeans' model average of a group is the prediction at the average weight, so statsmodels' get_prediction() checks it without emmeans; R emmeans checks the pairs too.
+
+### `table.explain using=`
+
+**multiple regression: fuel use from weight, power and cylinders, each held fixed** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| wt | statsmodels OLS (formula with C(cyl)) | -3.18140404667962 | -3.18140404667962 | relative 1e-09 | pass |
+| standard error (wt) | statsmodels OLS (formula with C(cyl)) | 0.719601002134389 | 0.71960100213439 | relative 1e-09 | pass |
+| cyl 8 against 4 | statsmodels OLS (formula with C(cyl)) | -3.18588444497751 | -3.18588444497748 | relative 1e-09 | pass |
+| p-value (cyl 8) | statsmodels OLS (formula with C(cyl)) | 0.153704740567625 | 0.153704740567628 | relative 1e-09 | pass |
+| wt | R | -3.18140404667962 | -3.18140404667962 | relative 1e-08 | pass |
+| standard error (wt) | R | 0.719601002134389 | 0.719601002134389 | relative 1e-08 | pass |
+| cyl 8 against 4 | R | -3.18588444497751 | -3.18588444497753 | relative 1e-08 | pass |
+| p-value (cyl 8) | R | 0.153704740567625 | 0.153704740567624 | relative 1e-08 | pass |
+
+Note: Each effect holds the other columns fixed; cylinders are compared with 4, the first group, as R's treatment contrasts.
+
+### `table.add_predicted_column for_new_rows=`
+
+**95 % prediction intervals for one new car from its weight** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| first car | statsmodels get_prediction() (obs_ci_lower, obs_ci_upper) | 23.2826106468086 | 23.2826106468086 | relative 1e-09 | pass |
+| first car low | statsmodels get_prediction() (obs_ci_lower, obs_ci_upper) | 16.9289368418154 | 16.9289368418154 | relative 1e-09 | pass |
+| first car high | statsmodels get_prediction() (obs_ci_lower, obs_ci_upper) | 29.6362844518019 | 29.6362844518019 | relative 1e-09 | pass |
+| last car high | statsmodels get_prediction() (obs_ci_lower, obs_ci_upper) | 28.764163668361 | 28.764163668361 | relative 1e-09 | pass |
+| first car | R | 23.2826106468086 | 23.2826106468086 | relative 1e-08 | pass |
+| first car low | R | 16.9289368418154 | 16.9289368418154 | relative 1e-08 | pass |
+| first car high | R | 29.6362844518019 | 29.6362844518018 | relative 1e-08 | pass |
+| last car high | R | 28.764163668361 | 28.764163668361 | relative 1e-08 | pass |
+
+Note: The prediction interval is for one new car with this weight, as R predict(interval = "prediction").
 
 ### `table.fit_dose_response`
 
@@ -2188,15 +2222,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528410595716 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736352423929 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774457878253 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192682207611 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877613043908 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.30521561043544 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208666130691 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549560600267 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246343320789 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528087151094 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736320701805 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774176358893 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192934764572 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877389369656 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215647574823 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208467489605 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549427751386 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246822428098 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -8863,9 +8897,9 @@ Note: R pracma::bvp solves y'' = f y' + g y + h by finite differences on 3001 po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | 1900 | SciPy interpolate.BarycentricInterpolator | 579.549076690674 | 579.549076690674 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037842 | 580.535695037842 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037841 | 580.535695037842 | relative 1e-09 | pass |
 | 1900 | R | 579.549076690674 | 579.549076690674 | relative 1e-08 | pass |
-| 1950 | R | 580.535695037842 | 580.535695037842 | relative 1e-08 | pass |
+| 1950 | R | 580.535695037841 | 580.535695037842 | relative 1e-08 | pass |
 
 ### `table.find_values_at joined_by="rational curve"`
 
@@ -61955,8 +61989,8 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.explain outcome="counts in two steps"` | R + Python | polars | result | relative 1e-09 | pass |
 | `table.explain zero_part_using=` | R + Python | pandas | result | relative 1e-09 | pass |
 | `table.explain zero_part_using=` | R + Python | polars | result | relative 1e-09 | pass |
-| `table.explain` | statsmodels | pandas | result | relative 1e-09 | pass |
-| `table.explain` | statsmodels | polars | result | relative 1e-09 | pass |
+| `table.explain using=` | statsmodels | pandas | result | relative 1e-09 | pass |
+| `table.explain using=` | statsmodels | polars | result | relative 1e-09 | pass |
 | `table.explain table_of_tests=` | statsmodels | pandas | result | relative 1e-09 | pass |
 | `table.explain table_of_tests=` | statsmodels | polars | result | relative 1e-09 | pass |
 | `table.explain robust_errors=` | statsmodels | pandas | result | relative 1e-09 | pass |
@@ -64070,8 +64104,8 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.explain outcome="counts with many zeros that vary a lot"` (1): zero-inflated negative binomial regression with a logistic zero part and the same columns in both parts, pscl::zeroinfl(dist = "negbin")'s defaults.
 - `table.explain outcome="counts in two steps"` (1): a hurdle model: a logistic part for zero or not (pscl's binomial zero part, the textbook form) and a Poisson part cut off at 1 for the counts above 0.
 - `table.explain zero_part_using=` (1): the zero part gets its own columns, pscl's y ~ x \| z; without zero_part_using= both parts use the columns of using=.
-- `table.explain` (1): each group column is compared with its first group in sorted order ("no", "blue"), as R's treatment contrasts: pandas get_dummies(drop_first=True) makes the same columns.
-- `table.explain` (2): a linear model by least squares, as R lm(marks ~ hours + breakfast + class).
+- `table.explain using=` (1): each group column is compared with its first group in sorted order ("no", "blue"), as R's treatment contrasts: pandas get_dummies(drop_first=True) makes the same columns.
+- `table.explain using=` (2): a linear model by least squares, as R lm(marks ~ hours + breakfast + class).
 - `table.explain table_of_tests=` (1): type 3 tests need sum-to-zero coding to mean anything, so simplydata sets it for them (as R car::Anova(type = 3) after options(contrasts = c("contr.sum", "contr.poly"))); type 2, the usual choice, does not depend on the coding.
 - `table.explain table_of_tests=` (2): statsmodels anova_lm(typ=1, 2 or 3) on the same least-squares model gives the F tests and sums of squares.
 - `table.explain robust_errors=` (1): a column gives errors that allow rows of the same group to be alike (cluster-robust, as R sandwich::vcovCL(m, cluster = ~school)); robust_errors=True gives HC3 errors instead (statsmodels cov_type="HC3", as R sandwich::vcovHC(m, type = "HC3")).

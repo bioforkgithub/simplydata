@@ -31336,7 +31336,7 @@ GLM families and count models (statsmodels): \code{outcome=\textquotedbl{}positi
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:table.explain]{How simplydata chooses methods}, page \pageref{basis:table.explain}: the default, the evidence and the checks.}
-\wordfield{Underneath}{statsmodels \code{get\_\allowbreak{}dummies()}, \code{OLS().\allowbreak{}fit()}, \code{add\_\allowbreak{}constant()}}
+\wordfield{Underneath}{statsmodels (OLS by QR, with the standard errors as R \code{summary.\allowbreak{}lm()} takes them: chol2inv of the QR factor, R's method done with NumPy and LAPACK dpotri; GLM for yes/no and counts, as R glm; MixedLM for \code{grouped\_\allowbreak{}by=}; GEE for \code{effects=\textquotedbl{}for the whole population\textquotedbl{}}, as R geepack::geeglm; MICEData to fill in empty cells; \code{eval\_\allowbreak{}measures} aic and bic and McFadden's pseudo R squared, as R AIC, BIC and performance::\code{r2\_\allowbreak{}mcfadden}); R mgcv::gam for \code{curve\_\allowbreak{}for=} (needs R); R itself (needs R) for lme4::glmer, lme4::lmer with \code{own\_\allowbreak{}slope\_\allowbreak{}for=}, lmerTest for \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}}, geepack for \code{within\_\allowbreak{}groups=\textquotedbl{}in time order\textquotedbl{}} and GEE with \code{out\_\allowbreak{}of=}, car::Anova and effectsize for \code{table\_\allowbreak{}of\_\allowbreak{}tests=}, sandwich::vcovHC for \code{robust\_\allowbreak{}errors=True} with yes/no and counts, and mice::pool for multiple imputation; R performance::\code{r2\_\allowbreak{}nakagawa} for the R squared of every \code{grouped\_\allowbreak{}by=} model; statsmodels WLS and \code{GLM(var\_\allowbreak{}weights=)} for \code{weights=}, RLM for \code{giving\_\allowbreak{}outliers\_\allowbreak{}less\_\allowbreak{}weight=}, ConditionalLogit for \code{matched\_\allowbreak{}by=}, \code{GLM(cov\_\allowbreak{}type=\textquotedbl{}HC0\textquotedbl{})} for risk ratios; patsy cr for \code{with\_\allowbreak{}knots=}; SciPy bootstrap for \code{interval\_\allowbreak{}by=\textquotedbl{}bootstrap\textquotedbl{}}; R stats::confint for \code{interval\_\allowbreak{}by=\textquotedbl{}profile\textquotedbl{}}, lme4 for \code{crossed\_\allowbreak{}with=}, pscl::zeroinfl and pscl::hurdle for the zero outcomes; statsmodels stats.mediation.Mediation for \code{through=} (as R mediation::mediate)}
 \wordfield{Example you can run}{(it uses the practice table \code{school})}\par\nopagebreak
 \begin{lstlisting}[style=py]
 import simplydata as sdata
@@ -31353,25 +31353,6 @@ table.explain("marks", using=["hours", "breakfast"], giving_outliers_less_weight
 table.explain("marks", using=["hours", "breakfast"], curve_for="hours", with_knots=3)
 table.explain("marks", using=["hours", "breakfast"], show="standardised effects")
 \end{lstlisting}
-\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{statsmodels}}
-\underlib{statsmodels}
-\begin{lstlisting}[style=under]
-import statsmodels.api as sm
-import pandas as pd
-df = pd.read_csv("school.csv")
-# explain("marks", using=["hours", "breakfast", "class"])
-X = pd.get_dummies(df[["hours", "breakfast", "class"]], drop_first=True, dtype=float)   # (1)
-fit = sm.OLS(df["marks"], sm.add_constant(X)).fit()                                  # (2)
-{"estimate": fit.params["class_green"], "standard error": fit.bse["class_green"],
- "p-value": fit.pvalues["class_green"]}
-\end{lstlisting}
-\undertext{\textbf{simplydata chooses}}
-\undertext{(1) each group column is compared with its first group in sorted order (\code{\textquotedbl{}no\textquotedbl{}}, \code{\textquotedbl{}blue\textquotedbl{}}), as R's treatment contrasts: pandas \code{get\_\allowbreak{}dummies(drop\_\allowbreak{}first=True)} makes the same columns.}
-\undertext{(2) a linear model by least squares, as R \code{lm(marks \textasciitilde{} hours + breakfast + class)}.}
-\undertext{\textit{In Python only:} simplydata's standard errors of a least-squares fit are R's method, \code{summary.\allowbreak{}lm()}'s \code{chol2inv()} of the QR factor, done with NumPy's QR and LAPACK's dpotri (approved by Manish 2026-11-22); statsmodels' OLS above gives the same numbers here, to 1e-9.}
-\undertext{simplydata also tests each group column as a whole (an F test), gives R squared, AIC and BIC, and checks the model (residuals, rows per effect, columns that say the same thing). simplydata also writes each effect as a sentence with its interval and p-value, and names the method.}
-\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
-\end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{statsmodels}}
 \undertext{\textbf{With \code{weights=}}: the same job with this option.}
 \underlib{statsmodels}
@@ -31691,6 +31672,26 @@ list(b = coef(z, model = "count")[2], se = sqrt(diag(vcov(z)))[2])
 \undertext{(1) the zero part gets its own columns, pscl's y \textasciitilde{} x \textbar{} z; without \code{zero\_\allowbreak{}part\_\allowbreak{}using=} both parts use the columns of \code{using=}.}
 \undertext{\textit{In Python only:} statsmodels ZeroInflatedPoisson takes \code{exog\_\allowbreak{}infl=} for the zero part too, with other standard errors.}
 \undertext{simplydata also writes each effect as a sentence with its interval and p-value, and names the method.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{statsmodels}}
+\undertext{\textbf{With \code{using=}}: the same job with this option.}
+\underlib{statsmodels}
+\begin{lstlisting}[style=under]
+import statsmodels.api as sm
+import pandas as pd
+df = pd.read_csv("school.csv")
+# explain("marks", using=["hours", "breakfast", "class"])
+X = pd.get_dummies(df[["hours", "breakfast", "class"]], drop_first=True, dtype=float)   # (1)
+fit = sm.OLS(df["marks"], sm.add_constant(X)).fit()                                  # (2)
+{"estimate": fit.params["class_green"], "standard error": fit.bse["class_green"],
+ "p-value": fit.pvalues["class_green"]}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) each group column is compared with its first group in sorted order (\code{\textquotedbl{}no\textquotedbl{}}, \code{\textquotedbl{}blue\textquotedbl{}}), as R's treatment contrasts: pandas \code{get\_\allowbreak{}dummies(drop\_\allowbreak{}first=True)} makes the same columns.}
+\undertext{(2) a linear model by least squares, as R \code{lm(marks \textasciitilde{} hours + breakfast + class)}.}
+\undertext{\textit{In Python only:} simplydata's standard errors of a least-squares fit are R's method, \code{summary.\allowbreak{}lm()}'s \code{chol2inv()} of the QR factor, done with NumPy's QR and LAPACK's dpotri (approved by Manish 2026-11-22); statsmodels' OLS above gives the same numbers here, to 1e-9.}
+\undertext{simplydata also tests each group column as a whole (an F test), gives R squared, AIC and BIC, and checks the model (residuals, rows per effect, columns that say the same thing). simplydata also writes each effect as a sentence with its interval and p-value, and names the method.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{statsmodels}}
@@ -32455,8 +32456,10 @@ df.assign(**{"predicted marks": fit.fittedvalues})               # (2)
 import statsmodels.formula.api as smf
 import pandas as pd
 df = pd.read_csv("school.csv")
-fit = smf.ols("marks ~ hours + breakfast", data=df).fit()                       # (1)
-p = fit.get_prediction(df).summary_frame(alpha=0.05)                            # (2)
+# add_predicted_column("marks", using=["hours", "breakfast"], name="new pupil", interval=95,
+#                      for_new_rows=True)
+fit = smf.ols("marks ~ hours + breakfast", data=df).fit()
+p = fit.get_prediction(df).summary_frame(alpha=0.05)                            # (1)
 out = pd.DataFrame({"new pupil": p["mean"],                                   # for_new_rows=True:
                     "new pupil 95 % prediction low": p["obs_ci_lower"],         # one new row
                     "new pupil 95 % prediction high": p["obs_ci_upper"]})
@@ -52072,7 +52075,7 @@ samples.count_each("crew")
 \part{How simplydata chooses methods}\label{part:basis}
 
 \unchapter{How simplydata chooses methods}{basis}
-simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 1052 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 197 defaults rest on published guidelines or method comparisons, 666 follow the convention of the package named so that results match it, and 189 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
+simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 1053 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 197 defaults rest on published guidelines or method comparisons, 667 follow the convention of the package named so that results match it, and 189 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
 \unsection{The five principles}{basis:principles}
 \begin{enumerate}
 \item \textbf{P1.} Follow published guidelines and consensus statements where they exist (for example the Cochrane Handbook, the ASA statement on p-values, the SAMPL guidelines, ICH E9 for clinical trials, the GUM for measurement). (Wasserstein \& Lazar 2016; Lang \& Altman 2015; ICH E9 1998; Deeks et al. (Cochrane Handbook, ch. 10); JCGM 100:2008 (GUM); Bland \& Altman 1994)
@@ -55849,6 +55852,13 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P4)}{simplydata follows R's \code{lm()} so that every number matches what reviewers can check. It never chooses a model family from the data, because that choice belongs to the question asked; instead the printout checks the model and points to a better family. With an interaction, the effect of a column inside it holds only where the other columns of the interaction are at their first group or 0 (Brambor, Clark \& Golder 2006), and the printout says so. \textit{Basis: convention.}}
 \wordfield{Checks}{Notes: residuals not bell-shaped; fewer than 10 rows per effect (a starting value: Austin \& Steyerberg 2015 found about 2 per column enough for linear models); a variance inflation factor above 5 (a rule of thumb whose limits O'Brien 2007 discusses); a 0/1 outcome suggests \code{outcome=\textquotedbl{}yes or no\textquotedbl{}}. Refused: no more rows than values to estimate, columns that say the same thing, a group column with one level.}
 \wordfield{References}{O'Brien 2007; Austin \& Steyerberg 2015; Brambor et al. 2006}
+\wordfield{In the dictionary}{\hyperref[word:table.explain]{page \pageref{word:table.explain}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-using-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{using=}}\par\nopagebreak
+\wordfield{Default}{Every column in \code{using=} enters one least-squares model (multiple regression, as R \code{lm(y \textasciitilde{} a + b + c)}); each effect holds the other columns fixed; a group column is compared with its first group in sorted order (treatment contrasts, R's default).}
+\wordfield{Alternatives}{\code{\textquotedbl{}a * b\textquotedbl{}} in \code{using=} adds the interaction; \code{table\_\allowbreak{}of\_\allowbreak{}tests=} tests each column as a whole.}
+\wordfield{Why (P4)}{Holding the other columns fixed is how a regression allows for measured confounders; the columns are chosen from the question, not from the data (Harrell 2015). \textit{Basis: convention.}}
+\wordfield{Checks}{Columns that say the same thing are refused.}
+\wordfield{References}{Harrell 2015}
 \wordfield{In the dictionary}{\hyperref[word:table.explain]{page \pageref{word:table.explain}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-outcome-eq-yes-or-no}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{outcome=\textquotedbl{}yes or no\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{Logistic regression (as R \code{glm(family = binomial)}): odds ratios with Wald 95 \% intervals (as R \code{confint.\allowbreak{}default()}) and z-tests, the model as a whole by a likelihood-ratio test; 'yes' chosen from the usual pairs (yes/no, true/false, 1/0), else the second value in sorted order, and printed.}
