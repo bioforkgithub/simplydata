@@ -4670,13 +4670,20 @@ STEPS = {
         "the partial correlation (pcor.test).",
         'table.find_correlation_between("crp", "procalcitonin", allowing_for="patient_days", show="result table")',
         who="R (ppcor)"),
-    "doc:Somers', Goodman-Kruskal and Lin's measures, intervals of medians - DescTools": Step(
+    'table.find_correlation_between test_method="somers"': Step(
         "Ordered scores, and the interval of a median",
         "Pain scores are in order but are not true measurements, so Somers' d measures how they go together. The "
         "median CRP of each ward then gets its exact interval.",
         "measures for ordered values and exact intervals of medians (SomersDelta, MedianCI).",
         'table.find_correlation_between("pain_week_0", "pain_week_4", test_method="somers")\n'
         'table.find_median_of("crp", for_each_group_in="ward", interval=95)',
+        who="R (DescTools)"),
+    'table.find_correlation_between test_method="gamma"': Step(
+        "Pairs in the same order, ties left out",
+        "Goodman and Kruskal's gamma counts the pairs of patients in the same order and in the opposite order at "
+        "both weeks, and leaves the tied pairs out.",
+        "Goodman and Kruskal's gamma (GoodmanKruskalGamma).",
+        'table.find_correlation_between("pain_week_0", "pain_week_4", test_method="gamma")',
         who="R (DescTools)"),
     'table.add_adjusted_p_value_column test_method="storey"': Step(
         "Q-values for many tests",
@@ -5680,7 +5687,7 @@ STEPS = {
         'chart = sdata.chart(table).draw_dots(x="month_number", y="visitors")\n'
         'chart.draw_smooth_line(test_method="loess", with_confidence_band=True)',
         who="R"),
-    'doc:draw_smooth_line(test_method="spline"), the fixed-season trend split - stats': Step(
+    'draw_smooth_line test_method="spline"': Step(
         "A smoothing spline",
         "test_method=\"spline\" draws a smoothing spline; smoothness=\"auto\" lets R choose how smooth.",
         "smoothing splines (smooth.spline).",
