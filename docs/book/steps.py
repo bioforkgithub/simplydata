@@ -4538,19 +4538,47 @@ STEPS = {
         "effect sizes with their intervals (hedges_g, omega_squared, cramers_v).",
         'table.compare_averages_of("crp", for_each_group_in="ward")',
         who="R (effectsize)"),
-    "doc:compare_each_pair_of(test_method=) Scheffe, Games-Howell, Dunn, Conover - DescTools, rstatix, FSA": Step(
+    'table.compare_each_pair_of test_method="games-howell"': Step(
         "Compare every pair of groups when the spreads differ",
         "The three age groups are compared two at a time. Games-Howell's test does not need the groups to have the "
-        "same spread; \"scheffe\", \"dunn\" and \"conover\" are other choices for test_method=.",
-        "pair tests after an ANOVA or a rank test (games_howell_test, PostHocTest, dunnTest).",
+        "same spread.",
+        "pair tests after an ANOVA (games_howell_test).",
         'table.compare_each_pair_of("crp", for_each_group_in="age_group", test_method="games-howell")',
-        who="R (rstatix, DescTools, FSA)"),
-    'doc:compare_each_pair_of(show="letters") - multcompView': Step(
+        who="R (rstatix)"),
+    'table.compare_each_pair_of test_method="scheffe"': Step(
+        "The same pairs with Scheffe's test",
+        "Scheffe's test is more cautious: its intervals hold for any comparison of the averages, not only the "
+        "pairs, so they are wider.",
+        "Scheffe's pair test after an ANOVA (ScheffeTest).",
+        'table.compare_each_pair_of("crp", for_each_group_in="age_group", test_method="scheffe")',
+        who="R (DescTools)"),
+    'table.compare_each_pair_of test_method="lsd"': Step(
+        "The same pairs, not adjusted",
+        "Fisher's least significant difference runs a t-test on each pair and does not adjust the p-values for "
+        "the number of pairs. The answer says so.",
+        "Fisher's LSD after an ANOVA (PostHocTest).",
+        'table.compare_each_pair_of("crp", for_each_group_in="age_group", test_method="lsd")',
+        who="R (DescTools)"),
+    'table.compare_each_pair_of test_method="dunn"': Step(
+        "The same pairs by ranks",
+        "Dunn's test compares the pairs on the ranks of all the groups together, the usual follow-up to a "
+        "Kruskal-Wallis test, with Holm's correction.",
+        "Dunn's pair test after a rank test (dunnTest, then p.adjust).",
+        'table.compare_each_pair_of("crp", for_each_group_in="age_group", test_method="dunn")',
+        who="R (FSA)"),
+    'table.compare_each_pair_of show="letters"': Step(
         "Letters for groups that do not differ",
         "Instead of a row for each pair, each group gets letters. Groups that share a letter do not differ clearly.",
         "a compact letter display (multcompLetters).",
         'table.compare_each_pair_of("crp", for_each_group_in="age_group", show="letters")',
         who="R (multcompView)"),
+    'table.compare_spreads_of test_method="f"': Step(
+        "Compare the spreads of two wards",
+        "The F test divides the variance of one ward by that of the other and gives an interval for the ratio. It "
+        "needs bell-shaped values.",
+        "the F test of two variances (var.test).",
+        'table.compare_spreads_of("crp", for_each_group_in="ward", test_method="f")',
+        who="R (stats)"),
     "table.compare_matched_columns": Step(
         "Compare three columns of the same patients",
         "Each patient gave a pain score in week 0, week 4 and week 8. Friedman's test compares the three weeks "

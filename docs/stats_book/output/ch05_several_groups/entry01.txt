@@ -1,0 +1,6 @@
+The average "buttercup" is 13.9 in North field, 11.3 in River field and 5.30 in South field. Omega-squared = 0.145 (95 % CI 0 to 0.371): the groups explain about 14 % of the differences in "buttercup".
+If the groups were truly alike, differences this big or bigger between them would turn up in about 2 of 100 studies like this one (p = 0.020).
+Test: Welch's one-way ANOVA (F = 5.10, df = 2 and 15.0), the usual test for three or more averages; it does not assume the groups have the same spread. To see which groups differ: table.compare_each_pair_of("buttercup", for_each_group_in="field").
+The average "buttercup" is 13.9 in North field, 11.3 in River field and 5.30 in South field. Omega-squared = 0.145 (95 % CI 0 to 0.371): the groups explain about 14 % of the differences in "buttercup".
+If the groups were truly alike, differences this big or bigger between them would turn up in about 4 of 100 studies like this one (p = 0.043).
+Test: one-way ANOVA (F = 3.54, df = 2 and 27), chosen with test_method=; it assumes the groups have the same spread. To see which groups differ: table.compare_each_pair_of("buttercup", for_each_group_in="field").

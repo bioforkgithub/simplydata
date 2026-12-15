@@ -1,0 +1,4 @@
+Each pair of "field" groups compared on "buttercup" with Welch's t-test; the p-values are adjusted for 3 pairs with Holm's method, so the chance of any false alarm is at most 5 %.
+  North field vs River field: the average of North field is 2.60 higher; Holm-adjusted p = 0.515.
+  North field vs South field: the average of North field is 8.60 higher; Holm-adjusted p = 0.056.
+  River field vs South field: the average of River field is 6.00 higher; Holm-adjusted p = 0.107.

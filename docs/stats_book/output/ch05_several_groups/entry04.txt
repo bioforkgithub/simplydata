@@ -1,0 +1,4 @@
+Kept 24 of 48 rows where chemical is "A". The table was changed (table.undo() takes it back).
+The median "root_length" is 43.5 in 0.0, 40.5 in 0.5, 38.0 in 1.0, 31.5 in 2.0, 24.4 in 4.0, 11.6 in 8.0, 7.60 in 16.0 and 7.50 in 32.0 (in this order).
+If there were truly no trend across the groups, a trend this strong or stronger would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
+Test: Jonckheere-Terpstra test for a trend across ordered groups (JT = 9, normal approximation), two-sided: it looks for values that rise or fall along the order you gave; statsmodels jonckheere_terpstra, as R clinfun::jonckheere.test().

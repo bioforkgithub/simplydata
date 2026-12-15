@@ -224,7 +224,7 @@
 \vspace{3.6cm}
 {\sffamily\Large\bfseries\color{brand} Easy to do, and you know why you're doing it.\par}
 \vspace{0.6cm}
-{\sffamily\large Chapters 1, 2, 3, 4 and 6 of 21 are written. New chapters are added one at a time.\par}
+{\sffamily\large Chapters 1\textendash{}6 of 21 are written. New chapters are added one at a time.\par}
 \vfill
 {\sffamily
 \textbf{simplydata version 0.3.0}\\[0.3em]
@@ -236,7 +236,7 @@ Made from the code by \code{docs/make\_stats\_book.py}; every example in it was 
 
 \unchapter{How to read this book}{start:how}
 
-Chapters 1, 2, 3, 4 and 6 of 21 are written. New chapters are added one at a time.
+Chapters 1\textendash{}6 of 21 are written. New chapters are added one at a time.
 
 This book is for students and researchers who use statistics. It explains each statistics method that simplydata has. For each one, it says what the method does, when to use it, and how to read the answer. You need no maths beyond adding, multiplying and dividing. You need a little Python: enough to type a line and run it.
 
@@ -254,7 +254,7 @@ Statistics is large, and simplydata does not do all of it yet. The appendix `{}`
 
 \unsection{What is in this edition}{start:edition}
 
-The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups) and chapter 6 (Counts and tables, risks and rates). The chapters come one at a time, in this order:
+The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups) and chapter 6 (Counts and tables, risks and rates). The chapters come one at a time, in this order:
 
 \begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
 \toprule
@@ -264,10 +264,10 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 2 & Probability and distributions & 7 & written \\
 3 & Samples, confidence intervals and the idea of a test & 15 & written \\
 4 & One and two groups & 17 & written \\
-5 & Several groups & 21 & coming \\
+5 & Several groups & 20 & written \\
 6 & Counts and tables, risks and rates & 18 & written \\
 7 & Correlation, lines and curves & 23 & coming \\
-8 & Multiple regression, ANOVA tables and multiple imputation & 25 & coming \\
+8 & Multiple regression, ANOVA tables and multiple imputation & 26 & coming \\
 9 & Checking, comparing and choosing models & 19 & coming \\
 10 & Other outcomes: yes or no, counts, shares and ordered groups & 18 & coming \\
 11 & Survival & 17 & coming \\
@@ -349,6 +349,21 @@ Do you know your question, but not the name of the method? Find the question her
 \item Did the share of yes answers change, when the same people answered twice? \textbf{Yes or no, asked twice: McNemar's test}: \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 4, page \pageref{entry:ch04_two_groups:9})
 \item Do two groups differ anywhere in their values, not only in their middle? \textbf{Two whole shapes: the two-sample Kolmogorov-Smirnov, Cram\'er-von Mises and Epps-Singleton tests}: \code{table.\allowbreak{}compare\_\allowbreak{}shapes\_\allowbreak{}of} (chapter 4, page \pageref{entry:ch04_two_groups:10})
 \item Do three or more groups share the same shape of values, and do two groups mix like random draws? \textbf{The shapes of several groups, and how two groups mix: the k-sample Anderson-Darling test and the Wald-Wolfowitz runs test}: \code{table.\allowbreak{}compare\_\allowbreak{}shapes\_\allowbreak{}of} (chapter 4, page \pageref{entry:ch04_two_groups:11})
+\item Do the averages of three groups or more differ, or could the differences be chance? \textbf{Three averages or more: Welch's ANOVA and the one-way ANOVA}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:1})
+\item Is there a second test of several averages that allows for different spreads? \textbf{Unequal spreads, another way: the Alexander-Govern test}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:2})
+\item Do the values of some groups tend to lie higher than others, when the values are not bell-shaped? \textbf{Several groups by ranks: the Kruskal-Wallis test and Mood's median test}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:3})
+\item Do the values rise or fall along groups that have a natural order, such as doses? \textbf{Groups in a natural order: the Jonckheere-Terpstra test}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:4})
+\item Do groups differ when two or more columns, taken together, are measured on each row? \textbf{Several columns at once: MANOVA}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:5})
+\item After an overall test, which pairs of groups differ? \textbf{Which pairs differ: Welch's t-tests with Holm's method}: \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:6})
+\item Which pairs of groups differ, and by how much, with intervals that hold for all the pairs at once? \textbf{Every pair with intervals: Tukey's test and the Games-Howell test}: \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:7})
+\item What do Scheff\'e's test and Fisher's least significant difference give, and when do they fit? \textbf{Wider and narrower than Tukey: Scheff\'e's test and Fisher's least significant difference}: \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:8})
+\item After a Kruskal-Wallis test, which pairs of groups differ? \textbf{Pairs by ranks: Dunn's test}: \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:9})
+\item Which treated groups differ from the control group? \textbf{Each group against a control: Dunnett's test}: \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:10})
+\item How can I show in a table or a chart which groups differ from which? \textbf{Letters for groups: the letter display}: \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:11})
+\item When the same rows are measured in each group, which pairs of groups differ? \textbf{Pairs of matched groups: Nemenyi's test and Conover's test}: \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:12})
+\item Do some groups vary more than others? \textbf{Do the spreads differ: Levene's test and O'Brien's test}: \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:13})
+\item Which other tests compare the spreads of several groups, and how do they differ from Levene's? \textbf{Spreads, two more ways: Bartlett's test and the Fligner-Killeen test}: \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:14})
+\item Does one of two groups vary more than the other, and by how much? \textbf{The spreads of two groups: the F test, the Ansari-Bradley test and Mood's test}: \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:15})
 \item Is one column of kinds linked to another, such as infection to age group? \textbf{Two columns of kinds: the chi-square test of independence and Cram\'er's V}: \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:1})
 \item I only have the counts of a table, not the rows. Can I still test for a link? \textbf{A table of counts from a paper: the chi-square test from counts}: \code{sdata.\allowbreak{}compare\_\allowbreak{}counts} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:2})
 \item My table has small counts. Which test gives a p-value I can trust? \textbf{Small counts: Fisher's exact test}: \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:3})
@@ -2278,7 +2293,7 @@ table.compare_counts_to("days_absent", expected=fit)
 
 \par\noindent\textbf{Why simplydata chose this.} one cell for each value that turns up, the first and the last holding the tails. one degree of freedom less for each fitted parameter (SciPy \code{chisquare(ddof=)}, as R fitdistrplus::\code{gofstat()}). The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
 
-\par\noindent\textbf{Sources.} Pearson K (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50(302):157-175. \url{https://doi.org/10.1080/14786440009463897}; Cochran WG (1954). Some Methods for Strengthening the Common $\chi$\textsuperscript{2} Tests. Biometrics 10(4):417-451. \url{https://doi.org/10.2307/3001616}; Cressie N, Read TRC (1984). Multinomial Goodness-Of-Fit Tests. Journal of the Royal Statistical Society Series B: Statistical Methodology 46:440-464. \url{https://doi.org/10.1111/j.2517-6161.1984.tb01318.x}; Delignette-Muller ML, Dutang C (2015). fitdistrplus : An R Package for Fitting Distributions. Journal of Statistical Software 64(4):1-34. \url{https://doi.org/10.18637/jss.v064.i04}
+\par\noindent\textbf{Sources.} Pearson K (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50:157-175. \url{https://doi.org/10.1080/14786440009463897}; Cochran WG (1954). Some Methods for Strengthening the Common $\chi$\textsuperscript{2} Tests. Biometrics 10(4):417-451. \url{https://doi.org/10.2307/3001616}; Cressie N, Read TRC (1984). Multinomial Goodness-Of-Fit Tests. Journal of the Royal Statistical Society Series B: Statistical Methodology 46:440-464. \url{https://doi.org/10.1111/j.2517-6161.1984.tb01318.x}; Delignette-Muller ML, Dutang C (2015). fitdistrplus : An R Package for Fitting Distributions. Journal of Statistical Software 64(4):1-34. \url{https://doi.org/10.18637/jss.v064.i04}
 
 \setcounter{chapter}{3}
 
@@ -2663,7 +2678,511 @@ table.compare_shapes_of("marks", for_each_group_in="breakfast", test_method="run
 
 \par\noindent\textbf{Why simplydata chose this.} with tied values across the groups statsmodels \code{runstest\_\allowbreak{}2samp} tries both orders of the ties and keeps the larger p-value; simplydata says so in a sentence instead of statsmodels' printed note. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
 
-\par\noindent\textbf{Sources.} Scholz FW, Stephens MA (1987). K-Sample Anderson-{}-Darling Tests. Journal of the American Statistical Association 82(399):918-924. \url{https://doi.org/10.1080/01621459.1987.10478517}; Wald A, Wolfowitz J (1940). On a Test Whether Two Samples are from the Same Population. The Annals of Mathematical Statistics 11(2):147-162. \url{https://doi.org/10.1214/aoms/1177731909}
+\par\noindent\textbf{Sources.} Scholz FW, Stephens MA (1987). K-Sample Anderson\textendash{}Darling Tests. Journal of the American Statistical Association 82(399):918-924. \url{https://doi.org/10.1080/01621459.1987.10478517}; Wald A, Wolfowitz J (1940). On a Test Whether Two Samples are from the Same Population. The Annals of Mathematical Statistics 11(2):147-162. \url{https://doi.org/10.1214/aoms/1177731909}
+
+\setcounter{chapter}{4}
+
+\chapter{Several groups}\label{chapter:ch05_several_groups}
+
+\begin{goodtoknow}Chapter 4 compared two groups. This chapter compares three groups or more. A study may count buttercups in three fields, or grow seedlings at eight doses. The first question is whether the groups differ at all. One overall test answers it for all the groups at once. The first entries give these overall tests: of averages, of ranks, of medians and of a trend. One more tests several columns together. Then come the follow-up tests. They ask which pairs of groups differ. Each pair is a new chance of a false alarm, so these tests allow for the number of pairs. The last entries compare spreads instead of averages. The examples use the practice tables \code{\textquotedbl{}meadow\textquotedbl{}}, \code{\textquotedbl{}toxicity\textquotedbl{}}, \code{\textquotedbl{}school\textquotedbl{}}, \code{\textquotedbl{}clinic\textquotedbl{}}, \code{\textquotedbl{}marks\textquotedbl{}} and \code{\textquotedbl{}admissions\textquotedbl{}}. Chapter 6 turns to counts and percents.\end{goodtoknow}
+
+\needspace{16\baselineskip}\section{Three averages or more: Welch's ANOVA and the one-way ANOVA}\label{entry:ch05_several_groups:1}
+
+\noindent\textbf{Your question.} Do the averages of three groups or more differ, or could the differences be chance?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture three fields, with plants counted in small squares. Even in one field, the counts differ from square to square. So three fields will never have just the same average, even if they are truly alike.\par\smallskip\noindent The question is whether the field averages differ more than square-to-square changes would explain. The test compares two things. The first is how far apart the field averages are. The second is how much the counts vary inside each field. If the averages lie far apart while each field is fairly even, the fields likely differ.\par\smallskip\noindent Testing one pair of fields at a time seems simpler. But every test is a fresh chance of a false alarm. With three pairs, the chance of at least one grows. One overall test avoids that. It asks a single question: is there any difference at all?\par\smallskip\noindent A small p-value says that some averages differ. It does not say which. Other tests in this chapter answer that.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} A farmer counted buttercups in 30 plots, 10 in each of three fields. North field averages 13.9 plants a plot, River field 11.3 and South field 5.30. Do the fields really differ? You could run a t-test on each pair of fields. But three tests give three chances of a false alarm. An analysis of variance asks one question first: do any of the averages differ? Its short name is ANOVA. The name says how it works: it compares two kinds of spread, and variance is a measure of spread. Its starting claim is that all the true averages are equal. One-way means that one column sorts the rows into groups. The first spread is how far the group averages lie from each other. The second is how much the plots vary inside each group. F is the first spread divided by the second. A large F means the averages differ more than the spread inside the groups would explain. The classic one-way ANOVA pools one spread for all the groups. That is fair only if the true spreads are equal. Welch's ANOVA lets each group keep its own spread, as Welch's t-test does. It loses little when the spreads are equal. So simplydata uses it unless you ask for \code{test\_\allowbreak{}method=\textquotedbl{}anova\textquotedbl{}}. The answer also gives omega-squared: the share of the differences between plots that the groups explain.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You compare the averages of three groups or more, and each row is in one group only.\item The values are numbers, and each group is close to bell-shaped or has 30 values or more.\item Use the classic one-way ANOVA only when you know beforehand that the true spreads are equal.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item There are only two groups. Use \code{compare\_\allowbreak{}averages\_\allowbreak{}of()} with two groups, Welch's t-test (chapter 4).\item The values are lopsided or have outliers. Use \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} (this chapter).\item The same rows are measured in each group, such as patients at three visits. Use \code{matched\_\allowbreak{}by=} (chapter 12).\item Two columns sort the rows into groups, such as field and grazing. Use \code{table.\allowbreak{}explain} (chapter 8).\item You want to know which groups differ. Follow up with \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("meadow")
+table.compare_averages_of("buttercup", for_each_group_in="field")
+table.compare_averages_of("buttercup", for_each_group_in="field", test_method="anova")
+\end{lstlisting}
+
+\printedoutput{output/ch05_several_groups/entry01.txt}
+
+\par\noindent\textbf{Reading the answer.} The code runs the word twice. The first three lines are Welch's ANOVA, the default. Line 1 repeats the averages. Omega-squared is 0.145, with a 95 \% interval from 0 to 0.371. So the fields explain about 14 \% of the differences between plots. The interval is wide, because 30 plots are few. Line 2 gives p = 0.020. If the fields truly had the same average, differences this big or bigger would turn up in about 2 studies of 100. Line 3 gives F = 5.10, with 2 and 15.0 degrees of freedom. The next three lines are the classic one-way ANOVA. Its F is 3.54, with 2 and 27 degrees of freedom, and p = 0.043. These are 3 groups minus 1, and 30 plots minus 3. simplydata works out omega-squared from the classic ANOVA, so both parts give the same value. The two tests agree here: some sign that the fields differ. Neither says which fields differ. Each field has only 10 counts, and plant counts are often lopsided. So the bell shape is in doubt. The Kruskal-Wallis test, later in this chapter, uses ranks and agrees (p = 0.032). In a report, write: \code{\textquotedbl{}Buttercup counts differed between fields (Welch's ANOVA,\allowbreak{} F = 5.\allowbreak{}10,\allowbreak{} df = 2 and 15.\allowbreak{}0,\allowbreak{} p = 0.\allowbreak{}020).\allowbreak{} Omega-squared was 0.\allowbreak{}145 (95 \% CI 0 to 0.\allowbreak{}371).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}anova\textquotedbl{}}: SciPy \code{loc.\allowbreak{}astype()}, loc[], \code{f\_\allowbreak{}oneway()}
+
+\par\noindent\textbf{Why simplydata chose this.} The classic one-way ANOVA, with one spread pooled from all the groups (as R \code{summary(aov())} and \code{oneway.\allowbreak{}test(var.\allowbreak{}equal = TRUE)}), and omega-squared with its interval from R effectsize. The classic F test is exact when the true spreads are equal, but its error rate drifts when the spreads and the group sizes differ; Welch's F loses little when they are equal (Welch 1951; Delacre et al. 2019). So the classic test is an option for readers who know the spreads are equal.
+
+\par\noindent\textbf{Sources.} Welch BL (1951). On the comparison of several mean values: an alternative approach. Biometrika 38(3-4):330-336. \url{https://doi.org/10.1093/biomet/38.3-4.330}; Delacre M, Leys C, Mora YL et al. (2019). Taking Parametric Assumptions Seriously: Arguments for the Use of Welch's F-test instead of the Classical F-test in One-Way ANOVA. International Review of Social Psychology 32(1):13. \url{https://doi.org/10.5334/irsp.198}; Okada K (2013). Is Omega Squared Less Biased? a Comparison of Three Major Effect Size Indices in One-Way Anova. Behaviormetrika 40(2):129-147. \url{https://doi.org/10.2333/bhmk.40.129}
+
+\needspace{16\baselineskip}\section{Unequal spreads, another way: the Alexander-Govern test}\label{entry:ch05_several_groups:2}
+
+\noindent\textbf{Your question.} Is there a second test of several averages that allows for different spreads?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Suppose two friends guess the weight of a cake. One is a baker and is usually close. The other often guesses wildly. To combine their guesses, you would trust the baker more.\par\smallskip\noindent This test treats group averages the same way. A group with many values and little spread has a sure average. A small group with a wide spread has a shaky one. The test gives each group a weight from how sure its average is.\par\smallskip\noindent Then it asks how far each group's average lies from the joint average. A shaky group may lie far off by luck, so its distance counts for less.\par\smallskip\noindent This matters when groups differ in spread. A test that treats all groups as equally sure can then raise false alarms too often.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Welch's ANOVA is not the only test that lets each group keep its own spread. In 1994, Alexander and Govern gave another. Take the buttercup fields again. Each field's average has its own wobble, as in chapter 3: how much it would move in another sample. The wobble comes from the field's own spread and size. The test first finds a joint average of all the fields. It weights each field by how sure its average is. A sure average counts for more. Then it asks how far each field's average lies from that joint average, in wobbles. Each distance is then turned into a z-score, the scale of chapter 1 with average 0 and standard deviation 1. The test adds up their squares into one number, A. If the true averages are equal, A follows a chi-square distribution. Its degrees of freedom are the number of groups minus 1. Alexander and Govern found that the test keeps false alarms close to 5 \%, much like Welch's ANOVA. Choose one of the two before you see the data. Do not run both and report the smaller p-value.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You compare the averages of three groups or more, and the spreads may differ.\item Each group is close to bell-shaped.\item Your field, or a study plan written beforehand, names this test.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You have no reason to prefer it. The default of \code{compare\_\allowbreak{}averages\_\allowbreak{}of()}, Welch's ANOVA, is better known (this chapter).\item The values are lopsided, with long tails. Use \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} (this chapter).\item There are only two groups. Use \code{compare\_\allowbreak{}averages\_\allowbreak{}of()} with two groups (chapter 4).\item You know beforehand that the spreads are equal. Use \code{test\_\allowbreak{}method=\textquotedbl{}anova\textquotedbl{}} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("meadow")
+table.compare_averages_of("buttercup", for_each_group_in="field", test_method="alexander-govern")
+\end{lstlisting}
+
+\printedoutput{output/ch05_several_groups/entry02.txt}
+
+\par\noindent\textbf{Reading the answer.} Line 1 gives the averages again. They are 13.9 in North field, 11.3 in River field and 5.30 in South field. Line 2 gives p = 0.015. If the fields truly had the same average, differences this big or bigger would turn up in about 2 studies of 100. Line 3 gives A = 8.37, with 2 degrees of freedom: 3 fields minus 1. It also says that this test, like Welch's ANOVA, does not assume equal spreads. Welch's ANOVA, in the last entry, gave p = 0.020. The two tests agree closely, as they usually do. This answer gives no effect size. The omega-squared of the last entry describes the same averages. The numbers come from SciPy. Like any overall test, it does not say which fields differ. Use \code{compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of()} for that, later in this chapter. In a report, write: \code{\textquotedbl{}Buttercup counts differed between fields (Alexander-Govern test,\allowbreak{} A = 8.\allowbreak{}37,\allowbreak{} df = 2,\allowbreak{} p = 0.\allowbreak{}015).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}alexander-govern\textquotedbl{}}: SciPy \code{loc.\allowbreak{}astype()}, loc[], \code{alexandergovern()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Alexander-Govern test (SciPy alexandergovern, as R onewaytests::\code{ag.\allowbreak{}test()}). Alexander \& Govern 1994 give an approximate test of several averages that, like Welch's, does not assume the groups have the same spread.
+
+\par\noindent\textbf{Sources.} Alexander RA, Govern DM (1994). A New and Simpler Approximation for ANOVA under Variance Heterogeneity. Journal of Educational Statistics 19(2):91-101. \url{https://doi.org/10.3102/10769986019002091}
+
+\needspace{16\baselineskip}\section{Several groups by ranks: the Kruskal-Wallis test and Mood's median test}\label{entry:ch05_several_groups:3}
+
+\noindent\textbf{Your question.} Do the values of some groups tend to lie higher than others, when the values are not bell-shaped?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Ranks turn values into places in a queue. The smallest value is first, the next is second, and so on. One huge value just becomes last in the queue. It cannot pull the result far, as it can pull an average.\par\smallskip\noindent Now mix the plots of all three fields into one queue. If the fields are alike, each field's plots should be spread along the whole queue. If one field's plots crowd at the back, that field tends to have more plants.\par\smallskip\noindent The test checks how unevenly the fields sit in the queue. Luck alone makes them a bit uneven. The p-value says how often luck would make them this uneven.\par\smallskip\noindent The median test is simpler still. It only asks whether each plot is in the front half or the back half. That loses detail, so it needs a bigger difference to notice it.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Plant counts are often lopsided. Most plots have a few plants, and some have many. A rank test then works better than a test of averages. The Kruskal-Wallis test does for several groups what the Mann-Whitney U test of chapter 4 does for two. It puts all 30 plots in order and gives each its rank. Tied counts share their ranks. Then it compares the average rank of each field. If the fields were alike, each would get a fair mix of low and high ranks. The number H measures how far the average ranks lie apart. The test asks whether the values of some groups tend to lie higher. It does not test medians as such. Mood's median test is cruder. It finds the median of all the values together. Then it counts, in each group, how many values lie above it. A chi-square test compares those counts. It ignores how far each value lies from the median. So it usually finds less than the Kruskal-Wallis test.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You compare three groups or more, and the values are lopsided or have outliers.\item The values are ordered scores, such as answers on a scale from 1 to 5.\item Use Mood's median test only when you need a statement about medians, and the groups are large.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The values are close to bell-shaped. The default of \code{compare\_\allowbreak{}averages\_\allowbreak{}of()}, Welch's ANOVA, uses them better (this chapter).\item The groups follow an order, such as doses, and you expect a trend. Use \code{test\_\allowbreak{}method=\textquotedbl{}jonckheere\textquotedbl{}} (this chapter).\item The same rows are measured in each group. Use \code{matched\_\allowbreak{}by=} (chapter 12).\item There are only two groups. Use \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} with two groups, the Mann-Whitney U test (chapter 4).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("meadow")
+table.compare_averages_of("buttercup", for_each_group_in="field", based_on="ranks")
+table = sdata.get_example("meadow")
+table.compare_averages_of("buttercup", for_each_group_in="field", test_method="median")
+\end{lstlisting}
+
+\printedoutput{output/ch05_several_groups/entry03.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part is the Kruskal-Wallis test. The medians are 12.5 in North field, 9.50 in River field and 5.00 in South field. Epsilon-squared is 0.236. So the fields explain about 24 \% of the differences in the ranks. Its 95 \% interval runs from 0.0585 to 0.534. It comes from resampling in R, with seed 1. Line 2 gives p = 0.032. If the fields were truly alike, differences this big or bigger would turn up in about 3 studies of 100. Line 3 gives H = 6.86, with 2 degrees of freedom. The second part is Mood's median test. The median of all 30 plots is 7.50. Above it lie 7 of 10 plots in North field, 6 in River field and 2 in South field. The chi-square is 5.60, with p = 0.061. That is no proof that the fields are alike. The median test simply uses less of the data. In a report, write: \code{\textquotedbl{}Buttercup counts differed between fields (Kruskal-Wallis test,\allowbreak{} H = 6.\allowbreak{}86,\allowbreak{} df = 2,\allowbreak{} p = 0.\allowbreak{}032).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of based\_\allowbreak{}on= (3 groups)}: SciPy \code{loc.\allowbreak{}astype()}, loc[], \code{kruskal()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Kruskal-Wallis test with the correction for tied values (SciPy kruskal, as R \code{kruskal.\allowbreak{}test()}), with rank epsilon-squared and its bootstrap interval (R effectsize, seed 1). Kruskal \& Wallis 1952 extend the rank-sum test of two groups to several; it needs no bell shape. It asks whether the values of some groups tend to lie higher than others, not whether their medians differ, so it is an option, not the default.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}median\textquotedbl{}}: SciPy \code{loc.\allowbreak{}astype()}, loc[], \code{median\_\allowbreak{}test()}
+
+\par\noindent\textbf{Why simplydata chose this.} Mood's median test: the chi-square test of the counts above and not above the overall median (SciPy \code{median\_\allowbreak{}test} with its defaults, as R \code{chisq.\allowbreak{}test(table(group,\allowbreak{} x \textgreater{} median(x)))}). The median test uses only which side of the overall median each value lies on, so in most settings it finds less than other rank tests (Freidlin \& Gastwirth 2000); it is an option for readers who want medians only.
+
+\par\noindent\textbf{Sources.} Kruskal WH, Wallis WA (1952). Use of Ranks in One-Criterion Variance Analysis. Journal of the American Statistical Association 47(260):583-621. \url{https://doi.org/10.1080/01621459.1952.10483441}; Freidlin B, Gastwirth JL (2000). Should the Median Test be Retired from General Use? The American Statistician 54(3):161-164. \url{https://doi.org/10.1080/00031305.2000.10474539}
+
+\needspace{16\baselineskip}\section{Groups in a natural order: the Jonckheere-Terpstra test}\label{entry:ch05_several_groups:4}
+
+\noindent\textbf{Your question.} Do the values rise or fall along groups that have a natural order, such as doses?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of a row of shelves, from the lowest dose to the highest. On each shelf are three dishes of seedlings. If the chemical harms roots, the roots should get shorter shelf by shelf.\par\smallskip\noindent A test that ignores the order only asks if the shelves differ. It would give the same answer if you mixed up the shelves. So it wastes what you know.\par\smallskip\noindent This test compares every lower shelf with every higher shelf. It counts how often the lower shelf has the shorter root. If the roots truly shrink, that almost never happens.\par\smallskip\noindent Because it looks for one pattern, it finds that pattern with fewer dishes. The price is that the order must be fixed before you look.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} A lab grew seedlings at eight doses of chemical A, from 0 to 32. There were three dishes at each dose. The question is not just whether the doses differ. It is whether roots get shorter as the dose rises. The Kruskal-Wallis test ignores the order of the groups. Shuffle the dose labels, and it gives the same answer. The Jonckheere-Terpstra test uses the order. It takes every pair of groups, lower dose first. For each pair, it counts how often a value of the lower dose lies below a value of the higher one. A tie counts as one half. The total is called JT. If roots grow with the dose, JT is large. If they shrink, JT is small. The test is two-sided: it looks for a trend in either direction. You give the order with \code{in\_\allowbreak{}order=}. Choose the order before you see the data. A test that looks for one pattern finds it with fewer values than a test that looks for any difference.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The groups have a natural order, such as doses, age bands or grades.\item You expect the values to rise, or to fall, along that order.\item The values are lopsided, or the groups are small, so ranks suit them.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The groups have no order, such as fields or brands. Use \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} (this chapter).\item The dose is a number, and you want the shape of the curve. Use \code{table.\allowbreak{}fit\_\allowbreak{}dose\_\allowbreak{}response} (chapter 7).\item You expect the values to rise and then fall. This test can miss that. Compare the pairs with \code{compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of()} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("toxicity")
+table.keep_rows_where("chemical", is_equal_to="A")
+
+table.compare_averages_of("root_length", for_each_group_in="concentration", test_method="jonckheere",
+                          in_order=["0.0", "0.5", "1.0", "2.0", "4.0", "8.0", "16.0", "32.0"])
+\end{lstlisting}
+
+\printedoutput{output/ch05_several_groups/entry04.txt}
+
+\par\noindent\textbf{Reading the answer.} Line 1 keeps the 24 rows of chemical A: eight doses with three dishes each. Line 2 gives the median root length at each dose, in the order given. It falls from 43.5 at dose 0 to 7.50 at dose 32. Line 3 gives p \textless{} 0.0001. If there were truly no trend, a trend this strong or stronger would turn up in fewer than 1 in 1000 studies. Line 4 gives JT = 9. That is the number of pairs, lower dose first, where the root at the lower dose was shorter (ties count one half). There are 252 such pairs, and only 9 went that way. So the roots got shorter as the dose rose. The p-value uses the bell shape as a shortcut, corrected for ties. The test does not say where the fall starts. For that, compare each dose with the control, with Dunnett's test later in this chapter. In a report, write: \code{\textquotedbl{}Root length fell as the dose rose (Jonckheere-Terpstra test,\allowbreak{} JT = 9,\allowbreak{} p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}jonckheere\textquotedbl{}}: statsmodels boolean indexing, loc[], \code{sorted()}, \code{unique()}, \code{jonckheere\_\allowbreak{}terpstra()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Jonckheere-Terpstra test for a trend across the groups in the order \code{in\_\allowbreak{}order=} gives (statsmodels \code{jonckheere\_\allowbreak{}terpstra}, two-sided, normal approximation). Jonckheere 1954 and Terpstra 1952 give this rank test against ordered alternatives: values that rise or fall along an order chosen beforehand, such as doses; Terpstra shows that its normal approximation holds with ties.
+
+\par\noindent\textbf{Sources.} Jonckheere AR (1954). A Distribution-Free k-Sample Test Against Ordered Alternatives. Biometrika 41(1-2):133-145. \url{https://doi.org/10.1093/biomet/41.1-2.133}; Terpstra TJ (1952). The Asymptotic Normality and Consistency of Kendall's Test Against Trend, When Ties Are Present in One Ranking. Indagationes Mathematicae (Proceedings) 55:327-333. \url{https://doi.org/10.1016/S1385-7258(52)50043-X}; Hollander M, Wolfe DA, Chicken E (2015). Nonparametric Statistical Methods (3rd ed.). Wiley Series in Probability and Statistics. Wiley. \url{https://doi.org/10.1002/9781119196037}
+
+\needspace{16\baselineskip}\section{Several columns at once: MANOVA}\label{entry:ch05_several_groups:5}
+
+\noindent\textbf{Your question.} Do groups differ when two or more columns, taken together, are measured on each row?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Suppose each pupil has two numbers: marks and hours of study. You can picture each pupil as a dot on a chart, with marks across and hours up. Each class is then a cloud of dots.\par\smallskip\noindent The question is whether the clouds sit in different places. A test of marks alone looks only from one side. A test of hours alone looks from another side. Two clouds can overlap from both sides and still sit apart on a slant. Say pupils who study longer usually get higher marks. One class could have higher marks than its hours would suggest. Its marks alone and its hours alone may not stand out. One test of both columns together can see that.\par\smallskip\noindent It also gives one first answer, where separate tests give many chances of a false alarm. But it does not guard the tests of each column that follow. Adjust their p-values too.\par\smallskip\noindent If this test finds a difference, look at each column next. If it finds none, that is no proof that the clouds sit in the same place.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} The practice table \code{\textquotedbl{}school\textquotedbl{}} has pupils in three classes. Each pupil has marks and hours of study. You could compare the classes on marks, and then on hours. That is two tests, and two chances of a false alarm. It also ignores how marks and hours move together. A MANOVA tests all the columns at once. The name is short for multivariate analysis of variance: an ANOVA of many columns. Its starting claim is that the classes have the same average in every column. It treats the averages of each class as one point. Then it asks if the points lie further apart than the spread within the classes would explain. There are four ways to turn this into one number. simplydata reports Pillai's trace. It is 0 when the class points sit together, and grows as they move apart. It is the safest of the four when groups differ in size or in spread. The answer turns it into an approximate F, which gives the p-value. A small p-value says that the classes differ somewhere. It does not say in which column. Test each column next. Then adjust their p-values: make them larger to allow for the number of tests. The next entry, on Holm's method, shows how.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Each row has two or more number columns, and you compare groups on all of them.\item You want one test of all the columns before you look at each.\item The columns are linked, such as height and weight, so separate tests would count the same thing twice.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You care about each column on its own. Use \code{compare\_\allowbreak{}averages\_\allowbreak{}of()} for each column, then \code{table.\allowbreak{}add\_\allowbreak{}adjusted\_\allowbreak{}p\_\allowbreak{}value\_\allowbreak{}column} (chapter 14).\item The columns are the same measure at different times. Use \code{matched\_\allowbreak{}by=} (chapter 12).\item You want to know which mix of columns separates the groups. Use \code{table.\allowbreak{}add\_\allowbreak{}axes\_\allowbreak{}that\_\allowbreak{}separate\_\allowbreak{}groups} (chapter 17).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+result = table.compare_averages_of(["marks", "hours"], for_each_group_in="class")
+result
+\end{lstlisting}
+
+\printedoutput{output/ch05_several_groups/entry05.txt}
+
+\par\noindent\textbf{Reading the answer.} Line 1 says what was tested: marks and hours together, for 180 pupils in 3 classes. The next lines give each class's averages. Blue averages 47.5 marks and 5.23 hours. Green averages 50.0 and 4.85, and red 48.0 and 4.92. Then comes the test. Pillai's trace is 0.0331. The approximate F is 1.49, with 4 and 354 degrees of freedom. The p-value is 0.204. If the classes truly had the same averages, differences this big or bigger would turn up in about 20 studies of 100. So there is no clear sign that the classes differ. That is no proof that they are alike. The effect size is partial eta-squared, 0.0166. The classes explain under 2 \% of the differences in the two columns together. Partial means that the share leaves out what any other parts of a model explain. Here there are none. A later line says how to test each column, and to adjust the p-values. In a report, write: \code{\textquotedbl{}The classes did not clearly differ in marks and study hours together (MANOVA,\allowbreak{} p = 0.\allowbreak{}204).\allowbreak{} Pillai's trace was 0.\allowbreak{}033,\allowbreak{} and the approximate F was 1.\allowbreak{}49 (df = 4 and 354).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in= with a list of columns}: statsmodels \code{from\_\allowbreak{}formula()}.mv\_test(), loc[]
+
+\par\noindent\textbf{Why simplydata chose this.} MANOVA with Pillai's trace first, as R \code{summary(manova())}. Pillai's trace is the most robust of the four MANOVA statistics when groups differ in size or spread (Olson 1974, 1976). A MANOVA first does not by itself guard the tests of each column that follow, so the printout says to adjust their p-values too (Huberty \& Morris 1989).
+
+\par\noindent\textbf{Sources.} Pillai KCS (1955). Some New Test Criteria in Multivariate Analysis. The Annals of Mathematical Statistics 26(1):117-121. \url{https://doi.org/10.1214/aoms/1177728599}; Olson CL (1974). Comparative Robustness of Six Tests in Multivariate Analysis of Variance. Journal of the American Statistical Association 69(348):894-908. \url{https://doi.org/10.1080/01621459.1974.10480224}; Olson CL (1976). On choosing a test statistic in multivariate analysis of variance. Psychological Bulletin 83(4):579-586. \url{https://doi.org/10.1037/0033-2909.83.4.579}; Huberty CJ, Morris JD (1989). Multivariate Analysis Versus Multiple Univariate Analyses. Psychological Bulletin 105(2):302-308. \url{https://doi.org/10.1037/0033-2909.105.2.302}
+
+\needspace{16\baselineskip}\section{Which pairs differ: Welch's t-tests with Holm's method}\label{entry:ch05_several_groups:6}
+
+\noindent\textbf{Your question.} After an overall test, which pairs of groups differ?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of buying lottery tickets. One ticket rarely wins. Buy twenty, and your chance of some win grows a lot. Tests work the same way. Each test has a small chance of a false alarm. Run many, and one false alarm becomes likely.\par\smallskip\noindent So when you compare many pairs, you must ask more of each one. The p-values are adjusted upward. Then the chance of even one false alarm, over all the pairs, stays small.\par\smallskip\noindent The simplest fix multiplies every p-value by the number of pairs. That is safe but harsh. Holm's method is gentler. It is strictest on the smallest p-value and less strict on the others. It still keeps the overall chance of a false alarm at 5 \% or less.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Welch's ANOVA found some sign that the three fields differ. Now you want to know which ones. With three fields there are three pairs. \code{compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of()} runs the Welch's t-test of chapter 4 on each pair. Each test alone has a 5 \% chance of a false alarm. Over three tests, the chance of at least one false alarm is higher. Holm's method allows for that. It sorts the p-values from smallest to largest. The smallest is multiplied by 3, the next by 2 and the last by 1. No adjusted p-value may be smaller than the one before it. Then the chance of any false alarm among the pairs stays at 5 \% or less. Holm's method always finds at least as much as the older Bonferroni method. That one multiplies every p-value by the number of pairs. Tests run after an overall test are follow-up tests. Textbooks call follow-up tests post hoc tests. This one is the default, because each pair keeps its own spread.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item An overall test of three groups or more found a difference, and you want to know where.\item The spreads may differ between groups.\item You plan to compare every pair, and there are not many groups.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You compare each group with one control group only. Use \code{against=} (this chapter).\item The values are lopsided. Use \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}}, or \code{test\_\allowbreak{}method=\textquotedbl{}dunn\textquotedbl{}} (this chapter).\item You want intervals that hold for all the pairs at once. Use \code{test\_\allowbreak{}method=\textquotedbl{}games-howell\textquotedbl{}} (this chapter).\item The same rows are in each group. Use \code{matched\_\allowbreak{}by=} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("meadow")
+table.compare_each_pair_of("buttercup", for_each_group_in="field")
+\end{lstlisting}
+
+\printedoutput{output/ch05_several_groups/entry06.txt}
+
+\par\noindent\textbf{Reading the answer.} Line 1 says what was done: Welch's t-test for each pair, with Holm's method for 3 pairs. Then comes one line for each pair. North field averages 2.60 more plants than River field. The adjusted p is 0.515. North field averages 8.60 more than South field, with adjusted p = 0.056. River field averages 6.00 more than South field, with adjusted p = 0.107. So no pair gives a clear sign on its own. North against South comes closest. If North and South truly had the same average, a gap this big or bigger would turn up in about 6 studies of 100. That allows for the 3 pairs. The overall test found some sign of a difference, yet no pair stands out. That can happen. The overall test pools the evidence from all the groups. Each pair uses only two. In a report, write: \code{\textquotedbl{}Welch's t-tests with Holm's adjustment compared each pair of fields.\allowbreak{} On average,\allowbreak{} North field had 8.\allowbreak{}6 more plants per plot than South field,\allowbreak{} but the difference was not clear (Holm-adjusted p = 0.\allowbreak{}056).\allowbreak{} The other pairs gave p = 0.\allowbreak{}107 and 0.\allowbreak{}515.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of}: SciPy and statsmodels \code{loc.\allowbreak{}astype()}, loc[], \code{ttest\_\allowbreak{}ind()}, \code{multipletests()}
+
+\par\noindent\textbf{Why simplydata chose this.} Each pair by Welch's t-test, the p-values adjusted with Holm's method (as R \code{pairwise.\allowbreak{}t.\allowbreak{}test(pool.\allowbreak{}sd = FALSE,\allowbreak{} p.\allowbreak{}adjust.\allowbreak{}method = \textquotedbl{}holm\textquotedbl{})}); with \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} Mann-Whitney U as R 4.6 \code{pairwise.\allowbreak{}wilcox.\allowbreak{}test()} (exact below 50 values per group, also with tied values). Holm's method keeps the chance of any false alarm to at most 5 \% and is uniformly more powerful than Bonferroni (Holm 1979; Aickin \& Gensler 1996); multiplicity should be adjusted for and the method named (Bender \& Lange 2001; ICH E9). Welch's test per pair keeps the error rate when spreads differ; it gives no simultaneous intervals, which Games \& Howell's procedure does (\code{test\_\allowbreak{}method=\textquotedbl{}games-howell\textquotedbl{}}; Games \& Howell 1976). Tukey-Kramer (Kramer 1956) and Dunn's test (Dunn 1964) are options.
+
+\par\noindent\textbf{Sources.} Holm S (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics 6(2):65-70. \url{https://www.jstor.org/stable/4615733}; Aickin M, Gensler H (1996). Adjusting for multiple testing when reporting research results: the Bonferroni vs Holm methods. American Journal of Public Health 86(5):726-728. \url{https://doi.org/10.2105/AJPH.86.5.726}
+
+\needspace{16\baselineskip}\section{Every pair with intervals: Tukey's test and the Games-Howell test}\label{entry:ch05_several_groups:7}
+
+\noindent\textbf{Your question.} Which pairs of groups differ, and by how much, with intervals that hold for all the pairs at once?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture three runners. You time each one several times, and the times vary. You want to say who is faster than whom, with a margin for each pair.\par\smallskip\noindent One margin alone is easy to give. But here you give three margins at once. If each is right 95 times in 100, the chance that all three are right is lower. So each margin must be a bit wider.\par\smallskip\noindent Tukey's test widens them by just the right amount. Then all the margins are right together 95 times in 100. It looks at the biggest gap among the runners and asks how big that gets by luck.\par\smallskip\noindent Tukey's test assumes that every runner varies by the same amount. If one runner is far steadier, that is not fair. The Games-Howell test lets each runner keep their own amount of variation.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Holm's method adjusts the p-values. It gives no intervals that allow for the number of pairs. Tukey's test does. It looks at the largest gap among all the group averages. It asks how big that gap tends to be by chance alone. Every pair is judged against that yardstick. So the 95 \% intervals hold for all the pairs at once. In 95 studies of 100, every interval holds its true gap. When the groups differ in size, this is called the Tukey-Kramer test. It is then a little cautious: its chance of any false alarm is at most 5 \%. Tukey's test pools one spread for all the groups. That is fair only if the true spreads are equal. The Games-Howell test drops that need. Each pair keeps its own spread, as in Welch's t-test. Use it when the spreads may differ. Choose between the two before you see the data. The Games-Howell test is approximate. With very small groups, under about 6 values each, its false alarms can stray from 5 \%. simplydata warns when the largest standard deviation is more than twice the smallest.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want the size of each gap, with an interval, for every pair of groups.\item Use Tukey's test when the spreads are about equal, and the Games-Howell test when they may differ.\item The groups are close to bell-shaped, or each has 30 values or more.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You compare each group with one control only. Use \code{against=} (this chapter): its intervals are narrower.\item The values are lopsided. Use \code{test\_\allowbreak{}method=\textquotedbl{}dunn\textquotedbl{}} (this chapter).\item The same rows are in each group. Use \code{matched\_\allowbreak{}by=} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("meadow")
+table.compare_each_pair_of("buttercup", for_each_group_in="field", test_method="tukey")
+table = sdata.get_example("meadow")
+table.compare_each_pair_of("buttercup", for_each_group_in="field", test_method="games-howell")
+\end{lstlisting}
+
+\printedoutput{output/ch05_several_groups/entry07.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part is Tukey's test. North field averages 2.60 more plants than River field. The 95 \% interval runs from -5.62 to 10.8, and p = 0.716. North field averages 8.60 more than South field. The interval runs from 0.376 to 16.8, and p = 0.039. River field averages 6.00 more than South field. The interval runs from -2.22 to 14.2, with p = 0.186. Then comes a note. The largest standard deviation is 2.66 times the smallest. So Tukey's need for equal spreads is in doubt. The second part is the Games-Howell test, which does not need it. North against South gives p = 0.045. The interval runs from 0.175 to 17.0. The other pairs give p = 0.786 and p = 0.123. Tukey's numbers come from SciPy and agree with R's \code{TukeyHSD()}. The Games-Howell numbers come from R's rstatix package. Plant counts often vary more where there are more plants. So choose the Games-Howell test for counts like these before you look. The note bears that out. In a report, write: \code{\textquotedbl{}On average,\allowbreak{} North field had 8.\allowbreak{}6 more plants per plot than South field (Games-Howell test,\allowbreak{} p = 0.\allowbreak{}045).\allowbreak{} The 95 \% CI ran from 0.\allowbreak{}2 to 17.\allowbreak{}0.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}tukey\textquotedbl{}}: SciPy \code{loc.\allowbreak{}astype()}, loc[], \code{tukey\_\allowbreak{}hsd()}, \code{confidence\_\allowbreak{}interval()}
+
+\par\noindent\textbf{Why simplydata chose this.} Tukey's honest significant difference with one pooled spread, the Tukey-Kramer form when the groups differ in size (SciPy \code{tukey\_\allowbreak{}hsd}, as R \code{TukeyHSD(aov())}), with intervals that hold for all the pairs at once. Tukey-Kramer intervals hold for all the pairs at once (Kramer 1956), and they stay on the safe side when the groups differ in size (Hayter 1984). They assume equal spreads, which Games \& Howell 1976 drop.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}games-howell\textquotedbl{}}: R rstatix::\code{games\_\allowbreak{}howell\_\allowbreak{}test()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Games-Howell test (R rstatix::\code{games\_\allowbreak{}howell\_\allowbreak{}test()}), with intervals that hold for all the pairs at once. Games \& Howell 1976 use Tukey's studentized range with each pair's own spread and Welch's degrees of freedom, so the intervals allow for unequal spreads and group sizes.
+
+\par\noindent\textbf{Sources.} Kramer CY (1956). Extension of Multiple Range Tests to Group Means with Unequal Numbers of Replications. Biometrics 12(3):307-310. \url{https://doi.org/10.2307/3001469}; Hayter AJ (1984). A Proof of the Conjecture that the Tukey-Kramer Multiple Comparisons Procedure is Conservative. The Annals of Statistics 12(1):61-75. \url{https://doi.org/10.1214/aos/1176346392}; Games PA, Howell JF (1976). Pairwise Multiple Comparison Procedures with Unequal N's and/or Variances: A Monte Carlo Study. Journal of Educational Statistics 1(2):113-125. \url{https://doi.org/10.3102/10769986001002113}
+
+\needspace{16\baselineskip}\section{Wider and narrower than Tukey: Scheff\'e's test and Fisher's least significant difference}\label{entry:ch05_several_groups:8}
+
+\noindent\textbf{Your question.} What do Scheff\'e's test and Fisher's least significant difference give, and when do they fit?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Imagine a judge who must rule on many cases in one day. A strict judge rarely blames the innocent, but lets some guilty people go. A mild judge catches more of the guilty, but blames more innocent people too.\par\smallskip\noindent Follow-up tests make the same trade. Scheff\'e's test is the strict judge. It guards against false alarms for every question you could ask of the groups. So it is slow to find a real difference.\par\smallskip\noindent Fisher's LSD is the mild judge. It makes no allowance for the number of pairs. With three groups, a first overall test keeps it honest. With more groups, it raises false alarms too often.\par\smallskip\noindent For pairs, Tukey's test sits between the two.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Two older follow-up tests sit on either side of Tukey's test. Scheff\'e's test is the most cautious. Its intervals hold not only for every pair. They also hold for any mix of groups, such as North and River together against South. You may even choose such mixes after seeing the data. The price is width. For pairs alone, its intervals are wider than Tukey's. Fisher's least significant difference, LSD for short, is the least cautious. It runs a t-test on each pair, with one spread pooled from all the groups. It does not adjust for the number of pairs. The usual rule is to use it only after an overall test found a difference. With exactly three groups, that rule keeps the chance of any false alarm at 5 \% or less. With four groups or more, it does not. Both tests pool one spread, as Tukey's test does. So both need equal spreads.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Use Scheff\'e's test when you will compare mixes of groups, not only pairs, perhaps chosen after seeing the data.\item Use Fisher's least significant difference only with exactly three groups, after an overall test found a difference.\item The spreads are about equal, and the groups are close to bell-shaped.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You compare pairs only. Use \code{test\_\allowbreak{}method=\textquotedbl{}tukey\textquotedbl{}} (this chapter): its intervals are narrower than Scheff\'e's.\item There are four groups or more. Fisher's LSD then raises too many false alarms. Use \code{test\_\allowbreak{}method=\textquotedbl{}tukey\textquotedbl{}} (this chapter).\item The spreads may differ. Use \code{test\_\allowbreak{}method=\textquotedbl{}games-howell\textquotedbl{}} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("meadow")
+table.compare_each_pair_of("buttercup", for_each_group_in="field", test_method="scheffe")
+table = sdata.get_example("meadow")
+table.compare_each_pair_of("buttercup", for_each_group_in="field", test_method="lsd")
+\end{lstlisting}
+
+\printedoutput{output/ch05_several_groups/entry08.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part is Scheff\'e's test. North field averages 8.60 more plants than South field. The interval runs from 0.00955 to 17.2, and p = 0.050. Tukey's interval for the same pair ran from 0.376 to 16.8. Scheff\'e's is wider, as expected. The other pairs give p = 0.738 and p = 0.213. The second part is Fisher's LSD. Its first line says it plainly: the p-values are not adjusted. North against South gives p = 0.015, with an interval from 1.79 to 15.4. River against South gives p = 0.082, and North against River p = 0.440. The LSD intervals are the narrowest. There are three fields, and the classic ANOVA of the first entry gave p = 0.043. So the LSD rule is met: three groups, and the overall test found a difference. But recall the note on spreads: the largest standard deviation is 2.66 times the smallest. Both tests pool one spread, so they suit these fields poorly. If you use the LSD, say so. Write: \code{\textquotedbl{}Fisher's LSD,\allowbreak{} not adjusted: on average,\allowbreak{} North field had 8.\allowbreak{}6 more plants per plot than South field (p = 0.\allowbreak{}015).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}scheffe\textquotedbl{}}: R DescTools::\code{ScheffeTest()}
+
+\par\noindent\textbf{Why simplydata chose this.} Scheff\'e's test (R DescTools::\code{ScheffeTest()}), with intervals that hold for all the pairs at once. Scheff\'e's intervals hold for every comparison of the averages, not only the pairs (Scheff\'e 1953), so for the pairs alone they are wider than Tukey's.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}lsd\textquotedbl{}}: R DescTools::\code{PostHocTest()}
+
+\par\noindent\textbf{Why simplydata chose this.} Fisher's least significant difference: each pair by a t-test with the spread pooled from all the groups, NOT adjusted for the number of pairs (R DescTools::\code{PostHocTest(method = \textquotedbl{}lsd\textquotedbl{})}). Without an adjustment the chance of a false alarm grows with the number of pairs; after a significant ANOVA it stays at 5 \% for three groups only (Hayter 1986). The sentence says that the p-values are not adjusted.
+
+\par\noindent\textbf{Sources.} Scheff\'e H (1953). A Method for Judging All Contrasts in the Analysis of Variance. Biometrika 40(1-2):87-110. \url{https://doi.org/10.1093/biomet/40.1-2.87}; Hayter AJ (1986). The Maximum Familywise Error Rate of Fisher's Least Significant Difference Test. Journal of the American Statistical Association 81(396):1000-1004. \url{https://doi.org/10.1080/01621459.1986.10478364}
+
+\needspace{16\baselineskip}\section{Pairs by ranks: Dunn's test}\label{entry:ch05_several_groups:9}
+
+\noindent\textbf{Your question.} After a Kruskal-Wallis test, which pairs of groups differ?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture all the plots of all the fields standing in one long queue. The plot with the fewest plants stands first, and the one with the most stands last. Each plot gets its place number.\par\smallskip\noindent For each field, take the average of its place numbers. A field near the back has a high average place. A field near the front has a low one.\par\smallskip\noindent Dunn's test compares these average places, two fields at a time. Luck alone moves them a little. The test asks if the gap is bigger than luck tends to make.\par\smallskip\noindent Because all the fields share one queue, a new field would shift every place. So the answer for one pair can change when another field joins. Testing each pair in its own queue avoids that.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} The Kruskal-Wallis test found some sign that the fields differ in their ranks. Dunn's test asks which pairs differ. It uses the same ranks as the overall test. All 30 plots are put in order, from the fewest buttercups to the most. Each field then has a mean rank: the average rank of the Kruskal-Wallis test. For each pair of fields, the test compares their mean ranks. It measures the gap in wobbles: how much mean ranks move by chance alone. Then it turns that into a p-value. Holm's method then adjusts the p-values for the number of pairs. There is one catch. The ranks come from all the groups. So the answer for one pair depends on the other groups. Add a fourth field, and the result for North against South can change. The other choice, \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}}, runs a Mann-Whitney U test on each pair alone. That avoids the catch. Holm's method adjusts those p-values too.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item An overall rank test, such as the Kruskal-Wallis test, found a difference.\item The values are lopsided, have outliers or are ordered scores.\item You want the follow-up to use the same ranks as the overall test.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want each pair judged on its own two groups. Use \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} (this chapter).\item The values are close to bell-shaped. Use \code{compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of()} with its default (this chapter).\item The same rows are in each group. Use \code{matched\_\allowbreak{}by=} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("meadow")
+table.compare_each_pair_of("buttercup", for_each_group_in="field", test_method="dunn")
+\end{lstlisting}
+
+\printedoutput{output/ch05_several_groups/entry09.txt}
+
+\par\noindent\textbf{Reading the answer.} Line 1 names the test and the adjustment. Dunn's test ran in R, with Holm's method for 3 pairs. Then each pair has a line. The median of North field is 3.00 higher than that of River field. The adjusted p is 0.516. The median of North field is 7.50 higher than that of South field, with adjusted p = 0.035. The median of River field is 4.50 higher than that of South field, with adjusted p = 0.122. So North and South are the one pair with a clear sign of a difference. If they were truly alike, a difference this big or bigger would turn up in about 4 studies of 100. That allows for the 3 pairs. The medians only describe the gaps. The test itself compares mean ranks. The other two pairs show no clear sign. That is no proof that those fields are alike. In a report, write: \code{\textquotedbl{}Dunn's test with Holm's adjustment followed a Kruskal-Wallis test.\allowbreak{} North field tended to have more plants than South field (p = 0.\allowbreak{}035).\allowbreak{} The other pairs gave p = 0.\allowbreak{}122 and 0.\allowbreak{}516.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}dunn\textquotedbl{}}: R FSA::\code{dunnTest()}
+
+\par\noindent\textbf{Why simplydata chose this.} Dunn's test on the mean ranks of all the groups (R FSA::\code{dunnTest()}), adjusted with Holm's method by R \code{p.\allowbreak{}adjust()}. Dunn 1964 compares each pair on the ranks of all the groups together, the usual follow-up to the Kruskal-Wallis test; Holm's method keeps the chance of any false alarm to at most 5 \% (Holm 1979). Mean-rank tests make each pair depend on the other groups in the study (Benavoli et al. 2016).
+
+\par\noindent\textbf{Sources.} Dunn OJ (1964). Multiple Comparisons Using Rank Sums. Technometrics 6(3):241-252. \url{https://doi.org/10.1080/00401706.1964.10490181}; Holm S (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics 6(2):65-70. \url{https://www.jstor.org/stable/4615733}; Benavoli A, Corani G, Mangili F (2016). Should We Really Use Post-Hoc Tests Based on Mean-Ranks? Journal of Machine Learning Research 17(5):1-10. \url{https://jmlr.org/papers/v17/benavoli16a.html}
+
+\needspace{16\baselineskip}\section{Each group against a control: Dunnett's test}\label{entry:ch05_several_groups:10}
+
+\noindent\textbf{Your question.} Which treated groups differ from the control group?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A study often has one group that gets nothing new. This control group shows what happens anyway. Each treated group is then judged against it.\par\smallskip\noindent You could compare every group with every other. But most of those comparisons do not answer your question. Each extra comparison has a cost: the test must be stricter to keep false alarms rare.\par\smallskip\noindent By asking only about the control, the test makes fewer comparisons. So it can be less strict with each one. That makes it better at finding a real effect of a treatment.\par\smallskip\noindent The control should be chosen before the study. Picking it after seeing the data would bend the result.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} The seedling study has a control: dishes with no chemical, dose 0.0. The question is which doses change the roots, compared with the control. Comparing the doses with each other is not needed. With eight groups there are 28 pairs, but only 7 against the control. Fewer comparisons need less adjustment. So Dunnett's test finds real differences more easily than Tukey's test. It compares each group's average with the control's. Its intervals hold for all the comparisons at once. Like Tukey's test, it pools one spread from all the groups. So it needs about equal spreads. You name the control with \code{against=}. Choose the control before the study, not after a look at the data. SciPy works out the p-values with random numbers, so simplydata fixes the seed. The same code then gives the same answer every time.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item One group is a control, such as no treatment or the usual one.\item You care only about each group against that control, not about the other pairs.\item The spreads are about equal, and the groups are close to bell-shaped.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want every pair. Use \code{test\_\allowbreak{}method=\textquotedbl{}tukey\textquotedbl{}} (this chapter).\item The groups follow an order, and you ask about a trend. Use \code{test\_\allowbreak{}method=\textquotedbl{}jonckheere\textquotedbl{}} (this chapter).\item You want the dose at which the roots are halved. Use \code{table.\allowbreak{}fit\_\allowbreak{}dose\_\allowbreak{}response} (chapter 7).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("toxicity")
+table.keep_rows_where("chemical", is_equal_to="A")
+
+table.compare_each_pair_of("root_length", for_each_group_in="concentration", against="0.0")
+\end{lstlisting}
+
+\printedoutput{output/ch05_several_groups/entry10.txt}
+
+\par\noindent\textbf{Reading the answer.} Line 1 keeps the 24 rows of chemical A. Line 2 names the control, 0.0, and the 7 other groups. It adds that SciPy uses random numbers, with seed 1, so the last digit can differ from R's. Then each dose has a line. At 0.5, the roots average 2.23 shorter than the control. The interval runs from -8.28 to 3.82, and p = 0.806. A minus sign means shorter than the control. At 1.0, they are 4.23 shorter, with p = 0.242. At 2.0, they are 10.6 shorter. The interval runs from -16.6 to -4.55, and p = 0.0006. If dose 2.0 truly did not change the roots, a gap this big or bigger would turn up in fewer than 1 in 1000 studies. The higher doses give p \textless{} 0.0001, with gaps from 18.7 to 36.4. So the roots are clearly shorter from dose 2.0 on. Doses 0.5 and 1.0 show no clear sign. That does not prove they are harmless. In a report, write: \code{\textquotedbl{}On average,\allowbreak{} roots were 10.\allowbreak{}6 shorter at dose 2.\allowbreak{}0 than in the control (Dunnett's test,\allowbreak{} p = 0.\allowbreak{}0006).\allowbreak{} The 95 \% CI ran from 4.\allowbreak{}6 to 16.\allowbreak{}6 shorter.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of against=}: SciPy boolean indexing, loc[], \code{sorted()}, \code{unique()}, \code{dunnett()}, \code{random.\allowbreak{}default\_\allowbreak{}rng()}
+
+\par\noindent\textbf{Why simplydata chose this.} Dunnett's test: each group against the one named, with simultaneous intervals (SciPy stats.dunnett, seeded). Dunnett's procedure compares several treatments with one control and keeps the family error rate (Dunnett 1955).
+
+\par\noindent\textbf{Sources.} Dunnett CW (1955). A Multiple Comparison Procedure for Comparing Several Treatments with a Control. Journal of the American Statistical Association 50(272):1096-1121. \url{https://doi.org/10.1080/01621459.1955.10501294}
+
+\needspace{16\baselineskip}\section{Letters for groups: the letter display}\label{entry:ch05_several_groups:11}
+
+\noindent\textbf{Your question.} How can I show in a table or a chart which groups differ from which?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Imagine five brands of bread, tested for softness. A table of every pair would have ten lines. That is hard to take in at a glance.\par\smallskip\noindent Letters squeeze it into one line. Each brand gets one or more letters. If two brands share a letter, the test could not tell them apart. If they share none, it could.\par\smallskip\noindent A brand with two letters sits between the others. It is not clearly different from either side.\par\smallskip\noindent Letters are handy, but they hide a lot. They do not say how big a gap is. A gap that only just misses the cut-off looks the same as no gap at all.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} With many groups, a list of every pair is hard to read. Papers often show letters next to each group instead. Groups that share a letter do not differ clearly. Groups with no letter in common do. Take the buttercup fields and Tukey's test. North field gets a, River field ab and South field b. North and South share no letter, so they differ. River shares a with North and b with South. So it differs clearly from neither. Papers and software call group letters a compact letter display. The letters come from the adjusted p-values of all the pairs. A pair counts as different when its p-value is below 0.05. Letters hide the size of each gap. They also turn a p-value of 0.049 and one of 0.051 into opposite answers. So give the gaps and their intervals as well. Choose the test for the pairs first. The letters follow from it.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You show many groups in a table or a bar chart, and want to mark which ones differ.\item Your field or your journal expects letters.\item You have already chosen the follow-up test, such as Tukey's test.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item There are only two or three groups. Give each pair with its interval, with \code{compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of()} (this chapter).\item The size of each gap matters to the reader. Show the intervals from \code{test\_\allowbreak{}method=\textquotedbl{}tukey\textquotedbl{}} (this chapter).\item You compare each group with a control only. Use \code{against=} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("meadow")
+table.compare_each_pair_of("buttercup", for_each_group_in="field", test_method="tukey", show="letters")
+\end{lstlisting}
+
+\printedoutput{output/ch05_several_groups/entry11.txt}
+
+\par\noindent\textbf{Reading the answer.} The code runs Tukey's test and asks for letters with \code{show=\textquotedbl{}letters\textquotedbl{}}. The first lines are Tukey's test, as in the entry on Tukey's test. The note says the largest standard deviation is 2.66 times the smallest. So the spreads may differ, and the entry on Tukey's test chose the Games-Howell test. Here Tukey's test only shows how letters work. \code{show=\textquotedbl{}letters\textquotedbl{}} works with \code{test\_\allowbreak{}method=\textquotedbl{}games-howell\textquotedbl{}} too, and gives the same letters here. The last line gives the letters: North field a, River field ab and South field b. Groups that share a letter could not be told apart. Their Tukey p-value is 0.05 or more. North and South share no letter. Their Tukey p-value is 0.039, below 0.05. River shares a letter with each. Its p-values are 0.716 against North and 0.186 against South. The letters come from R's multcompView package. The default, Welch's t-tests with Holm's method, gave no adjusted p-value below 0.05. With it, all three fields would share the letter a. So the letters depend on the test you choose. Choose it before you look. In a report, put the letters next to each field. Say that they come from Tukey's test at the 5 \% level. With only three fields, a list of the pairs would be easy to read too. Three fields keep the example small.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of show=\textquotedbl{}letters\textquotedbl{}}: R multcompView::\code{multcompLetters()} \textperiodcentered{} Python \code{bool()}
+
+\par\noindent\textbf{Why simplydata chose this.} A compact letter display from the pairs' adjusted p-values, at 0.05 (R multcompView::\code{multcompLetters()}). Piepho 2004 gives an algorithm for letters that show every pairwise result: groups that share a letter do not differ clearly.
+
+\par\noindent\textbf{Sources.} Piepho HP (2004). An Algorithm for a Letter-Based Representation of All-Pairwise Comparisons. Journal of Computational and Graphical Statistics 13(2):456-466. \url{https://doi.org/10.1198/1061860043515}
+
+\needspace{16\baselineskip}\section{Pairs of matched groups: Nemenyi's test and Conover's test}\label{entry:ch05_several_groups:12}
+
+\noindent\textbf{Your question.} When the same rows are measured in each group, which pairs of groups differ?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Suppose you ask the same patients about their pain three times. Some patients always feel more pain than others. That is part of who they are, not part of the weeks.\par\smallskip\noindent To see the effect of time, compare each patient with themselves. Rank each patient's three weeks: lowest pain first, highest last. Now every patient uses the same scale, from 1 to 3.\par\smallskip\noindent If time made no difference, each week would get low and high ranks about equally. If pain falls, the early weeks collect the high ranks.\par\smallskip\noindent The tests compare the average rank of each week, two weeks at a time. They allow for the number of pairs, so false alarms stay rare.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} A clinic measured pain in 200 patients at weeks 0, 4 and 8. Each patient is in all three weeks. So the weeks are not independent groups. A patient with much pain at week 0 likely still has more pain than other patients at week 8. \code{matched\_\allowbreak{}by=\textquotedbl{}patient\textquotedbl{}} tells simplydata which rows belong together. By default, each pair of weeks gets its own signed-rank test, as in chapter 4. Holm's method adjusts the p-values. Two other tests rank the weeks within each patient: 1 for the lowest pain and 3 for the highest. Then they compare the mean rank of each week. The Friedman test does the same for all the weeks at once. It is the rank test of matched groups, and chapter 12 covers it. Nemenyi's test allows for all the pairs at once. Conover's test is a t-test on the same ranks, and less cautious. Holm's method adjusts its p-values too. Both tests share a catch seen earlier in this chapter. The answer for one pair depends on the other groups.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The same rows, such as patients, are measured in each group, such as visits.\item The values are ordered scores or lopsided, so ranks suit them.\item Use Nemenyi's or Conover's test to follow up a Friedman test.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Each row is in one group only. Use \code{test\_\allowbreak{}method=\textquotedbl{}dunn\textquotedbl{}} (this chapter).\item You want each pair judged on its own two weeks. Leave out \code{test\_\allowbreak{}method=}, for the Wilcoxon signed-rank tests (this chapter).\item The values are close to bell-shaped, and you want the change in averages. Use \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns} (chapter 12).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
+table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="nemenyi")
+table = sdata.get_example("clinic")
+table.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
+table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="conover")
+\end{lstlisting}
+
+\printedoutput{output/ch05_several_groups/entry12.txt}
+
+\par\noindent\textbf{Reading the answer.} The code first gathers the three pain columns into rows, with \code{gather\_\allowbreak{}into\_\allowbreak{}rows()}. Each patient then has three rows, one for each week. The first part is Nemenyi's test. Week 0 has a mean rank of 2.73, week 4 of 1.90 and week 8 of 1.37. So pain ranks highest at week 0 and falls over time. Every pair gives p \textless{} 0.0001. If the weeks truly had the same typical pain, differences this big or bigger would turn up in fewer than 1 in 1000 studies. Nemenyi's p-values already allow for all the pairs. Do not adjust them again. The second part is Conover's test, adjusted with Holm's method. It gives p \textless{} 0.0001 for every pair too. A note after each part repeats the catch of mean ranks. In a report, write: \code{\textquotedbl{}Pain fell over the 8 weeks.\allowbreak{} Every pair of weeks differed (Nemenyi's test,\allowbreak{} p \textless{} 0.\allowbreak{}0001 for each pair).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Why simplydata chose this.} Paired t-tests (or Wilcoxon signed-rank with \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}}) for each pair, Holm's adjustment (as R \code{pairwise.\allowbreak{}t.\allowbreak{}test(paired = TRUE)}). As \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of}: Holm's method (Holm 1979).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of matched\_\allowbreak{}by=,\allowbreak{} test\_\allowbreak{}method=\textquotedbl{}nemenyi\textquotedbl{}}: R PMCMRplus::\code{frdAllPairsNemenyiTest()}
+
+\par\noindent\textbf{Why simplydata chose this.} Nemenyi's test after Friedman's (R PMCMRplus::\code{frdAllPairsNemenyiTest()}), on the ranks within each matched row; its studentized range allows for all the pairs, so there is no further adjustment. Nemenyi's test is the usual follow-up to Friedman's in method comparisons (Dem\v{s}ar 2006), but mean-rank tests make each pair depend on the other groups in the study (Benavoli et al. 2016), so it is offered on request, with that note, and Wilcoxon-Holm stays the default.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of matched\_\allowbreak{}by=,\allowbreak{} test\_\allowbreak{}method=\textquotedbl{}conover\textquotedbl{}}: R PMCMRplus::\code{frdAllPairsConoverTest()}
+
+\par\noindent\textbf{Why simplydata chose this.} Conover's test after Friedman's (R PMCMRplus::\code{frdAllPairsConoverTest()}), with Holm's adjustment. Conover's test on the ranks within blocks is more powerful than Nemenyi's (Conover \& Iman 1979); Holm keeps the chance of any false alarm to at most 5 \% (Holm 1979), as for Conover after Kruskal-Wallis. PMCMRplus's default is single-step and scikit-posthocs adjusts nothing, so the printout says why their numbers differ. The same mean-rank caveat applies (Benavoli et al. 2016).
+
+\par\noindent\textbf{Sources.} Dem\v{s}ar J (2006). Statistical Comparisons of Classifiers over Multiple Data Sets. Journal of Machine Learning Research 7:1-30. \url{https://jmlr.org/papers/v7/demsar06a.html}; Conover WJ, Iman RL (1979). On multiple-comparisons procedures. Technical Report LA-7677-MS, Los Alamos Scientific Laboratory. \url{https://www.osti.gov/biblio/6057803}; Benavoli A, Corani G, Mangili F (2016). Should We Really Use Post-Hoc Tests Based on Mean-Ranks? Journal of Machine Learning Research 17(5):1-10. \url{https://jmlr.org/papers/v17/benavoli16a.html}
+
+\needspace{16\baselineskip}\section{Do the spreads differ: Levene's test and O'Brien's test}\label{entry:ch05_several_groups:13}
+
+\noindent\textbf{Your question.} Do some groups vary more than others?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Two groups can have the same average and still differ. Picture two archers. Both aim at the centre, on the whole. One puts every arrow close together. The other scatters them across the target.\par\smallskip\noindent The spread says how far the values stray from their middle. A spread test asks if some groups stray more than others.\par\smallskip\noindent Levene's test measures how far each value lies from its group's middle. Then it asks if those distances are bigger in some groups. So a question about spread becomes a question about the average distance.\par\smallskip\noindent Small groups give rough spreads. So with few values, even quite different spreads may not stand out.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Sometimes the spread itself is the question. A new machine may cut parts more evenly than an old one. Spreads also matter when you choose a test. Tukey's test and the classic ANOVA need equal spreads. Levene's test turns spread into distances. For each value, it finds the distance from the centre of its group. A group with a wide spread has large distances. Then it runs a one-way ANOVA on those distances. Levene's own test, from 1960, took the group average as the centre. In 1974, Brown and Forsythe took the median instead. That copes better with values that are not bell-shaped. simplydata uses the median, so its test is the Brown-Forsythe test. Many programs still call it Levene's test. O'Brien's test works in a similar way. It turns each value into a score. In each group, the average score is the group's variance. Then it runs a one-way ANOVA on the scores. Do not use a spread test as a gate before Welch's ANOVA. Welch's test does not need equal spreads, so simply use it.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The spread itself is your question, such as which machine works more evenly.\item You want to describe how much the spreads differ, next to the averages.\item The values may not be bell-shaped. Levene's test copes with that.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item There are only two groups, and you want an interval for the ratio of the spreads. Use \code{test\_\allowbreak{}method=\textquotedbl{}f\textquotedbl{}} (this chapter), for bell-shaped values only.\item You plan Welch's ANOVA or Welch's t-tests. They need no check of spreads. Use \code{compare\_\allowbreak{}averages\_\allowbreak{}of()} (this chapter).\item You want to show that the spreads are the same. A large p-value cannot show that. Use \code{same\_\allowbreak{}within=} (chapter 14).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.compare_spreads_of("marks", for_each_group_in="class")
+table = sdata.get_example("marks")
+table.keep_rows_where("subject", is_equal_to="Maths")
+result = table.compare_spreads_of("marks", for_each_group_in="class", test_method="o'brien")
+result.get_cell_at(row=0, column="p-value")
+\end{lstlisting}
+
+\printedoutput{output/ch05_several_groups/entry13.txt}
+
+\par\noindent\textbf{Reading the answer.} The code keeps the Maths marks: 18 children in three classes. The first part is Levene's test. Line 2 gives each class's standard deviation: 12.3 in A, 20.4 in B and 14.1 in C. Line 3 gives p = 0.609. If the classes truly had the same spread, differences this big or bigger would turn up in about 61 studies of 100. That does not show that the spreads are equal. Line 4 gives F = 0.513, with 2 and 15 degrees of freedom. The second part is O'Brien's test, on the same marks. It gives F = 0.781 and p = 0.476. The last line, 0.4758710637074666, is the same p-value with all its digits. The code read it from the result with \code{get\_\allowbreak{}cell\_\allowbreak{}at()}. The test found no clear sign, but with 18 children it could easily miss one. In a report, write: \code{\textquotedbl{}The spread of marks showed no clear difference between classes (Levene's test,\allowbreak{} median-centred,\allowbreak{} p = 0.\allowbreak{}61).\allowbreak{} F was 0.\allowbreak{}51,\allowbreak{} with 2 and 15 degrees of freedom.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of}: SciPy boolean indexing, \code{reset\_\allowbreak{}index()}, \code{dropna()}, \code{groupby()}, \code{levene()}, \code{sum()}
+
+\par\noindent\textbf{Why simplydata chose this.} Levene's test centred on the median (the Brown-Forsythe form), as R car::\code{leveneTest()}. In Conover, Johnson \& Johnson's comparison of 56 tests, the median-centred Levene test was among the few that kept their error rate without a bell shape (Brown \& Forsythe 1974; Conover et al. 1981); Bartlett's test does not.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}o'brien\textquotedbl{}}: SciPy boolean indexing, \code{dropna()}, \code{groupby()}, \code{f\_\allowbreak{}oneway()}, \code{obrientransform()}
+
+\par\noindent\textbf{Why simplydata chose this.} The one-way ANOVA of O'Brien's scores, whose group averages are the group variances (SciPy obrientransform, then \code{f\_\allowbreak{}oneway}). O'Brien 1981 turns each value into a score whose group average is the group's variance, so the ordinary ANOVA tests the spreads.
+
+\par\noindent\textbf{Sources.} Brown MB, Forsythe AB (1974). Robust Tests for the Equality of Variances. Journal of the American Statistical Association 69(346):364-367. \url{https://doi.org/10.1080/01621459.1974.10482955}; Conover WJ, Johnson ME, Johnson MM (1981). A Comparative Study of Tests for Homogeneity of Variances, with Applications to the Outer Continental Shelf Bidding Data. Technometrics 23(4):351-361. \url{https://doi.org/10.1080/00401706.1981.10487680}; O'Brien RG (1981). A simple test for variance effects in experimental designs. Psychological Bulletin 89(3):570-574. \url{https://doi.org/10.1037/0033-2909.89.3.570}
+
+\needspace{16\baselineskip}\section{Spreads, two more ways: Bartlett's test and the Fligner-Killeen test}\label{entry:ch05_several_groups:14}
+
+\noindent\textbf{Your question.} Which other tests compare the spreads of several groups, and how do they differ from Levene's?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A smoke alarm can be too touchy. If it goes off at burnt toast, it soon stops being useful. Some tests of spread are like that.\par\smallskip\noindent Bartlett's test works well when values are bell-shaped. But real data often have a few far-out values. Bartlett's test mistakes those for a wider spread. It then cries out when nothing is wrong.\par\smallskip\noindent The Fligner-Killeen test is calmer. It puts the distances from the middle in order, and uses only their places in the queue. One far-out value just takes the last place. It cannot pull the answer far.\par\smallskip\noindent So when you are not sure about the shape of the values, choose the calmer test.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Bartlett's test compares the variances of the groups directly. It is one of the most sensitive tests of spread, when values are bell-shaped. But it is badly misled when they are not. To it, values with long tails look like unequal spreads. It then raises false alarms far too often. A large study by Conover and two colleagues showed this in 1981. So simplydata's answer says that it assumes bell-shaped values. The Fligner-Killeen test goes the other way. It takes each value's distance from its group's median. Then it ranks those distances, and compares the groups' ranks. Lopsided values and outliers barely move it. In the same study, it was among the few tests that kept false alarms near 5 \% without a bell shape. The median-centred Levene's test was another. Choose your test of spread before you see the data.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Use Bartlett's test only when you are sure the values in each group are bell-shaped.\item Use the Fligner-Killeen test when the values may be lopsided or have outliers.\item The spread itself is your question, or you want to describe how much the spreads differ.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The values may not be bell-shaped. Do not use Bartlett's test. Use the default, Levene's test, or \code{test\_\allowbreak{}method=\textquotedbl{}fligner\textquotedbl{}} (this chapter).\item There are only two groups, and you want an interval. Use \code{test\_\allowbreak{}method=\textquotedbl{}f\textquotedbl{}} (this chapter), for bell-shaped values only.\item You plan Welch's ANOVA. It needs no check of spreads. Use \code{compare\_\allowbreak{}averages\_\allowbreak{}of()} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("meadow")
+table.compare_spreads_of("buttercup", for_each_group_in="field")
+table.compare_spreads_of("buttercup", for_each_group_in="field", test_method="bartlett")
+table = sdata.get_example("meadow")
+table.compare_spreads_of("buttercup", for_each_group_in="field", test_method="fligner")
+\end{lstlisting}
+
+\printedoutput{output/ch05_several_groups/entry14.txt}
+
+\par\noindent\textbf{Reading the answer.} The code runs three tests on the buttercup counts. The standard deviations are 9.29 in North field, 8.15 in River field and 3.50 in South field. The first part is Levene's test, the default. It gives F = 2.97 and p = 0.068. If the fields truly had the same spread, differences this big or bigger would turn up in about 7 studies of 100. The second part is Bartlett's test. It gives K-squared = 7.41 and p = 0.025. The third part is the Fligner-Killeen test. It gives a chi-square of 6.60 and p = 0.037. So the tests disagree a little. Two give p below 0.05, and Levene's does not. All three point the same way, though: South field varies less. Counts of plants are rarely bell-shaped. So Fligner-Killeen or Levene suits them better than Bartlett. The note after each test says that Welch's ANOVA needs no equal spreads. Report the test you chose before the look, here the default. Do not switch to the test with the smallest p-value. In a report, write: \code{\textquotedbl{}The spread of plant counts showed no clear difference between fields (Levene's test,\allowbreak{} median-centred,\allowbreak{} p = 0.\allowbreak{}068).\allowbreak{} F was 2.\allowbreak{}97,\allowbreak{} with 2 and 27 degrees of freedom.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}bartlett\textquotedbl{}}: SciPy \code{loc.\allowbreak{}astype()}, loc[], \code{levene()}, \code{bartlett()}
+
+\par\noindent\textbf{Why simplydata chose this.} Bartlett's test (SciPy bartlett, as R \code{bartlett.\allowbreak{}test()}), with a note for each group that does not look bell-shaped. Bartlett's test (Bartlett 1937) works well for bell-shaped values, but in Conover, Johnson \& Johnson's comparison it gave far too many false alarms when they were not (Conover et al. 1981).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}fligner\textquotedbl{}}: SciPy \code{loc.\allowbreak{}astype()}, loc[], \code{fligner()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Fligner-Killeen test of the distances from each group's median (SciPy \code{fligner(center=\textquotedbl{}median\textquotedbl{})}, as R \code{fligner.\allowbreak{}test()}). In Conover, Johnson \& Johnson's comparison, the median-centred Fligner-Killeen test was among the few tests that kept their error rate without a bell shape (Fligner \& Killeen 1976; Conover et al. 1981).
+
+\par\noindent\textbf{Sources.} Bartlett MS (1937). Properties of Sufficiency and Statistical Tests. Proceedings of the Royal Society of London. Series A 160(901):268-282. \url{https://doi.org/10.1098/rspa.1937.0109}; Fligner MA, Killeen TJ (1976). Distribution-Free Two-Sample Tests for Scale. Journal of the American Statistical Association 71(353):210-213. \url{https://doi.org/10.1080/01621459.1976.10481517}; Conover WJ, Johnson ME, Johnson MM (1981). A Comparative Study of Tests for Homogeneity of Variances, with Applications to the Outer Continental Shelf Bidding Data. Technometrics 23(4):351-361. \url{https://doi.org/10.1080/00401706.1981.10487680}
+
+\needspace{16\baselineskip}\section{The spreads of two groups: the F test, the Ansari-Bradley test and Mood's test}\label{entry:ch05_several_groups:15}
+
+\noindent\textbf{Your question.} Does one of two groups vary more than the other, and by how much?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Compare two classrooms by the ages of their pupils. In one, everyone is about ten. In the other, ages run from six to fourteen. The middle is the same, but the spread is not.\par\smallskip\noindent One way to compare spreads is to divide one by the other. If the result is near one, the spreads are similar. If it is far from one, they differ.\par\smallskip\noindent That works well only for bell-shaped values. A few far-out ages would throw it off.\par\smallskip\noindent The rank tests line up all the pupils, from youngest to oldest. If one classroom has a wider spread, its pupils fill both ends of the line. The other classroom's pupils sit near the middle. The tests check for that pattern.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} With two groups, the spreads can be compared as a ratio. The F test divides the variance of one group by that of the other. A ratio near 1 means similar spreads. The answer gives an interval for the ratio. But the F test needs bell-shaped values, just as Bartlett's test does. Long tails fool it badly. The Ansari-Bradley test and Mood's test use ranks instead. They put both groups in one queue. If one group varies more, its values crowd at both ends of the queue. The other group's values crowd in the middle. The Ansari-Bradley test scores each value by how near it is to an end. Mood's test scores it by the squared distance from the middle of the queue. This is not Mood's median test, earlier in this chapter. Both assume that the two groups share the same middle. If the medians differ, they can mistake a shift for a spread.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You compare the spreads of exactly two groups.\item Use the F test only when both groups are bell-shaped, and you want an interval for the ratio.\item Use the Ansari-Bradley test or Mood's test when the shape is in doubt, and both groups have about the same median.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item There are three groups or more. Use the default of \code{compare\_\allowbreak{}spreads\_\allowbreak{}of()}, Levene's test (this chapter).\item The two medians differ. Use \code{compare\_\allowbreak{}spreads\_\allowbreak{}of()} with its default, Levene's test. It measures distances from each group's own median (this chapter).\item The values may not be bell-shaped, and you meant to use the F test. Use \code{test\_\allowbreak{}method=\textquotedbl{}ansari\textquotedbl{}} or the default (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("admissions")
+table.compare_spreads_of("age", for_each_group_in="ward", test_method="f")
+table = sdata.get_example("admissions")
+table.compare_spreads_of("age", for_each_group_in="ward", test_method="ansari")
+table = sdata.get_example("admissions")
+table.compare_spreads_of("age", for_each_group_in="ward", test_method="mood")
+\end{lstlisting}
+
+\printedoutput{output/ch05_several_groups/entry15.txt}
+
+\par\noindent\textbf{Reading the answer.} The data are the ages of patients in two wards. This entry reports Mood's test, chosen beforehand. Ages have many tied values. With ties, SciPy's Ansari-Bradley p-value, which simplydata gives, differs from R's. Mood's test gives the same p-value in both. The standard deviation is 12.6 in intensive care and 15.4 in surgery. The first part is the F test. The ratio of the variances, intensive care over surgery, is 0.674. Its 95 \% interval runs from 0.485 to 0.952, below 1. The p-value is 0.025. The degrees of freedom, 106 and 192, are each ward's size minus 1. The second part is the Ansari-Bradley test, with p = 0.0002. The third part is Mood's test, with z = -3.30 and p = 0.0010. If the two wards truly had the same spread, a difference this big or bigger would turn up in fewer than 1 in 1000 studies. All three agree: ages in intensive care vary less. In a report, write: \code{\textquotedbl{}Ages varied less in intensive care than in surgery (Mood's test,\allowbreak{} z = -3.\allowbreak{}30,\allowbreak{} p = 0.\allowbreak{}001).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}f\textquotedbl{}}: R stats::\code{var.\allowbreak{}test()}
+
+\par\noindent\textbf{Why simplydata chose this.} The F test of the ratio of two variances (R \code{var.\allowbreak{}test()}), with its interval. The F test is exact for bell-shaped values, but very sensitive to their shape (Box 1953), so it is an option, not the default.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}ansari\textquotedbl{}}: SciPy loc[], \code{ansari()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Ansari-Bradley test (SciPy ansari; R \code{ansari.\allowbreak{}test()} gives a different p-value when values are tied). Ansari \& Bradley 1960 give a rank test of spread for two groups; it needs no bell shape, but it assumes both groups have the same middle.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}mood\textquotedbl{}}: SciPy loc[], \code{mood()}
+
+\par\noindent\textbf{Why simplydata chose this.} Mood's test of scale (SciPy mood, as R \code{mood.\allowbreak{}test()}). Mood 1954 studies a rank test of spread for two groups; it needs no bell shape, but it assumes both groups have the same middle.
+
+\par\noindent\textbf{Sources.} Box GEP (1953). Non-Normality and Tests on Variances. Biometrika 40(3-4):318-335. \url{https://doi.org/10.1093/biomet/40.3-4.318}; Ansari AR, Bradley RA (1960). Rank-Sum Tests for Dispersions. The Annals of Mathematical Statistics 31(4):1174-1189. \url{https://doi.org/10.1214/aoms/1177705688}; Mood AM (1954). On the Asymptotic Efficiency of Certain Nonparametric Two-Sample Tests. The Annals of Mathematical Statistics 25(3):514-522. \url{https://doi.org/10.1214/aoms/1177728719}
 
 \setcounter{chapter}{5}
 
@@ -2699,7 +3218,7 @@ table.compare_counts_of("infected", for_each_group_in="age_group")
 
 \par\noindent\textbf{Why simplydata chose this.} The chi-square test of independence, with Yates' continuity correction for 2 x 2 tables only (as R \code{chisq.\allowbreak{}test()}); Cram\'er's V, unadjusted (R effectsize::\code{cramers\_\allowbreak{}v(adjust = FALSE)}, said in the sentence; effectsize's own default corrects it for bias). Barnard's and Boschloo's tests take the \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} groups as the two samples (R Exact::\code{exact.\allowbreak{}test()} fixes the row totals). simplydata matches R \code{chisq.\allowbreak{}test()} so that results agree with R. The evidence on small tables favours other choices: Campbell 2007 recommends the 'N - 1' chi-square without Yates' correction (and Fisher's test when an expected count is below 1), and Yates' correction is conservative (Haviland 1990). Cochran 1954's rule is no expected count below 1 and at most 20 \% below 5; simplydata's note is stricter. The test is Pearson's (Pearson 1900); V is Cram\'er's measure of the strength of the link (Cram\'er 1946).
 
-\par\noindent\textbf{Sources.} Pearson K (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50(302):157-175. \url{https://doi.org/10.1080/14786440009463897}; Cochran WG (1954). Some Methods for Strengthening the Common $\chi$\textsuperscript{2} Tests. Biometrics 10(4):417-451. \url{https://doi.org/10.2307/3001616}; Cram\'er H (1946). Mathematical Methods of Statistics. Princeton University Press (Princeton Mathematical Series 9). \url{https://doi.org/10.1515/9781400883868}; Cohen J (1988; reprinted 2013). Statistical Power Analysis for the Behavioral Sciences (2nd ed.). Routledge. \url{https://doi.org/10.4324/9780203771587}
+\par\noindent\textbf{Sources.} Pearson K (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50:157-175. \url{https://doi.org/10.1080/14786440009463897}; Cochran WG (1954). Some Methods for Strengthening the Common $\chi$\textsuperscript{2} Tests. Biometrics 10(4):417-451. \url{https://doi.org/10.2307/3001616}; Cram\'er H (1946). Mathematical Methods of Statistics. Princeton University Press (Princeton Mathematical Series 9). \url{https://doi.org/10.1515/9781400883868}; Cohen J (1988; reprinted 2013). Statistical Power Analysis for the Behavioral Sciences (2nd ed.). Routledge. \url{https://doi.org/10.4324/9780203771587}
 
 \needspace{16\baselineskip}\section{A table of counts from a paper: the chi-square test from counts}\label{entry:ch06_counts_risks_rates:2}
 
@@ -2727,7 +3246,7 @@ sdata.compare_counts([[20, 40], [30, 30]])
 
 \par\noindent\textbf{Why simplydata chose this.} The same test as \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of}, from a table of counts. As \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of}.
 
-\par\noindent\textbf{Sources.} Pearson K (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50(302):157-175. \url{https://doi.org/10.1080/14786440009463897}; Yates F (1934). Contingency Tables Involving Small Numbers and the $\chi$2 Test. Supplement to the Journal of the Royal Statistical Society 1(2):217-235. \url{https://doi.org/10.2307/2983604}; Campbell I (2007). Chi-squared and Fisher-{}-Irwin tests of two-by-two tables with small sample recommendations. Statistics in Medicine 26(19):3661-3675. \url{https://doi.org/10.1002/sim.2832}
+\par\noindent\textbf{Sources.} Pearson K (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50:157-175. \url{https://doi.org/10.1080/14786440009463897}; Yates F (1934). Contingency Tables Involving Small Numbers and the $\chi$2 Test. Supplement to the Journal of the Royal Statistical Society 1(2):217-235. \url{https://doi.org/10.2307/2983604}; Campbell I (2007). Chi-squared and Fisher\textendash{}Irwin tests of two-by-two tables with small sample recommendations. Statistics in Medicine 26(19):3661-3675. \url{https://doi.org/10.1002/sim.2832}
 
 \needspace{16\baselineskip}\section{Small counts: Fisher's exact test}\label{entry:ch06_counts_risks_rates:3}
 
@@ -2768,7 +3287,7 @@ table.compare_counts_of("result", for_each_group_in="class", test_method="fisher
 
 \needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Fisher's test treats the number of passes as known beforehand. Picture a teacher who decides in advance that exactly seven children will pass. Then she only chooses which seven. That is rarely how studies work.\par\smallskip\noindent Usually only the size of each group is set. The number of passes could have come out higher or lower. The tests in this entry allow for that. They think about every possible pass rate, and guard against the worst one.\par\smallskip\noindent Because they hold fewer things fixed, their p-values can take more steps. So they land closer to a fair value. They miss fewer real differences, and they still keep false alarms at 5 \% or less.\end{furtherbox}
 
-\par\noindent\textbf{The idea.} Fisher's test keeps every total of the table fixed, even the total of yes answers. In many studies that total was not fixed beforehand. Only the size of each group was. Barnard's test and Boschloo's test keep only the group sizes fixed. They ask how often each table would turn up for any true share of yes. Then they take the least favourable share. These are unconditional exact tests. They are still exact: the chance of a false alarm stays at 5 \% or below. But they are less cautious than Fisher's, so they find real differences more often. Barnard's test measures how uneven a table is with a z-score. Boschloo's test uses Fisher's p-value as that measure. So it is never weaker than Fisher's test. Both work only on tables of two rows and two columns. Each group of \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} is one sample. The tests run in R, with the package Exact. SciPy has them too, and gives the same p-values here when the groups are its columns.
+\par\noindent\textbf{The idea.} Fisher's test keeps every total of the table fixed, even the total of yes answers. In many studies that total was not fixed beforehand. Only the size of each group was. Barnard's test and Boschloo's test keep only the group sizes fixed. They ask how often each table would turn up for any true share of yes. Then they take the least favourable share. These are unconditional exact tests. They are still exact: the chance of a false alarm stays at 5 \% or below. But they are less cautious than Fisher's, so they find real differences more often. Barnard's test measures how uneven a table is with a z-score. Boschloo's test uses Fisher's p-value as that measure. So it is never weaker than Fisher's test. Both work only on tables of two rows and two columns. Each group of \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} is one sample. The tests run in R, with the package Exact. SciPy's Barnard's test agrees with R. SciPy's Boschloo's test doubles the smaller one-sided p-value, so it can differ.
 
 \par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You compare a yes or no answer between two groups.\item The groups are small, so some expected counts are below 5.\item The size of each group was fixed by the design, but the number of yes answers was not.\end{itemize}
 
@@ -2938,7 +3457,7 @@ table.compare_each_pair_of("passed", for_each_group_in="class", based_on="percen
 
 \par\noindent\textbf{Why simplydata chose this.} the \code{against=} group first, the others in sorted order: one row for each against the control. chi-square tests of each pair without continuity correction, adjusted by Holm's method (statsmodels \code{proportions\_\allowbreak{}chisquare\_\allowbreak{}pairscontrol}, as R \code{prop.\allowbreak{}test(correct = FALSE)} with \code{p.\allowbreak{}adjust(\textquotedbl{}holm\textquotedbl{})}). The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
 
-\par\noindent\textbf{Sources.} Holm S (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics 6:65-70. \url{https://www.jstor.org/stable/4615733}; Newcombe RG (1998). Interval estimation for the difference between independent proportions: comparison of eleven methods. Statistics in Medicine 17(8):873-890. \url{https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I}; Yates F (1934). Contingency Tables Involving Small Numbers and the $\chi$2 Test. Supplement to the Journal of the Royal Statistical Society 1(2):217-235. \url{https://doi.org/10.2307/2983604}
+\par\noindent\textbf{Sources.} Holm S (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics 6(2):65-70. \url{https://www.jstor.org/stable/4615733}; Newcombe RG (1998). Interval estimation for the difference between independent proportions: comparison of eleven methods. Statistics in Medicine 17(8):873-890. \url{https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I}; Yates F (1934). Contingency Tables Involving Small Numbers and the $\chi$2 Test. Supplement to the Journal of the Royal Statistical Society 1(2):217-235. \url{https://doi.org/10.2307/2983604}
 
 \needspace{16\baselineskip}\section{How much more often: the risk difference, the risk ratio and the odds ratio}\label{entry:ch06_counts_risks_rates:9}
 
@@ -3445,47 +3964,76 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \unchapter{Glossary}{start:glossary}
 \begin{description}
 \item[AIC] A score for comparing fits to the same values: minus twice the log-likelihood, plus 2 for each parameter. Lower is better. Chapter 2.
+\item[Alexander-Govern test] A test of several averages that, like Welch's ANOVA, lets each group keep its own spread. Chapter 5.
 \item[Anderson-Darling test] A test of a shape that compares the cumulative share of the values with that of the shape, with extra weight on the tails. Chapter 3.
+\item[Ansari-Bradley test] A rank test of whether one of two groups spreads more. It assumes both share the same middle. Chapter 5.
 \item[Barnard's test] An unconditional exact test of two groups' shares of yes, which measures how uneven a table is with a z-score. Chapter 6.
+\item[Bartlett's test] A test of whether groups differ in variance. It is badly misled by values that are not bell-shaped. Chapter 5.
 \item[Baumgartner-Weiss-Schindler test] A rank test of two groups that looks closely at the ends of the groups. Chapter 4.
+\item[Bonferroni method] The simplest way of adjusting p-values for many tests: multiply each by the number of tests. Chapter 5.
 \item[Boschloo's test] An unconditional exact test of two groups' shares of yes, which uses Fisher's p-value as its measure. It is never weaker than Fisher's test. Chapter 6.
 \item[Bowker's test] McNemar's test for answers of three kinds or more, asked twice of the same people. Chapter 4.
 \item[Breslow-Day test] A test of whether an odds ratio changes from one group of a third column to another. Chapter 6.
+\item[Brown-Forsythe test] Levene's test with the median as the middle. It copes with values that are not bell-shaped. Chapter 5.
 \item[Brunner-Munzel test] A rank test of whether one group tends to lie higher, which allows different spreads. Chapter 4.
 \item[Cochran-Armitage test] A test of whether a share of yes rises or falls steadily across groups in a natural order. Chapter 6.
 \item[Cohen's d] The gap divided by the standard deviation. It tells how big the gap is, whatever the units. Chapter 3.
 \item[Cohen's d\_z] The average change divided by the standard deviation of the changes. Chapter 4.
 \item[Cohen's h] The size of the gap between two percents, on a scale made for percents; 0.2 counts as small. Chapter 3.
 \item[Cohen's w] The size of the gap between counts and expected shares, whatever the number of rows; 0.1 counts as small. Chapter 3.
+\item[Conover's test] A t-test on the ranks within each matched row, for each pair of groups. Chapter 5.
 \item[Cram\'er's V] The strength of the link between two columns of kinds, from 0 for none to 1 for a complete link. Chapter 6.
 \item[Cram\'er-von Mises test] A test of a fixed distribution from the squared gaps between the cumulative shares, added up along the whole range. Chapter 3.
+\item[Dunn's test] A rank test of each pair of groups, from the mean ranks of all the groups together. Chapter 5.
+\item[Dunnett's test] A test of each group against one control group, with intervals that hold for all the comparisons at once. Chapter 5.
 \item[E-test] A test of two rates that lets the total number of events vary, so it is less cautious than the exact test. Chapter 6.
 \item[Epps-Singleton test] A test of whether two groups share a shape, built from waves; it copes with tied values. Chapter 4.
+\item[F] The number an ANOVA works out: how far apart the group averages lie, compared with the spread inside the groups. Chapter 5.
+\item[F test of two variances] A test of the ratio of two groups' variances. It needs bell-shaped values. Chapter 5.
 \item[Fisher's exact test] A test of a cross table that keeps all its row and column totals fixed and counts every way to fill the cells. Chapter 6.
+\item[Fisher's least significant difference] A t-test for each pair, with a pooled spread and no adjustment for the number of pairs. Chapter 5.
+\item[Fligner-Killeen test] A rank test of whether groups differ in spread. It copes with lopsided values and outliers. Chapter 5.
+\item[Friedman test] A rank test of whether matched groups differ, such as the same patients at three visits. It ranks the groups within each row. Chapter 5.
 \item[G-test] A test like the chi-square test, with the gap between counts measured with logs. Chapter 3.
+\item[Games-Howell test] Tukey's test for groups with different spreads: each pair keeps its own spread. Chapter 5.
 \item[Hedges' g] Cohen's d for two groups, with a small correction for small groups; 0.2 counts as small and 0.5 as medium. Chapter 4.
 \item[Hodges-Lehmann shift] The median of the gaps between every value of one group and every value of the other. Chapter 4.
+\item[Holm's method] A way of adjusting p-values for many tests. It keeps the chance of any false alarm at 5 \% or less. Chapter 5.
 \item[Hotelling's T-squared test] The t-test for several columns at once. It asks whether their averages, together, are the numbers given. Chapter 3.
 \item[Jarque-Bera test] A test of the bell shape from the skewness and the kurtosis together. Chapter 3.
+\item[Jonckheere-Terpstra test] A rank test of whether values rise or fall along groups in a natural order. Chapter 5.
 \item[Kolmogorov-Smirnov test] A test of a fixed distribution from the biggest gap between the cumulative share of the values and that of the distribution. Chapter 3.
+\item[Kruskal-Wallis test] A rank test of whether the values of some of several groups tend to lie higher than others. Chapter 5.
+\item[Levene's test] A test of whether groups differ in spread, from each value's distance to its group's middle. Chapter 5.
 \item[Likert scale] Answers in ordered steps, such as from strongly disagree to strongly agree. Chapter 1.
+\item[MANOVA] A test of whether groups differ in several columns taken together. Chapter 5.
 \item[Mann-Whitney U test] A rank test of whether values of one group tend to lie higher than values of another. Chapter 4.
 \item[Mantel-Haenszel method] A way to compare two groups inside each group of a third column, then pool the comparisons into one. Chapter 6.
 \item[McNemar's test] A test of whether a share of yes changed, from the people whose answer changed. Chapter 4.
+\item[Mood's median test] A test that counts, in each group, the values above the median of all the values together. Chapter 5.
+\item[Mood's test of scale] A rank test of whether one of two groups spreads more, from squared distances to the middle rank. Chapter 5.
+\item[Nemenyi's test] A rank test of each pair of matched groups that allows for all the pairs at once, like Tukey's test. Chapter 5.
 \item[Newcombe's interval] An interval for the difference between two percents, built from the Wilson interval of each. Chapter 6.
+\item[O'Brien's test] A test of spread: a one-way ANOVA on a score whose group average is the group's variance. Chapter 5.
+\item[Pillai's trace] The number a MANOVA usually reports. It is the safest of four choices when groups differ in size or spread. Chapter 5.
 \item[Poisson distribution] A family for counts of events, such as days absent, with one parameter: the average count. Chapter 3.
 \item[Q-Q plot] A chart of the sorted values against where they would lie if they were bell-shaped. Bell-shaped values lie close to a straight line. Chapter 1.
+\item[Scheff\'e's test] A cautious follow-up test whose intervals hold for every comparison of the averages, not only the pairs. Chapter 5.
 \item[Shapiro-Wilk test] A test of the bell shape that compares the sorted values with those a bell shape would give. Chapter 3.
 \item[Student's t-test] The older test of two averages, which pools the two spreads into one. Chapter 4.
+\item[Tukey's test] A test of every pair of averages, with intervals that hold for all the pairs at once. It assumes equal spreads. Chapter 5.
+\item[Tukey-Kramer test] Tukey's test for groups of different sizes. Chapter 5.
 \item[Wald-Wolfowitz runs test] A test of whether two groups mix like random draws, from the number of runs in the sorted values. Chapter 4.
 \item[Wasserstein distance] How far the values of one group must move, on average, to match the other group, in the units of the values. Chapter 2.
 \item[Weibull distribution] A family of times until an event, with values above 0. Chapter 2.
+\item[Welch's ANOVA] The one-way ANOVA that lets each group keep its own spread, as Welch's t-test does. Chapter 5.
 \item[Welch's t-test] A test of whether two averages differ, which lets each group keep its own spread. Chapter 4.
 \item[Wilcoxon rank-sum test] The Mann-Whitney U test, written as a sum of the ranks of one group. Chapter 4.
 \item[Wilcoxon signed-rank test] A rank test of paired changes, which assumes they spread evenly about their centre. Chapter 4.
 \item[Yates' continuity correction] The continuity correction of the chi-square test on a table of two rows and two columns. Chapter 6.
 \item[Yuen's test] A t-test of trimmed averages, which lets each group keep its own spread. Chapter 4.
-\item[analysis of variance] A test of whether three averages or more differ. Chapter 5 explains it. Chapter 4.
+\item[adjusted p-value] A p-value made larger to allow for the number of tests run. Chapter 5.
+\item[analysis of variance] A test of whether three averages or more differ, ANOVA for short. It compares two kinds of spread, and chapter 5 explains it. Chapter 4.
 \item[attributable fraction] The share of the events among the exposed that goes with the exposure. Chapter 6.
 \item[average] The sum of the values divided by how many there are. One very large value pulls it. Chapter 1.
 \item[bandwidth] The width of the bumps that make a density curve: small shows every wiggle, large smooths them away. Chapter 1.
@@ -3506,6 +4054,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[confidence interval] A range of values for the population that are in line with the sample. A 95 \% interval holds the true value in about 95 of 100 studies. Chapter 3.
 \item[confounder] A third column that goes with both the groups and the outcome, and so can make a comparison look stronger or weaker than it is. Chapter 6.
 \item[continuity correction] A small fix to a p-value from the smooth bell shape, when the numbers behind it can only take whole steps. Chapter 4.
+\item[control group] The group that gets no treatment, or the usual one. The other groups are judged against it. Chapter 5.
 \item[covariance] A number for how two values move together: above 0 when they tend to rise together. Chapter 2.
 \item[cross table] A table that counts the rows of each pair of groups of two columns, such as each shop with each kind of fruit. Chapter 1.
 \item[crude rate] The events divided by the time, with no allowance for age or anything else. Chapter 6.
@@ -3520,6 +4069,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[effect size] A number for how big a gap or link is, whatever the units of the values. Chapter 4.
 \item[empty cell] A cell with no value: missing, not a number, or only spaces. (textbook name: missing value) Chapter 1.
 \item[energy distance] A distance between two groups' values from the gaps between values within and across the groups. 0 means the same values. Chapter 2.
+\item[epsilon-squared] An effect size for the Kruskal-Wallis test: the share of the differences in the ranks that the groups explain. Chapter 5.
 \item[error bar] A line above and below a point or a bar. It can show a standard deviation, how sure we are of an average, or a confidence interval, so the caption must say which. Chapter 1.
 \item[exact binomial test] A test of one percent that adds up the exact chances of the binomial distribution, so it holds at any size. Chapter 3.
 \item[expected count] The count a value would have if the chosen shares were exactly true: the share times the total. Chapter 3.
@@ -3528,9 +4078,11 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[family] A set of distributions with the same kind of shape, such as all bell shapes. The parameters pick one member. Chapter 2.
 \item[filling] Putting one value into each empty cell, such as the median or the value above. (textbook name: single imputation) Chapter 1.
 \item[fitting] Choosing the parameters of a distribution or a model so that it matches the data as well as possible. Chapter 2.
+\item[follow-up test] A test of which groups differ, run after an overall test found a difference. (textbook name: post hoc test) Chapter 5.
 \item[frequency table] A list of each value of a column with how many rows have it. Chapter 1.
 \item[gamma distribution] A family of values above 0 with a long tail to the right, such as waiting times. Chapter 2.
 \item[geometric mean] The average for values that multiply, such as growth factors: multiply the values, then take the root. Chapter 1.
+\item[group letters] Letters next to each group: groups that share a letter do not differ clearly. (textbook name: compact letter display) Chapter 5.
 \item[harmonic mean] The average for rates, such as speeds over the same distance. Chapter 1.
 \item[histogram] A chart that sorts values into bins and draws a bar for each, as tall as its count. Chapter 1.
 \item[independent] Two columns are independent when knowing one tells you nothing about the other. Chapter 6.
@@ -3547,6 +4099,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[lopsided] Values are lopsided when a few of them lie far out on one side, such as long waiting times. (textbook name: skewed) Chapter 1.
 \item[matched-pairs rank-biserial correlation] An effect size for paired changes, from -1 to 1: the rank total of the rises minus that of the falls, as a share of all the ranks. Chapter 4.
 \item[maximum likelihood] The usual way of fitting: the parameters under which the data seen are most likely. Chapter 2.
+\item[mean rank] The average of the ranks of a group's values, when all the groups are ranked together. Chapter 5.
 \item[median] The middle value when the values are sorted: half lie below it and half above. Chapter 1.
 \item[median absolute deviation] The median distance of the values from their median, a spread that extreme values hardly move. simplydata scales it to match the standard deviation of bell-shaped values. Chapter 1.
 \item[mid-p test] A version of an exact test that counts only half the chance of the result seen, so it is less cautious. Chapter 4.
@@ -3559,7 +4112,9 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[number needed to treat] How many people must have a treatment for one event fewer: 100 divided by the risk difference in percentage points. Chapter 6.
 \item[odds] The chance of an event divided by the chance of no event: 25 deaths and 35 survivors give odds of 25 to 35. Chapter 6.
 \item[odds ratio] One group's odds divided by another's. For rare events it is close to the risk ratio. Chapter 6.
+\item[omega-squared] An effect size for several groups: the share of the differences in a column that the groups explain, from about 0 to 1 (shown as 0 when it falls below). Chapter 5.
 \item[one-sided test] A test that looks for a gap in one direction only, chosen before the data are seen. Chapter 4.
+\item[one-way ANOVA] The analysis of variance with one column that sorts the rows into groups. The classic form pools one spread for all the groups. Chapter 5.
 \item[order statistic] The value at a given place when several values are sorted, such as the smallest of 5. Chapter 2.
 \item[outlier] A value far from the others. It may be an error or a real, unusual value. Chapter 1.
 \item[p-value] How often data this far from the starting claim (the null hypothesis), or further, would turn up by chance alone if the claim were true. It is not the chance that the claim is true. Chapter 3.
@@ -3567,6 +4122,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[paired t-test] A test of whether the average change within pairs is 0. Chapter 4.
 \item[pairs chart] A grid of dot charts, one for each pair of columns, with each column's own shape on the diagonal. Chapter 1.
 \item[parameter] One of the few numbers that pick one member of a family, such as the average and the standard deviation of a normal distribution. Chapter 2.
+\item[partial eta-squared] An effect size: the share of the differences that one part of a model explains, leaving out what the other parts explain. Chapter 5.
 \item[pattern of empty cells] A set of columns that are empty together in one row. Chapter 1.
 \item[percentage point] One step on the percent scale: from 50 \% to 40 \% is a fall of 10 percentage points. Chapter 4.
 \item[percentile] The value below which a given percent of the values lie: 90 \% of the values lie below the 90th percentile. Chapter 1.
@@ -3613,6 +4169,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[test] A method that supposes there is nothing to find, and asks how surprising the data would then be. Chapter 3.
 \item[tied values] Values that are exactly equal. With ranks, they share the average of their places. Chapter 4.
 \item[transformed distribution] The distribution of a function of a value, such as its log, worked out from the distribution of the value. Chapter 2.
+\item[trend] A steady rise or fall along an order, such as time or dose. Chapter 5.
 \item[trimmed average] The average after cutting a share of the lowest and the highest values. Chapter 1.
 \item[truncated distribution] A distribution cut off at one or both ends, for values that cannot pass a limit. Chapter 2.
 \item[two-sample Cram\'er-von Mises test] A test of whether two groups share a shape, from the squared gaps between their cumulative shares. Chapter 4.

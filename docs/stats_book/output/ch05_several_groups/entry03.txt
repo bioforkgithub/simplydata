@@ -1,0 +1,6 @@
+The median "buttercup" is 12.5 in North field, 9.50 in River field and 5.00 in South field. Epsilon-squared = 0.236 (95 % bootstrap CI, R seed 1, 0.0585 to 0.534): the groups explain about 24 % of the differences in the ranks.
+If the groups were truly alike, differences this big or bigger between them would turn up in about 3 of 100 studies like this one (p = 0.032).
+Test: Kruskal-Wallis test (H = 6.86, df = 2), which compares ranks rather than averages, so it does not need bell-shaped values. To see which groups differ: table.compare_each_pair_of("buttercup", for_each_group_in="field", based_on="ranks").
+Values of "buttercup" above the overall median (7.50): 7 of 10 in North field, 6 of 10 in River field and 2 of 10 in South field.
+If the groups were truly alike, differences this big or bigger between them would turn up in about 6 of 100 studies like this one (p = 0.061). This does not show that the groups are alike.
+Test: Mood's median test (chi-square = 5.60, df = 2), the chi-square test on the counts above and not above the overall median; as R chisq.test(table(group, x > median(x))).
