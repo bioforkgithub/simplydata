@@ -1321,6 +1321,7 @@ HELP_EXAMPLES = {
     "table.check_model_of": _tx("school", """\
         charts = table.check_model_of("marks", using=["hours", "breakfast"])
         charts.save("model_checks.png")
+        table.check_model_of("passed", using=["hours", "breakfast"], outcome="yes or no")
         table.check_model_of("marks", using=["hours", "breakfast"], grouped_by="school")"""),
     "table.show_rows_that_pull_model": _tx("school", """\
         table.show_rows_that_pull_model("marks", using=["hours", "breakfast"])"""),

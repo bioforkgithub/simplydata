@@ -446,4 +446,66 @@ TERMS: dict[str, Term] = {
                                          "it.", 6),
     "simultaneous intervals": Term("Intervals made to hold the truth all together, not each on its own, 95 times "
                                    "in 100.", 6),
+    # chapter 9: checking, comparing and choosing models
+    "scale-location picture": Term("A chart of the size of each residual against the model's guess. A flat line "
+                                   "means the spread is the same everywhere.", 9),
+    "calibration": Term("How well a model's predicted chances match what happens: of rows given a 30 % chance, "
+                        "about 30 % should be yes.", 9),
+    "Brier score": Term("The average squared distance between a predicted chance and what happened, 1 or 0. Smaller "
+                        "is better.", 9),
+    "Hosmer-Lemeshow test": Term("A test of calibration that sorts the rows into ten groups by predicted chance and "
+                                 "compares the yes counted with the yes expected. A large p-value is no proof of a "
+                                 "good fit.", 9),
+    "Breusch-Pagan test": Term("A test of whether the size of the residuals goes with the columns of the model.", 9),
+    "White's test": Term("A test of equal spread that also tries the squares and products of the columns.", 9),
+    "linked columns": Term("Columns of a model that move together, so the model cannot tell their effects apart.", 9,
+                           textbook="collinearity"),
+    "variance inflation factor": Term("How much the wobble of an effect, squared, grows because its column is linked "
+                                      "with the others. 1 means no link.", 9),
+    "RESET test": Term("A test of a straight-line model that adds the squares and cubes of its guesses and asks if "
+                       "they help.", 9),
+    "Harvey-Collier test": Term("A test of a straight-line model that guesses each row from the rows before it, in "
+                                "table order.", 9),
+    "Rainbow test": Term("A test of a straight-line model that compares the fit of the middle half of the rows with "
+                         "the fit of all of them.", 9),
+    "Goldfeld-Quandt test": Term("A test of whether the second half of the rows is more spread out than the first.",
+                                 9),
+    "Durbin-Watson statistic": Term("A number that says if next-door residuals are alike. Near 2 means not alike.",
+                                    9),
+    "Breusch-Godfrey test": Term("A test of whether residuals a few rows apart in time are alike.", 9),
+    "CUSUM test": Term("A test of whether the effects of a model stay the same over time, from the running sum of "
+                       "its residuals.", 9),
+    "leverage": Term("How unusual a row's values are in the columns a model uses. It runs from 0 to 1.", 9),
+    "studentised residual": Term("A row's residual in wobbles of that residual, from a model fitted "
+                                 "without the row.", 9),
+    "Cook's distance": Term("How much all the effects of a model would move if one row were left out.", 9),
+    "nested models": Term("Two models where the bigger one holds every column of the smaller one, and more.", 9),
+    "likelihood-ratio test": Term("A test of two nested models that compares how likely the data are under each.", 9),
+    "BIC": Term("Like AIC, a score for how well a model fits with a cost for each value estimated, but a higher "
+                "cost. Smaller is better.", 9),
+    "generalised score test": Term("A test of nested models that fits only the smaller one and asks how hard the "
+                                   "extra columns would pull on it.", 9),
+    "non-nested models": Term("Two models where neither holds every column of the other.", 9),
+    "J test": Term("A test of two non-nested models that adds one model's guesses to the other and asks if they "
+                   "help.", 9),
+    "Cox test": Term("A test of two non-nested models that compares their likelihoods.", 9),
+    "AICc": Term("AIC with a correction for small samples. It costs more for each value estimated.", 9),
+    "Akaike weight": Term("How strongly the data favour one model among a set, as shares that add up to 1 over "
+                          "the set. It is not the chance that the model is true.", 9),
+    "Wald interval": Term("An interval made as the estimate plus or minus about two wobbles.", 9),
+    "profile-likelihood interval": Term("An interval made from the values of an effect where the fit becomes "
+                                        "clearly worse. It follows the real shape of the likelihood.", 9),
+    "pseudo R squared": Term("A number from 0 up that says how much better a yes-or-no or count model fits than "
+                             "no columns. It is not a share of the variance explained.", 9),
+    "overfitting": Term("A model fitting the chance ups and downs of its own rows, so it predicts new rows worse "
+                        "than it seems.", 9),
+    "cross-validation": Term("Checking a model on rows left out of its fit, each part of the rows in turn.", 9),
+    "stepwise selection": Term("Adding or dropping columns one at a time by their p-values or AIC. Its p-values come out "
+                               "too small.", 9),
+    "lasso": Term("A model fit with a penalty that pushes weak effects to exactly 0, which drops their columns.", 9),
+    "penalty": Term("A cost a model pays for big effects, so it keeps them small unless the data clearly need "
+                    "them.", 9),
+    "elastic net": Term("A mix of the lasso and ridge regression.", 9),
+    "ridge regression": Term("A model fit with a penalty that shrinks effects towards 0 but never drops a "
+                             "column.", 9),
 }

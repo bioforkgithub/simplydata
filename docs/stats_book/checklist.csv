@@ -198,7 +198,7 @@ N15,ANOVA family,Aligned rank transform / Scheirer-Ray-Hare,3,gap,8,,"R ARTool a
 O01,Model diagnostics and comparison,Residual normality check (note),1,covered,9,,
 O02,Model diagnostics and comparison,Variance inflation factor,1,covered,9,,
 O03,Model diagnostics and comparison,"Residual plots (vs fitted, Q-Q, scale-location, leverage)",1,covered,9,,
-O04,Model diagnostics and comparison,"Influence: Cook's distance, leverage, studentised residuals, DFBETAS",1,covered,9,,
+O04,Model diagnostics and comparison,"Influence: Cook's distance, leverage, studentised residuals",1,covered,9,,
 O05,Model diagnostics and comparison,"Heteroscedasticity tests (Breusch-Pagan, White)",2,covered,9,,
 O06,Model diagnostics and comparison,Durbin-Watson / residual autocorrelation,3,covered,9,,
 O07,Model diagnostics and comparison,Linearity test (RESET),3,covered,9,,
@@ -206,14 +206,24 @@ O08,Model diagnostics and comparison,"AIC, BIC, log-likelihood for every model",
 O09,Model diagnostics and comparison,Nested model comparison (F test / LRT),1,covered,9,,
 O10,Model diagnostics and comparison,AIC table with AICc and Akaike weights,2,covered,9,,
 O11,Model diagnostics and comparison,"Pseudo R-squared (McFadden, Nagelkerke, Tjur)",2,covered,9,,
-O12,Model diagnostics and comparison,Marginal and conditional R-squared for mixed models,2,covered,9,,
+O12,Model diagnostics and comparison,Marginal and conditional R-squared for mixed models,2,covered,12,,
 O13,Model diagnostics and comparison,Hosmer-Lemeshow and calibration of logistic models,2,covered,9,,
 O14,Model diagnostics and comparison,k-fold cross-validation of a model,2,covered,9,,
 O15,Model diagnostics and comparison,Simulated (quantile) residuals for GLM / GLMM,3,gap,9,,R DHARMa
-O16,Model diagnostics and comparison,Overdispersion and separation checks,2,covered,9,,
+O16,Model diagnostics and comparison,Overdispersion and separation checks,2,covered,10,,
 O17,Model diagnostics and comparison,Profile-likelihood CIs and likelihood-ratio tests,2,covered,9,,
-O18,Model diagnostics and comparison,Predicted values / marginal effects plots,2,partly,9,a chart of predictions and marginal effects,R ggeffects; R marginaleffects
+O18,Model diagnostics and comparison,Predicted values / marginal effects plots,2,partly,8,a chart of predictions and marginal effects,R ggeffects; R marginaleffects
 O19,Model diagnostics and comparison,Outlier test (Bonferroni studentised),3,gap,9,,statsmodels outlier_test; R car outlierTest()
+O20,Model diagnostics and comparison,Added-variable and component-plus-residual plots,2,gap,9,,"R car avPlots(), crPlots(); statsmodels plot_partregress_grid(), plot_ccpr_grid()"
+O21,Model diagnostics and comparison,Tests of linear hypotheses (such as two effects being equal),2,gap,9,,"R car linearHypothesis(); statsmodels f_test(), wald_test()"
+O22,Model diagnostics and comparison,Best-subset selection and Mallows' Cp,3,gap,9,,R leaps regsubsets()
+O23,Model diagnostics and comparison,Model averaging over a set of models,3,gap,9,,R MuMIn model.avg(); R AICcmodavg modavg()
+O24,Model diagnostics and comparison,BIC table with BIC weights,3,gap,9,,R AICcmodavg bictab()
+O25,Model diagnostics and comparison,Leave-one-out and repeated k-fold cross-validation,3,gap,9,,"R boot cv.glm(); scikit-learn LeaveOneOut, RepeatedKFold"
+O26,Model diagnostics and comparison,Bootstrap validation of a model (optimism-corrected),3,gap,9,,R rms validate()
+O27,Model diagnostics and comparison,Vuong test of non-nested models,3,gap,9,,R nonnest2 vuongtest()
+O28,Model diagnostics and comparison,Cross-validated search over tuning settings and learning curves,3,gap,9,,"scikit-learn GridSearchCV, learning_curve"
+O29,Model diagnostics and comparison,"Influence per coefficient: DFBETAS, DFFITS, covariance ratio",1,gap,9,,"R stats dfbetas(), dffits(), covratio(); statsmodels OLSInfluence"
 P01,Survival analysis,"Kaplan-Meier with log CI, survival curve chart",1,covered,11,,
 P02,Survival analysis,Median survival with CI,1,covered,11,,
 P03,Survival analysis,Log-rank test,1,covered,11,,

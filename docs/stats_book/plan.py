@@ -263,7 +263,19 @@ CHAPTERS = [
         "draw_interaction_lines")),
     Chapter(9, "ch09_checking_models", "Checking, comparing and choosing models", (
         "table.check_model_of", "table.show_rows_that_pull_model", "table.compare_models",
-        "table.find_columns_that_predict")),
+        "table.find_columns_that_predict"),
+        opening=(
+            "Chapter 8 fitted models with several columns. This chapter asks when to trust a model, and which "
+            "model to choose. A model makes promises: the right form, the same spread everywhere, bell-shaped "
+            "residuals and independent rows. The first entries check these promises, with pictures and with tests. "
+            "Then come the rows that pull a model most. The middle entries compare models: a smaller one against a "
+            "bigger one, two models with different columns, and a whole list of models. Fit measures, such as R "
+            "squared and AIC, say how well a model fits. The last entries ask how well a model predicts new rows. "
+            "They also show how to let the data choose columns without fooling yourself. Most examples use the "
+            "practice table \"school\". Its pupils come from 12 schools, and pupils of one school are alike. To "
+            "keep them simple, the examples mostly leave the schools out; with real data like these, use grouped_by= "
+            "(chapter 12). Chapter 10 turns to outcomes that are not plain numbers."),
+        built=True),
     Chapter(10, "ch10_other_outcomes", "Other outcomes: yes or no, counts, shares and ordered groups", ()),
     Chapter(11, "ch11_survival", "Survival", (
         "table.find_survival_over_time", "table.compare_survival", "table.explain_survival",

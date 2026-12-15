@@ -224,7 +224,7 @@
 \vspace{3.6cm}
 {\sffamily\Large\bfseries\color{brand} Easy to do, and you know why you're doing it.\par}
 \vspace{0.6cm}
-{\sffamily\large Chapters 1\textendash{}7 of 21 are written. New chapters are added one at a time.\par}
+{\sffamily\large Chapters 1, 2, 3, 4, 5, 6, 7 and 9 of 21 are written. New chapters are added one at a time.\par}
 \vfill
 {\sffamily
 \textbf{simplydata version 0.3.0}\\[0.3em]
@@ -236,7 +236,7 @@ Made from the code by \code{docs/make\_stats\_book.py}; every example in it was 
 
 \unchapter{How to read this book}{start:how}
 
-Chapters 1\textendash{}7 of 21 are written. New chapters are added one at a time.
+Chapters 1, 2, 3, 4, 5, 6, 7 and 9 of 21 are written. New chapters are added one at a time.
 
 This book is for students and researchers who use statistics. It explains each statistics method that simplydata has. For each one, it says what the method does, when to use it, and how to read the answer. You need no maths beyond adding, multiplying and dividing. You need a little Python: enough to type a line and run it.
 
@@ -254,7 +254,7 @@ Statistics is large, and simplydata does not do all of it yet. The appendix `{}`
 
 \unsection{What is in this edition}{start:edition}
 
-The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates) and chapter 7 (Correlation, lines and curves). The chapters come one at a time, in this order:
+The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves) and chapter 9 (Checking, comparing and choosing models). The chapters come one at a time, in this order:
 
 \begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
 \toprule
@@ -267,11 +267,11 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 5 & Several groups & 20 & written \\
 6 & Counts and tables, risks and rates & 18 & written \\
 7 & Correlation, lines and curves & 24 & written \\
-8 & Multiple regression, ANOVA tables and multiple imputation & 25 & coming \\
-9 & Checking, comparing and choosing models & 19 & coming \\
-10 & Other outcomes: yes or no, counts, shares and ordered groups & 18 & coming \\
+8 & Multiple regression, ANOVA tables and multiple imputation & 26 & coming \\
+9 & Checking, comparing and choosing models & 16 & written \\
+10 & Other outcomes: yes or no, counts, shares and ordered groups & 19 & coming \\
 11 & Survival & 17 & coming \\
-12 & Repeated measures and mixed models & 20 & coming \\
+12 & Repeated measures and mixed models & 21 & coming \\
 13 & Agreement, reliability and diagnostic accuracy & 15 & coming \\
 14 & Resampling, many tests at once, and equivalence & 14 & coming \\
 15 & Power, sample size, study designs and surveys & 23 & coming \\
@@ -284,7 +284,7 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 \bottomrule
 \end{tabular}\end{center}
 
-The appendix `{}`Not in simplydata yet'{}' lists 70 more topics. Each line names a package that does it today.
+The appendix `{}`Not in simplydata yet'{}' lists 80 more topics. Each line names a package that does it today.
 
 \tableofcontents
 
@@ -399,6 +399,19 @@ Do you know your question, but not the name of the method? Find the question her
 \item At which dose is the effect half of its full size, and how sure is that? \textbf{Dose and response: the log-logistic curve and the ED50}: \code{fit\_\allowbreak{}dose\_\allowbreak{}response}, \code{table.\allowbreak{}fit\_\allowbreak{}dose\_\allowbreak{}response} (chapter 7, page \pageref{entry:ch07_correlation_and_lines:17})
 \item What shape do the dots follow, without choosing a formula first? \textbf{A smooth line through the dots: LOWESS, LOESS and the smoothing spline}: \code{draw\_\allowbreak{}smooth\_\allowbreak{}line} (chapter 7, page \pageref{entry:ch07_correlation_and_lines:18})
 \item Which power, such as the square root or the log, makes a lopsided column closest to bell-shaped? \textbf{Making values more bell-shaped: the Box-Cox power}: \code{table.\allowbreak{}find\_\allowbreak{}best\_\allowbreak{}power\_\allowbreak{}of} (chapter 7, page \pageref{entry:ch07_correlation_and_lines:19})
+\item Does my model keep the promises that its effects and p-values rest on? \textbf{Looking at the leftovers: residual pictures}: \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9, page \pageref{entry:ch09_checking_models:1})
+\item Is the spread of the residuals the same everywhere, and are my columns too much alike? \textbf{The check as numbers: tests of equal spread and variance inflation factors}: \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9, page \pageref{entry:ch09_checking_models:2})
+\item Does my model miss a bend in the link between the outcome and a column? \textbf{Tests for a missed bend: the RESET, Harvey-Collier and Rainbow tests}: \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9, page \pageref{entry:ch09_checking_models:3})
+\item Are the residuals of rows close in time alike? \textbf{Residuals in time order: Durbin-Watson, Breusch-Godfrey and tests of steady effects}: \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9, page \pageref{entry:ch09_checking_models:4})
+\item Which rows change my model the most, and should I worry about them? \textbf{Rows that pull the model: leverage, studentised residuals and Cook's distance}: \code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}that\_\allowbreak{}pull\_\allowbreak{}model} (chapter 9, page \pageref{entry:ch09_checking_models:5})
+\item Does a bigger model explain the outcome better than a smaller one? \textbf{Does a column help: nested models, the F test and the likelihood-ratio test}: \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9, page \pageref{entry:ch09_checking_models:6})
+\item Does a column help a model whose effects are averages over all the groups? \textbf{Comparing models of grouped rows for the whole population: the generalised score test}: \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9, page \pageref{entry:ch09_checking_models:7})
+\item Which of two models with different columns fits better? \textbf{Two models with different columns: the J test and the Cox test}: \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9, page \pageref{entry:ch09_checking_models:8})
+\item How well does my model fit the data as a whole? \textbf{How well a whole model fits: R squared, adjusted R squared, AIC and BIC}: \code{table.\allowbreak{}explain} (chapter 9, page \pageref{entry:ch09_checking_models:9})
+\item Which of several candidate models do the data support best? \textbf{Ranking several models: AIC, AICc and Akaike weights}: \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9, page \pageref{entry:ch09_checking_models:10})
+\item Can I trust the intervals and p-values of a model for a yes-or-no outcome? \textbf{Better intervals and tests for yes-or-no models: profile likelihood and likelihood-ratio tests}: \code{table.\allowbreak{}explain} (chapter 9, page \pageref{entry:ch09_checking_models:11})
+\item How well does my model predict rows it was not fitted to? \textbf{Checking a model on rows it did not see: k-fold cross-validation}: \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9, page \pageref{entry:ch09_checking_models:12})
+\item Which of many columns help to predict the outcome? \textbf{Letting the data choose columns, with care: the lasso and the elastic net}: \code{table.\allowbreak{}find\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}predict} (chapter 9, page \pageref{entry:ch09_checking_models:13})
 \end{itemize}
 
 \mainmatter
@@ -4462,6 +4475,416 @@ best.get_cell_at(row=0, column="power")
 
 \par\noindent\textbf{Sources.} Box GEP, Cox DR (1964). An Analysis of Transformations. Journal of the Royal Statistical Society Series B: Statistical Methodology 26:211-243. \url{https://doi.org/10.1111/j.2517-6161.1964.tb00553.x}; Yeo IK, Johnson RA (2000). A new family of power transformations to improve normality or symmetry. Biometrika 87:954-959. \url{https://doi.org/10.1093/biomet/87.4.954}; O'Hara RB, Kotze DJ (2010). Do not log-transform count data. Methods in Ecology and Evolution 1:118-122. \url{https://doi.org/10.1111/j.2041-210X.2010.00021.x}; Filliben JJ (1975). The Probability Plot Correlation Coefficient Test for Normality. Technometrics 17:111-117. \url{https://doi.org/10.1080/00401706.1975.10489279}
 
+\setcounter{chapter}{8}
+
+\chapter{Checking, comparing and choosing models}\label{chapter:ch09_checking_models}
+
+\begin{goodtoknow}Chapter 8 fitted models with several columns. This chapter asks when to trust a model, and which model to choose. A model makes promises: the right form, the same spread everywhere, bell-shaped residuals and independent rows. The first entries check these promises, with pictures and with tests. Then come the rows that pull a model most. The middle entries compare models: a smaller one against a bigger one, two models with different columns, and a whole list of models. Fit measures, such as R squared and AIC, say how well a model fits. The last entries ask how well a model predicts new rows. They also show how to let the data choose columns without fooling yourself. Most examples use the practice table \code{\textquotedbl{}school\textquotedbl{}}. Its pupils come from 12 schools, and pupils of one school are alike. To keep them simple, the examples mostly leave the schools out; with real data like these, use \code{grouped\_\allowbreak{}by=} (chapter 12). Chapter 10 turns to outcomes that are not plain numbers.\end{goodtoknow}
+
+\needspace{16\baselineskip}\section{Looking at the leftovers: residual pictures}\label{entry:ch09_checking_models:1}
+
+\noindent\textbf{Your question.} Does my model keep the promises that its effects and p-values rest on?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A model is a rule that makes a guess for each row. For a pupil with 5 hours of study and breakfast, the rule guesses a mark. The real mark is a bit higher or lower. That gap is the residual.\par\smallskip\noindent If the rule is good, the gaps look like plain luck. They are sometimes up and sometimes down. They are about as big for low guesses as for high ones. Most are small, and a few are large.\par\smallskip\noindent If the gaps follow a pattern, the rule has missed something. Say the gaps are all above 0 for the lowest and highest guesses. Then the real link bends, and a straight line cannot follow it.\par\smallskip\noindent The pictures make such patterns easy to see. Look at them before you trust any p-value of the model.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} A model makes a few promises. Its p-values and intervals hold only if it keeps them. Some broken promises also make its effects wrong. The residuals show whether it does. A residual is what is left of a row's value after the model's guess (chapter 7). \code{check\_\allowbreak{}model\_\allowbreak{}of} fits the model of \code{table.\allowbreak{}explain} and draws four pictures, as R does. The first puts the residuals against the fitted values, the model's guesses for the rows. An even band around 0 means the form of the model fits. A curve means the model misses a bend. The second is a Q-Q plot of the residuals (chapter 2). Dots on the line mean the residuals are bell-shaped. For a yes-or-no outcome they need not be. With many rows, a little lopsidedness matters less for the p-values. It still matters for prediction intervals (chapter 8). The third is the scale-location picture. Its line is flat when the spread is the same everywhere. The fourth shows leverage and Cook's distance, which come later in this chapter. One promise has no picture: the rows must be independent. Judge that from how the data were collected. For a yes-or-no outcome, a fifth picture shows calibration.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You have fitted a model with \code{table.\allowbreak{}explain} and want to trust its p-values.\item You want to see where a model fails, not only whether it fails.\item The outcome is a number, yes or no, or a count.\item You check every model before you report it.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want the checks as numbers in a table. Use \code{show=\textquotedbl{}numbers\textquotedbl{}} (this chapter).\item You want to know which rows pull the model most. Use \code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}that\_\allowbreak{}pull\_\allowbreak{}model} (this chapter).\item The rows are in time order. Add \code{sorted\_\allowbreak{}by=} for the tests of time order (this chapter).\item The rows come in groups and the model has \code{grouped\_\allowbreak{}by=}. The check then draws the pictures of a mixed model; chapter 12 explains such models.\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("school"))
+charts = table.check_model_of("marks", using=["hours", "breakfast"])
+charts.save("model_checks.png")
+table.check_model_of("passed", using=["hours", "breakfast"], outcome="yes or no")
+table.check_model_of("marks", using=["hours", "breakfast"], grouped_by="school")
+\end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry01.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch09_checking_models_entry01_model_checks.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} The first part checks marks from hours and breakfast. In the first picture, the dots form an even band around 0, and the smooth line stays flat: the form fits. In the Q-Q plot, the dots lie close to the line. The scale-location line is nearly flat, so the spread is even. No row has a Cook's distance above 0.5. Two tests of equal spread agree (p = 0.783 and p = 0.804). The Harvey-Collier test flags a problem (p = 0.007). It reads the rows in table order, and this table is sorted by school. Pupils of one school are alike, so the flag points to rows that are not independent. Then this plain model's p-values cannot be trusted. The second part checks a yes-or-no model of passing. Its Brier score is 0.185. Always guessing the share of yes would give 0.246, so the model's chances help. The Hosmer-Lemeshow test gives chi-square = 4.42 with 8 degrees of freedom (p = 0.817), so it finds no misfit. That is no proof of a good fit: the test has little power and depends on the grouping. The last part gives each school its own level with \code{grouped\_\allowbreak{}by=\textquotedbl{}school\textquotedbl{}}. In a report, write it like this. \code{\textquotedbl{}Residual plots showed no clear curve and no clear change in spread.\allowbreak{} Pupils of the same school were alike,\allowbreak{} so the model was fitted with school as a group.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Why simplydata chose this.} The four pictures of R \code{plot(lm)}: residuals against fitted values, Q-Q, scale-location, leverage with Cook's distance contours at 0.5 and 1; Breusch-Pagan (Koenker's studentised form) and White's tests as notes; for yes/no outcomes calibration in tenths, Hosmer-Lemeshow (10 groups) and the Brier score. Model checks are shown before they are tested: tests flag harmless departures in large samples, and the Hosmer-Lemeshow test depends on its groups (Hosmer et al. 1997); calibration is best shown (Van Calster et al. 2019). Koenker's form of the Breusch-Pagan test does not assume bell-shaped errors (Koenker 1981). The Brier score is the average squared distance between the predicted chance and what happened (Brier 1950).
+
+\par\noindent\textbf{Sources.} Cook RD (1977). Detection of Influential Observation in Linear Regression. Technometrics 19:15-18. \url{https://doi.org/10.2307/1268249}; Hosmer DW, Hosmer T, Le Cessie S et al. (1997). A comparison of goodness-of-fit tests for the logistic regression model. Statistics in Medicine 16:965-980. \url{https://doi.org/10.1002/(SICI)1097-0258(19970515)16:9<965::AID-SIM509>3.0.CO;2-O}; Van Calster B, McLernon DJ, van Smeden M et al. (2019). Calibration: the Achilles heel of predictive analytics. BMC Medicine 17:230. \url{https://doi.org/10.1186/s12916-019-1466-7}; Brier GW (1950). Verification of forecasts expressed in terms of probability. Monthly Weather Review 78(1):1-3. \url{https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2}
+
+\needspace{16\baselineskip}\section{The check as numbers: tests of equal spread and variance inflation factors}\label{entry:ch09_checking_models:2}
+
+\noindent\textbf{Your question.} Is the spread of the residuals the same everywhere, and are my columns too much alike?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent The spread of the residuals is how far the dots lie from the model's line. In a good model, that distance is about the same at every part of the line.\par\smallskip\noindent Sometimes it is not. Big shops may have bigger swings in sales than small shops. Then the dots fan out as the line goes up. The model's effects can still be right. But it is too sure of itself in some places, so its p-values are off.\par\smallskip\noindent Columns can also get in each other's way. Say two columns almost always move together, like height in centimetres and height in inches. Then the model cannot tell which one does the work. It can split the effect between them in many ways that fit almost equally well. So each effect wobbles a lot.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Pictures are the best check, but a report may need numbers. \code{show=\textquotedbl{}numbers\textquotedbl{}} gives back what \code{check\_\allowbreak{}model\_\allowbreak{}of} prints, as a table with one row per number. Two rows test equal spread. The Breusch-Pagan test asks if the size of the residuals goes with the columns of the model. White's test also tries their squares and products, so it can catch a curved pattern in the spread. simplydata uses Koenker's form of the Breusch-Pagan test, which does not need bell-shaped residuals. Uneven spread does not make the effects wrong. It can make their intervals and p-values wrong. \code{robust\_\allowbreak{}errors=} on \code{table.\allowbreak{}explain} allows for it (chapter 8). Other rows hold each column's variance inflation factor. It measures linked columns, which textbooks call collinearity: columns so alike that their effects are hard to tell apart. A factor of 1 means no link with the other columns. A factor of 4 means the wobble of the effect is twice what it would be with no link. Many books take a factor above 5 or 10 as a warning. That is only a rule of thumb: with many rows, an effect can still be pinned down well. The model as a whole can still predict well.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want the numbers of the check in a table, to keep or to report.\item You want to know if columns of the model are linked with each other.\item The model is fitted by least squares, or is a model for yes or no.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The model has \code{grouped\_\allowbreak{}by=}. Its check is pictures only: use \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} without \code{show=} (this chapter).\item You want a test to decide alone if the model is fine. With many rows the tests flag harmless differences; look at \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of}'s pictures too (this chapter).\item Two columns are linked because one is made from the other, such as hours and hours squared. A high factor is expected then; use \code{with\_\allowbreak{}knots=} on \code{table.\allowbreak{}explain} for curves (chapter 8).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+numbers = table.check_model_of("marks", using=["hours", "sleep"], show="numbers")
+numbers.keep_rows_where("check", is_equal_to="Breusch-Pagan test (chi-square)")
+\end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry02.txt}
+
+\par\noindent\textbf{Reading the answer.} This model has hours and sleep. 19 rows have an empty cell, so 161 rows are used. The Breusch-Pagan test gives chi-square = 2.11 with 2 degrees of freedom. If the spread were truly even, a chi-square this big or bigger would turn up in about 35 studies of 100 (p = 0.348). White's test gives chi-square = 2.18 with 5 degrees of freedom (p = 0.824). So there is no clear sign of uneven spread. A large p-value does not show that the spread is even, as the printout says. Hours and sleep each have a variance inflation factor of 1.01. So they are hardly linked at all. The Harvey-Collier flag is the subject of the next entry. The last line says the table holds 12 numbers. The code then keeps only the row of the Breusch-Pagan test. In a report, write it like this. \code{\textquotedbl{}There was no sign of uneven spread (Breusch-Pagan test: chi-square = 2.\allowbreak{}11,\allowbreak{} df = 2,\allowbreak{} p = 0.\allowbreak{}348).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of show=\textquotedbl{}numbers\textquotedbl{}}: statsmodels \code{add\_\allowbreak{}constant()}, \code{OLS()}.fit(), \code{het\_\allowbreak{}breuschpagan()}
+
+\par\noindent\textbf{Why simplydata chose this.} The numbers \code{check\_\allowbreak{}model\_\allowbreak{}of} prints, as a table: variance inflation factors, Koenker's Breusch-Pagan test and White's test (least squares), the Brier score and the Hosmer-Lemeshow test (yes or no), the number of rows with a Cook's distance above 0.5; with \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} R-hat, effective draws and the posterior predictive check. The same calls as the printout (statsmodels \code{het\_\allowbreak{}breuschpagan(robust=True)}, \code{het\_\allowbreak{}white}, \code{variance\_\allowbreak{}inflation\_\allowbreak{}factor}; R car::vif, performance::\code{performance\_\allowbreak{}hosmer}, posterior::\code{summarise\_\allowbreak{}draws}), so the table and the printed numbers agree. Koenker's form does not assume bell-shaped errors (Koenker 1981); the pictures stay the way to judge a model (Hosmer et al. 1997). For a group column with 3 groups or more, car::vif gives the generalised VIF (Fox \& Monette 1992). The further checks include the Durbin-Watson statistic (Durbin \& Watson 1950) and the RESET test (Ramsey 1969), and the Lagrange multiplier test of a straight line (Godfrey 1988).
+
+\par\noindent\textbf{Sources.} Breusch TS, Pagan AR (1979). A Simple Test for Heteroscedasticity and Random Coefficient Variation. Econometrica 47:1287. \url{https://doi.org/10.2307/1911963}; Koenker R (1981). A note on studentizing a test for heteroscedasticity. Journal of Econometrics 17:107-112. \url{https://doi.org/10.1016/0304-4076(81)90062-2}; White H (1980). A Heteroskedasticity-Consistent Covariance Matrix Estimator and a Direct Test for Heteroskedasticity. Econometrica 48:817. \url{https://doi.org/10.2307/1912934}; O'Brien RM (2007). A Caution Regarding Rules of Thumb for Variance Inflation Factors. Quality \& Quantity 41:673-690. \url{https://doi.org/10.1007/s11135-006-9018-6}
+
+\needspace{16\baselineskip}\section{Tests for a missed bend: the RESET, Harvey-Collier and Rainbow tests}\label{entry:ch09_checking_models:3}
+
+\noindent\textbf{Your question.} Does my model miss a bend in the link between the outcome and a column?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A straight line goes up by the same amount for each step. Real links often do not. Marks may rise fast for the first hours of study and then level off.\par\smallskip\noindent If you draw a straight line through such a link, it misses in a pattern. It is too low in the middle, and too high at both ends. The tests look for that pattern.\par\smallskip\noindent Some of the tests look at the rows in the order they sit in the table. That order may have nothing to do with the model. If the table lists all pupils of one school, then the next school, the tests may notice the schools instead. So always ask how the table is sorted before you read them.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} A straight-line model can miss a bend. The first picture of the check shows it best. Four tests look for it in numbers. The RESET test adds the squares and cubes of the fitted values to the model. If they help, the line misses a bend. The Lagrange multiplier test is like it, but adds the squares of the columns instead. The Harvey-Collier test fits the model again and again, one more row each time. Each new row is guessed from the rows before it. If the line fits, these guesses are wrong by 0 on average. The Rainbow test fits the middle half of the rows alone and compares it with the fit on all of them. Here, as in statsmodels and R, these last two read the rows in table order. Utts's own Rainbow test takes the rows nearest the centre of the columns, so order does not matter there. So they mean most when the rows are sorted by a column of the model, or by time. In a table sorted by group, a flag may mean that the rows of a group are alike. The Goldfeld-Quandt test reads the rows in order too. It asks if the second half is more spread out than the first.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want a number to go with the first picture of the check.\item The outcome is a number and the model is fitted by least squares.\item For the Harvey-Collier and Rainbow tests: the rows are sorted by a column of the model.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The rows are sorted by group, such as by school. A flag may then mean the rows of a group are alike; fit the model with \code{grouped\_\allowbreak{}by=} (chapter 12), and trust the RESET test for a bend.\item You already expect a curve. Fit it with \code{with\_\allowbreak{}knots=} on \code{table.\allowbreak{}explain} (chapter 8).\item The rows are in time order and you want to know if neighbours are alike. Use \code{sorted\_\allowbreak{}by=} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+checks = table.check_model_of("marks", using=["hours", "sleep"], show="numbers")
+checks.keep_rows_where("check", is_equal_to="Rainbow test (F)")
+\end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry03.txt}
+
+\par\noindent\textbf{Reading the answer.} The model is the one of the entry before: marks from hours and sleep, on 161 rows. The printout names only the tests that flag a problem. Here that is the Harvey-Collier test, with p = 0.0009. If the line truly fitted, guesses this far off would turn up in fewer than 1 in 1000 studies. But the note under it warns that the test reads the rows in table order. This table is sorted by school, and pupils of one school are alike. The RESET test and the Lagrange multiplier test do not depend on the order, and they do not flag. Neither does the Rainbow test. So the flag points to the schools, not to a bend. To check, sort the table by hours and run the check again. The plain model's p-values cannot be trusted here; fit it with \code{grouped\_\allowbreak{}by=\textquotedbl{}school\textquotedbl{}}, as in the first entry. The code keeps the row of the Rainbow test. In a report, write it like this. \code{\textquotedbl{}The Harvey-Collier test flagged a bend (p = 0.\allowbreak{}0009),\allowbreak{} but it reads the rows in table order,\allowbreak{} and the table was sorted by school.\allowbreak{} The RESET test,\allowbreak{} which does not depend on the order,\allowbreak{} did not flag.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of show=\textquotedbl{}numbers\textquotedbl{} (Rainbow,\allowbreak{} Goldfeld-Quandt,\allowbreak{} Harvey-Collier)}: statsmodels \code{OLS()}.fit(), \code{to\_\allowbreak{}numpy()}, \code{add\_\allowbreak{}constant()}, \code{linear\_\allowbreak{}rainbow()}
+
+\par\noindent\textbf{Why simplydata chose this.} statsmodels' own settings, rows in table order: the Rainbow test's middle half starts at \code{ceil(n/4)} + 1 (R lmtest::\code{raintest(center =)} gives the same) and Goldfeld-Quandt splits at the middle. The Harvey-Collier test is R lmtest::\code{harvtest()} (without R, statsmodels' recursive residuals from row k on, all n - k of them, with a one-sample t-test, the same test): statsmodels 0.15 \code{linear\_\allowbreak{}harvey\_\allowbreak{}collier()} takes its t-test from index 3 whatever the number of model values k, so its answer differs from Harvey \& Collier (1977) and R whenever the model does not have exactly 3 values. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Ramsey JB (1969). Tests for Specification Errors in Classical Linear Least-Squares Regression Analysis. Journal of the Royal Statistical Society Series B 31(2):350-371. \url{https://doi.org/10.1111/j.2517-6161.1969.tb00796.x}; Harvey AC, Collier P (1977). Testing for functional misspecification in regression analysis. Journal of Econometrics 6:103-119. \url{https://doi.org/10.1016/0304-4076(77)90057-4}; Utts JM (1982). The rainbow test for lack of fit in regression. Communications in Statistics - Theory and Methods 11:2801-2815. \url{https://doi.org/10.1080/03610928208828423}; Godfrey LG (1988). Misspecification Tests in Econometrics: The Lagrange Multiplier Principle and Other Approaches. Cambridge University Press. \url{https://doi.org/10.1017/CCOL0521266165}
+
+\needspace{16\baselineskip}\section{Residuals in time order: Durbin-Watson, Breusch-Godfrey and tests of steady effects}\label{entry:ch09_checking_models:4}
+
+\noindent\textbf{Your question.} Are the residuals of rows close in time alike?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of a shop's sales day by day. A hot week brings more customers every day of that week. A model of sales from customers may miss part of that. Then it guesses too low all week, and too high in the cold week after.\par\smallskip\noindent So its misses come in runs. A miss today says something about the miss tomorrow. That breaks a promise of the model: that each day brings new, separate information.\par\smallskip\noindent When misses come in runs, the data hold less news than the number of days suggests. Ninety days that come in runs may tell you as much as forty separate ones. The model does not know this. So it is too sure of its answers.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Rows measured one after another are often alike. Today's sales tend to be close to yesterday's. Then the residuals of next-door days are often alike too. The model treats each row as new information. So it is too sure of itself: its intervals are too narrow and its p-values too small. \code{sorted\_\allowbreak{}by=} puts the rows in time order and adds the tests that need that order. The Durbin-Watson statistic looks at next-door residuals. Near 2 means they are not alike. Towards 0 means they are. The Breusch-Godfrey test asks the same for residuals up to \code{rows\_\allowbreak{}back=} rows apart. The ARCH test asks if the spread comes in bursts. The OLS-CUSUM test and Hansen's test ask if the effects stay the same over time. A fifth picture draws the CUSUM line, which should stay between its bounds. Each date must be in the table once only, so the order is clear. The printout names only the tests that flag a problem.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The rows are measured over time, such as days or months.\item You want to know if next-door residuals are alike.\item You want to know if the effects change over time.\item Each time is in the table once only.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The rows are alike because they come in groups, not in time. Use \code{grouped\_\allowbreak{}by=} (chapter 12) or \code{robust\_\allowbreak{}errors=} on \code{table.\allowbreak{}explain} (chapter 8).\item Next-door residuals are alike and you want honest p-values. Use \code{robust\_\allowbreak{}errors=\textquotedbl{}in time order\textquotedbl{}} on \code{table.\allowbreak{}explain} (chapter 8).\item You want to forecast the series itself. Use \code{table.\allowbreak{}forecast} (chapter 18).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("shop")
+table.keep_rows_where("shop", is_equal_to="Northgate")
+checks = table.check_model_of("sales", using=["customers"], sorted_by="date", rows_back=4, show="numbers")
+checks.keep_rows_where("check", is_equal_to="Breusch-Godfrey test (chi-square)")
+\end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry04.txt}
+
+\par\noindent\textbf{Reading the answer.} The code keeps the 90 days of the shop Northgate. 7 rows have an empty cell, so 83 days remain. The model explains sales from customers, with the days in date order. The two tests of equal spread both flag a problem. The Breusch-Pagan test gives chi-square = 13.9 with 1 degree of freedom. If the spread were truly even, a chi-square this big or bigger would turn up in fewer than 1 in 1000 studies (p = 0.0002). So the spread changes with the number of customers. Three further checks flag too: Goldfeld-Quandt (p = 0.048), White's specification test (p = 0.006) and Rainbow (p = 0.020). White's specification test asks about the form and the spread together. The Breusch-Godfrey, ARCH and OLS-CUSUM tests do not flag. So there is no clear sign that next-door days are alike, though that does not prove they are not. The flags point to uneven spread. The Goldfeld-Quandt and Rainbow tests read the days in date order, so their flags may also mean a change over time. Use \code{robust\_\allowbreak{}errors=} for the p-values, and look at the pictures. The code keeps the row of the Breusch-Godfrey test. In a report, write it like this. \code{\textquotedbl{}Residuals showed uneven spread (Breusch-Pagan test: chi-square = 13.\allowbreak{}9,\allowbreak{} df = 1,\allowbreak{} p = 0.\allowbreak{}0002).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of sorted\_\allowbreak{}by=}: statsmodels boolean indexing, \code{sort\_\allowbreak{}values()}.dropna(), \code{OLS()}.fit(), \code{to\_\allowbreak{}numpy()}, \code{add\_\allowbreak{}constant()}, \code{acorr\_\allowbreak{}breusch\_\allowbreak{}godfrey()}
+
+\par\noindent\textbf{Why simplydata chose this.} with \code{sorted\_\allowbreak{}by=} the rows are put in that order and the time-order tests are added: Breusch-Godfrey with \code{rows\_\allowbreak{}back=} lags (statsmodels \code{acorr\_\allowbreak{}breusch\_\allowbreak{}godfrey}, as R lmtest::\code{bgtest()}), \code{acorr\_\allowbreak{}lm}, ARCH, OLS-CUSUM and Hansen's test. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Durbin J, Watson GS (1950). Testing for serial correlation in least squares regression. I. Biometrika 37(3-4):409-428. \url{https://doi.org/10.1093/biomet/37.3-4.409}; Godfrey LG (1978). Testing Against General Autoregressive and Moving Average Error Models when the Regressors Include Lagged Dependent Variables. Econometrica 46:1293. \url{https://doi.org/10.2307/1913829}; Engle RF (1982). Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of United Kingdom Inflation. Econometrica 50:987. \url{https://doi.org/10.2307/1912773}; Hansen BE (1992). Testing for parameter instability in linear models. Journal of Policy Modeling 14:517-533. \url{https://doi.org/10.1016/0161-8938(92)90019-9}
+
+\needspace{16\baselineskip}\section{Rows that pull the model: leverage, studentised residuals and Cook's distance}\label{entry:ch09_checking_models:5}
+
+\noindent\textbf{Your question.} Which rows change my model the most, and should I worry about them?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Imagine a seesaw with a line of children on it. A child far from the middle moves the seesaw more than a child near the middle. That is leverage: being far out in the columns the model uses.\par\smallskip\noindent But a child far out tips the seesaw much more if they are also heavy. A row far out only moves the model if it also lies far from the line. Then the line bends towards it.\par\smallskip\noindent Cook's distance puts both together. It asks: if I took this one row away, how much would the answer change? A big change means the answer leans on that one row.\par\smallskip\noindent Such a row may be a typing mistake. Or it may be the most interesting row you have. Either way, look at it. Never remove it just because it is in the way.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Some rows change a model more than others. Leverage says how unusual a row's values are in the columns of \code{using=}. A pupil who studied far more than the others has high leverage. A studentised residual says how far a row lies from the model, in wobbles of its residual (chapter 3). It comes from a model fitted without that row, so a far-out row cannot hide itself. Cook's distance joins the two. It says how much all the effects together would move if the row were left out. A row needs both unusual values and a big residual to pull hard. \code{show\_\allowbreak{}rows\_\allowbreak{}that\_\allowbreak{}pull\_\allowbreak{}model} lists the rows with a Cook's distance above 4 divided by the number of rows, the biggest first. That cut-off is a rule of thumb, not a test. Above 1, a row pulls very strongly. A row that pulls is a row to look at, not a row to drop. Check it for a typing mistake first. If it is real, fit the model with and without it, and report both.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want to know if a few rows decide the answer of a model.\item You want to find typing mistakes that matter.\item The model comes from \code{table.\allowbreak{}explain}, with or without \code{grouped\_\allowbreak{}by=}.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want to drop rows to get a nicer answer. Do not; report the model with all rows, and use \code{giving\_\allowbreak{}outliers\_\allowbreak{}less\_\allowbreak{}weight=} on \code{table.\allowbreak{}explain} if needed (chapter 8).\item You look for strange values in one column, with no model. Use \code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}outliers} (chapter 1).\item You want the whole set of checks. Use \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("school"))
+table.show_rows_that_pull_model("marks", using=["hours", "breakfast"])
+\end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry05.txt}
+
+\par\noindent\textbf{Reading the answer.} The model is marks from hours and breakfast, on 180 rows. The cut-off is 4 divided by 180, or 0.0222. 12 rows lie above it, and the ten biggest are shown. Row 47 pulls most. That pupil studied 2.40 hours and scored 68, far above the model's guess. Its studentised residual is 3.06, and its Cook's distance 0.0459. Row 68 has the highest leverage of all rows, 0.0582. That pupil studied 12.3 hours, more than anyone else in the list. But it lies close to the model, with a studentised residual of 1.41. The average leverage is 0.0167. No row has a Cook's distance near 1, so no row pulls very strongly. The row numbers count from 0, as in Python. The method line names the statsmodels call and the R functions that agree. In a report, write it like this. \code{\textquotedbl{}No row had a large influence on the model (largest Cook's distance 0.\allowbreak{}046,\allowbreak{} row 47).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}that\_\allowbreak{}pull\_\allowbreak{}model}: statsmodels \code{OLS()}.fit(), \code{add\_\allowbreak{}constant()}, \code{OLSInfluence()}, \code{argsort()}, \code{DataFrame()}, \code{index.\allowbreak{}to\_\allowbreak{}numpy()}
+
+\par\noindent\textbf{Why simplydata chose this.} Rows with Cook's distance above 4/n, biggest first (at most 10), with leverage and residuals; for mixed models groups above 4/k. Cook's distance measures how much a row moves the fit (Cook 1977); 4/n is a rule of thumb (Bollen \& Jackman 1990; see also Bollen \& Jackman 1985), not a test, and the printout says to remove a row only for a reason. Leverage is the diagonal of the hat matrix (Hoaglin \& Welsch 1978).
+
+\par\noindent\textbf{Sources.} Cook RD (1977). Detection of Influential Observation in Linear Regression. Technometrics 19:15-18. \url{https://doi.org/10.2307/1268249}; Hoaglin DC, Welsch RE (1978). The Hat Matrix in Regression and ANOVA. The American Statistician 32(1):17-22. \url{https://doi.org/10.1080/00031305.1978.10479237}; Bollen KA, Jackman RW (1990). Regression diagnostics: an expository treatment of outliers and influential cases. In Fox J, Long JS (eds.), Modern Methods of Data Analysis, pp. 257-291. Sage, Newbury Park, CA (ISBN 0-8039-3366-5). \url{https://ci.nii.ac.jp/ncid/BA10580603}
+
+\needspace{16\baselineskip}\section{Does a column help: nested models, the F test and the likelihood-ratio test}\label{entry:ch09_checking_models:6}
+
+\noindent\textbf{Your question.} Does a bigger model explain the outcome better than a smaller one?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of two recipes for guessing a pupil's mark. The short one uses only hours of study. The long one uses hours and breakfast. The long recipe holds the whole short one, plus one more step.\par\smallskip\noindent On these pupils, the long recipe will always guess at least a little better, even if breakfast does nothing. Any extra step can soak up some luck in the data.\par\smallskip\noindent So the question is not whether it guesses better. The question is whether it guesses better by more than luck would give. The test answers that.\par\smallskip\noindent AIC and BIC answer a cousin of the question. They give each recipe a score for how well it fits, then take points off for each step. A recipe must earn its extra steps.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Does breakfast add anything once hours are in the model? \code{compare\_\allowbreak{}models} fits two models on the same rows. The bigger one, \code{against=}, holds every column of the smaller one, \code{using=}, and more. Such models are nested. For a number outcome, the F test asks if the extra columns explain more than chance would. For yes or no and for most counts, the likelihood-ratio test asks the same. It compares how likely the data are under each model. Both models use the rows with a value in every column of either. Otherwise they would not be compared on the same data. The printout also gives AIC and BIC for each model. Smaller is better for both. With 8 rows or more, BIC takes more off for each value estimated, so it leans towards smaller models. An AIC difference under 2 means the two fit about equally well. Mixed models are usually fitted in another way (chapter 12). With \code{grouped\_\allowbreak{}by=}, both are fitted again by maximum likelihood first, as R does. Decide which columns to test before you look at the data.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item One model holds every column of the other, and more.\item You want one test for the extra columns together.\item You chose the columns to test before you looked at the data.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Neither model holds every column of the other. Use \code{test\_\allowbreak{}method=\textquotedbl{}j\textquotedbl{}} or \code{\textquotedbl{}cox\textquotedbl{}} (this chapter).\item You have three models or more to rank. Give \code{using=} a list of models (this chapter).\item You want to know how well a model predicts new rows. Use \code{check\_\allowbreak{}on\_\allowbreak{}left\_\allowbreak{}out\_\allowbreak{}rows=True} (this chapter).\item You want a test for each column of one model. Use \code{table\_\allowbreak{}of\_\allowbreak{}tests=} on \code{table.\allowbreak{}explain} (chapter 8).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("school"))
+table.compare_models("marks", using=["hours"], against=["hours", "breakfast"])
+table.compare_models("passed", using=["hours"], against=["hours", "breakfast"], outcome="yes or no")
+table.compare_models("marks", using=["hours"], against=["hours", "breakfast"], grouped_by="school")
+\end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry06.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part compares marks from hours with marks from hours and breakfast, on 180 rows. The bigger model has the lower AIC, 1292 against 1296, a difference of 3.72. The F test gives F = 5.72, with 1 and 177 degrees of freedom. If breakfast truly did not help, an F this big or bigger would turn up in about 2 studies of 100 (p = 0.018). The second part asks the same for passing. The likelihood-ratio test gives chi-square = 1.34 with 1 degree of freedom. If breakfast truly did not help, a chi-square this big or bigger would turn up in about 25 studies of 100 (p = 0.246). Here the smaller model has the lower AIC, by 0.656. The third part gives each school its own level. The test gives chi-square = 7.26 (p = 0.007), so breakfast helps more clearly once schools are allowed for. In a report, write it like this. \code{\textquotedbl{}Adding breakfast to hours improved the model of marks (F = 5.\allowbreak{}72,\allowbreak{} df = 1 and 177,\allowbreak{} p = 0.\allowbreak{}018).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Why simplydata chose this.} Nested models tested as R \code{anova(m0,\allowbreak{} m1)}: the F test for linear models, quasi-Poisson and Gamma; the likelihood-ratio test for the others; mixed models refitted by maximum likelihood first; AIC and BIC as R logLik. Comparing nested models by F or likelihood-ratio tests is standard; models fitted by REML must be refitted by maximum likelihood before their fixed effects are compared (Pinheiro \& Bates 2000). The likelihood-ratio statistic follows a chi-square distribution in large samples (Wilks 1938); BIC is Schwarz's criterion (Schwarz 1978).
+
+\par\noindent\textbf{Sources.} Wilks SS (1938). The Large-Sample Distribution of the Likelihood Ratio for Testing Composite Hypotheses. The Annals of Mathematical Statistics 9(1):60-62. \url{https://doi.org/10.1214/aoms/1177732360}; Schwarz G (1978). Estimating the Dimension of a Model. The Annals of Statistics 6(2):461-464. \url{https://doi.org/10.1214/aos/1176344136}; Burnham KP, Anderson DR (2002). Model Selection and Multimodel Inference (2nd ed.). Springer. \url{https://doi.org/10.1007/b97636}; Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. Springer. \url{https://doi.org/10.1007/b98882}
+
+\needspace{16\baselineskip}\section{Comparing models of grouped rows for the whole population: the generalised score test}\label{entry:ch09_checking_models:7}
+
+\noindent\textbf{Your question.} Does a column help a model whose effects are averages over all the groups?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Pupils of the same school share teachers, rooms and friends. So their marks are more alike than the marks of pupils from different schools. Ten pupils from one school tell you less than ten pupils from ten schools.\par\smallskip\noindent A model can allow for this in two ways. It can give each school its own level. Or it can leave the levels out, and only make its errors honest about the likeness.\par\smallskip\noindent The second way gives effects for all pupils taken together. It has no single number for how well it fits, so the usual tests that need one do not work. The score test needs only the smaller model. It asks how much that model would like to change if breakfast were let in.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Pupils of one school are alike in ways the columns do not show. So they are not independent rows. Chapter 12 gives two kinds of model for such groups. One gives each school its own starting level. The other, chosen with \code{effects=\textquotedbl{}for the whole population\textquotedbl{}}, gives effects averaged over all the schools. It is fitted by a method called GEE, short for generalised estimating equations. GEE has no likelihood, so there is no AIC, no BIC and no likelihood-ratio test. \code{compare\_\allowbreak{}models} then uses the generalised score test. It fits only the smaller model. Then it asks how hard the extra column would pull on that fit if it were let in. The test uses errors that allow the rows of one school to be alike, as \code{robust\_\allowbreak{}errors=} does (chapter 8). It works only for nested models. With few groups, such as 12 schools, its p-values are only rough, so read them with care.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The rows come in groups, such as pupils in schools.\item You want effects averaged over the whole population, not for a typical group.\item One model holds every column of the other, and more.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want the effect for a typical school. Use \code{grouped\_\allowbreak{}by=} without \code{effects=} (this chapter, and chapter 12).\item The rows are independent. Use \code{table.\allowbreak{}compare\_\allowbreak{}models} without \code{grouped\_\allowbreak{}by=} (this chapter).\item Neither model holds every column of the other. Fit both with \code{table.\allowbreak{}explain} and \code{effects=} (chapter 12), and compare them by subject knowledge.\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+tests = table.compare_models("marks", using=["hours"], against=["hours", "breakfast"], grouped_by="school",
+                             effects="for the whole population")
+tests.keep_rows_where("statistic name", is_equal_to="chi-square")
+\end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry07.txt}
+
+\par\noindent\textbf{Reading the answer.} Both models are fitted on the 180 rows, in groups by school. The \code{using=} model has hours, and the \code{against=} model adds breakfast. The printout says there is no AIC or BIC, because GEE has no likelihood. The generalised score test gives chi-square = 6.75 with 1 degree of freedom. If breakfast truly did not help, a chi-square this big or bigger would turn up in about 1 study of 100 (p = 0.009). So breakfast helps the model, with the rows of each school allowed to be alike. The answer is close to the one for the model with each school's own level, in the entry before. The method line names the R call that fits the same models, and the statsmodels test. The last line keeps the row of the test. In a report, write it like this. \code{\textquotedbl{}Breakfast improved the population-averaged model of marks (generalised score test: chi-square = 6.\allowbreak{}75,\allowbreak{} df = 1,\allowbreak{} p = 0.\allowbreak{}009).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}models effects=}: statsmodels \code{add\_\allowbreak{}constant()}, \code{assign()}, \code{astype()}, \code{GEE()}.fit(), \code{cov\_\allowbreak{}struct.\allowbreak{}Exchangeable()}, \code{GEE()}, \code{compare\_\allowbreak{}score\_\allowbreak{}test()}
+
+\par\noindent\textbf{Why simplydata chose this.} the generalised score test of the smaller GEE against the bigger (statsmodels \code{GEE.\allowbreak{}compare\_\allowbreak{}score\_\allowbreak{}test()}); GEE has no likelihood, so there is no AIC or BIC. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Boos DD (1992). On generalized score tests. The American Statistician 46:327-333. \url{https://doi.org/10.1080/00031305.1992.10475921}; Guo X, Pan W, Connett JE et al. (2005). Small-sample performance of the robust score test and its modifications in generalized estimating equations. Statistics in Medicine 24:3479-3495. \url{https://doi.org/10.1002/sim.2161}
+
+\needspace{16\baselineskip}\section{Two models with different columns: the J test and the Cox test}\label{entry:ch09_checking_models:8}
+
+\noindent\textbf{Your question.} Which of two models with different columns fits better?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Two friends each have a rule for guessing marks. One uses hours of study. The other uses hours of sleep. Neither rule is part of the other, so you cannot simply ask if one adds a step.\par\smallskip\noindent Instead, you let each rule borrow the other's guesses. If the hours rule gets better with the sleep rule's guesses, it was missing something. Then you try it the other way round.\par\smallskip\noindent If each rule helps the other, both are missing something. The answer is often a rule that uses both. If neither helps the other, the data are not strong enough to choose.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Sometimes neither model holds the other's columns. Do marks follow hours, or sleep? Such models are not nested, so the F test does not apply. The J test adds the fitted values of one model to the other model. If they help, the other model misses something the first one has. The Cox test asks the same question in another way, from the likelihood of each model. Each test runs both ways, so there are two answers. Say the guesses of model B help model A, but A's guesses do not help B. Then the data prefer model B. If both help, neither model is enough on its own. If neither does, the data cannot choose. AIC gives a simpler answer for models of the same outcome on the same rows: lower fits better. But it gives no p-value. These tests are for number outcomes fitted by least squares. They compare two models that you chose beforehand. They are not a way to search through many.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Two models explain the same outcome with different columns.\item Neither model holds every column of the other.\item The outcome is a number and the models are fitted by least squares.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item One model holds every column of the other. Use \code{table.\allowbreak{}compare\_\allowbreak{}models} without \code{test\_\allowbreak{}method=} (this chapter).\item You have many models to rank. Give \code{using=} a list of models for an AIC table (this chapter).\item The outcome is yes or no or a count. Compare the AIC of the two models with \code{table.\allowbreak{}compare\_\allowbreak{}models} and \code{using=} a list (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+tests = table.compare_models("marks", using=["hours"], against=["sleep"], test_method="j")
+tests.keep_rows_where("statistic name", is_equal_to="t")
+table = sdata.get_example("school")
+tests = table.compare_models("marks", using=["hours"], against=["sleep"], test_method="cox")
+tests.keep_rows_where("statistic name", is_equal_to="z")
+\end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry08.txt}
+
+\par\noindent\textbf{Reading the answer.} Both parts compare marks from hours with marks from sleep. 19 rows have an empty cell, so 161 rows are used. The hours model has the lower AIC, by 65.9. The J test asks first if the sleep model adds to the hours model. It gives t = 3.12. If the hours model were enough, a t this big or bigger would turn up in about 2 studies of 1000 (p = 0.002). The other way round gives t = 9.72 (p \textless{} 0.0001). Both p-values are small. So neither model is enough on its own: marks go with both hours and sleep. A model with both columns is the next step. The Cox test, in the second part, agrees: both of its p-values are below 0.0001. The last lines of each part keep the two test rows. In a report, write it like this. \code{\textquotedbl{}J tests rejected both models (sleep added to hours: t = 3.\allowbreak{}12,\allowbreak{} p = 0.\allowbreak{}002; hours added to sleep: t = 9.\allowbreak{}72,\allowbreak{} p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}models test\_\allowbreak{}method=\textquotedbl{}j\textquotedbl{}}: statsmodels \code{to\_\allowbreak{}numpy()}, \code{OLS()}.fit(), \code{add\_\allowbreak{}constant()}, \code{compare\_\allowbreak{}j()}
+
+\par\noindent\textbf{Why simplydata chose this.} Davidson and MacKinnon's J test both ways; the row compared asks whether the \code{against=} model adds to the \code{using=} model (statsmodels \code{compare\_\allowbreak{}j}, as R lmtest::\code{jtest()}). The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}models test\_\allowbreak{}method=\textquotedbl{}cox\textquotedbl{}}: statsmodels \code{to\_\allowbreak{}numpy()}, \code{OLS()}.fit(), \code{add\_\allowbreak{}constant()}, \code{compare\_\allowbreak{}cox()}
+
+\par\noindent\textbf{Why simplydata chose this.} Cox's test both ways (statsmodels \code{compare\_\allowbreak{}cox}, as R lmtest::\code{coxtest()}); \code{test\_\allowbreak{}method=\textquotedbl{}combined model\textquotedbl{}} is the encompassing test (\code{compare\_\allowbreak{}encompassing}, as R lmtest::\code{encomptest()}). The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Davidson R, MacKinnon JG (1981). Several Tests for Model Specification in the Presence of Alternative Hypotheses. Econometrica 49:781. \url{https://doi.org/10.2307/1911522}; Pesaran MH (1974). On the General Problem of Model Selection. The Review of Economic Studies 41:153. \url{https://doi.org/10.2307/2296710}
+
+\needspace{16\baselineskip}\section{How well a whole model fits: R squared, adjusted R squared, AIC and BIC}\label{entry:ch09_checking_models:9}
+
+\noindent\textbf{Your question.} How well does my model fit the data as a whole?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Suppose you must guess the mark of each pupil. With no information, your best guess is the average mark. You will be off by a fair amount for most pupils.\par\smallskip\noindent Now you may use hours and breakfast. Your guesses get closer. R squared says how much of the old error is gone. A value of 0.4 means four tenths of it.\par\smallskip\noindent Adding any column, even shoe size, makes the guesses a tiny bit closer on these pupils. That is luck, not knowledge. Adjusted R squared, AIC and BIC charge a price for each column, so luck alone wins less often.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Several numbers say how well a whole model fits. R squared is the share of the differences in the outcome that the model explains (chapter 7). It never falls when a column is added, even a useless one. Adjusted R squared takes a little off for each column, so it can fall (chapter 8). The F test of the model as a whole asks if any column matters at all. AIC and BIC come from the log-likelihood (chapter 2), with a cost for each value estimated. They mean nothing on their own. Only differences between models of the same outcome, on the same rows, count. \code{show=\textquotedbl{}how well it fits\textquotedbl{}} gives these numbers as a table of their own, one row per measure. The effects stay in the usual table of \code{table.\allowbreak{}explain}. A high R squared does not show that the model is right. Check it with \code{check\_\allowbreak{}model\_\allowbreak{}of} too. A low R squared does not make the effects wrong either. Marks have many causes, and a model of a few columns explains only part of them.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want the fit measures of one model in a table, to report or to compare.\item You want R squared, adjusted R squared, AIC and BIC together.\item The model is fitted with \code{table.\allowbreak{}explain}.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want to know if one column helps. Use \code{table.\allowbreak{}compare\_\allowbreak{}models} (this chapter).\item You want to know how well the model predicts new rows. Use \code{check\_\allowbreak{}on\_\allowbreak{}left\_\allowbreak{}out\_\allowbreak{}rows=True} on \code{table.\allowbreak{}compare\_\allowbreak{}models} (this chapter).\item You want to know if the model keeps its promises. A good fit does not show that; use \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.explain("marks", using=["hours", "breakfast"], show="how well it fits")
+\end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry09.txt}
+
+\par\noindent\textbf{Reading the answer.} The model explains marks from hours and breakfast, on 180 rows. Each extra hour goes with 2.82 more marks (95 \% CI 2.29 to 3.34). Pupils who eat breakfast score 3.21 higher (95 \% CI 0.561 to 5.86). R squared is 0.403, and the adjusted R squared 0.397. So the model explains about 40 \% of the differences in marks. The model as a whole gives F = 59.8, with 2 and 177 degrees of freedom. If no column truly mattered, an F this big or bigger would turn up in fewer than 1 in 1000 studies (p \textless{} 0.0001). AIC is 1292 and BIC 1305. These numbers mean something only next to another model of the same rows. The last line is a reminder: a link does not show a cause. The code shows the printout; the table it gives back holds one row per measure. In a report, write it like this. \code{\textquotedbl{}Hours and breakfast explained 40 \% of the variation in marks (R squared = 0.\allowbreak{}403,\allowbreak{} adjusted 0.\allowbreak{}397).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain show=\textquotedbl{}how well it fits\textquotedbl{}}: statsmodels \code{ols()}.fit()
+
+\par\noindent\textbf{Why simplydata chose this.} The fit measures of the same model as a table of their own, one row per measure, as statsmodels gives them (rsquared, \code{rsquared\_\allowbreak{}adj}, fvalue and \code{f\_\allowbreak{}pvalue}, aic, bic, nobs, deviance, prsquared, \code{llr\_\allowbreak{}pvalue}) and R prints them under \code{summary()} (as R broom::\code{glance()}); AIC and BIC as R \code{AIC()} and \code{BIC()}. The effects and the measures of the whole model are different kinds of numbers; kept in one table, a chain that sorts or picks effects mixes them (the owner's decision of 2026-12-01). Akaike 1974 and Burnham \& Anderson 2002 on reading AIC.
+
+\par\noindent\textbf{Sources.} Akaike H (1974). A new look at the statistical model identification. IEEE Transactions on Automatic Control 19:716-723. \url{https://doi.org/10.1109/TAC.1974.1100705}; Schwarz G (1978). Estimating the Dimension of a Model. The Annals of Statistics 6(2):461-464. \url{https://doi.org/10.1214/aos/1176344136}; Burnham KP, Anderson DR (2002). Model Selection and Multimodel Inference (2nd ed.). Springer. \url{https://doi.org/10.1007/b97636}
+
+\needspace{16\baselineskip}\section{Ranking several models: AIC, AICc and Akaike weights}\label{entry:ch09_checking_models:10}
+
+\noindent\textbf{Your question.} Which of several candidate models do the data support best?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture a race between a few runners. AIC gives each model a time. The lowest time wins, but small gaps between times mean little.\par\smallskip\noindent The Akaike weight turns the times into shares of support. If one model gets 0.87, the data back it more than the others in this race.\par\smallskip\noindent But the race only has the runners you entered. A better model you never thought of is not in it. So a high weight means best of these, not true.\par\smallskip\noindent With few rows, AIC tends to like big models too much. AICc is a version made for small samples. It charges a higher price for each extra value.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} With three or more candidate models, tests of pairs get messy. Instead, rank them all by AIC. Give \code{using=} a list of models, each a list of columns. \code{compare\_\allowbreak{}models} fits each one on the same rows. With few rows for each value estimated, AIC leans towards models that are too big. AICc corrects this. simplydata uses it when there are fewer than 40 rows per value estimated. The difference is each model's AIC minus the best one's. Under 2, the two fit about equally well. Above about 10, the worse one has very little support. The Akaike weight turns the differences into shares that add up to 1. It says how strongly the data favour each model among these. It is not the chance that a model is true. The true model may not be in the list at all. Choose the list from what you know before you look at the data. Trying a long list of models one after another is stepwise selection. The last entry of this chapter explains its dangers.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You have a few candidate models, chosen from subject knowledge.\item The models explain the same outcome, on the same rows.\item You want to rank them, not to test one against another.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want a p-value for one extra column. Use \code{table.\allowbreak{}compare\_\allowbreak{}models} with \code{against=} (this chapter).\item You want the data to search through many columns. Use \code{table.\allowbreak{}find\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}predict}, and treat the answer as a lead only (this chapter).\item The models use \code{outcome=\textquotedbl{}counts (overdispersed)\textquotedbl{}}, which has no AIC. Use \code{outcome=\textquotedbl{}counts that vary a lot\textquotedbl{}} instead (chapter 10).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+result = table.compare_models("marks", using=[["hours"], ["hours", "breakfast"]])
+result.keep_rows_where("term", is_equal_to="marks ~ hours")
+\end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry10.txt}
+
+\par\noindent\textbf{Reading the answer.} Two models of marks are compared on the same 180 rows. The larger has 4 values estimated, so there are at least 40 rows per value. So the printout uses plain AIC, not AICc. The model with hours and breakfast comes first, with AIC 1292. Its weight is 0.87. The model with hours alone has AIC 1296, a difference of 3.72, and a weight of 0.13. So the data favour the model with breakfast, but not overwhelmingly. The printout reminds you that a weight is not the chance that a model is true. It also points to \code{compare\_\allowbreak{}models} with \code{against=} for a test of the two. The last line of the code keeps the row of the model with hours alone. In a report, write it like this. \code{\textquotedbl{}Of the two candidate models,\allowbreak{} the one with hours and breakfast had the lower AIC (difference 3.\allowbreak{}72; Akaike weight 0.\allowbreak{}87).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}models using=[[.\allowbreak{}.\allowbreak{}.\allowbreak{}],\allowbreak{} [.\allowbreak{}.\allowbreak{}.\allowbreak{}]]}: statsmodels \code{ols()}.fit(), \code{aic()}, \code{zip()}, \code{aicc()}, \code{max()}, \code{exp()}, \code{min()}, \code{sum()}
+
+\par\noindent\textbf{Why simplydata chose this.} AICc when there are fewer than 40 rows per value estimated, else AIC, with Akaike weights; every value estimated counts, the residual spread too, as R \code{logLik()}. Burnham \& Anderson 2002 recommend AICc, and say it matters when n / K is below about 40 (Hurvich \& Tsai 1989); counting the residual spread as R does keeps the numbers equal to R's.
+
+\par\noindent\textbf{Sources.} Burnham KP, Anderson DR (2002). Model Selection and Multimodel Inference (2nd ed.). Springer. \url{https://doi.org/10.1007/b97636}; Hurvich CM, Tsai CL (1989). Regression and time series model selection in small samples. Biometrika 76:297-307. \url{https://doi.org/10.1093/biomet/76.2.297}; Akaike H (1974). A new look at the statistical model identification. IEEE Transactions on Automatic Control 19:716-723. \url{https://doi.org/10.1109/TAC.1974.1100705}
+
+\needspace{16\baselineskip}\section{Better intervals and tests for yes-or-no models: profile likelihood and likelihood-ratio tests}\label{entry:ch09_checking_models:11}
+
+\noindent\textbf{Your question.} Can I trust the intervals and p-values of a model for a yes-or-no outcome?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of the effect as a dial. At one setting the model fits the data best. Turn the dial a little, and the fit gets a little worse. Turn it far, and the fit gets much worse.\par\smallskip\noindent An interval is the range of settings that still fit well enough. The quick method guesses that range from how sharp the best point is. It assumes the fit gets worse at the same speed on both sides.\par\smallskip\noindent Often that is close enough. But with few rows, the fit can fall away fast on one side and slowly on the other. The profile method turns the dial both ways and watches. So its range follows the real shape, not a guess.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} A model for a yes-or-no outcome, such as passing a test, gives odds ratios (chapter 6). Chapter 10 explains these models. By default their intervals and p-values come from the Wald method. It takes the effect plus or minus about two wobbles (chapter 3). That assumes a bell-shaped likelihood around the effect. With few rows, or an effect far from 1, the shape can be lopsided. \code{interval\_\allowbreak{}by=\textquotedbl{}profile\textquotedbl{}} follows the real shape instead. It moves the effect away from its best value until the fit gets clearly worse. The values where that happens are the ends of the interval. \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}likelihood ratio\textquotedbl{}} leaves out each column in turn and compares the fit, as R \code{drop1()} does. With many rows, both methods agree with the Wald method. When they disagree, trust the likelihood. The printout also gives three kinds of pseudo R squared. They measure different things, and none is a share of the variance explained, as R squared is.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The outcome is yes or no, or a count.\item The sample is small, or some effects are far from 1.\item You want p-values that agree with the likelihood-ratio test of \code{compare\_\allowbreak{}models}.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The outcome is a number fitted by least squares. Its usual intervals are already exact when the residuals are bell-shaped; use \code{table.\allowbreak{}explain} (chapter 8).\item The model has \code{grouped\_\allowbreak{}by=}. Compare the models with \code{table.\allowbreak{}compare\_\allowbreak{}models} instead (this chapter).\item Some effect has no finite best value, because a column splits yes from no perfectly. Then no interval works well; see \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} on \code{table.\allowbreak{}explain} (chapter 10).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.explain("passed", using=["hours"], outcome="yes or no", interval_by="profile")
+table = sdata.get_example("school")
+table.explain("passed", using=["hours", "breakfast"], outcome="yes or no",
+              p_value_by="likelihood ratio")
+\end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry11.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part explains passing from hours alone, on 180 rows. Each extra hour multiplies the odds of passing by 1.65. Its profile-likelihood interval runs from 1.40 to 1.98. The printout says how it is made: from the values whose log-likelihood is within 1.92 of the best. The p-values of this part are still Wald z-tests. The second part explains passing from hours and breakfast, on 180 rows. Each extra hour multiplies the odds of passing by 1.66 (95 \% CI 1.40 to 1.98). The likelihood-ratio test gives p \textless{} 0.0001. Breakfast multiplies the odds by 1.52 (95 \% CI 0.747 to 3.07). If breakfast truly made no difference, a gap this big or bigger would turn up in about 25 studies of 100 (p = 0.246). The intervals of this part are Wald intervals, as the method line says. McFadden's pseudo R squared is 0.192, Nagelkerke's 0.310 and Tjur's 0.243. Of the pupils, 43 \% passed, so an odds ratio is not a risk ratio here. In a report, write it like this. \code{\textquotedbl{}Each extra hour of study multiplied the odds of passing by 1.\allowbreak{}66 (95 \% Wald CI 1.\allowbreak{}40 to 1.\allowbreak{}98).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain interval\_\allowbreak{}by=\textquotedbl{}profile\textquotedbl{}}: R stats::\code{glm()}, stats::\code{confint()} \textperiodcentered{} Python \code{exp()}
+
+\par\noindent\textbf{Why simplydata chose this.} Profile-likelihood intervals, R's \code{confint()} of a glm. Profile intervals are safer than Wald intervals with few rows or effects far from 1 (Venzon \& Moolgavkar 1988); since R 4.4 they are what \code{confint()} gives for a glm.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}likelihood ratio\textquotedbl{}}: statsmodels and SciPy \code{astype()}, \code{add\_\allowbreak{}constant()}, \code{assign()}, \code{GLM()}.fit(), \code{families.\allowbreak{}Binomial()}, \code{drop()}, \code{chi2.\allowbreak{}sf()}
+
+\par\noindent\textbf{Why simplydata chose this.} Each column left out in turn and the deviances compared (chi-square, 1 df), as R \code{drop1(m,\allowbreak{} test = \textquotedbl{}LRT\textquotedbl{})}. Likelihood-ratio tests behave better than Wald tests in small samples and near the edge of the parameter space (Hosmer, Lemeshow \& Sturdivant 2013 in the logistic case).
+
+\par\noindent\textbf{Sources.} Venzon DJ, Moolgavkar SH (1988). A Method for Computing Profile-Likelihood-Based Confidence Intervals. Applied Statistics 37:87. \url{https://doi.org/10.2307/2347496}; McFadden D (1974). Conditional logit analysis of qualitative choice behavior. In Zarembka P (ed.), Frontiers in Econometrics, pp. 105-142. Academic Press, New York. \url{https://eml.berkeley.edu/reprints/mcfadden/zarembka.pdf}; Nagelkerke NJD (1991). A note on a general definition of the coefficient of determination. Biometrika 78:691-692. \url{https://doi.org/10.1093/biomet/78.3.691}; Tjur T (2009). Coefficients of Determination in Logistic Regression Models\textemdash{}A New Proposal: The Coefficient of Discrimination. The American Statistician 63:366-372. \url{https://doi.org/10.1198/tast.2009.08210}
+
+\needspace{16\baselineskip}\section{Checking a model on rows it did not see: k-fold cross-validation}\label{entry:ch09_checking_models:12}
+
+\noindent\textbf{Your question.} How well does my model predict rows it was not fitted to?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A pupil who learns the answers to last year's test by heart may score well on it. But give a new test, and the score drops. The pupil learned the paper, not the subject.\par\smallskip\noindent A model can do the same. It can fit the little accidents of its own rows. Then it looks better on those rows than it will on new ones.\par\smallskip\noindent The fair test is to hide some rows, fit the model on the rest, and guess the hidden ones. Doing this ten times, with a different tenth hidden each time, uses every row once as a test.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} A model usually fits its own rows better than new rows. It has partly learned their noise: the chance ups and downs that any sample has. This is overfitting. It grows with the number of columns for each row. Cross-validation measures how well a model predicts rows it did not see. \code{check\_\allowbreak{}on\_\allowbreak{}left\_\allowbreak{}out\_\allowbreak{}rows=True} splits the rows into 10 parts at random. Each part is left out once. The model is fitted on the other nine parts and predicts the part left out. The average squared error on the left-out rows says how well the model predicts. simplydata also prints the error on the rows the model was fitted to. The gap between the two shows how much the model flatters itself. \code{with\_\allowbreak{}seed=} fixes the random split, so the answer repeats. Another seed gives a slightly different answer. For a fair test of a final model, new data from another study are better still. If the columns were chosen with the same data, repeat the choosing inside each part. Otherwise the check flatters too.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want to know how well a model will predict new rows.\item You compare models by how well they predict, not by p-values.\item There are 20 rows or more, each a separate person or thing.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The rows come in groups, such as pupils in schools, and you will predict new schools. Rows of one school would sit on both sides of the split; \code{grouped\_\allowbreak{}by=} is refused here, see chapter 12.\item The rows are in time order and you want to forecast. Use \code{table.\allowbreak{}compare\_\allowbreak{}forecasts\_\allowbreak{}for} (chapter 18).\item You want a test of one extra column. Use \code{table.\allowbreak{}compare\_\allowbreak{}models} with \code{against=} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+result = table.compare_models("marks", using=["hours"], check_on_left_out_rows=True)
+result
+\end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry12.txt}
+
+\par\noindent\textbf{Reading the answer.} The code checks one model, marks from hours, on 180 rows. The rows are split into 10 parts, with \code{with\_\allowbreak{}seed=1}. Mean squared error is the average squared distance between a mark and its prediction. Lower is better. On the left-out rows it is 78.0. Each fit used only nine tenths of the rows, which makes that a little too big. So the printout also gives a bias-corrected value, 77.9. On the rows the model was fitted to, it is 75.9. The gap between 78.0 and 75.9 is small. So this model of one column hardly flatters itself. A model with many columns and few rows would show a bigger gap. Another seed would give slightly different numbers. The split is by pupil, so this measures prediction for new pupils of the same 12 schools. To compare models, give \code{using=} a list of models as well. They then share the same split. The method line names the R call, and says that cv.glm's own default leaves out one row at a time. In a report, write it like this. \code{\textquotedbl{}In 10-fold cross-validation,\allowbreak{} the mean squared error was 78.\allowbreak{}0 on left-out rows and 75.\allowbreak{}9 on the rows used for fitting.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}models check\_\allowbreak{}on\_\allowbreak{}left\_\allowbreak{}out\_\allowbreak{}rows=True}: R boot::\code{cv.\allowbreak{}glm()}
+
+\par\noindent\textbf{Why simplydata chose this.} 10-fold cross-validation (R boot::\code{cv.\allowbreak{}glm(K = 10)}), seed 1 so the parts repeat, the same parts for every model; when the rows cannot be split into 10 parts of about equal size, cv.glm takes the nearest number that can (11 for 32 rows), and the sentence says that number. Ten parts balance bias and variance better than leaving out one row at a time, which is cv.glm's own default (Breiman \& Spector 1992; Hastie, Tibshirani \& Friedman 2009). A model checked only on the rows it was fitted to looks better than it is (Babyak 2004).
+
+\par\noindent\textbf{Sources.} Breiman L, Spector P (1992). Submodel Selection and Evaluation in Regression. The X-Random Case. International Statistical Review / Revue Internationale de Statistique 60:291. \url{https://doi.org/10.2307/1403680}; Hastie T, Tibshirani R, Friedman J (2009). The Elements of Statistical Learning. Springer Series in Statistics. \url{https://doi.org/10.1007/978-0-387-84858-7}; Babyak MA (2004). What You See May Not Be What You Get: A Brief, Nontechnical Introduction to Overfitting in Regression-Type Models. Psychosomatic Medicine 66(3):411-421. \url{https://doi.org/10.1097/01.psy.0000127692.23278.a9}; Davison AC, Hinkley DV (1997). Bootstrap Methods and their Application. Cambridge University Press. \url{https://doi.org/10.1017/CBO9780511802843}
+
+\needspace{16\baselineskip}\section{Letting the data choose columns, with care: the lasso and the elastic net}\label{entry:ch09_checking_models:13}
+
+\noindent\textbf{Your question.} Which of many columns help to predict the outcome?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Say you have twenty columns and want to know which ones predict marks. You could try them all and keep those with small p-values. But with twenty tries, some will look good by luck alone. And the ones you keep will look stronger than they really are.\par\smallskip\noindent The lasso works in a different way. It fits all columns together, but it is stingy. Every bit of effect has a cost. A column must earn its place by helping a lot, or its effect is set to zero.\par\smallskip\noindent How stingy should it be? The method tries many levels and checks each one on hidden rows. Then it picks a level that predicts well with few columns.\par\smallskip\noindent Even so, the chosen columns are a guess about this sample. Check them in new data before you believe them.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Sometimes there are many columns and no clear idea which matter. An old way is stepwise selection. It adds or drops columns one at a time by their p-values. Its p-values come out too small and its effects too big. The columns it keeps often change with a new sample. The lasso is a better tool for prediction, though the columns it keeps can also change with a new sample. It fits all the columns at once, but adds a penalty for big effects. The penalty pushes weak effects to exactly 0, which drops those columns. Cross-validation chooses the size of the penalty. simplydata takes the largest penalty whose error is within one wobble of the best error, so fewer columns stay. \code{test\_\allowbreak{}method=\textquotedbl{}elastic net\textquotedbl{}} mixes the lasso with ridge regression, which shrinks effects without dropping them. It suits columns that are linked. The effects are shrunk towards 0, and there are no p-values. Treat the chosen columns as ideas to test in new data, not as findings. Choosing columns from subject knowledge, before you look, is better still.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want to predict, and you have many columns.\item You have no strong prior idea which columns matter.\item You will check the chosen columns in new data.\item There are 20 rows or more.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want to test whether a column you chose beforehand matters. Use \code{table.\allowbreak{}compare\_\allowbreak{}models} (this chapter).\item You want effects with p-values and intervals for a report. Fit the model you planned with \code{table.\allowbreak{}explain} (chapter 8).\item You want stepwise selection by p-values or AIC. simplydata does not offer it, on purpose; use \code{table.\allowbreak{}compare\_\allowbreak{}models} with \code{using=} a short list of models (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("school"))
+table.find_columns_that_predict("marks", using=["hours", "sleep", "breakfast", "class"])
+table.find_columns_that_predict("passed", using=["hours", "sleep", "breakfast", "class"], outcome="yes or no")
+\end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry13.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part chooses columns for marks from hours, sleep, breakfast and class. 19 rows have an empty cell, so 161 rows are used. Breakfast and class become 0/1 columns, so there are 5 to choose from. The lasso keeps 2: hours, with an effect of 2.07, and sleep, with 0.603. Both are shrunk towards 0. It leaves out breakfast and the two class columns, though chapter 8 found breakfast linked with marks. The lasso asks what helps to predict, not what is linked. Cross-validation tried 65 penalties. The chosen one, 1.68, is the largest within one wobble of the best, 0.0281. Its error on left-out rows is 81.3, against 73.9 at the best. So the simpler choice costs a little accuracy. There are no p-values, and the printout says why. The second part does the same for passing. It keeps hours and sleep again, as odds ratios of 1.31 and 1.16. In a report, write it like this. \code{\textquotedbl{}The lasso,\allowbreak{} with its penalty chosen by 10-fold cross-validation,\allowbreak{} kept hours and sleep; these were not tested further.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}predict}: R glmnet::\code{cv.\allowbreak{}glmnet()}
+
+\par\noindent\textbf{Why simplydata chose this.} The lasso (R glmnet, alpha = 1), its penalty by 10-fold cross-validation (seed 1), the largest penalty within one standard error of the best (lambda.1se); columns standardised; no p-values. The one-standard-error rule, which its authors call a rule of thumb, picks a simpler model that predicts about as well (Hastie, Tibshirani \& Friedman 2009; Friedman, Hastie \& Tibshirani 2010). Ordinary p-values are not valid after selection, so none are printed (Whittingham et al. 2006; Berk et al. 2013). The elastic net mixes the lasso with ridge regression (Zou \& Hastie 2005; Hoerl \& Kennard 1970).
+
+\par\noindent\textbf{Sources.} Tibshirani R (1996). Regression Shrinkage and Selection Via the Lasso. Journal of the Royal Statistical Society Series B: Statistical Methodology 58:267-288. \url{https://doi.org/10.1111/j.2517-6161.1996.tb02080.x}; Hoerl AE, Kennard RW (1970). Ridge Regression: Biased Estimation for Nonorthogonal Problems. Technometrics 12(1):55-67. \url{https://doi.org/10.1080/00401706.1970.10488634}; Whittingham MJ, Stephens PA, Bradbury RB et al. (2006). Why do we still use stepwise modelling in ecology and behaviour? Journal of Animal Ecology 75:1182-1189. \url{https://doi.org/10.1111/j.1365-2656.2006.01141.x}; Hastie T, Tibshirani R, Friedman J (2009). The Elements of Statistical Learning. Springer Series in Statistics. \url{https://doi.org/10.1007/978-0-387-84858-7}
+
 \backmatter
 
 \unchapter{Not in simplydata yet}{start:appendix}
@@ -4520,6 +4943,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \item N15. Aligned rank transform / Scheirer-Ray-Hare. Importance 3. \textit{Who does it today:} R ARTool \code{art()}, rcompanion \code{scheirerRayHare()}.
 
+\item O18. Predicted values / marginal effects plots: a chart of predictions and marginal effects (the rest is in chapter 8). Importance 2. \textit{Who does it today:} R ggeffects; R marginaleffects.
+
 \end{itemize}
 
 \unsection{Chapter 9: Checking, comparing and choosing models}{appendix:ch09_checking_models}
@@ -4532,9 +4957,27 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \item O15. Simulated (quantile) residuals for GLM / GLMM. Importance 3. \textit{Who does it today:} R DHARMa.
 
-\item O18. Predicted values / marginal effects plots: a chart of predictions and marginal effects (the rest is in chapter 9). Importance 2. \textit{Who does it today:} R ggeffects; R marginaleffects.
-
 \item O19. Outlier test (Bonferroni studentised). Importance 3. \textit{Who does it today:} statsmodels \code{outlier\_\allowbreak{}test}; R car \code{outlierTest()}.
+
+\item O20. Added-variable and component-plus-residual plots. Importance 2. \textit{Who does it today:} R car \code{avPlots()}, \code{crPlots()}; statsmodels \code{plot\_\allowbreak{}partregress\_\allowbreak{}grid()}, \code{plot\_\allowbreak{}ccpr\_\allowbreak{}grid()}.
+
+\item O21. Tests of linear hypotheses (such as two effects being equal). Importance 2. \textit{Who does it today:} R car \code{linearHypothesis()}; statsmodels \code{f\_\allowbreak{}test()}, \code{wald\_\allowbreak{}test()}.
+
+\item O22. Best-subset selection and Mallows' Cp. Importance 3. \textit{Who does it today:} R leaps \code{regsubsets()}.
+
+\item O23. Model averaging over a set of models. Importance 3. \textit{Who does it today:} R MuMIn \code{model.\allowbreak{}avg()}; R AICcmodavg \code{modavg()}.
+
+\item O24. BIC table with BIC weights. Importance 3. \textit{Who does it today:} R AICcmodavg \code{bictab()}.
+
+\item O25. Leave-one-out and repeated k-fold cross-validation. Importance 3. \textit{Who does it today:} R boot \code{cv.\allowbreak{}glm()}; scikit-learn LeaveOneOut, RepeatedKFold.
+
+\item O26. Bootstrap validation of a model (optimism-corrected). Importance 3. \textit{Who does it today:} R rms \code{validate()}.
+
+\item O27. Vuong test of non-nested models. Importance 3. \textit{Who does it today:} R nonnest2 \code{vuongtest()}.
+
+\item O28. Cross-validated search over tuning settings and learning curves. Importance 3. \textit{Who does it today:} scikit-learn GridSearchCV, \code{learning\_\allowbreak{}curve}.
+
+\item O29. Influence per coefficient: DFBETAS, DFFITS, covariance ratio. Importance 1. \textit{Who does it today:} R stats \code{dfbetas()}, \code{dffits()}, \code{covratio()}; statsmodels OLSInfluence.
 
 \end{itemize}
 
@@ -4719,9 +5162,12 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \unchapter{Glossary}{start:glossary}
 \begin{description}
 \item[AIC] A score for comparing fits to the same values: minus twice the log-likelihood, plus 2 for each parameter. Lower is better. Chapter 2.
+\item[AICc] AIC with a correction for small samples. It costs more for each value estimated. Chapter 9.
+\item[Akaike weight] How strongly the data favour one model among a set, as shares that add up to 1 over the set. It is not the chance that the model is true. Chapter 9.
 \item[Alexander-Govern test] A test of several averages that, like Welch's ANOVA, lets each group keep its own spread. Chapter 5.
 \item[Anderson-Darling test] A test of a shape that compares the cumulative share of the values with that of the shape, with extra weight on the tails. Chapter 3.
 \item[Ansari-Bradley test] A rank test of whether one of two groups spreads more. It assumes both share the same middle. Chapter 5.
+\item[BIC] Like AIC, a score for how well a model fits with a cost for each value estimated, but a higher cost. Smaller is better. Chapter 9.
 \item[Barnard's test] An unconditional exact test of two groups' shares of yes, which measures how uneven a table is with a z-score. Chapter 6.
 \item[Bartlett's test] A test of whether groups differ in variance. It is badly misled by values that are not bell-shaped. Chapter 5.
 \item[Baumgartner-Weiss-Schindler test] A rank test of two groups that looks closely at the ends of the groups. Chapter 4.
@@ -4730,8 +5176,12 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Bowker's test] McNemar's test for answers of three kinds or more, asked twice of the same people. Chapter 4.
 \item[Box-Cox power] The power to raise values to, such as 0.5 for the square root, that makes them closest to bell-shaped. Chapter 7.
 \item[Breslow-Day test] A test of whether an odds ratio changes from one group of a third column to another. Chapter 6.
+\item[Breusch-Godfrey test] A test of whether residuals a few rows apart in time are alike. Chapter 9.
+\item[Breusch-Pagan test] A test of whether the size of the residuals goes with the columns of the model. Chapter 9.
+\item[Brier score] The average squared distance between a predicted chance and what happened, 1 or 0. Smaller is better. Chapter 9.
 \item[Brown-Forsythe test] Levene's test with the median as the middle. It copes with values that are not bell-shaped. Chapter 5.
 \item[Brunner-Munzel test] A rank test of whether one group tends to lie higher, which allows different spreads. Chapter 4.
+\item[CUSUM test] A test of whether the effects of a model stay the same over time, from the running sum of its residuals. Chapter 9.
 \item[Chatterjee's xi] A measure from 0 to 1 of how well one column follows from another, in any shape. Chapter 7.
 \item[Cochran-Armitage test] A test of whether a share of yes rises or falls steadily across groups in a natural order. Chapter 6.
 \item[Cohen's d] The gap divided by the standard deviation. It tells how big the gap is, whatever the units. Chapter 3.
@@ -4739,12 +5189,15 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Cohen's h] The size of the gap between two percents, on a scale made for percents; 0.2 counts as small. Chapter 3.
 \item[Cohen's w] The size of the gap between counts and expected shares, whatever the number of rows; 0.1 counts as small. Chapter 3.
 \item[Conover's test] A t-test on the ranks within each matched row, for each pair of groups. Chapter 5.
+\item[Cook's distance] How much all the effects of a model would move if one row were left out. Chapter 9.
+\item[Cox test] A test of two non-nested models that compares their likelihoods. Chapter 9.
 \item[Cram\'er's V] The strength of the link between two columns of kinds, from 0 for none to 1 for a complete link. Chapter 6.
 \item[Cram\'er-von Mises test] A test of a fixed distribution from the squared gaps between the cumulative shares, added up along the whole range. Chapter 3.
 \item[Davies' test] A test of whether a line bends at all, which allows for the data choosing the bend. Chapter 7.
 \item[Deming regression] A line for comparing two ways to measure the same thing, when both carry error. Chapter 7.
 \item[Dunn's test] A rank test of each pair of groups, from the mean ranks of all the groups together. Chapter 5.
 \item[Dunnett's test] A test of each group against one control group, with intervals that hold for all the comparisons at once. Chapter 5.
+\item[Durbin-Watson statistic] A number that says if next-door residuals are alike. Near 2 means not alike. Chapter 9.
 \item[E-test] A test of two rates that lets the total number of events vary, so it is less cautious than the exact test. Chapter 6.
 \item[ED50] The dose that gives half of the full effect. Chapter 7.
 \item[Epps-Singleton test] A test of whether two groups share a shape, built from waves; it copes with tied values. Chapter 4.
@@ -4757,11 +5210,15 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Friedman test] A rank test of whether matched groups differ, such as the same patients at three visits. It ranks the groups within each row. Chapter 5.
 \item[G-test] A test like the chi-square test, with the gap between counts measured with logs. Chapter 3.
 \item[Games-Howell test] Tukey's test for groups with different spreads: each pair keeps its own spread. Chapter 5.
+\item[Goldfeld-Quandt test] A test of whether the second half of the rows is more spread out than the first. Chapter 9.
 \item[Goodman and Kruskal's gamma] A measure for ordered groups that counts pairs in the same and in the opposite order, and leaves tied pairs out. Chapter 7.
+\item[Harvey-Collier test] A test of a straight-line model that guesses each row from the rows before it, in table order. Chapter 9.
 \item[Hedges' g] Cohen's d for two groups, with a small correction for small groups; 0.2 counts as small and 0.5 as medium. Chapter 4.
 \item[Hodges-Lehmann shift] The median of the gaps between every value of one group and every value of the other. Chapter 4.
 \item[Holm's method] A way of adjusting p-values for many tests. It keeps the chance of any false alarm at 5 \% or less. Chapter 5.
+\item[Hosmer-Lemeshow test] A test of calibration that sorts the rows into ten groups by predicted chance and compares the yes counted with the yes expected. A large p-value is no proof of a good fit. Chapter 9.
 \item[Hotelling's T-squared test] The t-test for several columns at once. It asks whether their averages, together, are the numbers given. Chapter 3.
+\item[J test] A test of two non-nested models that adds one model's guesses to the other and asks if they help. Chapter 9.
 \item[Jarque-Bera test] A test of the bell shape from the skewness and the kurtosis together. Chapter 3.
 \item[Jonckheere-Terpstra test] A rank test of whether values rise or fall along groups in a natural order. Chapter 5.
 \item[Kendall's tau] A correlation from pairs of rows: the share of pairs in the same order in both columns minus the share in the opposite order. Chapter 7.
@@ -4786,6 +5243,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Poisson distribution] A family for counts of events, such as days absent, with one parameter: the average count. Chapter 3.
 \item[Q-Q plot] A chart of the sorted values against where they would lie if they were bell-shaped. Bell-shaped values lie close to a straight line. Chapter 1.
 \item[R squared] The share of the differences in one column that a line or curve explains, from 0 to 1. Chapter 7.
+\item[RESET test] A test of a straight-line model that adds the squares and cubes of its guesses and asks if they help. Chapter 9.
+\item[Rainbow test] A test of a straight-line model that compares the fit of the middle half of the rows with the fit of all of them. Chapter 9.
 \item[Scheff\'e's test] A cautious follow-up test whose intervals hold for every comparison of the averages, not only the pairs. Chapter 5.
 \item[Shapiro-Wilk test] A test of the bell shape that compares the sorted values with those a bell shape would give. Chapter 3.
 \item[Somers' d] A one-way measure for ordered groups: how well the order of one column predicts the order of the other. Chapter 7.
@@ -4794,11 +5253,13 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Theil-Sen line] A straight line whose slope is the middle one of the slopes between every pair of dots. Outliers pull it little. Chapter 7.
 \item[Tukey's test] A test of every pair of averages, with intervals that hold for all the pairs at once. It assumes equal spreads. Chapter 5.
 \item[Tukey-Kramer test] Tukey's test for groups of different sizes. Chapter 5.
+\item[Wald interval] An interval made as the estimate plus or minus about two wobbles. Chapter 9.
 \item[Wald-Wolfowitz runs test] A test of whether two groups mix like random draws, from the number of runs in the sorted values. Chapter 4.
 \item[Wasserstein distance] How far the values of one group must move, on average, to match the other group, in the units of the values. Chapter 2.
 \item[Weibull distribution] A family of times until an event, with values above 0. Chapter 2.
 \item[Welch's ANOVA] The one-way ANOVA that lets each group keep its own spread, as Welch's t-test does. Chapter 5.
 \item[Welch's t-test] A test of whether two averages differ, which lets each group keep its own spread. Chapter 4.
+\item[White's test] A test of equal spread that also tries the squares and products of the columns. Chapter 9.
 \item[Wilcoxon rank-sum test] The Mann-Whitney U test, written as a sum of the ranks of one group. Chapter 4.
 \item[Wilcoxon signed-rank test] A rank test of paired changes, which assumes they spread evenly about their centre. Chapter 4.
 \item[Yates' continuity correction] A small change to the chi-square test on a table of two rows and two columns: each gap is made half a count smaller before it is squared. It makes the p-value a little larger. Chapter 6.
@@ -4814,6 +5275,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[binomial distribution] The chances of each number of successes in a fixed number of tries, each with the same chance of success. Chapter 2.
 \item[bootstrap] Finding the wobble of a summary by drawing the rows again at random, with replacement, many times. Chapter 3.
 \item[box plot] A chart of the median, the middle half as a box, whiskers to the last values inside the fences, and dots for the values beyond. Chapter 1.
+\item[calibration] How well a model's predicted chances match what happens: of rows given a 30 \% chance, about 30 \% should be yes. Chapter 9.
 \item[censored value] A value you only know to lie above (or below) a limit, such as the time of a patient still alive at the end of a study. Chapter 2.
 \item[central limit theorem] Averages of many values are close to bell-shaped, even when the values are not. So methods for averages work well with many values. Chapter 3.
 \item[chance] How often something would happen in the long run, from 0 \% (never) to 100 \% (always). (textbook name: probability) Chapter 2.
@@ -4832,6 +5294,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[correlation table] A square table with the correlation of every pair of columns. Chapter 7.
 \item[covariance] A number for how two values move together: above 0 when they tend to rise together. Chapter 2.
 \item[cross table] A table that counts the rows of each pair of groups of two columns, such as each shop with each kind of fruit. Chapter 1.
+\item[cross-validation] Checking a model on rows left out of its fit, each part of the rows in turn. Chapter 9.
 \item[crude rate] The events divided by the time, with no allowance for age or anything else. Chapter 6.
 \item[cumulative share] For each value, the share of values at or below it, climbing from 0 to 1. (textbook name: empirical distribution function) Chapter 1.
 \item[cut-off] A value with a chosen chance beyond it, such as 2.5 \% above it. Tests compare their answers with cut-offs. (textbook name: critical value) Chapter 2.
@@ -4843,6 +5306,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[distribution] A rule that says how likely each value, or each stretch of values, is. Chapter 2.
 \item[dose-response curve] A curve of how a response changes as the dose of something rises. Chapter 7.
 \item[effect size] A number for how big a gap or link is, whatever the units of the values. Chapter 4.
+\item[elastic net] A mix of the lasso and ridge regression. Chapter 9.
 \item[empty cell] A cell with no value: missing, not a number, or only spaces. (textbook name: missing value) Chapter 1.
 \item[energy distance] A distance between two groups' values from the gaps between values within and across the groups. 0 means the same values. Chapter 2.
 \item[epsilon-squared] An effect size for the Kruskal-Wallis test: the share of the differences in the ranks that the groups explain. Chapter 5.
@@ -4858,6 +5322,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[follow-up test] A test of which groups differ, run after an overall test found a difference. (textbook name: post hoc test) Chapter 5.
 \item[frequency table] A list of each value of a column with how many rows have it. Chapter 1.
 \item[gamma distribution] A family of values above 0 with a long tail to the right, such as waiting times. Chapter 2.
+\item[generalised score test] A test of nested models that fits only the smaller one and asks how hard the extra columns would pull on it. Chapter 9.
 \item[geometric mean] The average for values that multiply, such as growth factors: multiply the values, then take the root. Chapter 1.
 \item[group letters] Letters next to each group: groups that share a letter do not differ clearly. (textbook name: compact letter display) Chapter 5.
 \item[harmonic mean] The average for rates, such as speeds over the same distance. Chapter 1.
@@ -4873,7 +5338,11 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[kernel density] A smooth distribution made from the data by putting a small bump on each value. Chapter 2.
 \item[kurtosis] A number for how heavy the tails are. simplydata gives the excess kurtosis, 0 for a bell shape. Chapter 1.
 \item[kurtosis test] A test of whether the tails are heavier or lighter than those of a bell shape (the Anscombe-Glynn test). Chapter 3.
+\item[lasso] A model fit with a penalty that pushes weak effects to exactly 0, which drops their columns. Chapter 9.
 \item[least-squares line] The straight line that makes the squared up-and-down distances of the dots from it as small as possible. Chapter 7.
+\item[leverage] How unusual a row's values are in the columns a model uses. It runs from 0 to 1. Chapter 9.
+\item[likelihood-ratio test] A test of two nested models that compares how likely the data are under each. Chapter 9.
+\item[linked columns] Columns of a model that move together, so the model cannot tell their effects apart. (textbook name: collinearity) Chapter 9.
 \item[log-likelihood] The log of how likely the data are under a fitted distribution. It is only compared between fits to the same values. Chapter 2.
 \item[logistic growth curve] An S-shaped curve that rises slowly, then fast, then levels off. Chapter 7.
 \item[lognormal distribution] A family of values above 0 whose logs are bell-shaped. Chapter 2.
@@ -4890,6 +5359,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[most common value] The value that turns up most often in a column. Chapter 1.
 \item[multinomial distribution] The chances of each set of counts when a number of tries fall into three or more groups. Chapter 2.
 \item[multiscale graph correlation] A measure of any kind of link between two columns, straight or not, with a p-value from shuffling. Chapter 7.
+\item[nested models] Two models where the bigger one holds every column of the smaller one, and more. Chapter 9.
+\item[non-nested models] Two models where neither holds every column of the other. Chapter 9.
 \item[nonlinear least squares] Fitting the numbers in a formula of your own by making the squared distances of the dots from the curve as small as possible. Chapter 7.
 \item[normal distribution] The bell-shaped family, picked by its average and its standard deviation. Chapter 2.
 \item[number needed to treat] How many people must have a treatment for one event fewer: 1 divided by the size of the risk difference, rounded up. Chapter 6.
@@ -4900,6 +5371,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[one-way ANOVA] The analysis of variance with one column that sorts the rows into groups. The classic form pools one spread for all the groups. Chapter 5.
 \item[order statistic] The value at a given place when several values are sorted, such as the smallest of 5. Chapter 2.
 \item[outlier] A value far from the others. It may be an error or a real, unusual value. Chapter 1.
+\item[overfitting] A model fitting the chance ups and downs of its own rows, so it predicts new rows worse than it seems. Chapter 9.
 \item[p-value] How often data this far from the starting claim (the null hypothesis), or further, would turn up by chance alone if the claim were true. It is not the chance that the claim is true. Chapter 3.
 \item[paired data] Two values that belong together, such as the same person measured twice. Chapter 4.
 \item[paired t-test] A test of whether the average change within pairs is 0. Chapter 4.
@@ -4908,6 +5380,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[partial correlation] The correlation of two columns that is left after taking out what both share with a third column. Chapter 7.
 \item[partial eta-squared] An effect size: the share of the differences that one part of a model explains, leaving out what the other parts explain. Chapter 5.
 \item[pattern of empty cells] A set of columns that are empty together in one row. Chapter 1.
+\item[penalty] A cost a model pays for big effects, so it keeps them small unless the data clearly need them. Chapter 9.
 \item[percentage point] One step on the percent scale: from 50 \% to 40 \% is a fall of 10 percentage points. Chapter 4.
 \item[percentile] The value below which a given percent of the values lie: 90 \% of the values lie below the 90th percentile. Chapter 1.
 \item[percentile of a distribution] The value with a given chance below it, such as the 95th percentile with 95 \% below it. Chapter 2.
@@ -4917,6 +5390,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[population attributable fraction] The share of all the events, exposed or not, that goes with the exposure. Chapter 6.
 \item[power] The chance that a test finds a real difference. A test with more power misses fewer real differences. Chapter 6.
 \item[prevalence] The share of people who have a condition at one time. Chapter 6.
+\item[profile-likelihood interval] An interval made from the values of an effect where the fit becomes clearly worse. It follows the real shape of the likelihood. Chapter 9.
+\item[pseudo R squared] A number from 0 up that says how much better a yes-or-no or count model fits than no columns. It is not a share of the variance explained. Chapter 9.
 \item[quartile] The 25th or the 75th percentile: they cut off the lowest and the highest quarter of the values. Chapter 1.
 \item[random numbers] Numbers drawn by the computer so that they follow a chosen distribution. Chapter 2.
 \item[random tables] Tables made by dealing the rows out again at random, keeping every row and column total. Chapter 6.
@@ -4928,6 +5403,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[rate ratio] One group's rate divided by another's. A ratio of 1 means the same rate. Chapter 6.
 \item[resample] One draw of the bootstrap: as many rows as you have, drawn at random, each one put back after it is drawn. Chapter 3.
 \item[residual] The up-and-down distance of a dot from the line or curve fitted through the dots. Chapter 7.
+\item[ridge regression] A model fit with a penalty that shrinks effects towards 0 but never drops a column. Chapter 9.
 \item[risk] The share of people who have an event, such as 25 of 60 who died. Chapter 6.
 \item[risk difference] One group's risk minus another's, in percentage points. Chapter 6.
 \item[risk ratio] One group's risk divided by another's. A ratio of 1 means the same risk. Chapter 6.
@@ -4935,6 +5411,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[run] A stretch of values on the same side of the median, one after the other. Chapter 3.
 \item[runs test] A test of whether values above and below the median follow each other at random, from the number of runs. Chapter 3.
 \item[sample] The rows you measured: a few of the people or things you want to learn about. Chapter 3.
+\item[scale-location picture] A chart of the size of each residual against the model's guess. A flat line means the spread is the same everywhere. Chapter 9.
 \item[seed] The starting number of random numbers. The same seed gives the same numbers again. Chapter 2.
 \item[self-starting curve] A curve of a known shape that finds its own starting values from the data. Chapter 7.
 \item[shuffling test] A test that shuffles the group labels many times and asks how often the shuffled gap is as big as the real one. (textbook name: permutation test) Chapter 4.
@@ -4952,6 +5429,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[standardised mortality ratio] The deaths a group had divided by the deaths standard rates would give it. Chapter 6.
 \item[standardised residual] A cell's count minus its expected count, divided by how much that gap wobbles when there is no link. Chapter 6.
 \item[starting claim] The claim a test starts from: that there is nothing to find, such as no gap from the number chosen. (textbook name: null hypothesis) Chapter 3.
+\item[stepwise selection] Adding or dropping columns one at a time by their p-values or AIC. Its p-values come out too small. Chapter 9.
+\item[studentised residual] A row's residual in wobbles of that residual, from a model fitted without the row. Chapter 9.
 \item[summary numbers] The average, standard deviation and count of each group, as papers often give them. Chapter 4.
 \item[summary table] A table of several summaries, such as the count, average and standard deviation, with one line for each group. Chapter 1.
 \item[t distribution] A bell shape with heavier tails, picked by its degrees of freedom. Many tests use it. Chapter 2.
@@ -4969,6 +5448,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[two-sided test] A test that looks for a gap in either direction. Chapter 4.
 \item[unconditional exact test] An exact test that keeps only the group sizes fixed, so it is less cautious than Fisher's exact test. Chapter 6.
 \item[variance] The standard deviation times itself. Its unit is squared. Chapter 1.
+\item[variance inflation factor] How much the wobble of an effect, squared, grows because its column is linked with the others. 1 means no link. Chapter 9.
 \item[weight] How much a row counts in a summary, such as how many pieces one sale stands for. Chapter 1.
 \item[winsorised average] The average after the lowest and highest values are set to the nearest value kept. Chapter 1.
 \item[wobble] How much a number worked out from a sample, such as an average, would move if you took another sample of the same size. Bigger samples wobble less. (textbook name: standard error) Chapter 3.
