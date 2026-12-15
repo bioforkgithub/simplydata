@@ -24741,20 +24741,22 @@ list(f = unname(f$statistic), p = f$p.value, low = f$conf.int[1], high = f$conf.
 \undertext{simplydata also prints the answer in words, with the test it used, and gives back a one-row result table.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
-\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
 \undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}ansari\textquotedbl{}}}: the same job with this option.}
-\underlib{SciPy}
-\begin{lstlisting}[style=under]
-import pandas as pd
-from scipy import stats
-df = pd.read_csv("admissions.csv")
-icu, surgery = (df.loc[df["ward"] == w, "age"] for w in ("intensive care", "surgery"))   # (1)
+\underlib{R (simplydata runs this in R for you, through rpy2)}
+\begin{lstlisting}[style=underr]
 # compare_spreads_of("age", for_each_group_in="ward", test_method="ansari")
-found = stats.ansari(icu, surgery)
-{"statistic": found.statistic, "p-value": found.pvalue}
+r <- stats::ansari.test(age[ward == "intensive care"], age[ward == "surgery"])   # (1) (2)
+list(ab = unname(r$statistic), p = r$p.value)
+\end{lstlisting}
+\underlib{Python (with what R gives back)}
+\begin{lstlisting}[style=under]
+{"statistic": ab, "p-value": p}
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
-\undertext{(1) the wards in sorted order (intensive care, then surgery), as R \code{ansari.\allowbreak{}test(x,\allowbreak{} y)} with x the first. With tied values (as here) R's p-value differs: R takes the average of AB from the tied ranks, SciPy keeps the one for untied values. Here the gap is small (SciPy p = 0.000171, R 0.000179); on the iris sepal widths of versicolor and virginica it is large (SciPy p = 0.66, R 0.74).}
+\undertext{(1) the wards in sorted order (intensive care, then surgery), as R \code{ansari.\allowbreak{}test(x,\allowbreak{} y)} with x the first.}
+\undertext{(2) the ages have tied values, so the test runs in R \code{ansari.\allowbreak{}test()} (p = 0.000179): with ties R takes the average of AB from the tied ranks, while SciPy ansari keeps the one for untied values (p = 0.000171 here; on the iris sepal widths of versicolor and virginica SciPy 0.66, R 0.74). Without ties and below 50 values per group (or from 55) SciPy ansari gives R's numbers and needs no R.}
+\undertext{\textit{In Python only:} Without R simplydata gives SciPy ansari's p-value and says how R's differs.}
 \undertext{simplydata also prints the answer in words, with the test it used, and gives back a one-row result table.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
@@ -54332,7 +54334,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{References}{Box 1953}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-spreads-of]{page \pageref{word:table.compare-spreads-of}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-spreads-of-test-method-eq-ansari}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of()} \code{test\_\allowbreak{}method=\textquotedbl{}ansari\textquotedbl{}}}\par\nopagebreak
-\wordfield{Default}{The Ansari-Bradley test (SciPy ansari; R \code{ansari.\allowbreak{}test()} gives a different p-value when values are tied).}
+\wordfield{Default}{The Ansari-Bradley test: SciPy ansari, as R \code{ansari.\allowbreak{}test()}; with tied values, or 50 to 54 values in a group (SciPy still exact, R not), R \code{ansari.\allowbreak{}test()} itself; without R then SciPy's p-value, and the printout says how R's differs.}
 \wordfield{Alternatives}{Levene's test (the default); \code{test\_\allowbreak{}method=\textquotedbl{}mood\textquotedbl{}} or \code{\textquotedbl{}f\textquotedbl{}}.}
 \wordfield{Why (P3)}{Ansari \& Bradley 1960 give a rank test of spread for two groups; it needs no bell shape, but it assumes both groups have the same middle.}
 \wordfield{Checks}{Two groups only.}
