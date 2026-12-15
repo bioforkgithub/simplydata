@@ -2326,15 +2326,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173449 | 0.512528523274172 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.748735160386899 | 0.748735768842956 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729753 | 0.54277447687365 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920191 | 0.279192789348039 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676011 | 0.24287733061025 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215847144086 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.50220722191608 | 0.502208449967244 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794592 | 0.468549444931273 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.54324768648344 | 0.543246736843509 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173449 | 0.5125283594477 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.748735160386899 | 0.748736062169125 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729753 | 0.542774205368418 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920191 | 0.279193147697706 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676011 | 0.242877558825815 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215729134695 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.50220722191608 | 0.502208460851326 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794592 | 0.468549562353928 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.54324768648344 | 0.543246549252529 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173449 | 0.512528062224596 | relative 1e-05 | pass |
 | own part of x2 | R | 0.748735160386899 | 0.748735775111145 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729753 | 0.542774360020361 | relative 1e-05 | pass |
@@ -9001,9 +9001,9 @@ Note: R pracma::bvp solves y'' = f y' + g y + h by finite differences on 3001 po
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
 | 1900 | SciPy interpolate.BarycentricInterpolator | 579.549076690674 | 579.549076690674 | relative 1e-09 | pass |
-| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037841 | 580.535695037842 | relative 1e-09 | pass |
+| 1950 | SciPy interpolate.BarycentricInterpolator | 580.535695037842 | 580.535695037842 | relative 1e-09 | pass |
 | 1900 | R | 579.549076690674 | 579.549076690674 | relative 1e-08 | pass |
-| 1950 | R | 580.535695037841 | 580.535695037842 | relative 1e-08 | pass |
+| 1950 | R | 580.535695037842 | 580.535695037842 | relative 1e-08 | pass |
 
 ### `table.find_values_at joined_by="rational curve"`
 
@@ -65124,8 +65124,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.explain robust_errors="in time order"` (2): Newey-West errors with Bartlett weights in table order (statsmodels cov_type="HAC", as R sandwich::NeweyWest(m, lag = , prewhite = FALSE, adjust = FALSE)).
 - `table.explain robust_errors=["a", "b"]` (1): two-way cluster-robust errors, rows alike within a country and within a year (statsmodels cov_type="cluster" with two group columns, as R sandwich::vcovCL(cluster = ~country + year)).
 - `table.explain robust_errors=["a", "b"]` (2): t-tests with the smaller number of groups - 1 as degrees of freedom, as statsmodels gives them (use_t=True).
-- `table.explain robust_errors=["a", "in time order"]` (1): Newey-West errors within each shop, rows in table order (statsmodels cov_type="hac-panel").
-- `table.explain robust_errors=["a", "in time order"]` (2): t-tests with the residual degrees of freedom (statsmodels itself gives z-tests here).
+- `table.explain robust_errors=["a", "in time order"]` (1): Newey-West errors within each shop, rows in table order (statsmodels cov_type="hac-panel"); simplydata then gives t-tests with the residual degrees of freedom (statsmodels itself gives z-tests here).
 - `table.compare_models test_method="j"` (1): Davidson and MacKinnon's J test both ways; the row compared asks whether the against= model adds to the using= model (statsmodels compare_j, as R lmtest::jtest()).
 - `table.compare_models test_method="cox"` (1): Cox's test both ways (statsmodels compare_cox, as R lmtest::coxtest()); test_method="combined model" is the encompassing test (compare_encompassing, as R lmtest::encomptest()).
 - `table.forecast trend="automatic", season="automatic"` (1): R forecast::ets chooses the form (errors, trend, season) by AICc, model = "ZZZ".
