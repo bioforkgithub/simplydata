@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-15. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**50919 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**50920 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -1162,6 +1162,8 @@ Note: R boot::cv.glm with the same seed is the reference: the split is made by R
 | Hosmer-Lemeshow p | R | 0.512515395932265 | 0.512515395932265 | relative 1e-06 | pass |
 | Brier | R | 0.202650010245525 | 0.202650010245525 | relative 1e-06 | pass |
 
+Note: The Hosmer-Lemeshow reference is worked out by hand in R, the way ResourceSelection::hoslem.test() does, so it does not rest on R performance::performance_hosmer(), which simplydata calls.
+
 ### `table.find_model_averages_of comparing="each with the first"`
 
 **comparing="each with the first": each tension against the low one** (real data; data: warpbreaks)
@@ -2210,15 +2212,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.51252802933703 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735724081687 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774357732058 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193135716021 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877202697499 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215766901959 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.50220858845033 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549583540287 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246762109424 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512527962367114 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735451667574 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774194756797 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193168055213 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877257279969 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.30521571080175 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208847992181 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549572314745 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246715586976 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -60240,16 +60242,16 @@ Note: The numbers come back from what matplotlib drew; Anscombe prints the slope
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| RESET | statsmodels linear_reset and linear_harvey_collier | 7.23840393516547 | 7.23840393516491 | relative 1e-09 | pass |
-| RESET p | statsmodels linear_reset and linear_harvey_collier | 0.00304115761987022 | 0.00304115761987133 | relative 1e-09 | pass |
-| Harvey-Collier | statsmodels linear_reset and linear_harvey_collier | 0.867501718552923 | 0.867501718552923 | relative 1e-09 | pass |
-| Harvey-Collier p | statsmodels linear_reset and linear_harvey_collier | 0.3930413561521 | 0.3930413561521 | relative 1e-09 | pass |
+| RESET | statsmodels linear_reset and recursive_olsresiduals | 7.23840393516547 | 7.23840393516491 | relative 1e-09 | pass |
+| RESET p | statsmodels linear_reset and recursive_olsresiduals | 0.00304115761987022 | 0.00304115761987133 | relative 1e-09 | pass |
+| Harvey-Collier | statsmodels linear_reset and recursive_olsresiduals | 0.86750171855315 | 0.867501718552923 | relative 1e-09 | pass |
+| Harvey-Collier p | statsmodels linear_reset and recursive_olsresiduals | 0.393041356151978 | 0.3930413561521 | relative 1e-09 | pass |
 | RESET | R | 7.23840393516547 | 7.23840393515897 | relative 1e-07 | pass |
 | RESET p | R | 0.00304115761987022 | 0.0030411576198831 | relative 1e-07 | pass |
-| Harvey-Collier | R | 0.867501718552923 | 0.86750171855315 | relative 1e-07 | pass |
-| Harvey-Collier p | R | 0.3930413561521 | 0.393041356151978 | relative 1e-07 | pass |
+| Harvey-Collier | R | 0.86750171855315 | 0.86750171855315 | relative 1e-07 | pass |
+| Harvey-Collier p | R | 0.393041356151978 | 0.393041356151978 | relative 1e-07 | pass |
 
-Note: statsmodels and R build the powers of the fitted values for RESET in their own way; they agree to about 1e-9.
+Note: statsmodels and R build the powers of the fitted values for RESET in their own way; they agree to about 1e-9. The Harvey-Collier test is R lmtest::harvtest() (without R, statsmodels' recursive residuals from row k on with a one-sample t-test, the same test): statsmodels' own linear_harvey_collier() takes its t-test from index 3 of the recursive residuals whatever the number of model values k, so it agrees only when k = 3.
 
 ### `table.find_correlation_between show="result table"`
 
@@ -60526,14 +60528,14 @@ Note: The rows come in month order; R gets them in the same order. (With the 0/1
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| Rainbow | statsmodels linear_rainbow, het_goldfeldquandt, linear_harvey_collier | 8.77700522226761 | 8.77700522226761 | relative 1e-09 | pass |
-| Goldfeld-Quandt p | statsmodels linear_rainbow, het_goldfeldquandt, linear_harvey_collier | 0.919870246089155 | 0.919870246089155 | relative 1e-09 | pass |
-| Harvey-Collier | statsmodels linear_rainbow, het_goldfeldquandt, linear_harvey_collier | -1.2114853712062 | -1.21148537120817 | relative 1e-09 | pass |
-| Rainbow | R | 8.77700522226761 | 8.79585148896919 | relative 1e-07 | explained difference – statsmodels and R lmtest differ in three settings: linear_rainbow starts the middle half at row ceil(n / 4) + 1, raintest at the ceiling of the first quartile of 1..n (raintest center = 0.25 + (ceil(n / 4) - 0.5) / (n - 1) gives statsmodels' rows); het_goldfeldquandt takes the p-value with the two degrees of freedom swapped (F of the second half over the first, but pf(F, df first, df second)), which matters when n is odd; linear_harvey_collier always starts its t-test at index 3 of the recursive residuals, so for a model with other than 3 values it holds one more (here the start fit's own, about 0) or one fewer than R harvtest, which also gives the absolute value. simplydata gives statsmodels' numbers, its parent's. |
-| Goldfeld-Quandt p | R | 0.919870246089155 | 0.931364285350364 | relative 1e-07 | explained difference – statsmodels and R lmtest differ in three settings: linear_rainbow starts the middle half at row ceil(n / 4) + 1, raintest at the ceiling of the first quartile of 1..n (raintest center = 0.25 + (ceil(n / 4) - 0.5) / (n - 1) gives statsmodels' rows); het_goldfeldquandt takes the p-value with the two degrees of freedom swapped (F of the second half over the first, but pf(F, df first, df second)), which matters when n is odd; linear_harvey_collier always starts its t-test at index 3 of the recursive residuals, so for a model with other than 3 values it holds one more (here the start fit's own, about 0) or one fewer than R harvtest, which also gives the absolute value. simplydata gives statsmodels' numbers, its parent's. |
-| Harvey-Collier | R | -1.2114853712062 | 1.21247026522813 | relative 1e-07 | explained difference – statsmodels and R lmtest differ in three settings: linear_rainbow starts the middle half at row ceil(n / 4) + 1, raintest at the ceiling of the first quartile of 1..n (raintest center = 0.25 + (ceil(n / 4) - 0.5) / (n - 1) gives statsmodels' rows); het_goldfeldquandt takes the p-value with the two degrees of freedom swapped (F of the second half over the first, but pf(F, df first, df second)), which matters when n is odd; linear_harvey_collier always starts its t-test at index 3 of the recursive residuals, so for a model with other than 3 values it holds one more (here the start fit's own, about 0) or one fewer than R harvtest, which also gives the absolute value. simplydata gives statsmodels' numbers, its parent's. |
+| Rainbow | statsmodels linear_rainbow, het_goldfeldquandt, recursive_olsresiduals | 8.77700522226761 | 8.77700522226761 | relative 1e-09 | pass |
+| Goldfeld-Quandt p | statsmodels linear_rainbow, het_goldfeldquandt, recursive_olsresiduals | 0.919870246089155 | 0.919870246089155 | relative 1e-09 | pass |
+| Harvey-Collier | statsmodels linear_rainbow, het_goldfeldquandt, recursive_olsresiduals | 1.21247026522813 | 1.21247026508375 | relative 1e-09 | pass |
+| Rainbow | R | 8.77700522226761 | 8.79585148896919 | relative 1e-07 | explained difference – statsmodels and R lmtest differ in two settings: linear_rainbow starts the middle half at row ceil(n / 4) + 1, raintest at the ceiling of the first quartile of 1..n (raintest center = 0.25 + (ceil(n / 4) - 0.5) / (n - 1) gives statsmodels' rows); het_goldfeldquandt takes the p-value with the two degrees of freedom swapped (F of the second half over the first, but pf(F, df first, df second)), which matters when n is odd. simplydata gives statsmodels' numbers, its parent's. |
+| Goldfeld-Quandt p | R | 0.919870246089155 | 0.931364285350364 | relative 1e-07 | explained difference – statsmodels and R lmtest differ in two settings: linear_rainbow starts the middle half at row ceil(n / 4) + 1, raintest at the ceiling of the first quartile of 1..n (raintest center = 0.25 + (ceil(n / 4) - 0.5) / (n - 1) gives statsmodels' rows); het_goldfeldquandt takes the p-value with the two degrees of freedom swapped (F of the second half over the first, but pf(F, df first, df second)), which matters when n is odd. simplydata gives statsmodels' numbers, its parent's. |
+| Harvey-Collier | R | 1.21247026522813 | 1.21247026522813 | relative 1e-07 | pass |
 
-Note: The three explained differences are statsmodels' own settings; the word keeps statsmodels' numbers.
+Note: The two explained differences are statsmodels' own settings; the word keeps statsmodels' numbers. The Harvey-Collier test is R harvtest's (without R, statsmodels' recursive residuals from row k on with a one-sample t-test): statsmodels' own linear_harvey_collier() takes its t-test from index 3 of the recursive residuals whatever the number of model values k (here 4), so it would hold the start fit's own residual, about 0, as one more.
 
 ### `table.explain robust_errors="in time order"`
 
@@ -64979,7 +64981,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.compare_counts_to expected=a fitted distribution` (1): one cell for each value that turns up, the first and the last holding the tails.
 - `table.compare_counts_to expected=a fitted distribution` (2): one degree of freedom less for each fitted parameter (SciPy chisquare(ddof=), as R fitdistrplus::gofstat()).
 - `table.check_model_of sorted_by=` (1): with sorted_by= the rows are put in that order and the time-order tests are added: Breusch-Godfrey with rows_back= lags (statsmodels acorr_breusch_godfrey, as R lmtest::bgtest()), acorr_lm, ARCH, OLS-CUSUM and Hansen's test.
-- `table.check_model_of show="numbers" (Rainbow, Goldfeld-Quandt, Harvey-Collier)` (1): statsmodels' own settings, rows in table order: the Rainbow test's middle half starts at ceil(n/4) + 1 (R lmtest::raintest(center =) gives the same), Goldfeld-Quandt splits at the middle and Harvey-Collier starts its recursive residuals at index 3.
+- `table.check_model_of show="numbers" (Rainbow, Goldfeld-Quandt, Harvey-Collier)` (1): statsmodels' own settings, rows in table order: the Rainbow test's middle half starts at ceil(n/4) + 1 (R lmtest::raintest(center =) gives the same) and Goldfeld-Quandt splits at the middle. The Harvey-Collier test is R lmtest::harvtest() (without R, statsmodels' recursive_olsresiduals() from row k on, all n - k of them, with a one-sample t-test, the same test). statsmodels 0.15 linear_harvey_collier() takes its t-test from index 3 whatever the number of model values k, so its answer differs from Harvey & Collier (1977) and R whenever the model does not have exactly 3 values.
 - `table.explain robust_errors="in time order"` (1): Newey and West's lag, floor(4 (n / 100)^(2/9)), unless rows_back= gives it.
 - `table.explain robust_errors="in time order"` (2): Newey-West errors with Bartlett weights in table order (statsmodels cov_type="HAC", as R sandwich::NeweyWest(m, lag = , prewhite = FALSE, adjust = TRUE)).
 - `table.explain robust_errors=["a", "b"]` (1): two-way cluster-robust errors, rows alike within a country and within a year (statsmodels cov_type="cluster" with two group columns, as R sandwich::vcovCL(cluster = ~country + year)).

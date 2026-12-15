@@ -14,7 +14,7 @@ Further checks (rows in "date" order) that flag a problem (p below 0.05); show="
   Goldfeld-Quandt test (F): is the spread bigger in the second half of the rows? about 5 of 100 studies would show this much if all were fine (p = 0.048).
   White's specification test (chi-square): is the model's form or spread wrong? about 1 of 100 studies would show this much if all were fine (p = 0.006).
   Rainbow test (F): does a straight line fit? (the middle half of the rows against all of them) about 2 of 100 studies would show this much if all were fine (p = 0.020).
-Further checks: statsmodels.stats.diagnostic (durbin_watson, het_goldfeldquandt, spec_white, linear_reset, linear_harvey_collier, linear_rainbow, linear_lm, acorr_breusch_godfrey, acorr_lm, het_arch, breaks_cusumolsresid, breaks_hansen and recursive_olsresiduals); R lmtest gives the same numbers for most of them.
+Further checks: statsmodels.stats.diagnostic (durbin_watson, het_goldfeldquandt, spec_white, linear_reset, linear_rainbow, linear_lm, acorr_breusch_godfrey, acorr_lm, het_arch, breaks_cusumolsresid, breaks_hansen and recursive_olsresiduals); R lmtest gives the same numbers for most of them. The Harvey-Collier test: R lmtest::harvtest() (statsmodels' own linear_harvey_collier() takes its t-test from the wrong row unless the model has 3 values).
 What the further checks ask:
   Durbin-Watson statistic: are next-door residuals alike? (2 means not at all, towards 0 alike, towards 4 opposite; no p-value)
   Breusch-Godfrey test (chi-square): are residuals up to 4 rows apart alike?
