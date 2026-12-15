@@ -1,0 +1,8 @@
+Explaining "case" from "smoker" within 8 matched sets of "pair" (16 rows). Each odds ratio below compares rows of the same set and holds the other columns fixed:
+  smoker: each 1 more "smoker" multiplies the odds of yes by 4.00 (95 % CI 0.447 to 35.8); about 21 of 100 studies would show this much if there were truly none (p = 0.215).
+Method: conditional logistic regression, as R survival::clogit(case ~ smoker + strata(pair), method = "exact") (statsmodels ConditionalLogit, the exact conditional likelihood); counted as yes: "case" = "1.0". Each set is compared only with itself, so there is no intercept, and a column that does not change within sets cannot be estimated. Wald 95 % intervals and z-tests, as R summary(clogit).
+The model as a whole (likelihood-ratio chi-square = 1.93, df = 1): about 17 of 100 studies would show this much if none of the columns truly mattered (p = 0.165).
+How well it fits: AIC 11.2 of the conditional likelihood: smaller is better, but only to compare models of the same rows and sets.
+Method: AIC as R AIC(clogit).
+Note: only 8 rows in the smaller of yes and no for 1 effect; with fewer than 10 per effect the results are unstable. Use fewer columns.
+A large p-value does not show that there is no effect, only that the data cannot tell. A link does not show that one thing causes the other.

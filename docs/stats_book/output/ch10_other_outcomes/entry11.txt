@@ -1,0 +1,11 @@
+Explaining "count" from "price" (33 rows). Each rate ratio below holds the other columns fixed:
+  each 1 more "price" multiplies the expected count of the counts behind them (as if 0 could happen) by 1.48 (95 % CI 0.956 to 2.28); about 8 of 100 studies would show this much if it truly made no difference (p = 0.079).
+Method: zero-truncated Poisson regression, statsmodels TruncatedLFPoisson(truncation=0) for count ~ price, as R VGAM::vglm(family = pospoisson). Wald 95 % intervals and z-tests.
+How well it fits: pseudo R squared 0.009 (0 = no better than no columns). AIC 345, BIC 348: smaller is better, but only to compare models of the same rows (compare_models).
+Method: McFadden's pseudo R squared (1 - log-likelihood / log-likelihood with no columns) as R performance::r2_mcfadden(); AIC and BIC as R AIC(), BIC().
+Explaining "count" from "price" (33 rows). Each rate ratio below holds the other columns fixed:
+  each 1 more "price" multiplies the expected count of the counts behind them (as if 0 could happen) by 1.54 (95 % CI 0.522 to 4.56); about 43 of 100 studies would show this much if it truly made no difference (p = 0.432).
+Alpha 0.189: how much the counts vary beyond Poisson (0 is Poisson; the spread is the average + alpha times the average to the power 2).
+Method: zero-truncated negative binomial regression, statsmodels TruncatedLFNegativeBinomialP(truncation=0, p=2) for count ~ price; the same estimates as R VGAM::vglm(family = posnegbinomial), whose standard errors use the expected information and differ a little. Wald 95 % intervals and z-tests.
+How well it fits: pseudo R squared 0.002 (0 = no better than no columns). AIC 258, BIC 262: smaller is better, but only to compare models of the same rows (compare_models).
+Method: McFadden's pseudo R squared (1 - log-likelihood / log-likelihood with no columns) as R performance::r2_mcfadden(); AIC and BIC as R AIC(), BIC().

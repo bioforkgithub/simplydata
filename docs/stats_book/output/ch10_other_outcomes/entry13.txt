@@ -1,0 +1,7 @@
+Added the column "clover_share"; the table now has 14 columns.
+Explaining the share "clover_share" from "grazed" (30 rows). Each odds ratio below holds the other columns fixed:
+  "grazed" "yes" against "no": the odds of the share (share / (1 - share)) are 1.43 times as high (95 % CI 0.827 to 2.46); about 20 of 100 studies would show this much if it truly made no difference (p = 0.202).
+Precision 6.84: how tightly the shares gather around their average (bigger is tighter).
+Method: beta regression for shares between 0 and 1, run in R: betareg::betareg(clover_share ~ grazed) (logit link, the same precision for every row). Wald 95 % intervals and z-tests.
+How well it fits: pseudo R squared 0.050 (how closely the fitted shares follow the real ones). AIC -22.7, BIC -18.5: smaller is better, but only to compare models of the same rows (compare_models).
+Method: the pseudo R squared of beta regression (the squared correlation of the fitted and the observed shares on the logit scale) as R betareg and performance::r2(); AIC and BIC as R AIC(), BIC().

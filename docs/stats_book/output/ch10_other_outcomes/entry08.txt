@@ -1,0 +1,15 @@
+Explaining "days_absent" from "hours" (180 rows). Each rate ratio below holds the other columns fixed:
+  each 1 more "hours" multiplies the expected count by 0.861 (95 % CI 0.828 to 0.896); fewer than 1 in 1000 studies would show this much if it truly made no difference (p < 0.0001).
+Alpha 0.00445 (95 % CI -0.0993 to 0.108): no clear sign that the counts vary more or less than Poisson allows (below 0 less, above 0 more; 0 is Poisson).
+Method: generalised Poisson regression, statsmodels GeneralizedPoisson(p=1) for days_absent ~ hours: the spread is the average times (1 + alpha) squared, so the counts may vary less than Poisson allows (alpha below 0) or more (above 0); the same estimates as R VGAM::vglm(family = genpoisson1), whose standard errors use the expected information and differ a little. Wald 95 % intervals and z-tests.
+How well it fits: pseudo R squared 0.071 (0 = no better than no columns). AIC 694, BIC 703: smaller is better, but only to compare models of the same rows (compare_models).
+Method: McFadden's pseudo R squared (1 - log-likelihood / log-likelihood with no columns) as R performance::r2_mcfadden(); AIC and BIC as R AIC(), BIC().
+Explaining "thistle" from "nettle" (30 rows, 6 of them 0). A 0 can come two ways: an extra zero (where it could not happen at all) or a count that happened to be 0, so the model has two parts:
+How many, where it can happen (the count part; each rate ratio holds the other columns fixed):
+  each 1 more "nettle" multiplies the expected count by 1.06 (95 % CI 1.03 to 1.10); fewer than 1 in 1000 studies would show this much if it truly made no difference (p = 0.0001).
+Extra zeros (the zero part, from "moss"; odds of being an extra zero):
+  each 1 more "moss" multiplies the odds of an extra zero by 1.02 (95 % CI 0.868 to 1.20); about 80 of 100 studies would show this much if it truly made no difference (p = 0.799).
+Alpha 1.34 (95 % CI 0.331 to 2.35): the counts vary more than Poisson allows (below 0 less, above 0 more; 0 is Poisson).
+Method: zero-inflated generalised Poisson regression (thistle ~ nettle | moss), statsmodels ZeroInflatedGeneralizedPoisson(p=1, inflation="logit"): the generalised Poisson of outcome="counts with any spread" with a logistic extra-zeros part (statsmodels' own default is p=2). Wald 95 % intervals and z-tests.
+How well it fits: pseudo R squared 0.058 (0 = no better than no columns). AIC 182, BIC 189: smaller is better, but only to compare models of the same rows (compare_models).
+Method: McFadden's pseudo R squared (1 - log-likelihood / log-likelihood with no columns) as R performance::r2_mcfadden(); AIC and BIC as R AIC(), BIC().
