@@ -3748,6 +3748,10 @@ table.check_model_of("passed", using=["hours", "breakfast"], outcome="yes or no"
 table.check_model_of("marks", using=["hours", "breakfast"], grouped_by="school")
 \end{lstlisting}
 
+\printedoutput{output/ch09_checking_models/entry01.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch09_checking_models_entry01_model_checks.pdf}\end{center}
+
 \par\noindent\textbf{Reading the answer.} The first part checks the model of marks from hours and breakfast. In the first picture, the dots form an even band around 0, and the smooth line stays flat. So the form fits. In the Q-Q plot, the dots lie close to the line. The scale-location line is nearly flat, so the spread is about the same everywhere. No row has a Cook's distance above 0.5, or a note would say so. Two tests of equal spread agree with the pictures (p = 0.783 and p = 0.804). The Harvey-Collier test flags a problem (p = 0.007). The note under it says it reads the rows in table order. This table is sorted by school, so the flag may come from the schools. The second part checks a yes-or-no model of passing. Its Brier score is 0.185. Always guessing the share of yes would give 0.246. So the model's chances help. HOSMER. The last part draws the pictures of a model that gives each school its own level. Write it like this. \code{\textquotedbl{}Residual plots showed no clear curve and no clear change in spread.\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Why simplydata chose this.} The four pictures of R \code{plot(lm)}: residuals against fitted values, Q-Q, scale-location, leverage with Cook's distance contours at 0.5 and 1; Breusch-Pagan (Koenker's studentised form) and White's tests as notes; for yes/no outcomes calibration in tenths, Hosmer-Lemeshow (10 groups) and the Brier score. Model checks are shown before they are tested: tests flag harmless departures in large samples, and the Hosmer-Lemeshow test depends on its groups (Hosmer et al. 1997); calibration is best shown (Van Calster et al. 2019). Koenker's form of the Breusch-Pagan test does not assume bell-shaped errors (Koenker 1981). The Brier score is the average squared distance between the predicted chance and what happened (Brier 1950).
@@ -3773,6 +3777,8 @@ table = sdata.get_example("school")
 numbers = table.check_model_of("marks", using=["hours", "sleep"], show="numbers")
 numbers.keep_rows_where("check", is_equal_to="Breusch-Pagan test (chi-square)")
 \end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry02.txt}
 
 \par\noindent\textbf{Reading the answer.} This model has hours and sleep. 19 rows have an empty cell, so 161 rows are used. The Breusch-Pagan test gives chi-square = 2.11 with 2 degrees of freedom. If the spread were truly even, a chi-square this big or bigger would turn up in about 35 studies of 100 (p = 0.348). White's test gives chi-square = 2.18 with 5 degrees of freedom (p = 0.824). So there is no clear sign of uneven spread. A large p-value does not show that the spread is even, as the printout says. Hours and sleep each have a variance inflation factor of 1.01. So they are hardly linked at all. The Harvey-Collier flag is the subject of the next entry. The last line says the table holds 12 numbers. The code then keeps only the row of the Breusch-Pagan test. Write it like this. \code{\textquotedbl{}There was no sign of uneven spread (Breusch-Pagan test: chi-square = 2.\allowbreak{}11,\allowbreak{} df = 2,\allowbreak{} p = 0.\allowbreak{}348).\allowbreak{}\textquotedbl{}}
 
@@ -3801,6 +3807,8 @@ table = sdata.get_example("school")
 checks = table.check_model_of("marks", using=["hours", "sleep"], show="numbers")
 checks.keep_rows_where("check", is_equal_to="Rainbow test (F)")
 \end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry03.txt}
 
 \par\noindent\textbf{Reading the answer.} The model is the one of the entry before: marks from hours and sleep, on 161 rows. The printout names only the tests that flag a problem. Here that is the Harvey-Collier test, with p = 0.0009. If the line truly fitted, guesses this far off would turn up in fewer than 1 study in 1000. But the note under it warns that the test reads the rows in table order. This table is sorted by school. Schools differ, so the flag may come from them, not from a bend. The RESET test and the Lagrange multiplier test do not depend on the order, and they do not flag. Neither does the Rainbow test. So there is no clear sign of a bend. The list near the end says what each further check asks. The code keeps the row of the Rainbow test. Its numbers are in the table, not in the printout. Write it like this. \code{\textquotedbl{}The RESET test showed no sign of a curve (p above 0.\allowbreak{}05).\allowbreak{}\textquotedbl{}}
 
@@ -3831,6 +3839,8 @@ checks = table.check_model_of("sales", using=["customers"], sorted_by="date", ro
 checks.keep_rows_where("check", is_equal_to="Breusch-Godfrey test (chi-square)")
 \end{lstlisting}
 
+\printedoutput{output/ch09_checking_models/entry04.txt}
+
 \par\noindent\textbf{Reading the answer.} The code keeps the 90 days of the shop Northgate. 7 rows have an empty cell, so 83 days remain. The model explains sales from customers, with the days in date order. The two tests of equal spread both flag a problem. The Breusch-Pagan test gives chi-square = 13.9 with 1 degree of freedom. If the spread were truly even, a test this big or bigger would turn up in fewer than 1 study in 1000 (p = 0.0002). So the spread changes with the number of customers. Three further checks flag too: Goldfeld-Quandt (p = 0.048), White's specification test (p = 0.006) and Rainbow (p = 0.020). The Breusch-Godfrey test, the ARCH test and the tests of steady effects do not flag. So there is no clear sign that next-door days are alike. The flags point to uneven spread, and perhaps a bend. Use \code{robust\_\allowbreak{}errors=} for the p-values, and look at the pictures. Write it like this. \code{\textquotedbl{}Residuals showed uneven spread (Breusch-Pagan test: chi-square = 13.\allowbreak{}9,\allowbreak{} df = 1,\allowbreak{} p = 0.\allowbreak{}0002).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of sorted\_\allowbreak{}by=}: statsmodels boolean indexing, \code{sort\_\allowbreak{}values()}.dropna(), \code{OLS()}.fit(), \code{to\_\allowbreak{}numpy()}, \code{add\_\allowbreak{}constant()}, \code{acorr\_\allowbreak{}breusch\_\allowbreak{}godfrey()}
@@ -3857,6 +3867,8 @@ checks.keep_rows_where("check", is_equal_to="Breusch-Godfrey test (chi-square)")
 table = sdata.table(sdata.get_example("school"))
 table.show_rows_that_pull_model("marks", using=["hours", "breakfast"])
 \end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry05.txt}
 
 \par\noindent\textbf{Reading the answer.} The model is marks from hours and breakfast, on 180 rows. The cut-off is 4 divided by 180, or 0.0222. 12 rows lie above it, and the ten biggest are shown. Row 47 pulls most. That pupil studied 2.40 hours and scored 68, far above the model's guess. Its studentised residual is 3.06, and its Cook's distance 0.0459. Row 68 has the highest leverage, 0.0582. That pupil studied 12.3 hours, more than anyone else in the list. But it lies close to the model, with a studentised residual of 1.41. The average leverage is 0.0167. No row has a Cook's distance near 1, so no row pulls very strongly. The row numbers count from 0, as in Python. The method line names the statsmodels call and the R functions that agree. Write it like this. \code{\textquotedbl{}No row had a large influence on the model (largest Cook's distance 0.\allowbreak{}046,\allowbreak{} row 47).\allowbreak{}\textquotedbl{}}
 
@@ -3887,6 +3899,8 @@ table.compare_models("passed", using=["hours"], against=["hours", "breakfast"], 
 table.compare_models("marks", using=["hours"], against=["hours", "breakfast"], grouped_by="school")
 \end{lstlisting}
 
+\printedoutput{output/ch09_checking_models/entry06.txt}
+
 \par\noindent\textbf{Reading the answer.} The first part compares marks from hours with marks from hours and breakfast, on 180 rows. The bigger model has the lower AIC, 1292 against 1296, a difference of 3.72. The F test gives F = 5.72, with 1 and 177 degrees of freedom. If breakfast truly did not help, an F this big or bigger would turn up in about 2 studies of 100 (p = 0.018). The second part asks the same for passing. The likelihood-ratio test gives chi-square = 1.34 with 1 degree of freedom. If breakfast truly did not help, a chi-square this big or bigger would turn up in about 25 studies of 100 (p = 0.246). Here the smaller model has the lower AIC, by 0.656. The third part gives each school its own level. The test gives chi-square = 7.26 (p = 0.007), so breakfast helps more clearly once schools are allowed for. Write it like this. \code{\textquotedbl{}Adding breakfast to hours improved the model of marks (F = 5.\allowbreak{}72,\allowbreak{} df = 1 and 177,\allowbreak{} p = 0.\allowbreak{}018).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Why simplydata chose this.} Nested models tested as R \code{anova(m0,\allowbreak{} m1)}: the F test for linear models, quasi-Poisson and Gamma; the likelihood-ratio test for the others; mixed models refitted by maximum likelihood first; AIC and BIC as R logLik. Comparing nested models by F or likelihood-ratio tests is standard; models fitted by REML must be refitted by maximum likelihood before their fixed effects are compared (Pinheiro \& Bates 2000). The likelihood-ratio statistic follows a chi-square distribution in large samples (Wilks 1938); BIC is Schwarz's criterion (Schwarz 1978).
@@ -3913,6 +3927,8 @@ tests = table.compare_models("marks", using=["hours"], against=["hours", "breakf
                              effects="for the whole population")
 tests.keep_rows_where("statistic name", is_equal_to="chi-square")
 \end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry07.txt}
 
 \par\noindent\textbf{Reading the answer.} Both models are fitted on the 180 rows, in groups by school. The \code{using=} model has hours, and the \code{against=} model adds breakfast. The printout says there is no AIC or BIC, because GEE has no likelihood. The generalised score test gives chi-square = 6.75 with 1 degree of freedom. If breakfast truly did not help, a chi-square this big or bigger would turn up in about 1 study of 100 (p = 0.009). So breakfast helps the model, with the rows of each school allowed to be alike. The answer is close to the one for the model with each school's own level, in the entry before. The method line names the R call that fits the same models, and the statsmodels test. The last line keeps the row of the test. Write it like this. \code{\textquotedbl{}Breakfast improved the population-averaged model of marks (generalised score test: chi-square = 6.\allowbreak{}75,\allowbreak{} df = 1,\allowbreak{} p = 0.\allowbreak{}009).\allowbreak{}\textquotedbl{}}
 
@@ -3945,6 +3961,8 @@ tests = table.compare_models("marks", using=["hours"], against=["sleep"], test_m
 tests.keep_rows_where("statistic name", is_equal_to="z")
 \end{lstlisting}
 
+\printedoutput{output/ch09_checking_models/entry08.txt}
+
 \par\noindent\textbf{Reading the answer.} Both parts compare marks from hours with marks from sleep. 19 rows have an empty cell, so 161 rows are used. The hours model has the lower AIC, by 65.9. The J test asks first if the sleep model adds to the hours model. It gives t = 3.12. If the hours model were enough, a t this big or bigger would turn up in about 2 studies of 1000 (p = 0.002). The other way round gives t = 9.72 (p \textless{} 0.0001). Both p-values are small. So neither model is enough on its own: marks go with both hours and sleep. A model with both columns is the next step. The Cox test, in the second part, agrees: both of its p-values are below 0.0001. The last lines of each part keep the two test rows. Write it like this. \code{\textquotedbl{}J tests rejected both models (sleep added to hours: t = 3.\allowbreak{}12,\allowbreak{} p = 0.\allowbreak{}002; hours added to sleep: t = 9.\allowbreak{}72,\allowbreak{} p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}models test\_\allowbreak{}method=\textquotedbl{}j\textquotedbl{}}: statsmodels \code{to\_\allowbreak{}numpy()}, \code{OLS()}.fit(), \code{add\_\allowbreak{}constant()}, \code{compare\_\allowbreak{}j()}
@@ -3976,6 +3994,8 @@ table = sdata.get_example("school")
 table.explain("marks", using=["hours", "breakfast"], show="how well it fits")
 \end{lstlisting}
 
+\printedoutput{output/ch09_checking_models/entry09.txt}
+
 \par\noindent\textbf{Reading the answer.} The model explains marks from hours and breakfast, on 180 rows. Each more hour goes with 2.82 more marks (95 \% CI 2.29 to 3.34). Pupils who eat breakfast score 3.21 higher (95 \% CI 0.561 to 5.86). R squared is 0.403, and the adjusted R squared 0.397. So the model explains about 40 \% of the differences in marks. The model as a whole gives F = 59.8, with 2 and 177 degrees of freedom. If no column truly mattered, an F this big or bigger would turn up in fewer than 1 study in 1000 (p \textless{} 0.0001). AIC is 1292 and BIC 1305. These numbers mean something only next to another model of the same rows. The last line is a reminder: a link does not show a cause. The code shows the printout; the table it gives back holds one row per measure. Write it like this. \code{\textquotedbl{}Hours and breakfast explained 40 \% of the variation in marks (R squared = 0.\allowbreak{}403,\allowbreak{} adjusted 0.\allowbreak{}397).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain show=\textquotedbl{}how well it fits\textquotedbl{}}: statsmodels \code{ols()}.fit()
@@ -4003,6 +4023,8 @@ table = sdata.get_example("school")
 result = table.compare_models("marks", using=[["hours"], ["hours", "breakfast"]])
 result.keep_rows_where("term", is_equal_to="marks ~ hours")
 \end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry10.txt}
 
 \par\noindent\textbf{Reading the answer.} Two models of marks are compared on the same 180 rows. The larger has 4 values estimated, so there are at least 40 rows per value. The printout says AIC needs no correction, and uses it. The model with hours and breakfast comes first, with AIC 1292. Its weight is 0.87. The model with hours alone has AIC 1296, a difference of 3.72, and a weight of 0.13. So the data favour the model with breakfast, but not overwhelmingly. The printout reminds you that a weight is not the chance that a model is true. It also points to \code{compare\_\allowbreak{}models} with \code{against=} for a test of the two. The last line of the code keeps the row of the model with hours alone. Write it like this. \code{\textquotedbl{}Of the two candidate models,\allowbreak{} the one with hours and breakfast had the lower AIC (difference 3.\allowbreak{}72; Akaike weight 0.\allowbreak{}87).\allowbreak{}\textquotedbl{}}
 
@@ -4033,6 +4055,8 @@ table = sdata.get_example("school")
 table.explain("passed", using=["hours", "breakfast"], outcome="yes or no",
               p_value_by="likelihood ratio")
 \end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry11.txt}
 
 \par\noindent\textbf{Reading the answer.} PROFILE. The second part explains passing from hours and breakfast, on 180 rows. Each more hour multiplies the odds of passing by 1.66 (95 \% CI 1.40 to 1.98). The likelihood-ratio test gives p \textless{} 0.0001. Breakfast multiplies the odds by 1.52 (95 \% CI 0.747 to 3.07). If breakfast truly made no difference, a gap this big or bigger would turn up in about 25 studies of 100 (p = 0.246). The intervals of this part are Wald intervals, as the method line says. McFadden's pseudo R squared is 0.192, Nagelkerke's 0.310 and Tjur's 0.243. Of the pupils, 43 \% passed, so an odds ratio is not a risk ratio here. Write it like this. \code{\textquotedbl{}Each extra hour of study multiplied the odds of passing by 1.\allowbreak{}66 (95 \% CI 1.\allowbreak{}40 to 1.\allowbreak{}98).\allowbreak{}\textquotedbl{}}
 
@@ -4066,6 +4090,8 @@ result = table.compare_models("marks", using=["hours"], check_on_left_out_rows=T
 result
 \end{lstlisting}
 
+\printedoutput{output/ch09_checking_models/entry12.txt}
+
 \par\noindent\textbf{Reading the answer.} CROSSVALIDATION
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}models check\_\allowbreak{}on\_\allowbreak{}left\_\allowbreak{}out\_\allowbreak{}rows=True}: R boot::\code{cv.\allowbreak{}glm()}
@@ -4093,6 +4119,8 @@ table = sdata.table(sdata.get_example("school"))
 table.find_columns_that_predict("marks", using=["hours", "sleep", "breakfast", "class"])
 table.find_columns_that_predict("passed", using=["hours", "sleep", "breakfast", "class"], outcome="yes or no")
 \end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry13.txt}
 
 \par\noindent\textbf{Reading the answer.} LASSO
 

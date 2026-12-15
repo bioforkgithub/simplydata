@@ -1,0 +1,32 @@
+Kept 90 of 180 rows where shop is "Northgate". The table was changed (table.undo() takes it back).
+Note: 7 rows with an empty cell in "sales" or "customers" were skipped.
+Checking the model of "sales" (83 rows) in five pictures, as R plot(lm(sales ~ customers)):
+  1. residuals against fitted values: an even band around 0, with no curve, means the form fits;
+  2. normal Q-Q: dots on the line mean the residuals follow a bell curve;
+  3. scale-location: a flat line means the spread is the same everywhere;
+  4. residuals against leverage: rows beyond the dashed lines (Cook's distance 0.5 and 1) pull the model strongly.
+  5. recursive CUSUM (rows in "date" order): the line should stay between the 95 % bounds when the effects stay the same over time (statsmodels recursive_olsresiduals).
+Numbers from statsmodels (OLSInfluence or GLMInfluence); the smooth lines are LOWESS, as R panel.smooth. Pictures help judge a model better than tests of the residuals.
+Under picture 3, two tests of equal spread (notes only: with many rows they flag even small, harmless differences, so judge by the picture):
+  Breusch-Pagan test (Koenker's studentised form, as R lmtest::bptest()): chi-square = 13.9, df = 1; fewer than 1 in 1000 studies would show this much if the spread were truly the same everywhere (p = 0.0002).
+  White's test (the columns, their squares and products, as R lmtest::bptest(m, ~ the same)): chi-square = 15.0, df = 2; fewer than 1 in 1000 studies would show this much if the spread were truly the same everywhere (p = 0.0006).
+Further checks (rows in "date" order) that flag a problem (p below 0.05); show="numbers" gives all 12:
+  Goldfeld-Quandt test (F): is the spread bigger in the second half of the rows? about 5 of 100 studies would show this much if all were fine (p = 0.048).
+  White's specification test (chi-square): is the model's form or spread wrong? about 1 of 100 studies would show this much if all were fine (p = 0.006).
+  Rainbow test (F): does a straight line fit? (the middle half of the rows against all of them) about 2 of 100 studies would show this much if all were fine (p = 0.020).
+Further checks: statsmodels.stats.diagnostic (durbin_watson, het_goldfeldquandt, spec_white, linear_reset, linear_harvey_collier, linear_rainbow, linear_lm, acorr_breusch_godfrey, acorr_lm, het_arch, breaks_cusumolsresid, breaks_hansen and recursive_olsresiduals); R lmtest gives the same numbers for most of them.
+What the further checks ask:
+  Durbin-Watson statistic: are next-door residuals alike? (2 means not at all, towards 0 alike, towards 4 opposite; no p-value)
+  Breusch-Godfrey test (chi-square): are residuals up to 4 rows apart alike?
+  Lagrange multiplier test for autocorrelation (chi-square): the same question from the residuals' own 4 earlier values alone
+  Goldfeld-Quandt test (F): is the spread bigger in the second half of the rows?
+  ARCH test (chi-square): does the spread come in bursts over time?
+  White's specification test (chi-square): is the model's form or spread wrong?
+  RESET test (F): does a straight line fit? (adds the squares and cubes of the fitted values)
+  Harvey-Collier test (t): does a straight line fit? (the recursive residuals should average 0)
+  Rainbow test (F): does a straight line fit? (the middle half of the rows against all of them)
+  Lagrange multiplier test of linearity (chi-square): does a straight line fit? (adds the squares of the columns)
+  OLS-CUSUM test (sup |B|): do the effects stay the same over time?
+  Hansen's test (L): do the effects and the spread stay the same over time? (statsmodels gives no p-value; compare with Hansen's 1992 table for this many values)
+Gives back the 15 numbers of the check as a table (show="numbers"); leave out show= for the pictures.
+Kept 1 of 15 rows where check is "Breusch-Godfrey test (chi-square)". The table was changed (table.undo() takes it back).

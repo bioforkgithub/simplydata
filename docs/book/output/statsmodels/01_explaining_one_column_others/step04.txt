@@ -10,5 +10,6 @@ Under picture 3, two tests of equal spread (notes only: with many rows they flag
   A large p-value does not show that the spread is the same everywhere, only that the test cannot tell.
 Further checks (rows in table order; sorted_by= adds the tests of time order) that flag a problem (p below 0.05); show="numbers" gives all 7:
   Harvey-Collier test (t): does a straight line fit? (the recursive residuals should average 0) about 1 of 100 studies would show this much if all were fine (p = 0.007).
+Note: the Harvey-Collier test reads the rows in table order, so its answer can change when the table is sorted another way. If the table is sorted by group or by time, a flag may come from that order, not from the model's form. The RESET test, White's tests and the Lagrange multiplier test of linearity do not depend on the order of the rows.
 Further checks: statsmodels.stats.diagnostic (durbin_watson, het_goldfeldquandt, spec_white, linear_reset, linear_harvey_collier, linear_rainbow, linear_lm); R lmtest gives the same numbers for most of them.
 How strongly each column is linked with the others (variance inflation factor, statsmodels variance_inflation_factor, as R car::vif()): "hours" 1.00 and "breakfast" 1.00. Above 5 a column's effect is hard to tell apart from the others'.

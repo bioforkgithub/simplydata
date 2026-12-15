@@ -1,0 +1,26 @@
+Note: 19 rows with an empty cell in "marks" or "hours" or "sleep" were skipped.
+Checking the model of "marks" (161 rows) in four pictures, as R plot(lm(marks ~ hours + sleep)):
+  1. residuals against fitted values: an even band around 0, with no curve, means the form fits;
+  2. normal Q-Q: dots on the line mean the residuals follow a bell curve;
+  3. scale-location: a flat line means the spread is the same everywhere;
+  4. residuals against leverage: rows beyond the dashed lines (Cook's distance 0.5 and 1) pull the model strongly.
+Numbers from statsmodels (OLSInfluence or GLMInfluence); the smooth lines are LOWESS, as R panel.smooth. Pictures help judge a model better than tests of the residuals.
+Under picture 3, two tests of equal spread (notes only: with many rows they flag even small, harmless differences, so judge by the picture):
+  Breusch-Pagan test (Koenker's studentised form, as R lmtest::bptest()): chi-square = 2.11, df = 2; about 35 of 100 studies would show this much if the spread were truly the same everywhere (p = 0.348).
+  White's test (the columns, their squares and products, as R lmtest::bptest(m, ~ the same)): chi-square = 2.18, df = 5; about 82 of 100 studies would show this much if the spread were truly the same everywhere (p = 0.824).
+  A large p-value does not show that the spread is the same everywhere, only that the test cannot tell.
+Further checks (rows in table order; sorted_by= adds the tests of time order) that flag a problem (p below 0.05); show="numbers" gives all 7:
+  Harvey-Collier test (t): does a straight line fit? (the recursive residuals should average 0) fewer than 1 in 1000 studies would show this much if all were fine (p = 0.0009).
+Note: the Harvey-Collier test reads the rows in table order, so its answer can change when the table is sorted another way. If the table is sorted by group or by time, a flag may come from that order, not from the model's form. The RESET test, White's tests and the Lagrange multiplier test of linearity do not depend on the order of the rows.
+Further checks: statsmodels.stats.diagnostic (durbin_watson, het_goldfeldquandt, spec_white, linear_reset, linear_harvey_collier, linear_rainbow, linear_lm); R lmtest gives the same numbers for most of them.
+How strongly each column is linked with the others (variance inflation factor, statsmodels variance_inflation_factor, as R car::vif()): "hours" 1.01 and "sleep" 1.01. Above 5 a column's effect is hard to tell apart from the others'.
+What the further checks ask:
+  Durbin-Watson statistic: are next-door residuals alike? (2 means not at all, towards 0 alike, towards 4 opposite; no p-value)
+  Goldfeld-Quandt test (F): is the spread bigger in the second half of the rows?
+  White's specification test (chi-square): is the model's form or spread wrong?
+  RESET test (F): does a straight line fit? (adds the squares and cubes of the fitted values)
+  Harvey-Collier test (t): does a straight line fit? (the recursive residuals should average 0)
+  Rainbow test (F): does a straight line fit? (the middle half of the rows against all of them)
+  Lagrange multiplier test of linearity (chi-square): does a straight line fit? (adds the squares of the columns)
+Gives back the 12 numbers of the check as a table (show="numbers"); leave out show= for the pictures.
+Kept 1 of 12 rows where check is "Rainbow test (F)". The table was changed (table.undo() takes it back).

@@ -1,0 +1,7 @@
+Comparing two models of "marks" on the same 180 rows in "school" groups:
+  using= marks ~ hours
+  against= marks ~ hours + breakfast
+GEE has no likelihood, so there is no AIC or BIC (as R geepack); the score test below compares the models.
+Does "breakfast" help? Generalised score test (chi-square = 6.75, df = 1): about 1 of 100 studies would show this much if the extra columns truly did not help (p = 0.009).
+Method: both models fitted as geepack::geeglm(marks ~ hours + breakfast, id = school, family = gaussian, corstr = "exchangeable") and the smaller one, then the generalised score test of statsmodels GEE.compare_score_test() (robust, Guo and Pan 2002), the smaller model fitted and the bigger one scored at it; no AIC (as R).
+Kept 1 of 3 rows where statistic name is "chi-square". The table was changed (table.undo() takes it back).
