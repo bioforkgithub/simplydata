@@ -473,4 +473,167 @@ ENTRIES = [
                     "errors.",
         also=SENTENCE,
     ),
+    # ------------------------------------------------------------------ the statistics book, chapter 8: the word
+    # itself and the options that had no tested example of their own
+    Entry(
+        word="table.explain",
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.explain("marks", using=["hours", "breakfast", "class"])
+        """,
+        code={"statsmodels": """
+            import statsmodels.api as sm
+            import pandas as pd
+            df = pd.read_csv("school.csv")
+            # explain("marks", using=["hours", "breakfast", "class"])
+            X = pd.get_dummies(df[["hours", "breakfast", "class"]], drop_first=True, dtype=float)   # (1)
+            fit = sm.OLS(df["marks"], sm.add_constant(X)).fit()                                  # (2)
+            {"estimate": fit.params["class_green"], "standard error": fit.bse["class_green"],
+             "p-value": fit.pvalues["class_green"]}
+        """},
+        compare="result", row="class (green)", fields=("estimate", "standard error", "p-value"), tolerance=1e-9,
+        choices=("each group column is compared with its first group in sorted order (\"no\", \"blue\"), as R's "
+                 "treatment contrasts: pandas get_dummies(drop_first=True) makes the same columns.",
+                 "a linear model by least squares, as R lm(marks ~ hours + breakfast + class).",),
+        python_note="simplydata's standard errors of a least-squares fit are R's method, summary.lm()'s chol2inv() of "
+                    "the QR factor, done with NumPy's QR and LAPACK's dpotri (approved by Manish 2026-11-22); "
+                    "statsmodels' OLS above gives the same numbers here, to 1e-9.",
+        also="simplydata also tests each group column as a whole (an F test), gives R squared, AIC and BIC, and "
+             "checks the model (residuals, rows per effect, columns that say the same thing). " + SENTENCE,
+    ),
+    Entry(
+        word="table.explain", option="table_of_tests=",
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.explain("marks", using=["class * breakfast"], table_of_tests="type 2")
+            table.explain("marks", using=["class * breakfast"], table_of_tests="type 3")
+        """,
+        code={"statsmodels": """
+            import statsmodels.formula.api as smf
+            from statsmodels.stats.anova import anova_lm
+            import pandas as pd
+            df = pd.read_csv("school.csv").rename(columns={"class": "group"})
+            # explain("marks", using=["class * breakfast"], table_of_tests="type 3")
+            fit = smf.ols("marks ~ C(group, Sum) * C(breakfast, Sum)", data=df).fit()   # (1)
+            a = anova_lm(fit, typ=3)                                                    # (2)
+            {"statistic": a["F"].iloc[1], "p-value": a["PR(>F)"].iloc[1]}
+        """},
+        compare="result", row="class (test, type 3)", fields=("statistic", "p-value"), tolerance=1e-9,
+        choices=("type 3 tests need sum-to-zero coding to mean anything, so simplydata sets it for them (as R "
+                 "car::Anova(type = 3) after options(contrasts = c(\"contr.sum\", \"contr.poly\"))); type 2, the "
+                 "usual choice, does not depend on the coding.",
+                 "statsmodels anova_lm(typ=1, 2 or 3) on the same least-squares model gives the F tests and sums "
+                 "of squares.",),
+        python_note="statsmodels has no eta-squared: simplydata takes the partial eta-squared from R "
+                    "effectsize::eta_squared(partial = TRUE) and leaves it out, with a note, without R.",
+        also="simplydata also prints the model itself above the table, names the type of test, and gives each "
+             "column's partial eta-squared. " + SENTENCE,
+    ),
+    Entry(
+        word="table.explain", option="robust_errors=",
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.explain("marks", using=["hours", "breakfast", "class"], robust_errors=True)
+            table.explain("marks", using=["hours", "breakfast", "class"], robust_errors="school")
+        """,
+        code={"statsmodels": """
+            import statsmodels.api as sm
+            import pandas as pd
+            df = pd.read_csv("school.csv")
+            # explain("marks", using=["hours", "breakfast", "class"], robust_errors="school")
+            X = sm.add_constant(pd.get_dummies(df[["hours", "breakfast", "class"]], drop_first=True, dtype=float))
+            fit = sm.OLS(df["marks"], X).fit(cov_type="cluster",
+                                             cov_kwds={"groups": pd.factorize(df["school"])[0]})   # (1)
+            {"estimate": fit.params["breakfast_yes"], "standard error": fit.bse["breakfast_yes"]}
+        """},
+        compare="result", row="breakfast (yes)", fields=("estimate", "standard error"), tolerance=1e-9,
+        choices=("a column gives errors that allow rows of the same group to be alike (cluster-robust, as R "
+                 "sandwich::vcovCL(m, cluster = ~school)); robust_errors=True gives HC3 errors instead (statsmodels "
+                 "cov_type=\"HC3\", as R sandwich::vcovHC(m, type = \"HC3\")).",),
+        python_note="statsmodels' cluster errors use the same small-sample factor as R vcovCL()'s default (HC1 "
+                    "with the cluster adjustment).",
+        also="simplydata also tests each group column as a whole with the robust errors (a Wald F test), keeps the "
+             "effects themselves, and warns when there are fewer than about 20 groups. " + SENTENCE,
+    ),
+    Entry(
+        word="table.explain", option="empty_cells=",
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.explain("marks", using=["hours", "sleep"], empty_cells="multiple imputation")
+        """,
+        code={
+            "R": """
+                # explain("marks", using=["hours", "sleep"], empty_cells="multiple imputation")
+                # q, u: the estimates and their variances from the 20 filled-in tables (statsmodels MICEData)
+                p <- mice::pool.scalar(q[, 3], u[, 3], n = 180, k = 3)    # (1)
+                list(b = p$qbar, se = sqrt(p$t), df = p$df)
+            """,
+            "Python": """
+                {"estimate": b, "standard error": se, "degrees of freedom": df}
+            """,
+        },
+        r_inputs="""
+            import numpy as np
+            import pandas as pd
+            import statsmodels.api as sm
+            from statsmodels.imputation.mice import MICEData
+            import simplydata._r as r
+            r.need_r(("mice",), "mice")                                     # R first, as simplydata does
+            df = pd.read_csv("school.csv")
+            imputer = MICEData(pd.DataFrame({"v0": df["marks"].astype(float), "v1": df["hours"],
+                                             "v2": df["sleep"]}), k_pmm=5, rng=1)
+            imputer.update_all(10)                                          # 10 cycles before the first table
+            q, u = [], []
+            for _ in range(20):                                             # 20 tables, 3 cycles apart
+                imputer.update_all(3)
+                d = imputer.data
+                fit = sm.OLS(d["v0"], sm.add_constant(d[["v1", "v2"]])).fit()
+                q.append(fit.params.to_numpy())
+                u.append(fit.bse.to_numpy() ** 2)
+            q, u = np.array(q), np.array(u)
+        """,
+        r_packages=("mice",),
+        compare="result", row="sleep", fields=("estimate", "standard error", "degrees of freedom"), tolerance=1e-6,
+        choices=("Rubin's rules with the Barnard-Rubin degrees of freedom, as R mice::pool(): the estimate is the "
+                 "average over the 20 filled-in tables, and its variance adds the spread between the tables to the "
+                 "average variance within them.",),
+        python_note="statsmodels fills in the empty cells (MICEData, predictive mean matching with 5 donors, as R "
+                    "mice()'s default); statsmodels MICE pools with Rubin's rules but without the Barnard-Rubin "
+                    "degrees of freedom, so the pooling comes from R mice.",
+        also="simplydata also says how many rows had cells filled in and how much of each effect's variance comes "
+             "from the filling-in, and leaves out rows whose empty cells are in text columns, with a note. " + SENTENCE,
+    ),
+    Entry(
+        word="table.add_predicted_column", option="for_new_rows=",
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.add_predicted_column("marks", using=["hours", "breakfast"], name="new pupil", interval=95,
+                                       for_new_rows=True)
+            table.keep_columns(contains="new pupil")
+            table.show_first_rows(3)
+        """,
+        code={"statsmodels": """
+            import statsmodels.formula.api as smf
+            import pandas as pd
+            df = pd.read_csv("school.csv")
+            fit = smf.ols("marks ~ hours + breakfast", data=df).fit()                       # (1)
+            p = fit.get_prediction(df).summary_frame(alpha=0.05)                            # (2)
+            out = pd.DataFrame({"new pupil": p["mean"],                                   # for_new_rows=True:
+                                "new pupil 95 % prediction low": p["obs_ci_lower"],         # one new row
+                                "new pupil 95 % prediction high": p["obs_ci_upper"]})
+            out.head(3)
+        """},
+        compare="table",
+        tolerance=1e-9,
+        choices=("for_new_rows=True gives the 95 % prediction interval, where one new row like this one would fall "
+                 "(statsmodels get_prediction() obs_ci_lower and obs_ci_upper, as R predict(interval = "
+                 "\"prediction\")); without it, interval=95 gives the confidence interval of the average.",),
+        also="simplydata also says which model it fitted on how many rows, and that the prediction interval is "
+             "wider than the confidence interval.",
+    ),
 ]

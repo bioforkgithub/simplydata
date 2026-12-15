@@ -411,7 +411,7 @@ R = [
          ["table.find_columns_that_predict", "table.compare_models check_on_left_out_rows=True",
           "table.explain interval_by=\"profile\"", "doc:explain(table_of_tests=\"type 2\") - car",
           "doc:check_model_of variance inflation factors - car", "doc:find_best_power_of(using=) - car",
-          "doc:explain(empty_cells=\"multiple imputation\") - mice",
+          "table.explain empty_cells=",
           "table.find_correlation_between empty_cells=\"multiple imputation\""]),
         ("Lines for two methods, lines that bend, and dose-response", "toxicity",
          ["table.fit_dose_response", "fit_dose_response", "table.fit_line with_bends=",

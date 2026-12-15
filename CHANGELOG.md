@@ -21,6 +21,32 @@ names the new word; a renamed option keeps working for one release and prints a 
 - Tied values in three rank tests now follow the parent package or say what they do: the Wilcoxon signed-rank test (compare_before_and_after and compare_average_to with based_on="ranks", compare_each_pair_of with matched_by=) below 50 values with ties or zero changes gives R 4.6 wilcox.test()'s exact p-value and V, run in R (Student's sleep data: p = 0.003906, was 0.00909), and without R says it is the normal approximation; compare_spreads_of(test_method="ansari") with ties, or with 50 to 54 values in a group (SciPy exact, R not), runs R ansari.test() (iris sepal widths: p = 0.7385, SciPy 0.6626), and without R names SciPy and no longer says "as R"; the runs tests (compare_shapes_of(test_method="runs"), check_random_order) give a note with advice when values are tied, and check_random_order reads a large p-value as "no clear sign of a pattern".
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 8: Multiple regression, ANOVA tables and multiple imputation (2026-12-15)
+
+- `docs/stats_book/ch08_regression.py`: 18 entries (multiple regression with group columns, standardised effects,
+  interactions with interaction lines and simple effects, type 2 and type 3 ANOVA tables, model averages and
+  ANCOVA, each group against the first, predictions with confidence and prediction intervals, weighted least
+  squares, robust and cluster-robust errors, Newey-West errors, generalised least squares, robust regression,
+  quantile regression, generalised additive models, natural splines, the multivariate linear model, the
+  Oaxaca-Blinder decomposition and multiple imputation), with the chapter's opening, 35 glossary terms and a
+  "Further explanation" box for each entry.
+- New tested examples, only where none existed: six "same underneath" entries (explain itself and with
+  table_of_tests=, robust_errors= and empty_cells="multiple imputation" in `src/simplydata/_underneath/models.py`;
+  add_predicted_column with for_new_rows=; find_model_averages_of itself in
+  `src/simplydata/_underneath/checking.py`), each run next to statsmodels or R (1539 -> 1545 entries), and five
+  reliability cases on mtcars, warpbreaks, sleepstudy and airquality against statsmodels and R (car::Anova type 2
+  and 3 with effectsize, car::Anova(white.adjust = "hc3"), sandwich::vcovCL, mice, emmeans; 1739 -> 1744 cases).
+  The R book's step for empty_cells="multiple imputation" now has the option's key, so the R chapter teaches it.
+- Fixed: explain() with an interaction now says that the effect printed for a column inside it holds only where
+  the other columns of the interaction are at their first group or 0, not over all the rows, and points to
+  find_model_averages_of() (tests/test_ch8_review_fixes.py, which fails on the old code). The basis of explain,
+  weights=, robust_errors=, table_of_tests=, empty_cells=, curve_for= and add_predicted_column cites eight new
+  sources (each DOI looked up in Crossref).
+- Options moved to the chapters that teach them: robust_errors= with link="cauchit" and spread_power= to
+  chapter 10, effects= to chapter 12, changes_at= to chapter 18, and find_correlation_between with
+  empty_cells="multiple imputation" to chapter 8. No word, option, option value or result column was created or
+  renamed.
+
 ### Added: the statistics book, chapter 6: Counts and tables, risks and rates (2026-12-14)
 
 - `docs/stats_book/ch06_counts_risks_rates.py`: 16 entries (the chi-square test of independence with Cramér's V,

@@ -956,6 +956,137 @@ CASES += [
 ]
 
 
+# ---------------------------------------------------------------- the statistics book, chapter 8: the options of
+# explain() and find_model_averages_of() that had no real-data case of their own
+CYL_AM = 'data.assign(cyl=data["cyl"].astype(int).astype(str), am=data["am"].astype(int).astype(str))'
+CASES += [
+    Case("table.explain", "type 2 and type 3 tables of tests: fuel use from cylinders and gearbox, an unbalanced "
+                          "two-way design", "mtcars", "real data", option="table_of_tests=", ours_r=("car", "effectsize"),
+         ours=f"""
+             t = sdata.table({CYL_AM})
+             two = _rows(t.explain("mpg", using=["cyl * am"], table_of_tests="type 2"))
+             three = _rows(t.explain("mpg", using=["cyl * am"], table_of_tests="type 3"))
+             {{"type 2 F cyl": two["cyl (test, type 2)"]["statistic"], "type 2 F am": two["am (test, type 2)"]["statistic"],
+              "type 2 F interaction": two["cyl : am (test, type 2)"]["statistic"],
+              "type 2 partial eta-squared cyl": two["cyl (test, type 2)"]["partial eta-squared"],
+              "type 3 F cyl": three["cyl (test, type 3)"]["statistic"], "type 3 F am": three["am (test, type 3)"]["statistic"],
+              "type 3 p-value am": three["am (test, type 3)"]["p-value"]}}
+         """,
+         parent=f"""
+             import statsmodels.formula.api as smf
+             from statsmodels.stats.anova import anova_lm
+             d = {CYL_AM}
+             a2 = anova_lm(smf.ols("mpg ~ C(cyl) * C(am)", data=d).fit(), typ=2)
+             a3 = anova_lm(smf.ols("mpg ~ C(cyl, Sum) * C(am, Sum)", data=d).fit(), typ=3)
+             {{"type 2 F cyl": a2["F"].iloc[0], "type 2 F am": a2["F"].iloc[1], "type 2 F interaction": a2["F"].iloc[2],
+              "type 2 partial eta-squared cyl": a2["sum_sq"].iloc[0] / (a2["sum_sq"].iloc[0] + a2["sum_sq"].iloc[3]),
+              "type 3 F cyl": a3["F"].iloc[1], "type 3 F am": a3["F"].iloc[2], "type 3 p-value am": a3["PR(>F)"].iloc[2]}}
+         """, parent_label="statsmodels anova_lm (typ=2, and typ=3 with sum-to-zero coding)",
+         r="""
+             d <- data.frame(mpg = mpg, cyl = factor(cyl), am = factor(am))
+             a2 <- car::Anova(lm(mpg ~ cyl * am, d), type = 2)
+             op <- options(contrasts = c("contr.sum", "contr.poly"))
+             a3 <- car::Anova(lm(mpg ~ cyl * am, d), type = 3)
+             options(op)
+             e <- effectsize::eta_squared(a2, partial = TRUE, verbose = FALSE)
+             list(`type 2 F cyl` = a2$`F value`[1], `type 2 F am` = a2$`F value`[2],
+                  `type 2 F interaction` = a2$`F value`[3], `type 2 partial eta-squared cyl` = e$Eta2_partial[1],
+                  `type 3 F cyl` = a3$`F value`[2], `type 3 F am` = a3$`F value`[3], `type 3 p-value am` = a3$`Pr(>F)`[3])
+         """, r_packages=("car", "effectsize"), r_tolerance=1e-8,
+         note="With unequal numbers of cars in the six groups, the type 2 and type 3 tests of cylinders and gearbox "
+              "differ; R car::Anova() is the reference for both, with sum-to-zero coding for type 3. The partial "
+              "eta-squared is also worked out from statsmodels' sums of squares."),
+    Case("table.explain", "robust (HC3) errors and the heteroscedasticity-robust F test of tension on warp breaks",
+         "warpbreaks", "real data", option="robust_errors=",
+         ours="""
+             r = _rows(sdata.table(data).explain("breaks", using=["wool", "tension"], robust_errors=True))
+             {"wool B standard error": r["wool (B)"]["standard error"],
+              "tension F (robust)": r["tension (whole column)"]["statistic"],
+              "tension p-value (robust)": r["tension (whole column)"]["p-value"]}
+         """,
+         parent="""
+             import statsmodels.formula.api as smf
+             f = smf.ols("breaks ~ C(wool) + C(tension)", data=data).fit(cov_type="HC3")
+             w = f.wald_test("C(tension)[T.L] = 0, C(tension)[T.M] = 0", use_f=True, scalar=True)
+             {"wool B standard error": f.bse["C(wool)[T.B]"], "tension F (robust)": float(w.statistic),
+              "tension p-value (robust)": float(w.pvalue)}
+         """, parent_label="statsmodels OLS(cov_type=\"HC3\") and wald_test()",
+         r="""
+             m <- lm(breaks ~ wool + tension)
+             a <- car::Anova(m, white.adjust = "hc3")
+             list(`wool B standard error` = unname(sqrt(diag(sandwich::vcovHC(m, type = "HC3")))[2]),
+                  `tension F (robust)` = a$F[2], `tension p-value (robust)` = a$`Pr(>F)`[2])
+         """, r_packages=("car", "sandwich"), r_tolerance=1e-8,
+         note="The test of tension as a whole with HC3 errors is the heteroscedasticity-robust (White-adjusted) "
+              "ANOVA test of R car::Anova(white.adjust = \"hc3\")."),
+    Case("table.explain", "errors clustered by driver: reaction time over 10 days of sleep deprivation",
+         "sleepstudy (lme4)", "real data", option="robust_errors=",
+         ours="""
+             r = _rows(sdata.table(data).explain("Reaction", using=["Days"], robust_errors="Subject"))
+             {"standard error (Days)": r["Days"]["standard error"], "p-value (Days)": r["Days"]["p-value"]}
+         """,
+         parent="""
+             import statsmodels.api as sm
+             f = sm.OLS(data["Reaction"], sm.add_constant(data["Days"])).fit(
+                 cov_type="cluster", cov_kwds={"groups": pd.factorize(data["Subject"])[0]})
+             {"standard error (Days)": f.bse.iloc[1]}
+         """, parent_label="statsmodels OLS(cov_type=\"cluster\")",
+         r="""
+             m <- lm(Reaction ~ Days)
+             ct <- lmtest::coeftest(m, vcov. = sandwich::vcovCL(m, cluster = Subject))
+             list(`standard error (Days)` = ct[2, 2], `p-value (Days)` = ct[2, 4])
+         """, r_packages=("sandwich", "lmtest"), r_tolerance=1e-8,
+         note="R sandwich::vcovCL() with its default small-sample adjustment, and lmtest::coeftest() for the t-test."),
+    Case("table.explain", "multiple imputation: ozone from temperature and wind, with 37 empty ozone cells",
+         "airquality (R datasets)", "real data", option="empty_cells=", ours_r=("mice",),
+         ours="""
+             r = _rows(sdata.table(data).explain("Ozone", using=["Temp", "Wind"], empty_cells="multiple imputation"))
+             {"Temp": r["Temp"]["estimate"], "Wind": r["Wind"]["estimate"]}
+         """,
+         r="""
+             d <- data.frame(Ozone = Ozone, Temp = Temp, Wind = Wind)
+             runs <- sapply(1:10, function(seed) {
+               imp <- mice::mice(d, m = 20, method = "pmm", seed = seed, printFlag = FALSE)
+               summary(mice::pool(with(imp, lm(Ozone ~ Temp + Wind))))$estimate[2:3]
+             })
+             spread <- apply(runs, 1, stats::sd) * sqrt(1 + 1 / ncol(runs))
+             list(Temp = mean(runs[1, ]), Wind = mean(runs[2, ]), `Temp MCSE` = spread[1], `Wind MCSE` = spread[2])
+         """, r_packages=("mice",), r_tolerance=MONTE_CARLO,
+         note="R mice fills in with its own random draws, so the check is within the simulation error: R runs 10 times "
+              "(seeds 1 to 10, 20 filled-in tables each), the reference is their average, and the difference may be "
+              "4 Monte Carlo standard errors from the spread of R's runs. The pooling itself is checked exactly in the "
+              "same underneath."),
+    Case("table.find_model_averages_of", "fuel use of 4, 6 and 8 cylinder cars at the same weight (ANCOVA)", "mtcars",
+         "real data", ours_r=("emmeans",),
+         ours="""
+             d = data.assign(cyl=data["cyl"].astype(int).astype(str))
+             r = sdata.table(d).find_model_averages_of("mpg", for_each_group_in="cyl", using=["wt", "cyl"])
+             r = r.as_pandas().set_index("term")
+             {"average 4": r.loc["4", "model average"], "average 8": r.loc["8", "model average"],
+              "average 8 low": r.loc["8", "95 % CI low"], "4 - 8": r.loc["4 - 8", "difference"],
+              "4 - 8 p-value (Tukey)": r.loc["4 - 8", "p-value (Tukey)"]}
+         """,
+         parent="""
+             import statsmodels.formula.api as smf
+             d = data.assign(cyl=data["cyl"].astype(int).astype(str))
+             f = smf.ols("mpg ~ wt + C(cyl)", data=d).fit()
+             p = f.get_prediction(pd.DataFrame({"wt": [d["wt"].mean()] * 2, "cyl": ["4", "8"]})).summary_frame(alpha=0.05)
+             {"average 4": p["mean"].iloc[0], "average 8": p["mean"].iloc[1], "average 8 low": p["mean_ci_lower"].iloc[1],
+              "4 - 8": p["mean"].iloc[0] - p["mean"].iloc[1]}
+         """, parent_label="statsmodels OLS get_prediction() at the average weight",
+         r="""
+             d <- data.frame(mpg = mpg, wt = wt, cyl = factor(cyl))
+             e <- emmeans::emmeans(lm(mpg ~ wt + cyl, d), ~ cyl)
+             a <- as.data.frame(summary(e))
+             s <- as.data.frame(summary(pairs(e)))
+             list(`average 4` = a$emmean[1], `average 8` = a$emmean[3], `average 8 low` = a$lower.CL[3],
+                  `4 - 8` = s$estimate[2], `4 - 8 p-value (Tukey)` = s$p.value[2])
+         """, r_packages=("emmeans",), r_tolerance=1e-8,
+         note="With one number column, emmeans' model average of a group is the prediction at the average weight, so "
+              "statsmodels' get_prediction() checks it without emmeans; R emmeans checks the pairs too."),
+]
+
+
 # ---------------------------------------------------------------- S3a-2: lines and curves (validation/cases_lines.py)
 def _add_lines_and_curves():
     import importlib.util

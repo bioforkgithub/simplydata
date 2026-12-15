@@ -624,6 +624,38 @@ def _positions(groups):
     return positions
 
 
+def _interaction_note(model) -> str:
+    """With an interaction ("class * breakfast"), the effect printed for a column that is also inside the interaction
+    is its effect where the other columns of the interaction are at their baseline (a group column) or at 0 (a number
+    column; at its average for standardised effects), as R's coefficients are: not its effect over all of them. The
+    line above the effects says they hold the other columns fixed, so this note says where (the statistics book,
+    chapter 8, found the printout silent on it)."""
+    terms = [tuple(t) for t in model.get("terms") or ()]
+    kinds, levels = model.get("kinds") or {}, model.get("levels") or {}
+    mains = {t[0] for t in terms if len(t) == 1}
+    where_zero = "at its average" if model.get("standardised") else "0"
+    parts = []
+    for v in model.get("variables") or ():
+        if v not in mains:
+            continue
+        others = list(dict.fromkeys(u for t in terms if len(t) > 1 and v in t for u in t if u != v))
+        if not others:
+            continue
+        at = []
+        for u in others:
+            if kinds.get(u) == "group" and levels.get(u):
+                at.append(f'"{u}" is "{_label(levels[u][0])}"')
+            elif kinds.get(u) == "number":
+                at.append(f'"{u}" is {where_zero}')
+        if at:
+            parts.append(f'"{v}" where {_list_words(at)}')
+    if not parts:
+        return ""
+    return ("Note: the model has an interaction, so the effect printed for a column inside it holds only where the "
+            f"other columns of the interaction are at the values named here, not over all the rows: {'; '.join(parts)}. "
+            "find_model_averages_of() gives the averages of a group column over the other groups.")
+
+
 # ---------------------------------------------------------------------------- the words
 def _call_example(column, using, **options):
     """table.explain(...) written with the user's own column, using= and the options given (None left out), for the
@@ -1448,6 +1480,9 @@ class ModelWords:
             if self._is_curve(model, j):
                 continue
             print(self._term_sentence(model, j, coef["beta"][j], coef["low"][j], coef["high"][j], coef["p"][j]))
+        note = _interaction_note(model)
+        if note:
+            print(note)
 
     @staticmethod
     def _is_curve(model, j) -> bool:
