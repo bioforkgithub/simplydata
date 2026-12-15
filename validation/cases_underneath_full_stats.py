@@ -1166,14 +1166,14 @@ def _chapter_5(Case):
              note="simplydata runs R var.test() itself, so the R check is the same R call on the same values; SciPy "
                   "has no F test of two variances, so the independent check works it out from the F distribution: "
                   "the ratio of the two variances, and twice the smaller tail."),
-        iris("the Ansari-Bradley test", 'test_method="ansari"', "ansari", """
-                 found = stats.ansari(a, b)
-                 {"statistic": found.statistic, "p-value": found.pvalue}
-             """, "SciPy stats.ansari", "",
-             note="Not checked against R: the sepal widths have tied values, and then R ansari.test() gives p = 0.7385 "
-                  "where SciPy gives 0.6626. With ties SciPy keeps the average of AB for untied values, while R takes it "
-                  "from the tied ranks; 200,000 shuffles of the groups give p = 0.740, as R does. simplydata gives "
-                  "SciPy's p-value, as its parent package does."),
+        iris("the Ansari-Bradley test", 'test_method="ansari"', "ansari", "", "", """
+                 r <- ansari.test(Sepal.Width[Species == "versicolor"], Sepal.Width[Species == "virginica"])
+                 list(statistic = unname(r$statistic), `p-value` = r$p.value)
+             """, ours_r=(),
+             note="The sepal widths have tied values, so simplydata runs R ansari.test() itself (p = 0.7385): with "
+                  "ties SciPy ansari keeps the average of AB for untied values (p = 0.6626), while R takes it from the "
+                  "tied ranks; 200,000 shuffles of the groups give p = 0.740, as R does. There is no SciPy check, "
+                  "because SciPy's p-value differs here; without R simplydata gives SciPy's and says so."),
         iris("Mood's test of scale", 'test_method="mood"', "mood", """
                  found = stats.mood(a, b)
                  {"statistic": found.statistic, "p-value": found.pvalue}

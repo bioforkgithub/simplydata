@@ -1102,7 +1102,9 @@ BASIS['table.compare_spreads_of test_method="f"'] = _b(
     "not the default.",
     ("box1953",), "P2", "Two groups only.", "published")
 BASIS['table.compare_spreads_of test_method="ansari"'] = _b(
-    "The Ansari-Bradley test (SciPy ansari; R ansari.test() gives a different p-value when values are tied).",
+    "The Ansari-Bradley test: SciPy ansari, as R ansari.test(); with tied values, or 50 to 54 values in a group "
+    "(SciPy still exact, R not), R ansari.test() itself; without R then SciPy's p-value, and the printout says how "
+    "R's differs.",
     "Levene's test (the default); test_method=\"mood\" or \"f\".",
     "Ansari & Bradley 1960 give a rank test of spread for two groups; it needs no bell shape, but it assumes both "
     "groups have the same middle.",
