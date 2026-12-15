@@ -1770,6 +1770,9 @@ def regression_checks(model, order=None, rows_back=None):
     return dict(rows=rows, left_out=left_out, cusum=cusum)
 
 
+ORDER_TESTS = ("Goldfeld-Quandt test (F)", "Harvey-Collier test (t)", "Rainbow test (F)")
+
+
 def print_regression_checks(found, sorted_by):
     """Under the pictures: only the further checks that flag a problem (p below 0.05) are named."""
     rows = found["rows"]
@@ -1779,6 +1782,16 @@ def print_regression_checks(found, sorted_by):
         print(f"Further checks ({order}) that flag a problem (p below 0.05); show=\"numbers\" gives all {len(rows)}:")
         for check, value, _, p, meaning in flagged:
             print(f"  {check}: {meaning} {_p_clause(p, 'all were fine')}.")
+        # statistics book chapter 9: these three read the rows in table order, so a table sorted by group (the
+        # schools of "school") can make them flag a problem that is not in the model's form
+        in_order = [r[0].rsplit(" (", 1)[0] for r in flagged if r[0] in ORDER_TESTS]
+        if in_order and not sorted_by:
+            one = len(in_order) == 1
+            print(f"Note: the {_list_words(in_order)} {'reads' if one else 'read'} the rows in table order, so "
+                  f"{'its' if one else 'their'} answer can change when the table is sorted another way. If the "
+                  "table is sorted by group or by time, a flag may come from that order, not from the model's form. "
+                  "The RESET test, White's tests and the Lagrange multiplier test of linearity do not depend on "
+                  "the order of the rows.")
     else:
         print(f"None of the {len(rows)} further checks ({order}) flags a problem (p below 0.05); show=\"numbers\" "
               "gives them, with the Durbin-Watson statistic.")

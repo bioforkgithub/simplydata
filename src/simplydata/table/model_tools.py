@@ -768,7 +768,13 @@ class ModelToolWords:
         count = "five" if model["kind"] == "binomial" or timed else "four"
         print(f'Checking the model of "{column}" ({n} rows) in {count} pictures, as R plot({model_call(model, pieces)}):')
         print("  1. residuals against fitted values: an even band around 0, with no curve, means the form fits;")
-        print("  2. normal Q-Q: dots on the line mean the residuals follow a bell curve;")
+        if model["kind"] in ("binomial", "poisson", "quasipoisson", "negbin"):
+            # statistics book chapter 9: residuals of yes/no and counts need not follow a bell curve (the mixed
+            # model's check leaves this picture out for the same reason)
+            print("  2. normal Q-Q: for yes/no and counts the residuals need not follow a bell curve, so dots off the "
+                  "line are no sign of a problem here (R draws the picture all the same);")
+        else:
+            print("  2. normal Q-Q: dots on the line mean the residuals follow a bell curve;")
         print("  3. scale-location: a flat line means the spread is the same everywhere;")
         print("  4. residuals against leverage: rows beyond the dashed lines (Cook's distance 0.5 and 1) pull "
               "the model strongly.")

@@ -1956,24 +1956,29 @@ BASIS["table.check_model_of"] = _b(
     "There are no options for the pictures.",
     "Model checks are shown before they are tested: tests flag harmless departures in large samples, and the "
     "Hosmer-Lemeshow test depends on its groups (Hosmer et al. 1997); calibration is best shown (Van Calster et "
-    "al. 2019). Koenker's form of the Breusch-Pagan test does not assume bell-shaped errors (Koenker 1981).",
-    ("cook1977", "breusch1979", "koenker1981", "white1980", "hosmer1997", "vancalster2019"), "P2",
-    "Rows with Cook's distance above 0.5 get a note; a large p-value is said not to prove a good fit.")
+    "al. 2019). Koenker's form of the Breusch-Pagan test does not assume bell-shaped errors (Koenker 1981). The "
+    "Brier score is the average squared distance between the predicted chance and what happened (Brier 1950).",
+    ("cook1977", "breusch1979", "koenker1981", "white1980", "hosmer1997", "vancalster2019", "brier1950"), "P2",
+    "Rows with Cook's distance above 0.5 get a note; a large p-value is said not to prove a good fit; for yes/no "
+    "and counts the Q-Q picture is not read as a check of a bell curve (their residuals need not follow one).")
 BASIS["table.show_rows_that_pull_model"] = _b(
     "Rows with Cook's distance above 4/n, biggest first (at most 10), with leverage and residuals; for mixed models "
     "groups above 4/k.",
     "There is no option for the cut-off.",
     "Cook's distance measures how much a row moves the fit (Cook 1977); 4/n is a rule of thumb (Bollen & Jackman "
-    "1985), not a test, and the printout says to remove a row only for a reason.",
-    ("cook1977", "bollen1985"), "P5", "Above 1 the row is said to pull very strongly.", "starting value")
+    "1985), not a test, and the printout says to remove a row only for a reason. Leverage is the diagonal of the "
+    "hat matrix (Hoaglin & Welsch 1978).",
+    ("cook1977", "bollen1985", "hoaglin1978"), "P5", "Above 1 the row is said to pull very strongly.", "starting value")
 BASIS["table.compare_models"] = _b(
     "Nested models tested as R anova(m0, m1): the F test for linear models, quasi-Poisson and Gamma; the "
     "likelihood-ratio test for the others; mixed models refitted by maximum likelihood first; AIC and BIC as R "
     "logLik.",
     "using= a list of models for an AIC table; check_on_left_out_rows=True.",
     "Comparing nested models by F or likelihood-ratio tests is standard; models fitted by REML must be refitted by "
-    "maximum likelihood before their fixed effects are compared (Pinheiro & Bates 2000).",
-    ("pinheiro2000", "akaike1974"), "P3",
+    "maximum likelihood before their fixed effects are compared (Pinheiro & Bates 2000). The likelihood-ratio "
+    "statistic follows a chi-square distribution in large samples (Wilks 1938); BIC is Schwarz's criterion "
+    "(Schwarz 1978).",
+    ("pinheiro2000", "akaike1974", "wilks1938", "schwarz1978"), "P3",
     "Models that are not nested get AIC only (note); an AIC difference below 2 gets a note; identical models are "
     "refused.", "convention")
 BASIS["table.compare_models using=[[...], [...]]"] = _b(
@@ -1990,8 +1995,9 @@ BASIS["table.compare_models check_on_left_out_rows=True"] = _b(
     "can (11 for 32 rows), and the sentence says that number.",
     "with_seed=.",
     "Ten parts balance bias and variance better than leaving out one row at a time, which is cv.glm's own default "
-    "(Breiman & Spector 1992; Hastie, Tibshirani & Friedman 2009).",
-    ("breiman1992", "hastie2009", "davison1997"), "P2",
+    "(Breiman & Spector 1992; Hastie, Tibshirani & Friedman 2009). A model checked only on the rows it was "
+    "fitted to looks better than it is (Babyak 2004).",
+    ("breiman1992", "hastie2009", "davison1997", "babyak2004"), "P2",
     "Fewer than 20 rows, grouped_by= and other outcomes are refused.")
 BASIS["table.find_columns_that_predict"] = _b(
     "The lasso (R glmnet, alpha = 1), its penalty by 10-fold cross-validation (seed 1), the largest penalty within "
@@ -1999,8 +2005,9 @@ BASIS["table.find_columns_that_predict"] = _b(
     "test_method=\"elastic net\" (alpha = 0.5); outcome=\"yes or no\" or \"counts\".",
     "The one-standard-error rule, which its authors call a rule of thumb, picks a simpler model that predicts about "
     "as well (Hastie, Tibshirani & Friedman 2009; Friedman, Hastie & Tibshirani 2010). Ordinary p-values are not "
-    "valid after selection, so none are printed (Whittingham et al. 2006; Berk et al. 2013).",
-    ("tibshirani1996", "friedman2010", "hastie2009", "whittingham2006", "berk2013"), "P3",
+    "valid after selection, so none are printed (Whittingham et al. 2006; Berk et al. 2013). The elastic net mixes "
+    "the lasso with ridge regression (Zou & Hastie 2005; Hoerl & Kennard 1970).",
+    ("tibshirani1996", "friedman2010", "hastie2009", "whittingham2006", "berk2013", "zou2005", "hoerl1970"), "P3",
     "Ridge (it keeps every column), fewer than 2 columns and fewer than 20 rows are refused.", "convention")
 BASIS["table.find_group_levels_of"] = _b(
     "Each group's level from R lme4 ranef(condVar = TRUE), with level plus and minus 1.96 conditional standard "
@@ -4668,7 +4675,10 @@ BASIS["table.check_model_of show=\"numbers\""] = _b(
     "The same calls as the printout (statsmodels het_breuschpagan(robust=True), het_white, variance_inflation_factor; "
     "R car::vif, performance::performance_hosmer, posterior::summarise_draws), so the table and the printed numbers "
     "agree. Koenker's form does not assume bell-shaped errors (Koenker 1981); the pictures stay the way to judge a "
-    "model (Hosmer et al. 1997).", ("koenker1981", "white1980", "hosmer1997", "vehtari2021"), "P5",
+    "model (Hosmer et al. 1997). For a group column with 3 groups or more, car::vif gives the generalised VIF (Fox "
+    "& Monette 1992). The further checks include the Durbin-Watson statistic (Durbin & Watson 1950) and the RESET "
+    "test (Ramsey 1969).", ("koenker1981", "white1980", "hosmer1997", "vehtari2021", "fox1992", "durbin1950",
+                             "ramsey1969"), "P5",
     "A mixed model (grouped_by=) is refused: its check is pictures only.")
 BASIS["table.find_correlation_between show=\"result table\""] = _b(
     "With two columns, one row: r, its 95 % interval (Fisher's z for Pearson, SciPy pearsonr; R DescTools for "
@@ -7926,7 +7936,9 @@ BASIS['table.check_model_of show="numbers" (Rainbow, Goldfeld-Quandt, Harvey-Col
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    ("utts1982", "goldfeld1965", "harvey1977", "sm_rainbow", "sm_harvey_collier"), "P3", "", "convention")
+    ("utts1982", "goldfeld1965", "harvey1977", "sm_rainbow", "sm_harvey_collier"), "P3",
+    "Without sorted_by=, a flag of one of these three gets a note that it reads the rows in table order, so the "
+    "flag may come from how the table is sorted (statistics book, chapter 9).", "convention")
 BASIS['table.explain robust_errors="in time order"'] = _b(
     "Newey and West's lag, floor(4 (n / 100)^(2/9)), unless rows_back= gives it. Newey-West errors with Bartlett "
     'weights in table order (statsmodels cov_type="HAC", as R sandwich::NeweyWest(m, lag = , prewhite = FALSE, adjust '
@@ -8583,3 +8595,33 @@ BASIS["table.count_each interval="] = _b(
     "Separate intervals for each share would together cover less than 95 %; Sison & Glaz 1995 give intervals that "
     "cover all the shares together, and May & Johnson 2000 found them good with many groups and small counts.",
     ("sison1995", "may2000"), "P2", "Needs in_percent=True.", "published")
+
+
+# the statistics book, chapter 9: checking, comparing and choosing models (each DOI looked up in Crossref on
+# 2026-12-15)
+REFERENCES.update({
+    "durbin1950": _ref("Durbin & Watson 1950", "Durbin J, Watson GS (1950). Testing for serial correlation in least "
+                       "squares regression. I. Biometrika 37(3-4):409-428.", doi="10.1093/biomet/37.3-4.409"),
+    "ramsey1969": _ref("Ramsey 1969", "Ramsey JB (1969). Tests for Specification Errors in Classical Linear "
+                       "Least-Squares Regression Analysis. Journal of the Royal Statistical Society Series B 31(2):"
+                       "350-371.", doi="10.1111/j.2517-6161.1969.tb00796.x"),
+    "schwarz1978": _ref("Schwarz 1978", "Schwarz G (1978). Estimating the Dimension of a Model. The Annals of "
+                        "Statistics 6(2):461-464.", doi="10.1214/aos/1176344136"),
+    "wilks1938": _ref("Wilks 1938", "Wilks SS (1938). The Large-Sample Distribution of the Likelihood Ratio for "
+                      "Testing Composite Hypotheses. The Annals of Mathematical Statistics 9(1):60-62.",
+                      doi="10.1214/aoms/1177732360"),
+    "fox1992": _ref("Fox & Monette 1992", "Fox J, Monette G (1992). Generalized Collinearity Diagnostics. Journal of "
+                    "the American Statistical Association 87(417):178-183.", doi="10.1080/01621459.1992.10475190"),
+    "brier1950": _ref("Brier 1950", "Brier GW (1950). Verification of forecasts expressed in terms of probability. "
+                      "Monthly Weather Review 78(1):1-3.", doi="10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2"),
+    "zou2005": _ref("Zou & Hastie 2005", "Zou H, Hastie T (2005). Regularization and Variable Selection Via the "
+                    "Elastic Net. Journal of the Royal Statistical Society Series B 67(2):301-320.",
+                    doi="10.1111/j.1467-9868.2005.00503.x"),
+    "hoerl1970": _ref("Hoerl & Kennard 1970", "Hoerl AE, Kennard RW (1970). Ridge Regression: Biased Estimation for "
+                      "Nonorthogonal Problems. Technometrics 12(1):55-67.", doi="10.1080/00401706.1970.10488634"),
+    "babyak2004": _ref("Babyak 2004", "Babyak MA (2004). What You See May Not Be What You Get: A Brief, Nontechnical "
+                       "Introduction to Overfitting in Regression-Type Models. Psychosomatic Medicine 66(3):411-421.",
+                       doi="10.1097/01.psy.0000127692.23278.a9"),
+    "hoaglin1978": _ref("Hoaglin & Welsch 1978", "Hoaglin DC, Welsch RE (1978). The Hat Matrix in Regression and "
+                        "ANOVA. The American Statistician 32(1):17-22.", doi="10.1080/00031305.1978.10479237"),
+})

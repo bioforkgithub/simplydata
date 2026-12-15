@@ -21,6 +21,34 @@ names the new word; a renamed option keeps working for one release and prints a 
 - Tied values in three rank tests now follow the parent package or say what they do: the Wilcoxon signed-rank test (compare_before_and_after and compare_average_to with based_on="ranks", compare_each_pair_of with matched_by=) below 50 values with ties or zero changes gives R 4.6 wilcox.test()'s exact p-value and V, run in R (Student's sleep data: p = 0.003906, was 0.00909), and without R says it is the normal approximation; compare_spreads_of(test_method="ansari") with ties, or with 50 to 54 values in a group (SciPy exact, R not), runs R ansari.test() (iris sepal widths: p = 0.7385, SciPy 0.6626), and without R names SciPy and no longer says "as R"; the runs tests (compare_shapes_of(test_method="runs"), check_random_order) give a note with advice when values are tied, and check_random_order reads a large p-value as "no clear sign of a pattern".
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 9: Checking, comparing and choosing models (2026-12-15)
+
+- `docs/stats_book/ch09_checking_models.py`: 13 entries (residual pictures with calibration for yes or no; the
+  check as numbers: Breusch-Pagan, White and variance inflation factors; RESET, Harvey-Collier and Rainbow tests;
+  tests of time order; leverage, studentised residuals and Cook's distance; nested models by F and
+  likelihood-ratio tests; the generalised score test of GEE; the J and Cox tests; R squared, adjusted R squared,
+  AIC and BIC; AIC tables with AICc and Akaike weights; profile-likelihood intervals and likelihood-ratio p-values;
+  10-fold cross-validation; the lasso and the elastic net), with the chapter's opening, 38 glossary terms and a
+  "Further explanation" box for each entry.
+- `docs/stats_book/checklist.csv`: nine topics that the parent packages' guides teach and simplydata lacks join the
+  appendix "Not in simplydata yet" (O20-O28: added-variable and component-plus-residual plots, tests of linear
+  hypotheses, best subsets, model averaging, BIC tables, leave-one-out and repeated cross-validation, bootstrap
+  validation, the Vuong test, grid search and learning curves); influence (O04) is "partly" (DFBETAS and DFFITS
+  are missing); the R squared of mixed models (O12) moves to chapter 12, overdispersion and separation (O16) to
+  chapter 10 and predicted values (O18) to chapter 8, where the methods are taught.
+- Fixed: `check_model_of()` without sorted_by= ran the Goldfeld-Quandt, Harvey-Collier and Rainbow tests on the rows
+  in table order (statsmodels' setting) and flagged "does a straight line fit?" with no word about the order. In the
+  manual's own example ("school", sorted by school) the Harvey-Collier test gives p = 0.007, but 0.60 with the rows
+  sorted by hours, and the RESET test 0.73. A flag of one of these three now comes with a note that it reads the rows
+  in table order and which tests do not; the numbers are unchanged.
+- Fixed: `check_model_of(outcome="yes or no")` and the count outcomes read picture 2 (normal Q-Q) as "dots on the
+  line mean the residuals follow a bell curve"; their residuals need not follow one, and the printout now says so.
+- The help example of `check_model_of` also checks a yes-or-no model (calibration, Brier score, Hosmer-Lemeshow).
+- `src/simplydata/_method_basis.py`: ten new references (Durbin & Watson 1950, Ramsey 1969, Schwarz 1978, Wilks
+  1938, Fox & Monette 1992, Brier 1950, Zou & Hastie 2005, Hoerl & Kennard 1970, Babyak 2004, Hoaglin & Welsch
+  1978), each checked in Crossref and cited by the BASIS entry it supports. No word, option, option value or result
+  column was created or renamed.
+
 ### Added: the statistics book, chapter 6: Counts and tables, risks and rates (2026-12-14)
 
 - `docs/stats_book/ch06_counts_risks_rates.py`: 16 entries (the chi-square test of independence with Cramér's V,
