@@ -3214,6 +3214,8 @@ table.keep_rows_where("subject", is_equal_to="Maths")
 table.find_correlation_between("hours", "marks")
 \end{lstlisting}
 
+\printedoutput{output/ch07_correlation_and_lines/entry01.txt}
+
 \par\noindent\textbf{Reading the answer.} Line 1 keeps the 18 rows of Maths. Each child is in the table three times, once for each subject. A test needs rows that are independent, so the code keeps one subject. Line 2 gives r = 0.88. The strength in words is very strong, going up. These words follow a common scale, but fields use different scales. So always give the number too. The 95 \% interval runs from 0.702 to 0.955. So the link is at least fairly strong, even at the low end. Line 3 gives p \textless{} 0.0001. If there were truly no link, a link this strong or stronger would turn up in fewer than 1 in 1000 studies like this one. The answer does not say that study causes high marks. Keen children may both study more and do better. \code{show=\textquotedbl{}result table\textquotedbl{}} gives the same numbers as a one-row table, for a report or the next step. In a report, write it like this. \code{\textquotedbl{}Study hours and Maths marks were strongly correlated (Pearson's r = 0.\allowbreak{}88,\allowbreak{} 95 \% CI 0.\allowbreak{}70 to 0.\allowbreak{}96,\allowbreak{} n = 18,\allowbreak{} p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between}: SciPy boolean indexing, \code{dropna()}, \code{pearsonr()}
@@ -3251,7 +3253,9 @@ table.keep_rows_where("subject", is_equal_to="Maths")
 table.find_correlation_between("hours", "marks", test_method="kendall")
 \end{lstlisting}
 
-\par\noindent\textbf{Reading the answer.} The first part is Spearman's rho for the same 18 children. Rho is 0.82, very strong and going up. The 95 \% interval runs from @@ to @@. The p-value is below 0.0001. If there were truly no link, a link this strong or stronger would turn up in fewer than 1 in 1000 studies like this one. @@ The second part is Kendall's tau. Tau is 0.67, with an interval from @@ to @@. Its p-value is 0.0001. The words call tau strong, not very strong. That is only because tau runs closer to 0 than rho for the same link. It is not a weaker link. All three measures agree here: Pearson's r was 0.88. The dots lie close to a straight line, with no far-out child, so Pearson's r is the natural choice for these data. In a report, give the one you chose beforehand. For example: \code{\textquotedbl{}Hours of study and Maths marks were correlated (Spearman's rho = 0.\allowbreak{}82,\allowbreak{} n = 18,\allowbreak{} p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
+\printedoutput{output/ch07_correlation_and_lines/entry02.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part is Spearman's rho for the same 18 children. Rho is 0.82, very strong and going up. The 95 \% interval runs from 0.566 to 0.929. It comes from Fisher's z, through R's DescTools. The p-value is below 0.0001. If there were truly no link, a link this strong or stronger would turn up in fewer than 1 in 1000 studies like this one. The second part is Kendall's tau. Tau is 0.67, with an interval from 0.429 to 0.918. Its p-value is 0.0001. The words call tau strong, not very strong. That is only because tau runs closer to 0 than rho for the same link. It is not a weaker link. All three measures agree here: Pearson's r was 0.88. The dots lie close to a straight line, with no far-out child. So Pearson's r is the natural choice for these data. In a report, give the one you chose beforehand. For example: \code{\textquotedbl{}Study hours and Maths marks were correlated (Spearman's rho = 0.\allowbreak{}82,\allowbreak{} n = 18,\allowbreak{} p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between test\_\allowbreak{}method=\textquotedbl{}spearman\textquotedbl{}}: SciPy boolean indexing, \code{dropna()}, \code{spearmanr()}
 
@@ -3284,7 +3288,9 @@ table = sdata.get_example("clinic")
 table.find_correlation_between("pain_week_0", "pain_week_8", test_method="gamma")
 \end{lstlisting}
 
-\par\noindent\textbf{Reading the answer.} The first part is Somers' d of the pain at week 8, given the pain at week 0. @@ The 95 \% interval runs from @@ to @@. The line says whether the interval leaves out 0. @@ The next line says what d is. It takes the patients with different pain at week 0. It counts the share of pairs where week 8 goes the same way. Then it takes away the share where week 8 goes the other way. The second part is gamma, @@ with an interval from @@ to @@. Gamma is further from 0 than d. That is expected, because gamma leaves the tied pairs out. These answers give no p-value. The interval does the work of one. The numbers come from R's DescTools package. In a report, write it like this. \code{\textquotedbl{}Patients with more pain at week 0 tended to have more pain at week 8 (Somers' d = @@,\allowbreak{} 95 \% CI @@ to @@).\allowbreak{}\textquotedbl{}}
+\printedoutput{output/ch07_correlation_and_lines/entry03.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part is Somers' d of the pain at week 8, given the pain at week 0. It is 0.566, for 200 patients. The 95 \% interval runs from 0.495 to 0.637. The line says that the interval leaves out 0, so the data show a link. The next line says what d is. It takes the pairs of patients with different pain at week 0. It counts the share of pairs where week 8 goes the same way. Then it takes away the share where week 8 goes the other way. The second part is gamma, 0.660, with an interval from 0.585 to 0.735. Gamma is further from 0 than d. That is expected, because gamma leaves the tied pairs out. These answers give no p-value. The interval does the work of one. The numbers come from R's DescTools package. In a report, write it like this. \code{\textquotedbl{}Patients in more pain at week 0 tended to stay in more pain (Somers' d = 0.\allowbreak{}57,\allowbreak{} 95 \% CI 0.\allowbreak{}50 to 0.\allowbreak{}64).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between test\_\allowbreak{}method=\textquotedbl{}somers\textquotedbl{}}: R DescTools::\code{SomersDelta()}
 
@@ -3317,7 +3323,9 @@ table.keep_rows_where("subject", is_equal_to="Maths")
 table.find_correlation_between("hours", "marks", "height")
 \end{lstlisting}
 
-\par\noindent\textbf{Reading the answer.} Line 1 keeps the 18 children of Maths. Line 2 says that the table is of Pearson's r, for 3 pairs. Then come the pairs, strongest first. Hours and marks give r = 0.88, with p \textless{} 0.0001. Hours and height give r = -0.08, very weak, with p = 0.746. Marks and height give r = -0.02, with p = 0.927. If there were truly no link between marks and height, a link this strong or stronger would turn up in about 93 studies of 100. So there is no clear sign that height goes with marks. That is not proof that there is no link. Then comes the note. The three p-values are not adjusted for testing 3 pairs. It gives the code that adjusts them. The last part is the table itself. Its diagonal is 1, and it is the same on both sides of the diagonal. In a report, give the table and say that the p-values were not adjusted, or adjust them.
+\printedoutput{output/ch07_correlation_and_lines/entry04.txt}
+
+\par\noindent\textbf{Reading the answer.} Line 1 keeps the 18 children of Maths. Line 2 says that the table is of Pearson's r, for 3 pairs. Then come the pairs, strongest first. Hours and marks give r = 0.88, with p \textless{} 0.0001. Hours and height give r = -0.08, very weak, with p = 0.746. Marks and height give r = -0.02, with p = 0.927. If there were truly no link between marks and height, a link this strong or stronger would turn up in about 93 studies of 100. So there is no clear sign that height goes with marks. That is not proof that there is no link. Then comes the note. The three p-values are not adjusted for testing 3 pairs. The note gives the code that adjusts them: \code{show=\textquotedbl{}each pair\textquotedbl{}}, then \code{add\_\allowbreak{}adjusted\_\allowbreak{}p\_\allowbreak{}value\_\allowbreak{}column()}. In a report, give the table. Say that the p-values were not adjusted, or adjust them.
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between three or more columns}: pandas boolean indexing, \code{reset\_\allowbreak{}index()}, \code{corr()}, \code{rename\_\allowbreak{}axis()}.reset\_index()
 
@@ -3347,7 +3355,9 @@ table = sdata.get_example("ability_tests")
 table.find_correlation_between("x1", "x2", "x3", show="covariance", giving_outliers_less_weight=True)
 \end{lstlisting}
 
-\par\noindent\textbf{Reading the answer.} The first part is the covariance table of the 18 children. Hours and marks give 33.31. Hours and height give -1.12, and marks and height -2.2. The next line warns that these numbers depend on the units. The table shows each variance on the diagonal: 5.41 for hours, 265 for marks and 34.0 for height. The second part uses the practice table \code{\textquotedbl{}ability\_\allowbreak{}tests\textquotedbl{}}. It holds the scores of 301 children in nine tests. The code asks for the robust covariance of the first three tests. Tests x1 and x2 give 0.53, x1 and x3 give 0.43, and x2 and x3 give 0.33. The robust averages are 4.9, 6.11 and 2.14. The method line says that R's \code{covMcd()} scales the result a little differently. Its covariances differ by one factor, but the shape is the same. A covariance has no p-value here. In a report, give the table and name the method, such as \code{\textquotedbl{}the minimum covariance determinant (statsmodels)\textquotedbl{}}.
+\printedoutput{output/ch07_correlation_and_lines/entry05.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part is the covariance table of the 18 children. Hours and marks give 33.31. Hours and height give -1.12, and marks and height -2.2. The line also says that the diagonal of the table holds each column's variance. The next line warns that these numbers depend on the units. The second part uses the practice table \code{\textquotedbl{}ability\_\allowbreak{}tests\textquotedbl{}}. It holds the scores of 301 children in nine tests. The code asks for the robust covariance of the first three tests. Tests x1 and x2 give 0.53, x1 and x3 give 0.43, and x2 and x3 give 0.33. The robust averages are 4.9, 6.11 and 2.14. The method line says that R's \code{covMcd()} scales the result a little differently. Its covariances differ by one factor, but the shape is the same. A covariance has no p-value here. In a report, give the table and name the method, such as \code{\textquotedbl{}the minimum covariance determinant (statsmodels)\textquotedbl{}}.
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between show=\textquotedbl{}covariance\textquotedbl{}}: pandas boolean indexing, \code{reset\_\allowbreak{}index()}, \code{cov()}, \code{rename\_\allowbreak{}axis()}.reset\_index()
 
@@ -3369,7 +3379,7 @@ table.find_correlation_between("x1", "x2", "x3", show="covariance", giving_outli
 
 \needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent On hot days, people buy more ice cream. On hot days, more people get sunburnt. So ice cream and sunburn go up together. But ice cream does not cause sunburn. The sun causes both.\par\smallskip\noindent To see this in numbers, take the sun out of both. Ask how much ice cream sold beyond what the heat explains. Ask the same about sunburn. Then see if those two leftovers still go together.\par\smallskip\noindent If the leftovers are not linked, the sun explained the whole link. If they still go together, something more is going on.\par\smallskip\noindent This only works for things you measured. A cause you never measured stays hidden.\end{furtherbox}
 
-\par\noindent\textbf{The idea.} Ice cream sales and sunburn go up together. Hot weather drives both. To see what links them beyond the weather, take the weather out first. The partial correlation does this. It finds what is left of each column once the third column has explained what it can. Then it finds the correlation of what is left. If the link vanishes, the third column may explain it. If it stays, the link is not only through the third column. In the Maths example, height is the third column. Older children may be taller, study more and score higher. \code{allowing\_\allowbreak{}for=\textquotedbl{}height\textquotedbl{}} asks whether hours and marks still go together among children of the same height. The numbers come from R's ppcor package. It gives a t value and a p-value, but no interval. The partial correlation only takes out a straight-line effect of the third column. It cannot take out columns you did not measure.
+\par\noindent\textbf{The idea.} Ice cream sales and sunburn go up together. Hot weather drives both. To see what links them beyond the weather, take the weather out first. The partial correlation does this. It finds what is left of each column once the third column has explained what it can. Then it finds the correlation of what is left. If the link vanishes, the third column may explain it. If it stays, the link is not only through the third column. In the Maths example, height is the third column. Older children may be taller, study more and score higher. \code{allowing\_\allowbreak{}for=\textquotedbl{}height\textquotedbl{}} asks whether hours and marks still go together among children of the same height. The numbers come from R's ppcor package. It gives a p-value, but no interval. The partial correlation only takes out a straight-line effect of the third column. It cannot take out columns you did not measure.
 
 \par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item A third column could explain the link between two others.\item All three columns hold numbers, measured on the same rows.\item The third column acts on the other two in a roughly straight-line way.\end{itemize}
 
@@ -3383,7 +3393,9 @@ table.keep_rows_where("subject", is_equal_to="Maths")
 table.find_correlation_between("hours", "marks", allowing_for="height", show="result table")
 \end{lstlisting}
 
-\par\noindent\textbf{Reading the answer.} Line 1 keeps the 18 children of Maths. The next line gives the partial correlation of hours and marks, allowing for height. @@ It also gives the plain correlation on the same rows, 0.88. The two are almost the same. So height explains next to none of the link between hours and marks. That fits the correlation table, where height went with neither. The p-value is @@. Suppose that no link were left after allowing for height. Then a link this strong or stronger would turn up in fewer than 1 in 1000 such studies. The test uses @@ degrees of freedom: 18 children minus 3. The last part is the same answer as a one-row table, from \code{show=\textquotedbl{}result table\textquotedbl{}}. In a report, write it like this. \code{\textquotedbl{}Allowing for height,\allowbreak{} study hours and Maths marks stayed correlated (partial r = @@,\allowbreak{} n = 18,\allowbreak{} p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
+\printedoutput{output/ch07_correlation_and_lines/entry06.txt}
+
+\par\noindent\textbf{Reading the answer.} Line 1 keeps the 18 children of Maths. The next line gives the partial correlation of hours and marks, allowing for height. It is r = 0.88, very strong and going up. The line also gives the plain correlation on the same rows, again 0.88. The two are the same to two digits. So height explains next to none of the link between hours and marks. That fits the correlation table, where height went with neither. The p-value is below 0.0001. Suppose that no link were left after allowing for height. Then a link this strong or stronger would turn up in fewer than 1 in 1000 such studies. The method line repeats that a correlation does not show cause. The last line says that \code{show=\textquotedbl{}result table\textquotedbl{}} gives the answer back as a one-row table. In a report, write it like this. \code{\textquotedbl{}Allowing for height,\allowbreak{} study hours and Maths marks stayed correlated (partial r = 0.\allowbreak{}88,\allowbreak{} n = 18,\allowbreak{} p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between allowing\_\allowbreak{}for=,\allowbreak{} show=\textquotedbl{}result table\textquotedbl{}}: R ppcor::\code{pcor.\allowbreak{}test()}
 
@@ -3412,7 +3424,9 @@ table.keep_rows_where("class", is_one_of=["A", "B"])
 table.compare_correlations("hours", "marks", for_each_group_in="class")
 \end{lstlisting}
 
-\par\noindent\textbf{Reading the answer.} Lines 1 and 2 keep the Maths rows of classes A and B: 12 children. @@ The next line gives each correlation. @@ The gap is @@, with a 95 \% interval from @@ to @@. The interval is very wide, because each class has only 6 children. The p-value is @@. If the two classes truly had the same correlation, a gap this big or bigger would turn up in about @@ studies of 100. So there is no clear sign that the link differs between the classes. The interval says the same: it holds 0, and it also holds large gaps either way. That is no proof that it is the same. With 6 children a class, this test could easily miss a real gap. In a report, give the size of each class. Then write it like this. \code{\textquotedbl{}The link of hours and marks did not clearly differ between the classes (Fisher's z test,\allowbreak{} z = @@,\allowbreak{} p = @@).\allowbreak{}\textquotedbl{}}
+\printedoutput{output/ch07_correlation_and_lines/entry07.txt}
+
+\par\noindent\textbf{Reading the answer.} Lines 1 and 2 keep the Maths rows of classes A and B: 12 children. The next line gives each correlation: r is 0.88 in class A and 0.83 in class B. The gap is 0.0505, with a 95 \% interval from -0.612 to 0.835. The interval is very wide, because each class has only 6 children. The p-value is 0.818. If the two classes truly had the same correlation, a gap this big or bigger would turn up in about 82 studies of 100. So there is no clear sign that the link differs between the classes. That is no proof that it is the same, and the program says so too. The interval holds 0, but it also holds large gaps either way. With 6 children a class, this test could easily miss a real gap. In a report, give the size of each class. Then write it like this. \code{\textquotedbl{}The link of hours and marks did not clearly differ between the classes (Fisher's z test,\allowbreak{} z = 0.\allowbreak{}23,\allowbreak{} p = 0.\allowbreak{}82).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}correlations}: R cocor::\code{cocor.\allowbreak{}indep.\allowbreak{}groups()}
 
@@ -3448,7 +3462,9 @@ table = sdata.get_example("school")
 table.find_correlation_between("hours", "sleep", test_method="normal scores")
 \end{lstlisting}
 
-\par\noindent\textbf{Reading the answer.} The first three parts use the 18 children of Maths. Chatterjee's xi of marks given hours is 0.420, with p = 0.003. If there were truly no link, a link this strong or stronger would turn up in about 3 studies of 100. This p-value is one-sided, because xi cannot fall below 0 by much. The multiscale graph correlation is 0.797, with p = 0.0010 from 1000 shuffles. With 1000 shuffles, 0.0010 is about the smallest p-value possible. The weighted Kendall's tau is 0.596, with no p-value. The last part uses the practice table \code{\textquotedbl{}school\textquotedbl{}}. It skips 19 pupils with an empty cell. The normal-scores correlation of hours and sleep is 0.0684 for the other 161 pupils. That is a very weak link. Xi is smaller than Pearson's r of 0.88. That is normal: xi is built to find any shape, and it pays for it on straight links. In a report, write: \code{\textquotedbl{}Marks followed from hours of study (Chatterjee's xi = 0.\allowbreak{}42,\allowbreak{} n = 18,\allowbreak{} p = 0.\allowbreak{}003).\allowbreak{}\textquotedbl{}}
+\printedoutput{output/ch07_correlation_and_lines/entry08.txt}
+
+\par\noindent\textbf{Reading the answer.} The first three parts use the 18 children of Maths. Chatterjee's xi of marks given hours is 0.420, with p = 0.003. If there were truly no link, a link this strong or stronger would turn up in about 3 studies of 100. This p-value is one-sided: it asks only whether xi is bigger than chance would make it. The multiscale graph correlation is 0.797, with p = 0.0010 from 1000 shuffles. With 1000 shuffles, 0.0010 is about the smallest p-value possible. The weighted Kendall's tau is 0.596, with no p-value. The last part uses the practice table \code{\textquotedbl{}school\textquotedbl{}}. It skips 19 pupils with an empty cell. The normal-scores correlation of hours and sleep is 0.0684 for the other 161 pupils. That is a very weak link. Xi is smaller than Pearson's r of 0.88. That is normal: xi is built to find any shape, and it pays for it on straight links. In a report, write: \code{\textquotedbl{}Marks followed from hours of study (Chatterjee's xi = 0.\allowbreak{}42,\allowbreak{} n = 18,\allowbreak{} p = 0.\allowbreak{}003).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between test\_\allowbreak{}method=\textquotedbl{}chatterjee xi\textquotedbl{}}: SciPy boolean indexing, \code{dropna()}, \code{chatterjeexi()}
 
@@ -3493,6 +3509,10 @@ chart.fit_line(with_confidence_band=True, show_equation=True)
 chart.save("fit_line.png")
 \end{lstlisting}
 
+\printedoutput{output/ch07_correlation_and_lines/entry09.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch07_correlation_and_lines_entry09_fit_line.pdf}\end{center}
+
 \par\noindent\textbf{Reading the answer.} Line 1 keeps the 18 children of Maths. Line 2 is the main result. Marks go up by 6.16 for each extra hour of study. The 95 \% interval runs from 4.40 to 7.91. R squared is 0.78, so hours explain about 78 \% of the differences in marks. Line 3 gives p \textless{} 0.0001. If there were truly no slope, a slope this steep or steeper would turn up in fewer than 1 in 1000 studies like this one. Line 4 gives the line: marks = 6.16 times hours plus 30.3. The intercept, 30.3, is the line at 0 hours. No child studied 0 hours, so do not read it as a real mark. Then comes a note. The residuals do not look bell-shaped (Shapiro-Wilk p = 0.011). So the interval and the p-value may be off a little. The chart uses all 54 rows, three subjects together. So its line, y = 5.2x + 37.2 with R squared 0.69, differs from the Maths line. The grey band shows where the true line could lie. In a report, write it like this. \code{\textquotedbl{}Maths marks rose by 6.\allowbreak{}2 for each extra hour of study (95 \% CI 4.\allowbreak{}4 to 7.\allowbreak{}9,\allowbreak{} R squared = 0.\allowbreak{}78).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}fit\_\allowbreak{}line}: SciPy boolean indexing, \code{reset\_\allowbreak{}index()}, \code{linregress()}, \code{t.\allowbreak{}ppf()}
@@ -3531,7 +3551,9 @@ table.keep_rows_where("subject", is_equal_to="Maths")
 table.fit_line(x="hours", y="marks", test_method="passing-bablok")
 \end{lstlisting}
 
-\par\noindent\textbf{Reading the answer.} These examples use hours and marks only to show the code. Hours and marks are not two ways to measure one thing. For them, the least-squares line of the last entry answers the question. For method comparison, think of two devices that measure the same blood value. The first part is the standardised major axis. @@ Its slope, @@, is steeper than the least-squares slope of 6.16. That is expected: least squares flattens the slope when the column across carries error. The second part is Deming's line, with the error variance of marks 4 times that of hours. @@ The third part is Passing and Bablok's line. @@ It warns that 18 pairs are fewer than 30. In a report on two methods, write the slope and the intercept with their intervals. Say whether the interval of the slope holds 1 and that of the intercept holds 0.
+\printedoutput{output/ch07_correlation_and_lines/entry10.txt}
+
+\par\noindent\textbf{Reading the answer.} These examples use hours and marks only to show the code. Hours and marks are not two ways to measure one thing. For them, the least-squares line of the last entry answers the question. For method comparison, think of two devices that measure the same blood value. The first part is the standardised major axis. Its slope is 6.99, with an interval from 5.45 to 8.97. That is steeper than the least-squares slope of 6.16. That is expected: least squares flattens the slope when the column across carries error. The second part is Deming's line, with the error variance of marks 4 times that of hours. Its slope is 7.80, from 5.58 to 10.0. The third part is Passing and Bablok's line, with a slope of 7.58, from 5.77 to 11.2. It warns that 18 pairs are fewer than 30. In a report on two methods, give the slope and the intercept with their intervals. Say whether the interval of the slope holds 1, and that of the intercept holds 0.
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}fit\_\allowbreak{}line test\_\allowbreak{}method=\textquotedbl{}standardised major axis\textquotedbl{}}: R smatr::\code{sma()}
 
@@ -3567,6 +3589,8 @@ table.keep_rows_where("subject", is_equal_to="Maths")
 table.fit_line(x="hours", y="marks", test_method="theil-sen")
 \end{lstlisting}
 
+\printedoutput{output/ch07_correlation_and_lines/entry11.txt}
+
 \par\noindent\textbf{Reading the answer.} Line 1 keeps the 18 children of Maths. Line 2 gives the slope: marks go up by 5.81 for each extra hour. The 95 \% interval runs from 4.35 to 7.62. The least-squares slope was 6.16, inside this interval. So no far-out child tilts the least-squares line much. Line 3 gives the line: marks = 5.81 times hours plus 29.4. The next line says which question this line answers: the same as least squares, in a way that outliers pull little. The method line says how the slope and the intercept were found. R's mblm package takes the intercept another way, so its intercept can differ a little. There is no p-value. The interval leaves out 0, which says the same thing in its own way. In a report, write it like this. \code{\textquotedbl{}Maths marks rose by 5.\allowbreak{}8 for each extra hour of study (Theil-Sen slope,\allowbreak{} 95 \% CI 4.\allowbreak{}4 to 7.\allowbreak{}6).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}fit\_\allowbreak{}line test\_\allowbreak{}method=\textquotedbl{}theil-sen\textquotedbl{}}: SciPy boolean indexing, \code{reset\_\allowbreak{}index()}, \code{theilslopes()}
@@ -3595,7 +3619,9 @@ table.keep_rows_where("flask", is_equal_to="A")
 table.fit_line(x="hour", y="density", with_bends=1)
 \end{lstlisting}
 
-\par\noindent\textbf{Reading the answer.} Line 1 keeps the 25 rows of flask A: the density of cells, each hour from 0 to 24. @@ The next line gives the bend at hour @@, with a 95 \% interval from @@ to @@. @@ The slope before the bend is @@ and after it @@. @@ Davies' test gives p @@. If there were truly no bend, a bend this clear or clearer would turn up in @@. These cells grow along an S-shaped curve. So two straight parts are only a rough summary. The logistic curve, later in this chapter, describes them better. In a report, write: \code{\textquotedbl{}The growth of the culture changed slope at hour @@ (95 \% CI @@ to @@; Davies' test p @@).\allowbreak{}\textquotedbl{}}
+\printedoutput{output/ch07_correlation_and_lines/entry12.txt}
+
+\par\noindent\textbf{Reading the answer.} Line 1 keeps the 25 rows of flask A: the density of cells, each hour from 0 to 24. The next line gives the bend at hour 15.8, with a 95 \% interval from 13.8 to 17.8. The slope before the bend is 0.0821 an hour, and after it 0.00640. The interval of the second slope holds 0. So after the bend the density hardly changes. R squared is 0.97. Davies' test gives p \textless{} 0.0001. If the line truly had no bend, a change this big would turn up in fewer than 1 in 1000 such studies. These cells grow along an S-shaped curve. So two straight parts are only a rough summary. The logistic curve, later in this chapter, describes them better. In a report, write it like this. \code{\textquotedbl{}The growth of the culture changed slope at hour 15.\allowbreak{}8 (95 \% CI 13.\allowbreak{}8 to 17.\allowbreak{}8; Davies' test p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}fit\_\allowbreak{}line with\_\allowbreak{}bends=}: R segmented::\code{segmented()}, segmented::\code{seg.\allowbreak{}control()}, segmented::\code{slope()}, segmented::\code{davies.\allowbreak{}test()}
 
@@ -3629,6 +3655,10 @@ chart.fit_curve(of_degree=2)
 chart.save("fit_curve.png")
 \end{lstlisting}
 
+\printedoutput{output/ch07_correlation_and_lines/entry13.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch07_correlation_and_lines_entry13_fit_curve.pdf}\end{center}
+
 \par\noindent\textbf{Reading the answer.} Line 1 keeps the 18 children of Maths. Line 2 gives the curve: marks = 23.0 + 10.2 times hours - 0.420 times hours times hours. The number in front of hours times hours is below 0. So the curve bends down: each extra hour adds a little less. R squared is 0.80, and the adjusted R squared is 0.77. The straight line had R squared 0.78. So the bend adds little here. Line 3 gives the residual spread: 7.73 marks, on 15 degrees of freedom. These are 18 children minus the 3 numbers of the curve. The table holds each number with its interval. The chart is the practice table \code{\textquotedbl{}weather\textquotedbl{}}: the temperature of three cities by month. Each city gets its own curve. A curve with one bend suits a year of temperatures well. In a report, give the R squared of the straight line too. Write it like this. \code{\textquotedbl{}A curve of degree 2 explained 80 \% of the spread in Maths marks (adjusted R squared 0.\allowbreak{}77).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}fit\_\allowbreak{}curve}: statsmodels boolean indexing, \code{reset\_\allowbreak{}index()}, \code{ols()}.fit()
@@ -3660,7 +3690,9 @@ table = sdata.table({"dose": [1, 2, 3, 4, 5, 6], "response": [1, 3, 2, 4, 3.5, 5
 table.fit_curve(x="dose", y="response", always="rising")
 \end{lstlisting}
 
-\par\noindent\textbf{Reading the answer.} The code makes a small table: six doses with a response each. The response dips at dose 3 and again at dose 5. Line 1 says that the closest rising curve has 4 levels through the 6 rows. The sum of the squared distances is 0.625. Line 2 names the method: pool adjacent violators, from SciPy, as R's \code{isoreg()}. The table shows each fitted value. Doses 2 and 3 are pooled into one level, 2.50: the average of 3 and 2. Doses 4 and 5 are pooled into 3.75: the average of 4 and 3.5. Doses 1 and 6 keep their own values, 1 and 5. So the fitted values never go down: 1, 2.5, 2.5, 3.75, 3.75, 5. In a report, write: \code{\textquotedbl{}The response was fitted by isotonic regression (pool adjacent violators).\allowbreak{}\textquotedbl{}} Then give the fitted levels.
+\printedoutput{output/ch07_correlation_and_lines/entry14.txt}
+
+\par\noindent\textbf{Reading the answer.} The code makes a small table: six doses with a response each. The responses are 1, 3, 2, 4, 3.5 and 5. They dip at dose 3 and again at dose 5. Line 1 says that the closest rising curve has 4 levels through the 6 rows. The sum of the squared distances is 0.625. Line 2 names the method: pool adjacent violators, from SciPy, as R's \code{isoreg()}. The dip at dose 3 pools doses 2 and 3 into one level, at their average. The dip at dose 5 pools doses 4 and 5 the same way. Doses 1 and 6 keep their own values. That makes 4 levels, and no level is lower than the one before. In a report, write it like this. \code{\textquotedbl{}The response was fitted by isotonic regression (pool adjacent violators).\allowbreak{}\textquotedbl{}} Then give the fitted levels.
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}fit\_\allowbreak{}curve always=}: SciPy \code{DataFrame()}, \code{sort\_\allowbreak{}values()}, \code{isotonic\_\allowbreak{}regression()}
 
@@ -3698,6 +3730,12 @@ chart.draw_curve(sdata.distribution("normal", average=60, standard_deviation=15)
 chart.save("draw_curve.png")
 \end{lstlisting}
 
+\printedoutput{output/ch07_correlation_and_lines/entry15.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch07_correlation_and_lines_entry15_fit_formula.pdf}\end{center}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch07_correlation_and_lines_entry15_draw_curve.pdf}\end{center}
+
 \par\noindent\textbf{Reading the answer.} Line 1 keeps the 13 years of Applia. Line 2 gives the numbers. a = 12.0, with an interval from 11.8 to 12.2. That is the population in 2000. b = 0.0297, with an interval from 0.0289 to 0.0306. So the population grows by about 3 \% a year. The residual spread is 0.179, on 11 degrees of freedom. R squared rounds to 1.00, but that is only a rough guide for a curve. The method line says that R's \code{confint()} can give a little different intervals. The next part is the chart. It fits the same formula to each country, and prints a line for each. Dateland grows slowest: b = 0.00406. Cherria grows fastest: b = 0.0443. The last chart is \code{draw\_\allowbreak{}curve()}: a bell curve with average 60 and standard deviation 15 over the histogram of marks. It is drawn, not fitted. In a report, name the method: nonlinear least squares. Write it like this. \code{\textquotedbl{}Applia's population grew by 3.\allowbreak{}0 \% a year (b = 0.\allowbreak{}0297,\allowbreak{} 95 \% CI 0.\allowbreak{}0289 to 0.\allowbreak{}0306).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}fit\_\allowbreak{}formula}: SciPy boolean indexing, \code{exp()}, \code{curve\_\allowbreak{}fit()}, \code{finfo()}, \code{sqrt()}, \code{diag()}, \code{t.\allowbreak{}ppf()}, \code{sum()}, \code{f()}
@@ -3720,7 +3758,7 @@ chart.save("draw_curve.png")
 
 \needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of a few rabbits put on an empty island. At first there are few, so they grow in number slowly. Then there are many, and numbers shoot up. In the end food runs short, and numbers level off.\par\smallskip\noindent On a chart this makes an S shape. Biologists see it in cells, plants and animals.\par\smallskip\noindent The S shape has three numbers: where it levels off, when it is half way, and how steep it is. They are easy to explain to others.\par\smallskip\noindent Fitting needs a first guess of the three numbers. For this shape, the computer can make a good guess from the dots. So you need not guess yourself.\end{furtherbox}
 
-\par\noindent\textbf{The idea.} A culture of cells grows slowly, then fast, then levels off as food runs out. That is an S-shaped curve, called logistic growth. Its formula has three numbers. Asym is the level where it levels off. xmid is the time when it is half way up. scal says how fast it rises: smaller is steeper. Fitting a formula needs start values. For common shapes, R knows how to find them from the data. Such a curve is called self-starting. \code{of\_\allowbreak{}kind=\textquotedbl{}logistic growth\textquotedbl{}} uses R's own start values, then least squares. Without R, simplydata searches the whole range for a start. The answer is the same either way. Other shapes are offered by \code{of\_\allowbreak{}kind=}, such as \code{\textquotedbl{}michaelis-menten\textquotedbl{}} for enzymes and \code{\textquotedbl{}rise to a limit\textquotedbl{}}. The intervals rest on the same shortcut as for any formula. The curve says nothing beyond the hours measured.
+\par\noindent\textbf{The idea.} A culture of cells grows slowly, then fast, then levels off as food runs out. That is an S-shaped curve, called logistic growth. Its formula has three numbers. Asym is the level where it levels off. xmid is the time when it is half way up. scal says how fast it rises: smaller is steeper. Fitting a formula needs start values. For common shapes, R knows how to find them from the data. Such a curve is called self-starting. \code{of\_\allowbreak{}kind=\textquotedbl{}logistic growth\textquotedbl{}} uses R's own start values, then least squares. Without R, simplydata searches the whole range for a start. For these data, both starts lead to the same numbers. Other shapes are offered by \code{of\_\allowbreak{}kind=}, such as \code{\textquotedbl{}michaelis-menten\textquotedbl{}} for enzymes and \code{\textquotedbl{}rise to a limit\textquotedbl{}}. The intervals rest on the same shortcut as for any formula. The curve says nothing beyond the hours measured.
 
 \par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The dots follow a common shape, such as logistic growth or the Michaelis-Menten curve.\item You want the numbers of that shape, such as the level where growth stops.\item You do not want to guess start values.\end{itemize}
 
@@ -3733,6 +3771,8 @@ table = sdata.get_example("culture")
 table.keep_rows_where("flask", is_equal_to="A")
 table.fit_curve(x="hour", y="density", of_kind="logistic growth")
 \end{lstlisting}
+
+\printedoutput{output/ch07_correlation_and_lines/entry16.txt}
 
 \par\noindent\textbf{Reading the answer.} Line 1 keeps the 25 rows of flask A. Line 2 names the curve and its formula. Line 3 gives the three numbers. Asym = 1.15, with an interval from 1.14 to 1.17. That is the density where growth levels off. xmid = 9.59: the culture is half way up after about 9.6 hours. scal = 2.02. It takes about 2 hours to go from half way to 73 \% of the way. Line 4 gives the residual spread, 0.0169, on 22 degrees of freedom: 25 rows minus 3 numbers. It also gives AIC = -128. AIC compares curves fitted to the same dots: lower is better. R squared rounds to 1.00, only a rough guide. The method line says how the start values were found. In a report, write it like this. \code{\textquotedbl{}The culture followed logistic growth.\allowbreak{} It levelled off at a density of 1.\allowbreak{}15 (95 \% CI 1.\allowbreak{}14 to 1.\allowbreak{}17),\allowbreak{} half way after 9.\allowbreak{}6 hours.\allowbreak{}\textquotedbl{}}
 
@@ -3767,7 +3807,11 @@ chart.fit_dose_response()
 chart.save("fit_dose_response.png")
 \end{lstlisting}
 
-\par\noindent\textbf{Reading the answer.} Line 1 keeps the 24 rows of chemical A. @@ The next lines give the four numbers of the curve. @@ The ED50 is @@, with a 95 \% interval from @@ to @@. So half the effect on the roots comes at about dose @@. The last step keeps only the ED50 row of the result. The chart draws both chemicals, each with its own curve. The dose runs on a log scale, so the S shape shows. The legend gives each ED50 with its interval. @@ In a report, write: \code{\textquotedbl{}The ED50 of chemical A was @@ (95 \% CI @@ to @@; four-parameter log-logistic model,\allowbreak{} R drc).\allowbreak{}\textquotedbl{}}
+\printedoutput{output/ch07_correlation_and_lines/entry17.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch07_correlation_and_lines_entry17_fit_dose_response.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} Line 1 keeps the 24 rows of chemical A. The next line names the curve: R's four-number log-logistic curve. The ED50 is 3.92, with a 95 \% interval from 3.11 to 4.73. So half the effect on the roots comes at about dose 4. The curve falls from an upper level of 41.9 to a lower level of 4.05. Its steepness b is 1.60. Then comes a test of whether the dose has any effect. If the dose truly had no effect, a change this big would turn up in fewer than 1 in 1000 studies like this one. The last step keeps only the ED50 row of the result. The chart draws both chemicals, each with its own curve. Its legend gives each ED50 with its interval. Chemical B needs more than twice the dose: its ED50 is 9.35. The dose axis here is not on a log scale, so the S looks like a steep fall. In a report, write it like this. \code{\textquotedbl{}The ED50 of chemical A was 3.\allowbreak{}92 (95 \% CI 3.\allowbreak{}11 to 4.\allowbreak{}73; four-parameter log-logistic model,\allowbreak{} R drc).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}fit\_\allowbreak{}dose\_\allowbreak{}response}: R drc::\code{drm()}, drc::LL.4(), drc::\code{drmc()}, drc::\code{ED()}
 
@@ -3809,7 +3853,11 @@ chart = sdata.chart(culture).draw_dots(x="hour", y="density")
 chart.draw_smooth_line(test_method="loess", with_confidence_band=True)
 \end{lstlisting}
 
-\par\noindent\textbf{Reading the answer.} The chart shows the rain in three made-up cities, month by month. Each city gets its own LOWESS line. Rainbridge is wettest in winter and driest in summer, like a valley. Sunnyvale is the other way round, a low hill. Frostby falls to a low in summer, then rises again. A straight line would miss all three shapes. Each city has only 12 dots. So the lines show the rough shape, not small wiggles. @@ The other two charts are not saved in the book. The code shows the calls for the culture of flask A. The spline lets R choose how smooth it is. LOESS shades its 95 \% band. In a report, say which smooth line you drew, such as \code{\textquotedbl{}LOWESS,\allowbreak{} as R lowess() with its defaults\textquotedbl{}}. Do not report a smooth line as a test.
+\printedoutput{output/ch07_correlation_and_lines/entry18.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch07_correlation_and_lines_entry18_draw_smooth_line.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} The chart shows the rain in three made-up cities, month by month. Each city gets its own LOWESS line. Rainbridge is wettest in winter and driest in summer, like a valley. Sunnyvale is the other way round, a low hill. Frostby falls to a low in summer, then rises again. A straight line would miss all three shapes. Each city has only 12 dots. So the lines show the rough shape, not small wiggles. The other two charts are not saved in the book. The code shows the calls for the culture of flask A. The spline lets R choose how smooth it is. LOESS shades its 95 \% band. In a report, say which smooth line you drew, such as \code{\textquotedbl{}LOWESS,\allowbreak{} as R lowess() with its defaults\textquotedbl{}}. Do not report a smooth line as a test.
 
 \par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}smooth\_\allowbreak{}line}: statsmodels boolean indexing, \code{sort\_\allowbreak{}values()}, \code{lowess()}, \code{ptp()}, \code{plot()}
 
@@ -3847,6 +3895,8 @@ table = sdata.get_example("trial")
 best = table.find_best_power_of("days", show="best by normal plot")
 best.get_cell_at(row=0, column="power")
 \end{lstlisting}
+
+\printedoutput{output/ch07_correlation_and_lines/entry19.txt}
 
 \par\noindent\textbf{Reading the answer.} The column is the days of 120 patients in the practice table \code{\textquotedbl{}trial\textquotedbl{}}. Line 1 gives the best power, 0.578, with a 95 \% interval from 0.369 to 0.804. Line 2 picks the simple power nearby: the square root, 0.5. The next lines say that the log, power 0, and no change, power 1, are both outside the interval. So the square root suits these days better than either. The method line names SciPy's \code{boxcox()}, as R's MASS::\code{boxcox()}. The note says that counts and shares do better with a model made for them. The second part is Yeo and Johnson's power, 0.577, nearly the same. It gives no interval. The last part finds the power with the straightest Q-Q plot: 0.615. It is close to the others. In a report, write: \code{\textquotedbl{}Days were square-root transformed (Box-Cox power 0.\allowbreak{}58,\allowbreak{} 95 \% CI 0.\allowbreak{}37 to 0.\allowbreak{}80).\allowbreak{}\textquotedbl{}}
 

@@ -108,14 +108,14 @@ ENTRIES = [
               'underneath:table.find_correlation_between test_method="kendall"'),
         reading=(
             "The first part is Spearman's rho for the same 18 children. Rho is 0.82, very strong and going up. The "
-            "95 % interval runs from @@ to @@. The p-value is below 0.0001. If there were truly no link, a link "
-            "this strong or stronger would turn up in fewer than 1 in 1000 studies like this one. @@ The second "
-            "part is Kendall's tau. Tau is 0.67, with an interval from @@ to @@. Its p-value is 0.0001. The words "
-            "call tau strong, not very strong. That is only because tau runs closer to 0 than rho for the same "
-            "link. It is not a weaker link. All three measures agree here: Pearson's r was 0.88. The dots lie "
-            "close to a straight line, with no far-out child, so Pearson's r is the natural choice for these data. "
-            "In a report, give the one you chose beforehand. For example: \"Hours of study and Maths marks were "
-            "correlated (Spearman's rho = 0.82, n = 18, p < 0.0001).\""
+            "95 % interval runs from 0.566 to 0.929. It comes from Fisher's z, through R's DescTools. The p-value is "
+            "below 0.0001. If there were truly no link, a link this strong or stronger would turn up in fewer than 1 "
+            "in 1000 studies like this one. The second part is Kendall's tau. Tau is 0.67, with an interval from "
+            "0.429 to 0.918. Its p-value is 0.0001. The words call tau strong, not very strong. That is only because "
+            "tau runs closer to 0 than rho for the same link. It is not a weaker link. All three measures agree "
+            "here: Pearson's r was 0.88. The dots lie close to a straight line, with no far-out child. So Pearson's "
+            "r is the natural choice for these data. In a report, give the one you chose beforehand. For example: "
+            "\"Study hours and Maths marks were correlated (Spearman's rho = 0.82, n = 18, p < 0.0001).\""
         ),
         references=("spearman1904", "kendall1938", "best1975"),
         terms=("Spearman's rho", "Kendall's tau"),
@@ -163,16 +163,15 @@ ENTRIES = [
         code=('underneath:table.find_correlation_between test_method="somers"',
               'underneath:table.find_correlation_between test_method="gamma"'),
         reading=(
-            "The first part is Somers' d of the pain at week 8, given the pain at week 0. @@ The 95 % interval runs "
-            "from @@ to @@. The line says whether the interval leaves out 0. @@ The next line says what d is. It "
-            "takes the patients with different pain at week 0. It counts the share of pairs where week 8 goes the "
-            "same way. Then it takes away the share where week 8 goes the other way. The second part is gamma, @@ "
-            "with an interval from @@ to @@. Gamma "
-            "is further from 0 than d. That is expected, because gamma leaves the tied pairs out. These answers "
-            "give no p-value. The interval does the work of one. The numbers come from R's DescTools package. In a "
-            "report, write it like this. \"Patients with more pain at week 0 tended to have more pain at week 8 "
-            "(Somers' d = @@, "
-            "95 % CI @@ to @@).\""
+            "The first part is Somers' d of the pain at week 8, given the pain at week 0. It is 0.566, for 200 "
+            "patients. The 95 % interval runs from 0.495 to 0.637. The line says that the interval leaves out 0, so "
+            "the data show a link. The next line says what d is. It takes the pairs of patients with different pain "
+            "at week 0. It counts the share of pairs where week 8 goes the same way. Then it takes away the share "
+            "where week 8 goes the other way. The second part is gamma, 0.660, with an interval from 0.585 to 0.735. "
+            "Gamma is further from 0 than d. That is expected, because gamma leaves the tied pairs out. These "
+            "answers give no p-value. The interval does the work of one. The numbers come from R's DescTools "
+            "package. In a report, write it like this. \"Patients in more pain at week 0 tended to stay in more "
+            "pain (Somers' d = 0.57, 95 % CI 0.50 to 0.64).\""
         ),
         references=("somers1962", "goodman1954"),
         terms=("Somers' d", "Goodman and Kruskal's gamma"),
@@ -222,10 +221,9 @@ ENTRIES = [
             "r = -0.08, very weak, with p = 0.746. Marks and height give r = -0.02, with p = 0.927. If there were "
             "truly no link between marks and height, a link this strong or stronger would turn up in about 93 "
             "studies of 100. So there is no clear sign that height goes with marks. That is not proof that there is "
-            "no link. Then comes the note. The three p-values are not adjusted for testing 3 pairs. It gives the "
-            "code that adjusts them. The last part is the table itself. Its diagonal is 1, and it is the same on "
-            "both sides of the diagonal. In a report, give the table and say that the p-values were not adjusted, "
-            "or adjust them."
+            "no link. Then comes the note. The three p-values are not adjusted for testing 3 pairs. The note gives "
+            "the code that adjusts them: show=\"each pair\", then add_adjusted_p_value_column(). In a report, give "
+            "the table. Say that the p-values were not adjusted, or adjust them."
         ),
         references=("pearson1896", "holm1979"),
         terms=("correlation table",),
@@ -274,15 +272,15 @@ ENTRIES = [
         code=('underneath:table.find_correlation_between show="covariance"',
               "underneath:table.find_correlation_between giving_outliers_less_weight="),
         reading=(
-            "The first part is the covariance table of the 18 children. Hours and marks give 33.31. Hours and "
-            "height give -1.12, and marks and height -2.2. The next line warns that these numbers depend on the "
-            "units. The table shows each variance on the diagonal: 5.41 for hours, 265 for marks and 34.0 for "
-            "height. The second part uses the practice table \"ability_tests\". It holds the scores of 301 "
-            "children in nine tests. The code asks for the robust covariance of the first three tests. Tests x1 "
-            "and x2 give 0.53, x1 and x3 give 0.43, and x2 and x3 give 0.33. The robust averages are 4.9, 6.11 and "
-            "2.14. The method line says that R's covMcd() scales the result a little differently. Its covariances "
-            "differ by one factor, but the shape is the same. A covariance has no p-value here. In a report, give "
-            "the table and name the method, such as \"the minimum covariance determinant (statsmodels)\"."
+            "The first part is the covariance table of the 18 children. Hours and marks give 33.31. Hours and height "
+            "give -1.12, and marks and height -2.2. The line also says that the diagonal of the table holds each "
+            "column's variance. The next line warns that these numbers depend on the units. The second part uses the "
+            "practice table \"ability_tests\". It holds the scores of 301 children in nine tests. The code asks for "
+            "the robust covariance of the first three tests. Tests x1 and x2 give 0.53, x1 and x3 give 0.43, and x2 "
+            "and x3 give 0.33. The robust averages are 4.9, 6.11 and 2.14. The method line says that R's covMcd() "
+            "scales the result a little differently. Its covariances differ by one factor, but the shape is the "
+            "same. A covariance has no p-value here. In a report, give the table and name the method, such as \"the "
+            "minimum covariance determinant (statsmodels)\"."
         ),
         references=("rousseeuw1984", "hubert2012"),
         terms=("robust covariance",),
@@ -309,8 +307,8 @@ ENTRIES = [
             "left. If the link vanishes, the third column may explain it. If it stays, the link is not only through "
             "the third column. In the Maths example, height is the third column. Older children may be taller, "
             "study more and score higher. allowing_for=\"height\" asks whether hours and marks still go together "
-            "among children of the same height. The numbers come from R's ppcor package. It gives a t value and a "
-            "p-value, but no interval. The partial correlation only takes out a straight-line effect of the third "
+            "among children of the same height. The numbers come from R's ppcor package. It gives a p-value, but no "
+            "interval. The partial correlation only takes out a straight-line effect of the third "
             "column. It cannot take out columns you did not measure."
         ),
         use_when=(
@@ -328,14 +326,14 @@ ENTRIES = [
         code=('underneath:table.find_correlation_between allowing_for=, show="result table"',),
         reading=(
             "Line 1 keeps the 18 children of Maths. The next line gives the partial correlation of hours and marks, "
-            "allowing for height. @@ It also gives the plain correlation on the same rows, 0.88. The two are "
-            "almost the same. So height explains next to none of the link between hours and marks. That fits the "
-            "correlation table, where height went with neither. The p-value is @@. Suppose that no link were left "
-            "after allowing for height. Then a link this strong or stronger would turn up in fewer than 1 in 1000 "
-            "such studies. The test uses @@ degrees of freedom: 18 children minus 3. The last part is the "
-            "same answer as a one-row table, from show=\"result table\". In a report, write it like this. "
-            "\"Allowing for height, study hours and Maths marks stayed correlated (partial r = @@, n = 18, p < "
-            "0.0001).\""
+            "allowing for height. It is r = 0.88, very strong and going up. The line also gives the plain "
+            "correlation on the same rows, again 0.88. The two are the same to two digits. So height explains next "
+            "to none of the link between hours and marks. That fits the correlation table, where height went with "
+            "neither. The p-value is below 0.0001. Suppose that no link were left after allowing for height. Then a "
+            "link this strong or stronger would turn up in fewer than 1 in 1000 such studies. The method line "
+            "repeats that a correlation does not show cause. The last line says that show=\"result table\" gives the "
+            "answer back as a one-row table. In a report, write it like this. \"Allowing for height, study hours and "
+            "Maths marks stayed correlated (partial r = 0.88, n = 18, p < 0.0001).\""
         ),
         references=("kim2015",),
         terms=("partial correlation",),
@@ -378,15 +376,15 @@ ENTRIES = [
         ),
         code=("help:table.compare_correlations",),
         reading=(
-            "Lines 1 and 2 keep the Maths rows of classes A and B: 12 children. @@ The next line gives each "
-            "correlation. @@ The gap is @@, with a 95 % interval from @@ to @@. The interval is very wide, because "
-            "each class has only 6 children. The p-value is @@. If the two classes truly had the same correlation, "
-            "a gap this big or bigger would turn up in about @@ studies of 100. So there is no clear sign that the "
-            "link differs between the classes. The interval says the same: it holds 0, and it also holds large gaps "
-            "either way. That is no proof that it is the same. With 6 children a class, this "
-            "test could easily miss a real gap. In a report, give the size of each class. Then write it like this. "
-            "\"The link of hours and marks did not clearly differ between the classes (Fisher's z test, z = @@, p = "
-            "@@).\""
+            "Lines 1 and 2 keep the Maths rows of classes A and B: 12 children. The next line gives each "
+            "correlation: r is 0.88 in class A and 0.83 in class B. The gap is 0.0505, with a 95 % interval from "
+            "-0.612 to 0.835. The interval is very wide, because each class has only 6 children. The p-value is "
+            "0.818. If the two classes truly had the same correlation, a gap this big or bigger would turn up in "
+            "about 82 studies of 100. So there is no clear sign that the link differs between the classes. That is "
+            "no proof that it is the same, and the program says so too. The interval holds 0, but it also holds "
+            "large gaps either way. With 6 children a class, this test could easily miss a real gap. In a report, "
+            "give the size of each class. Then write it like this. \"The link of hours and marks did not clearly "
+            "differ between the classes (Fisher's z test, z = 0.23, p = 0.82).\""
         ),
         references=("diedenhofen2015", "zou2007", "steiger1980"),
         terms=("Fisher's z test",),
@@ -440,7 +438,8 @@ ENTRIES = [
         reading=(
             "The first three parts use the 18 children of Maths. Chatterjee's xi of marks given hours is 0.420, "
             "with p = 0.003. If there were truly no link, a link this strong or stronger would turn up in about 3 "
-            "studies of 100. This p-value is one-sided, because xi cannot fall below 0 by much. The multiscale "
+            "studies of 100. This p-value is one-sided: it asks only whether xi is bigger than chance would make "
+            "it. The multiscale "
             "graph correlation is 0.797, with p = 0.0010 from 1000 shuffles. With 1000 shuffles, 0.0010 is about "
             "the smallest p-value possible. The weighted Kendall's tau is 0.596, with no p-value. The last part "
             "uses the practice table \"school\". It skips 19 pupils with an empty cell. The normal-scores "
@@ -560,13 +559,14 @@ ENTRIES = [
         reading=(
             "These examples use hours and marks only to show the code. Hours and marks are not two ways to measure "
             "one thing. For them, the least-squares line of the last entry answers the question. For method "
-            "comparison, think of two devices that measure the same blood value. The first part is the "
-            "standardised major axis. @@ Its slope, @@, is steeper than the least-squares slope of 6.16. That is "
-            "expected: least squares flattens the slope when the column across carries error. The second part is "
-            "Deming's line, with the error variance of marks 4 times that of hours. @@ The third part is Passing "
-            "and Bablok's line. @@ It warns that 18 pairs are fewer than 30. In a report on two methods, write the "
-            "slope and the intercept with their intervals. Say whether the interval of the slope holds 1 and that "
-            "of the intercept holds 0."
+            "comparison, think of two devices that measure the same blood value. The first part is the standardised "
+            "major axis. Its slope is 6.99, with an interval from 5.45 to 8.97. That is steeper than the "
+            "least-squares slope of 6.16. That is expected: least squares flattens the slope when the column across "
+            "carries error. The second part is Deming's line, with the error variance of marks 4 times that of "
+            "hours. Its slope is 7.80, from 5.58 to 10.0. The third part is Passing and Bablok's line, with a slope "
+            "of 7.58, from 5.77 to 11.2. It warns that 18 pairs are fewer than 30. In a report on two methods, give "
+            "the slope and the intercept with their intervals. Say whether the interval of the slope holds 1, and "
+            "that of the intercept holds 0."
         ),
         references=("warton2006", "linnet1993", "passing1983"),
         terms=("standardised major axis", "Deming regression", "Passing-Bablok regression"),
@@ -664,12 +664,14 @@ ENTRIES = [
         ),
         code=("underneath:table.fit_line with_bends=",),
         reading=(
-            "Line 1 keeps the 25 rows of flask A: the density of cells, each hour from 0 to 24. @@ The next line "
-            "gives the bend at hour @@, with a 95 % interval from @@ to @@. @@ The slope before the bend is @@ and "
-            "after it @@. @@ Davies' test gives p @@. If there were truly no bend, a bend this clear or clearer "
-            "would turn up in @@. These cells grow along an S-shaped curve. So two straight parts are only a rough "
-            "summary. The logistic curve, later in this chapter, describes them better. In a report, write: \"The "
-            "growth of the culture changed slope at hour @@ (95 % CI @@ to @@; Davies' test p @@).\""
+            "Line 1 keeps the 25 rows of flask A: the density of cells, each hour from 0 to 24. The next line gives "
+            "the bend at hour 15.8, with a 95 % interval from 13.8 to 17.8. The slope before the bend is 0.0821 an "
+            "hour, and after it 0.00640. The interval of the second slope holds 0. So after the bend the density "
+            "hardly changes. R squared is 0.97. Davies' test gives p < 0.0001. If the line truly had no bend, a "
+            "change this big would turn up in fewer than 1 in 1000 such studies. These cells grow "
+            "along an S-shaped curve. So two straight parts are only a rough summary. The logistic curve, later in "
+            "this chapter, describes them better. In a report, write it like this. \"The growth of the culture "
+            "changed slope at hour 15.8 (95 % CI 13.8 to 17.8; Davies' test p < 0.0001).\""
         ),
         references=("muggeo2003", "davies1987"),
         terms=("bend", "Davies' test"),
@@ -766,14 +768,13 @@ ENTRIES = [
         ),
         code=("underneath:table.fit_curve always=",),
         reading=(
-            "The code makes a small table: six doses with a response each. The response dips at dose 3 and again "
-            "at dose 5. Line 1 says that the closest rising curve has 4 levels through the 6 rows. The sum of the "
-            "squared distances is 0.625. Line 2 names the method: pool adjacent violators, from SciPy, as R's "
-            "isoreg(). The table shows each fitted value. Doses 2 and 3 are pooled into one level, 2.50: the "
-            "average of 3 and 2. Doses 4 and 5 are pooled into 3.75: the average of 4 and 3.5. Doses 1 and 6 keep "
-            "their own values, 1 and 5. So the fitted values never go down: 1, 2.5, 2.5, 3.75, 3.75, 5. In a "
-            "report, write: \"The response was fitted by isotonic regression (pool adjacent violators).\" Then "
-            "give the fitted levels."
+            "The code makes a small table: six doses with a response each. The responses are 1, 3, 2, 4, 3.5 and 5. "
+            "They dip at dose 3 and again at dose 5. Line 1 says that the closest rising curve has 4 levels through "
+            "the 6 rows. The sum of the squared distances is 0.625. Line 2 names the method: pool adjacent "
+            "violators, from SciPy, as R's isoreg(). The dip at dose 3 pools doses 2 and 3 into one level, at their "
+            "average. The dip at dose 5 pools doses 4 and 5 the same way. Doses 1 and 6 keep their own values. That "
+            "makes 4 levels, and no level is lower than the one before. In a report, write it like this. \"The "
+            "response was fitted by isotonic regression (pool adjacent violators).\" Then give the fitted levels."
         ),
         references=("ayer1955",),
         terms=("isotonic regression",),
@@ -852,7 +853,8 @@ ENTRIES = [
             "xmid is the time when it is half way up. scal says how fast it rises: smaller is steeper. Fitting a "
             "formula needs start values. For common shapes, R knows how to find them from the data. Such a curve "
             "is called self-starting. of_kind=\"logistic growth\" uses R's own start values, then least squares. "
-            "Without R, simplydata searches the whole range for a start. The answer is the same either way. Other "
+            "Without R, simplydata searches the whole range for a start. For these data, both starts lead to the "
+            "same numbers. Other "
             "shapes are offered by of_kind=, such as \"michaelis-menten\" for enzymes and \"rise to a limit\". The "
             "intervals rest on the same shortcut as for any formula. The curve says nothing beyond the hours "
             "measured."
@@ -921,12 +923,15 @@ ENTRIES = [
         ),
         code=("underneath:table.fit_dose_response", "help:fit_dose_response"),
         reading=(
-            "Line 1 keeps the 24 rows of chemical A. @@ The next lines give the four numbers of the curve. @@ The "
-            "ED50 is @@, with a 95 % interval from @@ to @@. So half the effect on the roots comes at about dose @@. "
-            "The last step keeps only the ED50 row of the result. The chart draws both chemicals, each with its own "
-            "curve. The dose runs on a log scale, so the S shape shows. The legend gives each ED50 with its "
-            "interval. @@ In a report, write: \"The ED50 of chemical A was @@ (95 % CI @@ to @@; four-parameter "
-            "log-logistic model, R drc).\""
+            "Line 1 keeps the 24 rows of chemical A. The next line names the curve: R's four-number log-logistic "
+            "curve. The ED50 is 3.92, with a 95 % interval from 3.11 to 4.73. So half the effect on the roots comes "
+            "at about dose 4. The curve falls from an upper level of 41.9 to a lower level of 4.05. Its steepness b "
+            "is 1.60. Then comes a test of whether the dose has any effect. If the dose truly had no effect, a "
+            "change this big would turn up in fewer than 1 in 1000 studies like this one. The last step keeps only "
+            "the ED50 row of the result. The chart draws both chemicals, each with its own curve. Its legend gives "
+            "each ED50 with its interval. Chemical B needs more than twice the dose: its ED50 is 9.35. The dose axis "
+            "here is not on a log scale, so the S looks like a steep fall. In a report, write it like this. \"The "
+            "ED50 of chemical A was 3.92 (95 % CI 3.11 to 4.73; four-parameter log-logistic model, R drc).\""
         ),
         references=("ritz2015", "oecd2006"),
         terms=("dose-response curve", "ED50"),
@@ -978,7 +983,7 @@ ENTRIES = [
             "The chart shows the rain in three made-up cities, month by month. Each city gets its own LOWESS line. "
             "Rainbridge is wettest in winter and driest in summer, like a valley. Sunnyvale is the other way round, "
             "a low hill. Frostby falls to a low in summer, then rises again. A straight line would miss all three "
-            "shapes. Each city has only 12 dots. So the lines show the rough shape, not small wiggles. @@ The other "
+            "shapes. Each city has only 12 dots. So the lines show the rough shape, not small wiggles. The other "
             "two charts are not saved in the book. The code shows the calls for the culture of flask A. The spline "
             "lets R choose how smooth it is. LOESS shades its 95 % band. In a report, say which smooth line you "
             "drew, such as \"LOWESS, as R lowess() with its defaults\". Do not report a smooth line as a test."
