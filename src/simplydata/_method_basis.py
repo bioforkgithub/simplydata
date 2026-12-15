@@ -1957,6 +1957,14 @@ BASIS["table.add_predicted_column"] = _b(
     "confidence interval is for the average of rows like this one; the prediction interval, for one new row, is "
     "wider (Meeker, Hahn & Escobar 2017).",
     ("mccullagh1989", "meeker2017"), "P3", "for_new_rows= is refused for outcomes other than numbers.", "convention")
+BASIS["table.add_predicted_column for_new_rows="] = _b(
+    "With interval= and for_new_rows=True: the 95 % prediction interval, where one new row with these values "
+    "would fall (statsmodels get_prediction() obs_ci_lower and obs_ci_upper, as R predict(interval = "
+    "\"prediction\")).",
+    "Leave it out for the confidence interval of the predicted average.",
+    "A prediction interval adds the spread of single rows to the uncertainty of the average, so it is always "
+    "wider than the confidence interval (Meeker, Hahn & Escobar 2017).",
+    ("meeker2017",), "P3", "Refused for outcomes other than numbers.", "convention")
 BASIS["table.find_model_averages_of"] = _b(
     "Model averages from R emmeans on the response scale, other number columns at their average and groups "
     "counted equally; all pairs compared with Tukey's adjustment; for mixed models the degrees of freedom "

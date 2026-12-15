@@ -33,7 +33,7 @@ names the new word; a renamed option keeps working for one release and prints a 
 - New tested examples, only where none existed: six "same underneath" entries (explain itself and with
   table_of_tests=, robust_errors= and empty_cells="multiple imputation" in `src/simplydata/_underneath/models.py`;
   add_predicted_column with for_new_rows=; find_model_averages_of itself in
-  `src/simplydata/_underneath/checking.py`), each run next to statsmodels or R (1539 -> 1545 entries), and five
+  `src/simplydata/_underneath/checking.py`), each run next to statsmodels or R (1539 -> 1545 entries; the new for_new_rows= entry also has its basis, 1051 -> 1052 defaults), and five
   reliability cases on mtcars, warpbreaks, sleepstudy and airquality against statsmodels and R (car::Anova type 2
   and 3 with effectsize, car::Anova(white.adjust = "hc3"), sandwich::vcovCL, mice, emmeans; 1739 -> 1744 cases).
   The R book's step for empty_cells="multiple imputation" now has the option's key, so the R chapter teaches it.
