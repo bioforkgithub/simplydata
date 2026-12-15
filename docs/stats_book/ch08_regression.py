@@ -165,16 +165,17 @@ ENTRIES = [
         ),
         code=("help:draw_interaction_lines", "underneath:table.find_model_averages_of within_each_group_in="),
         reading=(
-            "The chart has one line for each breakfast group. Without breakfast, the averages climb from blue (44.0) "
-            "to green (46.4) to red (48.4). With breakfast, they go from 49.8 to 51.2, then down to 47.6. So the "
-            "lines cross between green and red. The printed line under the chart warns not to judge this by eye. The "
-            "interaction test gives F = 1.48, with 2 and 174 degrees of freedom. Say the effect of class were truly "
-            "the same with and without breakfast. Then gaps this big or bigger would turn up in about 23 studies of "
-            "100 (p = 0.230). So there is no clear sign of an interaction. That does not show that there is none: "
-            "the data cannot tell. Within each breakfast group, the classes do not clearly differ either (p = 0.369 "
-            "and p = 0.371). The pairs below come with Tukey's adjustment (chapter 5). The last line keeps the row "
-            "of the interaction test as a table. Write it like this. \"There was no clear sign that the effect of "
-            "class depended on breakfast (F = 1.48, df = 2 and 174, p = 0.23).\""
+            "The chart has one line for each breakfast group, with the classes in the order red, blue, green. "
+            "Without breakfast, the averages are 48.4 for red, 44.0 for blue and 46.4 for green. With breakfast, "
+            "they are 47.6, 49.8 and 51.2. So the lines cross near red. The error bars are long and overlap a lot. "
+            "The printed line under the chart warns not to judge this by eye. The interaction test gives F = 1.48, "
+            "with 2 and 174 degrees of freedom. Say the effect of class were truly the same with and without "
+            "breakfast. Then gaps this big or bigger would turn up in about 23 studies of 100 (p = 0.230). So there "
+            "is no clear sign of an interaction. That does not show that there is none: the data cannot tell. Within "
+            "each breakfast group, the classes do not clearly differ either (p = 0.369 and p = 0.371). The pairs "
+            "below come with Tukey's adjustment (chapter 5). The last line keeps the row of the interaction test as "
+            "a table. Write it like this. \"There was no clear sign that the effect of class depended on breakfast "
+            "(F = 1.48, df = 2 and 174, p = 0.23).\""
         ),
         references=("brambor2006", "gelman2006"),
         terms=("interaction", "interaction lines", "simple effect"),
