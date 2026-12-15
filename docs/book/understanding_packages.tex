@@ -8661,30 +8661,38 @@ table.compare_spreads_of("crp", for_each_group_in="ward", test_method="f")
 \end{lstlisting}
 \printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step08.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Compare three columns of the same patients}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Compare the spreads by ranks}\par\nopagebreak
+The Ansari-Bradley test needs no bell shape: it scores each value by how near it lies to an end of the queue of both wards. With tied values SciPy's p-value differs from R's, so simplydata then runs R itself.
+\par\noindent{\sffamily\small\color{inkgrey}R (stats) job: the Ansari-Bradley test with tied values (ansari.test).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_spreads_of("crp", for_each_group_in="ward", test_method="ansari")
+\end{lstlisting}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Compare three columns of the same patients}\par\nopagebreak
 Each patient gave a pain score in week 0, week 4 and week 8. Friedman's test compares the three weeks patient by patient, and Kendall's W says how alike the patients rank the weeks.
 \par\noindent{\sffamily\small\color{inkgrey}R (effectsize) job: Friedman's test with Kendall's W and its interval (friedman.test, \code{kendalls\_\allowbreak{}w}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_matched_columns("pain_week_0", "pain_week_4", "pain_week_8")
 \end{lstlisting}
-\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step09.txt}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step10.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Which weeks differ, patient by patient}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Which weeks differ, patient by patient}\par\nopagebreak
 First the three week columns go into one column, one row per patient and week. Then Nemenyi's test compares each pair of weeks, matched by patient.
 \par\noindent{\sffamily\small\color{inkgrey}R (PMCMRplus) job: Nemenyi's pair test after Friedman's test (frdAllPairsNemenyiTest).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
 table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="nemenyi")
 \end{lstlisting}
-\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step10.txt}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step11.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: The same pairs with Conover's test}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: The same pairs with Conover's test}\par\nopagebreak
 Conover's test asks the same question as Nemenyi's and often finds a difference more easily.
 \par\noindent{\sffamily\small\color{inkgrey}R (PMCMRplus) job: Conover's pair test after Friedman's test (frdAllPairsConoverTest).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="conover")
 \end{lstlisting}
-\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step11.txt}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step12.txt}
 
 \begin{learnedbox}You can see how big a difference is, compare every pair of groups with the test that suits them, show the result as letters, and compare columns of the same patients, with the pairs after Friedman's test.\end{learnedbox}
 
