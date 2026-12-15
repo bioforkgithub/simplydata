@@ -423,6 +423,11 @@ def _glm(X, y, kind, scale=None, exposure=None, trials=None, alpha=None, link=No
                 method="IRLS", tol=1e-10, maxiter=50, scale=scale)
 
 
+def _effects(k: int) -> str:
+    """"1 effect", "3 effects"."""
+    return f"{k} effect" + ("" if k == 1 else "s")
+
+
 def _negative_binomial(X, y, exposure=None):
     """R MASS::glm.nb(): theta by maximum likelihood (statsmodels NegativeBinomial, NB2), then the
     GLM with that theta held, whose standard errors are the ones glm.nb reports."""
@@ -2054,8 +2059,8 @@ class ModelWords:
             total = len(model["y"]) if trials is None else float(np.sum(trials))
             events = int(min(model["y"].sum(), total - model["y"].sum()))
             if effects and events / effects < ROWS_PER_EFFECT:
-                notes.append(f"Note: only {events} rows in the smaller of yes and no for {effects} effects; with fewer "
-                             f"than {ROWS_PER_EFFECT} per effect the results are unstable. Use fewer columns.")
+                notes.append(f"Note: only {events} rows in the smaller of yes and no for {_effects(effects)}; with "
+                             f"fewer than {ROWS_PER_EFFECT} per effect the results are unstable. Use fewer columns.")
             mu = fit["fitted"]
             if np.any(mu < 1e-8) or np.any(mu > 1 - 1e-8) or not fit["converged"]:
                 notes.append("Note: some rows are predicted as certainly yes or certainly no (complete separation; R "
@@ -2075,8 +2080,13 @@ class ModelWords:
                             and not options.get("likelihood_ratio") and not model.get("splines")
                             and options.get("test_type") is None and not model.get("standardised"))
                 notes.append(common_yes_note(share, can_show))
+        elif kind == "poisson":  # a Poisson model's information grows with the counts, not with the rows (chapter 10)
+            events = int(np.sum(model["y"]))
+            if effects and events / effects < ROWS_PER_EFFECT:
+                notes.append(f"Note: the counts add up to only {events} for {_effects(effects)}; with fewer than "
+                             f"{ROWS_PER_EFFECT} per effect the results are unstable. Use fewer columns.")
         elif effects and n / effects < ROWS_PER_EFFECT:
-            notes.append(f"Note: only {n} rows for {effects} effects; with fewer than {ROWS_PER_EFFECT} rows per "
+            notes.append(f"Note: only {n} rows for {_effects(effects)}; with fewer than {ROWS_PER_EFFECT} rows per "
                          "effect the results are unstable. Use fewer columns.")
         if kind == "poisson" and fit["df"] > 0:
             ratio = fit["deviance"] / fit["df"]
@@ -3168,7 +3178,7 @@ class ModelWords:
               "models of the same rows and sets.\nMethod: AIC as R AIC(clogit).")
         events = int(min(y.sum(), len(y) - y.sum()))
         if k and events / k < ROWS_PER_EFFECT:
-            print(f"Note: only {events} rows in the smaller of yes and no for {k} effects; with fewer than "
+            print(f"Note: only {events} rows in the smaller of yes and no for {_effects(k)}; with fewer than "
                   f"{ROWS_PER_EFFECT} per effect the results are unstable. Use fewer columns.")
         self._closing(p)
         return self._term_table(model, coef, tests)

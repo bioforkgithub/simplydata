@@ -21,6 +21,35 @@ names the new word; a renamed option keeps working for one release and prints a 
 - Tied values in three rank tests now follow the parent package or say what they do: the Wilcoxon signed-rank test (compare_before_and_after and compare_average_to with based_on="ranks", compare_each_pair_of with matched_by=) below 50 values with ties or zero changes gives R 4.6 wilcox.test()'s exact p-value and V, run in R (Student's sleep data: p = 0.003906, was 0.00909), and without R says it is the normal approximation; compare_spreads_of(test_method="ansari") with ties, or with 50 to 54 values in a group (SciPy exact, R not), runs R ansari.test() (iris sepal widths: p = 0.7385, SciPy 0.6626), and without R names SciPy and no longer says "as R"; the runs tests (compare_shapes_of(test_method="runs"), check_random_order) give a note with advice when values are tied, and check_random_order reads a large p-value as "no clear sign of a pattern".
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 10: Other outcomes: yes or no, counts, shares and ordered groups (2026-12-15)
+
+- `docs/stats_book/ch10_other_outcomes.py`: 17 entries (logistic regression with the checks for few events and
+  separation; risk ratios by modified Poisson and log-binomial models; the probit, complementary log-log, cauchit and
+  log-log links; conditional logistic regression for matched case-control sets; yes counts out of tries, binomial and
+  quasi-binomial; Poisson regression with person-time and log-linear models; quasi-Poisson and negative binomial
+  models; generalised Poisson, also with extra zeros; zero-inflated and hurdle models; zero-truncated models;
+  conditional Poisson regression; beta regression; multinomial logistic regression; the proportional-odds model;
+  gamma, inverse Gaussian and Tweedie models), with the chapter's opening, 45 glossary terms and a "Further
+  explanation" box for each entry. Firth's penalised logistic regression (K17) stays in the appendix "Not in
+  simplydata yet"; the entry on separation says so.
+- The same underneath: eight new entries for the outcome= values of `explain()` that had none (yes or no, counts,
+  counts (overdispersed), counts that vary a lot, ordered groups, groups, positive numbers, shares), each run next
+  to statsmodels or R betareg. The entry of outcome="yes or no (overdispersed)" now uses the practice table
+  "toxicity" (dead seedlings out of seedlings, first the binomial model and its note) instead of a table made with
+  pandas, and the entry of matched_by= types its small table with `sdata.table`, so the simplydata side of both uses
+  only simplydata words.
+- Fixed: `explain(outcome="counts")` counted rows for its note on too few rows per effect. A Poisson model's
+  information grows with the counts, not the rows: deaths in 24 cells of age band and county (about 2,700 deaths)
+  got "only 24 rows for 8 effects ... the results are unstable", although every interval is narrow. The note now
+  counts the events (the counts added up) for a Poisson model, as it counts the rarer answer for yes or no.
+- Fixed: `explain(outcome="counts with any spread")` (and with many zeros) said "the counts vary more than Poisson
+  allows" from the sign of alpha alone, also for alpha 0.00445 (days absent from hours, as good as Poisson). Alpha
+  now comes with its 95 % interval, and the printout says more or less spread only when the interval leaves 0 out.
+- The notes on too few events say "for 1 effect", not "for 1 effects".
+- References cited by chapter 10 now give the issue and the full page range (Lambert 1992, Hausman et al. 1984 and
+  others), checked in Crossref; three new references (Heinze & Schemper 2002, Cribari-Neto & Zeileis 2010,
+  Smithson & Verkuilen 2006).
+
 ### Added: the statistics book, chapter 9: Checking, comparing and choosing models (2026-12-15)
 
 - `docs/stats_book/ch09_checking_models.py`: 13 entries (residual pictures with calibration for yes or no; the
