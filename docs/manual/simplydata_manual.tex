@@ -24164,7 +24164,7 @@ found = stats.wilcoxon(moved, zero_method="wilcox", correction=True, method="app
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) rows with no change are left out, as R \code{wilcox.\allowbreak{}test()} does.}
-\undertext{(2) with ties, zero changes or 50 changes or more, the normal approximation with continuity correction, as R \code{wilcox.\allowbreak{}test(exact = FALSE)} and R before 4.6.0 (R 4.6 gives an exact conditional p-value with ties); otherwise the exact p-value.}
+\undertext{(2) with 50 changes or more (176 here), the normal approximation with continuity correction, as R \code{wilcox.\allowbreak{}test()}. Below 50 rows: the exact p-value, from SciPy without ties or zero changes, and with them R 4.6's exact conditional p-value, run in R \code{wilcox.\allowbreak{}test()} (without R the normal approximation, and the printout says so).}
 \undertext{simplydata also gives V (the sum of the ranks of the rises, as R) and the matched-pairs rank-biserial correlation with its interval (R effectsize). simplydata also prints the answer in words, with the test it used, and gives back a one-row result table.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
@@ -24741,20 +24741,22 @@ list(f = unname(f$statistic), p = f$p.value, low = f$conf.int[1], high = f$conf.
 \undertext{simplydata also prints the answer in words, with the test it used, and gives back a one-row result table.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
-\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
 \undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}ansari\textquotedbl{}}}: the same job with this option.}
-\underlib{SciPy}
-\begin{lstlisting}[style=under]
-import pandas as pd
-from scipy import stats
-df = pd.read_csv("admissions.csv")
-icu, surgery = (df.loc[df["ward"] == w, "age"] for w in ("intensive care", "surgery"))   # (1)
+\underlib{R (simplydata runs this in R for you, through rpy2)}
+\begin{lstlisting}[style=underr]
 # compare_spreads_of("age", for_each_group_in="ward", test_method="ansari")
-found = stats.ansari(icu, surgery)
-{"statistic": found.statistic, "p-value": found.pvalue}
+r <- stats::ansari.test(age[ward == "intensive care"], age[ward == "surgery"])   # (1) (2)
+list(ab = unname(r$statistic), p = r$p.value)
+\end{lstlisting}
+\underlib{Python (with what R gives back)}
+\begin{lstlisting}[style=under]
+{"statistic": ab, "p-value": p}
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
-\undertext{(1) the wards in sorted order (intensive care, then surgery), as R \code{ansari.\allowbreak{}test(x,\allowbreak{} y)} with x the first. With tied values (as here) R's p-value differs: R takes the average of AB from the tied ranks, SciPy keeps the one for untied values. Here the gap is small (SciPy p = 0.000171, R 0.000179); on the iris sepal widths of versicolor and virginica it is large (SciPy p = 0.66, R 0.74).}
+\undertext{(1) the wards in sorted order (intensive care, then surgery), as R \code{ansari.\allowbreak{}test(x,\allowbreak{} y)} with x the first.}
+\undertext{(2) the ages have tied values, so the test runs in R \code{ansari.\allowbreak{}test()} (p = 0.000179): with ties R takes the average of AB from the tied ranks, while SciPy ansari keeps the one for untied values (p = 0.000171 here; on the iris sepal widths of versicolor and virginica SciPy 0.66, R 0.74). Without ties and below 50 values per group (or from 55) SciPy ansari gives R's numbers and needs no R.}
+\undertext{\textit{In Python only:} Without R simplydata gives SciPy ansari's p-value and says how R's differs.}
 \undertext{simplydata also prints the answer in words, with the test it used, and gives back a one-row result table.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
@@ -25214,7 +25216,7 @@ with contextlib.redirect_stdout(io.StringIO()):                 # (1)
 {"statistic": z, "p-value": p}
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
-\undertext{(1) with tied values across the groups statsmodels \code{runstest\_\allowbreak{}2samp} tries both orders of the ties and keeps the larger p-value; simplydata says so in a sentence instead of statsmodels' printed note.}
+\undertext{(1) with tied values across the groups statsmodels \code{runstest\_\allowbreak{}2samp} tries both orders of the ties and keeps the larger p-value; simplydata says so in a sentence instead of statsmodels' printed note, and a note says the runs test is unreliable with values tied across the groups, with \code{test\_\allowbreak{}method=\textquotedbl{}epps-singleton\textquotedbl{}} as the advice.}
 \undertext{simplydata says what the runs test asks and that it compares exactly two groups.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
@@ -25257,7 +25259,7 @@ z, p = runs.runs_test(correction=False)               # (2)
  "values equal to the median (left out)": int((x == middle).sum())}
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
-\undertext{(1) each value is above or below the median; values equal to the median (one here) are left out, as R randtests::\code{runs.\allowbreak{}test()} does.}
+\undertext{(1) each value is above or below the median; values equal to the median (one here) are left out, as R randtests::\code{runs.\allowbreak{}test()} does. When several values are tied at the median a note says the test cannot see them, with \code{table.\allowbreak{}find\_\allowbreak{}trend\_\allowbreak{}of} as the advice.}
 \undertext{(2) the normal approximation without a continuity correction, the same numbers as R randtests::\code{runs.\allowbreak{}test()}; statsmodels' own default adds one below 50 values, as here.}
 \undertext{\code{sorted\_\allowbreak{}by=} sorts the rows by another column first. Empty cells are left out. simplydata also counts the values above and below the median and says whether the values clump or flip. simplydata also writes the result as a sentence and names the test.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
@@ -54179,7 +54181,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{References}{Holm 1979; statsmodels proportions\_chisquare\_pairscontrol}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-each-pair-of]{page \pageref{word:table.compare-each-pair-of}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-before-and-after-based-on-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after()} \code{based\_\allowbreak{}on=}}\par\nopagebreak
-\wordfield{Default}{The Wilcoxon signed-rank test with the matched-pairs rank-biserial correlation; rows with no change are left out; with ties, zero changes or 50 changes or more the normal approximation with continuity correction, as R \code{wilcox.\allowbreak{}test(exact = FALSE)} and R before 4.6.0 (R 4.6 gives an exact conditional p-value with ties); otherwise the exact p-value.}
+\wordfield{Default}{The Wilcoxon signed-rank test with the matched-pairs rank-biserial correlation, as R 4.6 \code{wilcox.\allowbreak{}test()}: below 50 rows an exact p-value (without ties or zero changes from SciPy; with tied or zero changes the exact conditional one, V and p from R \code{wilcox.\allowbreak{}test()} itself, the zero changes ranked and then left out); from 50 rows, or with ties and no R, the normal approximation with continuity correction, rows with no change left out (as R \code{wilcox.\allowbreak{}test(exact = FALSE)}).}
 \wordfield{Alternatives}{\code{based\_\allowbreak{}on=\textquotedbl{}averages\textquotedbl{}} (the paired t-test, the default); \code{test\_\allowbreak{}method=\textquotedbl{}sign\textquotedbl{}}.}
 \wordfield{Why (P3)}{The signed-rank test needs no bell shape, but it assumes the changes are symmetric about their centre (Wilcoxon 1945; Hollander, Wolfe \& Chicken 2015), so it is an option, not the default. \textit{Basis: convention.}}
 \wordfield{References}{Wilcoxon 1945; Hollander et al. 2015}
@@ -54332,7 +54334,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{References}{Box 1953}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-spreads-of]{page \pageref{word:table.compare-spreads-of}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-spreads-of-test-method-eq-ansari}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of()} \code{test\_\allowbreak{}method=\textquotedbl{}ansari\textquotedbl{}}}\par\nopagebreak
-\wordfield{Default}{The Ansari-Bradley test (SciPy ansari; R \code{ansari.\allowbreak{}test()} gives a different p-value when values are tied).}
+\wordfield{Default}{The Ansari-Bradley test: SciPy ansari, as R \code{ansari.\allowbreak{}test()}; with tied values, or 50 to 54 values in a group (SciPy still exact, R not), R \code{ansari.\allowbreak{}test()} itself; without R then SciPy's p-value, and the printout says how R's differs.}
 \wordfield{Alternatives}{Levene's test (the default); \code{test\_\allowbreak{}method=\textquotedbl{}mood\textquotedbl{}} or \code{\textquotedbl{}f\textquotedbl{}}.}
 \wordfield{Why (P3)}{Ansari \& Bradley 1960 give a rank test of spread for two groups; it needs no bell shape, but it assumes both groups have the same middle.}
 \wordfield{Checks}{Two groups only.}
@@ -54470,7 +54472,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{References}{Wald \& Wolfowitz 1940; statsmodels runstest\_2samp}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-shapes-of]{page \pageref{word:table.compare-shapes-of}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.check-random-order}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}check\_\allowbreak{}random\_\allowbreak{}order()}}\par\nopagebreak
-\wordfield{Default}{The runs test about the median, without continuity correction (as R randtests::\code{runs.\allowbreak{}test()}); values equal to the median are dropped and counted.}
+\wordfield{Default}{The runs test about the median, without continuity correction (as R randtests::\code{runs.\allowbreak{}test()}); values equal to the median are dropped and counted, with a note when several are tied there.}
 \wordfield{Alternatives}{\code{sorted\_\allowbreak{}by=} for the order.}
 \wordfield{Why (P3)}{The runs test asks whether values above and below the middle alternate as often as chance would make them (Wald \& Wolfowitz 1940; Swed \& Eisenhart 1943 for the one-sample form). \textit{Basis: convention.}}
 \wordfield{Checks}{Fewer than 3 values, or no values on one side of the median, are refused.}

@@ -1027,9 +1027,10 @@ ENTRIES += [
         fields=("p-value",),
         tolerance=1e-10,
         choices=("rows with no change are left out, as R wilcox.test() does.",
-                 "with ties, zero changes or 50 changes or more, the normal approximation with continuity "
-                 "correction, as R wilcox.test(exact = FALSE) and R before 4.6.0 (R 4.6 gives an exact conditional "
-                 "p-value with ties); otherwise the exact p-value."),
+                 "with 50 changes or more (176 here), the normal approximation with continuity correction, as R "
+                 "wilcox.test(). Below 50 rows: the exact p-value, from SciPy without ties or zero changes, and with "
+                 "them R 4.6's exact conditional p-value, run in R wilcox.test() (without R the normal "
+                 "approximation, and the printout says so)."),
         also="simplydata also gives V (the sum of the ranks of the rises, as R) and the matched-pairs rank-biserial "
              "correlation with its interval (R effectsize). " + TESTED,
     ),
@@ -1537,21 +1538,31 @@ ENTRIES += [
             table = sdata.get_example("admissions")
             table.compare_spreads_of("age", for_each_group_in="ward", test_method="ansari")
         """,
-        code={"SciPy": f"""
+        code={
+            "R": """
+                # compare_spreads_of("age", for_each_group_in="ward", test_method="ansari")
+                r <- stats::ansari.test(age[ward == "intensive care"], age[ward == "surgery"])   # (1) (2)
+                list(ab = unname(r$statistic), p = r$p.value)
+            """,
+            "Python": """
+                {"statistic": ab, "p-value": p}
+            """,
+        },
+        r_inputs="""
             import pandas as pd
-            from scipy import stats
-            {WARD_DF}
-            # compare_spreads_of("age", for_each_group_in="ward", test_method="ansari")
-            found = stats.ansari(icu, surgery)
-            {{"statistic": found.statistic, "p-value": found.pvalue}}
-        """},
+            df = pd.read_csv("admissions.csv")
+            age = df["age"].to_numpy(dtype=float)
+            ward = df["ward"].to_numpy(dtype=str)
+        """,
         compare="result",
         fields=("statistic", "p-value"),
         tolerance=1e-10,
-        choices=("the wards in sorted order (intensive care, then surgery), as R ansari.test(x, y) with x the first. "
-                 "With tied values (as here) R's p-value differs: R takes the average of AB from the tied ranks, "
-                 "SciPy keeps the one for untied values. Here the gap is small (SciPy p = 0.000171, R 0.000179); on the "
-                 "iris sepal widths of versicolor and virginica it is large (SciPy p = 0.66, R 0.74).",),
+        choices=("the wards in sorted order (intensive care, then surgery), as R ansari.test(x, y) with x the first.",
+                 "the ages have tied values, so the test runs in R ansari.test() (p = 0.000179): with ties R takes the "
+                 "average of AB from the tied ranks, while SciPy ansari keeps the one for untied values (p = "
+                 "0.000171 here; on the iris sepal widths of versicolor and virginica SciPy 0.66, R 0.74). Without "
+                 "ties and below 50 values per group (or from 55) SciPy ansari gives R's numbers and needs no R."),
+        python_note="Without R simplydata gives SciPy ansari's p-value and says how R's differs.",
         also=TESTED,
     ),
     Entry(

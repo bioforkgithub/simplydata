@@ -874,23 +874,17 @@ def _chapter_4(Case):
                  r = t.compare_before_and_after("drug 1", "drug 2", based_on="ranks")
                  {"V": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}
              """),
-             parent="""
-                 from scipy import stats
-                 wide = data.pivot(index="ID", columns="group", values="extra")
-                 change = (wide["drug 2"] - wide["drug 1"]).to_numpy(float)
-                 found = stats.wilcoxon(change[change != 0], zero_method="wilcox", correction=True, method="approx")
-                 {"p-value": found.pvalue}
-             """, parent_label="SciPy stats.wilcoxon (zero changes left out, normal approximation)",
-             parent_tolerance=1e-10,
              r="""
                  x <- extra[group == "drug 1"][order(ID[group == "drug 1"])]
                  y <- extra[group == "drug 2"][order(ID[group == "drug 2"])]
-                 w <- suppressWarnings(wilcox.test(y, x, paired = TRUE, exact = FALSE, correct = TRUE))
+                 w <- wilcox.test(y, x, paired = TRUE)
                  list(V = unname(w$statistic), `p-value` = w$p.value)
-             """, r_tolerance=1e-10,
-             note="R's default now differs: since R 4.6.0, wilcox.test() gives an exact conditional p-value with "
-                  "ties (p = 0.003906 here), where simplydata, like R wilcox.test(exact = FALSE) and R before 4.6.0, "
-                  "uses the normal approximation with continuity correction (p = 0.00909)."),
+             """, r_tolerance=1e-10, ours_r=(),
+             note="Fewer than 50 changes with ties and a zero change: simplydata takes R 4.6 wilcox.test()'s exact "
+                  "conditional p-value from R itself (V = 54, p = 0.003906; the zero change is ranked with the others "
+                  "and then left out). SciPy wilcoxon has no exact p-value with ties, so there is no SciPy check. "
+                  "Without R, or with R before 4.6.0, simplydata gives the normal approximation with continuity "
+                  "correction (V = 45, p = 0.00909) and says so."),
         Case("table.compare_before_and_after", "Student's sleep data: each patient on both drugs, the sign test",
              SLEEP, "real data", option='test_method="sign"',
              ours=_code(SLEEP_WIDE, """
@@ -1172,14 +1166,14 @@ def _chapter_5(Case):
              note="simplydata runs R var.test() itself, so the R check is the same R call on the same values; SciPy "
                   "has no F test of two variances, so the independent check works it out from the F distribution: "
                   "the ratio of the two variances, and twice the smaller tail."),
-        iris("the Ansari-Bradley test", 'test_method="ansari"', "ansari", """
-                 found = stats.ansari(a, b)
-                 {"statistic": found.statistic, "p-value": found.pvalue}
-             """, "SciPy stats.ansari", "",
-             note="Not checked against R: the sepal widths have tied values, and then R ansari.test() gives p = 0.7385 "
-                  "where SciPy gives 0.6626. With ties SciPy keeps the average of AB for untied values, while R takes it "
-                  "from the tied ranks; 200,000 shuffles of the groups give p = 0.740, as R does. simplydata gives "
-                  "SciPy's p-value, as its parent package does."),
+        iris("the Ansari-Bradley test", 'test_method="ansari"', "ansari", "", "", """
+                 r <- ansari.test(Sepal.Width[Species == "versicolor"], Sepal.Width[Species == "virginica"])
+                 list(statistic = unname(r$statistic), `p-value` = r$p.value)
+             """, ours_r=(),
+             note="The sepal widths have tied values, so simplydata runs R ansari.test() itself (p = 0.7385): with "
+                  "ties SciPy ansari keeps the average of AB for untied values (p = 0.6626), while R takes it from the "
+                  "tied ranks; 200,000 shuffles of the groups give p = 0.740, as R does. There is no SciPy check, "
+                  "because SciPy's p-value differs here; without R simplydata gives SciPy's and says so."),
         iris("Mood's test of scale", 'test_method="mood"', "mood", """
                  found = stats.mood(a, b)
                  {"statistic": found.statistic, "p-value": found.pvalue}
