@@ -198,7 +198,7 @@ N15,ANOVA family,Aligned rank transform / Scheirer-Ray-Hare,3,gap,8,,"R ARTool a
 O01,Model diagnostics and comparison,Residual normality check (note),1,covered,9,,
 O02,Model diagnostics and comparison,Variance inflation factor,1,covered,9,,
 O03,Model diagnostics and comparison,"Residual plots (vs fitted, Q-Q, scale-location, leverage)",1,covered,9,,
-O04,Model diagnostics and comparison,"Influence: Cook's distance, leverage, studentised residuals, DFBETAS",1,partly,9,"DFBETAS and DFFITS (how much each effect, and each fitted value, moves without a row)","R stats dfbetas(), dffits(); statsmodels OLSInfluence"
+O04,Model diagnostics and comparison,"Influence: Cook's distance, leverage, studentised residuals",1,covered,9,,
 O05,Model diagnostics and comparison,"Heteroscedasticity tests (Breusch-Pagan, White)",2,covered,9,,
 O06,Model diagnostics and comparison,Durbin-Watson / residual autocorrelation,3,covered,9,,
 O07,Model diagnostics and comparison,Linearity test (RESET),3,covered,9,,
@@ -223,6 +223,7 @@ O25,Model diagnostics and comparison,Leave-one-out and repeated k-fold cross-val
 O26,Model diagnostics and comparison,Bootstrap validation of a model (optimism-corrected),3,gap,9,,R rms validate()
 O27,Model diagnostics and comparison,Vuong test of non-nested models,3,gap,9,,R nonnest2 vuongtest()
 O28,Model diagnostics and comparison,Cross-validated search over tuning settings and learning curves,3,gap,9,,"scikit-learn GridSearchCV, learning_curve"
+O29,Model diagnostics and comparison,"Influence per coefficient: DFBETAS, DFFITS, covariance ratio",1,gap,9,,"R stats dfbetas(), dffits(), covratio(); statsmodels OLSInfluence"
 P01,Survival analysis,"Kaplan-Meier with log CI, survival curve chart",1,covered,11,,
 P02,Survival analysis,Median survival with CI,1,covered,11,,
 P03,Survival analysis,Log-rank test,1,covered,11,,

@@ -30,11 +30,12 @@ names the new word; a renamed option keeps working for one release and prints a 
   AIC and BIC; AIC tables with AICc and Akaike weights; profile-likelihood intervals and likelihood-ratio p-values;
   10-fold cross-validation; the lasso and the elastic net), with the chapter's opening, 38 glossary terms and a
   "Further explanation" box for each entry.
-- `docs/stats_book/checklist.csv`: nine topics that the parent packages' guides teach and simplydata lacks join the
-  appendix "Not in simplydata yet" (O20-O28: added-variable and component-plus-residual plots, tests of linear
+- `docs/stats_book/checklist.csv`: ten topics that the parent packages' guides teach and simplydata lacks join the
+  appendix "Not in simplydata yet" (O20-O29: added-variable and component-plus-residual plots, tests of linear
   hypotheses, best subsets, model averaging, BIC tables, leave-one-out and repeated cross-validation, bootstrap
-  validation, the Vuong test, grid search and learning curves); influence (O04) is "partly" (DFBETAS and DFFITS
-  are missing); the R squared of mixed models (O12) moves to chapter 12, overdispersion and separation (O16) to
+  validation, the Vuong test, grid search and learning curves, and influence per coefficient: DFBETAS, DFFITS and the
+  covariance ratio, which no word gives yet), so influence (O04) lists only Cook's distance, leverage and
+  studentised residuals; the R squared of mixed models (O12) moves to chapter 12, overdispersion and separation (O16) to
   chapter 10 and predicted values (O18) to chapter 8, where the methods are taught.
 - Fixed: `check_model_of()` without sorted_by= ran the Goldfeld-Quandt, Harvey-Collier and Rainbow tests on the rows
   in table order (statsmodels' setting) and flagged "does a straight line fit?" with no word about the order. In the
