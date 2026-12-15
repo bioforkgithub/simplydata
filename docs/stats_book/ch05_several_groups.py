@@ -848,8 +848,8 @@ ENTRIES = [
               'underneath:table.compare_spreads_of test_method="mood"'),
         reading=(
             "The data are the ages of patients in two wards. This entry reports Mood's test, chosen beforehand. Ages "
-            "have many tied values. With ties, SciPy's Ansari-Bradley p-value, which simplydata gives, differs from "
-            "R's. Mood's test gives the same p-value in both. The standard deviation is 12.6 in intensive care and "
+            "have many tied values. With ties, SciPy's Ansari-Bradley p-value differs from R's, so simplydata runs "
+            "R ansari.test() itself. Mood's test gives the same p-value in both. The standard deviation is 12.6 in intensive care and "
             "15.4 in surgery. The first part is the F test. The ratio of the variances, intensive care over surgery, "
             "is 0.674. Its 95 % interval runs from 0.485 to 0.952, below 1. The p-value is 0.025. The degrees of "
             "freedom, 106 and 192, are each ward's size minus 1. The second part is the Ansari-Bradley test, with p = "

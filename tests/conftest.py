@@ -447,6 +447,8 @@ R_ENTRY_POINTS = {
     ("table/bayes_r.py", "predictive_check"),
     # reference-test fixes A9 and A13: R's exact p-values (each falls back to the approximation without R)
     ("table/stat_tests.py", "_mann_whitney"), ("table/summaries.py", "_spearman_p_from_r"),
+    # tied values: R 4.6's exact signed-rank p-value and R ansari.test() (each falls back to SciPy without R)
+    ("table/stat_tests.py", "_signed_rank"), ("table/stat_tests.py", "_ansari"),
 }
 
 

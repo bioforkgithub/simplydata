@@ -594,7 +594,8 @@ ENTRIES += [
         fields=("statistic", "p-value", "runs", "median", "values equal to the median (left out)"),
         tolerance=1e-12,
         choices=("each value is above or below the median; values equal to the median (one here) are left out, as R "
-                 "randtests::runs.test() does.",
+                 "randtests::runs.test() does. When several values are tied at the median a note says the test "
+                 "cannot see them, with table.find_trend_of as the advice.",
                  "the normal approximation without a continuity correction, the same numbers as R "
                  "randtests::runs.test(); statsmodels' own default adds one below 50 values, as here."),
         also="sorted_by= sorts the rows by another column first. Empty cells are left out. simplydata also counts the "

@@ -429,6 +429,7 @@ R = [
           "table.compare_each_pair_of test_method=\"games-howell\"", "table.compare_each_pair_of test_method=\"scheffe\"",
           "table.compare_each_pair_of test_method=\"lsd\"", "table.compare_each_pair_of test_method=\"dunn\"",
           "table.compare_each_pair_of show=\"letters\"", "table.compare_spreads_of test_method=\"f\"",
+          "table.compare_spreads_of test_method=\"ansari\"",
           "table.compare_matched_columns",
           "table.compare_each_pair_of matched_by=, test_method=\"nemenyi\"",
           "table.compare_each_pair_of matched_by=, test_method=\"conover\""]),
