@@ -906,14 +906,82 @@ BASIS["table.find_correlation_between"] = _b(
     "test_method=\"spearman\" (Fisher-z interval, DescTools::SpearmanRho), \"kendall\" (tau-b, asymptotic "
     "interval), \"somers\", \"gamma\"; allowing_for= (partial correlation); p_value_by=\"shuffling\"; "
     "interval_by=\"bootstrap\".",
-    "Pearson's r is the usual measure of a straight-line link and its Fisher-z interval the usual interval (Fisher "
-    "1915 for the distribution of r). Bonett & Wright 2000 propose a better standard error for Spearman's rho "
+    "Pearson's r is the usual measure of a straight-line link (Pearson 1896) and its Fisher-z interval the usual "
+    "interval (Fisher 1915 for the distribution of r). Bonett & Wright 2000 propose a better standard error for Spearman's rho "
     "than the plain Fisher-z one used here. Spearman's p-value for fewer than 1290 rows without ties is R "
     "cor.test()'s default, algorithm AS 89 (Best & Roberts 1975), run in R. The strength words are a textbook scale chosen by simplydata; scales "
     "differ between fields (Schober et al. 2018), so the number is always printed with the words.",
-    ("fisher1915", "bonett2000", "schober2018", "best1975"), "P3",
+    ("pearson1896", "fisher1915", "bonett2000", "schober2018", "best1975"), "P3",
     "Fewer than 3 complete rows and constant columns are refused; with 3 or more columns the p-values are not "
     "adjusted, and a note points to add_adjusted_p_value_column.", "convention")
+
+# the statistics book, chapter 7: correlation, lines and curves (the options of find_correlation_between and
+# draw_smooth_line that had no tested example; each DOI looked up in Crossref on 2026-12-15)
+REFERENCES.update({
+    "pearson1896": _ref("Pearson 1896", "Pearson K (1896). Mathematical contributions to the theory of evolution. "
+                        "III. Regression, heredity, and panmixia. Philosophical Transactions of the Royal Society of "
+                        "London, Series A 187:253-318.", doi="10.1098/rsta.1896.0007"),
+    "spearman1904": _ref("Spearman 1904", "Spearman C (1904). The Proof and Measurement of Association between Two "
+                         "Things. The American Journal of Psychology 15(1):72-101.", doi="10.2307/1412159"),
+    "kendall1938": _ref("Kendall 1938", "Kendall MG (1938). A New Measure of Rank Correlation. Biometrika "
+                        "30(1-2):81-93.", doi="10.1093/biomet/30.1-2.81"),
+    "somers1962": _ref("Somers 1962", "Somers RH (1962). A New Asymmetric Measure of Association for Ordinal "
+                       "Variables. American Sociological Review 27(6):799-811.", doi="10.2307/2090408"),
+    "goodman1954": _ref("Goodman & Kruskal 1954", "Goodman LA, Kruskal WH (1954). Measures of Association for Cross "
+                        "Classifications. Journal of the American Statistical Association 49(268):732-764.",
+                        doi="10.1080/01621459.1954.10501231"),
+    "anscombe1973": _ref("Anscombe 1973", "Anscombe FJ (1973). Graphs in Statistical Analysis. The American "
+                         "Statistician 27(1):17-21.", doi="10.1080/00031305.1973.10478966"),
+    "kim2015": _ref("Kim 2015", "Kim S (2015). ppcor: An R Package for a Fast Calculation to Semi-partial "
+                    "Correlation Coefficients. Communications for Statistical Applications and Methods 22(6):665-674.",
+                    doi="10.5351/CSAM.2015.22.6.665"),
+    "craven1978": _ref("Craven & Wahba 1978", "Craven P, Wahba G (1978). Smoothing noisy data with spline functions. "
+                       "Numerische Mathematik 31(4):377-403.", doi="10.1007/BF01404567"),
+})
+BASIS['table.find_correlation_between test_method="spearman"'] = _b(
+    "Spearman's rho, Pearson's r of the ranks (SciPy spearmanr); its p-value from R cor.test() (algorithm AS 89) for "
+    "fewer than 1290 rows without tied values, SciPy's t approximation otherwise; its 95 % interval from R "
+    "DescTools::SpearmanRho().",
+    "Pearson's r (the default); test_method=\"kendall\".",
+    "Spearman 1904 measured a link by the ranks, so any link that keeps going one way counts, and a few far-out "
+    "values pull it little. AS 89 (Best & Roberts 1975) is R's p-value for small samples without ties.",
+    ("spearman1904", "best1975"), "P3", "", "convention")
+BASIS['table.find_correlation_between test_method="kendall"'] = _b(
+    "Kendall's tau-b (SciPy kendalltau, as R cor.test(method = \"kendall\")), its p-value from SciPy; its 95 % "
+    "interval from R DescTools::KendallTauB().",
+    "Pearson's r (the default); test_method=\"spearman\"; test_method=\"somers\" or \"gamma\" for ordered groups.",
+    "Kendall 1938 defined tau from the pairs of rows that agree and disagree in order; tau-b is the form that "
+    "allows for tied values, the default of SciPy and R.",
+    ("kendall1938",), "P3", "", "convention")
+BASIS['table.find_correlation_between test_method="somers"'] = _b(
+    "Somers' d of the second column given the first, with its 95 % interval, from R "
+    "DescTools::SomersDelta(direction = \"column\").",
+    "test_method=\"gamma\"; test_method=\"kendall\" (the same pairs, but symmetric).",
+    "Somers 1962 made an asymmetric measure for ordered groups: it asks how well the first column predicts the "
+    "order of the second. SciPy somersd gives the same d but no interval, so the numbers come from R.",
+    ("somers1962",), "P3", "Needs R (DescTools).", "convention")
+BASIS['table.find_correlation_between test_method="gamma"'] = _b(
+    "Goodman and Kruskal's gamma with its 95 % interval, from R DescTools::GoodmanKruskalGamma().",
+    "test_method=\"somers\"; test_method=\"kendall\".",
+    "Goodman & Kruskal 1954 defined gamma from the pairs in the same and in the opposite order, leaving tied pairs "
+    "out, so with many ties it is often further from 0 than tau. Python has no gamma, so it comes from R.",
+    ("goodman1954",), "P3", "Needs R (DescTools).", "convention")
+BASIS["table.find_correlation_between three or more columns"] = _b(
+    "The table of Pearson's r for every pair (pandas DataFrame.corr()), each pair on the rows where both columns have "
+    "a number, as R cor(use = \"pairwise.complete.obs\"); the strongest pairs printed with their p-values, not "
+    "adjusted.",
+    "show=\"p-value\" (the table of p-values); show=\"each pair\" (one row per pair, for "
+    "add_adjusted_p_value_column).",
+    "The table holds the same r as two columns at a time (Pearson 1896). Pairwise rows use every number; R's default "
+    "use = \"everything\" gives NA with an empty cell. The p-values are not adjusted, and a note says how to.",
+    ("pearson1896",), "P3", "", "convention")
+BASIS['draw_smooth_line test_method="spline"'] = _b(
+    "A natural cubic smoothing spline, as R smooth.spline(all.knots = TRUE), its smoothness chosen by R by "
+    "generalised cross-validation; the curve is SciPy make_smoothing_spline at R's lambda.",
+    "LOWESS (the default); test_method=\"loess\"; smoothness= a number (R's lambda, no R needed).",
+    "Generalised cross-validation chooses the smoothness from the data (Craven & Wahba 1978); the smoothing spline is "
+    "the curve that balances closeness to the dots against bending (Green & Silverman 1994).",
+    ("craven1978", "green1994"), "P3", "smoothness=\"auto\" needs R.", "published")
 
 # ---- Statistical tests
 BASIS["table.compare_averages_of"] = _b(
@@ -1441,8 +1509,9 @@ BASIS["table.fit_line"] = _b(
     "test_method=\"theil-sen\", \"siegel\", \"standardised major axis\", \"major axis\", \"deming\", "
     "\"passing-bablok\"; with_bends=; changes_at=.",
     "Least squares predicts y from x. When both columns carry error and the question is how they change together, "
-    "another line answers it (Warton et al. 2006), which test_method= offers.",
-    ("warton2006",), "P3", "Fewer than 3 rows and a constant x are refused; notes on the shape of the residuals.",
+    "another line answers it (Warton et al. 2006), which test_method= offers. The same line and R squared can come "
+    "from very different patterns of dots (Anscombe 1973), so draw the dots too.",
+    ("warton2006", "anscombe1973"), "P3", "Fewer than 3 rows and a constant x are refused; notes on the shape of the residuals.",
     "convention")
 BASIS["table.fit_line test_method=\"theil-sen\""] = _b(
     "Sen's slope (the median of all pairwise slopes) with its 95 % interval; the intercept is median(y) - slope x "
@@ -4663,7 +4732,8 @@ BASIS["table.find_correlation_between allowing_for=, show=\"result table\""] = _
     "leave out show= for the number r alone; leave out allowing_for= for the plain correlation with its interval.",
     "The same call as the printed sentence, so the table and the sentence agree; every number is ppcor's own, "
     "nothing is worked out again. The partial correlation is the correlation of what is left of the two columns "
-    "after the third is taken out (Fisher 1915 for the distribution of r).", ("fisher1915",), "P3",
+    "after the third is taken out (Fisher 1915 for the distribution of r); ppcor computes it and its test (Kim "
+    "2015).", ("fisher1915", "kim2015"), "P3",
     "Exactly two columns and one to allow for; sides=, p_value_by= and interval_by= are refused.", "convention")
 BASIS["draw_trade_off_curve get_numbers_drawn()"] = _b(
     "The row of the marked dot holds the best cut-off by Youden's index in its value column (R pROC::coords(roc, "

@@ -20,6 +20,58 @@ class Term(NamedTuple):
 
 
 TERMS: dict[str, Term] = {
+    # chapter 7: correlation, lines and curves
+    "correlation": Term("A number from -1 to 1 for how closely two columns go up or down together. 0 means no "
+                        "link of that kind.", 7),
+    "Pearson's r": Term("The usual correlation. It measures how close the dots lie to a straight line.", 7),
+    "Spearman's rho": Term("Pearson's r worked out on the ranks of the values instead of the values.", 7),
+    "Kendall's tau": Term("A correlation from pairs of rows: the share of pairs in the same order in both columns "
+                          "minus the share in the opposite order.", 7),
+    "Somers' d": Term("A one-way measure for ordered groups: how well the order of one column predicts the order "
+                      "of the other.", 7),
+    "Goodman and Kruskal's gamma": Term("A measure for ordered groups that counts pairs in the same and in the "
+                                        "opposite order, and leaves tied pairs out.", 7),
+    "correlation table": Term("A square table with the correlation of every pair of columns.", 7),
+    "robust covariance": Term("A covariance worked out so that a few far-out rows pull it little.", 7),
+    "partial correlation": Term("The correlation of two columns that is left after taking out what both share "
+                                "with a third column.", 7),
+    "Fisher's z test": Term("A test of whether two correlations from two separate groups differ.", 7),
+    "Chatterjee's xi": Term("A measure from 0 to 1 of how well one column follows from another, in any shape.",
+                            7),
+    "multiscale graph correlation": Term("A measure of any kind of link between two columns, straight or not, "
+                                         "with a p-value from shuffling.", 7),
+    "least-squares line": Term("The straight line that makes the squared up-and-down distances of the dots from "
+                               "it as small as possible.", 7),
+    "slope": Term("How much the line goes up when the column across goes up by one.", 7),
+    "intercept": Term("Where the line crosses the value 0 of the column across.", 7),
+    "residual": Term("The up-and-down distance of a dot from the line or curve fitted through the dots.", 7),
+    "R squared": Term("The share of the differences in one column that a line or curve explains, from 0 to 1.", 7),
+    "extrapolation": Term("Using a line or curve beyond the range of the data. It often goes wrong.", 7),
+    "confidence band": Term("A shaded band around a line that shows where the true line could lie.", 7),
+    "standardised major axis": Term("A line for two columns that both carry error, when neither predicts the "
+                                    "other.", 7),
+    "Deming regression": Term("A line for comparing two ways to measure the same thing, when both carry error.",
+                              7),
+    "Passing-Bablok regression": Term("A line from ranks for comparing two measuring methods. Outliers pull it "
+                                      "little.", 7),
+    "Theil-Sen line": Term("A straight line whose slope is the middle one of the slopes between every pair of "
+                           "dots. Outliers pull it little.", 7),
+    "bend": Term("A point where a line changes its slope.", 7, textbook="breakpoint"),
+    "Davies' test": Term("A test of whether a line bends at all, which allows for the data choosing the bend.", 7),
+    "polynomial curve": Term("A curve made of powers of one column, such as hours and hours times hours.", 7),
+    "isotonic regression": Term("The closest curve to the dots that only goes up, or only goes down.", 7),
+    "nonlinear least squares": Term("Fitting the numbers in a formula of your own by making the squared "
+                                    "distances of the dots from the curve as small as possible.", 7),
+    "self-starting curve": Term("A curve of a known shape that finds its own starting values from the data.", 7),
+    "logistic growth curve": Term("An S-shaped curve that rises slowly, then fast, then levels off.", 7),
+    "dose-response curve": Term("A curve of how a response changes as the dose of something rises.", 7),
+    "ED50": Term("The dose that gives half of the full effect.", 7),
+    "LOWESS": Term("A smooth line made of many small straight lines, each fitted to the nearest dots.", 7),
+    "LOESS": Term("A smooth line made of small curves fitted to the nearest dots, with a band.", 7),
+    "smoothing spline": Term("A smooth curve that balances staying close to the dots against bending too much.",
+                             7),
+    "Box-Cox power": Term("The power to raise values to, such as 0.5 for the square root, that makes them closest "
+                          "to bell-shaped.", 7),
     # chapter 1: describing data
     "frequency table": Term("A list of each value of a column with how many rows have it.", 1),
     "cross table": Term("A table that counts the rows of each pair of groups of two columns, such as each shop with "

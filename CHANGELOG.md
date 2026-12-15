@@ -20,6 +20,29 @@ names the new word; a renamed option keeps working for one release and prints a 
 - The public pages say what simplydata is and does today (README, its links on PyPI, docs, validation/README.md, PLAN.md, CONTRIBUTING.md, SECURITY.md, GOVERNANCE.md): the test repository's sixth pass with 0.3.0, the words compared counted from the report, no old word names, and what is coming soon.
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 7: Correlation, lines and curves (2026-12-15)
+
+- `docs/stats_book/ch07_correlation_and_lines.py`: 19 entries (Pearson's correlation with its interval; Spearman's
+  and Kendall's rank correlations; Somers' d and Goodman and Kruskal's gamma; the correlation table; the covariance
+  and the robust covariance; the partial correlation; comparing two correlations; Chatterjee's xi, the multiscale
+  graph correlation, the weighted Kendall's tau and the normal-scores correlation; the least-squares line; the
+  standardised major axis, Deming and Passing-Bablok lines; the Theil-Sen line; a line with bends; the polynomial
+  curve; isotonic regression; nonlinear least squares with draw_curve; self-starting curves; the dose-response curve
+  and the ED50; LOWESS, LOESS and the smoothing spline; the Box-Cox and Yeo-Johnson powers), with the chapter's
+  opening, 36 glossary terms and a "Further explanation" box for each entry.
+- New tested examples, only where none existed: 9 "same underneath" entries in `src/simplydata/_underneath/lines.py`
+  (find_correlation_between with its default, test_method="spearman", "kendall", "somers" and "gamma" and with three
+  columns; fit_curve with its default; draw_smooth_line with its default and test_method="spline"), each run next
+  to SciPy, pandas, statsmodels or R, and 8 reliability cases on the mtcars data against SciPy, pandas, statsmodels
+  and R. No word, option, option value or result column was created or renamed.
+- `src/simplydata/_method_basis.py`: eight new references, each checked in Crossref (Pearson 1896, Spearman 1904,
+  Kendall 1938, Somers 1962, Goodman & Kruskal 1954, Anscombe 1973, Craven & Wahba 1978, Kim 2015), cited in 6 new
+  BASIS entries and in the find_correlation_between, fit_line and partial-correlation entries (1043 -> 1049
+  defaults).
+- The plan: find_best_power_of (checklist J15) moves to chapter 7, its home; three options move to the chapters of
+  their topics: changes_at= to chapter 18 (time series), the correlation of two lists of columns to chapter 17 and
+  the correlation with multiple imputation to chapter 8.
+
 ### Added: the statistics book, chapter 5: Several groups (2026-12-14)
 
 - `docs/stats_book/ch05_several_groups.py`: 15 entries (Welch's and the classic one-way ANOVA with omega-squared,
