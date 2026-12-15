@@ -29,30 +29,53 @@ table.compare_averages_of("crp", for_each_group_in="ward")
 
 # ---- Step 3: Compare every pair of groups when the spreads differ
 # The three age groups are compared two at a time. Games-Howell's test does not need the groups to have the
-# same spread; "scheffe", "dunn" and "conover" are other choices for test_method=.
-# R (rstatix, DescTools, FSA) job: pair tests after an ANOVA or a rank test (games_howell_test, PostHocTest,
-# dunnTest).
+# same spread.
+# R (rstatix) job: pair tests after an ANOVA (games_howell_test).
 table.compare_each_pair_of("crp", for_each_group_in="age_group", test_method="games-howell")
 
-# ---- Step 4: Letters for groups that do not differ
+# ---- Step 4: The same pairs with Scheffe's test
+# Scheffe's test is more cautious: its intervals hold for any comparison of the averages, not only the pairs,
+# so they are wider.
+# R (DescTools) job: Scheffe's pair test after an ANOVA (ScheffeTest).
+table.compare_each_pair_of("crp", for_each_group_in="age_group", test_method="scheffe")
+
+# ---- Step 5: The same pairs, not adjusted
+# Fisher's least significant difference runs a t-test on each pair and does not adjust the p-values for the
+# number of pairs. The answer says so.
+# R (DescTools) job: Fisher's LSD after an ANOVA (PostHocTest).
+table.compare_each_pair_of("crp", for_each_group_in="age_group", test_method="lsd")
+
+# ---- Step 6: The same pairs by ranks
+# Dunn's test compares the pairs on the ranks of all the groups together, the usual follow-up to a
+# Kruskal-Wallis test, with Holm's correction.
+# R (FSA) job: Dunn's pair test after a rank test (dunnTest, then p.adjust).
+table.compare_each_pair_of("crp", for_each_group_in="age_group", test_method="dunn")
+
+# ---- Step 7: Letters for groups that do not differ
 # Instead of a row for each pair, each group gets letters. Groups that share a letter do not differ clearly.
 # R (multcompView) job: a compact letter display (multcompLetters).
 table.compare_each_pair_of("crp", for_each_group_in="age_group", show="letters")
 
-# ---- Step 5: Compare three columns of the same patients
+# ---- Step 8: Compare the spreads of two wards
+# The F test divides the variance of one ward by that of the other and gives an interval for the ratio. It
+# needs bell-shaped values.
+# R (stats) job: the F test of two variances (var.test).
+table.compare_spreads_of("crp", for_each_group_in="ward", test_method="f")
+
+# ---- Step 9: Compare three columns of the same patients
 # Each patient gave a pain score in week 0, week 4 and week 8. Friedman's test compares the three weeks
 # patient by patient, and Kendall's W says how alike the patients rank the weeks.
 # R (effectsize) job: Friedman's test with Kendall's W and its interval (friedman.test, kendalls_w).
 table.compare_matched_columns("pain_week_0", "pain_week_4", "pain_week_8")
 
-# ---- Step 6: Which weeks differ, patient by patient
+# ---- Step 10: Which weeks differ, patient by patient
 # First the three week columns go into one column, one row per patient and week. Then Nemenyi's test compares
 # each pair of weeks, matched by patient.
 # R (PMCMRplus) job: Nemenyi's pair test after Friedman's test (frdAllPairsNemenyiTest).
 table.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
 table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="nemenyi")
 
-# ---- Step 7: The same pairs with Conover's test
+# ---- Step 11: The same pairs with Conover's test
 # Conover's test asks the same question as Nemenyi's and often finds a difference more easily.
 # R (PMCMRplus) job: Conover's pair test after Friedman's test (frdAllPairsConoverTest).
 table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="conover")

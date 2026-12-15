@@ -5,9 +5,47 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Reading R's .rds files: `sdata.table("results.rds")` opens an R data frame saved with saveRDS. R's own readRDS
+  reads it (through rpy2, so it needs `pip install "simplydata[r]"` and R), compressed with gzip, bzip2 or xz or
+  not at all. Factors become categories in the order of R's levels, NA becomes an empty cell and dates stay dates,
+  as `sdata.get_example(from_r_package=)` makes them (the same code). R older than 4.4.0 is refused before
+  anything is read, because it could run code hidden in an .rds file (CVE-2024-27322). A file that holds something
+  else (a model, a list, a vector) stops and says what it holds; .RData and .rda workspaces stop with the advice
+  to save one data frame with saveRDS; an .rds web address is not downloaded. No new word or option.
+  Open only .rds files you trust. R 4.4.0 or newer closes the known hole, and simplydata refuses older R. Date-times keep their time zone (R's tzone), and durations (difftime, hms) become time spans; a column of
+  lists or of 64-bit whole numbers (bit64 integer64) stops with advice, naming the column only. This also holds for
+  `sdata.get_example(from_r_package=)`, which used to turn a column of lists into text and time zones into plain
+  times. `sdata.table("folder/")` leaves .rds files out, so a folder of CSV files with one .rds file does not need R.
+  R's version is asked once a session.
 - The public pages say what simplydata is and does today (README, its links on PyPI, docs, validation/README.md, PLAN.md, CONTRIBUTING.md, SECURITY.md, GOVERNANCE.md): the test repository's sixth pass with 0.3.0, the words compared counted from the report, no old word names, and what is coming soon.
 - Tied values in three rank tests now follow the parent package or say what they do: the Wilcoxon signed-rank test (compare_before_and_after and compare_average_to with based_on="ranks", compare_each_pair_of with matched_by=) below 50 values with ties or zero changes gives R 4.6 wilcox.test()'s exact p-value and V, run in R (Student's sleep data: p = 0.003906, was 0.00909), and without R says it is the normal approximation; compare_spreads_of(test_method="ansari") with ties, or with 50 to 54 values in a group (SciPy exact, R not), runs R ansari.test() (iris sepal widths: p = 0.7385, SciPy 0.6626), and without R names SciPy and no longer says "as R"; the runs tests (compare_shapes_of(test_method="runs"), check_random_order) give a note with advice when values are tied, and check_random_order reads a large p-value as "no clear sign of a pattern".
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
+
+### Added: the statistics book, chapter 5: Several groups (2026-12-14)
+
+- `docs/stats_book/ch05_several_groups.py`: 15 entries (Welch's and the classic one-way ANOVA with omega-squared,
+  the Alexander-Govern test, the Kruskal-Wallis test with epsilon-squared and Mood's median test, the
+  Jonckheere-Terpstra trend test, MANOVA; for the pairs: Welch's t-tests with Holm's method, Tukey's and the
+  Games-Howell tests, Scheffé's test and Fisher's LSD, Dunn's test, Dunnett's test against a control, group letters,
+  and Nemenyi's and Conover's tests for matched groups; for spreads: Levene's (Brown-Forsythe) and O'Brien's tests,
+  Bartlett's and the Fligner-Killeen tests, and the F, Ansari-Bradley and Mood tests of two spreads), with the
+  chapter's opening, 35 glossary terms and a "Further explanation" box for each entry.
+- New tested examples, only where none existed: 18 "same underneath" entries in
+  `src/simplydata/_underneath/full_stats.py` (compare_averages_of with test_method="anova", "alexander-govern",
+  "median" and "jonckheere" and based_on= with 3 groups; compare_each_pair_of with its default, "tukey",
+  "games-howell", "scheffe", "lsd", "dunn", against= and show="letters"; compare_spreads_of with "bartlett",
+  "fligner", "f", "ansari" and "mood"), each run next to SciPy, statsmodels or R, and 18 reliability cases on the
+  warpbreaks and iris data against SciPy, statsmodels and R (1711 -> 1729 cases). With tied values R's
+  ansari.test() gives a different p-value from SciPy's ansari, which simplydata uses (SciPy keeps the untied average
+  of the statistic); the case says so and is checked against SciPy only. No word, option, option value or result
+  column was created or renamed.
+- `src/simplydata/_method_basis.py`: twelve new references, each checked in Crossref (Alexander & Govern 1994,
+  Freidlin & Gastwirth 2000, Jonckheere 1954, Hayter 1984 and 1986, Scheffé 1953, Piepho 2004, Bartlett 1937,
+  Fligner & Killeen 1976, Box 1953, Ansari & Bradley 1960, Mood 1954), cited in 16 new BASIS entries (1027 -> 1043
+  defaults). Seventeen references the chapter cites now give their issue and full page range.
+- The plan: the five compare_averages_of options for three groups or more move to chapter 5, each pair of percents
+  to chapter 6 and the tests of a whole covariance matrix to chapter 17; eta-squared and partial eta-squared (F06)
+  move to chapter 8, where the ANOVA tables print them.
 
 ### Added: the statistics book, chapter 4: One and two groups (2026-12-14)
 

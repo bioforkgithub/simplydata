@@ -212,7 +212,19 @@ CHAPTERS = [
         ),
         built=True),
     Chapter(5, "ch05_several_groups", "Several groups", (
-        "table.compare_each_pair_of", "table.compare_spreads_of")),
+        "table.compare_each_pair_of", "table.compare_spreads_of"),
+        opening=(
+            "Chapter 4 compared two groups. This chapter compares three groups or more. A study may count "
+            "buttercups in three fields, or grow seedlings at eight doses. The first question is whether the "
+            "groups differ at all. One overall test answers it for all the groups at once. The first entries give "
+            "these overall tests: of averages, of ranks, of medians and of a trend. One more tests several "
+            "columns together. Then come the follow-up tests. They ask which pairs of groups differ. Each pair is "
+            "a new chance of a false alarm, so these tests allow for the number of pairs. The last entries "
+            "compare spreads instead of averages. The examples use the practice tables \"meadow\", "
+            "\"toxicity\", \"school\", \"clinic\", \"marks\" and \"admissions\". Chapter 6 turns to counts "
+            "and percents."
+        ),
+        built=True),
     Chapter(6, "ch06_counts_risks_rates", "Counts and tables, risks and rates", (
         "table.compare_counts_of", "sdata.compare_counts", "table.compare_risks", "table.compare_rates",
         "table.find_rate_of", "sdata.compare_risks", "sdata.compare_rates")),
@@ -272,8 +284,17 @@ CHAPTERS = [
 OPTION_CHAPTERS = {
     # chapter 3: the wobble of an average (find_summary_of is taught in chapter 1)
     'table.find_summary_of show="standard error"': 3,
-    # chapter 5: several groups (MANOVA compares several columns at once)
+    # chapter 5: several groups (compare_averages_of with three groups or more; MANOVA compares several columns at
+    # once)
     'table.compare_averages_of for_each_group_in= with a list of columns': 5,
+    'table.compare_averages_of based_on= (3 groups)': 5,
+    'table.compare_averages_of test_method="alexander-govern"': 5,
+    'table.compare_averages_of test_method="anova"': 5,
+    'table.compare_averages_of test_method="jonckheere"': 5,
+    'table.compare_averages_of test_method="median"': 5,
+    # chapter 6: counts (each pair of percents, beside the other tests of percents)
+    'table.compare_each_pair_of based_on="percents"': 6,
+    'table.compare_each_pair_of based_on="percents" against=': 6,
     # chapter 9: checking and comparing models
     'table.explain interval_by="profile"': 9,
     'table.explain p_value_by="likelihood ratio"': 9,
@@ -332,6 +353,10 @@ OPTION_CHAPTERS = {
     'table.find_percent_of_rows_where after use_survey_design()': 15,
     'table.find_percentile_of after use_survey_design()': 15,
     'table.find_total_of after use_survey_design()': 15,
+    # chapter 17: many columns (tests of a whole covariance matrix, with no groups)
+    'table.compare_spreads_of against= a list of lists': 17,
+    'table.compare_spreads_of against="no links"': 17,
+    'table.compare_spreads_of against="same spread and no links"': 17,
     # chapter 18: time series
     'table.explain show="long run"': 18,
     'table.explain sorted_by=, rows_back=': 18,

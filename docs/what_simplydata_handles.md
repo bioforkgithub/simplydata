@@ -14,7 +14,7 @@ simplydata's names and the code per task are counted again from the code with ev
 |---|---|---|
 | Names to learn | about 10,650 functions: about 5,460 in the Python packages (SciPy about 1,750, pandas 850, Polars 815, matplotlib 745, NumPy 660, statsmodels 545, seaborn 100; each package's public API) and about 5,190 in the R packages, with R's `stats` (R `getNamespaceExports`; before the community packages were added) | 1453 names: 766 commands and 687 options, about 92 % fewer |
 | Packages and languages | 111 packages run by simplydata (24 Python, 87 R), plus 24 R ones that only check its answers, in Python and R | 1 package, in basic Python |
-| Code per task | 8180 lines and 7517 function calls in the 1452 tasks of the manual's "same underneath" boxes (median 5 lines a task); this library code is the bare minimum, without the plain-sentence result or the checks | 3737 lines and 4108 calls (median 2 lines a task), about 54 % fewer lines; recount with `python validation/count_reduction.py` |
+| Code per task | 8299 lines and 7610 function calls in the 1470 tasks of the manual's "same underneath" boxes (median 5 lines a task); this library code is the bare minimum, without the plain-sentence result or the checks | 3778 lines and 4148 calls (median 2 lines a task), about 54 % fewer lines; recount with `python validation/count_reduction.py` |
 | Choosing the method | you choose, from the package's documentation | the recommended default, with its published basis: see [How simplydata chooses methods](how_simplydata_chooses.md) (you can also choose the method you want) |
 
 ## Packages underneath
@@ -41,7 +41,7 @@ Python packages:
 | SymPy | exact maths: `sdata.formula(...)` and its words, `sdata.solve(exactly=True)`, `find_area_under(exactly=True)`, `find_path_over_time(exactly=True)`, `numbers.show_as_fraction()` | [exact] |
 | python-control | rise time, settling time and overshoot of `system.find_step_response()`; gain and phase margins of `system.find_frequency_response()` | [systems] |
 | plotly | web pages you can point at: `chart.save("chart.html")` and `chart.show_in_web_page()` copy what matplotlib drew into a plotly figure, with plotly.js written inside the page, so it opens with no internet | [web] |
-| rpy2 | the bridge to R: runs the R package itself and brings the answer back | [r] |
+| rpy2 | the bridge to R: runs the R package itself and brings the answer back; reads an R data frame saved in an .rds file with R's own readRDS (`sdata.table("results.rds")`). Open only .rds files you trust. R 4.4.0 or newer closes the known hole, and simplydata refuses older R. | [r] |
 
 R packages that simplydata runs, where Python has no method of its own or none that gives R's answer (all need `[r]` and R):
 
@@ -106,7 +106,7 @@ R users, not packages simplydata needs.
 
 | Task | What you can do | Example words |
 |---|---|---|
-| Reading and saving tables | read Excel (one sheet or all), CSV, TSV, Parquet, JSON, Word, SPSS and Stata files, compressed CSV, Feather, JSON lines, XML, SAS and database files (SQLite, DuckDB), several files at once or a file on the web, with IDs such as 007 kept as typed; save as Excel, CSV, TSV, Parquet, JSON, Feather, Stata, HTML or a table of a database; SQL on a table or on files | `sdata.table("data/*.csv")`, `sdata.table("lab.csv", read_as_text=["sample_id"])`, `sdata.table("file.xlsx", sheet="all")`, `table.save("clean.xlsx")` |
+| Reading and saving tables | read Excel (one sheet or all), CSV, TSV, Parquet, JSON, Word, SPSS and Stata files, compressed CSV, Feather, JSON lines, XML, SAS and database files (SQLite, DuckDB), R data frames saved in .rds files (with R), several files at once or a file on the web, with IDs such as 007 kept as typed; save as Excel, CSV, TSV, Parquet, JSON, Feather, Stata, HTML or a table of a database; SQL on a table or on files | `sdata.table("data/*.csv")`, `sdata.table("lab.csv", read_as_text=["sample_id"])`, `sdata.table("file.xlsx", sheet="all")`, `table.save("clean.xlsx")` |
 | Looking and choosing | see the first rows and each column; keep or remove columns and rows by condition, position, random draw or biggest values (within each group too); keep or remove whole groups by a summary | `show_first_rows`, `describe_columns`, `keep_rows_where`, `keep_columns`, `keep_random_rows`, `keep_biggest_rows`, `keep_first_rows(2, for_each_group_in=...)`, `keep_groups_where` |
 | Cleaning | turn text into numbers, dates or categories in an order, clean column names, fix spaces and case, replace values (in chosen rows too), round, show and remove duplicates, show or remove outliers, one value per cell | `turn_into_numbers`, `turn_into_dates`, `turn_into_categories`, `clean_column_names`, `remove_extra_spaces_in`, `replace_values_in`, `show_duplicate_rows`, `remove_duplicate_rows`, `show_rows_with_outliers`, `split_into_rows` |
 | Empty cells (missing data) | count them, find which are empty together (patterns), map them, remove rows, remove rows or columns that are all empty, fill with a value, average, median, neighbour, a straight line or a smooth curve; fill missing dates; multiple imputation in a model, a Cox model or a correlation | `count_empty_cells_in`, `draw_map_of_empty_cells`, `fill_empty_cells_in(with_the="line between neighbours")`, `add_missing_dates`, `explain(empty_cells="multiple imputation")` |

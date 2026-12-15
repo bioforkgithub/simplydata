@@ -1,0 +1,11 @@
+The standard deviation of "buttercup" is 9.29 in North field, 8.15 in River field and 3.50 in South field.
+If the groups truly had the same spread, differences in spread this big or bigger would turn up in about 7 of 100 studies like this one (p = 0.068). This does not show that the groups have the same spread.
+Test: Levene's test centred on the medians, the Brown-Forsythe form (F = 2.97, df = 2 and 27), as R car::leveneTest() and SciPy levene(center="median"); it copes well with values that are not bell-shaped.
+The standard deviation of "buttercup" is 9.29 in North field, 8.15 in River field and 3.50 in South field.
+If the groups truly had the same spread, differences in spread this big or bigger would turn up in about 2 of 100 studies like this one (p = 0.025).
+Test: Bartlett's test (K-squared = 7.41, df = 2), as R bartlett.test(); it assumes bell-shaped values.
+Note: compare_averages_of() uses Welch's test by default, which does not need equal spreads; test_method="student", test_method="anova" and compare_each_pair_of(test_method="tukey") do need them.
+The standard deviation of "buttercup" is 9.29 in North field, 8.15 in River field and 3.50 in South field.
+If the groups truly had the same spread, differences in spread this big or bigger would turn up in about 4 of 100 studies like this one (p = 0.037).
+Test: Fligner-Killeen test (chi-square = 6.60, df = 2), as R fligner.test(); it uses ranks, so it does not need bell-shaped values and copes with outliers.
+Note: compare_averages_of() uses Welch's test by default, which does not need equal spreads; test_method="student", test_method="anova" and compare_each_pair_of(test_method="tukey") do need them.

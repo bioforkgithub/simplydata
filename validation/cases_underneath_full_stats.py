@@ -925,7 +925,266 @@ def _chapter_4(Case):
     ]
 
 
+WARP = """
+    t = sdata.table(data)
+"""
+WARP_GROUPS = """
+    from scipy import stats
+    groups = [g["breaks"].to_numpy(float) for _, g in data.groupby("tension")]
+"""
+WARP_RESULT = '{{"{a}": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}}'
+# the pairs of the three tensions in sorted order, H vs L, H vs M, L vs M, as base R works them out from their formulas
+WARP_PAIRS_R = """
+    lv <- sort(unique(tension)); k <- length(lv); y <- as.numeric(breaks)
+    m <- tapply(y, tension, mean)[lv]; v <- tapply(y, tension, var)[lv]; n <- tapply(y, tension, length)[lv]
+    mse <- sum((n - 1) * v) / (sum(n) - k)
+    i <- c(1, 1, 2); j <- c(2, 3, 3); d <- m[i] - m[j]
+"""
+IRIS_SPREAD = """
+    t = sdata.table(data)
+    t.keep_rows_where("Species", is_one_of=["versicolor", "virginica"])
+"""
+
+
+def _chapter_5(Case):
+    """The new underneath boxes of the statistics book, chapter 5 (the one-way ANOVA, the Alexander-Govern, Kruskal-Wallis,
+    median and Jonckheere-Terpstra tests; Welch's t-tests with Holm, Tukey, Games-Howell, Scheffé, Fisher's LSD, Dunn
+    and Dunnett for the pairs, and the letters; the Bartlett, Fligner-Killeen, F, Ansari-Bradley and Mood tests of
+    spread), each on warpbreaks (the breaks at the three tensions) or on iris, against the parent package and, where
+    base R or an R package other than simplydata's own does the same job, against R."""
+    def warp(word, title, option, *ours, parent="", parent_label="", r="", r_packages=(), ours_r=None, note="",
+             parent_tolerance=1e-10, r_tolerance=1e-10):
+        return Case(word, f"warpbreaks: {title}", "warpbreaks", "real data", option=option, ours=_code(WARP, *ours),
+                    parent=parent, parent_label=parent_label, parent_tolerance=parent_tolerance, r=r,
+                    r_packages=r_packages, r_tolerance=r_tolerance, ours_r=ours_r, note=note)
+
+    def iris(title, option, test, parent, parent_label, r, ours_r=None, note=""):
+        return Case("table.compare_spreads_of", f"Fisher's iris: the sepal widths of versicolor and virginica, {title}",
+                    "iris", "real data", option=option,
+                    ours=_code(IRIS_SPREAD, f"""
+                        r = t.compare_spreads_of("Sepal.Width", for_each_group_in="Species", test_method="{test}")
+                    """, WARP_RESULT.format(a="statistic")),
+                    parent=_code(IRIS_AB, parent) if parent else "", parent_label=parent_label,
+                    parent_tolerance=1e-10, r=r, r_tolerance=1e-10, ours_r=ours_r, note=note)
+
+    pairs_ours = """
+        r = t.compare_each_pair_of("breaks", for_each_group_in="tension"{options})
+        {{"H vs L": r.get_cell_at(row=0, column="{p}"), "H vs M": r.get_cell_at(row=1, column="{p}"),
+         "L vs M": r.get_cell_at(row=2, column="{p}")}}
+    """
+    return [
+        warp("table.compare_averages_of", "the breaks at the three tensions, the one-way ANOVA (one spread for all)",
+             'test_method="anova"', """
+                 r = t.compare_averages_of("breaks", for_each_group_in="tension", test_method="anova")
+             """, WARP_RESULT.format(a="F"),
+             parent=_code(WARP_GROUPS, """
+                 found = stats.f_oneway(*groups)
+                 {"F": found.statistic, "p-value": found.pvalue}
+             """), parent_label="SciPy stats.f_oneway",
+             r="""
+                 a <- oneway.test(breaks ~ factor(tension), var.equal = TRUE)
+                 list(F = unname(a$statistic), `p-value` = a$p.value)
+             """),
+        warp("table.compare_averages_of", "the breaks at the three tensions, the Alexander-Govern test",
+             'test_method="alexander-govern"', """
+                 r = t.compare_averages_of("breaks", for_each_group_in="tension", test_method="alexander-govern")
+             """, WARP_RESULT.format(a="A"),
+             parent=_code(WARP_GROUPS, """
+                 found = stats.alexandergovern(*groups)
+                 {"A": found.statistic, "p-value": found.pvalue}
+             """), parent_label="SciPy stats.alexandergovern",
+             note="R onewaytests::ag.test() does the same test; it is not one of the R packages the study installs, so "
+                  "the check is against SciPy only."),
+        warp("table.compare_averages_of", "the breaks at the three tensions, the Kruskal-Wallis test",
+             "based_on= (3 groups)", """
+                 r = t.compare_averages_of("breaks", for_each_group_in="tension", based_on="ranks")
+             """, WARP_RESULT.format(a="H"),
+             parent=_code(WARP_GROUPS, """
+                 found = stats.kruskal(*groups)
+                 {"H": found.statistic, "p-value": found.pvalue}
+             """), parent_label="SciPy stats.kruskal",
+             r="""
+                 k <- kruskal.test(breaks ~ factor(tension))
+                 list(H = unname(k$statistic), `p-value` = k$p.value)
+             """),
+        warp("table.compare_averages_of", "the breaks at the three tensions, Mood's median test",
+             'test_method="median"', """
+                 r = t.compare_averages_of("breaks", for_each_group_in="tension", test_method="median")
+             """, WARP_RESULT.format(a="chi-square"),
+             parent=_code(WARP_GROUPS, """
+                 found = stats.median_test(*groups)
+                 {"chi-square": found.statistic, "p-value": found.pvalue}
+             """), parent_label="SciPy stats.median_test",
+             r="""
+                 c <- chisq.test(table(tension, breaks > median(breaks)))
+                 list(`chi-square` = unname(c$statistic), `p-value` = c$p.value)
+             """),
+        warp("table.compare_averages_of", "do the breaks fall from low to medium to high tension? The "
+             "Jonckheere-Terpstra test", 'test_method="jonckheere"', """
+                 r = t.compare_averages_of("breaks", for_each_group_in="tension", test_method="jonckheere",
+                                           in_order=["L", "M", "H"])
+             """, WARP_RESULT.format(a="JT"),
+             parent="""
+                 from statsmodels.stats.nonparametric import jonckheere_terpstra
+                 found = jonckheere_terpstra([data.loc[data["tension"] == g, "breaks"].to_numpy(float)
+                                              for g in ("L", "M", "H")], alternative="two-sided")
+                 {"JT": found.statistic, "p-value": found.pvalue}
+             """, parent_label="statsmodels jonckheere_terpstra",
+             r="""
+                 x <- split(as.numeric(breaks), factor(tension, levels = c("L", "M", "H")))
+                 jt <- 0
+                 for (a in 1:2) for (b in (a + 1):3) jt <- jt + sum(outer(x[[a]], x[[b]], "<")) +
+                     0.5 * sum(outer(x[[a]], x[[b]], "=="))
+                 list(JT = jt)
+             """,
+             note="R clinfun::jonckheere.test() is not one of the R packages the study installs; base R checks the "
+                  "statistic (the pairs in order, ties counted as one half), statsmodels the p-value."),
+        warp("table.compare_each_pair_of", "Welch's t-test for each pair of tensions, adjusted with Holm's method",
+             "", pairs_ours.format(options="", p="p-value (Holm)"),
+             parent=_code(WARP_GROUPS, """
+                 from statsmodels.stats.multitest import multipletests
+                 p = [stats.ttest_ind(groups[i], groups[j], equal_var=False).pvalue for i, j in ((0, 1), (0, 2), (1, 2))]
+                 h = multipletests(p, method="holm")[1]
+                 {"H vs L": h[0], "H vs M": h[1], "L vs M": h[2]}
+             """), parent_label="SciPy stats.ttest_ind and statsmodels multipletests(method=\"holm\")",
+             r="""
+                 p <- pairwise.t.test(breaks, factor(tension), pool.sd = FALSE, p.adjust.method = "holm")$p.value
+                 list(`H vs L` = p[1, 1], `H vs M` = p[2, 1], `L vs M` = p[2, 2])
+             """),
+        warp("table.compare_each_pair_of", "Tukey's honest significant difference for each pair of tensions",
+             'test_method="tukey"', pairs_ours.format(options=', test_method="tukey"', p="p-value (Tukey)"),
+             parent=_code(WARP_GROUPS, """
+                 found = stats.tukey_hsd(*groups)
+                 {"H vs L": found.pvalue[0, 1], "H vs M": found.pvalue[0, 2], "L vs M": found.pvalue[1, 2]}
+             """), parent_label="SciPy stats.tukey_hsd", parent_tolerance=1e-8,
+             r="""
+                 p <- TukeyHSD(aov(breaks ~ factor(tension)))[[1]][, "p adj"]
+                 list(`H vs L` = p[["L-H"]], `H vs M` = p[["M-H"]], `L vs M` = p[["M-L"]])
+             """, r_tolerance=1e-6,
+             note="R's ptukey and SciPy's studentized range are worked out in different ways, so they agree to about 6 "
+                  "digits."),
+        warp("table.compare_each_pair_of", "the Games-Howell test for each pair of tensions",
+             'test_method="games-howell"', pairs_ours.format(options=', test_method="games-howell"',
+                                                            p="p-value (adjusted)"),
+             r=WARP_PAIRS_R + """
+                 se <- sqrt((v[i] / n[i] + v[j] / n[j]) / 2)
+                 df <- (v[i] / n[i] + v[j] / n[j])^2 / ((v[i] / n[i])^2 / (n[i] - 1) + (v[j] / n[j])^2 / (n[j] - 1))
+                 p <- ptukey(abs(d) / se, k, df, lower.tail = FALSE)
+                 list(`H vs L` = p[[1]], `H vs M` = p[[2]], `L vs M` = p[[3]])
+             """, ours_r=("rstatix",), r_tolerance=1e-8,
+             note="base R from the formula of Games & Howell (1976): the studentized range with each pair's own spread "
+                  "and Welch's degrees of freedom; simplydata runs rstatix::games_howell_test()."),
+        warp("table.compare_each_pair_of", "Scheffé's test for each pair of tensions", 'test_method="scheffe"',
+             pairs_ours.format(options=', test_method="scheffe"', p="p-value (adjusted)"),
+             r=WARP_PAIRS_R + """
+                 f <- d^2 / (mse * (1 / n[i] + 1 / n[j])) / (k - 1)
+                 p <- pf(f, k - 1, sum(n) - k, lower.tail = FALSE)
+                 list(`H vs L` = p[[1]], `H vs M` = p[[2]], `L vs M` = p[[3]])
+             """, ours_r=("DescTools",),
+             note="base R from Scheffé's formula; simplydata runs DescTools::ScheffeTest()."),
+        warp("table.compare_each_pair_of", "Fisher's least significant difference for each pair of tensions",
+             'test_method="lsd"', pairs_ours.format(options=', test_method="lsd"', p="p-value"),
+             r=WARP_PAIRS_R + """
+                 p <- 2 * pt(-abs(d) / sqrt(mse * (1 / n[i] + 1 / n[j])), sum(n) - k)
+                 list(`H vs L` = p[[1]], `H vs M` = p[[2]], `L vs M` = p[[3]])
+             """, ours_r=("DescTools",),
+             note="base R: t-tests with the spread pooled from all three groups, not adjusted; simplydata runs "
+                  "DescTools::PostHocTest(method = \"lsd\")."),
+        warp("table.compare_each_pair_of", "Dunn's test for each pair of tensions, adjusted with Holm's method",
+             'test_method="dunn"', pairs_ours.format(options=', test_method="dunn"', p="p-value (adjusted)"),
+             r="""
+                 p <- PMCMRplus::kwAllPairsDunnTest(as.numeric(breaks), factor(tension),
+                                                    p.adjust.method = "holm")$p.value
+                 list(`H vs L` = p[1, 1], `H vs M` = p[2, 1], `L vs M` = p[2, 2])
+             """, r_packages=("PMCMRplus",), ours_r=("FSA",),
+             note="PMCMRplus::kwAllPairsDunnTest() works the test out on its own; simplydata runs FSA::dunnTest() with "
+                  "R p.adjust(method = \"holm\")."),
+        warp("table.compare_each_pair_of", "Dunnett's test of medium and high tension against low tension",
+             "against=", """
+                 r = t.compare_each_pair_of("breaks", for_each_group_in="tension", against="L")
+                 {"H vs L": r.get_cell_at(row=0, column="p-value (adjusted)"),
+                  "M vs L": r.get_cell_at(row=1, column="p-value (adjusted)")}
+             """,
+             parent=_code(WARP_GROUPS, """
+                 import numpy as np
+                 found = stats.dunnett(groups[0], groups[2], control=groups[1], rng=np.random.default_rng(1))
+                 {"H vs L": found.pvalue[0], "M vs L": found.pvalue[1]}
+             """), parent_label="SciPy stats.dunnett (seed 1)",
+             note="R multcomp::glht(mcp(tension = \"Dunnett\")) works the p-values out with other random numbers and "
+                  "is not one of the R packages the study installs, so only SciPy, with the same seed, gives the same "
+                  "digits."),
+        warp("table.compare_each_pair_of", "letters for the three tensions from Tukey's test",
+             'show="letters"', """
+                 r = t.compare_each_pair_of("breaks", for_each_group_in="tension", test_method="tukey",
+                                            show="letters")
+                 {g + " has " + c: float(c in r.get_cell_at(row=k, column="letters"))
+                  for k, g in enumerate(["H", "L", "M"]) for c in "ab"}
+             """,
+             r="""
+                 tukey <- TukeyHSD(aov(breaks ~ factor(tension)))[[1]]
+                 lv <- c("H", "L", "M"); p <- matrix(1, 3, 3, dimnames = list(lv, lv))
+                 p[lower.tri(p)] <- tukey[, "p adj"]; p[upper.tri(p)] <- t(p)[upper.tri(p)]
+                 l <- multcompView::multcompLetters(p, threshold = 0.05)$Letters
+                 out <- list()
+                 for (g in lv) for (c in c("a", "b")) out[[paste(g, "has", c)]] <- as.numeric(grepl(c, l[[g]]))
+                 out
+             """, r_packages=("multcompView",), ours_r=("multcompView",), r_tolerance=0,
+             note="R TukeyHSD's p-values give the same letters as SciPy's."),
+        warp("table.compare_spreads_of", "do the breaks spread differently at the three tensions (Bartlett's test)?",
+             'test_method="bartlett"', """
+                 r = t.compare_spreads_of("breaks", for_each_group_in="tension", test_method="bartlett")
+             """, WARP_RESULT.format(a="K-squared"),
+             parent=_code(WARP_GROUPS, """
+                 found = stats.bartlett(*groups)
+                 {"K-squared": found.statistic, "p-value": found.pvalue}
+             """), parent_label="SciPy stats.bartlett",
+             r="""
+                 b <- bartlett.test(breaks ~ factor(tension))
+                 list(`K-squared` = unname(b$statistic), `p-value` = b$p.value)
+             """),
+        warp("table.compare_spreads_of", "do the breaks spread differently at the three tensions (the "
+             "Fligner-Killeen test)?", 'test_method="fligner"', """
+                 r = t.compare_spreads_of("breaks", for_each_group_in="tension", test_method="fligner")
+             """, WARP_RESULT.format(a="chi-square"),
+             parent=_code(WARP_GROUPS, """
+                 found = stats.fligner(*groups, center="median")
+                 {"chi-square": found.statistic, "p-value": found.pvalue}
+             """), parent_label="SciPy stats.fligner(center=\"median\")",
+             r="""
+                 f <- fligner.test(breaks ~ factor(tension))
+                 list(`chi-square` = unname(f$statistic), `p-value` = f$p.value)
+             """),
+        iris("the F test of two variances", 'test_method="f"', "f", """
+                 ratio = a.var(ddof=1) / b.var(ddof=1)
+                 df_a, df_b = len(a) - 1, len(b) - 1
+                 p = 2 * min(stats.f.cdf(ratio, df_a, df_b), stats.f.sf(ratio, df_a, df_b))
+                 {"statistic": ratio, "p-value": p}
+             """, "SciPy stats.f (the F test worked out from its formula)", """
+                 f <- var.test(Sepal.Width[Species == "versicolor"], Sepal.Width[Species == "virginica"])
+                 list(statistic = unname(f$statistic), `p-value` = f$p.value)
+             """, ours_r=(),
+             note="simplydata runs R var.test() itself, so the R check is the same R call on the same values; SciPy "
+                  "has no F test of two variances, so the independent check works it out from the F distribution: "
+                  "the ratio of the two variances, and twice the smaller tail."),
+        iris("the Ansari-Bradley test", 'test_method="ansari"', "ansari", """
+                 found = stats.ansari(a, b)
+                 {"statistic": found.statistic, "p-value": found.pvalue}
+             """, "SciPy stats.ansari", "",
+             note="Not checked against R: the sepal widths have tied values, and then R ansari.test() gives p = 0.7385 "
+                  "where SciPy gives 0.6626. With ties SciPy keeps the average of AB for untied values, while R takes it "
+                  "from the tied ranks; 200,000 shuffles of the groups give p = 0.740, as R does. simplydata gives "
+                  "SciPy's p-value, as its parent package does."),
+        iris("Mood's test of scale", 'test_method="mood"', "mood", """
+                 found = stats.mood(a, b)
+                 {"statistic": found.statistic, "p-value": found.pvalue}
+             """, "SciPy stats.mood", """
+                 m <- mood.test(Sepal.Width[Species == "versicolor"], Sepal.Width[Species == "virginica"])
+                 list(statistic = unname(m$statistic), `p-value` = m$p.value)
+             """),
+    ]
+
+
 def cases(Case):
     return (_summaries(Case) + _classic(Case) + _cumulants(Case) + _circular(Case) + _bins(Case) + _tests(Case)
             + _powers_and_distances(Case)
-            + _sensitivity_and_censoring(Case) + _chapter_3(Case) + _chapter_4(Case))
+            + _sensitivity_and_censoring(Case) + _chapter_3(Case) + _chapter_4(Case) + _chapter_5(Case))

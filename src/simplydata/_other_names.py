@@ -3228,6 +3228,8 @@ _SDATA_FINAL = [
      'PyTables; pip install "simplydata[files]")', "read_hdf"),
     ('sdata.table("sheet.ods") reads an OpenDocument sheet by the end of the name (Polars read_ods with fastexcel; '
      'pip install "simplydata[files]")', "read_ods"),
+    ('sdata.table("results.rds") reads an R data frame saved with saveRDS (R\'s own readRDS; pip install '
+     '"simplydata[r]" and R 4.4.0 or later)', "readRDS"),
     ('sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day") makes a run of dates or times',
      "date_ranges datetime_ranges time_range time_ranges timedelta_range interval_range datetime infer_freq"),
     ("sdata.number_list(0, to=1, how_many=11) makes a run of numbers", "linear_space linear_spaces int_range "
