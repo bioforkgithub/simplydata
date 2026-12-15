@@ -1,0 +1,7 @@
+Comparing 2 models of "marks" on the same 180 rows, by AIC (180 rows for up to 4 values estimated, at least 40 per value, so AIC needs no small-sample correction (Burnham & Anderson 2002)):
+  1. marks ~ hours + breakfast: AIC 1292, difference 0, weight 0.87 (4 values estimated)
+  2. marks ~ hours: AIC 1296, difference 3.72, weight 0.13 (3 values estimated)
+A difference under 2 means the models fit about equally well. The weight (Akaike weight) is how strongly the data favour each model among these; it is not the chance that a model is true.
+Method: each model fitted on the same rows as lm(marks ~ hours) and the others; AIC as R AIC() (every value estimated counts, the spread of a least-squares model too), AICc = AIC + 2k(k + 1) / (n - k - 1) (statsmodels eval_measures.aicc), Akaike weights exp(-difference / 2) scaled to add up to 1, as R AICcmodavg::aictab(..., second.ord = FALSE).
+For a test of two models where one holds every column of the other: table.compare_models("marks", using=[...], against=[...]).
+Kept 1 of 2 rows where term is "marks ~ hours". The table was changed (table.undo() takes it back).

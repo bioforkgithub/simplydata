@@ -376,7 +376,7 @@ ENTRIES = [
     Entry(
         keys=("table.add_predicted_column", "table.add_predicted_column for_new_rows=",
               "table.find_model_averages_of over_range_of="),
-        checklist=("J07",),
+        checklist=("J07", "O18"),
         title="What the model expects: predictions with confidence and prediction intervals",
         question="What value does the model expect for given values of the other columns, and how sure is it?",
         idea=(

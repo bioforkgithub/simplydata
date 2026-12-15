@@ -230,12 +230,19 @@ def _parent_checks(y, X, timed, lag=None):
     gq = d.het_goldfeldquandt(y, X, store=True)
     white = d.spec_white(fit.resid, X)
     reset = d.linear_reset(fit, power=3, use_f=True)
-    hc = d.linear_harvey_collier(fit)
+    # Harvey-Collier as Harvey & Collier (1977) and R lmtest::harvtest(): the t-test of all n - k recursive residuals,
+    # its size as R gives it (statsmodels' own linear_harvey_collier starts at index 3 whatever k; see
+    # test_the_differences_from_r_lmtest_are_statsmodels_own_settings)
+    from scipy import stats
+
+    k = X.shape[1]
+    recursive = np.asarray(d.recursive_olsresiduals(fit, skip=k)[3])[k:]
+    hc = stats.ttest_1samp(recursive, 0)
     want = {"Durbin-Watson statistic": (durbin_watson(fit.resid), np.nan, np.nan),
             "Goldfeld-Quandt test (F)": (gq[0], gq[3].df_fval[0], gq[1]),
             "White's specification test (chi-square)": (white[0], white[2], white[1]),
             "RESET test (F)": (float(np.squeeze(reset.fvalue)), reset.df_num, reset.pvalue),
-            "Harvey-Collier test (t)": (hc.statistic, hc.df, hc.pvalue),
+            "Harvey-Collier test (t)": (abs(hc.statistic), len(recursive) - 1, hc.pvalue),
             "Rainbow test (F)": d.linear_rainbow(fit) + (None,),
             "Lagrange multiplier test of linearity (chi-square)": d.linear_lm(fit.resid, X)[:2] + (None,)}
     want["Rainbow test (F)"] = (want["Rainbow test (F)"][0], np.nan, want["Rainbow test (F)"][1])
@@ -343,9 +350,9 @@ def test_2_1_to_2_7_equal_r_lmtest(needs_r):
 
 
 def test_2_6_harvey_collier_equals_r_lmtest_harvtest_on_the_school_table(needs_r):
-    # (on the one-column Northgate model they differ: statsmodels starts its t-test at index 3 of the recursive
-    # residuals, R at index k = 2; see test_the_differences_from_r_lmtest_are_statsmodels_own_settings. The word
-    # gives statsmodels', its parent's)
+    # (with R the word's test is R harvtest itself; the one-column Northgate model is checked in
+    # test_the_differences_from_r_lmtest_are_statsmodels_own_settings, where statsmodels' own linear_harvey_collier
+    # differs from R)
     from simplydata._r import r_call
 
     table, frame = _example("school")
@@ -439,11 +446,13 @@ def test_in_time_order_with_weight_0_rows_is_refused():
 
 # ---------------------------------------------------------------- where statsmodels and R lmtest differ, and why
 def test_the_differences_from_r_lmtest_are_statsmodels_own_settings(needs_r):
-    """The word gives statsmodels' numbers (its one parent). R lmtest differs in three settings, each shown here:
-    Harvey-Collier: statsmodels' t-test always starts at index 3 of the recursive residuals, R at index k (the
-    number of model values), so with k = 2 statsmodels leaves out the first one; Rainbow: statsmodels' middle half
-    starts at row ceil(n / 4) + 1, R raintest's at the ceiling of the first quartile of 1..n; Goldfeld-Quandt:
-    statsmodels takes the p-value with the two degrees of freedom swapped, which matters when n is odd."""
+    """The word gives statsmodels' numbers for the Rainbow and Goldfeld-Quandt tests. R lmtest differs in two
+    settings, each shown here: Rainbow: statsmodels' middle half starts at row ceil(n / 4) + 1, R raintest's at the
+    ceiling of the first quartile of 1..n; Goldfeld-Quandt: statsmodels takes the p-value with the two degrees of
+    freedom swapped, which matters when n is odd. Harvey-Collier is not a setting but a fault of statsmodels 0.15:
+    linear_harvey_collier takes its t-test from index 3 of the recursive residuals whatever the number of model
+    values k, so with k = 2 it leaves out the first one (Harvey & Collier 1977 and R use all n - k). The word gives
+    R harvtest's test (chapter 9 fix round)."""
     import statsmodels.api as sm
     from scipy import stats
     from simplydata._r import r_call
@@ -462,12 +471,12 @@ def test_the_differences_from_r_lmtest_are_statsmodels_own_settings(needs_r):
                "gqp = g$p.value, df = unname(g$parameter))", packages=("lmtest",), y=y, x=X[:, 1],
                c=0.25 + (low - 0.5) / (n - 1))
     r = {key: np.asarray(v, dtype=float) for key, v in r.items()}
-    # Harvey-Collier: R's value is the t-test from index k; the word's (statsmodels') from index 3
+    # Harvey-Collier: R's value is the t-test from index k, and so is the word's; statsmodels' own
+    # linear_harvey_collier starts at index 3 and differs
     recursive = d.recursive_olsresiduals(fit)[3]
     assert r["hc"][0] == pytest.approx(abs(stats.ttest_1samp(recursive[k:], 0).statistic), rel=1e-9)
-    assert _row(got, "Harvey-Collier test (t)")["value"] == pytest.approx(
-        stats.ttest_1samp(recursive[3:], 0).statistic, rel=1e-10)
-    assert abs(_row(got, "Harvey-Collier test (t)")["value"]) != pytest.approx(r["hc"][0], rel=1e-3)
+    assert _row(got, "Harvey-Collier test (t)")["value"] == pytest.approx(r["hc"][0], rel=1e-9)
+    assert abs(d.linear_harvey_collier(fit).statistic) != pytest.approx(r["hc"][0], rel=1e-3)
     # Rainbow: R with statsmodels' middle half gives the word's number (for these 83 rows both start at row 22, so
     # R's default agrees too; for the school table's 161 rows and stackloss's 21 they start one row apart)
     assert _row(got, "Rainbow test (F)")["value"] == pytest.approx(r["rain_sm"][0], rel=1e-9)

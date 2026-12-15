@@ -10,6 +10,7 @@ nlme::gls), so no package can hide a function of another (the lesson of S3a-2: d
 * lasso: glmnet::cv.glmnet() with the penalty lambda.1se, for find_columns_that_predict.
 * left_out_rows: boot::cv.glm(K = 10) of each model, for compare_models(check_on_left_out_rows=True).
 * hosmer: performance::performance_hosmer(n_bins = 10), for check_model_of(outcome="yes or no").
+* harvey_collier: lmtest::harvtest(), for check_model_of(show="numbers").
 * model_contrasts: emmeans::emmeans() with contrast(), joint_tests() and at=, for
   find_model_averages_of(comparing=, within_each_group_in=, over_range_of=).
 * group_levels: lme4::ranef(condVar = TRUE) and coef(), for find_group_levels_of.
@@ -146,13 +147,29 @@ def hosmer(X, y, bins=10):
     """R performance::performance_hosmer(m, n_bins = bins) of the logistic model glm(y ~ 0 + X, binomial):
     chi-square, df and p-value."""
     values = {"X": np.asarray(X, dtype=float), "y": np.asarray(y, dtype=float), "bins": float(bins)}
+    # performance_hosmer() cuts the predicted chances at their quantiles and stops ("'breaks' are not unique") when
+    # many rows share one predicted chance (a model of group columns only); R's own message comes back instead
     code = ("m <- stats::glm(y ~ 0 + X, family = stats::binomial); "
-            "h <- performance::performance_hosmer(m, n_bins = bins); "
+            "h <- tryCatch(performance::performance_hosmer(m, n_bins = bins), "
+            "error = function(e) list(stopped = conditionMessage(e))); "
+            "if (!is.null(h$stopped)) list(stopped = h$stopped) else "
             "list(chisq = unname(h$chisq), df = unname(h$df), p = unname(h$p.value))")
     return _flat(_call(code, ("performance",), source="performance::performance_hosmer",
                        what="The Hosmer-Lemeshow test (R performance::performance_hosmer())",
                        python_note="no Python package gives the Hosmer-Lemeshow test; the calibration picture and "
                                    "the Brier score need no R", **values))
+
+
+# ---------------------------------------------------------------- check_model_of(show="numbers")
+def harvey_collier(y, X):
+    """R lmtest::harvtest(y ~ 0 + X) on the rows in the order given (X holds the model's columns, the intercept's
+    too): R's statistic (its size), degrees of freedom and p-value."""
+    values = {"y": np.asarray(y, dtype=float), "X": np.asarray(X, dtype=float)}
+    code = ("h <- lmtest::harvtest(y ~ 0 + X); "
+            "list(statistic = unname(h$statistic), df = unname(h$parameter), p = unname(h$p.value))")
+    return _flat(_call(code, ("lmtest",), source="lmtest::harvtest",
+                       what="The Harvey-Collier test (R lmtest::harvtest())",
+                       python_note="without R, the same test comes from statsmodels' recursive residuals", **values))
 
 
 # ---------------------------------------------------------------- find_model_averages_of(comparing=, ...)

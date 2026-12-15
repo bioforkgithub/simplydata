@@ -1,0 +1,34 @@
+Checking the model of "marks" (180 rows) in four pictures, as R plot(lm(marks ~ hours + breakfast)):
+  1. residuals against fitted values: an even band around 0, with no curve, means the form fits;
+  2. normal Q-Q: dots on the line mean the residuals follow a bell curve;
+  3. scale-location: a flat line means the spread is the same everywhere;
+  4. residuals against leverage: rows beyond the dashed lines (Cook's distance 0.5 and 1) pull the model strongly.
+Numbers from statsmodels (OLSInfluence or GLMInfluence); the smooth lines are LOWESS, as R panel.smooth. Pictures help judge a model better than tests of the residuals.
+Under picture 3, two tests of equal spread (notes only: with many rows they flag even small, harmless differences, so judge by the picture):
+  Breusch-Pagan test (Koenker's studentised form, as R lmtest::bptest()): chi-square = 0.490, df = 2; about 78 of 100 studies would show this much if the spread were truly the same everywhere (p = 0.783).
+  White's test (the columns, their squares and products, as R lmtest::bptest(m, ~ the same)): chi-square = 1.63, df = 4; about 80 of 100 studies would show this much if the spread were truly the same everywhere (p = 0.804).
+  A large p-value does not show that the spread is the same everywhere, only that the test cannot tell.
+Further checks (rows in table order; sorted_by= adds the tests of time order) that flag a problem (p below 0.05); show="numbers" gives all 7:
+  Harvey-Collier test (t): does a straight line fit? (the recursive residuals should average 0) about 1 of 100 studies would show this much if all were fine (p = 0.007).
+Note: the Harvey-Collier test reads the rows in table order, so its answer can change when the table is sorted another way. If the table is sorted by group or by time, a flag may come from that order, not from the model's form. If the table is sorted by group, a flag can mean the rows of a group are alike: use grouped_by= (or robust_errors=). The RESET test, White's tests and the Lagrange multiplier test of linearity do not depend on the order of the rows.
+Further checks: statsmodels.stats.diagnostic (durbin_watson, het_goldfeldquandt, spec_white, linear_reset, linear_rainbow, linear_lm); R lmtest gives the same numbers for most of them. The Harvey-Collier test: R lmtest::harvtest() (statsmodels' own linear_harvey_collier() takes its t-test from the wrong row unless the model has 3 values).
+How strongly each column is linked with the others (variance inflation factor, statsmodels variance_inflation_factor, as R car::vif()): "hours" 1.00 and "breakfast" 1.00. Above 5 a column's effect is hard to tell apart from the others'.
+Checking the model of "passed" (180 rows) in five pictures, as R plot(glm(passed ~ hours + breakfast, family = binomial)):
+  1. residuals against fitted values: an even band around 0, with no curve, means the form fits;
+  2. normal Q-Q: for yes/no the residuals need not follow a bell curve, so dots off the line are no sign of a problem here (R draws the picture all the same);
+  3. scale-location: a flat line means the spread is the same everywhere;
+  4. residuals against leverage: rows beyond the dashed lines (Cook's distance 0.5 and 1) pull the model strongly.
+For yes/no and counts the first picture always shows bands (one per outcome value); look at the smooth line, which should stay near 0.
+Numbers from statsmodels (OLSInfluence or GLMInfluence); the smooth lines are LOWESS, as R panel.smooth. Pictures help judge a model better than tests of the residuals.
+  5. calibration: the share of yes in 10 groups of rows (from the lowest predicted chances to the highest) against their average predicted chance; dots near the diagonal mean the chances can be trusted.
+Brier score 0.185: the average squared distance between the predicted chance and what happened (0 is perfect; always predicting the share of yes, 0.433, would give 0.246).
+Hosmer-Lemeshow test with 10 groups (a note: its answer depends on the number of groups and it misses much; the picture says more): chi-square = 4.42, df = 8; about 82 of 100 studies would show this much if the predicted chances truly matched what happened (p = 0.817).
+A large Hosmer-Lemeshow p-value does not show that the model fits well, only that this test found no misfit it can see.
+Calibration numbers: the groups are the tenths of the predicted chances (pandas qcut, as R performance::performance_hosmer() cuts them); Brier score as R DescTools::BrierScore().
+How strongly each column is linked with the others (variance inflation factor, R car::vif() itself): "hours" 1.01 and "breakfast" 1.01. Above 5 a column's effect is hard to tell apart from the others'.
+Checking the mixed model of "marks" (180 rows, 12 groups in "school") in 4 pictures, for m <- lme4::lmer(marks ~ hours + breakfast + (1 | school)):
+  1. residuals against fitted values (R plot(m)): an even band around 0, with no curve, means the form fits;
+  2. normal Q-Q of the residuals (R qqnorm(resid(m, scaled = TRUE))): dots on the line mean the residuals follow a bell curve;
+  3. scale-location: a flat line means the spread is the same everywhere;
+  4. normal Q-Q of each group's own starting level (R qqnorm(ranef(m)$school[, 1])): dots on the line mean the groups' levels follow a bell curve, as the model assumes.
+Numbers from statsmodels MixedLM (residuals, fitted values with each group's own level, and the levels themselves, as R resid(), fitted() and ranef()); the smooth lines are LOWESS, as R panel.smooth. table.show_rows_that_pull_model(..., grouped_by="school") shows the groups that pull the model.

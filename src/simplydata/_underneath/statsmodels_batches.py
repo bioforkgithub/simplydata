@@ -370,8 +370,12 @@ ENTRIES = [
         """},
         compare="result", fields=("value", "p-value"), tolerance=1e-10,
         choices=("statsmodels' own settings, rows in table order: the Rainbow test's middle half starts at ceil(n/4) "
-                 "+ 1 (R lmtest::raintest(center =) gives the same), Goldfeld-Quandt splits at the middle and "
-                 "Harvey-Collier starts its recursive residuals at index 3.",),
+                 "+ 1 (R lmtest::raintest(center =) gives the same) and Goldfeld-Quandt splits at the middle. "
+                 "The Harvey-Collier test is R lmtest::harvtest() (without R, statsmodels' recursive_olsresiduals() "
+                 "from row k on, all n - k of them, with a one-sample t-test, the same test). statsmodels 0.15 "
+                 "linear_harvey_collier() takes its t-test from index 3 whatever the number of model values k, so its "
+                 "answer differs from Harvey & Collier (1977) and R whenever the model does not have exactly 3 "
+                 "values.",),
         also="show=\"numbers\" also gives Durbin-Watson, Goldfeld-Quandt, White's test, RESET, Harvey-Collier and the "
              "linearity test, one row each, after the five rows of before.",
     ),

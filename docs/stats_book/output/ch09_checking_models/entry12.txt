@@ -1,0 +1,4 @@
+Checking the model of "marks" on rows it did not see (180 rows): the rows were split into 10 parts at random (with_seed=1); each part was left out once and predicted by a model fitted to the other 9.
+  marks ~ hours: mean squared error 78.0 on the left-out rows (bias-corrected 77.9), 75.9 on the rows it was fitted to
+Mean squared error: the average squared distance between the value and the prediction; lower is better. A model that does much better on its own rows than on the left-out rows follows chance details of these rows (overfitting).
+Method: R boot::cv.glm(d, glm(..., family = gaussian), K = 10) after set.seed(1) for each model (the same split for every model): delta[1] is the error on the left-out rows, delta[2] that error adjusted for fitting to 9 parts of the rows instead of all (Davison & Hinkley 1997). cv.glm's own default leaves out one row at a time; simplydata sets K = 10.

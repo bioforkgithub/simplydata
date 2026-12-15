@@ -59,10 +59,13 @@ def _cases(Case):
                  import statsmodels.api as sm
                  from statsmodels.stats import diagnostic as d
                  fit = sm.OLS(data["mpg"].to_numpy(float), sm.add_constant(data[["wt", "hp"]].to_numpy(float))).fit()
-                 reset, hc = d.linear_reset(fit, power=3, use_f=True), d.linear_harvey_collier(fit)
-                 {"RESET": float(reset.fvalue), "RESET p": float(reset.pvalue), "Harvey-Collier": hc.statistic,
+                 from scipy import stats
+                 reset = d.linear_reset(fit, power=3, use_f=True)
+                 k = fit.model.exog.shape[1]  # Harvey-Collier: the t-test of all n - k recursive residuals
+                 hc = stats.ttest_1samp(d.recursive_olsresiduals(fit, skip=k)[3][k:], 0)
+                 {"RESET": float(reset.fvalue), "RESET p": float(reset.pvalue), "Harvey-Collier": abs(hc.statistic),
                   "Harvey-Collier p": hc.pvalue}
-             """, parent_label="statsmodels linear_reset and linear_harvey_collier",
+             """, parent_label="statsmodels linear_reset and recursive_olsresiduals",
              r="""
                  m <- lm(mpg ~ wt + hp)
                  a <- lmtest::resettest(m); h <- lmtest::harvtest(m)
@@ -70,7 +73,10 @@ def _cases(Case):
                       `Harvey-Collier p` = h$p.value)
              """, r_packages=("lmtest",), r_tolerance=1e-7,
              note="statsmodels and R build the powers of the fitted values for RESET in their own way; they agree "
-                  "to about 1e-9."),
+                  "to about 1e-9. The Harvey-Collier test is R lmtest::harvtest() (without R, statsmodels' recursive "
+                  "residuals from row k on with a one-sample t-test, the same test): statsmodels' own "
+                  "linear_harvey_collier() takes its t-test from index 3 of the recursive residuals whatever the "
+                  "number of model values k, so it agrees only when k = 3."),
         # 2.3 and 2.6: where statsmodels (the parent) and R lmtest differ, and why (explained differences)
         Case("table.check_model_of", "show=\"numbers\": Rainbow, Goldfeld-Quandt and Harvey-Collier on Brownlee's "
                                      "21 days of a plant oxidising ammonia, where statsmodels and R lmtest differ",
@@ -87,42 +93,37 @@ def _cases(Case):
                  y = data["stack_loss"].to_numpy(float)
                  X = sm.add_constant(data[["air_flow", "water_temp", "acid_conc"]].to_numpy(float))
                  fit = sm.OLS(y, X).fit()
+                 from scipy import stats
+                 k = X.shape[1]  # Harvey-Collier: the t-test of all n - k recursive residuals, as harvtest
                  {"Rainbow": d.linear_rainbow(fit)[0], "Goldfeld-Quandt p": d.het_goldfeldquandt(y, X)[1],
-                  "Harvey-Collier": d.linear_harvey_collier(fit).statistic}
-             """, parent_label="statsmodels linear_rainbow, het_goldfeldquandt, linear_harvey_collier",
+                  "Harvey-Collier": abs(stats.ttest_1samp(d.recursive_olsresiduals(fit, skip=k)[3][k:], 0).statistic)}
+             """, parent_label="statsmodels linear_rainbow, het_goldfeldquandt, recursive_olsresiduals",
              r="""
                  m <- lm(stack_loss ~ air_flow + water_temp + acid_conc)
                  n <- length(stack_loss); k <- 4
                  low <- ceiling(0.25 * n)  # statsmodels' 0-based start of the middle half
                  g <- lmtest::gqtest(m)
                  h <- lmtest::harvtest(m)
-                 w <- NULL  # the recursive residuals, as harvtest computes them (strucchange::recresid)
-                 X <- model.matrix(m); X1 <- chol2inv(qr.R(qr(X[1:k, , drop = FALSE])))
-                 b <- X1 %*% t(X[1:k, ]) %*% stack_loss[1:k]
-                 for (r in (k + 1):n) {
-                   x <- X[r, ]; f <- as.vector(1 + t(x) %*% X1 %*% x); e <- stack_loss[r] - sum(x * b)
-                   w <- c(w, e / sqrt(f)); X1 <- X1 - (X1 %*% outer(x, x) %*% X1) / f; b <- b + X1 %*% x * e
-                 }
-                 v <- c(0, w)  # statsmodels starts its t-test one place earlier, at the start fit's own row
                  list(Rainbow = unname(lmtest::raintest(m)$statistic),
                       `Rainbow (statsmodels' rules)` = unname(lmtest::raintest(m, center = 0.25 + (low - 0.5) / (n - 1))$statistic),
                       `Goldfeld-Quandt p` = g$p.value,
                       `Goldfeld-Quandt p (statsmodels' rules)` = pf(g$statistic, g$parameter[2], g$parameter[1],
                                                                      lower.tail = FALSE)[[1]],
                       `Harvey-Collier` = unname(h$statistic),
-                      `Harvey-Collier (statsmodels' rules)` = mean(v) / sd(v) * sqrt(length(v)))
+                      `Harvey-Collier (statsmodels' rules)` = unname(h$statistic))  # the word gives harvtest's own
              """, r_packages=("lmtest",), r_tolerance=1e-7,
              r_explained=(" (statsmodels' rules)",
-                          "statsmodels and R lmtest differ in three settings: linear_rainbow starts the middle half "
+                          "statsmodels and R lmtest differ in two settings: linear_rainbow starts the middle half "
                           "at row ceil(n / 4) + 1, raintest at the ceiling of the first quartile of 1..n (raintest "
                           "center = 0.25 + (ceil(n / 4) - 0.5) / (n - 1) gives statsmodels' rows); het_goldfeldquandt "
                           "takes the p-value with the two degrees of freedom swapped (F of the second half over the "
-                          "first, but pf(F, df first, df second)), which matters when n is odd; linear_harvey_collier "
-                          "always starts its t-test at index 3 of the recursive residuals, so for a model with other "
-                          "than 3 values it holds one more (here the start fit's own, about 0) or one fewer than R "
-                          "harvtest, which also gives the absolute value. simplydata gives statsmodels' numbers, "
-                          "its parent's."),
-             note="The three explained differences are statsmodels' own settings; the word keeps statsmodels' numbers."),
+                          "first, but pf(F, df first, df second)), which matters when n is odd. simplydata gives "
+                          "statsmodels' numbers, its parent's."),
+             note="The two explained differences are statsmodels' own settings; the word keeps statsmodels' numbers. "
+                  "The Harvey-Collier test is R harvtest's (without R, statsmodels' recursive residuals from row k on "
+                  "with a one-sample t-test): statsmodels' own linear_harvey_collier() takes its t-test from index 3 "
+                  "of the recursive residuals whatever the number of model values k (here 4), so it would hold the "
+                  "start fit's own residual, about 0, as one more."),
         # 2.8 Newey-West errors
         Case("table.explain", "robust_errors=\"in time order\": the seat-belt law and the drivers killed or seriously "
                               "injured each month, with errors that allow nearby months to be alike",
