@@ -119,7 +119,9 @@ def test_breslow_day_with_a_p_value_still_gives_its_verdict():
                                                 allowing_for="school"))
     text = " ".join(out.split())
     assert "could not be tested" not in text, text
-    assert 'The odds ratio is about the same in every "school" (Breslow-Day test, p = ' in text, text
+    assert 'No clear sign that the odds ratio differs between the groups of "school" (Breslow-Day test, p = ' in text, \
+        text
+    assert "about the same in every" not in text, text
 
 
 def test_same_within_nan_p_value_never_says_they_differ():

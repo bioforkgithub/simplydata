@@ -109,7 +109,8 @@ def test_compare_risks_mantel_haenszel(engine, needs_r, capsys):
         0.1067144793978, rel=1e-9)
     out = capsys.readouterr().out
     assert 'compared against "ward A" (the first in sorted order' in out
-    assert 'The odds ratio is about the same in every "age_group"' in out
+    assert 'No clear sign that the odds ratio differs between the groups of "age_group"' in out
+    assert "This does not show that it is the same." in out
 
 
 def test_compare_risks_equivalence(engine, capsys):

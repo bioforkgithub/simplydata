@@ -1,0 +1,6 @@
+How many rows have each "age_group" (3 different values): 50 to 69 82, 70 or over 64, under 50 54.
+The 95 % intervals hold for all 3 percents at once (Sison and Glaz; statsmodels multinomial_proportions_confint, as R DescTools::MultinomCI()).
+    age_group  count  percent  percent 95 % CI low  percent 95 % CI high
+0    50 to 69     82     41.0                 34.0             48.957058
+1  70 or over     64     32.0                 25.0             39.957058
+2    under 50     54     27.0                 20.0             34.957058

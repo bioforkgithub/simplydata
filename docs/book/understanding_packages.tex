@@ -8727,45 +8727,62 @@ table.compare_counts_of("infected", for_each_group_in="ward", test_method="barna
 \end{lstlisting}
 \printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step03.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Yes or no before and after, in the same patients}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: The same table with Boschloo's test}\par\nopagebreak
+Boschloo's test is another exact test of a two-by-two table. It uses Fisher's p-value as its measure, and it is never weaker than Fisher's test.
+\par\noindent{\sffamily\small\color{inkgrey}R (Exact) job: Boschloo's unconditional exact test (exact.test).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_counts_of("infected", for_each_group_in="ward", test_method="boschloo")
+\end{lstlisting}
+\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: A trend in a percent across age groups}\par\nopagebreak
+The age groups have a natural order. The Cochran-Armitage test asks whether the percent infected rises or falls steadily from the youngest group to the oldest.
+\par\noindent{\sffamily\small\color{inkgrey}R (stats) job: the test for a trend in proportions (prop.trend.test).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_counts_of("infected", for_each_group_in="age_group", test_method="trend",
+                        in_order=["under 50", "50 to 69", "70 or over"])
+\end{lstlisting}
+\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step05.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Yes or no before and after, in the same patients}\par\nopagebreak
 Each patient said yes or no to being in pain, before and after. McNemar's test looks at the patients who changed, and R adds the exact interval of the change in the percent.
 \par\noindent{\sffamily\small\color{inkgrey}R (exact2x2) job: the exact interval of the change in a paired percent (mcnemarExactDP).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_before_and_after("in_pain_before", "in_pain_after")
 \end{lstlisting}
-\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step04.txt}
+\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step06.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Is the column bell-shaped}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Is the column bell-shaped}\par\nopagebreak
 The Lilliefors test compares the CRP values with a bell curve that has their own average and spread.
 \par\noindent{\sffamily\small\color{inkgrey}R (nortest) job: the Lilliefors test (lillie.test).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_shape_to("crp", test_method="lilliefors")
 \end{lstlisting}
-\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step05.txt}
+\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step07.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Test the value farthest from the rest}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Test the value farthest from the rest}\par\nopagebreak
 Grubbs' test checks whether the CRP value farthest from the average is too far to belong with the others. \code{\textquotedbl{}dixon\textquotedbl{}} and \code{\textquotedbl{}rosner\textquotedbl{}} are other outlier tests.
 \par\noindent{\sffamily\small\color{inkgrey}R (outliers, EnvStats) job: outlier tests (grubbs.test, dixon.test, rosnerTest).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.show_rows_with_outliers("crp", test_method="grubbs")
 \end{lstlisting}
-\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step06.txt}
+\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step08.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Do two groups have the same shape}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Do two groups have the same shape}\par\nopagebreak
 This compares the whole spread of CRP values in the two wards, not only the middle. When values are tied, R gives the exact p-value.
 \par\noindent{\sffamily\small\color{inkgrey}R job: the two-sample Kolmogorov-Smirnov test (ks.test).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_shapes_of("crp", for_each_group_in="ward")
 \end{lstlisting}
-\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step07.txt}
+\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step09.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: One average against a number, with the spread known}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: One average against a number, with the spread known}\par\nopagebreak
 Suppose a large earlier survey gives the standard deviation of CRP as 2. The z-test then uses that number instead of the spread of these 200 patients.
 \par\noindent{\sffamily\small\color{inkgrey}R (BSDA) job: the one-sample z-test (z.test).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_average_to("crp", 5, test_method="z", standard_deviation=2)
 \end{lstlisting}
-\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step08.txt}
+\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step10.txt}
 
 \begin{learnedbox}You can test averages from summary numbers, use exact tests for small tables and for yes or no before and after, check for a bell shape, test an outlier, and compare the shapes of two groups.\end{learnedbox}
 

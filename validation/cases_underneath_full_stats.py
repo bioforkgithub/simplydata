@@ -1187,4 +1187,207 @@ def _chapter_5(Case):
 def cases(Case):
     return (_summaries(Case) + _classic(Case) + _cumulants(Case) + _circular(Case) + _bins(Case) + _tests(Case)
             + _powers_and_distances(Case)
-            + _sensitivity_and_censoring(Case) + _chapter_3(Case) + _chapter_4(Case) + _chapter_5(Case))
+            + _sensitivity_and_censoring(Case) + _chapter_3(Case) + _chapter_4(Case) + _chapter_5(Case)
+            + _chapter_6(Case))
+
+
+# ---------------------------------------------------------------- the statistics book, chapter 6
+SMOKERS_ROWS = """
+    import pandas as pd
+    rows = [{"group": str(g), "smoker": "yes"} for g, s in zip(data["group"], data["smokers"]) for _ in range(s)]
+    rows += [{"group": str(g), "smoker": "no"} for g, s, n in zip(data["group"], data["smokers"], data["patients"])
+             for _ in range(n - s)]
+    t = sdata.table(pd.DataFrame(rows))
+"""
+SMOKERS_TABLE = """
+    import numpy as np
+    counts = np.array([data["smokers"], data["patients"] - data["smokers"]])   # yes, no as rows; groups as columns
+"""
+MTCARS_EXACT = """
+    r = sdata.table(data).compare_counts_of("am", for_each_group_in="vs", test_method="{method}")
+    {{"p-value": r.get_cell_at(row=0, column="p-value")}}
+"""
+
+
+def _chapter_6(Case):
+    """The new underneath boxes of the statistics book, chapter 6 (the chi-square test of independence, Fisher's,
+    Barnard's and Boschloo's tests, the G-test, the p-value from random tables, standardised residuals, the trend
+    test, the Mantel-Haenszel method and Sison and Glaz's intervals), on Fleiss's smokers, mtcars, birthwt and
+    Quetelet's chest sizes, against SciPy or statsmodels and R."""
+    smokers = "smokers (Fleiss)"
+    return [
+        Case("table.compare_counts_of", "Fleiss's smokers: four groups of patients, the chi-square test of "
+             "independence", smokers, "real data",
+             ours=_code(SMOKERS_ROWS, """
+                 r = t.compare_counts_of("smoker", for_each_group_in="group")
+                 {"chi-square": r.get_cell_at(row=0, column="statistic"),
+                  "p-value": r.get_cell_at(row=0, column="p-value"),
+                  "Cramer's V": r.get_cell_at(row=0, column="effect size")}
+             """),
+             published={"chi-square": (12.6, 0.05, "R prop.test help (smokers): X-squared = 12.6"),
+                        "p-value": (0.005585, 5e-7, "R prop.test help (smokers): p-value = 0.005585")},
+             parent=_code(SMOKERS_TABLE, """
+                 from scipy import stats
+                 from scipy.stats.contingency import association
+                 found = stats.chi2_contingency(counts)
+                 {"chi-square": found.statistic, "p-value": found.pvalue,
+                  "Cramer's V": association(counts, method="cramer")}
+             """), parent_label="SciPy chi2_contingency and contingency.association", parent_tolerance=1e-10,
+             r="""
+                 t <- prop.test(smokers, patients)
+                 list(`chi-square` = unname(t$statistic), `p-value` = t$p.value)
+             """, r_tolerance=1e-10,
+             note="A 2 x 4 table: no continuity correction, in R as in simplydata."),
+        Case("table.compare_counts_of", "mtcars: gearbox by engine shape (2 x 2), Fisher's exact test", "mtcars",
+             "real data", option='test_method="fisher"',
+             ours=MTCARS_EXACT.format(method="fisher"),
+             parent="""
+                 import pandas as pd
+                 from scipy import stats
+                 {"p-value": stats.fisher_exact(pd.crosstab(data["vs"], data["am"]).to_numpy()).pvalue}
+             """, parent_label="SciPy fisher_exact", parent_tolerance=1e-10,
+             r="""
+                 list(`p-value` = fisher.test(table(vs, am))$p.value)
+             """, r_tolerance=1e-10),
+        Case("table.compare_counts_of", "mtcars: gearbox by engine shape (2 x 2), Barnard's exact test", "mtcars",
+             "real data", option='test_method="barnard"', ours_r=("Exact",),
+             ours=MTCARS_EXACT.format(method="barnard"),
+             parent="""
+                 import pandas as pd
+                 from scipy import stats
+                 counts = pd.crosstab(data["am"], data["vs"]).to_numpy()   # the engine shapes as the columns
+                 {"p-value": stats.barnard_exact(counts, pooled=True).pvalue}
+             """, parent_label="SciPy barnard_exact(pooled=True), the groups as its columns", parent_tolerance=1e-6,
+             r="""
+                 list(`p-value` = Exact::exact.test(table(vs, am), method = "z-pooled", to.plot = FALSE)$p.value)
+             """, r_packages=("Exact",), r_tolerance=1e-8),
+        Case("table.compare_counts_of", "mtcars: gearbox by engine shape (2 x 2), Boschloo's exact test", "mtcars",
+             "real data", option='test_method="boschloo"', ours_r=("Exact",),
+             ours=MTCARS_EXACT.format(method="boschloo"),
+             r="""
+                 list(`p-value` = Exact::exact.test(table(vs, am), method = "boschloo", to.plot = FALSE)$p.value)
+             """, r_packages=("Exact",), r_tolerance=1e-8,
+             note="Not compared with SciPy: its boschloo_exact gives the two-sided p-value as twice the smaller "
+                  "one-sided p-value (0.376 here), not R Exact's two-sided test (0.426)."),
+        Case("table.compare_counts_of", "Fleiss's smokers: the G-test (likelihood ratio)", smokers, "real data",
+             option='test_method="g"',
+             ours=_code(SMOKERS_ROWS, """
+                 r = t.compare_counts_of("smoker", for_each_group_in="group", test_method="g")
+                 {"G": r.get_cell_at(row=0, column="statistic"), "p-value": r.get_cell_at(row=0, column="p-value")}
+             """),
+             parent=_code(SMOKERS_TABLE, """
+                 from scipy import stats
+                 found = stats.chi2_contingency(counts, lambda_="log-likelihood")
+                 {"G": found.statistic, "p-value": found.pvalue}
+             """), parent_label="SciPy chi2_contingency(lambda_=\"log-likelihood\")", parent_tolerance=1e-10,
+             r="""
+                 o <- rbind(smokers, patients - smokers)
+                 e <- outer(rowSums(o), colSums(o)) / sum(o)
+                 g <- 2 * sum(o * log(o / e))
+                 list(G = g, `p-value` = pchisq(g, df = 3, lower.tail = FALSE))
+             """, r_tolerance=1e-10,
+             note="The R side writes out G = 2 sum(observed log(observed / expected)), as DescTools::GTest()."),
+        Case("table.compare_counts_of", "Fleiss's smokers: the chi-square p-value from 9999 random tables",
+             smokers, "real data", option='p_value_by="shuffling"',
+             ours=_code(SMOKERS_ROWS, """
+                 r = t.compare_counts_of("smoker", for_each_group_in="group", p_value_by="shuffling")
+                 {"chi-square": r.get_cell_at(row=0, column="statistic"),
+                  "p-value": r.get_cell_at(row=0, column="p-value")}
+             """),
+             parent=_code("""
+                 import numpy as np
+                 counts = np.array([data["patients"] - data["smokers"], data["smokers"]])   # no, yes as rows
+             """, """
+                 from scipy import stats
+                 plain = stats.chi2_contingency(counts, correction=False)
+                 found = stats.chi2_contingency(counts, correction=False, method=stats.MonteCarloMethod(
+                     n_resamples=9999, rng=np.random.default_rng(1)))
+                 {"chi-square": plain.statistic, "p-value": found.pvalue}
+             """), parent_label="SciPy chi2_contingency(method=MonteCarloMethod(n_resamples=9999, seed 1))",
+             parent_tolerance=1e-10,
+             r="""
+                 set.seed(1)
+                 t <- chisq.test(rbind(smokers, patients - smokers), simulate.p.value = TRUE, B = 9999)
+                 list(`p-value` = t$p.value, `p-value MCSE` = sqrt(t$p.value * (1 - t$p.value) / 9999))
+             """, r_tolerance="4 mcse",
+             note="R draws other random tables, so its p-value agrees within Monte Carlo error only."),
+        Case("table.compare_counts_of", "Fleiss's smokers: the standardised residual of each cell", smokers,
+             "real data", option='show="cells"',
+             ours=_code(SMOKERS_ROWS, """
+                 r = t.compare_counts_of("smoker", for_each_group_in="group", show="cells").as_pandas()
+                 cell = lambda v, g: float(r.loc[(r["smoker"] == v) & (r["group"] == g), "standardised residual"].iloc[0])
+                 {"yes, group 4": cell("yes", "4"), "yes, group 1": cell("yes", "1")}
+             """),
+             parent=_code(SMOKERS_TABLE, """
+                 from statsmodels.stats.contingency_tables import Table
+                 found = Table(counts.astype(float), shift_zeros=False).standardized_resids
+                 {"yes, group 4": found[0, 3], "yes, group 1": found[0, 0]}
+             """), parent_label="statsmodels Table(shift_zeros=False).standardized_resids", parent_tolerance=1e-10,
+             r="""
+                 s <- chisq.test(rbind(smokers, patients - smokers))$stdres
+                 list(`yes, group 4` = unname(s[1, 4]), `yes, group 1` = unname(s[1, 1]))
+             """, r_tolerance=1e-10),
+        Case("table.compare_counts_of", "Fleiss's smokers: a trend in the percent of smokers across the four groups",
+             smokers, "real data", option='test_method="trend"', ours_r=(),
+             ours=_code(SMOKERS_ROWS, """
+                 r = t.compare_counts_of("smoker", for_each_group_in="group", test_method="trend",
+                                         in_order=["1", "2", "3", "4"])
+                 {"chi-square": r.get_cell_at(row=0, column="statistic"),
+                  "p-value": r.get_cell_at(row=0, column="p-value")}
+             """),
+             published={"chi-square": (8.2249, 5e-5, "R prop.trend.test help (smokers): X-squared = 8.2249"),
+                        "p-value": (0.004132, 5e-7, "R prop.trend.test help (smokers): p-value = 0.004132")},
+             r="""
+                 t <- prop.trend.test(smokers, patients)
+                 list(`chi-square` = unname(t$statistic), `p-value` = t$p.value)
+             """, r_tolerance=1e-10),
+        Case("table.compare_risks", "birthwt: low birth weight by smoking, allowing for race (Mantel-Haenszel)",
+             "birthwt", "real data", option="allowing_for=",
+             ours="""
+                 import pandas as pd
+                 d = pd.DataFrame({"low": data["low"].map({1: "yes", 0: "no"}),
+                                   "smoke": data["smoke"].map({1: "smoker", 0: "non-smoker"}),
+                                   "race": data["race"].astype(str)})
+                 r = sdata.table(d).compare_risks("low", for_each_group_in="smoke", against="non-smoker",
+                                                 allowing_for="race").as_pandas().set_index("measure")
+                 {"odds ratio": r.loc["odds ratio allowing for race", "estimate"],
+                  "low": r.loc["odds ratio allowing for race", "estimate 95 % CI low"],
+                  "p-value": r.loc["odds ratio allowing for race", "p-value"]}
+             """,
+             parent="""
+                 import pandas as pd
+                 from statsmodels.stats.contingency_tables import StratifiedTable
+                 tables = [pd.crosstab(part["smoke"], part["low"]).loc[[1, 0], [1, 0]].to_numpy()
+                           for _, part in data.groupby("race")]
+                 found = StratifiedTable(tables)
+                 {"odds ratio": found.oddsratio_pooled, "low": found.oddsratio_pooled_confint(alpha=0.05)[0],
+                  "p-value": found.test_null_odds(correction=True).pvalue}
+             """, parent_label="statsmodels StratifiedTable", parent_tolerance=1e-10,
+             r="""
+                 m <- mantelhaen.test(table(factor(smoke, levels = c(1, 0)), factor(low, levels = c(1, 0)), race))
+                 list(`odds ratio` = unname(m$estimate), low = m$conf.int[1], `p-value` = m$p.value)
+             """, r_tolerance=1e-8,
+             note="R mantelhaen.test() gives the same odds ratio and p-value; its interval is Robins, Breslow and "
+                  "Greenland's, as statsmodels'."),
+        Case("table.count_each", "Quetelet's chest sizes: the share of each girth, with Sison and Glaz's intervals",
+             "Quetelet's chest sizes", "real data", option="interval=",
+             ours="""
+                 t = sdata.table(data)
+                 t.repeat_each_row_by("count")
+                 r = t.count_each("chest", in_percent=True, interval=95).as_pandas().set_index("chest")
+                 {"40 low": r.loc[40, "percent 95 % CI low"], "40 high": r.loc[40, "percent 95 % CI high"],
+                  "33 high": r.loc[33, "percent 95 % CI high"]}
+             """,
+             parent="""
+                 from statsmodels.stats.proportion import multinomial_proportions_confint
+                 ci = 100 * multinomial_proportions_confint(data["count"].to_numpy(), alpha=0.05, method="sison-glaz")
+                 at = {c: i for i, c in enumerate(data["chest"])}
+                 {"40 low": ci[at[40], 0], "40 high": ci[at[40], 1], "33 high": ci[at[33], 1]}
+             """, parent_label="statsmodels multinomial_proportions_confint(method=\"sison-glaz\")",
+             parent_tolerance=1e-10,
+             r="""
+                 ci <- 100 * DescTools::MultinomCI(count, conf.level = 0.95, method = "sisonglaz")
+                 list(`40 low` = unname(ci[chest == 40, "lwr.ci"]), `40 high` = unname(ci[chest == 40, "upr.ci"]),
+                      `33 high` = unname(ci[chest == 33, "upr.ci"]))
+             """, r_packages=("DescTools",), r_tolerance=1e-6),
+    ]

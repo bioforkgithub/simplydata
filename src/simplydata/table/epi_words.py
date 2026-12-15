@@ -65,9 +65,9 @@ def attributable_rows(counts, ref, level, what, group_column):
     print(f"{what}: {listed}. Exposed: {exposed}; not exposed: {ref} (against=).")
     found = attributable(counts[exposed], counts[ref], level)
     af, paf, rr = found["af"], found["paf"], found["rr"]
-    method = ('R epiR::epi.2by2(method = "cohort.count"); intervals as epiR gives them for one table: among the '
-              'exposed from the score interval of the risk ratio, in the population from the exact intervals of the '
-              'two risks')
+    method = ('R epiR::epi.2by2(method = "cohort.count"); the interval among the exposed as epiR gives it for one '
+              'table, from the score interval of the risk ratio; no interval in the population (epiR pairs the ends '
+              'of the exact intervals of the two risks, which is not a valid interval)')
     rows = []
     if not math.isnan(rr[0]) and rr[0] < 1:
         # fewer events among the exposed: the preventable fraction, epiR's attributable fraction with the roles swapped
@@ -87,15 +87,18 @@ def attributable_rows(counts, ref, level, what, group_column):
         print(f"Among those in {exposed}, {_pct(af[0])} of the events go with the exposure ({ci} "
               f"{_pct_range(af[1], af[2])}): the attributable fraction among the exposed, (risk ratio - 1) / risk "
               f"ratio, with risk ratio {_num(rr[0])}.")
-        print(f"In the whole population of these rows, {_pct(paf[0])} of the events go with the exposure ({ci} "
-              f"{_pct_range(paf[1], paf[2])}): the population attributable fraction, which also depends on how many "
-              f"are exposed (here {counts[exposed][1]} of {sum(t for _, t in counts.values())}).")
+        print(f"In the whole population of these rows, {_pct(paf[0])} of the events go with the exposure: the "
+              f"population attributable fraction, which also depends on how many are exposed (here "
+              f"{counts[exposed][1]} of {sum(t for _, t in counts.values())}).")
+        print(f"epiR gives no valid {ci.replace(' CI', ' interval')} for the population attributable fraction: its "
+              "interval pairs the ends of two separate exact intervals (of the risk in everyone and of the risk "
+              "without the exposure), so simplydata leaves it out.")
     rows.insert(0, {"measure": "attributable fraction among the exposed", "group": _label(exposed),
                     "against": _label(ref), "estimate": af[0], f"estimate {ci} low": af[1],
                     f"estimate {ci} high": af[2], "method": method})
     rows.insert(1, {"measure": "attributable fraction in the population", "group": _label(exposed),
-                    "against": _label(ref), "estimate": paf[0], f"estimate {ci} low": paf[1],
-                    f"estimate {ci} high": paf[2], "method": method})
+                    "against": _label(ref), "estimate": paf[0], f"estimate {ci} low": math.nan,
+                    f"estimate {ci} high": math.nan, "method": method})
     print(CRUDE)
     print(f"These fractions are about events that would not have happened without the exposure only if "
           f'"{group_column}" causes them; a link alone does not show that.')

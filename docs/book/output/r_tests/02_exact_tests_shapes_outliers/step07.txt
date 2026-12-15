@@ -1,3 +1,4 @@
-The biggest gap between the groups is at "crp" = 4.10: 90 % of ward A's values are at or below it, but only 73 % of ward B's (D = 0.170), so ward B's values lie higher there.
-If the two groups truly had the same shape, a gap this big or bigger would turn up in about 10 of 100 studies like this one (p = 0.099). This does not show that the groups have the same shape.
-Test: two-sample Kolmogorov-Smirnov test (normal approximation for large groups), which compares the whole shapes, as R ks.test().
+The values of "crp" do not look bell-shaped (normal) (Lilliefors D = 0.205, 200 values).
+If the values truly came from a bell shape, a shape this far from normal or further would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
+Test: Lilliefors test (as R nortest::lillie.test()), run in R; the average and standard deviation come from the data; chosen with test_method=.
+Note: with 30 or more values Lilliefors flags even small, harmless differences from a bell shape; tests on averages are usually still fine (the central limit theorem).

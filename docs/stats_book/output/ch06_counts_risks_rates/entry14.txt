@@ -1,0 +1,9 @@
+Note: compared against "ward A" (the first given), so each ratio is "ward B" over "ward A". R's count functions take the first group given first instead: poisson.test() and epiR::epi.2by2() put it on top of the ratio ("ward A" over "ward B"), and prop.test() gives it minus the second; for that, give against="ward B".
+Events per 1000 units of time: 27.3 in ward B (95 % CI 18.4 to 38.9; 30 events in 1100) and 12.5 in ward A (95 % CI 7.00 to 20.6; 15 events in 1200).
+Rate ratio 2.18 (95 % CI 1.14 to 4.36): the rate in ward B is 2.18 times the rate in ward A.
+If the rates were truly the same, a difference this big or bigger would turn up in about 2 of 100 studies like this one (p = 0.016).
+Method: exact intervals for each rate (statsmodels confint_poisson, as R poisson.test()); the exact conditional test of the rate ratio (statsmodels test_poisson_2indep), with its exact interval from R, as R poisson.test(c(30, 15), c(1100, 1200)).
+The rate of "infections" is 10.0 per 1000 "patient_days" in ward B and 2.22 in ward A: a rate ratio of 4.51.
+If the two rates were truly the same, a difference this big or bigger would turn up in about 3 of 1000 studies like this one (p = 0.003).
+Test: E-test of two Poisson rates (z = 2.85; Krishnamoorthy and Thomson 2004, SciPy poisson_means_test), chosen with test_method=; the usual test here is the exact conditional one (as R poisson.test()).
+0.0034550482181599576

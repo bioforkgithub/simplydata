@@ -227,7 +227,19 @@ CHAPTERS = [
         built=True),
     Chapter(6, "ch06_counts_risks_rates", "Counts and tables, risks and rates", (
         "table.compare_counts_of", "sdata.compare_counts", "table.compare_risks", "table.compare_rates",
-        "table.find_rate_of", "sdata.compare_risks", "sdata.compare_rates")),
+        "table.find_rate_of", "sdata.compare_risks", "sdata.compare_rates"),
+        opening=(
+            "Chapters 3 to 5 compared numbers, such as marks and waiting times. This chapter is about counts. "
+            "Many questions ask how often something happens: who caught an infection, who died, who passed. The "
+            "first entries ask whether two columns of kinds are linked, from a cross table of counts. They cover "
+            "large tables and small ones, and show which cells and which pairs of groups stand out. Then come "
+            "risks: how much more often an event happens in one group than in another. Some people are followed "
+            "longer than others, so the next entries count events per unit of time. These are rates. The last "
+            "entries make rates fair across ages, and give the share of each kind with intervals. The examples "
+            "use the practice tables \"clinic\", \"marks\", \"school\" and \"deaths_by_age\". Chapter 7 "
+            "turns to links between two columns of numbers."
+        ),
+        built=True),
     Chapter(7, "ch07_correlation_and_lines", "Correlation, lines and curves", (
         "table.find_correlation_between", "table.compare_correlations", "table.fit_line", "table.fit_curve",
         "table.fit_formula", "table.fit_dose_response", "table.find_best_power_of", "fit_line", "fit_curve",
@@ -306,6 +318,8 @@ OPTION_CHAPTERS = {
     'table.compare_averages_of test_method="anova"': 5,
     'table.compare_averages_of test_method="jonckheere"': 5,
     'table.compare_averages_of test_method="median"': 5,
+    # chapter 6: counts (the share of each value with intervals that hold for all of them at once)
+    "table.count_each interval=": 6,
     # chapter 6: counts (each pair of percents, beside the other tests of percents)
     'table.compare_each_pair_of based_on="percents"': 6,
     'table.compare_each_pair_of based_on="percents" against=': 6,

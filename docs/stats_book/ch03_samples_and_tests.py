@@ -263,7 +263,7 @@ ENTRIES = [
     Entry(
         keys=("table.compare_percent_to", 'table.compare_percent_to interval_by="wilson"',
               'table.compare_percent_to p_value_by="formula"'),
-        checklist=("A17", "A18"),
+        checklist=("A17", "A18", "D05"),
         title="One percent against a number: the exact binomial test and intervals of a percent",
         question="Is the percent of rows with one value really different from a percent I chose?",
         idea=(
@@ -566,7 +566,7 @@ ENTRIES = [
     Entry(
         keys=("table.compare_counts_to", 'table.compare_counts_to test_method="g"',
               "table.compare_counts_to expected=a fitted distribution"),
-        checklist=("F04",),
+        checklist=("F04", "D04"),
         title="Counts against expected shares: the chi-square and G goodness-of-fit tests",
         question="Do the counts of each value match the shares I expected?",
         idea=(

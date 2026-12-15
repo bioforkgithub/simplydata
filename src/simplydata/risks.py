@@ -84,8 +84,9 @@ def compare_risks(events=None, out_of=None, names=None, against=None, interval=9
     same_within= for equivalence, with not_lower= or not_higher= for non-inferiority). Gives back
     one row per measure.
     Without against=, the first group given is the reference: each ratio is the other group over
-    it. R's prop.test() and epiR::epi.2by2() put the first group given on top instead; against=
-    with the second group gives R's way round (the note says which).
+    it. R's epiR::epi.2by2() puts the first group given on top instead, and prop.test() takes the
+    first group minus the second; against= with the second group gives R's way round (the note
+    says which).
     """
     from .table.risk_words import _level, pick_against, risk_engine
 

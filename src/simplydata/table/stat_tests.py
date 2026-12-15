@@ -3348,7 +3348,8 @@ class StatTestWords:
         if v_ci["note"]:
             print(v_ci["note"])
         low = int((expected < 5).sum())
-        if low and test != "fisher" and p_value_by != "shuffling":
+        # Fisher, Barnard and Boschloo are exact: the note about the chi-square p-value is not for them
+        if low and test not in ("fisher", *EXACT_METHODS) and p_value_by != "shuffling":
             counts = "count is" if low == 1 else "counts are"
             note = (f"Note: {low} of the {expected.size} expected {counts} below 5, so the chi-square p-value "
                     "may be off. ")

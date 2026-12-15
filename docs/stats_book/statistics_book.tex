@@ -224,7 +224,7 @@
 \vspace{3.6cm}
 {\sffamily\Large\bfseries\color{brand} Easy to do, and you know why you're doing it.\par}
 \vspace{0.6cm}
-{\sffamily\large Chapters 1, 2, 3, 4, 5 and 7 of 21 are written. New chapters are added one at a time.\par}
+{\sffamily\large Chapters 1\textendash{}7 of 21 are written. New chapters are added one at a time.\par}
 \vfill
 {\sffamily
 \textbf{simplydata version 0.3.0}\\[0.3em]
@@ -236,7 +236,7 @@ Made from the code by \code{docs/make\_stats\_book.py}; every example in it was 
 
 \unchapter{How to read this book}{start:how}
 
-Chapters 1, 2, 3, 4, 5 and 7 of 21 are written. New chapters are added one at a time.
+Chapters 1\textendash{}7 of 21 are written. New chapters are added one at a time.
 
 This book is for students and researchers who use statistics. It explains each statistics method that simplydata has. For each one, it says what the method does, when to use it, and how to read the answer. You need no maths beyond adding, multiplying and dividing. You need a little Python: enough to type a line and run it.
 
@@ -254,7 +254,7 @@ Statistics is large, and simplydata does not do all of it yet. The appendix `{}`
 
 \unsection{What is in this edition}{start:edition}
 
-The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups) and chapter 7 (Correlation, lines and curves). The chapters come one at a time, in this order:
+The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates) and chapter 7 (Correlation, lines and curves). The chapters come one at a time, in this order:
 
 \begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
 \toprule
@@ -262,16 +262,16 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 \midrule
 1 & Describing data & 25 & written \\
 2 & Probability and distributions & 7 & written \\
-3 & Samples, confidence intervals and the idea of a test & 13 & written \\
-4 & One and two groups & 16 & written \\
+3 & Samples, confidence intervals and the idea of a test & 15 & written \\
+4 & One and two groups & 17 & written \\
 5 & Several groups & 20 & written \\
-6 & Counts and tables, risks and rates & 23 & coming \\
+6 & Counts and tables, risks and rates & 18 & written \\
 7 & Correlation, lines and curves & 24 & written \\
 8 & Multiple regression, ANOVA tables and multiple imputation & 25 & coming \\
 9 & Checking, comparing and choosing models & 19 & coming \\
 10 & Other outcomes: yes or no, counts, shares and ordered groups & 18 & coming \\
-11 & Survival & 16 & coming \\
-12 & Repeated measures and mixed models & 19 & coming \\
+11 & Survival & 17 & coming \\
+12 & Repeated measures and mixed models & 20 & coming \\
 13 & Agreement, reliability and diagnostic accuracy & 15 & coming \\
 14 & Resampling, many tests at once, and equivalence & 14 & coming \\
 15 & Power, sample size, study designs and surveys & 23 & coming \\
@@ -364,6 +364,22 @@ Do you know your question, but not the name of the method? Find the question her
 \item Do some groups vary more than others? \textbf{Do the spreads differ: Levene's test and O'Brien's test}: \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:13})
 \item Which other tests compare the spreads of several groups, and how do they differ from Levene's? \textbf{Spreads, two more ways: Bartlett's test and the Fligner-Killeen test}: \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:14})
 \item Does one of two groups vary more than the other, and by how much? \textbf{The spreads of two groups: the F test, the Ansari-Bradley test and Mood's test}: \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:15})
+\item Is one column of kinds linked to another, such as infection to age group? \textbf{Two columns of kinds: the chi-square test of independence and Cram\'er's V}: \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:1})
+\item I only have the counts of a table, not the rows. Can I still test for a link? \textbf{A table of counts from a paper: the chi-square test from counts}: \code{sdata.\allowbreak{}compare\_\allowbreak{}counts} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:2})
+\item My table has small counts. Which test gives a p-value I can trust? \textbf{Small counts: Fisher's exact test}: \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:3})
+\item I compare a yes or no answer in two small groups. Is there an exact test that misses fewer real differences than Fisher's? \textbf{Two groups, small counts, more power: Barnard's test and Boschloo's test}: \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:4})
+\item Are there other ways to test a table of counts, without the chi-square formula? \textbf{Other ways to the same question: the G-test and the p-value from random tables}: \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:5})
+\item Which cells of my table hold more, or fewer, than no link would give? \textbf{Which cells stand out: standardised residuals}: \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:6})
+\item Does a percent rise or fall steadily across groups that have a natural order? \textbf{A steady rise across ordered groups: the Cochran-Armitage test for trend}: \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:7})
+\item After a test of a whole table, which pairs of groups differ in their percent? \textbf{Which pairs of percents differ: pair tests with Holm's adjustment}: \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:8})
+\item How much more, or less, often does something happen in one group than in another? \textbf{How much more often: the risk difference, the risk ratio and the odds ratio}: \code{table.\allowbreak{}compare\_\allowbreak{}risks} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:9})
+\item I only have the number of events and the size of each group. Can I compare the risks? \textbf{Risks from a paper's counts: the risk difference and ratios from counts}: \code{sdata.\allowbreak{}compare\_\allowbreak{}risks} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:10})
+\item Two groups differ in risk. Could a third column, such as age, explain part of it? \textbf{Allowing for a third column: the Mantel-Haenszel method}: \code{table.\allowbreak{}compare\_\allowbreak{}risks} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:11})
+\item What share of the events goes with being in the exposed group? \textbf{How much of the risk goes with an exposure: attributable fractions}: \code{table.\allowbreak{}compare\_\allowbreak{}risks} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:12})
+\item How often do events happen per day or per year, and is one group's rate higher? \textbf{Events per unit of time: rates, their exact intervals and the rate ratio}: \code{table.\allowbreak{}compare\_\allowbreak{}rates}, \code{table.\allowbreak{}find\_\allowbreak{}rate\_\allowbreak{}of} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:13})
+\item Can I compare two rates from their counts and times alone, and is there a test that misses fewer real differences? \textbf{Rates from a paper's numbers, and a second test: the E-test}: \code{sdata.\allowbreak{}compare\_\allowbreak{}rates}, \code{table.\allowbreak{}compare\_\allowbreak{}rates} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:14})
+\item Two places have different age mixes. How do I compare their death rates fairly? \textbf{Rates fair across ages: direct and indirect standardisation}: \code{table.\allowbreak{}compare\_\allowbreak{}rates}, \code{table.\allowbreak{}find\_\allowbreak{}rate\_\allowbreak{}of} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:15})
+\item What share of the rows has each value, and how sure can I be of all the shares together? \textbf{The share of each kind, with intervals for all at once: Sison and Glaz's intervals}: \code{table.\allowbreak{}count\_\allowbreak{}each} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:16})
 \item Do two columns of numbers go up or down together, and how closely? \textbf{How closely two columns go up together: Pearson's correlation}: \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} (chapter 7, page \pageref{entry:ch07_correlation_and_lines:1})
 \item How closely do two columns go up together, when the link is not straight or has outliers? \textbf{Ranks instead of values: Spearman's and Kendall's correlations}: \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} (chapter 7, page \pageref{entry:ch07_correlation_and_lines:2})
 \item Do two columns of ordered groups, such as pain scores, go up together? \textbf{Ordered groups: Somers' d and Goodman and Kruskal's gamma}: \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} (chapter 7, page \pageref{entry:ch07_correlation_and_lines:3})
@@ -433,7 +449,7 @@ table.count_different_values_in("name", for_each_group_in="class")
 
 \par\noindent\textbf{Why simplydata chose this.} The different values in the order they first turn up in the table, empty cells left out with a note (pandas \code{Series.\allowbreak{}unique()}, Polars \code{unique(maintain\_\allowbreak{}order=True)}); a column of numbers gives \code{sdata.\allowbreak{}number\_\allowbreak{}list}, any other a plain list. Data handling: the order of first appearance is pandas \code{unique()}'s order and gives the same list every time; empty cells are left out, as \code{count\_\allowbreak{}different\_\allowbreak{}values\_\allowbreak{}in} leaves them out (pandas \code{unique()} would keep one).
 
-\par\noindent\textbf{Sources.} Lang TA, Altman DG (2015). Basic statistical reporting for articles published in Biomedical Journals: The `{}`Statistical Analyses and Methods in the Published Literature'{}' or the SAMPL Guidelines. International Journal of Nursing Studies 52:5-9. \url{https://doi.org/10.1016/j.ijnurstu.2014.09.006}; Sison CP, Glaz J (1995). Simultaneous Confidence Intervals and Sample Size Determination for Multinomial Proportions. Journal of the American Statistical Association 90:366-369. \url{https://doi.org/10.1080/01621459.1995.10476521}
+\par\noindent\textbf{Sources.} Lang TA, Altman DG (2015). Basic statistical reporting for articles published in Biomedical Journals: The `{}`Statistical Analyses and Methods in the Published Literature'{}' or the SAMPL Guidelines. International Journal of Nursing Studies 52:5-9. \url{https://doi.org/10.1016/j.ijnurstu.2014.09.006}; Sison CP, Glaz J (1995). Simultaneous Confidence Intervals and Sample Size Determination for Multinomial Proportions. Journal of the American Statistical Association 90(429):366-369. \url{https://doi.org/10.1080/01621459.1995.10476521}
 
 \needspace{16\baselineskip}\section{Counts of two columns at once: cross tables}\label{entry:ch01_describing_data:2}
 
@@ -3187,6 +3203,529 @@ table.compare_spreads_of("age", for_each_group_in="ward", test_method="mood")
 
 \par\noindent\textbf{Sources.} Box GEP (1953). Non-Normality and Tests on Variances. Biometrika 40(3-4):318-335. \url{https://doi.org/10.1093/biomet/40.3-4.318}; Ansari AR, Bradley RA (1960). Rank-Sum Tests for Dispersions. The Annals of Mathematical Statistics 31(4):1174-1189. \url{https://doi.org/10.1214/aoms/1177705688}; Mood AM (1954). On the Asymptotic Efficiency of Certain Nonparametric Two-Sample Tests. The Annals of Mathematical Statistics 25(3):514-522. \url{https://doi.org/10.1214/aoms/1177728719}
 
+\setcounter{chapter}{5}
+
+\chapter{Counts and tables, risks and rates}\label{chapter:ch06_counts_risks_rates}
+
+\begin{goodtoknow}Chapters 3 to 5 compared numbers, such as marks and waiting times. This chapter is about counts. Many questions ask how often something happens: who caught an infection, who died, who passed. The first entries ask whether two columns of kinds are linked, from a cross table of counts. They cover large tables and small ones, and show which cells and which pairs of groups stand out. Then come risks: how much more often an event happens in one group than in another. Some people are followed longer than others, so the next entries count events per unit of time. These are rates. The last entries make rates fair across ages, and give the share of each kind with intervals. The examples use the practice tables \code{\textquotedbl{}clinic\textquotedbl{}}, \code{\textquotedbl{}marks\textquotedbl{}}, \code{\textquotedbl{}school\textquotedbl{}} and \code{\textquotedbl{}deaths\_\allowbreak{}by\_\allowbreak{}age\textquotedbl{}}. Chapter 7 turns to links between two columns of numbers.\end{goodtoknow}
+
+\needspace{16\baselineskip}\section{Two columns of kinds: the chi-square test of independence and Cram\'er's V}\label{entry:ch06_counts_risks_rates:1}
+
+\noindent\textbf{Your question.} Is one column of kinds linked to another, such as infection to age group?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture 200 patients sorted into boxes. One side of each box says the age group. The other says whether the patient caught an infection. You count the patients in each box.\par\smallskip\noindent If age and infection have nothing to do with each other, each age group should have about the same share of infections. Luck will still move the counts a little. So the boxes rarely match that share exactly.\par\smallskip\noindent The test asks how far the counts stray from that even share, all boxes taken together. A small stray is what luck gives. A large one is hard to get by luck alone.\par\smallskip\noindent A second number, from 0 to 1, says how strong the link is. A tiny link can give a small p-value when there are many patients. So look at both numbers.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} A clinic has 200 patients in three age groups. Some caught an infection. Is infection linked to age? A cross table counts the patients in each pair of groups, such as infected and under 50. In all, 50 of the 200 were infected, or 25 \%. Suppose infection had nothing to do with age. Then each age group would have about 25 \% infected. That gives an expected count for each cell of the table. The test's starting claim is that the two columns are unrelated. In other words, they are independent. The chi-square test of independence takes each cell's gap between the count and the expected count. It squares the gap, divides by the expected count, and adds these up. A big sum means the counts lie far from \code{\textquotedbl{}no link\textquotedbl{}}. The degrees of freedom are the rows minus 1, times the columns minus 1. On a table of two rows and two columns, simplydata adds Yates' continuity correction, as R does. This is a small change to the test: each gap is made half a count smaller before it is squared. It makes the p-value a little larger. Cram\'er's V gives the strength of the link. It runs from 0, no link, to 1, a complete link.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Both columns hold kinds, such as yes or no, or an age group.\item Each row is one person or thing, counted once.\item Every expected count is 5 or more. simplydata's note is strict: it is printed when even one is below 5.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Some expected counts are below 5. Use \code{test\_\allowbreak{}method=\textquotedbl{}fisher\textquotedbl{}} or \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{}} (this chapter).\item The groups have a natural order and you expect a steady rise. Use \code{test\_\allowbreak{}method=\textquotedbl{}trend\textquotedbl{}} (this chapter).\item The same people are counted twice, such as before and after. Use \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 4).\item You want the size of the gap between two percents. Use \code{table.\allowbreak{}compare\_\allowbreak{}risks} (this chapter).\item One column only, against shares you expect. Use \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}to} (chapter 3).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+
+table.compare_counts_of("infected", for_each_group_in="age_group")
+\end{lstlisting}
+
+\printedoutput{output/ch06_counts_risks_rates/entry01.txt}
+
+\par\noindent\textbf{Reading the answer.} Line 1 names the table: 2 rows by 3 columns, from 200 rows. Cram\'er's V is 0.149, with a 95 \% interval from 0 to 0.276. The line calls it unadjusted. Unadjusted means no correction for small samples. Cohen gave rough marks for tables with two rows: 0.1 is small and 0.3 is medium. So the link, if real, is small. Line 2 gives p = 0.107. If infection and age group were truly unrelated, differences this big or bigger would turn up in about 11 studies of 100. So these counts show no clear sign of a link. That does not show that there is none. Line 3 gives chi-square = 4.47 with 2 degrees of freedom. There is no note, so every expected count is 5 or more. The smallest is 13.5. The test does not say which cells differ. Later entries look at the cells, and at the order of the age groups. In a report, write: \code{\textquotedbl{}Infection was not clearly linked to age group.\allowbreak{} Chi-square test: chi-square = 4.\allowbreak{}47,\allowbreak{} df = 2,\allowbreak{} p = 0.\allowbreak{}107; Cram\'er's V = 0.\allowbreak{}149.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of}: SciPy \code{crosstab()}.to\_numpy(), \code{chi2\_\allowbreak{}contingency()}, \code{contingency.\allowbreak{}association()}
+
+\par\noindent\textbf{Why simplydata chose this.} The chi-square test of independence, with Yates' continuity correction for 2 x 2 tables only (as R \code{chisq.\allowbreak{}test()}); Cram\'er's V, unadjusted (R effectsize::\code{cramers\_\allowbreak{}v(adjust = FALSE)}, said in the sentence; effectsize's own default corrects it for bias). Barnard's and Boschloo's tests take the \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} groups as the two samples (R Exact::\code{exact.\allowbreak{}test()} fixes the row totals). simplydata matches R \code{chisq.\allowbreak{}test()} so that results agree with R. The evidence on small tables favours other choices: Campbell 2007 recommends the 'N - 1' chi-square without Yates' correction (and Fisher's test when an expected count is below 1), and Yates' correction is conservative (Haviland 1990). Cochran 1954's rule is no expected count below 1 and at most 20 \% below 5; simplydata's note is stricter. The test is Pearson's (Pearson 1900), with the degrees of freedom of Fisher 1922; V is Cram\'er's measure of the strength of the link (Cram\'er 1946).
+
+\par\noindent\textbf{Sources.} Pearson K (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50:157-175. \url{https://doi.org/10.1080/14786440009463897}; Fisher RA (1922). On the Interpretation of $\chi$2 from Contingency Tables, and the Calculation of P. Journal of the Royal Statistical Society 85(1):87-94. \url{https://doi.org/10.2307/2340521}; Cram\'er H (1946). Mathematical Methods of Statistics. Princeton University Press (Princeton Mathematical Series 9). \url{https://doi.org/10.1515/9781400883868}; Cohen J (1988; reprinted 2013). Statistical Power Analysis for the Behavioral Sciences (2nd ed.). Routledge. \url{https://doi.org/10.4324/9780203771587}
+
+\needspace{16\baselineskip}\section{A table of counts from a paper: the chi-square test from counts}\label{entry:ch06_counts_risks_rates:2}
+
+\noindent\textbf{Your question.} I only have the counts of a table, not the rows. Can I still test for a link?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Many papers show a small table of counts. Each row is a group, and each column an outcome. That table holds all the test needs.\par\smallskip\noindent The test does not look at single people. It only asks how the counts fall into the cells. So four counts, set out as two rows of two, are enough to repeat it.\par\smallskip\noindent Check one thing first. The table must hold counts of people, not percents. Ten percent of 20 people and ten percent of 2000 people tell very different stories. The test needs to know how many people there were.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} A paper often prints a cross table, but not the rows behind it. Say 60 patients had a new treatment and 60 the usual one. In the first group, 20 had a bad outcome and 40 did not. In the second, 30 did and 30 did not. The chi-square test needs only these four counts. So \code{sdata.\allowbreak{}compare\_\allowbreak{}counts} takes the table as lists, one list for each row: [[20, 40], [30, 30]]. It gives the same answer as \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} would give on the rows. The first list is the first row of the table. Rows and columns are named \code{\textquotedbl{}row\textquotedbl{}} and \code{\textquotedbl{}column\textquotedbl{}} in the answer, since the counts have no names. Give the table the right way round. Each row should be one group, and each column one kind of outcome. The test itself gives the same p-value either way. But Barnard's and Boschloo's tests, later in this chapter, treat the rows as the groups. \code{test\_\allowbreak{}method=} chooses Fisher's test, the G-test, Barnard's test or Boschloo's test, as in \code{compare\_\allowbreak{}counts\_\allowbreak{}of()}.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You have the counts of a cross table, but not the rows.\item You want to check a test reported in a paper.\item Each person or thing is counted in one cell only.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You have the rows. Use \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (this chapter).\item The table gives percents, not counts. Turn them back into counts first; percents alone give a wrong p-value. Then use \code{sdata.\allowbreak{}compare\_\allowbreak{}counts} (this chapter).\item You want the risk difference and risk ratio from two groups' counts. Use \code{sdata.\allowbreak{}compare\_\allowbreak{}risks} (this chapter).\item The counts are of the same people twice. Use \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} with the rows (chapter 4).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+sdata.compare_counts([[20, 40], [30, 30]])
+\end{lstlisting}
+
+\printedoutput{output/ch06_counts_risks_rates/entry02.txt}
+
+\par\noindent\textbf{Reading the answer.} Line 1 says the table has 2 rows and 2 columns, with 120 counted. Cram\'er's V is 0.169, with a 95 \% interval from 0 to 0.348. Line 2 gives p = 0.096. If the rows and the columns were truly unrelated, differences this big or bigger would turn up in about 10 studies of 100. So the table gives no clear sign of a link. Line 3 gives chi-square = 2.78 with 1 degree of freedom. The table has 2 rows and 2 columns, so Yates' continuity correction was used, as R \code{chisq.\allowbreak{}test()} does. Without it, the chi-square would be a little larger and the p-value a little smaller. Say which you used. Campbell (2007) found Yates' correction too cautious. He prefers the \code{\textquotedbl{}N-1\textquotedbl{}} chi-square test, which leaves out Yates' correction and shrinks the chi-square a tiny bit. The same four counts come back later in this chapter, in \code{sdata.\allowbreak{}compare\_\allowbreak{}risks}. There the p-value is the same, 0.096, because both use the same test. In a report, write: \code{\textquotedbl{}From the published counts,\allowbreak{} the outcome was not clearly linked to the treatment.\allowbreak{} Chi-square test with Yates' correction: chi-square = 2.\allowbreak{}78,\allowbreak{} df = 1,\allowbreak{} p = 0.\allowbreak{}096.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{sdata.\allowbreak{}compare\_\allowbreak{}counts}: SciPy \code{chi2\_\allowbreak{}contingency()}, \code{contingency.\allowbreak{}association()}, \code{expected\_\allowbreak{}freq.\allowbreak{}min()}
+
+\par\noindent\textbf{Why simplydata chose this.} The same test as \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of}, from a table of counts. As \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of}.
+
+\par\noindent\textbf{Sources.} Pearson K (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50:157-175. \url{https://doi.org/10.1080/14786440009463897}; Yates F (1934). Contingency Tables Involving Small Numbers and the $\chi$2 Test. Supplement to the Journal of the Royal Statistical Society 1(2):217-235. \url{https://doi.org/10.2307/2983604}; Campbell I (2007). Chi-squared and Fisher\textendash{}Irwin tests of two-by-two tables with small sample recommendations. Statistics in Medicine 26(19):3661-3675. \url{https://doi.org/10.1002/sim.2832}
+
+\needspace{16\baselineskip}\section{Small counts: Fisher's exact test}\label{entry:ch06_counts_risks_rates:3}
+
+\noindent\textbf{Your question.} My table has small counts. Which test gives a p-value I can trust?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture 12 cards. Seven say pass and five say fail. You deal them into two piles of six. If the piles are picked at random, how often does one pile get five passes or more?\par\smallskip\noindent With so few cards, you can list every way the deal could go. You count the ways that are as uneven as the one you saw, or more. Their share is the p-value. No bell shape and no smooth curve are needed.\par\smallskip\noindent There is a catch. With few cards, the p-value can only jump in big steps. So it often lands a bit above where a fair p-value would be. The test then misses some real differences. Other tests in this chapter try to fix that.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Take the 18 children of the table \code{\textquotedbl{}marks\textquotedbl{}}, six in each of three classes. In Maths, 11 scored 60 or more. Is the share linked to the class? Every expected count is below 5. Then the chi-square distribution fits the sum badly, and its p-value may be off. Fisher's exact test needs no such shortcut. It keeps the totals of each row and each column as they are. Then it asks: if there is no link, what is the chance of a table as uneven as the real one, or more? With these totals, the chance of each way to fill the cells can be worked out exactly. The p-value adds up the chances of the uneven ones. On a table of two rows and two columns, simplydata counts every way. On a bigger table it draws 100,000 random tables with the same totals, with seed 1. \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}exact\textquotedbl{}} counts every table instead, in R. Fisher's test is cautious: on small tables its p-values tend to be a little too large. So it has less power. Power is the chance that a test finds a real difference. A test with more power misses fewer real differences.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Some expected counts are below 5, so the chi-square p-value may be off.\item Both columns hold kinds, and each row is counted once.\item You want the test that most readers know for small tables.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The table has two rows and two columns, and you want more power. Use \code{test\_\allowbreak{}method=\textquotedbl{}boschloo\textquotedbl{}} (this chapter).\item The counts are large. The chi-square test, \code{compare\_\allowbreak{}counts\_\allowbreak{}of()} with no \code{test\_\allowbreak{}method=}, gives nearly the same p-value (this chapter).\item The same people are counted twice. Use \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 4).\item The groups have a natural order. Use \code{test\_\allowbreak{}method=\textquotedbl{}trend\textquotedbl{}} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.add_group_column("result", from_column="marks", cut_at=[60], names=["below 60", "60 or more"])
+table.compare_counts_of("result", for_each_group_in="class", test_method="fisher")
+table.keep_rows_where("class", is_one_of=["A", "C"])
+table.compare_counts_of("result", for_each_group_in="class", test_method="fisher")
+\end{lstlisting}
+
+\printedoutput{output/ch06_counts_risks_rates/entry03.txt}
+
+\par\noindent\textbf{Reading the answer.} The code keeps the Maths marks and splits them at 60. The first test uses all three classes, a table of 2 rows by 3 columns. In class A, 5 of 6 scored 60 or more; in B, 4; in C, 2. Cram\'er's V is 0.426, with a 95 \% interval from 0 to 0.841. Its p is 0.349, from 100,000 random tables. If the share truly did not depend on the class, a difference this big or bigger would turn up in about 35 studies of 100. The second test keeps classes A and C only. V is 0.507, from 0 to 1.00, and p = 0.242: about 24 studies of 100. So neither table gives a clear sign of a link. The strength of the link looks large, yet the p-values are large too. With 6 children a class, only a very large difference would stand out. Note the wide interval of V. In a report, write: \code{\textquotedbl{}In Maths,\allowbreak{} 5 of 6 children in class A and 2 of 6 in class C scored 60 or more.\allowbreak{} Fisher's exact test: p = 0.\allowbreak{}242.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}fisher\textquotedbl{}}: SciPy \code{isin()}, \code{where()}, \code{crosstab()}.to\_numpy(), \code{fisher\_\allowbreak{}exact()}
+
+\par\noindent\textbf{Why simplydata chose this.} Fisher's exact test, two-sided (SciPy \code{fisher\_\allowbreak{}exact}, as R \code{fisher.\allowbreak{}test()}); on a table bigger than 2 x 2 its p-value from 100,000 random tables with the same totals (seed 1), or from every such table in R with \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}exact\textquotedbl{}}. Fisher's test holds the row and column totals fixed and needs no large counts (Fisher 1935; Agresti 1992). It is conservative on a 2 x 2 table: its p-values tend to be too large, and Lydersen, Fagerland \& Laake 2009 recommend unconditional tests or the mid-p version instead; simplydata offers Boschloo's and Barnard's tests for that.
+
+\par\noindent\textbf{Sources.} Fisher RA (1935). The Logic of Inductive Inference. Journal of the Royal Statistical Society 98(1):39-82. \url{https://doi.org/10.2307/2342435}; Agresti A (1992). A Survey of Exact Inference for Contingency Tables. Statistical Science 7(1):131-153. \url{https://doi.org/10.1214/ss/1177011454}; Lydersen S, Fagerland MW, Laake P (2009). Recommended tests for association in 2\texttimes{}2 tables. Statistics in Medicine 28(7):1159-1175. \url{https://doi.org/10.1002/sim.3531}
+
+\needspace{16\baselineskip}\section{Two groups, small counts, more power: Barnard's test and Boschloo's test}\label{entry:ch06_counts_risks_rates:4}
+
+\noindent\textbf{Your question.} I compare a yes or no answer in two small groups. Is there an exact test that misses fewer real differences than Fisher's?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Fisher's test treats the number of passes as known beforehand. Picture a teacher who decides in advance that exactly seven children will pass. Then she only chooses which seven. That is rarely how studies work.\par\smallskip\noindent Usually only the size of each group is set. The number of passes could have come out higher or lower. The tests in this entry allow for that. They think about every possible pass rate, and guard against the worst one.\par\smallskip\noindent Because they hold fewer things fixed, their p-values can take more steps. So they land closer to a fair value. They miss fewer real differences, and they still keep false alarms at 5 \% or less.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Fisher's test keeps every total of the table fixed, even the total of yes answers. In many studies that total was not fixed beforehand. Only the size of each group was. Barnard's test and Boschloo's test keep only the group sizes fixed. They ask how often each table would turn up for any true share of yes. Then they keep the largest p-value over all those shares, to be safe. These are unconditional exact tests. They are still exact: the chance of a false alarm stays at 5 \% or below. But they are less cautious than Fisher's, so they find real differences more often. Barnard's test measures how uneven a table is with a z-score. Boschloo's test uses Fisher's p-value as that measure. So it is never weaker than Fisher's test. Both work only on tables of two rows and two columns. The groups named in \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} are the two groups whose sizes stay fixed. The tests run in R, with the package Exact. SciPy's Barnard's test can agree with R, but its answer can change with the order of the rows. SciPy's Boschloo's test doubles the smaller one-sided p-value, so it can differ.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You compare a yes or no answer between two groups.\item The groups are small, so some expected counts are below 5.\item The size of each group was fixed by the design, but the number of yes answers was not.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The table is bigger than two rows by two columns. Use \code{test\_\allowbreak{}method=\textquotedbl{}fisher\textquotedbl{}} (this chapter).\item The counts are large. Use \code{compare\_\allowbreak{}counts\_\allowbreak{}of()} with no \code{test\_\allowbreak{}method=} (this chapter).\item Readers expect Fisher's test, and you chose it beforehand. Use \code{test\_\allowbreak{}method=\textquotedbl{}fisher\textquotedbl{}} (this chapter).\item You need the size of the difference with an interval. Use \code{table.\allowbreak{}compare\_\allowbreak{}risks} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.add_group_column("result", from_column="marks", cut_at=[60], names=["below 60", "60 or more"])
+table.keep_rows_where("class", is_one_of=["A", "C"])
+
+table.compare_counts_of("result", for_each_group_in="class", test_method="barnard")
+table = sdata.get_example("marks")
+table.keep_rows_where("subject", is_equal_to="Maths")
+table.add_group_column("result", from_column="marks", cut_at=[60], names=["below 60", "60 or more"])
+table.keep_rows_where("class", is_one_of=["A", "C"])
+
+table.compare_counts_of("result", for_each_group_in="class", test_method="boschloo")
+\end{lstlisting}
+
+\printedoutput{output/ch06_counts_risks_rates/entry04.txt}
+
+\par\noindent\textbf{Reading the answer.} Both parts use classes A and C, as in the last entry: 5 of 6 against 2 of 6 scored 60 or more. Barnard's test gives p = 0.146, and so does Boschloo's test. Fisher's test gave 0.242. So the two unconditional tests give smaller p-values on the same table, as expected. If the share truly did not depend on the class, a difference this big or bigger would turn up in about 15 studies of 100. So there is no clear sign of a difference. Choose one test before you see the data, and report that one. Do not run all three and keep the smallest p-value. That raises the chance of a false alarm. In a report, write: \code{\textquotedbl{}In Maths,\allowbreak{} 5 of 6 children in class A and 2 of 6 in class C scored 60 or more.\allowbreak{} Boschloo's exact test: p = 0.\allowbreak{}146.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}barnard\textquotedbl{}}: R Exact::\code{exact.\allowbreak{}test()}
+
+\par\noindent\textbf{Why simplydata chose this.} Barnard's unconditional exact test with the pooled z statistic, R Exact::\code{exact.\allowbreak{}test(method = \textquotedbl{}z-pooled\textquotedbl{})}, with the two \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} groups as the two samples (their totals fixed). Barnard 1945 fixes only the totals of the two samples, not the total of events, so the test is less conservative than Fisher's; Lydersen, Fagerland \& Laake 2009 recommend unconditional tests such as this one for 2 x 2 tables.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}boschloo\textquotedbl{}}: R Exact::\code{exact.\allowbreak{}test()}
+
+\par\noindent\textbf{Why simplydata chose this.} Boschloo's unconditional exact test, R Exact::\code{exact.\allowbreak{}test(method = \textquotedbl{}boschloo\textquotedbl{})}, with the two \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} groups as the two samples. Boschloo 1970 uses Fisher's p-value as the statistic of an unconditional test, so it is never less powerful than Fisher's test; Lydersen, Fagerland \& Laake 2009 name it among the tests they recommend for 2 x 2 tables.
+
+\par\noindent\textbf{Sources.} Barnard GA (1945). A New Test for 2 \texttimes{} 2 Tables. Nature 156(3954):177. \url{https://doi.org/10.1038/156177a0}; Boschloo RD (1970). Raised conditional level of significance for the 2 \texttimes{} 2-table when testing the equality of two probabilities. Statistica Neerlandica 24(1):1-9. \url{https://doi.org/10.1111/j.1467-9574.1970.tb00104.x}; Lydersen S, Fagerland MW, Laake P (2009). Recommended tests for association in 2\texttimes{}2 tables. Statistics in Medicine 28(7):1159-1175. \url{https://doi.org/10.1002/sim.3531}
+
+\needspace{16\baselineskip}\section{Other ways to the same question: the G-test and the p-value from random tables}\label{entry:ch06_counts_risks_rates:5}
+
+\noindent\textbf{Your question.} Are there other ways to test a table of counts, without the chi-square formula?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture the 200 patients as cards. Each card shows whether that patient was infected. Now deal the cards into the three age groups at random, keeping the same number of cards in each group.\par\smallskip\noindent Any link with age is gone after the deal, because chance alone decided it. Work out the test's measure for this dealt table. Deal again, thousands of times. You now have a pile of measures that luck alone made.\par\smallskip\noindent Then look at the real table. Count how many dealt tables are at least as uneven. Their share is the p-value. This needs no formula for the shape of the measure, and no large counts.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} The chi-square test is one way to measure how far the counts lie from the expected counts. The G-test of chapter 3 is another. It works on a cross table in the same way. Its measure comes from logs of the counts. With large counts, G and the chi-square are close. With small counts they can differ, and neither p-value is then safe. Both take their p-value from the chi-square distribution. \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{}} finds the p-value another way. Picture each patient as a card. simplydata deals the age groups out again at random, so the totals stay the same. It does this 9999 times and works out the chi-square of each random table. The p-value is the share of random tables with a chi-square at least as large as the real one. This is a shuffling test, as in chapter 4. It needs no large counts. The seed fixes the random tables, so the same code gives the same p-value. Pick one method before you see the data.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Your field reports the G-test, or you compare it with a model fitted by maximum likelihood (chapter 2).\item Some expected counts are small and the table is bigger than two rows by two columns: use \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{}}.\item You want a p-value that anyone can repeat with the same seed.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item No reason to change: use the chi-square test, \code{compare\_\allowbreak{}counts\_\allowbreak{}of()} with no option (this chapter).\item The table has two rows and two columns and small counts. Use \code{test\_\allowbreak{}method=\textquotedbl{}fisher\textquotedbl{}} or \code{test\_\allowbreak{}method=\textquotedbl{}boschloo\textquotedbl{}} (this chapter).\item One column against expected shares. Use \code{test\_\allowbreak{}method=\textquotedbl{}g\textquotedbl{}} in \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}to} (chapter 3).\item You want the cells that stand out. Use \code{show=\textquotedbl{}cells\textquotedbl{}} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+
+table.compare_counts_of("infected", for_each_group_in="age_group", test_method="g")
+table = sdata.get_example("clinic")
+
+table.compare_counts_of("infected", for_each_group_in="age_group", p_value_by="shuffling")
+\end{lstlisting}
+
+\printedoutput{output/ch06_counts_risks_rates/entry05.txt}
+
+\par\noindent\textbf{Reading the answer.} Both parts use the clinic's table of infection by age group. The first part is the G-test. G = 4.76 with 2 degrees of freedom, and p = 0.093. The chi-square test gave 4.47 and 0.107. The counts are large, so the two are close. The second part keeps the chi-square of 4.47. Its p-value comes from 9999 random tables, with seed 1: p = 0.111. If infection and age group were truly unrelated, differences this big or bigger would turn up in about 11 studies of 100. All three p-values tell the same story: no clear sign of a link. Cram\'er's V stays 0.149 in both parts, since only the p-value changes. Report the method you chose beforehand. Do not run all three and keep the smallest p-value. In a report, write: \code{\textquotedbl{}Infection was not clearly linked to age group.\allowbreak{} Chi-square = 4.\allowbreak{}47,\allowbreak{} df = 2; p = 0.\allowbreak{}111 from 9999 random tables,\allowbreak{} seed 1.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}g\textquotedbl{}}: SciPy \code{crosstab()}.to\_numpy(), \code{chi2\_\allowbreak{}contingency()}
+
+\par\noindent\textbf{Why simplydata chose this.} The G-test (likelihood-ratio chi-square) without a continuity correction (SciPy \code{chi2\_\allowbreak{}contingency(lambda\_\allowbreak{}=\textquotedbl{}log-likelihood\textquotedbl{})}, as R DescTools::\code{GTest()}). The G statistic is the likelihood-ratio form of the chi-square; with large counts the two agree (Woolf 1957). simplydata keeps Pearson's chi-square as the default because it is the one most software and readers expect.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{}}: SciPy \code{crosstab()}.to\_numpy(), \code{chi2\_\allowbreak{}contingency()}, \code{MonteCarloMethod()}, \code{random.\allowbreak{}default\_\allowbreak{}rng()}
+
+\par\noindent\textbf{Why simplydata chose this.} The chi-square without Yates' correction, its p-value from 9999 random tables with the same row and column totals (SciPy \code{chi2\_\allowbreak{}contingency} with MonteCarloMethod, seed 1), as R \code{chisq.\allowbreak{}test(simulate.\allowbreak{}p.\allowbreak{}value = TRUE)}. A Monte Carlo p-value needs no large expected counts (Hope 1968); R draws its random tables with Patefield's algorithm (Patefield 1981). With 9999 tables and a fixed seed the p-value can be repeated.
+
+\par\noindent\textbf{Sources.} Woolf B (1957). The log likelihood ratio test (the G-test). Annals of Human Genetics 21(4):397-409. \url{https://doi.org/10.1111/j.1469-1809.1972.tb00293.x}; Hope ACA (1968). A Simplified Monte Carlo Significance Test Procedure. Journal of the Royal Statistical Society Series B 30(3):582-598. \url{https://doi.org/10.1111/j.2517-6161.1968.tb00759.x}; Patefield WM (1981). Algorithm AS 159: An Efficient Method of Generating Random R \texttimes{} C Tables with Given Row and Column Totals. Applied Statistics 30(1):91-97. \url{https://doi.org/10.2307/2346669}
+
+\needspace{16\baselineskip}\section{Which cells stand out: standardised residuals}\label{entry:ch06_counts_risks_rates:6}
+
+\noindent\textbf{Your question.} Which cells of my table hold more, or fewer, than no link would give?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A cross table can be large. A test of the whole table gives one answer, but you may want to know where the gap is.\par\smallskip\noindent Look at one box. It holds a count, and you know what it would hold if there were no link. The gap between the two is the first clue. But a gap of 5 means more in a small box than in a big one.\par\smallskip\noindent So the gap is scaled by how much it tends to move by luck. After that, gaps from all the boxes can be compared. A scaled gap past 2, either way, is unusual for luck alone.\par\smallskip\noindent But many boxes mean many chances. With enough boxes, one will pass 2 by luck. So use these gaps to describe, not to prove.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} The chi-square test answers one question for the whole table. It does not say where the counts stray. \code{show=\textquotedbl{}cells\textquotedbl{}} looks at each cell. For each cell, it takes the count minus the expected count. Then it divides by how much that gap tends to wobble when there is no link. This is the standardised residual. With no link, it behaves roughly like a value from the bell shape with an average of 0 and a standard deviation of 1 (chapter 2). So a cell beyond 2 or -2 stands out. A plus sign means more than expected, and a minus fewer. In a table with two rows, the two cells of a column always mirror each other. So look at one row. Take care with big tables. Each cell is one more chance of a false alarm. With 20 cells, one may pass 2 by luck alone. Use the residuals to describe a link the test found, not as new tests.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want to see which cells drive a link in a cross table.\item The overall test is the main result, and the residuals describe it.\item The expected counts are not too small, say 5 or more.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want to test which groups differ in a percent. Use \code{based\_\allowbreak{}on=\textquotedbl{}percents\textquotedbl{}} in \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of}, which adjusts for the number of pairs (this chapter).\item You only want the overall test. Use \code{compare\_\allowbreak{}counts\_\allowbreak{}of()} without \code{show=} (this chapter).\item The groups have a natural order. Use \code{test\_\allowbreak{}method=\textquotedbl{}trend\textquotedbl{}} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+
+cells = table.compare_counts_of("infected", for_each_group_in="age_group", show="cells")
+cells.show_first_rows(6)
+\end{lstlisting}
+
+\printedoutput{output/ch06_counts_risks_rates/entry06.txt}
+
+\par\noindent\textbf{Reading the answer.} The first lines repeat the chi-square test: p = 0.107. Then one line names the cells beyond 2 or -2. Among the patients under 50, 46 were not infected, against 40.5 expected. Only 8 were infected, against 13.5 expected. The residuals are 2.02 and -2.02. The table at the end gives every cell. In the group 70 or over, 20 were infected against 16.0 expected: a residual of 1.40. The group 50 to 69 is close to what no link gives: 0.498. So the youngest group had fewer infections than its share. But the overall test gave no clear sign of a link. A residual just past 2, among six cells, is weak evidence on its own. Treat it as a hint for a new study, not a finding. In a report, write: \code{\textquotedbl{}Infection was not clearly linked to age group (p = 0.\allowbreak{}107).\allowbreak{} As a hint only,\allowbreak{} patients under 50 had fewer infections than no link would give (8 against 13.\allowbreak{}5; standardised residual -2.\allowbreak{}02).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of show=\textquotedbl{}cells\textquotedbl{}}: statsmodels \code{crosstab()}, \code{Table()}, \code{to\_\allowbreak{}numpy()}, \code{DataFrame()}, \code{stack()}.index.get\_level\_values(), \code{stack()}.to\_numpy()
+
+\par\noindent\textbf{Why simplydata chose this.} One row per cell with its count, its expected count and its standardised (adjusted) residual (statsmodels \code{Table(shift\_\allowbreak{}zeros=False)}.standardized\_resids, as R \code{chisq.\allowbreak{}test()}\$stdres); cells beyond 2 or -2 are named. The adjusted residual follows roughly the standard normal distribution when there is no link, so a cell beyond 2 or -2 stands out (Haberman 1973). With many cells, some pass 2 by chance alone.
+
+\par\noindent\textbf{Sources.} Haberman SJ (1973). The Analysis of Residuals in Cross-Classified Tables. Biometrics 29(1):205-220. \url{https://doi.org/10.2307/2529686}
+
+\needspace{16\baselineskip}\section{A steady rise across ordered groups: the Cochran-Armitage test for trend}\label{entry:ch06_counts_risks_rates:7}
+
+\noindent\textbf{Your question.} Does a percent rise or fall steadily across groups that have a natural order?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Some groups come in an order. Age bands run from young to old. Doses run from low to high. If you expect a steady change along that order, you can ask about it directly.\par\smallskip\noindent A general test asks whether the groups differ in any way at all. It spreads its effort over every possible pattern. A trend test asks one thing only: does the share go up, or down, step by step?\par\smallskip\noindent Asking one sharp question makes a real trend easier to see. The price is that other patterns, such as a rise and then a fall, are hard to see.\par\smallskip\noindent The question must be fixed before the data are seen. Picking the test that gives the smallest p-value afterwards makes false alarms more likely.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} The age groups of the clinic have a natural order: under 50, 50 to 69, 70 or over. A study may plan to ask one focused question: does the share infected rise with age? The chi-square test ignores the order. It would give the same p-value if the groups were shuffled. The Cochran-Armitage test uses the order. It gives the groups scores 1, 2 and 3. Then it asks whether the percent rises, or falls, along a straight line with these scores. It spends all its power on that one question. So it finds a steady rise more easily than the chi-square test. But it can miss a pattern that goes up and then down. Write the groups in order with \code{in\_\allowbreak{}order=}. The column must hold yes or no. The test must be chosen before seeing the data, as the plan's question. Choosing it after seeing which test gives the smaller p-value raises the chance of a false alarm. The test runs in R, as \code{prop.\allowbreak{}trend.\allowbreak{}test()}.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The groups have a natural order, such as age bands or doses.\item The column holds yes or no, such as infected or not.\item Before seeing the data, you planned to ask whether the percent rises or falls steadily.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The groups have no order, such as wards. Use \code{compare\_\allowbreak{}counts\_\allowbreak{}of()} with no \code{test\_\allowbreak{}method=} (this chapter).\item The pattern may go up and then down. Use the chi-square test, \code{compare\_\allowbreak{}counts\_\allowbreak{}of()} (this chapter).\item The values are numbers, not yes or no. Use \code{test\_\allowbreak{}method=\textquotedbl{}jonckheere\textquotedbl{}} in \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 5).\item You want the size of the rise per group, allowing for other columns. Use \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} in \code{table.\allowbreak{}explain} (chapter 10).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+
+table.compare_counts_of("infected", for_each_group_in="age_group", test_method="trend",
+                        in_order=["under 50", "50 to 69", "70 or over"])
+\end{lstlisting}
+
+\printedoutput{output/ch06_counts_risks_rates/entry07.txt}
+
+\par\noindent\textbf{Reading the answer.} Line 1 gives the percent infected in each group, in order. It is 14.8 \% under 50, 26.8 \% from 50 to 69 and 31.2 \% at 70 or over. The percent rises with age. Line 2 gives p = 0.043. If the percent truly had no trend with age, a trend this strong or stronger would turn up in about 4 studies of 100. Line 3 gives chi-square = 4.10 with 1 degree of freedom, and the scores 1 to 3. The chi-square test of the first entry gave p = 0.107 on the same table. That test asks a wider question, so it has less power for a steady rise. Report the trend test only if the study planned it. If the plan named the chi-square test, report that one. In a report, write: \code{\textquotedbl{}As planned,\allowbreak{} we tested for a trend with age.\allowbreak{} The percent infected rose from 14.\allowbreak{}8 \% under 50 to 31.\allowbreak{}2 \% at 70 or over.\allowbreak{} Cochran-Armitage test: chi-square = 4.\allowbreak{}10,\allowbreak{} df = 1,\allowbreak{} p = 0.\allowbreak{}043.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}trend\textquotedbl{}}: R stats::\code{prop.\allowbreak{}trend.\allowbreak{}test()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Cochran-Armitage test for a trend in a percent across ordered groups, scored 1, 2, 3 ... in the order of \code{in\_\allowbreak{}order=} (R \code{prop.\allowbreak{}trend.\allowbreak{}test()}). When the groups have a natural order, a test of a straight-line trend in the percent asks one focused question and finds a steady rise or fall more easily than the general chi-square test (Cochran 1954; Armitage 1955).
+
+\par\noindent\textbf{Sources.} Armitage P (1955). Tests for Linear Trends in Proportions and Frequencies. Biometrics 11(3):375-386. \url{https://doi.org/10.2307/3001775}; Cochran WG (1954). Some Methods for Strengthening the Common $\chi$\textsuperscript{2} Tests. Biometrics 10(4):417-451. \url{https://doi.org/10.2307/3001616}
+
+\needspace{16\baselineskip}\section{Which pairs of percents differ: pair tests with Holm's adjustment}\label{entry:ch06_counts_risks_rates:8}
+
+\noindent\textbf{Your question.} After a test of a whole table, which pairs of groups differ in their percent?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent With three groups there are three pairs to compare. Each comparison is a fresh chance of a false alarm. Three chances add up.\par\smallskip\noindent So each p-value is made a little larger, to pay for the number of comparisons. Then the chance of even one false alarm, over all the pairs, stays small.\par\smallskip\noindent The intervals in the answer are not paid for in this way. Each one is honest about its own pair, but not about all the pairs together. That is why an interval can miss zero while the adjusted p-value stays large.\par\smallskip\noindent If one group is a control, compare the others with it only. Fewer comparisons need a smaller fix.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Three age groups make three pairs. \code{compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of()} with \code{based\_\allowbreak{}on=\textquotedbl{}percents\textquotedbl{}} compares the percent of one value, such as infected, in each pair. Each pair gets the chi-square test with Yates' correction, as \code{compare\_\allowbreak{}counts\_\allowbreak{}of()} gives it on two rows and two columns. Three tests give three chances of a false alarm. So the p-values are adjusted with Holm's method of chapter 5. Then the chance of any false alarm among the pairs stays at 5 \% or less. Each difference also gets Newcombe's interval. It is built from Wilson's intervals of the two percents (chapter 3). It works well with small groups. \code{compare\_\allowbreak{}risks()}, later in this chapter, gives the same interval. These intervals are not adjusted. So an interval can miss 0 while its adjusted p-value is above 0.05. Trust the adjusted p-values for the question \code{\textquotedbl{}which pairs differ\textquotedbl{}}. \code{against=} compares each group with one control group only. That makes fewer comparisons, so the adjustment is milder. With \code{against=}, simplydata uses statsmodels' own method: the chi-square test without Yates' correction. So the two forms do not give the same p-value for the same pair.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item A column of yes or no answers, and three groups or more.\item You want to know which pairs of groups differ in their percent.\item With \code{against=}: one group is a control, and you compare only the others with it.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Only two groups. Use \code{table.\allowbreak{}compare\_\allowbreak{}risks} (this chapter).\item The groups have a natural order. Use \code{test\_\allowbreak{}method=\textquotedbl{}trend\textquotedbl{}} in \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (this chapter).\item The counts in some pairs are small. Use \code{test\_\allowbreak{}method=\textquotedbl{}fisher\textquotedbl{}} in \code{compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of()} (this chapter).\item The values are numbers, not yes or no. Use \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} without \code{based\_\allowbreak{}on=} (chapter 5).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.compare_each_pair_of("infected", for_each_group_in="age_group", based_on="percents", value="yes")
+table = sdata.get_example("school")
+table.compare_each_pair_of("passed", for_each_group_in="class", based_on="percents", value="yes",
+                           against="red")
+\end{lstlisting}
+
+\printedoutput{output/ch06_counts_risks_rates/entry08.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part gives the percent infected: 26.8 \% from 50 to 69, 31.2 \% at 70 or over and 14.8 \% under 50. Then one line for each pair. 70 or over against under 50 differs most: 16.4 percentage points higher, with an interval from 0.967 to 30.5. Its adjusted p is 0.183. If the two groups truly had the same percent, a difference this big or bigger would turn up in about 18 studies of 100. That allows for the 3 pairs. The interval misses 0, but it is not adjusted. Even before adjustment its p-value is 0.061. The test uses Yates' correction and the interval does not, so near 0.05 they can disagree. So no pair gives a clear sign. The other pairs give adjusted p = 0.299 and 0.688. The second part uses the table \code{\textquotedbl{}school\textquotedbl{}}. Classes blue and green are each compared with red. Red passed 46.7 \%, blue 40.0 \% and green 43.3 \%. Both adjusted p-values are 0.922: no clear sign of a difference. In a report, write: \code{\textquotedbl{}Pairwise chi-square tests with Holm's adjustment found no clear difference between age groups.\allowbreak{} The largest gap was 16.\allowbreak{}4 percentage points,\allowbreak{} 70 or over against under 50; adjusted p = 0.\allowbreak{}183.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of based\_\allowbreak{}on=\textquotedbl{}percents\textquotedbl{}}: SciPy and statsmodels \code{crosstab()}.to\_numpy(), \code{range()}, \code{chi2\_\allowbreak{}contingency()}, \code{multipletests()}
+
+\par\noindent\textbf{Why simplydata chose this.} Each pair by the 2 x 2 chi-square test with Yates' correction that \code{compare\_\allowbreak{}counts\_\allowbreak{}of} uses, Holm's adjustment, and the difference with Newcombe's interval: as R \code{pairwise.\allowbreak{}prop.\allowbreak{}test()} (whose default is the same). Yates' correction (Yates 1934) makes the chi-square p-value closer to the exact one for small counts, at the cost of being conservative (Haviland 1990); simplydata keeps it so that each pair agrees with \code{compare\_\allowbreak{}counts\_\allowbreak{}of}, \code{compare\_\allowbreak{}risks} and R. Holm controls the chance of any false alarm (Holm 1979); Newcombe's interval for the difference keeps its coverage (Newcombe 1998).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of based\_\allowbreak{}on=\textquotedbl{}percents\textquotedbl{} against=}: statsmodels \code{sorted()}, \code{set()}, \code{sum()}, loc[], \code{proportions\_\allowbreak{}chisquare\_\allowbreak{}pairscontrol()}, \code{pval\_\allowbreak{}corrected()}
+
+\par\noindent\textbf{Why simplydata chose this.} the \code{against=} group first, the others in sorted order: one row for each against the control. chi-square tests of each pair without continuity correction, adjusted by Holm's method (statsmodels \code{proportions\_\allowbreak{}chisquare\_\allowbreak{}pairscontrol}, as R \code{prop.\allowbreak{}test(correct = FALSE)} with \code{p.\allowbreak{}adjust(\textquotedbl{}holm\textquotedbl{})}). The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Holm S (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics 6(2):65-70. \url{https://www.jstor.org/stable/4615733}; Newcombe RG (1998). Interval estimation for the difference between independent proportions: comparison of eleven methods. Statistics in Medicine 17(8):873-890. \url{https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I}; Yates F (1934). Contingency Tables Involving Small Numbers and the $\chi$2 Test. Supplement to the Journal of the Royal Statistical Society 1(2):217-235. \url{https://doi.org/10.2307/2983604}
+
+\needspace{16\baselineskip}\section{How much more often: the risk difference, the risk ratio and the odds ratio}\label{entry:ch06_counts_risks_rates:9}
+
+\noindent\textbf{Your question.} How much more, or less, often does something happen in one group than in another?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A risk is a share of people who have an event, such as 25 of 60 who died. Two groups give two risks. There are two simple ways to compare them.\par\smallskip\noindent You can subtract: 56.7 \% minus 41.7 \% is 15 points. Out of 100 such patients, about 15 fewer died. Or you can divide: 41.7 by 56.7 is about 0.74. The risk is about three quarters as large.\par\smallskip\noindent Both are right, but they feel very different. A fall from 2 \% to 1 \% halves the risk. Yet it spares only one patient in 100. So give both numbers.\par\smallskip\noindent Odds are another way to state a chance: died against lived, such as 25 to 35. They are handy in some studies and models. But odds are not risks, and readers often mix them up.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} In a trial, 60 patients had a new medicine and 60 had the usual care. Of the first group, 25 died; of the second, 34. The risk is the share who had the event: 41.7 \% against 56.7 \%. A test only says how surprising the gap would be if there were no real difference. \code{compare\_\allowbreak{}risks()} also says how big it is, in three ways. The risk difference is one risk minus the other, in percentage points. The risk ratio is one risk divided by the other. The odds are the chance of the event divided by the chance of no event. The odds ratio divides one group's odds by the other's. When the event is rare, the odds ratio is close to the risk ratio. When it is common, as here, the odds ratio lies further from 1. The number needed to treat asks: how many patients would need the new medicine for one death fewer? It is 1 divided by the size of the risk difference, rounded up. \code{against=} names the group to compare with, such as the usual care. Each risk also comes with its exact interval in the answer table. For a share of people with a condition at one time, the same is called a prevalence.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Two groups, and a column of yes or no, such as died or not.\item Each person is in one group, and counted once.\item You want the size of the difference, with intervals, not only a p-value.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item A third column muddles the comparison, such as age. Use \code{allowing\_\allowbreak{}for=} (this chapter).\item Some people were followed longer than others. Use \code{table.\allowbreak{}compare\_\allowbreak{}rates} (this chapter).\item Three groups or more, and you want each pair. Use \code{based\_\allowbreak{}on=\textquotedbl{}percents\textquotedbl{}} in \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} (this chapter).\item You want to allow for several columns at once. Use \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} in \code{table.\allowbreak{}explain} (chapter 10).\item The same people are measured twice. Use \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 4).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("trial"))
+table.compare_risks("died", for_each_group_in="treatment", against="usual care")
+\end{lstlisting}
+
+\printedoutput{output/ch06_counts_risks_rates/entry09.txt}
+
+\par\noindent\textbf{Reading the answer.} Line 1 gives the risks: 25 of 60 died with the new medicine, 41.7 \%, and 34 of 60 with usual care, 56.7 \%. Line 2 gives the risk difference: -15.0 percentage points. The minus means fewer deaths with the new medicine. The interval runs from -31.5 to 2.80, so it includes 0. Line 3 gives the risk ratio, 0.735 (0.507 to 1.07), and the odds ratio, 0.546 (0.265 to 1.13). The odds ratio lies further from 1, as the line warns. Line 4 gives the number needed to treat: 7. On average, giving the new medicine to about 7 patients instead of usual care would mean one death fewer. But the interval shows the data also fit no benefit, or harm. Its interval runs from 3.17 for one death fewer through infinity to 35.8 for one death more. That odd shape comes from a difference whose interval holds 0. Line 5 gives p = 0.144. If the risks were truly the same, a difference this big or bigger would turn up in about 14 studies of 100. In a report, write: \code{\textquotedbl{}25 of 60 patients died with the new medicine and 34 of 60 with usual care.\allowbreak{} Risk difference -15.\allowbreak{}0 percentage points,\allowbreak{} 95 \% CI -31.\allowbreak{}5 to 2.\allowbreak{}8.\allowbreak{} Risk ratio 0.\allowbreak{}74,\allowbreak{} 95 \% CI 0.\allowbreak{}51 to 1.\allowbreak{}07; p = 0.\allowbreak{}144.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Why simplydata chose this.} Against the first group in sorted order: the risk in each group with its exact interval, the risk difference with Newcombe's score interval, the risk ratio and odds ratio with Wald intervals on the log scale, and the chi-square p-value with Yates' correction (as R \code{prop.\allowbreak{}test()}); the number needed to treat. Absolute risks and the risk difference are printed with the ratios, as reporting guidance asks (Lang \& Altman 2015). Newcombe's score interval for a difference of proportions does far better than the Wald interval (Newcombe 1998); the log-scale intervals of the ratios are the standard ones (Katz et al. 1978; Woolf 1955); the NNT interval follows Altman 1998. The Yates-corrected p-value matches R \code{prop.\allowbreak{}test()}; Campbell 2007 prefers the uncorrected 'N - 1' chi-square.
+
+\par\noindent\textbf{Sources.} Newcombe RG (1998). Interval estimation for the difference between independent proportions: comparison of eleven methods. Statistics in Medicine 17(8):873-890. \url{https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I}; Katz D, Baptista J, Azen SP et al. (1978). Obtaining Confidence Intervals for the Risk Ratio in Cohort Studies. Biometrics 34(3):469-474. \url{https://doi.org/10.2307/2530610}; Altman DG (1998). Confidence intervals for the number needed to treat. BMJ 317(7168):1309-1312. \url{https://doi.org/10.1136/bmj.317.7168.1309}; Zhang J, Yu KF (1998). What's the Relative Risk? JAMA 280(19):1690-1691. \url{https://doi.org/10.1001/jama.280.19.1690}
+
+\needspace{16\baselineskip}\section{Risks from a paper's counts: the risk difference and ratios from counts}\label{entry:ch06_counts_risks_rates:10}
+
+\noindent\textbf{Your question.} I only have the number of events and the size of each group. Can I compare the risks?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent To compare two risks, you need only two numbers from each group. One is how many had the event. The other is how many people there were.\par\smallskip\noindent From those, every measure can be worked out: each risk, their difference, their ratio and the odds ratio. A paper that gives the counts lets you check its numbers.\par\smallskip\noindent Watch which group is on top of a ratio. A ratio of 0.67 one way round is 1.5 the other way. Both say the same thing, but a reader must know which group is which.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Papers often give only counts: on a new treatment 20 of 60 had the event, and on the usual one 30 of 60. That is all \code{compare\_\allowbreak{}risks()} needs. \code{sdata.\allowbreak{}compare\_\allowbreak{}risks} takes \code{events=}, the number with the event in each group, and \code{out\_\allowbreak{}of=}, the size of each group. \code{names=} names the groups, and \code{against=} says which group the others are compared with. The answer is the same as \code{table.\allowbreak{}compare\_\allowbreak{}risks} would give on the rows. It holds the risks, the risk difference, the risk and odds ratios, the number needed to treat and the p-value. Without \code{against=}, the first group given is the reference: the other is compared with it. Take care with R. epiR puts the first group given on top of the ratio instead, and \code{prop.\allowbreak{}test()} takes the first group minus the second. The note says which way round each ratio is. The example keeps only the line of the risk difference, with \code{keep\_\allowbreak{}rows\_\allowbreak{}where()}. Any line of the answer can be kept that way.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You have the number of events and the size of each group, but not the rows.\item You want to check the risks or ratios reported in a paper.\item Each person is in one group only.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You have the rows. Use \code{table.\allowbreak{}compare\_\allowbreak{}risks} (this chapter).\item The paper gives rates per person-year, not counts of people. Use \code{sdata.\allowbreak{}compare\_\allowbreak{}rates} (this chapter).\item The paper gives a whole cross table with more than two outcomes. Use \code{sdata.\allowbreak{}compare\_\allowbreak{}counts} (this chapter).\item You want to combine the counts of several studies. Use \code{table.\allowbreak{}combine\_\allowbreak{}studies} (chapter 16).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+result = sdata.compare_risks(events=[20, 30], out_of=[60, 60], names=["new", "usual"], against="usual")
+result.keep_rows_where("measure", is_equal_to="risk difference")
+result
+\end{lstlisting}
+
+\printedoutput{output/ch06_counts_risks_rates/entry10.txt}
+
+\par\noindent\textbf{Reading the answer.} The printed lines give the whole answer. 20 of 60 had the event with the new treatment, 33.3 \%, and 30 of 60 with the usual one, 50.0 \%. The risk difference is -16.7 percentage points: about 17 fewer out of 100 with the new treatment. Its interval runs from -32.9 to 0.924, so it includes 0. The risk ratio is 0.667 (0.430 to 1.03), and the odds ratio 0.500 (0.239 to 1.05). The number needed to treat is 6. The p-value is 0.096. If the risks were truly the same, a difference this big or bigger would turn up in about 10 studies of 100. These are the counts of the table of \code{sdata.\allowbreak{}compare\_\allowbreak{}counts}, and the p-value is the same. The last lines keep only the row of the risk difference, with its interval and method. That one-row table is given back for later use, so it is not printed here. In a report, write: \code{\textquotedbl{}20 of 60 had the event with the new treatment and 30 of 60 with the usual one.\allowbreak{} Risk difference -16.\allowbreak{}7 percentage points,\allowbreak{} 95 \% CI -32.\allowbreak{}9 to 0.\allowbreak{}9.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{sdata.\allowbreak{}compare\_\allowbreak{}risks}: statsmodels \code{confint\_\allowbreak{}proportions\_\allowbreak{}2indep()}, \code{chi2\_\allowbreak{}contingency()}
+
+\par\noindent\textbf{Why simplydata chose this.} The same measures as \code{table.\allowbreak{}compare\_\allowbreak{}risks}, from counts, against the first group given (the order of \code{names=}); R epiR::epi.2by2() puts the first group given on top of the ratio instead, and R \code{prop.\allowbreak{}test()} takes the first group minus the second, which the note says, with the \code{against=} that gives R's way round. As \code{table.\allowbreak{}compare\_\allowbreak{}risks}.
+
+\par\noindent\textbf{Sources.} Newcombe RG (1998). Interval estimation for the difference between independent proportions: comparison of eleven methods. Statistics in Medicine 17(8):873-890. \url{https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I}; Katz D, Baptista J, Azen SP et al. (1978). Obtaining Confidence Intervals for the Risk Ratio in Cohort Studies. Biometrics 34(3):469-474. \url{https://doi.org/10.2307/2530610}
+
+\needspace{16\baselineskip}\section{Allowing for a third column: the Mantel-Haenszel method}\label{entry:ch06_counts_risks_rates:11}
+
+\noindent\textbf{Your question.} Two groups differ in risk. Could a third column, such as age, explain part of it?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Two wards are compared. One has more infections. But suppose that ward also takes in older patients. Older patients catch more infections anywhere. Part of the gap may come from age, not from the ward.\par\smallskip\noindent One fix is to compare like with like. Look at the young patients of both wards. Then at the middle group, then at the old. Inside each age group, age can explain much less of the gap.\par\smallskip\noindent The answers from the age groups are then pooled into one, with bigger groups counting more. If the pooled answer is close to the first one, age was not muddling much. If it moves a lot, age was part of the story.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Ward B had more infections than ward A: 30 \% against 20 \%. But say ward B also had more old patients, and old patients catch more infections. Then age could make the wards look more different than they are. A third column like this is a confounder. \code{allowing\_\allowbreak{}for=\textquotedbl{}age\_\allowbreak{}group\textquotedbl{}} splits the patients into the age groups. Within one age group, age can muddle the comparison much less. The Mantel-Haenszel method compares the wards inside each age group, then pools these comparisons into one odds ratio and one risk ratio. Larger age groups count for more. The Mantel-Haenszel test asks whether the pooled odds ratio differs from 1. Pooling makes sense only if the wards differ in about the same way in every age group. The Breslow-Day test looks for a sign that the odds ratio changes from group to group. Like every test, it can miss a real change when the groups are small. The method can only allow for columns you measured.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You compare a yes or no outcome between two groups.\item A third column of kinds, such as age group, may muddle the comparison.\item Each group of the third column holds people of both of your groups.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Several columns may muddle the comparison, or one of them holds numbers. Use \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} in \code{table.\allowbreak{}explain} (chapter 10).\item Three groups or more. \code{allowing\_\allowbreak{}for=} works with two; use \code{table.\allowbreak{}explain} (chapter 10).\item The odds ratio clearly changes from group to group. Give each group's risks, with \code{keep\_\allowbreak{}rows\_\allowbreak{}where()} and \code{table.\allowbreak{}compare\_\allowbreak{}risks} (this chapter).\item You want to combine separate studies, not groups of one study. Use \code{table.\allowbreak{}combine\_\allowbreak{}studies} (chapter 16).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.compare_risks("infected", for_each_group_in="ward", allowing_for="age_group")
+\end{lstlisting}
+
+\printedoutput{output/ch06_counts_risks_rates/entry11.txt}
+
+\par\noindent\textbf{Reading the answer.} The first lines are the crude comparison, without age. 30 of 100 patients in ward B were infected, and 20 of 100 in ward A. The risk ratio is 1.50 (0.916 to 2.46), and the odds ratio 1.71 (0.895 to 3.29). Allowing for age group, the Mantel-Haenszel odds ratio is 1.76 (0.911 to 3.40). The risk ratio is 1.52 (0.929 to 2.50). Both are close to the crude ones, so age explains little of the difference here. The test gives p = 0.126. If the risks were truly equal in each age group, a difference this big or bigger would turn up in about 13 studies of 100. The Breslow-Day test gives p = 0.107: no clear sign that the odds ratio changes with age. That does not show it is the same. The three age groups give 2.14 from 50 to 69, 0.818 at 70 or over and 8.33 under 50. The groups are small, so the test has little power. Report each group's odds ratio beside the pooled one. In a report, write: \code{\textquotedbl{}Allowing for age group,\allowbreak{} the risk of infection was 1.\allowbreak{}52 times as high in ward B.\allowbreak{} 95 \% CI 0.\allowbreak{}93 to 2.\allowbreak{}50; Mantel-Haenszel test p = 0.\allowbreak{}126.\allowbreak{} The odds ratio was 2.\allowbreak{}14 from 50 to 69,\allowbreak{} 0.\allowbreak{}82 at 70 or over and 8.\allowbreak{}33 under 50 (Breslow-Day test,\allowbreak{} p = 0.\allowbreak{}107).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}risks allowing\_\allowbreak{}for=}: statsmodels \code{crosstab()}.loc.to\_numpy(), loc[], \code{groupby()}, \code{StratifiedTable()}, \code{oddsratio\_\allowbreak{}pooled\_\allowbreak{}confint()}, \code{test\_\allowbreak{}null\_\allowbreak{}odds()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Mantel-Haenszel odds ratio and risk ratio over the strata, the Mantel-Haenszel test with continuity correction (as R \code{mantelhaen.\allowbreak{}test()}), and the Breslow-Day test that the odds ratios agree (without Tarone's correction). Mantel-Haenszel pooling is the classic way to compare two groups within strata (Mantel \& Haenszel 1959; Greenland \& Robins 1985 for the risk ratio). The Breslow-Day test is from Breslow \& Day 1980. Tarone 1985 showed that the Breslow-Day statistic needs a correction to follow the chi-square distribution; simplydata does not apply it yet. A large Breslow-Day p-value does not show that the odds ratios are the same, so each group's odds ratio is printed too (statsmodels Table2x2).
+
+\par\noindent\textbf{Sources.} Mantel N, Haenszel W (1959). Statistical Aspects of the Analysis of Data From Retrospective Studies of Disease. Journal of the National Cancer Institute 22(4):719-748. \url{https://doi.org/10.1093/jnci/22.4.719}; Greenland S, Robins JM (1985). Estimation of a Common Effect Parameter from Sparse Follow-Up Data. Biometrics 41(1):55-68. \url{https://doi.org/10.2307/2530643}; Breslow NE, Day NE (1980). Statistical Methods in Cancer Research, Volume I: The Analysis of Case-Control Studies. IARC Scientific Publications No. 32. Lyon: International Agency for Research on Cancer. \url{https://publications.iarc.who.int/Book-And-Report-Series/Iarc-Scientific-Publications/Statistical-Methods-In-Cancer-Research-Volume-I-The-Analysis-Of-Case-Control-Studies-1980}; Tarone RE (1985). On heterogeneity tests based on efficient scores. Biometrika 72(1):91-95. \url{https://doi.org/10.1093/biomet/72.1.91}
+
+\needspace{16\baselineskip}\section{How much of the risk goes with an exposure: attributable fractions}\label{entry:ch06_counts_risks_rates:12}
+
+\noindent\textbf{Your question.} What share of the events goes with being in the exposed group?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture two wards. In the first, 20 of every 100 patients catch an infection. In the second, 30 do. If the second ward were like the first, it would have 20, not 30.\par\smallskip\noindent So 10 of its 30 infections are extra. That is a third of them. This share is the fraction that goes with being in the second ward.\par\smallskip\noindent Two warnings. First, the share only means caused by the ward if the ward really causes them. Older or sicker patients there could explain it. Second, the share for everyone depends on how many people are in each ward.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} In the clinic, 30 \% of patients in ward B were infected, and 20 \% in ward A. Suppose ward B is the exposure, and ward A the usual state. An exposure is anything that may change the risk, such as a ward or a habit. Among ward B's infections, what share goes with being in ward B? With ward A's risk, ward B would have 20 infections in every 100 patients. Ward B has 30. So 10 of every 30 infections, a third, go with ward B. That is the attributable fraction among the exposed. The population attributable fraction asks the same for all the patients of both wards. It depends on how many patients are exposed. If the exposure goes with fewer events, the answer is the preventable fraction instead. These fractions are crude: they do not allow for other columns. They mean \code{\textquotedbl{}caused by\textquotedbl{}} only if the exposure truly causes the events. They also need true risks. A cohort study gives them: it follows people with and without the exposure, and counts the events. A study that picked people for having the event does not. \code{against=} names the group without the exposure. The numbers come from R, with the package epiR.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Two groups: exposed and not, such as a ward or a habit.\item The risks come from a cohort, or from a survey of everyone.\item You want to say how much of the problem goes with the exposure.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The exposure may not cause the events, or a confounder may muddle them. Report the risk ratio with \code{allowing\_\allowbreak{}for=} instead (this chapter).\item The study picked people because they had the event, a case-control study. Use the odds ratio of \code{table.\allowbreak{}compare\_\allowbreak{}risks} (this chapter).\item Some people were followed longer than others. Use \code{table.\allowbreak{}compare\_\allowbreak{}rates} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.compare_risks("infected", for_each_group_in="ward", against="ward A", show="attributable fractions")
+\end{lstlisting}
+
+\printedoutput{output/ch06_counts_risks_rates/entry12.txt}
+
+\par\noindent\textbf{Reading the answer.} Line 1 gives the counts: 30 of 100 patients in ward B were infected, and 20 of 100 in ward A. \code{against=\textquotedbl{}ward A\textquotedbl{}} makes ward B the exposure. Line 2 gives the attributable fraction among the exposed: 33.3 \%. So a third of ward B's infections go with being in ward B. Its interval runs from -8.30 \% to 59.3 \%. A minus would mean fewer infections in ward B. So the data also fit no extra risk at all. This interval comes from a score interval of the risk ratio. So it does not quite match the risk ratio's interval in the last entry. Line 3 gives the population attributable fraction: 20.0 \%. So a fifth of all the infections, in both wards, go with ward B. It is smaller, because only half the patients were in ward B. Line 4 says that epiR gives no valid 95 \% interval for it. epiR's interval joins the ends of two separate intervals. This interval is not a true 95 \% interval, so simplydata leaves it out. The next lines warn that both fractions are crude, and mean \code{\textquotedbl{}caused by\textquotedbl{}} only if the ward causes the infections. In a report, write: \code{\textquotedbl{}In ward B,\allowbreak{} 33.\allowbreak{}3 \% of the infections went with the ward (95 \% CI -8.\allowbreak{}3 \% to 59.\allowbreak{}3 \%).\allowbreak{} The fraction is crude.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}risks show=\textquotedbl{}attributable fractions\textquotedbl{}}: R epiR::epi.2by2()
+
+\par\noindent\textbf{Why simplydata chose this.} The attributable fraction among the exposed and in the whole population from R epiR::epi.2by2(method = \code{\textquotedbl{}cohort.\allowbreak{}count\textquotedbl{}}), with the interval epiR gives for one table among the exposed (from the score interval of the risk ratio); no interval for the population fraction, because epiR's pairs the ends of the exact intervals of two risks, which is not a valid interval; for an exposure that goes with fewer events, the preventable fraction among the exposed (epiR's fraction with the roles of the groups swapped). These are the standard definitions (Rockhill et al. 1998). The fractions here are crude: adjusting the population fraction for confounders needs a model, and a fraction from a crude risk ratio is biased when confounding is present (Rockhill et al. 1998), so the printout says \code{\textquotedbl{}crude\textquotedbl{}}.
+
+\par\noindent\textbf{Sources.} Rockhill B, Newman B, Weinberg C (1998). Use and misuse of population attributable fractions. American Journal of Public Health 88(1):15-19. \url{https://doi.org/10.2105/AJPH.88.1.15}
+
+\needspace{16\baselineskip}\section{Events per unit of time: rates, their exact intervals and the rate ratio}\label{entry:ch06_counts_risks_rates:13}
+
+\noindent\textbf{Your question.} How often do events happen per day or per year, and is one group's rate higher?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent One patient stays a day, another a month. The second has many more days in which to catch an infection. Counting infections per patient would be unfair to the ward with long stays.\par\smallskip\noindent So count the days instead. Add up the days of every patient. Then divide the infections by those days. That is a rate, such as 2 infections per 1000 patient-days.\par\smallskip\noindent Two rates can then be compared by dividing one by the other. A ratio of 4 means events happen four times as often in one group, for the same amount of time.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Patients stay in a ward for different numbers of days. A patient who stays 30 days has more chance of an infection than one who stays 2. So counting infections per patient is not fair. A rate divides the number of events by the time followed, added up over all the people. This total time is called person-time. It is often counted in patient-days or person-years. \code{find\_\allowbreak{}rate\_\allowbreak{}of()} gives each ward's rate per 1000 patient-days. Its exact interval comes from the Poisson distribution of chapter 3. It fits counts of events that happen one at a time, independently, at a steady rate. \code{compare\_\allowbreak{}rates()} divides one rate by the other: the rate ratio. Its test holds the total number of events fixed. It asks how those events would split between the groups if the rates were equal. This exact test and the interval of the ratio match R's \code{poisson.\allowbreak{}test()}. Both assume that events happen at a steady rate, one at a time. \code{per=} changes the unit, such as \code{per=100}.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Each row holds a count of events and a time, such as patient-days.\item People were followed for different lengths of time.\item Events happen one at a time, at a fairly steady rate, and can happen more than once.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Everyone was followed for the same time, and each can have the event once. Use \code{table.\allowbreak{}compare\_\allowbreak{}risks} (this chapter).\item Some people have many more events than others, more than chance gives. Use \code{outcome=\textquotedbl{}counts that vary a lot\textquotedbl{}} in \code{table.\allowbreak{}explain} (chapter 10).\item You want the time until the first event. Use \code{table.\allowbreak{}compare\_\allowbreak{}survival} (chapter 11).\item The groups differ in age, which changes the rate. Use \code{standard\_\allowbreak{}population=} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("clinic"))
+table.find_rate_of("infections", time="patient_days", for_each_group_in="ward")
+table = sdata.table(sdata.get_example("clinic"))
+table.compare_rates("infections", time="patient_days", for_each_group_in="ward", against="ward A")
+\end{lstlisting}
+
+\printedoutput{output/ch06_counts_risks_rates/entry13.txt}
+
+\par\noindent\textbf{Reading the answer.} Line 1 gives the rates. Ward A had 4 infections in 1803 patient-days: 2.22 per 1000, with an interval from 0.604 to 5.68. Ward B had 16 in 1600: 10.0 per 1000, from 5.72 to 16.2. Line 2 names the method: exact Poisson intervals. The second part compares the rates. The rate ratio is 4.51: the rate in ward B is 4.51 times the rate in ward A. Its interval runs from 1.45 to 18.5. It is wide, because ward A had only 4 infections. The p-value is 0.003. If the rates were truly the same, a difference this big or bigger would turn up in about 3 studies of 1000. The last line names the test and the R line that gives the same numbers. In a report, write: \code{\textquotedbl{}Ward B had 10.\allowbreak{}0 infections per 1000 patient-days and ward A 2.\allowbreak{}22.\allowbreak{} Rate ratio 4.\allowbreak{}51,\allowbreak{} 95 \% CI 1.\allowbreak{}45 to 18.\allowbreak{}5; exact test,\allowbreak{} p = 0.\allowbreak{}003.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Why simplydata chose this.} Events per 1000 units of time, with the exact Poisson interval (as R \code{poisson.\allowbreak{}test()}). The exact (Garwood) interval is valid even with few events (Garwood 1936). Per 1000 is simplydata's starting value for the unit.
+
+\par\noindent\textbf{Why simplydata chose this.} The rate ratio against the first group in sorted order, with the exact conditional test and the exact interval of R \code{poisson.\allowbreak{}test()}; rates per 1000 (a starting value). Conditioning on the total number of events gives an exact test of two Poisson rates (Przyborowski \& Wilenski 1940), R's \code{poisson.\allowbreak{}test()}; exact tests are conservative, and mid-p versions are an alternative (Fay 2010).
+
+\par\noindent\textbf{Sources.} Garwood F (1936). (i) Fiducial Limits for the Poisson Distribution. Biometrika 28(3-4):437-442. \url{https://doi.org/10.1093/biomet/28.3-4.437}; Przyborowski J, Wilenski H (1940). Homogeneity of results in testing samples from poisson series. Biometrika 31(3-4):313-323. \url{https://doi.org/10.1093/biomet/31.3-4.313}; Fay M (2010). Two-sided Exact Tests and Matching Confidence Intervals for Discrete Data. The R Journal 2(1):53-58. \url{https://doi.org/10.32614/RJ-2010-008}
+
+\needspace{16\baselineskip}\section{Rates from a paper's numbers, and a second test: the E-test}\label{entry:ch06_counts_risks_rates:14}
+
+\noindent\textbf{Your question.} Can I compare two rates from their counts and times alone, and is there a test that misses fewer real differences?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Two wards had 15 and 30 infections. Their patients spent about the same number of days there. Is the second ward truly worse, or was it luck?\par\smallskip\noindent One way to test it fixes the 45 infections. It asks how they would split between the wards if both had the same rate. A split of 15 and 30 is then fairly rare.\par\smallskip\noindent Holding the total fixed makes that test a little cautious. Another way lets the total vary too. It looks at every pair of counts the two wards could have had. That second way often finds a real difference more easily.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} A paper may give only the totals: 15 infections in 1200 patient-days in ward A, and 30 in 1100 in ward B. \code{sdata.\allowbreak{}compare\_\allowbreak{}rates} takes \code{events=} and \code{time=} as lists, one number for each group. It gives the same answer as \code{table.\allowbreak{}compare\_\allowbreak{}rates} on the rows: each rate, the rate ratio, its interval and the exact test. Without \code{against=}, the first group given is the reference: the other is compared with it. R's \code{poisson.\allowbreak{}test()} puts the first group on top of the ratio instead, and the note says so. The exact test holds the total number of events fixed. Its p-value then moves in steps, which makes it cautious. The E-test of Krishnamoorthy and Thomson does not hold the total fixed. It compares the two rates with a z-score. It finds its p-value from every possible pair of counts, with the rates estimated as if equal. Their studies found it more powerful, and the chance of a false alarm seldom goes above 5 \%. \code{test\_\allowbreak{}method=\textquotedbl{}e-test\textquotedbl{}} gives it, from SciPy. As always, choose the test before you see the data.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You have the events and the time of each group, but not the rows: use \code{sdata.\allowbreak{}compare\_\allowbreak{}rates}.\item You compare two rates and planned a test with more power: use \code{test\_\allowbreak{}method=\textquotedbl{}e-test\textquotedbl{}}.\item Events happen one at a time, at a fairly steady rate.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You have the rows. Use \code{table.\allowbreak{}compare\_\allowbreak{}rates} (this chapter).\item You want the interval of the rate ratio. The E-test gives only a p-value; use \code{compare\_\allowbreak{}rates()} without \code{test\_\allowbreak{}method=} (this chapter).\item Three groups or more. The E-test compares two; use \code{table.\allowbreak{}compare\_\allowbreak{}rates} (this chapter).\item You want to combine the rates of several studies. Use \code{table.\allowbreak{}combine\_\allowbreak{}studies} (chapter 16).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+sdata.compare_rates(events=[15, 30], time=[1200, 1100], names=["ward A", "ward B"])
+table = sdata.get_example("clinic")
+result = table.compare_rates("infections", time="patient_days", for_each_group_in="ward", against="ward A", test_method="e-test")
+result.get_cell_at(row=0, column="p-value")
+\end{lstlisting}
+
+\printedoutput{output/ch06_counts_risks_rates/entry14.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part works from the counts. Ward B had 30 events in 1100 units of time: 27.3 per 1000, with an interval from 18.4 to 38.9. Ward A had 15 in 1200: 12.5 per 1000, from 7.00 to 20.6. The rate ratio is 2.18 (1.14 to 4.36), and p = 0.016. If the rates were truly the same, a difference this big or bigger would turn up in about 2 studies of 100. The second part goes back to the clinic's rows. The E-test compares 10.0 infections per 1000 patient-days in ward B with 2.22 in ward A. It gives z = 2.85. The last line is the p-value, 0.00346: about 3 studies of 1000. The exact test of the last entry gave 0.003 on the same rows, so here the two agree. In a report, write: \code{\textquotedbl{}Ward B had 30 events in 1100 days and ward A 15 in 1200.\allowbreak{} Rate ratio 2.\allowbreak{}18,\allowbreak{} 95 \% CI 1.\allowbreak{}14 to 4.\allowbreak{}36; exact test,\allowbreak{} p = 0.\allowbreak{}016.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{sdata.\allowbreak{}compare\_\allowbreak{}rates}: statsmodels \code{test\_\allowbreak{}poisson\_\allowbreak{}2indep()}
+
+\par\noindent\textbf{Why simplydata chose this.} The same test as \code{table.\allowbreak{}compare\_\allowbreak{}rates}, from counts and times, against the first group given (the order of \code{names=}); R \code{poisson.\allowbreak{}test()} puts the first group given on top of the ratio instead, which the note says, with the \code{against=} that gives R's way round. As \code{table.\allowbreak{}compare\_\allowbreak{}rates} (Przyborowski \& Wilenski 1940).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}rates test\_\allowbreak{}method=\textquotedbl{}e-test\textquotedbl{}}: SciPy \code{groupby()}.sum(), loc[], \code{poisson\_\allowbreak{}means\_\allowbreak{}test()}
+
+\par\noindent\textbf{Why simplydata chose this.} The other group against \code{against=} (the first group in sorted order unless \code{against=} says), with \code{diff=0}: equal rates (SciPy \code{poisson\_\allowbreak{}means\_\allowbreak{}test}). Krishnamoorthy \& Thomson 2004 found the E-test more powerful than the conditional test while keeping its error rate; \code{diff=0} is SciPy's default and the usual question.
+
+\par\noindent\textbf{Sources.} Krishnamoorthy K, Thomson J (2004). A more powerful test for comparing two Poisson means. Journal of Statistical Planning and Inference 119(1):23-35. \url{https://doi.org/10.1016/S0378-3758(02)00408-1}; Przyborowski J, Wilenski H (1940). Homogeneity of results in testing samples from poisson series. Biometrika 31(3-4):313-323. \url{https://doi.org/10.1093/biomet/31.3-4.313}
+
+\needspace{16\baselineskip}\section{Rates fair across ages: direct and indirect standardisation}\label{entry:ch06_counts_risks_rates:15}
+
+\noindent\textbf{Your question.} Two places have different age mixes. How do I compare their death rates fairly?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Old people die more often than young people. So a town full of old people will have many deaths, even if its care is good. Comparing its plain death rate with a young town's is unfair.\par\smallskip\noindent One fix is to give both towns the same make-up of ages, on paper. Work out each town's rate for each age band. Then mix those rates in the same proportions for both towns.\par\smallskip\noindent The other fix asks how many deaths a town would have if it had the usual rates for each age. Divide the deaths it really had by that number. A result above 1 means more deaths than expected.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Death rates rise steeply with age. A county with many old people has a high crude rate even if the death rate at each age is low. Crude means the plain events divided by the time, with no allowance. Standardising removes the effect of the age mix. Direct standardisation asks: what rate would each county have with one standard age mix? It takes the county's rate in each age band, and weights it by that band's share in the standard population. simplydata calls this rate the adjusted rate. \code{standard\_\allowbreak{}population=\textquotedbl{}whole table\textquotedbl{}} uses the pooled person-years of all the counties. Indirect standardisation goes the other way. It applies standard rates for each age band, such as national rates, to the county's own person-years. That gives the deaths expected. Observed deaths divided by expected deaths is the standardised mortality ratio. It needs only each county's total deaths, so it suits small places. The numbers come from R, with the package epiR.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You compare rates of places or groups that differ in age, or in another column of bands.\item You have events and person-time for each band of each group.\item For direct standardisation, each band of each group has enough person-time for a rate.\item For indirect standardisation, you have standard rates for each band.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The groups have the same age mix. Use \code{table.\allowbreak{}compare\_\allowbreak{}rates} without \code{standard\_\allowbreak{}rates=} (this chapter).\item You want to allow for several columns at once. Use \code{outcome=\textquotedbl{}counts\textquotedbl{}} in \code{table.\allowbreak{}explain} (chapter 10).\item You want to compare two counties' standardised mortality ratios with each other. Each is against the standard only; use \code{standard\_\allowbreak{}population=} instead (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("deaths_by_age")
+table.find_rate_of("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band",
+              standard_population="whole table")
+table = sdata.get_example("deaths_by_age")
+table.compare_rates("deaths", time="person_years", for_each_group_in="county", allowing_for="age_band",
+                    standard_rates={"0-19": 0.3, "20-39": 1.0, "40-59": 4.0, "60-69": 12.0, "70-79": 30.0, "80+": 90.0})
+\end{lstlisting}
+
+\printedoutput{output/ch06_counts_risks_rates/entry15.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part gives the direct standardisation of four counties. Eastmere has the highest crude rate: 14.3 deaths per 1000 person-years. Its standardised rate is only 7.93, from 7.43 to 8.48. So Eastmere has many old people, not a high risk at each age. Northvale goes the other way: crude 5.00, standardised 9.79 (8.92 to 10.7). With the same age mix, Northvale has the highest rate. The second part is indirect standardisation, with standard rates for six age bands. Northvale had 532 deaths, and the standard rates give 458. Its standardised mortality ratio is 1.16, from 1.06 to 1.26. If the standard rates truly held there, a ratio this far from 1 would turn up in under 1 study of 1000 (p = 0.0007). Eastmere, Southby and Westford give no clear sign of a gap from the standard rates. Their ratios are 0.963, 0.964 and 1.00, with p from 0.235 to 0.948. Each ratio is against the standard, not against the other counties. In a report, write: \code{\textquotedbl{}Northvale had 532 deaths against 458 expected from the standard rates.\allowbreak{} Standardised mortality ratio 1.\allowbreak{}16,\allowbreak{} 95 \% CI 1.\allowbreak{}06 to 1.\allowbreak{}26.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}rate\_\allowbreak{}of standard\_\allowbreak{}population=}: R epiR::\code{epi.\allowbreak{}directadj()}
+
+\par\noindent\textbf{Why simplydata chose this.} Direct standardisation with R epiR::\code{epi.\allowbreak{}directadj()}: the rate each group would have with the standard population's make-up, with Fay \& Feuer's gamma interval (the same numbers as epitools::\code{ageadjust.\allowbreak{}direct()}). Fay \& Feuer's interval keeps its coverage when a few bands hold most of the weight, where the normal interval fails (Fay \& Feuer 1997).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}rates standard\_\allowbreak{}rates=}: R epiR::\code{epi.\allowbreak{}indirectadj()}, stats::\code{poisson.\allowbreak{}test()}
+
+\par\noindent\textbf{Why simplydata chose this.} Indirect standardisation with R epiR::\code{epi.\allowbreak{}indirectadj()}: the expected events from the standard rates (per \code{per=} units of time), observed / expected (SMR) with its exact Poisson interval, and the p-value of R \code{poisson.\allowbreak{}test(observed,\allowbreak{} expected)}. The exact Poisson interval of the observed count, divided by the expected, is the standard interval of an SMR (Ulm 1990; Breslow \& Day 1987). Indirect standardisation needs only the group's total events, so it works where some bands of a group are small.
+
+\par\noindent\textbf{Sources.} Fay MP, Feuer EJ (1997). Confidence intervals for directly standardized rates: a method based on the gamma distribution. Statistics in Medicine 16(7):791-801. \url{https://doi.org/10.1002/(SICI)1097-0258(19970415)16:7<791::AID-SIM500>3.0.CO;2-#}; Ulm K (1990). Simple method to calculate the confidence interval of a standardized mortality ratio (SMR). American Journal of Epidemiology 131(2):373-375. \url{https://doi.org/10.1093/oxfordjournals.aje.a115507}; Breslow NE, Day NE (1987). Statistical Methods in Cancer Research, Volume II: The Design and Analysis of Cohort Studies. IARC Scientific Publications No. 82. Lyon: International Agency for Research on Cancer. \url{https://publications.iarc.who.int/Book-And-Report-Series/Iarc-Scientific-Publications/Statistical-Methods-In-Cancer-Research-Volume-II-The-Design-And-Analysis-Of-Cohort-Studies-1986}
+
+\needspace{16\baselineskip}\section{The share of each kind, with intervals for all at once: Sison and Glaz's intervals}\label{entry:ch06_counts_risks_rates:16}
+
+\noindent\textbf{Your question.} What share of the rows has each value, and how sure can I be of all the shares together?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A poll asks people to pick one of three parties. Each party gets a share, and the shares add up to all the people. Each share has some luck in it.\par\smallskip\noindent An interval around one share is right most of the time. But with three intervals, the chance that at least one misses is higher. You want all three to be right together.\par\smallskip\noindent So the intervals are made a little wider. Then the whole set of them holds the true shares 95 times in 100, not just each one on its own.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} The clinic's 200 patients fall into three age groups. \code{count\_\allowbreak{}each()} with \code{in\_\allowbreak{}percent=True} gives the share of each. \code{interval=95} adds an interval to each share. Chapter 3 gave the interval of one percent. Here there are three percents, and they add up to 100. A separate 95 \% interval for each would hold the truth for that one share 95 times in 100. But all three at once would be right less often. Sison and Glaz's intervals are made to hold for all the shares together, 95 times in 100. Intervals like these are called simultaneous intervals. So each one is a little wider than a single interval. A study by May and Johnson found them good for tables with many kinds and small counts, spread fairly evenly. simplydata gives Sison and Glaz's only. The intervals are not centred on the percent: they come from counts, which move in whole steps.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item One column of kinds, such as age group or the answer to a question.\item You want the share of each kind, with intervals that hold for all of them at once.\item Each row is counted once.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Only two kinds, such as yes or no. Use \code{table.\allowbreak{}compare\_\allowbreak{}percent\_\allowbreak{}to}, with its exact interval (chapter 3).\item You want to test the shares against shares you expect. Use \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}to} (chapter 3).\item You want the shares within groups. Use \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} in \code{count\_\allowbreak{}each()}, without \code{interval=} (chapter 1).\item Few kinds, each with a large count. Other intervals, such as Goodman's, are often used then; \code{interval=} gives only Sison and Glaz's (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+shares = table.count_each("age_group", in_percent=True, interval=95)
+shares.show_first_rows(3)
+\end{lstlisting}
+
+\printedoutput{output/ch06_counts_risks_rates/entry16.txt}
+
+\par\noindent\textbf{Reading the answer.} Line 1 gives the counts: 82 patients are 50 to 69, 64 are 70 or over and 54 are under 50. Line 2 says that the intervals hold for all three percents at once. The table gives each percent with its interval. The group 50 to 69 holds 41.0 \% of the patients, from 34.0 \% to 49.0 \%. The group 70 or over holds 32.0 \%, from 25.0 \% to 40.0 \%. The group under 50 holds 27.0 \%, from 20.0 \% to 35.0 \%. Each interval is about 15 percentage points wide, with 200 patients. The upper ends in the table, such as 48.96, are not round numbers. That is how the method works: it widens the counts by a whole number, then adds a small share. Each interval says where the true share could lie, while the other intervals hold at the same time. In a report, write: \code{\textquotedbl{}Of 200 patients,\allowbreak{} 41.\allowbreak{}0 \% were 50 to 69.\allowbreak{} The 95 \% simultaneous interval,\allowbreak{} by Sison and Glaz's method,\allowbreak{} ran from 34.\allowbreak{}0 \% to 49.\allowbreak{}0 \%.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}count\_\allowbreak{}each interval=}: statsmodels \code{value\_\allowbreak{}counts()}, \code{multinomial\_\allowbreak{}proportions\_\allowbreak{}confint()}, \code{to\_\allowbreak{}numpy()}, \code{DataFrame()}, \code{round()}
+
+\par\noindent\textbf{Why simplydata chose this.} Sison and Glaz's simultaneous intervals for all the percents at once (statsmodels \code{multinomial\_\allowbreak{}proportions\_\allowbreak{}confint(method=\textquotedbl{}sison-glaz\textquotedbl{})}, as R DescTools::\code{MultinomCI()}). Separate intervals for each share would together cover less than 95 \%; Sison \& Glaz 1995 give intervals that cover all the shares together, and May \& Johnson 2000 found them good with many groups and small counts.
+
+\par\noindent\textbf{Sources.} Sison CP, Glaz J (1995). Simultaneous Confidence Intervals and Sample Size Determination for Multinomial Proportions. Journal of the American Statistical Association 90(429):366-369. \url{https://doi.org/10.1080/01621459.1995.10476521}; May WL, Johnson WD (2000). Constructing Two-Sided Simultaneous Confidence Intervals for Multinomial Proportions for Small Counts in a Large Number of Cells. Journal of Statistical Software 5(6):1-24. \url{https://doi.org/10.18637/jss.v005.i06}
+
 \setcounter{chapter}{6}
 
 \chapter{Correlation, lines and curves}\label{chapter:ch07_correlation_and_lines}
@@ -4182,28 +4721,35 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Alexander-Govern test] A test of several averages that, like Welch's ANOVA, lets each group keep its own spread. Chapter 5.
 \item[Anderson-Darling test] A test of a shape that compares the cumulative share of the values with that of the shape, with extra weight on the tails. Chapter 3.
 \item[Ansari-Bradley test] A rank test of whether one of two groups spreads more. It assumes both share the same middle. Chapter 5.
+\item[Barnard's test] An unconditional exact test of two groups' shares of yes, which measures how uneven a table is with a z-score. Chapter 6.
 \item[Bartlett's test] A test of whether groups differ in variance. It is badly misled by values that are not bell-shaped. Chapter 5.
 \item[Baumgartner-Weiss-Schindler test] A rank test of two groups that looks closely at the ends of the groups. Chapter 4.
 \item[Bonferroni method] The simplest way of adjusting p-values for many tests: multiply each by the number of tests. Chapter 5.
+\item[Boschloo's test] An unconditional exact test of two groups' shares of yes, which uses Fisher's p-value as its measure. It is never weaker than Fisher's test. Chapter 6.
 \item[Bowker's test] McNemar's test for answers of three kinds or more, asked twice of the same people. Chapter 4.
 \item[Box-Cox power] The power to raise values to, such as 0.5 for the square root, that makes them closest to bell-shaped. Chapter 7.
+\item[Breslow-Day test] A test of whether an odds ratio changes from one group of a third column to another. Chapter 6.
 \item[Brown-Forsythe test] Levene's test with the median as the middle. It copes with values that are not bell-shaped. Chapter 5.
 \item[Brunner-Munzel test] A rank test of whether one group tends to lie higher, which allows different spreads. Chapter 4.
 \item[Chatterjee's xi] A measure from 0 to 1 of how well one column follows from another, in any shape. Chapter 7.
+\item[Cochran-Armitage test] A test of whether a share of yes rises or falls steadily across groups in a natural order. Chapter 6.
 \item[Cohen's d] The gap divided by the standard deviation. It tells how big the gap is, whatever the units. Chapter 3.
 \item[Cohen's d\_z] The average change divided by the standard deviation of the changes. Chapter 4.
 \item[Cohen's h] The size of the gap between two percents, on a scale made for percents; 0.2 counts as small. Chapter 3.
 \item[Cohen's w] The size of the gap between counts and expected shares, whatever the number of rows; 0.1 counts as small. Chapter 3.
 \item[Conover's test] A t-test on the ranks within each matched row, for each pair of groups. Chapter 5.
+\item[Cram\'er's V] The strength of the link between two columns of kinds, from 0 for none to 1 for a complete link. Chapter 6.
 \item[Cram\'er-von Mises test] A test of a fixed distribution from the squared gaps between the cumulative shares, added up along the whole range. Chapter 3.
 \item[Davies' test] A test of whether a line bends at all, which allows for the data choosing the bend. Chapter 7.
 \item[Deming regression] A line for comparing two ways to measure the same thing, when both carry error. Chapter 7.
 \item[Dunn's test] A rank test of each pair of groups, from the mean ranks of all the groups together. Chapter 5.
 \item[Dunnett's test] A test of each group against one control group, with intervals that hold for all the comparisons at once. Chapter 5.
+\item[E-test] A test of two rates that lets the total number of events vary, so it is less cautious than the exact test. Chapter 6.
 \item[ED50] The dose that gives half of the full effect. Chapter 7.
 \item[Epps-Singleton test] A test of whether two groups share a shape, built from waves; it copes with tied values. Chapter 4.
 \item[F] The number an ANOVA works out: how far apart the group averages lie, compared with the spread inside the groups. Chapter 5.
 \item[F test of two variances] A test of the ratio of two groups' variances. It needs bell-shaped values. Chapter 5.
+\item[Fisher's exact test] A test of a cross table that keeps all its row and column totals fixed and counts every way to fill the cells. Chapter 6.
 \item[Fisher's least significant difference] A t-test for each pair, with a pooled spread and no adjustment for the number of pairs. Chapter 5.
 \item[Fisher's z test] A test of whether two correlations from two separate groups differ. Chapter 7.
 \item[Fligner-Killeen test] A rank test of whether groups differ in spread. It copes with lopsided values and outliers. Chapter 5.
@@ -4226,10 +4772,12 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Likert scale] Answers in ordered steps, such as from strongly disagree to strongly agree. Chapter 1.
 \item[MANOVA] A test of whether groups differ in several columns taken together. Chapter 5.
 \item[Mann-Whitney U test] A rank test of whether values of one group tend to lie higher than values of another. Chapter 4.
+\item[Mantel-Haenszel method] A way to compare two groups inside each group of a third column, then pool the comparisons into one. Chapter 6.
 \item[McNemar's test] A test of whether a share of yes changed, from the people whose answer changed. Chapter 4.
 \item[Mood's median test] A test that counts, in each group, the values above the median of all the values together. Chapter 5.
 \item[Mood's test of scale] A rank test of whether one of two groups spreads more, from squared distances to the middle rank. Chapter 5.
 \item[Nemenyi's test] A rank test of each pair of matched groups that allows for all the pairs at once, like Tukey's test. Chapter 5.
+\item[Newcombe's interval] An interval for the difference between two percents, built from the Wilson interval of each. Chapter 6.
 \item[O'Brien's test] A test of spread: a one-way ANOVA on a score whose group average is the group's variance. Chapter 5.
 \item[Passing-Bablok regression] A line from ranks for comparing two measuring methods. Outliers pull it little. Chapter 7.
 \item[Pearson's r] The usual correlation. It measures how close the dots lie to a straight line. Chapter 7.
@@ -4252,9 +4800,11 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Welch's t-test] A test of whether two averages differ, which lets each group keep its own spread. Chapter 4.
 \item[Wilcoxon rank-sum test] The Mann-Whitney U test, written as a sum of the ranks of one group. Chapter 4.
 \item[Wilcoxon signed-rank test] A rank test of paired changes, which assumes they spread evenly about their centre. Chapter 4.
+\item[Yates' continuity correction] A small change to the chi-square test on a table of two rows and two columns: each gap is made half a count smaller before it is squared. It makes the p-value a little larger. Chapter 6.
 \item[Yuen's test] A t-test of trimmed averages, which lets each group keep its own spread. Chapter 4.
 \item[adjusted p-value] A p-value made larger to allow for the number of tests run. Chapter 5.
 \item[analysis of variance] A test of whether three averages or more differ, ANOVA for short. It compares two kinds of spread, and chapter 5 explains it. Chapter 4.
+\item[attributable fraction] The share of the events among the exposed that goes with the exposure. Chapter 6.
 \item[average] The sum of the values divided by how many there are. One very large value pulls it. Chapter 1.
 \item[bandwidth] The width of the bumps that make a density curve: small shows every wiggle, large smooths them away. Chapter 1.
 \item[bell-shaped] Values are bell-shaped when most lie near the middle and fewer further out, the same on both sides. Chapter 1.
@@ -4268,22 +4818,27 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[chance] How often something would happen in the long run, from 0 \% (never) to 100 \% (always). (textbook name: probability) Chapter 2.
 \item[chi-square] The number a chi-square test adds up: each squared gap between a count seen and a count expected, divided by the count expected. Chapter 3.
 \item[chi-square goodness-of-fit test] A test of whether the counts of each value match the counts expected from chosen shares. Chapter 3.
+\item[chi-square test of independence] A test of whether two columns of kinds are linked, from the gaps between the counts of a cross table and the counts no link gives. Chapter 6.
 \item[coefficient of variation] The standard deviation divided by the average: a spread without units. Chapter 1.
+\item[cohort study] A study that follows people with and without an exposure, and counts the events that follow. Chapter 6.
 \item[complete case] A row with no empty cell in the columns used. Chapter 1.
 \item[confidence band] A shaded band around a line that shows where the true line could lie. Chapter 7.
 \item[confidence interval] A range of values for the population that are in line with the sample. A 95 \% interval holds the true value in about 95 of 100 studies. Chapter 3.
+\item[confounder] A third column that goes with both the groups and the outcome, and so can make a comparison look stronger or weaker than it is. Chapter 6.
 \item[continuity correction] A small fix to a p-value from the smooth bell shape, when the numbers behind it can only take whole steps. Chapter 4.
 \item[control group] The group that gets no treatment, or the usual one. The other groups are judged against it. Chapter 5.
 \item[correlation] A number from -1 to 1 for how closely two columns go up or down together. 0 means no link of that kind. Chapter 7.
 \item[correlation table] A square table with the correlation of every pair of columns. Chapter 7.
 \item[covariance] A number for how two values move together: above 0 when they tend to rise together. Chapter 2.
 \item[cross table] A table that counts the rows of each pair of groups of two columns, such as each shop with each kind of fruit. Chapter 1.
+\item[crude rate] The events divided by the time, with no allowance for age or anything else. Chapter 6.
 \item[cumulative share] For each value, the share of values at or below it, climbing from 0 to 1. (textbook name: empirical distribution function) Chapter 1.
 \item[cut-off] A value with a chosen chance beyond it, such as 2.5 \% above it. Tests compare their answers with cut-offs. (textbook name: critical value) Chapter 2.
 \item[degrees of freedom] A number that picks the member of a test's family, such as t or chi-square. It often grows with the number of rows. Chapter 3.
 \item[density] The height of a distribution's curve at a value. It shows where values crowd; it is not a chance, which is an area under the curve. Chapter 2.
 \item[density curve] A smooth outline of where the values crowd together, made by adding a small bump for each value. Chapter 1.
 \item[detection limit] The smallest amount a lab method can measure. Below it, the lab reports only \code{\textquotedbl{}below the limit\textquotedbl{}}. Chapter 2.
+\item[direct standardisation] The rate each group would have with one standard age mix. Chapter 6.
 \item[distribution] A rule that says how likely each value, or each stretch of values, is. Chapter 2.
 \item[dose-response curve] A curve of how a response changes as the dose of something rises. Chapter 7.
 \item[effect size] A number for how big a gap or link is, whatever the units of the values. Chapter 4.
@@ -4293,6 +4848,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[error bar] A line above and below a point or a bar. It can show a standard deviation, how sure we are of an average, or a confidence interval, so the caption must say which. Chapter 1.
 \item[exact binomial test] A test of one percent that adds up the exact chances of the binomial distribution, so it holds at any size. Chapter 3.
 \item[expected count] The count a value would have if the chosen shares were exactly true: the share times the total. Chapter 3.
+\item[exposure] Anything people meet that may change their risk, such as a ward, a medicine or a habit. Chapter 6.
 \item[extrapolation] Using a line or curve beyond the range of the data. It often goes wrong. Chapter 7.
 \item[false alarm] A small p-value when there is nothing to find. Each extra test is one more chance of one. Chapter 3.
 \item[family] A set of distributions with the same kind of shape, such as all bell shapes. The parameters pick one member. Chapter 2.
@@ -4305,7 +4861,9 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[group letters] Letters next to each group: groups that share a letter do not differ clearly. (textbook name: compact letter display) Chapter 5.
 \item[harmonic mean] The average for rates, such as speeds over the same distance. Chapter 1.
 \item[histogram] A chart that sorts values into bins and draws a bar for each, as tall as its count. Chapter 1.
+\item[independent] Two columns are independent when knowing one tells you nothing about the other. Chapter 6.
 \item[independent groups] Groups with different people or things in each, so that no value in one group is linked to a value in the other. Chapter 4.
+\item[indirect standardisation] The events a group would have with standard rates for each age band, compared with the events it had. Chapter 6.
 \item[intercept] Where the line crosses the value 0 of the column across. Chapter 7.
 \item[isotonic regression] The closest curve to the dots that only goes up, or only goes down. Chapter 7.
 \item[joint distribution] A distribution of several values at once, such as height and weight. It also says how they go together. Chapter 2.
@@ -4333,6 +4891,9 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[multiscale graph correlation] A measure of any kind of link between two columns, straight or not, with a p-value from shuffling. Chapter 7.
 \item[nonlinear least squares] Fitting the numbers in a formula of your own by making the squared distances of the dots from the curve as small as possible. Chapter 7.
 \item[normal distribution] The bell-shaped family, picked by its average and its standard deviation. Chapter 2.
+\item[number needed to treat] How many people must have a treatment for one event fewer: 1 divided by the size of the risk difference, rounded up. Chapter 6.
+\item[odds] The chance of an event divided by the chance of no event: 25 deaths and 35 survivors give odds of 25 to 35. Chapter 6.
+\item[odds ratio] One group's odds divided by another's. For rare events it is close to the risk ratio. Chapter 6.
 \item[omega-squared] An effect size for several groups: the share of the differences in a column that the groups explain, from about 0 to 1 (shown as 0 when it falls below). Chapter 5.
 \item[one-sided test] A test that looks for a gap in one direction only, chosen before the data are seen. Chapter 4.
 \item[one-way ANOVA] The analysis of variance with one column that sorts the rows into groups. The classic form pools one spread for all the groups. Chapter 5.
@@ -4349,16 +4910,26 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[percentage point] One step on the percent scale: from 50 \% to 40 \% is a fall of 10 percentage points. Chapter 4.
 \item[percentile] The value below which a given percent of the values lie: 90 \% of the values lie below the 90th percentile. Chapter 1.
 \item[percentile of a distribution] The value with a given chance below it, such as the 95th percentile with 95 \% below it. Chapter 2.
+\item[person-time] The time of all the people followed, added up, such as patient-days or person-years. Chapter 6.
 \item[polynomial curve] A curve made of powers of one column, such as hours and hours times hours. Chapter 7.
 \item[population] All the people or things you want to learn about, of which your rows are a sample. Chapter 3.
+\item[population attributable fraction] The share of all the events, exposed or not, that goes with the exposure. Chapter 6.
+\item[power] The chance that a test finds a real difference. A test with more power misses fewer real differences. Chapter 6.
+\item[prevalence] The share of people who have a condition at one time. Chapter 6.
 \item[quartile] The 25th or the 75th percentile: they cut off the lowest and the highest quarter of the values. Chapter 1.
 \item[random numbers] Numbers drawn by the computer so that they follow a chosen distribution. Chapter 2.
+\item[random tables] Tables made by dealing the rows out again at random, keeping every row and column total. Chapter 6.
 \item[randomised trial] A study where chance alone, such as a coin, decides who goes in which group. Chapter 4.
 \item[range] The biggest value minus the smallest. Chapter 1.
 \item[rank] The place of a value when all values are put in order, from low to high. Chapter 4.
 \item[rank-biserial correlation] An effect size for rank tests, from -1 to 1; 0 means neither side tends higher. Chapter 4.
+\item[rate] The number of events divided by the time followed, such as 2 infections per 1000 patient-days. Chapter 6.
+\item[rate ratio] One group's rate divided by another's. A ratio of 1 means the same rate. Chapter 6.
 \item[resample] One draw of the bootstrap: as many rows as you have, drawn at random, each one put back after it is drawn. Chapter 3.
 \item[residual] The up-and-down distance of a dot from the line or curve fitted through the dots. Chapter 7.
+\item[risk] The share of people who have an event, such as 25 of 60 who died. Chapter 6.
+\item[risk difference] One group's risk minus another's, in percentage points. Chapter 6.
+\item[risk ratio] One group's risk divided by another's. A ratio of 1 means the same risk. Chapter 6.
 \item[robust covariance] A covariance worked out so that a few far-out rows pull it little. Chapter 7.
 \item[run] A stretch of values on the same side of the median, one after the other. Chapter 3.
 \item[runs test] A test of whether values above and below the median follow each other at random, from the number of runs. Chapter 3.
@@ -4369,6 +4940,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[side histograms] Small histograms of each column along the edges of a dot chart. Chapter 1.
 \item[sign test] A test of paired changes from the counts of ups and downs alone. Chapter 4.
 \item[simulation] Learning about a distribution or a method by drawing many random numbers and looking at the results. Chapter 2.
+\item[simultaneous intervals] Intervals made to hold the truth all together, not each on its own, 95 times in 100. Chapter 6.
 \item[skewness] A number for how lopsided the values are: 0 for values the same on both sides, above 0 when the long side is on the right. Chapter 1.
 \item[skewness test] A test of whether values lean to one side more than a bell shape allows (D'Agostino's test). Chapter 3.
 \item[slope] How much the line goes up when the column across goes up by one. Chapter 7.
@@ -4376,6 +4948,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[spread] How far the values lie from each other and from their middle. Chapter 1.
 \item[standard deviation] Roughly, the typical distance of a value from the average. simplydata divides by the number of values minus one. Chapter 1.
 \item[standardised major axis] A line for two columns that both carry error, when neither predicts the other. Chapter 7.
+\item[standardised mortality ratio] The deaths a group had divided by the deaths standard rates would give it. Chapter 6.
+\item[standardised residual] A cell's count minus its expected count, divided by how much that gap wobbles when there is no link. Chapter 6.
 \item[starting claim] The claim a test starts from: that there is nothing to find, such as no gap from the number chosen. (textbook name: null hypothesis) Chapter 3.
 \item[summary numbers] The average, standard deviation and count of each group, as papers often give them. Chapter 4.
 \item[summary table] A table of several summaries, such as the count, average and standard deviation, with one line for each group. Chapter 1.
@@ -4392,6 +4966,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[two-sample Cram\'er-von Mises test] A test of whether two groups share a shape, from the squared gaps between their cumulative shares. Chapter 4.
 \item[two-sample Kolmogorov-Smirnov test] A test of whether two groups share a shape, from the biggest gap between their cumulative shares. Chapter 4.
 \item[two-sided test] A test that looks for a gap in either direction. Chapter 4.
+\item[unconditional exact test] An exact test that keeps only the group sizes fixed, so it is less cautious than Fisher's exact test. Chapter 6.
 \item[variance] The standard deviation times itself. Its unit is squared. Chapter 1.
 \item[weight] How much a row counts in a summary, such as how many pieces one sale stands for. Chapter 1.
 \item[winsorised average] The average after the lowest and highest values are set to the nearest value kept. Chapter 1.
