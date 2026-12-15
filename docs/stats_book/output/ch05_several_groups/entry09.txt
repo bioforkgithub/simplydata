@@ -1,0 +1,4 @@
+Each pair of "field" groups compared on "buttercup" with Dunn's test, run in R as FSA::dunnTest() with p.adjust(method = "holm"): 3 pairs; the p-values are adjusted with Holm's method, so the chance of any false alarm is at most 5 %.
+  North field vs River field: the median of North field is 3.00 higher; Holm-adjusted p = 0.516.
+  North field vs South field: the median of North field is 7.50 higher; Holm-adjusted p = 0.035.
+  River field vs South field: the median of River field is 4.50 higher; Holm-adjusted p = 0.122.

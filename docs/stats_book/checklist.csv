@@ -92,7 +92,7 @@ F02,Effect sizes and their confidence intervals,Omega-squared (one-way),1,covere
 F03,Effect sizes and their confidence intervals,"Rank-biserial r, rank epsilon-squared",2,covered,4,,
 F04,Effect sizes and their confidence intervals,Cohen's w and h,2,covered,3,,
 F05,Effect sizes and their confidence intervals,"CIs for effect sizes (g, d, omega-squared, V, r)",1,covered,4,,
-F06,Effect sizes and their confidence intervals,"Eta-squared, partial and generalised eta-squared (factorial, repeated)",1,covered,5,,
+F06,Effect sizes and their confidence intervals,"Eta-squared, partial and generalised eta-squared (factorial, repeated)",1,covered,8,,
 F07,Effect sizes and their confidence intervals,Standardised regression coefficients,2,covered,8,,
 F08,Effect sizes and their confidence intervals,Cohen's f-squared for regression,3,gap,4,,R effectsize cohens_f_squared()
 F09,Effect sizes and their confidence intervals,Glass's delta,3,gap,4,,R effectsize glass_delta()

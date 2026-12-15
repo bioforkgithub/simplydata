@@ -1,4 +1,4 @@
-Note from R (Kendall's W with its 95 % interval (R effectsize)): 102 block(s) contain ties, some containing only 1 unique ranking.
-The median is 6.00 in "pain_week_0", 5.00 in "pain_week_4" and 4.00 in "pain_week_8" (200 rows, each measured 3 times). Kendall's W = 0.564 (95 % bootstrap CI, R seed 1, 0.501 to 0.646): how alike the rows rank the columns, from 0 (no common order) to 1 (every row the same).
-If the columns truly did not differ, differences this big or bigger between them would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
-Test: Friedman test (chi-square = 226, df = 2), because the columns hold numbers measured in the same rows; it compares the ranks within each row, so it does not need bell-shaped values. As R friedman.test().
+Each pair of "age_group" groups compared on "crp" with Fisher's least significant difference, run in R as DescTools::PostHocTest(method = "lsd"): 3 pairs; the p-values are NOT adjusted for the number of pairs, so with many pairs a false alarm is more likely.
+  50 to 69 vs 70 or over: the average of 50 to 69 is 0.0125 higher (95 % CI -0.720 to 0.745); p = 0.973.
+  50 to 69 vs under 50: the average of 50 to 69 is 0.583 higher (95 % CI -0.187 to 1.35); p = 0.137.
+  70 or over vs under 50: the average of 70 or over is 0.571 higher (95 % CI -0.241 to 1.38); p = 0.167.

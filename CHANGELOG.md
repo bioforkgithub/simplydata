@@ -20,6 +20,32 @@ names the new word; a renamed option keeps working for one release and prints a 
 - The public pages say what simplydata is and does today (README, its links on PyPI, docs, validation/README.md, PLAN.md, CONTRIBUTING.md, SECURITY.md, GOVERNANCE.md): the test repository's sixth pass with 0.3.0, the words compared counted from the report, no old word names, and what is coming soon.
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 5: Several groups (2026-12-14)
+
+- `docs/stats_book/ch05_several_groups.py`: 15 entries (Welch's and the classic one-way ANOVA with omega-squared,
+  the Alexander-Govern test, the Kruskal-Wallis test with epsilon-squared and Mood's median test, the
+  Jonckheere-Terpstra trend test, MANOVA; for the pairs: Welch's t-tests with Holm's method, Tukey's and the
+  Games-Howell tests, Scheffé's test and Fisher's LSD, Dunn's test, Dunnett's test against a control, group letters,
+  and Nemenyi's and Conover's tests for matched groups; for spreads: Levene's (Brown-Forsythe) and O'Brien's tests,
+  Bartlett's and the Fligner-Killeen tests, and the F, Ansari-Bradley and Mood tests of two spreads), with the
+  chapter's opening, 35 glossary terms and a "Further explanation" box for each entry.
+- New tested examples, only where none existed: 18 "same underneath" entries in
+  `src/simplydata/_underneath/full_stats.py` (compare_averages_of with test_method="anova", "alexander-govern",
+  "median" and "jonckheere" and based_on= with 3 groups; compare_each_pair_of with its default, "tukey",
+  "games-howell", "scheffe", "lsd", "dunn", against= and show="letters"; compare_spreads_of with "bartlett",
+  "fligner", "f", "ansari" and "mood"), each run next to SciPy, statsmodels or R, and 18 reliability cases on the
+  warpbreaks and iris data against SciPy, statsmodels and R (1711 -> 1729 cases). With tied values R's
+  ansari.test() gives a different p-value from SciPy's ansari, which simplydata uses (SciPy keeps the untied average
+  of the statistic); the case says so and is checked against SciPy only. No word, option, option value or result
+  column was created or renamed.
+- `src/simplydata/_method_basis.py`: twelve new references, each checked in Crossref (Alexander & Govern 1994,
+  Freidlin & Gastwirth 2000, Jonckheere 1954, Hayter 1984 and 1986, Scheffé 1953, Piepho 2004, Bartlett 1937,
+  Fligner & Killeen 1976, Box 1953, Ansari & Bradley 1960, Mood 1954), cited in 16 new BASIS entries (1027 -> 1043
+  defaults). Seventeen references the chapter cites now give their issue and full page range.
+- The plan: the five compare_averages_of options for three groups or more move to chapter 5, each pair of percents
+  to chapter 6 and the tests of a whole covariance matrix to chapter 17; eta-squared and partial eta-squared (F06)
+  move to chapter 8, where the ANOVA tables print them.
+
 ### Added: the statistics book, chapter 4: One and two groups (2026-12-14)
 
 - `docs/stats_book/ch04_two_groups.py`: 11 entries (Welch's and Student's t-tests with Hedges' g, the one-sided

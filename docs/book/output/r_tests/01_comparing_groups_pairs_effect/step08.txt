@@ -1,0 +1,4 @@
+The standard deviation of "crp" is 1.67 in ward A and 2.62 in ward B.
+If the groups truly had the same spread, differences in spread this big or bigger would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
+Test: F test of two variances (F = 0.407, df = 99 and 99; 95 % CI of the ratio of the variances 0.274 to 0.605), as R var.test(), run in R; it assumes bell-shaped values and is easily fooled when they are not.
+Note: compare_averages_of() uses Welch's test by default, which does not need equal spreads; test_method="student", test_method="anova" and compare_each_pair_of(test_method="tukey") do need them.

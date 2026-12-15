@@ -106,8 +106,8 @@ REFERENCES: dict[str, Reference] = {
     "delacre2017": _ref("Delacre et al. 2017", "Delacre M, Lakens D, Leys C (2017). Why Psychologists Should by Default Use Welch’s t-test Instead of Student’s t-test. International Review of Social Psychology 30(1):92-101.", doi="10.5334/irsp.82"),
     "ruxton2006": _ref("Ruxton 2006", "Ruxton GD (2006). The unequal variance t-test is an underused alternative to Student's t-test and the Mann–Whitney U test. Behavioral Ecology 17:688-690.", doi="10.1093/beheco/ark016"),
     "zimmerman2004": _ref("Zimmerman 2004", "Zimmerman DW (2004). A note on preliminary tests of equality of variances. British Journal of Mathematical and Statistical Psychology 57:173-181.", doi="10.1348/000711004849222"),
-    "welch1951": _ref("Welch 1951", "Welch BL (1951). On the comparison of several mean values: an alternative approach. Biometrika 38:330-336.", doi="10.1093/biomet/38.3-4.330"),
-    "delacre2019": _ref("Delacre et al. 2019", "Delacre M, Leys C, Mora YL et al. (2019). Taking Parametric Assumptions Seriously: Arguments for the Use of Welch’s F-test instead of the Classical F-test in One-Way ANOVA. International Review of Social Psychology 32:13.", doi="10.5334/irsp.198"),
+    "welch1951": _ref("Welch 1951", "Welch BL (1951). On the comparison of several mean values: an alternative approach. Biometrika 38(3-4):330-336.", doi="10.1093/biomet/38.3-4.330"),
+    "delacre2019": _ref("Delacre et al. 2019", "Delacre M, Leys C, Mora YL et al. (2019). Taking Parametric Assumptions Seriously: Arguments for the Use of Welch’s F-test instead of the Classical F-test in One-Way ANOVA. International Review of Social Psychology 32(1):13.", doi="10.5334/irsp.198"),
     "benjamini1995": _ref("Benjamini & Hochberg 1995", "Benjamini Y, Hochberg Y (1995). Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. Journal of the Royal Statistical Society Series B: Statistical Methodology 57:289-300.", doi="10.1111/j.2517-6161.1995.tb02031.x"),
     "wilson1927": _ref("Wilson 1927", "Wilson EB (1927). Probable Inference, the Law of Succession, and Statistical Inference. Journal of the American Statistical Association 22:209-212.", doi="10.1080/01621459.1927.10502953"),
     "agresti1998": _ref("Agresti & Coull 1998", "Agresti A, Coull BA (1998). Approximate is Better than “Exact” for Interval Estimation of Binomial Proportions. The American Statistician 52:119-126.", doi="10.1080/00031305.1998.10480550"),
@@ -198,9 +198,9 @@ REFERENCES: dict[str, Reference] = {
     "baayen2008": _ref("Baayen et al. 2008", "Baayen RH, Davidson DJ, Bates DM (2008). Mixed-effects modeling with crossed random effects for subjects and items. Journal of Memory and Language 59:390-412.", doi="10.1016/j.jml.2007.12.005"),
     "harville1977": _ref("Harville 1977", "Harville DA (1977). Maximum Likelihood Approaches to Variance Component Estimation and to Related Problems. Journal of the American Statistical Association 72:320-338.", doi="10.1080/01621459.1977.10480998"),
     "kenward1997": _ref("Kenward & Roger 1997", "Kenward MG, Roger JH (1997). Small Sample Inference for Fixed Effects from Restricted Maximum Likelihood. Biometrics 53:983.", doi="10.2307/2533558"),
-    "dunnett1955": _ref("Dunnett 1955", "Dunnett CW (1955). A Multiple Comparison Procedure for Comparing Several Treatments with a Control. Journal of the American Statistical Association 50:1096-1121.", doi="10.1080/01621459.1955.10501294"),
-    "olson1974": _ref("Olson 1974", "Olson CL (1974). Comparative Robustness of Six Tests in Multivariate Analysis of Variance. Journal of the American Statistical Association 69:894-908.", doi="10.1080/01621459.1974.10480224"),
-    "olson1976": _ref("Olson 1976", "Olson CL (1976). On choosing a test statistic in multivariate analysis of variance. Psychological Bulletin 83:579-586.", doi="10.1037/0033-2909.83.4.579"),
+    "dunnett1955": _ref("Dunnett 1955", "Dunnett CW (1955). A Multiple Comparison Procedure for Comparing Several Treatments with a Control. Journal of the American Statistical Association 50(272):1096-1121.", doi="10.1080/01621459.1955.10501294"),
+    "olson1974": _ref("Olson 1974", "Olson CL (1974). Comparative Robustness of Six Tests in Multivariate Analysis of Variance. Journal of the American Statistical Association 69(348):894-908.", doi="10.1080/01621459.1974.10480224"),
+    "olson1976": _ref("Olson 1976", "Olson CL (1976). On choosing a test statistic in multivariate analysis of variance. Psychological Bulletin 83(4):579-586.", doi="10.1037/0033-2909.83.4.579"),
     "mcnutt2003": _ref("McNutt et al. 2003", "McNutt LA, Wu C, Xue X, Hafner JP (2003). Estimating the Relative Risk in Cohort Studies and Clinical Trials of Common Outcomes. American Journal of Epidemiology 157:940-943.", doi="10.1093/aje/kwg074"),
     "gail1981": _ref("Gail et al. 1981", "Gail MH, Lubin JH, Rubinstein LV (1981). Likelihood calculations for matched case-control studies and survival studies with tied death times. Biometrika 68:703-707.", doi="10.1093/biomet/68.3.703"),
     "mccullagh1989": _ref("McCullagh & Nelder 1989", "McCullagh P, Nelder JA (1989). Generalized Linear Models (2nd ed.). Chapman and Hall.", doi="10.1007/978-1-4899-3242-6"),
@@ -221,8 +221,8 @@ REFERENCES: dict[str, Reference] = {
     "langsrud2003": _ref("Langsrud 2003", "Langsrud Ø (2003). ANOVA for unbalanced data: Use Type II instead of Type III sums of squares. Statistics and Computing 13:163-167.", doi="10.1023/A:1023260610025"),
     "cook1977": _ref("Cook 1977", "Cook RD (1977). Detection of Influential Observation in Linear Regression. Technometrics 19:15-18.", doi="10.2307/1268249"),
     "shapiro1965": _ref("Shapiro & Wilk 1965", "Shapiro SS, Wilk MB (1965). An analysis of variance test for normality (complete samples). Biometrika 52:591-611.", doi="10.1093/biomet/52.3-4.591"),
-    "brown1974": _ref("Brown & Forsythe 1974", "Brown MB, Forsythe AB (1974). Robust Tests for the Equality of Variances. Journal of the American Statistical Association 69:364-367.", doi="10.1080/01621459.1974.10482955"),
-    "conover1981": _ref("Conover et al. 1981", "Conover WJ, Johnson ME, Johnson MM (1981). A Comparative Study of Tests for Homogeneity of Variances, with Applications to the Outer Continental Shelf Bidding Data. Technometrics 23:351-361.", doi="10.1080/00401706.1981.10487680"),
+    "brown1974": _ref("Brown & Forsythe 1974", "Brown MB, Forsythe AB (1974). Robust Tests for the Equality of Variances. Journal of the American Statistical Association 69(346):364-367.", doi="10.1080/01621459.1974.10482955"),
+    "conover1981": _ref("Conover et al. 1981", "Conover WJ, Johnson ME, Johnson MM (1981). A Comparative Study of Tests for Homogeneity of Variances, with Applications to the Outer Continental Shelf Bidding Data. Technometrics 23(4):351-361.", doi="10.1080/00401706.1981.10487680"),
     "cochran1954": _ref("Cochran 1954", "Cochran WG (1954). Some Methods for Strengthening the Common χ² Tests. Biometrics 10(4):417-451.", doi="10.2307/3001616"),
     "campbell2007": _ref("Campbell 2007", "Campbell I (2007). Chi-squared and Fisher–Irwin tests of two-by-two tables with small sample recommendations. Statistics in Medicine 26:3661-3675.", doi="10.1002/sim.2832"),
     "haviland1990": _ref("Haviland 1990", "Haviland MG (1990). Yates's correction for continuity and the analysis of 2 × 2 contingency tables. Statistics in Medicine 9:363-367.", doi="10.1002/sim.4780090403"),
@@ -230,10 +230,10 @@ REFERENCES: dict[str, Reference] = {
     "best1975": _ref("Best & Roberts 1975", "Best DJ, Roberts DE (1975). Algorithm AS 89: The Upper Tail Probabilities of Spearman's Rho. Applied Statistics 24:377-379.", doi="10.2307/2347111"),
     "mann1947": _ref("Mann & Whitney 1947", "Mann HB, Whitney DR (1947). On a Test of Whether one of Two Random Variables is Stochastically Larger than the Other. The Annals of Mathematical Statistics 18(1):50-60.", doi="10.1214/aoms/1177730491"),
     "wilcoxon1945": _ref("Wilcoxon 1945", "Wilcoxon F (1945). Individual Comparisons by Ranking Methods. Biometrics Bulletin 1(6):80-83.", doi="10.2307/3001968"),
-    "kruskal1952": _ref("Kruskal & Wallis 1952", "Kruskal WH, Wallis WA (1952). Use of Ranks in One-Criterion Variance Analysis. Journal of the American Statistical Association 47:583-621.", doi="10.1080/01621459.1952.10483441"),
-    "kramer1956": _ref("Kramer 1956", "Kramer CY (1956). Extension of Multiple Range Tests to Group Means with Unequal Numbers of Replications. Biometrics 12:307.", doi="10.2307/3001469"),
-    "games1976": _ref("Games & Howell 1976", "Games PA, Howell JF (1976). Pairwise Multiple Comparison Procedures with Unequal N’s and/or Variances: A Monte Carlo Study. Journal of Educational Statistics 1:113-125.", doi="10.3102/10769986001002113"),
-    "dunn1964": _ref("Dunn 1964", "Dunn OJ (1964). Multiple Comparisons Using Rank Sums. Technometrics 6:241-252.", doi="10.1080/00401706.1964.10490181"),
+    "kruskal1952": _ref("Kruskal & Wallis 1952", "Kruskal WH, Wallis WA (1952). Use of Ranks in One-Criterion Variance Analysis. Journal of the American Statistical Association 47(260):583-621.", doi="10.1080/01621459.1952.10483441"),
+    "kramer1956": _ref("Kramer 1956", "Kramer CY (1956). Extension of Multiple Range Tests to Group Means with Unequal Numbers of Replications. Biometrics 12(3):307-310.", doi="10.2307/3001469"),
+    "games1976": _ref("Games & Howell 1976", "Games PA, Howell JF (1976). Pairwise Multiple Comparison Procedures with Unequal N’s and/or Variances: A Monte Carlo Study. Journal of Educational Statistics 1(2):113-125.", doi="10.3102/10769986001002113"),
+    "dunn1964": _ref("Dunn 1964", "Dunn OJ (1964). Multiple Comparisons Using Rank Sums. Technometrics 6(3):241-252.", doi="10.1080/00401706.1964.10490181"),
     "fisher1915": _ref("Fisher 1915", "Fisher RA (1915). Frequency Distribution of the Values of the Correlation Coefficient in Samples from an Indefinitely Large Population. Biometrika 10:507.", doi="10.2307/2331838"),
     "bonett2000": _ref("Bonett & Wright 2000", "Bonett DG, Wright TA (2000). Sample Size Requirements for Estimating Pearson, Kendall and Spearman Correlations. Psychometrika 65:23-28.", doi="10.1007/BF02294183"),
     "mcnemar1947": _ref("McNemar 1947", "McNemar Q (1947). Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages. Psychometrika 12(2):153-157.", doi="10.1007/BF02295996"),
@@ -346,7 +346,7 @@ REFERENCES: dict[str, Reference] = {
     "cohen1988": _ref("Cohen 1988", "Cohen J (1988; reprinted 2013). Statistical Power Analysis for the Behavioral Sciences (2nd ed.). Routledge.", doi="10.4324/9780203771587"),
     "haynes2021": _ref("Haynes et al. 2021", "Haynes A, Lenz A, Stalder O et al. (2021). presize: An R-package for precision-based sample size calculation in clinical research. Journal of Open Source Software 6:3118.", doi="10.21105/joss.03118"),
     "noether1987": _ref("Noether 1987", "Noether GE (1987). Sample Size Determination for Some Common Nonparametric Tests. Journal of the American Statistical Association 82:645-647.", doi="10.1080/01621459.1987.10478478"),
-    "aickin1996": _ref("Aickin & Gensler 1996", "Aickin M, Gensler H (1996). Adjusting for multiple testing when reporting research results: the Bonferroni vs Holm methods. American Journal of Public Health 86:726-728.", doi="10.2105/AJPH.86.5.726"),
+    "aickin1996": _ref("Aickin & Gensler 1996", "Aickin M, Gensler H (1996). Adjusting for multiple testing when reporting research results: the Bonferroni vs Holm methods. American Journal of Public Health 86(5):726-728.", doi="10.2105/AJPH.86.5.726"),
     "linnet1993": _ref("Linnet 1993", "Linnet K (1993). Evaluation of regression procedures for methods comparison studies. Clinical Chemistry 39:424-432.", doi="10.1093/clinchem/39.3.424"),
     "nist_strd": _ref("NIST StRD", "National Institute of Standards and Technology. Statistical Reference Datasets: Nonlinear Regression (27 problems with certified values and two starting points each).", url="https://www.itl.nist.gov/div898/strd/nls/nls_main.shtml"),
     "bates1988": _ref("Bates & Watts 1988", "Bates DM, Watts DG (1988). Nonlinear Regression Analysis and Its Applications. Wiley Series in Probability and Statistics.", doi="10.1002/9780470316757"),
@@ -370,7 +370,7 @@ REFERENCES: dict[str, Reference] = {
     "campbell1988": _ref("Campbell & Gardner 1988", "Campbell MJ, Gardner MJ (1988). Statistics in Medicine: Calculating confidence intervals for some non-parametric analyses. BMJ 296:1454-1456.", doi="10.1136/bmj.296.6634.1454"),
     "joanes1998": _ref("Joanes & Gill 1998", "Joanes DN, Gill CA (1998). Comparing measures of sample skewness and kurtosis. Journal of the Royal Statistical Society: Series D (The Statistician) 47:183-189.", doi="10.1111/1467-9884.00122"),
     "rousseeuw1993": _ref("Rousseeuw & Croux 1993", "Rousseeuw PJ, Croux C (1993). Alternatives to the Median Absolute Deviation. Journal of the American Statistical Association 88:1273-1283.", doi="10.1080/01621459.1993.10476408"),
-    "okada2013": _ref("Okada 2013", "Okada K (2013). Is Omega Squared Less Biased? a Comparison of Three Major Effect Size Indices in One-Way Anova. Behaviormetrika 40:129-147.", doi="10.2333/bhmk.40.129"),
+    "okada2013": _ref("Okada 2013", "Okada K (2013). Is Omega Squared Less Biased? a Comparison of Three Major Effect Size Indices in One-Way Anova. Behaviormetrika 40(2):129-147.", doi="10.2333/bhmk.40.129"),
     "ernst2004": _ref("Ernst 2004", "Ernst MD (2004). Permutation Methods: A Basis for Exact Inference. Statistical Science 19(4):676-685.", doi="10.1214/088342304000000396"),
     "greenhouse1959": _ref("Greenhouse & Geisser 1959", "Greenhouse SW, Geisser S (1959). On Methods in the Analysis of Profile Data. Psychometrika 24:95-112.", doi="10.1007/BF02289823"),
     "haverkamp2017": _ref("Haverkamp & Beauducel 2017", "Haverkamp N, Beauducel A (2017). Violation of the Sphericity Assumption and Its Effect on Type-I Error Rates in Repeated Measures ANOVA and Multi-Level Linear Models (MLM). Frontiers in Psychology 8.", doi="10.3389/fpsyg.2017.01841"),
@@ -387,7 +387,7 @@ REFERENCES: dict[str, Reference] = {
     "shrout1979": _ref("Shrout & Fleiss 1979", "Shrout PE, Fleiss JL (1979). Intraclass correlations: Uses in assessing rater reliability. Psychological Bulletin 86:420-428.", doi="10.1037/0033-2909.86.2.420"),
     "mcgraw1996": _ref("McGraw & Wong 1996", "McGraw KO, Wong SP (1996). Forming inferences about some intraclass correlation coefficients. Psychological Methods 1:30-46.", doi="10.1037/1082-989X.1.1.30"),
     "sijtsma2009": _ref("Sijtsma 2009", "Sijtsma K (2009). On the Use, the Misuse, and the Very Limited Usefulness of Cronbach’s Alpha. Psychometrika 74:107-120.", doi="10.1007/s11336-008-9101-0"),
-    "bender2001": _ref("Bender & Lange 2001", "Bender R, Lange S (2001). Adjusting for multiple testing—when and how? Journal of Clinical Epidemiology 54:343-349.", doi="10.1016/S0895-4356(00)00314-0"),
+    "bender2001": _ref("Bender & Lange 2001", "Bender R, Lange S (2001). Adjusting for multiple testing—when and how? Journal of Clinical Epidemiology 54(4):343-349.", doi="10.1016/S0895-4356(00)00314-0"),
     "hesterberg2015": _ref("Hesterberg 2015", "Hesterberg TC (2015). What Teachers Should Know About the Bootstrap: Resampling in the Undergraduate Statistics Curriculum. The American Statistician 69:371-386.", doi="10.1080/00031305.2015.1089789"),
     "gelman2006": _ref("Gelman & Stern 2006", "Gelman A, Stern H (2006). The Difference Between “Significant” and “Not Significant” is not Itself Statistically Significant. The American Statistician 60:328-331.", doi="10.1198/000313006X152649"),
     "schuirmann1987": _ref("Schuirmann 1987", "Schuirmann DJ (1987). A comparison of the Two One-Sided Tests Procedure and the Power Approach for assessing the equivalence of average bioavailability. Journal of Pharmacokinetics and Biopharmaceutics 15:657-680.", doi="10.1007/BF01068419"),
@@ -397,7 +397,7 @@ REFERENCES: dict[str, Reference] = {
     "lakens2013": _ref("Lakens 2013", "Lakens D (2013). Calculating and reporting effect sizes to facilitate cumulative science: a practical primer for t-tests and ANOVAs. Frontiers in Psychology 4:863.", doi="10.3389/fpsyg.2013.00863"),
     "bossuyt2015": _ref("Bossuyt et al. 2015", "Bossuyt PM, Reitsma JB, Bruns DE et al. (2015). STARD 2015: an updated list of essential items for reporting diagnostic accuracy studies. Bmj:h5527.", doi="10.1136/bmj.h5527"),
     "gigerenzer1995": _ref("Gigerenzer & Hoffrage 1995", "Gigerenzer G, Hoffrage U (1995). How to improve Bayesian reasoning without instruction: Frequency formats. Psychological Review 102:684-704.", doi="10.1037/0033-295X.102.4.684"),
-    "holm1979": _ref("Holm 1979", "Holm S (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics 6:65-70.", url="https://www.jstor.org/stable/4615733"),
+    "holm1979": _ref("Holm 1979", "Holm S (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics 6(2):65-70.", url="https://www.jstor.org/stable/4615733"),
     "mantel1966": _ref("Mantel 1966", "Mantel N (1966). Evaluation of survival data and two new rank order statistics arising in its consideration. Cancer Chemotherapy Reports 50:163-170.", url="https://pubmed.ncbi.nlm.nih.gov/5910392/"),
     "cochrane10": _ref("Deeks et al. (Cochrane Handbook, ch. 10)", "Deeks JJ, Higgins JPT, Altman DG et al. Chapter 10: Analysing data and undertaking meta-analyses. In: Cochrane Handbook for Systematic Reviews of Interventions (current version).", url="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-10"),
     "okabe2008": _ref("Okabe & Ito 2008", "Okabe M, Ito K (2008). Color Universal Design (CUD): how to make figures and presentations that are friendly to colorblind people.", url="https://jfly.uni-koeln.de/color/"),
@@ -421,6 +421,20 @@ REFERENCES: dict[str, Reference] = {
     "dixon1946": _ref("Dixon & Mood 1946", "Dixon WJ, Mood AM (1946). The Statistical Sign Test. Journal of the American Statistical Association 41(236):557-566.", doi="10.1080/01621459.1946.10501898"),
     "hollander2015": _ref("Hollander et al. 2015", "Hollander M, Wolfe DA, Chicken E (2015). Nonparametric Statistical Methods (3rd ed.). Wiley Series in Probability and Statistics. Wiley.", doi="10.1002/9781119196037"),
     "smirnov1948": _ref("Smirnov 1948", "Smirnov N (1948). Table for Estimating the Goodness of Fit of Empirical Distributions. The Annals of Mathematical Statistics 19(2):279-281.", doi="10.1214/aoms/1177730256"),
+    "alexander1994": _ref("Alexander & Govern 1994", "Alexander RA, Govern DM (1994). A New and Simpler Approximation for ANOVA under Variance Heterogeneity. Journal of Educational Statistics 19(2):91-101.", doi="10.3102/10769986019002091"),
+    "freidlin2000": _ref("Freidlin & Gastwirth 2000", "Freidlin B, Gastwirth JL (2000). Should the Median Test be Retired from General Use? The American Statistician 54(3):161-164.", doi="10.1080/00031305.2000.10474539"),
+    "jonckheere1954": _ref("Jonckheere 1954", "Jonckheere AR (1954). A Distribution-Free k-Sample Test Against Ordered Alternatives. Biometrika 41(1-2):133-145.", doi="10.1093/biomet/41.1-2.133"),
+    "terpstra1952": _ref("Terpstra 1952", "Terpstra TJ (1952). The Asymptotic Normality and Consistency of Kendall's Test Against Trend, When Ties Are Present in One Ranking. Indagationes Mathematicae (Proceedings) 55:327-333.", doi="10.1016/S1385-7258(52)50043-X"),
+    "huberty1989": _ref("Huberty & Morris 1989", "Huberty CJ, Morris JD (1989). Multivariate Analysis Versus Multiple Univariate Analyses. Psychological Bulletin 105(2):302-308.", doi="10.1037/0033-2909.105.2.302"),
+    "hayter1984": _ref("Hayter 1984", "Hayter AJ (1984). A Proof of the Conjecture that the Tukey-Kramer Multiple Comparisons Procedure is Conservative. The Annals of Statistics 12(1):61-75.", doi="10.1214/aos/1176346392"),
+    "scheffe1953": _ref("Scheffé 1953", "Scheffé H (1953). A Method for Judging All Contrasts in the Analysis of Variance. Biometrika 40(1-2):87-110.", doi="10.1093/biomet/40.1-2.87"),
+    "hayter1986": _ref("Hayter 1986", "Hayter AJ (1986). The Maximum Familywise Error Rate of Fisher's Least Significant Difference Test. Journal of the American Statistical Association 81(396):1000-1004.", doi="10.1080/01621459.1986.10478364"),
+    "piepho2004": _ref("Piepho 2004", "Piepho HP (2004). An Algorithm for a Letter-Based Representation of All-Pairwise Comparisons. Journal of Computational and Graphical Statistics 13(2):456-466.", doi="10.1198/1061860043515"),
+    "bartlett1937": _ref("Bartlett 1937", "Bartlett MS (1937). Properties of Sufficiency and Statistical Tests. Proceedings of the Royal Society of London. Series A 160(901):268-282.", doi="10.1098/rspa.1937.0109"),
+    "fligner1976": _ref("Fligner & Killeen 1976", "Fligner MA, Killeen TJ (1976). Distribution-Free Two-Sample Tests for Scale. Journal of the American Statistical Association 71(353):210-213.", doi="10.1080/01621459.1976.10481517"),
+    "box1953": _ref("Box 1953", "Box GEP (1953). Non-Normality and Tests on Variances. Biometrika 40(3-4):318-335.", doi="10.1093/biomet/40.3-4.318"),
+    "ansari1960": _ref("Ansari & Bradley 1960", "Ansari AR, Bradley RA (1960). Rank-Sum Tests for Dispersions. The Annals of Mathematical Statistics 31(4):1174-1189.", doi="10.1214/aoms/1177705688"),
+    "mood1954": _ref("Mood 1954", "Mood AM (1954). On the Asymptotic Efficiency of Certain Nonparametric Two-Sample Tests. The Annals of Mathematical Statistics 25(3):514-522.", doi="10.1214/aoms/1177728719"),
     "pearson1900": _ref("Pearson 1900", "Pearson K (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50:157-175.", doi="10.1080/14786440009463897"),
     "mclachlan2000": _ref("McLachlan & Peel 2000", "McLachlan G, Peel D (2000). Finite Mixture Models. Wiley Series in Probability and Statistics. Wiley.", doi="10.1002/0471721182"),
     "david2003": _ref("David & Nagaraja 2003", "David HA, Nagaraja HN (2003). Order Statistics (3rd ed.). Wiley Series in Probability and Statistics. Wiley.", doi="10.1002/0471722162"),
@@ -989,6 +1003,115 @@ BASIS["table.compare_before_and_after yes or no columns"] = _b(
     "default; Fagerland, Lydersen & Laake 2013 found the uncorrected asymptotic and mid-p tests better, and the "
     "exact test conservative.",
     ("mcnemar1947", "fagerland2013"), "P3", "", "convention")
+# the statistics book, chapter 5: several groups (their averages, their pairs and their spreads)
+BASIS['table.compare_averages_of test_method="anova"'] = _b(
+    "The classic one-way ANOVA, with one spread pooled from all the groups (as R summary(aov()) and "
+    "oneway.test(var.equal = TRUE)), and omega-squared with its interval from R effectsize.",
+    "Welch's ANOVA (the default); test_method=\"alexander-govern\".",
+    "The classic F test is exact when the true spreads are equal, but its error rate drifts when the spreads and the "
+    "group sizes differ; Welch's F loses little when they are equal (Welch 1951; Delacre et al. 2019). So the classic "
+    "test is an option for readers who know the spreads are equal.",
+    ("welch1951", "delacre2019"), "P2", "", "published")
+BASIS['table.compare_averages_of test_method="alexander-govern"'] = _b(
+    "The Alexander-Govern test (SciPy alexandergovern, as R onewaytests::ag.test()).",
+    "Welch's ANOVA (the default).",
+    "Alexander & Govern 1994 give an approximate test of several averages that, like Welch's, does not assume the "
+    "groups have the same spread.",
+    ("alexander1994",), "P3", "", "published")
+BASIS["table.compare_averages_of based_on= (3 groups)"] = _b(
+    "The Kruskal-Wallis test with the correction for tied values (SciPy kruskal, as R kruskal.test()), with rank "
+    "epsilon-squared and its bootstrap interval (R effectsize, seed 1).",
+    "based_on=\"averages\" (Welch's ANOVA, the default); test_method=\"median\".",
+    "Kruskal & Wallis 1952 extend the rank-sum test of two groups to several; it needs no bell shape. It asks whether "
+    "the values of some groups tend to lie higher than others, not whether their medians differ, so it is an option, "
+    "not the default.",
+    ("kruskal1952",), "P3", "", "published")
+BASIS['table.compare_averages_of test_method="median"'] = _b(
+    "Mood's median test: the chi-square test of the counts above and not above the overall median (SciPy "
+    "median_test with its defaults, as R chisq.test(table(group, x > median(x)))).",
+    "based_on=\"ranks\" (Kruskal-Wallis).",
+    "The median test uses only which side of the overall median each value lies on, so in most settings it finds "
+    "less than other rank tests (Freidlin & Gastwirth 2000); it is an option for readers who want medians only.",
+    ("freidlin2000",), "P3", "", "published")
+BASIS['table.compare_averages_of test_method="jonckheere"'] = _b(
+    "The Jonckheere-Terpstra test for a trend across the groups in the order in_order= gives (statsmodels "
+    "jonckheere_terpstra, two-sided, normal approximation).",
+    "based_on=\"ranks\" (Kruskal-Wallis, any difference).",
+    "Jonckheere 1954 and Terpstra 1952 give this rank test against ordered alternatives: values that rise or fall along "
+    "an order chosen beforehand, such as doses; Terpstra shows that its normal approximation holds with ties.",
+    ("jonckheere1954", "terpstra1952"), "P3", "in_order= must list every group once.", "published")
+BASIS['table.compare_each_pair_of test_method="tukey"'] = _b(
+    "Tukey's honest significant difference with one pooled spread, the Tukey-Kramer form when the groups differ in "
+    "size (SciPy tukey_hsd, as R TukeyHSD(aov())), with intervals that hold for all the pairs at once.",
+    "Welch's t-tests with Holm's correction (the default); test_method=\"games-howell\" when the spreads differ.",
+    "Tukey-Kramer intervals hold for all the pairs at once (Kramer 1956), and they stay on the safe side when the "
+    "groups differ in size (Hayter 1984). They assume equal spreads, which Games & Howell 1976 drop.",
+    ("kramer1956", "hayter1984", "games1976"), "P2",
+    "A note when the biggest standard deviation is more than twice the smallest.", "published")
+BASIS['table.compare_each_pair_of test_method="games-howell"'] = _b(
+    "The Games-Howell test (R rstatix::games_howell_test()), with intervals that hold for all the pairs at once.",
+    "test_method=\"tukey\" (equal spreads); Welch's t-tests with Holm's correction (the default).",
+    "Games & Howell 1976 use Tukey's studentized range with each pair's own spread and Welch's degrees of freedom, so "
+    "the intervals allow for unequal spreads and group sizes.",
+    ("games1976",), "P2", "", "published")
+BASIS['table.compare_each_pair_of test_method="scheffe"'] = _b(
+    "Scheffé's test (R DescTools::ScheffeTest()), with intervals that hold for all the pairs at once.",
+    "test_method=\"tukey\" for the pairs alone.",
+    "Scheffé's intervals hold for every comparison of the averages, not only the pairs (Scheffé 1953), so for the "
+    "pairs alone they are wider than Tukey's.",
+    ("scheffe1953",), "P3", "", "published")
+BASIS['table.compare_each_pair_of test_method="lsd"'] = _b(
+    "Fisher's least significant difference: each pair by a t-test with the spread pooled from all the groups, NOT "
+    "adjusted for the number of pairs (R DescTools::PostHocTest(method = \"lsd\")).",
+    "Welch's t-tests with Holm's correction (the default); test_method=\"tukey\".",
+    "Without an adjustment the chance of a false alarm grows with the number of pairs; after a significant ANOVA it "
+    "stays at 5 % for three groups only (Hayter 1986). The sentence says that the p-values are not adjusted.",
+    ("hayter1986",), "P3", "", "published")
+BASIS['table.compare_each_pair_of test_method="dunn"'] = _b(
+    "Dunn's test on the mean ranks of all the groups (R FSA::dunnTest()), adjusted with Holm's method by R p.adjust().",
+    "based_on=\"ranks\" (Mann-Whitney U for each pair, with Holm's correction); test_method=\"conover\".",
+    "Dunn 1964 compares each pair on the ranks of all the groups together, the usual follow-up to the Kruskal-Wallis "
+    "test; Holm's method keeps the chance of any false alarm to at most 5 % (Holm 1979). Mean-rank tests make each "
+    "pair depend on the other groups in the study (Benavoli et al. 2016).",
+    ("dunn1964", "holm1979", "benavoli2016"), "P3", "", "published")
+BASIS['table.compare_each_pair_of show="letters"'] = _b(
+    "A compact letter display from the pairs' adjusted p-values, at 0.05 (R multcompView::multcompLetters()).",
+    "show=\"pairs\" (the default).",
+    "Piepho 2004 gives an algorithm for letters that show every pairwise result: groups that share a letter do not "
+    "differ clearly.",
+    ("piepho2004",), "P3", "", "published")
+BASIS['table.compare_spreads_of test_method="bartlett"'] = _b(
+    "Bartlett's test (SciPy bartlett, as R bartlett.test()), with a note for each group that does not look "
+    "bell-shaped.",
+    "Levene's test (the default); test_method=\"fligner\".",
+    "Bartlett's test (Bartlett 1937) works well for bell-shaped values, but in Conover, Johnson & Johnson's comparison "
+    "it gave far too many false alarms when they were not (Conover et al. 1981).",
+    ("bartlett1937", "conover1981"), "P2", "", "published")
+BASIS['table.compare_spreads_of test_method="fligner"'] = _b(
+    "The Fligner-Killeen test of the distances from each group's median (SciPy fligner(center=\"median\"), as R "
+    "fligner.test()).",
+    "Levene's test (the default); test_method=\"bartlett\".",
+    "In Conover, Johnson & Johnson's comparison, the median-centred Fligner-Killeen test was among the few tests that "
+    "kept their error rate without a bell shape (Fligner & Killeen 1976; Conover et al. 1981).",
+    ("fligner1976", "conover1981"), "P2", "", "published")
+BASIS['table.compare_spreads_of test_method="f"'] = _b(
+    "The F test of the ratio of two variances (R var.test()), with its interval.",
+    "Levene's test (the default); test_method=\"ansari\" or \"mood\".",
+    "The F test is exact for bell-shaped values, but very sensitive to their shape (Box 1953), so it is an option, "
+    "not the default.",
+    ("box1953",), "P2", "Two groups only.", "published")
+BASIS['table.compare_spreads_of test_method="ansari"'] = _b(
+    "The Ansari-Bradley test (SciPy ansari; R ansari.test() gives a different p-value when values are tied).",
+    "Levene's test (the default); test_method=\"mood\" or \"f\".",
+    "Ansari & Bradley 1960 give a rank test of spread for two groups; it needs no bell shape, but it assumes both "
+    "groups have the same middle.",
+    ("ansari1960",), "P3", "Two groups only.", "published")
+BASIS['table.compare_spreads_of test_method="mood"'] = _b(
+    "Mood's test of scale (SciPy mood, as R mood.test()).",
+    "Levene's test (the default); test_method=\"ansari\" or \"f\".",
+    "Mood 1954 studies a rank test of spread for two groups; it needs no bell shape, but it assumes both groups have "
+    "the same middle.",
+    ("mood1954",), "P3", "Two groups only.", "published")
 BASIS["table.compare_averages_of same_within="] = _b(
     "Two one-sided tests (TOST) with Welch's t, the larger p-value counting, with the 90 % interval (as R "
     "TOSTER::t_TOST()).",
@@ -1019,8 +1142,9 @@ BASIS["table.compare_averages_of for_each_group_in= with a list of columns"] = _
     "MANOVA with Pillai's trace first, as R summary(manova()).",
     "The other three statistics stay in the table.",
     "Pillai's trace is the most robust of the four MANOVA statistics when groups differ in size or spread (Olson "
-    "1974, 1976).",
-    ("olson1974", "olson1976"), "P2", "Groups with no more rows than columns, and rank deficiency, are refused.")
+    "1974, 1976). A MANOVA first does not by itself guard the tests of each column that follow, so the printout "
+    "says to adjust their p-values too (Huberty & Morris 1989).",
+    ("olson1974", "olson1976", "huberty1989"), "P2", "Groups with no more rows than columns, and rank deficiency, are refused.")
 BASIS["table.compare_each_pair_of"] = _b(
     "Each pair by Welch's t-test, the p-values adjusted with Holm's method (as R pairwise.t.test(pool.sd = FALSE, "
     "p.adjust.method = \"holm\")); with based_on=\"ranks\" Mann-Whitney U as R 4.6 pairwise.wilcox.test() (exact "
@@ -5818,7 +5942,7 @@ REFERENCES.update({
                         "of the Royal Statistical Society Series B: Statistical Methodology 46:440-464.",
                         doi="10.1111/j.2517-6161.1984.tb01318.x"),
     "obrien1981": _ref("O'Brien 1981", "O'Brien RG (1981). A simple test for variance effects in experimental "
-                       "designs. Psychological Bulletin 89:570-574.", doi="10.1037/0033-2909.89.3.570"),
+                       "designs. Psychological Bulletin 89(3):570-574.", doi="10.1037/0033-2909.89.3.570"),
     "chatterjee2021": _ref("Chatterjee 2021", "Chatterjee S (2021). A New Coefficient of Correlation. Journal of the "
                            "American Statistical Association 116:2009-2022.", doi="10.1080/01621459.2020.1758115"),
     "vigna2015": _ref("Vigna 2015", "Vigna S (2015). A Weighted Correlation Index for Rankings with Ties. Proceedings "
@@ -8241,7 +8365,7 @@ REFERENCES.update({
     "boudt2012": _ref("Boudt et al. 2012", "Boudt K, Cornelissen J, Croux C (2012). The Gaussian rank correlation estimator: robustness properties. Statistics and Computing 22:471-483.", doi="10.1007/s11222-011-9237-0"),
     "engle1987": _ref("Engle & Granger 1987", "Engle RF, Granger CWJ (1987). Co-Integration and Error Correction: Representation, Estimation, and Testing. Econometrica 55:251.", doi="10.2307/1913236"),
     "hotelling1936": _ref("Hotelling 1936", "Hotelling H (1936). Relations between two sets of variates. Biometrika 28:321-377.", doi="10.1093/biomet/28.3-4.321"),
-    "pillai1955": _ref("Pillai 1955", "Pillai KCS (1955). Some New Test Criteria in Multivariate Analysis. The Annals of Mathematical Statistics 26:117-121.", doi="10.1214/aoms/1177728599"),
+    "pillai1955": _ref("Pillai 1955", "Pillai KCS (1955). Some New Test Criteria in Multivariate Analysis. The Annals of Mathematical Statistics 26(1):117-121.", doi="10.1214/aoms/1177728599"),
     "oaxaca1973": _ref("Oaxaca 1973", "Oaxaca R (1973). Male-Female Wage Differentials in Urban Labor Markets. International Economic Review 14:693.", doi="10.2307/2525981"),
     "blinder1973": _ref("Blinder 1973", "Blinder AS (1973). Wage Discrimination: Reduced Form and Structural Estimates. The Journal of Human Resources 8:436.", doi="10.2307/144855"),
     "diebold1995": _ref("Diebold & Mariano 1995", "Diebold FX, Mariano RS (1995). Comparing Predictive Accuracy. Journal of Business & Economic Statistics 13:253-263.", doi="10.1080/07350015.1995.10524599"),
