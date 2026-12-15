@@ -414,7 +414,8 @@ ENTRIES = [
             # explain("forest", using=["population"], robust_errors=["country", "year"])
             groups = np.column_stack([pd.factorize(df["country"])[0], pd.factorize(df["year"])[0]])
             fit = sm.OLS(df["forest"].to_numpy(float), sm.add_constant(df["population"].to_numpy(float))).fit(
-                cov_type="cluster", cov_kwds={"groups": groups}, use_t=True)   # (1)
+                cov_type="cluster", cov_kwds={"groups": groups},   # (1)
+                use_t=True)   # (2)
             {"estimate": fit.params[1], "standard error": fit.bse[1], "p-value": fit.pvalues[1]}
         """},
         compare="result", row="population", fields=("estimate", "standard error", "p-value"), tolerance=1e-10,
@@ -441,8 +442,9 @@ ENTRIES = [
             {"estimate": fit.params[1], "standard error": fit.bse[1]}
         """},
         compare="result", row="customers", fields=("estimate", "standard error"), tolerance=1e-10,
-        choices=("Newey-West errors within each shop, rows in table order (statsmodels cov_type=\"hac-panel\").",
-                 "t-tests with the residual degrees of freedom (statsmodels itself gives z-tests here).",),
+        choices=("Newey-West errors within each shop, rows in table order (statsmodels cov_type=\"hac-panel\"); "
+                 "simplydata then gives t-tests with the residual degrees of freedom (statsmodels itself gives "
+                 "z-tests here).",),
         also="simplydata checks that the rows of each shop come together, says how many rows the shortest shop has "
              "(these errors rest on long runs of rows, not on many groups), and says when rows left out for empty "
              "cells leave gaps.",

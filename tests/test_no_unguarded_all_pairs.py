@@ -66,6 +66,9 @@ ALLOWLIST = {
     'numbers/more_number_words.py::MoreNumberWords.make_pair_table_with::outer':
         'the size is the product of the two lists the user gives on purpose; the general size check is memory batch 5 '
         '(item 18)',
+    'table/imputation_more.py::mice_data::x[:, None] - x[None, :]':
+        'not all pairs: statsmodels impute_pmm (copied with stable sorts) compares each empty cell with only its '
+        '2 x 5 nearest candidates, so the array is empty cells x 10',
     'table/patterns.py::<module>::vegdist':
         'R code pieces (MEASURE_R) only shown in printed sentences; the R code that runs vegdist comes from '
         'community_r.distance_code, which checks the memory first (memory batch 3)',
