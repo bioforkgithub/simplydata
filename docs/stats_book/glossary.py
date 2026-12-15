@@ -67,7 +67,7 @@ TERMS: dict[str, Term] = {
     "dose-response curve": Term("A curve of how a response changes as the dose of something rises.", 7),
     "ED50": Term("The dose that gives half of the full effect.", 7),
     "LOWESS": Term("A smooth line made of many small straight lines, each fitted to the nearest dots.", 7),
-    "LOESS": Term("A smooth line made of small curves fitted to the nearest dots, with a band.", 7),
+    "LOESS": Term("A smooth line made of small curves fitted to the nearest dots. It can show a band.", 7),
     "smoothing spline": Term("A smooth curve that balances staying close to the dots against bending too much.",
                              7),
     "Box-Cox power": Term("The power to raise values to, such as 0.5 for the square root, that makes them closest "

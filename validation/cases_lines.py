@@ -583,6 +583,14 @@ CHART_LINE = """
     x, y = chart_facts(ax)["lines"][0]
     {{"points": len(x), "curve at the lightest car": y[0], "curve at the heaviest car": y[-1]}}
 """
+# the smoothing spline is checked at six of its 200 points, the two ends and four inside (R counts from 1)
+SPLINE_POINTS = (1, 41, 81, 121, 161, 200)
+SPLINE_LINE = """
+    from simplydata._underneath.check import chart_facts
+    ax = sdata.chart(data).draw_dots(x="disp", y="mpg").draw_smooth_line(test_method="spline")._render().axes[0]
+    x, y = chart_facts(ax)["lines"][0]
+    {POINTS}
+""".replace("POINTS", ", ".join(f'"curve at point {i} of 200": y[{i - 1}]' for i in SPLINE_POINTS))
 PAIRS_IN_R = """
     sx <- sign(outer(cyl, cyl, "-"))
     s <- sx * sign(outer(gear, gear, "-"))
@@ -695,16 +703,18 @@ def _chapter_7(Case):
                       `curve at the heaviest car` = f$y[length(f$y)])
              """, r_tolerance=1e-8,
              note="R lowess() with its defaults (f = 2/3, iter = 3, delta = 1 % of the range of weight)."),
-        Case("draw_smooth_line", "mtcars: the smoothing spline of fuel use against weight, smoothness chosen by R",
-             "mtcars", "real data", option='test_method="spline"', ours_r=(),
-             ours=CHART_LINE.format(how='test_method="spline"'),
+        Case("draw_smooth_line", "mtcars: the smoothing spline of fuel use against engine size, smoothness chosen "
+             "by R", "mtcars", "real data", option='test_method="spline"', ours_r=(),
+             ours=SPLINE_LINE,
              r="""
-                 s <- smooth.spline(wt, mpg, all.knots = TRUE)
-                 p <- predict(s, x = range(wt))$y
-                 list(points = 200, `curve at the lightest car` = p[1], `curve at the heaviest car` = p[2])
-             """, r_tolerance=1e-3,
+                 s <- smooth.spline(disp, mpg, all.knots = TRUE)
+                 at <- seq(min(disp), max(disp), length.out = 200)[c""" + repr(SPLINE_POINTS) + """]
+                 p <- predict(s, x = at)$y
+                 setNames(as.list(p), paste("curve at point", c""" + repr(SPLINE_POINTS) + """, "of 200"))
+             """, r_tolerance=1e-4,
              note="The curve is SciPy's make_smoothing_spline at the lambda R chooses by generalised "
-                  "cross-validation. R works in a B-spline basis, and on mtcars (several cars share a weight) its "
-                  "curve differs from SciPy's by up to about 2e-4 of the values (simplydata's SmoothingSpline), so "
-                  "the case allows 1e-3."),
+                  "cross-validation (here about 2.8e-4, 7.2 equivalent degrees of freedom for 27 engine sizes: a "
+                  "real smooth, not a curve through every average). It is checked at both ends and at four points "
+                  "inside. R works in a B-spline basis, and its curve differs from SciPy's by up to about 5e-5 of "
+                  "the values here, with or without repeated x, so the case allows 1e-4."),
     ]

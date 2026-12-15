@@ -110,17 +110,17 @@ ENTRIES = [
     ),
     Entry(
         word="table.find_best_power_of",
-        data="trial",
+        data="clinic",
         ours="""
-            table = sdata.get_example("trial")
-            table.find_best_power_of("days")
+            table = sdata.get_example("clinic")
+            table.find_best_power_of("crp")
         """,
         code={"SciPy": """
             from scipy import stats
             import pandas as pd
-            df = pd.read_csv("trial.csv")
-            # find_best_power_of("days")
-            _, power, (low, high) = stats.boxcox(df["days"].dropna(), alpha=0.05)   # (1)
+            df = pd.read_csv("clinic.csv")
+            # find_best_power_of("crp")
+            _, power, (low, high) = stats.boxcox(df["crp"].dropna(), alpha=0.05)   # (1)
             {"power": power, "95 % CI low": low, "95 % CI high": high}
         """},
         compare="result",

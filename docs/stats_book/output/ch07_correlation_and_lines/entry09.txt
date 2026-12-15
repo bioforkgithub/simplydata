@@ -3,3 +3,4 @@ Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo()
 If there were truly no slope, a slope this steep or steeper would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
 Line: marks = 6.16 * hours + 30.3, by least squares over 18 rows. A link does not show that one thing causes the other.
 Note: the distances from the line don't look bell-shaped (Shapiro-Wilk p = 0.011); the p-value and confidence intervals may be off.
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).

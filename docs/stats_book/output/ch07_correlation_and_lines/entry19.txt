@@ -1,11 +1,11 @@
-Best power (Box-Cox): 0.578 (95 % CI 0.369 to 0.804): the power that brings the values of "days" closest to a normal shape.
-A nearby simple choice: the square root of days (power 0.5).
-  Log (power 0) is outside the interval.
+Best power (Box-Cox): 0.0354 (95 % CI -0.106 to 0.181): the power that brings the values of "crp" closest to a normal shape.
+A nearby simple choice: log(crp) (power 0).
+  Log (power 0) is inside the interval.
   No change (power 1) is outside the interval.
 Method: SciPy stats.boxcox(x, alpha=0.05): the power by maximum likelihood, its 95 % interval from the profile likelihood (as R MASS::boxcox).
 Note: for counts or shares, a model made for them (explain(..., outcome="counts" or "shares")) is usually better than a power.
-Best power (Yeo-Johnson): 0.577: the power that brings the values of "days" closest to a normal shape.
+Best power (Yeo-Johnson): -0.515: the power that brings the values of "crp" closest to a normal shape.
 Method: SciPy stats.yeojohnson(x): the power by maximum likelihood (SciPy gives no interval; with R, car::powerTransform(x ~ 1, family = "yjPower") gives a Wald interval).
 Note: for counts or shares, a model made for them (explain(..., outcome="counts" or "shares")) is usually better than a power.
-Best Box-Cox power for "days" by the normal plot: 0.615, the power whose normal probability plot is straightest (SciPy boxcox_normmax(method="pearsonr")); show="power" gives the one by maximum likelihood.
-0.6148892602054622
+Best Box-Cox power for "crp" by the normal plot: 0.0354, the power whose normal probability plot is straightest (SciPy boxcox_normmax(method="pearsonr")); show="power" gives the one by maximum likelihood.
+0.03537286839905327

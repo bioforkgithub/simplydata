@@ -606,12 +606,13 @@ ENTRIES += [
         data="marks",
         ours="""
             table = sdata.get_example("marks")
+            table.keep_rows_where("subject", is_equal_to="Maths")
             table.keep_rows_where("class", is_one_of=["A", "B"])
             table.compare_correlations("hours", "marks", for_each_group_in="class")
         """,
         code={
             "R": """
-                # compare_correlations("hours", "marks", for_each_group_in="class"), classes A and B
+                # compare_correlations("hours", "marks", for_each_group_in="class"), Maths, classes A and B
                 a <- group == "A"
                 b <- group == "B"
                 r1 <- cor(hours[a], marks[a])
@@ -629,7 +630,7 @@ ENTRIES += [
         r_inputs="""
             import pandas as pd
             df = pd.read_csv("marks.csv")
-            df = df[df["class"].isin(["A", "B"])]
+            df = df[(df["subject"] == "Maths") & df["class"].isin(["A", "B"])]
             hours = df["hours"].to_numpy(dtype=float)
             marks = df["marks"].to_numpy(dtype=float)
             group = df["class"].to_numpy(dtype=str)

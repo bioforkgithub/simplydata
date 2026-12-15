@@ -34,6 +34,7 @@ ENTRIES = [
             "The dots on a chart lie roughly along a straight line, not a curve.",
             "Each row is a different person or thing, and no row is counted twice.",
             "There are no far-out dots that could pull the line on their own.",
+            "For the interval and the p-value, both columns are roughly bell-shaped.",
         ),
         not_when=(
             "The dots follow a curve that keeps going one way, or there are far-out values. Use "
@@ -50,16 +51,16 @@ ENTRIES = [
         reading=(
             "Line 1 keeps the 18 rows of Maths. Each child is in the table three times, once for each subject. A "
             "test needs rows that are independent, so the code keeps one subject. Line 2 gives r = 0.88. The "
-            "strength in words is very strong, going up. These words follow a common scale, but fields use "
-            "different scales. So always give the number too. The 95 % interval runs from 0.702 to 0.955. So the "
-            "link is at least fairly strong, even at the low end. Line 3 gives p < 0.0001. If there were truly no "
+            "strength in words is very strong, going up. These words follow the scale of Evans, from 1996. Other "
+            "fields use other scales. So always give the number too. The 95 % interval runs from 0.702 to 0.955. "
+            "Even the low end, 0.70, counts as strong. Line 3 gives p < 0.0001. If there were truly no "
             "link, a link this strong or stronger would turn up in fewer than 1 in 1000 studies like this one. The "
             "answer does not say that study causes high marks. Keen children may both study more and do better. "
             "show=\"result table\" gives the same numbers as a one-row table, for a report or the next step. In a "
-            "report, write it like this. \"Study hours and Maths marks were strongly correlated (Pearson's r = "
-            "0.88, 95 % CI 0.70 to 0.96, n = 18, p < 0.0001).\""
+            "report, write it like this. \"Study hours and Maths marks were very strongly correlated (Pearson's r "
+            "= 0.88, 95 % CI 0.70 to 0.95, n = 18, p < 0.0001).\""
         ),
-        references=("pearson1896", "fisher1915", "schober2018"),
+        references=("pearson1896", "fisher1915", "evans1996", "schober2018"),
         terms=("correlation", "Pearson's r"),
         further=(
             "Picture a chart with one dot for each child. Hours of study run across. Marks run up. If the dots "
@@ -94,27 +95,30 @@ ENTRIES = [
             "The link keeps going one way, but may be a curve.",
             "There are far-out values that would pull Pearson's r.",
             "The values are scores or ranks, such as answers on a scale from 1 to 10.",
-            "Use Kendall's tau when there are many tied values or few rows.",
+            "Many textbooks prefer Kendall's tau when there are many tied values or few rows.",
         ),
         not_when=(
-            "The link goes up and then down, such as a hill. No rank correlation sees that. Use "
+            "The link goes up and then down, such as a hill. Spearman's rho and Kendall's tau miss that. Use "
             "test_method=\"chatterjee xi\" (this chapter).",
             "Both columns are ordered groups with few levels and many ties. Use test_method=\"somers\" or "
             "\"gamma\" (this chapter).",
-            "The dots lie along a straight line and there are no far-out values. Pearson's r uses more of the "
-            "data. Use find_correlation_between() with its default (this chapter).",
+            "The dots lie along a straight line and there are no far-out values. Pearson's r then finds a link a "
+            "little more easily. Use find_correlation_between() with its default (this chapter).",
         ),
         code=('underneath:table.find_correlation_between test_method="spearman"',
               'underneath:table.find_correlation_between test_method="kendall"'),
         reading=(
             "The first part is Spearman's rho for the same 18 children. Rho is 0.82, very strong and going up. The "
-            "95 % interval runs from 0.566 to 0.929. It comes from Fisher's z, through R's DescTools. The p-value is "
+            "95 % interval runs from 0.566 to 0.929. It comes from Fisher's z, as for Pearson's r. Fisher's z "
+            "stretches r onto a scale where its interval is easy to find, then turns the ends back. Entry 7 says "
+            "more. The numbers come from R's DescTools. The p-value is "
             "below 0.0001. If there were truly no link, a link this strong or stronger would turn up in fewer than 1 "
             "in 1000 studies like this one. The second part is Kendall's tau. Tau is 0.67, with an interval from "
             "0.429 to 0.918. Its p-value is 0.0001. The words call tau strong, not very strong. That is only because "
             "tau runs closer to 0 than rho for the same link. It is not a weaker link. All three measures agree "
             "here: Pearson's r was 0.88. The dots lie close to a straight line, with no far-out child. So Pearson's "
-            "r is the natural choice for these data. In a report, give the one you chose beforehand. For example: "
+            "r is the natural choice for these data. In a report, give the one you chose beforehand. If you had "
+            "chosen Spearman's rho, write it like this: "
             "\"Study hours and Maths marks were correlated (Spearman's rho = 0.82, n = 18, p < 0.0001).\""
         ),
         references=("spearman1904", "kendall1938", "best1975"),
@@ -127,7 +131,7 @@ ENTRIES = [
             "Spearman's way compares the two places of each child. Kendall's way takes every pair of children. It "
             "asks if the pair is in the same order in both queues.",
             "Both only care about order. So a link that rises fast and then slowly still counts as a perfect "
-            "link, as long as it never goes down.",
+            "link. Every dot just has to be higher than the one before.",
         ),
     ),
     Entry(
@@ -197,7 +201,9 @@ ENTRIES = [
             "the rows where both columns have a number. So different cells can rest on different rows, when some "
             "cells are empty. The printout also lists the strongest pairs, each with its p-value. Here is the "
             "catch. A table of 10 columns has 45 pairs. With 45 tests, a few small p-values turn up by chance "
-            "alone. So the p-values are not adjusted, and a note says how to adjust them. show=\"p-value\" gives "
+            "alone. The printed p-values are not adjusted for this. A note says how to adjust them. Such a table "
+            "can also be odd for methods that use the whole table, when cells rest on different rows. For those, "
+            "keep only rows with no empty cell. show=\"p-value\" gives "
             "the table of p-values instead. show=\"each pair\" gives one row per pair, ready for "
             "add_adjusted_p_value_column()."
         ),
@@ -246,16 +252,19 @@ ENTRIES = [
         question="How much do two columns vary together, in the units of the columns?",
         idea=(
             "Chapter 2 met the covariance. It is the link of two columns, kept in their own units. Take each "
-            "child's hours minus the average hours. Do the same for marks. Multiply the two, child by child, and "
-            "average the products. That is the covariance. When both are above their averages together, the "
-            "products are positive. So a rising link gives a positive covariance. Its size depends on the units. "
+            "child's hours minus the average hours. Do the same for marks. Multiply the two, child by child. Add up "
+            "the products and divide by one less than the number of children, as for the standard deviation. That "
+            "is the covariance. When both are above their averages, the product is positive. When both are below, "
+            "it is positive too, because minus times minus is plus. So a rising link gives a positive covariance. "
+            "Its size depends on the units. "
             "Marks out of 100 give a covariance ten times that of marks out of 10. So it is hard to read alone. The "
             "correlation is the same link without units. The covariance is still needed, because many methods are "
             "built on it. The diagonal of a covariance table holds each column's variance. A few far-out rows can "
-            "pull a covariance a lot. giving_outliers_less_weight=True gives a robust covariance instead. It finds "
-            "the half of the rows that lie closest together, and builds the covariance from those. Rows far from "
-            "them count less, or not at all. That is the minimum covariance determinant. \"MM\" asks for another "
-            "robust method, the MM-estimate."
+            "pull a covariance a lot. giving_outliers_less_weight=True gives a robust covariance instead. It first "
+            "finds the half of the rows that lie closest together. Then it keeps every row that is not far from "
+            "them, and builds the covariance from those. Rows far from them are left out. That is the minimum "
+            "covariance determinant. \"MM\" asks for another robust method, the MM-estimate. It also gives "
+            "far-out rows less weight, in another way."
         ),
         use_when=(
             "A method or a paper needs the covariance table itself.",
@@ -276,10 +285,11 @@ ENTRIES = [
             "give -1.12, and marks and height -2.2. The line also says that the diagonal of the table holds each "
             "column's variance. The next line warns that these numbers depend on the units. The second part uses the "
             "practice table \"ability_tests\". It holds the scores of 301 children in nine tests. The code asks for "
-            "the robust covariance of the first three tests. Tests x1 and x2 give 0.53, x1 and x3 give 0.43, and x2 "
+            "the robust covariance of the first three tests. Here the method keeps 290 of the 301 rows. Tests x1 and x2 give 0.53, x1 and x3 give 0.43, and x2 "
             "and x3 give 0.33. The robust averages are 4.9, 6.11 and 2.14. The method line says that R's covMcd() "
-            "scales the result a little differently. Its covariances differ by one factor, but the shape is the "
-            "same. A covariance has no p-value here. In a report, give the table and name the method, such as \"the "
+            "scales the result in another way. It uses a factor from the share of rows kept, and a small-sample "
+            "correction. While the same rows are kept, all its covariances differ from these by one factor. So "
+            "the pattern is the same. A covariance has no p-value here. In a report, give the table and name the method, such as \"the "
             "minimum covariance determinant (statsmodels)\"."
         ),
         references=("rousseeuw1984", "hubert2012"),
@@ -291,7 +301,7 @@ ENTRIES = [
             "to read. Measure in metres per second, and the number changes, though the walk is the same.",
             "The correlation fixes that. It is the covariance put on a scale from minus one to one. So most "
             "people read the correlation. Many methods still work with the covariance inside.",
-            "A robust covariance ignores a few strange rows. Picture one friend stopping to tie a shoe. A robust "
+            "A robust covariance gives a few strange rows little or no say. Picture one friend stopping to tie a shoe. A robust "
             "method does not let that one moment change the whole answer.",
         ),
     ),
@@ -307,7 +317,7 @@ ENTRIES = [
             "left. If the link vanishes, the third column may explain it. If it stays, the link is not only through "
             "the third column. In the Maths example, height is the third column. Older children may be taller, "
             "study more and score higher. allowing_for=\"height\" asks whether hours and marks still go together "
-            "among children of the same height. The numbers come from R's ppcor package. It gives a p-value, but no "
+            "once a straight-line effect of height is taken out. The numbers come from R's ppcor package. It gives a p-value, but no "
             "interval. The partial correlation only takes out a straight-line effect of the third "
             "column. It cannot take out columns you did not measure."
         ),
@@ -318,8 +328,8 @@ ENTRIES = [
         ),
         not_when=(
             "You want to predict one column from several others. Use table.explain (chapter 8).",
-            "The third column sorts the rows into groups, such as classes. Use compare_correlations() to see "
-            "whether the link differs between groups (this chapter).",
+            "You want to know whether the link differs between groups, such as classes. Use "
+            "compare_correlations() (this chapter).",
             "You want to know what causes what. Use table.compare_balanced_groups_of (chapter 20), and think hard "
             "about what you did not measure.",
         ),
@@ -329,8 +339,8 @@ ENTRIES = [
             "allowing for height. It is r = 0.88, very strong and going up. The line also gives the plain "
             "correlation on the same rows, again 0.88. The two are the same to two digits. So height explains next "
             "to none of the link between hours and marks. That fits the correlation table, where height went with "
-            "neither. The p-value is below 0.0001. Suppose that no link were left after allowing for height. Then a "
-            "link this strong or stronger would turn up in fewer than 1 in 1000 such studies. The method line "
+            "neither. The p-value is below 0.0001. If there were truly no link beyond height, a link this "
+            "strong or stronger would turn up in fewer than 1 in 1000 studies like this one. The method line "
             "repeats that a correlation does not show cause. The last line says that show=\"result table\" gives the "
             "answer back as a one-row table. In a report, write it like this. \"Allowing for height, study hours and "
             "Maths marks stayed correlated (partial r = 0.88, n = 18, p < 0.0001).\""
@@ -355,11 +365,13 @@ ENTRIES = [
         idea=(
             "In class A, hours and marks may go together more closely than in class B. Two correlations from two "
             "samples always differ a little. The question is whether the gap is bigger than chance would give. "
-            "Fisher's z test answers it. Correlations do not spread evenly near -1 and 1. So the test first turns "
-            "each r onto Fisher's z scale, where they spread evenly. Then it compares the two, allowing for the size "
+            "Fisher's z test answers it. An r cannot go past 1 or below -1. So near those ends, its wobble from "
+            "sample to sample is small and lopsided. Fisher's z stretches the scale near -1 and 1. On that scale "
+            "the wobble is about the same size everywhere, and bell-shaped. So the test first turns each r into "
+            "Fisher's z. Then it compares the two, allowing for the size "
             "of each group. The answer gives the gap with Zou's 95 % interval. The numbers come from R's cocor "
             "package. A second form compares two correlations in the same rows that share a column. For example, "
-            "does marks go more with hours or with height? That is Steiger's test, from the same package. Small "
+            "do marks go more with hours or with height? That is Steiger's test, from the same package. Small "
             "groups give wide intervals. Two correlations need large groups before a gap between them is clear."
         ),
         use_when=(
@@ -384,7 +396,8 @@ ENTRIES = [
             "no proof that it is the same, and the program says so too. The interval holds 0, but it also holds "
             "large gaps either way. With 6 children a class, this test could easily miss a real gap. In a report, "
             "give the size of each class. Then write it like this. \"The link of hours and marks did not clearly "
-            "differ between the classes (Fisher's z test, z = 0.23, p = 0.82).\""
+            "differ between the classes (difference 0.05, 95 % CI -0.61 to 0.84; Fisher's z test, z = 0.23, p = "
+            "0.82).\""
         ),
         references=("diedenhofen2015", "zou2007", "steiger1980"),
         terms=("Fisher's z test",),
@@ -411,15 +424,18 @@ ENTRIES = [
             "against temperature: low in the cold, high in the middle, low in the heat. The correlation can be "
             "near 0, though the link is strong. Chatterjee's xi looks for any such link. Sort the rows by the "
             "first column. Then see how much the ranks of the second column jump from one row to the next. If the "
-            "second column follows from the first, the jumps are small. Xi runs from 0, no link, to 1. It is "
-            "one-way: swap the columns and it changes. The multiscale graph correlation also finds links of any "
+            "second column follows from the first, the jumps are small. Xi is near 0 when there is no link, and "
+            "near 1 when the second column follows exactly from the first. In a small sample it can dip a little "
+            "below 0. Xi is not the same both ways round: swap the columns and it changes. Its p-value is approximate: it comes from a formula for large samples. The "
+            "multiscale graph correlation also finds links of any "
             "shape. It looks at how near the rows lie to each other in each column, at many scales. Its p-value "
             "comes from shuffling one column 1000 times. Two more measures are offered. The weighted Kendall's tau "
             "counts the top of the ranking most. Normal scores turn ranks into points of the bell curve, then "
-            "find Pearson's r. Neither gives a p-value."
+            "find Pearson's r. These two look for a link that keeps going one way, like Spearman's rho. Neither "
+            "gives a p-value."
         ),
         use_when=(
-            "You suspect a link that is not one-way, such as a hill or a U.",
+            "You suspect a link that goes up and then down, or down and then up, such as a hill or a U.",
             "You want to know whether any link exists before you choose its shape.",
             "There are enough rows: at least a few dozen for xi, whose p-value is a shortcut.",
         ),
@@ -438,14 +454,17 @@ ENTRIES = [
         reading=(
             "The first three parts use the 18 children of Maths. Chatterjee's xi of marks given hours is 0.420, "
             "with p = 0.003. If there were truly no link, a link this strong or stronger would turn up in about 3 "
-            "studies of 100. This p-value is one-sided: it asks only whether xi is bigger than chance would make "
-            "it. The multiscale "
+            "studies of 1000. This p-value is one-sided: it asks only whether xi is bigger than chance would make "
+            "it. With only 18 rows, it is only a rough guide. The note says that hours has ties: three pairs of "
+            "children share the same hours. SciPy breaks such ties by the row order. So the same rows in another "
+            "order give xi from 0.38 to 0.44. The multiscale "
             "graph correlation is 0.797, with p = 0.0010 from 1000 shuffles. With 1000 shuffles, 0.0010 is about "
-            "the smallest p-value possible. The weighted Kendall's tau is 0.596, with no p-value. The last part "
+            "the smallest p-value possible. The weighted Kendall's tau is 0.596. The last part "
             "uses the practice table \"school\". It skips 19 pupils with an empty cell. The normal-scores "
-            "correlation of hours and sleep is 0.0684 for the other 161 pupils. That is a very weak link. Xi is "
-            "smaller than Pearson's r of 0.88. That is normal: xi is built to find any shape, and it pays for it "
-            "on straight links. In a report, write: \"Marks followed from hours of study (Chatterjee's xi = 0.42, "
+            "correlation of hours and sleep is 0.0684 for the other 161 pupils, a very weak link. Xi is "
+            "smaller than Pearson's r of 0.88. Do not compare the two: they are on different scales. Xi is built "
+            "to find links of any shape. The price is that it finds a plain straight link less easily than r. In "
+            "a report, write: \"Marks followed from hours of study (Chatterjee's xi = 0.42, "
             "n = 18, p = 0.003).\""
         ),
         references=("chatterjee2021", "vogelstein2019", "vigna2015", "boudt2012"),
@@ -499,11 +518,12 @@ ENTRIES = [
             "hour of study. The 95 % interval runs from 4.40 to 7.91. R squared is 0.78, so hours explain about 78 "
             "% of the differences in marks. Line 3 gives p < 0.0001. If there were truly no slope, a slope this "
             "steep or steeper would turn up in fewer than 1 in 1000 studies like this one. Line 4 gives the line: "
-            "marks = 6.16 times hours plus 30.3. The intercept, 30.3, is the line at 0 hours. No child studied 0 "
-            "hours, so do not read it as a real mark. Then comes a note. The residuals do not look bell-shaped "
-            "(Shapiro-Wilk p = 0.011). So the interval and the p-value may be off a little. The chart uses all 54 "
-            "rows, three subjects together. So its line, y = 5.2x + 37.2 with R squared 0.69, differs from the "
-            "Maths line. The grey band shows where the true line could lie. In a report, write it like this. "
+            "marks = 6.16 times hours plus 30.3. The intercept, 30.3, is the line at 0 hours. The fewest hours in "
+            "the data are 0.5, so 0 hours lies just outside the data. Read the intercept as where the line points, "
+            "not as a real child's mark. Then comes a note. The residuals do not look bell-shaped (Shapiro-Wilk p "
+            "= 0.011). So the interval and the p-value may be off. The chart uses the same 18 children of Maths, "
+            "one row per child. So it draws the line of line 4. The grey band is the 95 % confidence band. It "
+            "shows where the true line could lie. In a report, write it like this. "
             "\"Maths marks rose by 6.2 for each extra hour of study (95 % CI 4.4 to 7.9, R squared = 0.78).\""
         ),
         references=("anscombe1973",),
@@ -529,22 +549,26 @@ ENTRIES = [
         question="Which line describes two columns that are both measured with error?",
         idea=(
             "Least squares measures misses only up and down. It treats the column across as exact. That fits a "
-            "question like \"predict marks from hours\". It fits badly when both columns carry error. Then the "
-            "least-squares slope comes out too flat. Three lines treat both columns as measured with error. The "
-            "standardised major axis treats both columns alike. It suits questions like \"how does leaf size change "
-            "with leaf weight\", where neither column comes first. Biologists use it for body shapes. Deming's line "
-            "is for comparing two ways to measure the same thing, such as two lab methods. You give "
-            "y_error_over_x_error=: how much bigger the error variance of the second method is. It should come from "
-            "repeated measurements. Passing and Bablok's line is also for comparing methods. It is built from ranks, "
-            "so outliers pull it little. It needs no bell shape. For two methods that agree, the slope is 1 and the "
-            "intercept 0. All three come from R."
+            "question like \"predict marks from hours\". It still fits when hours carry error, as long as you only "
+            "want to predict. But sometimes you want the true link between two measures that both carry error. "
+            "Then the least-squares slope comes out too flat. Three lines treat both columns as measured with "
+            "error. The standardised major axis treats both columns alike. It suits questions like \"how does leaf "
+            "size change with leaf weight\", where neither column comes first. Biologists use it to see how one "
+            "body part grows with another. Deming regression is for comparing two ways to measure the same thing, "
+            "such as two lab methods. You give y_error_over_x_error=. It says how much bigger the measuring errors "
+            "of the y column are than those of the x column. It is a ratio of variances: each is the standard "
+            "deviation of the errors times itself. So 4 means the y errors are about twice as big. It should come from repeated measurements. Passing-Bablok regression is "
+            "also for comparing methods. It takes the slope between every pair of dots, and uses the middle of "
+            "these slopes. So far-out dots, or outliers, pull it little. It needs no bell shape, but it does "
+            "assume a straight-line link. For two methods that agree, the slope is 1 and the intercept 0. All "
+            "three come from R."
         ),
         use_when=(
             "Both columns are measured with error, and neither is the one you predict.",
-            "Use Deming's or Passing and Bablok's line to compare two ways of measuring one thing.",
+            "Use Deming or Passing-Bablok regression to compare two ways of measuring one thing.",
             "Use the standardised major axis to describe how two measures change together, such as in body "
             "shapes.",
-            "Passing and Bablok's line needs about 30 pairs or more.",
+            "Passing-Bablok regression needs about 30 pairs or more.",
         ),
         not_when=(
             "You want to predict one column from the other. Use table.fit_line with its default (this chapter).",
@@ -561,9 +585,10 @@ ENTRIES = [
             "one thing. For them, the least-squares line of the last entry answers the question. For method "
             "comparison, think of two devices that measure the same blood value. The first part is the standardised "
             "major axis. Its slope is 6.99, with an interval from 5.45 to 8.97. That is steeper than the "
-            "least-squares slope of 6.16. That is expected: least squares flattens the slope when the column across "
-            "carries error. The second part is Deming's line, with the error variance of marks 4 times that of "
-            "hours. Its slope is 7.80, from 5.58 to 10.0. The third part is Passing and Bablok's line, with a slope "
+            "least-squares slope of 6.16. It always is: the standardised major axis slope is the least-squares slope "
+            "divided by r. So the gap says nothing on its own about measuring error. The second part is Deming "
+            "regression, with the error variance of marks 4 times that of hours. Its slope is 7.80, from 5.58 to "
+            "10.0. The third part is Passing-Bablok regression, with a slope "
             "of 7.58, from 5.77 to 11.2. It warns that 18 pairs are fewer than 30. In a report on two methods, give "
             "the slope and the intercept with their intervals. Say whether the interval of the slope holds 1, and "
             "that of the intercept holds 0."
@@ -576,7 +601,8 @@ ENTRIES = [
             "An ordinary line treats one thermometer as perfect and blames all the misses on the other. That "
             "makes the line too flat. It is not fair here.",
             "These lines share the blame between the two. One way treats both alike. Another lets you say which "
-            "one makes bigger errors. A third uses only the order of the readings.",
+            "one makes bigger errors. A third takes the middle one of the slopes between every pair of readings, so "
+            "a few odd readings pull it little.",
             "If the two thermometers agree, the line rises one step for each step. It also passes through zero. "
             "The answer shows how far from that the two are.",
         ),
@@ -589,8 +615,9 @@ ENTRIES = [
         idea=(
             "One far-out dot can tilt a least-squares line. Its miss is large, and squaring makes it larger. The "
             "Theil-Sen line is hard to tilt. Take every pair of dots and work out the slope between them. With 18 "
-            "children there are 153 pairs. The slope of the line is the median of all these slopes. A few far-out "
-            "dots change only a few pair slopes, so the median barely moves. Pairs with the same x are left out. "
+            "children there are 153 pairs. Three pairs have the same hours, so they give no slope and are left out. "
+            "The slope of the line is the median of the other 150 slopes. A few far-out dots, or outliers, change "
+            "only a few pair slopes, so the median barely moves. "
             "The intercept comes from medians too. The answer gives a 95 % interval for the slope by Sen's method. "
             "It gives no p-value. When the dots are well-behaved, the Theil-Sen slope is close to the "
             "least-squares slope, with a slightly wider interval. test_method=\"siegel\" gives Siegel's line, which "
@@ -612,7 +639,7 @@ ENTRIES = [
         reading=(
             "Line 1 keeps the 18 children of Maths. Line 2 gives the slope: marks go up by 5.81 for each extra "
             "hour. The 95 % interval runs from 4.35 to 7.62. The least-squares slope was 6.16, inside this "
-            "interval. So no far-out child tilts the least-squares line much. Line 3 gives the line: marks = 5.81 "
+            "interval. So the two lines agree, and no far-out child seems to tilt the least-squares line much. Line 3 gives the line: marks = 5.81 "
             "times hours plus 29.4. The next line says which question this line answers: the same as least "
             "squares, in a way that outliers pull little. The method line says how the slope and the intercept "
             "were found. R's mblm package takes the intercept another way, so its intercept can differ a little. "
@@ -642,8 +669,8 @@ ENTRIES = [
             "line with a bend has two straight parts that meet at one point. Textbooks call the bend a breakpoint. "
             "with_bends=1 asks R's segmented package to find where the bend is, and the slope on each side. The "
             "parts are joined: the line bends, it does not jump. The bend comes with a 95 % interval. There is a "
-            "trap. The data chose where the bend is. A test of the slopes at that spot is too eager, because the "
-            "spot was picked to fit. Davies' test allows for that. It asks if there is any bend at all. A bend in "
+            "trap. The data chose where the bend is. An ordinary test at that spot gives p-values that are too "
+            "small, because the spot was picked to fit. Davies' test allows for that. It asks if there is any bend at all. A bend in "
             "the data does not mean something changed at that moment. A smooth curve can look like a bend too. "
             "Up to 3 bends are allowed. More bends always fit better, so choose the number before you look. The "
             "answer also gives each slope with its interval. Read the two slopes on a chart, with the dots. If the "
@@ -692,13 +719,15 @@ ENTRIES = [
         question="Which curve with a bend follows the dots, and how well?",
         idea=(
             "Marks may rise fast with the first hours of study, then level off. A straight line cannot do that. A "
-            "curve of degree 2 can. It adds a second column, hours times hours, and fits both by least squares. "
-            "The curve bends once. If the number in front of hours times hours is below 0, it bends down. That "
-            "means each extra hour adds a little less. Degree 3 bends twice, and so on. Higher degrees fit the dots "
+            "curve of degree 2 can. The degree is the highest power used: degree 2 uses hours, and hours times "
+            "hours. So it adds a second column, hours times hours, and fits both by least squares. The curve bends "
+            "once. If the number in front of hours times hours is below 0, it bends down. That means each extra "
+            "hour adds a little less. A curve of degree 3 can turn up to twice, and so on. Higher degrees fit the dots "
             "better, but they wiggle, most of all at the ends. From degree 4 on, simplydata warns about that. The "
             "numbers of the curve are hard to read alone. Read the curve on a chart instead. R squared again gives "
-            "the share explained. The adjusted R squared allows for the extra column, so you can compare it with "
-            "the straight line. A curve beyond the data is even less safe than a line. It can turn sharply just "
+            "the share explained. The adjusted R squared takes a little off for each extra number the curve uses. "
+            "So a curve cannot win only by having more numbers. Use it to compare the curve with the straight "
+            "line. A curve beyond the data is even less safe than a line. It can turn sharply just "
             "past the last dot."
         ),
         use_when=(
@@ -717,15 +746,17 @@ ENTRIES = [
         reading=(
             "Line 1 keeps the 18 children of Maths. Line 2 gives the curve: marks = 23.0 + 10.2 times hours - 0.420 "
             "times hours times hours. The number in front of hours times hours is below 0. So the curve bends down: "
-            "each extra hour adds a little less. R squared is 0.80, and the adjusted R squared is 0.77. The straight "
-            "line had R squared 0.78. So the bend adds little here. Line 3 gives the residual spread: 7.73 marks, on "
-            "15 degrees of freedom. These are 18 children minus the 3 numbers of the curve. The table holds each "
-            "number with its interval. The chart is the practice table \"weather\": the temperature of three cities "
+            "each extra hour adds a little less. R squared is 0.80, against 0.78 for the straight line. The adjusted "
+            "values are 0.77 and 0.76. So the bend adds little here. Line 3 gives the residual spread, under its "
+            "textbook name: 7.73 marks. It is the typical distance of a dot from the curve. It rests "
+            "on 15 degrees of freedom: 18 children minus the 3 numbers of the curve. The table holds each number "
+            "with its interval. The chart uses the practice table \"weather\": the temperature of three cities "
             "by month. Each city gets its own curve. A curve with one bend suits a year of temperatures well. In a "
             "report, give the R squared of the straight line too. Write it like this. \"A curve of degree 2 "
-            "explained 80 % of the spread in Maths marks (adjusted R squared 0.77).\""
+            "explained 80 % of the spread in Maths marks (adjusted R squared 0.77), against 78 % for a straight "
+            "line (adjusted 0.76).\""
         ),
-        references=("nist_strd",),
+        references=("nist_strd_lls",),
         terms=("polynomial curve",),
         further=(
             "A straight line climbs at the same rate all the way. Real things often slow down. The first hour of "
@@ -799,8 +830,9 @@ ENTRIES = [
             "growth rate. fit_formula() takes the formula as text. It finds the a and b whose curve lies closest to "
             "the dots, by least squares. Unlike a line, there is no direct way to solve it. So it starts from a "
             "guess and improves step by step until the curve stops getting closer. A poor start can end in the "
-            "wrong place. You can give start= values. Each number gets a 95 % interval. These intervals assume the "
-            "curve is nearly straight near the answer. For very curved formulas, they can be off. R squared is "
+            "wrong place. You can give start= values. Each number gets a 95 % interval. These intervals use a "
+            "shortcut. It works when small changes in a and b change the curve in a steady, even way. For some "
+            "formulas they do not, and then the intervals can be off. R squared is "
             "printed, but it is only a rough guide for a curve. draw_curve() is the other way round. It draws a "
             "curve you already know, such as a bell curve with an average you chose. It fits nothing."
         ),
@@ -820,9 +852,10 @@ ENTRIES = [
         reading=(
             "Line 1 keeps the 13 years of Applia. Line 2 gives the numbers. a = 12.0, with an interval from 11.8 "
             "to 12.2. That is the population in 2000. b = 0.0297, with an interval from 0.0289 to 0.0306. So the "
-            "population grows by about 3 % a year. The residual spread is 0.179, on 11 degrees of freedom. R squared "
+            "population grows by about 3 % a year: for a small b, the yearly growth is about b times 100 %. The "
+            "residual spread is 0.179, on 11 degrees of freedom. R squared "
             "rounds to 1.00, but that is only a rough guide for a curve. The method line says that R's confint() "
-            "can give a little different intervals. The next part is the chart. It fits the same formula to each "
+            "can give slightly different intervals. The next part is the chart. It fits the same formula to each "
             "country, and prints a line for each. Dateland grows slowest: b = 0.00406. Cherria grows fastest: b = "
             "0.0443. The last chart is draw_curve(): a bell curve with average 60 and standard deviation 15 over "
             "the histogram of marks. It is drawn, not fitted. In a report, name the method: nonlinear least "
@@ -834,7 +867,7 @@ ENTRIES = [
         further=(
             "Some curves come from a rule you already know. Money in a savings account grows by the same share "
             "each year. So does a population with steady births and deaths.",
-            "Such a rule has a few unknown numbers. Here, the starting size and the yearly growth. Change them, and "
+            "Such a rule has a few unknown numbers. Here they are the starting size and the yearly growth. Change them, and "
             "the curve changes.",
             "Fitting means trying numbers until the curve lies as close to the dots as it can. The computer starts "
             "from a guess and keeps improving it.",
@@ -899,13 +932,15 @@ ENTRIES = [
         question="At which dose is the effect half of its full size, and how sure is that?",
         idea=(
             "A lab grew seedlings at eight doses of a chemical, from 0 to 32. Roots are long at low doses and short "
-            "at high doses. The shape is an S on a log scale of dose. The usual model is the four-number "
+            "at high doses. The shape is an S on a log scale of dose, where each step doubles the dose: 1, 2, 4, 8 "
+            "and so on. The usual model is the four-number "
             "log-logistic curve. d is the upper level, at very low doses. c is the lower level, at very high doses. "
             "e is the dose half way between them: the ED50. b says how steep the fall is. The ED50 is often the "
             "number a study wants. ED means effective dose. Read it from the fitted curve, with its interval, not "
             "from the raw averages. The numbers come from R's drc package. doses_for_effect=[10, 50] asks for the "
-            "ED10 and ED50 too. With outcome=\"yes or no\" and out_of=, the response is a count of deaths out of a "
-            "number tested. Then the ED50 is the dose that kills half, often called the LD50. Other shapes are "
+            "ED10 as well as the ED50. With outcome=\"yes or no\" and out_of=, the response is a count of deaths "
+            "out of a number tested. Then the ED50 is the dose that kills half, often called the LD50. This holds "
+            "when the curve runs from no deaths to all deaths. Other shapes are "
             "offered by of_kind=. The curve is only sure between the lowest and the highest dose tested. An ED50 "
             "outside that range is a guess, and its interval is then very wide. The doses should cover the whole "
             "fall, from little effect to nearly full effect."
@@ -938,8 +973,8 @@ ENTRIES = [
         further=(
             "Give plants a little of a weed killer, and they barely notice. Give a lot, and they die. In between, "
             "the effect grows with the dose.",
-            "On a chart with the dose spread out evenly, the effect often makes an S shape. It is flat at first, "
-            "then falls fast, then flattens again.",
+            "Spread the doses so that each step doubles the dose: 1, 2, 4, 8 and so on. This is a log scale. On "
+            "it, the effect often makes an S shape. It is flat at first, then falls fast, then flattens again.",
             "The middle of the S is the dose that gives half the effect. It is a handy single number to compare "
             "chemicals. A smaller one means a stronger chemical.",
             "Find it from the whole curve, not from one dish. The curve uses all the dishes at once, so it is "
@@ -958,10 +993,12 @@ ENTRIES = [
             "a formula. LOWESS, the default of draw_smooth_line(), does this in small pieces. At each point it "
             "takes the nearest two thirds of the dots. It fits a straight line to them, giving nearer dots more "
             "weight. Joining these pieces gives a smooth line. Then it checks for far-out dots and gives them less "
-            "weight, three times over. So one odd dot barely moves the line. LOESS works the same way with small "
-            "curves, and no check for far-out dots. It can shade a 95 % band. The smoothing spline is a different "
+            "weight, three times over. So one odd dot barely moves the line. LOESS, from R's loess(), fits small "
+            "curves to the nearest three quarters of the dots. By default it does not check for far-out dots. It "
+            "can shade a 95 % band. The smoothing spline is a different "
             "idea. It is the curve that balances closeness to the dots against bending. R chooses that balance "
-            "from the data, by a method called generalised cross-validation. LOESS and the spline with "
+            "from the data, by a method called generalised cross-validation. Roughly, it leaves out dots in turn "
+            "and checks how well the curve guesses them. LOESS and the spline with "
             "smoothness=\"auto\" need R. A smooth line shows a shape. It does not test it, and it gives no "
             "equation."
         ),
@@ -982,7 +1019,7 @@ ENTRIES = [
         reading=(
             "The chart shows the rain in three made-up cities, month by month. Each city gets its own LOWESS line. "
             "Rainbridge is wettest in winter and driest in summer, like a valley. Sunnyvale is the other way round, "
-            "a low hill. Frostby falls to a low in summer, then rises again. A straight line would miss all three "
+            "a low hill. Frostby is a shallower valley, like Rainbridge. A straight line would miss all three "
             "shapes. Each city has only 12 dots. So the lines show the rough shape, not small wiggles. The other "
             "two charts are not saved in the book. The code shows the calls for the culture of flask A. The spline "
             "lets R choose how smooth it is. LOESS shades its 95 % band. In a report, say which smooth line you "
@@ -992,7 +1029,8 @@ ENTRIES = [
         terms=("LOWESS", "LOESS", "smoothing spline"),
         further=(
             "Picture walking along a row of dots with a small torch. The torch lights up only the dots near you. "
-            "At each step you mark the middle of the lit dots. Join the marks, and you get a smooth line.",
+            "At each step you draw a short straight line through the lit dots, and mark where it passes you. Join "
+            "the marks, and you get a smooth line.",
             "Such a line follows the dots without a rule for the shape. It can rise, fall and rise again.",
             "The width of the torch matters. A narrow torch follows every bump. A wide torch smooths too much and "
             "misses real bends.",
@@ -1009,8 +1047,9 @@ ENTRIES = [
         title="Making values more bell-shaped: the Box-Cox power",
         question="Which power, such as the square root or the log, makes a lopsided column closest to bell-shaped?",
         idea=(
-            "Many tests and lines work best with bell-shaped values. Lengths of stay in hospital are lopsided: most "
-            "are short, a few are very long. Taking the square root or the log pulls the long ones in. Box and Cox "
+            "Many tests work best with bell-shaped values, and lines with bell-shaped residuals. Some measures are "
+            "lopsided. C-reactive protein, a blood value that rises with infection, is like that. Most values are "
+            "low, and a few are very high. Taking the square root or the log pulls the high ones in. Box and Cox "
             "put these in one family of powers. Power 1 leaves the values as they are. Power 0.5 is the square root. "
             "Power 0 stands for the log. Power -1 is one over the value. find_best_power_of() finds the power that "
             "brings the values closest to a bell shape, by maximum likelihood. It gives a 95 % interval. Then it "
@@ -1031,14 +1070,16 @@ ENTRIES = [
         ),
         code=("help:table.find_best_power_of", 'underneath:table.find_best_power_of show="best by normal plot"'),
         reading=(
-            "The column is the days of 120 patients in the practice table \"trial\". Line 1 gives the best power, "
-            "0.578, with a 95 % interval from 0.369 to 0.804. Line 2 picks the simple power nearby: the square "
-            "root, 0.5. The next lines say that the log, power 0, and no change, power 1, are both outside the "
-            "interval. So the square root suits these days better than either. The method line names SciPy's "
+            "The column is the C-reactive protein (crp) of 200 patients in the practice table \"clinic\". Line 1 "
+            "gives the best power, 0.0354, with a 95 % interval from -0.106 to 0.181. Line 2 picks the simple "
+            "power nearby: the log, power 0. The next lines say that the log is inside the interval, and no "
+            "change, power 1, is outside it. So the log suits these values. The method line names SciPy's "
             "boxcox(), as R's MASS::boxcox(). The note says that counts and shares do better with a model made for "
-            "them. The second part is Yeo and Johnson's power, 0.577, nearly the same. It gives no interval. The "
-            "last part finds the power with the straightest Q-Q plot: 0.615. It is close to the others. In a "
-            "report, write: \"Days were square-root transformed (Box-Cox power 0.58, 95 % CI 0.37 to 0.80).\""
+            "them. The second part is Yeo and Johnson's power, -0.515. It cannot be compared with the Box-Cox "
+            "power here. For values above 0, Yeo and Johnson work on the value plus 1. So their power differs "
+            "when the values are small, as here. It gives no interval. The last part finds the power with the "
+            "straightest Q-Q plot: 0.0354, the same as the first to three digits. In a report, write: "
+            "\"C-reactive protein was log-transformed (Box-Cox power 0.04, 95 % CI -0.11 to 0.18).\""
         ),
         references=("box1964", "yeo2000", "ohara2010", "filliben1975"),
         terms=("Box-Cox power",),

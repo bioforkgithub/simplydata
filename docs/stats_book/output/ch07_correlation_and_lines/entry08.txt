@@ -1,6 +1,7 @@
 Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
 Chatterjee's xi between "hours" and "marks" = 0.420 (18 rows, p = 0.003).
-It measures how well "marks" follows from "hours" in any shape, from 0 (not at all) to 1 (fully), read from the ranks; it is not symmetric (swap the columns for the other way). Method: SciPy chatterjeexi (Chatterjee 2021); its p-value is one-sided (is xi bigger than 0, as it would be by chance?), from the normal approximation, as R XICOR::xicor(pvalue = TRUE); chosen with test_method=.
+It measures how well "marks" follows from "hours" in any shape, from 0 (not at all) to 1 (fully), read from the ranks; it is not symmetric (swap the columns for the other way). Method: SciPy chatterjeexi (Chatterjee 2021); its p-value is one-sided (is xi bigger than 0, as it would be by chance?) and approximate, from the large-sample normal formula, as R XICOR::xicor(pvalue = TRUE) when the first column has no ties; chosen with test_method=.
+Note: "hours" has tied values. SciPy breaks those ties by the order of the rows, so xi and its p-value depend on the row order: the same rows in another order can give another answer. R's XICOR breaks such ties at random instead.
 Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
 The multiscale graph correlation between "hours" and "marks" = 0.797 (18 rows, p = 0.0010).
 It measures any kind of link between the columns (straight or not), from about 0 (none) to 1. Method: SciPy multiscale_graphcorr (Vogelstein et al. 2019), its p-value from 1000 shuffles (seed 1), as R mgc::mgc.test(); chosen with test_method=.
