@@ -4955,8 +4955,6 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \item L11. Stepwise selection by AIC. Importance 3. \textit{Who does it today:} R \code{step()}, MASS \code{stepAIC()}.
 
-\item O04. Influence: Cook's distance, leverage, studentised residuals, DFBETAS: DFBETAS and DFFITS (how much each effect, and each fitted value, moves without a row) (the rest is in chapter 9). Importance 1. \textit{Who does it today:} R stats \code{dfbetas()}, \code{dffits()}; statsmodels OLSInfluence.
-
 \item O15. Simulated (quantile) residuals for GLM / GLMM. Importance 3. \textit{Who does it today:} R DHARMa.
 
 \item O19. Outlier test (Bonferroni studentised). Importance 3. \textit{Who does it today:} statsmodels \code{outlier\_\allowbreak{}test}; R car \code{outlierTest()}.
@@ -4978,6 +4976,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item O27. Vuong test of non-nested models. Importance 3. \textit{Who does it today:} R nonnest2 \code{vuongtest()}.
 
 \item O28. Cross-validated search over tuning settings and learning curves. Importance 3. \textit{Who does it today:} scikit-learn GridSearchCV, \code{learning\_\allowbreak{}curve}.
+
+\item O29. Influence per coefficient: DFBETAS, DFFITS, covariance ratio. Importance 1. \textit{Who does it today:} R stats \code{dfbetas()}, \code{dffits()}, \code{covratio()}; statsmodels OLSInfluence.
 
 \end{itemize}
 
