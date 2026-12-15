@@ -550,7 +550,7 @@ ENTRIES = [
         reading=(
             "The model explains thistles from grazing and nettles, in 30 plots, in two steps. The first step asks "
             "whether a plot has any thistle. Grazed plots have 0.116 times the odds of a count above 0 (95 % CI "
-            "0.00505 to 2.65). A gap this big or bigger would turn up in about 18 studies of 100 (p = 0.177). So "
+            "0.00508 to 2.65). A gap this big or bigger would turn up in about 18 studies of 100 (p = 0.177). So "
             "there is no clear sign that grazing changes whether thistles appear. Few plots have no thistle, so "
             "this step has little to go on. The second step takes the plots with thistles. There, grazed plots "
             "have 0.206 times the expected thistles (95 % CI 0.127 to 0.336, p < 0.0001). Nettles show no clear "
