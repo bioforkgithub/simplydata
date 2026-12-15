@@ -392,7 +392,7 @@ def compare_many(words, column, using, against, outcome, grouped_by, in_order, l
     print(f"Method: each model fitted on the same rows as {_model_call(fitted[0][0], fitted[0][1], grouped_by)} "
           "and the others; AIC as R AIC() (every value estimated counts, the spread of a least-squares model too), "
           "AICc = AIC + 2k(k + 1) / (n - k - 1) (statsmodels eval_measures.aicc), Akaike weights exp(-difference / 2) "
-          "scaled to add up to 1, as R AICcmodavg::aictab().")
+          "scaled to add up to 1, as R AICcmodavg::aictab(" + ("" if use_aicc else "..., second.ord = FALSE") + ").")
     if len(found) == 2:
         print(f'For a test of two models where one holds every column of the other: table.compare_models("{column}", '
               "using=[...], against=[...]).")
@@ -541,6 +541,22 @@ def calibration(model):
           f"is perfect; always predicting the share of yes, {_num(share)}, would give {_num(share * (1 - share))}).")
     try:
         out = hosmer(model["X"], y, 10)
+        stopped = out.get("stopped")
+        if stopped is not None and "breaks" in str(np.atleast_1d(stopped)[0]):
+            # statistics book chapter 9 (fix round): R performance_hosmer() cannot cut tied chances into 10 groups
+            distinct = len(np.unique(p))  # [D] the number of different predicted chances, for the note
+            print("Note: the Hosmer-Lemeshow test cannot be worked out here: too many rows share the same predicted "
+                  f"chance (the model gives {distinct} different ones) to cut the rows into 10 groups (R "
+                  "performance::performance_hosmer() stops with \"'breaks' are not unique\"). The pictures and the "
+                  "Brier score still hold.")
+            out = None
+        elif stopped is not None:
+            raise SimplydataError(f"R stopped with: {str(np.atleast_1d(stopped)[0]).strip()}")
+    except RMissing:
+        out = None
+        print('Note: the Hosmer-Lemeshow test comes from R performance::performance_hosmer() (needs R: pip install '
+              '"simplydata[r]"); left out here.')
+    if out is not None:
         chi, df, hp = float(out["chisq"][0]), float(out["df"][0]), float(out["p"][0])
         found["hosmer"] = (chi, df, hp)
         print(f"Hosmer-Lemeshow test with 10 groups (a note: its answer depends on the number of groups and it misses "
@@ -549,9 +565,6 @@ def calibration(model):
         if hp >= 0.05:
             print("A large Hosmer-Lemeshow p-value does not show that the model fits well, only that this test found "
                   "no misfit it can see.")
-    except RMissing:
-        print('Note: the Hosmer-Lemeshow test comes from R performance::performance_hosmer() (needs R: pip install '
-              '"simplydata[r]"); left out here.')
     print("Calibration numbers: the groups are the tenths of the predicted chances (pandas qcut, as R "
           "performance::performance_hosmer() cuts them); Brier score as R DescTools::BrierScore().")
     return chart, found
@@ -1679,6 +1692,7 @@ def regression_checks(model, order=None, rows_back=None):
     fit = OLS(y, X).fit()
     resid = np.asarray(fit.resid)
     rows, left_out, nan = [], [], math.nan
+    sources = {}
     lag = rows_back
 
     def run(name, job):
@@ -1728,9 +1742,31 @@ def regression_checks(model, order=None, rows_back=None):
             "does a straight line fit? (adds the squares and cubes of the fitted values)")
 
     def harvey_collier():
-        found = diagnostic.linear_harvey_collier(fit)
-        return float(found.statistic), float(getattr(found, "df", nan)), float(found.pvalue), (
-            "does a straight line fit? (the recursive residuals should average 0)")
+        # statistics book chapter 9 (fix round): statsmodels 0.15 linear_harvey_collier() takes its t-test from index
+        # 3 of the recursive residuals whatever the number of model values k, so it differs from Harvey & Collier
+        # (1977) and R unless k = 3. R lmtest::harvtest() gives the test when R is there; without R, statsmodels'
+        # recursive_olsresiduals() from index k on (all n - k of them) with scipy's one-sample t-test, which is
+        # harvtest's own test, its size as R gives it
+        from scipy import stats
+
+        from .._r import RMissing
+        from .checking_r import harvey_collier as harvtest
+
+        meaning = "does a straight line fit? (the recursive residuals should average 0)"
+        k = X.shape[1]
+        try:
+            out = harvtest(y, X)
+            sources["Harvey-Collier"] = "R lmtest::harvtest()"
+            return float(out["statistic"][0]), float(out["df"][0]), float(out["p"][0]), meaning
+        except RMissing:
+            pass
+        except SimplydataError as error:  # R stops: too few rows for the test, as statsmodels' errors below
+            raise ValueError(str(error)) from None
+        recursive = np.asarray(diagnostic.recursive_olsresiduals(fit, skip=k)[3])[k:]
+        found = stats.ttest_1samp(recursive, 0)
+        sources["Harvey-Collier"] = ("statsmodels recursive_olsresiduals() from row k on, with scipy ttest_1samp(), as "
+                                     "R lmtest::harvtest()")
+        return abs(float(found.statistic)), float(len(recursive) - 1), float(found.pvalue), meaning
 
     def rainbow():
         f, p = diagnostic.linear_rainbow(fit)
@@ -1767,7 +1803,7 @@ def regression_checks(model, order=None, rows_back=None):
             cusum = dict(cusum=np.asarray(found[5])[1:], bounds=np.asarray(found[6]), skip=X.shape[1])
         except (ValueError, np.linalg.LinAlgError):
             left_out.append("recursive CUSUM")
-    return dict(rows=rows, left_out=left_out, cusum=cusum)
+    return dict(rows=rows, left_out=left_out, cusum=cusum, sources=sources)
 
 
 ORDER_TESTS = ("Goldfeld-Quandt test (F)", "Harvey-Collier test (t)", "Rainbow test (F)")
@@ -1790,18 +1826,21 @@ def print_regression_checks(found, sorted_by):
             print(f"Note: the {_list_words(in_order)} {'reads' if one else 'read'} the rows in table order, so "
                   f"{'its' if one else 'their'} answer can change when the table is sorted another way. If the "
                   "table is sorted by group or by time, a flag may come from that order, not from the model's form. "
-                  "The RESET test, White's tests and the Lagrange multiplier test of linearity do not depend on "
+                  "If the table is sorted by group, a flag can mean the rows of a group are alike: use grouped_by= "
+                  "(or robust_errors=). The RESET test, White's tests and the Lagrange multiplier test of linearity do not depend on "
                   "the order of the rows.")
     else:
         print(f"None of the {len(rows)} further checks ({order}) flags a problem (p below 0.05); show=\"numbers\" "
               "gives them, with the Durbin-Watson statistic.")
     if found["left_out"]:
         print(f"Note: {_list_words(found['left_out'])} left out: too few rows for {'it' if len(found['left_out']) == 1 else 'them'}.")
+    harvey = found.get("sources", {}).get("Harvey-Collier")
     print("Further checks: statsmodels.stats.diagnostic (durbin_watson, het_goldfeldquandt, spec_white, linear_reset, "
-          "linear_harvey_collier, linear_rainbow, linear_lm" + (", acorr_breusch_godfrey, acorr_lm, het_arch, "
-                                                                "breaks_cusumolsresid, breaks_hansen and "
-                                                                "recursive_olsresiduals)" if sorted_by else ")")
-          + "; R lmtest gives the same numbers for most of them.")
+          "linear_rainbow, linear_lm" + (", acorr_breusch_godfrey, acorr_lm, het_arch, breaks_cusumolsresid, "
+                                         "breaks_hansen and recursive_olsresiduals)" if sorted_by else ")")
+          + "; R lmtest gives the same numbers for most of them."
+          + (f" The Harvey-Collier test: {harvey} (statsmodels' own linear_harvey_collier() takes its t-test from the "
+             "wrong row unless the model has 3 values)." if harvey else ""))
 
 
 def cusum_chart(found, sorted_by, times):

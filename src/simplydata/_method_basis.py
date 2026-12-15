@@ -284,6 +284,7 @@ REFERENCES: dict[str, Reference] = {
     "liang1986": _ref("Liang & Zeger 1986", "Liang KY, Zeger SL (1986). Longitudinal data analysis using generalized linear models. Biometrika 73:13-22.", doi="10.1093/biomet/73.1.13"),
     "luke2017": _ref("Luke 2017", "Luke SG (2017). Evaluating significance in linear mixed-effects models in R. Behavior Research Methods 49:1494-1502.", doi="10.3758/s13428-016-0809-y"),
     "wood2011": _ref("Wood 2011", "Wood SN (2011). Fast Stable Restricted Maximum Likelihood and Marginal Likelihood Estimation of Semiparametric Generalized Linear Models. Journal of the Royal Statistical Society Series B: Statistical Methodology 73:3-36.", doi="10.1111/j.1467-9868.2010.00749.x"),
+    "bollen1990": _ref("Bollen & Jackman 1990", "Bollen KA, Jackman RW (1990). Regression diagnostics: an expository treatment of outliers and influential cases. In Fox J, Long JS (eds.), Modern Methods of Data Analysis, pp. 257-291. Sage, Newbury Park, CA (ISBN 0-8039-3366-5).", url="https://ci.nii.ac.jp/ncid/BA10580603"),
     "bollen1985": _ref("Bollen & Jackman 1985", "Bollen KA, Jackman RW (1985). Regression Diagnostics. Sociological Methods & Research 13:510-542.", doi="10.1177/0049124185013004004"),
     "hartigan1979": _ref("Hartigan & Wong 1979", "Hartigan JA, Wong MA (1979). Algorithm AS 136: A K-Means Clustering Algorithm. Applied Statistics 28:100.", doi="10.2307/2346830"),
     "faith1987": _ref("Faith et al. 1987", "Faith DP, Minchin PR, Belbin L (1987). Compositional dissimilarity as a robust measure of ecological distance. Vegetatio 69:57-68.", doi="10.1007/BF00038687"),
@@ -321,6 +322,8 @@ REFERENCES: dict[str, Reference] = {
     "peduzzi1996": _ref("Peduzzi et al. 1996", "Peduzzi P, Concato J, Kemper E et al. (1996). A simulation study of the number of events per variable in logistic regression analysis. Journal of Clinical Epidemiology 49:1373-1379.", doi="10.1016/S0895-4356(96)00236-3"),
     "vittinghoff2007": _ref("Vittinghoff & McCulloch 2007", "Vittinghoff E, McCulloch CE (2007). Relaxing the Rule of Ten Events per Variable in Logistic and Cox Regression. American Journal of Epidemiology 165:710-718.", doi="10.1093/aje/kwk052"),
     "albert1984": _ref("Albert & Anderson 1984", "Albert A, Anderson JA (1984). On the existence of maximum likelihood estimates in logistic regression models. Biometrika 71:1-10.", doi="10.1093/biomet/71.1.1"),
+    "godfrey1988": _ref("Godfrey 1988", "Godfrey LG (1988). Misspecification Tests in Econometrics: The Lagrange Multiplier Principle and Other Approaches. Cambridge University Press.", doi="10.1017/CCOL0521266165"),
+    "mcfadden1974": _ref("McFadden 1974", "McFadden D (1974). Conditional logit analysis of qualitative choice behavior. In Zarembka P (ed.), Frontiers in Econometrics, pp. 105-142. Academic Press, New York.", url="https://eml.berkeley.edu/reprints/mcfadden/zarembka.pdf"),
     "obrien2007": _ref("O'Brien 2007", "O'Brien RM (2007). A Caution Regarding Rules of Thumb for Variance Inflation Factors. Quality & Quantity 41:673-690.", doi="10.1007/s11135-006-9018-6"),
     "davison1997": _ref("Davison & Hinkley 1997", "Davison AC, Hinkley DV (1997). Bootstrap Methods and their Application. Cambridge University Press.", doi="10.1017/CBO9780511802843"),
     "breiman1992": _ref("Breiman & Spector 1992", "Breiman L, Spector P (1992). Submodel Selection and Evaluation in Regression. The X-Random Case. International Statistical Review / Revue Internationale de Statistique 60:291.", doi="10.2307/1403680"),
@@ -1661,12 +1664,12 @@ BASIS["table.explain outcome=\"yes or no\""] = _b(
     "Lemeshow & Sturdivant 2013), and R's confint() now gives profile intervals; both are one option away. With "
     "few events per column the model is unreliable (Peduzzi et al. 1996; Vittinghoff & McCulloch 2007), and with "
     "separation the estimates do not exist (Albert & Anderson 1984): both are checked.",
-    ("venzon1988", "hosmer2013", "peduzzi1996", "vittinghoff2007", "albert1984", "zhang1998", "nagelkerke1991",
-     "tjur2009"), "P3",
+    ("venzon1988", "hosmer2013", "peduzzi1996", "vittinghoff2007", "albert1984", "zhang1998", "mcfadden1974",
+     "nagelkerke1991", "tjur2009"), "P3",
     "Notes: fewer than 10 events per effect; separation (R's 'fitted probabilities numerically 0 or 1'), with "
     "the advice to use fewer columns or merge groups; more than 10 % with the outcome, where an odds ratio is not a "
     "risk ratio (Zhang & Yu 1998). The fit is summarised by McFadden's, Nagelkerke's and Tjur's R squared "
-    "(Nagelkerke 1991; Tjur 2009).", "convention")
+    "(McFadden 1974; Nagelkerke 1991; Tjur 2009).", "convention")
 BASIS["table.explain outcome=\"counts\""] = _b(
     "Poisson regression with a log link (as R glm(family = poisson)): rate ratios with Wald intervals (as R "
     "confint.default()); time= adds the log of the time as an offset.",
@@ -1966,9 +1969,9 @@ BASIS["table.show_rows_that_pull_model"] = _b(
     "groups above 4/k.",
     "There is no option for the cut-off.",
     "Cook's distance measures how much a row moves the fit (Cook 1977); 4/n is a rule of thumb (Bollen & Jackman "
-    "1985), not a test, and the printout says to remove a row only for a reason. Leverage is the diagonal of the "
+    "1990; see also Bollen & Jackman 1985), not a test, and the printout says to remove a row only for a reason. Leverage is the diagonal of the "
     "hat matrix (Hoaglin & Welsch 1978).",
-    ("cook1977", "bollen1985", "hoaglin1978"), "P5", "Above 1 the row is said to pull very strongly.", "starting value")
+    ("cook1977", "bollen1990", "bollen1985", "hoaglin1978"), "P5", "Above 1 the row is said to pull very strongly.", "starting value")
 BASIS["table.compare_models"] = _b(
     "Nested models tested as R anova(m0, m1): the F test for linear models, quasi-Poisson and Gamma; the "
     "likelihood-ratio test for the others; mixed models refitted by maximum likelihood first; AIC and BIC as R "
@@ -4677,8 +4680,9 @@ BASIS["table.check_model_of show=\"numbers\""] = _b(
     "agree. Koenker's form does not assume bell-shaped errors (Koenker 1981); the pictures stay the way to judge a "
     "model (Hosmer et al. 1997). For a group column with 3 groups or more, car::vif gives the generalised VIF (Fox "
     "& Monette 1992). The further checks include the Durbin-Watson statistic (Durbin & Watson 1950) and the RESET "
-    "test (Ramsey 1969).", ("koenker1981", "white1980", "hosmer1997", "vehtari2021", "fox1992", "durbin1950",
-                             "ramsey1969"), "P5",
+    "test (Ramsey 1969), and the Lagrange multiplier test of a straight line (Godfrey 1988).",
+    ("koenker1981", "white1980", "hosmer1997", "vehtari2021", "fox1992", "durbin1950", "ramsey1969", "godfrey1988"),
+    "P5",
     "A mixed model (grouped_by=) is refused: its check is pictures only.")
 BASIS["table.find_correlation_between show=\"result table\""] = _b(
     "With two columns, one row: r, its 95 % interval (Fisher's z for Pearson, SciPy pearsonr; R DescTools for "
@@ -7930,15 +7934,19 @@ BASIS["table.check_model_of sorted_by="] = _b(
     ("breusch1978", "godfrey1978", "engle1982", "ploberger1992", "hansen1992", "sm_bg"), "P3", "", "convention")
 BASIS['table.check_model_of show="numbers" (Rainbow, Goldfeld-Quandt, Harvey-Collier)'] = _b(
     "statsmodels' own settings, rows in table order: the Rainbow test's middle half starts at ceil(n/4) + 1 (R "
-    "lmtest::raintest(center =) gives the same), Goldfeld-Quandt splits at the middle and Harvey-Collier starts its "
-    "recursive residuals at index 3.",
+    "lmtest::raintest(center =) gives the same) and Goldfeld-Quandt splits at the middle. The Harvey-Collier test is "
+    "R lmtest::harvtest() (without R, statsmodels' recursive residuals from row k on, all n - k of them, with a "
+    "one-sample t-test, the same test): statsmodels 0.15 linear_harvey_collier() takes its t-test from index 3 "
+    "whatever the number of model values k, so its answer differs from Harvey & Collier (1977) and R whenever the "
+    "model does not have exactly 3 values.",
     'Leave out the option for the word\'s usual method; sdata.help("check_model_of") lists the other values and '
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    ("utts1982", "goldfeld1965", "harvey1977", "sm_rainbow", "sm_harvey_collier"), "P3",
+    ("utts1982", "goldfeld1965", "harvey1977", "sm_rainbow", "sm_harvey_collier", "r_harvtest"), "P3",
     "Without sorted_by=, a flag of one of these three gets a note that it reads the rows in table order, so the "
-    "flag may come from how the table is sorted (statistics book, chapter 9).", "convention")
+    "flag may come from how the table is sorted; on a table sorted by group it can mean the rows of a group are "
+    "alike, and the note points to grouped_by= (statistics book, chapter 9).", "convention")
 BASIS['table.explain robust_errors="in time order"'] = _b(
     "Newey and West's lag, floor(4 (n / 100)^(2/9)), unless rows_back= gives it. Newey-West errors with Bartlett "
     'weights in table order (statsmodels cov_type="HAC", as R sandwich::NeweyWest(m, lag = , prewhite = FALSE, adjust '
@@ -8470,6 +8478,7 @@ REFERENCES.update({
     "scipy_chisquare": _ref("SciPy chisquare", "SciPy developers. scipy.stats.chisquare (SciPy documentation).", url="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chisquare.html"),
     "sm_bg": _ref("statsmodels acorr_breusch_godfrey", "statsmodels developers. statsmodels.stats.diagnostic.acorr_breusch_godfrey (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.diagnostic.acorr_breusch_godfrey.html"),
     "sm_rainbow": _ref("statsmodels linear_rainbow", "statsmodels developers. statsmodels.stats.diagnostic.linear_rainbow (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.diagnostic.linear_rainbow.html"),
+    "r_harvtest": _ref("R lmtest harvtest", "Zeileis A, Hothorn T. lmtest::harvtest(), the Harvey-Collier test (R package lmtest, CRAN).", url="https://cran.r-project.org/package=lmtest"),
     "sm_harvey_collier": _ref("statsmodels linear_harvey_collier", "statsmodels developers. statsmodels.stats.diagnostic.linear_harvey_collier (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.diagnostic.linear_harvey_collier.html"),
     "sm_cov_hac": _ref("statsmodels cov_hac", "statsmodels developers. statsmodels.stats.sandwich_covariance.cov_hac (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.sandwich_covariance.cov_hac.html"),
     "sm_cov_cluster_2groups": _ref("statsmodels cov_cluster_2groups", "statsmodels developers. statsmodels.stats.sandwich_covariance.cov_cluster_2groups (statsmodels 0.15 documentation).", url="https://www.statsmodels.org/stable/generated/statsmodels.stats.sandwich_covariance.cov_cluster_2groups.html"),

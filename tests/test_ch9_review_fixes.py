@@ -14,7 +14,7 @@ Fix round (reviews of 2026-12-15):
 P3  the row-order note also says that on a table sorted by group a flag can mean the rows of a group are alike, and
     points to grouped_by= (or robust_errors=). In "school" the flag reflects pupils of one school being alike.
 P4  Harvey-Collier: statsmodels 0.15 linear_harvey_collier() takes its t-test from index 3 of the recursive residuals
-    whatever the number of model values k, so it is wrong unless k = 3 (marks from hours on 160 rows: 2.72, p =
+    whatever the number of model values k, so it is wrong unless k = 3 (marks from hours on 161 rows: 2.72, p =
     0.007, against R lmtest::harvtest() 2.55, p = 0.012). The word now gives R harvtest's test (without R,
     statsmodels' recursive residuals from row k on with a one-sample t-test, the same test).
 P5  check_model_of(outcome="yes or no") stopped with "R stopped with: ... 'breaks' are not unique" when many rows

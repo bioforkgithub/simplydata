@@ -225,11 +225,21 @@ def _cases(Case):
                  {"Hosmer-Lemeshow": n["hosmer"][0], "Hosmer-Lemeshow p": n["hosmer"][2], "Brier": n["brier"]}
              """,
              r="""
-                 m <- glm(as.numeric(low == "yes") ~ age + lwt + smoke, family = binomial)
-                 h <- performance::performance_hosmer(m, n_bins = 10)
-                 list(`Hosmer-Lemeshow` = unname(h$chisq), `Hosmer-Lemeshow p` = unname(h$p.value),
+                 y <- as.numeric(low == "yes")
+                 m <- glm(y ~ age + lwt + smoke, family = binomial)
+                 p <- fitted(m)
+                 # worked out by hand in base R, as ResourceSelection::hoslem.test(y, p, g = 10) does: the rows cut at
+                 # the tenths of the predicted chances, observed against expected yes and no in each group, df = g - 2
+                 # (not R performance::performance_hosmer(), which simplydata calls)
+                 groups <- cut(p, breaks = unique(quantile(p, probs = seq(0, 1, 0.1))), include.lowest = TRUE)
+                 observed <- xtabs(cbind(1 - y, y) ~ groups)
+                 expected <- xtabs(cbind(1 - p, p) ~ groups)
+                 chisq <- sum((observed - expected)^2 / expected)
+                 list(`Hosmer-Lemeshow` = chisq, `Hosmer-Lemeshow p` = pchisq(chisq, 8, lower.tail = FALSE),
                       Brier = DescTools::BrierScore(m))
-             """, r_packages=("performance", "DescTools"), r_tolerance=1e-6),
+             """, r_packages=("DescTools",), r_tolerance=1e-6,
+             note="The Hosmer-Lemeshow reference is worked out by hand in R, the way ResourceSelection::hoslem.test() "
+                  "does, so it does not rest on R performance::performance_hosmer(), which simplydata calls."),
         # ---- N10, N12, N13, O18
         Case("table.find_model_averages_of", 'comparing="each with the first": each tension against the low one',
              "warpbreaks", "real data",

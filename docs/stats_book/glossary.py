@@ -402,7 +402,8 @@ TERMS: dict[str, Term] = {
     "Brier score": Term("The average squared distance between a predicted chance and what happened, 1 or 0. Smaller "
                         "is better.", 9),
     "Hosmer-Lemeshow test": Term("A test of calibration that sorts the rows into ten groups by predicted chance and "
-                                 "compares the yes counted with the yes expected.", 9),
+                                 "compares the yes counted with the yes expected. A large p-value is no proof of a "
+                                 "good fit.", 9),
     "Breusch-Pagan test": Term("A test of whether the size of the residuals goes with the columns of the model.", 9),
     "White's test": Term("A test of equal spread that also tries the squares and products of the columns.", 9),
     "linked columns": Term("Columns of a model that move together, so the model cannot tell their effects apart.", 9,
@@ -423,7 +424,7 @@ TERMS: dict[str, Term] = {
     "CUSUM test": Term("A test of whether the effects of a model stay the same over time, from the running sum of "
                        "its residuals.", 9),
     "leverage": Term("How unusual a row's values are in the columns a model uses. It runs from 0 to 1.", 9),
-    "studentised residual": Term("A row's residual in standard deviations of that residual, from a model fitted "
+    "studentised residual": Term("A row's residual in wobbles of that residual, from a model fitted "
                                  "without the row.", 9),
     "Cook's distance": Term("How much all the effects of a model would move if one row were left out.", 9),
     "nested models": Term("Two models where the bigger one holds every column of the smaller one, and more.", 9),
@@ -437,17 +438,17 @@ TERMS: dict[str, Term] = {
                    "help.", 9),
     "Cox test": Term("A test of two non-nested models that compares their likelihoods.", 9),
     "AICc": Term("AIC with a correction for small samples. It costs more for each value estimated.", 9),
-    "Akaike weight": Term("How strongly the data favour one model among a set, as a share that adds up to 1 over "
+    "Akaike weight": Term("How strongly the data favour one model among a set, as shares that add up to 1 over "
                           "the set. It is not the chance that the model is true.", 9),
     "Wald interval": Term("An interval made as the estimate plus or minus about two wobbles.", 9),
     "profile-likelihood interval": Term("An interval made from the values of an effect where the fit becomes "
                                         "clearly worse. It follows the real shape of the likelihood.", 9),
-    "pseudo R squared": Term("A number from 0 up that says how much better a yes-or-no model fits than no columns. "
-                             "It is not a share explained.", 9),
+    "pseudo R squared": Term("A number from 0 up that says how much better a yes-or-no or count model fits than "
+                             "no columns. It is not a share of the variance explained.", 9),
     "overfitting": Term("A model fitting the chance ups and downs of its own rows, so it predicts new rows worse "
                         "than it seems.", 9),
     "cross-validation": Term("Checking a model on rows left out of its fit, each part of the rows in turn.", 9),
-    "stepwise selection": Term("Adding or dropping columns one at a time by their p-values. Its p-values come out "
+    "stepwise selection": Term("Adding or dropping columns one at a time by their p-values or AIC. Its p-values come out "
                                "too small.", 9),
     "lasso": Term("A model fit with a penalty that pushes weak effects to exactly 0, which drops their columns.", 9),
     "penalty": Term("A cost a model pays for big effects, so it keeps them small unless the data clearly need "

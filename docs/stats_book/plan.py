@@ -258,7 +258,9 @@ CHAPTERS = [
             "bigger one, two models with different columns, and a whole list of models. Fit measures, such as R "
             "squared and AIC, say how well a model fits. The last entries ask how well a model predicts new rows. "
             "They also show how to let the data choose columns without fooling yourself. Most examples use the "
-            "practice table \"school\". Chapter 10 turns to outcomes that are not plain numbers."),
+            "practice table \"school\". Its pupils come from 12 schools, and pupils of one school are alike. To "
+            "keep them simple, the examples mostly leave the schools out; with real data like these, use grouped_by= "
+            "(chapter 12). Chapter 10 turns to outcomes that are not plain numbers."),
         built=True),
     Chapter(10, "ch10_other_outcomes", "Other outcomes: yes or no, counts, shares and ordered groups", ()),
     Chapter(11, "ch11_survival", "Survival", (
