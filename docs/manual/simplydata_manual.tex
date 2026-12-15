@@ -8826,8 +8826,9 @@ The line is found by least squares: it makes the squared distances from the dots
 \wordfield{Example you can run}{(it uses the practice table \code{marks})}\par\nopagebreak
 \begin{lstlisting}[style=py]
 import simplydata as sdata
-marks = sdata.get_example("marks")
-chart = sdata.chart(marks)
+table = sdata.table(sdata.get_example("marks"))
+table.keep_rows_where("subject", is_equal_to="Maths")
+chart = table.start_chart()
 chart.draw_dots(x="hours", y="marks")
 chart.fit_line(with_confidence_band=True, show_equation=True)
 chart.save("fit_line.png")
@@ -9162,7 +9163,7 @@ Good for seeing a trend that is not straight. Each colour group gets its own lin
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:draw-smooth-line]{How simplydata chooses methods}, page \pageref{basis:draw-smooth-line}: the default, the evidence and the checks.}
-\wordfield{Underneath}{statsmodels (lowess with R \code{lowess()}'s default delta, 1 \% of the x range) or SciPy (\code{make\_\allowbreak{}smoothing\_\allowbreak{}spline}, for \code{test\_\allowbreak{}method=\textquotedbl{}spline\textquotedbl{}}; \code{smoothness=\textquotedbl{}auto\textquotedbl{}} lets R smooth.spline choose it and needs R); the other methods as \code{numbers.\allowbreak{}smooth} (SciPy, pandas; \code{\textquotedbl{}median\textquotedbl{}} R runmed); drawn with matplotlib}
+\wordfield{Underneath}{statsmodels \code{boolean indexing}, \code{sort\_\allowbreak{}values()}, \code{lowess()}, \code{ptp()}, \code{plot()}}
 \wordfield{Example you can run}{(it uses the practice table \code{weather})}\par\nopagebreak
 \begin{lstlisting}[style=py]
 import simplydata as sdata
@@ -9172,6 +9173,30 @@ chart.draw_dots(x="month_number", y="rain", colour="city")
 chart.draw_smooth_line()
 chart.save("draw_smooth_line.png")
 \end{lstlisting}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_smooth_line.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same lines, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{statsmodels}}
+\underlib{statsmodels}
+\begin{lstlisting}[style=under]
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from statsmodels.nonparametric.smoothers_lowess import lowess
+df = pd.read_csv("culture.csv")
+a = df[df["flask"] == "A"].sort_values("hour", kind="stable")
+fig, ax = plt.subplots()
+# draw_smooth_line()
+fitted = lowess(a["density"], a["hour"], frac=2 / 3, it=3,
+                delta=0.01 * np.ptp(a["hour"]), return_sorted=False)   # (1)
+ax.plot(a["hour"], fitted)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) LOWESS as R \code{lowess()} with its defaults: the nearest 2/3 of the dots, 3 robustness steps, and delta = 1 \% of the x range (points that close are joined, not fitted).}
+\undertext{simplydata also draws one line per colour group, through the x values of the dots.}
+\undertext{\textit{Checked:} a test runs both and compares the lines (the chart's data, not its pixels).}
+\end{underneathbox}
 \begin{center}\begin{minipage}{\linewidth}\centering
 \includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_smooth_line_test_method_loess_with_confidence_band.pdf}
 \captionof*{figure}{The chart simplydata draws. The code below draws the same lines, without simplydata's paper look.}
@@ -9194,6 +9219,36 @@ ax.plot(at, fitted)     # the band is predict(se = TRUE) +/- t x se, shaded
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) R loess's own defaults: span 0.75, local curves of degree 2, no robustness steps (not lowess).}
 \undertext{\textit{In Python only:} statsmodels lowess has no confidence band, so loess comes from R.}
+\undertext{simplydata also draws one line per colour group.}
+\undertext{\textit{Checked:} a test runs both and compares the lines (the chart's data, not its pixels).}
+\end{underneathbox}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_smooth_line_test_method_spline.pdf}
+\captionof*{figure}{The chart simplydata draws. The code below draws the same lines, without simplydata's paper look.}
+\end{minipage}\end{center}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{matplotlib}}
+\undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}spline\textquotedbl{}}}: the same job with this option.}
+\underlib{R (simplydata runs this in R for you, through rpy2)}
+\begin{lstlisting}[style=underr]
+# draw_smooth_line(test_method="spline")
+f <- stats::smooth.spline(hour, density, all.knots = TRUE)        # (1)
+list(lam = f$lambda, hour = hour, density = density)
+\end{lstlisting}
+\underlib{matplotlib (with what R gives back)}
+\begin{lstlisting}[style=under]
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.interpolate import make_smoothing_spline
+low, size = hour.min(), np.ptp(hour)
+curve = make_smoothing_spline((hour - low) / size, density, lam=lam)   # (2)
+xs = np.linspace(low, hour.max(), 200)
+fig, ax = plt.subplots()
+ax.plot(xs, curve((xs - low) / size))
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) \code{smoothness=\textquotedbl{}auto\textquotedbl{}}: R \code{smooth.\allowbreak{}spline()} chooses how smooth by generalised cross-validation.}
+\undertext{(2) the curve is SciPy's \code{make\_\allowbreak{}smoothing\_\allowbreak{}spline} at R's lambda, on x rescaled to run from 0 to 1 as R does, drawn at 200 points over the range of x.}
+\undertext{\textit{In Python only:} SciPy chooses its own lambda, which lands elsewhere; R's choice by generalised cross-validation is the one simplydata uses. A number for \code{smoothness=} is R's lambda and needs no R.}
 \undertext{simplydata also draws one line per colour group.}
 \undertext{\textit{Checked:} a test runs both and compares the lines (the chart's data, not its pixels).}
 \end{underneathbox}
@@ -23169,7 +23224,7 @@ Each pair uses the rows where both columns have a number. \code{show=\textquoted
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:table.find-correlation-between]{How simplydata chooses methods}, page \pageref{basis:table.find-correlation-between}: the default, the evidence and the checks.}
-\wordfield{Underneath}{SciPy (stats.pearsonr, spearmanr or kendalltau; \code{permutation\_\allowbreak{}test} and bootstrap for \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{}} and \code{interval\_\allowbreak{}by=\textquotedbl{}bootstrap\textquotedbl{}}); R DescTools (SpearmanRho, KendallTauB, SomersDelta, GoodmanKruskalGamma) for intervals, R cor.test for Spearman's p-value below 1290 rows without ties (AS 89), ppcor::pcor.test for \code{allowing\_\allowbreak{}for=} (simplydata[r]); pandas DataFrame.cov for \code{show=\textquotedbl{}covariance\textquotedbl{}}; statsmodels MICEData and R miceadds::micombine.cor for \code{empty\_\allowbreak{}cells=\textquotedbl{}multiple imputation\textquotedbl{}}}
+\wordfield{Underneath}{SciPy \code{boolean indexing}, \code{dropna()}, \code{pearsonr()}}
 \wordfield{Example you can run}{(it uses the practice table \code{marks})}\par\nopagebreak
 \begin{lstlisting}[style=py]
 import simplydata as sdata
@@ -23177,6 +23232,106 @@ table = sdata.table(sdata.get_example("marks"))
 table.keep_rows_where("subject", is_equal_to="Maths")
 table.find_correlation_between("hours", "marks")
 \end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
+\underlib{SciPy}
+\begin{lstlisting}[style=under]
+import pandas as pd
+from scipy import stats
+df = pd.read_csv("marks.csv")
+maths = df[df["subject"] == "Maths"].dropna(subset=["hours", "marks"])   # one row per child
+# find_correlation_between("hours", "marks")
+stats.pearsonr(maths["hours"], maths["marks"]).statistic   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) Pearson's r, the usual measure of a straight-line link; \code{test\_\allowbreak{}method=} chooses another.}
+\undertext{simplydata also prints the 95 \% interval of r (Fisher's z, SciPy pearsonr), the two-sided p-value and the strength of the link in words.}
+\undertext{\textit{Checked:} a test runs both and compares the number (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
+\undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}spearman\textquotedbl{}}}: the same job with this option.}
+\underlib{SciPy}
+\begin{lstlisting}[style=under]
+import pandas as pd
+from scipy import stats
+df = pd.read_csv("marks.csv")
+maths = df[df["subject"] == "Maths"].dropna(subset=["hours", "marks"])   # one row per child
+# find_correlation_between("hours", "marks", test_method="spearman")
+stats.spearmanr(maths["hours"], maths["marks"]).statistic   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) Spearman's rho: Pearson's r of the ranks, tied values sharing the average of their places.}
+\undertext{simplydata also prints the p-value (from R \code{cor.\allowbreak{}test()} for fewer than 1290 rows without tied values, SciPy's t approximation otherwise), the 95 \% interval (R DescTools) and the strength in words.}
+\undertext{\textit{Checked:} a test runs both and compares the number (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
+\undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}kendall\textquotedbl{}}}: the same job with this option.}
+\underlib{SciPy}
+\begin{lstlisting}[style=under]
+import pandas as pd
+from scipy import stats
+df = pd.read_csv("marks.csv")
+maths = df[df["subject"] == "Maths"].dropna(subset=["hours", "marks"])   # one row per child
+# find_correlation_between("hours", "marks", test_method="kendall")
+stats.kendalltau(maths["hours"], maths["marks"]).statistic   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) Kendall's tau-b, which allows for tied values (SciPy kendalltau's default, as R \code{cor.\allowbreak{}test(method = \textquotedbl{}kendall\textquotedbl{})}).}
+\undertext{simplydata also prints the p-value (SciPy kendalltau), the 95 \% interval (R DescTools) and the strength in words.}
+\undertext{\textit{Checked:} a test runs both and compares the number (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
+\undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}somers\textquotedbl{}}}: the same job with this option.}
+\underlib{R (simplydata runs this in R for you, through rpy2)}
+\begin{lstlisting}[style=underr]
+# find_correlation_between("pain_week_0", "pain_week_8", test_method="somers")
+d <- DescTools::SomersDelta(pain_0, pain_8, direction = "column",
+                            conf.level = 0.95)                # (1)
+list(d = unname(d[1]))
+\end{lstlisting}
+\underlib{Python (with what R gives back)}
+\begin{lstlisting}[style=under]
+d
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) Somers' d of the second column given the first: of the pairs of rows that differ in the first column, the share where the second goes the same way minus the share where it goes the other way.}
+\undertext{\textit{In Python only:} SciPy somersd gives the same d without an interval, so simplydata asks R DescTools for both.}
+\undertext{simplydata also prints the 95 \% interval (R DescTools) and says whether it leaves out 0.}
+\undertext{\textit{Checked:} a test runs both and compares the number (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
+\undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}gamma\textquotedbl{}}}: the same job with this option.}
+\underlib{R (simplydata runs this in R for you, through rpy2)}
+\begin{lstlisting}[style=underr]
+# find_correlation_between("pain_week_0", "pain_week_8", test_method="gamma")
+g <- DescTools::GoodmanKruskalGamma(pain_0, pain_8, conf.level = 0.95)   # (1)
+list(g = unname(g[1]))
+\end{lstlisting}
+\underlib{Python (with what R gives back)}
+\begin{lstlisting}[style=under]
+g
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) Goodman and Kruskal's gamma: of the pairs of rows that differ in both columns, the share in the same order minus the share in the opposite order (tied pairs left out).}
+\undertext{\textit{In Python only:} Python has no Goodman and Kruskal's gamma, so it comes from R DescTools.}
+\undertext{simplydata also prints the 95 \% interval (R DescTools) and says whether it leaves out 0.}
+\undertext{\textit{Checked:} a test runs both and compares the number (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{pandas}}
+\undertext{\textbf{With \code{three or more columns}}: the same job with this option.}
+\underlib{pandas}
+\begin{lstlisting}[style=under]
+import pandas as pd
+df = pd.read_csv("marks.csv")
+df = df[df["subject"] == "Maths"].reset_index(drop=True)   # one row per child
+# find_correlation_between("hours", "marks", "height")
+r = df[["hours", "marks", "height"]].corr(method="pearson")   # (1)
+r.rename_axis("column").reset_index()
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) Pearson's r for each pair, on the rows where both columns have a number (pandas corr, as R \code{cor(use = \textquotedbl{}pairwise.\allowbreak{}complete.\allowbreak{}obs\textquotedbl{})}).}
+\undertext{simplydata also prints the strongest pairs with their p-values, and how to adjust the p-values for the number of pairs; \code{show=\textquotedbl{}p-value\textquotedbl{}} gives the table of p-values instead.}
+\undertext{\textit{Checked:} a test runs both and compares the table (on a pandas and on a Polars table).}
+\end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{pandas}}
 \undertext{\textbf{With \code{show=\textquotedbl{}covariance\textquotedbl{}}}: the same job with this option.}
 \underlib{pandas}
@@ -25472,7 +25627,7 @@ table.compare_correlations("hours", "marks", for_each_group_in="class")
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
 \begin{lstlisting}[style=underr]
-# compare_correlations("hours", "marks", for_each_group_in="class"), classes A and B
+# compare_correlations("hours", "marks", for_each_group_in="class"), Maths, classes A and B
 a <- group == "A"
 b <- group == "B"
 r1 <- cor(hours[a], marks[a])
@@ -26617,7 +26772,7 @@ One subject (\code{table.\allowbreak{}keep\_\allowbreak{}rows\_\allowbreak{}wher
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:table.fit-curve]{How simplydata chooses methods}, page \pageref{basis:table.fit-curve}: the default, the evidence and the checks.}
-\wordfield{Underneath}{statsmodels (WLS by QR on the powers of x, as R \code{lm(y \textasciitilde{} poly(x,\allowbreak{} raw = TRUE))})}
+\wordfield{Underneath}{statsmodels \code{boolean indexing}, \code{reset\_\allowbreak{}index()}, \code{ols().\allowbreak{}fit()}}
 \wordfield{Example you can run}{(it uses the practice table \code{marks})}\par\nopagebreak
 \begin{lstlisting}[style=py]
 import simplydata as sdata
@@ -26625,6 +26780,22 @@ table = sdata.table(sdata.get_example("marks"))
 table.keep_rows_where("subject", is_equal_to="Maths")
 table.fit_curve(x="hours", y="marks", of_degree=2)
 \end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{statsmodels}}
+\underlib{statsmodels}
+\begin{lstlisting}[style=under]
+import pandas as pd
+import statsmodels.formula.api as smf
+df = pd.read_csv("marks.csv")
+maths = df[df["subject"] == "Maths"].reset_index(drop=True)   # one row per child
+# fit_curve(x="hours", y="marks", of_degree=2)
+fit = smf.ols("marks ~ hours + I(hours ** 2)", maths).fit()   # (1)
+{"estimate": fit.params["I(hours ** 2)"], "standard error": fit.bse["I(hours ** 2)"]}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) least squares on the raw powers of x, as R \code{lm(marks \textasciitilde{} poly(hours,\allowbreak{} 2,\allowbreak{} raw = TRUE))}; simplydata fits them on x mapped onto -1 to 1 and turns the answer back, which keeps the digits.}
+\undertext{simplydata also gives the intercept and the slope of hours with their 95 \% intervals, R squared and the residual standard error, and writes the curve as an equation.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
 \undertext{\textbf{With \code{of\_\allowbreak{}kind=\textquotedbl{}logistic growth\textquotedbl{}}}: the same job with this option.}
 \underlib{SciPy}
@@ -26769,8 +26940,8 @@ list(estimate = e[1, 1], se = e[1, 2], low = e[1, 3], high = e[1, 4])
 \wordentry{table.find\_best\_power\_of()}{word:table.find-best-power-of}
 Find the power to raise a column to that brings it closest to a normal shape (Box-Cox).
 
-\codeline{table = sdata.get\_example(\textquotedbl{}trial\textquotedbl{})}\\{}
-\codeline{table.find\_best\_power\_of(\textquotedbl{}days\textquotedbl{})}\\{}
+\codeline{table = sdata.get\_example(\textquotedbl{}clinic\textquotedbl{})}\\{}
+\codeline{table.find\_best\_power\_of(\textquotedbl{}crp\textquotedbl{})}\\{}
 Box-Cox finds the power by maximum likelihood (SciPy stats.boxcox), with its 95 \% interval: power 1 is no change, 0.5 the square root, 0 the log, -1 one over the value. It names the simple power inside the interval nearest to the best one, and says whether log (0) and no change (1) are inside it. \code{using=[\textquotedbl{}treatment\textquotedbl{}]} finds the power that brings the leftovers of the model \code{explain(column,\allowbreak{} using=)} closest to a normal shape (R car::\code{powerTransform()}, needs R), with likelihood-ratio tests of power 0 and 1. \code{test\_\allowbreak{}method=\textquotedbl{}yeo-johnson\textquotedbl{}} (SciPy stats.yeojohnson) works with zeros and negative values too. Box-Cox needs values above 0. For counts or shares, a model made for them (\code{explain(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} outcome=)}) is usually better than a power. Gives back one row. \code{show=\textquotedbl{}log-likelihood\textquotedbl{}} gives a table of the log-likelihood of each power from -2 to 2 (SciPy \code{boxcox\_\allowbreak{}llf}, \code{yeojohnson\_\allowbreak{}llf}), \code{show=\textquotedbl{}normal plot correlation\textquotedbl{}} how straight the normal probability plot is for each (\code{boxcox\_\allowbreak{}normplot}, \code{yeojohnson\_\allowbreak{}normplot}), and \code{show=\textquotedbl{}best by normal plot\textquotedbl{}} the Box-Cox power with the straightest plot (\code{boxcox\_\allowbreak{}normmax(method=\textquotedbl{}pearsonr\textquotedbl{})}). \code{test\_\allowbreak{}method=\textquotedbl{}tukey lambda\textquotedbl{}} finds the Tukey lambda shape with the straightest probability plot (SciPy \code{ppcc\_\allowbreak{}max}: lambda 0.14 is about normal, 0 logistic, -1 Cauchy), and with \code{show=\textquotedbl{}normal plot correlation\textquotedbl{}} the table of each lambda (\code{ppcc\_\allowbreak{}plot}).
 
 \wordfield{Options}{}\par\nopagebreak
@@ -26783,21 +26954,21 @@ Box-Cox finds the power by maximum likelihood (SciPy stats.boxcox), with its 95 
 
 \wordfield{Why this method}{\hyperref[basis:table.find-best-power-of]{How simplydata chooses methods}, page \pageref{basis:table.find-best-power-of}: the default, the evidence and the checks.}
 \wordfield{Underneath}{SciPy \code{boxcox()}, \code{dropna()}}
-\wordfield{Example you can run}{(it uses the practice table \code{trial})}\par\nopagebreak
+\wordfield{Example you can run}{(it uses the practice table \code{clinic})}\par\nopagebreak
 \begin{lstlisting}[style=py]
 import simplydata as sdata
-table = sdata.table(sdata.get_example("trial"))
-table.find_best_power_of("days")
-table.find_best_power_of("days", test_method="yeo-johnson")
+table = sdata.table(sdata.get_example("clinic"))
+table.find_best_power_of("crp")
+table.find_best_power_of("crp", test_method="yeo-johnson")
 \end{lstlisting}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
 \underlib{SciPy}
 \begin{lstlisting}[style=under]
 from scipy import stats
 import pandas as pd
-df = pd.read_csv("trial.csv")
-# find_best_power_of("days")
-_, power, (low, high) = stats.boxcox(df["days"].dropna(), alpha=0.05)   # (1)
+df = pd.read_csv("clinic.csv")
+# find_best_power_of("crp")
+_, power, (low, high) = stats.boxcox(df["crp"].dropna(), alpha=0.05)   # (1)
 {"power": power, "95 % CI low": low, "95 % CI high": high}
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
@@ -26811,9 +26982,9 @@ _, power, (low, high) = stats.boxcox(df["days"].dropna(), alpha=0.05)   # (1)
 \begin{lstlisting}[style=under]
 import pandas as pd
 from scipy import stats
-df = pd.read_csv("trial.csv")
-# find_best_power_of("days", show="log-likelihood")
-stats.boxcox_llf(0.0, df["days"].dropna())               # (1)
+df = pd.read_csv("clinic.csv")
+# find_best_power_of("crp", show="log-likelihood")
+stats.boxcox_llf(0.0, df["crp"].dropna())               # (1)
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) the powers -2 to 2 in steps of 0.1 (row 20 is power 0, the log); \code{yeojohnson\_\allowbreak{}llf} with \code{test\_\allowbreak{}method=\textquotedbl{}yeo-johnson\textquotedbl{}}.}
@@ -26826,9 +26997,9 @@ stats.boxcox_llf(0.0, df["days"].dropna())               # (1)
 \begin{lstlisting}[style=under]
 import pandas as pd
 from scipy import stats
-df = pd.read_csv("trial.csv")
-# find_best_power_of("days", show="normal plot correlation")
-powers, found = stats.boxcox_normplot(df["days"].dropna(), -2, 2, N=41)   # (1)
+df = pd.read_csv("clinic.csv")
+# find_best_power_of("crp", show="normal plot correlation")
+powers, found = stats.boxcox_normplot(df["crp"].dropna(), -2, 2, N=41)   # (1)
 found[30]
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
@@ -26842,9 +27013,9 @@ found[30]
 \begin{lstlisting}[style=under]
 import pandas as pd
 from scipy import stats
-df = pd.read_csv("trial.csv")
-# find_best_power_of("days", show="best by normal plot")
-stats.boxcox_normmax(df["days"].dropna(), method="pearsonr")   # (1)
+df = pd.read_csv("clinic.csv")
+# find_best_power_of("crp", show="best by normal plot")
+stats.boxcox_normmax(df["crp"].dropna(), method="pearsonr")   # (1)
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) the Box-Cox power with the straightest normal probability plot; \code{show=\textquotedbl{}power\textquotedbl{}} (the default) is the one by maximum likelihood.}
@@ -26857,9 +27028,9 @@ stats.boxcox_normmax(df["days"].dropna(), method="pearsonr")   # (1)
 \begin{lstlisting}[style=under]
 import pandas as pd
 from scipy import stats
-df = pd.read_csv("trial.csv")
-# find_best_power_of("days", test_method="tukey lambda")
-stats.ppcc_max(df["days"].dropna())                       # (1)
+df = pd.read_csv("clinic.csv")
+# find_best_power_of("crp", test_method="tukey lambda")
+stats.ppcc_max(df["crp"].dropna())                       # (1)
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) the Tukey lambda shape (SciPy's default \code{dist=\textquotedbl{}tukeylambda\textquotedbl{}}) whose probability plot correlation is biggest.}
@@ -51959,7 +52130,7 @@ samples.count_each("crew")
 \part{How simplydata chooses methods}\label{part:basis}
 
 \unchapter{How simplydata chooses methods}{basis}
-simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 1051 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 197 defaults rest on published guidelines or method comparisons, 665 follow the convention of the package named so that results match it, and 189 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
+simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 1057 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 198 defaults rest on published guidelines or method comparisons, 670 follow the convention of the package named so that results match it, and 189 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
 \unsection{The five principles}{basis:principles}
 \begin{enumerate}
 \item \textbf{P1.} Follow published guidelines and consensus statements where they exist (for example the Cochrane Handbook, the ASA statement on p-values, the SAMPL guidelines, ICH E9 for clinical trials, the GUM for measurement). (Wasserstein \& Lazar 2016; Lang \& Altman 2015; ICH E9 1998; Deeks et al. (Cochrane Handbook, ch. 10); JCGM 100:2008 (GUM); Bland \& Altman 1994)
@@ -52449,6 +52620,13 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P3)}{LOWESS is Cleveland's robust local regression (Cleveland 1979) and R's \code{lowess()} default; its robustness steps keep a single outlier from pulling the line. \textit{Basis: convention.}}
 \wordfield{Checks}{A number for \code{smoothness=} with LOWESS is refused; \code{with\_\allowbreak{}confidence\_\allowbreak{}band=} needs \code{test\_\allowbreak{}method=\textquotedbl{}loess\textquotedbl{}}; window methods need evenly spaced x.}
 \wordfield{References}{Cleveland 1979}
+\wordfield{In the dictionary}{\hyperref[word:draw-smooth-line]{page \pageref{word:draw-smooth-line}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-smooth-line-test-method-eq-spline}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}smooth\_\allowbreak{}line()} \code{test\_\allowbreak{}method=\textquotedbl{}spline\textquotedbl{}}}\par\nopagebreak
+\wordfield{Default}{A natural cubic smoothing spline, as R \code{smooth.\allowbreak{}spline(all.\allowbreak{}knots = TRUE)}, its smoothness chosen by R by generalised cross-validation; the curve is SciPy \code{make\_\allowbreak{}smoothing\_\allowbreak{}spline} at R's lambda.}
+\wordfield{Alternatives}{LOWESS (the default); \code{test\_\allowbreak{}method=\textquotedbl{}loess\textquotedbl{}}; \code{smoothness=} a number (R's lambda, no R needed).}
+\wordfield{Why (P3)}{Generalised cross-validation chooses the smoothness from the data (Craven \& Wahba 1978); the smoothing spline is the curve that balances closeness to the dots against bending (Green \& Silverman 1994).}
+\wordfield{Checks}{\code{smoothness=\textquotedbl{}auto\textquotedbl{}} needs R.}
+\wordfield{References}{Craven \& Wahba 1978; Green \& Silverman 1994}
 \wordfield{In the dictionary}{\hyperref[word:draw-smooth-line]{page \pageref{word:draw-smooth-line}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-smooth-line-test-method-eq-loess-with-confidence-band-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}smooth\_\allowbreak{}line()} \code{test\_\allowbreak{}method=\textquotedbl{}loess\textquotedbl{},\allowbreak{} with\_\allowbreak{}confidence\_\allowbreak{}band=}}\par\nopagebreak
 \wordfield{Default}{R loess's own defaults: span 0.75, local curves of degree 2, no robustness steps (not lowess).}
@@ -54072,9 +54250,41 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-correlation-between}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between()}}\par\nopagebreak
 \wordfield{Default}{Pearson's r with its 95 \% interval (Fisher's z, SciPy) and a two-sided p-value; the strength in words (below 0.2 very weak ... 0.8 and above very strong).}
 \wordfield{Alternatives}{\code{test\_\allowbreak{}method=\textquotedbl{}spearman\textquotedbl{}} (Fisher-z interval, DescTools::SpearmanRho), \code{\textquotedbl{}kendall\textquotedbl{}} (tau-b, asymptotic interval), \code{\textquotedbl{}somers\textquotedbl{}}, \code{\textquotedbl{}gamma\textquotedbl{}}; \code{allowing\_\allowbreak{}for=} (partial correlation); \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{}}; \code{interval\_\allowbreak{}by=\textquotedbl{}bootstrap\textquotedbl{}}.}
-\wordfield{Why (P3)}{Pearson's r is the usual measure of a straight-line link and its Fisher-z interval the usual interval (Fisher 1915 for the distribution of r). Bonett \& Wright 2000 propose a better standard error for Spearman's rho than the plain Fisher-z one used here. Spearman's p-value for fewer than 1290 rows without ties is R \code{cor.\allowbreak{}test()}'s default, algorithm AS 89 (Best \& Roberts 1975), run in R. The strength words are a textbook scale chosen by simplydata; scales differ between fields (Schober et al. 2018), so the number is always printed with the words. \textit{Basis: convention.}}
+\wordfield{Why (P3)}{Pearson's r is the usual measure of a straight-line link (Pearson 1896) and its Fisher-z interval the usual interval (Fisher 1915 for the distribution of r). Bonett \& Wright 2000 propose a better standard error for Spearman's rho than the plain Fisher-z one used here. Spearman's p-value for fewer than 1290 rows without ties is R \code{cor.\allowbreak{}test()}'s default, algorithm AS 89 (Best \& Roberts 1975), run in R. The strength words follow Evans' (1996) textbook scale, chosen by simplydata; scales differ between fields (Schober et al. 2018), so the number is always printed with the words. \textit{Basis: convention.}}
 \wordfield{Checks}{Fewer than 3 complete rows and constant columns are refused; with 3 or more columns the p-values are not adjusted, and a note points to \code{add\_\allowbreak{}adjusted\_\allowbreak{}p\_\allowbreak{}value\_\allowbreak{}column}.}
-\wordfield{References}{Fisher 1915; Bonett \& Wright 2000; Schober et al. 2018; Best \& Roberts 1975}
+\wordfield{References}{Pearson 1896; Fisher 1915; Bonett \& Wright 2000; Schober et al. 2018; Best \& Roberts 1975; Evans 1996}
+\wordfield{In the dictionary}{\hyperref[word:table.find-correlation-between]{page \pageref{word:table.find-correlation-between}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-correlation-between-test-method-eq-spearman}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between()} \code{test\_\allowbreak{}method=\textquotedbl{}spearman\textquotedbl{}}}\par\nopagebreak
+\wordfield{Default}{Spearman's rho, Pearson's r of the ranks (SciPy spearmanr); its p-value from R \code{cor.\allowbreak{}test()} (algorithm AS 89) for fewer than 1290 rows without tied values, SciPy's t approximation otherwise; its 95 \% interval from R DescTools::\code{SpearmanRho()}.}
+\wordfield{Alternatives}{Pearson's r (the default); \code{test\_\allowbreak{}method=\textquotedbl{}kendall\textquotedbl{}}.}
+\wordfield{Why (P3)}{Spearman 1904 measured a link by the ranks, so any link that keeps going one way counts, and a few far-out values pull it little. AS 89 (Best \& Roberts 1975) is R's p-value for small samples without ties. \textit{Basis: convention.}}
+\wordfield{References}{Spearman 1904; Best \& Roberts 1975}
+\wordfield{In the dictionary}{\hyperref[word:table.find-correlation-between]{page \pageref{word:table.find-correlation-between}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-correlation-between-test-method-eq-kendall}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between()} \code{test\_\allowbreak{}method=\textquotedbl{}kendall\textquotedbl{}}}\par\nopagebreak
+\wordfield{Default}{Kendall's tau-b (SciPy kendalltau, as R \code{cor.\allowbreak{}test(method = \textquotedbl{}kendall\textquotedbl{})}), its p-value from SciPy; its 95 \% interval from R DescTools::\code{KendallTauB()}.}
+\wordfield{Alternatives}{Pearson's r (the default); \code{test\_\allowbreak{}method=\textquotedbl{}spearman\textquotedbl{}}; \code{test\_\allowbreak{}method=\textquotedbl{}somers\textquotedbl{}} or \code{\textquotedbl{}gamma\textquotedbl{}} for ordered groups.}
+\wordfield{Why (P3)}{Kendall 1938 defined tau from the pairs of rows that agree and disagree in order; tau-b is the form that allows for tied values, the default of SciPy and R. \textit{Basis: convention.}}
+\wordfield{References}{Kendall 1938}
+\wordfield{In the dictionary}{\hyperref[word:table.find-correlation-between]{page \pageref{word:table.find-correlation-between}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-correlation-between-test-method-eq-somers}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between()} \code{test\_\allowbreak{}method=\textquotedbl{}somers\textquotedbl{}}}\par\nopagebreak
+\wordfield{Default}{Somers' d of the second column given the first, with its 95 \% interval, from R DescTools::\code{SomersDelta(direction = \textquotedbl{}column\textquotedbl{})}.}
+\wordfield{Alternatives}{\code{test\_\allowbreak{}method=\textquotedbl{}gamma\textquotedbl{}}; \code{test\_\allowbreak{}method=\textquotedbl{}kendall\textquotedbl{}} (the same pairs, but symmetric).}
+\wordfield{Why (P3)}{Somers 1962 made an asymmetric measure for ordered groups: it asks how well the first column predicts the order of the second. SciPy somersd gives the same d but no interval, so the numbers come from R. \textit{Basis: convention.}}
+\wordfield{Checks}{Needs R (DescTools).}
+\wordfield{References}{Somers 1962}
+\wordfield{In the dictionary}{\hyperref[word:table.find-correlation-between]{page \pageref{word:table.find-correlation-between}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-correlation-between-test-method-eq-gamma}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between()} \code{test\_\allowbreak{}method=\textquotedbl{}gamma\textquotedbl{}}}\par\nopagebreak
+\wordfield{Default}{Goodman and Kruskal's gamma with its 95 \% interval, from R DescTools::\code{GoodmanKruskalGamma()}.}
+\wordfield{Alternatives}{\code{test\_\allowbreak{}method=\textquotedbl{}somers\textquotedbl{}}; \code{test\_\allowbreak{}method=\textquotedbl{}kendall\textquotedbl{}}.}
+\wordfield{Why (P3)}{Goodman \& Kruskal 1954 defined gamma from the pairs in the same and in the opposite order, leaving tied pairs out, so with many ties it is often further from 0 than tau. Python has no gamma, so it comes from R. \textit{Basis: convention.}}
+\wordfield{Checks}{Needs R (DescTools).}
+\wordfield{References}{Goodman \& Kruskal 1954}
+\wordfield{In the dictionary}{\hyperref[word:table.find-correlation-between]{page \pageref{word:table.find-correlation-between}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-correlation-between-three-or-more-columns}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between()} \code{three or more columns}}\par\nopagebreak
+\wordfield{Default}{The table of Pearson's r for every pair (pandas \code{DataFrame.\allowbreak{}corr()}), each pair on the rows where both columns have a number, as R \code{cor(use = \textquotedbl{}pairwise.\allowbreak{}complete.\allowbreak{}obs\textquotedbl{})}; the strongest pairs printed with their p-values, not adjusted.}
+\wordfield{Alternatives}{\code{show=\textquotedbl{}p-value\textquotedbl{}} (the table of p-values); \code{show=\textquotedbl{}each pair\textquotedbl{}} (one row per pair, for \code{add\_\allowbreak{}adjusted\_\allowbreak{}p\_\allowbreak{}value\_\allowbreak{}column}).}
+\wordfield{Why (P3)}{The table holds the same r as two columns at a time (Pearson 1896). Pairwise rows use every number; R's default use = \code{\textquotedbl{}everything\textquotedbl{}} gives NA with an empty cell. The p-values are not adjusted, and a note says how to. \textit{Basis: convention.}}
+\wordfield{References}{Pearson 1896}
 \wordfield{In the dictionary}{\hyperref[word:table.find-correlation-between]{page \pageref{word:table.find-correlation-between}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-correlation-between-show-eq-covariance}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between()} \code{show=\textquotedbl{}covariance\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{The covariance table from pandas \code{DataFrame.\allowbreak{}cov()}: divide by n - 1, each pair on the rows where both columns have a number, as R \code{cov(use = \textquotedbl{}pairwise.\allowbreak{}complete.\allowbreak{}obs\textquotedbl{})}.}
@@ -54106,14 +54316,14 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-correlation-between-allowing-for-eq-show-eq-result-table}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between()} \code{allowing\_\allowbreak{}for=,\allowbreak{} show=\textquotedbl{}result table\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{With \code{allowing\_\allowbreak{}for=} one row of R ppcor::\code{pcor.\allowbreak{}test()}'s numbers: the partial r, its statistic (t on n - 3 degrees of freedom for Pearson and Spearman, z for Kendall), the two-sided p-value and the rows; no interval, as ppcor gives none.}
 \wordfield{Alternatives}{leave out \code{show=} for the number r alone; leave out \code{allowing\_\allowbreak{}for=} for the plain correlation with its interval.}
-\wordfield{Why (P3)}{The same call as the printed sentence, so the table and the sentence agree; every number is ppcor's own, nothing is worked out again. The partial correlation is the correlation of what is left of the two columns after the third is taken out (Fisher 1915 for the distribution of r). \textit{Basis: convention.}}
+\wordfield{Why (P3)}{The same call as the printed sentence, so the table and the sentence agree; every number is ppcor's own, nothing is worked out again. The partial correlation is the correlation of what is left of the two columns after the third is taken out (Fisher 1915 for the distribution of r); ppcor computes it and its test (Kim 2015). \textit{Basis: convention.}}
 \wordfield{Checks}{Exactly two columns and one to allow for; \code{sides=}, \code{p\_\allowbreak{}value\_\allowbreak{}by=} and \code{interval\_\allowbreak{}by=} are refused.}
-\wordfield{References}{Fisher 1915}
+\wordfield{References}{Fisher 1915; Kim 2015}
 \wordfield{In the dictionary}{\hyperref[word:table.find-correlation-between]{page \pageref{word:table.find-correlation-between}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-correlation-between-test-method-eq-chatterjee-xi}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between()} \code{test\_\allowbreak{}method=\textquotedbl{}chatterjee xi\textquotedbl{}}}\par\nopagebreak
-\wordfield{Default}{xi of the second column given the first (it is not symmetric), with the one-sided p-value of the normal approximation; ties in the first column are broken in SciPy's order, \code{y\_\allowbreak{}continuous=False} (SciPy chatterjeexi, as R XICOR::\code{xicor()}).}
+\wordfield{Default}{xi of the second column given the first (it is not symmetric), with the one-sided p-value of the normal approximation; ties in the first column are broken by the row order, \code{y\_\allowbreak{}continuous=False} (SciPy chatterjeexi, as R XICOR::\code{xicor()} when the first column has no ties).}
 \wordfield{Alternatives}{Swap the columns for the other direction; \code{test\_\allowbreak{}method=\textquotedbl{}spearman\textquotedbl{}} or \code{\textquotedbl{}kendall\textquotedbl{}} for a link that goes one way.}
-\wordfield{Why (P3)}{Chatterjee 2021 defines xi and its p-value; \code{y\_\allowbreak{}continuous=False} is the form that allows ties in the second column. Chatterjee suggests breaking ties in the first column at random; SciPy breaks them by its own order, so the answer repeats. \textit{Basis: convention.}}
+\wordfield{Why (P3)}{Chatterjee 2021 defines xi and its p-value; \code{y\_\allowbreak{}continuous=False} is the form that allows ties in the second column. Chatterjee suggests breaking ties in the first column at random; SciPy breaks them by the row order, so the answer repeats for the same table but can change when the rows are reordered; simplydata prints a note saying so when the first column has ties. \textit{Basis: convention.}}
 \wordfield{Checks}{At least 3 rows with both values.}
 \wordfield{References}{Chatterjee 2021}
 \wordfield{In the dictionary}{\hyperref[word:table.find-correlation-between]{page \pageref{word:table.find-correlation-between}}}
@@ -54926,9 +55136,9 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.fit-line}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}fit\_\allowbreak{}line()}}\par\nopagebreak
 \wordfield{Default}{Least squares (SciPy linregress for the printed line; one result row per term, the intercept and the slope, from statsmodels as \code{fit\_\allowbreak{}curve(of\_\allowbreak{}degree=1)}); the 95 \% intervals from the t distribution with n - 2 degrees of freedom, as R \code{confint(lm(.\allowbreak{}.\allowbreak{}.\allowbreak{}))}.}
 \wordfield{Alternatives}{\code{test\_\allowbreak{}method=\textquotedbl{}theil-sen\textquotedbl{}}, \code{\textquotedbl{}siegel\textquotedbl{}}, \code{\textquotedbl{}standardised major axis\textquotedbl{}}, \code{\textquotedbl{}major axis\textquotedbl{}}, \code{\textquotedbl{}deming\textquotedbl{}}, \code{\textquotedbl{}passing-bablok\textquotedbl{}}; \code{with\_\allowbreak{}bends=}; \code{changes\_\allowbreak{}at=}.}
-\wordfield{Why (P3)}{Least squares predicts y from x. When both columns carry error and the question is how they change together, another line answers it (Warton et al. 2006), which \code{test\_\allowbreak{}method=} offers. \textit{Basis: convention.}}
+\wordfield{Why (P3)}{Least squares predicts y from x. When both columns carry error and the question is how they change together, another line answers it (Warton et al. 2006), which \code{test\_\allowbreak{}method=} offers. The same line and R squared can come from very different patterns of dots (Anscombe 1973), so draw the dots too. \textit{Basis: convention.}}
 \wordfield{Checks}{Fewer than 3 rows and a constant x are refused; notes on the shape of the residuals.}
-\wordfield{References}{Warton et al. 2006}
+\wordfield{References}{Warton et al. 2006; Anscombe 1973}
 \wordfield{In the dictionary}{\hyperref[word:table.fit-line]{page \pageref{word:table.fit-line}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.fit-line-test-method-eq-theil-sen}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}fit\_\allowbreak{}line()} \code{test\_\allowbreak{}method=\textquotedbl{}theil-sen\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{Sen's slope (the median of all pairwise slopes) with its 95 \% interval; the intercept is \code{median(y)} - slope x \code{median(x)} (Conover; SciPy's default).}
@@ -54974,8 +55184,9 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.fit-curve}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}fit\_\allowbreak{}curve()}}\par\nopagebreak
 \wordfield{Default}{A polynomial of degree 2 by least squares (raw powers, as R \code{lm(y \textasciitilde{} poly(x,\allowbreak{} 2,\allowbreak{} raw = TRUE))}), fitted on x mapped onto [-1, 1] and turned back into the raw powers by statsmodels \code{t\_\allowbreak{}test()}, so the standard errors keep their digits when the powers are nearly in proportion (NIST Filip).}
 \wordfield{Alternatives}{\code{of\_\allowbreak{}degree=} 1 to 10; \code{of\_\allowbreak{}kind=} a named curve; \code{fit\_\allowbreak{}formula()} for any formula.}
-\wordfield{Why (P5)}{Degree 2 is a starting value, not a published rule; from degree 4 a note says the curve wiggles and points to smoothing or a formula. \textit{Basis: starting value.}}
+\wordfield{Why (P5)}{Degree 2 is a starting value, not a published rule; from degree 4 a note says the curve wiggles and points to smoothing or a formula. The fit is checked on the polynomial problems of the NIST linear StRD. \textit{Basis: starting value.}}
 \wordfield{Checks}{Degrees outside 1 to 10 and too few distinct x are refused.}
+\wordfield{References}{NIST StRD linear}
 \wordfield{In the dictionary}{\hyperref[word:table.fit-curve]{page \pageref{word:table.fit-curve}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.fit-curve-of-kind-eq-logistic-growth}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}fit\_\allowbreak{}curve()} \code{of\_\allowbreak{}kind=\textquotedbl{}logistic growth\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{Start values from R's self-starting model (stats::\code{getInitial()}), or a search of the whole range without R; then least squares.}
@@ -58649,6 +58860,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Anderson TW (1962). On the Distribution of the Two-Sample Cramer-von Mises Criterion. The Annals of Mathematical Statistics 33(3):1148-1159. \href{https://doi.org/10.1214/aoms/1177704477}{doi:10.1214/aoms/1177704477}
 \par\noindent\hangindent=1.5em Anderson TW, Darling DA (1954). A Test of Goodness of Fit. Journal of the American Statistical Association 49:765-769. \href{https://doi.org/10.1080/01621459.1954.10501232}{doi:10.1080/01621459.1954.10501232}
 \par\noindent\hangindent=1.5em Ansari AR, Bradley RA (1960). Rank-Sum Tests for Dispersions. The Annals of Mathematical Statistics 31(4):1174-1189. \href{https://doi.org/10.1214/aoms/1177705688}{doi:10.1214/aoms/1177705688}
+\par\noindent\hangindent=1.5em Anscombe FJ (1973). Graphs in Statistical Analysis. The American Statistician 27(1):17-21. \href{https://doi.org/10.1080/00031305.1973.10478966}{doi:10.1080/00031305.1973.10478966}
 \par\noindent\hangindent=1.5em Anscombe FJ, Glynn WJ (1983). Distribution of the kurtosis statistic b2 for normal samples. Biometrika 70:227-234. \href{https://doi.org/10.1093/biomet/70.1.227}{doi:10.1093/biomet/70.1.227}
 \par\noindent\hangindent=1.5em Aparicio F, Escribano A, Sipols AE (2006). Range Unit-Root (RUR) Tests: Robust against Nonlinearities, Error Distributions, Structural Breaks and Outliers. Journal of Time Series Analysis 27:545-576. \href{https://doi.org/10.1111/j.1467-9892.2006.00474.x}{doi:10.1111/j.1467-9892.2006.00474.x}
 \par\noindent\hangindent=1.5em Armitage P (1955). Tests for Linear Trends in Proportions and Frequencies. Biometrics 11(3):375-386. \href{https://doi.org/10.2307/3001775}{doi:10.2307/3001775}
@@ -58745,6 +58957,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Cox DR (1972). Regression Models and Life-Tables. Journal of the Royal Statistical Society Series B: Statistical Methodology 34:187-202. \href{https://doi.org/10.1111/j.2517-6161.1972.tb00899.x}{doi:10.1111/j.2517-6161.1972.tb00899.x}
 \par\noindent\hangindent=1.5em Crameri F, Shephard GE, Heron PJ (2020). The misuse of colour in science communication. Nature Communications 11. \href{https://doi.org/10.1038/s41467-020-19160-7}{doi:10.1038/s41467-020-19160-7}
 \par\noindent\hangindent=1.5em Cram\'er H (1946). Mathematical Methods of Statistics. Princeton University Press (Princeton Mathematical Series 9). \href{https://doi.org/10.1515/9781400883868}{doi:10.1515/9781400883868}
+\par\noindent\hangindent=1.5em Craven P, Wahba G (1978). Smoothing noisy data with spline functions. Numerische Mathematik 31(4):377-403. \href{https://doi.org/10.1007/BF01404567}{doi:10.1007/BF01404567}
 \par\noindent\hangindent=1.5em Crawford AV, Green SB, Levy R et al. (2010). Evaluation of Parallel Analysis Methods for Determining the Number of Factors. Educational and Psychological Measurement 70:885-901. \href{https://doi.org/10.1177/0013164410379332}{doi:10.1177/0013164410379332}
 \par\noindent\hangindent=1.5em Cressie N (1985). Fitting variogram models by weighted least squares. Journal of the International Association for Mathematical Geology 17:563-586. \href{https://doi.org/10.1007/BF01032109}{doi:10.1007/BF01032109}
 \par\noindent\hangindent=1.5em Cressie N, Read TRC (1984). Multinomial Goodness-Of-Fit Tests. Journal of the Royal Statistical Society Series B: Statistical Methodology 46:440-464. \href{https://doi.org/10.1111/j.2517-6161.1984.tb01318.x}{doi:10.1111/j.2517-6161.1984.tb01318.x}
@@ -58799,6 +59012,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Epps TW, Singleton KJ (1986). An omnibus test for the two-sample problem using the empirical characteristic function. Journal of Statistical Computation and Simulation 26(3-4):177-203. \href{https://doi.org/10.1080/00949658608810963}{doi:10.1080/00949658608810963}
 \par\noindent\hangindent=1.5em Ernst MD (2004). Permutation Methods: A Basis for Exact Inference. Statistical Science 19(4):676-685. \href{https://doi.org/10.1214/088342304000000396}{doi:10.1214/088342304000000396}
 \par\noindent\hangindent=1.5em European Medicines Agency, Committee for Medicinal Products for Human Use (2010). Guideline on the Investigation of Bioequivalence. CPMP/EWP/QWP/1401/98 Rev. 1/Corr**. \href{https://www.ema.europa.eu/en/documents/scientific-guideline/guideline-investigation-bioequivalence-rev1_en.pdf}{https://www.ema.europa.eu/en/documents/scientific-guideline/guideline-investigation-bioequivalence-rev1\_en.pdf}
+\par\noindent\hangindent=1.5em Evans JD (1996). Straightforward Statistics for the Behavioral Sciences. Pacific Grove, CA: Brooks/Cole. ISBN 0-534-23100-4. \href{https://openlibrary.org/isbn/0534231004}{https://openlibrary.org/isbn/0534231004}
 \par\noindent\hangindent=1.5em Ewald B (2006). Post hoc choice of cut points introduced bias to diagnostic research. Journal of Clinical Epidemiology 59:798-801. \href{https://doi.org/10.1016/j.jclinepi.2005.11.025}{doi:10.1016/j.jclinepi.2005.11.025}
 \par\noindent\hangindent=1.5em Fabrigar LR, Wegener DT, MacCallum RC et al. (1999). Evaluating the use of exploratory factor analysis in psychological research.. Psychological Methods 4:272-299. \href{https://doi.org/10.1037/1082-989X.4.3.272}{doi:10.1037/1082-989X.4.3.272}
 \par\noindent\hangindent=1.5em Fagerland MW, Lydersen S, Laake P (2013). The McNemar test for binary matched-pairs data: mid-p and asymptotic are better than exact conditional. BMC Medical Research Methodology 13:91. \href{https://doi.org/10.1186/1471-2288-13-91}{doi:10.1186/1471-2288-13-91}
@@ -58818,7 +59032,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Filliben JJ (1975). The Probability Plot Correlation Coefficient Test for Normality. Technometrics 17:111-117. \href{https://doi.org/10.1080/00401706.1975.10489279}{doi:10.1080/00401706.1975.10489279}
 \par\noindent\hangindent=1.5em Fine JP, Gray RJ (1999). A Proportional Hazards Model for the Subdistribution of a Competing Risk. Journal of the American Statistical Association 94:496-509. \href{https://doi.org/10.1080/01621459.1999.10474144}{doi:10.1080/01621459.1999.10474144}
 \par\noindent\hangindent=1.5em Fisher NI (1993). Statistical Analysis of Circular Data. Cambridge University Press. \href{https://doi.org/10.1017/CBO9780511564345}{doi:10.1017/CBO9780511564345}
-\par\noindent\hangindent=1.5em Fisher RA (1915). Frequency Distribution of the Values of the Correlation Coefficient in Samples from an Indefinitely Large Population. Biometrika 10:507. \href{https://doi.org/10.2307/2331838}{doi:10.2307/2331838}
+\par\noindent\hangindent=1.5em Fisher RA (1915). Frequency Distribution of the Values of the Correlation Coefficient in Samples from an Indefinitely Large Population. Biometrika 10(4):507-521. \href{https://doi.org/10.2307/2331838}{doi:10.2307/2331838}
 \par\noindent\hangindent=1.5em Fisher RA (1922). On the Interpretation of $\chi$2 from Contingency Tables, and the Calculation of P. Journal of the Royal Statistical Society 85(1):87-94. \href{https://doi.org/10.2307/2340521}{doi:10.2307/2340521}
 \par\noindent\hangindent=1.5em Fisher RA (1935). The Logic of Inductive Inference. Journal of the Royal Statistical Society 98(1):39-82. \href{https://doi.org/10.2307/2342435}{doi:10.2307/2342435}
 \par\noindent\hangindent=1.5em Fisher RA (1936). The use of multiple measurements in taxonomic problems. Annals of Eugenics 7:179-188. \href{https://doi.org/10.1111/j.1469-1809.1936.tb02137.x}{doi:10.1111/j.1469-1809.1936.tb02137.x}
@@ -58847,6 +59061,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Gloor GB, Macklaim JM, Pawlowsky-Glahn V et al. (2017). Microbiome Datasets Are Compositional: And This Is Not Optional. Frontiers in Microbiology 8. \href{https://doi.org/10.3389/fmicb.2017.02224}{doi:10.3389/fmicb.2017.02224}
 \par\noindent\hangindent=1.5em Godfrey LG (1978). Testing Against General Autoregressive and Moving Average Error Models when the Regressors Include Lagged Dependent Variables. Econometrica 46:1293. \href{https://doi.org/10.2307/1913829}{doi:10.2307/1913829}
 \par\noindent\hangindent=1.5em Goldfeld SM, Quandt RE (1965). Some Tests for Homoscedasticity. Journal of the American Statistical Association 60:539-547. \href{https://doi.org/10.1080/01621459.1965.10480811}{doi:10.1080/01621459.1965.10480811}
+\par\noindent\hangindent=1.5em Goodman LA, Kruskal WH (1954). Measures of Association for Cross Classifications. Journal of the American Statistical Association 49(268):732-764. \href{https://doi.org/10.1080/01621459.1954.10501231}{doi:10.1080/01621459.1954.10501231}
 \par\noindent\hangindent=1.5em Gooley TA, Leisenring W, Crowley J et al. (1999). Estimation of failure probabilities in the presence of competing risks: new representations of old estimators. Statistics in Medicine 18:695-706. \href{https://doi.org/10.1002/(SICI)1097-0258(19990330)18:6\%3C695::AID-SIM60\%3E3.0.CO\%3B2-O}{doi:10.1002/(SICI)1097-0258(19990330)18:6\textless{}695::AID-SIM60\textgreater{}3.0.CO;2-O}
 \par\noindent\hangindent=1.5em Gower JC (1966). Some distance properties of latent root and vector methods used in multivariate analysis. Biometrika 53:325-338. \href{https://doi.org/10.1093/biomet/53.3-4.325}{doi:10.1093/biomet/53.3-4.325}
 \par\noindent\hangindent=1.5em Grambsch PM, Therneau TM (1994). Proportional hazards tests and diagnostics based on weighted residuals. Biometrika 81:515-526. \href{https://doi.org/10.1093/biomet/81.3.515}{doi:10.1093/biomet/81.3.515}
@@ -58959,11 +59174,13 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Kaplan EL, Meier P (1958). Nonparametric Estimation from Incomplete Observations. Journal of the American Statistical Association 53:457-481. \href{https://doi.org/10.1080/01621459.1958.10501452}{doi:10.1080/01621459.1958.10501452}
 \par\noindent\hangindent=1.5em Katz D, Baptista J, Azen SP et al. (1978). Obtaining Confidence Intervals for the Risk Ratio in Cohort Studies. Biometrics 34(3):469-474. \href{https://doi.org/10.2307/2530610}{doi:10.2307/2530610}
 \par\noindent\hangindent=1.5em Kaufman L, Rousseeuw PJ (1990). Finding Groups in Data. Wiley Series in Probability and Statistics. \href{https://doi.org/10.1002/9780470316801}{doi:10.1002/9780470316801}
+\par\noindent\hangindent=1.5em Kendall MG (1938). A New Measure of Rank Correlation. Biometrika 30(1-2):81-93. \href{https://doi.org/10.1093/biomet/30.1-2.81}{doi:10.1093/biomet/30.1-2.81}
 \par\noindent\hangindent=1.5em Kenward MG, Roger JH (1997). Small Sample Inference for Fixed Effects from Restricted Maximum Likelihood. Biometrics 53:983. \href{https://doi.org/10.2307/2533558}{doi:10.2307/2533558}
 \par\noindent\hangindent=1.5em Kiefer J (1953). Sequential minimax search for a maximum. Proceedings of the American Mathematical Society 4:502-506. \href{https://doi.org/10.1090/S0002-9939-1953-0055639-3}{doi:10.1090/S0002-9939-1953-0055639-3}
 \par\noindent\hangindent=1.5em Kierzenka J, Shampine LF (2001). A BVP solver based on residual control and the Matlab PSE. ACM Transactions on Mathematical Software 27:299-316. \href{https://doi.org/10.1145/502800.502801}{doi:10.1145/502800.502801}
 \par\noindent\hangindent=1.5em Killick R, Eckley IA (2014). changepoint : An R Package for Changepoint Analysis. Journal of Statistical Software 58. \href{https://doi.org/10.18637/jss.v058.i03}{doi:10.18637/jss.v058.i03}
 \par\noindent\hangindent=1.5em Killick R, Fearnhead P, Eckley IA (2012). Optimal Detection of Changepoints With a Linear Computational Cost. Journal of the American Statistical Association 107:1590-1598. \href{https://doi.org/10.1080/01621459.2012.737745}{doi:10.1080/01621459.2012.737745}
+\par\noindent\hangindent=1.5em Kim S (2015). ppcor: An R Package for a Fast Calculation to Semi-partial Correlation Coefficients. Communications for Statistical Applications and Methods 22(6):665-674. \href{https://doi.org/10.5351/CSAM.2015.22.6.665}{doi:10.5351/CSAM.2015.22.6.665}
 \par\noindent\hangindent=1.5em Klein JP, Moeschberger ML (2003). Survival Analysis. Statistics for Biology and Health. \href{https://doi.org/10.1007/b97377}{doi:10.1007/b97377}
 \par\noindent\hangindent=1.5em Knapp G, Hartung J (2003). Improved tests for a random effects meta-regression with a single covariate. Statistics in Medicine 22:2693-2710. \href{https://doi.org/10.1002/sim.1482}{doi:10.1002/sim.1482}
 \par\noindent\hangindent=1.5em Knoll DA, Keyes DE (2004). Jacobian-free Newton-Krylov methods: a survey of approaches and applications. Journal of Computational Physics 193:357-397. \href{https://doi.org/10.1016/j.jcp.2003.08.010}{doi:10.1016/j.jcp.2003.08.010}
@@ -59053,6 +59270,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Nagelkerke NJD (1991). A note on a general definition of the coefficient of determination. Biometrika 78:691-692. \href{https://doi.org/10.1093/biomet/78.3.691}{doi:10.1093/biomet/78.3.691}
 \par\noindent\hangindent=1.5em Nakatsukasa Y, S\`ete O, Trefethen LN (2018). The AAA Algorithm for Rational Approximation. SIAM Journal on Scientific Computing 40:A1494-A1522. \href{https://doi.org/10.1137/16M1106122}{doi:10.1137/16M1106122}
 \par\noindent\hangindent=1.5em Nash SG (1984). Newton-Type Minimization via the Lanczos Method. SIAM Journal on Numerical Analysis 21:770-788. \href{https://doi.org/10.1137/0721052}{doi:10.1137/0721052}
+\par\noindent\hangindent=1.5em National Institute of Standards and Technology. Statistical Reference Datasets: Linear Least Squares Regression (11 problems with certified values, among them the polynomials Pontius, Filip and Wampler 1-5). \href{https://www.itl.nist.gov/div898/strd/lls/lls.shtml}{https://www.itl.nist.gov/div898/strd/lls/lls.shtml}
 \par\noindent\hangindent=1.5em National Institute of Standards and Technology. Statistical Reference Datasets: Nonlinear Regression (27 problems with certified values and two starting points each). \href{https://www.itl.nist.gov/div898/strd/nls/nls_main.shtml}{https://www.itl.nist.gov/div898/strd/nls/nls\_main.shtml}
 \par\noindent\hangindent=1.5em Nelder JA, Mead R (1965). A Simplex Method for Function Minimization. The Computer Journal 7:308-313. \href{https://doi.org/10.1093/comjnl/7.4.308}{doi:10.1093/comjnl/7.4.308}
 \par\noindent\hangindent=1.5em Newcombe RG (1998). Interval estimation for the difference between independent proportions: comparison of eleven methods. Statistics in Medicine 17(8):873-890. \href{https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8\%3C873::AID-SIM779\%3E3.0.CO\%3B2-I}{doi:10.1002/(SICI)1097-0258(19980430)17:8\textless{}873::AID-SIM779\textgreater{}3.0.CO;2-I}
@@ -59076,9 +59294,10 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Olson CL (1976). On choosing a test statistic in multivariate analysis of variance. Psychological Bulletin 83(4):579-586. \href{https://doi.org/10.1037/0033-2909.83.4.579}{doi:10.1037/0033-2909.83.4.579}
 \par\noindent\hangindent=1.5em Palarea-Albaladejo J, Mart\'{\i}n-Fern\'andez JA (2015). zCompositions \textemdash{} R package for multivariate imputation of left-censored data under a compositional approach. Chemometrics and Intelligent Laboratory Systems 143:85-96. \href{https://doi.org/10.1016/j.chemolab.2015.02.019}{doi:10.1016/j.chemolab.2015.02.019}
 \par\noindent\hangindent=1.5em Partlett C, Riley RD (2017). Random effects meta-analysis: Coverage performance of 95 \% confidence and prediction intervals following REML estimation. Statistics in Medicine 36:301-317. \href{https://doi.org/10.1002/sim.7140}{doi:10.1002/sim.7140}
-\par\noindent\hangindent=1.5em Passing H, Bablok W (1983). A New Biometrical Procedure for Testing the Equality of Measurements from Two Different Analytical Methods. Application of linear regression procedures for method comparison studies in Clinical Chemistry, Part I. cclm 21:709-720. \href{https://doi.org/10.1515/cclm.1983.21.11.709}{doi:10.1515/cclm.1983.21.11.709}
+\par\noindent\hangindent=1.5em Passing H, Bablok W (1983). A New Biometrical Procedure for Testing the Equality of Measurements from Two Different Analytical Methods. Application of linear regression procedures for method comparison studies in Clinical Chemistry, Part I. Journal of Clinical Chemistry and Clinical Biochemistry 21(11):709-720. \href{https://doi.org/10.1515/cclm.1983.21.11.709}{doi:10.1515/cclm.1983.21.11.709}
 \par\noindent\hangindent=1.5em Patefield WM (1981). Algorithm AS 159: An Efficient Method of Generating Random R \texttimes{} C Tables with Given Row and Column Totals. Applied Statistics 30(1):91-97. \href{https://doi.org/10.2307/2346669}{doi:10.2307/2346669}
 \par\noindent\hangindent=1.5em Paule RC, Mandel J (1982). Consensus Values and Weighting Factors. Journal of Research of the National Bureau of Standards 87:377. \href{https://doi.org/10.6028/jres.087.022}{doi:10.6028/jres.087.022}
+\par\noindent\hangindent=1.5em Pearson K (1896). Mathematical contributions to the theory of evolution. III. Regression, heredity, and panmixia. Philosophical Transactions of the Royal Society of London, Series A 187:253-318. \href{https://doi.org/10.1098/rsta.1896.0007}{doi:10.1098/rsta.1896.0007}
 \par\noindent\hangindent=1.5em Pearson K (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50:157-175. \href{https://doi.org/10.1080/14786440009463897}{doi:10.1080/14786440009463897}
 \par\noindent\hangindent=1.5em Pebesma EJ (2004). Multivariable geostatistics in S: the gstat package. Computers \& Geosciences 30:683-691. \href{https://doi.org/10.1016/j.cageo.2004.03.012}{doi:10.1016/j.cageo.2004.03.012}
 \par\noindent\hangindent=1.5em Peduzzi P, Concato J, Kemper E et al. (1996). A simulation study of the number of events per variable in logistic regression analysis. Journal of Clinical Epidemiology 49:1373-1379. \href{https://doi.org/10.1016/S0895-4356(96)00236-3}{doi:10.1016/S0895-4356(96)00236-3}
@@ -59151,6 +59370,8 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Sison CP, Glaz J (1995). Simultaneous Confidence Intervals and Sample Size Determination for Multinomial Proportions. Journal of the American Statistical Association 90(429):366-369. \href{https://doi.org/10.1080/01621459.1995.10476521}{doi:10.1080/01621459.1995.10476521}
 \par\noindent\hangindent=1.5em Smirnov N (1948). Table for Estimating the Goodness of Fit of Empirical Distributions. The Annals of Mathematical Statistics 19(2):279-281. \href{https://doi.org/10.1214/aoms/1177730256}{doi:10.1214/aoms/1177730256}
 \par\noindent\hangindent=1.5em Soetaert K, Petzoldt T, Setzer RW (2010). Solving Differential Equations in R: Package deSolve. Journal of Statistical Software 33(9). \href{https://doi.org/10.18637/jss.v033.i09}{doi:10.18637/jss.v033.i09}
+\par\noindent\hangindent=1.5em Somers RH (1962). A New Asymmetric Measure of Association for Ordinal Variables. American Sociological Review 27(6):799-811. \href{https://doi.org/10.2307/2090408}{doi:10.2307/2090408}
+\par\noindent\hangindent=1.5em Spearman C (1904). The Proof and Measurement of Association between Two Things. The American Journal of Psychology 15(1):72-101. \href{https://doi.org/10.2307/1412159}{doi:10.2307/1412159}
 \par\noindent\hangindent=1.5em statsmodels developers. statsmodels.discrete.conditional\_models.ConditionalPoisson (statsmodels 0.15 documentation). \href{https://www.statsmodels.org/stable/generated/statsmodels.discrete.conditional_models.ConditionalPoisson.html}{https://www.statsmodels.org/stable/generated/statsmodels.discrete.conditional\_models.ConditionalPoisson.html}
 \par\noindent\hangindent=1.5em statsmodels developers. statsmodels.discrete.count\_model.ZeroInflatedGeneralizedPoisson (statsmodels 0.15 documentation). \href{https://www.statsmodels.org/stable/generated/statsmodels.discrete.count_model.ZeroInflatedGeneralizedPoisson.html}{https://www.statsmodels.org/stable/generated/statsmodels.discrete.count\_model.ZeroInflatedGeneralizedPoisson.html}
 \par\noindent\hangindent=1.5em statsmodels developers. statsmodels.discrete.discrete\_model.GeneralizedPoisson (statsmodels 0.15 documentation). \href{https://www.statsmodels.org/stable/generated/statsmodels.discrete.discrete_model.GeneralizedPoisson.html}{https://www.statsmodels.org/stable/generated/statsmodels.discrete.discrete\_model.GeneralizedPoisson.html}

@@ -4096,6 +4096,7 @@ class SummaryWords:
         if len(x) < least:
             raise SimplydataError(f"{METHOD_NAMES[method][0].upper()}{METHOD_NAMES[method][1:]} needs at least "
                                   f"{least} rows with both values; there are {len(x)}.")
+        note = ""
         if method in STATSMODELS_MEASURES:
             from statsmodels.stats.covariance import corr_normal_scores, corr_quadrant
 
@@ -4117,8 +4118,14 @@ class SummaryWords:
             value, p = float(result.statistic), float(result.pvalue)
             meaning = (f'how well "{column_b}" follows from "{column_a}" in any shape, from 0 (not at all) to 1 '
                        "(fully), read from the ranks; it is not symmetric (swap the columns for the other way)")
+            tied = len(np.unique(x)) < len(x)
             how = ("SciPy chatterjeexi (Chatterjee 2021); its p-value is one-sided (is xi bigger than 0, as it "
-                   "would be by chance?), from the normal approximation, as R XICOR::xicor(pvalue = TRUE)")
+                   "would be by chance?) and approximate, from the large-sample normal formula, as R "
+                   "XICOR::xicor(pvalue = TRUE)" + (" when the first column has no ties" if tied else ""))
+            if tied:
+                note = (f'Note: "{column_a}" has tied values. SciPy breaks those ties by the order of the rows, so xi '
+                        "and its p-value depend on the row order: the same rows in another order can give another "
+                        "answer. R's XICOR breaks such ties at random instead.")
         elif method == "weighted kendall":
             result = stats.weightedtau(x, y)
             value, p = float(result.statistic), math.nan
@@ -4144,6 +4151,8 @@ class SummaryWords:
         print(f'{METHOD_NAMES[method][0].upper()}{METHOD_NAMES[method][1:]} between "{column_a}" and "{column_b}" = '
               f"{_num(value)} ({len(x)} rows{p_text}).")
         print(f"It measures {meaning}. Method: {how}; chosen with test_method=.")
+        if note:
+            print(note)
         return value
 
     def _ordinal_association(self, step, frame, column_a, column_b, method, level=95):
@@ -4293,8 +4302,9 @@ class SummaryWords:
         print("Rows far from the others count less (or not at all), so a few outliers pull these numbers less than "
               "the plain covariance (leave out giving_outliers_less_weight=).")
         r_code = {"MCD": 'robustbase::covMcd(x, nsamp = "deterministic"), which scales the reweighted covariance by '
-                         "the share of rows kept instead of statsmodels' chi-square share, so its covariances differ by "
-                         "one factor (the same shape)",
+                         "a consistency factor from the share of rows kept (statsmodels uses the chi-square share) and "
+                         "by default also by a small-sample correction factor, so while the same rows are kept its "
+                         "covariances differ by one factor (the same shape)",
                   "S": 'rrcov::CovSest(x, method = "sdet")', "MM": "rrcov::CovMMest(x)",
                   "M": "the M-steps of rrcov::CovSest(x), here from statsmodels' own start (the median and the plain "
                        "covariance)"}[chosen]

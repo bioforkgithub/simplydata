@@ -1,0 +1,4 @@
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+Curve: marks = 23.0 + 10.2 * hours - 0.420 * hours**2 (each with its 95 % CI in the table); R squared = 0.80, adjusted 0.77.
+Residual standard error 7.73 on 15 degrees of freedom (R sigma()).
+Method: least squares on powers of hours, as R lm(marks ~ poly(hours, 2, raw = TRUE)).

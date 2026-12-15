@@ -110,17 +110,17 @@ ENTRIES = [
     ),
     Entry(
         word="table.find_best_power_of",
-        data="trial",
+        data="clinic",
         ours="""
-            table = sdata.get_example("trial")
-            table.find_best_power_of("days")
+            table = sdata.get_example("clinic")
+            table.find_best_power_of("crp")
         """,
         code={"SciPy": """
             from scipy import stats
             import pandas as pd
-            df = pd.read_csv("trial.csv")
-            # find_best_power_of("days")
-            _, power, (low, high) = stats.boxcox(df["days"].dropna(), alpha=0.05)   # (1)
+            df = pd.read_csv("clinic.csv")
+            # find_best_power_of("crp")
+            _, power, (low, high) = stats.boxcox(df["crp"].dropna(), alpha=0.05)   # (1)
             {"power": power, "95 % CI low": low, "95 % CI high": high}
         """},
         compare="result",
@@ -473,3 +473,246 @@ OPTION_ENTRIES = [
 ]
 
 ENTRIES = ENTRIES + OPTION_ENTRIES
+
+# ---------------------------------------------------------------- the statistics book, chapter 7: one tested example for
+# each method of the chapter that had none (Pearson's, Spearman's and Kendall's correlations, Somers' d and gamma, the
+# correlation table, the curve of degree 2, LOWESS and the smoothing spline); the choices are those of the word's own
+# BASIS entry and of its help
+PAIN = """
+    import pandas as pd
+    clinic = pd.read_csv("clinic.csv").dropna(subset=["pain_week_0", "pain_week_8"])
+    pain_0 = clinic["pain_week_0"].to_numpy(dtype=float)
+    pain_8 = clinic["pain_week_8"].to_numpy(dtype=float)
+"""
+MATHS_OURS = """
+            table = sdata.get_example("marks")
+            table.keep_rows_where("subject", is_equal_to="Maths")
+"""
+MATHS_SCIPY = """
+            import pandas as pd
+            from scipy import stats
+            df = pd.read_csv("marks.csv")
+            maths = df[df["subject"] == "Maths"].dropna(subset=["hours", "marks"])   # one row per child"""
+
+ENTRIES += [
+    Entry(
+        word="table.find_correlation_between",
+        data="marks",
+        ours=MATHS_OURS + """
+            table.find_correlation_between("hours", "marks")
+        """,
+        code={"SciPy": MATHS_SCIPY + """
+            # find_correlation_between("hours", "marks")
+            stats.pearsonr(maths["hours"], maths["marks"]).statistic   # (1)
+        """},
+        compare="value",
+        tolerance=1e-12,
+        choices=("Pearson's r, the usual measure of a straight-line link; test_method= chooses another.",),
+        also="simplydata also prints the 95 % interval of r (Fisher's z, SciPy pearsonr), the two-sided p-value "
+             "and the strength of the link in words.",
+    ),
+    Entry(
+        word="table.find_correlation_between",
+        option='test_method="spearman"',
+        data="marks",
+        ours=MATHS_OURS + """
+            table.find_correlation_between("hours", "marks", test_method="spearman")
+        """,
+        code={"SciPy": MATHS_SCIPY + """
+            # find_correlation_between("hours", "marks", test_method="spearman")
+            stats.spearmanr(maths["hours"], maths["marks"]).statistic   # (1)
+        """},
+        compare="value",
+        tolerance=1e-12,
+        choices=("Spearman's rho: Pearson's r of the ranks, tied values sharing the average of their places.",),
+        also="simplydata also prints the p-value (from R cor.test() for fewer than 1290 rows without tied values, "
+             "SciPy's t approximation otherwise), the 95 % interval (R DescTools) and the strength in words.",
+    ),
+    Entry(
+        word="table.find_correlation_between",
+        option='test_method="kendall"',
+        data="marks",
+        ours=MATHS_OURS + """
+            table.find_correlation_between("hours", "marks", test_method="kendall")
+        """,
+        code={"SciPy": MATHS_SCIPY + """
+            # find_correlation_between("hours", "marks", test_method="kendall")
+            stats.kendalltau(maths["hours"], maths["marks"]).statistic   # (1)
+        """},
+        compare="value",
+        tolerance=1e-12,
+        choices=("Kendall's tau-b, which allows for tied values (SciPy kendalltau's default, as R "
+                 "cor.test(method = \"kendall\")).",),
+        also="simplydata also prints the p-value (SciPy kendalltau), the 95 % interval (R DescTools) and the "
+             "strength in words.",
+    ),
+    Entry(
+        word="table.find_correlation_between",
+        option='test_method="somers"',
+        data="clinic",
+        ours="""
+            table = sdata.get_example("clinic")
+            table.find_correlation_between("pain_week_0", "pain_week_8", test_method="somers")
+        """,
+        code={
+            "R": """
+                # find_correlation_between("pain_week_0", "pain_week_8", test_method="somers")
+                d <- DescTools::SomersDelta(pain_0, pain_8, direction = "column",
+                                            conf.level = 0.95)                # (1)
+                list(d = unname(d[1]))
+            """,
+            "Python": """
+                d
+            """,
+        },
+        r_inputs=PAIN,
+        r_packages=("DescTools",),
+        compare="value",
+        tolerance=1e-10,
+        choices=("Somers' d of the second column given the first: of the pairs of rows that differ in the first "
+                 "column, the share where the second goes the same way minus the share where it goes the other way.",),
+        python_note="SciPy somersd gives the same d without an interval, so simplydata asks R DescTools for both.",
+        also="simplydata also prints the 95 % interval (R DescTools) and says whether it leaves out 0.",
+    ),
+    Entry(
+        word="table.find_correlation_between",
+        option='test_method="gamma"',
+        data="clinic",
+        ours="""
+            table = sdata.get_example("clinic")
+            table.find_correlation_between("pain_week_0", "pain_week_8", test_method="gamma")
+        """,
+        code={
+            "R": """
+                # find_correlation_between("pain_week_0", "pain_week_8", test_method="gamma")
+                g <- DescTools::GoodmanKruskalGamma(pain_0, pain_8, conf.level = 0.95)   # (1)
+                list(g = unname(g[1]))
+            """,
+            "Python": """
+                g
+            """,
+        },
+        r_inputs=PAIN,
+        r_packages=("DescTools",),
+        compare="value",
+        tolerance=1e-10,
+        choices=("Goodman and Kruskal's gamma: of the pairs of rows that differ in both columns, the share in the "
+                 "same order minus the share in the opposite order (tied pairs left out).",),
+        python_note="Python has no Goodman and Kruskal's gamma, so it comes from R DescTools.",
+        also="simplydata also prints the 95 % interval (R DescTools) and says whether it leaves out 0.",
+    ),
+    Entry(
+        word="table.find_correlation_between",
+        option="three or more columns",
+        data="marks",
+        ours=MATHS_OURS + """
+            table.find_correlation_between("hours", "marks", "height")
+        """,
+        code={"pandas": """
+            import pandas as pd
+            df = pd.read_csv("marks.csv")
+            df = df[df["subject"] == "Maths"].reset_index(drop=True)   # one row per child
+            # find_correlation_between("hours", "marks", "height")
+            r = df[["hours", "marks", "height"]].corr(method="pearson")   # (1)
+            r.rename_axis("column").reset_index()
+        """},
+        compare="table",
+        tolerance=1e-12,
+        choices=("Pearson's r for each pair, on the rows where both columns have a number (pandas corr, as R "
+                 "cor(use = \"pairwise.complete.obs\")).",),
+        also="simplydata also prints the strongest pairs with their p-values, and how to adjust the p-values for "
+             "the number of pairs; show=\"p-value\" gives the table of p-values instead.",
+    ),
+    Entry(
+        word="table.fit_curve",
+        data="marks",
+        ours=MATHS_OURS + """
+            table.fit_curve(x="hours", y="marks", of_degree=2)
+        """,
+        code={"statsmodels": """
+            import pandas as pd
+            import statsmodels.formula.api as smf
+            df = pd.read_csv("marks.csv")
+            maths = df[df["subject"] == "Maths"].reset_index(drop=True)   # one row per child
+            # fit_curve(x="hours", y="marks", of_degree=2)
+            fit = smf.ols("marks ~ hours + I(hours ** 2)", maths).fit()   # (1)
+            {"estimate": fit.params["I(hours ** 2)"], "standard error": fit.bse["I(hours ** 2)"]}
+        """},
+        compare="result",
+        fields=("estimate", "standard error"),
+        row="hours**2",
+        tolerance=1e-9,
+        choices=("least squares on the raw powers of x, as R lm(marks ~ poly(hours, 2, raw = TRUE)); simplydata "
+                 "fits them on x mapped onto -1 to 1 and turns the answer back, which keeps the digits.",),
+        also="simplydata also gives the intercept and the slope of hours with their 95 % intervals, R squared and "
+             "the residual standard error, and writes the curve as an equation.",
+    ),
+    Entry(
+        word="draw_smooth_line",
+        data="culture",
+        ours="""
+            culture = sdata.get_example("culture")
+            culture.keep_rows_where("flask", is_equal_to="A")
+            chart = sdata.chart(culture).draw_dots(x="hour", y="density")
+            chart.draw_smooth_line()
+        """,
+        code={"statsmodels": """
+            import matplotlib.pyplot as plt
+            import numpy as np
+            import pandas as pd
+            from statsmodels.nonparametric.smoothers_lowess import lowess
+            df = pd.read_csv("culture.csv")
+            a = df[df["flask"] == "A"].sort_values("hour", kind="stable")
+            fig, ax = plt.subplots()
+            # draw_smooth_line()
+            fitted = lowess(a["density"], a["hour"], frac=2 / 3, it=3,
+                            delta=0.01 * np.ptp(a["hour"]), return_sorted=False)   # (1)
+            ax.plot(a["hour"], fitted)
+        """},
+        compare="chart",
+        check=("lines",),
+        tolerance=1e-9,
+        choices=("LOWESS as R lowess() with its defaults: the nearest 2/3 of the dots, 3 robustness steps, and "
+                 "delta = 1 % of the x range (points that close are joined, not fitted).",),
+        also="simplydata also draws one line per colour group, through the x values of the dots.",
+    ),
+    Entry(
+        word="draw_smooth_line",
+        option='test_method="spline"',
+        data="culture",
+        ours="""
+            culture = sdata.get_example("culture")
+            culture.keep_rows_where("flask", is_equal_to="A")
+            chart = sdata.chart(culture).draw_dots(x="hour", y="density")
+            chart.draw_smooth_line(test_method="spline")
+        """,
+        code={
+            "R": """
+                # draw_smooth_line(test_method="spline")
+                f <- stats::smooth.spline(hour, density, all.knots = TRUE)        # (1)
+                list(lam = f$lambda, hour = hour, density = density)
+            """,
+            "matplotlib": """
+                import matplotlib.pyplot as plt
+                import numpy as np
+                from scipy.interpolate import make_smoothing_spline
+                low, size = hour.min(), np.ptp(hour)
+                curve = make_smoothing_spline((hour - low) / size, density, lam=lam)   # (2)
+                xs = np.linspace(low, hour.max(), 200)
+                fig, ax = plt.subplots()
+                ax.plot(xs, curve((xs - low) / size))
+            """,
+        },
+        r_inputs=FLASK_A,
+        r_packages=(),  # base R (stats) only
+        compare="chart",
+        check=("lines",),
+        tolerance=1e-9,
+        choices=("smoothness=\"auto\": R smooth.spline() chooses how smooth by generalised cross-validation.",
+                 "the curve is SciPy's make_smoothing_spline at R's lambda, on x rescaled to run from 0 to 1 as R "
+                 "does, drawn at 200 points over the range of x."),
+        python_note="SciPy chooses its own lambda, which lands elsewhere; R's choice by generalised cross-validation "
+                    "is the one simplydata uses. A number for smoothness= is R's lambda and needs no R.",
+        also="simplydata also draws one line per colour group.",
+    ),
+]

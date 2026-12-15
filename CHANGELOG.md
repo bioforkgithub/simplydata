@@ -66,6 +66,29 @@ names the new word; a renamed option keeps working for one release and prints a 
   1974, Bollen & Jackman 1990 (the usual source of the 4/n rule for Cook's distance) and R lmtest harvtest. No word, option, option value or result
   column was created or renamed.
 
+### Added: the statistics book, chapter 7: Correlation, lines and curves (2026-12-15)
+
+- `docs/stats_book/ch07_correlation_and_lines.py`: 19 entries (Pearson's correlation with its interval; Spearman's
+  and Kendall's rank correlations; Somers' d and Goodman and Kruskal's gamma; the correlation table; the covariance
+  and the robust covariance; the partial correlation; comparing two correlations; Chatterjee's xi, the multiscale
+  graph correlation, the weighted Kendall's tau and the normal-scores correlation; the least-squares line; the
+  standardised major axis, Deming and Passing-Bablok lines; the Theil-Sen line; a line with bends; the polynomial
+  curve; isotonic regression; nonlinear least squares with draw_curve; self-starting curves; the dose-response curve
+  and the ED50; LOWESS, LOESS and the smoothing spline; the Box-Cox and Yeo-Johnson powers), with the chapter's
+  opening, 36 glossary terms and a "Further explanation" box for each entry.
+- New tested examples, only where none existed: 9 "same underneath" entries in `src/simplydata/_underneath/lines.py`
+  (find_correlation_between with its default, test_method="spearman", "kendall", "somers" and "gamma" and with three
+  columns; fit_curve with its default; draw_smooth_line with its default and test_method="spline"), each run next
+  to SciPy, pandas, statsmodels or R, and 8 reliability cases on the mtcars data against SciPy, pandas, statsmodels
+  and R. No word, option, option value or result column was created or renamed.
+- `src/simplydata/_method_basis.py`: eight new references, each checked in Crossref (Pearson 1896, Spearman 1904,
+  Kendall 1938, Somers 1962, Goodman & Kruskal 1954, Anscombe 1973, Craven & Wahba 1978, Kim 2015), cited in 6 new
+  BASIS entries and in the find_correlation_between, fit_line and partial-correlation entries (1051 -> 1057
+  defaults).
+- The plan: find_best_power_of (checklist J15) moves to chapter 7, its home; three options move to the chapters of
+  their topics: changes_at= to chapter 18 (time series), the correlation of two lists of columns to chapter 17 and
+  the correlation with multiple imputation to chapter 8.
+
 ### Added: the statistics book, chapter 6: Counts and tables, risks and rates (2026-12-14)
 
 - `docs/stats_book/ch06_counts_risks_rates.py`: 16 entries (the chi-square test of independence with Cramér's V,

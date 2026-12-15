@@ -695,8 +695,9 @@ HELP_EXAMPLES = {
     "error=": _ex("marks", 'chart.draw_bars(x="class", y="marks", error="standard deviation")', "error"),
     "draw_error_bars": _ex("marks", 'chart.draw_lines(x="subject", y="marks", colour="class")\n'
                       'chart.draw_error_bars("standard error")', "draw_error_bars"),
-    "fit_line": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\n'
-                    'chart.fit_line(with_confidence_band=True, show_equation=True)', "fit_line"),
+    "fit_line": _tx("marks", 'table.keep_rows_where("subject", is_equal_to="Maths")\nchart = table.start_chart()\n'
+                             'chart.draw_dots(x="hours", y="marks")\n'
+                             'chart.fit_line(with_confidence_band=True, show_equation=True)\nchart.save("fit_line.png")'),
     "fit_curve": _ex("weather", 'chart.draw_dots(x="month_number", y="temperature", colour="city")\nchart.fit_curve(of_degree=2)', "fit_curve"),
     "fit_formula": _ex("growth", 'chart.draw_dots(x="year", y="population", colour="country")\n'
                        'chart.fit_formula("population = a * exp(b * (year - 2000))")', "fit_formula"),
@@ -1884,8 +1885,8 @@ HELP_EXAMPLES = {
                                                'for_each_group_in="chemical")\n'
                                                'table.fit_dose_response(x="concentration", y="dead", outcome="yes or no", '
                                                'out_of="seedlings", doses_for_effect=[10, 50])'),
-    "table.find_best_power_of": _tx("trial", 'table.find_best_power_of("days")\n'
-                                             'table.find_best_power_of("days", test_method="yeo-johnson")'),
+    "table.find_best_power_of": _tx("clinic", 'table.find_best_power_of("crp")\n'
+                                              'table.find_best_power_of("crp", test_method="yeo-johnson")'),
     "fit_dose_response": _ex("toxicity", 'chart.draw_dots(x="concentration", y="root_length", colour="chemical")\n'
                                          'chart.fit_dose_response()', "fit_dose_response"),
     # S3a-3: checking and comparing (the two table words need R)
