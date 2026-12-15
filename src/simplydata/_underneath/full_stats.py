@@ -479,18 +479,18 @@ ENTRIES = [
     Entry(
         word="table.find_best_power_of",
         option='show="log-likelihood"',
-        data="trial",
+        data="clinic",
         ours="""
-            table = sdata.get_example("trial")
-            powers = table.find_best_power_of("days", show="log-likelihood")
+            table = sdata.get_example("clinic")
+            powers = table.find_best_power_of("crp", show="log-likelihood")
             powers.get_cell_at(row=20, column="log-likelihood")
         """,
         code={"SciPy": """
             import pandas as pd
             from scipy import stats
-            df = pd.read_csv("trial.csv")
-            # find_best_power_of("days", show="log-likelihood")
-            stats.boxcox_llf(0.0, df["days"].dropna())               # (1)
+            df = pd.read_csv("clinic.csv")
+            # find_best_power_of("crp", show="log-likelihood")
+            stats.boxcox_llf(0.0, df["crp"].dropna())               # (1)
         """},
         compare="value",
         tolerance=1e-12,
@@ -501,18 +501,18 @@ ENTRIES = [
     Entry(
         word="table.find_best_power_of",
         option='show="normal plot correlation"',
-        data="trial",
+        data="clinic",
         ours="""
-            table = sdata.get_example("trial")
-            powers = table.find_best_power_of("days", show="normal plot correlation")
+            table = sdata.get_example("clinic")
+            powers = table.find_best_power_of("crp", show="normal plot correlation")
             powers.get_cell_at(row=30, column="normal plot correlation")
         """,
         code={"SciPy": """
             import pandas as pd
             from scipy import stats
-            df = pd.read_csv("trial.csv")
-            # find_best_power_of("days", show="normal plot correlation")
-            powers, found = stats.boxcox_normplot(df["days"].dropna(), -2, 2, N=41)   # (1)
+            df = pd.read_csv("clinic.csv")
+            # find_best_power_of("crp", show="normal plot correlation")
+            powers, found = stats.boxcox_normplot(df["crp"].dropna(), -2, 2, N=41)   # (1)
             found[30]
         """},
         compare="value",
@@ -524,18 +524,18 @@ ENTRIES = [
     Entry(
         word="table.find_best_power_of",
         option='show="best by normal plot"',
-        data="trial",
+        data="clinic",
         ours="""
-            table = sdata.get_example("trial")
-            best = table.find_best_power_of("days", show="best by normal plot")
+            table = sdata.get_example("clinic")
+            best = table.find_best_power_of("crp", show="best by normal plot")
             best.get_cell_at(row=0, column="power")
         """,
         code={"SciPy": """
             import pandas as pd
             from scipy import stats
-            df = pd.read_csv("trial.csv")
-            # find_best_power_of("days", show="best by normal plot")
-            stats.boxcox_normmax(df["days"].dropna(), method="pearsonr")   # (1)
+            df = pd.read_csv("clinic.csv")
+            # find_best_power_of("crp", show="best by normal plot")
+            stats.boxcox_normmax(df["crp"].dropna(), method="pearsonr")   # (1)
         """},
         compare="value",
         tolerance=1e-9,
@@ -546,18 +546,18 @@ ENTRIES = [
     Entry(
         word="table.find_best_power_of",
         option='test_method="tukey lambda"',
-        data="trial",
+        data="clinic",
         ours="""
-            table = sdata.get_example("trial")
-            best = table.find_best_power_of("days", test_method="tukey lambda")
+            table = sdata.get_example("clinic")
+            best = table.find_best_power_of("crp", test_method="tukey lambda")
             best.get_cell_at(row=0, column="lambda")
         """,
         code={"SciPy": """
             import pandas as pd
             from scipy import stats
-            df = pd.read_csv("trial.csv")
-            # find_best_power_of("days", test_method="tukey lambda")
-            stats.ppcc_max(df["days"].dropna())                       # (1)
+            df = pd.read_csv("clinic.csv")
+            # find_best_power_of("crp", test_method="tukey lambda")
+            stats.ppcc_max(df["crp"].dropna())                       # (1)
         """},
         compare="value",
         tolerance=1e-9,

@@ -1,0 +1,5 @@
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+"marks" goes up by 5.81 for each 1 more "hours" (95 % CI 4.35 to 7.62), by the theil-sen line.
+Line: marks = 5.81 * hours + 29.4, over 18 rows. A link does not show that one thing causes the other.
+This line answers the same question as least squares in a way outliers pull little: it predicts y from x like least squares, but outliers pull it little (the median of the slopes between every pair of points).
+Method: SciPy stats.theilslopes(y, x, alpha=0.95, method="separate"): the slope is the median of the slopes between every pair of points (pairs with the same x are left out, as R does); its 95 % interval by Sen's method; the intercept is median(y) - slope * median(x) (Conover; SciPy's default; R mblm takes the median of y - slope * x instead, so its intercept can differ a little). No p-value.

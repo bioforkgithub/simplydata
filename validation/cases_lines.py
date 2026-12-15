@@ -555,6 +555,7 @@ def add_to(namespace) -> None:
     for d in _datasets(Dataset):
         namespace["DATASETS"][d.name] = d
     namespace["CASES"].extend(_cases(Case, data_dir))
+    namespace["CASES"].extend(_chapter_7(Case))
     namespace.setdefault("R_DATA", {}).update({name: packages for name, (packages, _) in R_DATA.items()})
     plain_load = namespace["load"]
 
@@ -573,3 +574,147 @@ def add_to(namespace) -> None:
         return plain_load(name)
 
     namespace["load"] = load
+
+
+# ---------------------------------------------------------------- the statistics book, chapter 7
+CHART_LINE = """
+    from simplydata._underneath.check import chart_facts
+    ax = sdata.chart(data).draw_dots(x="wt", y="mpg").draw_smooth_line({how})._render().axes[0]
+    x, y = chart_facts(ax)["lines"][0]
+    {{"points": len(x), "curve at the lightest car": y[0], "curve at the heaviest car": y[-1]}}
+"""
+# the smoothing spline is checked at six of its 200 points, the two ends and four inside (R counts from 1)
+SPLINE_POINTS = (1, 41, 81, 121, 161, 200)
+SPLINE_LINE = """
+    from simplydata._underneath.check import chart_facts
+    ax = sdata.chart(data).draw_dots(x="disp", y="mpg").draw_smooth_line(test_method="spline")._render().axes[0]
+    x, y = chart_facts(ax)["lines"][0]
+    {POINTS}
+""".replace("POINTS", ", ".join(f'"curve at point {i} of 200": y[{i - 1}]' for i in SPLINE_POINTS))
+PAIRS_IN_R = """
+    sx <- sign(outer(cyl, cyl, "-"))
+    s <- sx * sign(outer(gear, gear, "-"))
+"""
+
+
+def _chapter_7(Case):
+    """The new underneath boxes of the statistics book, chapter 7 (Pearson's, Spearman's and Kendall's correlations,
+    Somers' d and gamma, the correlation table, LOWESS and the smoothing spline), on mtcars, against SciPy, pandas or
+    statsmodels and R. Somers' d and gamma are checked in R by counting the pairs of cars in base R, not with
+    DescTools, which simplydata itself calls."""
+    return [
+        Case("table.find_correlation_between", "mtcars: Pearson's r of fuel use and weight", "mtcars", "real data",
+             ours="""
+                 {"r": sdata.table(data).find_correlation_between("mpg", "wt")}
+             """,
+             parent="""
+                 from scipy import stats
+                 {"r": stats.pearsonr(data["mpg"], data["wt"]).statistic}
+             """, parent_label="SciPy pearsonr", parent_tolerance=1e-12,
+             r="""
+                 list(r = unname(cor.test(mpg, wt)$estimate))
+             """, r_tolerance=1e-12),
+        Case("table.find_correlation_between", "mtcars: Spearman's rho of fuel use and weight, with tied values",
+             "mtcars", "real data", option='test_method="spearman"',
+             ours="""
+                 row = sdata.table(data).find_correlation_between("mpg", "wt", test_method="spearman",
+                                                                  show="result table").get_row(0)
+                 {"rho": row["r"], "p-value": row["p-value"]}
+             """,
+             parent="""
+                 from scipy import stats
+                 found = stats.spearmanr(data["mpg"], data["wt"])
+                 {"rho": found.statistic, "p-value": found.pvalue}
+             """, parent_label="SciPy spearmanr", parent_tolerance=1e-10,
+             r="""
+                 t <- suppressWarnings(cor.test(mpg, wt, method = "spearman", exact = FALSE))
+                 list(rho = unname(t$estimate), `p-value` = t$p.value)
+             """, r_tolerance=1e-10,
+             note="Both columns have tied values, so R gives no exact p-value: R and SciPy both use the t "
+                  "approximation."),
+        Case("table.find_correlation_between", "mtcars: Kendall's tau-b of fuel use and weight, with tied values",
+             "mtcars", "real data", option='test_method="kendall"',
+             ours="""
+                 row = sdata.table(data).find_correlation_between("mpg", "wt", test_method="kendall",
+                                                                  show="result table").get_row(0)
+                 {"tau": row["r"], "p-value": row["p-value"]}
+             """,
+             parent="""
+                 from scipy import stats
+                 found = stats.kendalltau(data["mpg"], data["wt"])
+                 {"tau": found.statistic, "p-value": found.pvalue}
+             """, parent_label="SciPy kendalltau", parent_tolerance=1e-10,
+             r="""
+                 t <- suppressWarnings(cor.test(mpg, wt, method = "kendall", exact = FALSE))
+                 list(tau = unname(t$estimate), `p-value` = t$p.value)
+             """, r_tolerance=1e-9,
+             note="With tied values both R and SciPy use the normal approximation with the variance corrected for "
+                  "ties."),
+        Case("table.find_correlation_between", "mtcars: Somers' d of the gears given the cylinders", "mtcars",
+             "real data", option='test_method="somers"', ours_r=("DescTools",),
+             ours="""
+                 {"d": sdata.table(data).find_correlation_between("cyl", "gear", test_method="somers")}
+             """,
+             parent="""
+                 from scipy import stats
+                 {"d": stats.somersd(data["cyl"], data["gear"]).statistic}
+             """, parent_label="SciPy somersd", parent_tolerance=1e-12,
+             r=PAIRS_IN_R + """
+                 list(d = (sum(s > 0) - sum(s < 0)) / sum(sx != 0))
+             """, r_tolerance=1e-12,
+             note="The R side counts the pairs of cars in base R: the pairs in the same order minus those in the "
+                  "opposite order, over the pairs that differ in cylinders."),
+        Case("table.find_correlation_between", "mtcars: Goodman and Kruskal's gamma of cylinders and gears",
+             "mtcars", "real data", option='test_method="gamma"', ours_r=("DescTools",),
+             ours="""
+                 {"gamma": sdata.table(data).find_correlation_between("cyl", "gear", test_method="gamma")}
+             """,
+             r=PAIRS_IN_R + """
+                 list(gamma = (sum(s > 0) - sum(s < 0)) / (sum(s > 0) + sum(s < 0)))
+             """, r_tolerance=1e-12,
+             note="Python has no gamma; the R side counts the pairs in the same and in the opposite order in base R."),
+        Case("table.find_correlation_between", "mtcars: the correlation table of fuel use, weight and horsepower",
+             "mtcars", "real data", option="three or more columns",
+             ours="""
+                 t = sdata.table(data).find_correlation_between("mpg", "wt", "hp")
+                 {"mpg with wt": t.get_cell_at(row=0, column="wt"), "mpg with hp": t.get_cell_at(row=0, column="hp"),
+                  "wt with hp": t.get_cell_at(row=1, column="hp")}
+             """,
+             parent="""
+                 r = data[["mpg", "wt", "hp"]].corr()
+                 {"mpg with wt": r.loc["mpg", "wt"], "mpg with hp": r.loc["mpg", "hp"], "wt with hp": r.loc["wt", "hp"]}
+             """, parent_label="pandas DataFrame.corr", parent_tolerance=1e-12,
+             r="""
+                 r <- cor(cbind(mpg, wt, hp))
+                 list(`mpg with wt` = r[1, 2], `mpg with hp` = r[1, 3], `wt with hp` = r[2, 3])
+             """, r_tolerance=1e-12),
+        Case("draw_smooth_line", "mtcars: the LOWESS line of fuel use against weight is R's lowess()", "mtcars",
+             "real data",
+             ours=CHART_LINE.format(how=""),
+             parent="""
+                 import numpy as np
+                 from statsmodels.nonparametric.smoothers_lowess import lowess
+                 f = lowess(data["mpg"], data["wt"], frac=2 / 3, it=3, delta=0.01 * np.ptp(data["wt"]))
+                 {"points": len(f), "curve at the lightest car": f[0, 1], "curve at the heaviest car": f[-1, 1]}
+             """, parent_label="statsmodels lowess", parent_tolerance=1e-12,
+             r="""
+                 f <- lowess(wt, mpg)
+                 list(points = length(f$x), `curve at the lightest car` = f$y[1],
+                      `curve at the heaviest car` = f$y[length(f$y)])
+             """, r_tolerance=1e-8,
+             note="R lowess() with its defaults (f = 2/3, iter = 3, delta = 1 % of the range of weight)."),
+        Case("draw_smooth_line", "mtcars: the smoothing spline of fuel use against engine size, smoothness chosen "
+             "by R", "mtcars", "real data", option='test_method="spline"', ours_r=(),
+             ours=SPLINE_LINE,
+             r="""
+                 s <- smooth.spline(disp, mpg, all.knots = TRUE)
+                 at <- seq(min(disp), max(disp), length.out = 200)[c""" + repr(SPLINE_POINTS) + """]
+                 p <- predict(s, x = at)$y
+                 setNames(as.list(p), paste("curve at point", c""" + repr(SPLINE_POINTS) + """, "of 200"))
+             """, r_tolerance=1e-4,
+             note="The curve is SciPy's make_smoothing_spline at the lambda R chooses by generalised "
+                  "cross-validation (here about 2.8e-4, 7.2 equivalent degrees of freedom for 27 engine sizes: a "
+                  "real smooth, not a curve through every average). It is checked at both ends and at four points "
+                  "inside. R works in a B-spline basis, and its curve differs from SciPy's by up to about 5e-5 of "
+                  "the values here, with or without repeated x, so the case allows 1e-4."),
+    ]

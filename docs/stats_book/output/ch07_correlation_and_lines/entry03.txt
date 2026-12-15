@@ -1,0 +1,4 @@
+Somers' d between "pain_week_0" and "pain_week_8" = 0.566 (200 rows; values from 0.495 to 0.637 fit the data, 95 % CI): the interval leaves out 0, so the data show a link.
+It is of all pairs of rows that differ in "pain_week_0", the share where "pain_week_8" goes the same way minus the share where it goes the other way. Method: R DescTools::SomersDelta(direction = "column").
+Goodman and Kruskal's gamma between "pain_week_0" and "pain_week_8" = 0.660 (200 rows; values from 0.585 to 0.735 fit the data, 95 % CI): the interval leaves out 0, so the data show a link.
+It is of all pairs of rows that differ in both columns, the share in the same order minus the share in the opposite order (tied pairs left out). Method: R DescTools::GoodmanKruskalGamma().

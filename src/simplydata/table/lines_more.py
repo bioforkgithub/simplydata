@@ -557,8 +557,8 @@ class LinesMoreWords:
     def find_best_power_of(self, column=None, using=None, test_method="box-cox", show="power"):
         """Find the power to raise a column to that brings it closest to a normal shape (Box-Cox).
 
-        table = sdata.get_example("trial")
-        table.find_best_power_of("days")
+        table = sdata.get_example("clinic")
+        table.find_best_power_of("crp")
         Box-Cox finds the power by maximum likelihood (SciPy stats.boxcox), with its 95 %
         interval: power 1 is no change, 0.5 the square root, 0 the log, -1 one over the value.
         It names the simple power inside the interval nearest to the best one, and says whether
@@ -882,7 +882,7 @@ def best_power_word(table, column, using, method, show="power"):
     from scipy import stats
 
     step = "find_best_power_of"
-    example = 'with sdata.get_example("trial"): table.find_best_power_of("days")'
+    example = 'with sdata.get_example("clinic"): table.find_best_power_of("crp")'
     table._need_name(step, "the column", column, example)
     key = method.strip().lower() if isinstance(method, str) else method
     key = POWER_SPELLINGS.get(key, key)

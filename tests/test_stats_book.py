@@ -275,6 +275,46 @@ def test_the_sources_of_an_entry_are_known_references(chapter):
         assert not unknown, f"{e.title}: not in simplydata._method_basis.REFERENCES: {unknown}"
 
 
+# Numbers a reading quotes that its own output does not print: worked out from other entries, the data or the code
+# (chapter number -> entry number -> the quoted numbers). Every other decimal in a reading must be a printed number.
+QUOTED_ELSEWHERE = {
+    7: {2: {"0.88"},                        # Pearson's r of entry 1
+        8: {"0.38", "0.44", "0.88"},        # xi with the rows in other orders (review 2026-12-15); r of entry 1
+        9: {"0.5"},                         # the fewest hours in the data
+        10: {"6.16"}, 11: {"6.16"},         # the least-squares slope of entry 9
+        13: {"0.78", "0.76"},               # R squared and adjusted R squared of the straight line (entry 9)
+        14: {"3.5"},                        # a response typed in the code
+        15: {"3.0"},                        # exp(b) - 1, the yearly growth in %
+        17: {"9.35"}},                      # the ED50 of chemical B, in the chart's legend
+}
+NUMBER = re.compile(r"(?<![\w.])-?\d+\.\d+")
+ABOUT = re.compile(r"about (\d+) (?:studies |such studies )?(?:of|in) (\d+)")
+
+
+@pytest.mark.parametrize("chapter", [c for c in plan.CHAPTERS if c.number >= 7], ids=lambda c: c.folder)
+def test_the_numbers_a_reading_quotes_are_the_printed_ones(chapter):
+    """From chapter 7 on (review of chapter 7, 2026-12-15): each decimal in a reading is a number its output prints,
+    up to the rounding of both (0.50 for a printed 0.495), and each "about N of M" fits a printed p-value. Numbers
+    worked out elsewhere are listed in QUOTED_ELSEWHERE. A double rounding (0.96 for 0.955, when the full value is
+    0.9549) is not caught: the outputs keep only printed digits."""
+    _need_written(chapter)
+    for n, e in enumerate(plan.entries(chapter), 1):
+        out = ROOT / "docs" / "stats_book" / make_stats_book._output_name(chapter, n)
+        text = out.read_text(encoding="utf-8") if out.exists() else ""
+        printed = [(float(x), len(x.split(".")[1])) for x in NUMBER.findall(text)]
+        allowed = QUOTED_ELSEWHERE.get(chapter.number, {}).get(n, set())
+        for quoted in NUMBER.findall(e.reading):
+            if quoted in allowed:
+                continue
+            value, digits = float(quoted), len(quoted.split(".")[1])
+            assert any(abs(p - value) <= 0.5 * 10 ** -digits + 0.5 * 10 ** -d + 1e-12 for p, d in printed), \
+                f"entry {n} ({e.title}) quotes {quoted}, which its output does not print"
+        p_values = [float(x) for x in re.findall(r"p = (\d*\.\d+)", text)]
+        for times, out_of in ABOUT.findall(e.reading):
+            assert any(round(p * int(out_of)) == int(times) for p in p_values), \
+                f"entry {n} ({e.title}): \"about {times} of {out_of}\" fits none of the p-values {p_values}"
+
+
 @pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
 def test_the_terms_of_an_entry_are_in_the_glossary(chapter):
     _need_written(chapter)
