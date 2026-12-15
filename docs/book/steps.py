@@ -4579,6 +4579,13 @@ STEPS = {
         "the F test of two variances (var.test).",
         'table.compare_spreads_of("crp", for_each_group_in="ward", test_method="f")',
         who="R (stats)"),
+    'table.compare_spreads_of test_method="ansari"': Step(
+        "Compare the spreads by ranks",
+        "The Ansari-Bradley test needs no bell shape: it scores each value by how near it lies to an end of the "
+        "queue of both wards. With tied values SciPy's p-value differs from R's, so simplydata then runs R itself.",
+        "the Ansari-Bradley test with tied values (ansari.test).",
+        'table.compare_spreads_of("crp", for_each_group_in="ward", test_method="ansari")',
+        who="R (stats)"),
     "table.compare_matched_columns": Step(
         "Compare three columns of the same patients",
         "Each patient gave a pain score in week 0, week 4 and week 8. Friedman's test compares the three weeks "

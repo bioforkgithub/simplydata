@@ -537,8 +537,9 @@ ENTRIES = [
         reading=(
             "The first part takes the 18 Maths marks in the order of the rows. That order means nothing here, so this "
             "part only shows the output. The median is 64.5. The marks make 9 runs above and below it. The line says "
-            "this is fewer runs than a random order usually gives. But the p-value is 0.627, so 9 runs are common by "
-            "chance. Read the p-value, not only the words. The second part has a real order: the forest cover of the "
+            "this is fewer runs than a random order usually gives, but no clear sign of a pattern. The p-value is "
+            "0.627, so 9 runs are common by chance. A large p-value does not prove the order is random, either. The "
+            "second part has a real order: the forest cover of the "
             "country \"Applia\", year after year, in the table \"growth\". It keeps 13 rows. One value equals the "
             "median, 52.7, and is left out, so 12 values remain. They make only 2 runs: one stretch on one side of the "
             "median, then one on the other. The p-value is 0.002. A random order would rarely give so few runs. The "

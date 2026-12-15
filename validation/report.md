@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-15. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**50870 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**50813 checks passed, 16 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -12,7 +12,7 @@ Each case runs a simplydata word on real or published data and compares it with 
 
 | | |
 |---|---|
-| system | Linux 7.0.0-1020-azure (x86_64) |
+| system | Linux 7.0.0-1018-aws (x86_64) |
 | Python | 3.12.16 |
 | simplydata | 0.3.0 (imported from src/simplydata of this copy) |
 | pandas | 3.1.2 |
@@ -2111,15 +2111,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528351120735 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736249499117 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542773622932857 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193150588473 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877375951055 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215775960935 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.50220840003657 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549495176543 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246710553178 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.51252829713127 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735876108195 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542773627408094 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193137692443 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877038046515 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215820043839 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208468485715 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549688124023 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246892889405 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -9976,11 +9976,10 @@ Note: 50 flowers in each group, so the normal approximation with continuity corr
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| p-value | SciPy stats.wilcoxon (zero changes left out, normal approximation) | 0.00909069801592504 | 0.00909069801592504 | relative 1e-10 | pass |
-| V | R | 45 | 45 | relative 1e-10 | pass |
-| p-value | R | 0.00909069801592504 | 0.0090906980159251 | relative 1e-10 | pass |
+| V | R | 54 | 54 | relative 1e-10 | pass |
+| p-value | R | 0.00390625 | 0.00390625 | relative 1e-10 | pass |
 
-Note: R's default now differs: since R 4.6.0, wilcox.test() gives an exact conditional p-value with ties (p = 0.003906 here), where simplydata, like R wilcox.test(exact = FALSE) and R before 4.6.0, uses the normal approximation with continuity correction (p = 0.00909).
+Note: Fewer than 50 changes with ties and a zero change: simplydata takes R 4.6 wilcox.test()'s exact conditional p-value from R itself (V = 54, p = 0.003906; the zero change is ranked with the others and then left out). SciPy wilcoxon has no exact p-value with ties, so there is no SciPy check. Without R, or with R before 4.6.0, simplydata gives the normal approximation with continuity correction (V = 45, p = 0.00909) and says so.
 
 ### `table.compare_before_and_after test_method="sign"`
 
@@ -10203,10 +10202,10 @@ Note: simplydata runs R var.test() itself, so the R check is the same R call on 
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| statistic | SciPy stats.ansari | 1307 | 1307 | relative 1e-10 | pass |
-| p-value | SciPy stats.ansari | 0.662550619261735 | 0.662550619261735 | relative 1e-10 | pass |
+| statistic | R | 1307 | 1307 | relative 1e-10 | pass |
+| p-value | R | 0.738549921574581 | 0.738549921574581 | relative 1e-10 | pass |
 
-Note: Not checked against R: the sepal widths have tied values, and then R ansari.test() gives p = 0.7385 where SciPy gives 0.6626. With ties SciPy keeps the average of AB for untied values, while R takes it from the tied ranks; 200,000 shuffles of the groups give p = 0.740, as R does. simplydata gives SciPy's p-value, as its parent package does.
+Note: The sepal widths have tied values, so simplydata runs R ansari.test() itself (p = 0.7385): with ties SciPy ansari keeps the average of AB for untied values (p = 0.6626), while R takes it from the tied ranks; 200,000 shuffles of the groups give p = 0.740, as R does. There is no SciPy check, because SciPy's p-value differs here; without R simplydata gives SciPy's and says so.
 
 ### `table.compare_spreads_of test_method="mood"`
 
@@ -10218,122 +10217,6 @@ Note: Not checked against R: the sepal widths have tied values, and then R ansar
 | p-value | SciPy stats.mood | 0.984013585073055 | 0.984013585073055 | relative 1e-10 | pass |
 | statistic | R | -0.0200373405675846 | -0.0200373405675846 | relative 1e-10 | pass |
 | p-value | R | 0.984013585073055 | 0.984013585073055 | relative 1e-10 | pass |
-
-### `table.compare_counts_of`
-
-**Fleiss's smokers: four groups of patients, the chi-square test of independence** (real data; data: smokers (Fleiss))
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| chi-square | R prop.test help (smokers): X-squared = 12.6 | 12.6004112971276 | 12.6 | within 0.05 (printed rounding) | pass |
-| p-value | R prop.test help (smokers): p-value = 0.005585 | 0.00558547666162704 | 0.005585 | within 5e-07 (printed rounding) | pass |
-| chi-square | SciPy chi2_contingency and contingency.association | 12.6004112971276 | 12.6004112971276 | relative 1e-10 | pass |
-| p-value | SciPy chi2_contingency and contingency.association | 0.00558547666162704 | 0.00558547666162704 | relative 1e-10 | pass |
-| Cramer's V | SciPy chi2_contingency and contingency.association | 0.178154627437514 | 0.178154627437514 | relative 1e-10 | pass |
-| chi-square | R | 12.6004112971276 | 12.6004112971276 | relative 1e-10 | pass |
-| p-value | R | 0.00558547666162704 | 0.00558547666162702 | relative 1e-10 | pass |
-
-Note: A 2 x 4 table: no continuity correction, in R as in simplydata.
-
-### `table.compare_counts_of test_method="fisher"`
-
-**mtcars: gearbox by engine shape (2 x 2), Fisher's exact test** (real data; data: mtcars)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| p-value | SciPy fisher_exact | 0.47269744160178 | 0.47269744160178 | relative 1e-10 | pass |
-| p-value | R | 0.47269744160178 | 0.47269744160178 | relative 1e-10 | pass |
-
-### `table.compare_counts_of test_method="barnard"`
-
-**mtcars: gearbox by engine shape (2 x 2), Barnard's exact test** (real data; data: mtcars)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| p-value | SciPy barnard_exact(pooled=True), the groups as its columns | 0.368103032929 | 0.368103032931686 | relative 1e-06 | pass |
-| p-value | R | 0.368103032929 | 0.368103032929 | relative 1e-08 | pass |
-
-### `table.compare_counts_of test_method="boschloo"`
-
-**mtcars: gearbox by engine shape (2 x 2), Boschloo's exact test** (real data; data: mtcars)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| p-value | R | 0.426095996468 | 0.426095996468 | relative 1e-08 | pass |
-
-Note: Not compared with SciPy: its boschloo_exact gives the two-sided p-value as twice the smaller one-sided p-value (0.376 here), not R Exact's two-sided test (0.426).
-
-### `table.compare_counts_of test_method="g"`
-
-**Fleiss's smokers: the G-test (likelihood ratio)** (real data; data: smokers (Fleiss))
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| G | SciPy chi2_contingency(lambda_="log-likelihood") | 10.6673268009539 | 10.6673268009539 | relative 1e-10 | pass |
-| p-value | SciPy chi2_contingency(lambda_="log-likelihood") | 0.0136677418394607 | 0.0136677418394607 | relative 1e-10 | pass |
-| G | R | 10.6673268009539 | 10.6673268009539 | relative 1e-10 | pass |
-| p-value | R | 0.0136677418394607 | 0.0136677418394607 | relative 1e-10 | pass |
-
-Note: The R side writes out G = 2 sum(observed log(observed / expected)), as DescTools::GTest().
-
-### `table.compare_counts_of p_value_by="shuffling"`
-
-**Fleiss's smokers: the chi-square p-value from 9999 random tables** (real data; data: smokers (Fleiss))
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| chi-square | SciPy chi2_contingency(method=MonteCarloMethod(n_resamples=9999, seed 1)) | 12.6004112971276 | 12.6004112971276 | relative 1e-10 | pass |
-| p-value | SciPy chi2_contingency(method=MonteCarloMethod(n_resamples=9999, seed 1)) | 0.0054 | 0.0054 | relative 1e-10 | pass |
-| p-value | R | 0.0054 | 0.0058 | within 4 Monte Carlo SE (0.00304) | pass |
-
-Note: R draws other random tables, so its p-value agrees within Monte Carlo error only.
-
-### `table.compare_counts_of show="cells"`
-
-**Fleiss's smokers: the standardised residual of each cell** (real data; data: smokers (Fleiss))
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| yes, group 4 | statsmodels Table(shift_zeros=False).standardized_resids | -3.48900361432032 | -3.48900361432032 | relative 1e-10 | pass |
-| yes, group 1 | statsmodels Table(shift_zeros=False).standardized_resids | 1.21155453104277 | 1.21155453104277 | relative 1e-10 | pass |
-| yes, group 4 | R | -3.48900361432032 | -3.48900361432032 | relative 1e-10 | pass |
-| yes, group 1 | R | 1.21155453104277 | 1.21155453104278 | relative 1e-10 | pass |
-
-### `table.compare_counts_of test_method="trend"`
-
-**Fleiss's smokers: a trend in the percent of smokers across the four groups** (real data; data: smokers (Fleiss))
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| chi-square | R prop.trend.test help (smokers): X-squared = 8.2249 | 8.22492228519774 | 8.2249 | within 5e-05 (printed rounding) | pass |
-| p-value | R prop.trend.test help (smokers): p-value = 0.004132 | 0.00413189747764142 | 0.004132 | within 5e-07 (printed rounding) | pass |
-| chi-square | R | 8.22492228519774 | 8.22492228519774 | relative 1e-10 | pass |
-| p-value | R | 0.00413189747764142 | 0.00413189747764142 | relative 1e-10 | pass |
-
-### `table.compare_risks allowing_for=`
-
-**birthwt: low birth weight by smoking, allowing for race (Mantel-Haenszel)** (real data; data: birthwt)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| odds ratio | statsmodels StratifiedTable | 3.08638125261291 | 3.08638125261291 | relative 1e-10 | pass |
-| low | statsmodels StratifiedTable | 1.49073956177483 | 1.49073956177483 | relative 1e-10 | pass |
-| p-value | statsmodels StratifiedTable | 0.00379813176378452 | 0.00379813176378452 | relative 1e-10 | pass |
-| odds ratio | R | 3.08638125261291 | 3.08638125261291 | relative 1e-08 | pass |
-| low | R | 1.49073956177483 | 1.49073956177483 | relative 1e-08 | pass |
-| p-value | R | 0.00379813176378452 | 0.00379813176378449 | relative 1e-08 | pass |
-
-Note: R mantelhaen.test() gives the same odds ratio and p-value; its interval is Robins, Breslow and Greenland's, as statsmodels'.
-
-### `table.count_each interval=`
-
-**Quetelet's chest sizes: the share of each girth, with Sison and Glaz's intervals** (real data; data: Quetelet's chest sizes)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| 40 low | statsmodels multinomial_proportions_confint(method="sison-glaz") | 17.5845242244685 | 17.5845242244685 | relative 1e-10 | pass |
-| 40 high | statsmodels multinomial_proportions_confint(method="sison-glaz") | 20.0467224848892 | 20.0467224848892 | relative 1e-10 | pass |
-| 33 high | statsmodels multinomial_proportions_confint(method="sison-glaz") | 1.29454402549565 | 1.29454402549565 | relative 1e-10 | pass |
 
 ### `table.fill_text_to_length_in`
 
@@ -62722,30 +62605,10 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.compare_spreads_of test_method="fligner"` | SciPy | polars | result | relative 1e-10 | pass |
 | `table.compare_spreads_of test_method="f"` | R + Python | pandas | result | relative 1e-10 | pass |
 | `table.compare_spreads_of test_method="f"` | R + Python | polars | result | relative 1e-10 | pass |
-| `table.compare_spreads_of test_method="ansari"` | SciPy | pandas | result | relative 1e-10 | pass |
-| `table.compare_spreads_of test_method="ansari"` | SciPy | polars | result | relative 1e-10 | pass |
+| `table.compare_spreads_of test_method="ansari"` | R + Python | pandas | result | relative 1e-10 | pass |
+| `table.compare_spreads_of test_method="ansari"` | R + Python | polars | result | relative 1e-10 | pass |
 | `table.compare_spreads_of test_method="mood"` | SciPy | pandas | result | relative 1e-10 | pass |
 | `table.compare_spreads_of test_method="mood"` | SciPy | polars | result | relative 1e-10 | pass |
-| `table.compare_counts_of` | SciPy | pandas | result | relative 1e-10 | pass |
-| `table.compare_counts_of` | SciPy | polars | result | relative 1e-10 | pass |
-| `table.compare_counts_of test_method="fisher"` | SciPy | pandas | result | relative 1e-10 | pass |
-| `table.compare_counts_of test_method="fisher"` | SciPy | polars | result | relative 1e-10 | pass |
-| `table.compare_counts_of test_method="barnard"` | R + Python | pandas | result | relative 1e-08 | pass |
-| `table.compare_counts_of test_method="barnard"` | R + Python | polars | result | relative 1e-08 | pass |
-| `table.compare_counts_of test_method="boschloo"` | R + Python | pandas | result | relative 1e-08 | pass |
-| `table.compare_counts_of test_method="boschloo"` | R + Python | polars | result | relative 1e-08 | pass |
-| `table.compare_counts_of test_method="g"` | SciPy | pandas | result | relative 1e-10 | pass |
-| `table.compare_counts_of test_method="g"` | SciPy | polars | result | relative 1e-10 | pass |
-| `table.compare_counts_of p_value_by="shuffling"` | SciPy | pandas | result | relative 1e-10 | pass |
-| `table.compare_counts_of p_value_by="shuffling"` | SciPy | polars | result | relative 1e-10 | pass |
-| `table.compare_counts_of show="cells"` | statsmodels | pandas | table | relative 1e-10 | pass |
-| `table.compare_counts_of show="cells"` | statsmodels | polars | table | relative 1e-10 | pass |
-| `table.compare_counts_of test_method="trend"` | R + Python | pandas | result | relative 1e-10 | pass |
-| `table.compare_counts_of test_method="trend"` | R + Python | polars | result | relative 1e-10 | pass |
-| `table.compare_risks allowing_for=` | statsmodels | pandas | result | relative 1e-10 | pass |
-| `table.compare_risks allowing_for=` | statsmodels | polars | result | relative 1e-10 | pass |
-| `table.count_each interval=` | statsmodels | pandas | table | relative 1e-10 | pass |
-| `table.count_each interval=` | statsmodels | polars | table | relative 1e-10 | pass |
 | `sdata.distribution "studentized range"` | SciPy | pandas | value | relative 1e-09 | pass |
 | `sdata.distribution "multivariate normal"` | SciPy | pandas | value | relative 1e-12 | pass |
 | `sdata.distribution "multinomial"` | SciPy | pandas | value | relative 1e-12 | pass |
@@ -63898,7 +63761,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.compare_shapes_of` (2): the p-value comes from shuffling the group labels 9999 times with NumPy's generator seeded with 1 (with_seed=1), so the same seed gives the same p-value; SciPy's own default reads it from a table and caps it at 0.001 and 0.25.
 - `table.compare_shapes_of two groups` (1): with tied values the exact p-value comes from R ks.test(), which allows for the ties; SciPy's exact p-value assumes there are none.
 - `table.compare_shapes_of two groups` (2): the exact distribution while the two groups make fewer than 10000 pairs of values, as R ks.test(); larger groups use the normal approximation.
-- `table.check_random_order` (1): each value is above or below the median; values equal to the median (one here) are left out, as R randtests::runs.test() does.
+- `table.check_random_order` (1): each value is above or below the median; values equal to the median (one here) are left out, as R randtests::runs.test() does. When several values are tied at the median a note says the test cannot see them, with table.find_trend_of as the advice.
 - `table.check_random_order` (2): the normal approximation without a continuity correction, the same numbers as R randtests::runs.test(); statsmodels' own default adds one below 50 values, as here.
 - `table.compare_correlations` (1): Fisher's z test for the p-value and Zou's interval for the difference; cocor's own default runs every test it knows.
 - `sdata.compare_averages` (1): Welch's t-test, which does not assume both groups have the same spread; test_method="student" assumes they do (equal_var=True, var.equal = TRUE).
@@ -64493,7 +64356,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.compare_averages_of test_method="yuen"` (1): the groups in sorted order, no then yes, so a difference is no minus yes.
 - `table.compare_averages_of test_method="yuen"` (2): 20 % cut from each end of each group, as R WRS2::yuen(tr = 0.2).
 - `table.compare_before_and_after based_on=` (1): rows with no change are left out, as R wilcox.test() does.
-- `table.compare_before_and_after based_on=` (2): with ties, zero changes or 50 changes or more, the normal approximation with continuity correction, as R wilcox.test(exact = FALSE) and R before 4.6.0 (R 4.6 gives an exact conditional p-value with ties); otherwise the exact p-value.
+- `table.compare_before_and_after based_on=` (2): with 50 changes or more (176 here), the normal approximation with continuity correction, as R wilcox.test(). Below 50 rows: the exact p-value, from SciPy without ties or zero changes, and with them R 4.6's exact conditional p-value, run in R wilcox.test() (without R the normal approximation, and the printout says so).
 - `table.compare_before_and_after test_method="sign"` (1): rows with no change are left out; the p-value is the exact binomial one, as R DescTools::SignTest().
 - `table.compare_before_and_after yes or no columns` (1): McNemar's test with continuity correction, as R mcnemar.test(); p_value_by="exact" gives the exact binomial test on the rows that changed.
 - `table.compare_averages_of test_method="anova"` (1): the fields in sorted order (North, River, South), so a difference is the first minus the second.
@@ -64522,27 +64385,9 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.compare_spreads_of test_method="fligner"` (1): the fields in sorted order (North, River, South), so a difference is the first minus the second.
 - `table.compare_spreads_of test_method="fligner"` (2): the distances from each group's median, as R fligner.test().
 - `table.compare_spreads_of test_method="f"` (1): the wards in sorted order (intensive care, then surgery), so a ratio is intensive care over surgery.
-- `table.compare_spreads_of test_method="ansari"` (1): the wards in sorted order (intensive care, then surgery), as R ansari.test(x, y) with x the first. With tied values (as here) R's p-value differs: R takes the average of AB from the tied ranks, SciPy keeps the one for untied values. Here the gap is small (SciPy p = 0.000171, R 0.000179); on the iris sepal widths of versicolor and virginica it is large (SciPy p = 0.66, R 0.74).
+- `table.compare_spreads_of test_method="ansari"` (1): the wards in sorted order (intensive care, then surgery), as R ansari.test(x, y) with x the first.
+- `table.compare_spreads_of test_method="ansari"` (2): the ages have tied values, so the test runs in R ansari.test() (p = 0.000179): with ties R takes the average of AB from the tied ranks, while SciPy ansari keeps the one for untied values (p = 0.000171 here; on the iris sepal widths of versicolor and virginica SciPy 0.66, R 0.74). Without ties and below 50 values per group (or from 55) SciPy ansari gives R's numbers and needs no R.
 - `table.compare_spreads_of test_method="mood"` (1): the wards in sorted order (intensive care, then surgery), as R mood.test(x, y) with x the first.
-- `table.compare_counts_of` (1): the values of the column and the groups each in sorted order (no, yes; 50 to 69, 70 or over, under 50), one row per value and one column per group, as pd.crosstab() gives them.
-- `table.compare_counts_of` (2): the chi-square test of independence, with Yates' continuity correction only for 2 x 2 tables, as R chisq.test() (here 2 x 3, so none).
-- `table.compare_counts_of` (3): Cramér's V without the bias correction, as R effectsize::cramers_v(adjust = FALSE).
-- `table.compare_counts_of test_method="fisher"` (1): the values of the column and the groups each in sorted order (60 or more, below 60; A, C), as pd.crosstab() gives them.
-- `table.compare_counts_of test_method="fisher"` (2): on a 2 x 2 table, Fisher's exact test, two-sided, as R fisher.test(); on a bigger table its p-value comes from 100,000 random tables with the same totals (seed 1), and p_value_by="exact" counts every table in R.
-- `table.compare_counts_of test_method="barnard"` (1): the two groups of for_each_group_in= (A, C) as the rows, so their totals are fixed: the two samples of the test.
-- `table.compare_counts_of test_method="barnard"` (2): Barnard's test with the pooled z statistic, as R Exact::exact.test(method = "z-pooled").
-- `table.compare_counts_of test_method="boschloo"` (1): the two groups of for_each_group_in= (A, C) as the rows, so their totals are fixed: the two samples of the test.
-- `table.compare_counts_of test_method="g"` (1): the values of the column and the groups each in sorted order (no, yes; 50 to 69, 70 or over, under 50), one row per value and one column per group, as pd.crosstab() gives them.
-- `table.compare_counts_of test_method="g"` (2): the G-test without a continuity correction, as R DescTools::GTest().
-- `table.compare_counts_of p_value_by="shuffling"` (1): the values of the column and the groups each in sorted order (no, yes; 50 to 69, 70 or over, under 50), one row per value and one column per group, as pd.crosstab() gives them.
-- `table.compare_counts_of p_value_by="shuffling"` (2): 9999 random tables with the same row and column totals, seed 1, and no continuity correction, as R chisq.test(simulate.p.value = TRUE).
-- `table.compare_counts_of show="cells"` (1): the values of the column and the groups each in sorted order (no, yes; 50 to 69, 70 or over, under 50), one row per value and one column per group, as pd.crosstab() gives them.
-- `table.compare_counts_of show="cells"` (2): the standardised (adjusted) residuals of R chisq.test()$stdres, with nothing added to an empty cell (shift_zeros=False).
-- `table.compare_counts_of test_method="trend"` (1): the groups in the order of in_order=, scored 1, 2, 3, and the percent of the yes-like value ("yes"), as R prop.trend.test(x, n).
-- `table.compare_risks allowing_for=` (1): ward B against ward A, the first in sorted order; one 2 x 2 table for each age group, the event (yes) first.
-- `table.compare_risks allowing_for=` (2): the Mantel-Haenszel test with continuity correction, as R mantelhaen.test().
-- `table.count_each interval=` (1): the values from the most common to the least, as pandas value_counts(); each percent rounded to 1 decimal place.
-- `table.count_each interval=` (2): Sison and Glaz's intervals, which hold for all the percents at once, as R DescTools::MultinomCI().
 - `sdata.distribution "studentized range"` (1): every SciPy distribution by a plain name, with a plain name for each parameter (here k is groups= and df degrees_of_freedom=); SciPy's names work too.
 - `sdata.distribution "multivariate normal"` (1): joint distributions are names of sdata.distribution too (averages= is SciPy's mean, covariance= its cov); make_random_numbers gives one row per draw.
 - `sdata.distribution "multinomial"` (1): for counts find_density_at gives the chance of exactly those counts (SciPy pmf).
@@ -64839,7 +64684,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.add_adjusted_p_value_column test_method="two-stage"` (1): the two-stage false discovery rate of Benjamini, Krieger and Yekutieli at 0.05 (statsmodels fdrcorrection_twostage(method="bky")); R p.adjust() has no two-stage method.
 - `table.find_correlation_between test_method="normal scores"` (1): rows with an empty cell in either column are left out first, as for the other correlations.
 - `table.add_previous_value_column rows_back=` (1): one column for each number in rows_back=, named back_1, back_2 ..., the same as one call for each; statsmodels lagmat gives the same values as one grid, with 0 where simplydata leaves a cell empty.
-- `table.compare_shapes_of test_method="runs"` (1): with tied values across the groups statsmodels runstest_2samp tries both orders of the ties and keeps the larger p-value; simplydata says so in a sentence instead of statsmodels' printed note.
+- `table.compare_shapes_of test_method="runs"` (1): with tied values across the groups statsmodels runstest_2samp tries both orders of the ties and keeps the larger p-value; simplydata says so in a sentence instead of statsmodels' printed note, and a note says the runs test is unreliable with values tied across the groups, with test_method="epps-singleton" as the advice.
 - `table.compare_each_pair_of based_on="percents" against=` (1): the against= group first, the others in sorted order: one row for each against the control.
 - `table.compare_each_pair_of based_on="percents" against=` (2): chi-square tests of each pair without continuity correction, adjusted by Holm's method (statsmodels proportions_chisquare_pairscontrol, as R prop.test(correct = FALSE) with p.adjust("holm")).
 - `table.check_steady_over_time a list of columns` (1): the Engle-Granger test: the first column on the others, a unit-root test of the residuals with a constant (statsmodels coint(trend="c")); around="straight line" adds a trend (trend="ct").

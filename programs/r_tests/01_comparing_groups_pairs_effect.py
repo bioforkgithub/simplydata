@@ -62,20 +62,26 @@ table.compare_each_pair_of("crp", for_each_group_in="age_group", show="letters")
 # R (stats) job: the F test of two variances (var.test).
 table.compare_spreads_of("crp", for_each_group_in="ward", test_method="f")
 
-# ---- Step 9: Compare three columns of the same patients
+# ---- Step 9: Compare the spreads by ranks
+# The Ansari-Bradley test needs no bell shape: it scores each value by how near it lies to an end of the queue
+# of both wards. With tied values SciPy's p-value differs from R's, so simplydata then runs R itself.
+# R (stats) job: the Ansari-Bradley test with tied values (ansari.test).
+table.compare_spreads_of("crp", for_each_group_in="ward", test_method="ansari")
+
+# ---- Step 10: Compare three columns of the same patients
 # Each patient gave a pain score in week 0, week 4 and week 8. Friedman's test compares the three weeks
 # patient by patient, and Kendall's W says how alike the patients rank the weeks.
 # R (effectsize) job: Friedman's test with Kendall's W and its interval (friedman.test, kendalls_w).
 table.compare_matched_columns("pain_week_0", "pain_week_4", "pain_week_8")
 
-# ---- Step 10: Which weeks differ, patient by patient
+# ---- Step 11: Which weeks differ, patient by patient
 # First the three week columns go into one column, one row per patient and week. Then Nemenyi's test compares
 # each pair of weeks, matched by patient.
 # R (PMCMRplus) job: Nemenyi's pair test after Friedman's test (frdAllPairsNemenyiTest).
 table.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
 table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="nemenyi")
 
-# ---- Step 11: The same pairs with Conover's test
+# ---- Step 12: The same pairs with Conover's test
 # Conover's test asks the same question as Nemenyi's and often finds a difference more easily.
 # R (PMCMRplus) job: Conover's pair test after Friedman's test (frdAllPairsConoverTest).
 table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="conover")

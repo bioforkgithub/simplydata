@@ -417,7 +417,8 @@ def _no_interval(level, why):
 
 SPREAD_PARENTS = {"levene": "Levene's test (SciPy levene)", "bartlett": "Bartlett's test (SciPy bartlett)",
                   "fligner": "the Fligner-Killeen test (SciPy fligner)", "o'brien": "O'Brien's test (SciPy f_oneway)",
-                  "ansari": "the Ansari-Bradley test (SciPy ansari)", "mood": "Mood's test (SciPy mood)",
+                  "ansari": "the Ansari-Bradley test (SciPy ansari; R ansari.test() with tied values or 50 to 54 "
+                            "values per group)", "mood": "Mood's test (SciPy mood)",
                   "f": "the F test (R var.test())"}
 
 
@@ -482,6 +483,38 @@ def _mann_whitney(a, b, alternative="two-sided"):
     return u, float(np.asarray(found["p"])[0]), "exact p-value given the tied values, from R wilcox.test()"
 
 
+def _ansari(a, b, alternative="two-sided"):
+    """The Ansari-Bradley test as R ansari.test() gives it. Without tied values and with fewer than 50 values per
+    group, or 55 or more, SciPy ansari is R's. With ties R takes the average of AB from the tied scores (R PR#19013),
+    where SciPy keeps the one for untied values; with 50 to 54 values in a group SciPy is still exact (below 55)
+    and R already uses its normal approximation (exact only below 50). In those cases the p-value comes from R
+    ansari.test() itself; without R it is SciPy's, and the words say how it differs.
+    Gives AB, p and the words that name the source."""
+    from scipy import stats
+
+    result = stats.ansari(a, b, alternative=alternative)
+    ties = _has_ties(np.concatenate([a, b]))
+    between = max(len(a), len(b)) >= EXACT_LIMIT and min(len(a), len(b)) < 55  # SciPy exact, R not
+    if not ties and not between:
+        return float(result.statistic), float(result.pvalue), "as R ansari.test()"
+    why = ("with tied values R takes the average of AB from the tied ranks, SciPy the one for untied values" if ties
+           else "with 50 to 54 values in a group R uses its normal approximation, SciPy still its exact p-value")
+    from .._r import RMissing, r_call
+
+    side = {"two-sided": "two.sided", "greater": "greater", "less": "less"}[alternative]
+    try:
+        # suppressWarnings: R warns that it cannot give the exact p-value with ties; its normal approximation is used
+        found = r_call("t <- suppressWarnings(stats::ansari.test(a, b, alternative = side)); "
+                       "list(ab = unname(t$statistic), p = t$p.value)", packages=(),
+                       what="the Ansari-Bradley p-value as R gives it (R ansari.test())",
+                       a=np.asarray(a, dtype=float), b=np.asarray(b, dtype=float), side=side)
+    except RMissing:
+        return float(result.statistic), float(result.pvalue), (
+            f"SciPy ansari; R ansari.test() gives a somewhat different p-value here ({why}); for R's: pip install "
+            "\"simplydata[r]\" and install R")
+    return float(np.asarray(found["ab"])[0]), float(np.asarray(found["p"])[0]), f"run in R (ansari.test()), because {why}"
+
+
 def _hodges_lehmann(a, b, exact, alternative="two-sided", level=95):
     """The Hodges-Lehmann shift (first minus second) and its interval, from R wilcox.test(conf.int = TRUE) with the
     same exact/approximate choice as the test (Python has no function for this interval). With tied values and an
@@ -504,11 +537,15 @@ def _hodges_lehmann(a, b, exact, alternative="two-sided", level=95):
 
 
 def _signed_rank(changes, alternative="two-sided"):
-    """Wilcoxon signed-rank like R wilcox.test(): zero changes left out; exact below 50 values
-    without ties, otherwise the normal approximation with continuity correction.
-    Gives V (the sum of the ranks of the positive changes, as R), p, the matched-pairs
-    how p was found, how many zero changes were left out, and whether the changes lean up
-    (V above half of the largest possible V; the size of the lean comes from R effectsize)."""
+    """Wilcoxon signed-rank as R wilcox.test() gives it by default (R 4.6.0 and later): an exact p-value below 50
+    values, also with tied values or zero changes. Without ties and zeros SciPy's exact p-value is R's. With ties
+    or zeros R 4.6 gives the exact conditional p-value (the zero changes are ranked with the others, then left out
+    of the test), which SciPy does not have, so V and p come from R wilcox.test() itself; without R (or with R
+    before 4.6.0) it is the normal approximation with continuity correction on the changes that are not 0 (R's
+    rule before 4.6.0), and the how-words say so. From 50 values: the same normal approximation, as R.
+    Gives V (the sum of the ranks of the positive changes, as R), p, how p was found, how many zero changes
+    there were, how they were handled (words), and whether the changes lean up (V without the zeros above half
+    of its largest possible value; the size of the lean comes from R effectsize)."""
     from scipy import stats
 
     zeros = int((changes == 0).sum())
@@ -518,11 +555,38 @@ def _signed_rank(changes, alternative="two-sided"):
     ranks = stats.rankdata(np.abs(nonzero))
     v = float(ranks[nonzero > 0].sum())
     top = len(nonzero) * (len(nonzero) + 1) / 2
-    exact = len(nonzero) < EXACT_LIMIT and not _has_ties(np.abs(nonzero)) and zeros == 0
-    method = "exact" if exact else "approx"
-    result = stats.wilcoxon(nonzero, zero_method="wilcox", correction=True, method=method, alternative=alternative)
-    how = "exact p-value" if exact else "normal approximation with continuity correction"
-    return v, float(result.pvalue), how, zeros, ("up" if v > top / 2 else "down" if v < top / 2 else "neither way")
+    lean = "up" if v > top / 2 else "down" if v < top / 2 else "neither way"
+    small = len(changes) < EXACT_LIMIT  # R 4.6 counts the zero changes too
+    tied = _has_ties(np.abs(nonzero))
+    exact = small and not tied and zeros == 0
+    result = stats.wilcoxon(nonzero, zero_method="wilcox", correction=True, method="exact" if exact else "approx",
+                            alternative=alternative)
+    left_out = "left out, as R does"
+    if exact:
+        return v, float(result.pvalue), "exact p-value", zeros, left_out, lean
+    approximate = "normal approximation with continuity correction"
+    if not small:
+        return v, float(result.pvalue), approximate, zeros, left_out, lean
+    from .._r import RMissing, r_call
+
+    what = "tied values and zero changes" if tied and zeros else "tied values" if tied else "zero changes"
+    side = {"two-sided": "two.sided", "greater": "greater", "less": "less"}[alternative]
+    try:
+        # suppressWarnings: R before 4.6.0 warns that it cannot give the exact p-value with ties; the how-words say so
+        found = r_call("w <- suppressWarnings(stats::wilcox.test(x, alternative = side, correct = TRUE)); "
+                       "list(v = unname(w$statistic), p = w$p.value, exact = grepl('exact', w$method))", packages=(),
+                       what="the exact Wilcoxon signed-rank p-value with tied values or zero changes (R wilcox.test())",
+                       x=np.asarray(changes, dtype=float), side=side)
+    except RMissing:
+        return v, float(result.pvalue), (f"{approximate}, because of {what}; R 4.6 or later gives the exact p-value "
+                                         "then (pip install \"simplydata[r]\" and install R)"), zeros, left_out, lean
+    if not bool(np.asarray(found["exact"])[0]):  # R before 4.6.0: the same normal approximation
+        return (v, float(result.pvalue), f"{approximate}, because of {what} (R before 4.6 has no exact p-value then)",
+                zeros, left_out, lean)
+    # R's V includes the ranks the zero changes took up; the lean above is worked out without the zeros
+    return (float(np.asarray(found["v"])[0]), float(np.asarray(found["p"])[0]),
+            f"exact p-value given the {what}, from R wilcox.test()", zeros,
+            "ranked with the others and then left out of the test, as R 4.6 does for its exact p-value", lean)
 
 
 def _shape_notes(named_values, what="the values") -> list[str]:
@@ -1556,7 +1620,7 @@ class StatTestWords:
                     if found is None:
                         raise SimplydataError(f'Every "{matched_by}" has the same value in {_label(g1)} and '
                                               f"{_label(g2)}, so there is nothing to test.")
-                    v, p, how, _, _ = found
+                    v, p, how, _, _, _ = found
                     row.update({"test": "Wilcoxon signed-rank test", "difference in medians":
                                 float(np.median(a) - np.median(b)), "statistic name": "V", "statistic": v,
                                 "p-value": p, "p-value by": how})
@@ -2179,11 +2243,10 @@ class StatTestWords:
             second = (f"Test: {name} (K-squared = {_num(stat)}, df = {_whole(df)}), as R bartlett.test(); "
                       "it assumes bell-shaped values.")
         elif chosen == "ansari":
-            result = stats.ansari(*arrays, alternative=alt)
-            stat, p = float(result.statistic), float(result.pvalue)
+            stat, p, source = _ansari(arrays[0], arrays[1], alt)
             name = "Ansari-Bradley test"
             row.update({"test": name, "statistic name": "AB", "statistic": stat, "p-value": p})
-            second = (f"Test: {name} (AB = {_whole(stat)}), as R ansari.test(); it uses ranks, so it does not need "
+            second = (f"Test: {name} (AB = {_whole(stat)}), {source}; it uses ranks, so it does not need "
                       "bell-shaped values, but it assumes the groups have the same middle.")
         elif chosen == "mood":
             result = stats.mood(*arrays, alternative=alt)
@@ -2387,11 +2450,11 @@ class StatTestWords:
         found = _signed_rank(values - against, alternative)
         if found is None:
             raise SimplydataError(f"Every {label} is exactly {_num(against)}, so there is nothing to test.")
-        v, p, how, zeros, lean = found
+        v, p, how, zeros, zero_words, lean = found
         es = effect_size("rank_biserial_one", level, x=values, mu=float(against))
         return row, dict(v=v, p=p, r=es["value"], r_low=es["low"], r_high=es["high"],
                          r_text=interval_text(es["low"], es["high"], level), have_r=not es["note"], lean=lean, how=how,
-                         zeros=zeros, notes=[es["note"]] if es["note"] else [])
+                         zeros=zeros, zero_words=zero_words, notes=[es["note"]] if es["note"] else [])
 
     def _paired_kind(self, before, after):
         """"numbers", "yes/no" (both columns hold the same 2 values, or 0 and 1) or "categories"."""
@@ -2690,8 +2753,8 @@ class StatTestWords:
                      f"{r['lean']}{size}.")
             second = (f"Test: Wilcoxon signed-rank test (V = {_whole(r['v'])}, {r['how']}), which uses the ranks of "
                       "the changes, so it does not need bell-shaped values.")
-            if r["zeros"]:
-                second += f" {r['zeros']} rows with no change were left out, as R does."
+            if r["zeros"]:  # with R's exact p-value V counts the zero ranks; the lean is worked out without zeros
+                second += f" {r['zeros']} rows with no change were {r['zero_words']}."
         row.update({"rows": len(changes), f"average of {before}": float(b.mean()), f"average of {after}": float(a.mean())})
         if_none = "there were truly no change"
         if up is not None:
@@ -2881,8 +2944,8 @@ class StatTestWords:
             first = f'The median "{column}" is {_num(median)}, against {shown}{size}.'
             second = (f"Test: Wilcoxon signed-rank test (V = {_whole(r['v'])}, {r['how']}), which uses ranks, so it "
                       "does not need bell-shaped values.")
-            if r["zeros"]:
-                second += f" {r['zeros']} values exactly equal to {shown} were left out, as R does."
+            if r["zeros"]:  # with R's exact p-value V counts the zero ranks; the lean is worked out without zeros
+                second += f" {r['zeros']} values exactly equal to {shown} were {r['zero_words']}."
         row["rows"] = len(values)
         centre = "average" if based_on == "averages" else "median"
         if_none = f"the {centre} were truly {shown}"
