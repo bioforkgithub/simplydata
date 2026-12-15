@@ -286,12 +286,30 @@ def test_paired_t_test_matches_r(marks, engine, capsys):
     unchanged(t, before)
 
 
-def test_signed_rank_paired_matches_r(marks, engine):
+def _without_r(monkeypatch):
+    from simplydata import _r
+
+    def missing(*args, **kwargs):
+        raise _r.RMissing("no R here")
+
+    monkeypatch.setattr(_r, "r_call", missing)
+
+
+def test_signed_rank_paired_matches_r(marks, engine, monkeypatch):
+    _without_r(monkeypatch)  # without R: the normal approximation, R's answer before 4.6.0
     got = row(make(wide(marks), engine).compare_before_and_after("Maths", "Science", based_on="ranks"))
     # The changes have ties, so the normal approximation with continuity correction is used.
     # R: wilcox.test(w$marks.Science, w$marks.Maths, paired = TRUE, exact = FALSE)
     assert got["statistic"] == 121
     assert got["p-value"] == pytest.approx(0.12735292104833, rel=1e-8)
+
+
+def test_signed_rank_paired_with_ties_matches_r_4_6(marks, engine, needs_r_4_6):
+    got = row(make(wide(marks), engine).compare_before_and_after("Maths", "Science", based_on="ranks"))
+    # 18 changes with ties: R 4.6's exact conditional p-value.
+    # R: wilcox.test(w$marks.Science, w$marks.Maths, paired = TRUE): Wilcoxon signed rank exact test
+    assert got["statistic"] == 121
+    assert got["p-value"] == pytest.approx(0.126861572265625, rel=1e-9)
 
 
 def test_before_after_skips_rows_with_an_empty_cell(engine, capsys):
@@ -304,13 +322,22 @@ def test_before_after_skips_rows_with_an_empty_cell(engine, capsys):
     assert 'Note: 2 rows with an empty cell in "before" or "after" were skipped.' in capsys.readouterr().out
 
 
-def test_signed_rank_leaves_out_zero_changes_like_r(capsys):
+def test_signed_rank_leaves_out_zero_changes_like_r(capsys, monkeypatch):
+    _without_r(monkeypatch)  # without R: zero changes left out, the normal approximation (R before 4.6.0)
     data = pd.DataFrame({"before": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0], "after": [1.0, 3.5, 2.5, 6.0, 8.0, 9.5]})
     got = row(make_table(data).compare_before_and_after("before", "after", based_on="ranks"))
     d = (data["after"] - data["before"]).to_numpy()
     scipy = stats.wilcoxon(d, zero_method="wilcox", correction=True, method="approx")
     assert got["p-value"] == pytest.approx(scipy.pvalue)
     assert "1 rows with no change were left out" in capsys.readouterr().out
+
+
+def test_signed_rank_with_a_zero_change_matches_r_4_6(capsys, needs_r_4_6):
+    data = pd.DataFrame({"before": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0], "after": [1.0, 3.5, 2.5, 6.0, 8.0, 9.5]})
+    got = row(make_table(data).compare_before_and_after("before", "after", based_on="ranks"))
+    # R: wilcox.test(after, before, paired = TRUE): Wilcoxon signed rank exact test, V = 18, p-value = 0.125
+    assert (got["statistic"], got["p-value"]) == pytest.approx((18, 0.125), rel=1e-9)
+    assert "1 rows with no change were ranked with the others and then left out" in capsys.readouterr().out
 
 
 # ---------------------------------------------------------------- compare_average_to
