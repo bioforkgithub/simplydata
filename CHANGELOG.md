@@ -28,7 +28,7 @@ names the new word; a renamed option keeps working for one release and prints a 
   Holm's adjustment, the risk difference, risk ratio, odds ratio and number needed to treat, the same from counts,
   the Mantel-Haenszel method with the Breslow-Day test, attributable fractions, rates with exact intervals and the
   rate ratio, rates from counts and the E-test, direct and indirect standardisation, and Sison and Glaz's
-  simultaneous intervals), with the chapter's opening, 35 glossary terms and a "Further explanation" box for each
+  simultaneous intervals), with the chapter's opening, 36 glossary terms and a "Further explanation" box for each
   entry.
 - New tested examples, only where none existed: ten "same underneath" entries in
   `src/simplydata/_underneath/full_stats.py` (compare_counts_of itself and with test_method="fisher", "barnard",
@@ -38,13 +38,27 @@ names the new word; a renamed option keeps working for one release and prints a 
   and Quetelet's chest sizes against SciPy, statsmodels and R (1729 -> 1739 cases; the chi-square and trend
   tests also against the numbers printed in R's help). No word, option, option value or result column was created or
   renamed.
-- `src/simplydata/_method_basis.py`: eleven new references, each checked in Crossref (Fisher 1922, Agresti 1992,
-  Barnard 1945, Boschloo 1970, Lydersen et al. 2009, Woolf 1957, Hope 1968, Patefield 1981, Haberman 1973,
-  Armitage 1955 and Cramér 1946); twenty-one references the chapter cites now give their issue and full page range.
+- `src/simplydata/_method_basis.py`: fourteen new references (Fisher 1922, Fisher 1935, Agresti 1992, Barnard
+  1945, Boschloo 1970, Lydersen et al. 2009, Woolf 1957, Hope 1968, Patefield 1981, Haberman 1973, Armitage 1955
+  and Cramér 1946, each checked in Crossref; Breslow & Day 1980 and 1987, IARC Scientific Publications 32 and 82,
+  books with no DOI, at IARC's pages); twenty-one references the chapter cites now give their issue and full page range.
 - The checklist: the chi-square goodness-of-fit test (D04) and the exact binomial test (D05) move to chapter 3,
   Bowker's symmetry test (D10) to chapter 4, Cochran's Q (D09) to chapter 12 and person-time from dates (S06) to
   chapter 11, where their words are taught; count_each with interval= and compare_each_pair_of with
   based_on="percents" move to chapter 6.
+- Fixed in the review of the chapter (PR #145), each with a regression test that fails on the old code:
+  `compare_risks(show="attributable fractions")` no longer prints or gives an interval for the population
+  attributable fraction: epiR's interval pairs the ends of two separate exact intervals (7.60 % to 33.9 % for the
+  clinic's wards, leaving out 0 while p = 0.142), which is not a valid 95 % interval; the estimate is still epiR's,
+  and a sentence says why the interval is left out. `compare_risks(allowing_for=)` with a Breslow-Day p-value of
+  0.05 or more no longer says "the odds ratio is about the same in every" group: it says there is no clear sign
+  that it differs, that this does not show it is the same, and gives each group's odds ratio (statsmodels
+  Table2x2). `compare_counts_of(test_method="barnard")` and `"boschloo"` no longer print the note that the
+  chi-square p-value may be off. The note of `sdata.compare_risks` and `sdata.compare_rates` (and their help) no
+  longer says that R prop.test() puts the first group on top of a ratio: it gives no ratio, but the first group
+  minus the second. The reliability case of count_each with interval= now also checks R
+  DescTools::MultinomCI(method = "sisonglaz"). No word, option, option value or result column was created or
+  renamed.
 ### Added: the statistics book, chapter 5: Several groups (2026-12-14)
 
 - `docs/stats_book/ch05_several_groups.py`: 15 entries (Welch's and the classic one-way ANOVA with omega-squared,

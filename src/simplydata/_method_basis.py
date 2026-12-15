@@ -592,6 +592,9 @@ REFERENCES: dict[str, Reference] = {
     "kruschke2021": _ref("Kruschke 2021", "Kruschke JK (2021). Bayesian Analysis Reporting Guidelines. Nature Human Behaviour 5:1282-1291.", doi="10.1038/s41562-021-01177-7"),
     # the statistics book, chapter 6: counts and tables, risks and rates (each DOI looked up in Crossref on 2026-12-14)
     "fisher1922": _ref("Fisher 1922", "Fisher RA (1922). On the Interpretation of χ2 from Contingency Tables, and the Calculation of P. Journal of the Royal Statistical Society 85(1):87-94.", doi="10.2307/2340521"),
+    "fisher1935": _ref("Fisher 1935", "Fisher RA (1935). The Logic of Inductive Inference. Journal of the Royal Statistical Society 98(1):39-82.", doi="10.2307/2342435"),
+    "breslow1980": _ref("Breslow & Day 1980", "Breslow NE, Day NE (1980). Statistical Methods in Cancer Research, Volume I: The Analysis of Case-Control Studies. IARC Scientific Publications No. 32. Lyon: International Agency for Research on Cancer.", url="https://publications.iarc.who.int/Book-And-Report-Series/Iarc-Scientific-Publications/Statistical-Methods-In-Cancer-Research-Volume-I-The-Analysis-Of-Case-Control-Studies-1980"),
+    "breslow1987": _ref("Breslow & Day 1987", "Breslow NE, Day NE (1987). Statistical Methods in Cancer Research, Volume II: The Design and Analysis of Cohort Studies. IARC Scientific Publications No. 82. Lyon: International Agency for Research on Cancer.", url="https://publications.iarc.who.int/Book-And-Report-Series/Iarc-Scientific-Publications/Statistical-Methods-In-Cancer-Research-Volume-II-The-Design-And-Analysis-Of-Cohort-Studies-1986"),
     "agresti1992": _ref("Agresti 1992", "Agresti A (1992). A Survey of Exact Inference for Contingency Tables. Statistical Science 7(1):131-153.", doi="10.1214/ss/1177011454"),
     "barnard1945": _ref("Barnard 1945", "Barnard GA (1945). A New Test for 2 × 2 Tables. Nature 156(3954):177.", doi="10.1038/156177a0"),
     "boschloo1970": _ref("Boschloo 1970", "Boschloo RD (1970). Raised conditional level of significance for the 2 × 2-table when testing the equality of two probabilities. Statistica Neerlandica 24(1):1-9.", doi="10.1111/j.1467-9574.1970.tb00104.x"),
@@ -1205,8 +1208,9 @@ BASIS["table.compare_counts_of"] = _b(
     "choices: Campbell 2007 recommends the 'N - 1' chi-square without Yates' correction (and Fisher's test when an "
     "expected count is below 1), and Yates' correction is conservative (Haviland 1990). Cochran 1954's rule is no "
     "expected count below 1 and at most 20 % below 5; simplydata's note is stricter. The test is Pearson's (Pearson "
-    "1900); V is Cramér's measure of the strength of the link (Cramér 1946).",
-    ("cochran1954", "campbell2007", "haviland1990", "pearson1900", "cramer1946"), "P3",
+    "1900), with the degrees of freedom of Fisher 1922; V is Cramér's measure of the strength of the link (Cramér "
+    "1946).",
+    ("cochran1954", "campbell2007", "haviland1990", "pearson1900", "fisher1922", "cramer1946"), "P3",
     "A row or column of zeros is refused; when an expected count is below 5, a note suggests test_method=\"fisher\" or "
     "p_value_by=\"shuffling\" (never a silent switch).", "convention")
 BASIS["sdata.compare_counts"] = _b(
@@ -1324,9 +1328,11 @@ BASIS["table.compare_risks allowing_for="] = _b(
     "correction).",
     "Leave out allowing_for= for the crude comparison.",
     "Mantel-Haenszel pooling is the classic way to compare two groups within strata (Mantel & Haenszel 1959; "
-    "Greenland & Robins 1985 for the risk ratio). Tarone 1985 showed that the Breslow-Day statistic needs a "
-    "correction to follow the chi-square distribution; simplydata does not apply it yet.",
-    ("mantel1959", "greenland1985", "tarone1985"), "P3",
+    "Greenland & Robins 1985 for the risk ratio). The Breslow-Day test is from Breslow & Day 1980. Tarone 1985 "
+    "showed that the Breslow-Day statistic needs a correction to follow the chi-square distribution; simplydata does "
+    "not apply it yet. A large Breslow-Day p-value does not show that the odds ratios are the same, so each group's "
+    "odds ratio is printed too (statsmodels Table2x2).",
+    ("mantel1959", "greenland1985", "breslow1980", "tarone1985"), "P3",
     "Two groups and two-sided only; strata with one group are left out (with a note); fewer than 2 usable strata "
     "are refused; when Breslow-Day's p is below 0.05 a note asks for each stratum's odds ratio.", "convention")
 BASIS["table.compare_risks same_within="] = _b(
@@ -1341,8 +1347,8 @@ BASIS["table.compare_risks same_within="] = _b(
     "convention")
 BASIS["sdata.compare_risks"] = _b(
     "The same measures as table.compare_risks, from counts, against the first group given (the order of names=); "
-    "R's count functions (prop.test(), epiR::epi.2by2()) put the first group given on top of the ratio instead, "
-    "which the note says, with the against= that gives R's way round.",
+    "R epiR::epi.2by2() puts the first group given on top of the ratio instead, and R prop.test() takes the first "
+    "group minus the second, which the note says, with the against= that gives R's way round.",
     "As table.compare_risks.",
     "As table.compare_risks.",
     ("newcombe1998", "katz1978", "altman1998"), "P2", "As table.compare_risks.")
@@ -3178,9 +3184,9 @@ BASIS['table.compare_balanced_groups_of test_method="matching"'] = _b(
     "weighting); rows left without a match are counted and named in a note.", "convention")
 BASIS['table.compare_risks show="attributable fractions"'] = _b(
     "The attributable fraction among the exposed and in the whole population from R epiR::epi.2by2(method = "
-    "\"cohort.count\"), with the intervals epiR gives for one table (among the exposed, from the score interval of "
-    "the risk ratio; in the population, from the exact intervals of the two risks); for an exposure that goes with "
-    "fewer events, the "
+    "\"cohort.count\"), with the interval epiR gives for one table among the exposed (from the score interval of "
+    "the risk ratio); no interval for the population fraction, because epiR's pairs the ends of the exact intervals "
+    "of two risks, which is not a valid interval; for an exposure that goes with fewer events, the "
     "preventable fraction among the exposed (epiR's fraction with the roles of the groups swapped).",
     "compare_risks() without show= (the risk difference, the risk and odds ratios, the number needed to treat).",
     "These are the standard definitions (Rockhill et al. 1998). The fractions here are crude: adjusting the "
@@ -3205,9 +3211,9 @@ BASIS["table.compare_rates standard_rates="] = _b(
     "poisson.test(observed, expected).",
     "find_rate_of(..., standard_population=) for directly standardised rates.",
     "The exact Poisson interval of the observed count, divided by the expected, is the standard interval of an SMR "
-    "(Ulm 1990). Indirect standardisation needs only the group's total events, so it works where some bands of a "
-    "group are small.",
-    ("ulm1990",), "P2",
+    "(Ulm 1990; Breslow & Day 1987). Indirect standardisation needs only the group's total events, so it works "
+    "where some bands of a group are small.",
+    ("ulm1990", "breslow1987"), "P2",
     "Bands without a standard rate are refused and named; groups without person-time are refused; the printout says "
     "that two groups' ratios are each against the standard, not against each other.")
 BASIS["table.explain through="] = _b(
@@ -8520,10 +8526,10 @@ BASIS['table.compare_counts_of test_method="fisher"'] = _b(
     "p-value from 100,000 random tables with the same totals (seed 1), or from every such table in R with "
     "p_value_by=\"exact\".",
     "The chi-square test (the default); test_method=\"barnard\" or \"boschloo\" on a 2 x 2 table.",
-    "Fisher's test holds the row and column totals fixed and needs no large counts (Fisher 1922; Agresti 1992). It is "
+    "Fisher's test holds the row and column totals fixed and needs no large counts (Fisher 1935; Agresti 1992). It is "
     "conservative on a 2 x 2 table: its p-values tend to be too large, and Lydersen, Fagerland & Laake 2009 recommend "
     "unconditional tests or the mid-p version instead; simplydata offers Boschloo's and Barnard's tests for that.",
-    ("fisher1922", "agresti1992", "lydersen2009"), "P3", "", "published")
+    ("fisher1935", "agresti1992", "lydersen2009"), "P3", "", "published")
 BASIS['table.compare_counts_of test_method="barnard"'] = _b(
     "Barnard's unconditional exact test with the pooled z statistic, R Exact::exact.test(method = \"z-pooled\"), "
     "with the two for_each_group_in= groups as the two samples (their totals fixed).",

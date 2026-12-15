@@ -1599,9 +1599,10 @@ TWO_CLASSES_R = """
     result = np.where(maths["marks"] >= 60, "60 or more", "below 60")
     n = pd.crosstab(maths["class"], result).to_numpy(dtype=float).ravel()   # the classes as the rows
 """
-EXACT_NOTE = ("SciPy barnard_exact takes the two columns as the two samples: with the groups as the columns it "
-              "gives R's p-value. SciPy boschloo_exact gives the two-sided p-value as twice the smaller one-sided "
-              "one, which can differ from R's. simplydata runs R Exact::exact.test().")
+EXACT_NOTE = ("SciPy barnard_exact takes the two columns as the two samples. With the groups as the columns it can "
+              "give R's p-value, but its answer can change with the order of the rows (SciPy 1.18.1: 0.146 for "
+              "[[5, 2], [1, 4]], 0.114 for [[1, 4], [5, 2]]). SciPy boschloo_exact gives the two-sided p-value as "
+              "twice the smaller one-sided one, which can differ from R's. simplydata runs R Exact::exact.test().")
 
 # ---------------------------------------------------------------- the statistics book, chapter 6: one tested example for
 # each method of the chapter that had none (tables of counts, and the share of each value); the choices are those of the

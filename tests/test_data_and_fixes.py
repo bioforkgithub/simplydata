@@ -4,8 +4,9 @@ A1, A4, A5, A6, A7), each against a certified or published value or against the 
 A1  table.explain on NIST Longley: standard errors from inv(R) inv(R)' of the QR factor (R summary.lm()'s chol2inv).
 A4  table.fit_curve on NIST Wampler1 to Wampler5: no change (no existing least-squares routine does better on all of
     them without losing Filip); the shortfall is a stated precision limit, and Filip stays exact.
-A5  compare_risks(show="attributable fractions"): the intervals are epiR's crude ones (score interval of the risk
-    ratio; exact intervals of the two risks), and the printout says so instead of "Wald".
+A5  compare_risks(show="attributable fractions"): the interval among the exposed is epiR's crude one (score interval
+    of the risk ratio), and the printout says so instead of "Wald"; the population fraction has no interval (epiR's
+    pairs the ends of the exact intervals of the two risks, which is not a valid interval).
 A6  the power for two percents is R power.prop.test()'s default (strict = FALSE).
 A7  metafor (Paule-Mandel, REML), drc and extRemes (generalised Pareto) run to convergence.
 
@@ -130,8 +131,6 @@ def _flutd():
 
 
 def test_attributable_fraction_intervals_are_named_as_epir_makes_them(needs_r, capsys):
-    from scipy import stats
-
     from simplydata._r import r_call
 
     got = sdata.table(_flutd()).compare_risks("flutd", for_each_group_in="food", against="other",
@@ -139,7 +138,7 @@ def test_attributable_fraction_intervals_are_named_as_epir_makes_them(needs_r, c
     out = capsys.readouterr().out
     methods = list(got.get_column("method"))
     assert "Wald" not in out and "Wald" not in " ".join(methods)
-    assert "score interval of the risk ratio" in methods[0] and "exact intervals of the two risks" in out
+    assert "score interval of the risk ratio" in methods[0] and "exact intervals of the two risks" in methods[0]
     # Willeberg (1977), the first example of epiR::epi.2by2: 13 of 2176 on dry food, 5 of 3354 on other food
     score = r_call("r <- epiR::epi.2by2(as.table(matrix(c(13, 2163, 5, 3349), nrow = 2, byrow = TRUE)), "
                    "method = 'cohort.count'); unlist(r$massoc.detail$RR.strata.score)", packages=("epiR",))
@@ -148,16 +147,16 @@ def test_attributable_fraction_intervals_are_named_as_epir_makes_them(needs_r, c
     assert af["estimate"] == pytest.approx((rr - 1) / rr, rel=1e-12)
     assert af["estimate 95 % CI low"] == pytest.approx((low - 1) / low, rel=1e-12)
     assert af["estimate 95 % CI high"] == pytest.approx((high - 1) / high, rel=1e-12)
-    # the population fraction's interval: the more extreme ends of (risk in all - risk unexposed) / risk in all, with
-    # the exact (Clopper-Pearson) intervals of both risks
-    everyone = stats.binomtest(18, 5530).proportion_ci(method="exact")
-    unexposed = stats.binomtest(5, 3354).proportion_ci(method="exact")
-    ends = [(everyone.low - unexposed.low) / everyone.low, (everyone.high - unexposed.high) / everyone.high]
-    assert paf["estimate 95 % CI low"] == pytest.approx(min(ends), rel=1e-9)
-    assert paf["estimate 95 % CI high"] == pytest.approx(max(ends), rel=1e-9)
-    # FINDINGS A5: 0.329129 to 0.907214 and 0.323759 to 0.749138
+    # the population fraction: epiR's estimate, (risk in all - risk unexposed) / risk in all
+    assert paf["estimate"] == pytest.approx((18 / 5530 - 5 / 3354) / (18 / 5530), rel=1e-12)
+    # but no interval: epiR's pairs the ends of the exact (Clopper-Pearson) intervals of the two risks (here 0.323759
+    # to 0.749138, FINDINGS A5), which is not a valid 95 % interval (review of PR #145)
+    ends = (paf["estimate 95 % CI low"], paf["estimate 95 % CI high"])
+    assert all(end is None or math.isnan(end) for end in ends), ends
+    assert "0.323759" not in out and "32.4 %" not in out and "74.9 %" not in out
+    assert "epiR gives no valid 95 % interval for the population attributable fraction" in out
+    # FINDINGS A5: 0.329129 to 0.907214
     assert (af["estimate 95 % CI low"], af["estimate 95 % CI high"]) == pytest.approx((0.329129, 0.907214), abs=1e-6)
-    assert (paf["estimate 95 % CI low"], paf["estimate 95 % CI high"]) == pytest.approx((0.323759, 0.749138), abs=1e-6)
 
 
 # ---------------------------------------------------------------- A6: power for two percents

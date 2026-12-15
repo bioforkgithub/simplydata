@@ -1390,5 +1390,10 @@ def _chapter_6(Case):
                  at = {c: i for i, c in enumerate(data["chest"])}
                  {"40 low": ci[at[40], 0], "40 high": ci[at[40], 1], "33 high": ci[at[33], 1]}
              """, parent_label="statsmodels multinomial_proportions_confint(method=\"sison-glaz\")",
-             parent_tolerance=1e-10),
+             parent_tolerance=1e-10,
+             r="""
+                 ci <- 100 * DescTools::MultinomCI(count, conf.level = 0.95, method = "sisonglaz")
+                 list(`40 low` = unname(ci[chest == 40, "lwr.ci"]), `40 high` = unname(ci[chest == 40, "upr.ci"]),
+                      `33 high` = unname(ci[chest == 33, "upr.ci"]))
+             """, r_packages=("DescTools",), r_tolerance=1e-6),
     ]

@@ -355,10 +355,22 @@ def _mantel_haenszel(strata, group, against, level, rows):
     if math.isnan(bd):  # statsmodels gives nan and R DescTools::BreslowDayTest() stops: never a verdict
         print(_breslow_day_not_done(name, used) + method_line)
     else:
-        same = bd >= 0.05
-        print(f'The odds ratio is {"about the same in every" if same else "different between the groups of"} "{name}" '
-              f"(Breslow-Day test, p = {_num(bd)})" + (": report each group's odds ratio." if not same else ".")
-              + method_line)
+        if bd >= 0.05:
+            verdict = (f'No clear sign that the odds ratio differs between the groups of "{name}" (Breslow-Day test, '
+                       f"p = {_num(bd)}). This does not show that it is the same.")
+        else:
+            verdict = (f'The odds ratio is different between the groups of "{name}" (Breslow-Day test, '
+                       f"p = {_num(bd)}): report each group's odds ratio.")
+        # each group's own odds ratio, as statsmodels Table2x2 gives it (nothing added to an empty cell)
+        with warnings.catch_warnings():  # an empty cell gives no odds ratio (division by 0): said below
+            warnings.simplefilter("ignore", RuntimeWarning)
+            each = [(key, float(ct.Table2x2(t, shift_zeros=False).oddsratio)) for key, t in used]
+        if all(math.isfinite(v) for _, v in each):
+            verdict += (f' The odds ratio in each group of "{name}" (statsmodels Table2x2): '
+                        + _list_words(f'{_num(v)} in "{_label(k)}"' for k, v in each) + ".")
+        else:
+            verdict += f' Not every group of "{name}" has its own odds ratio: some have a count of 0.'
+        print(verdict + method_line)
     if rr_note:
         print(rr_note)
     method = "Mantel-Haenszel (statsmodels StratifiedTable, as R mantelhaen.test())"
@@ -679,9 +691,10 @@ def _rate_equivalence(group, against, counts, same_within, up, claim=None):
 def pick_against(step, groups, against, example, order="sorted"):
     """The reference group: against=, or the first group. order="sorted": the groups of a column, sorted, as R
     takes the first level of a factor; order="given": counts given as lists (sdata.compare_risks, compare_rates),
-    the first given. R's count functions (poisson.test(), prop.test(), fisher.test(), epiR::epi.2by2()) put the
-    first group given on top of the ratio instead, so the note says which group is on top and how to get R's way
-    round (fix batch "silent wrong answers 2": the note said "as R", which was not true)."""
+    the first given. R's count functions take the first group given first instead (poisson.test(), fisher.test()
+    and epiR::epi.2by2() put it on top of the ratio; prop.test() gives it minus the second), so the note says which
+    group is on top and how to get R's way round (fix batch "silent wrong answers 2": the note said "as R", which
+    was not true)."""
     if against is None:
         if order == "sorted":
             print(f'Note: compared against "{groups[0]}" (the first in sorted order, as R); choose another with '
@@ -691,12 +704,13 @@ def pick_against(step, groups, against, example, order="sorted"):
         if len(groups) == 2:
             other = f'"{groups[1]}"'
             print(f"Note: compared against {first} (the first given), so each ratio is {other} over {first}. R's "
-                  "count functions (poisson.test(), prop.test(), epiR::epi.2by2()) put the first group given on "
-                  f"top instead ({first} over {other}); for that, give against={other}.")
+                  "count functions take the first group given first instead: poisson.test() and epiR::epi.2by2() "
+                  f"put it on top of the ratio ({first} over {other}), and prop.test() gives it minus the second; "
+                  f"for that, give against={other}.")
         else:
             print(f"Note: compared against {first} (the first given), so each ratio is another group over {first}. "
-                  "R's count functions for two groups (poisson.test(), prop.test(), epiR::epi.2by2()) put the first "
-                  "group given on top instead; choose another reference with against=.")
+                  "R's count functions for two groups take the first group given first instead (poisson.test() and "
+                  "epiR::epi.2by2() put it on top of the ratio); choose another reference with against=.")
         return groups[0]
     for g in groups:
         if g == against or str(g) == str(against):

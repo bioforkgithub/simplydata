@@ -336,10 +336,13 @@ TERMS: dict[str, Term] = {
     "independent": Term("Two columns are independent when knowing one tells you nothing about the other.", 6),
     "chi-square test of independence": Term("A test of whether two columns of kinds are linked, from the gaps "
                                             "between the counts of a cross table and the counts no link gives.", 6),
-    "Yates' continuity correction": Term("The continuity correction of the chi-square test on a table of two rows "
-                                         "and two columns.", 6),
+    "Yates' continuity correction": Term("A small change to the chi-square test on a table of two rows and two "
+                                         "columns: each gap is made half a count smaller before it is squared. It "
+                                         "makes the p-value a little larger.", 6),
     "Cramér's V": Term("The strength of the link between two columns of kinds, from 0 for none to 1 for a complete "
                        "link.", 6),
+    "power": Term("The chance that a test finds a real difference. A test with more power misses fewer real "
+                  "differences.", 6),
     "Fisher's exact test": Term("A test of a cross table that keeps all its row and column totals fixed and counts "
                                 "every way to fill the cells.", 6),
     "unconditional exact test": Term("An exact test that keeps only the group sizes fixed, so it is less cautious "
@@ -362,8 +365,8 @@ TERMS: dict[str, Term] = {
     "odds": Term("The chance of an event divided by the chance of no event: 25 deaths and 35 survivors give odds "
                  "of 25 to 35.", 6),
     "odds ratio": Term("One group's odds divided by another's. For rare events it is close to the risk ratio.", 6),
-    "number needed to treat": Term("How many people must have a treatment for one event fewer: 100 divided by the "
-                                   "risk difference in percentage points.", 6),
+    "number needed to treat": Term("How many people must have a treatment for one event fewer: 1 divided by the "
+                                   "size of the risk difference, rounded up.", 6),
     "prevalence": Term("The share of people who have a condition at one time.", 6),
     "confounder": Term("A third column that goes with both the groups and the outcome, and so can make a "
                        "comparison look stronger or weaker than it is.", 6),

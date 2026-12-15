@@ -16,21 +16,23 @@ ENTRIES = [
         title="Two columns of kinds: the chi-square test of independence and Cramér's V",
         question="Is one column of kinds linked to another, such as infection to age group?",
         idea=(
-            "A clinic has 200 patients in three age groups. Some caught an infection. Is infection linked to age? "
-            "A cross table counts the patients of each pair: infected or not, in each age group. In all, 50 of the "
-            "200 were infected, or 25 %. Suppose infection had nothing to do with age. Then each age group would "
-            "have about 25 % infected. That gives an expected count for each cell of the table. The test's "
-            "starting claim is that the two columns are unrelated. In other words, they are independent. The "
-            "chi-square test of independence takes each cell's gap between the count and the expected count. It "
-            "squares the gap, divides by the expected count, and adds these up. A big sum means the counts lie far "
-            "from \"no link\". The degrees of freedom are the rows minus 1, times the columns minus 1. On a table "
-            "of two rows and two columns, simplydata adds Yates' continuity correction, as R does. Cramér's V gives "
-            "the strength of the link. It runs from 0, no link, to 1, a complete link."
+            "A clinic has 200 patients in three age groups. Some caught an infection. Is infection linked to age? A "
+            "cross table counts the patients in each pair of groups, such as infected and under 50. In all, 50 of the "
+            "200 were infected, or 25 %. Suppose infection had nothing to do with age. Then each age group would have "
+            "about 25 % infected. That gives an expected count for each cell of the table. The test's starting claim "
+            "is that the two columns are unrelated. In other words, they are independent. The chi-square test of "
+            "independence takes each cell's gap between the count and the expected count. It squares the gap, divides "
+            "by the expected count, and adds these up. A big sum means the counts lie far from \"no link\". The "
+            "degrees of freedom are the rows minus 1, times the columns minus 1. On a table of two rows and two "
+            "columns, simplydata adds Yates' continuity correction, as R does. This is a small change to the test: "
+            "each gap is made half a count smaller before it is squared. It makes the p-value a little larger. "
+            "Cramér's V gives the strength of the link. It runs from 0, no link, to 1, a complete link."
         ),
         use_when=(
             "Both columns hold kinds, such as yes or no, or an age group.",
             "Each row is one person or thing, counted once.",
-            "Every expected count is 5 or more. The note says when one is not.",
+            "Every expected count is 5 or more. simplydata's note is strict: it is printed when even one is below "
+            "5.",
         ),
         not_when=(
             "Some expected counts are below 5. Use test_method=\"fisher\" or p_value_by=\"shuffling\" (this "
@@ -45,23 +47,24 @@ ENTRIES = [
         code=("underneath:table.compare_counts_of",),
         reading=(
             "Line 1 names the table: 2 rows by 3 columns, from 200 rows. Cramér's V is 0.149, with a 95 % interval "
-            "from 0 to 0.276. Cohen gave rough marks for tables with two rows: 0.1 is small and 0.3 is medium. So "
-            "the link, if real, is small. Line 2 gives p = 0.107. If infection and age group were truly unrelated, "
-            "differences this big or bigger would turn up in about 11 studies of 100. So these counts show no clear "
-            "sign of a link. That does not show that there is none. Line 3 gives chi-square = 4.47 with 2 degrees "
-            "of freedom. There is no note, so every expected count is 5 or more. The smallest is 13.5. The test "
-            "does not say which cells differ. Later entries look at the cells, and at the order of the age "
-            "groups. In a report, write: \"Infection was not clearly linked to age group. Chi-square test: "
-            "chi-square = 4.47, df = 2, p = 0.107; Cramér's V = 0.149.\""
+            "from 0 to 0.276. The line calls it unadjusted. Unadjusted means no correction for small samples. Cohen "
+            "gave rough marks for tables with two rows: 0.1 is small and 0.3 is medium. So the link, if real, is "
+            "small. Line 2 gives p = 0.107. If infection and age group were truly unrelated, differences this big or "
+            "bigger would turn up in about 11 studies of 100. So these counts show no clear sign of a link. That does "
+            "not show that there is none. Line 3 gives chi-square = 4.47 with 2 degrees of freedom. There is no note, "
+            "so every expected count is 5 or more. The smallest is 13.5. The test does not say which cells differ. "
+            "Later entries look at the cells, and at the order of the age groups. In a report, write: \"Infection was "
+            "not clearly linked to age group. Chi-square test: chi-square = 4.47, df = 2, p = 0.107; Cramér's V = "
+            "0.149.\""
         ),
-        references=("pearson1900", "cochran1954", "cramer1946", "cohen1988"),
+        references=("pearson1900", "fisher1922", "cramer1946", "cohen1988"),
         terms=("independent", "chi-square test of independence", "Yates' continuity correction", "Cramér's V"),
         further=(
             "Picture 200 patients sorted into boxes. One side of each box says the age group. The other says "
             "whether the patient caught an infection. You count the patients in each box.",
             "If age and infection have nothing to do with each other, each age group should have about the same "
-            "share of infections. Luck will still move the counts a little. So the boxes never match that share "
-            "just so.",
+            "share of infections. Luck will still move the counts a little. So the boxes rarely match that share "
+            "exactly.",
             "The test asks how far the counts stray from that even share, all boxes taken together. A small stray "
             "is what luck gives. A large one is hard to get by luck alone.",
             "A second number, from 0 to 1, says how strong the link is. A tiny link can give a small p-value when "
@@ -105,7 +108,9 @@ ENTRIES = [
             "differences this big or bigger would turn up in about 10 studies of 100. So the table gives no clear "
             "sign of a link. Line 3 gives chi-square = 2.78 with 1 degree of freedom. The table has 2 rows and 2 "
             "columns, so Yates' continuity correction was used, as R chisq.test() does. Without it, the chi-square "
-            "would be a little larger and the p-value a little smaller. Say which you used. The same four counts "
+            "would be a little larger and the p-value a little smaller. Say which you used. Campbell (2007) found "
+            "Yates' correction too cautious. He prefers the \"N-1\" chi-square test, which leaves out Yates' "
+            "correction and shrinks the chi-square a tiny bit. The same four counts "
             "come back later in this chapter, in sdata.compare_risks. There the p-value is the same, 0.096, because "
             "both use the same test. In a report, write: \"From the published counts, the outcome was not clearly "
             "linked to the treatment. Chi-square test with Yates' correction: chi-square = 2.78, df = 1, "
@@ -133,12 +138,14 @@ ENTRIES = [
             "Take the 18 children of the table \"marks\", six in each of three classes. In Maths, 11 scored 60 or "
             "more. Is the share linked to the class? Every expected count is below 5. Then the chi-square "
             "distribution fits the sum badly, and its p-value may be off. Fisher's exact test needs no such "
-            "shortcut. It keeps the totals of each row and each column as they are. Then it asks: of all the ways "
-            "to fill the cells with these totals, how many are as uneven as the real table, or more? If there is "
-            "no link, the chance of each way can be worked out exactly. The p-value is the chance of the uneven "
+            "shortcut. It keeps the totals of each row and each column as they are. Then it asks: if there is no "
+            "link, what is the chance of a table as uneven as the real one, or more? With these totals, the chance "
+            "of each way to fill the cells can be worked out exactly. The p-value adds up the chances of the uneven "
             "ones. On a table of two rows and two columns, simplydata counts every way. On a bigger table it draws "
             "100,000 random tables with the same totals, with seed 1. p_value_by=\"exact\" counts every table "
-            "instead, in R. Fisher's test is cautious: on small tables its p-values tend to be a little too large."
+            "instead, in R. Fisher's test is cautious: on small tables its p-values tend to be a little too large. "
+            "So it has less power. Power is the chance that a test finds a real difference. A test with more power "
+            "misses fewer real differences."
         ),
         use_when=(
             "Some expected counts are below 5, so the chi-square p-value may be off.",
@@ -165,8 +172,8 @@ ENTRIES = [
             "interval of V. In a report, write: \"In Maths, 5 of 6 children in class A and 2 of 6 in class C "
             "scored 60 or more. Fisher's exact test: p = 0.242.\""
         ),
-        references=("fisher1922", "agresti1992", "lydersen2009"),
-        terms=("Fisher's exact test",),
+        references=("fisher1935", "agresti1992", "lydersen2009"),
+        terms=("Fisher's exact test", "power"),
         further=(
             "Picture 12 cards. Seven say pass and five say fail. You deal them into two piles of six. If the piles "
             "are picked at random, how often does one pile get five passes or more?",
@@ -182,19 +189,20 @@ ENTRIES = [
         keys=('table.compare_counts_of test_method="barnard"', 'table.compare_counts_of test_method="boschloo"'),
         checklist=("D11",),
         title="Two groups, small counts, more power: Barnard's test and Boschloo's test",
-        question="I compare a yes or no answer in two small groups. Is there an exact test that misses less than "
-                 "Fisher's?",
+        question="I compare a yes or no answer in two small groups. Is there an exact test that misses fewer real "
+                 "differences than Fisher's?",
         idea=(
             "Fisher's test keeps every total of the table fixed, even the total of yes answers. In many studies that "
-            "total was not fixed beforehand. Only the size of each group was. Barnard's test and Boschloo's test "
-            "keep only the group sizes fixed. They ask how often each table would turn up for any true share of "
-            "yes. Then they take the least favourable share. These are unconditional exact tests. They are still "
-            "exact: the chance of a false alarm stays at 5 % or below. But they are less cautious than Fisher's, so "
-            "they find real differences more often. Barnard's test measures how uneven a table is with a z-score. "
-            "Boschloo's test uses Fisher's p-value as that measure. So it is never weaker than Fisher's test. "
-            "Both work only on tables of two rows and two columns. Each group of for_each_group_in= is one sample. "
-            "The tests run in R, with the package Exact. SciPy's Barnard's test agrees with R. SciPy's Boschloo's "
-            "test doubles the smaller one-sided p-value, so it can differ."
+            "total was not fixed beforehand. Only the size of each group was. Barnard's test and Boschloo's test keep "
+            "only the group sizes fixed. They ask how often each table would turn up for any true share of yes. Then "
+            "they keep the largest p-value over all those shares, to be safe. These are unconditional exact tests. "
+            "They are still exact: the chance of a false alarm stays at 5 % or below. But they are less cautious than "
+            "Fisher's, so they find real differences more often. Barnard's test measures how uneven a table is with a "
+            "z-score. Boschloo's test uses Fisher's p-value as that measure. So it is never weaker than Fisher's test. "
+            "Both work only on tables of two rows and two columns. The groups named in for_each_group_in= are the two "
+            "groups whose sizes stay fixed. The tests run in R, with the package Exact. SciPy's Barnard's test can "
+            "agree with R, but its answer can change with the order of the rows. SciPy's Boschloo's test doubles the "
+            "smaller one-sided p-value, so it can differ."
         ),
         use_when=(
             "You compare a yes or no answer between two groups.",
@@ -210,16 +218,13 @@ ENTRIES = [
         code=('underneath:table.compare_counts_of test_method="barnard"',
               'underneath:table.compare_counts_of test_method="boschloo"'),
         reading=(
-            "Both parts use classes A and C, as in the last entry: 5 of 6 against 2 of 6 scored 60 or more. "
-            "Barnard's test gives p = 0.146, and so does Boschloo's test. Fisher's test gave 0.242. So the two "
-            "unconditional tests give smaller p-values on the same table, as expected. If the share truly did "
-            "not depend on the class, a gap this big or bigger would turn up in about 15 studies of 100. "
-            "So there is no clear sign of a difference. Each part ends with a note that the expected counts are "
-            "below 5, and that Fisher's test is safer. That note is meant for the chi-square test; these tests are "
-            "exact, so set it aside. Choose one test before you see the data, and report that one. Do not run all "
-            "three and keep the smallest p-value. That raises the chance of a false alarm. In a report, write: "
-            "\"In Maths, 5 of 6 children in class A and 2 of 6 in class C scored 60 or more. Boschloo's exact "
-            "test: p = 0.146.\""
+            "Both parts use classes A and C, as in the last entry: 5 of 6 against 2 of 6 scored 60 or more. Barnard's "
+            "test gives p = 0.146, and so does Boschloo's test. Fisher's test gave 0.242. So the two unconditional "
+            "tests give smaller p-values on the same table, as expected. If the share truly did not depend on the "
+            "class, a difference this big or bigger would turn up in about 15 studies of 100. So there is no clear "
+            "sign of a difference. Choose one test before you see the data, and report that one. Do not run all three "
+            "and keep the smallest p-value. That raises the chance of a false alarm. In a report, write: \"In Maths, 5 "
+            "of 6 children in class A and 2 of 6 in class C scored 60 or more. Boschloo's exact test: p = 0.146.\""
         ),
         references=("barnard1945", "boschloo1970", "lydersen2009"),
         terms=("unconditional exact test", "Barnard's test", "Boschloo's test"),
@@ -244,7 +249,7 @@ ENTRIES = [
             "of chapter 3 is another. It works on a cross table in the same way. Its measure comes from logs of the "
             "counts. With large counts, G and the chi-square are close. With small counts they can differ, and "
             "neither p-value is then safe. Both take their p-value from the chi-square distribution. "
-            "p_value_by=\"shuffling\" finds the p-value another way. Picture the rows of the table as cards. "
+            "p_value_by=\"shuffling\" finds the p-value another way. Picture each patient as a card. "
             "simplydata deals the age groups out again at random, so the totals stay the same. It does this 9999 "
             "times and works out the chi-square of each random table. The p-value is the share of random tables "
             "with a chi-square at least as large as the real one. This is a shuffling test, as in chapter 4. It "
@@ -252,7 +257,7 @@ ENTRIES = [
             "one method before you see the data."
         ),
         use_when=(
-            "Your field reports the G-test, or a model you use speaks in its terms.",
+            "Your field reports the G-test, or you compare it with a model fitted by maximum likelihood (chapter 2).",
             "Some expected counts are small and the table is bigger than two rows by two columns: use "
             "p_value_by=\"shuffling\".",
             "You want a p-value that anyone can repeat with the same seed.",
@@ -299,7 +304,8 @@ ENTRIES = [
             "The chi-square test answers one question for the whole table. It does not say where the counts stray. "
             "show=\"cells\" looks at each cell. For each cell, it takes the count minus the expected count. Then it "
             "divides by how much that gap tends to wobble when there is no link. This is the standardised "
-            "residual. With no link, it behaves roughly like a value from the bell shape with a spread of 1. So a "
+            "residual. With no link, it behaves roughly like a value from the bell shape with an average of 0 and a "
+            "standard deviation of 1 (chapter 2). So a "
             "cell beyond 2 or -2 stands out. A plus sign means more than expected, and a minus fewer. In a table "
             "with two rows, the two cells of a column always mirror each other. So look at one row. Take care with "
             "big tables. Each cell is one more chance of a false alarm. With 20 cells, one may pass 2 by luck "
@@ -325,8 +331,8 @@ ENTRIES = [
             "close to what no link gives: 0.498. So the youngest group had fewer infections than its share. But "
             "the overall test gave no clear sign of a link. A residual just past 2, among six cells, is weak "
             "evidence on its own. Treat it as a hint for a new study, not a finding. In a report, write: "
-            "\"Infection was not clearly linked to age group (p = 0.107). Patients under 50 had fewer infections "
-            "than expected (8 against 13.5; standardised residual -2.02).\""
+            "\"Infection was not clearly linked to age group (p = 0.107). As a hint only, patients under 50 had "
+            "fewer infections than no link would give (8 against 13.5; standardised residual -2.02).\""
         ),
         references=("haberman1973",),
         terms=("standardised residual",),
@@ -348,7 +354,7 @@ ENTRIES = [
         question="Does a percent rise or fall steadily across groups that have a natural order?",
         idea=(
             "The age groups of the clinic have a natural order: under 50, 50 to 69, 70 or over. A study may plan to "
-            "ask one focused question: does the infection risk rise with age? The chi-square test ignores the "
+            "ask one focused question: does the share infected rise with age? The chi-square test ignores the "
             "order. It would give the same p-value if the groups were shuffled. The Cochran-Armitage test uses the "
             "order. It gives the groups scores 1, 2 and 3. Then it asks whether the percent rises, or falls, along "
             "a straight line with these scores. It spends all its power on that one question. So it finds a steady "
@@ -403,16 +409,17 @@ ENTRIES = [
         title="Which pairs of percents differ: pair tests with Holm's adjustment",
         question="After a test of a whole table, which pairs of groups differ in their percent?",
         idea=(
-            "Three age groups make three pairs. compare_each_pair_of() with based_on=\"percents\" compares the "
-            "percent of one value, such as infected, in each pair. Each pair gets the chi-square test with Yates' "
-            "correction, as compare_counts_of() gives it on two rows and two columns. Three tests give three "
-            "chances of a false alarm. So the p-values are adjusted with Holm's method of chapter 5. Then the "
-            "chance of any false alarm among the pairs stays at 5 % or less. Each difference also gets Newcombe's "
-            "interval, as compare_risks() gives it. These intervals are not adjusted. So an interval can miss 0 "
-            "while its adjusted p-value is above 0.05. Trust the adjusted p-values for the question \"which pairs "
-            "differ\". against= compares each group with one control group only. That makes fewer comparisons, so "
-            "the adjustment is milder. With against=, simplydata uses statsmodels' own method: the chi-square "
-            "test without Yates' correction. So the two forms do not give the same p-value for the same pair."
+            "Three age groups make three pairs. compare_each_pair_of() with based_on=\"percents\" compares the percent "
+            "of one value, such as infected, in each pair. Each pair gets the chi-square test with Yates' correction, "
+            "as compare_counts_of() gives it on two rows and two columns. Three tests give three chances of a false "
+            "alarm. So the p-values are adjusted with Holm's method of chapter 5. Then the chance of any false alarm "
+            "among the pairs stays at 5 % or less. Each difference also gets Newcombe's interval. It is built from "
+            "Wilson's intervals of the two percents (chapter 3). It works well with small groups. compare_risks(), "
+            "later in this chapter, gives the same interval. These intervals are not adjusted. So an interval can miss "
+            "0 while its adjusted p-value is above 0.05. Trust the adjusted p-values for the question \"which pairs "
+            "differ\". against= compares each group with one control group only. That makes fewer comparisons, so the "
+            "adjustment is milder. With against=, simplydata uses statsmodels' own method: the chi-square test without "
+            "Yates' correction. So the two forms do not give the same p-value for the same pair."
         ),
         use_when=(
             "A column of yes or no answers, and three groups or more.",
@@ -430,15 +437,16 @@ ENTRIES = [
         code=('underneath:table.compare_each_pair_of based_on="percents"',
               'underneath:table.compare_each_pair_of based_on="percents" against='),
         reading=(
-            "The first part gives the percent infected: 26.8 % from 50 to 69, 31.2 % at 70 or over and 14.8 % "
-            "under 50. Then one line for each pair. 70 or over against under 50 differs most: 16.4 percentage "
-            "points higher, with an interval from 0.967 to 30.5. Its adjusted p is 0.183. If the two groups truly "
-            "had the same percent, a gap this big or bigger would turn up in about 18 studies of 100. That "
-            "allows for the 3 pairs. The interval misses 0, but it is not adjusted. So no pair gives a clear sign. "
-            "The other pairs give adjusted p = 0.299 and 0.688. The second part uses the table \"school\". Classes "
-            "blue and green are each compared with red. Red passed 46.7 %, blue 40.0 % and green 43.3 %. Both "
-            "adjusted p-values are 0.922: no sign of a difference. In a report, write: \"Pairwise chi-square tests "
-            "with Holm's adjustment found no clear difference between age groups. The largest gap was 16.4 "
+            "The first part gives the percent infected: 26.8 % from 50 to 69, 31.2 % at 70 or over and 14.8 % under "
+            "50. Then one line for each pair. 70 or over against under 50 differs most: 16.4 percentage points higher, "
+            "with an interval from 0.967 to 30.5. Its adjusted p is 0.183. If the two groups truly had the same "
+            "percent, a difference this big or bigger would turn up in about 18 studies of 100. That allows for the 3 "
+            "pairs. The interval misses 0, but it is not adjusted. Even before adjustment its p-value is 0.061. The "
+            "test uses Yates' correction and the interval does not, so near 0.05 they can disagree. So no pair gives a "
+            "clear sign. The other pairs give adjusted p = 0.299 and 0.688. The second part uses the table \"school\". "
+            "Classes blue and green are each compared with red. Red passed 46.7 %, blue 40.0 % and green 43.3 %. Both "
+            "adjusted p-values are 0.922: no clear sign of a difference. In a report, write: \"Pairwise chi-square "
+            "tests with Holm's adjustment found no clear difference between age groups. The largest gap was 16.4 "
             "percentage points, 70 or over against under 50; adjusted p = 0.183.\""
         ),
         references=("holm1979", "newcombe1998", "yates1934"),
@@ -461,22 +469,22 @@ ENTRIES = [
         title="How much more often: the risk difference, the risk ratio and the odds ratio",
         question="How much more, or less, often does something happen in one group than in another?",
         idea=(
-            "In a trial, 60 patients had a new medicine and 60 had the usual care. Of the first group, 25 died; of "
-            "the second, 34. The risk is the share who had the event: 41.7 % against 56.7 %. A test only says "
-            "whether the gap could be chance. compare_risks() also says how big it is, in three ways. The risk "
-            "difference is one risk minus the other, in percentage points. The risk ratio is one risk divided by "
-            "the other. The odds are the chance of the event divided by the chance of no event. The odds ratio "
-            "divides one group's odds by the other's. When the event is rare, the odds ratio is close to the risk "
-            "ratio. When it is common, as here, the odds ratio lies further from 1. The number needed to treat "
-            "turns the risk difference round: how many patients would need the new medicine for one death fewer? "
-            "Each risk also comes with its exact interval in the answer table. For a share of people with a "
+            "In a trial, 60 patients had a new medicine and 60 had the usual care. Of the first group, 25 died; of the "
+            "second, 34. The risk is the share who had the event: 41.7 % against 56.7 %. A test only says how "
+            "surprising the gap would be if there were no real difference. compare_risks() also says how big it is, in "
+            "three ways. The risk difference is one risk minus the other, in percentage points. The risk ratio is one "
+            "risk divided by the other. The odds are the chance of the event divided by the chance of no event. The "
+            "odds ratio divides one group's odds by the other's. When the event is rare, the odds ratio is close to "
+            "the risk ratio. When it is common, as here, the odds ratio lies further from 1. The number needed to "
+            "treat asks: how many patients would need the new medicine for one death fewer? It is 1 divided by the "
+            "size of the risk difference, rounded up. against= names the group to compare with, such as the usual "
+            "care. Each risk also comes with its exact interval in the answer table. For a share of people with a "
             "condition at one time, the same is called a prevalence."
         ),
         use_when=(
             "Two groups, and a column of yes or no, such as died or not.",
             "Each person is in one group, and counted once.",
             "You want the size of the difference, with intervals, not only a p-value.",
-            "Name the group to compare with, such as the usual care, with against=.",
         ),
         not_when=(
             "A third column muddles the comparison, such as age. Use allowing_for= (this chapter).",
@@ -489,17 +497,18 @@ ENTRIES = [
         ),
         code=("help:table.compare_risks",),
         reading=(
-            "Line 1 gives the risks: 25 of 60 died with the new medicine, 41.7 %, and 34 of 60 with usual care, "
-            "56.7 %. Line 2 gives the risk difference: -15.0 percentage points. The minus means fewer deaths with "
-            "the new medicine. The interval runs from -31.5 to 2.80, so it includes 0. Line 3 gives the risk "
-            "ratio, 0.735 (0.507 to 1.07), and the odds ratio, 0.546 (0.265 to 1.13). The odds ratio lies further "
-            "from 1, as the line warns. Line 4 gives the number needed to treat: 7. For every 7 patients given the "
-            "new medicine, one death fewer. Its interval runs from 3.17 for one death fewer through infinity to "
-            "35.8 for one death more. That odd shape comes from a difference whose interval holds 0. Line 5 gives "
-            "p = 0.144. If the risks were truly the same, a difference this big or bigger would turn up in about "
-            "14 studies of 100. In a report, write: \"25 of 60 patients died with the new medicine and 34 of 60 "
-            "with usual care. Risk difference -15.0 percentage points, 95 % CI -31.5 to 2.8. Risk ratio 0.74, "
-            "95 % CI 0.51 to 1.07; p = 0.144.\""
+            "Line 1 gives the risks: 25 of 60 died with the new medicine, 41.7 %, and 34 of 60 with usual care, 56.7 "
+            "%. Line 2 gives the risk difference: -15.0 percentage points. The minus means fewer deaths with the new "
+            "medicine. The interval runs from -31.5 to 2.80, so it includes 0. Line 3 gives the risk ratio, 0.735 "
+            "(0.507 to 1.07), and the odds ratio, 0.546 (0.265 to 1.13). The odds ratio lies further from 1, as the "
+            "line warns. Line 4 gives the number needed to treat: 7. On average, giving the new medicine to about 7 "
+            "patients instead of usual care would mean one death fewer. But the interval shows the data also fit no "
+            "benefit, or harm. Its interval runs from 3.17 for one death fewer through infinity to 35.8 for one death "
+            "more. That odd shape comes from a difference whose interval holds 0. Line 5 gives p = 0.144. If the risks "
+            "were truly the same, a difference this big or bigger would turn up in about 14 studies of 100. In a "
+            "report, write: \"25 of 60 patients died with the new medicine and 34 of 60 with usual care. Risk "
+            "difference -15.0 percentage points, 95 % CI -31.5 to 2.8. Risk ratio 0.74, 95 % CI 0.51 to 1.07; p = "
+            "0.144.\""
         ),
         references=("newcombe1998", "katz1978", "altman1998", "zhang1998"),
         terms=("risk", "risk difference", "risk ratio", "odds", "odds ratio", "number needed to treat",
@@ -521,13 +530,14 @@ ENTRIES = [
         title="Risks from a paper's counts: the risk difference and ratios from counts",
         question="I only have the number of events and the size of each group. Can I compare the risks?",
         idea=(
-            "Papers often give only counts: 20 of 60 people on a new treatment had the event, and 30 of 60 on the "
-            "usual one. That is all compare_risks() needs. sdata.compare_risks takes events=, the number with the "
+            "Papers often give only counts: on a new treatment 20 of 60 had the event, and on the usual one 30 of "
+            "60. That is all compare_risks() needs. sdata.compare_risks takes events=, the number with the "
             "event in each group, and out_of=, the size of each group. names= names the groups, and against= says "
             "which group the others are compared with. The answer is the same as table.compare_risks would give on "
-            "the rows. It holds the risks, the risk difference and the number needed to treat. Then come the "
-            "risk and odds ratios, and the p-value. Without against=, the first group given is the one compared with. Take care with R. Its "
-            "prop.test() and epiR put the first group given on top of the ratio instead. The note says which way "
+            "the rows. It holds the risks, the risk difference, the risk and odds ratios, the number needed to treat "
+            "and the p-value. Without against=, the first group given is the reference: the other is compared with "
+            "it. Take care with R. epiR puts the first group given on top of the ratio instead, and prop.test() "
+            "takes the first group minus the second. The note says which way "
             "round each ratio is. The example keeps only the line of the risk difference, with "
             "keep_rows_where(). Any line of the answer can be kept that way."
         ),
@@ -554,7 +564,7 @@ ENTRIES = [
             "turn up in about 10 studies of 100. These are the counts of the table of sdata.compare_counts, and "
             "the p-value is the same. The last lines keep only the row of the risk difference, with its interval "
             "and method. That one-row table is given back for later use, so it is not printed here. In a report, "
-            "write: \"The event hit 20 of 60 "
+            "write: \"20 of 60 had the event "
             "with the new treatment and 30 of 60 with the usual one. Risk difference -16.7 percentage points, "
             "95 % CI -32.9 to 0.9.\""
         ),
@@ -578,7 +588,7 @@ ENTRIES = [
             "Ward B had more infections than ward A: 30 % against 20 %. But say ward B also had more old patients, "
             "and old patients catch more infections. Then age could make the wards look more different than they "
             "are. A third column like this is a confounder. allowing_for=\"age_group\" splits the patients into "
-            "the age groups. Within one age group, age cannot muddle the comparison. The Mantel-Haenszel method "
+            "the age groups. Within one age group, age can muddle the comparison much less. The Mantel-Haenszel method "
             "compares the wards inside each age group, then pools these comparisons into one odds ratio and one "
             "risk ratio. Larger age groups count for more. The Mantel-Haenszel test asks whether the pooled odds "
             "ratio differs from 1. Pooling makes sense only if the wards differ in about the same way in every age "
@@ -604,22 +614,24 @@ ENTRIES = [
         reading=(
             "The first lines are the crude comparison, without age. 30 of 100 patients in ward B were infected, "
             "and 20 of 100 in ward A. The risk ratio is 1.50 (0.916 to 2.46), and the odds ratio 1.71 (0.895 to "
-            "3.29). Then come the lines that allow for age group. The Mantel-Haenszel odds ratio is 1.76, with an "
-            "interval from 0.911 to 3.40. The risk ratio is 1.52 (0.929 to 2.50). Both are close to the crude ones, "
+            "3.29). Allowing for age group, the Mantel-Haenszel odds ratio is 1.76 (0.911 to 3.40). The risk ratio "
+            "is 1.52 (0.929 to 2.50). Both are close to the crude ones, "
             "so age explains little of the difference here. The test gives p = 0.126. If the risks were truly "
-            "equal in each age group, a gap this big or bigger would turn up in about 13 studies of "
-            "100. The Breslow-Day test gives p = 0.107. The printout reads this as the odds ratio being about the "
-            "same in every age group. More exactly, nothing argues against one shared odds ratio. In a report, "
-            "write: \"Allowing for age group, the risk of infection was 1.52 times as high in ward B. 95 % CI 0.93 "
-            "to 2.50; Mantel-Haenszel test p = 0.126.\""
+            "equal in each age group, a difference this big or bigger would turn up in about 13 studies of "
+            "100. The Breslow-Day test gives p = 0.107: no clear sign that the odds ratio changes with age. That "
+            "does not show it is the same. The three age groups give 2.14 from 50 to 69, 0.818 at 70 or over and "
+            "8.33 under 50. The groups are small, so the test has little power. Report each group's odds ratio "
+            "beside the pooled one. In a report, write: \"Allowing for age group, the risk of infection was 1.52 "
+            "times as high in ward B. 95 % CI 0.93 to 2.50; Mantel-Haenszel test p = 0.126. The odds ratio was "
+            "2.14 from 50 to 69, 0.82 at 70 or over and 8.33 under 50 (Breslow-Day test, p = 0.107).\""
         ),
-        references=("mantel1959", "greenland1985", "tarone1985"),
+        references=("mantel1959", "greenland1985", "breslow1980", "tarone1985"),
         terms=("confounder", "Mantel-Haenszel method", "Breslow-Day test"),
         further=(
             "Two wards are compared. One has more infections. But suppose that ward also takes in older patients. "
             "Older patients catch more infections anywhere. Part of the gap may come from age, not from the ward.",
             "One fix is to compare like with like. Look at the young patients of both wards. Then at the middle "
-            "group, then at the old. Inside each age group, age cannot cause the gap.",
+            "group, then at the old. Inside each age group, age can explain much less of the gap.",
             "The answers from the age groups are then pooled into one, with bigger groups counting more. If the "
             "pooled answer is close to the first one, age was not muddling much. If it moves a lot, age was part "
             "of the story.",
@@ -633,9 +645,9 @@ ENTRIES = [
         idea=(
             "In the clinic, 30 % of patients in ward B were infected, and 20 % in ward A. Suppose ward B is the "
             "exposure, and ward A the usual state. An exposure is anything that may change the risk, such as a "
-            "ward or a habit. Among ward B's infections, what share goes with being in ward "
-            "B? Ward A's risk would give 20 of every 100. Ward B has 30. So 10 of every 30 infections, a third, go "
-            "with ward B. That is the attributable fraction among the exposed. The population attributable "
+            "ward or a habit. Among ward B's infections, what share goes with being in ward B? With ward A's risk, "
+            "ward B would have 20 infections in every 100 patients. Ward B has 30. So 10 of every 30 infections, a "
+            "third, go with ward B. That is the attributable fraction among the exposed. The population attributable "
             "fraction asks the same for all the patients of both wards. It depends on how many patients are "
             "exposed. If the exposure goes with fewer events, the answer is the preventable fraction instead. These "
             "fractions are crude: they do not allow for other columns. They mean \"caused by\" only if the exposure "
@@ -661,12 +673,14 @@ ENTRIES = [
             "Line 1 gives the counts: 30 of 100 patients in ward B were infected, and 20 of 100 in ward A. "
             "against=\"ward A\" makes ward B the exposure. Line 2 gives the attributable fraction among the "
             "exposed: 33.3 %. So a third of ward B's infections go with being in ward B. Its interval runs from "
-            "-8.30 % to 59.3 %. A minus would mean fewer infections in ward B. So the data cannot rule out no "
-            "extra risk at all. Line 3 gives the population attributable fraction: 20.0 %, from 7.60 % to 33.9 %. "
+            "-8.30 % to 59.3 %. A minus would mean fewer infections in ward B. So the data also fit no extra risk "
+            "at all. This interval comes from a score interval of the risk ratio. So it does not quite match the "
+            "risk ratio's interval in the last entry. Line 3 gives the population attributable fraction: 20.0 %. "
             "So a fifth of all the infections, in both wards, go with ward B. It is smaller, because only half "
-            "the patients were in ward B. Its interval does not include 0, although the first one does. epiR "
-            "builds the two intervals in different ways, so do not read that as a clear sign. The next lines "
-            "warn that both fractions are crude, and mean caused by only if the ward causes the infections. In a "
+            "the patients were in ward B. Line 4 says that epiR gives no valid 95 % interval for it. epiR's "
+            "interval joins the ends of two separate intervals. This interval is not a true 95 % interval, so "
+            "simplydata leaves it out. The next lines warn that both fractions are crude, and mean \"caused by\" "
+            "only if the ward causes the infections. In a "
             "report, write: \"In ward B, 33.3 % of the infections went with the ward (95 % CI -8.3 % to 59.3 %). "
             "The fraction is crude.\""
         ),
@@ -689,15 +703,16 @@ ENTRIES = [
         title="Events per unit of time: rates, their exact intervals and the rate ratio",
         question="How often do events happen per day or per year, and is one group's rate higher?",
         idea=(
-            "Patients stay in a ward for different numbers of days. A patient who stays 30 days has more chance of "
-            "an infection than one who stays 2. So counting infections per patient is not fair. A rate divides the "
-            "number of events by the time followed. The time is often counted in patient-days or person-years: "
-            "the days or years of all the people added up. find_rate_of() gives each ward's rate per 1000 "
-            "patient-days. Its exact interval comes from the Poisson distribution of chapter 3, which fits counts "
-            "of rare events. compare_rates() divides one rate by the other: the rate ratio. Its test holds the "
-            "total number of events fixed. It asks how those events would split between the groups if the rates "
-            "were equal. This exact test and the interval of the ratio match R's poisson.test(). Both assume that "
-            "events happen at a steady rate, one at a time. per= changes the unit, such as per=100."
+            "Patients stay in a ward for different numbers of days. A patient who stays 30 days has more chance of an "
+            "infection than one who stays 2. So counting infections per patient is not fair. A rate divides the number "
+            "of events by the time followed, added up over all the people. This total time is called person-time. It "
+            "is often counted in patient-days or person-years. find_rate_of() gives each ward's rate per 1000 "
+            "patient-days. Its exact interval comes from the Poisson distribution of chapter 3. It fits counts of "
+            "events that happen one at a time, independently, at a steady rate. compare_rates() divides one rate by "
+            "the other: the rate ratio. Its test holds the total number of events fixed. It asks how those events "
+            "would split between the groups if the rates were equal. This exact test and the interval of the ratio "
+            "match R's poisson.test(). Both assume that events happen at a steady rate, one at a time. per= changes "
+            "the unit, such as per=100."
         ),
         use_when=(
             "Each row holds a count of events and a time, such as patient-days.",
@@ -738,16 +753,18 @@ ENTRIES = [
         keys=("sdata.compare_rates", 'table.compare_rates test_method="e-test"'),
         checklist=(),
         title="Rates from a paper's numbers, and a second test: the E-test",
-        question="Can I compare two rates from their counts and times alone, and is there a stronger test?",
+        question="Can I compare two rates from their counts and times alone, and is there a test that misses "
+                 "fewer real differences?",
         idea=(
             "A paper may give only the totals: 15 infections in 1200 patient-days in ward A, and 30 in 1100 in "
             "ward B. sdata.compare_rates takes events= and time= as lists, one number for each group. It gives the "
             "same answer as table.compare_rates on the rows: each rate, the rate ratio, its interval and the exact "
-            "test. Without against=, the first group given is the one compared with. R's poisson.test() puts the "
-            "first group on top of the ratio instead, and the note says so. The exact test holds the total number "
-            "of events fixed, and that makes it cautious. The E-test of Krishnamoorthy and Thomson does not. It "
-            "compares the two rates with a z-score, and finds its p-value from every possible pair of counts. Their "
-            "studies found it more powerful, while it keeps the chance of a false alarm close to 5 %. "
+            "test. Without against=, the first group given is the reference: the other is compared with it. R's "
+            "poisson.test() puts the first group on top of the ratio instead, and the note says so. The exact test "
+            "holds the total number of events fixed. Its p-value then moves in steps, which makes it cautious. The "
+            "E-test of Krishnamoorthy and Thomson does not hold the total fixed. It compares the two rates with a "
+            "z-score. It finds its p-value from every possible pair of counts, with the rates estimated as if "
+            "equal. Their studies found it more powerful, and the chance of a false alarm seldom goes above 5 %. "
             "test_method=\"e-test\" gives it, from SciPy. As always, choose the test before you see the data."
         ),
         use_when=(
@@ -791,15 +808,16 @@ ENTRIES = [
         title="Rates fair across ages: direct and indirect standardisation",
         question="Two places have different age mixes. How do I compare their death rates fairly?",
         idea=(
-            "Death rates rise steeply with age. A county with many old people has a high crude rate even if each "
-            "age does well. Crude means the plain events divided by the time, with no allowance. Standardising "
-            "removes the effect of the age mix. Direct standardisation asks: what rate would each county have with "
-            "one standard age mix? It takes the county's rate in each age band, and weights it by that band's share "
-            "in the standard population. standard_population=\"whole table\" uses the pooled person-years of all "
-            "the counties. Indirect standardisation goes the other way. It applies standard rates for each age "
-            "band, such as national rates, to the county's own person-years. That gives the deaths expected. "
-            "Observed deaths divided by expected deaths is the standardised mortality ratio. It needs only each "
-            "county's total deaths, so it suits small places. The numbers come from R, with the package epiR."
+            "Death rates rise steeply with age. A county with many old people has a high crude rate even if the death "
+            "rate at each age is low. Crude means the plain events divided by the time, with no allowance. "
+            "Standardising removes the effect of the age mix. Direct standardisation asks: what rate would each county "
+            "have with one standard age mix? It takes the county's rate in each age band, and weights it by that "
+            "band's share in the standard population. simplydata calls this rate the adjusted rate. "
+            "standard_population=\"whole table\" uses the pooled person-years of all the counties. Indirect "
+            "standardisation goes the other way. It applies standard rates for each age band, such as national rates, "
+            "to the county's own person-years. That gives the deaths expected. Observed deaths divided by expected "
+            "deaths is the standardised mortality ratio. It needs only each county's total deaths, so it suits small "
+            "places. The numbers come from R, with the package epiR."
         ),
         use_when=(
             "You compare rates of places or groups that differ in age, or in another column of bands.",
@@ -827,7 +845,7 @@ ENTRIES = [
             "standard, not against the other counties. In a report, write: \"Northvale had 532 deaths against "
             "458 expected from the standard rates. Standardised mortality ratio 1.16, 95 % CI 1.06 to 1.26.\""
         ),
-        references=("fay1997", "ulm1990"),
+        references=("fay1997", "ulm1990", "breslow1987"),
         terms=("crude rate", "direct standardisation", "indirect standardisation", "standardised mortality ratio"),
         further=(
             "Old people die more often than young people. So a town full of old people will have many deaths, "
@@ -845,15 +863,15 @@ ENTRIES = [
         title="The share of each kind, with intervals for all at once: Sison and Glaz's intervals",
         question="What share of the rows has each value, and how sure can I be of all the shares together?",
         idea=(
-            "The clinic's 200 patients fall into three age groups. count_each() with in_percent=True gives the "
-            "share of each. interval=95 adds an interval to each share. Chapter 3 gave the interval of one percent. "
-            "Here there are three percents, and they add up to 100. A separate 95 % interval for each would hold "
-            "the truth for that one share 95 times in 100. But all three at once would be right less often. Sison "
-            "and Glaz's intervals are made to hold for all the shares together, 95 times in 100. So each one is a "
-            "little wider than a single interval. A study by May and Johnson found them good for tables with many "
-            "kinds and small counts. simplydata gives Sison "
-            "and Glaz's only. The intervals are not centred on the percent: they come from counts, which move in "
-            "whole steps."
+            "The clinic's 200 patients fall into three age groups. count_each() with in_percent=True gives the share "
+            "of each. interval=95 adds an interval to each share. Chapter 3 gave the interval of one percent. Here "
+            "there are three percents, and they add up to 100. A separate 95 % interval for each would hold the truth "
+            "for that one share 95 times in 100. But all three at once would be right less often. Sison and Glaz's "
+            "intervals are made to hold for all the shares together, 95 times in 100. Intervals like these are called "
+            "simultaneous intervals. So each one is a little wider than a single interval. A study by May and Johnson "
+            "found them good for tables with many kinds and small counts, spread fairly evenly. simplydata gives Sison "
+            "and Glaz's only. The intervals are not centred on the percent: they come from counts, which move in whole "
+            "steps."
         ),
         use_when=(
             "One column of kinds, such as age group or the answer to a question.",
@@ -865,6 +883,8 @@ ENTRIES = [
             "You want to test the shares against shares you expect. Use table.compare_counts_to (chapter 3).",
             "You want the shares within groups. Use for_each_group_in= in count_each(), without interval= "
             "(chapter 1).",
+            "Few kinds, each with a large count. Other intervals, such as Goodman's, are often used then; "
+            "interval= gives only Sison and Glaz's (this chapter).",
         ),
         code=("underneath:table.count_each interval=",),
         reading=(
