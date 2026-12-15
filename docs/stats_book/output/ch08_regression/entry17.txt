@@ -1,0 +1,3 @@
+Note: 19 rows with an empty cell in "marks" or "hours" or "sleep" or "breakfast" were skipped.
+The average "marks" is 3.44 higher in yes than in no (161 rows). Of that gap, 0.206 is the explained part (the groups differ in "hours" and "sleep") and 3.24 is the part not explained (the same values bring a different average in the two groups).
+Method: two-fold Oaxaca-Blinder decomposition, statsmodels OaxacaBlinder(...).two_fold(): the pooled model of both groups (with "breakfast" in it) gives the yardstick; the group with the higher average comes first, as statsmodels does. The part not explained is not proof of unfair treatment: it holds everything the columns in using= leave out.

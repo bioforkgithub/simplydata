@@ -1,0 +1,11 @@
+Explaining "marks" from "hours" and "breakfast" (180 rows). Each standardised effect below holds the other columns fixed:
+  intercept: -0.184 standard deviations, the expected "marks" when every number column is at its average (and every group column at its baseline).
+  hours: each 1 standard deviation more "hours" goes with 0.618 standard deviations more "marks" (95 % CI 0.503 to 0.733); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+  breakfast "yes" against "no": "marks" is 0.288 standard deviations higher (95 % CI 0.0503 to 0.526); about 2 of 100 studies would show this much if there were truly none (p = 0.018).
+Method: linear model by least squares, as R lm(marks ~ hours + breakfast).
+R squared = 0.403 (adjusted 0.397): the model explains about 40 % of the differences in "marks". The model as a whole (F = 59.8, df = 2 and 177): fewer than 1 in 1000 studies would show this much if none of the columns truly mattered (p < 0.0001).
+How well it fits: on z-scores the AIC and BIC are not those of the model on the columns' own scale, so they are left out; explain() without show= gives them (compare_models compares models).
+Standardised: every number column and "marks" was turned into z-scores (its average taken away, then divided by its standard deviation) and the model was fitted again, as R effectsize::standardize_parameters(m, method = "refit"); group columns stay as they are.
+One standard deviation, in these rows: "hours" 2.44 and "marks" 11.1.
+Note: standardised effects depend on how spread out the values are in this sample, so they are not a measure of importance and cannot be compared across studies with other spreads (Greenland, Schlesselman & Criqui 1986).
+A link does not show that one thing causes the other.

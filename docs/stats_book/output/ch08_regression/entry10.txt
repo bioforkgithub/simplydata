@@ -1,0 +1,24 @@
+Note: 15 rows with an empty cell in "sales" or "customers" were skipped.
+Explaining "sales" from "customers" (165 rows). Each effect below holds the other columns fixed:
+  intercept: -36.5, the expected "sales" when every number column is 0.
+  customers: each 1 more "customers" goes with 7.44 more "sales" (95 % CI 7.08 to 7.81); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+Method: linear model by least squares, as R lm(sales ~ customers).
+R squared = 0.926 (adjusted 0.926): the model explains about 93 % of the differences in "sales". The model as a whole (Wald F with robust errors = 1613, df = 1 and 163): fewer than 1 in 1000 studies would show this much if none of the columns truly mattered (p < 0.0001).
+How well it fits: AIC 1644, BIC 1654: smaller is better, but only to compare models of the same rows (compare_models).
+Method: AIC and BIC as R AIC(), BIC().
+Instead of the usual standard errors: errors that allow rows near each other in table order to be alike, up to 4 rows back (rows_back= not given: Newey and West's rule floor(4 (n / 100) ^ (2 / 9)), statsmodels' default) (Newey-West, statsmodels OLS(cov_type="HAC"), as R sandwich::NeweyWest(m, lag = 4, prewhite = FALSE, adjust = FALSE) with lmtest::coeftest()): t-tests and 95 % intervals. The effects themselves do not change.
+The rows are taken in table order: sort the table by time first if it is not.
+Note: the residuals (distances from the model) don't look bell-shaped (Shapiro-Wilk p = 0.041), but with 165 values the average is close to bell-shaped anyway (the central limit theorem), so this test is usually still fine.
+A link does not show that one thing causes the other.
+Note: 15 rows with an empty cell in "sales" or "customers" or "shop" were skipped.
+Explaining "sales" from "customers" (165 rows). Each effect below holds the other columns fixed:
+  intercept: -36.5, the expected "sales" when every number column is 0.
+  customers: each 1 more "customers" goes with 7.44 more "sales" (95 % CI 7.06 to 7.82); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+Method: linear model by least squares, as R lm(sales ~ customers).
+R squared = 0.926 (adjusted 0.926): the model explains about 93 % of the differences in "sales". The model as a whole (Wald F with robust errors = 1491, df = 1 and 163): fewer than 1 in 1000 studies would show this much if none of the columns truly mattered (p < 0.0001).
+How well it fits: AIC 1644, BIC 1654: smaller is better, but only to compare models of the same rows (compare_models).
+Method: AIC and BIC as R AIC(), BIC().
+Instead of the usual standard errors: errors that allow rows of the same "shop" (2 groups) near each other in table order to be alike, up to 3 rows back (rows_back=3) (Newey-West within each group, statsmodels OLS(cov_type="hac-panel")): t-tests and 95 % intervals. The effects themselves do not change.
+Note: only 2 groups in "shop"; cluster-robust errors need many groups (at least 20 or so) and can be too small with fewer.
+Note: the residuals (distances from the model) don't look bell-shaped (Shapiro-Wilk p = 0.041), but with 165 values the average is close to bell-shaped anyway (the central limit theorem), so this test is usually still fine.
+A link does not show that one thing causes the other.

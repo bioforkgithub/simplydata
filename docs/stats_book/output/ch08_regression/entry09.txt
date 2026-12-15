@@ -1,0 +1,38 @@
+Explaining "marks" from "hours", "breakfast" and "class" (180 rows). Each effect below holds the other columns fixed:
+  intercept: 30.9, the expected "marks" when every number column is 0 and every group column is at its baseline.
+  hours: each 1 more "hours" goes with 2.85 more "marks" (95 % CI 2.32 to 3.38); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+  breakfast "yes" against "no": "marks" is 2.85 higher (95 % CI 0.202 to 5.51); about 4 of 100 studies would show this much if there were truly none (p = 0.035).
+  class "green" against "blue": "marks" is 3.15 higher (95 % CI -0.0332 to 6.33); about 5 of 100 studies would show this much if there were truly none (p = 0.052).
+  class "red" against "blue": "marks" is 1.45 higher (95 % CI -1.70 to 4.61); about 36 of 100 studies would show this much if there were truly none (p = 0.364).
+  class, all groups together: Wald F test (robust errors) (F = 1.91, df = 2 and 175); about 15 of 100 studies would show this much if the groups truly did not differ (p = 0.151).
+Method: linear model by least squares, as R lm(marks ~ hours + breakfast + class).
+R squared = 0.417 (adjusted 0.403): the model explains about 42 % of the differences in "marks". The model as a whole (Wald F with robust errors = 28.8, df = 4 and 175): fewer than 1 in 1000 studies would show this much if none of the columns truly mattered (p < 0.0001).
+How well it fits: AIC 1292, BIC 1312: smaller is better, but only to compare models of the same rows (compare_models).
+Method: AIC and BIC as R AIC(), BIC().
+Instead of the usual standard errors: robust ones (sandwich, HC3), as R sandwich::vcovHC(m, type = "HC3") with lmtest::coeftest() and coefci() (statsmodels OLS(cov_type="HC3")): t-tests and 95 % intervals that stay right when the spread is not the same everywhere. The effects themselves do not change.
+A large p-value does not show that there is no effect, only that the data cannot tell. A link does not show that one thing causes the other.
+Explaining "marks" from "hours", "breakfast" and "class" (180 rows). Each effect below holds the other columns fixed:
+  intercept: 30.9, the expected "marks" when every number column is 0 and every group column is at its baseline.
+  hours: each 1 more "hours" goes with 2.85 more "marks" (95 % CI 2.37 to 3.33); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+  breakfast "yes" against "no": "marks" is 2.85 higher (95 % CI 0.461 to 5.25); about 2 of 100 studies would show this much if there were truly none (p = 0.020).
+  class "green" against "blue": "marks" is 3.15 higher (95 % CI 0.495 to 5.80); about 2 of 100 studies would show this much if there were truly none (p = 0.020).
+  class "red" against "blue": "marks" is 1.45 higher (95 % CI -1.12 to 4.03); about 27 of 100 studies would show this much if there were truly none (p = 0.266).
+  class, all groups together: Wald F test (robust errors) (F = 3.10, df = 2 and 175); about 5 of 100 studies would show this much if the groups truly did not differ (p = 0.048).
+Method: linear model by least squares, as R lm(marks ~ hours + breakfast + class).
+R squared = 0.417 (adjusted 0.403): the model explains about 42 % of the differences in "marks". The model as a whole (Wald F with robust errors = 37.2, df = 4 and 175): fewer than 1 in 1000 studies would show this much if none of the columns truly mattered (p < 0.0001).
+How well it fits: AIC 1292, BIC 1312: smaller is better, but only to compare models of the same rows (compare_models).
+Method: AIC and BIC as R AIC(), BIC().
+Instead of the usual standard errors: errors that allow rows of the same "school" to be alike (cluster-robust, 12 groups), as R sandwich::vcovCL(m, cluster = ~school) with lmtest::coeftest() and coefci() (statsmodels OLS(cov_type="cluster")): t-tests and 95 % intervals. The effects themselves do not change.
+Note: only 12 groups in "school"; cluster-robust errors need many groups (at least 20 or so) and can be too small with fewer.
+A large p-value does not show that there is no effect, only that the data cannot tell. A link does not show that one thing causes the other.
+Explaining "forest" from "population" (52 rows). Each effect below holds the other columns fixed:
+  intercept: 75.7, the expected "forest" when every number column is 0.
+  population: each 1 more "population" goes with 1.22 less "forest" (95 % CI -1.31 to -1.13); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+Method: linear model by least squares, as R lm(forest ~ population).
+R squared = 0.984 (adjusted 0.983): the model explains about 98 % of the differences in "forest". The model as a whole (Wald F with robust errors = 701, df = 1 and 50): fewer than 1 in 1000 studies would show this much if none of the columns truly mattered (p < 0.0001).
+How well it fits: AIC 243, BIC 249: smaller is better, but only to compare models of the same rows (compare_models).
+Method: AIC and BIC as R AIC(), BIC().
+Instead of the usual standard errors: errors that allow rows of the same "country" (4 groups) and rows of the same "year" (13 groups) to be alike (two-way clusters, statsmodels OLS(cov_type="cluster") with both columns, as R sandwich::vcovCL(m, cluster = ~country + year)): t-tests and 95 % intervals. The effects themselves do not change.
+Note: only 4 groups in "country"; cluster-robust errors need many groups (at least 20 or so) and can be too small with fewer.
+Note: only 13 groups in "year"; cluster-robust errors need many groups (at least 20 or so) and can be too small with fewer.
+A link does not show that one thing causes the other.

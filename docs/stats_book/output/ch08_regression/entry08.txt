@@ -1,0 +1,10 @@
+Explaining "price" from "shop" (33 rows). Each effect below holds the other columns fixed:
+  intercept: 0.366, the expected "price" when every number column is 0 and every group column is at its baseline.
+  shop "Market stall" against "Corner shop": "price" is 0.116 lower (95 % CI -0.216 to -0.0151); about 3 of 100 studies would show this much if there were truly none (p = 0.026).
+Method: linear model by least squares, as R lm(price ~ shop, weights = count).
+R squared = 0.151 (adjusted 0.123): the model explains about 15 % of the differences in "price". The model as a whole (F = 5.50, df = 1 and 31): about 3 of 100 studies would show this much if none of the columns truly mattered (p = 0.026).
+How well it fits: AIC -27.7, BIC -23.2: smaller is better, but only to compare models of the same rows (compare_models).
+Method: AIC and BIC as R AIC(), BIC().
+Weights: each row counts as much as its value in "count" says (precision weights: a row with weight 2 counts like a row whose spread is half as large, as R lm(..., weights = count) and glm(..., weights = count); not frequency weights).
+Note: the residuals (distances from the model) don't look bell-shaped (Shapiro-Wilk p = 0.015), but with 33 values the average is close to bell-shaped anyway (the central limit theorem), so this test is usually still fine.
+A link does not show that one thing causes the other.
