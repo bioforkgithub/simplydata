@@ -21,6 +21,45 @@ names the new word; a renamed option keeps working for one release and prints a 
 - Tied values in three rank tests now follow the parent package or say what they do: the Wilcoxon signed-rank test (compare_before_and_after and compare_average_to with based_on="ranks", compare_each_pair_of with matched_by=) below 50 values with ties or zero changes gives R 4.6 wilcox.test()'s exact p-value and V, run in R (Student's sleep data: p = 0.003906, was 0.00909), and without R says it is the normal approximation; compare_spreads_of(test_method="ansari") with ties, or with 50 to 54 values in a group (SciPy exact, R not), runs R ansari.test() (iris sepal widths: p = 0.7385, SciPy 0.6626), and without R names SciPy and no longer says "as R"; the runs tests (compare_shapes_of(test_method="runs"), check_random_order) give a note with advice when values are tied, and check_random_order reads a large p-value as "no clear sign of a pattern".
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 6: Counts and tables, risks and rates (2026-12-14)
+
+- `docs/stats_book/ch06_counts_risks_rates.py`: 16 entries (the chi-square test of independence with Cramér's V,
+  the same test from a paper's counts, Fisher's exact test, Barnard's and Boschloo's tests, the G-test and the
+  p-value from random tables, standardised residuals, the Cochran-Armitage test for trend, pairs of percents with
+  Holm's adjustment, the risk difference, risk ratio, odds ratio and number needed to treat, the same from counts,
+  the Mantel-Haenszel method with the Breslow-Day test, attributable fractions, rates with exact intervals and the
+  rate ratio, rates from counts and the E-test, direct and indirect standardisation, and Sison and Glaz's
+  simultaneous intervals), with the chapter's opening, 36 glossary terms and a "Further explanation" box for each
+  entry.
+- New tested examples, only where none existed: ten "same underneath" entries in
+  `src/simplydata/_underneath/full_stats.py` (compare_counts_of itself and with test_method="fisher", "barnard",
+  "boschloo", "g" and "trend", p_value_by="shuffling" and show="cells"; compare_risks with allowing_for=;
+  count_each with interval=), each run next to SciPy, statsmodels or R, with their BASIS entries
+  (1529 -> 1539 entries, 1043 -> 1051 defaults), and ten reliability cases on Fleiss's smokers, mtcars, birthwt
+  and Quetelet's chest sizes against SciPy, statsmodels and R (1729 -> 1739 cases; the chi-square and trend
+  tests also against the numbers printed in R's help). No word, option, option value or result column was created or
+  renamed.
+- `src/simplydata/_method_basis.py`: fourteen new references (Fisher 1922, Fisher 1935, Agresti 1992, Barnard
+  1945, Boschloo 1970, Lydersen et al. 2009, Woolf 1957, Hope 1968, Patefield 1981, Haberman 1973, Armitage 1955
+  and Cramér 1946, each checked in Crossref; Breslow & Day 1980 and 1987, IARC Scientific Publications 32 and 82,
+  books with no DOI, at IARC's pages); twenty-one references the chapter cites now give their issue and full page range.
+- The checklist: the chi-square goodness-of-fit test (D04) and the exact binomial test (D05) move to chapter 3,
+  Bowker's symmetry test (D10) to chapter 4, Cochran's Q (D09) to chapter 12 and person-time from dates (S06) to
+  chapter 11, where their words are taught; count_each with interval= and compare_each_pair_of with
+  based_on="percents" move to chapter 6.
+- Fixed in the review of the chapter (PR #145), each with a regression test that fails on the old code:
+  `compare_risks(show="attributable fractions")` no longer prints or gives an interval for the population
+  attributable fraction: epiR's interval pairs the ends of two separate exact intervals (7.60 % to 33.9 % for the
+  clinic's wards, leaving out 0 while p = 0.142), which is not a valid 95 % interval; the estimate is still epiR's,
+  and a sentence says why the interval is left out. `compare_risks(allowing_for=)` with a Breslow-Day p-value of
+  0.05 or more no longer says "the odds ratio is about the same in every" group: it says there is no clear sign
+  that it differs, that this does not show it is the same, and gives each group's odds ratio (statsmodels
+  Table2x2). `compare_counts_of(test_method="barnard")` and `"boschloo"` no longer print the note that the
+  chi-square p-value may be off. The note of `sdata.compare_risks` and `sdata.compare_rates` (and their help) no
+  longer says that R prop.test() puts the first group on top of a ratio: it gives no ratio, but the first group
+  minus the second. The reliability case of count_each with interval= now also checks R
+  DescTools::MultinomCI(method = "sisonglaz"). No word, option, option value or result column was created or
+  renamed.
 ### Added: the statistics book, chapter 5: Several groups (2026-12-14)
 
 - `docs/stats_book/ch05_several_groups.py`: 15 entries (Welch's and the classic one-way ANOVA with omega-squared,

@@ -1588,3 +1588,312 @@ ENTRIES += [
         also=TESTED,
     ),
 ]
+
+INFECTED_DF = ('df = pd.read_csv("clinic.csv")\n'
+               '            counts = pd.crosstab(df["infected"], df["age_group"]).to_numpy()   # (1)')
+INFECTED_ORDER = ("the values of the column and the groups each in sorted order (no, yes; 50 to 69, 70 or over, under "
+                  "50), one row per value and one column per group, as pd.crosstab() gives them.")
+INFECTED_OURS = """
+            table = sdata.get_example("clinic")
+"""
+TWO_CLASSES_OURS = """
+            table = sdata.get_example("marks")
+            table.keep_rows_where("subject", is_equal_to="Maths")
+            table.add_group_column("result", from_column="marks", cut_at=[60], names=["below 60", "60 or more"])
+            table.keep_rows_where("class", is_one_of=["A", "C"])
+"""
+TWO_CLASSES_R = """
+    import numpy as np
+    import pandas as pd
+    df = pd.read_csv("marks.csv")
+    maths = df[(df["subject"] == "Maths") & df["class"].isin(["A", "C"])]
+    result = np.where(maths["marks"] >= 60, "60 or more", "below 60")
+    n = pd.crosstab(maths["class"], result).to_numpy(dtype=float).ravel()   # the classes as the rows
+"""
+EXACT_NOTE = ("SciPy barnard_exact takes the two columns as the two samples. With the groups as the columns it can "
+              "give R's p-value, but its answer can change with the order of the rows (SciPy 1.18.1: 0.146 for "
+              "[[5, 2], [1, 4]], 0.114 for [[1, 4], [5, 2]]). SciPy boschloo_exact gives the two-sided p-value as "
+              "twice the smaller one-sided one, which can differ from R's. simplydata runs R Exact::exact.test().")
+
+# ---------------------------------------------------------------- the statistics book, chapter 6: one tested example for
+# each method of the chapter that had none (tables of counts, and the share of each value); the choices are those of the
+# word's own BASIS entry and of its help
+ENTRIES += [
+    Entry(
+        word="table.compare_counts_of",
+        data="clinic",
+        ours=INFECTED_OURS + """
+            table.compare_counts_of("infected", for_each_group_in="age_group")
+        """,
+        code={"SciPy": f"""
+            import pandas as pd
+            from scipy import stats
+            {INFECTED_DF}
+            # compare_counts_of("infected", for_each_group_in="age_group")
+            found = stats.chi2_contingency(counts, correction=True)                # (2)
+            v = stats.contingency.association(counts, method="cramer", correction=False)   # (3)
+            {{"statistic": found.statistic, "degrees of freedom": found.dof, "p-value": found.pvalue,
+             "effect size": v}}
+        """},
+        compare="result",
+        fields=("statistic", "degrees of freedom", "p-value", "effect size"),
+        tolerance=1e-10,
+        choices=(INFECTED_ORDER,
+                 "the chi-square test of independence, with Yates' continuity correction only for 2 x 2 tables, as R "
+                 "chisq.test() (here 2 x 3, so none).",
+                 "Cramér's V without the bias correction, as R effectsize::cramers_v(adjust = FALSE)."),
+        also="simplydata also gives the interval of Cramér's V (R effectsize) and the smallest expected count, with "
+             "a note when an expected count is below 5. " + TESTED,
+    ),
+    Entry(
+        word="table.compare_counts_of",
+        option='test_method="fisher"',
+        data="marks",
+        ours="""
+            table = sdata.get_example("marks")
+            table.keep_rows_where("subject", is_equal_to="Maths")
+            table.add_group_column("result", from_column="marks", cut_at=[60], names=["below 60", "60 or more"])
+            table.compare_counts_of("result", for_each_group_in="class", test_method="fisher")
+            table.keep_rows_where("class", is_one_of=["A", "C"])
+            table.compare_counts_of("result", for_each_group_in="class", test_method="fisher")
+        """,
+        code={"SciPy": """
+            import numpy as np
+            import pandas as pd
+            from scipy import stats
+            df = pd.read_csv("marks.csv")
+            maths = df[(df["subject"] == "Maths") & df["class"].isin(["A", "C"])]
+            result = np.where(maths["marks"] >= 60, "60 or more", "below 60")
+            counts = pd.crosstab(result, maths["class"]).to_numpy()              # (1)
+            # compare_counts_of("result", for_each_group_in="class", test_method="fisher")
+            found = stats.fisher_exact(counts)                                    # (2)
+            {"statistic": found.statistic, "p-value": found.pvalue}
+        """},
+        compare="result",
+        fields=("statistic", "p-value"),
+        tolerance=1e-10,
+        choices=("the values of the column and the groups each in sorted order (60 or more, below 60; A, C), as "
+                 "pd.crosstab() gives them.",
+                 "on a 2 x 2 table, Fisher's exact test, two-sided, as R fisher.test(); on a bigger table its "
+                 "p-value comes from 100,000 random tables with the same totals (seed 1), and p_value_by=\"exact\" "
+                 "counts every table in R."),
+        also="The first line is the test on all three classes, a 2 x 3 table, with its p-value from random tables. "
+             "simplydata also gives Cramér's V and the smallest expected count. " + TESTED,
+    ),
+    Entry(
+        word="table.compare_counts_of",
+        option='test_method="barnard"',
+        data="marks",
+        ours=TWO_CLASSES_OURS + """
+            table.compare_counts_of("result", for_each_group_in="class", test_method="barnard")
+        """,
+        code={
+            "R": """
+                # compare_counts_of("result", for_each_group_in="class", test_method="barnard")
+                x <- matrix(n, nrow = 2, byrow = TRUE)                              # (1)
+                list(p = Exact::exact.test(x, method = "z-pooled", to.plot = FALSE)$p.value)   # (2)
+            """,
+            "Python": """
+                {"p-value": p}
+            """,
+        },
+        r_inputs=TWO_CLASSES_R, r_packages=("Exact",), compare="result", fields=("p-value",), tolerance=1e-8,
+        choices=("the two groups of for_each_group_in= (A, C) as the rows, so their totals are fixed: the two "
+                 "samples of the test.",
+                 "Barnard's test with the pooled z statistic, as R Exact::exact.test(method = \"z-pooled\")."),
+        python_note=EXACT_NOTE,
+        also=TESTED,
+    ),
+    Entry(
+        word="table.compare_counts_of",
+        option='test_method="boschloo"',
+        data="marks",
+        ours=TWO_CLASSES_OURS + """
+            table.compare_counts_of("result", for_each_group_in="class", test_method="boschloo")
+        """,
+        code={
+            "R": """
+                # compare_counts_of("result", for_each_group_in="class", test_method="boschloo")
+                x <- matrix(n, nrow = 2, byrow = TRUE)                              # (1)
+                list(p = Exact::exact.test(x, method = "boschloo", to.plot = FALSE)$p.value)
+            """,
+            "Python": """
+                {"p-value": p}
+            """,
+        },
+        r_inputs=TWO_CLASSES_R, r_packages=("Exact",), compare="result", fields=("p-value",), tolerance=1e-8,
+        choices=("the two groups of for_each_group_in= (A, C) as the rows, so their totals are fixed: the two "
+                 "samples of the test.",),
+        python_note=EXACT_NOTE,
+        also=TESTED,
+    ),
+    Entry(
+        word="table.compare_counts_of",
+        option='test_method="g"',
+        data="clinic",
+        ours=INFECTED_OURS + """
+            table.compare_counts_of("infected", for_each_group_in="age_group", test_method="g")
+        """,
+        code={"SciPy": f"""
+            import pandas as pd
+            from scipy import stats
+            {INFECTED_DF}
+            # compare_counts_of("infected", for_each_group_in="age_group", test_method="g")
+            found = stats.chi2_contingency(counts, lambda_="log-likelihood", correction=False)   # (2)
+            {{"statistic": found.statistic, "degrees of freedom": found.dof, "p-value": found.pvalue}}
+        """},
+        compare="result",
+        fields=("statistic", "degrees of freedom", "p-value"),
+        tolerance=1e-10,
+        choices=(INFECTED_ORDER, "the G-test without a continuity correction, as R DescTools::GTest()."),
+        also="simplydata also gives Cramér's V. " + TESTED,
+    ),
+    Entry(
+        word="table.compare_counts_of",
+        option='p_value_by="shuffling"',
+        data="clinic",
+        ours=INFECTED_OURS + """
+            table.compare_counts_of("infected", for_each_group_in="age_group", p_value_by="shuffling")
+        """,
+        code={"SciPy": f"""
+            import numpy as np
+            import pandas as pd
+            from scipy import stats
+            {INFECTED_DF}
+            # compare_counts_of("infected", for_each_group_in="age_group", p_value_by="shuffling")
+            plain = stats.chi2_contingency(counts, correction=False)
+            found = stats.chi2_contingency(counts, correction=False, method=stats.MonteCarloMethod(
+                n_resamples=9999, rng=np.random.default_rng(1)))                 # (2)
+            {{"statistic": plain.statistic, "p-value": found.pvalue}}
+        """},
+        compare="result",
+        fields=("statistic", "p-value"),
+        tolerance=1e-10,
+        choices=(INFECTED_ORDER,
+                 "9999 random tables with the same row and column totals, seed 1, and no continuity correction, as R "
+                 "chisq.test(simulate.p.value = TRUE)."),
+        also="The chi-square and Cramér's V stay those of the usual test; only the p-value comes from the random "
+             "tables. " + TESTED,
+    ),
+    Entry(
+        word="table.compare_counts_of",
+        option='show="cells"',
+        data="clinic",
+        ours=INFECTED_OURS + """
+            cells = table.compare_counts_of("infected", for_each_group_in="age_group", show="cells")
+            cells.show_first_rows(6)
+        """,
+        code={"statsmodels": f"""
+            import pandas as pd
+            from statsmodels.stats.contingency_tables import Table
+            df = pd.read_csv("clinic.csv")
+            crossed = pd.crosstab(df["infected"], df["age_group"])               # (1)
+            # compare_counts_of("infected", for_each_group_in="age_group", show="cells")
+            found = Table(crossed.to_numpy(dtype=float), shift_zeros=False)      # (2)
+            residuals = pd.DataFrame(found.standardized_resids, index=crossed.index, columns=crossed.columns)
+            expected = pd.DataFrame(found.fittedvalues, index=crossed.index, columns=crossed.columns)
+            pd.DataFrame({{"infected": crossed.stack().index.get_level_values(0),
+                          "age_group": crossed.stack().index.get_level_values(1),
+                          "count": crossed.stack().to_numpy(), "expected count": expected.stack().to_numpy(),
+                          "standardised residual": residuals.stack().to_numpy()}})
+        """},
+        compare="table",
+        tolerance=1e-10,
+        choices=(INFECTED_ORDER,
+                 "the standardised (adjusted) residuals of R chisq.test()$stdres, with nothing added to an empty "
+                 "cell (shift_zeros=False)."),
+        also="simplydata also runs the chi-square test first, and names the cells beyond 2 or -2.",
+    ),
+    Entry(
+        word="table.compare_counts_of",
+        option='test_method="trend"',
+        data="clinic",
+        ours=INFECTED_OURS + """
+            table.compare_counts_of("infected", for_each_group_in="age_group", test_method="trend",
+                                    in_order=["under 50", "50 to 69", "70 or over"])
+        """,
+        code={
+            "R": """
+                # compare_counts_of("infected", for_each_group_in="age_group", test_method="trend", in_order=[...])
+                t <- stats::prop.trend.test(x, n)                                    # (1)
+                list(chi = unname(t$statistic), p = t$p.value)
+            """,
+            "Python": """
+                {"statistic": chi, "p-value": p}
+            """,
+        },
+        r_inputs="""
+            import numpy as np
+            import pandas as pd
+            df = pd.read_csv("clinic.csv")
+            order = ["under 50", "50 to 69", "70 or over"]
+            x = np.array([(df.loc[df["age_group"] == g, "infected"] == "yes").sum() for g in order], dtype=float)
+            n = np.array([(df["age_group"] == g).sum() for g in order], dtype=float)
+        """,
+        compare="result",
+        fields=("statistic", "p-value"),
+        tolerance=1e-10,
+        choices=("the groups in the order of in_order=, scored 1, 2, 3, and the percent of the yes-like value "
+                 "(\"yes\"), as R prop.trend.test(x, n).",),
+        python_note="statsmodels test_ordinal_association is the linear-by-linear test, a different statistic, so the "
+                    "Cochran-Armitage test comes from R.",
+        also="simplydata also gives the percent of yes in each group, in order. " + TESTED,
+    ),
+    Entry(
+        word="table.compare_risks",
+        option="allowing_for=",
+        data="clinic",
+        ours="""
+            table = sdata.get_example("clinic")
+            table.compare_risks("infected", for_each_group_in="ward", allowing_for="age_group")
+        """,
+        code={"statsmodels": """
+            import pandas as pd
+            from statsmodels.stats.contingency_tables import StratifiedTable
+            df = pd.read_csv("clinic.csv")
+            # compare_risks("infected", for_each_group_in="ward", allowing_for="age_group")
+            tables = [pd.crosstab(part["ward"], part["infected"]).loc[["ward B", "ward A"], ["yes", "no"]].to_numpy()
+                      for _, part in df.groupby("age_group")]                     # (1)
+            found = StratifiedTable(tables)
+            low, high = found.oddsratio_pooled_confint(alpha=0.05)
+            {"estimate": found.oddsratio_pooled, "estimate 95 % CI low": low, "estimate 95 % CI high": high,
+             "p-value": found.test_null_odds(correction=True).pvalue}            # (2)
+        """},
+        compare="result",
+        row="odds ratio allowing for age_group",
+        fields=("estimate", "estimate 95 % CI low", "estimate 95 % CI high", "p-value"),
+        tolerance=1e-10,
+        choices=("ward B against ward A, the first in sorted order; one 2 x 2 table for each age group, the event "
+                 "(yes) first.",
+                 "the Mantel-Haenszel test with continuity correction, as R mantelhaen.test()."),
+        also="simplydata also gives the crude comparison, the Mantel-Haenszel risk ratio (its interval from R epiR) "
+             "and the Breslow-Day test that the odds ratio is the same in each age group.",
+    ),
+    Entry(
+        word="table.count_each",
+        option="interval=",
+        data="clinic",
+        ours="""
+            table = sdata.get_example("clinic")
+            shares = table.count_each("age_group", in_percent=True, interval=95)
+            shares.show_first_rows(3)
+        """,
+        code={"statsmodels": """
+            import pandas as pd
+            from statsmodels.stats.proportion import multinomial_proportions_confint
+            df = pd.read_csv("clinic.csv")
+            # count_each("age_group", in_percent=True, interval=95)
+            counts = df["age_group"].value_counts()                               # (1)
+            ci = multinomial_proportions_confint(counts.to_numpy(), alpha=0.05, method="sison-glaz")   # (2)
+            pd.DataFrame({"age_group": counts.index, "count": counts.to_numpy(),
+                          "percent": (100 * counts.to_numpy() / len(df)).round(1),
+                          "percent 95 % CI low": 100 * ci[:, 0], "percent 95 % CI high": 100 * ci[:, 1]})
+        """},
+        compare="table",
+        tolerance=1e-10,
+        choices=("the values from the most common to the least, as pandas value_counts(); each percent rounded to 1 "
+                 "decimal place.",
+                 "Sison and Glaz's intervals, which hold for all the percents at once, as R DescTools::MultinomCI()."),
+        also="simplydata also says in a sentence that the intervals hold for all the percents together.",
+    ),
+]

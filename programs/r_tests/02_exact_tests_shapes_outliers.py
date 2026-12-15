@@ -33,30 +33,43 @@ sdata.compare_averages(averages=[63.2, 68.9], standard_deviations=[8.1, 9.0], co
 # R (Exact) job: Barnard's unconditional exact test (exact.test).
 table.compare_counts_of("infected", for_each_group_in="ward", test_method="barnard")
 
-# ---- Step 4: Yes or no before and after, in the same patients
+# ---- Step 4: The same table with Boschloo's test
+# Boschloo's test is another exact test of a two-by-two table. It uses Fisher's p-value as its measure, and it
+# is never weaker than Fisher's test.
+# R (Exact) job: Boschloo's unconditional exact test (exact.test).
+table.compare_counts_of("infected", for_each_group_in="ward", test_method="boschloo")
+
+# ---- Step 5: A trend in a percent across age groups
+# The age groups have a natural order. The Cochran-Armitage test asks whether the percent infected rises or
+# falls steadily from the youngest group to the oldest.
+# R (stats) job: the test for a trend in proportions (prop.trend.test).
+table.compare_counts_of("infected", for_each_group_in="age_group", test_method="trend",
+                        in_order=["under 50", "50 to 69", "70 or over"])
+
+# ---- Step 6: Yes or no before and after, in the same patients
 # Each patient said yes or no to being in pain, before and after. McNemar's test looks at the patients who
 # changed, and R adds the exact interval of the change in the percent.
 # R (exact2x2) job: the exact interval of the change in a paired percent (mcnemarExactDP).
 table.compare_before_and_after("in_pain_before", "in_pain_after")
 
-# ---- Step 5: Is the column bell-shaped
+# ---- Step 7: Is the column bell-shaped
 # The Lilliefors test compares the CRP values with a bell curve that has their own average and spread.
 # R (nortest) job: the Lilliefors test (lillie.test).
 table.compare_shape_to("crp", test_method="lilliefors")
 
-# ---- Step 6: Test the value farthest from the rest
+# ---- Step 8: Test the value farthest from the rest
 # Grubbs' test checks whether the CRP value farthest from the average is too far to belong with the others.
 # "dixon" and "rosner" are other outlier tests.
 # R (outliers, EnvStats) job: outlier tests (grubbs.test, dixon.test, rosnerTest).
 table.show_rows_with_outliers("crp", test_method="grubbs")
 
-# ---- Step 7: Do two groups have the same shape
+# ---- Step 9: Do two groups have the same shape
 # This compares the whole spread of CRP values in the two wards, not only the middle. When values are tied, R
 # gives the exact p-value.
 # R job: the two-sample Kolmogorov-Smirnov test (ks.test).
 table.compare_shapes_of("crp", for_each_group_in="ward")
 
-# ---- Step 8: One average against a number, with the spread known
+# ---- Step 10: One average against a number, with the spread known
 # Suppose a large earlier survey gives the standard deviation of CRP as 2. The z-test then uses that number
 # instead of the spread of these 200 patients.
 # R (BSDA) job: the one-sample z-test (z.test).
