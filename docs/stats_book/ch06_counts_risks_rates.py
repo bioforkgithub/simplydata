@@ -193,8 +193,8 @@ ENTRIES = [
             "they find real differences more often. Barnard's test measures how uneven a table is with a z-score. "
             "Boschloo's test uses Fisher's p-value as that measure. So it is never weaker than Fisher's test. "
             "Both work only on tables of two rows and two columns. Each group of for_each_group_in= is one sample. "
-            "The tests run in R, with the package Exact. SciPy has them too, and gives the same p-values here when "
-            "the groups are its columns."
+            "The tests run in R, with the package Exact. SciPy's Barnard's test agrees with R. SciPy's Boschloo's "
+            "test doubles the smaller one-sided p-value, so it can differ."
         ),
         use_when=(
             "You compare a yes or no answer between two groups.",

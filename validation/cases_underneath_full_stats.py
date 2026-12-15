@@ -1011,15 +1011,11 @@ def _chapter_6(Case):
         Case("table.compare_counts_of", "mtcars: gearbox by engine shape (2 x 2), Boschloo's exact test", "mtcars",
              "real data", option='test_method="boschloo"', ours_r=("Exact",),
              ours=MTCARS_EXACT.format(method="boschloo"),
-             parent="""
-                 import pandas as pd
-                 from scipy import stats
-                 counts = pd.crosstab(data["am"], data["vs"]).to_numpy()   # the engine shapes as the columns
-                 {"p-value": stats.boschloo_exact(counts).pvalue}
-             """, parent_label="SciPy boschloo_exact, the groups as its columns", parent_tolerance=1e-6,
              r="""
                  list(`p-value` = Exact::exact.test(table(vs, am), method = "boschloo", to.plot = FALSE)$p.value)
-             """, r_packages=("Exact",), r_tolerance=1e-8),
+             """, r_packages=("Exact",), r_tolerance=1e-8,
+             note="Not compared with SciPy: its boschloo_exact gives the two-sided p-value as twice the smaller "
+                  "one-sided p-value (0.376 here), not R Exact's two-sided test (0.426)."),
         Case("table.compare_counts_of", "Fleiss's smokers: the G-test (likelihood ratio)", smokers, "real data",
              option='test_method="g"',
              ours=_code(SMOKERS_ROWS, """
@@ -1059,7 +1055,7 @@ def _chapter_6(Case):
              r="""
                  set.seed(1)
                  t <- chisq.test(rbind(smokers, patients - smokers), simulate.p.value = TRUE, B = 9999)
-                 list(`chi-square` = unname(t$statistic), `p-value` = t$p.value)
+                 list(`p-value` = t$p.value, `p-value MCSE` = sqrt(t$p.value * (1 - t$p.value) / 9999))
              """, r_tolerance="4 mcse",
              note="R draws other random tables, so its p-value agrees within Monte Carlo error only."),
         Case("table.compare_counts_of", "Fleiss's smokers: the standardised residual of each cell", smokers,
