@@ -109,7 +109,8 @@ def _cases(Case):
                       `Goldfeld-Quandt p` = g$p.value,
                       `Goldfeld-Quandt p (statsmodels' rules)` = pf(g$statistic, g$parameter[2], g$parameter[1],
                                                                      lower.tail = FALSE)[[1]],
-                      `Harvey-Collier` = unname(h$statistic))
+                      `Harvey-Collier` = unname(h$statistic),
+                      `Harvey-Collier (statsmodels' rules)` = unname(h$statistic))  # the word gives harvtest's own
              """, r_packages=("lmtest",), r_tolerance=1e-7,
              r_explained=(" (statsmodels' rules)",
                           "statsmodels and R lmtest differ in two settings: linear_rainbow starts the middle half "
