@@ -4857,7 +4857,7 @@ STEPS = {
         "the multinomial model (multinom).",
         'table.explain("field", using=["clover", "nettle"], outcome="groups")',
         who="R (nnet)"),
-    'doc:explain(outcome="shares") - betareg': Step(
+    'table.explain outcome="shares"': Step(
         "A share between 0 and 1",
         "This works out the share of clover among four plants, then explains that share. Beta regression is made "
         "for numbers between 0 and 1.",
