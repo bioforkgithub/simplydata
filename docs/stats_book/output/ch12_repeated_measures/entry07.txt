@@ -10,7 +10,7 @@ A link does not show that one thing causes the other.
 Loaded "VerbAgg" from the R package lme4: 7,584 rows, 9 columns (R utils::data(VerbAgg, package = "lme4")). Groups (factors) became categories in the order of R's levels, so R's first level is the baseline ("item", "id" and "mode" not in A to Z order).
 Explaining "r2" from "Anger" and "Gender" (7584 rows). Each odds ratio below holds the other columns fixed:
   intercept: 0.250, the odds of yes when every number column is 0 and every group column is at its baseline.
-  Anger: each 1 more "Anger" multiplies the odds of yes by 1.06 (95 % CI 1.02 to 1.09); fewer than 1 in 1000 studies would show this much if there were truly none (p = 0.0007).
+  Anger: each 1 more "Anger" multiplies the odds of yes by 1.06 (95 % CI 1.02 to 1.09); fewer than 1 in 1000 studies would show this much if there were truly none (p = 0.0006).
   Gender "M" against "F": the odds of yes is 1.38 times as high (95 % CI 0.946 to 2.01); about 10 of 100 studies would show this much if there were truly none (p = 0.095).
 Method: logistic mixed model with a random intercept (its own starting level) for each "id", and its own starting level for each "item" (crossed with "id"), run in R: lme4::glmer(r2 ~ Anger + Gender + (1 | id) + (1 | item), family = binomial) with the Laplace approximation; counted as yes: "r2" = "Y". Wald 95 % intervals and z-tests, as R summary().
 316 groups in "id" and 24 in "item" (crossed: each "id" group meets several "item" groups). Variance between the "id" groups 1.80, between the "item" groups 1.28 (on the log-odds scale).
