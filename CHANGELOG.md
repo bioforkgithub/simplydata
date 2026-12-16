@@ -57,6 +57,39 @@ names the new word; a renamed option keeps working for one release and prints a 
   "one-sided, which must be chosen before seeing the data" instead of "as you asked before seeing the data", which
   simplydata cannot know.
 
+### Added: the statistics book, chapter 13: Agreement, reliability and diagnostic accuracy (2026-12-16)
+
+- `docs/stats_book/ch13_agreement_and_diagnosis.py`: 10 entries (Cohen's, weighted and Fleiss' kappa and
+  Krippendorff's alpha, with the prevalence paradox; the intraclass correlation and its forms; Bland-Altman limits of
+  agreement with Lin's concordance correlation; the Bland-Altman plot; Cronbach's alpha; sensitivity, specificity and
+  predictive values with exact intervals; likelihood ratios and the diagnostic odds ratio from four counts; the ROC
+  curve, the AUC and Youden's cut-off; the drawn ROC curve; DeLong's test of two AUCs), with the chapter's opening,
+  34 glossary terms and a "Further explanation" box for each entry. The measurement error of one reading and the
+  smallest detectable change (Q10), item response theory (Q13), precision-recall curves (R06), decision curves (R08)
+  and McDonald's omega (Q09) stay in the appendix "Not in simplydata yet"; so do the Brier score and calibration plot
+  of a column of predicted chances made outside simplydata's models (R07 is now "partly": those of a yes-or-no model
+  are in chapter 9).
+- References: Altman & Bland 1994 (predictive values), Deeks & Altman 2004 (likelihood ratios), Glas et al. 2003
+  (the diagnostic odds ratio) and Hanley & McNeil 1982 (the meaning of the AUC) added, and cited in the basis of
+  `sdata.compare_to_truth` and of `table.compare_to_truth` on a column of numbers; issue numbers and full page
+  ranges added to the agreement and diagnostic references (Lin 1989, DeLong et al. 1988 and Carkeet 2015 had only
+  their first page or none), and BMJ's volume to Bossuyt et al. 2015. Review round: Bland & Altman 1995 (why the
+  difference is plotted against the average) and Feldt, Woodruff & Salih 1987 (the interval of alpha psych works out)
+  added, in the basis of `chart.draw_difference_dots` and `table.find_reliability_of`.
+
+### Fixed (found by the chapter 13 review)
+
+- The predictive values "where N % have it" (`sdata.compare_to_truth(sensitivity=, specificity=, prevalence=)` and
+  `prevalence=` on `compare_to_truth`) were printed as shares of the counts of 1000 rounded to whole people, so the
+  words disagreed with the table given back: 15.3 % for a true 15.4 % (sensitivity 90, specificity 95, 1 %), 9.09 %
+  for 8.26 % (90, 99, 0.1 %), and at 0.04 % "0 have it ... 0 (0 %) really have it" for a true 3.48 %. The percents
+  now come from Bayes' rule, as the table does, and a rare condition is counted out of 10,000 people or more, so at
+  least one person has it.
+- Krippendorff's alpha (`find_agreement_between(..., test_method="krippendorff")`) left out every row with an empty
+  cell before calling R icr::krippalpha(), which uses every value that can be paired. Krippendorff's own example with
+  gaps gave 0.653 instead of the published 0.743. Rows with an empty cell are now kept for Krippendorff's alpha (the
+  printout says how many); kappa, the ICC and Lin's concordance still use complete rows.
+
 ### Added: the statistics book, chapter 12: Repeated measures and mixed models (2026-12-16)
 
 - `docs/stats_book/ch12_repeated_measures.py`: 14 entries (a mixed model with a random intercept, the ICC and the

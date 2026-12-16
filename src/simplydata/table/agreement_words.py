@@ -31,6 +31,7 @@ from .._typing import _Same
 
 import math
 
+import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, friendly, other_value_note
@@ -60,13 +61,21 @@ def _koo_li(value) -> str:
     return "excellent"
 
 
+def _empty(value) -> bool:
+    """An empty cell as a column's list gives it: None, or NaN (pandas' empty cell in a column of text)."""
+    return value is None or (isinstance(value, float) and math.isnan(value))
+
+
 def _r_numbers(found, key):
     return float(np.asarray(found[key], dtype=float)[0])
 
 
 class AgreementWords:
     # ------------------------------------------------------------------ helpers
-    def _agreement_columns(self, step, columns, example, at_least=2):
+    def _agreement_columns(self, step, columns, example, at_least=2, keep_empty=False):
+        """The named columns. Rows with an empty cell are left out (with a note), except with keep_empty=True
+        (Krippendorff's alpha, which uses every value that can be paired, as R icr::krippalpha() does): then only rows
+        with no value at all are left out."""
         names = []
         for value in columns:
             names.extend(value if isinstance(value, (list, tuple)) else [value])
@@ -76,7 +85,17 @@ class AgreementWords:
             self._need_name(step, "each column", n, example)
         if len(set(names)) != len(names):
             raise SimplydataError(f"{step}() was given the same column twice.\nFor example, {example}")
-        kept = self._two_columns_frame(step, names, example)
+        if keep_empty:
+            frame = self._frame
+            floats = [c for c in names if frame.schema[c].is_float()]
+            if floats:
+                frame = frame.with_columns(nw.col(c).fill_nan(None) for c in floats)
+            any_value = ~nw.col(names[0]).is_null()
+            for n in names[1:]:
+                any_value = any_value | ~nw.col(n).is_null()
+            kept = frame.select(*names).filter(any_value)
+        else:
+            kept = self._two_columns_frame(step, names, example)
         if len(kept) < 2:
             raise SimplydataError(f"{step}() needs at least 2 rows with a value in every column.")
         return names, kept
@@ -102,14 +121,15 @@ class AgreementWords:
         the form is always named).
         test_method="krippendorff": Krippendorff's alpha (R icr::krippalpha()); test_method="lin": Lin's
         concordance correlation for two columns of numbers (R DescTools::CCC()).
-        Rows with an empty cell are skipped. Gives back a one-row table.
+        Rows with an empty cell are skipped (Krippendorff's alpha uses every value that
+        can be paired, as R icr does). Gives back a one-row table.
         """
         step = "find_agreement_between"
         example = 'table.find_agreement_between("nurse_rating", "doctor_rating")'
-        names, kept = self._agreement_columns(step, columns, example)
-        level = _level(step, interval, example)
         if test_method is not None:
             self._check_choice(step, "test_method", test_method, METHODS)
+        names, kept = self._agreement_columns(step, columns, example, keep_empty=test_method == "krippendorff")
+        level = _level(step, interval, example)
         weights = near_misses
         if weights is not None:
             self._check_choice(step, "near_misses", weights, tuple(WEIGHTS))
@@ -136,10 +156,12 @@ class AgreementWords:
             return self._icc(names, kept, level, raters, checking_for, of)
         values = {n: kept[n].to_list() for n in names}
         order = self._category_order(step, names, values, in_order, weights is not None or test_method == "krippendorff")
-        codes = np.column_stack([[order.index(v) for v in values[n]] for n in names]).astype(float)
+        # an empty cell (only with Krippendorff's alpha) becomes NaN, which R icr::krippalpha() reads as NA
+        codes = np.column_stack([[math.nan if _empty(v) else order.index(v) for v in values[n]]
+                                 for n in names]).astype(float)
         if test_method == "krippendorff":
             if numeric and in_order is None:  # numbers: the values themselves, interval data
-                raw = np.column_stack([kept[n].to_numpy().astype(float) for n in names])
+                raw = np.column_stack([[math.nan if _empty(v) else float(v) for v in values[n]] for n in names])
                 return self._krippendorff(names, raw, "interval")
             return self._krippendorff(names, codes, "ordinal" if in_order is not None else "nominal")
         if len(names) == 2:
@@ -147,7 +169,7 @@ class AgreementWords:
         return self._fleiss(names, codes, order)
 
     def _category_order(self, step, names, values, in_order, need_order):
-        seen = sorted({v for n in names for v in values[n]}, key=lambda v: (str(type(v)), v))
+        seen = sorted({v for n in names for v in values[n] if not _empty(v)}, key=lambda v: (str(type(v)), v))
         if in_order is None:
             numeric = all(self._frame.schema[n].is_numeric() for n in names)
             if need_order and not numeric:
@@ -303,8 +325,11 @@ class AgreementWords:
                        m=level_name)
         value = float(np.asarray(found, dtype=float)[0])
         listed = _list_words(f'"{c}"' for c in names)
-        print(f"Krippendorff's alpha = {_num(value)} for {listed} ({DATA_WORDS[level_name]}), {len(codes)} rows: 1 is "
-              "perfect agreement, 0 the agreement chance would give.")
+        gaps = int(np.isnan(codes).any(axis=1).sum())  # [D] a count
+        with_gaps = (f" ({gaps} of them with an empty cell: every value that can be paired is used, as R icr does)"
+                     if gaps else "")
+        print(f"Krippendorff's alpha = {_num(value)} for {listed} ({DATA_WORDS[level_name]}), {len(codes)} rows"
+              f"{with_gaps}: 1 is perfect agreement, 0 the agreement chance would give.")
         print("Method: Krippendorff's alpha from its coincidence matrix (Hayes and Krippendorff 2007), R "
               f'icr::krippalpha(metric = "{level_name}"). {NOT_CORRELATION}')
         return self._result_table({"test": "Krippendorff's alpha", "what it compares": listed, "rows": len(codes),

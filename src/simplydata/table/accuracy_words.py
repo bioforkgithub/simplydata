@@ -41,19 +41,31 @@ def _pct(share) -> str:
     return f"{_num(share * 100)} %"
 
 
-def _per_1000(prevalence, se, sp):
-    """[D] the four counts of 1000 people: (have it, found, missed, without it, true negatives, false alarms)."""
-    have = prevalence * PER
+def _base(prevalence) -> int:
+    """[D] how many people the natural frequencies count: 1000, or 10 times more until at least 1 of them has it,
+    so a rare condition never reads "0 have it"."""
+    base = PER
+    while prevalence * base < 1 and base < 10 ** 9:
+        base *= 10
+    return base
+
+
+def _per_1000(prevalence, se, sp, base=PER):
+    """[D] the four counts of `base` people: (have it, found, missed, without it, true negatives, false alarms)."""
+    have = prevalence * base
     found = se * have
-    without = PER - have
+    without = base - have
     negatives = sp * without
     return (round(have), round(found), round(have) - round(found), round(without), round(negatives),
             round(without) - round(negatives))
 
 
 def _natural_sentence(prevalence, se, sp, intervals=None, own=True):
-    """The natural-frequency sentences (W8). intervals: {measure: (low, high)} as shares, or None."""
-    have, found, missed, without, negatives, alarms = _per_1000(prevalence, se, sp)
+    """The natural-frequency sentences (W8). intervals: {measure: (low, high)} as shares, or None. The counts are
+    rounded people; the percents are the shares themselves (the table's, or Bayes' rule at another prevalence), so
+    the words agree with the table given back."""
+    base = _base(prevalence)
+    have, found, missed, without, negatives, alarms = _per_1000(prevalence, se, sp, base)
     positives, negs = found + alarms, missed + negatives
     ci = intervals or {}
 
@@ -66,17 +78,17 @@ def _natural_sentence(prevalence, se, sp, intervals=None, own=True):
         return f"{label} {_pct(value)}"
 
     where = f"{_pct(prevalence)} have it in this table" if own else f"{_pct(prevalence)} have it"
-    ppv = found / positives if positives else math.nan  # [D] shares of the rounded counts, words only
-    npv = negatives / negs if negs else math.nan
-    lines = [f"Of {PER} people like these ({where}), {have} {'has' if have == 1 else 'have'} it: the test finds {found} "
+    lines = [f"Of {base} people like these ({where}), {have} {'has' if have == 1 else 'have'} it: the test finds {found} "
              f"({with_ci('sensitivity', se, 'sensitivity')}) and misses {missed}. Of the {without} without it, "
              f"{negatives} test negative ({with_ci('specificity', sp, 'specificity')}) and {alarms} test positive "
              "by mistake."]
     if intervals is not None:
         ppv_words, npv_words = (with_ci(k, intervals[f"_{k}"], "")[1:] if not math.isnan(intervals[f"_{k}"]) else ""
                                 for k in ("ppv", "npv"))
-    else:
-        ppv_words, npv_words = (_pct(ppv) if positives else "", _pct(npv) if negs else "")
+    else:  # Bayes' rule, not the shares of the rounded counts (9 of 59 would print 15.3 % for a true 15.4 %)
+        ppv, npv = at_prevalence(se, sp, prevalence)
+        ppv_words = _pct(ppv) if positives and not math.isnan(ppv) else ""
+        npv_words = _pct(npv) if negs and not math.isnan(npv) else ""
     if ppv_words:
         first = f"So of the {positives} positive results, {found} ({ppv_words}) really have it"
     else:
@@ -210,7 +222,7 @@ def accuracy_engine(tp, fn, fp, tn, level, prevalence=None, test_words="the test
     likelihood = ("the likelihood ratios were not computed (they need R epiR)" if lr_note
                   else "likelihood ratios from R epiR::epi.tests(method = \"exact\")")
     print(f"Method: exact Clopper-Pearson intervals (statsmodels proportion_confint), {likelihood}; {test_words} against "
-          f"{truth_words}. The counts of {PER} are the shares written as numbers of people.")
+          f"{truth_words}. The counts of {_base(have / (have + without))} are the shares written as numbers of people.")
     if lr_note:
         print(lr_note)
     return rows

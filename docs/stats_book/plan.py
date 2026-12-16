@@ -334,7 +334,20 @@ CHAPTERS = [
     Chapter(13, "ch13_agreement_and_diagnosis", "Agreement, reliability and diagnostic accuracy", (
         "table.compare_to_truth", "table.compare_accuracy", "sdata.compare_to_truth", "draw_trade_off_curve",
         "table.find_agreement_between", "table.find_limits_of_agreement", "table.find_reliability_of",
-        "draw_difference_dots")),
+        "draw_difference_dots"),
+        opening=(
+            "Chapter 12 measured the same people more than once. This chapter asks whether two ways of measuring give "
+            "the same answer, and whether a test finds what is really there. Chapter 7 measured how closely two "
+            "columns go up and down together. Agreement is stricter. Two devices can rise and fall together and "
+            "still differ by a lot for every patient. The first entries are about agreement. Two raters sort the "
+            "same patients into groups, or two devices measure the same patients. Kappa and the intraclass "
+            "correlation say how far they agree beyond chance. Limits of agreement say how far apart two devices "
+            "can be for one patient. Then comes reliability: do the questions of a questionnaire hang together? "
+            "The last entries are about tests. They compare a test with the truth, known from a better test. They "
+            "give the share of sick people the test finds, and the share of well people it clears. A test that "
+            "gives a number gets a curve that tries every cut-off. All examples use the practice table "
+            "\"clinic\", with 200 made-up patients. Chapter 14 turns to resampling and many tests at once."),
+        built=True),
     Chapter(14, "ch14_resampling_and_many_tests", "Resampling, many tests at once, and equivalence", (
         "table.add_adjusted_p_value_column",),
         opening=(
