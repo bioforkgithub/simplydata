@@ -120,7 +120,7 @@ REFERENCES: dict[str, Reference] = {
     "cohen1968": _ref("Cohen 1968", "Cohen J (1968). Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit. Psychological Bulletin 70:213-220.", doi="10.1037/h0026256"),
     "delong1988": _ref("DeLong et al. 1988", "DeLong ER, DeLong DM, Clarke-Pearson DL (1988). Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves: A Nonparametric Approach. Biometrics 44:837.", doi="10.2307/2531595"),
     "youden1950": _ref("Youden 1950", "Youden WJ (1950). Index for rating diagnostic tests. Cancer 3:32-35.", doi="10.1002/1097-0142(1950)3:1<32::AID-CNCR2820030106>3.0.CO;2-3"),
-    "zou2004": _ref("Zou 2004", "Zou G (2004). A Modified Poisson Regression Approach to Prospective Studies with Binary Data. American Journal of Epidemiology 159:702-706.", doi="10.1093/aje/kwh090"),
+    "zou2004": _ref("Zou 2004", "Zou G (2004). A Modified Poisson Regression Approach to Prospective Studies with Binary Data. American Journal of Epidemiology 159(7):702-706.", doi="10.1093/aje/kwh090"),
     "kaplan1958": _ref("Kaplan & Meier 1958", "Kaplan EL, Meier P (1958). Nonparametric Estimation from Incomplete Observations. Journal of the American Statistical Association 53(282):457-481.", doi="10.1080/01621459.1958.10501452"),
     "cox1972": _ref("Cox 1972", "Cox DR (1972). Regression Models and Life-Tables. Journal of the Royal Statistical Society Series B: Statistical Methodology 34(2):187-202.", doi="10.1111/j.2517-6161.1972.tb00899.x"),
     "efron1977": _ref("Efron 1977", "Efron B (1977). The Efficiency of Cox's Likelihood Function for Censored Data. Journal of the American Statistical Association 72(359):557-565.", doi="10.1080/01621459.1977.10480613"),
@@ -208,13 +208,13 @@ REFERENCES: dict[str, Reference] = {
     "dunnett1955": _ref("Dunnett 1955", "Dunnett CW (1955). A Multiple Comparison Procedure for Comparing Several Treatments with a Control. Journal of the American Statistical Association 50(272):1096-1121.", doi="10.1080/01621459.1955.10501294"),
     "olson1974": _ref("Olson 1974", "Olson CL (1974). Comparative Robustness of Six Tests in Multivariate Analysis of Variance. Journal of the American Statistical Association 69(348):894-908.", doi="10.1080/01621459.1974.10480224"),
     "olson1976": _ref("Olson 1976", "Olson CL (1976). On choosing a test statistic in multivariate analysis of variance. Psychological Bulletin 83(4):579-586.", doi="10.1037/0033-2909.83.4.579"),
-    "mcnutt2003": _ref("McNutt et al. 2003", "McNutt LA, Wu C, Xue X, Hafner JP (2003). Estimating the Relative Risk in Cohort Studies and Clinical Trials of Common Outcomes. American Journal of Epidemiology 157:940-943.", doi="10.1093/aje/kwg074"),
-    "gail1981": _ref("Gail et al. 1981", "Gail MH, Lubin JH, Rubinstein LV (1981). Likelihood calculations for matched case-control studies and survival studies with tied death times. Biometrika 68:703-707.", doi="10.1093/biomet/68.3.703"),
-    "mccullagh1989": _ref("McCullagh & Nelder 1989", "McCullagh P, Nelder JA (1989). Generalized Linear Models (2nd ed.). Chapman and Hall.", doi="10.1007/978-1-4899-3242-6"),
-    "wedderburn1974": _ref("Wedderburn 1974", "Wedderburn RWM (1974). Quasi-likelihood functions, generalized linear models, and the Gauss—Newton method. Biometrika 61:439-447.", doi="10.1093/biomet/61.3.439"),
-    "mullahy1986": _ref("Mullahy 1986", "Mullahy J (1986). Specification and testing of some modified count data models. Journal of Econometrics 33:341-365.", doi="10.1016/0304-4076(86)90002-3"),
-    "zeileis2008": _ref("Zeileis et al. 2008", "Zeileis A, Kleiber C, Jackman S (2008). Regression Models for Count Data in R. Journal of Statistical Software 27.", doi="10.18637/jss.v027.i08"),
-    "lambert1992": _ref("Lambert 1992", "Lambert D (1992). Zero-Inflated Poisson Regression, with an Application to Defects in Manufacturing. Technometrics 34:1.", doi="10.2307/1269547"),
+    "mcnutt2003": _ref("McNutt et al. 2003", "McNutt LA, Wu C, Xue X, Hafner JP (2003). Estimating the Relative Risk in Cohort Studies and Clinical Trials of Common Outcomes. American Journal of Epidemiology 157(10):940-943.", doi="10.1093/aje/kwg074"),
+    "gail1981": _ref("Gail et al. 1981", "Gail MH, Lubin JH, Rubinstein LV (1981). Likelihood calculations for matched case-control studies and survival studies with tied death times. Biometrika 68(3):703-707.", doi="10.1093/biomet/68.3.703"),
+    "mccullagh1989": _ref("McCullagh & Nelder 1989", "McCullagh P, Nelder JA (1989). Generalized Linear Models (2nd ed.). Chapman and Hall, London.", doi="10.1007/978-1-4899-3242-6"),
+    "wedderburn1974": _ref("Wedderburn 1974", "Wedderburn RWM (1974). Quasi-likelihood functions, generalized linear models, and the Gauss—Newton method. Biometrika 61(3):439-447.", doi="10.1093/biomet/61.3.439"),
+    "mullahy1986": _ref("Mullahy 1986", "Mullahy J (1986). Specification and testing of some modified count data models. Journal of Econometrics 33(3):341-365.", doi="10.1016/0304-4076(86)90002-3"),
+    "zeileis2008": _ref("Zeileis et al. 2008", "Zeileis A, Kleiber C, Jackman S (2008). Regression Models for Count Data in R. Journal of Statistical Software 27(8):1-25.", doi="10.18637/jss.v027.i08"),
+    "lambert1992": _ref("Lambert 1992", "Lambert D (1992). Zero-Inflated Poisson Regression, with an Application to Defects in Manufacturing. Technometrics 34(1):1-14.", doi="10.2307/1269547"),
     "perperoglou2019": _ref("Perperoglou et al. 2019", "Perperoglou A, Sauerbrei W, Abrahamowicz M et al. (2019). A review of spline function procedures in R. BMC Medical Research Methodology 19.", doi="10.1186/s12874-019-0666-3"),
     "harrell2015": _ref("Harrell 2015", "Harrell FE (2015). Regression Modeling Strategies (2nd ed.). Springer.", doi="10.1007/978-3-319-19425-7"),
     "greenland1986": _ref("Greenland et al. 1986", "Greenland S, Schlesselman JJ, Criqui MH (1986). The fallacy of employing standardized regression coefficients and correlations as measures of effect. American Journal of Epidemiology 123:203-208.", doi="10.1093/oxfordjournals.aje.a114229"),
@@ -286,7 +286,7 @@ REFERENCES: dict[str, Reference] = {
     "tjur2009": _ref("Tjur 2009", "Tjur T (2009). Coefficients of Determination in Logistic Regression Models—A New Proposal: The Coefficient of Discrimination. The American Statistician 63:366-372.", doi="10.1198/tast.2009.08210"),
     "zuur2010": _ref("Zuur et al. 2010", "Zuur AF, Ieno EN, Elphick CS (2010). A protocol for data exploration to avoid common statistical problems. Methods in Ecology and Evolution 1:3-14.", doi="10.1111/j.2041-210X.2009.00001.x"),
     "bolker2009": _ref("Bolker et al. 2009", "Bolker BM, Brooks ME, Clark CJ et al. (2009). Generalized linear mixed models: a practical guide for ecology and evolution. Trends in Ecology & Evolution 24(3):127-135.", doi="10.1016/j.tree.2008.10.008"),
-    "ohara2010": _ref("O'Hara & Kotze 2010", "O'Hara RB, Kotze DJ (2010). Do not log-transform count data. Methods in Ecology and Evolution 1:118-122.", doi="10.1111/j.2041-210X.2010.00021.x"),
+    "ohara2010": _ref("O'Hara & Kotze 2010", "O'Hara RB, Kotze DJ (2010). Do not log-transform count data. Methods in Ecology and Evolution 1(2):118-122.", doi="10.1111/j.2041-210X.2010.00021.x"),
     "harrison2018": _ref("Harrison et al. 2018", "Harrison XA, Donaldson L, Correa-Cano ME et al. (2018). A brief introduction to mixed effects modelling and multi-model inference in ecology. PeerJ 6:e4794.", doi="10.7717/peerj.4794"),
     "liang1986": _ref("Liang & Zeger 1986", "Liang KY, Zeger SL (1986). Longitudinal data analysis using generalized linear models. Biometrika 73(1):13-22.", doi="10.1093/biomet/73.1.13"),
     "luke2017": _ref("Luke 2017", "Luke SG (2017). Evaluating significance in linear mixed-effects models in R. Behavior Research Methods 49(4):1494-1502.", doi="10.3758/s13428-016-0809-y"),
@@ -318,17 +318,17 @@ REFERENCES: dict[str, Reference] = {
     "barnard1999": _ref("Barnard & Rubin 1999", "Barnard J, Rubin DB (1999). Small-sample degrees of freedom with multiple imputation. Biometrika 86:948-955.", doi="10.1093/biomet/86.4.948"),
     "vanbuuren2011": _ref("van Buuren & Groothuis-Oudshoorn 2011", "van Buuren S, Groothuis-Oudshoorn K (2011). mice: Multivariate Imputation by Chained Equations in R. Journal of Statistical Software 45(3):1-67.", doi="10.18637/jss.v045.i03"),
     "white2011": _ref("White et al. 2011", "White IR, Royston P, Wood AM (2011). Multiple imputation using chained equations: Issues and guidance for practice. Statistics in Medicine 30:377-399.", doi="10.1002/sim.4067"),
-    "ferrari2004": _ref("Ferrari & Cribari-Neto 2004", "Ferrari S, Cribari-Neto F (2004). Beta Regression for Modelling Rates and Proportions. Journal of Applied Statistics 31:799-815.", doi="10.1080/0266476042000214501"),
-    "mccullagh1980": _ref("McCullagh 1980", "McCullagh P (1980). Regression Models for Ordinal Data. Journal of the Royal Statistical Society Series B: Statistical Methodology 42:109-127.", doi="10.1111/j.2517-6161.1980.tb01109.x"),
-    "verhoef2007": _ref("Ver Hoef & Boveng 2007", "Ver Hoef JM, Boveng PL (2007). Quasi-poisson vs. negative binomial regression: how should we model overdispersed count data? Ecology 88:2766-2772.", doi="10.1890/07-0043.1"),
+    "ferrari2004": _ref("Ferrari & Cribari-Neto 2004", "Ferrari S, Cribari-Neto F (2004). Beta Regression for Modelling Rates and Proportions. Journal of Applied Statistics 31(7):799-815.", doi="10.1080/0266476042000214501"),
+    "mccullagh1980": _ref("McCullagh 1980", "McCullagh P (1980). Regression Models for Ordinal Data. Journal of the Royal Statistical Society Series B: Statistical Methodology 42(2):109-127.", doi="10.1111/j.2517-6161.1980.tb01109.x"),
+    "verhoef2007": _ref("Ver Hoef & Boveng 2007", "Ver Hoef JM, Boveng PL (2007). Quasi-poisson vs. negative binomial regression: how should we model overdispersed count data? Ecology 88(11):2766-2772.", doi="10.1890/07-0043.1"),
     "satterthwaite1946": _ref("Satterthwaite 1946", "Satterthwaite FE (1946). An Approximate Distribution of Estimates of Variance Components. Biometrics Bulletin 2(6):110-114.", doi="10.2307/3002019"),
     "searle1980": _ref("Searle et al. 1980", "Searle SR, Speed FM, Milliken GA (1980). Population Marginal Means in the Linear Model: An Alternative to Least Squares Means. The American Statistician 34:216-221.", doi="10.1080/00031305.1980.10483031"),
     "mancl2001": _ref("Mancl & DeRouen 2001", "Mancl LA, DeRouen TA (2001). A Covariance Estimator for GEE with Improved Small-Sample Properties. Biometrics 57(1):126-134.", doi="10.1111/j.0006-341X.2001.00126.x"),
     "hubbard2010": _ref("Hubbard et al. 2010", "Hubbard AE, Ahern J, Fleischer NL et al. (2010). To GEE or Not to GEE. Epidemiology 21(4):467-474.", doi="10.1097/EDE.0b013e3181caeb90"),
     "mackinnon1985": _ref("MacKinnon & White 1985", "MacKinnon JG, White H (1985). Some heteroskedasticity-consistent covariance matrix estimators with improved finite sample properties. Journal of Econometrics 29:305-325.", doi="10.1016/0304-4076(85)90158-7"),
-    "peduzzi1996": _ref("Peduzzi et al. 1996", "Peduzzi P, Concato J, Kemper E et al. (1996). A simulation study of the number of events per variable in logistic regression analysis. Journal of Clinical Epidemiology 49:1373-1379.", doi="10.1016/S0895-4356(96)00236-3"),
+    "peduzzi1996": _ref("Peduzzi et al. 1996", "Peduzzi P, Concato J, Kemper E et al. (1996). A simulation study of the number of events per variable in logistic regression analysis. Journal of Clinical Epidemiology 49(12):1373-1379.", doi="10.1016/S0895-4356(96)00236-3"),
     "vittinghoff2007": _ref("Vittinghoff & McCulloch 2007", "Vittinghoff E, McCulloch CE (2007). Relaxing the Rule of Ten Events per Variable in Logistic and Cox Regression. American Journal of Epidemiology 165:710-718.", doi="10.1093/aje/kwk052"),
-    "albert1984": _ref("Albert & Anderson 1984", "Albert A, Anderson JA (1984). On the existence of maximum likelihood estimates in logistic regression models. Biometrika 71:1-10.", doi="10.1093/biomet/71.1.1"),
+    "albert1984": _ref("Albert & Anderson 1984", "Albert A, Anderson JA (1984). On the existence of maximum likelihood estimates in logistic regression models. Biometrika 71(1):1-10.", doi="10.1093/biomet/71.1.1"),
     "godfrey1988": _ref("Godfrey 1988", "Godfrey LG (1988). Misspecification Tests in Econometrics: The Lagrange Multiplier Principle and Other Approaches. Cambridge University Press.", doi="10.1017/CCOL0521266165"),
     "mcfadden1974": _ref("McFadden 1974", "McFadden D (1974). Conditional logit analysis of qualitative choice behavior. In Zarembka P (ed.), Frontiers in Econometrics, pp. 105-142. Academic Press, New York.", url="https://eml.berkeley.edu/reprints/mcfadden/zarembka.pdf"),
     "obrien2007": _ref("O'Brien 2007", "O'Brien RM (2007). A Caution Regarding Rules of Thumb for Variance Inflation Factors. Quality & Quantity 41:673-690.", doi="10.1007/s11135-006-9018-6"),
@@ -365,7 +365,7 @@ REFERENCES: dict[str, Reference] = {
     "koenker2005": _ref("Koenker 2005", "Koenker R (2005). Quantile Regression. Cambridge University Press.", doi="10.1017/CBO9780511754098"),
     "hendricks1992": _ref("Hendricks & Koenker 1992", "Hendricks W, Koenker R (1992). Hierarchical Spline Models for Conditional Quantiles and the Demand for Electricity. Journal of the American Statistical Association 87:58-68.", doi="10.1080/01621459.1992.10475175"),
     "houslay2017": _ref("Houslay & Wilson 2017", "Houslay TM, Wilson AJ (2017). Avoiding the misuse of BLUP in behavioural ecology. Behavioral Ecology 28(4):948-952.", doi="10.1093/beheco/arx023"),
-    "venables2002": _ref("Venables & Ripley 2002", "Venables WN, Ripley BD (2002). Modern Applied Statistics with S. Statistics and Computing.", doi="10.1007/978-0-387-21706-2"),
+    "venables2002": _ref("Venables & Ripley 2002", "Venables WN, Ripley BD (2002). Modern Applied Statistics with S (4th ed.). Statistics and Computing. Springer, New York.", doi="10.1007/978-0-387-21706-2"),
     "legendre2001": _ref("Legendre & Gallagher 2001", "Legendre P, Gallagher ED (2001). Ecologically meaningful transformations for ordination of species data. Oecologia 129:271-280.", doi="10.1007/s004420100716"),
     "delignette2015": _ref("Delignette-Muller & Dutang 2015", "Delignette-Muller ML, Dutang C (2015). fitdistrplus : An R Package for Fitting Distributions. Journal of Statistical Software 64(4):1-34.", doi="10.18637/jss.v064.i04"),
     "stephens1974": _ref("Stephens 1974", "Stephens MA (1974). EDF Statistics for Goodness of Fit and Some Comparisons. Journal of the American Statistical Association 69:730-737.", doi="10.1080/01621459.1974.10480196"),
@@ -533,7 +533,7 @@ REFERENCES: dict[str, Reference] = {
     "mcneish2018": _ref("McNeish 2018", "McNeish D (2018). Thanks coefficient alpha, we’ll take it from here. Psychological Methods 23:412-433.", doi="10.1037/met0000144"),
     "leys2013": _ref("Leys et al. 2013", "Leys C, Ley C, Klein O et al. (2013). Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median. Journal of Experimental Social Psychology 49:764-766.", doi="10.1016/j.jesp.2013.03.013"),
     "akaike1974": _ref("Akaike 1974", "Akaike H (1974). A new look at the statistical model identification. IEEE Transactions on Automatic Control 19:716-723.", doi="10.1109/TAC.1974.1100705"),
-    "hosmer2013": _ref("Hosmer et al. 2013", "Hosmer DW, Lemeshow S, Sturdivant RX (2013). Applied Logistic Regression (3rd ed.). Wiley Series in Probability and Statistics.", doi="10.1002/9781118548387"),
+    "hosmer2013": _ref("Hosmer et al. 2013", "Hosmer DW, Lemeshow S, Sturdivant RX (2013). Applied Logistic Regression (3rd ed.). Wiley Series in Probability and Statistics. Wiley, Hoboken, NJ.", doi="10.1002/9781118548387"),
     "kalbfleisch2002": _ref("Kalbfleisch & Prentice 2002", "Kalbfleisch JD, Prentice RL (2002). The Statistical Analysis of Failure Time Data (2nd ed.). Wiley Series in Probability and Statistics. Wiley, Hoboken.", doi="10.1002/9781118032985"),
     "feinstein1990": _ref("Feinstein & Cicchetti 1990", "Feinstein AR, Cicchetti DV (1990). High agreement but low Kappa: I. the problems of two paradoxes. Journal of Clinical Epidemiology 43:543-549.", doi="10.1016/0895-4356(90)90158-L"),
     "suissa2008": _ref("Suissa 2008", "Suissa S (2008). Immortal Time Bias in Pharmacoepidemiology. American Journal of Epidemiology 167(4):492-499.", doi="10.1093/aje/kwm324"),
@@ -1779,9 +1779,10 @@ BASIS["table.explain outcome=\"yes or no\""] = _b(
     "and likelihood-ratio tests are more accurate with few rows or large effects (Venzon & Moolgavkar 1988; Hosmer, "
     "Lemeshow & Sturdivant 2013), and R's confint() now gives profile intervals; both are one option away. With "
     "few events per column the model is unreliable (Peduzzi et al. 1996; Vittinghoff & McCulloch 2007), and with "
-    "separation the estimates do not exist (Albert & Anderson 1984): both are checked.",
+    "separation the estimates do not exist (Albert & Anderson 1984): both are checked. Firth's penalised "
+    "likelihood, which gives finite estimates under separation (Heinze & Schemper 2002), is not in simplydata yet.",
     ("venzon1988", "hosmer2013", "peduzzi1996", "vittinghoff2007", "albert1984", "zhang1998", "mcfadden1974",
-     "nagelkerke1991", "tjur2009"), "P3",
+     "nagelkerke1991", "tjur2009", "heinze2002"), "P3",
     "Notes: fewer than 10 events per effect; separation (R's 'fitted probabilities numerically 0 or 1'), with "
     "the advice to use fewer columns or merge groups; more than 10 % with the outcome, where an odds ratio is not a "
     "risk ratio (Zhang & Yu 1998). The fit is summarised by McFadden's, Nagelkerke's and Tjur's R squared "
@@ -1797,7 +1798,10 @@ BASIS["table.explain outcome=\"counts\""] = _b(
     ("ohara2010", "zuur2010", "verhoef2007", "venzon1988"), "P4",
     "Non-whole or negative counts are refused; when the residual deviance is more than 1.5 times its degrees of "
     "freedom (a starting value; the Pearson statistic is the more usual measure), a note says the intervals are too "
-    "narrow and names the other families (never a silent switch).")
+    "narrow and names the other families (never a silent switch). With fewer than 10 events (the counts added up) "
+    "per effect a note says the results are unstable: a Poisson model's information grows with the counts, not "
+    "with the rows, so 24 cells holding thousands of deaths get no note (a starting value, as the rule of 10 events "
+    "per effect for yes or no).")
 BASIS["table.explain outcome=\"counts that vary a lot\""] = _b(
     "Negative binomial regression (NB2, as R MASS::glm.nb()), theta by maximum likelihood.",
     "outcome=\"counts (overdispersed)\" for quasi-Poisson.",
@@ -1840,8 +1844,11 @@ BASIS["table.explain outcome=\"groups\""] = _b(
 BASIS["table.explain outcome=\"shares\""] = _b(
     "Beta regression with a logit link and one precision (R betareg).",
     "There is no other family for shares here.",
-    "Beta regression models shares between 0 and 1 directly (Ferrari & Cribari-Neto 2004).",
-    ("ferrari2004",), "P2", "Values outside (0, 1) are refused, with a hint to divide percents by 100.")
+    "Beta regression models shares between 0 and 1 directly (Ferrari & Cribari-Neto 2004), with a precision "
+    "for how tightly they gather (Smithson & Verkuilen 2006); R betareg is described by Cribari-Neto & Zeileis "
+    "(2010). Shares of exactly 0 or 1 need the extended-support form of betareg 3.2 and later (Kosmidis & Zeileis "
+    "2026), which simplydata does not use yet.",
+    ("ferrari2004", "smithson2006", "cribari2010", "kosmidis2026"), "P2", "Values outside (0, 1) are refused, with a hint to divide percents by 100.")
 BASIS["table.explain outcome=\"counts with many zeros that vary a lot\""] = _b(
     "Zero-inflated negative binomial with a logistic zero part and the same columns in both parts "
     "(pscl::zeroinfl(dist = \"negbin\")'s defaults).",
@@ -8226,7 +8233,7 @@ BASIS['table.explain link="cauchit"'] = _b(
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    ("sm_link_cauchy",), "P3", "", "convention")
+    ("sm_link_cauchy", "koenker2009"), "P3", "", "convention")
 BASIS['table.explain link="log-log"'] = _b(
     "the log-log link, -log(-log(p)) (statsmodels links.LogLog(); R has no log-log link of its own, so R checks it as "
     "glm on 1 - y with the cloglog link).",
@@ -8241,7 +8248,7 @@ BASIS['table.explain outcome="counts with any spread"'] = _b(
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    ("consul1973", "famoye1993", "sm_generalized_poisson"), "P3", "", "convention")
+    ("consul1973", "consul1992", "famoye1993", "sm_generalized_poisson"), "P3", "", "convention")
 BASIS["table.explain spread_power="] = _b(
     "each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels "
     'fit(method="bfgs"), then fit(method="newton")). NB1, the spread growing in step with the average (statsmodels '
@@ -8281,7 +8288,7 @@ BASIS['table.explain matched_by= with outcome="counts"'] = _b(
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    ("hausman1984", "sm_conditional_poisson"), "P3", "", "convention")
+    ("hausman1984", "armstrong2014", "sm_conditional_poisson"), "P3", "", "convention")
 BASIS["table.find_correlation_between giving_outliers_less_weight="] = _b(
     "the minimum covariance determinant estimate with statsmodels' defaults (statsmodels "
     "robust.covariance.CovDetMCD().fit(None), the shape of R robustbase::covMcd()).",
@@ -8577,15 +8584,15 @@ REFERENCES.update({
     "aparicio2006": _ref("Aparicio et al. 2006", "Aparicio F, Escribano A, Sipols AE (2006). Range Unit-Root (RUR) Tests: Robust against Nonlinearities, Error Distributions, Structural Breaks and Outliers. Journal of Time Series Analysis 27:545-576.", doi="10.1111/j.1467-9892.2006.00474.x"),
     "pesaran1999": _ref("Pesaran & Shin 1999", "Pesaran MH, Shin Y (1999). An Autoregressive Distributed-Lag Modelling Approach to Cointegration Analysis. In: Strøm S (ed.), Econometrics and Economic Theory in the 20th Century. Cambridge University Press, 371-413.", doi="10.1017/CCOL521633230.011"),
     "pesaran2001": _ref("Pesaran et al. 2001", "Pesaran MH, Shin Y, Smith RJ (2001). Bounds testing approaches to the analysis of level relationships. Journal of Applied Econometrics 16:289-326.", doi="10.1002/jae.616"),
-    "jorgensen1987": _ref("Jørgensen 1987", "Jørgensen B (1987). Exponential Dispersion Models. Journal of the Royal Statistical Society Series B: Statistical Methodology 49:127-145.", doi="10.1111/j.2517-6161.1987.tb01685.x"),
-    "dunn2005": _ref("Dunn & Smyth 2005", "Dunn PK, Smyth GK (2005). Series evaluation of Tweedie exponential dispersion model densities. Statistics and Computing 15:267-280.", doi="10.1007/s11222-005-4070-y"),
-    "consul1973": _ref("Consul & Jain 1973", "Consul PC, Jain GC (1973). A Generalization of the Poisson Distribution. Technometrics 15:791-799.", doi="10.1080/00401706.1973.10489112"),
-    "famoye1993": _ref("Famoye 1993", "Famoye F (1993). Restricted generalized poisson regression model. Communications in Statistics - Theory and Methods 22:1335-1354.", doi="10.1080/03610929308831089"),
+    "jorgensen1987": _ref("Jørgensen 1987", "Jørgensen B (1987). Exponential Dispersion Models. Journal of the Royal Statistical Society Series B: Statistical Methodology 49(2):127-145.", doi="10.1111/j.2517-6161.1987.tb01685.x"),
+    "dunn2005": _ref("Dunn & Smyth 2005", "Dunn PK, Smyth GK (2005). Series evaluation of Tweedie exponential dispersion model densities. Statistics and Computing 15(4):267-280.", doi="10.1007/s11222-005-4070-y"),
+    "consul1973": _ref("Consul & Jain 1973", "Consul PC, Jain GC (1973). A Generalization of the Poisson Distribution. Technometrics 15(4):791-799.", doi="10.1080/00401706.1973.10489112"),
+    "famoye1993": _ref("Famoye 1993", "Famoye F (1993). Restricted generalized poisson regression model. Communications in Statistics - Theory and Methods 22(5):1335-1354.", doi="10.1080/03610929308831089"),
     "cameron1986": _ref("Cameron & Trivedi 1986", "Cameron AC, Trivedi PK (1986). Econometric models based on count data. Comparisons and applications of some estimators and tests. Journal of Applied Econometrics 1:29-53.", doi="10.1002/jae.3950010104"),
     "greene2008": _ref("Greene 2008", "Greene W (2008). Functional forms for the negative binomial model for count data. Economics Letters 99:585-590.", doi="10.1016/j.econlet.2007.10.015"),
-    "grogger1991": _ref("Grogger & Carson 1991", "Grogger JT, Carson RT (1991). Models for truncated counts. Journal of Applied Econometrics 6:225-238.", doi="10.1002/jae.3950060302"),
-    "famoye2006": _ref("Famoye & Singh 2006", "Famoye F, Singh KP (2006). Zero-inflated generalized Poisson regression model with an application to domestic violence data. Journal of Data Science 4:117-130.", doi="10.6339/jds.2006.04(1).257"),
-    "hausman1984": _ref("Hausman et al. 1984", "Hausman J, Hall BH, Griliches Z (1984). Econometric models for count data with an application to the patents-R & D relationship. Econometrica 52:909.", doi="10.2307/1911191"),
+    "grogger1991": _ref("Grogger & Carson 1991", "Grogger JT, Carson RT (1991). Models for truncated counts. Journal of Applied Econometrics 6(3):225-238.", doi="10.1002/jae.3950060302"),
+    "famoye2006": _ref("Famoye & Singh 2006", "Famoye F, Singh KP (2006). Zero-inflated generalized Poisson regression model with an application to domestic violence data. Journal of Data Science 4(1):117-130.", doi="10.6339/jds.2006.04(1).257"),
+    "hausman1984": _ref("Hausman et al. 1984", "Hausman J, Hall BH, Griliches Z (1984). Econometric models for count data with an application to the patents-R & D relationship. Econometrica 52(4):909-938.", doi="10.2307/1911191"),
     "rousseeuw1984": _ref("Rousseeuw 1984", "Rousseeuw PJ (1984). Least median of squares regression. Journal of the American Statistical Association 79:871-880.", doi="10.1080/01621459.1984.10477105"),
     "hubert2012": _ref("Hubert et al. 2012", "Hubert M, Rousseeuw PJ, Verdonck T (2012). A deterministic algorithm for robust location and scatter. Journal of Computational and Graphical Statistics 21:618-637.", doi="10.1080/10618600.2012.672100"),
     "hubert2015": _ref("Hubert et al. 2015", "Hubert M, Rousseeuw P, Vanpaemel D et al. (2015). The DetS and DetMM estimators for multivariate location and scatter. Computational Statistics & Data Analysis 81:64-75.", doi="10.1016/j.csda.2014.07.013"),
@@ -8882,3 +8889,28 @@ BASIS['table.explain within_groups="in time order"'] = _b(
     "changes within a group, a working correlation other than independence can bias its effect (Pepe & Anderson "
     "1994).",
     ("liang1986", "pepe1994"), "P2", "Fewer than 20 groups get a note.", "published")
+
+# the statistics book, chapter 10: other outcomes (each DOI looked up in Crossref on 2026-12-15)
+REFERENCES.update({
+    "heinze2002": _ref("Heinze & Schemper 2002", "Heinze G, Schemper M (2002). A solution to the problem of "
+                       "separation in logistic regression. Statistics in Medicine 21(16):2409-2419.",
+                       doi="10.1002/sim.1047"),
+    "cribari2010": _ref("Cribari-Neto & Zeileis 2010", "Cribari-Neto F, Zeileis A (2010). Beta Regression in R. "
+                        "Journal of Statistical Software 34(2):1-24.", doi="10.18637/jss.v034.i02"),
+    "smithson2006": _ref("Smithson & Verkuilen 2006", "Smithson M, Verkuilen J (2006). A better lemon squeezer? "
+                         "Maximum-likelihood regression with beta-distributed dependent variables. Psychological "
+                         "Methods 11(1):54-71.", doi="10.1037/1082-989X.11.1.54"),
+    # added in the chapter 10 fix round (each DOI looked up in Crossref on 2026-12-16)
+    "koenker2009": _ref("Koenker & Yoon 2009", "Koenker R, Yoon J (2009). Parametric links for binary choice models: "
+                        "a Fisherian-Bayesian colloquy. Journal of Econometrics 152(2):120-130.",
+                        doi="10.1016/j.jeconom.2009.01.009"),
+    "consul1992": _ref("Consul & Famoye 1992", "Consul PC, Famoye F (1992). Generalized Poisson regression model. "
+                       "Communications in Statistics - Theory and Methods 21(1):89-109.",
+                       doi="10.1080/03610929208830766"),
+    "armstrong2014": _ref("Armstrong et al. 2014", "Armstrong BG, Gasparrini A, Tobias A (2014). Conditional Poisson "
+                          "models: a flexible alternative to conditional logistic case cross-over analysis. BMC "
+                          "Medical Research Methodology 14:122.", doi="10.1186/1471-2288-14-122"),
+    "kosmidis2026": _ref("Kosmidis & Zeileis 2026", "Kosmidis I, Zeileis A (2026). Extended-support beta regression "
+                         "for [0, 1] responses. Journal of the Royal Statistical Society Series C: Applied Statistics "
+                         "75(1):139-157.", doi="10.1093/jrsssc/qlaf039"),
+})

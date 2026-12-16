@@ -1,0 +1,10 @@
+Explaining which "field" a row is in (North field, River field and South field) from "clover" and "nettle" (30 rows). Each group is compared with "North field" (the baseline); each odds ratio holds the other columns fixed.
+Being "River field" rather than "North field":
+  each 1 more "clover" multiplies the odds of "River field" rather than "North field" by 1.04 (95 % CI 0.969 to 1.12); about 26 of 100 studies would show this much if it truly made no difference (p = 0.264).
+  each 1 more "nettle" multiplies the odds of "River field" rather than "North field" by 1.22 (95 % CI 0.983 to 1.53); about 7 of 100 studies would show this much if it truly made no difference (p = 0.071).
+Being "South field" rather than "North field":
+  each 1 more "clover" multiplies the odds of "South field" rather than "North field" by 0.978 (95 % CI 0.903 to 1.06); about 58 of 100 studies would show this much if it truly made no difference (p = 0.583).
+  each 1 more "nettle" multiplies the odds of "South field" rather than "North field" by 1.10 (95 % CI 0.886 to 1.36); about 39 of 100 studies would show this much if it truly made no difference (p = 0.392).
+Method: multinomial logistic regression, as R nnet::multinom(field ~ clover + nettle) (statsmodels MNLogit). Wald 95 % intervals and z-tests.
+How well it fits: pseudo R squared 0.107 (0 = no better than no columns). AIC 70.8, BIC 79.3: smaller is better, but only to compare models of the same rows (compare_models).
+Method: McFadden's pseudo R squared (1 - log-likelihood / log-likelihood with no columns) as R performance::r2_mcfadden(); AIC and BIC as R AIC(), BIC().

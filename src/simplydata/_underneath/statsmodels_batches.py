@@ -826,6 +826,7 @@ ENTRIES = [
         data="school",
         ours="""
             table = sdata.get_example("school")
+            table.explain("passed", using=["hours"], outcome="yes or no")
             table.explain("passed", using=["hours"], outcome="yes or no", link="cauchit")
         """,
         code={"statsmodels": """
@@ -840,7 +841,8 @@ ENTRIES = [
         """},
         compare="result", row="hours", fields=("estimate (cauchit scale)", "standard error"), tolerance=1e-8,
         choices=("the Cauchy link (statsmodels links.Cauchy(), as R binomial(link = \"cauchit\")).",),
-        also="simplydata says the effects are on the cauchit scale, not odds ratios.",
+        also="The first line fits the usual logistic model, for its AIC. simplydata says the effects are on the "
+             "cauchit scale, not odds ratios.",
     ),
     Entry(
         word="table.explain", option='link="log-log"',
