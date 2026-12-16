@@ -46,6 +46,11 @@ names the new word; a renamed option keeps working for one release and prints a 
   allows" from the sign of alpha alone, also for alpha 0.00445 (days absent from hours, as good as Poisson). Alpha
   now comes with its 95 % interval, and the printout says more or less spread only when the interval leaves 0 out.
 - The notes on too few events say "for 1 effect", not "for 1 effects".
+- The reliability study gains eight cases on real data for these outcome= values, each compared with R (glm, MASS glm.nb
+  and polr, nnet multinom, betareg) and, where it has the model, statsmodels: low birth weight (birthwt), warp breaks
+  (Poisson, quasi-Poisson, negative binomial), koch's ordered states, the iris species, Box and Cox's poisons (gamma) and
+  Engel's food shares (beta). The R book's chapter on counts with many zeros and shares now teaches outcome="shares" as
+  an option entry.
 - References cited by chapter 10 now give the issue and the full page range (Lambert 1992, Hausman et al. 1984 and
   others), checked in Crossref; three new references (Heinze & Schemper 2002, Cribari-Neto & Zeileis 2010,
   Smithson & Verkuilen 2006).

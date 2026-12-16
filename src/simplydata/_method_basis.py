@@ -1735,9 +1735,10 @@ BASIS["table.explain outcome=\"yes or no\""] = _b(
     "and likelihood-ratio tests are more accurate with few rows or large effects (Venzon & Moolgavkar 1988; Hosmer, "
     "Lemeshow & Sturdivant 2013), and R's confint() now gives profile intervals; both are one option away. With "
     "few events per column the model is unreliable (Peduzzi et al. 1996; Vittinghoff & McCulloch 2007), and with "
-    "separation the estimates do not exist (Albert & Anderson 1984): both are checked.",
+    "separation the estimates do not exist (Albert & Anderson 1984): both are checked. Firth's penalised "
+    "likelihood, which gives finite estimates under separation (Heinze & Schemper 2002), is not in simplydata yet.",
     ("venzon1988", "hosmer2013", "peduzzi1996", "vittinghoff2007", "albert1984", "zhang1998", "mcfadden1974",
-     "nagelkerke1991", "tjur2009"), "P3",
+     "nagelkerke1991", "tjur2009", "heinze2002"), "P3",
     "Notes: fewer than 10 events per effect; separation (R's 'fitted probabilities numerically 0 or 1'), with "
     "the advice to use fewer columns or merge groups; more than 10 % with the outcome, where an odds ratio is not a "
     "risk ratio (Zhang & Yu 1998). The fit is summarised by McFadden's, Nagelkerke's and Tjur's R squared "
@@ -1799,8 +1800,10 @@ BASIS["table.explain outcome=\"groups\""] = _b(
 BASIS["table.explain outcome=\"shares\""] = _b(
     "Beta regression with a logit link and one precision (R betareg).",
     "There is no other family for shares here.",
-    "Beta regression models shares between 0 and 1 directly (Ferrari & Cribari-Neto 2004).",
-    ("ferrari2004",), "P2", "Values outside (0, 1) are refused, with a hint to divide percents by 100.")
+    "Beta regression models shares between 0 and 1 directly (Ferrari & Cribari-Neto 2004), with a precision "
+    "for how tightly they gather (Smithson & Verkuilen 2006); R betareg is described by Cribari-Neto & Zeileis "
+    "(2010).",
+    ("ferrari2004", "smithson2006", "cribari2010"), "P2", "Values outside (0, 1) are refused, with a hint to divide percents by 100.")
 BASIS["table.explain outcome=\"counts with many zeros that vary a lot\""] = _b(
     "Zero-inflated negative binomial with a logistic zero part and the same columns in both parts "
     "(pscl::zeroinfl(dist = \"negbin\")'s defaults).",
