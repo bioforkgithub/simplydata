@@ -490,7 +490,7 @@ ENTRIES = [
             "marks (95 % CI 2.29 to 3.34). Pupils who eat breakfast score 3.21 higher (95 % CI 0.561 to 5.86). R "
             "squared is 0.403, and the adjusted R squared 0.397. So the model explains about 40 % of the "
             "differences in marks. The model as a whole gives F = 59.8, with 2 and 177 degrees of freedom. If no "
-            "column truly mattered, an F this big or bigger would turn up in fewer than 1 in 1000 studies "
+            "column truly mattered, an F this big or bigger would turn up in fewer than 1 in 10,000 studies "
             "(p < 0.0001). AIC is 1292 and BIC 1305. These numbers mean something only next to another model of "
             "the same rows. The last line is a reminder: a link does not show a cause. The code shows the printout; "
             "the table it gives back holds one row per measure. In a report, write it like this. \"Hours and breakfast "

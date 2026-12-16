@@ -29,16 +29,33 @@ names the new word; a renamed option keeps working for one release and prints a 
   the bootstrap of a model; shuffling tests for matched rows and for a correlation; Monte Carlo p-values of a shape
   and of a cross table; two one-sided tests of averages; Wellek's test for three groups or more and for spreads;
   equivalence of a percent; non-inferiority of risks; average bioequivalence of a 2 x 2 crossover), with the
-  chapter's opening, 23 glossary terms and a "Further explanation" box for each entry. The jackknife (H06) stays a
+  chapter's opening, 25 glossary terms and a "Further explanation" box for each entry. The jackknife (H06) stays a
   missing part, said plainly in the text.
-- 8 new "same underneath" entries: add_adjusted_p_value_column (statsmodels multipletests, six methods),
+- 10 new "same underneath" entries: add_adjusted_p_value_column (statsmodels multipletests, six methods),
   find_interval_of(test_method="percentile bootstrap") (SciPy bootstrap), compare_before_and_after and
   find_correlation_between with p_value_by="shuffling" (SciPy permutation_test), compare_averages_of and
   compare_before_and_after with same_within= (statsmodels ttost_ind, ttost_paired), compare_risks(same_within=,
-  not_higher=) (statsmodels test_proportions_2indep) and combine_studies(p_values=, test_method="stouffer") (SciPy
-  combine_pvalues); the explain(interval_by="bootstrap") entry now uses the 614 rows of job_training instead of 18
-  marks. Six new entries in "How simplydata chooses methods" (1075 in all), and the Benjamini-Yekutieli, Hochberg
-  and Hommel methods named in the entry of add_adjusted_p_value_column, with six new references.
+  not_higher=) (statsmodels test_proportions_2indep), combine_studies(p_values=, test_method="stouffer") (SciPy
+  combine_pvalues), a lognormal Monte Carlo test of a blood test and a Monte Carlo cross table with small expected
+  counts (SciPy). Examples that suit their method: explain(interval_by="bootstrap") uses the 614 rows of
+  job_training instead of 18 marks; combine_studies(p_values=) combines six separate trials instead of genes of one
+  experiment; the equivalence entries of compare_averages_of, compare_spreads_of and compare_percent_to use the
+  clinic's patients instead of pupils clustered in schools. Six new entries in "How simplydata chooses methods"
+  (1075 in all), the Benjamini-Yekutieli, Hochberg and Hommel methods named in the entry of
+  add_adjusted_p_value_column, and eight new references; issue numbers and editions added to twelve references.
+
+### Fixed: printouts read in chapter 14 (review, 2026-12-16)
+
+- Below p = 0.0001 the p-value sentence says "fewer than 1 in 10,000 studies", as the p-value is shown (p < 0.0001);
+  it said "fewer than 1 in 1000". "fewer than 1 in 1000" stays for 0.0001 to 0.001. The readings of chapters 5, 7 and
+  9 that quoted the old line say the same now.
+- add_adjusted_p_value_column: a false discovery rate is a ceiling, so Benjamini-Hochberg, Benjamini-Yekutieli and
+  the two-stage method now say "at most 5 % of the findings below 0.05 are expected to be false alarms, on average"
+  (it said "about 5 %", far off for Benjamini-Yekutieli with many tests); Hochberg's and Hommel's methods say they
+  hold "when the tests are independent or linked in the same direction"; a Storey q-value line says "on average".
+- Non-inferiority tests (compare_averages_of, compare_risks, compare_rates with not_lower= or not_higher=) say
+  "one-sided, which must be chosen before seeing the data" instead of "as you asked before seeing the data", which
+  simplydata cannot know.
 
 ### Added: the statistics book, chapter 12: Repeated measures and mixed models (2026-12-16)
 

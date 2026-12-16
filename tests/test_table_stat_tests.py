@@ -446,7 +446,7 @@ def test_straight_line_matches_r_lm(marks, engine, capsys):
     assert slope["rows"] == 54
     out = capsys.readouterr().out
     assert '"marks" goes up by 5.20 for each 1 more "hours" (95 % CI 4.24 to 6.17)' in out
-    assert ("If there were truly no slope, a slope this steep or steeper would turn up in fewer than 1 in 1000 studies "
+    assert ("If there were truly no slope, a slope this steep or steeper would turn up in fewer than 1 in 10,000 studies "
             "like this one (p < 0.0001).") in out and "about 69 %" in out
 
 

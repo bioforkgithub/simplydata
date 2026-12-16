@@ -1844,24 +1844,24 @@ ENTRIES += [
     ),
     Entry(
         word="table.compare_averages_of", option="same_within=",
-        data="school",
+        data="clinic",
         ours="""
-            table = sdata.get_example("school")
-            table.compare_averages_of("marks", for_each_group_in="breakfast", same_within=5)
+            table = sdata.get_example("clinic")
+            table.compare_averages_of("pain_week_0", for_each_group_in="ward", same_within=1)
         """,
         code={"statsmodels": """
             import pandas as pd
             from statsmodels.stats.weightstats import ttost_ind
-            df = pd.read_csv("school.csv")
-            no, yes = (df.loc[df["breakfast"] == g, "marks"].dropna() for g in ("no", "yes"))   # (1)
-            # compare_averages_of("marks", for_each_group_in="breakfast", same_within=5)
-            p, low, high = ttost_ind(no, yes, -5, 5, usevar="unequal")                     # (2)
+            df = pd.read_csv("clinic.csv")
+            a, b = (df.loc[df["ward"] == g, "pain_week_0"].dropna() for g in ("ward A", "ward B"))   # (1)
+            # compare_averages_of("pain_week_0", for_each_group_in="ward", same_within=1)
+            p, low, high = ttost_ind(a, b, -1, 1, usevar="unequal")                        # (2)
             {"p-value": p, "p-value against the low margin": low[1],
              "p-value against the high margin": high[1]}
         """},
         compare="result",
         fields=("p-value", "p-value against the low margin", "p-value against the high margin"), tolerance=1e-12,
-        choices=("the groups in sorted order, no then yes, so the difference is no minus yes.",
+        choices=("the groups in sorted order, ward A then ward B, so the difference is ward A minus ward B.",
                  "two one-sided Welch t-tests (statsmodels' own default pools the spreads), the larger p-value "
                  "counting, as R TOSTER::t_TOST().",),
         also="simplydata also gives the 90 % interval that goes with the two tests, and one of three answers: the "
@@ -1920,22 +1920,69 @@ ENTRIES += [
     ),
     Entry(
         word="table.combine_studies", option='p_values= with test_method="stouffer"',
-        data="many_tests",
         ours="""
-            table = sdata.get_example("many_tests")
-            table.keep_first_rows(10)
-            result = table.combine_studies(names="gene", p_values="p-value", test_method="stouffer")
+            table = sdata.table({"study": ["trial 1", "trial 2", "trial 3", "trial 4", "trial 5", "trial 6"],
+                                 "p-value": [0.08, 0.12, 0.06, 0.30, 0.07, 0.15]})
+            result = table.combine_studies(names="study", p_values="p-value", test_method="stouffer")
             result.get_cell_at(row=0, column="p-value")
         """,
         code={"SciPy": """
             import pandas as pd
             from scipy import stats
-            df = pd.read_csv("many_tests.csv").head(10)
-            # combine_studies(names="gene", p_values="p-value", test_method="stouffer")
+            df = pd.DataFrame({"study": ["trial 1", "trial 2", "trial 3", "trial 4", "trial 5", "trial 6"],
+                               "p-value": [0.08, 0.12, 0.06, 0.30, 0.07, 0.15]})
+            # combine_studies(names="study", p_values="p-value", test_method="stouffer")
             stats.combine_pvalues(df["p-value"], method="stouffer").pvalue   # (1)
         """},
         compare="value", tolerance=1e-12,
         choices=("Stouffer's z with equal weights; counts= weighs each study by the square root of its size.",),
         also="simplydata also prints the answer in words, with the method, and gives back a one-row result table.",
+    ),
+    Entry(
+        word="table.compare_shape_to", option='shape="lognormal" (a blood test)',
+        data="clinic",
+        ours="""
+            table = sdata.get_example("clinic")
+            table.compare_shape_to("procalcitonin", "lognormal")
+        """,
+        code={"SciPy": """
+            import numpy as np
+            import pandas as pd
+            from scipy import stats
+            df = pd.read_csv("clinic.csv")
+            # compare_shape_to("procalcitonin", "lognormal")
+            x = df["procalcitonin"].dropna().to_numpy(dtype=float)
+            s, _, scale = stats.lognorm.fit(x, floc=0)
+            found = stats.goodness_of_fit(stats.lognorm, x, known_params={"loc": 0},
+                                          fit_params={"s": s, "scale": scale}, statistic="ad",
+                                          n_mc_samples=9999, rng=np.random.default_rng(1))
+            {"statistic": found.statistic, "p-value": found.pvalue}
+        """},
+        compare="result", fields=("statistic", "p-value"), tolerance=1e-9,
+        also="The p-value comes from 9999 simulated samples, each fitted again (seed 1). " + SENTENCE,
+    ),
+    Entry(
+        word="table.compare_counts_of", option='p_value_by="shuffling" (small counts)',
+        data="course_feedback",
+        ours="""
+            table = sdata.get_example("course_feedback")
+            table.compare_counts_of("would_recommend", for_each_group_in="programme", p_value_by="shuffling")
+        """,
+        code={"SciPy": """
+            import numpy as np
+            import pandas as pd
+            from scipy import stats
+            df = pd.read_csv("course_feedback.csv")
+            # compare_counts_of("would_recommend", for_each_group_in="programme", p_value_by="shuffling")
+            counts = pd.crosstab(df["would_recommend"], df["programme"]).to_numpy()
+            plain = stats.chi2_contingency(counts, correction=False)
+            found = stats.chi2_contingency(counts, correction=False, method=stats.MonteCarloMethod(
+                n_resamples=9999, rng=np.random.default_rng(1)))
+            {"statistic": plain.statistic, "p-value": found.pvalue}
+        """},
+        compare="result", fields=("statistic", "p-value"), tolerance=1e-10,
+        also="6 of the 15 expected counts are below 5, so the p-value comes from 9999 random tables with the same "
+             "totals (seed 1), as R chisq.test(simulate.p.value = TRUE); the chi-square stays that of the usual "
+             "test. " + SENTENCE,
     ),
 ]

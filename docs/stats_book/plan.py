@@ -338,15 +338,16 @@ CHAPTERS = [
     Chapter(14, "ch14_resampling_and_many_tests", "Resampling, many tests at once, and equivalence", (
         "table.add_adjusted_p_value_column",),
         opening=(
-            "This chapter gathers three groups of methods. Each one guards against a wrong reading of a p-value. "
-            "The first group is about running many tests at once. Each test is one more chance of a false alarm, "
-            "so the p-values need adjusting. Combining several p-values into one answer belongs here too. The "
-            "second group finds p-values and intervals by resampling. The computer reuses your own rows many "
-            "times, instead of leaning on a formula. The bootstrap, shuffling tests and Monte Carlo tests are of "
-            "this kind. The third group asks the opposite question to a usual test. Are two things the same, "
-            "within a margin you set beforehand? A large p-value can never show that. The examples use the "
-            "practice tables \"many_tests\", \"job_training\", \"marks\", \"clinic\", \"shop\", \"school\", "
-            "\"trial\" and \"drug_levels\". Chapter 15 turns to planning studies."),
+            "This chapter gathers three groups of methods. Each answers a question that a single usual test "
+            "answers badly. The first group is about running many tests at once. Each test is one more chance of a "
+            "false alarm, so the p-values need adjusting. Combining several p-values into one answer belongs here "
+            "too. The second group finds p-values and intervals by computing, instead of leaning on a formula. The "
+            "bootstrap and shuffling tests reuse your own rows many times. Monte Carlo tests make up new data in "
+            "which the starting claim is true. The third group asks the opposite question to a usual test. Are two "
+            "things the same, within a margin you set beforehand? A large p-value can never show that. The examples "
+            "use the practice tables \"many_tests\", \"job_training\", \"marks\", \"clinic\", "
+            "\"course_feedback\", \"trial\" and \"drug_levels\", and one small table made in the code. "
+            "Chapter 15 turns to planning studies."),
         built=True),
     Chapter(15, "ch15_planning_and_surveys", "Power, sample size, study designs and surveys", (
         "sdata.find_how_many_needed", "sdata.find_chance_of_finding", "sdata.make_design_table",
@@ -450,6 +451,8 @@ OPTION_CHAPTERS = {
     # chapter 14: resampling, many tests at once, and equivalence (combining p-values is a way of handling many
     # tests, so it is taught here and not with combine_studies in chapter 16)
     'table.combine_studies p_values=': 14,
+    'table.compare_counts_of p_value_by="shuffling" (small counts)': 14,
+    'table.compare_shape_to shape="lognormal" (a blood test)': 14,
     'table.combine_studies p_values= with test_method="stouffer"': 14,
     'table.compare_before_and_after p_value_by="shuffling"': 14,
     'table.compare_before_and_after same_within=': 14,

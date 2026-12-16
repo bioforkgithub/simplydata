@@ -97,7 +97,10 @@ def test_non_inferiority(groups, engine, capsys):
     assert got["p-value"] == pytest.approx(0.9637320342953, rel=REL)
     assert got["difference one-sided 95 % CI high"] == pytest.approx(2.9212653765479, rel=REL)
     assert got["answer"] == "the data cannot tell"
-    assert "b is not lower than a by more than 1" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "b is not lower than a by more than 1" in out
+    # the side must be chosen beforehand; simplydata cannot know that it was (review of chapter 14, 2026-12-16)
+    assert "one-sided, which must be chosen before seeing the data." in out and "as you asked" not in out
     t = make(pd.DataFrame({"x": A}), engine)
     got = row(t.compare_average_to("x", 13, same_within=1, not_lower="average"))
     # R: t.test(a, mu = 12, alternative = "greater"): p 0.002438666286013, interval from 12.8034685 (minus 13)

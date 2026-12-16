@@ -269,6 +269,8 @@ def test_risk_not_lower_and_not_higher(engine, capsys):
     out = capsys.readouterr().out
     assert "same_within=10 on risks means risk differences from -10 to 10 percentage points." in out
     assert "the risk in new medicine is not higher than in usual care by more than 10 percentage points" in out
+    # the margin and the side must be chosen beforehand; simplydata cannot know that they were (review of chapter 14)
+    assert "one-sided, which must be chosen before seeing the data." in out and "as you asked" not in out
     # the older spelling gives the same test, with a note
     old = rows(t.compare_risks("died", for_each_group_in="treatment", against="usual care", same_within=10, sides=1,
                                lower="new medicine"))
@@ -310,6 +312,8 @@ def test_rate_not_lower_with_ratio_words(engine, needs_r, capsys):
     out = capsys.readouterr().out
     assert "same_within=[0.8, 1.25] on rates means rate ratios from 0.8 to 1.25." in out
     assert "so the rate ratio is not below 0.800: the rate in ward B is not lower than in ward A" in out
+    # the margin and the side must be chosen beforehand; simplydata cannot know that they were (review of chapter 14)
+    assert "one-sided, which must be chosen before seeing the data." in out and "as you asked" not in out
     # not_higher="ward A" is the same claim from the other side
     got = rows(t.compare_rates("infections", time="patient_days", for_each_group_in="ward", against="ward A",
                                same_within=5, not_higher="ward A"))

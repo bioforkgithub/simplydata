@@ -1288,18 +1288,18 @@ ENTRIES = [
     # ================================================================ batch 6
     Entry(
         word="table.compare_percent_to", option="same_within=",
-        data="school",
+        data="clinic",
         ours="""
-            table = sdata.get_example("school")
-            table.compare_percent_to("passed", value="yes", percent=50, same_within=10)
+            table = sdata.get_example("clinic")
+            table.compare_percent_to("infected", value="yes", percent=30, same_within=10)
         """,
         code={"statsmodels": """
             import pandas as pd
             from statsmodels.stats.proportion import binom_tost
-            df = pd.read_csv("school.csv").dropna(subset=["passed"])
-            # compare_percent_to("passed", value="yes", percent=50, same_within=10)
-            hits, n = int((df["passed"] == "yes").sum()), len(df)
-            p, p_low, p_high = binom_tost(hits, n, 0.40, 0.60)              # (1)
+            df = pd.read_csv("clinic.csv").dropna(subset=["infected"])
+            # compare_percent_to("infected", value="yes", percent=30, same_within=10)
+            hits, n = int((df["infected"] == "yes").sum()), len(df)
+            p, p_low, p_high = binom_tost(hits, n, 0.20, 0.40)              # (1)
             {"p-value": float(p), "p-value against the low margin": float(p_low),
              "p-value against the high margin": float(p_high)}
         """},
@@ -1311,18 +1311,18 @@ ENTRIES = [
     ),
     Entry(
         word="table.compare_percent_to", option='same_within= with p_value_by="formula"',
-        data="school",
+        data="clinic",
         ours="""
-            table = sdata.get_example("school")
-            table.compare_percent_to("passed", value="yes", percent=45, same_within=[-5, 10], p_value_by="formula")
+            table = sdata.get_example("clinic")
+            table.compare_percent_to("infected", value="yes", percent=20, same_within=[-5, 10], p_value_by="formula")
         """,
         code={"statsmodels": """
             import pandas as pd
             from statsmodels.stats.proportion import proportions_ztost
-            df = pd.read_csv("school.csv").dropna(subset=["passed"])
-            # compare_percent_to("passed", value="yes", percent=45, same_within=[-5, 10], p_value_by="formula")
-            hits, n = int((df["passed"] == "yes").sum()), len(df)
-            p, low, high = proportions_ztost(hits, n, 0.40, 0.55, prop_var="limits")   # (1)
+            df = pd.read_csv("clinic.csv").dropna(subset=["infected"])
+            # compare_percent_to("infected", value="yes", percent=20, same_within=[-5, 10], p_value_by="formula")
+            hits, n = int((df["infected"] == "yes").sum()), len(df)
+            p, low, high = proportions_ztost(hits, n, 0.15, 0.30, prop_var="limits")   # (1)
             {"p-value": float(p), "p-value against the low margin": float(low[1]),
              "p-value against the high margin": float(high[1])}
         """},
@@ -1355,17 +1355,18 @@ ENTRIES = [
     ),
     Entry(
         word="table.compare_averages_of", option="same_within= (3 groups)",
-        data="school",
+        data="clinic",
         ours="""
-            table = sdata.get_example("school")
-            table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5)
+            table = sdata.get_example("clinic")
+            table.compare_averages_of("pain_week_0", for_each_group_in="age_group", same_within=0.5)
         """,
         code={"statsmodels": """
             import pandas as pd
             from statsmodels.stats.oneway import equivalence_oneway
-            df = pd.read_csv("school.csv").dropna(subset=["marks", "class"])
-            # compare_averages_of("marks", for_each_group_in="class", same_within=0.5)
-            groups = [df.loc[df["class"] == g, "marks"].to_numpy(float) for g in sorted(df["class"].unique())]
+            df = pd.read_csv("clinic.csv").dropna(subset=["pain_week_0", "age_group"])
+            # compare_averages_of("pain_week_0", for_each_group_in="age_group", same_within=0.5)
+            groups = [df.loc[df["age_group"] == g, "pain_week_0"].to_numpy(float)
+                      for g in sorted(df["age_group"].unique())]
             r = equivalence_oneway(groups, 0.5, use_var="unequal", margin_type="wellek")   # (1)
             {"statistic": float(r.statistic), "p-value": float(r.pvalue), "effect size": float(r.effectsize)}
         """},
@@ -1378,17 +1379,18 @@ ENTRIES = [
     ),
     Entry(
         word="table.compare_spreads_of", option="same_within=",
-        data="school",
+        data="clinic",
         ours="""
-            table = sdata.get_example("school")
-            table.compare_spreads_of("marks", for_each_group_in="class", same_within=0.5)
+            table = sdata.get_example("clinic")
+            table.compare_spreads_of("pain_week_0", for_each_group_in="age_group", same_within=0.5)
         """,
         code={"statsmodels": """
             import pandas as pd
             from statsmodels.stats.oneway import equivalence_scale_oneway, wellek_to_f2
-            df = pd.read_csv("school.csv").dropna(subset=["marks", "class"])
-            # compare_spreads_of("marks", for_each_group_in="class", same_within=0.5)
-            groups = [df.loc[df["class"] == g, "marks"].to_numpy(float) for g in sorted(df["class"].unique())]
+            df = pd.read_csv("clinic.csv").dropna(subset=["pain_week_0", "age_group"])
+            # compare_spreads_of("pain_week_0", for_each_group_in="age_group", same_within=0.5)
+            groups = [df.loc[df["age_group"] == g, "pain_week_0"].to_numpy(float)
+                      for g in sorted(df["age_group"].unique())]
             r = equivalence_scale_oneway(groups, wellek_to_f2(0.5, 3))      # (1)
             {"statistic": float(r.statistic), "p-value": float(r.pvalue), "effect size": float(r.effectsize)}
         """},

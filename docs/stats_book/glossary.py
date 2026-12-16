@@ -812,13 +812,14 @@ TERMS: dict[str, Term] = {
                                       14),
     "Benjamini-Yekutieli method": Term("A stricter form of the Benjamini-Hochberg method. It keeps its promise "
                                        "however the tests are linked.", 14),
-    "Hochberg's method": Term("A way of adjusting p-values with the same promise as Holm's method. It finds a "
-                              "little more when the tests are independent.", 14),
-    "Hommel's method": Term("A way of adjusting p-values with the same promise as Holm's method. It finds at least "
-                            "as much as Hochberg's method when the tests are independent.", 14),
+    "Hochberg's method": Term("A way of adjusting p-values with the same promise as Holm's method, but only when the "
+                              "tests are independent or linked in the same direction. It finds a little more.", 14),
+    "Hommel's method": Term("A way of adjusting p-values with the same promise as Holm's method, but only when the "
+                            "tests are independent or linked in the same direction. It finds at least as much as "
+                            "Hochberg's method.", 14),
     "true null": Term("A test with truly nothing to find, where the starting claim is true.", 14),
-    "q-value": Term("The false discovery rate you accept if you call this test, and every test with a smaller "
-                    "p-value, a finding.", 14),
+    "q-value": Term("The smallest false discovery rate at which this test, and every test with a p-value this "
+                    "small or smaller, counts as a finding.", 14),
     "local false discovery rate": Term("The chance that one given test, on its own, is a false alarm.", 14),
     "two-stage method": Term("A way of keeping the false discovery rate that first estimates how many tests are true "
                              "nulls, then adjusts with that number.", 14),
@@ -826,8 +827,9 @@ TERMS: dict[str, Term] = {
                              "real.", 14),
     "Fisher's method of combining p-values": Term("A combined p-value that in effect multiplies the p-values, so "
                                                   "one very small p-value weighs a lot.", 14),
-    "Stouffer's method": Term("A combined p-value from adding the z-scores of the p-values. Many small effects in "
-                              "the same direction weigh a lot.", 14),
+    "Stouffer's method": Term("A combined p-value from adding a z for each p-value: the point on the bell shape "
+                              "with that much area beyond it. Many small effects in the same direction weigh a lot.",
+                              14),
     "percentile interval": Term("A bootstrap interval made of the middle 95 % of the resampled summaries.", 14),
     "BCa interval": Term("A bootstrap interval whose ends are moved to correct for resampled summaries that lean "
                          "to one side or sit off-centre. BCa stands for bias-corrected and accelerated.", 14),
@@ -845,6 +847,9 @@ TERMS: dict[str, Term] = {
                                 "must give a small p-value.", 14),
     "Wellek's test": Term("An equivalence test of three groups or more, with the margin in standard deviations.",
                           14),
+    "Cohen's f squared": Term("How far group values lie apart: the spread of the group values next to the spread "
+                              "within the groups, squared.", 14),
     "non-inferiority test": Term("A one-sided test of whether a new treatment is not worse than another by more "
                                  "than a margin set beforehand.", 14),
+    "Cmax": Term("The highest level of a drug in the blood after one dose.", 14),
 }
