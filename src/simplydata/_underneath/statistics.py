@@ -1676,7 +1676,7 @@ ENTRIES += [
             from statsmodels.stats.contingency_tables import cochrans_q
             import pandas as pd
             df = pd.read_csv("clinic.csv")
-            # in pain (4 or more) at week 0, 4 and 8: yes = 1
+            # compare_matched_columns("pain_0", "pain_4", "pain_8"): in pain (4 or more) at week 0, 4 and 8
             y = (df[["pain_week_0", "pain_week_4", "pain_week_8"]] >= 4).astype(int)
             res = cochrans_q(y.to_numpy())                                  # (1)
             {"statistic": res.statistic, "degrees of freedom": res.df, "p-value": res.pvalue}

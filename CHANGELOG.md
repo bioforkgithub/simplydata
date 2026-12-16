@@ -35,7 +35,10 @@ names the new word; a renamed option keeps working for one release and prints a 
   p_value_by="satterthwaite", the yes/no and count outcomes with grouped_by= (R lme4, lmerTest, performance) and
   effects= (statsmodels GEE); compare_models(grouped_by=) (R anova()); compare_matched_columns with the Quade test
   (R stats), Page's test (SciPy) and yes/no columns (statsmodels Cochran's Q); compare_averages_of(matched_by=) (R
-  afex).
+  afex), each with a case on real data in the reliability study (validation/cases_repeated_measures.py: sleepstudy,
+  Oats, ohio, grouseticks and the rounding first base times, against R lme4, lmerTest, afex, geepack and stats,
+  statsmodels and SciPy) and, where it makes a choice, an entry in "How simplydata chooses methods". The R
+  mixed-models chapter of "Understanding N Packages" now teaches these options by their own steps.
 - Fixed: explain(grouped_by=) fitted in R lme4 read lme4's "boundary (singular) fit" message as a failure to
   converge, so a singular fit (own_slope_for= on "school", the count model of days absent) also printed "the fit
   did not settle fully", and for linear models the note named statsmodels. A singular fit now gets only its own note,

@@ -1220,8 +1220,9 @@ BASIS["table.compare_averages_of matched_by="] = _b(
     "Repeated measurements on the same subject are not independent, and a sphericity correction keeps the error "
     "rate (Greenhouse & Geisser 1959). The Greenhouse-Geisser correction is conservative when sphericity is nearly "
     "met; Haverkamp & Beauducel 2017 found the Huynh-Feldt correction (Huynh & Feldt 1976) better, which "
-    "simplydata does not yet offer.",
-    ("greenhouse1959", "huynh1976", "haverkamp2017"), "P3",
+    "simplydata does not yet offer. The effect size is the generalised eta-squared, which can be compared across "
+    "designs with and without repeated measures (Olejnik & Algina 2003).",
+    ("greenhouse1959", "huynh1976", "haverkamp2017", "olejnik2003"), "P3",
     "Refused with based_on=, test_method=, sides=, p_value_by=, same_within=.", "convention")
 BASIS["table.compare_averages_of grouped_by="] = _b(
     "Nested ANOVA: the treatment is tested against the variation between the units (Error(rat)), not between "
@@ -1365,8 +1366,9 @@ BASIS["table.compare_matched_columns"] = _b(
     "test_method=\"quade\" or \"page\"; compare_averages_of(matched_by=) for repeated-measures ANOVA on averages.",
     "Friedman's rank test compares several measurements on the same subjects without a bell shape (Friedman "
     "1937); Cochran's Q is its form for yes/no answers (Cochran 1950). For a comparison of averages in long "
-    "format, compare_averages_of(matched_by=) gives repeated-measures ANOVA.",
-    ("friedman1937", "cochran1950"), "P3", "Text with more than 2 values and fewer than 2 rows are refused.",
+    "format, compare_averages_of(matched_by=) gives repeated-measures ANOVA. Kendall's W (Kendall & Babington "
+    "Smith 1939) is the effect size that goes with Friedman's test.",
+    ("friedman1937", "cochran1950", "kendall1939"), "P3", "Text with more than 2 values and fewer than 2 rows are refused.",
     "convention")
 BASIS["table.compare_correlations"] = _b(
     "Two groups: Fisher's z test with Zou's interval of the difference. Two correlations sharing a column in one "
@@ -1962,8 +1964,11 @@ BASIS["table.explain grouped_by="] = _b(
     "REML is the default of lme4 and nlme and corrects the downward bias of maximum likelihood in the variances "
     "(Harville 1977; Bates et al. 2015). lme4 itself prints no p-values: the Wald z-tests are simplydata's choice. "
     "They are anti-conservative with few groups, and Satterthwaite or Kenward-Roger degrees of freedom keep the "
-    "error rate near 5 % (Luke 2017), which p_value_by=\"satterthwaite\" gives (lmerTest's own default).",
-    ("harville1977", "bates2015", "luke2017", "satterthwaite1946", "kenward1997", "harrison2018", "bolker2009"), "P5",
+    "error rate near 5 % (Luke 2017), which p_value_by=\"satterthwaite\" gives (lmerTest's own default). The "
+    "random-intercept model is that of Laird & Ware 1982; the marginal and conditional R squared are Nakagawa & "
+    "Schielzeth 2013's, as R performance::r2_nakagawa() gives them.",
+    ("harville1977", "bates2015", "luke2017", "satterthwaite1946", "kenward1997", "harrison2018", "bolker2009",
+     "laird1982", "nakagawa2013"), "P5",
     "Fewer than 5 groups get a note (poorly estimated; Harrison et al. 2018); groups at least as many as rows, "
     "fewer than 2 groups and other outcomes are refused; a singular fit and a fit that did not settle get notes.",
     "starting value")
@@ -1980,9 +1985,9 @@ BASIS["table.explain effects="] = _b(
     "(stationary, up to rows_back= rows); grouped_by= with two columns for groups inside groups (nested); "
     "outcome=\"ordered groups\" for ordinal GEE (global odds ratio); leave effects= out for a mixed model.",
     "GEE answers questions about the population average, mixed models about a typical group (Liang & Zeger 1986; "
-    "Hubbard et al. 2010). The sandwich standard errors are too small with few groups; Mancl & DeRouen 2001 give a "
+    "Zeger, Liang & Albert 1988; Hubbard et al. 2010). The sandwich standard errors are too small with few groups; Mancl & DeRouen 2001 give a "
     "bias-corrected estimator, which simplydata does not yet offer.",
-    ("liang1986", "hubbard2010", "mancl2001"), "P2",
+    ("liang1986", "zeger1988", "hubbard2010", "mancl2001"), "P2",
     "Fewer than 20 groups (a starting value) get a note that the robust standard errors may be too small.")
 BASIS["table.explain empty_cells="] = _b(
     "With empty_cells=\"multiple imputation\": 20 tables filled by chained equations (predictive mean matching "
@@ -2142,8 +2147,9 @@ BASIS["table.find_group_levels_of"] = _b(
     "deviations.",
     "There is no other method here.",
     "Without condVar ranef() gives no uncertainty. The printout warns not to use these levels as data in later "
-    "tests, which ignores their uncertainty (Houslay & Wilson 2017).",
-    ("houslay2017", "bates2015"), "P4", "Needs grouped_by=; nested groups and other outcomes are refused.")
+    "tests, which ignores their uncertainty (Houslay & Wilson 2017). The levels are shrunk towards the average, "
+    "as best linear unbiased predictions are (Robinson 1991).",
+    ("houslay2017", "bates2015", "robinson1991"), "P4", "Needs grouped_by=; nested groups and other outcomes are refused.")
 
 # ---- Lines and curves (options with their own entries)
 BASIS["table.add_smoothed_column test_method=\"loess\", interval="] = _b(
@@ -3374,8 +3380,9 @@ BASIS["table.compare_averages_of period="] = _b(
     "same_within=[0.8, 1.25] (or 1.25) for the bioequivalence decision; against= the reference formulation.",
     "The 90 % interval on the log scale inside 80-125 % is the regulatory rule (EMA 2010), the same as two one-sided "
     "tests at 5 % (Schuirmann 1987). No test for carry-over comes first: the two-stage procedure biases the result "
-    "(Freeman 1989). The model gives the published answers of the reference datasets (Schütz et al. 2014).",
-    ("ema2010", "schuirmann1987", "freeman1989", "schutz2014"), "P1",
+    "(Freeman 1989); a long enough washout is the defence (Senn 2002). The model gives the published answers of "
+    "the reference datasets (Schütz et al. 2014).",
+    ("ema2010", "schuirmann1987", "freeman1989", "schutz2014", "senn2002"), "P1",
     "Two formulations in two periods only; subjects without both periods are left out and named; values of 0 or "
     "less are refused (the log scale); all subjects in one order is refused.")
 BASIS['table.find_correlation_between empty_cells="multiple imputation"'] = _b(
@@ -8795,3 +8802,66 @@ REFERENCES.update({
     "senn2002": _ref("Senn 2002", "Senn S (2002). Cross-over Trials in Clinical Research. 2nd ed. Wiley, "
                      "Chichester.", doi="10.1002/0470854596"),
 })
+
+
+# the statistics book, chapter 12: the choices of the new "same underneath" entries
+BASIS['table.compare_matched_columns test_method="quade"'] = _b(
+    "The Quade test (R stats::quade.test()): ranks within each row, weighted by the range of each row; rows with an "
+    "empty cell are left out first.",
+    "Leave out test_method= for the Friedman test; test_method=\"page\" for an ordered trend.",
+    "Quade 1979 weights the rows by how much they vary, which suits complete blocks with additive block effects and "
+    "few columns. R's own function, so the numbers agree with it.",
+    ("quade1979",), "P3", "", "convention")
+BASIS['table.compare_matched_columns test_method="page"'] = _b(
+    "Page's test for a trend (SciPy page_trend_test(), the large-sample form unless SciPy chooses the exact one): "
+    "values that rise from the first column given to the last.",
+    "Leave out test_method= for the Friedman test, which looks for any difference; give the columns the other way "
+    "round to look for a fall.",
+    "Page 1963 gives the test of an order known beforehand, which has more power than Friedman's test when the "
+    "order is right. SciPy's own method, as R crank::page.trend.test().",
+    ("page1963",), "P3", "", "convention")
+BASIS["table.compare_matched_columns with yes/no columns"] = _b(
+    "Cochran's Q test (statsmodels cochrans_q(), as R DescTools::CochranQTest()) when every column holds two "
+    "values; rows with an empty cell are left out.",
+    "compare_before_and_after() for two columns (McNemar's test).",
+    "Cochran 1950 gives the test for several matched yes/no columns; it is Friedman's test for two values.",
+    ("cochran1950",), "P3", "", "published")
+BASIS["table.explain own_slope_for="] = _b(
+    "Its own starting level and its own slope for each group, correlated, (1 + x | group), fitted by REML in R "
+    "lme4.",
+    "Leave out own_slope_for= for a random intercept only.",
+    "Leaving out a slope that varies between groups makes its test too liberal (Bolker et al. 2009); lme4 fits "
+    "correlated slopes and levels by REML (Bates et al. 2015). A singular fit gets a note.",
+    ("bates2015", "bolker2009"), "P2", "A singular fit gets its own note.", "published")
+BASIS["table.explain grouped_by= a list"] = _b(
+    "Groups inside groups, (1 | school/class), fitted by REML with statsmodels MixedLM (a variance component for "
+    "the inner groups), reaching R lme4's optimum.",
+    "crossed_with= when the groupings cross; one column in grouped_by= for one grouping.",
+    "Nested groups each get their own level, so the inner groups are not mistaken for repeated outer groups "
+    "(Pinheiro & Bates 2000; Bates et al. 2015).",
+    ("pinheiro2000", "bates2015"), "P2", "Fewer than 5 groups get a note.", "published")
+BASIS['table.explain p_value_by="satterthwaite"'] = _b(
+    "t-tests with Satterthwaite degrees of freedom (R lmerTest, its default) instead of Wald z-tests.",
+    "Leave out p_value_by= for Wald z-tests.",
+    "Satterthwaite and Kenward-Roger degrees of freedom keep the error rate near 5 % with few groups, where Wald "
+    "z-tests do not (Luke 2017; Satterthwaite 1946).",
+    ("luke2017", "satterthwaite1946"), "P5", "", "published")
+BASIS['table.explain grouped_by= with outcome="yes or no"'] = _b(
+    "A logistic mixed model with the Laplace approximation (R lme4::glmer(), its default).",
+    "effects=\"for the whole population\" for population-average odds ratios (GEE).",
+    "Generalised linear mixed models (Breslow & Clayton 1993) give effects within a typical group; lme4 fits them "
+    "by the Laplace approximation by default (Bates et al. 2015; Bolker et al. 2009).",
+    ("breslow1993", "bates2015", "bolker2009"), "P2", "A singular fit gets its own note.", "published")
+BASIS['table.explain grouped_by= with outcome="counts"'] = _b(
+    "A Poisson mixed model with the Laplace approximation (R lme4::glmer(), its default).",
+    "effects=\"for the whole population\" for population-average rate ratios (GEE).",
+    "Generalised linear mixed models (Breslow & Clayton 1993) give effects within a typical group; lme4 fits them "
+    "by the Laplace approximation by default (Bates et al. 2015).",
+    ("breslow1993", "bates2015"), "P2", "A singular fit gets its own note.", "published")
+BASIS["table.compare_models grouped_by="] = _b(
+    "Both mixed models refitted by maximum likelihood, then a likelihood-ratio test and AIC and BIC (as R anova() "
+    "refits lme4 models).",
+    "explain(p_value_by=\"satterthwaite\") for a test of each effect.",
+    "REML likelihoods of models with different effects cannot be compared, so the models are refitted by maximum "
+    "likelihood first (Pinheiro & Bates 2000; Bates et al. 2015).",
+    ("pinheiro2000", "bates2015"), "P2", "Both models must use the same rows.", "published")
