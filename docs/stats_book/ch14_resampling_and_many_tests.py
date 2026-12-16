@@ -169,7 +169,7 @@ ENTRIES = [
         reading=(
             "Both parts keep the first 10 genes of the table. Fisher's method gives a combined p-value of 0.0217, "
             "with a chi-square of 34.7. Say none of the 10 effects were real. Then p-values this small together "
-            "would turn up in about 2 studies of 100. The next line is that p-value again, from the result table. "
+            "would turn up in about 2 studies of 100. The last line of each part is the p-value again, from the result. "
             "Stouffer's method gives 0.270, with z = 0.613. Here the data cannot tell. Why do they differ so much? "
             "The fourth gene, G0004, has a tiny p-value, below 1 in 10,000. The other nine are all above 1 in 20. "
             "That one tiny value drives Fisher's answer. Stouffer's method weighs it less, so its answer stays large. The "
@@ -478,7 +478,7 @@ ENTRIES = [
         code=("underneath:table.compare_averages_of same_within= (3 groups)",
               "underneath:table.compare_spreads_of same_within="),
         reading=(
-            "The first part compares the marks of the red, blue and green classes. Their averages are 47.5, 50.0 "
+            "The first part compares the marks of the blue, green and red classes. Their averages are 47.5, 50.0 "
             "and 48.0. Wellek's effect, psi squared, is 0.0290. It must be below 0.0943 for the test to call the "
             "averages the same. It is, so the averages are the same within psi = 0.5. Say the averages truly "
             "spread by psi = 0.5 or more. Then averages this close would turn up in about 3 studies of 1000. The "
