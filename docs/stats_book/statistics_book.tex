@@ -224,7 +224,7 @@
 \vspace{3.6cm}
 {\sffamily\Large\bfseries\color{brand} Easy to do, and you know why you're doing it.\par}
 \vspace{0.6cm}
-{\sffamily\large Chapters 1\textendash{}9 of 21 are written. New chapters are added one at a time.\par}
+{\sffamily\large Chapters 1\textendash{}10 of 21 are written. New chapters are added one at a time.\par}
 \vfill
 {\sffamily
 \textbf{simplydata version 0.3.0}\\[0.3em]
@@ -236,7 +236,7 @@ Made from the code by \code{docs/make\_stats\_book.py}; every example in it was 
 
 \unchapter{How to read this book}{start:how}
 
-Chapters 1\textendash{}9 of 21 are written. New chapters are added one at a time.
+Chapters 1\textendash{}10 of 21 are written. New chapters are added one at a time.
 
 This book is for students and researchers who use statistics. It explains each statistics method that simplydata has. For each one, it says what the method does, when to use it, and how to read the answer. You need no maths beyond adding, multiplying and dividing. You need a little Python: enough to type a line and run it.
 
@@ -254,7 +254,7 @@ Statistics is large, and simplydata does not do all of it yet. The appendix `{}`
 
 \unsection{What is in this edition}{start:edition}
 
-The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation) and chapter 9 (Checking, comparing and choosing models). The chapters come one at a time, in this order:
+The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models) and chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups). The chapters come one at a time, in this order:
 
 \begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
 \toprule
@@ -269,7 +269,7 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 7 & Correlation, lines and curves & 24 & written \\
 8 & Multiple regression, ANOVA tables and multiple imputation & 26 & written \\
 9 & Checking, comparing and choosing models & 16 & written \\
-10 & Other outcomes: yes or no, counts, shares and ordered groups & 19 & coming \\
+10 & Other outcomes: yes or no, counts, shares and ordered groups & 19 & written \\
 11 & Survival & 17 & coming \\
 12 & Repeated measures and mixed models & 21 & coming \\
 13 & Agreement, reliability and diagnostic accuracy & 15 & coming \\
@@ -430,6 +430,23 @@ Do you know your question, but not the name of the method? Find the question her
 \item Can I trust the intervals and p-values of a model for a yes-or-no outcome? \textbf{Better intervals and tests for yes-or-no models: profile likelihood and likelihood-ratio tests}: \code{table.\allowbreak{}explain} (chapter 9, page \pageref{entry:ch09_checking_models:11})
 \item How well does my model predict rows it was not fitted to? \textbf{Checking a model on rows it did not see: k-fold cross-validation}: \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9, page \pageref{entry:ch09_checking_models:12})
 \item Which of many columns help to predict the outcome? \textbf{Letting the data choose columns, with care: the lasso and the elastic net}: \code{table.\allowbreak{}find\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}predict} (chapter 9, page \pageref{entry:ch09_checking_models:13})
+\item How do several columns change the chance of a yes, such as catching an infection? \textbf{Yes or no from several columns: logistic regression}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:1})
+\item How many times as likely is a yes in one group, with other columns held fixed? \textbf{How many times as likely: risk ratios from modified Poisson and log-binomial models}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:2})
+\item Does another curve from 0 to 1 fit my yes or no outcome better than the logistic one? \textbf{Other scales for a yes or no: probit, complementary log-log, cauchit and log-log links}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:3})
+\item In a matched case-control study, does a column go with being a case? \textbf{Cases matched to their own controls: conditional logistic regression}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:4})
+\item How do columns change the share of yes, when each row holds a count of yes out of several tries? \textbf{A number of yes out of a number of tries: binomial and quasi-binomial models}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:5})
+\item How do several columns change a count, or a rate per unit of time? \textbf{Counts and rates: Poisson regression with person-time}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:6})
+\item My counts vary far more than their average; how do I get honest intervals? \textbf{Counts that vary more than Poisson allows: quasi-Poisson and negative binomial models}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:7})
+\item My counts may vary less than Poisson allows, or more; which model takes both? \textbf{Counts that may vary less or more: generalised Poisson regression}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:8})
+\item Many of my counts are 0; are some places simply without any chance of a count? \textbf{Counts with extra zeros: zero-inflated Poisson and negative binomial models}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:9})
+\item Does a column change whether a count happens at all, and how big it is once it happens? \textbf{Counts in two steps: hurdle models}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:10})
+\item Every row has a count of at least 1 by design; how do I model those counts? \textbf{Counts that cannot be zero: zero-truncated models}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:11})
+\item How do counts differ across groups, when each set, such as a county, is compared only with itself? \textbf{Counts compared within sets: conditional Poisson regression}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:12})
+\item How do columns change a share that was measured, such as the part of the ground a plant covers? \textbf{Shares between 0 and 1: beta regression}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:13})
+\item Which of three or more groups is a row likely to be in, given its other columns? \textbf{One of several groups with no order: multinomial logistic regression}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:14})
+\item How do columns move an answer up or down an ordered scale, such as from disagree to agree? \textbf{Ordered groups, such as answers on a scale: the proportional-odds model}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:15})
+\item How do columns change a positive amount, such as a length or a cost, whose spread grows with it? \textbf{Positive numbers whose spread grows with their size: gamma regression}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:16})
+\item My positive amounts have a very long tail, or many are exactly 0; which model fits? \textbf{Long tails and exact zeros: inverse Gaussian and Tweedie models}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:17})
 \end{itemize}
 
 \mainmatter
@@ -4491,7 +4508,7 @@ best.get_cell_at(row=0, column="power")
 
 \par\noindent\textbf{Why simplydata chose this.} The Tukey lambda shape whose probability plot correlation is biggest (SciPy \code{ppcc\_\allowbreak{}max}, its default \code{dist=\textquotedbl{}tukeylambda\textquotedbl{}}); the sentence names the usual shape it is close to. Filliben 1975 introduced the probability plot correlation with the Tukey lambda family to tell long tails from short ones. SciPy's own default (scipy.stats), so the numbers agree with SciPy's; no study fixes this choice.
 
-\par\noindent\textbf{Sources.} Box GEP, Cox DR (1964). An Analysis of Transformations. Journal of the Royal Statistical Society Series B: Statistical Methodology 26:211-243. \url{https://doi.org/10.1111/j.2517-6161.1964.tb00553.x}; Yeo IK, Johnson RA (2000). A new family of power transformations to improve normality or symmetry. Biometrika 87:954-959. \url{https://doi.org/10.1093/biomet/87.4.954}; O'Hara RB, Kotze DJ (2010). Do not log-transform count data. Methods in Ecology and Evolution 1:118-122. \url{https://doi.org/10.1111/j.2041-210X.2010.00021.x}; Filliben JJ (1975). The Probability Plot Correlation Coefficient Test for Normality. Technometrics 17:111-117. \url{https://doi.org/10.1080/00401706.1975.10489279}
+\par\noindent\textbf{Sources.} Box GEP, Cox DR (1964). An Analysis of Transformations. Journal of the Royal Statistical Society Series B: Statistical Methodology 26:211-243. \url{https://doi.org/10.1111/j.2517-6161.1964.tb00553.x}; Yeo IK, Johnson RA (2000). A new family of power transformations to improve normality or symmetry. Biometrika 87:954-959. \url{https://doi.org/10.1093/biomet/87.4.954}; O'Hara RB, Kotze DJ (2010). Do not log-transform count data. Methods in Ecology and Evolution 1(2):118-122. \url{https://doi.org/10.1111/j.2041-210X.2010.00021.x}; Filliben JJ (1975). The Probability Plot Correlation Coefficient Test for Normality. Technometrics 17:111-117. \url{https://doi.org/10.1080/00401706.1975.10489279}
 
 \setcounter{chapter}{7}
 
@@ -5506,6 +5523,570 @@ table.find_columns_that_predict("passed", using=["hours", "sleep", "breakfast", 
 
 \par\noindent\textbf{Sources.} Tibshirani R (1996). Regression Shrinkage and Selection Via the Lasso. Journal of the Royal Statistical Society Series B: Statistical Methodology 58:267-288. \url{https://doi.org/10.1111/j.2517-6161.1996.tb02080.x}; Hoerl AE, Kennard RW (1970). Ridge Regression: Biased Estimation for Nonorthogonal Problems. Technometrics 12(1):55-67. \url{https://doi.org/10.1080/00401706.1970.10488634}; Whittingham MJ, Stephens PA, Bradbury RB et al. (2006). Why do we still use stepwise modelling in ecology and behaviour? Journal of Animal Ecology 75:1182-1189. \url{https://doi.org/10.1111/j.1365-2656.2006.01141.x}; Hastie T, Tibshirani R, Friedman J (2009). The Elements of Statistical Learning. Springer Series in Statistics. \url{https://doi.org/10.1007/978-0-387-84858-7}
 
+\setcounter{chapter}{9}
+
+\chapter{Other outcomes: yes or no, counts, shares and ordered groups}\label{chapter:ch10_other_outcomes}
+
+\begin{goodtoknow}Chapter 8 explained numbers, such as marks, from several columns. Many outcomes are not plain numbers. A patient catches an infection or does not. A net holds 0, 1 or 12 fish. Clover covers a share of a plot. A student strongly agrees, or only agrees. Each kind needs its own model. All of them are run by \code{table.\allowbreak{}explain}, with \code{outcome=} naming the kind. The first entries are for yes or no: odds ratios, risk ratios, other curves and matched cases. Then come counts: rates, counts that vary a lot, and counts with many zeros or none. Then come shares, groups with and without an order, and positive amounts with long tails. Each model checks some of its own promises and says when another may fit better. Some examples use pupils from 12 schools or plots from 3 fields. To keep them simple, they leave the schools and fields out; with real data like these, use \code{grouped\_\allowbreak{}by=} (chapter 12). Chapter 11 turns to times until an event.\end{goodtoknow}
+
+\needspace{16\baselineskip}\section{Yes or no from several columns: logistic regression}\label{entry:ch10_other_outcomes:1}
+
+\noindent\textbf{Your question.} How do several columns change the chance of a yes, such as catching an infection?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Some outcomes have only two answers. A patient catches an infection or does not. A seed grows or does not. You want to know what makes a yes more likely.\par\smallskip\noindent Chances are awkward to model. They cannot go below 0 or above 1. A straight line through them would soon break those limits.\par\smallskip\noindent Odds have no upper limit. A chance of 1 in 5 gives odds of 1 to 4. A chance of 4 in 5 gives odds of 4 to 1. Taking the log of the odds removes the lower limit too. Then a straight line is safe.\par\smallskip\noindent The model reports each effect as an odds ratio. A ratio of 1 means no effect. A ratio of 3 means the odds are three times as high. A ratio below 1 means lower odds.\par\smallskip\noindent Odds ratios are not risk ratios. When yes is rare, the two are close. When yes is common, the odds ratio lies further from 1. The next entry gives risk ratios.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} In the practice table \code{\textquotedbl{}clinic\textquotedbl{}}, some of 200 patients caught an infection in hospital. Did ward B or a longer stay raise the chance? A straight line is a poor model here. It could give chances below 0 or above 1. Logistic regression works on the odds instead (chapter 6). It models the log of the odds as a straight line. Back on the everyday scale, each effect is an odds ratio. An odds ratio of 2 doubles the odds. Each effect holds the other columns fixed, as in chapter 8. This model is one of a family. Textbooks call them generalised linear models. Each has a link, the scale on which the line is straight, and a shape for the outcome. The printout also checks two dangers. With few yes or few no rows for each effect, the answers are unstable. A common rule asks for 10 or more per effect. The second danger is separation. A column then splits the yes and the no rows perfectly. The odds ratio grows without end, and the model cannot give it. Firth's penalised method gives a finite answer. simplydata does not have it yet. R's logistf package does.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The outcome has two values, such as yes and no, or died and lived.\item You want the effect of several columns at once, each with the others held fixed.\item Each row is a different person or thing.\item There are at least about 10 rows of the rarer answer for each effect.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want how many times as likely, not odds, and the yes answer is common. Use \code{show=\textquotedbl{}risk ratios\textquotedbl{}} (this chapter).\item Each case was matched to its own controls. Use \code{matched\_\allowbreak{}by=} (this chapter).\item The rows come in groups, such as pupils in schools. Use \code{grouped\_\allowbreak{}by=} (chapter 12).\item One column splits the yes and no rows perfectly. Merge groups or use fewer columns in \code{using=}; Firth's method is not in simplydata yet (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.explain("caught_infection", using=["ward", "patient_days"], outcome="yes or no")
+\end{lstlisting}
+
+\printedoutput{output/ch10_other_outcomes/entry01.txt}
+
+\par\noindent\textbf{Reading the answer.} The model explains infection from ward and length of stay, on 200 rows. Patients in ward B had 5.80 times the odds of patients in ward A (95 \% CI 1.81 to 18.6). If ward truly made no difference, a gap this big or bigger would turn up in about 3 studies of 1000 (p = 0.003). Each extra day in hospital multiplies the odds by 1.10 (95 \% CI 1.03 to 1.18, p = 0.006). The interval for ward is wide, because few patients caught an infection. The residual deviance is 113 on 197 degrees of freedom. With no columns it was 130. The drop gives a likelihood-ratio chi-square of 17.2 with 2 degrees of freedom (p = 0.0002). McFadden's pseudo R squared is 0.132, Nagelkerke's 0.172 and Tjur's 0.093. None of them is a share explained. No note appears, so there is no sign of separation. In a report, write it like this. \code{\textquotedbl{}Ward B had higher odds of infection than ward A,\allowbreak{} with stay held fixed (odds ratio 5.\allowbreak{}80,\allowbreak{} 95 \% CI 1.\allowbreak{}81 to 18.\allowbreak{}6).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain outcome=\textquotedbl{}yes or no\textquotedbl{}}: statsmodels \code{add\_\allowbreak{}constant()}, \code{assign()}, \code{astype()}, \code{GLM()}.fit(), \code{families.\allowbreak{}Binomial()}, iloc[]
+
+\par\noindent\textbf{Why simplydata chose this.} Logistic regression (as R \code{glm(family = binomial)}): odds ratios with Wald 95 \% intervals (as R \code{confint.\allowbreak{}default()}) and z-tests, the model as a whole by a likelihood-ratio test; 'yes' chosen from the usual pairs (yes/no, true/false, 1/0), else the second value in sorted order, and printed. Wald intervals and z-tests are what R's \code{summary()} and \code{confint.\allowbreak{}default()} give. Profile-likelihood intervals and likelihood-ratio tests are more accurate with few rows or large effects (Venzon \& Moolgavkar 1988; Hosmer, Lemeshow \& Sturdivant 2013), and R's \code{confint()} now gives profile intervals; both are one option away. With few events per column the model is unreliable (Peduzzi et al. 1996; Vittinghoff \& McCulloch 2007), and with separation the estimates do not exist (Albert \& Anderson 1984): both are checked. Firth's penalised likelihood, which gives finite estimates under separation (Heinze \& Schemper 2002), is not in simplydata yet.
+
+\par\noindent\textbf{Sources.} Hosmer DW, Lemeshow S, Sturdivant RX (2013). Applied Logistic Regression (3rd ed.). Wiley Series in Probability and Statistics. \url{https://doi.org/10.1002/9781118548387}; Peduzzi P, Concato J, Kemper E et al. (1996). A simulation study of the number of events per variable in logistic regression analysis. Journal of Clinical Epidemiology 49(12):1373-1379. \url{https://doi.org/10.1016/S0895-4356(96)00236-3}; Albert A, Anderson JA (1984). On the existence of maximum likelihood estimates in logistic regression models. Biometrika 71(1):1-10. \url{https://doi.org/10.1093/biomet/71.1.1}; Heinze G, Schemper M (2002). A solution to the problem of separation in logistic regression. Statistics in Medicine 21(16):2409-2419. \url{https://doi.org/10.1002/sim.1047}
+
+\needspace{16\baselineskip}\section{How many times as likely: risk ratios from modified Poisson and log-binomial models}\label{entry:ch10_other_outcomes:2}
+
+\noindent\textbf{Your question.} How many times as likely is a yes in one group, with other columns held fixed?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of 100 patients in each of two wards. In one ward, 10 fall ill. In the other, 40 fall ill. The risk is four times as high in the second ward. That is the risk ratio.\par\smallskip\noindent The odds tell the same story in another way. In the first ward, 10 fall ill for every 90 who stay well. In the second, 40 fall ill for every 60. The odds ratio is six, not four.\par\smallskip\noindent So the two ratios differ when illness is common. When it is rare, they are almost the same. People read both as times as likely. Only the risk ratio means that.\par\smallskip\noindent A risk ratio needs a study that follows people forward, such as a trial. Then the share who fall ill in each group is known.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} An odds ratio is hard to explain. Most readers hear \code{\textquotedbl{}times as likely\textquotedbl{}}. That is a risk ratio (chapter 6). The two agree only when yes is rare. When yes is common, the odds ratio lies further from 1. \code{show=\textquotedbl{}risk ratios\textquotedbl{}} gives risk ratios with other columns held fixed. Its usual method is modified Poisson regression. It fits a Poisson model to the 0 and 1 values. A Poisson model gives ratios, so its effects are risk ratios. Its wobble would be wrong for 0 and 1 values. So simplydata uses robust wobbles, which do not trust the Poisson shape. This method almost always works. \code{test\_\allowbreak{}method=\textquotedbl{}log-binomial\textquotedbl{}} fits a binomial model with a log link instead. It gives risk ratios directly. But it often fails to fit when some chances come close to 1. simplydata then says so and points back to modified Poisson. A Poisson model can give chances above 1 for some rows. The ratios are still fine; do not use it to predict chances.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The outcome is yes or no, and you want how many times as likely.\item Yes is common, say more than 1 row in 10, so odds and risks differ.\item The rows come from a cohort or a trial, where risks can be measured.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The study is a case-control study. Its risks cannot be measured; use odds ratios with \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} (this chapter).\item You want the predicted chance of each row. Use \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} and \code{table.\allowbreak{}add\_\allowbreak{}predicted\_\allowbreak{}column} (chapter 8).\item There is one group column and nothing to hold fixed. Use \code{table.\allowbreak{}compare\_\allowbreak{}risks} (chapter 6).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.explain("caught_infection", using=["ward", "patient_days"], outcome="yes or no",
+              show="risk ratios")
+table = sdata.get_example("school")
+table.explain("passed", using=["breakfast"], outcome="yes or no", show="risk ratios",
+              test_method="log-binomial")
+\end{lstlisting}
+
+\printedoutput{output/ch10_other_outcomes/entry02.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part uses the model of the entry before, with risk ratios. Patients in ward B were 4.63 times as likely to catch an infection (95 \% CI 1.65 to 13.0). If ward truly made no difference, a gap this big or bigger would turn up in about 4 studies of 1000 (p = 0.004). The odds ratio was 5.80, further from 1, as expected. Each extra day in hospital multiplies the risk by 1.08 (95 \% CI 1.03 to 1.15). The model as a whole gives a Wald chi-square of 19.1 with 2 degrees of freedom. There is no AIC, because the Poisson model is only a tool for the ratios. The second part fits a log-binomial model of passing from breakfast, on the 180 pupils of \code{\textquotedbl{}school\textquotedbl{}}. Pupils who ate breakfast were 1.20 times as likely to pass (95 \% CI 0.831 to 1.73). A gap this big or bigger would turn up in about 33 studies of 100 (p = 0.332). So there is no clear sign of a difference. The pupils come from 12 schools; with real data like these, use \code{grouped\_\allowbreak{}by=} (chapter 12). In a report, write it like this. \code{\textquotedbl{}Infection was 4.\allowbreak{}63 times as likely in ward B as in ward A (risk ratio,\allowbreak{} 95 \% CI 1.\allowbreak{}65 to 13.\allowbreak{}0).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain show=\textquotedbl{}risk ratios\textquotedbl{}}: statsmodels \code{add\_\allowbreak{}constant()}, \code{assign()}, \code{astype()}, \code{GLM()}.fit(), \code{families.\allowbreak{}Poisson()}, iloc[]
+
+\par\noindent\textbf{Why simplydata chose this.} Modified Poisson regression (Zou 2004): a Poisson model for the 0/1 column with robust (HC0) standard errors. Odds ratios overstate risk ratios when the outcome is common (Zhang \& Yu 1998). Modified Poisson gives the risk ratio and always converges (Zou 2004); the log-binomial model often fails to (McNutt et al. 2003).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain test\_\allowbreak{}method=\textquotedbl{}log-binomial\textquotedbl{}}: statsmodels \code{add\_\allowbreak{}constant()}, \code{astype()}, \code{families.\allowbreak{}links.\allowbreak{}Log()}, \code{GLM()}.fit(), \code{families.\allowbreak{}Binomial()}, iloc[]
+
+\par\noindent\textbf{Why simplydata chose this.} A binomial model with a log link, as R \code{glm(family = binomial(link = \textquotedbl{}log\textquotedbl{}))}. The log-binomial model gives risk ratios directly but often does not converge (McNutt et al. 2003).
+
+\par\noindent\textbf{Sources.} Zou G (2004). A Modified Poisson Regression Approach to Prospective Studies with Binary Data. American Journal of Epidemiology 159(7):702-706. \url{https://doi.org/10.1093/aje/kwh090}; McNutt LA, Wu C, Xue X, Hafner JP (2003). Estimating the Relative Risk in Cohort Studies and Clinical Trials of Common Outcomes. American Journal of Epidemiology 157(10):940-943. \url{https://doi.org/10.1093/aje/kwg074}; Zhang J, Yu KF (1998). What's the Relative Risk? JAMA 280(19):1690-1691. \url{https://doi.org/10.1001/jama.280.19.1690}
+
+\needspace{16\baselineskip}\section{Other scales for a yes or no: probit, complementary log-log, cauchit and log-log links}\label{entry:ch10_other_outcomes:3}
+
+\noindent\textbf{Your question.} Does another curve from 0 to 1 fit my yes or no outcome better than the logistic one?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture the chance of passing as hours of study go up. With few hours it is near 0. With many hours it is near 1. In between it climbs. The curve looks like a stretched letter S.\par\smallskip\noindent Not every S is the same. One may climb slowly at first and then fast. Another may climb fast at first and then slowly. One may have long flat ends.\par\smallskip\noindent The link chooses which S the model draws. The usual choice is the logistic S, which is even at both ends. It gives odds ratios, which many readers know.\par\smallskip\noindent Other links are useful when you have a reason. Then compare how well each fits. If they fit about equally well, stay with the usual one.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Logistic regression draws an S-shaped curve of the chance against a column. The link sets the shape of that S. The logit link gives the usual S, the same at both ends. Other links give other shapes. \code{link=\textquotedbl{}probit\textquotedbl{}} uses the bell curve. Its S is almost the same as the logistic one. Some fields, such as toxicology, report it by habit. \code{link=\textquotedbl{}cloglog\textquotedbl{}}, complementary log-log, gives an S that rises slowly and then fast towards 1. \code{link=\textquotedbl{}log-log\textquotedbl{}} is its mirror image: fast at first, then slow. \code{link=\textquotedbl{}cauchit\textquotedbl{}} has long tails. A few rows far from the rest then pull the curve less. The effects are no longer odds ratios. They are steps on the scale of the link, which few readers know. So choose another link only for a reason. Theory may call for it, or the fit may be clearly better. Compare the fits by AIC, on the same rows. A small AIC difference is no reason to switch.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The outcome is yes or no.\item Theory or your field calls for another link, such as probit in dose-response work.\item You want to check that the answer does not hang on the logistic shape.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want effects that readers can follow. Keep the logistic link of \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} (this chapter).\item You want risk ratios. Use \code{show=\textquotedbl{}risk ratios\textquotedbl{}} (this chapter).\item The chance follows a dose and you want an ED50. Use \code{table.\allowbreak{}fit\_\allowbreak{}dose\_\allowbreak{}response} (chapter 7).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.explain("passed", using=["hours"], outcome="yes or no", link="cauchit")
+table = sdata.get_example("school")
+table.explain("passed", using=["hours"], outcome="yes or no", link="log-log")
+table = sdata.get_example("school")
+table.explain("passed", using=["hours"], outcome="yes or no", link="cauchit", robust_errors=True)
+\end{lstlisting}
+
+\printedoutput{output/ch10_other_outcomes/entry03.txt}
+
+\par\noindent\textbf{Reading the answer.} Both models explain passing from hours, on the 180 pupils of \code{\textquotedbl{}school\textquotedbl{}}. With the cauchit link, each extra hour raises the cauchit of the chance by 0.523 (95 \% CI 0.273 to 0.774). With the log-log link, each extra hour raises the log-log of the chance by 0.329 (95 \% CI 0.219 to 0.439). In both, more hours go with passing more often (p \textless{} 0.0001). The sizes cannot be compared with each other. Each is on its own scale. The fits can be compared. The cauchit model has AIC 204 and the log-log model 205. That difference is tiny, so the data cannot choose between the links. Then keep the logistic link, whose odds ratios readers know. The third model adds \code{robust\_\allowbreak{}errors=True} (chapter 8). The effect stays 0.523. Its interval widens a little, to 0.268 to 0.779. The pupils come from 12 schools; with real data like these, use \code{grouped\_\allowbreak{}by=} (chapter 12). In a report, write it like this. \code{\textquotedbl{}A logistic model was used.\allowbreak{} Cauchit and log-log links fitted about as well (AIC 204 and 205).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain link=\textquotedbl{}cauchit\textquotedbl{}}: statsmodels \code{astype()}, \code{GLM()}.fit(), \code{add\_\allowbreak{}constant()}, \code{families.\allowbreak{}Binomial()}, \code{families.\allowbreak{}links.\allowbreak{}Cauchy()}
+
+\par\noindent\textbf{Why simplydata chose this.} the Cauchy link (statsmodels \code{links.\allowbreak{}Cauchy()}, as R \code{binomial(link = \textquotedbl{}cauchit\textquotedbl{})}). The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain link=\textquotedbl{}log-log\textquotedbl{}}: statsmodels \code{astype()}, \code{GLM()}.fit(), \code{add\_\allowbreak{}constant()}, \code{families.\allowbreak{}Binomial()}, \code{families.\allowbreak{}links.\allowbreak{}LogLog()}
+
+\par\noindent\textbf{Why simplydata chose this.} the log-log link, -\code{log(-log(p))} (statsmodels \code{links.\allowbreak{}LogLog()}; R has no log-log link of its own, so R checks it as glm on 1 - y with the cloglog link). The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain robust\_\allowbreak{}errors= with link=\textquotedbl{}cauchit\textquotedbl{}}: statsmodels \code{astype()}, \code{GLM()}.fit(), \code{add\_\allowbreak{}constant()}, \code{families.\allowbreak{}Binomial()}, \code{families.\allowbreak{}links.\allowbreak{}Cauchy()}
+
+\par\noindent\textbf{Why simplydata chose this.} the HC0 sandwich of statsmodels GLM (\code{fit(cov\_\allowbreak{}type=\textquotedbl{}HC0\textquotedbl{})}); a column gives cluster-robust errors; HC1 to HC3 name the parent's limit. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} McCullagh P, Nelder JA (1989). Generalized Linear Models (2nd ed.). Chapman and Hall. \url{https://doi.org/10.1007/978-1-4899-3242-6}; statsmodels developers. statsmodels.genmod.families.links.Cauchy (statsmodels 0.15 documentation). \url{https://www.statsmodels.org/stable/generated/statsmodels.genmod.families.links.Cauchy.html}; statsmodels developers. statsmodels.genmod.families.links.LogLog (statsmodels 0.15 documentation). \url{https://www.statsmodels.org/stable/generated/statsmodels.genmod.families.links.LogLog.html}
+
+\needspace{16\baselineskip}\section{Cases matched to their own controls: conditional logistic regression}\label{entry:ch10_other_outcomes:4}
+
+\noindent\textbf{Your question.} In a matched case-control study, does a column go with being a case?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Suppose a rare illness strikes 50 people. Waiting for more cases would take years. Instead, you find the 50 cases. For each one, you find a healthy person of the same age and sex. You then ask both about their past, such as smoking.\par\smallskip\noindent Each case and its healthy partner form a pair. Within a pair, age and sex are the same. So any gap in smoking within a pair cannot come from age or sex.\par\smallskip\noindent The model looks only inside the pairs. A pair where both smoke tells nothing. A pair where only the case smokes points one way. A pair where only the healthy partner smokes points the other way.\par\smallskip\noindent The answer is an odds ratio. You chose how many cases to study. So the share of people who fall ill cannot be read from the data.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} In a case-control study, people with a disease are the cases. People without it are the controls. Often each case gets a control of the same age and sex. These are matched sets. The match means the groups are alike in age and sex by design. Ordinary logistic regression would ignore the sets. \code{matched\_\allowbreak{}by=} fits conditional logistic regression instead. It compares each case only with its own controls. The level of each set drops out. A set with two smokers or two non-smokers then adds nothing. Only sets where case and control differ carry the answer. So a study can be large and still have little information. The answer is an odds ratio. Risks cannot be measured in a case-control study, because the researcher chose how many cases to take. A column that is the same within every set, such as the matched age, cannot be estimated. The method handles sets of any size. The order of the rows within a set does not matter.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Each case was matched to one or more controls, by design.\item A column holds the name or number of each matched set.\item The outcome is case or control, as yes or no.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The cases and controls were not matched. Use \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} with the matching columns in \code{using=} (this chapter).\item The outcome is a count in each set, such as deaths. Use \code{matched\_\allowbreak{}by=} with \code{outcome=\textquotedbl{}counts\textquotedbl{}} (this chapter).\item The same people were measured again and again. Use \code{grouped\_\allowbreak{}by=} (chapter 12).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table({"pair": [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8],
+                     "case": [1, 0] * 8,
+                     "smoker": [1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 0]})
+table.explain("case", using=["smoker"], outcome="yes or no", matched_by="pair")
+\end{lstlisting}
+
+\printedoutput{output/ch10_other_outcomes/entry04.txt}
+
+\par\noindent\textbf{Reading the answer.} The code types a small table of 8 pairs, each a case and its control. The model explains being a case from smoking, within the 8 matched sets. Smoking goes with 4.00 times the odds of being a case (95 \% CI 0.447 to 35.8). If smoking truly made no difference, a gap this big or bigger would turn up in about 2 studies of 10 (p = 0.215). So there is no clear sign of a link. The interval is very wide. Only pairs where case and control differ in smoking count, and there are few of them. The model as a whole gives a likelihood-ratio chi-square of 1.93 (p = 0.165). The note warns of too few rows for the effect. In a report, write it like this. \code{\textquotedbl{}In 8 matched pairs,\allowbreak{} smoking was not clearly linked with being a case (conditional odds ratio 4.\allowbreak{}00,\allowbreak{} 95 \% CI 0.\allowbreak{}447 to 35.\allowbreak{}8).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain matched\_\allowbreak{}by=}: statsmodels \code{DataFrame()}, \code{ConditionalLogit()}, \code{fit()}, iloc[]
+
+\par\noindent\textbf{Why simplydata chose this.} Conditional logistic regression with the exact conditional likelihood (as R survival::\code{clogit()}, method = \code{\textquotedbl{}exact\textquotedbl{}}), fitted by Newton's method to the end. Matched sets must be compared within themselves; the exact conditional likelihood is clogit's default (Gail, Lubin \& Rubinstein 1981). statsmodels' default optimiser stops a little short, so Newton's method finishes.
+
+\par\noindent\textbf{Sources.} Breslow NE, Day NE (1980). Statistical Methods in Cancer Research, Volume I: The Analysis of Case-Control Studies. IARC Scientific Publications No. 32. Lyon: International Agency for Research on Cancer. \url{https://publications.iarc.who.int/Book-And-Report-Series/Iarc-Scientific-Publications/Statistical-Methods-In-Cancer-Research-Volume-I-The-Analysis-Of-Case-Control-Studies-1980}; Gail MH, Lubin JH, Rubinstein LV (1981). Likelihood calculations for matched case-control studies and survival studies with tied death times. Biometrika 68(3):703-707. \url{https://doi.org/10.1093/biomet/68.3.703}
+
+\needspace{16\baselineskip}\section{A number of yes out of a number of tries: binomial and quasi-binomial models}\label{entry:ch10_other_outcomes:5}
+
+\noindent\textbf{Your question.} How do columns change the share of yes, when each row holds a count of yes out of several tries?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Flip a fair coin 20 times. You expect about 10 heads. You might get 8 or 13, but rarely 2 or 19. Luck alone gives a certain spread.\par\smallskip\noindent Seedlings in a dish are like the flips. If each seedling dies by its own luck, the dead counts spread like coin flips.\par\smallskip\noindent But the seedlings of one dish share a lot. They share the same water, the same light and the same batch. If one dish is a little harsher, many of its seedlings die together. Then the counts spread more than coin flips would.\par\smallskip\noindent A model that expects coin-flip spread is then too sure of itself. The fix keeps its answers but widens their intervals by the extra spread.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} In the practice table \code{\textquotedbl{}toxicity\textquotedbl{}}, each dish holds 20 seedlings. Each row says how many of them died. So each row is not one yes or no, but a count of yes out of tries. \code{out\_\allowbreak{}of=} names the column of tries. \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} with \code{out\_\allowbreak{}of=} fits the binomial model. It is logistic regression, with each seedling as one try. The model expects a certain spread of the counts. If the seedlings of one dish share their fate, the counts spread more. A dish may get a little more chemical, or a weaker batch of seeds. Extra spread like this is overdispersion. The model then trusts the data too much. Its intervals are too narrow. simplydata checks the residual deviance. If it is more than 1.5 times its degrees of freedom, a note says so. \code{outcome=\textquotedbl{}yes or no (overdispersed)\textquotedbl{}} then fits the quasi-binomial model. It keeps the same odds ratios. It widens each wobble by the extra spread it measures. Extra spread can also mean the model has the wrong form, such as a missed curve.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Each row holds a count of yes out of a known number of tries.\item You want odds ratios for the share of yes.\item For the quasi-binomial model: the binomial model's note says the counts vary more than it allows.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Each row is one person with a yes or no answer. Use \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} without \code{out\_\allowbreak{}of=} (this chapter).\item The share was measured, not counted, such as the share of ground covered. Use \code{outcome=\textquotedbl{}shares\textquotedbl{}} (this chapter).\item You want the dose that kills half. Use \code{table.\allowbreak{}fit\_\allowbreak{}dose\_\allowbreak{}response} (chapter 7).\item You want to compare models by AIC. The quasi-binomial model has none; use the binomial model and \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("toxicity")
+table.explain("dead", using=["concentration", "chemical"], outcome="yes or no", out_of="seedlings")
+table.explain("dead", using=["concentration", "chemical"], outcome="yes or no (overdispersed)",
+              out_of="seedlings")
+\end{lstlisting}
+
+\printedoutput{output/ch10_other_outcomes/entry05.txt}
+
+\par\noindent\textbf{Reading the answer.} Both models explain dead seedlings out of seedlings from concentration and chemical, on 48 dishes. In the binomial model, each extra milligram per litre multiplies the odds of death by 1.24 (95 \% CI 1.21 to 1.28). Chemical B has 0.198 times the odds of chemical A (95 \% CI 0.128 to 0.306). The residual deviance is 136 on 45 degrees of freedom. The note gives the ratio as 3.02, so the counts spread more than the binomial allows. The quasi-binomial model keeps the same odds ratios. It measures a dispersion of 3.16 and widens every interval. For concentration the interval is now 1.18 to 1.31. For chemical B it is 0.0913 to 0.429 (p = 0.0002). The conclusions stand, with honest intervals. A straight line on the odds scale may also miss the curve of a dose-response. So the extra spread may partly be a wrong form. In a report, write it like this. \code{\textquotedbl{}Chemical B gave lower odds of death than chemical A (odds ratio 0.\allowbreak{}198,\allowbreak{} 95 \% CI 0.\allowbreak{}0913 to 0.\allowbreak{}429,\allowbreak{} quasi-binomial).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain outcome=\textquotedbl{}yes or no (overdispersed)\textquotedbl{}}: statsmodels \code{add\_\allowbreak{}constant()}, \code{assign()}, \code{GLM()}.fit(), \code{families.\allowbreak{}Binomial()}, iloc[]
+
+\par\noindent\textbf{Why simplydata chose this.} Quasi-binomial, as R \code{glm(family = quasibinomial)}: the shares, with the tries as weights and the Pearson dispersion. Wedderburn's quasi-likelihood with the Pearson dispersion is R's quasibinomial; a two-column outcome in statsmodels would give another dispersion.
+
+\par\noindent\textbf{Sources.} Wedderburn RWM (1974). Quasi-likelihood functions, generalized linear models, and the Gauss\textemdash{}Newton method. Biometrika 61(3):439-447. \url{https://doi.org/10.1093/biomet/61.3.439}; McCullagh P, Nelder JA (1989). Generalized Linear Models (2nd ed.). Chapman and Hall. \url{https://doi.org/10.1007/978-1-4899-3242-6}
+
+\needspace{16\baselineskip}\section{Counts and rates: Poisson regression with person-time}\label{entry:ch10_other_outcomes:6}
+
+\noindent\textbf{Your question.} How do several columns change a count, or a rate per unit of time?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Some outcomes are counts. How many deaths in a town? How many fish in a net? How many visits to a doctor? A count is a whole number, 0 or more.\par\smallskip\noindent A big town has more deaths than a small one, just because more people live there. That says nothing about danger. A fair comparison divides the deaths by the people and the years they were watched. That gives a rate.\par\smallskip\noindent The model does this for you. You give it the counts and the time. It works out how the rate changes with each column.\par\smallskip\noindent The answer is a rate ratio. A ratio of 2 means twice the rate. A ratio of 1 means the same rate.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} The practice table \code{\textquotedbl{}deaths\_\allowbreak{}by\_\allowbreak{}age\textquotedbl{}} counts deaths in 4 counties and 6 age bands. Each cell also holds its person-years: the number of people times the years they were watched. A county with more people has more deaths for that reason alone. So the fair measure is a rate: deaths per person-year. \code{outcome=\textquotedbl{}counts\textquotedbl{}} fits Poisson regression. It models the log of the expected count as a straight line, so each effect is a rate ratio. \code{time=} names the person-time. The model then compares rates, not raw counts. Textbooks call this an offset. The same works for any exposure, such as area or sequencing depth. A Poisson model expects the spread of the counts to equal their average. The printout checks this: a residual deviance much above its degrees of freedom gets a note. A Poisson model of the counts in a cross table is also called a log-linear model. simplydata fits such models through \code{outcome=\textquotedbl{}counts\textquotedbl{}}. It has no word of its own for them.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The outcome is a count: 0, 1, 2 and so on.\item You want rate ratios, with other columns held fixed.\item Rows differ in time watched, people at risk or area; name that column in \code{time=}.\item The counts do not vary much more than their average.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The counts vary much more than the model allows; the printout then says so. Use \code{outcome=\textquotedbl{}counts that vary a lot\textquotedbl{}} (this chapter).\item There is one group column and nothing to hold fixed. Use \code{table.\allowbreak{}compare\_\allowbreak{}rates} (chapter 6).\item You want rates fair across ages, from a standard population. Use \code{table.\allowbreak{}find\_\allowbreak{}rate\_\allowbreak{}of} with \code{standard\_\allowbreak{}population=} (chapter 6).\item The same places or people are counted again and again. Use \code{grouped\_\allowbreak{}by=} (chapter 12).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("deaths_by_age")
+table.explain("deaths", using=["age_band", "county"], outcome="counts", time="person_years")
+\end{lstlisting}
+
+\printedoutput{output/ch10_other_outcomes/entry06.txt}
+
+\par\noindent\textbf{Reading the answer.} The model explains deaths from age band and county, with person-years as the time, on 24 rows. Each age band is compared with the youngest. People aged 20-39 die at 4.07 times the rate (95 \% CI 2.46 to 6.74). For 80 and over, the rate is 401 times as high (95 \% CI 251 to 639). Northvale has 1.21 times the death rate of Eastmere, with age held fixed (95 \% CI 1.09 to 1.35, p = 0.0004). Southby has 1.00 times the rate. A gap this big or bigger would turn up in about 94 studies of 100 (p = 0.944). So there is no clear sign that Southby differs. The likelihood-ratio test of county as a whole gives chi-square = 13.8 with 3 degrees of freedom (p = 0.003). The residual deviance is 13.4 on 15 degrees of freedom, so the counts spread as a Poisson model expects. In a report, write it like this. \code{\textquotedbl{}With age held fixed,\allowbreak{} Northvale's death rate was 1.\allowbreak{}21 times Eastmere's (95 \% CI 1.\allowbreak{}09 to 1.\allowbreak{}35).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain outcome=\textquotedbl{}counts\textquotedbl{}}: statsmodels \code{add\_\allowbreak{}constant()}, \code{get\_\allowbreak{}dummies()}, \code{GLM()}.fit(), \code{families.\allowbreak{}Poisson()}
+
+\par\noindent\textbf{Why simplydata chose this.} Poisson regression with a log link (as R \code{glm(family = poisson)}): rate ratios with Wald intervals (as R \code{confint.\allowbreak{}default()}); \code{time=} adds the log of the time as an offset. Counts are best modelled as counts, not log-transformed (O'Hara \& Kotze 2010); overdispersion must be checked before trusting the intervals (Zuur, Ieno \& Elphick 2010). Profile intervals are more accurate than Wald intervals with few rows (Venzon \& Moolgavkar 1988) and are one option away.
+
+\par\noindent\textbf{Sources.} McCullagh P, Nelder JA (1989). Generalized Linear Models (2nd ed.). Chapman and Hall. \url{https://doi.org/10.1007/978-1-4899-3242-6}; O'Hara RB, Kotze DJ (2010). Do not log-transform count data. Methods in Ecology and Evolution 1(2):118-122. \url{https://doi.org/10.1111/j.2041-210X.2010.00021.x}
+
+\needspace{16\baselineskip}\section{Counts that vary more than Poisson allows: quasi-Poisson and negative binomial models}\label{entry:ch10_other_outcomes:7}
+
+\noindent\textbf{Your question.} My counts vary far more than their average; how do I get honest intervals?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Count fish in ten nets cast in one lake. If fish swim alone and at random, most nets hold a similar number. The spread of the counts is about the same size as their average.\par\smallskip\noindent But fish swim in schools. One net catches a whole school, the next catches none. Now the counts spread far more than their average.\par\smallskip\noindent A model that expects fish to swim alone is then much too sure. It sees a big difference where luck alone could give one.\par\smallskip\noindent The two fixes both admit the extra spread. One widens the intervals by a measured amount. The other builds the clumping into the model itself. Both give more honest answers than the plain model.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} A Poisson model expects the spread of the counts to match their average. Real counts often spread much more. Genes, animals and hospital visits come in clumps. This is overdispersion again. A plain Poisson model then gives intervals that are far too narrow. The printout checks for it: a residual deviance above 1.5 times its degrees of freedom gets a note. The note never switches the model for you. Two models allow for extra spread. \code{outcome=\textquotedbl{}counts (overdispersed)\textquotedbl{}} fits quasi-Poisson. It keeps the Poisson effects and widens each wobble by the measured dispersion. It has no AIC. \code{outcome=\textquotedbl{}counts that vary a lot\textquotedbl{}} fits negative binomial regression. It adds one number, theta, for the extra spread. A small theta means much extra spread. Its effects can differ from the Poisson ones, because it weights the rows in another way. Quasi-Poisson lets the spread grow in step with the average. The negative binomial lets it grow faster. \code{spread\_\allowbreak{}power=1} gives a negative binomial whose spread grows in step, too. Both kinds are sound; choose one before you look at the p-values. The same check exists for yes counts out of tries.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The outcome is a count, and the Poisson model's note says the counts vary more than it allows.\item You want rate ratios with intervals you can trust.\item For the negative binomial: you want an AIC, to compare models.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The counts vary as a Poisson model expects. Use \code{outcome=\textquotedbl{}counts\textquotedbl{}} (this chapter).\item The extra spread comes from far more zeros than the model expects. Use \code{outcome=\textquotedbl{}counts with many zeros that vary a lot\textquotedbl{}} (this chapter).\item The extra spread comes from rows in groups, such as samples from the same site over time. Use \code{grouped\_\allowbreak{}by=} (chapter 12).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("resistome")
+table.explain("blaTEM", using=["site"], outcome="counts", time="reads")
+table.explain("blaTEM", using=["site"], outcome="counts (overdispersed)", time="reads")
+table = sdata.get_example("resistome")
+table.explain("blaTEM", using=["site"], outcome="counts that vary a lot", time="reads")
+table = sdata.get_example("school")
+table.explain("days_absent", using=["hours"], outcome="counts that vary a lot", spread_power=1)
+\end{lstlisting}
+
+\printedoutput{output/ch10_other_outcomes/entry07.txt}
+
+\par\noindent\textbf{Reading the answer.} Each model explains the blaTEM reads of 24 samples from their site. The reads of each sample, in millions, are the time. The Poisson model comes first. It finds hospital effluent at 18.0 times the rate of fjord sediment (95 \% CI 17.1 to 19.0). But its residual deviance is 17550 on 20 degrees of freedom. The note gives a ratio of 877, so these intervals are far too narrow. The quasi-Poisson model keeps the ratios and measures a dispersion of 917. The interval for hospital effluent widens to 3.91 to 83.3. The harbour now gives p = 0.552, so there is no clear sign it differs from the sediment. The negative binomial model gives theta = 2.82. It finds hospital effluent at 14.2 times the rate (95 \% CI 7.20 to 27.9) and the treatment plant at 13.0 times. For the harbour, there is no clear sign of a difference (p = 0.615). The note warns that 24 rows are few for 3 effects. The last model uses \code{spread\_\allowbreak{}power=1} on days absent at school. Each extra hour multiplies them by 0.861, with alpha 0.00891. In a report, write it like this. \code{\textquotedbl{}Hospital effluent had 14.\allowbreak{}2 times the blaTEM rate of fjord sediment (95 \% CI 7.\allowbreak{}20 to 27.\allowbreak{}9; negative binomial).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain outcome=\textquotedbl{}counts (overdispersed)\textquotedbl{}}: statsmodels \code{add\_\allowbreak{}constant()}, \code{get\_\allowbreak{}dummies()}, \code{GLM()}.fit(), \code{families.\allowbreak{}Poisson()}
+
+\par\noindent\textbf{Why simplydata chose this.} Quasi-Poisson with the Pearson dispersion, t-tests (as R \code{summary(glm(family = quasipoisson))}) and Wald intervals. The quasi-likelihood dispersion is estimated from Pearson's statistic (Wedderburn 1974; McCullagh \& Nelder 1989), as R does.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain outcome=\textquotedbl{}counts that vary a lot\textquotedbl{}}: statsmodels \code{add\_\allowbreak{}constant()}, \code{get\_\allowbreak{}dummies()}, \code{NegativeBinomial()}, \code{fit()}, iloc[], \code{GLM()}.fit(), \code{families.\allowbreak{}NegativeBinomial()}
+
+\par\noindent\textbf{Why simplydata chose this.} Negative binomial regression (NB2, as R MASS::\code{glm.\allowbreak{}nb()}), theta by maximum likelihood. Negative binomial and quasi-Poisson weight the counts differently; Ver Hoef \& Boveng 2007 show how to choose. glm.nb is the reference implementation (Venables \& Ripley 2002).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain spread\_\allowbreak{}power=}: statsmodels \code{NegativeBinomialP()}, \code{add\_\allowbreak{}constant()}, \code{fit()}
+
+\par\noindent\textbf{Why simplydata chose this.} each count model is fitted as \code{explain()} fits them all: BFGS, then Newton from there (statsmodels \code{fit(method=\textquotedbl{}bfgs\textquotedbl{})}, then \code{fit(method=\textquotedbl{}newton\textquotedbl{})}). NB1, the spread growing in step with the average (statsmodels \code{NegativeBinomialP(p=1)}); \code{spread\_\allowbreak{}power=2} is the usual NB2 of R MASS::\code{glm.\allowbreak{}nb()}. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Wedderburn RWM (1974). Quasi-likelihood functions, generalized linear models, and the Gauss\textemdash{}Newton method. Biometrika 61(3):439-447. \url{https://doi.org/10.1093/biomet/61.3.439}; Ver Hoef JM, Boveng PL (2007). Quasi-poisson vs. negative binomial regression: how should we model overdispersed count data? Ecology 88(11):2766-2772. \url{https://doi.org/10.1890/07-0043.1}; Venables WN, Ripley BD (2002). Modern Applied Statistics with S. Statistics and Computing. \url{https://doi.org/10.1007/978-0-387-21706-2}
+
+\needspace{16\baselineskip}\section{Counts that may vary less or more: generalised Poisson regression}\label{entry:ch10_other_outcomes:8}
+
+\noindent\textbf{Your question.} My counts may vary less than Poisson allows, or more; which model takes both?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Most counts are messy. They spread at least as much as pure luck would make them. But some counts are tidier than luck.\par\smallskip\noindent Think of a bus that comes every ten minutes. Count the buses in each hour. You get six nearly every time. The counts hardly spread at all.\par\smallskip\noindent A model for counts must know how much they spread. If it expects too much spread, its intervals are too wide. If it expects too little, they are too narrow.\par\smallskip\noindent This model measures the spread from the data, whichever way it goes. Then it uses that spread for its intervals.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} The negative binomial model allows only more spread than Poisson. Some counts spread less. Eggs laid in a nest, or visits booked at fixed times, can be very even. \code{outcome=\textquotedbl{}counts with any spread\textquotedbl{}} fits generalised Poisson regression. It adds one number, alpha. Alpha below 0 means less spread than Poisson. Alpha above 0 means more. At 0 the model is plain Poisson. The printout gives alpha with its interval. If the interval holds 0, there is no clear sign of more or less spread. Then a plain Poisson model will do. \code{outcome=\textquotedbl{}counts with many zeros and any spread\textquotedbl{}} adds a part for extra zeros, as the next entry explains. \code{zero\_\allowbreak{}part\_\allowbreak{}using=} gives that part its own columns. Generalised Poisson is less common than the negative binomial. Its effects are still rate ratios. Report which model you used, and why.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The outcome is a count, and it may vary less than Poisson allows.\item You want one model that allows less or more spread.\item With extra zeros: many rows are 0 because the event could not happen there.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The counts clearly vary more than Poisson allows. The negative binomial is better known; use \code{outcome=\textquotedbl{}counts that vary a lot\textquotedbl{}} (this chapter).\item The counts vary as Poisson allows. Use \code{outcome=\textquotedbl{}counts\textquotedbl{}} (this chapter).\item Every count is above 0 by design. Use \code{outcome=\textquotedbl{}counts above zero\textquotedbl{}} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.explain("days_absent", using=["hours"], outcome="counts with any spread")
+table = sdata.get_example("meadow")
+table.explain("thistle", using=["nettle"], outcome="counts with many zeros and any spread",
+              zero_part_using=["moss"])
+\end{lstlisting}
+
+\printedoutput{output/ch10_other_outcomes/entry08.txt}
+
+\par\noindent\textbf{Reading the answer.} The first model explains days absent from hours of study, on 180 pupils. Each extra hour multiplies the expected days absent by 0.861 (95 \% CI 0.828 to 0.896). Alpha is 0.00445, with an interval from -0.0993 to 0.108. The interval holds 0, so there is no clear sign of more or less spread. A plain Poisson model would do here. The pupils come from 12 schools; with real data like these, use \code{grouped\_\allowbreak{}by=} (chapter 12). The second model explains thistles from nettles in 30 plots. 6 plots have no thistle. Each extra nettle multiplies the expected thistles by 1.06 (95 \% CI 1.03 to 1.10, p = 0.0001). The zero part uses moss. Each extra unit of moss multiplies the odds of an extra zero by 1.02. A gap this big or bigger would turn up in about 80 studies of 100 (p = 0.799). Alpha is 1.34 (95 \% CI 0.331 to 2.35), so these counts vary more than Poisson allows. In a report, write it like this. \code{\textquotedbl{}Thistle counts rose with nettle counts (rate ratio 1.\allowbreak{}06 per nettle,\allowbreak{} 95 \% CI 1.\allowbreak{}03 to 1.\allowbreak{}10; zero-inflated generalised Poisson regression).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain outcome=\textquotedbl{}counts with any spread\textquotedbl{}}: statsmodels \code{GeneralizedPoisson()}, \code{add\_\allowbreak{}constant()}, \code{fit()}
+
+\par\noindent\textbf{Why simplydata chose this.} each count model is fitted as \code{explain()} fits them all: BFGS, then Newton from there (statsmodels \code{fit(method=\textquotedbl{}bfgs\textquotedbl{})}, then \code{fit(method=\textquotedbl{}newton\textquotedbl{})}). generalised Poisson with \code{p=1} (GP-1, as R VGAM genpoisson1), for counts that vary less or more than Poisson allows. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain outcome=\textquotedbl{}counts with many zeros and any spread\textquotedbl{}}: statsmodels \code{ZeroInflatedGeneralizedPoisson()}, \code{add\_\allowbreak{}constant()}, \code{fit()}
+
+\par\noindent\textbf{Why simplydata chose this.} each count model is fitted as \code{explain()} fits them all: BFGS, then Newton from there (statsmodels \code{fit(method=\textquotedbl{}bfgs\textquotedbl{})}, then \code{fit(method=\textquotedbl{}newton\textquotedbl{})}). zero-inflated generalised Poisson with \code{p=1} and a logistic zero part (statsmodels ZeroInflatedGeneralizedPoisson; its own default is \code{p=2}), \code{zero\_\allowbreak{}part\_\allowbreak{}using=} the zero part's columns. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Consul PC, Jain GC (1973). A Generalization of the Poisson Distribution. Technometrics 15(4):791-799. \url{https://doi.org/10.1080/00401706.1973.10489112}; Famoye F (1993). Restricted generalized poisson regression model. Communications in Statistics - Theory and Methods 22(5):1335-1354. \url{https://doi.org/10.1080/03610929308831089}; Famoye F, Singh KP (2006). Zero-inflated generalized Poisson regression model with an application to domestic violence data. Journal of Data Science 4(1):117-130. \url{https://doi.org/10.6339/jds.2006.04(1).257}
+
+\needspace{16\baselineskip}\section{Counts with extra zeros: zero-inflated Poisson and negative binomial models}\label{entry:ch10_other_outcomes:9}
+
+\noindent\textbf{Your question.} Many of my counts are 0; are some places simply without any chance of a count?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Count the frogs in 30 ponds. Many ponds have none. Why?\par\smallskip\noindent Some ponds are fine for frogs, but no frog happened to be there on the day. Others are dry in summer, and a frog could never live there.\par\smallskip\noindent Both kinds of pond show 0. But they mean different things. A model with two parts keeps them apart. One part asks which ponds can hold frogs at all. The other asks how many frogs live in the ponds that can.\par\smallskip\noindent Each part can depend on its own columns. Water depth may decide whether frogs can live there. Food may decide how many do.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Thistles are missing from some plots of the practice table \code{\textquotedbl{}meadow\textquotedbl{}}. A 0 can arise in two ways. A plot may have thistles that were not there this year, by luck. Or a plot may never have thistles at all, because they cannot grow there. Those are extra zeros. A zero-inflated model has two parts. The count part says how many thistles grow where they can. It gives rate ratios. The zero part says how likely a plot is to be one of the extra zeros. It gives odds ratios for being an extra zero. \code{outcome=\textquotedbl{}counts with many zeros\textquotedbl{}} uses a Poisson count part. \code{outcome=\textquotedbl{}counts with many zeros that vary a lot\textquotedbl{}} uses a negative binomial one. Without \code{zero\_\allowbreak{}part\_\allowbreak{}using=}, both parts use the columns of \code{using=}. \code{zero\_\allowbreak{}part\_\allowbreak{}using=} gives the zero part its own columns. Many zeros alone do not prove extra zeros. A negative binomial model with a low average also gives many zeros. Use this model when it makes sense that some rows could never have a count.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The outcome is a count with more zeros than a count model expects.\item Some rows could never have a count, such as plots where a plant cannot grow.\item You want separate answers for whether a count can happen and for how many.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Every zero means the same thing, and the model must first pass zero. Use \code{outcome=\textquotedbl{}counts in two steps\textquotedbl{}} (this chapter).\item The zeros fit a plain count model. Use \code{outcome=\textquotedbl{}counts that vary a lot\textquotedbl{}} (this chapter).\item The counts may also vary less than Poisson allows. Use \code{outcome=\textquotedbl{}counts with many zeros and any spread\textquotedbl{}} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("meadow")
+table.explain("thistle", using=["grazed", "nettle"], outcome="counts with many zeros that vary a lot")
+table = sdata.get_example("meadow")
+table.explain("thistle", using=["grazed", "nettle"], outcome="counts with many zeros",
+              zero_part_using=["grazed"])
+\end{lstlisting}
+
+\printedoutput{output/ch10_other_outcomes/entry09.txt}
+
+\par\noindent\textbf{Reading the answer.} The first model explains thistles from grazing and nettles, in 30 plots, with a negative binomial count part. Where thistles can grow, grazed plots have 0.195 times the expected thistles of plots left alone (95 \% CI 0.105 to 0.363). If grazing truly made no difference, a gap this big or bigger would turn up in fewer than 1 in 1000 studies (p \textless{} 0.0001). Nettles show no clear sign of a link (p = 0.472). In the zero part, grazed plots have 4.68 times the odds of being an extra zero. The interval runs from 0.135 to 162, so the data say almost nothing about it. Theta is 9.29. The second model uses a Poisson count part, and only grazing in the zero part. Its count part gives 0.207 for grazing (95 \% CI 0.127 to 0.337). Only 30 plots support all these effects. In a report, write it like this. \code{\textquotedbl{}Where thistles grew,\allowbreak{} grazed plots had fewer of them (rate ratio 0.\allowbreak{}195,\allowbreak{} 95 \% CI 0.\allowbreak{}105 to 0.\allowbreak{}363; zero-inflated negative binomial model).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain outcome=\textquotedbl{}counts with many zeros that vary a lot\textquotedbl{}}: R pscl::\code{zeroinfl()}
+
+\par\noindent\textbf{Why simplydata chose this.} Zero-inflated negative binomial with a logistic zero part and the same columns in both parts (pscl::\code{zeroinfl(dist = \textquotedbl{}negbin\textquotedbl{})}'s defaults). Lambert 1992 introduced zero-inflated models; pscl is their R reference (Zeileis, Kleiber \& Jackman 2008).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain zero\_\allowbreak{}part\_\allowbreak{}using=}: R pscl::\code{zeroinfl()}
+
+\par\noindent\textbf{Why simplydata chose this.} The zero part gets its own columns (pscl's y \textasciitilde{} x \textbar{} z); without the option both parts use the columns of \code{using=}. Both forms are pscl's (Zeileis, Kleiber \& Jackman 2008).
+
+\par\noindent\textbf{Sources.} Lambert D (1992). Zero-Inflated Poisson Regression, with an Application to Defects in Manufacturing. Technometrics 34(1):1-14. \url{https://doi.org/10.2307/1269547}; Zeileis A, Kleiber C, Jackman S (2008). Regression Models for Count Data in R. Journal of Statistical Software 27(8):1-25. \url{https://doi.org/10.18637/jss.v027.i08}
+
+\needspace{16\baselineskip}\section{Counts in two steps: hurdle models}\label{entry:ch10_other_outcomes:10}
+
+\noindent\textbf{Your question.} Does a column change whether a count happens at all, and how big it is once it happens?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of how often people go to the doctor in a year. Many go zero times. Those who go once often go again.\par\smallskip\noindent Two separate choices are at work. First, a person chooses to go at all. Then, once in the system, the doctor sets the follow-up visits.\par\smallskip\noindent A hurdle model copies this. It first asks who clears the hurdle of a first visit. Then it asks how many visits those people make.\par\smallskip\noindent The two answers can differ. Living far away may stop people from going at all. It may not change how many visits follow once they go.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Some counts come in two steps. First, does anything happen at all? Then, if it does, how much? A patient first decides to see a doctor. After that, the doctor decides how many visits follow. A hurdle model fits the two steps apart. The first step is a logistic model for 0 against more than 0. It gives odds ratios for a count above 0. The second step models the counts above 0 alone. It is a count model cut off at 1, and gives rate ratios. Here every 0 comes from the first step. That is the difference from a zero-inflated model, where a 0 can come from either part. \code{outcome=\textquotedbl{}counts in two steps\textquotedbl{}} uses a Poisson second step. \code{\textquotedbl{}counts in two steps that vary a lot\textquotedbl{}} uses a negative binomial one. \code{zero\_\allowbreak{}part\_\allowbreak{}using=} gives the first step its own columns. A column can matter in one step and not the other.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The count can be 0, and a 0 means one thing only: nothing happened.\item Whether something happens and how much may have different causes.\item There are enough zeros and enough counts above 0 to fit both steps.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Some zeros could never have been anything else. Use \code{outcome=\textquotedbl{}counts with many zeros\textquotedbl{}} (this chapter).\item Every count is above 0 by design. Use \code{outcome=\textquotedbl{}counts above zero\textquotedbl{}} (this chapter).\item The zeros fit a plain count model. Use \code{outcome=\textquotedbl{}counts\textquotedbl{}} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("meadow")
+table.explain("thistle", using=["grazed", "nettle"], outcome="counts in two steps")
+\end{lstlisting}
+
+\printedoutput{output/ch10_other_outcomes/entry10.txt}
+
+\par\noindent\textbf{Reading the answer.} The model explains thistles from grazing and nettles, in 30 plots, in two steps. The first step asks whether a plot has any thistle. Grazed plots have 0.116 times the odds of a count above 0 (95 \% CI 0.00508 to 2.65). A gap this big or bigger would turn up in about 18 studies of 100 (p = 0.177). So there is no clear sign that grazing changes whether thistles appear. Few plots have no thistle, so this step has little to go on. The second step takes the plots with thistles. There, grazed plots have 0.206 times the expected thistles (95 \% CI 0.127 to 0.336, p \textless{} 0.0001). Nettles show no clear sign of a link in either step. So grazing seems to act on how many thistles grow, not on whether any grow. In a report, write it like this. \code{\textquotedbl{}Where thistles grew,\allowbreak{} grazed plots had fewer (rate ratio 0.\allowbreak{}206,\allowbreak{} 95 \% CI 0.\allowbreak{}127 to 0.\allowbreak{}336; hurdle model).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain outcome=\textquotedbl{}counts in two steps\textquotedbl{}}: R pscl::\code{hurdle()}
+
+\par\noindent\textbf{Why simplydata chose this.} A hurdle model: a logistic part for zero or not, and a Poisson part cut off at 1 for the counts above 0 (pscl::\code{hurdle()}). Mullahy 1986's two-part model; pscl's binomial zero part is the textbook form (Zeileis et al. 2008), where statsmodels' default zero part is Poisson.
+
+\par\noindent\textbf{Sources.} Mullahy J (1986). Specification and testing of some modified count data models. Journal of Econometrics 33(3):341-365. \url{https://doi.org/10.1016/0304-4076(86)90002-3}; Zeileis A, Kleiber C, Jackman S (2008). Regression Models for Count Data in R. Journal of Statistical Software 27(8):1-25. \url{https://doi.org/10.18637/jss.v027.i08}
+
+\needspace{16\baselineskip}\section{Counts that cannot be zero: zero-truncated models}\label{entry:ch10_other_outcomes:11}
+
+\noindent\textbf{Your question.} Every row has a count of at least 1 by design; how do I model those counts?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Ask the people on a bus how many times they rode it this week. Everyone you ask rode at least once: they are on the bus. People who never ride it are not there to ask.\par\smallskip\noindent So your counts start at 1. A model that expects some zeros gets confused. It sees no zeros and thinks the counts must be large.\par\smallskip\noindent A model for counts above zero knows why the zeros are missing. It takes that into account. Its answers then describe all riders, not only the heavy ones.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} In the practice table \code{\textquotedbl{}fruit\textquotedbl{}}, each row is one sale. A sale holds at least one piece of fruit. So a count of 0 cannot appear. A Poisson model would expect some zeros. Without them, its average is pushed up and its effects are off. A zero-truncated model knows that 0 cannot appear. It models the counts behind the rows as if 0 could happen, and then leaves 0 out. Its effects are rate ratios of those counts behind. \code{outcome=\textquotedbl{}counts above zero\textquotedbl{}} uses a Poisson shape. \code{outcome=\textquotedbl{}counts above zero that vary a lot\textquotedbl{}} uses a negative binomial one, with alpha for the extra spread. The same applies to the number of days in hospital, or the size of a group seen. In each case, the row exists only because the count is at least 1. Do not use it when zeros could appear but did not by chance.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Each row exists only because its count is at least 1, such as items in a sale.\item You want rate ratios for the counts behind the rows.\item With \code{\textquotedbl{}that vary a lot\textquotedbl{}}: the counts vary more than Poisson allows.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Zeros could appear but happen to be rare. Use \code{outcome=\textquotedbl{}counts\textquotedbl{}} (this chapter).\item Zeros appear, and a 0 means nothing happened. Use \code{outcome=\textquotedbl{}counts in two steps\textquotedbl{}} (this chapter).\item The rows come in groups, such as sales of the same fruit. Use \code{grouped\_\allowbreak{}by=} (chapter 12).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("fruit")
+table.explain("count", using=["price"], outcome="counts above zero")
+table = sdata.get_example("fruit")
+table.explain("count", using=["price"], outcome="counts above zero that vary a lot")
+\end{lstlisting}
+
+\printedoutput{output/ch10_other_outcomes/entry11.txt}
+
+\par\noindent\textbf{Reading the answer.} Both models explain the pieces of fruit in each sale from the price, on 33 sales. The Poisson model says each extra unit of price multiplies the expected count by 1.48 (95 \% CI 0.956 to 2.28). A gap this big or bigger would turn up in about 8 studies of 100 (p = 0.079). The negative binomial model gives 1.54 (95 \% CI 0.522 to 4.56, p = 0.432). Its alpha is 0.189. Its AIC is 258, against 345 for the Poisson model. So the counts vary more than Poisson allows, and the negative binomial model fits much better. Its wider interval is the honest one. There is no clear sign that price goes with the size of a sale. Each fruit keeps its price, so price and fruit cannot be told apart here. Sales of the same fruit may be alike too. In a report, write it like this. \code{\textquotedbl{}Price was not clearly linked with the size of a sale (rate ratio 1.\allowbreak{}54,\allowbreak{} 95 \% CI 0.\allowbreak{}522 to 4.\allowbreak{}56).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain outcome=\textquotedbl{}counts above zero\textquotedbl{}}: statsmodels \code{TruncatedLFPoisson()}, \code{add\_\allowbreak{}constant()}, \code{fit()}
+
+\par\noindent\textbf{Why simplydata chose this.} each count model is fitted as \code{explain()} fits them all: BFGS, then Newton from there (statsmodels \code{fit(method=\textquotedbl{}bfgs\textquotedbl{})}, then \code{fit(method=\textquotedbl{}newton\textquotedbl{})}). zero-truncated Poisson, for counts that cannot be 0 (statsmodels \code{TruncatedLFPoisson(truncation=0)}, as R VGAM pospoisson). The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain outcome=\textquotedbl{}counts above zero that vary a lot\textquotedbl{}}: statsmodels \code{TruncatedLFNegativeBinomialP()}, \code{add\_\allowbreak{}constant()}, \code{fit()}
+
+\par\noindent\textbf{Why simplydata chose this.} each count model is fitted as \code{explain()} fits them all: BFGS, then Newton from there (statsmodels \code{fit(method=\textquotedbl{}bfgs\textquotedbl{})}, then \code{fit(method=\textquotedbl{}newton\textquotedbl{})}). zero-truncated negative binomial (statsmodels TruncatedLFNegativeBinomialP, NB2, as R VGAM posnegbinomial). The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Grogger JT, Carson RT (1991). Models for truncated counts. Journal of Applied Econometrics 6(3):225-238. \url{https://doi.org/10.1002/jae.3950060302}
+
+\needspace{16\baselineskip}\section{Counts compared within sets: conditional Poisson regression}\label{entry:ch10_other_outcomes:12}
+
+\noindent\textbf{Your question.} How do counts differ across groups, when each set, such as a county, is compared only with itself?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture four towns. One town is large, so it has many deaths in every age group. Another is small. The towns differ for many reasons you do not care about here.\par\smallskip\noindent You only want to know how deaths change with age. So you look inside each town on its own. How do its old compare with its young? Then you combine what the towns say.\par\smallskip\noindent This way, the size of each town never enters the answer. Only the comparisons inside each town do.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Some counts come in sets. Each county has its own level of deaths, for many reasons. You may care only about the age bands within each county. \code{matched\_\allowbreak{}by=} with \code{outcome=\textquotedbl{}counts\textquotedbl{}} fits conditional Poisson regression. It compares the counts within each set and lets the level of each set drop out. So no effect is given for the sets themselves. The age effects equal those of a Poisson model with a column for each county. This form needs no value for each set. It stays fast with thousands of sets, such as people followed over years. A column that is the same within every set cannot be estimated. The answers are ratios of expected counts. If the rows differ in person-time, the ratios mix rates with how many people each row holds. Read them as ratios of counts, not of rates.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The counts come in sets, such as counties, people or shops.\item You care about columns that change within the sets, not about the sets.\item There are many sets, each with a few rows.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want rates per person-year. Use \code{outcome=\textquotedbl{}counts\textquotedbl{}} with \code{time=} and the sets as a column (this chapter).\item The outcome is yes or no, in matched sets. Use \code{matched\_\allowbreak{}by=} with \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} (this chapter).\item You want to know how much the sets differ. Use \code{grouped\_\allowbreak{}by=} (chapter 12).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("deaths_by_age")
+table.explain("deaths", using=["age_band"], outcome="counts", matched_by="county")
+\end{lstlisting}
+
+\printedoutput{output/ch10_other_outcomes/entry12.txt}
+
+\par\noindent\textbf{Reading the answer.} The model explains deaths from age band within the 4 counties, on 24 rows. Within a county, the 20-39 band has 5.28 times the deaths of the youngest band (95 \% CI 3.19 to 8.74). The band of 80 and over has 65.6 times as many (95 \% CI 41.2 to 104). The likelihood-ratio chi-square is 2063 with 5 degrees of freedom (p \textless{} 0.0001). These are ratios of deaths, not of death rates. The age bands hold different person-years, so they are much smaller than the rate ratios of the Poisson entry. That entry gave 401 for the oldest band, with \code{time=} and county as a column. Use that form when you want rates. The AIC of 7580 comes from a different likelihood. Compare it only with another conditional model of the same sets. In a report, write it like this. \code{\textquotedbl{}Within counties,\allowbreak{} the 80+ band had 65.\allowbreak{}6 times the deaths of the 0-19 band (95 \% CI 41.\allowbreak{}2 to 104).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain matched\_\allowbreak{}by= with outcome=\textquotedbl{}counts\textquotedbl{}}: statsmodels \code{get\_\allowbreak{}dummies()}, \code{ConditionalPoisson()}.fit(), iloc[]
+
+\par\noindent\textbf{Why simplydata chose this.} conditional Poisson regression, each county compared only with itself (statsmodels ConditionalPoisson, Newton's method; the same effects as R \code{glm(family = poisson)} with one level per county). The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Hausman J, Hall BH, Griliches Z (1984). Econometric models for count data with an application to the patents-R \& D relationship. Econometrica 52(4):909-938. \url{https://doi.org/10.2307/1911191}
+
+\needspace{16\baselineskip}\section{Shares between 0 and 1: beta regression}\label{entry:ch10_other_outcomes:13}
+
+\noindent\textbf{Your question.} How do columns change a share that was measured, such as the part of the ground a plant covers?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A share is a part of a whole. Clover may cover a third of a plot. A family may spend a quarter of its money on food. Shares run from 0, none of it, to 1, all of it.\par\smallskip\noindent Shares behave in a special way near their ends. A share near 0 cannot fall much further. A share near 1 cannot rise much further. So shares near the ends spread less than shares in the middle.\par\smallskip\noindent An ordinary straight line ignores this. It can even predict a share above 1, which makes no sense.\par\smallskip\noindent Beta regression respects both ends. Its answers always stay between 0 and 1.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Some outcomes are shares, between 0 and 1. The share of a plot covered by clover is one example. The share of a budget spent on food is another. They are measured, not counted from tries. A straight line can give shares below 0 or above 1. The spread of shares also shrinks near 0 and 1. Beta regression is built for this. It models the log odds of the average share as a straight line. So its effects are odds ratios of the share. It adds a precision, which says how tightly the shares gather around their average. A bigger precision means a tighter spread. The shares must lie strictly between 0 and 1. simplydata refuses 0 and 1 themselves, and percents above 1. Divide percents by 100 first. The model runs in R, with the betareg package.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The outcome is a share strictly between 0 and 1.\item The share was measured, such as a cover or a fraction of a budget.\item You want odds ratios for the average share.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The share is a count of yes out of a known number of tries. Use \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} with \code{out\_\allowbreak{}of=} (this chapter).\item Some shares are exactly 0 or 1. Beta regression cannot take them; see the note in this chapter and \code{out\_\allowbreak{}of=} if the shares come from counts.\item The shares of several parts add up to 1, such as the shares of several plants. Use \code{table.\allowbreak{}add\_\allowbreak{}log\_\allowbreak{}ratio\_\allowbreak{}columns} (chapter 17).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("meadow")
+table.add_column("clover_share", "clover / (clover + daisy + buttercup + dandelion)")
+table.explain("clover_share", using=["grazed"], outcome="shares")
+\end{lstlisting}
+
+\printedoutput{output/ch10_other_outcomes/entry13.txt}
+
+\par\noindent\textbf{Reading the answer.} The code first adds a column: the share of clover among four plants. The model explains that share from grazing, in 30 plots. Grazed plots have 1.43 times the odds of the clover share of plots left alone (95 \% CI 0.827 to 2.46). If grazing truly made no difference, a gap this big or bigger would turn up in about 20 studies of 100 (p = 0.202). So there is no clear sign that grazing changes the clover share. The precision is 6.84, a fairly loose spread. The pseudo R squared is 0.050, so the fitted shares follow the real ones only a little. The plots lie in 3 fields. Plots of one field may be alike; with real data like these, use \code{grouped\_\allowbreak{}by=} (chapter 12). In a report, write it like this. \code{\textquotedbl{}Grazing was not clearly linked with the share of clover (odds ratio 1.\allowbreak{}43,\allowbreak{} 95 \% CI 0.\allowbreak{}827 to 2.\allowbreak{}46; beta regression).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain outcome=\textquotedbl{}shares\textquotedbl{}}: R betareg::\code{betareg()}
+
+\par\noindent\textbf{Why simplydata chose this.} Beta regression with a logit link and one precision (R betareg). Beta regression models shares between 0 and 1 directly (Ferrari \& Cribari-Neto 2004), with a precision for how tightly they gather (Smithson \& Verkuilen 2006); R betareg is described by Cribari-Neto \& Zeileis (2010).
+
+\par\noindent\textbf{Sources.} Ferrari S, Cribari-Neto F (2004). Beta Regression for Modelling Rates and Proportions. Journal of Applied Statistics 31(7):799-815. \url{https://doi.org/10.1080/0266476042000214501}; Cribari-Neto F, Zeileis A (2010). Beta Regression in R. Journal of Statistical Software 34(2):1-24. \url{https://doi.org/10.18637/jss.v034.i02}; Smithson M, Verkuilen J (2006). A better lemon squeezer? Maximum-likelihood regression with beta-distributed dependent variables. Psychological Methods 11(1):54-71. \url{https://doi.org/10.1037/1082-989X.11.1.54}
+
+\needspace{16\baselineskip}\section{One of several groups with no order: multinomial logistic regression}\label{entry:ch10_other_outcomes:14}
+
+\noindent\textbf{Your question.} Which of three or more groups is a row likely to be in, given its other columns?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Some answers are names of groups. A shopper picks apples, pears or plums. A student picks biology, chemistry or medicine. The groups have no order: no one is higher than another.\par\smallskip\noindent The model takes one group as the yardstick. Then it asks, for each other group: what makes this group more likely than the yardstick?\par\smallskip\noindent With three groups, that is two questions, each with its own answers. A column may push towards pears but have no effect on plums.\par\smallskip\noindent So the model needs many rows. Each extra group and each extra column add more answers to estimate.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Some outcomes name one of several groups, with no order. A plot lies in one of three fields. A patient takes one of four routes to hospital. \code{outcome=\textquotedbl{}groups\textquotedbl{}} fits multinomial logistic regression. It picks one group as the baseline: the first in sorted order. Then it fits one logistic model for each other group against the baseline. Each model gives odds ratios: the odds of being in that group rather than the baseline. So with three groups, each column gets two odds ratios. The models are fitted together, so the chances of all groups add up to 1. The model needs many rows. Each column costs one effect for each group but one. A small table soon has too few rows for so many effects. Then the intervals grow very wide. With ordered groups, use the next entry; it needs far fewer effects. The order of the rows does not change the answer.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The outcome names one of three or more groups, with no natural order.\item You want odds ratios for each group against a baseline group.\item There are many rows in every group.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The groups have an order, such as mild, moderate and severe. Use \code{outcome=\textquotedbl{}ordered groups\textquotedbl{}} (this chapter).\item There are only two groups. Use \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} (this chapter).\item You only want to know if the groups differ in one other column of kinds. Use \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("meadow")
+table.explain("field", using=["clover", "nettle"], outcome="groups")
+\end{lstlisting}
+
+\printedoutput{output/ch10_other_outcomes/entry14.txt}
+
+\par\noindent\textbf{Reading the answer.} The model explains which field a plot lies in from its clover and nettle counts, on 30 plots. North field is the baseline. For River field against North field, each extra nettle multiplies the odds by 1.22 (95 \% CI 0.983 to 1.53). A gap this big or bigger would turn up in about 7 studies of 100 (p = 0.071). Each extra clover multiplies them by 1.04 (p = 0.264). For South field against North field, the odds ratios are 0.978 for clover and 1.10 for nettle. Neither shows a clear sign of a link. The pseudo R squared is 0.107. With 30 plots and 6 effects, the data say little. A larger study would be needed to tell the fields apart, if they differ at all. In a report, write it like this. \code{\textquotedbl{}Clover and nettle counts did not clearly tell the fields apart (multinomial logistic regression).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain outcome=\textquotedbl{}groups\textquotedbl{}}: statsmodels \code{map()}, \code{MNLogit()}.fit(), \code{add\_\allowbreak{}constant()}
+
+\par\noindent\textbf{Why simplydata chose this.} Multinomial logistic regression, each group against the first in sorted order (as R nnet::\code{multinom()}). The baseline-category logit model is the usual model for unordered outcomes; R's first level is the baseline.
+
+\par\noindent\textbf{Sources.} Hosmer DW, Lemeshow S, Sturdivant RX (2013). Applied Logistic Regression (3rd ed.). Wiley Series in Probability and Statistics. \url{https://doi.org/10.1002/9781118548387}; Venables WN, Ripley BD (2002). Modern Applied Statistics with S. Statistics and Computing. \url{https://doi.org/10.1007/978-0-387-21706-2}
+
+\needspace{16\baselineskip}\section{Ordered groups, such as answers on a scale: the proportional-odds model}\label{entry:ch10_other_outcomes:15}
+
+\noindent\textbf{Your question.} How do columns move an answer up or down an ordered scale, such as from disagree to agree?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Many surveys ask you to pick an answer on a scale. Strongly disagree, disagree, neutral, agree, strongly agree. The answers have an order. But nobody knows if the step from neutral to agree is as big as the step from agree to strongly agree.\par\smallskip\noindent So the answers are not proper numbers. Taking their average treats them as if they were.\par\smallskip\noindent This model only uses the order. Picture a hidden slider behind each answer. Where the slider stops decides the answer.\par\smallskip\noindent Each column pushes the slider up or down. The model says how hard each column pushes. It reports this push as an odds ratio for a higher answer.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Many answers are ordered groups: strongly disagree, disagree, neutral, agree and strongly agree. The steps between them need not be equal. So the answers are not numbers, but their order matters. \code{outcome=\textquotedbl{}ordered groups\textquotedbl{}} fits the proportional-odds model, also called ordinal logistic regression. Give the order with \code{in\_\allowbreak{}order=}, lowest first. The model draws cut-points between the groups on a hidden scale. Each column shifts a row up or down that scale. So each column gets one odds ratio: the odds of a higher answer, at every cut-point at once. An odds ratio above 1 moves answers up. The model assumes this odds ratio is the same at every cut-point. That is the proportional-odds assumption. simplydata does not test it yet; R's brant package or VGAM can. The cut-points are printed on the log-odds scale. They show where the answers change, for a row with every number column at 0.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The outcome is ordered groups, such as answers on a scale or stages of a disease.\item There are three groups or more.\item One odds ratio per column, the same at every step, is a fair summary.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The groups have no order. Use \code{outcome=\textquotedbl{}groups\textquotedbl{}} (this chapter).\item The same people answered several times, or come in groups. Use \code{outcome=\textquotedbl{}ordered groups\textquotedbl{}} with \code{grouped\_\allowbreak{}by=} (chapter 12).\item You only want to compare two groups on one ordered answer. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} with \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} (chapter 4).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("course_feedback")
+table.explain("would_recommend", using=["programme"], outcome="ordered groups",
+              in_order=["strongly disagree", "disagree", "neutral", "agree", "strongly agree"])
+\end{lstlisting}
+
+\printedoutput{output/ch10_other_outcomes/entry15.txt}
+
+\par\noindent\textbf{Reading the answer.} The model explains how strongly 120 students would recommend the course, from their programme. Biology is the baseline. Chemistry students have 0.510 times the odds of a higher answer (95 \% CI 0.231 to 1.13). If programme truly made no difference, a gap this big or bigger would turn up in about 10 studies of 100 (p = 0.096). Medicine students have 0.470 times the odds (95 \% CI 0.212 to 1.04, p = 0.063). So both lean towards lower answers than biology, but neither shows a clear sign. The cut-points run from -3.60 to 0.325. The highest cut-point is near 0, so many biology students strongly agree. The pseudo R squared is 0.013. In a report, write it like this. \code{\textquotedbl{}Programme showed no clear link with recommending the course (odds ratios 0.\allowbreak{}510 and 0.\allowbreak{}470 against biology).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain outcome=\textquotedbl{}ordered groups\textquotedbl{}}: statsmodels \code{map()}.to\_numpy(), \code{enumerate()}, \code{get\_\allowbreak{}dummies()}.to\_numpy(), \code{OrderedModel()}, \code{fit()}
+
+\par\noindent\textbf{Why simplydata chose this.} The proportional-odds model with a logit link (as R MASS::\code{polr()}). McCullagh's proportional-odds model is the standard model for ordered categories (McCullagh 1980).
+
+\par\noindent\textbf{Sources.} McCullagh P (1980). Regression Models for Ordinal Data. Journal of the Royal Statistical Society Series B: Statistical Methodology 42(2):109-127. \url{https://doi.org/10.1111/j.2517-6161.1980.tb01109.x}; Venables WN, Ripley BD (2002). Modern Applied Statistics with S. Statistics and Computing. \url{https://doi.org/10.1007/978-0-387-21706-2}
+
+\needspace{16\baselineskip}\section{Positive numbers whose spread grows with their size: gamma regression}\label{entry:ch10_other_outcomes:16}
+
+\noindent\textbf{Your question.} How do columns change a positive amount, such as a length or a cost, whose spread grows with it?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of the price of houses. Cheap houses differ by a few thousand. Expensive houses differ by a few hundred thousand. The spread grows with the price.\par\smallskip\noindent An ordinary straight line expects the same spread everywhere. It would be too sure about expensive houses and too unsure about cheap ones.\par\smallskip\noindent This model expects the spread to grow with the size. It also works with ratios. A garden may add a tenth to the price, whether the house is cheap or dear.\par\smallskip\noindent That matches how such amounts often behave. Effects multiply rather than add.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Some outcomes are positive amounts: lengths, costs, times or weights. Big amounts often spread more than small ones. Costs of 1000 vary by hundreds; costs of 10 vary by a few. A straight line by least squares assumes the same spread everywhere. \code{outcome=\textquotedbl{}positive numbers\textquotedbl{}} fits gamma regression. Its spread grows in step with the average. simplydata uses a log link, so each effect multiplies the average. The effects are ratios of averages. A ratio of 0.9 means 10 \% lower. This differs from taking logs of the values and fitting a line. That would model the average of the logs, not the log of the average. Gamma regression gives ratios of plain averages, which are easier to report. The values must be above 0. simplydata refuses 0 and below. The printout gives t-tests, as R does, with a dispersion worked out from the data.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The outcome is a positive amount, such as a length, a cost or a time.\item Big values spread more than small ones.\item You want each effect as a ratio of averages.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Some values are exactly 0. Use \code{outcome=\textquotedbl{}positive numbers or zero\textquotedbl{}} (this chapter).\item The spread is about the same everywhere. Use \code{table.\allowbreak{}explain} with no \code{outcome=} (chapter 8).\item The values are times until an event, and some are cut off. Use \code{table.\allowbreak{}explain\_\allowbreak{}survival} (chapter 11).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("toxicity")
+table.explain("root_length", using=["concentration", "chemical"], outcome="positive numbers")
+\end{lstlisting}
+
+\printedoutput{output/ch10_other_outcomes/entry16.txt}
+
+\par\noindent\textbf{Reading the answer.} The model explains the average root length in each dish from concentration and chemical, on 48 dishes. Each extra milligram per litre multiplies the expected root length by 0.937 (95 \% CI 0.930 to 0.944). So the roots get shorter as the dose rises. If concentration truly made no difference, a gap this big or bigger would turn up in fewer than 1 in 1000 studies (p \textless{} 0.0001). Chemical B gives roots 1.18 times as long as chemical A, at the same concentration (95 \% CI 1.00 to 1.38). A gap this big or bigger would turn up in about 5 studies of 100 (p = 0.051). So the sign for the chemical is borderline. The dispersion is 0.0786. The residual deviance is 4.20 on 45 degrees of freedom. In a report, write it like this. \code{\textquotedbl{}Each extra mg per litre multiplied root length by 0.\allowbreak{}937 (95 \% CI 0.\allowbreak{}930 to 0.\allowbreak{}944; gamma regression).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain outcome=\textquotedbl{}positive numbers\textquotedbl{}}: statsmodels \code{add\_\allowbreak{}constant()}, \code{assign()}, \code{families.\allowbreak{}links.\allowbreak{}Log()}, \code{GLM()}.fit(), \code{families.\allowbreak{}Gamma()}, iloc[]
+
+\par\noindent\textbf{Why simplydata chose this.} Gamma regression with a log link (as R \code{glm(family = Gamma(link = \textquotedbl{}log\textquotedbl{}))}), Pearson dispersion, t-tests. The log link gives ratios, which are easier to read, and keeps predictions positive (McCullagh \& Nelder 1989); choosing it over R's inverse link is simplydata's own choice.
+
+\par\noindent\textbf{Sources.} McCullagh P, Nelder JA (1989). Generalized Linear Models (2nd ed.). Chapman and Hall. \url{https://doi.org/10.1007/978-1-4899-3242-6}
+
+\needspace{16\baselineskip}\section{Long tails and exact zeros: inverse Gaussian and Tweedie models}\label{entry:ch10_other_outcomes:17}
+
+\noindent\textbf{Your question.} My positive amounts have a very long tail, or many are exactly 0; which model fits?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Look at the money people claim from their car insurance in a year. Most claim nothing. Some claim a little. A few claim a great deal after a crash.\par\smallskip\noindent Two things are mixed here: whether a claim happens, and how big it is. Most models handle only one of them.\par\smallskip\noindent The Tweedie model handles both at once. It expects many zeros and a long tail of large amounts.\par\smallskip\noindent Other amounts have no zeros but a very long tail. A few waiting times may be ten times the usual one. The inverse Gaussian model expects such a tail.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Two more families extend gamma regression. \code{outcome=\textquotedbl{}positive numbers with a long tail\textquotedbl{}} fits inverse Gaussian regression. Its spread grows faster with the average than in the gamma model. It suits amounts with a few very large values, such as some waiting times. \code{outcome=\textquotedbl{}positive numbers or zero\textquotedbl{}} fits a Tweedie model. Many amounts are exactly 0 for some rows and positive for others. Insurance claims and yearly earnings are examples. The Tweedie model takes both in one model. \code{spread\_\allowbreak{}power=} sets how fast the spread grows with the average. The default 1.5 lies between Poisson and gamma. Both models use a log link, so each effect is a ratio of averages. The Tweedie model has no AIC, because its likelihood has no simple form. So compare it with other models by their residual pictures and subject sense.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The outcome is a positive amount with a few very large values.\item Or: many rows are exactly 0, and the rest are positive amounts.\item You want each effect as a ratio of averages.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The spread grows in step with the average. Use \code{outcome=\textquotedbl{}positive numbers\textquotedbl{}} (this chapter).\item You want to model whether a value is 0 and how big it is apart. Use \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} for the first and \code{outcome=\textquotedbl{}positive numbers\textquotedbl{}} for the second (this chapter).\item You want the effect of a treatment from data that are not a trial. Use \code{table.\allowbreak{}compare\_\allowbreak{}balanced\_\allowbreak{}groups\_\allowbreak{}of} (chapter 20).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.explain("marks", using=["hours"], outcome="positive numbers with a long tail")
+table = sdata.get_example("job_training")
+table.explain("re78", using=["treat", "age"], outcome="positive numbers or zero")
+\end{lstlisting}
+
+\printedoutput{output/ch10_other_outcomes/entry17.txt}
+
+\par\noindent\textbf{Reading the answer.} The first model explains marks from hours, on 180 pupils, with the inverse Gaussian family. Each extra hour multiplies the expected mark by 1.06 (95 \% CI 1.05 to 1.07). The pupils come from 12 schools; with real data like these, use \code{grouped\_\allowbreak{}by=} (chapter 12). The second model explains 1978 earnings in the table \code{\textquotedbl{}job\_\allowbreak{}training\textquotedbl{}}, on 614 men. 45 of them earned nothing. Trained men earned 0.696 times as much as the others, on average (95 \% CI 0.603 to 0.803). Age shows no clear sign of a link (p = 0.686). The spread power is 1.5, the default. That answer looks like harm from the training. But the trained men differed from the others before the training: younger, and they earned less before it. A plain model mixes the training with who took it. Chapter 20 shows how to compare like with like. In a report, write it like this. \code{\textquotedbl{}Without allowance for differences before training,\allowbreak{} trained men earned less (ratio of averages 0.\allowbreak{}696,\allowbreak{} 95 \% CI 0.\allowbreak{}603 to 0.\allowbreak{}803; Tweedie model).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain outcome=\textquotedbl{}positive numbers with a long tail\textquotedbl{}}: statsmodels \code{GLM()}.fit(), \code{add\_\allowbreak{}constant()}, \code{families.\allowbreak{}InverseGaussian()}, \code{families.\allowbreak{}links.\allowbreak{}Log()}
+
+\par\noindent\textbf{Why simplydata chose this.} the inverse Gaussian family with a log link, so effects multiply the average (R \code{glm(family = inverse.\allowbreak{}gaussian(link = \textquotedbl{}log\textquotedbl{}))}); \code{link=\textquotedbl{}inverse squared\textquotedbl{}} is the family's canonical link. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain outcome=\textquotedbl{}positive numbers or zero\textquotedbl{}}: statsmodels \code{GLM()}.fit(), \code{add\_\allowbreak{}constant()}, \code{families.\allowbreak{}Tweedie()}, \code{families.\allowbreak{}links.\allowbreak{}Log()}
+
+\par\noindent\textbf{Why simplydata chose this.} the Tweedie family with \code{spread\_\allowbreak{}power=1.\allowbreak{}5} and a log link (as R statmod::\code{tweedie(var.\allowbreak{}power = 1.\allowbreak{}5,\allowbreak{} link.\allowbreak{}power = 0)}); \code{spread\_\allowbreak{}power=} sets the power. the dispersion from the Pearson chi-square and t-based p-values, as R \code{summary.\allowbreak{}glm()}. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} J\o{}rgensen B (1987). Exponential Dispersion Models. Journal of the Royal Statistical Society Series B: Statistical Methodology 49(2):127-145. \url{https://doi.org/10.1111/j.2517-6161.1987.tb01685.x}; Dunn PK, Smyth GK (2005). Series evaluation of Tweedie exponential dispersion model densities. Statistics and Computing 15(4):267-280. \url{https://doi.org/10.1007/s11222-005-4070-y}; McCullagh P, Nelder JA (1989). Generalized Linear Models (2nd ed.). Chapman and Hall. \url{https://doi.org/10.1007/978-1-4899-3242-6}
+
 \backmatter
 
 \unchapter{Not in simplydata yet}{start:appendix}
@@ -5826,6 +6407,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Epps-Singleton test] A test of whether two groups share a shape, built from waves; it copes with tied values. Chapter 4.
 \item[F] The number an ANOVA works out: how far apart the group averages lie, compared with the spread inside the groups. Chapter 5.
 \item[F test of two variances] A test of the ratio of two groups' variances. It needs bell-shaped values. Chapter 5.
+\item[Firth's method] A penalised logistic regression that gives finite odds ratios even with separation. Chapter 10.
 \item[Fisher's exact test] A test of a cross table that keeps all its row and column totals fixed and counts every way to fill the cells. Chapter 6.
 \item[Fisher's least significant difference] A t-test for each pair, with a pooled spread and no adjustment for the number of pairs. Chapter 5.
 \item[Fisher's z test] A test of whether two correlations from two separate groups differ. Chapter 7.
@@ -5866,6 +6448,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Pearson's r] The usual correlation. It measures how close the dots lie to a straight line. Chapter 7.
 \item[Pillai's trace] The number a MANOVA usually reports. It is the safest of four choices when groups differ in size or spread. Chapter 5.
 \item[Poisson distribution] A family for counts of events, such as days absent, with one parameter: the average count. Chapter 3.
+\item[Poisson regression] A model for counts. It fits a straight line to the log of the expected count, so each effect is a rate ratio. Chapter 10.
 \item[Q-Q plot] A chart of the sorted values against where they would lie if they were bell-shaped. Bell-shaped values lie close to a straight line. Chapter 1.
 \item[R squared] The share of the differences in one column that a line or curve explains, from 0 to 1. Chapter 7.
 \item[RESET test] A test of a straight-line model that adds the squares and cubes of its guesses and asks if they help. Chapter 9.
@@ -5879,6 +6462,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Theil-Sen line] A straight line whose slope is the middle one of the slopes between every pair of dots. Outliers pull it little. Chapter 7.
 \item[Tukey's test] A test of every pair of averages, with intervals that hold for all the pairs at once. It assumes equal spreads. Chapter 5.
 \item[Tukey-Kramer test] Tukey's test for groups of different sizes. Chapter 5.
+\item[Tweedie model] A model for amounts that are often exactly 0 and otherwise positive, such as insurance claims. Chapter 10.
 \item[Wald interval] An interval made as the estimate plus or minus about two wobbles. Chapter 9.
 \item[Wald-Wolfowitz runs test] A test of whether two groups mix like random draws, from the number of runs in the sorted values. Chapter 4.
 \item[Wasserstein distance] How far the values of one group must move, on average, to match the other group, in the units of the values. Chapter 2.
@@ -5892,6 +6476,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Yuen's test] A t-test of trimmed averages, which lets each group keep its own spread. Chapter 4.
 \item[adjusted R squared] R squared with a little taken off for each column in the model, so that adding columns does not raise it by itself. Chapter 8.
 \item[adjusted p-value] A p-value made larger to allow for the number of tests run. Chapter 5.
+\item[alpha] The extra-spread number of a generalised Poisson or zero-truncated negative binomial model. 0 means as Poisson allows. Chapter 10.
 \item[analysis of variance] A test of whether three averages or more differ, ANOVA for short. It compares two kinds of spread, and chapter 5 explains it. Chapter 4.
 \item[attributable fraction] The share of the events among the exposed that goes with the exposure. Chapter 6.
 \item[average] The sum of the values divided by how many there are. One very large value pulls it. Chapter 1.
@@ -5900,12 +6485,16 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[baseline group] The group that the other groups of a column are compared with in a model. simplydata takes the first group in sorted order. Chapter 8.
 \item[bell-shaped] Values are bell-shaped when most lie near the middle and fewer further out, the same on both sides. Chapter 1.
 \item[bend] A point where a line changes its slope. (textbook name: breakpoint) Chapter 7.
+\item[beta regression] A model for shares strictly between 0 and 1. Each effect is an odds ratio of the share. Chapter 10.
 \item[bin] A stretch of a scale, such as 2 to 4 hours, that values are sorted into for counting. Chapter 1.
 \item[binomial distribution] The chances of each number of successes in a fixed number of tries, each with the same chance of success. Chapter 2.
+\item[binomial model] Logistic regression for counts of yes out of a known number of tries. Chapter 10.
 \item[block] A set of rows that are alike before the study starts, such as plots in one field. Each block gets every treatment. Chapter 8.
 \item[bootstrap] Finding the wobble of a summary by drawing the rows again at random, with replacement, many times. Chapter 3.
 \item[box plot] A chart of the median, the middle half as a box, whiskers to the last values inside the fences, and dots for the values beyond. Chapter 1.
 \item[calibration] How well a model's predicted chances match what happens: of rows given a 30 \% chance, about 30 \% should be yes. Chapter 9.
+\item[case-control study] A study that starts from people with a disease (cases) and people without it (controls), and looks back at what they were exposed to. Chapter 10.
+\item[cauchit link] A link with long tails, so a few rows far from the rest pull the curve less. Chapter 10.
 \item[censored value] A value you only know to lie above (or below) a limit, such as the time of a patient still alive at the end of a study. Chapter 2.
 \item[central limit theorem] Averages of many values are close to bell-shaped, even when the values are not. So methods for averages work well with many values. Chapter 3.
 \item[chance] How often something would happen in the long run, from 0 \% (never) to 100 \% (always). (textbook name: probability) Chapter 2.
@@ -5915,7 +6504,10 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[cluster-robust errors] Robust errors that also allow rows of the same group to be alike. They need many groups, 20 to 50 or more. Chapter 8.
 \item[coefficient of variation] The standard deviation divided by the average: a spread without units. Chapter 1.
 \item[cohort study] A study that follows people with and without an exposure, and counts the events that follow. Chapter 6.
+\item[complementary log-log link] A link whose S-shaped curve rises slowly at first and then fast towards 1. Chapter 10.
 \item[complete case] A row with no empty cell in the columns used. Chapter 1.
+\item[conditional Poisson regression] A Poisson model that compares counts only within each set, so the level of each set drops out. Chapter 10.
+\item[conditional logistic regression] Logistic regression that compares each case only with the controls of its own matched set. Chapter 10.
 \item[confidence band] A shaded band around a line that shows where the true line could lie. Chapter 7.
 \item[confidence interval] A range of values for the population that are in line with the sample. A 95 \% interval holds the true value in about 95 of 100 studies. Chapter 3.
 \item[confounder] A third column that goes with both the groups and the outcome, and so can make a comparison look stronger or weaker than it is. Chapter 6.
@@ -5924,17 +6516,20 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[control group] The group that gets no treatment, or the usual one. The other groups are judged against it. Chapter 5.
 \item[correlation] A number from -1 to 1 for how closely two columns go up or down together. 0 means no link of that kind. Chapter 7.
 \item[correlation table] A square table with the correlation of every pair of columns. Chapter 7.
+\item[count part] The part of a zero-inflated or hurdle model that explains how many. Chapter 10.
 \item[covariance] A number for how two values move together: above 0 when they tend to rise together. Chapter 2.
 \item[cross table] A table that counts the rows of each pair of groups of two columns, such as each shop with each kind of fruit. Chapter 1.
 \item[cross-validation] Checking a model on rows left out of its fit, each part of the rows in turn. Chapter 9.
 \item[crude rate] The events divided by the time, with no allowance for age or anything else. Chapter 6.
 \item[cumulative share] For each value, the share of values at or below it, climbing from 0 to 1. (textbook name: empirical distribution function) Chapter 1.
 \item[cut-off] A value with a chosen chance beyond it, such as 2.5 \% above it. Tests compare their answers with cut-offs. (textbook name: critical value) Chapter 2.
+\item[cut-point] In a model for ordered groups, the place on the hidden scale where one group ends and the next begins. Chapter 10.
 \item[degrees of freedom] A number that picks the member of a test's family, such as t or chi-square. It often grows with the number of rows. Chapter 3.
 \item[density] The height of a distribution's curve at a value. It shows where values crowd; it is not a chance, which is an area under the curve. Chapter 2.
 \item[density curve] A smooth outline of where the values crowd together, made by adding a small bump for each value. Chapter 1.
 \item[detection limit] The smallest amount a lab method can measure. Below it, the lab reports only \code{\textquotedbl{}below the limit\textquotedbl{}}. Chapter 2.
 \item[direct standardisation] The rate each group would have with one standard age mix. Chapter 6.
+\item[dispersion] How much more (or less) the data spread than the model expects. 1 means as expected. Chapter 10.
 \item[distribution] A rule that says how likely each value, or each stretch of values, is. Chapter 2.
 \item[dose-response curve] A curve of how a response changes as the dose of something rises. Chapter 7.
 \item[effect size] A number for how big a gap or link is, whatever the units of the values. Chapter 4.
@@ -5947,6 +6542,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[exact binomial test] A test of one percent that adds up the exact chances of the binomial distribution, so it holds at any size. Chapter 3.
 \item[expected count] The count a value would have if the chosen shares were exactly true: the share times the total. Chapter 3.
 \item[exposure] Anything people meet that may change their risk, such as a ward, a medicine or a habit. Chapter 6.
+\item[extra zero] A 0 from a place where the count could not happen at all, not a 0 by luck. Chapter 10.
 \item[extrapolation] Using a line or curve beyond the range of the data. It often goes wrong. Chapter 7.
 \item[false alarm] A small p-value when there is nothing to find. Each extra test is one more chance of one. Chapter 3.
 \item[family] A set of distributions with the same kind of shape, such as all bell shapes. The parameters pick one member. Chapter 2.
@@ -5955,19 +6551,24 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[follow-up test] A test of which groups differ, run after an overall test found a difference. (textbook name: post hoc test) Chapter 5.
 \item[frequency table] A list of each value of a column with how many rows have it. Chapter 1.
 \item[gamma distribution] A family of values above 0 with a long tail to the right, such as waiting times. Chapter 2.
+\item[gamma regression] A model for positive amounts whose spread grows in step with their average. Chapter 10.
+\item[generalised Poisson regression] A model for counts that may vary less or more than Poisson allows. Chapter 10.
 \item[generalised additive model] A model in which a number column can follow a smooth curve whose shape the data choose. Chapter 8.
 \item[generalised least squares] Least squares with an uneven spread or alike neighbours built into the model. Chapter 8.
+\item[generalised linear model] A model that fits a straight line on the scale of a link, with a shape that suits the outcome, such as counts or yes and no. Chapter 10.
 \item[generalised score test] A test of nested models that fits only the smaller one and asks how hard the extra columns would pull on it. Chapter 9.
 \item[geometric mean] The average for values that multiply, such as growth factors: multiply the values, then take the root. Chapter 1.
 \item[group letters] Letters next to each group: groups that share a letter do not differ clearly. (textbook name: compact letter display) Chapter 5.
 \item[harmonic mean] The average for rates, such as speeds over the same distance. Chapter 1.
 \item[histogram] A chart that sorts values into bins and draws a bar for each, as tall as its count. Chapter 1.
+\item[hurdle model] A count model in two steps: first 0 or more than 0, then how many among the counts above 0. Chapter 10.
 \item[independent] Two columns are independent when knowing one tells you nothing about the other. Chapter 6.
 \item[independent groups] Groups with different people or things in each, so that no value in one group is linked to a value in the other. Chapter 4.
 \item[indirect standardisation] The events a group would have with standard rates for each age band, compared with the events it had. Chapter 6.
 \item[interaction] When the effect of one column depends on the value of another column. Chapter 8.
 \item[interaction lines] A chart of the average of each group of one column, with one line for each group of another. Lines that are not parallel hint at an interaction. Chapter 8.
 \item[intercept] Where the line crosses the value 0 of the column across. Chapter 7.
+\item[inverse Gaussian regression] A model for positive amounts with a very long tail, whose spread grows faster than in gamma regression. Chapter 10.
 \item[isotonic regression] The closest curve to the dots that only goes up, or only goes down. Chapter 7.
 \item[joint distribution] A distribution of several values at once, such as height and weight. It also says how they go together. Chapter 2.
 \item[k-sample] Of any number of groups; k stands for the number of groups. Chapter 4.
@@ -5980,11 +6581,17 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[least-squares line] The straight line that makes the squared up-and-down distances of the dots from it as small as possible. Chapter 7.
 \item[leverage] How unusual a row's values are in the columns a model uses. It runs from 0 to 1. Chapter 9.
 \item[likelihood-ratio test] A test of two nested models that compares how likely the data are under each. Chapter 9.
+\item[link] The scale on which a generalised linear model draws its straight line, such as the log of the odds. Chapter 10.
 \item[linked columns] Columns of a model that move together, so the model cannot tell their effects apart. (textbook name: collinearity) Chapter 9.
+\item[log-binomial model] A binomial model with a log link. It gives risk ratios, but often fails to fit. Chapter 10.
 \item[log-likelihood] The log of how likely the data are under a fitted distribution. It is only compared between fits to the same values. Chapter 2.
+\item[log-linear model] A Poisson model of the counts in a cross table, to see which columns are linked. Chapter 10.
+\item[log-log link] A link whose S-shaped curve rises fast at first and then slowly towards 1. Chapter 10.
 \item[logistic growth curve] An S-shaped curve that rises slowly, then fast, then levels off. Chapter 7.
+\item[logistic regression] A model for a yes-or-no outcome. It fits a straight line to the log of the odds, so each effect is an odds ratio. Chapter 10.
 \item[lognormal distribution] A family of values above 0 whose logs are bell-shaped. Chapter 2.
 \item[lopsided] Values are lopsided when a few of them lie far out on one side, such as long waiting times. (textbook name: skewed) Chapter 1.
+\item[matched set] A case and the controls chosen to be like it, such as in age and sex. Chapter 10.
 \item[matched-pairs rank-biserial correlation] An effect size for paired changes, from -1 to 1: the rank total of the rises minus that of the falls, as a share of all the ranks. Chapter 4.
 \item[maximum likelihood] The usual way of fitting: the parameters under which the data seen are most likely. Chapter 2.
 \item[mean rank] The average of the ranks of a group's values, when all the groups are ranked together. Chapter 5.
@@ -5996,13 +6603,16 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[missing at random] Cells are missing at random when, once you know the other columns, whether a cell is empty has nothing more to do with what would have been in it. It cannot be checked from the data. Chapter 8.
 \item[mixture] A distribution made of two or more distributions, each with a share, such as two groups in one column. Chapter 2.
 \item[model average] The average a model expects for a group, with the other columns held at chosen values. (textbook name: estimated marginal mean) Chapter 8.
+\item[modified Poisson regression] A Poisson model of a yes-or-no outcome with robust wobbles. It gives risk ratios with other columns held fixed. Chapter 10.
 \item[most common value] The value that turns up most often in a column. Chapter 1.
 \item[multinomial distribution] The chances of each set of counts when a number of tries fall into three or more groups. Chapter 2.
+\item[multinomial logistic regression] A model for an outcome of three or more groups with no order. Each group is compared with a baseline group. Chapter 10.
 \item[multiple imputation] Filling each empty cell many times, fitting the model to each filled-in table and pooling the answers. Chapter 8.
 \item[multiple regression] A model that explains one column of numbers from several columns at once. Each effect holds the other columns fixed. Chapter 8.
 \item[multiscale graph correlation] A measure of any kind of link between two columns, straight or not, with a p-value from shuffling. Chapter 7.
 \item[multivariate linear model] A model of several outcome columns at once, with one joint test for each column. Chapter 8.
 \item[natural spline] A curve made of smoothly joined pieces that runs straight beyond its outer knots. Chapter 8.
+\item[negative binomial regression] A model for counts that vary more than Poisson allows. One extra number, theta, measures the extra spread. Chapter 10.
 \item[nested models] Two models where the bigger one holds every column of the smaller one, and more. Chapter 9.
 \item[non-nested models] Two models where neither holds every column of the other. Chapter 9.
 \item[nonlinear least squares] Fitting the numbers in a formula of your own by making the squared distances of the dots from the curve as small as possible. Chapter 7.
@@ -6010,11 +6620,13 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[number needed to treat] How many people must have a treatment for one event fewer: 1 divided by the size of the risk difference, rounded up. Chapter 6.
 \item[odds] The chance of an event divided by the chance of no event: 25 deaths and 35 survivors give odds of 25 to 35. Chapter 6.
 \item[odds ratio] One group's odds divided by another's. For rare events it is close to the risk ratio. Chapter 6.
+\item[offset] A column, such as person-time, that a count model divides by, so it compares rates instead of counts. Chapter 10.
 \item[omega-squared] An effect size for several groups: the share of the differences in a column that the groups explain, from about 0 to 1 (shown as 0 when it falls below). Chapter 5.
 \item[one-sided test] A test that looks for a gap in one direction only, chosen before the data are seen. Chapter 4.
 \item[one-way ANOVA] The analysis of variance with one column that sorts the rows into groups. The classic form pools one spread for all the groups. Chapter 5.
 \item[order statistic] The value at a given place when several values are sorted, such as the smallest of 5. Chapter 2.
 \item[outlier] A value far from the others. It may be an error or a real, unusual value. Chapter 1.
+\item[overdispersion] Counts that spread more than the model expects, which makes its intervals too narrow. Chapter 10.
 \item[overfitting] A model fitting the chance ups and downs of its own rows, so it predicts new rows worse than it seems. Chapter 9.
 \item[p-value] How often data this far from the starting claim (the null hypothesis), or further, would turn up by chance alone if the claim were true. It is not the chance that the claim is true. Chapter 3.
 \item[paired data] Two values that belong together, such as the same person measured twice. Chapter 4.
@@ -6033,15 +6645,21 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[population] All the people or things you want to learn about, of which your rows are a sample. Chapter 3.
 \item[population attributable fraction] The share of all the events, exposed or not, that goes with the exposure. Chapter 6.
 \item[power] The chance that a test finds a real difference. A test with more power misses fewer real differences. Chapter 6.
+\item[precision] In beta regression, how tightly the shares gather around their average. Bigger is tighter. Chapter 10.
 \item[precision weight] A weight that says how precise a row is: a row with weight 2 counts like the average of 2 rows, so its variance is half as large. Chapter 8.
 \item[predicted value] The value a model expects for given values of the other columns. Chapter 8.
 \item[prediction interval] A range where one new row with given values would fall, 95 times in 100. It is wider than the confidence interval of the average. Chapter 8.
 \item[predictive mean matching] Filling an empty cell with the value of a similar row, chosen at random from a few close ones. Chapter 8.
 \item[prevalence] The share of people who have a condition at one time. Chapter 6.
+\item[probit link] A link that uses the bell curve. Its S-shaped curve is almost the same as the logistic one. Chapter 10.
 \item[profile-likelihood interval] An interval made from the values of an effect where the fit becomes clearly worse. It follows the real shape of the likelihood. Chapter 9.
+\item[proportional-odds assumption] The assumption that a column's odds ratio is the same at every cut-point of an ordered outcome. Chapter 10.
+\item[proportional-odds model] A model for ordered groups. Each column gets one odds ratio for a higher group, the same at every step. Chapter 10.
 \item[pseudo R squared] A number from 0 up that says how much better a yes-or-no or count model fits than no columns. It is not a share of the variance explained. Chapter 9.
 \item[quantile regression] A model of a percentile of the outcome, such as the median or the 90th percentile, instead of its average. Chapter 8.
 \item[quartile] The 25th or the 75th percentile: they cut off the lowest and the highest quarter of the values. Chapter 1.
+\item[quasi-Poisson model] The Poisson model with each wobble widened by the extra spread measured in the data. It has no AIC. Chapter 10.
+\item[quasi-binomial model] The binomial model with each wobble widened by the extra spread measured in the data. Chapter 10.
 \item[random numbers] Numbers drawn by the computer so that they follow a chosen distribution. Chapter 2.
 \item[random tables] Tables made by dealing the rows out again at random, keeping every row and column total. Chapter 6.
 \item[randomised trial] A study where chance alone, such as a coin, decides who goes in which group. Chapter 4.
@@ -6050,8 +6668,10 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[rank-biserial correlation] An effect size for rank tests, from -1 to 1; 0 means neither side tends higher. Chapter 4.
 \item[rate] The number of events divided by the time followed, such as 2 infections per 1000 patient-days. Chapter 6.
 \item[rate ratio] One group's rate divided by another's. A ratio of 1 means the same rate. Chapter 6.
+\item[ratio of averages] How many times as high the average is, for a step in a column. A ratio of 0.9 is 10 \% lower. Chapter 10.
 \item[resample] One draw of the bootstrap: as many rows as you have, drawn at random, each one put back after it is drawn. Chapter 3.
 \item[residual] The up-and-down distance of a dot from the line or curve fitted through the dots. Chapter 7.
+\item[residual deviance] How far a model's guesses lie from the data, on the scale of the likelihood. For many models it should be close to its degrees of freedom. Chapter 10.
 \item[ridge regression] A model fit with a penalty that shrinks effects towards 0 but never drops a column. Chapter 9.
 \item[risk] The share of people who have an event, such as 25 of 60 who died. Chapter 6.
 \item[risk difference] One group's risk minus another's, in percentage points. Chapter 6.
@@ -6065,6 +6685,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[scale-location picture] A chart of the size of each residual against the model's guess. A flat line means the spread is the same everywhere. Chapter 9.
 \item[seed] The starting number of random numbers. The same seed gives the same numbers again. Chapter 2.
 \item[self-starting curve] A curve of a known shape that finds its own starting values from the data. Chapter 7.
+\item[separation] When a column splits the yes and the no rows perfectly. The odds ratio then grows without end and cannot be estimated. Chapter 10.
 \item[shuffling test] A test that shuffles the group labels many times and asks how often the shuffled gap is as big as the real one. (textbook name: permutation test) Chapter 4.
 \item[side histograms] Small histograms of each column along the edges of a dot chart. Chapter 1.
 \item[sign test] A test of paired changes from the counts of ups and downs alone. Chapter 4.
@@ -6076,6 +6697,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[slope] How much the line goes up when the column across goes up by one. Chapter 7.
 \item[smoothing spline] A smooth curve that balances staying close to the dots against bending too much. Chapter 7.
 \item[spread] How far the values lie from each other and from their middle. Chapter 1.
+\item[spread power] In a Tweedie model, how fast the spread grows with the average. Chapter 10.
 \item[standard deviation] Roughly, the typical distance of a value from the average. simplydata divides by the number of values minus one. Chapter 1.
 \item[standardised effect] An effect counted in standard deviations of the outcome, for one standard deviation more of the column. Chapter 8.
 \item[standardised major axis] A line for two columns that both carry error, when neither predicts the other. Chapter 7.
@@ -6092,6 +6714,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[t-test] A test that measures a gap between averages in wobbles, and compares it with the t distribution. Chapter 3.
 \item[tails] The far ends of a set of values, where the rare low and high values lie. Chapter 1.
 \item[test] A method that supposes there is nothing to find, and asks how surprising the data would then be. Chapter 3.
+\item[theta] The extra-spread number of a negative binomial model. The smaller it is, the more the counts vary. Chapter 10.
 \item[tied values] Values that are exactly equal. With ranks, they share the average of their places. Chapter 4.
 \item[transformed distribution] The distribution of a function of a value, such as its log, worked out from the distribution of the value. Chapter 2.
 \item[trend] A steady rise or fall along an order, such as time or dose. Chapter 5.
@@ -6111,6 +6734,9 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[wobble] How much a number worked out from a sample, such as an average, would move if you took another sample of the same size. Bigger samples wobble less. (textbook name: standard error) Chapter 3.
 \item[z-score] How many standard deviations a value lies above (or, below 0, under) the average. Chapter 1.
 \item[z-test] A test like the t-test, for when the spread is known beforehand; it uses the bell shape instead of t. Chapter 3.
+\item[zero part] The part of a zero-inflated or hurdle model that explains the zeros. Chapter 10.
+\item[zero-inflated model] A count model with two parts: one for extra zeros, where a count could not happen, and one for the counts. Chapter 10.
+\item[zero-truncated model] A count model for counts that cannot be 0, such as items in a sale. Chapter 10.
 \end{description}
 
 \end{document}

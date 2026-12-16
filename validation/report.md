@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-16. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**50989 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**51039 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -526,9 +526,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
-| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
+| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
+| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -2328,15 +2328,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528189375694 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735989869802 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.5427742319594 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193078033126 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877338354777 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215560832578 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.50220849661004 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549340530506 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246784931867 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528020555364 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735050590383 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774323465459 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.27919305903014 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877492376659 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215613020759 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.50220879676854 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549718699286 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246385512231 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -60988,6 +60988,108 @@ Note: No R check: pscl's zeroinfl has no generalised Poisson count part.
 
 Note: For Poisson counts the conditional likelihood gives the same effects and standard errors as a Poisson model with one level per set.
 
+### `table.explain outcome="yes or no"`
+
+**outcome="yes or no": low birth weight from the mother's age, weight and smoking, logistic regression** (real data; data: birthwt)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| smoke | statsmodels GLM Binomial | 0.670763740745061 | 0.670763740745061 | relative 1e-08 | pass |
+| lwt | statsmodels GLM Binomial | -0.012138542338904 | -0.012138542338904 | relative 1e-08 | pass |
+| smoke SE | statsmodels GLM Binomial | 0.325877763585659 | 0.325877763585659 | relative 1e-08 | pass |
+| smoke | R | 0.670763740745061 | 0.670763740745131 | relative 1e-06 | pass |
+| lwt | R | -0.012138542338904 | -0.0121385423389043 | relative 1e-06 | pass |
+| smoke SE | R | 0.325877763585659 | 0.32587778228098 | relative 1e-06 | pass |
+
+Note: The estimates agree to 1e-10; the standard errors to about 1e-7, as R's summary() takes them from the weights of the last IRLS step and statsmodels from the final estimates.
+
+### `table.explain outcome="counts"`
+
+**outcome="counts": warp breaks per loom from wool and tension, Poisson regression** (real data; data: warpbreaks)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| wool B | statsmodels GLM Poisson | -0.205988442638621 | -0.205988442638621 | relative 1e-08 | pass |
+| tension L | statsmodels GLM Poisson | 0.518488496511564 | 0.518488496511564 | relative 1e-08 | pass |
+| wool B SE | statsmodels GLM Poisson | 0.0515712413087846 | 0.0515712413087846 | relative 1e-08 | pass |
+| wool B | R | -0.205988442638621 | -0.205988442638621 | relative 1e-06 | pass |
+| tension L | R | 0.518488496511564 | 0.51848849651156 | relative 1e-06 | pass |
+| wool B SE | R | 0.0515712413087846 | 0.0515712427835751 | relative 1e-06 | pass |
+
+Note: The baseline tension is H, the first in sorted order, as R's factor() of the text column. The standard errors agree to about 1e-7, as R's summary() takes them from the weights of the last IRLS step.
+
+### `table.explain outcome="counts (overdispersed)"`
+
+**outcome="counts (overdispersed)": warp breaks per loom from wool and tension, quasi-Poisson regression** (real data; data: warpbreaks)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| wool B | statsmodels GLM Poisson, scale="X2" | -0.20598844263862 | -0.205988442638621 | relative 1e-08 | pass |
+| wool B SE | statsmodels GLM Poisson, scale="X2" | 0.106460857231588 | 0.106460857231589 | relative 1e-08 | pass |
+| wool B p | statsmodels GLM Poisson, scale="X2" | 0.0586728367621745 | 0.058672836762174 | relative 1e-08 | pass |
+| wool B | R | -0.20598844263862 | -0.205988442638621 | relative 1e-07 | pass |
+| wool B SE | R | 0.106460857231588 | 0.1064608572317 | relative 1e-07 | pass |
+| wool B p | R | 0.0586728367621745 | 0.0586728367624293 | relative 1e-07 | pass |
+
+### `table.explain outcome="counts that vary a lot"`
+
+**outcome="counts that vary a lot": warp breaks per loom from wool and tension, negative binomial regression** (real data; data: warpbreaks)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| wool B | R | -0.186211033946725 | -0.186211052351015 | relative 1e-05 | pass |
+| tension L | R | 0.511395513537891 | 0.511395515191389 | relative 1e-05 | pass |
+| wool B SE | R | 0.100961399503927 | 0.100961399428824 | relative 1e-05 | pass |
+
+Note: theta by maximum likelihood on both sides (R 9.94); the estimates agree to the 1e-6 that glm.nb's alternating fit reaches.
+
+### `table.explain outcome="ordered groups"`
+
+**outcome="ordered groups": the state (poor, fair, good) of 72 patients from treatment and day, the proportional-odds model** (real data; data: koch (geepack))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| trt | R | -1.16452078915164 | -1.16452078562888 | relative 1e-05 | pass |
+| trt SE | R | 0.241020112433197 | 0.241020153547884 | relative 1e-05 | pass |
+| cut-point poor \| fair | R | -3.57882604765502 | -3.57882605124274 | relative 1e-05 | pass |
+
+Note: Each patient is counted on four days, so the rows are not independent: this case checks the computation only; the GEE cases above allow for the patients.
+
+### `table.explain outcome="groups"`
+
+**outcome="groups": the species of 150 irises from the width of the sepal, multinomial logistic regression** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| versicolor: Sepal.Width | R | -6.11896153954284 | -6.11894093821476 | relative 1e-05 | pass |
+| versicolor: Sepal.Width SE | R | 0.991225219925567 | 0.991222590316145 | relative 1e-05 | pass |
+
+Note: setosa, first in sorted order, is the baseline on both sides; nnet's optimiser stops at about 1e-6.
+
+### `table.explain outcome="positive numbers"`
+
+**outcome="positive numbers": survival times of animals from poison and treatment (Box & Cox), gamma regression with a log link** (real data; data: poisons (boot))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| treat B | statsmodels GLM Gamma(Log), scale="X2" | 0.722182751472458 | 0.722182751472458 | relative 1e-07 | pass |
+| treat B SE | statsmodels GLM Gamma(Log), scale="X2" | 0.101059508642071 | 0.101059508642071 | relative 1e-07 | pass |
+| poison 2 p | statsmodels GLM Gamma(Log), scale="X2" | 0.0729766193953527 | 0.0729766193953531 | relative 1e-07 | pass |
+| treat B | R | 0.722182751472458 | 0.722182752333873 | relative 1e-07 | pass |
+| treat B SE | R | 0.101059508642071 | 0.10105950860264 | relative 1e-07 | pass |
+| poison 2 p | R | 0.0729766193953527 | 0.0729766205221131 | relative 1e-07 | pass |
+
+### `table.explain outcome="shares"`
+
+**outcome="shares": the share of income spent on food in 235 Belgian households (Engel) from income, beta regression** (real data; data: Engel food expenditure)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| income | R | -0.000319519146678593 | -0.000319519146678593 | relative 1e-06 | pass |
+| income SE | R | 4.71104882525922e-05 | 4.71104882525922e-05 | relative 1e-06 | pass |
+
+Note: simplydata runs R betareg itself; the case checks that the share column it makes and the model it calls give R's numbers.
+
 ### `table.find_correlation_between giving_outliers_less_weight=`
 
 **giving_outliers_less_weight=True: the robust covariance (minimum covariance determinant) of the sepal and petal lengths of the irises** (real data; data: iris)
@@ -62099,6 +62201,22 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.explain outcome="counts in two steps"` | R + Python | polars | result | relative 1e-09 | pass |
 | `table.explain zero_part_using=` | R + Python | pandas | result | relative 1e-09 | pass |
 | `table.explain zero_part_using=` | R + Python | polars | result | relative 1e-09 | pass |
+| `table.explain outcome="yes or no"` | statsmodels | pandas | result | relative 1e-08 | pass |
+| `table.explain outcome="yes or no"` | statsmodels | polars | result | relative 1e-08 | pass |
+| `table.explain outcome="counts"` | statsmodels | pandas | result | relative 1e-08 | pass |
+| `table.explain outcome="counts"` | statsmodels | polars | result | relative 1e-08 | pass |
+| `table.explain outcome="counts (overdispersed)"` | statsmodels | pandas | result | relative 1e-08 | pass |
+| `table.explain outcome="counts (overdispersed)"` | statsmodels | polars | result | relative 1e-08 | pass |
+| `table.explain outcome="counts that vary a lot"` | statsmodels | pandas | result | relative 1e-06 | pass |
+| `table.explain outcome="counts that vary a lot"` | statsmodels | polars | result | relative 1e-06 | pass |
+| `table.explain outcome="ordered groups"` | statsmodels | pandas | result | relative 1e-06 | pass |
+| `table.explain outcome="ordered groups"` | statsmodels | polars | result | relative 1e-06 | pass |
+| `table.explain outcome="groups"` | statsmodels | pandas | result | relative 1e-06 | pass |
+| `table.explain outcome="groups"` | statsmodels | polars | result | relative 1e-06 | pass |
+| `table.explain outcome="positive numbers"` | statsmodels | pandas | result | relative 1e-08 | pass |
+| `table.explain outcome="positive numbers"` | statsmodels | polars | result | relative 1e-08 | pass |
+| `table.explain outcome="shares"` | R + Python | pandas | result | relative 1e-06 | pass |
+| `table.explain outcome="shares"` | R + Python | polars | result | relative 1e-06 | pass |
 | `table.explain using=` | statsmodels | pandas | result | relative 1e-09 | pass |
 | `table.explain using=` | statsmodels | polars | result | relative 1e-09 | pass |
 | `table.explain table_of_tests=` | statsmodels | pandas | result | relative 1e-09 | pass |
@@ -64230,6 +64348,15 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.explain outcome="counts with many zeros that vary a lot"` (1): zero-inflated negative binomial regression with a logistic zero part and the same columns in both parts, pscl::zeroinfl(dist = "negbin")'s defaults.
 - `table.explain outcome="counts in two steps"` (1): a hurdle model: a logistic part for zero or not (pscl's binomial zero part, the textbook form) and a Poisson part cut off at 1 for the counts above 0.
 - `table.explain zero_part_using=` (1): the zero part gets its own columns, pscl's y ~ x \| z; without zero_part_using= both parts use the columns of using=.
+- `table.explain outcome="yes or no"` (1): logistic regression as R glm(family = binomial), fitted by IRLS (statsmodels GLM) to a change of 1e-10 (statsmodels' own default, 1e-8, stops a little sooner, in the sixth digit of the standard errors); odds ratios with Wald intervals as R confint.default().
+- `table.explain outcome="counts"` (1): Poisson regression as R glm(family = poisson) with offset = log(person_years): time= is the exposure, so the ratios compare rates per person-year.
+- `table.explain outcome="counts (overdispersed)"` (1): quasi-Poisson as R glm(family = quasipoisson): the Poisson estimates, with the Pearson dispersion (scale="X2") widening the standard errors.
+- `table.explain outcome="counts that vary a lot"` (1): negative binomial (NB2) as R MASS::glm.nb(): theta (1 / alpha) by maximum likelihood, BFGS and then Newton's method to the end.
+- `table.explain outcome="counts that vary a lot"` (2): the GLM with that theta held, whose standard errors are the ones glm.nb reports.
+- `table.explain outcome="ordered groups"` (1): the proportional-odds model with a logit link, as R MASS::polr(): no intercept, the cut-points take its place; one odds ratio per column for being in a higher group.
+- `table.explain outcome="groups"` (1): multinomial logistic regression, as R nnet::multinom(): each group against the first in sorted order (statsmodels MNLogit).
+- `table.explain outcome="positive numbers"` (1): Gamma regression with a log link, as R glm(family = Gamma(link = "log")), with the Pearson dispersion (scale="X2"), as R summary.glm().
+- `table.explain outcome="shares"` (1): beta regression with a logit link and one precision for every row, R betareg::betareg()'s defaults.
 - `table.explain using=` (1): each group column is compared with its first group in sorted order ("no", "blue"), as R's treatment contrasts: pandas get_dummies(drop_first=True) makes the same columns.
 - `table.explain using=` (2): a linear model by least squares, as R lm(marks ~ hours + breakfast + class).
 - `table.explain table_of_tests=` (1): type 3 tests need sum-to-zero coding to mean anything, so simplydata sets it for them (as R car::Anova(type = 3) after options(contrasts = c("contr.sum", "contr.poly"))); type 2, R car's default, does not depend on the coding.
@@ -65313,6 +65440,6 @@ Where simplydata's default differs from the package underneath, it is listed her
 | [LifeCycleSavings (R datasets)](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/LifeCycleSavings.html) | savings ratio, population under 15 and over 75, income and its growth in 50 countries, 1960-1970 | Belsley, D. A., Kuh, E. & Welsch, R. E. (1980). Regression Diagnostics. Wiley; the data of R's cancor() help example (datasets::LifeCycleSavings). | Published 1980 (facts); R's datasets copy is GPL-2 \| GPL-3. Not stored here: read from R. |
 | [InsectSprays (R datasets)](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/InsectSprays.html) | the counts of insects in 72 agricultural experimental units treated with six insecticides | Beall, G. (1942). The transformation of data from entomological field experiments. Biometrika 32, 243-262; R's datasets::InsectSprays. | Published 1942 (facts); R's datasets copy is GPL-2 \| GPL-3. Not stored here: read from R. |
 | [EPA manganese (EnvStats)](https://cran.r-project.org/package=EnvStats) | manganese (ppb) in 25 groundwater samples from five wells, 5 of them below the detection limit (the limit given as the value) | USEPA (2009). Statistical Analysis of Groundwater Monitoring Data at RCRA Facilities, Unified Guidance, EPA 530/R-09-007, Example 15-1; shipped with the R package EnvStats (Millard 2013, EnvStats: An R Package for Environmental Statistics, Springer) as EPA.09.Ex.15.1.manganese.df. | Published by the US EPA (a US government work); EnvStats' copy is GPL (>= 3). Not stored here: read from EnvStats, so it needs R. |
+| [koch (geepack)](https://doi.org/10.18637/jss.v015.i02) | an ordered outcome (1 to 3) of 72 patients on days 3, 7, 10 and 14, with their treatment (288 rows) | Koch, G. G. et al., as published with the R package geepack (Halekoh, Hojsgaard & Yan 2006, Journal of Statistical Software 15(2)), the example of geepack::ordgee. | GPL (>= 3) (geepack). Not stored here: read from geepack, so it needs R. |
 | [ohio (geepack)](https://doi.org/10.18637/jss.v015.i02) | wheeze (yes or no) of 537 children at ages 7, 8, 9 and 10, and whether the mother smoked (2148 rows) | Ware, J. H., Dockery, D. W., Spiro, A., Speizer, F. E. & Ferris, B. G. (1984). Passive smoking, gas cooking and respiratory health of children living in six cities. American Review of Respiratory Disease 129, 366-374. Shipped with the R package geepack (Halekoh, Hojsgaard & Yan 2006, Journal of Statistical Software 15(2)). | GPL (>= 3) (geepack). Not stored here: read from geepack, so it needs R. |
 | [Oats (nlme)](https://cran.r-project.org/package=nlme) | yield of oats in a split-plot trial: 6 blocks, 3 varieties (whole plots) inside each block, 4 levels of nitrogen inside each plot (72 rows) | Yates, F. (1935). Complex experiments. Journal of the Royal Statistical Society Supplement 2, 181-247. Shipped with the R package nlme (Pinheiro & Bates 2000, Mixed-Effects Models in S and S-PLUS, Springer). | GPL (>= 2) (nlme). Not stored here: read from nlme, so it needs R. |
-| [koch (geepack)](https://doi.org/10.18637/jss.v015.i02) | an ordered outcome (1 to 3) of 72 patients on days 3, 7, 10 and 14, with their treatment (288 rows) | Koch, G. G. et al., as published with the R package geepack (Halekoh, Hojsgaard & Yan 2006, Journal of Statistical Software 15(2)), the example of geepack::ordgee. | GPL (>= 3) (geepack). Not stored here: read from geepack, so it needs R. |
