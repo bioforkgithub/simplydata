@@ -292,6 +292,7 @@ REFERENCES: dict[str, Reference] = {
     "anderson2006": _ref("Anderson 2006", "Anderson MJ (2006). Distance-Based Tests for Homogeneity of Multivariate Dispersions. Biometrics 62:245-253.", doi="10.1111/j.1541-0420.2005.00440.x"),
     "warton2012": _ref("Warton, Wright & Wang 2012", "Warton DI, Wright ST, Wang Y (2012). Distance-based multivariate analyses confound location and dispersion effects. Methods in Ecology and Evolution 3:89-101.", doi="10.1111/j.2041-210X.2011.00127.x"),
     "feldt1965": _ref("Feldt 1965", "Feldt LS (1965). The Approximate Sampling Distribution of Kuder-Richardson Reliability Coefficient Twenty. Psychometrika 30(3):357-370.", doi="10.1007/BF02289499"),
+    "feldt1987": _ref("Feldt et al. 1987", "Feldt LS, Woodruff DJ, Salih FA (1987). Statistical inference for coefficient alpha. Applied Psychological Measurement 11(1):93-103.", doi="10.1177/014662168701100107"),
     "cronbach1951": _ref("Cronbach 1951", "Cronbach LJ (1951). Coefficient Alpha and the Internal Structure of Tests. Psychometrika 16(3):297-334.", doi="10.1007/BF02310555"),
     "fleiss1971": _ref("Fleiss 1971", "Fleiss JL (1971). Measuring nominal scale agreement among many raters. Psychological Bulletin 76(5):378-382.", doi="10.1037/h0031619"),
     "sison1995": _ref("Sison & Glaz 1995", "Sison CP, Glaz J (1995). Simultaneous Confidence Intervals and Sample Size Determination for Multinomial Proportions. Journal of the American Statistical Association 90(429):366-369.", doi="10.1080/01621459.1995.10476521"),
@@ -388,6 +389,7 @@ REFERENCES: dict[str, Reference] = {
     "weissgerber2015": _ref("Weissgerber et al. 2015", "Weissgerber TL, Milic NM, Winham SJ et al. (2015). Beyond Bar and Line Graphs: Time for a New Data Presentation Paradigm. PLOS Biology 13:e1002128.", doi="10.1371/journal.pbio.1002128"),
     "belia2005": _ref("Belia et al. 2005", "Belia S, Fidler F, Williams J et al. (2005). Researchers Misunderstand Confidence Intervals and Standard Error Bars. Psychological Methods 10:389-396.", doi="10.1037/1082-989X.10.4.389"),
     "bland1986": _ref("Bland & Altman 1986", "Bland JM, Altman DG (1986). Statistical methods for assessing agreement between two methods of clinical measurement. The Lancet 327(8476):307-310.", doi="10.1016/S0140-6736(86)90837-8"),
+    "bland1995": _ref("Bland & Altman 1995", "Bland JM, Altman DG (1995). Comparing methods of measurement: why plotting difference against standard method is misleading. The Lancet 346(8982):1085-1087.", doi="10.1016/S0140-6736(95)91748-9"),
     "bland1999": _ref("Bland & Altman 1999", "Bland JM, Altman DG (1999). Measuring agreement in method comparison studies. Statistical Methods in Medical Research 8(2):135-160.", doi="10.1177/096228029900800204"),
     "koo2016": _ref("Koo & Li 2016", "Koo TK, Li MY (2016). A Guideline of Selecting and Reporting Intraclass Correlation Coefficients for Reliability Research. Journal of Chiropractic Medicine 15(2):155-163.", doi="10.1016/j.jcm.2016.02.012"),
     "shrout1979": _ref("Shrout & Fleiss 1979", "Shrout PE, Fleiss JL (1979). Intraclass correlations: Uses in assessing rater reliability. Psychological Bulletin 86(2):420-428.", doi="10.1037/0033-2909.86.2.420"),
@@ -1509,7 +1511,9 @@ BASIS["table.find_agreement_between"] = _b(
     "Kappa is printed with the raw agreement, because it can be low when agreement is high (Feinstein & "
     "Cicchetti 1990). The ICC intervals follow McGraw & Wong (psych::ICC; irr::icc's interval for ICC(A,k) does not), "
     "and Krippendorff's alpha comes from R icr, which gives Krippendorff's published examples (irr::kripp.alpha "
-    "weights the pairs wrongly for 3 or more raters without empty cells; Hayes & Krippendorff 2007).",
+    "weights the pairs wrongly for 3 or more raters without empty cells; Hayes & Krippendorff 2007). Krippendorff's "
+    "alpha uses every value that can be paired, also in rows with an empty cell, as icr does; the other measures "
+    "use complete rows.",
     ("koo2016", "shrout1979", "mcgraw1996", "cohen1960", "cohen1968", "fleiss1971", "hayes2007", "feinstein1990"),
     "P1",
     "The ICC words (poor to excellent) use both ends of the interval (Koo & Li 2016); fewer than 2 complete rows "
@@ -1527,15 +1531,17 @@ BASIS["draw_difference_dots"] = _b(
     "95 % intervals shaded.",
     "There is no option for the limits.",
     "As table.find_limits_of_agreement (Bland & Altman 1999). statsmodels' own limits divide by n, so they come "
-    "from R.",
-    ("bland1986", "bland1999"), "P1", "Needs R; two different number columns.")
+    "from R. Across goes the average of the two readings, not one of them, which would make a false slope appear "
+    "(Bland & Altman 1995).",
+    ("bland1986", "bland1995", "bland1999"), "P1", "Needs R; two different number columns.")
 BASIS["table.find_reliability_of"] = _b(
     "Cronbach's alpha (raw), with Feldt's interval and alpha with each item left out (R psych).",
     "interval= another level.",
-    "Alpha with an interval is the usual report (Cronbach 1951; Feldt 1965); the printout says that alpha rises "
+    "Alpha with an interval is the usual report (Cronbach 1951); the interval is Feldt's (Feldt 1965; Feldt, "
+    "Woodruff & Salih 1987, as psych::alpha.ci()); the printout says that alpha rises "
     "with more items and does not show that the items measure one thing (Sijtsma 2009). Methodologists prefer "
-    "omega, which does not assume that every item weighs the same (McNeish 2018); simplydata does not yet offer it.",
-    ("cronbach1951", "feldt1965", "sijtsma2009", "mcneish2018"), "P3",
+    "omega, which does not assume that every item is tied equally strongly to the trait (McNeish 2018); simplydata does not yet offer it.",
+    ("cronbach1951", "feldt1965", "feldt1987", "sijtsma2009", "mcneish2018"), "P3",
     "Columns must hold numbers; a note names an item whose removal raises alpha.", "convention")
 
 # ---- Fitting

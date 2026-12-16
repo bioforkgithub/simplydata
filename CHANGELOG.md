@@ -37,7 +37,22 @@ names the new word; a renamed option keeps working for one release and prints a 
   (the diagnostic odds ratio) and Hanley & McNeil 1982 (the meaning of the AUC) added, and cited in the basis of
   `sdata.compare_to_truth` and of `table.compare_to_truth` on a column of numbers; issue numbers and full page
   ranges added to the agreement and diagnostic references (Lin 1989, DeLong et al. 1988 and Carkeet 2015 had only
-  their first page or none), and BMJ's volume to Bossuyt et al. 2015.
+  their first page or none), and BMJ's volume to Bossuyt et al. 2015. Review round: Bland & Altman 1995 (why the
+  difference is plotted against the average) and Feldt, Woodruff & Salih 1987 (the interval of alpha psych works out)
+  added, in the basis of `chart.draw_difference_dots` and `table.find_reliability_of`.
+
+### Fixed (found by the chapter 13 review)
+
+- The predictive values "where N % have it" (`sdata.compare_to_truth(sensitivity=, specificity=, prevalence=)` and
+  `prevalence=` on `compare_to_truth`) were printed as shares of the counts of 1000 rounded to whole people, so the
+  words disagreed with the table given back: 15.3 % for a true 15.4 % (sensitivity 90, specificity 95, 1 %), 9.09 %
+  for 8.26 % (90, 99, 0.1 %), and at 0.04 % "0 have it ... 0 (0 %) really have it" for a true 3.48 %. The percents
+  now come from Bayes' rule, as the table does, and a rare condition is counted out of 10,000 people or more, so at
+  least one person has it.
+- Krippendorff's alpha (`find_agreement_between(..., test_method="krippendorff")`) left out every row with an empty
+  cell before calling R icr::krippalpha(), which uses every value that can be paired. Krippendorff's own example with
+  gaps gave 0.653 instead of the published 0.743. Rows with an empty cell are now kept for Krippendorff's alpha (the
+  printout says how many); kappa, the ICC and Lin's concordance still use complete rows.
 
 ### Added: the statistics book, chapter 10: Other outcomes: yes or no, counts, shares and ordered groups (2026-12-15)
 

@@ -20,15 +20,18 @@ ENTRIES = [
             "Say a nurse and a doctor sort 200 patients into three groups. They give the same answer for 136 of "
             "them. That is 68 %, but some of it is luck. Two raters who guessed would still agree now and then. "
             "How often depends on how often each one uses each answer. Cohen's kappa allows for this chance "
-            "agreement. It is 0 when the raters agree only as often as chance would give. It is 1 when they agree "
+            "agreement. It is 0 when the raters agree only as often as chance would give. Below 0, they agree less "
+            "often than chance. It is 1 when they agree "
             "on every row. In between, it says how far they got from chance towards perfect. Kappa has a trap. It "
             "depends on how common each answer is. When one answer is very common, chance agreement is high. Then "
             "kappa can be low even when the raters agree on nearly every row. This is the prevalence paradox. So "
             "simplydata prints the raw agreement beside kappa. With ordered groups, mild against severe is a worse "
             "miss than mild against moderate. near_misses=\"linear\" or \"quadratic\" counts near misses as partly "
-            "right. This is weighted kappa. Give the order with in_order=. Three raters or more give Fleiss' kappa. "
+            "right. This is weighted kappa. \"quadratic\" counts far misses much worse than near ones. Give the order "
+            "with in_order=. Give three columns or more, and you get Fleiss' kappa. "
             "test_method=\"krippendorff\" gives Krippendorff's alpha. It suits any number of raters, and groups, "
-            "ordered groups or numbers. Rows with an empty cell are left out."
+            "ordered groups or numbers. It uses every rating, also in rows where a rater is missing. The other "
+            "measures leave such rows out."
         ),
         use_when=(
             "Two or more raters each put the same rows into groups, such as mild, moderate or severe.",
@@ -56,7 +59,7 @@ ENTRIES = [
             "explains. In a report, write it like this. \"The nurse and the doctor agreed on 136 of 200 patients "
             "(68.0 %). Cohen's kappa was 0.516 (95 % CI 0.418 to 0.614).\""
         ),
-        references=("cohen1960", "cohen1968", "feinstein1990", "hayes2007"),
+        references=("cohen1960", "fleiss1971", "feinstein1990", "hayes2007"),
         terms=("rater", "raw agreement", "chance agreement", "Cohen's kappa", "prevalence paradox", "weighted kappa",
                "Fleiss' kappa", "Krippendorff's alpha"),
         further=(
@@ -65,9 +68,10 @@ ENTRIES = [
             "But say 95 of the 100 X-rays show no break. Two doctors who nearly always say not broken will then "
             "agree most of the time. They would agree even without looking closely.",
             "So some agreement comes from chance and habit alone. Kappa asks how much better the raters did than "
-            "that. It puts chance agreement at 0 and perfect agreement at 1.",
-            "A kappa of one half means they went half the way from chance to perfect. This is also why a high "
-            "share of agreement can go with a low kappa. Always look at both numbers.",
+            "that. It puts chance agreement at 0 and perfect agreement at 1. This is why a high share of agreement can "
+            "go with a low kappa.",
+            "A kappa of one half means they went half the way from chance to perfect. Always look at both "
+            "numbers: the share of agreement and kappa.",
         ),
     ),
     Entry(
@@ -79,7 +83,7 @@ ENTRIES = [
             "Say two devices measure the same patients. A correlation (chapter 7) is not enough here. It stays high "
             "when one device always reads 10 higher. The intraclass correlation, or ICC, asks a stricter question. "
             "How much of the spread of the readings comes from real differences between patients? The rest comes "
-            "from the devices disagreeing. The ICC runs from 0 to 1, and 1 means perfect agreement. There are "
+            "from the devices disagreeing. The ICC usually runs from 0 to 1, and 1 means perfect agreement. There are "
             "several forms of the ICC, and they give different answers. So a report must name the form, and "
             "simplydata always prints it. By default it gives ICC(A,1). That is absolute agreement for one rater, "
             "with the raters a sample of many possible ones. Shrout and Fleiss call it ICC(2,1). It answers the "
@@ -108,7 +112,8 @@ ENTRIES = [
         reading=(
             "The first line names the form: ICC(A,1), two-way random. The ICC is 0.939, with a 95 % interval from "
             "0.894 to 0.962. So most of the spread of the readings comes from real differences between patients. "
-            "By Koo and Li's guide, the interval runs from good to excellent. Report the interval, not only the "
+            "By Koo and Li's guide, the interval runs from good to excellent. Such labels are rough. What is "
+            "good enough depends on what the readings are used for. Report the interval, not only the "
             "best guess. The p-value tests an ICC of 0. Say there were truly no agreement. Then an ICC this high "
             "would turn up in fewer than 1 study in 10,000 (p < 0.0001). That is a low bar, so the p-value says "
             "little here. The last line names the form again, in McGraw and Wong's words and in Shrout and "
@@ -125,7 +130,8 @@ ENTRIES = [
             "The ICC compares these two kinds of difference. If the gaps between the devices are small next to the "
             "gaps between the patients, the ICC is close to 1. If they are large, it is close to 0.",
             "This has a side effect. Say all the patients are much alike. Then even small gaps between the devices "
-            "give a low ICC. So the same two devices can get a high ICC in one study and a low one in another.",
+            "give a low ICC. So the same two devices can get a high ICC in one study and a low one in another. The "
+            "limits of agreement of the next entry do not have this problem.",
         ),
     ),
     Entry(
@@ -142,8 +148,9 @@ ENTRIES = [
             "patient, how far apart can the two devices be? Each limit comes with a 95 % interval, because a "
             "sample gives only an estimate. With few rows, these intervals are a little too narrow. The limits "
             "are not a test. They do not say whether the devices agree well enough. That is a question for your "
-            "field, and it should be settled beforehand. Say a gap of 5 is harmless and a gap of 15 is not. Then "
-            "compare the limits with those values. The limits assume that the differences are roughly "
+            "field, and it should be settled beforehand. Say you decide beforehand that a gap of up to 10 is "
+            "harmless. Then both limits should lie between -10 and 10. To be safe, the far ends of their intervals "
+            "should too. The limits assume that the differences are roughly "
             "bell-shaped, and of the same size across the range. The picture of the next entry checks that. The "
             "output also gives Lin's concordance correlation. It is like a correlation, but it drops when one "
             "device reads higher than the other. test_method=\"lin\" on find_agreement_between gives it alone."
@@ -156,8 +163,8 @@ ENTRIES = [
         not_when=(
             "The two columns measure in different units, such as a score and a level. Use "
             "table.find_correlation_between or table.fit_line (chapter 7).",
-            "The gaps grow with the size of the reading. Check this with chart.draw_difference_dots (this "
-            "chapter); then one pair of limits does not fit all readings.",
+            "The gaps grow with the size of the reading. Then one pair of limits does not fit all readings. Check "
+            "this with chart.draw_difference_dots (this chapter).",
             "Each patient was measured several times by each method. These limits count each row as a new "
             "patient. Limits for repeated readings are not in simplydata yet; chapter 12 covers repeated measures "
             "with grouped_by=.",
@@ -166,12 +173,13 @@ ENTRIES = [
         code=("help:table.find_limits_of_agreement",),
         reading=(
             "Device a reads on average 2.18 lower than device b. The 95 % interval of this average difference runs "
-            "from -2.86 to -1.50. It does not reach 0, so device a reads a little lower. For 95 % of patients, a "
-            "minus b lies between -11.7 and 7.33. These are the limits of agreement. So for one patient, device a "
+            "from -2.86 to -1.50. It does not reach 0, so device a reads a little lower. For about 95 % of patients "
+            "like these, a minus b lies between -11.7 and 7.33. These are the limits of agreement. So for one patient, device a "
             "may read up to about 12 lower or 7 higher than device b. The lower limit has a 95 % interval from "
             "-12.9 to -10.5. The upper limit has one from 6.16 to 8.50. Whether gaps of this size matter is for "
-            "the field to judge. Lin's concordance correlation is 0.939 (95 % CI 0.920 to 0.953). In a report, "
-            "write it like this. \"Device A read on average 2.18 units lower than device B (95 % CI -2.86 to "
+            "the field to judge. Lin's concordance correlation is 0.939 (95 % CI 0.920 to 0.953). It matches the "
+            "ICC of the previous entry. The two are close cousins, and both drop when the patients differ little. "
+            "In a report, write it like this. \"Device a read on average 2.18 units lower than device b (95 % CI -2.86 to "
             "-1.50). The 95 % limits of agreement were -11.7 to 7.33.\""
         ),
         references=("bland1986", "bland1999", "carkeet2015", "lin1989"),
@@ -202,8 +210,9 @@ ENTRIES = [
             "of the readings? When both methods carry error, the average is the best guess of the true value. "
             "Plotting the difference against one reading alone makes a false slope appear. Look for three things. "
             "Do the dots form an even band? Does the band widen to the right? Do the dots slope up or down? A "
-            "widening band means the gap grows with the size of the reading. A slope means one method reads higher "
-            "for high values and lower for low ones. Either way, one pair of limits does not suit all patients."
+            "widening band means the gap grows with the size of the reading. A slope often means one method reads "
+            "higher for high values and lower for low ones. It can also mean that one method has more random "
+            "error. Either way, one pair of limits does not suit all patients."
         ),
         use_when=(
             "You have found the limits of agreement and want to check their promises.",
@@ -223,14 +232,14 @@ ENTRIES = [
             "165. Up is device a minus device b. The middle line, below 0, marks the average difference of the "
             "previous entry. The two outer lines are the limits of agreement. The grey bands around them show "
             "their 95 % intervals. The dots form an even band. There is no clear sign that it widens to the right "
-            "or slopes. So one pair of limits looks fit for small and large readings alike. A few dots lie outside the "
-            "limits. That is expected. The limits are meant to hold 95 in every 100 patients, so some 10 of the "
-            "200 may fall outside. Had the band opened like a funnel, the limits would be too wide for small readings and too "
-            "narrow for large ones. In a report, write it like this. \"Figure 1 shows the differences between the "
-            "devices against their average. The spread of the differences showed no clear change with the "
-            "size of the readings.\""
+            "or slopes. So one pair of limits looks fit for small and large readings alike. A few dots lie "
+            "outside the limits. That is expected. The limits are meant to hold 95 in every 100 patients, so some "
+            "10 of the 200 may fall outside. Had the band opened like a funnel, the limits would be too wide for "
+            "small readings and too narrow for large ones. In a report, write it like this. \"Figure 1 shows the "
+            "differences between the devices against their average. The differences showed no clear change in "
+            "spread or level with the size of the readings.\""
         ),
-        references=("bland1986", "bland1999"),
+        references=("bland1986", "bland1995", "bland1999"),
         terms=("Bland-Altman plot",),
         further=(
             "Picture one dot for each patient. Its height is the gap between the two readings. Its place across is "
@@ -238,7 +247,8 @@ ENTRIES = [
             "If the dots form a flat, even band, one pair of limits fits everyone.",
             "Sometimes the band opens like a funnel. Small readings then differ by little, and large readings by a "
             "lot. One pair of limits would be too wide for small readings and too narrow for large ones.",
-            "Sometimes the band tilts. Then one method reads higher at one end and lower at the other.",
+            "Sometimes the band tilts. Then one method may read higher at one end and lower at the other. Or one "
+            "method may just have more random error than the other.",
             "The picture shows these problems at once. The numbers alone hide them.",
         ),
     ),
@@ -257,8 +267,9 @@ ENTRIES = [
             "find_reliability_of gives alpha with Feldt's 95 % interval. It also gives alpha with each item left "
             "out. If leaving one out raises alpha, that item may not fit with the rest. Alpha has limits. It rises "
             "with the number of items, even when they go together no better. A high alpha does not show that the "
-            "items measure one thing. Two separate traits can give a high alpha too. Alpha also assumes that every "
-            "item weighs the same in the total. McDonald's omega drops that assumption, and many methodologists "
+            "items measure one thing. Two separate traits can give a high alpha too. Items that share wording can push "
+            "alpha up too. Alpha also assumes that every item is tied equally strongly to the trait. If not, alpha "
+            "tends to come out too low. McDonald's omega drops that assumption, and many methodologists "
             "prefer it. simplydata does not give omega yet. Models of single items, such as the Rasch model, are "
             "not in simplydata yet either."
         ),
@@ -271,8 +282,8 @@ ENTRIES = [
             "You want to know how many traits the items measure. Use table.find_hidden_factors_behind (chapter "
             "17).",
             "You want to know whether two raters agree. Use table.find_agreement_between (this chapter).",
-            "The items weigh very differently in the trait. Alpha then gives too low a value, and omega fits "
-            "better. table.find_hidden_factors_behind shows the weights (chapter 17).",
+            "The items are tied to the trait with very different strengths. Alpha then gives too low a value, and "
+            "omega fits better. table.find_hidden_factors_behind shows these strengths (chapter 17).",
         ),
         code=("help:table.find_reliability_of",),
         reading=(
@@ -285,11 +296,11 @@ ENTRIES = [
             "report, write it like this. \"The five items had a Cronbach's alpha of 0.865 (95 % CI 0.833 to "
             "0.893, Feldt). No item raised alpha when it was left out.\""
         ),
-        references=("cronbach1951", "feldt1965", "sijtsma2009", "mcneish2018"),
+        references=("cronbach1951", "feldt1965", "feldt1987", "mcneish2018"),
         terms=("item", "reliability", "Cronbach's alpha", "McDonald's omega"),
         further=(
-            "A questionnaire often asks the same thing in several ways. I feel tense. I worry a lot. I find it hard "
-            "to relax.",
+            "A questionnaire often asks the same thing in several ways. I am often on edge. My thoughts will not "
+            "stop. I find it hard to relax.",
             "Each answer alone is a rough measure. Added up, the answers make a better one. The chance ups and "
             "downs of single answers partly cancel out.",
             "That only works if the items measure the same thing. If they do, people who score high on one item "
@@ -308,7 +319,7 @@ ENTRIES = [
                  "there?",
         idea=(
             "Say 200 patients take a rapid test. A better test shows who is really infected. That better test is "
-            "the reference standard. Each patient falls into one of four cells. The test is positive in an "
+            "the reference standard. Each patient falls into one of four cells of a two-by-two table. The test is positive in an "
             "infected patient: a true positive. It misses an infected patient: a false negative. It is positive "
             "in a patient without infection: a false positive. Or it rightly clears a patient: a true negative. "
             "Sensitivity is the share of infected patients that the test finds. Specificity is the share of the "
@@ -318,7 +329,8 @@ ENTRIES = [
             "1000 people, which are easier to read than shares. It also gives the likelihood ratios of the next "
             "entry. The predictive values depend on how common the condition is. In this table, 25 % are infected. "
             "Where only 1 % are infected, most positive results would be wrong. prevalence= gives the predictive "
-            "values for another share."
+            "values for another share. Sensitivity and specificity do not depend on how common the condition is. "
+            "But they can change with the mix of patients. A test finds severe cases more easily than mild ones."
         ),
         use_when=(
             "A test gives a yes-or-no answer, and a better test shows the truth for the same people.",
@@ -339,7 +351,7 @@ ENTRIES = [
             "That is a sensitivity of 78.0 % (95 % CI 64.0 % to 88.5 %). Of 750 people without infection, it "
             "clears 700. That is a specificity of 93.3 % (88.1 % to 96.8 %). Of 245 positive results, 195 are "
             "right. That is a positive predictive value of 79.6 %. Of 755 negative results, 700 are right: a "
-            "negative predictive value of 92.7 %. The intervals are wide, because only 50 of the 200 patients were "
+            "negative predictive value of 92.7 %. The interval of the sensitivity is wide, because only 50 of the 200 patients were "
             "infected. The predictive values hold only where 25 % are infected. The code then keeps the row of "
             "sensitivity from the table that the word gives back. In a report, write it like this. \"Against "
             "the reference standard, the rapid test had a sensitivity of 78.0 % (95 % CI 64.0 % to 88.5 %). Its "
@@ -351,10 +363,10 @@ ENTRIES = [
         further=(
             "Picture a test for an infection. It can go right in two ways and wrong in two ways.",
             "It can say yes to someone who has the infection, or no to someone who does not. Those are the right "
-            "answers. It can say no to someone who has it. That is a missed case. It can say yes to someone who "
+            "answers. It can say no to someone who has it. That is a false negative: a missed case. It can say yes to someone who "
             "does not have it. That is a false positive.",
-            "Sensitivity looks only at the people who have the infection. It asks how many of them the test finds. "
-            "Specificity looks only at the people who do not. It asks how many of them the test clears.",
+            "Sensitivity looks only at the people who have the infection. It asks what share of them the test "
+            "finds. Specificity looks only at the people who do not. It asks what share of them the test clears.",
             "A patient with a positive result asks a different question. How likely is it that I really have it? "
             "That is the positive predictive value. It depends on how common the infection is.",
         ),
@@ -368,13 +380,17 @@ ENTRIES = [
         idea=(
             "Sometimes you have no table, only four counts from a paper. sdata.compare_to_truth takes them by name. "
             "found counts the true positives and missed the false negatives. false_alarms counts the false "
-            "positives and correct_negatives the true negatives. The word gives the same shares as the previous "
+            "positives and correct_negatives the true negatives. A false alarm here is a positive result in someone "
+            "without the condition. It is the false alarm of chapter 3, for one person instead of one test. The "
+            "word gives the same shares as the previous "
             "entry, and the likelihood ratios. The positive likelihood ratio says how many times as common a "
-            "positive result is in people with the condition as in people without. A value of 10 or more makes "
-            "the condition much more likely. The negative likelihood ratio says the same for a negative result. A "
-            "value below 0.1 nearly rules the condition out. Unlike the predictive values, the likelihood ratios "
-            "do not depend directly on how common the condition is. The diagnostic odds ratio puts both into one "
-            "number. It is in the table that the word gives back. The second form takes sensitivity, specificity "
+            "positive result is in people with the condition as in people without. As a rough guide, a value of 10 "
+            "or more makes the condition much more likely. The negative likelihood ratio says the same for a "
+            "negative result. A value below 0.1 makes it much less likely. How much depends on how likely it was "
+            "before the test. Unlike the predictive values, the likelihood ratios "
+            "do not depend directly on how common the condition is. The diagnostic odds ratio divides the positive "
+            "likelihood ratio by the negative one. It gives one number for the whole test, but hides which kind of "
+            "mistake the test makes. It is in the table that the word gives back. The second form takes sensitivity, specificity "
             "and prevalence, in percent. It shows what the test would do where the condition is rarer. It gives "
             "no intervals, because there are no counts behind it."
         ),
@@ -398,9 +414,8 @@ ENTRIES = [
             "people with the condition as in people without. The negative likelihood ratio is 0.103 (0.0450 to "
             "0.237). Still, only 45 of the 75 positive results are right: 60.0 %. The condition is rare here, at "
             "5.00 %, so the false positives add up. The second part puts a test with a sensitivity of 90 % and a "
-            "specificity of 95 % where 1 % have the condition. Then only 9 of 59 positive results are right: "
-            "15.3 %. In a report, "
-            "write it like this. \"The positive likelihood ratio was 28.5 (95 % CI 19.8 to 41.0). The negative "
+            "specificity of 95 % where 1 % have the condition. Then only some 9 of 59 positive results are right: "
+            "15.4 %. In a report, write it like this. \"The positive likelihood ratio was 28.5 (95 % CI 19.8 to 41.0). The negative "
             "likelihood ratio was 0.103 (95 % CI 0.0450 to 0.237).\""
         ),
         references=("deeks2004", "glas2003", "altman1994", "gigerenzer1995"),
@@ -412,8 +427,8 @@ ENTRIES = [
             "Say the positive likelihood ratio is 10. A positive result is then ten times as common in sick people "
             "as in healthy ones. That turns odds of 1 to 9 into odds of 10 to 9. The chance of disease is now a bit "
             "more than one half.",
-            "A ratio of 1 means the result changes nothing. So the further a likelihood ratio is from 1, the more "
-            "the result tells you.",
+            "A ratio of 1 means the result changes nothing. So a ratio far above 1, or far below it, moves the "
+            "chance a lot. A ratio near 1 hardly moves it.",
         ),
     ),
     # ---------------------------------------------------------------- diagnostic tests: a test that gives a number
@@ -427,7 +442,8 @@ ENTRIES = [
             "Many tests give a number, such as a CRP level. To get a yes or no, you choose a test cut-off. Values "
             "at or above it count as positive. A low cut-off finds more of the infected patients, but clears fewer "
             "of the others. A high cut-off does the opposite. The ROC curve tries every cut-off and shows this "
-            "trade-off. The area under it, the AUC, sums up the whole curve. It is the chance that a random "
+            "trade-off. The area under it, the AUC, sums up the whole curve. This is not the AUC of drug levels in "
+            "chapter 12. It is the chance that a random "
             "infected patient scores higher than a random patient without infection. An AUC of 0.5 is no better "
             "than tossing a coin, and 1 is perfect. compare_to_truth gives the AUC with DeLong's 95 % interval. "
             "Higher scores count as positive, and positive_when=\"lower\" turns that round. It also finds the best "
@@ -452,8 +468,8 @@ ENTRIES = [
         ),
         code=("underneath:table.compare_to_truth a column of numbers",),
         reading=(
-            "The AUC of CRP is 0.893 (95 % CI 0.845 to 0.940). So take one infected and one uninfected patient. "
-            "In 89 of 100 such pairs, the infected one has the higher CRP. The best cut-off by Youden's index is "
+            "The AUC of CRP is 0.893 (95 % CI 0.845 to 0.940). Pick one infected and one uninfected patient at "
+            "random. In some 89 of 100 such pairs, the infected one has the higher CRP. The best cut-off by Youden's index is "
             "2.15. So a CRP of 2.15 or more counts as positive. At that cut-off, the sensitivity is 90.0 % (78.2 % "
             "to 96.7 %). The specificity is 78.0 % (70.5 % to 84.3 %). Of 390 positive results per 1000 people, "
             "225 are right. That is a positive predictive value of 57.7 %. The positive likelihood ratio is 4.09 "
@@ -462,7 +478,7 @@ ENTRIES = [
             "At the cut-off with the highest Youden's index, 2.15, the sensitivity was 90.0 % and the specificity "
             "78.0 %. This cut-off was chosen on the same data.\""
         ),
-        references=("hanley1982", "delong1988", "youden1950", "leeflang2008"),
+        references=("hanley1982", "youden1950", "perkins2006", "leeflang2008"),
         terms=("test cut-off", "ROC curve", "AUC", "Youden's index"),
         further=(
             "Picture the CRP levels of infected and uninfected patients as two heaps on one line. The infected heap "
@@ -507,14 +523,15 @@ ENTRIES = [
         code=("help:draw_trade_off_curve", "underneath:draw_trade_off_curve get_numbers_drawn()"),
         reading=(
             "The chart shows one curve for CRP and one for procalcitonin. Both lie above the diagonal, which is no "
-            "better than chance. The curve of CRP lies above the other almost everywhere. So at nearly any share "
-            "of false positives, CRP finds more of the infected patients. The legend gives each AUC with its 95 % "
+            "better than chance. The chart calls the share across false alarms: 1 minus the specificity. The "
+            "curve of CRP lies above the other almost everywhere. So at nearly any share of false alarms among "
+            "the uninfected, CRP finds more of the infected patients. The legend gives each AUC with its 95 % "
             "interval, as in the entries before. Each curve has a dot at its best cut-off by Youden's index. For "
             "CRP it is 2.15, where 9 in 10 infected patients are found. For procalcitonin it is 0.375, where "
             "only some 6 in 10 are found. The second part draws CRP alone and asks for the numbers drawn. The "
             "first line says the chart holds 72 points in 3 layers: the curve, the diagonal and the dot. The code "
-            "keeps the row of the dot. Its value column holds the best cut-off, its y column the sensitivity, and "
-            "its x column the share of false positives. In a report, write it like this. \"Figure 1 shows the ROC "
+            "keeps the row of the dot. Its value column holds the best cut-off. Its y column holds the "
+            "sensitivity, and its x column 1 minus the specificity. In a report, write it like this. \"Figure 1 shows the ROC "
             "curves of CRP and procalcitonin. The cut-off with the highest Youden's index is marked on each.\""
         ),
         references=("delong1988", "youden1950", "perkins2006", "leeflang2008"),
@@ -527,7 +544,9 @@ ENTRIES = [
             "A perfect test would jump straight to the top left corner: all found, none wrongly flagged. A test "
             "that guesses would follow the diagonal.",
             "The best cut-off depends on what each mistake costs. Missing a cancer is worse than a second test for "
-            "a healthy person. Youden's index treats both mistakes as equally bad.",
+            "a healthy person. Youden's index gives sensitivity and specificity the same weight. That weighs the "
+            "two mistakes alike only when half the people have the condition. When they cost different amounts, "
+            "use the curve to pick the point whose trade suits your costs.",
         ),
     ),
     Entry(
@@ -553,9 +572,12 @@ ENTRIES = [
             "You want the difference in AUC with its interval, not only two separate AUCs.",
         ),
         not_when=(
-            "The two scores come from different people. This test is for the same people. Compare the two "
-            "intervals of table.compare_to_truth instead (this chapter); a test for that case is not in simplydata "
-            "yet.",
+            "The two scores come from different people. This test is for the same people. The unpaired DeLong "
+            "test, R pROC roc.test(paired = FALSE), is not in simplydata yet. Report each AUC with its interval "
+            "from table.compare_to_truth (this chapter). Overlapping intervals do not show that the AUCs are "
+            "equal.",
+            "One score is a model, and the other the same model plus one column. DeLong's test is then too "
+            "cautious. Compare the two models with table.compare_models (chapter 9).",
             "You want to know whether a model's predicted chances are right. Use table.check_model_of for "
             "calibration and the Brier score (chapter 9).",
             "You want to see where one score beats the other. Draw both with chart.draw_trade_off_curve (this "
@@ -578,7 +600,8 @@ ENTRIES = [
         further=(
             "Two blood tests are tried on the same patients. Each gets an area under its ROC curve. One area is "
             "larger. Is that test truly better, or was it luck?",
-            "The two areas come from the same people. A patient who confuses one test often confuses the other. "
+            "The two areas come from the same people. A patient whom one test gets wrong is often hard for the "
+            "other test too. "
             "So the two areas move together from sample to sample.",
             "A fair comparison must allow for that. DeLong's test does. With the same people in both, even a "
             "smaller real gap can be found.",
