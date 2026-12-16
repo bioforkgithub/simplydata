@@ -5,6 +5,12 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Statistics book chapter 15, "Power, sample size, study designs and surveys": 21 entries from tested examples,
+  35 glossary terms and the reference McKay et al. 1979 for Latin hypercube samples. Printouts fixed: the z-test
+  power sentence had two commas before "using"; the rates plan now names the follow-up time and the extra spread;
+  `sdata.make_random_assignments(for_each_of=)` now says the count is for all the lists together. Reference texts
+  of chapter 15 checked in Crossref (issue numbers and places added).
+
 - Reading R's .rds files: `sdata.table("results.rds")` opens an R data frame saved with saveRDS. R's own readRDS
   reads it (through rpy2, so it needs `pip install "simplydata[r]"` and R), compressed with gzip, bzip2 or xz or
   not at all. Factors become categories in the order of R's levels, NA becomes an empty cell and dates stay dates,

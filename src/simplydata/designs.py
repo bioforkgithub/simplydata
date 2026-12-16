@@ -169,8 +169,9 @@ def make_random_assignments(how_many=None, groups=2, in_blocks_of=None, for_each
 
     used = sorted(set(frame["block size"]))
     say_sizes = " and ".join(str(s) for s in used) if len(used) <= 4 else ", ".join(str(s) for s in used)
-    where = f" for each of {', '.join(lists[:-1]) + ' and ' + lists[-1] if len(lists) > 1 else lists[0]}" \
-        if for_each_of is not None else ""
+    where = (f" in {len(lists)} lists, one for each of "
+             f"{', '.join(lists[:-1]) + ' and ' + lists[-1] if len(lists) > 1 else lists[0]}" if len(lists) > 1
+             else f" for {lists[0]}") if for_each_of is not None else ""
     counts = frame.groupby("list" if for_each_of is not None else np.zeros(len(frame)), sort=False).size()
     extra = [int(c) for c in counts if int(c) != n]
     print(f"{len(frame)} assignments to {', '.join(names[:-1])} and {names[-1]}{where}, in random blocks of "

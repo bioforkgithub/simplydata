@@ -187,6 +187,15 @@ def test_every_block_holds_every_group_equally_often(needs_r):
     assert (df.groupby("list").size() >= 50).all()
 
 
+def test_the_first_line_says_the_count_is_for_all_the_lists_together(needs_r, capsys):
+    """Book chapter 15 (2026-12-16): "84 assignments ... for each of Bergen and Oslo" read as 84 in each list."""
+    df = sdata.make_random_assignments(how_many=40, groups=2, for_each_of=["Bergen", "Oslo"], with_seed=1).as_pandas()
+    text = capsys.readouterr().out
+    assert f"{len(df)} assignments to A and B in 2 lists, one for each of Bergen and Oslo, in random blocks" in text
+    sdata.make_random_assignments(how_many=8, groups=2, for_each_of=["Bergen"], with_seed=1)
+    assert "assignments to A and B for Bergen, in random blocks" in capsys.readouterr().out
+
+
 def test_assignments_refuse_bad_block_sizes_and_take_a_number_of_groups(needs_r):
     with pytest.raises(SimplydataError, match="multiple of the number of groups"):
         sdata.make_random_assignments(how_many=20, groups=3, in_blocks_of=[4])

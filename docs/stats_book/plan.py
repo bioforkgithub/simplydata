@@ -352,7 +352,19 @@ CHAPTERS = [
         "table.add_adjusted_p_value_column",)),
     Chapter(15, "ch15_planning_and_surveys", "Power, sample size, study designs and surveys", (
         "sdata.find_how_many_needed", "sdata.find_chance_of_finding", "sdata.make_design_table",
-        "sdata.make_random_assignments", "table.use_survey_design")),
+        "sdata.make_random_assignments", "table.use_survey_design"),
+        opening=(
+            "Chapters 3 to 14 analysed data that were already collected. This chapter is about the time before "
+            "that. How many people does a study need? In what order should the tanks get their treatments? Who "
+            "gets which treatment? The first entries plan the size of a study. A study that is too small will "
+            "likely miss a real difference. A study that is too large wastes time and money, and may put people at "
+            "risk for nothing. You choose the smallest difference that matters, and simplydata finds the number "
+            "needed. There are plans for averages, percents, intervals, ranks, sameness, models, rates, survival, "
+            "clusters and simulation. Then come designs: random samples, randomisation lists, and layouts for field "
+            "and lab experiments. The last entries analyse surveys. A survey that drew its rows by a plan, with "
+            "weights and strata, needs answers that follow the plan. Most examples plan made-up studies. The others "
+            "use the practice tables \"marks\" and \"sampled_schools\". Chapter 16 turns to combining studies."),
+        built=True),
     Chapter(16, "ch16_combining_studies", "Combining studies", (
         "table.combine_studies", "draw_forest_plot", "draw_funnel_plot")),
     Chapter(17, "ch17_many_columns", "Patterns across many columns", (

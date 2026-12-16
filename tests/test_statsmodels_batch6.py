@@ -558,6 +558,27 @@ def test_6_5_equals_r_pwr(needs_r):
     assert zc["power"] == pytest.approx(float(np.asarray(r["c"])[0]), rel=1e-10)
 
 
+@pytest.mark.parametrize("for_test", ["compare_averages", "compare_average_to"])
+def test_6_5_the_z_power_sentence_has_one_comma_before_using(for_test, capsys):
+    """Book chapter 15 (2026-12-16): the sentence read "with the standard deviation known,, using"."""
+    sdata.find_chance_of_finding(for_test=for_test, effect_size=0.4, sides=1, test_method="z", values_per_group=40)
+    text = capsys.readouterr().out
+    assert "with the standard deviation known, using a one-sided z-test" in text
+    assert ",," not in text
+
+
+def test_6_3_the_rates_sentence_names_the_time_and_the_extra_spread(capsys):
+    """Book chapter 15 (2026-12-16): time=2 and extra_spread=0.5 change the answer, so the printout names them."""
+    sdata.find_how_many_needed(for_test="compare_rates", rates=[0.3, 0.2], time=2)
+    text = capsys.readouterr().out
+    assert "each value is followed for time=2 units of time" in text
+    sdata.find_how_many_needed(for_test="compare_rates", rates=[0.3, 0.2], outcome="counts that vary a lot",
+                               extra_spread=0.5)
+    text = capsys.readouterr().out
+    assert "(negative binomial counts, extra spread 0.5)" in text
+    assert "time=1 unit of time" in text
+
+
 @pytest.mark.parametrize("extra, said", [
     (dict(for_test="compare_counts", effect_size=0.3, test_method="z"), 'test_method="z" plans a z-test of averages'),
     (dict(effect_size=0.5, test_method="cohen's h"), "plans the comparison of two percents"),

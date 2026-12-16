@@ -225,7 +225,7 @@ def rate_plan(step, rates, time, outcome, extra_spread, same_within, difference,
             function = "statsmodels power_negbin_ratio_2indep()"
         method = "power for the ratio of two rates"
         what = f"a rate ratio of {_num(first / second)} (the rates {_num(first)} and {_num(second)})"
-    kind = "negative binomial counts" if spread is not None else "Poisson counts"
+    kind = f"negative binomial counts, extra spread {_num(spread)}" if spread is not None else "Poisson counts"
     test_words = ("two one-sided tests" if same_within is not None else
                   f"a {'two' if sides == 2 else 'one'}-sided test") + f" at {_num(alpha)} ({kind})"
     row = {"test": "compare_rates", "outcome": counts, "method": method, "function": function, "rate 1": first,
@@ -237,8 +237,12 @@ def rate_plan(step, rates, time, outcome, extra_spread, same_within, difference,
     else:
         row["sides"] = sides
     row["significance"] = alpha
-    notes = [] if time is not None or difference is not None else [
-        "Note: each value is followed for time=1 unit of time (the unit of the rates); give time= for another."]
+    if difference is not None:
+        notes = []
+    elif time is None:
+        notes = ["Note: each value is followed for time=1 unit of time (the unit of the rates); give time= for another."]
+    else:
+        notes = [f"Note: each value is followed for time={_num(exposure)} units of time (the unit of the rates)."]
     return {"power": power_of, "words": (what, test_words), "row": row, "notes": notes,
             "method": f"{method}, {function}", "unit": "values", "k": 2}
 
@@ -443,7 +447,7 @@ def chance(step, plan, n):
     k = plan["k"]
     row.update({"values per group": n, "values in all": n * k, "power": power})
     print(f"With {_amount(plan, n)}, a study has {_a(shown)} {shown} chance (power = {num(power)}) to {show_or_find} "
-          f"{effect}, using {test_words}. Method: {plan['method']}.")
+          f"{effect.rstrip(',')}, using {test_words}. Method: {plan['method']}.")
     for note in plan["notes"]:
         print(note)
     return _result(row)

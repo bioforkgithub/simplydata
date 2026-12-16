@@ -862,4 +862,73 @@ TERMS: dict[str, Term] = {
                            "the best.", 13),
     "DeLong's test": Term("A test of whether two AUCs from the same people differ, which allows for their being "
                           "linked.", 13),
+    # chapter 15: power, sample size, study designs and surveys
+    "sample size": Term("The number of people, rows or things a study measures.", 15),
+    "smallest difference that matters": Term("The smallest effect that would change what people do, chosen from "
+                                             "subject knowledge or earlier studies before a study. The study is "
+                                             "planned to find it.", 15),
+    "drop-out": Term("A person who leaves a study before the end, so that their outcome is not measured.", 15),
+    "Cohen's f": Term("An effect size for several group averages: how far they spread, in standard deviations. "
+                      "Cohen called 0.1 small, 0.25 medium and 0.4 large.", 15),
+    "post hoc power": Term("Power worked out after a study from the effect it found. It follows from the p-value "
+                           "and adds nothing to it.", 15),
+    "Monte Carlo error": Term("The wobble of an answer found by simulation, which comes from making only so many "
+                              "made-up studies. More tries make it smaller.", 15),
+    "Wilson interval": Term("An interval for a percent that keeps its 95 % promise better than the simple textbook "
+                            "interval, also near 0 or 100 %.", 15),
+    "regression f-squared": Term("An effect size for a set of columns in a model: what they explain, next to what "
+                                 "the model leaves unexplained. Cohen called 0.15 medium.", 15),
+    "Schoenfeld's formula": Term("A formula for the number of events a log-rank test needs to find a given hazard "
+                                 "ratio.", 15),
+    "Freedman's formula": Term("Another formula for the size of a survival study. It gives the number of people "
+                               "directly, and slightly larger numbers than Schoenfeld's.", 15),
+    "cluster": Term("A group of rows that were picked or treated together, such as the pupils of one class. Rows of "
+                    "a cluster tend to be alike.", 15),
+    "cluster randomised trial": Term("A trial in which whole clusters, such as classes or wards, get the treatment, "
+                                     "not single people.", 15),
+    "design effect": Term("How many times as many rows a study in clusters needs as one with independent rows. For "
+                          "clusters of one size it is 1 plus the cluster size minus 1, times the intraclass "
+                          "correlation.", 15),
+    "simple random sample": Term("A sample picked by chance alone, so that every row of the list has the same "
+                                 "chance to be in it.", 15),
+    "stratified random sample": Term("A sample picked by chance within each group of the list, so that every "
+                                     "group is in it.", 15),
+    "randomisation list": Term("A list, made before a trial starts, that says which treatment each new person "
+                               "will get.", 15),
+    "permuted block": Term("A short run of places in a randomisation list that holds each treatment equally "
+                           "often, in a random order.", 15),
+    "stratified randomisation": Term("A separate randomisation list for each group of people, such as each "
+                                     "centre, so the treatments stay balanced within each group.", 15),
+    "allocation concealment": Term("Keeping the randomisation list hidden from the people who recruit, so that "
+                                   "nobody knows the next treatment in advance.", 15),
+    "factor": Term("Something an experiment sets on purpose, such as temperature. Its settings are its levels.",
+                   15),
+    "full factorial design": Term("An experiment that tries every combination of the levels of its factors.", 15),
+    "replicate": Term("A separate plot, tank or animal that gets the same treatment. Readings from one tank are not "
+                      "replicates.", 15),
+    "completely randomised design": Term("An experiment in which all runs are put in one random order.", 15),
+    "randomised block design": Term("An experiment in which each block holds every treatment once, in its own "
+                                    "random order.", 15),
+    "Latin square": Term("A layout in a grid in which each treatment is once in every row and once in every "
+                         "column.", 15),
+    "split plot": Term("A layout in which a factor that is hard to change goes on whole plots, and another factor "
+                       "on the parts of each whole plot.", 15),
+    "Latin hypercube sample": Term("A set of runs in which the range of each input is cut into as many slices as "
+                                   "there are runs, with one run in each slice.", 15),
+    "discrepancy": Term("A measure of how far a set of points is from being perfectly even. Smaller is more even.",
+                        15),
+    "survey design": Term("The plan by which a survey picked its rows: its weights, strata, clusters and "
+                          "population sizes.", 15),
+    "population size": Term("The number of rows in the population, or in one stratum of it. When much of it was "
+                            "sampled, it makes the wobble smaller.", 15),
+    "design-based estimate": Term("A number for the population worked out from the survey design. It describes "
+                                  "the population that was sampled, not cause and effect.", 15),
+    "design degrees of freedom": Term("The degrees of freedom of a survey design: the number of clusters, or of "
+                                      "rows when there are none, minus the number of strata.", 15),
+    "Woodruff interval": Term("An interval for a median or percentile from a survey, found by turning an interval "
+                              "for a share back into values.", 15),
+    "Rao-Scott correction": Term("A change to the chi-square test for survey data, so that it does not give too "
+                                 "many false alarms.", 15),
+    "survey-weighted model": Term("A model in which each row counts by its weight, with the wobble of each effect "
+                                  "taken from the survey design.", 15),
 }
