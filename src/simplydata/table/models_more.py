@@ -372,8 +372,9 @@ def _explain_ordered_gee(model, column, formula, variables):
         print("Note: statsmodels warned that the fit did not settle fully; check the results.")
     if fit.get("projected"):
         print("Note: statsmodels warned that the working covariance of some groups was not positive semi-definite "
-              "and had to be projected: the effects rest on an adjusted working covariance and can differ a lot from "
-              'those of within_groups="independent", which needs no such adjustment. Compare the two.')
+              "and had to be projected during the fit: the effects rest on an adjusted working covariance and can "
+              'differ a lot from those of within_groups="independent", which needs no such adjustment. Compare the '
+              "two.")
     rows = _rows(model, fit["beta"], se, "odds ratio", 1, {}, level)
     for (a, b), c in zip(zip(names[:-1], names[1:]), fit["cuts"]):
         rows.append({"term": f"cut-point {a} | {b}", "log odds ratio": float(c)})
@@ -450,8 +451,10 @@ def fit_line(fit, pseudo=None, start="", which="", method=""):
         start, method = words.format(v=f"{fit['pseudo']:.3f}"), how
     start = f"{start}. " if start else ""
     method = f"{method}; " if method else ""
+    # a REML likelihood depends on the columns too: its AIC compares only models with the same columns
+    same = "the same rows and the same columns" if "REML" in which else "the same rows"
     return (f"How well it fits: {start}AIC {_num(fit['aic'])}, BIC {_num(fit['bic'])}: smaller is better, but only "
-            f"to compare models of the same rows (compare_models).\n"
+            f"to compare models of {same} (compare_models).\n"
             f"Method: {method}AIC and BIC{which} as R AIC(), BIC().")
 
 

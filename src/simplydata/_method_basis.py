@@ -195,7 +195,13 @@ REFERENCES: dict[str, Reference] = {
     "cleveland1979": _ref("Cleveland 1979", "Cleveland WS (1979). Robust Locally Weighted Regression and Smoothing Scatterplots. Journal of the American Statistical Association 74:829-836.", doi="10.1080/01621459.1979.10481038"),
     "cleveland1988": _ref("Cleveland & Devlin 1988", "Cleveland WS, Devlin SJ (1988). Locally Weighted Regression: An Approach to Regression Analysis by Local Fitting. Journal of the American Statistical Association 83:596-610.", doi="10.1080/01621459.1988.10478639"),
     "pinheiro2000": _ref("Pinheiro & Bates 2000", "Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. 1st ed. Springer, New York.", doi="10.1007/b98882"),
-    "bates2015": _ref("Bates et al. 2015", "Bates D, Mächler M, Bolker B et al. (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48.", doi="10.18637/jss.v067.i01"),
+    "bates2015": _ref("Bates et al. 2015", "Bates D, Mächler M, Bolker B, Walker S (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48.", doi="10.18637/jss.v067.i01"),
+    # chapter 12 of the statistics book, fix round (each DOI looked up in Crossref on 2026-12-16; the ISBN of Sokal &
+    # Rohlf in Open Library)
+    "pepe1994": _ref("Pepe & Anderson 1994", "Pepe MS, Anderson GL (1994). A cautionary note on inference for marginal regression models with longitudinal data and general correlated response data. Communications in Statistics - Simulation and Computation 23(4):939-951.", doi="10.1080/03610919408813210"),
+    "schielzeth2009": _ref("Schielzeth & Forstmeier 2009", "Schielzeth H, Forstmeier W (2009). Conclusions beyond support: overconfident estimates in mixed models. Behavioral Ecology 20(2):416-420.", doi="10.1093/beheco/arn145"),
+    "belenky2003": _ref("Belenky et al. 2003", "Belenky G, Wesensten NJ, Thorne DR, Thomas ML, Sing HC, Redmond DP, Russo MB, Balkin TJ (2003). Patterns of performance degradation and restoration during sleep restriction and subsequent recovery: a sleep dose-response study. Journal of Sleep Research 12(1):1-12.", doi="10.1046/j.1365-2869.2003.00337.x"),
+    "sokal1995": _ref("Sokal & Rohlf 1995", "Sokal RR, Rohlf FJ (1995). Biometry: The Principles and Practice of Statistics in Biological Research. 3rd ed. W.H. Freeman, New York.", url="https://openlibrary.org/isbn/0716724111"),
     "baayen2008": _ref("Baayen et al. 2008", "Baayen RH, Davidson DJ, Bates DM (2008). Mixed-effects modeling with crossed random effects for subjects and items. Journal of Memory and Language 59(4):390-412.", doi="10.1016/j.jml.2007.12.005"),
     "harville1977": _ref("Harville 1977", "Harville DA (1977). Maximum Likelihood Approaches to Variance Component Estimation and to Related Problems. Journal of the American Statistical Association 72:320-338.", doi="10.1080/01621459.1977.10480998"),
     "kenward1997": _ref("Kenward & Roger 1997", "Kenward MG, Roger JH (1997). Small Sample Inference for Fixed Effects from Restricted Maximum Likelihood. Biometrics 53(3):983-997.", doi="10.2307/2533558"),
@@ -578,7 +584,6 @@ REFERENCES: dict[str, Reference] = {
     "schulz2002conceal": _ref("Schulz & Grimes 2002b", "Schulz KF, Grimes DA (2002). Allocation concealment in randomised trials: defending against deciphering. The Lancet 359:614-618.", doi="10.1016/S0140-6736(02)07750-4"),
     "efird2011": _ref("Efird 2011", "Efird J (2011). Blocked Randomization with Randomly Selected Block Sizes. International Journal of Environmental Research and Public Health 8:15-20.", doi="10.3390/ijerph8010015"),
     "casler2015": _ref("Casler 2015", "Casler MD (2015). Fundamentals of Experimental Design: Guidelines for Designing Successful Experiments. Agronomy Journal 107:692-705.", doi="10.2134/agronj2013.0114"),
-    "hurlbert1984": _ref("Hurlbert 1984", "Hurlbert SH (1984). Pseudoreplication and the Design of Ecological Field Experiments. Ecological Monographs 54(2):187-211.", doi="10.2307/1942661"),
     "lumley2010": _ref("Lumley 2010", "Lumley T (2010). Complex Surveys: A Guide to Analysis Using R. Wiley Series in Survey Methodology. Wiley.", doi="10.1002/9780470580066"),
     "korn1999": _ref("Korn & Graubard 1999", "Korn EL, Graubard BI (1999). Analysis of Health Surveys. Wiley Series in Probability and Statistics. Wiley.", doi="10.1002/9781118032619"),
     "woodruff1952": _ref("Woodruff 1952", "Woodruff RS (1952). Confidence Intervals for Medians and Other Position Measures. Journal of the American Statistical Association 47:635-646.", doi="10.1080/01621459.1952.10483443"),
@@ -1228,8 +1233,10 @@ BASIS["table.compare_averages_of grouped_by="] = _b(
     "Nested ANOVA: the treatment is tested against the variation between the units (Error(rat)), not between "
     "readings.",
     "table.explain(grouped_by=) for a mixed model.",
-    "Readings of one unit are not independent; testing them as if they were is pseudoreplication (Hurlbert 1984).",
-    ("hurlbert1984",), "P2",
+    "Readings of one unit are not independent; testing them as if they were is pseudoreplication (Hurlbert 1984). "
+    "The nested ANOVA tests the treatment against the units (Sokal & Rohlf 1995, whose rat liver glycogen data are "
+    "the example).",
+    ("hurlbert1984", "sokal1995"), "P2",
     "Units that are not nested in one group, units with one row and fewer than 2 units per group are refused; an "
     "unbalanced design gets a note pointing to a mixed model.")
 BASIS["table.compare_averages_of for_each_group_in= with a list of columns"] = _b(
@@ -8830,9 +8837,11 @@ BASIS["table.explain own_slope_for="] = _b(
     "Its own starting level and its own slope for each group, correlated, (1 + x | group), fitted by REML in R "
     "lme4.",
     "Leave out own_slope_for= for a random intercept only.",
-    "Leaving out a slope that varies between groups makes its test too liberal (Bolker et al. 2009); lme4 fits "
-    "correlated slopes and levels by REML (Bates et al. 2015). A singular fit gets a note.",
-    ("bates2015", "bolker2009"), "P2", "A singular fit gets its own note.", "published")
+    "Leaving out a slope that varies between groups makes its test too liberal (Schielzeth & Forstmeier 2009; "
+    "Bolker et al. 2009); lme4 fits correlated slopes and levels by REML (Bates et al. 2015). A singular fit gets a "
+    "note. The example is lme4's sleepstudy (Belenky et al. 2003).",
+    ("bates2015", "bolker2009", "schielzeth2009", "belenky2003"), "P2", "A singular fit gets its own note.",
+    "published")
 BASIS["table.explain grouped_by= a list"] = _b(
     "Groups inside groups, (1 | school/class), fitted by REML with statsmodels MixedLM (a variance component for "
     "the inner groups), reaching R lme4's optimum.",
@@ -8865,3 +8874,11 @@ BASIS["table.compare_models grouped_by="] = _b(
     "REML likelihoods of models with different effects cannot be compared, so the models are refitted by maximum "
     "likelihood first (Pinheiro & Bates 2000; Bates et al. 2015).",
     ("pinheiro2000", "bates2015"), "P2", "Both models must use the same rows.", "published")
+BASIS['table.explain within_groups="in time order"'] = _b(
+    "An AR-1 working correlation in GEE, the rows of each group in table order (R geepack::geeglm(corstr = \"ar1\")).",
+    "within_groups=\"alike\" (the default), \"independent\", \"by gap in time\" or \"each pair its own\".",
+    "Neighbouring visits are usually more alike than distant ones; a working correlation near the truth gives sharper "
+    "effects, and robust errors keep the inference valid when it is wrong (Liang & Zeger 1986). With a column that "
+    "changes within a group, a working correlation other than independence can bias its effect (Pepe & Anderson "
+    "1994).",
+    ("liang1986", "pepe1994"), "P2", "Fewer than 20 groups get a note.", "published")

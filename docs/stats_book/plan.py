@@ -423,6 +423,7 @@ OPTION_CHAPTERS = {
     'table.explain outcome="ordered groups" with within_groups="independent"': 12,
     'table.explain within_groups="by gap in time"': 12,
     'table.explain within_groups="each pair its own"': 12,
+    'table.explain within_groups="in time order"': 12,
     # chapter 14: resampling and equivalence
     'table.compare_averages_of period=': 14,
     'table.compare_averages_of same_within=': 14,

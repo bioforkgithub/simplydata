@@ -31,7 +31,7 @@ names the new word; a renamed option keeps working for one release and prints a 
   nested ANOVA), with the chapter's opening, 43 glossary terms and a "Further explanation" box for each entry. The
   Huynh-Feldt correction (N05) and Kenward-Roger degrees of freedom in explain() (M06) are now listed as missing
   parts, next to negative binomial and zero-inflated mixed models (M09), nonlinear mixed models (M14) and QIF (SM03).
-- 12 new "same underneath" entries (1566 in all): explain() with grouped_by=, own_slope_for=, grouped_by= a list,
+- 13 new "same underneath" entries (1567 in all): explain() with grouped_by=, own_slope_for=, grouped_by= a list,
   p_value_by="satterthwaite", the yes/no and count outcomes with grouped_by= (R lme4, lmerTest, performance) and
   effects= (statsmodels GEE); compare_models(grouped_by=) (R anova()); compare_matched_columns with the Quade test
   (R stats), Page's test (SciPy) and yes/no columns (statsmodels Cochran's Q); compare_averages_of(matched_by=) (R
@@ -47,9 +47,21 @@ names the new word; a renamed option keeps working for one release and prints a 
   warning that the working covariance had to be projected. On "course_feedback" the odds ratios came out far from
   those with within_groups="independent" (0.0869 against 0.765) with no note. The printout now says so.
 - Fixed: explain(grouped_by=["school", "class"]) stopped short of the REML optimum (hours 2.778933 against R lme4's
-  2.779100). A finer BFGS step now reaches lme4's answer.
+  2.779100). A finer BFGS step now reaches lme4's answer. Its own warnings no longer count when its answer is not
+  kept, so a fit that settled is no longer called unsettled.
+- Fixed (review of the chapter): the R lme4 check left out every message with "singular" in it, so it also hid lme4's
+  real failure "Hessian is numerically singular"; only lme4's own "boundary (singular) fit" is now left out.
+  explain(effects="for the whole population") now says when statsmodels GEE had to project a working covariance (as
+  ordinal GEE does). A singular fit's note now says the data cannot tell the groups apart, not that they "differ no
+  more than chance", and the AIC of a REML fit is said to compare only models with the same rows and the same
+  columns.
+- Chapter 12 review: examples that suit their method. crossed_with= on lme4's VerbAgg (people and questions),
+  p_value_by="satterthwaite" on ChickWeight (a diet per chick), effects= on passing, and the working correlations,
+  with a new entry for within_groups="in time order" (R geepack, AR-1), on the clinic's pain scores in time order.
+  The Oats validation case uses tight lme4 tolerances (1e-6), and two tolerances go from 1e-5 to 1e-6.
 - References: Laird & Ware 1982, Nakagawa & Schielzeth 2013, Robinson 1991, Breslow & Clayton 1993, Zeger, Liang &
-  Albert 1988, Olejnik & Algina 2003, Quade 1979, Page 1963, Kendall & Babington Smith 1939 and Senn 2002 added;
+  Albert 1988, Olejnik & Algina 2003, Quade 1979, Page 1963, Kendall & Babington Smith 1939, Senn 2002, Pepe &
+  Anderson 1994, Schielzeth & Forstmeier 2009, Belenky et al. 2003 and Sokal & Rohlf 1995 added;
   issue numbers and full page ranges added to 19 references of the chapter.
 
 ### Added: the statistics book, chapter 11: Survival (2026-12-16)

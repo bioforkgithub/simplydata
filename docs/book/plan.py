@@ -391,7 +391,7 @@ R = [
           'table.explain grouped_by= with outcome="yes or no"', 'table.explain grouped_by= with outcome="counts"',
           "table.find_group_levels_of", "doc:show_rows_that_pull_model (groups that pull the model) - lme4",
           "table.compare_averages_of matched_by=", "table.compare_averages_of grouped_by=",
-          "doc:explain(effects=\"for the whole population\", within_groups=\"in time order\") - geepack"]),
+          'table.explain within_groups="in time order"']),
         ("Model averages, unequal spread and rows in time order", "school",
          ["table.find_model_averages_of", "table.find_model_averages_of comparing=\"each with the first\"",
           "table.find_model_averages_of within_each_group_in=", "table.find_model_averages_of over_range_of=",

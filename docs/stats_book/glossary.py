@@ -646,11 +646,12 @@ TERMS: dict[str, Term] = {
                         "levels, such as one per school.", 12),
     "random intercept": Term("A starting level of its own for each group in a mixed model.", 12),
     "random effect": Term("A group's own departure from the average in a mixed model. The model estimates how much "
-                          "these vary, not each one as a fixed effect.", 12),
+                          "these vary, not each one as an effect of its own.", 12),
     "REML": Term("The usual way to fit a mixed model. It allows for the effects being estimated when it estimates "
                  "the variances.", 12),
-    "intraclass correlation": Term("The share of the leftover differences that lies between groups. It also says "
-                                   "how alike two rows of the same group are.", 12),
+    "intraclass correlation": Term("The share of the leftover differences that lies between groups, which also says "
+                                   "how alike two rows of the same group are. Chapter 13 uses the same share for "
+                                   "how well raters agree.", 12),
     "marginal R squared": Term("In a mixed model, the share explained by the columns alone.", 12),
     "conditional R squared": Term("In a mixed model, the share explained by the columns and the groups "
                                   "together.", 12),
@@ -676,6 +677,7 @@ TERMS: dict[str, Term] = {
     "Cochran's Q test": Term("A test of whether the share of yes differs between three or more matched yes or no "
                              "columns.", 12),
     "group level": Term("A group's own level as the mixed model predicts it, pulled towards the average.", 12),
+    "BLUP": Term("Best linear unbiased prediction: the statisticians' name for a group level.", 12),
     "shrinkage": Term("Pulling each group's level part of the way back to the average. Small and noisy groups are "
                       "pulled more.", 12),
     "random slope": Term("A slope of its own for each group in a mixed model.", 12),
@@ -687,25 +689,29 @@ TERMS: dict[str, Term] = {
     "Satterthwaite degrees of freedom": Term("Degrees of freedom of a test in a mixed model, worked out from how "
                                              "much the data say about each effect.", 12),
     "generalised linear mixed model": Term("A mixed model for yes or no, or count outcomes.", 12),
-    "Laplace approximation": Term("A quick way to work out how well a generalised linear mixed model fits. It is "
-                                  "the default of R lme4.", 12),
+    "Laplace approximation": Term("A quick way to work out the likelihood of a generalised linear mixed model, "
+                                  "which has to average over every possible level of each group. It is the default "
+                                  "of R lme4.", 12),
     "subject-specific effect": Term("The effect of a column within one group, as a mixed model gives it.", 12),
     "population-average effect": Term("The effect of a column averaged over all groups, as GEE gives it.", 12),
-    "GEE": Term("Generalised estimating equations: an ordinary model whose wobble is fixed for the grouping with "
-                "robust errors, giving population-average effects.", 12),
+    "GEE": Term("Generalised estimating equations: a model for rows in groups that weights the rows of a group by "
+                "an assumed working correlation and uses cluster-robust errors, giving population-average "
+                "effects.", 12),
     "working correlation": Term("The pattern of likeness between rows of a group that GEE is told to assume.", 12),
     "exchangeable": Term("A working correlation in which every two rows of a group are equally alike.", 12),
-    "AR(1)": Term("A pattern in which rows next to each other are most alike, and the likeness fades with each step "
+    "AR(1)": Term("Short for autoregressive of order 1: a pattern in which rows next to each other are most alike, and the likeness fades with each step "
                   "apart.", 12),
     "unstructured": Term("A working correlation in which every pair of positions in a group gets its own "
                          "correlation.", 12),
     "ordinal GEE": Term("GEE for ordered outcomes, such as ratings from strongly disagree to strongly agree.", 12),
-    "global odds ratio": Term("One number for how often two rows of a group fall on the same side of a cut-point "
-                              "between ordered groups.", 12),
+    "global odds ratio": Term("An odds ratio for how much more likely two rows of a group are to fall on the same "
+                              "side of a cut-point between ordered groups. 1 means no link.", 12),
     "crossover trial": Term("A trial in which each person gets both treatments, one after the other, in a random "
                             "order.", 12),
     "washout": Term("A break between the periods of a crossover trial, long enough for the first treatment to leave "
                     "the body.", 12),
+    "period effect": Term("A drift of the values from the first period of a crossover trial to the second, "
+                          "whatever the treatment.", 12),
     "bioequivalence": Term("Two medicines giving drug levels close enough to count as the same, usually within 80 % "
                            "to 125 %.", 12),
     "carry-over": Term("An effect of the first period of a crossover trial that lasts into the second.", 12),

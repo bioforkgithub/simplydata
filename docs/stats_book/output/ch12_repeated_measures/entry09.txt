@@ -11,7 +11,7 @@ Explaining "days_absent" from "hours" (180 rows). Each rate ratio below holds th
   hours: each 1 more "hours" multiplies the expected count by 0.861 (95 % CI 0.828 to 0.895); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
 Method: Poisson mixed model with a random intercept (its own starting level) for each "school", run in R: lme4::glmer(days_absent ~ hours + (1 | school), family = poisson) with the Laplace approximation. Wald 95 % intervals and z-tests, as R summary().
 12 groups in "school". Variance between groups 0 (on the log scale).
-Note: the variance between groups is about 0 (R calls this a singular fit): the groups in "school" differ no more than chance, so the model is the same as without grouped_by=.
+Note: the variance between groups is about 0 (R calls this a singular fit): the groups in "school" cannot be told apart by these data, so the model is the same as without grouped_by=.
 How well it fits: no R squared for this model. AIC 694, BIC 703: smaller is better, but only to compare models of the same rows (compare_models).
 Method: R performance::r2_nakagawa() cannot give one for it; AIC and BIC as R AIC(), BIC().
 A link does not show that one thing causes the other.

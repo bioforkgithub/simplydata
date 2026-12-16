@@ -370,34 +370,31 @@ ENTRIES = [
     ),
     Entry(
         word="table.explain", option="crossed_with=",
-        data="school",
         ours="""
-            table = sdata.get_example("school")
-            table.explain("marks", using=["hours"], grouped_by="school", crossed_with="class")
+            table = sdata.get_example("VerbAgg", from_r_package="lme4")
+            table.explain("r2", using=["Anger", "Gender"], outcome="yes or no", grouped_by="id", crossed_with="item")
         """,
         code={
             "R": """
-                # explain("marks", using=["hours"], grouped_by="school", crossed_with="class")
-                # marks, hours, school and class: four columns of sdata.get_example("school")
-                m <- lme4::lmer(marks ~ hours + (1 | school) + (1 | class_))   # (1)
+                # explain("r2", using=["Anger", "Gender"], outcome="yes or no", grouped_by="id", crossed_with="item")
+                d <- lme4::VerbAgg
+                d$id <- factor(as.character(d$id))       # simplydata hands the groups to R as text,
+                d$item <- factor(as.character(d$item))   # so their order is that of text
+                m <- lme4::glmer(r2 ~ Anger + Gender + (1 | id) + (1 | item),
+                                 family = binomial, data = d)                  # (1)
                 list(b = lme4::fixef(m)[2], se = sqrt(diag(as.matrix(vcov(m))))[2])
             """,
             "Python": """
-                {"estimate": b, "standard error": se}
+                {"log odds ratio": b, "standard error": se}
             """,
         },
-        r_inputs="""
-            import pandas as pd
-            df = pd.read_csv("school.csv")
-            marks = df["marks"].to_numpy(dtype=float)
-            hours = df["hours"].to_numpy(dtype=float)
-            school = df["school"].to_numpy(dtype=object)
-            class_ = df["class"].to_numpy(dtype=object)  # "class" is a word R keeps for itself
-        """,
+        r_inputs="pass  # nothing from Python: R reads lme4's VerbAgg itself",
         r_packages=("lme4",),
-        compare="result", row="hours", fields=("estimate", "standard error"), tolerance=1e-6,
-        choices=("two groupings crossed with each other, (1 | school) + (1 | class), fitted by REML as lme4's "
-                 "default; statsmodels MixedLM takes one grouping (or groups inside groups), so R fits it.",),
+        ours_r=("lme4", "performance"),
+        compare="result", row="Anger", fields=("log odds ratio", "standard error"), tolerance=1e-6,
+        choices=("two groupings crossed with each other, (1 | id) + (1 | item): each person answers every item, "
+                 "fitted in R lme4 (glmer for yes or no, lmer by REML for numbers); statsmodels MixedLM takes one "
+                 "grouping (or groups inside groups), so R fits it.",),
         python_note="statsmodels MixedLM fits one grouping or groups inside groups, not two crossed ones.",
         also="simplydata also prints the variance of each grouping and of the rows, the share of each, and a note "
              "for a grouping with fewer than 5 groups. " + SENTENCE,
@@ -739,7 +736,7 @@ ENTRIES = [
             class_ = df["class"].to_numpy(dtype=object)  # "class" is a word R keeps for itself
         """,
         r_packages=("lme4",),
-        compare="result", row="hours", fields=("estimate", "standard error"), tolerance=1e-5,
+        compare="result", row="hours", fields=("estimate", "standard error"), tolerance=1e-6,
         choices=("classes inside schools, (1 | school/class): a class \"red\" of one school is not the class \"red\" "
                  "of another; simplydata fits it with statsmodels MixedLM (a variance component for the classes "
                  "within each school), which reaches lme4's REML optimum.",),
@@ -750,27 +747,26 @@ ENTRIES = [
     ),
     Entry(
         word="table.explain", option='p_value_by="satterthwaite"',
-        data="school",
         ours="""
-            table = sdata.get_example("school")
-            table.explain("marks", using=["hours", "breakfast"], grouped_by="school", p_value_by="satterthwaite")
+            table = sdata.get_example("ChickWeight", from_r_package="datasets")
+            table.explain("weight", using=["Time", "Diet"], grouped_by="Chick", p_value_by="satterthwaite")
         """,
         code={
             "R": """
-                # explain("marks", using=["hours", "breakfast"], grouped_by="school", p_value_by="satterthwaite")
-                m <- lmerTest::lmer(marks ~ hours + breakfast + (1 | school))   # (1)
+                # explain("weight", using=["Time", "Diet"], grouped_by="Chick", p_value_by="satterthwaite")
+                m <- lmerTest::lmer(weight ~ Time + Diet + (1 | Chick),
+                                    data = datasets::ChickWeight)               # (1)
                 s <- summary(m)$coefficients
-                list(df = s[3, "df"], p = s[3, "Pr(>|t|)"])
+                list(df = s["Diet3", "df"], p = s["Diet3", "Pr(>|t|)"])
             """,
             "Python": """
                 {"degrees of freedom": df, "p-value": p}
             """,
         },
-        r_inputs=SCHOOL_MARKS + """
-            breakfast = df["breakfast"].to_numpy(dtype=object)
-        """,
+        r_inputs="pass  # nothing from Python: R reads datasets' ChickWeight itself",
         r_packages=("lmerTest",),
-        compare="result", row="breakfast (yes)", fields=("degrees of freedom", "p-value"), tolerance=1e-6,
+        ours_r=("lmerTest", "performance"),
+        compare="result", row="Diet (3)", fields=("degrees of freedom", "p-value"), tolerance=1e-6,
         choices=("t-tests with Satterthwaite's degrees of freedom, lmerTest's default, instead of Wald z-tests: "
                  "safer when there are few groups.",),
         python_note="statsmodels has no Satterthwaite or Kenward-Roger degrees of freedom for MixedLM, so "
@@ -850,24 +846,66 @@ ENTRIES = [
         data="school",
         ours="""
             table = sdata.get_example("school")
-            table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population")
+            table.explain("passed", using=["hours"], outcome="yes or no", grouped_by="school",
+                          effects="for the whole population")
         """,
         code={"statsmodels": """
             import statsmodels.api as sm
             import pandas as pd
             df = pd.read_csv("school.csv")
-            # explain("marks", using=["hours"], grouped_by="school", effects="for the whole population")
-            fit = sm.GEE(df["marks"], sm.add_constant(df[["hours"]]), groups=df["school"],
-                         family=sm.families.Gaussian(),
-                         cov_struct=sm.cov_struct.Exchangeable()).fit(ddof_scale=0)   # (1)
-            {"estimate": fit.params["hours"], "standard error": fit.bse["hours"]}
+            # explain("passed", using=["hours"], outcome="yes or no", grouped_by="school", effects="for the whole ...")
+            fit = sm.GEE((df["passed"] == "yes").astype(float), sm.add_constant(df[["hours"]]), groups=df["school"],
+                         family=sm.families.Binomial(),
+                         cov_struct=sm.cov_struct.Exchangeable()).fit(maxiter=200, ctol=1e-10, ddof_scale=0)   # (1)
+            {"log odds ratio": fit.params["hours"], "standard error": fit.bse["hours"]}
         """},
-        compare="result", row="hours", fields=("estimate", "standard error"), tolerance=1e-6,
+        compare="result", row="hours", fields=("log odds ratio", "standard error"), tolerance=1e-6,
         choices=("GEE with rows of a school alike (exchangeable working correlation) and robust (sandwich) standard "
-                 "errors; the scale without a degrees-of-freedom correction (ddof_scale=0), as R "
-                 "geepack::geeglm(corstr = \"exchangeable\") estimates it.",),
+                 "errors, as R geepack::geeglm(corstr = \"exchangeable\"); for numbers the scale without a "
+                 "degrees-of-freedom correction (ddof_scale=0), as geepack estimates it.",),
         also="simplydata also prints the working correlation, warns when there are fewer than about 20 groups for "
              "the robust errors, and says the effects are for the whole population. " + SENTENCE,
+    ),
+    Entry(
+        word="table.explain", option='within_groups="in time order"',
+        data="clinic",
+        ours="""
+            table = sdata.get_example("clinic")
+            table.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
+            table.sort_by("patient", "week")
+            table.explain("pain", using=["week"], grouped_by="patient", effects="for the whole population",
+                          within_groups="in time order")
+        """,
+        code={
+            "R": """
+                # explain("pain", using=["week"], grouped_by="patient", ..., within_groups="in time order")
+                # pain, week and patient: one row per patient and week, the weeks of a patient in time order
+                m <- geepack::geeglm(pain ~ week, id = factor(patient, levels = unique(patient)),
+                                     family = gaussian, corstr = "ar1")          # (1)
+                list(b = unname(coef(m)[3]), se = unname(sqrt(diag(vcov(m)))[3]))
+            """,
+            "Python": """
+                {"estimate": b, "standard error": se}
+            """,
+        },
+        r_inputs="""
+            import pandas as pd
+            df = pd.read_csv("clinic.csv").melt(id_vars="patient", var_name="week", value_name="pain",
+                                                value_vars=["pain_week_0", "pain_week_4", "pain_week_8"])
+            df = df.sort_values(["patient", "week"], kind="stable").dropna(subset=["pain"])
+            pain = df["pain"].to_numpy(dtype=float)
+            week = df["week"].to_numpy(dtype=object)
+            patient = df["patient"].to_numpy(dtype=object)
+        """,
+        r_packages=("geepack",),
+        compare="result", row="week (pain_week_8)", fields=("estimate", "standard error"), tolerance=1e-6,
+        choices=("an AR-1 working correlation: rows one step apart in a group correlate by one value, two steps "
+                 "apart by its square, in table order (R geepack::geeglm(corstr = \"ar1\"), run in R itself, "
+                 "because statsmodels' estimator of it differs from geepack's).",),
+        python_note="statsmodels GEE has an Autoregressive working correlation, but it estimates it in another way "
+                    "than geepack, so simplydata runs geepack.",
+        also="simplydata also prints the working correlation of neighbouring rows and says the effects are for the "
+             "whole population. " + SENTENCE,
     ),
     Entry(
         word="table.compare_models", option="grouped_by=",

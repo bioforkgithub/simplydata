@@ -54,9 +54,9 @@ def _cases(Case):
                  v <- as.data.frame(lme4::VarCorr(m))
                  list(Days = unname(lme4::fixef(m)[2]), `Days SE` = unname(sqrt(diag(as.matrix(vcov(m))))[2]),
                       between = v$vcov[1], within = v$vcov[2])
-             """, r_packages=("lme4",), r_tolerance=1e-5,
+             """, r_packages=("lme4",), r_tolerance=1e-6,
              note="simplydata fits this model with statsmodels MixedLM by REML; lme4 reaches the same optimum to "
-                  "about 6 digits."),
+                  "about 7 digits."),
         Case("table.explain", "own_slope_for=: reaction time over days of short sleep, each driver with an own "
                               "starting level and an own slope (random slopes, REML)", "sleepstudy (lme4)",
              "real data", option="own_slope_for=", ours_r=("lme4",),
@@ -93,15 +93,18 @@ def _cases(Case):
              """,
              r="""
                  block <- factor(block); variety <- factor(variety)
-                 m <- lme4::lmer(yield ~ nitro + (1 | block/variety))
+                 # lme4's default optimiser stops early on these data: tighter tolerances reach the optimum
+                 tight <- lme4::lmerControl(optimizer = "nloptwrap",
+                                            optCtrl = list(xtol_abs = 1e-12, ftol_abs = 1e-14, xtol_rel = 1e-12,
+                                                           maxeval = 1e5))
+                 m <- lme4::lmer(yield ~ nitro + (1 | block/variety), control = tight)
                  v <- as.data.frame(lme4::VarCorr(m))
                  list(nitro = unname(lme4::fixef(m)[2]), `nitro SE` = unname(sqrt(diag(as.matrix(vcov(m))))[2]),
                       `between blocks` = v$vcov[v$grp == "block"], within = v$vcov[v$grp == "Residual"])
-             """, r_packages=("lme4",), r_tolerance=1e-4,
+             """, r_packages=("lme4",), r_tolerance=1e-6,
              note="simplydata fits the nested model with statsmodels MixedLM (a variance component for the plots "
-                  "inside each block). The effect and the variances agree with lme4 to 6 digits; the standard error "
-                  "to about 5, because the two packages work out the curvature of the likelihood in different "
-                  "ways."),
+                  "inside each block). lme4's default optimiser stops about 5 digits short on these data; with "
+                  "tighter tolerances it gives simplydata's (statsmodels MixedLM's) numbers to 7 digits."),
         Case("table.explain", 'p_value_by="satterthwaite": reaction time over days, t-test with Satterthwaite '
                               "degrees of freedom", "sleepstudy (lme4)", "real data",
              option='p_value_by="satterthwaite"', ours_r=("lmerTest",),
@@ -176,6 +179,25 @@ def _cases(Case):
              """, r_packages=("geepack",), r_tolerance=1e-3,
              note="statsmodels and geepack estimate the working correlation in slightly different ways, so they "
                   "agree to about 4 digits."),
+        Case("table.explain", 'within_groups="in time order": wheeze of 537 children at ages 7 to 10 from age and '
+                              "the mother's smoking, neighbouring ages more alike (AR-1 GEE)", "ohio (geepack)",
+             "real data", option='within_groups="in time order"', ours_r=("geepack",),
+             ours="""
+                 r = sdata.table(data).explain("wheeze", using=["age", "smoke"], outcome="yes or no", grouped_by="id",
+                                               effects="for the whole population",
+                                               within_groups="in time order").as_pandas().set_index("term")
+                 {"age": r.loc["age", "log odds ratio"], "smoke": r.loc["smoke", "log odds ratio"],
+                  "smoke SE": r.loc["smoke", "standard error"]}
+             """,
+             r="""
+                 y <- as.integer(wheeze == "yes"); id <- factor(id, levels = unique(id))
+                 f <- geepack::geeglm(y ~ age + smoke, id = id, family = binomial, corstr = "ar1")
+                 s <- summary(f)$coefficients
+                 list(age = s["age", "Estimate"], smoke = s["smoke", "Estimate"], `smoke SE` = s["smoke", "Std.err"])
+             """, r_packages=("geepack",), r_tolerance=1e-6,
+             note="simplydata runs geepack itself for an AR-1 working correlation (statsmodels estimates it in "
+                  "another way); the rows of each child are in age order. This case checks the model R gets from "
+                  "explain() against R's own formula."),
         Case("table.compare_models", "grouped_by=: does the variety help explain oat yield, plots in blocks "
                                      "(likelihood-ratio test of two mixed models refitted by maximum likelihood)",
              "Oats (nlme)", "real data", option="grouped_by=",

@@ -1533,23 +1533,28 @@ ENTRIES = [
     # ================================================================ batch 7
     Entry(
         word="table.explain", option='within_groups="each pair its own"',
-        data="school",
+        data="clinic",
         ours="""
-            table = sdata.get_example("school")
-            table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population",
+            table = sdata.get_example("clinic")
+            table.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
+            table.sort_by("patient", "week")
+            table.explain("pain", using=["week"], grouped_by="patient", effects="for the whole population",
                           within_groups="each pair its own")
         """,
         code={"statsmodels": """
             import pandas as pd, statsmodels.api as sm
-            df = pd.read_csv("school.csv").dropna(subset=["marks", "hours", "school"])
-            # explain("marks", using=["hours"], grouped_by="school", ..., within_groups="each pair its own")
-            fit = sm.GEE(df["marks"], sm.add_constant(df[["hours"]]), groups=df["school"],
+            df = pd.read_csv("clinic.csv").melt(id_vars="patient", var_name="week", value_name="pain",
+                                                value_vars=["pain_week_0", "pain_week_4", "pain_week_8"])
+            df = df.sort_values(["patient", "week"], kind="stable").dropna(subset=["pain"])
+            # explain("pain", using=["week"], grouped_by="patient", ..., within_groups="each pair its own")
+            X = sm.add_constant(pd.get_dummies(df["week"], drop_first=True, dtype=float))
+            fit = sm.GEE(df["pain"], X, groups=df["patient"],
                          cov_struct=sm.cov_struct.Unstructured(),
-                         time=df.groupby("school").cumcount().to_numpy()   # (1)
-                         ).fit(maxiter=200, ctol=1e-10, ddof_scale=0)      # (2)
-            {"estimate": fit.params["hours"], "standard error": fit.bse["hours"]}
+                         time=df.groupby("patient").cumcount().to_numpy()   # (1)
+                         ).fit(maxiter=200, ctol=1e-10, ddof_scale=0)       # (2)
+            {"estimate": fit.params["pain_week_8"], "standard error": fit.bse["pain_week_8"]}
         """},
-        compare="result", row="hours", fields=("estimate", "standard error"), tolerance=1e-9,
+        compare="result", row="week (pain_week_8)", fields=("estimate", "standard error"), tolerance=1e-9,
         choices=("each pair of positions in a group its own correlation, the position of each row in its group in "
                  "table order (statsmodels cov_struct=Unstructured() with time=).",
                  "robust (sandwich) standard errors and the scale without a degrees-of-freedom correction, as R "
@@ -1558,22 +1563,27 @@ ENTRIES = [
     ),
     Entry(
         word="table.explain", option='within_groups="by gap in time"',
-        data="school",
+        data="clinic",
         ours="""
-            table = sdata.get_example("school")
-            table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population",
-                          within_groups="by gap in time", rows_back=2)
+            table = sdata.get_example("clinic")
+            table.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
+            table.sort_by("patient", "week")
+            table.explain("pain", using=["week"], grouped_by="patient", effects="for the whole population",
+                          within_groups="by gap in time")
         """,
         code={"statsmodels": """
             import pandas as pd, statsmodels.api as sm
-            df = pd.read_csv("school.csv").dropna(subset=["marks", "hours", "school"])
-            # explain("marks", ..., grouped_by="school", within_groups="by gap in time", rows_back=2)
-            fit = sm.GEE(df["marks"], sm.add_constant(df[["hours"]]), groups=df["school"],
-                         cov_struct=sm.cov_struct.Stationary(max_lag=2, grid=True)   # (1)
+            df = pd.read_csv("clinic.csv").melt(id_vars="patient", var_name="week", value_name="pain",
+                                                value_vars=["pain_week_0", "pain_week_4", "pain_week_8"])
+            df = df.sort_values(["patient", "week"], kind="stable").dropna(subset=["pain"])
+            # explain("pain", using=["week"], grouped_by="patient", ..., within_groups="by gap in time")
+            X = sm.add_constant(pd.get_dummies(df["week"], drop_first=True, dtype=float))
+            fit = sm.GEE(df["pain"], X, groups=df["patient"],
+                         cov_struct=sm.cov_struct.Stationary(max_lag=1, grid=True)   # (1)
                          ).fit(maxiter=200, ctol=1e-10, ddof_scale=0)
-            {"estimate": fit.params["hours"], "standard error": fit.bse["hours"]}
+            {"estimate": fit.params["pain_week_8"], "standard error": fit.bse["pain_week_8"]}
         """},
-        compare="result", row="hours", fields=("estimate", "standard error"), tolerance=1e-9,
+        compare="result", row="week (pain_week_8)", fields=("estimate", "standard error"), tolerance=1e-9,
         choices=("one correlation for each gap between rows of a group, up to rows_back= rows apart and 0 further "
                  "(statsmodels cov_struct=Stationary(max_lag=, grid=True)); rows_back= is 1 unless given.",),
         also="simplydata prints the correlation of each gap and notes when they make no valid correlation matrix.",

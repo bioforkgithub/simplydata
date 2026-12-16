@@ -21,6 +21,11 @@ from __future__ import annotations
 
 import numpy as np
 
+# R: TRUE when lme4 left a message in m@optinfo$conv$lme4$messages other than its own "boundary (singular) fit",
+# which isSingular() reports apart; a message such as "Hessian is numerically singular" is a real failure to settle.
+# {msgs} is the R expression of the messages.
+LME4_TROUBLE = "any(!grepl('boundary (singular) fit', {msgs}, fixed = TRUE))"
+
 
 def r_data(model, names=None):
     """The model's rows for R: the values (as R variables) and the R code that makes the data frame d.
@@ -190,8 +195,7 @@ def lmer_r(model, slopes=(), satterthwaite=False, tested=()):
              "out <- list(beta = unname(lme4::fixef(m)), cov = unname(as.matrix(stats::vcov(m))), "
              "fitted = unname(stats::fitted(m)), is_cor = !is.na(vc$var2), vcov = vc$vcov, sdcor = vc$sdcor, "
              "loglik = as.numeric(stats::logLik(m)), values = attr(stats::logLik(m), 'df'), "
-             "singular = lme4::isSingular(m), trouble = any(!grepl('singular', m@optinfo$conv$lme4$messages))); ")
-    # trouble: a message of lme4 other than its "boundary (singular) fit", which isSingular() reports apart
+             "singular = lme4::isSingular(m), trouble = " + LME4_TROUBLE.format(msgs="m@optinfo$conv$lme4$messages") + "); ")
     if slopes and crossed is None:  # R squared with own slopes (Nakagawa, Johnson's extension): R performance itself
         code += "out$nakagawa <- " + nakagawa_code(k, slopes, "lme4::lmer", ", REML = TRUE") + "; "
     elif crossed is not None:  # crossed groups: performance::r2_nakagawa() of this fit

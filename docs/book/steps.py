@@ -4800,7 +4800,7 @@ STEPS = {
         "the ANOVA of a nested design (aov with an error term).",
         'patients.compare_averages_of("pain", for_each_group_in="ward", grouped_by="patient")',
         who="R"),
-    'doc:explain(effects="for the whole population", within_groups="in time order") - geepack': Step(
+    'table.explain within_groups="in time order"': Step(
         "The average change over the weeks",
         "This model gives the change in pain for patients on average. The rows are sorted by patient and week, "
         "because scores close in time are more alike.",
