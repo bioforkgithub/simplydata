@@ -1606,4 +1606,127 @@ ENTRIES += [
              "survey words after it (find_average_of, find_total_of, explain ...) give the design-based answers. "
              "population_sizes= is survey's fpc=. table.use_survey_design() with no options turns it off.",
     ),
+    # ------------------------------------------------------------------ the statistics book, chapter 12: repeated
+    # measures that had no tested example of their own
+    Entry(
+        word="table.compare_matched_columns", option='test_method="quade"',
+        data="clinic",
+        ours="""
+            table = sdata.get_example("clinic")
+            table.compare_matched_columns("pain_week_0", "pain_week_4", "pain_week_8", test_method="quade")
+        """,
+        code={
+            "R": """
+                # compare_matched_columns("pain_week_0", "pain_week_4", "pain_week_8", test_method="quade")
+                # y: one row per patient, one column per week, in that order
+                q <- stats::quade.test(y)                                   # (1)
+                list(f = unname(q$statistic), df1 = unname(q$parameter[1]), df2 = unname(q$parameter[2]),
+                     p = q$p.value)
+            """,
+            "Python": """
+                {"statistic": f, "degrees of freedom 1": df1, "degrees of freedom 2": df2, "p-value": p}
+            """,
+        },
+        r_inputs="""
+            import pandas as pd
+            df = pd.read_csv("clinic.csv")
+            y = df[["pain_week_0", "pain_week_4", "pain_week_8"]].dropna().to_numpy(dtype=float)
+        """,
+        r_packages=(),  # base R (stats) only
+        ours_r=("effectsize",),  # simplydata's side also gives Kendall's W, from R effectsize
+        compare="result", fields=("statistic", "degrees of freedom 1", "degrees of freedom 2", "p-value"),
+        tolerance=1e-9,
+        choices=("the Quade test ranks within each row, like Friedman's, and gives more weight to rows whose "
+                 "values spread more; rows with an empty cell are skipped first.",),
+        python_note="SciPy and statsmodels have no Quade test, so simplydata runs R's quade.test().",
+        also="simplydata also gives the median of each column and Kendall's W. " + SENTENCE,
+    ),
+    Entry(
+        word="table.compare_matched_columns", option='test_method="page"',
+        data="clinic",
+        ours="""
+            table = sdata.get_example("clinic")
+            table.compare_matched_columns("pain_week_8", "pain_week_4", "pain_week_0", test_method="page")
+        """,
+        code={"SciPy": """
+            from scipy import stats
+            import pandas as pd
+            df = pd.read_csv("clinic.csv")
+            # compare_matched_columns("pain_week_8", "pain_week_4", "pain_week_0", test_method="page")
+            y = df[["pain_week_8", "pain_week_4", "pain_week_0"]].dropna()
+            res = stats.page_trend_test(y.to_numpy(dtype=float))           # (1)
+            {"statistic": res.statistic, "p-value": res.pvalue}
+        """},
+        compare="result", fields=("statistic", "p-value"), tolerance=1e-9,
+        choices=("Page's test looks only for values that rise from the first column given to the last; for a "
+                 "fall, give the columns the other way round, as here.",),
+        also="simplydata also gives the median of each column, in the order given. " + SENTENCE,
+    ),
+    Entry(
+        word="table.compare_matched_columns", option="with yes/no columns",
+        data="clinic",
+        ours="""
+            table = sdata.get_example("clinic")
+            table.add_group_column("pain_0", from_column="pain_week_0", cut_at=[4], names=["no", "yes"])
+            table.add_group_column("pain_4", from_column="pain_week_4", cut_at=[4], names=["no", "yes"])
+            table.add_group_column("pain_8", from_column="pain_week_8", cut_at=[4], names=["no", "yes"])
+            table.compare_matched_columns("pain_0", "pain_4", "pain_8")
+        """,
+        code={"statsmodels": """
+            from statsmodels.stats.contingency_tables import cochrans_q
+            import pandas as pd
+            df = pd.read_csv("clinic.csv")
+            # in pain (4 or more) at week 0, 4 and 8: yes = 1
+            y = (df[["pain_week_0", "pain_week_4", "pain_week_8"]] >= 4).astype(int)
+            res = cochrans_q(y.to_numpy())                                  # (1)
+            {"statistic": res.statistic, "degrees of freedom": res.df, "p-value": res.pvalue}
+        """},
+        compare="result", fields=("statistic", "degrees of freedom", "p-value"), tolerance=1e-9,
+        choices=("yes/no columns get Cochran's Q test, the Friedman test's form for two values; a value on the cut "
+                 "(4) goes into the higher group, \"yes\".",),
+        also="simplydata also counts the yes answers of each column and says which value counts as yes. " + SENTENCE,
+    ),
+    Entry(
+        word="table.compare_averages_of", option="matched_by=",
+        data="clinic",
+        ours="""
+            table = sdata.get_example("clinic")
+            table.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
+            table.compare_averages_of("pain", for_each_group_in="week", matched_by="patient")
+            table.compare_averages_of("pain", for_each_group_in=["week", "ward"], matched_by="patient")
+        """,
+        code={
+            "R": """
+                # compare_averages_of("pain", for_each_group_in=["week", "ward"], matched_by="patient")
+                # patient, week, ward and pain: one value per patient and week (the long form)
+                d <- data.frame(patient, week, ward, pain)
+                a <- afex::aov_ez(id = "patient", dv = "pain", data = d, within = "week",
+                                  between = "ward")                          # (1)
+                t <- anova(a, correction = "GG")
+                list(f = t["week", "F"], df1 = t["week", "num Df"], df2 = t["week", "den Df"],
+                     p = t["week", "Pr(>F)"])
+            """,
+            "Python": """
+                {"statistic": f, "degrees of freedom 1": df1, "degrees of freedom 2": df2, "p-value": p}
+            """,
+        },
+        r_inputs="""
+            import pandas as pd
+            wide = pd.read_csv("clinic.csv")
+            d = wide.melt(id_vars=["patient", "ward"], value_vars=["pain_week_0", "pain_week_4", "pain_week_8"],
+                          var_name="week", value_name="pain")
+            patient, week = d["patient"].to_numpy(dtype=object), d["week"].to_numpy(dtype=object)
+            ward, pain = d["ward"].to_numpy(dtype=object), d["pain"].to_numpy(dtype=float)
+        """,
+        r_packages=("afex",),
+        compare="result", row="week", fields=("statistic", "degrees of freedom 1", "degrees of freedom 2", "p-value"),
+        tolerance=1e-9,
+        choices=("the repeated groups get the Greenhouse-Geisser correction of their degrees of freedom, afex's "
+                 "default, with Mauchly's test of sphericity; a patient not measured in every week is left out by "
+                 "afex, and the printout says how many.",),
+        python_note="statsmodels AnovaRM gives the repeated-measures ANOVA without the Greenhouse-Geisser "
+                    "correction, Mauchly's test or groups of patients (between), so simplydata runs afex.",
+        also="simplydata also gives the averages of each group, the generalised eta-squared and the sphericity "
+             "test of each repeated term. " + SENTENCE,
+    ),
 ]

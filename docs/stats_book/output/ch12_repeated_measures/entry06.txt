@@ -1,0 +1,11 @@
+Loaded "sleepstudy" from the R package lme4: 180 rows, 3 columns (R utils::data(sleepstudy, package = "lme4")). Groups (factors) became categories in the order of R's levels, so R's first level is the baseline.
+Explaining "Reaction" from "Days" (180 rows). Each effect below holds the other columns fixed:
+  intercept: 251, the expected "Reaction" when every number column is 0.
+  Days: each 1 more "Days" goes with 10.5 more "Reaction" (95 % CI 7.44 to 13.5); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+Method: linear mixed model with its own starting level and its own slope for "Days" for each "Subject", fitted by REML in R, as R lme4::lmer(Reaction ~ Days + (1 + Days | Subject)).
+18 groups in "Subject". Variance of the starting levels between groups 612 (where the number columns are 0), within groups 655.
+Variance of the own slopes between groups: "Days" 35.1. Correlation of starting level and slope: 0.0656.
+P-values: Wald z-tests, with Wald 95 % intervals (standard errors as R vcov(), intervals as R confint(method = "Wald")); p_value_by="satterthwaite" gives Satterthwaite t-tests (R lmerTest) instead, which give slightly larger p-values when there are few groups.
+How well it fits: R squared 0.279 from the columns alone and 0.799 with the groups too. AIC 1756, BIC 1775: smaller is better, but only to compare models of the same rows (compare_models).
+Method: Nakagawa's R squared for mixed models (marginal: the columns alone; conditional: with the groups) as R performance::r2_nakagawa(); AIC and BIC of the REML fit as R AIC(), BIC().
+A link does not show that one thing causes the other.

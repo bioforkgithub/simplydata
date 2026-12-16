@@ -1,0 +1,5 @@
+"auc": 18 subjects in a 2 x 2 crossover (9 reference then test and 9 test then reference).
+Ratio of the geometric means, test / reference: 94.74 % (90 % CI 88.18 % to 101.80 %). Within-subject CV 12.39 %.
+The 90 % interval lies inside 80.00 % to 125.00 %, so test and reference are bioequivalent for "auc" (two one-sided tests at 5 % each).
+Method: the EMA (2010) model with all effects fixed: statsmodels OLS of log(auc) on sequence, subject (within sequence), period and formulation, as R lm(log(auc) ~ sequence + subject + period + formulation); the 90 % interval taken back from logs; within-subject CV sqrt(exp(MSE) - 1), as R PowerTOST::se2CV().
+simplydata does not test for carry-over first: that two-stage procedure biases the result (Freeman 1989), and a washout long enough to rule it out is part of the design.

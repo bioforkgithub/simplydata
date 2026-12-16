@@ -27,6 +27,15 @@ MEADOW = """
 """
 
 
+SCHOOL_MARKS = """
+            import pandas as pd
+            df = pd.read_csv("school.csv")
+            marks = df["marks"].to_numpy(dtype=float)
+            hours = df["hours"].to_numpy(dtype=float)
+            school = df["school"].to_numpy(dtype=object)
+"""
+
+
 def _indent(text: str, by: str = "            ") -> str:
     return "\n".join(by + line for line in text.splitlines())
 
@@ -649,5 +658,247 @@ ENTRIES = [
                  "\"prediction\")); without it, interval=95 gives the confidence interval of the average.",),
         also="simplydata also says which model it fitted on how many rows, and that the prediction interval is "
              "wider than the confidence interval.",
+    ),
+    # ------------------------------------------------------------------ the statistics book, chapter 12: the mixed
+    # models and GEE of explain() and compare_models() that had no tested example of their own
+    Entry(
+        word="table.explain", option="grouped_by=",
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.explain("marks", using=["hours"], grouped_by="school")
+        """,
+        code={
+            "R": """
+                # explain("marks", using=["hours"], grouped_by="school")
+                # marks, hours and school: three columns of sdata.get_example("school")
+                m <- lme4::lmer(marks ~ hours + (1 | school))             # (1)
+                list(b = lme4::fixef(m)[2], se = sqrt(diag(as.matrix(vcov(m))))[2])
+            """,
+            "Python": """
+                {"estimate": b, "standard error": se}
+            """,
+        },
+        r_inputs=SCHOOL_MARKS,
+        r_packages=("lme4",),
+        compare="result", row="hours", fields=("estimate", "standard error"), tolerance=1e-6,
+        choices=("a random intercept for each school, fitted by REML, as R lme4::lmer()'s default; simplydata fits "
+                 "it with statsmodels MixedLM and takes the standard errors from the fixed-effects block, as lme4 "
+                 "vcov().",),
+        python_note="statsmodels MixedLM(reml=True) finds the same two variances; its own standard errors of the "
+                    "effects come from the joint information of effects and variances, so simplydata takes lme4's.",
+        also="simplydata also prints the variance between and within the groups, the intraclass correlation, and "
+             "Nakagawa's marginal and conditional R squared (R performance). " + SENTENCE,
+    ),
+    Entry(
+        word="table.explain", option="own_slope_for=",
+        ours="""
+            table = sdata.get_example("sleepstudy", from_r_package="lme4")
+            table.explain("Reaction", using=["Days"], grouped_by="Subject", own_slope_for="Days")
+        """,
+        code={
+            "R": """
+                # explain("Reaction", using=["Days"], grouped_by="Subject", own_slope_for="Days")
+                m <- lme4::lmer(Reaction ~ Days + (1 + Days | Subject),
+                                data = lme4::sleepstudy)                  # (1)
+                list(b = lme4::fixef(m)[2], se = sqrt(diag(as.matrix(vcov(m))))[2])
+            """,
+            "Python": """
+                {"estimate": b, "standard error": se}
+            """,
+        },
+        r_inputs="pass  # nothing from Python: R reads lme4's sleepstudy itself",
+        r_packages=("lme4",),
+        ours_r=("lme4", "performance"),
+        compare="result", row="Days", fields=("estimate", "standard error"), tolerance=1e-6,
+        choices=("each subject gets its own starting level and its own slope for Days, and the two may be "
+                 "correlated: (1 + Days | Subject), fitted by REML in R lme4 itself.",),
+        python_note="statsmodels MixedLM takes random slopes too (re_formula=), but its optimiser can stop at "
+                    "another optimum than lme4's, so simplydata asks lme4.",
+        also="simplydata also prints the variance of the starting levels and of the slopes, their correlation, a "
+             "note when the fit is singular, and Nakagawa's R squared. " + SENTENCE,
+    ),
+    Entry(
+        word="table.explain", option="grouped_by= a list",
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.explain("marks", using=["hours"], grouped_by=["school", "class"])
+        """,
+        code={
+            "R": """
+                # explain("marks", using=["hours"], grouped_by=["school", "class"])
+                m <- lme4::lmer(marks ~ hours + (1 | school/class_))       # (1)
+                list(b = lme4::fixef(m)[2], se = sqrt(diag(as.matrix(vcov(m))))[2])
+            """,
+            "Python": """
+                {"estimate": b, "standard error": se}
+            """,
+        },
+        r_inputs=SCHOOL_MARKS + """
+            class_ = df["class"].to_numpy(dtype=object)  # "class" is a word R keeps for itself
+        """,
+        r_packages=("lme4",),
+        compare="result", row="hours", fields=("estimate", "standard error"), tolerance=1e-5,
+        choices=("classes inside schools, (1 | school/class): a class \"red\" of one school is not the class \"red\" "
+                 "of another; simplydata fits it with statsmodels MixedLM (a variance component for the classes "
+                 "within each school), which reaches lme4's REML optimum.",),
+        python_note="statsmodels MixedLM(exog_vc=) fits the same model; the box shows lme4, the model simplydata "
+                    "names.",
+        also="simplydata also prints the three variances (schools, classes inside them, pupils) and the share of "
+             "each. " + SENTENCE,
+    ),
+    Entry(
+        word="table.explain", option='p_value_by="satterthwaite"',
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.explain("marks", using=["hours", "breakfast"], grouped_by="school", p_value_by="satterthwaite")
+        """,
+        code={
+            "R": """
+                # explain("marks", using=["hours", "breakfast"], grouped_by="school", p_value_by="satterthwaite")
+                m <- lmerTest::lmer(marks ~ hours + breakfast + (1 | school))   # (1)
+                s <- summary(m)$coefficients
+                list(df = s[3, "df"], p = s[3, "Pr(>|t|)"])
+            """,
+            "Python": """
+                {"degrees of freedom": df, "p-value": p}
+            """,
+        },
+        r_inputs=SCHOOL_MARKS + """
+            breakfast = df["breakfast"].to_numpy(dtype=object)
+        """,
+        r_packages=("lmerTest",),
+        compare="result", row="breakfast (yes)", fields=("degrees of freedom", "p-value"), tolerance=1e-6,
+        choices=("t-tests with Satterthwaite's degrees of freedom, lmerTest's default, instead of Wald z-tests: "
+                 "safer when there are few groups.",),
+        python_note="statsmodels has no Satterthwaite or Kenward-Roger degrees of freedom for MixedLM, so "
+                    "simplydata runs lmerTest.",
+        also="simplydata also gives each effect's interval from the same t distribution, and tests a group column "
+             "with three or more groups as a whole (lmerTest contest()). " + SENTENCE,
+    ),
+    Entry(
+        word="table.explain", option='grouped_by= with outcome="yes or no"',
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.explain("passed", using=["hours"], outcome="yes or no", grouped_by="school")
+        """,
+        code={
+            "R": """
+                # explain("passed", using=["hours"], outcome="yes or no", grouped_by="school")
+                m <- lme4::glmer(passed ~ hours + (1 | school), family = binomial)   # (1)
+                list(b = lme4::fixef(m)[2], se = sqrt(diag(as.matrix(vcov(m))))[2])
+            """,
+            "Python": """
+                {"log odds ratio": b, "standard error": se}
+            """,
+        },
+        r_inputs="""
+            import pandas as pd
+            df = pd.read_csv("school.csv")
+            passed = (df["passed"] == "yes").to_numpy(dtype=float)
+            hours = df["hours"].to_numpy(dtype=float)
+            school = df["school"].to_numpy(dtype=object)
+        """,
+        r_packages=("lme4",),
+        ours_r=("lme4", "performance"),
+        compare="result", row="hours", fields=("log odds ratio", "standard error"), tolerance=1e-5,
+        choices=("a logistic mixed model with the Laplace approximation, R lme4::glmer()'s default; \"yes\" is "
+                 "counted as yes.",),
+        python_note="statsmodels has only Bayesian approximations for mixed logistic models "
+                    "(BinomialBayesMixedGLM), which give other numbers, so simplydata runs lme4.",
+        also="simplydata also gives odds ratios with their intervals, the variance between groups on the log-odds "
+             "scale and Nakagawa's R squared. " + SENTENCE,
+    ),
+    Entry(
+        word="table.explain", option='grouped_by= with outcome="counts"',
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.explain("days_absent", using=["hours"], outcome="counts", grouped_by="school")
+        """,
+        code={
+            "R": """
+                # explain("days_absent", using=["hours"], outcome="counts", grouped_by="school")
+                m <- lme4::glmer(days_absent ~ hours + (1 | school), family = poisson)   # (1)
+                list(b = lme4::fixef(m)[2], se = sqrt(diag(as.matrix(vcov(m))))[2])
+            """,
+            "Python": """
+                {"log rate ratio": b, "standard error": se}
+            """,
+        },
+        r_inputs="""
+            import pandas as pd
+            df = pd.read_csv("school.csv")
+            days_absent = df["days_absent"].to_numpy(dtype=float)
+            hours = df["hours"].to_numpy(dtype=float)
+            school = df["school"].to_numpy(dtype=object)
+        """,
+        r_packages=("lme4",),
+        ours_r=("lme4", "performance"),
+        compare="result", row="hours", fields=("log rate ratio", "standard error"), tolerance=1e-5,
+        choices=("a Poisson mixed model with the Laplace approximation, R lme4::glmer()'s default.",),
+        python_note="statsmodels has only Bayesian approximations for mixed Poisson models (PoissonBayesMixedGLM), "
+                    "which give other numbers, so simplydata runs lme4.",
+        also="simplydata also gives rate ratios with their intervals and the variance between groups on the log "
+             "scale, and says when that variance is about 0 (a singular fit). " + SENTENCE,
+    ),
+    Entry(
+        word="table.explain", option="effects=",
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.explain("marks", using=["hours"], grouped_by="school", effects="for the whole population")
+        """,
+        code={"statsmodels": """
+            import statsmodels.api as sm
+            import pandas as pd
+            df = pd.read_csv("school.csv")
+            # explain("marks", using=["hours"], grouped_by="school", effects="for the whole population")
+            fit = sm.GEE(df["marks"], sm.add_constant(df[["hours"]]), groups=df["school"],
+                         family=sm.families.Gaussian(),
+                         cov_struct=sm.cov_struct.Exchangeable()).fit(ddof_scale=0)   # (1)
+            {"estimate": fit.params["hours"], "standard error": fit.bse["hours"]}
+        """},
+        compare="result", row="hours", fields=("estimate", "standard error"), tolerance=1e-6,
+        choices=("GEE with rows of a school alike (exchangeable working correlation) and robust (sandwich) standard "
+                 "errors; the scale without a degrees-of-freedom correction (ddof_scale=0), as R "
+                 "geepack::geeglm(corstr = \"exchangeable\") estimates it.",),
+        also="simplydata also prints the working correlation, warns when there are fewer than about 20 groups for "
+             "the robust errors, and says the effects are for the whole population. " + SENTENCE,
+    ),
+    Entry(
+        word="table.compare_models", option="grouped_by=",
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            tests = table.compare_models("marks", using=["hours"], against=["hours", "breakfast"], grouped_by="school")
+            tests.keep_rows_where("statistic name", is_equal_to="chi-square")
+        """,
+        code={
+            "R": """
+                # compare_models("marks", using=["hours"], against=["hours", "breakfast"], grouped_by="school")
+                m0 <- lme4::lmer(marks ~ hours + (1 | school))
+                m1 <- lme4::lmer(marks ~ hours + breakfast + (1 | school))
+                a <- anova(m0, m1)                                         # (1)
+                list(chisq = a$Chisq[2], df = a$Df[2], p = a[["Pr(>Chisq)"]][2])
+            """,
+            "Python": """
+                {"statistic": chisq, "degrees of freedom": df, "p-value": p}
+            """,
+        },
+        r_inputs=SCHOOL_MARKS + """
+            breakfast = df["breakfast"].to_numpy(dtype=object)
+        """,
+        r_packages=("lme4",),
+        compare="result", fields=("statistic", "degrees of freedom", "p-value"), tolerance=1e-5,
+        choices=("both mixed models are fitted again by maximum likelihood before the likelihood-ratio test, as R "
+                 "anova() refits lme4 models (REML likelihoods of models with different effects cannot be "
+                 "compared).",),
+        python_note="statsmodels MixedLM(reml=False) gives the same maximum-likelihood fits; simplydata uses it, and "
+                    "the box shows lme4's anova(), which reviewers know.",
+        also="simplydata also prints the AIC and BIC of both maximum-likelihood fits and names the refit.",
     ),
 ]

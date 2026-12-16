@@ -483,7 +483,7 @@ def _glmer(X, y, groups, family, slopes=(), exposure=None, trials=None, link=Non
         f"nakagawa = {nakagawa}, "
         "pearson = unname(stats::residuals(m, type = 'pearson')), ranef = unname(lme4::ranef(m)$g[, 1]), "
         "ranef_groups = rownames(lme4::ranef(m)$g), "
-        "trouble = length(m@optinfo$conv$lme4$messages) > 0)",
+        "trouble = any(!grepl('singular', m@optinfo$conv$lme4$messages)))",  # not lme4's singular-fit message
         packages=("lme4", "performance"), what="A mixed model for yes/no or counts (R lme4::glmer())",
         python_note="statsmodels has only Bayesian approximations for these (BinomialBayesMixedGLM), which give "
                     "other numbers",
@@ -521,8 +521,16 @@ def _nested_mixed(X, y, outer, inner, reml=True):
         inner_names[g] = [f"{h}:{g}" for h in dummies.columns]  # as R names them, inner:outer
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        result = MixedLM(y, X, groups=outer, exog_re=np.ones((len(y), 1)), exog_vc=exog_vc).fit(
-            reml=reml, method=["powell", "lbfgs"])
+        model = MixedLM(y, X, groups=outer, exog_re=np.ones((len(y), 1)), exog_vc=exog_vc)
+        result = model.fit(reml=reml, method=["powell", "lbfgs"])
+        # Powell stops a little short of the optimum (the school data: log-likelihood -616.183907 against lme4's
+        # -616.183892); a BFGS step from there reaches lme4's (chapter 12 of the statistics book)
+        try:
+            finer = model.fit(reml=reml, start_params=result.params_object, method="bfgs", gtol=1e-8)
+            if finer.converged and finer.llf >= result.llf:
+                result = finer
+        except (np.linalg.LinAlgError, ValueError):
+            pass
     trouble = any(issubclass(w.category, ConvergenceWarning) for w in caught) or not result.converged
     k = X.shape[1]
     hessian = result.model.hessian(result.params_object)
@@ -1902,7 +1910,8 @@ class ModelWords:
             if groups < 5:
                 print(f"Note: only {groups} groups; with fewer than 5 the variance between groups is poorly estimated.")
             if fit["trouble"]:
-                print("Note: the fit did not settle fully (statsmodels warned about convergence); check the results "
+                fitter = "R lme4" if fit.get("by_r") else "statsmodels"
+                print(f"Note: the fit did not settle fully ({fitter} warned about convergence); check the results "
                       "or use fewer columns.")
         print(self._fit_block(model))
         _measure(model, "rows", n)  # the rows the model used, last of the fit measures (statsmodels res.nobs)

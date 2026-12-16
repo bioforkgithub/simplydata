@@ -145,7 +145,9 @@ def fit_ordered_gee(X, y, groups, corr):
     params, cov = np.asarray(result.params, dtype=float), np.asarray(result.cov_robust, dtype=float)
     return {"beta": params[cuts:], "cov": cov[cuts:, cuts:], "cuts": -params[:cuts],
             "odds_ratio": float(structure.dep_params) if corr == "exchangeable" else None,
-            "trouble": any("converge" in str(w.message).lower() for w in caught)}
+            "trouble": any("converge" in str(w.message).lower() for w in caught),
+            # statsmodels SingularMatrixWarning: a group's working covariance was not PSD and was projected
+            "projected": any("not psd" in str(w.message).lower() for w in caught)}
 
 
 def fit_groups(X, y):
@@ -368,6 +370,10 @@ def _explain_ordered_gee(model, column, formula, variables):
               "small with fewer.")
     if fit["trouble"]:
         print("Note: statsmodels warned that the fit did not settle fully; check the results.")
+    if fit.get("projected"):
+        print("Note: statsmodels warned that the working covariance of some groups was not positive semi-definite "
+              "and had to be projected: the effects rest on an adjusted working covariance and can differ a lot from "
+              'those of within_groups="independent", which needs no such adjustment. Compare the two.')
     rows = _rows(model, fit["beta"], se, "odds ratio", 1, {}, level)
     for (a, b), c in zip(zip(names[:-1], names[1:]), fit["cuts"]):
         rows.append({"term": f"cut-point {a} | {b}", "log odds ratio": float(c)})

@@ -1,0 +1,73 @@
+"""Regression tests for chapter 12 of the statistics book (repeated measures and mixed models).
+
+P1  explain(grouped_by=) fitted in R lme4 (own_slope_for=, p_value_by="satterthwaite", crossed_with=, and the yes/no
+    and count outcomes) read every message of lme4's optinfo as "the fit did not settle fully". lme4 also puts its
+    "boundary (singular) fit" message there, so a singular fit printed a false convergence note, and for the
+    linear models the note named statsmodels, which did not fit the model. A singular fit now gets only its own
+    note; a real convergence message names R lme4.
+P2  explain(outcome="ordered groups", grouped_by=, effects="for the whole population") (statsmodels OrdinalGEE with a
+    global odds ratio) dropped statsmodels' warning that the working covariance of a group was not positive
+    semi-definite and had to be projected. With the course_feedback data (3 groups of 33 to 50 rows) every step
+    warned, and the odds ratios came out far from those of within_groups="independent" (0.0869 against 0.765) with no
+    note. The printout now says so and points to within_groups="independent".
+P3  explain(grouped_by=["school", "class"]) (statsmodels MixedLM with a variance component for the classes) stopped
+    Powell's search short of the REML optimum, so the effect of hours differed from lme4's. A finer BFGS step from
+    Powell's answer is now kept when it converges to a likelihood at least as high.
+"""
+
+import pytest
+
+import simplydata as sdata
+
+
+def _said(capsys) -> str:
+    return " ".join(capsys.readouterr().out.split())
+
+
+def test_a_singular_fit_with_own_slopes_is_not_called_unsettled(capsys, needs_r):
+    # R lme4::lmer(marks ~ hours + (1 + hours | school)): "boundary (singular) fit", correlation -1, and converged
+    sdata.get_example("school").explain("marks", using=["hours"], grouped_by="school", own_slope_for="hours")
+    out = _said(capsys)
+    assert "Correlation of starting level and slope: -1.000." in out, out
+    assert "the data cannot tell the slopes apart" in out
+    assert "did not settle" not in out, out
+    assert "statsmodels" not in out, out
+
+
+def test_a_singular_count_model_is_not_called_unsettled(capsys, needs_r):
+    # R lme4::glmer(days_absent ~ hours + (1 | school), family = poisson): variance 0, "boundary (singular) fit"
+    sdata.get_example("school").explain("days_absent", using=["hours"], outcome="counts", grouped_by="school")
+    out = _said(capsys)
+    assert "(R calls this a singular fit)" in out, out
+    assert "did not settle" not in out, out
+
+
+ORDER = ["strongly disagree", "disagree", "neutral", "agree", "strongly agree"]
+
+
+def test_an_ordinal_gee_says_when_statsmodels_projected_its_working_covariance(capsys):
+    table = sdata.get_example("course_feedback")
+    result = table.explain("teaching", using=["would_recommend"], outcome="ordered groups", in_order=ORDER,
+                           grouped_by="programme", effects="for the whole population")
+    out = _said(capsys)
+    assert ("Note: statsmodels warned that the working covariance of some groups was not positive semi-definite "
+            "and had to be projected") in out, out
+    assert 'within_groups="independent"' in out.split("not positive semi-definite")[1]
+    # the numbers are still statsmodels OrdinalGEE's own
+    assert result.get_cell_at('would_recommend (disagree)', "odds ratio") == pytest.approx(0.0869, abs=5e-4)
+
+
+def test_an_ordinal_gee_with_independence_has_no_such_note(capsys):
+    sdata.get_example("course_feedback").explain("teaching", using=["would_recommend"], outcome="ordered groups",
+                                                 in_order=ORDER, grouped_by="programme",
+                                                 effects="for the whole population", within_groups="independent")
+    assert "positive semi-definite" not in _said(capsys)
+
+
+def test_classes_inside_schools_reach_lme4s_optimum():
+    """P3: explain(grouped_by=["school", "class"]) fits (1 | school/class) with statsmodels MixedLM. Its Powell search
+    stopped short of the REML optimum (log-likelihood -616.183907 against lme4's -616.183892), so the slope of hours
+    was 2.778933 against lme4's 2.779100. A BFGS step from there now reaches lme4's optimum (R lme4 4.6.2:
+    lmer(marks ~ hours + (1 | school/class)), fixef 2.77909959889, REML log-likelihood -616.183891783)."""
+    result = sdata.get_example("school").explain("marks", using=["hours"], grouped_by=["school", "class"])
+    assert result.get_cell_at("hours", "estimate") == pytest.approx(2.77909959889, rel=1e-6)
