@@ -204,7 +204,7 @@ REFERENCES: dict[str, Reference] = {
     "olson1976": _ref("Olson 1976", "Olson CL (1976). On choosing a test statistic in multivariate analysis of variance. Psychological Bulletin 83(4):579-586.", doi="10.1037/0033-2909.83.4.579"),
     "mcnutt2003": _ref("McNutt et al. 2003", "McNutt LA, Wu C, Xue X, Hafner JP (2003). Estimating the Relative Risk in Cohort Studies and Clinical Trials of Common Outcomes. American Journal of Epidemiology 157(10):940-943.", doi="10.1093/aje/kwg074"),
     "gail1981": _ref("Gail et al. 1981", "Gail MH, Lubin JH, Rubinstein LV (1981). Likelihood calculations for matched case-control studies and survival studies with tied death times. Biometrika 68(3):703-707.", doi="10.1093/biomet/68.3.703"),
-    "mccullagh1989": _ref("McCullagh & Nelder 1989", "McCullagh P, Nelder JA (1989). Generalized Linear Models (2nd ed.). Chapman and Hall.", doi="10.1007/978-1-4899-3242-6"),
+    "mccullagh1989": _ref("McCullagh & Nelder 1989", "McCullagh P, Nelder JA (1989). Generalized Linear Models (2nd ed.). Chapman and Hall, London.", doi="10.1007/978-1-4899-3242-6"),
     "wedderburn1974": _ref("Wedderburn 1974", "Wedderburn RWM (1974). Quasi-likelihood functions, generalized linear models, and the Gauss—Newton method. Biometrika 61(3):439-447.", doi="10.1093/biomet/61.3.439"),
     "mullahy1986": _ref("Mullahy 1986", "Mullahy J (1986). Specification and testing of some modified count data models. Journal of Econometrics 33(3):341-365.", doi="10.1016/0304-4076(86)90002-3"),
     "zeileis2008": _ref("Zeileis et al. 2008", "Zeileis A, Kleiber C, Jackman S (2008). Regression Models for Count Data in R. Journal of Statistical Software 27(8):1-25.", doi="10.18637/jss.v027.i08"),
@@ -359,7 +359,7 @@ REFERENCES: dict[str, Reference] = {
     "koenker2005": _ref("Koenker 2005", "Koenker R (2005). Quantile Regression. Cambridge University Press.", doi="10.1017/CBO9780511754098"),
     "hendricks1992": _ref("Hendricks & Koenker 1992", "Hendricks W, Koenker R (1992). Hierarchical Spline Models for Conditional Quantiles and the Demand for Electricity. Journal of the American Statistical Association 87:58-68.", doi="10.1080/01621459.1992.10475175"),
     "houslay2017": _ref("Houslay & Wilson 2017", "Houslay TM, Wilson AJ (2017). Avoiding the misuse of BLUP in behavioural ecology. Behavioral Ecology 28:948-952.", doi="10.1093/beheco/arx023"),
-    "venables2002": _ref("Venables & Ripley 2002", "Venables WN, Ripley BD (2002). Modern Applied Statistics with S. Statistics and Computing.", doi="10.1007/978-0-387-21706-2"),
+    "venables2002": _ref("Venables & Ripley 2002", "Venables WN, Ripley BD (2002). Modern Applied Statistics with S (4th ed.). Statistics and Computing. Springer, New York.", doi="10.1007/978-0-387-21706-2"),
     "legendre2001": _ref("Legendre & Gallagher 2001", "Legendre P, Gallagher ED (2001). Ecologically meaningful transformations for ordination of species data. Oecologia 129:271-280.", doi="10.1007/s004420100716"),
     "delignette2015": _ref("Delignette-Muller & Dutang 2015", "Delignette-Muller ML, Dutang C (2015). fitdistrplus : An R Package for Fitting Distributions. Journal of Statistical Software 64(4):1-34.", doi="10.18637/jss.v064.i04"),
     "stephens1974": _ref("Stephens 1974", "Stephens MA (1974). EDF Statistics for Goodness of Fit and Some Comparisons. Journal of the American Statistical Association 69:730-737.", doi="10.1080/01621459.1974.10480196"),
@@ -527,7 +527,7 @@ REFERENCES: dict[str, Reference] = {
     "mcneish2018": _ref("McNeish 2018", "McNeish D (2018). Thanks coefficient alpha, we’ll take it from here. Psychological Methods 23:412-433.", doi="10.1037/met0000144"),
     "leys2013": _ref("Leys et al. 2013", "Leys C, Ley C, Klein O et al. (2013). Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median. Journal of Experimental Social Psychology 49:764-766.", doi="10.1016/j.jesp.2013.03.013"),
     "akaike1974": _ref("Akaike 1974", "Akaike H (1974). A new look at the statistical model identification. IEEE Transactions on Automatic Control 19:716-723.", doi="10.1109/TAC.1974.1100705"),
-    "hosmer2013": _ref("Hosmer et al. 2013", "Hosmer DW, Lemeshow S, Sturdivant RX (2013). Applied Logistic Regression (3rd ed.). Wiley Series in Probability and Statistics.", doi="10.1002/9781118548387"),
+    "hosmer2013": _ref("Hosmer et al. 2013", "Hosmer DW, Lemeshow S, Sturdivant RX (2013). Applied Logistic Regression (3rd ed.). Wiley Series in Probability and Statistics. Wiley, Hoboken, NJ.", doi="10.1002/9781118548387"),
     "kalbfleisch2002": _ref("Kalbfleisch & Prentice 2002", "Kalbfleisch JD, Prentice RL (2002). The Statistical Analysis of Failure Time Data (2nd ed.). Wiley Series in Probability and Statistics. Wiley, Hoboken.", doi="10.1002/9781118032985"),
     "feinstein1990": _ref("Feinstein & Cicchetti 1990", "Feinstein AR, Cicchetti DV (1990). High agreement but low Kappa: I. the problems of two paradoxes. Journal of Clinical Epidemiology 43:543-549.", doi="10.1016/0895-4356(90)90158-L"),
     "suissa2008": _ref("Suissa 2008", "Suissa S (2008). Immortal Time Bias in Pharmacoepidemiology. American Journal of Epidemiology 167(4):492-499.", doi="10.1093/aje/kwm324"),
@@ -1837,8 +1837,9 @@ BASIS["table.explain outcome=\"shares\""] = _b(
     "There is no other family for shares here.",
     "Beta regression models shares between 0 and 1 directly (Ferrari & Cribari-Neto 2004), with a precision "
     "for how tightly they gather (Smithson & Verkuilen 2006); R betareg is described by Cribari-Neto & Zeileis "
-    "(2010).",
-    ("ferrari2004", "smithson2006", "cribari2010"), "P2", "Values outside (0, 1) are refused, with a hint to divide percents by 100.")
+    "(2010). Shares of exactly 0 or 1 need the extended-support form of betareg 3.2 and later (Kosmidis & Zeileis "
+    "2026), which simplydata does not use yet.",
+    ("ferrari2004", "smithson2006", "cribari2010", "kosmidis2026"), "P2", "Values outside (0, 1) are refused, with a hint to divide percents by 100.")
 BASIS["table.explain outcome=\"counts with many zeros that vary a lot\""] = _b(
     "Zero-inflated negative binomial with a logistic zero part and the same columns in both parts "
     "(pscl::zeroinfl(dist = \"negbin\")'s defaults).",
@@ -8218,7 +8219,7 @@ BASIS['table.explain link="cauchit"'] = _b(
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    ("sm_link_cauchy",), "P3", "", "convention")
+    ("sm_link_cauchy", "koenker2009"), "P3", "", "convention")
 BASIS['table.explain link="log-log"'] = _b(
     "the log-log link, -log(-log(p)) (statsmodels links.LogLog(); R has no log-log link of its own, so R checks it as "
     "glm on 1 - y with the cloglog link).",
@@ -8233,7 +8234,7 @@ BASIS['table.explain outcome="counts with any spread"'] = _b(
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    ("consul1973", "famoye1993", "sm_generalized_poisson"), "P3", "", "convention")
+    ("consul1973", "consul1992", "famoye1993", "sm_generalized_poisson"), "P3", "", "convention")
 BASIS["table.explain spread_power="] = _b(
     "each count model is fitted as explain() fits them all: BFGS, then Newton from there (statsmodels "
     'fit(method="bfgs"), then fit(method="newton")). NB1, the spread growing in step with the average (statsmodels '
@@ -8273,7 +8274,7 @@ BASIS['table.explain matched_by= with outcome="counts"'] = _b(
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    ("hausman1984", "sm_conditional_poisson"), "P3", "", "convention")
+    ("hausman1984", "armstrong2014", "sm_conditional_poisson"), "P3", "", "convention")
 BASIS["table.find_correlation_between giving_outliers_less_weight="] = _b(
     "the minimum covariance determinant estimate with statsmodels' defaults (statsmodels "
     "robust.covariance.CovDetMCD().fit(None), the shape of R robustbase::covMcd()).",
@@ -8782,4 +8783,17 @@ REFERENCES.update({
     "smithson2006": _ref("Smithson & Verkuilen 2006", "Smithson M, Verkuilen J (2006). A better lemon squeezer? "
                          "Maximum-likelihood regression with beta-distributed dependent variables. Psychological "
                          "Methods 11(1):54-71.", doi="10.1037/1082-989X.11.1.54"),
+    # added in the chapter 10 fix round (each DOI looked up in Crossref on 2026-12-16)
+    "koenker2009": _ref("Koenker & Yoon 2009", "Koenker R, Yoon J (2009). Parametric links for binary choice models: "
+                        "a Fisherian-Bayesian colloquy. Journal of Econometrics 152(2):120-130.",
+                        doi="10.1016/j.jeconom.2009.01.009"),
+    "consul1992": _ref("Consul & Famoye 1992", "Consul PC, Famoye F (1992). Generalized Poisson regression model. "
+                       "Communications in Statistics - Theory and Methods 21(1):89-109.",
+                       doi="10.1080/03610929208830766"),
+    "armstrong2014": _ref("Armstrong et al. 2014", "Armstrong BG, Gasparrini A, Tobias A (2014). Conditional Poisson "
+                          "models: a flexible alternative to conditional logistic case cross-over analysis. BMC "
+                          "Medical Research Methodology 14:122.", doi="10.1186/1471-2288-14-122"),
+    "kosmidis2026": _ref("Kosmidis & Zeileis 2026", "Kosmidis I, Zeileis A (2026). Extended-support beta regression "
+                         "for [0, 1] responses. Journal of the Royal Statistical Society Series C: Applied Statistics "
+                         "75(1):139-157.", doi="10.1093/jrsssc/qlaf039"),
 })

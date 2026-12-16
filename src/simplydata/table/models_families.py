@@ -369,7 +369,7 @@ def explain_family(model, outcome, formula, variables, column):
                      level=level)
         print(f"Extra zeros (the zero part, from {zero_names}; odds of being an extra zero):")
         _print_block(zero_model, zero_beta, zero_se, "the odds of an extra zero", level=level)
-        print(_alpha_line(alpha, None, float(bse[-1])))
+        print(_alpha_line(alpha, None, float(bse[-1]), level))
         same = "" if model.get("zero_model") is not None else " (the same columns in both parts)"
         zero_formula = (" | " + " + ".join(model["zero_pieces"])) if model.get("zero_model") is not None else ""
         print(f"Method: zero-inflated generalised Poisson regression ({formula}{zero_formula}{same}), statsmodels "
@@ -423,7 +423,7 @@ def explain_family(model, outcome, formula, variables, column):
     _print_block(model, beta, se, thing, level=level)
     if len(params) > k:
         print(_alpha_line(float(params[-1]), None if outcome == ANY_SPREAD else 2.0 if outcome == ABOVE_ZERO_A_LOT
-                          else power, float(bse[-1])))
+                          else power, float(bse[-1]), level))
     name = type(result.model).__name__
     print(f"Method: {method}. {wald} and z-tests." + _robust_line(robust, name))
     print(fit_line({"aic": float(result.aic), "bic": float(result.bic), "pseudo": float(result.prsquared)},
@@ -431,14 +431,18 @@ def explain_family(model, outcome, formula, variables, column):
     return _rows(model, beta, se, "rate ratio", None, level=level)
 
 
-def _alpha_line(alpha, power, se=None):
+def _alpha_line(alpha, power, se=None, level=95):
     if power is None:  # generalised Poisson: more or less spread only when alpha's Wald interval leaves 0 out
-        low, high = alpha - Z95 * se, alpha + Z95 * se
+        if se is None or not np.isfinite(se):
+            return (f"Alpha {_num(alpha)} (below 0 less spread than Poisson allows, above 0 more; 0 is Poisson): no "
+                    "interval, as its standard error could not be worked out, so this does not say which.")
+        z = _z(level)
+        low, high = alpha - z * se, alpha + z * se
         way = ("the counts vary less than Poisson allows" if high < 0 else
                "the counts vary more than Poisson allows" if low > 0 else
                "no clear sign that the counts vary more or less than Poisson allows")
-        return (f"Alpha {_num(alpha)} (95 % CI {_num(low)} to {_num(high)}): {way} (below 0 less, above 0 more; 0 is "
-                "Poisson).")
+        return (f"Alpha {_num(alpha)} ({level:g} % CI {_num(low)} to {_num(high)}): {way} (below 0 less, above 0 "
+                "more; 0 is Poisson).")
     return (f"Alpha {_num(alpha)}: how much the counts vary beyond Poisson (0 is Poisson; the spread is the average + "
             f"alpha times the average to the power {power:g}).")
 

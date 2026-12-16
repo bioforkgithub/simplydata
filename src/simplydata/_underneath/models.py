@@ -657,17 +657,17 @@ ENTRIES = [
     ),
     Entry(
         word="table.explain", option='outcome="shares"',
-        data="meadow",
+        data="growth",
         ours="""
-            table = sdata.get_example("meadow")
-            table.add_column("clover_share", "clover / (clover + daisy + buttercup + dandelion)")
-            table.explain("clover_share", using=["grazed"], outcome="shares")
+            table = sdata.get_example("growth")
+            table.add_column("forest_share", "forest / 100")
+            table.explain("forest_share", using=["year", "country"], outcome="shares")
         """,
         code={
             "R": """
-                # explain("clover_share", using=["grazed"], outcome="shares")
-                # share and grazed: made from sdata.get_example("meadow")
-                b <- betareg::betareg(share ~ grazed)                       # (1)
+                # explain("forest_share", using=["year", "country"], outcome="shares")
+                # share, year and country: made from sdata.get_example("growth")
+                b <- betareg::betareg(share ~ year + country)               # (1)
                 list(b = coef(b)[2], se = sqrt(diag(vcov(b)))[2])
             """,
             "Python": """
@@ -676,13 +676,13 @@ ENTRIES = [
         },
         r_inputs="""
             import pandas as pd
-            df = pd.read_csv("meadow.csv")
-            plants = df["clover"] + df["daisy"] + df["buttercup"] + df["dandelion"]
-            share = (df["clover"] / plants).to_numpy(dtype=float)
-            grazed = df["grazed"].to_numpy(dtype=object)
+            df = pd.read_csv("growth.csv")
+            share = (df["forest"] / 100).to_numpy(dtype=float)
+            year = df["year"].to_numpy(dtype=float)
+            country = df["country"].to_numpy(dtype=object)
         """,
         r_packages=("betareg",),
-        compare="result", row="grazed (yes)", fields=("log odds ratio", "standard error"), tolerance=1e-6,
+        compare="result", row="year", fields=("log odds ratio", "standard error"), tolerance=1e-6,
         choices=("beta regression with a logit link and one precision for every row, R betareg::betareg()'s "
                  "defaults.",),
         python_note="statsmodels BetaModel gives the same estimates but other standard errors.",

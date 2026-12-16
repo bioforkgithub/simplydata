@@ -1290,7 +1290,8 @@ class ModelWords:
             if kind in ("quasipoisson", "gamma", "quasibinomial"):
                 f = (change / k) / (fit["deviance"] / fit["df"])  # as R drop1(test = "F")
                 out.append(dict(term=label, name="F", stat=f, df=float(k), df2=float(fit["df"]),
-                                p=float(stats.f.sf(f, k, fit["df"])), test="F test"))
+                                p=float(stats.f.sf(f, k, fit["df"])),
+                                test='drop-one F test, as R drop1(test = "F"), the dispersion taken as deviance / df'))
             else:
                 out.append(dict(term=label, name="chi-square", stat=change, df=float(k),
                                 p=float(stats.chi2.sf(change, k)), test="likelihood-ratio test"))
@@ -1925,7 +1926,9 @@ class ModelWords:
                 else:
                     print('Instead of the usual standard errors: robust (sandwich) errors, statsmodels GLM fit(cov_type='
                           '"HC0"), the sandwich statsmodels has for a GLM (asked for HC1, HC2 or HC3 it gives these same '
-                          f"numbers): z-tests and {level}. The effects themselves do not change.")
+                          f"numbers): z-tests and {level}. The effects themselves do not change. R "
+                          "sandwich::vcovHC() works from the expected information instead, so with a link other than "
+                          "the family's usual one its errors can differ a little.")
             elif sandwich in ("HAC", "two-way", "hac-panel"):
                 for line in _time_robust_lines(sandwich, column, groups, fit.get("robust_lag"), fit.get("robust_df"),
                                                fit.get("robust_gaps", 0), fit.get("robust_shortest")):
@@ -2140,6 +2143,11 @@ class ModelWords:
                             and not options.get("likelihood_ratio") and not model.get("splines")
                             and options.get("test_type") is None and not model.get("standardised"))
                 notes.append(common_yes_note(share, can_show))
+        elif kind in ("riskratio", "logbinomial"):  # yes or no as risk ratios: the rarer answer counts, as above
+            events = int(min(model["y"].sum(), len(model["y"]) - model["y"].sum()))
+            if effects and events / effects < ROWS_PER_EFFECT:
+                notes.append(f"Note: only {events} rows in the smaller of yes and no for {_effects(effects)}; with "
+                             f"fewer than {ROWS_PER_EFFECT} per effect the results are unstable. Use fewer columns.")
         elif kind == "poisson":  # a Poisson model's information grows with the counts, not with the rows (chapter 10)
             events = int(np.sum(model["y"]))
             if effects and events / effects < ROWS_PER_EFFECT:

@@ -23,8 +23,9 @@ ENTRIES = [
             "the odds. Each effect holds the other columns fixed, as in chapter 8. This model is one of a family. "
             "Textbooks call them generalised linear models. Each has a link, the scale on which the line is "
             "straight, and a shape for the outcome. The printout also checks two dangers. With few yes or few no "
-            "rows for each effect, the answers are unstable. A common rule asks for 10 or more per effect. The "
-            "second danger is separation. A column then splits the yes and the no rows perfectly. The odds ratio "
+            "rows for each effect, the answers are unstable. A common rule asks for 10 or more per effect. It is a "
+            "rough guide, not a law. The second danger is separation. A column then splits the yes and the no rows "
+            "perfectly. The odds ratio "
             "grows without end, and the model cannot give it. Firth's penalised method gives a finite answer. "
             "simplydata does not have it yet. R's logistf package does."
         ),
@@ -49,9 +50,11 @@ ENTRIES = [
             "this big or bigger would turn up in about 3 studies of 1000 (p = 0.003). Each extra day in hospital "
             "multiplies the odds by 1.10 (95 % CI 1.03 to 1.18, p = 0.006). The interval for ward is wide, "
             "because few patients caught an infection. The residual deviance is 113 on 197 degrees of freedom. "
+            "With one yes or no per row, this pair does not check the spread. "
             "With no columns it was 130. The drop gives a likelihood-ratio chi-square of 17.2 with 2 degrees of "
             "freedom (p = 0.0002). McFadden's pseudo R squared is 0.132, Nagelkerke's 0.172 and Tjur's 0.093. "
-            "None of them is a share explained. No note appears, so there is no sign of separation. In a report, "
+            "None of them is a share of the variation explained. No note appears, so there is no sign of separation. "
+            "In a report, "
             "write it like this. \"Ward B had higher odds of infection than ward A, with stay held fixed (odds "
             "ratio 5.80, 95 % CI 1.81 to 18.6).\""
         ),
@@ -63,8 +66,9 @@ ENTRIES = [
             "does not. You want to know what makes a yes more likely.",
             "Chances are awkward to model. They cannot go below 0 or above 1. A straight line through them would "
             "soon break those limits.",
-            "Odds have no upper limit. A chance of 1 in 5 gives odds of 1 to 4. A chance of 4 in 5 gives odds of "
-            "4 to 1. Taking the log of the odds removes the lower limit too. Then a straight line is safe.",
+            "Odds work better. A chance of 1 in 5 gives odds of 1 to 4. A chance of 4 in 5 gives odds of 4 to 1. "
+            "Odds can grow as large as they like. Their log can also fall below 0, as far as it likes. So a "
+            "straight line on the log odds never breaks a limit.",
             "The model reports each effect as an odds ratio. A ratio of 1 means no effect. A ratio of 3 means the "
             "odds are three times as high. A ratio below 1 means lower odds.",
             "Odds ratios are not risk ratios. When yes is rare, the two are close. When yes is common, the odds "
@@ -82,7 +86,7 @@ ENTRIES = [
             "from 1. show=\"risk ratios\" gives risk ratios with other columns held fixed. Its usual method is "
             "modified Poisson regression. It fits a Poisson model to the 0 and 1 values. A Poisson model gives "
             "ratios, so its effects are risk ratios. Its wobble would be wrong for 0 and 1 values. So simplydata "
-            "uses robust wobbles, which do not trust the Poisson shape. This method almost always works. "
+            "uses robust errors (chapter 8), which do not trust the Poisson shape. This method almost always works. "
             "test_method=\"log-binomial\" fits a binomial model with a log link instead. It gives risk ratios "
             "directly. But it often fails to fit when some chances come close to 1. simplydata then says so and "
             "points back to modified Poisson. A Poisson model can give chances above 1 for some rows. The ratios "
@@ -103,13 +107,15 @@ ENTRIES = [
         code=('underneath:table.explain show="risk ratios"', 'underneath:table.explain test_method="log-binomial"'),
         reading=(
             "The first part uses the model of the entry before, with risk ratios. Patients in ward B were 4.63 "
-            "times as likely to catch an infection (95 % CI 1.65 to 13.0). If ward truly made "
-            "no difference, a gap this big or bigger would turn up in about 4 studies of 1000 (p = 0.004). The odds "
+            "times as likely to catch an infection (95 % CI 1.65 to 13.0). Say ward truly made "
+            "no difference. Then a ratio this far from 1 would turn up in about 4 studies of 1000 (p = 0.004). The "
+            "odds "
             "ratio was 5.80, further from 1, as expected. Each extra day in hospital multiplies the risk by 1.08 "
             "(95 % CI 1.03 to 1.15). The model as a whole gives a Wald chi-square of 19.1 with 2 degrees of "
-            "freedom. There is no AIC, because the Poisson model is only a tool for the ratios. The second part "
+            "freedom (p < 0.0001). There is no AIC, because the Poisson model is only a tool for the ratios. The "
+            "second part "
             "fits a log-binomial model of passing from breakfast, on the 180 pupils of \"school\". Pupils who ate "
-            "breakfast were 1.20 times as likely to pass (95 % CI 0.831 to 1.73). A gap this big or bigger would "
+            "breakfast were 1.20 times as likely to pass (95 % CI 0.831 to 1.73). A ratio this far from 1 would "
             "turn up in about 33 studies of 100 (p = 0.332). So there is no clear sign of a difference. The pupils "
             "come from 12 schools; with real data like these, use grouped_by= (chapter 12). In a report, write it "
             "like this. \"Infection was 4.63 times as likely in ward B as in ward A (risk ratio, 95 % CI 1.65 to "
@@ -125,7 +131,7 @@ ENTRIES = [
             "So the two ratios differ when illness is common. When it is rare, they are almost the same. People "
             "read both as times as likely. Only the risk ratio means that.",
             "A risk ratio needs a study that follows people forward, such as a trial. Then the share who fall ill "
-            "in each group is known.",
+            "in each group is known. A survey at one moment gives a similar ratio of shares.",
         ),
     ),
     Entry(
@@ -135,12 +141,13 @@ ENTRIES = [
         title="Other scales for a yes or no: probit, complementary log-log, cauchit and log-log links",
         question="Does another curve from 0 to 1 fit my yes or no outcome better than the logistic one?",
         idea=(
-            "Logistic regression draws an S-shaped curve of the chance against a column. The link sets the shape "
+            "A model for yes or no draws an S-shaped curve of the chance against a column. The link sets the shape "
             "of that S. The logit link gives the usual S, the same at both ends. Other links give other shapes. "
             "link=\"probit\" uses the bell curve. Its S is almost the same as the logistic one. Some fields, such "
             "as toxicology, report it by habit. link=\"cloglog\", complementary log-log, gives an S that rises "
             "slowly and then fast towards 1. link=\"log-log\" is its mirror image: fast at first, then slow. "
-            "link=\"cauchit\" has long tails. A few rows far from the rest then pull the curve less. The effects "
+            "link=\"cauchit\" has long tails. A surprising yes or no, far out on a column, then pulls the curve less. "
+            "The effects "
             "are no longer odds ratios. They are steps on the scale of the link, which few readers know. So choose "
             "another link only for a reason. Theory may call for it, or the fit may be clearly better. Compare the "
             "fits by AIC, on the same rows. A small AIC difference is no reason to switch."
@@ -154,23 +161,27 @@ ENTRIES = [
             "You want effects that readers can follow. Keep the logistic link of outcome=\"yes or no\" (this "
             "chapter).",
             "You want risk ratios. Use show=\"risk ratios\" (this chapter).",
-            "The chance follows a dose and you want an ED50. Use table.fit_dose_response (chapter 7).",
+            "The chance follows a dose and you want an ED50, the dose that gives half the full effect. Use "
+            "table.fit_dose_response (chapter 7).",
         ),
         code=('underneath:table.explain link="cauchit"', 'underneath:table.explain link="log-log"',
               'underneath:table.explain robust_errors= with link="cauchit"'),
         reading=(
-            "Both models explain passing from hours, on the 180 pupils of \"school\". With the cauchit link, each "
+            "The first model is the usual logistic one, for comparison. Its AIC is 204. The next two explain "
+            "passing from hours with other links, on the 180 pupils of \"school\". With the cauchit link, each "
             "extra hour raises the cauchit of the chance by 0.523 (95 % CI 0.273 to 0.774). With the log-log "
             "link, each extra hour raises the log-log of the chance by 0.329 (95 % CI 0.219 to 0.439). In both, "
-            "more hours go with passing more often (p < 0.0001). The sizes cannot be compared with each other. "
-            "Each is on its own scale. The fits can be compared. The cauchit model has AIC 204 and the log-log "
-            "model 205. That difference is tiny, so the data cannot choose between the links. Then keep the "
-            "logistic link, whose odds ratios readers know. The third model adds robust_errors=True (chapter 8). "
-            "The effect stays 0.523. Its interval widens a little, to 0.268 to 0.779. The pupils come from 12 schools; with real data like "
-            "these, use grouped_by= (chapter 12). In a report, write it like this. \"A logistic model was used. "
-            "Cauchit and log-log links fitted about as well (AIC 204 and 205).\""
+            "more hours go with passing more often. If hours truly made no difference, this would turn up in fewer "
+            "than 1 study in 10,000 (p < 0.0001). The sizes cannot be compared with each other. Each is on its own "
+            "scale. The fits can be compared. The cauchit model has AIC 204 and the log-log model 205. That is no "
+            "better than the logistic model. So keep the logistic link, whose odds ratios readers know. The last "
+            "model adds robust_errors=True (chapter 8). The effect stays 0.523. Its interval widens a little, to "
+            "0.268 to 0.779. These errors are statsmodels' own; R's sandwich package gives slightly different ones "
+            "for this link. The pupils come from 12 schools; with real data like these, use grouped_by= (chapter "
+            "12). In a report, write it like this. \"The cauchit and log-log links fitted no better than the "
+            "logistic link (AIC 204, 205 and 204).\""
         ),
-        references=("mccullagh1989", "sm_link_cauchy", "sm_link_loglog"),
+        references=("mccullagh1989", "sm_link_cauchy", "sm_link_loglog", "koenker2009"),
         terms=("probit link", "complementary log-log link", "log-log link", "cauchit link"),
         further=(
             "Picture the chance of passing as hours of study go up. With few hours it is near 0. With many hours "
@@ -193,7 +204,7 @@ ENTRIES = [
             "Often each case gets a control of the same age and sex. These are matched sets. The match means the "
             "groups are alike in age and sex by design. Ordinary logistic regression would ignore the sets. "
             "matched_by= fits conditional logistic regression instead. It compares each case only with its own "
-            "controls. The level of each set drops out. A set with two smokers or two non-smokers then adds "
+            "controls. The level of each set drops out. A pair in which both smoke, or neither does, then adds "
             "nothing. Only sets where case and control differ carry the answer. So a study can be large and still "
             "have little information. The answer is an odds ratio. Risks cannot be measured in a case-control "
             "study, because the researcher chose how many cases to take. A column that is the same within every "
@@ -216,9 +227,10 @@ ENTRIES = [
         reading=(
             "The code types a small table of 8 pairs, each a case and its control. The model explains being a case "
             "from smoking, within the 8 matched sets. Smoking goes with 4.00 times the odds of being a case (95 % "
-            "CI 0.447 to 35.8). If smoking truly made no difference, a gap this big or bigger would turn up in "
-            "about 2 studies of 10 (p = 0.215). So there is no clear sign of a link. The interval is very wide. "
-            "Only pairs where case and control differ in smoking count, and there are few of them. The model as a "
+            "CI 0.447 to 35.8). If smoking truly made no difference, a ratio this far from 1 would turn up in "
+            "about 1 in 5 studies (p = 0.215). So there is no clear sign that smoking goes with being a case. The "
+            "interval is very wide. Only pairs where case and control differ in smoking count, and only 5 of the 8 "
+            "do. The model as a "
             "whole gives a likelihood-ratio chi-square of 1.93 (p = 0.165). The note warns of too few rows for the "
             "effect. In a report, write it like this. \"In 8 matched pairs, smoking was not clearly linked with "
             "being a case (conditional odds ratio 4.00, 95 % CI 0.447 to 35.8).\""
@@ -270,12 +282,13 @@ ENTRIES = [
         ),
         code=('underneath:table.explain outcome="yes or no (overdispersed)"',),
         reading=(
-            "Both models explain dead seedlings out of seedlings from concentration and chemical, on 48 dishes. "
+            "Both models explain the dead seedlings in each dish from concentration and chemical, on 48 dishes. "
             "In the binomial model, each extra milligram per litre multiplies the odds of death by 1.24 (95 % CI "
             "1.21 to 1.28). Chemical B has 0.198 times the odds of chemical A (95 % CI 0.128 to 0.306). The "
             "residual deviance is 136 on 45 degrees of freedom. The note gives the ratio as 3.02, so the counts "
             "spread more than the binomial allows. The quasi-binomial model keeps the same odds ratios. It "
-            "measures a dispersion of 3.16 and widens every interval. For concentration the interval is now 1.18 "
+            "measures a dispersion of 3.16, close to the note's 3.02 but worked out another way. It widens "
+            "every interval. For concentration the interval is now 1.18 "
             "to 1.31. For chemical B it is 0.0913 to 0.429 (p = 0.0002). The conclusions stand, with honest "
             "intervals. A straight line on the odds scale may also miss the curve of a dose-response. So the "
             "extra spread may partly be a wrong form. In a report, write it like this. \"Chemical B gave lower "
@@ -333,10 +346,10 @@ ENTRIES = [
             "age band is compared with the youngest. People aged 20-39 die at 4.07 times the rate (95 % CI 2.46 to "
             "6.74). For 80 and over, the rate is 401 times as high (95 % CI 251 to 639). Northvale has 1.21 times "
             "the death rate of Eastmere, with age held fixed (95 % CI 1.09 to 1.35, p = 0.0004). Southby has 1.00 "
-            "times the rate. A gap this big or bigger would turn up in about 94 studies of 100 (p = 0.944). So there "
+            "times the rate. A ratio this far from 1 would turn up in about 94 studies of 100 (p = 0.944). So there "
             "is no clear sign that Southby differs. The likelihood-ratio test of county as a whole gives "
             "chi-square = 13.8 with 3 degrees of freedom (p = 0.003). The residual deviance is 13.4 on 15 degrees "
-            "of freedom, so the counts spread as a Poisson model expects. In a report, write it like this. "
+            "of freedom, so there is no sign of extra spread. In a report, write it like this. "
             "\"With age held fixed, Northvale's death rate was 1.21 times Eastmere's (95 % CI 1.09 to 1.35).\""
         ),
         references=("mccullagh1989", "ohara2010"),
@@ -353,8 +366,7 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=('table.explain outcome="counts (overdispersed)"', 'table.explain outcome="counts that vary a lot"',
-              "table.explain spread_power="),
+        keys=('table.explain outcome="counts (overdispersed)"', 'table.explain outcome="counts that vary a lot"'),
         checklist=("K03", "K04", "O16"),
         title="Counts that vary more than Poisson allows: quasi-Poisson and negative binomial models",
         question="My counts vary far more than their average; how do I get honest intervals?",
@@ -368,8 +380,7 @@ ENTRIES = [
             "outcome=\"counts that vary a lot\" fits negative binomial regression. It adds one number, theta, for "
             "the extra spread. A small theta means much extra spread. Its effects can differ from the Poisson ones, "
             "because it weights the rows in another way. Quasi-Poisson lets the spread grow in step with the "
-            "average. The negative binomial lets it grow faster. spread_power=1 gives a negative binomial whose "
-            "spread grows in step, too. Both kinds are sound; choose one before you look at the "
+            "average. The negative binomial lets it grow faster. Both are sound; choose one before you look at the "
             "p-values. The same check exists for yes counts out of tries."
         ),
         use_when=(
@@ -379,27 +390,28 @@ ENTRIES = [
         ),
         not_when=(
             "The counts vary as a Poisson model expects. Use outcome=\"counts\" (this chapter).",
-            "The extra spread comes from far more zeros than the model expects. Use outcome=\"counts with many "
-            "zeros that vary a lot\" (this chapter).",
+            "The extra spread comes from places where a count could never happen. Use outcome=\"counts with "
+            "many zeros that vary a lot\" (this chapter).",
             "The extra spread comes from rows in groups, such as samples from the same site over time. Use "
             "grouped_by= (chapter 12).",
         ),
         code=('underneath:table.explain outcome="counts (overdispersed)"',
-              'underneath:table.explain outcome="counts that vary a lot"',
-              "underneath:table.explain spread_power="),
+              'underneath:table.explain outcome="counts that vary a lot"'),
         reading=(
-            "Each model explains the blaTEM reads of 24 samples from their site. The reads of each sample, in "
-            "millions, are the time. The Poisson model comes first. It finds hospital effluent at 18.0 times the "
-            "rate of fjord sediment (95 % CI 17.1 to 19.0). But its residual deviance is 17550 on 20 degrees of "
-            "freedom. The note gives a ratio of 877, so these intervals are far too narrow. The quasi-Poisson model "
-            "keeps the ratios and measures a dispersion of 917. The interval for hospital effluent widens to 3.91 "
-            "to 83.3. The harbour now gives p = 0.552, so there is no clear sign it differs from the sediment. The "
-            "negative binomial model gives theta = 2.82. It finds hospital effluent at 14.2 times the rate (95 % "
-            "CI 7.20 to 27.9) and the treatment plant at 13.0 times. For the harbour, there is no clear sign "
-            "of a difference (p = 0.615). The note warns that 24 rows are few for 3 "
-            "effects. The last model uses spread_power=1 on days absent at school. Each extra hour multiplies "
-            "them by 0.861, with alpha 0.00891. In a report, write it like this. \"Hospital effluent had 14.2 times the blaTEM rate of fjord "
-            "sediment (95 % CI 7.20 to 27.9; negative binomial).\""
+            "Each model explains the blaTEM reads of 24 samples from their site. The gene blaTEM lets bacteria "
+            "resist penicillin-type antibiotics. The reads of each sample, in millions, go in time=, as the "
+            "exposure. The Poisson model comes first. It finds hospital effluent at 18.0 times the rate of fjord "
+            "sediment (95 % CI 17.1 to 19.0). But its residual deviance is 17550 on 20 degrees of freedom. The "
+            "note gives a ratio of 877, so these intervals are far too narrow. The quasi-Poisson model keeps the "
+            "ratios and measures a dispersion of 917. The interval for hospital effluent widens to 3.91 to 83.3. "
+            "The harbour now gives p = 0.552, so there is no clear sign it differs from the sediment. Its test of "
+            "site as a whole is R's drop-one F test. The negative binomial model gives theta = 2.82. It finds "
+            "hospital effluent at 14.2 times the rate (95 % CI 7.20 to 27.9) and the treatment plant at 13.0 "
+            "times. For the harbour, there is no clear sign of a difference (p = 0.615). These two models warn "
+            "that 24 rows are few for 3 effects. The Poisson model gave no such warning: it draws its information "
+            "from the counts. In a report, write it "
+            "like this. \"Hospital effluent had 14.2 times the blaTEM rate of fjord sediment (95 % CI 7.20 to "
+            "27.9; negative binomial).\""
         ),
         references=("wedderburn1974", "verhoef2007", "venables2002"),
         terms=("quasi-Poisson model", "negative binomial regression", "theta"),
@@ -416,7 +428,7 @@ ENTRIES = [
     ),
     Entry(
         keys=('table.explain outcome="counts with any spread"',
-              'table.explain outcome="counts with many zeros and any spread"'),
+              'table.explain outcome="counts with many zeros and any spread"', "table.explain spread_power="),
         checklist=(),
         title="Counts that may vary less or more: generalised Poisson regression",
         question="My counts may vary less than Poisson allows, or more; which model takes both?",
@@ -424,9 +436,12 @@ ENTRIES = [
             "The negative binomial model allows only more spread than Poisson. Some counts spread less. Eggs laid "
             "in a nest, or visits booked at fixed times, can be very even. outcome=\"counts with any spread\" fits "
             "generalised Poisson regression. It adds one number, alpha. Alpha below 0 means less spread than "
-            "Poisson. Alpha above 0 means more. At 0 the model is plain Poisson. The printout gives alpha with its "
-            "interval. If the interval holds 0, there is no clear sign of more or less spread. Then a plain Poisson "
-            "model will do. outcome=\"counts with many zeros and any spread\" adds a part for extra zeros, as the "
+            "Poisson. Alpha above 0 means more. At 0 the model is plain Poisson. Alpha can go only a little below 0, "
+            "so strongly even counts need another model. The printout gives alpha with its interval. If a narrow "
+            "interval holds 0, there is no clear sign of more or less spread. Then a plain Poisson model will do. "
+            "spread_power=1 fits a negative binomial whose spread grows in step with the average, as here. It "
+            "allows only more spread. outcome=\"counts with many zeros and any spread\" adds a part for extra zeros, "
+            "as the "
             "next entry explains. zero_part_using= gives that part its own columns. Generalised Poisson is less "
             "common than the negative binomial. Its effects are still rate ratios. Report which model you used, "
             "and why."
@@ -443,21 +458,23 @@ ENTRIES = [
             "Every count is above 0 by design. Use outcome=\"counts above zero\" (this chapter).",
         ),
         code=('underneath:table.explain outcome="counts with any spread"',
-              'underneath:table.explain outcome="counts with many zeros and any spread"'),
+              'underneath:table.explain outcome="counts with many zeros and any spread"',
+              "underneath:table.explain spread_power="),
         reading=(
             "The first model explains days absent from hours of study, on 180 pupils. Each extra hour multiplies "
             "the expected days absent by 0.861 (95 % CI 0.828 to 0.896). Alpha is 0.00445, with an interval from "
             "-0.0993 to 0.108. The interval holds 0, so there is no clear sign of more or less spread. A plain "
             "Poisson model would do here. The pupils come from 12 schools; with real data like these, use "
-            "grouped_by= (chapter 12). The second model explains thistles from nettles in 30 plots. 6 plots have "
+            "grouped_by= (chapter 12). The second model explains thistles from nettles in 30 plots. Six plots have "
             "no thistle. Each extra nettle multiplies the expected thistles by 1.06 (95 % CI 1.03 to 1.10, p = "
             "0.0001). The zero part uses moss. Each extra unit of moss multiplies the odds of an extra zero by "
-            "1.02. A gap this big or bigger would turn up in about 80 studies of 100 (p = 0.799). Alpha is 1.34 "
-            "(95 % CI 0.331 to 2.35), so these counts vary more than Poisson allows. In a report, write it like "
-            "this. \"Thistle counts rose with nettle counts (rate ratio 1.06 per nettle, 95 % CI 1.03 to 1.10; "
-            "zero-inflated generalised Poisson regression).\""
+            "1.02. A ratio this far from 1 would turn up in about 80 studies of 100 (p = 0.799). Alpha is 1.34 "
+            "(95 % CI 0.331 to 2.35), so these counts vary more than Poisson allows. The last model fits days "
+            "absent again, with spread_power=1. It gives the same 0.861 and the same AIC, 694. Its alpha, 0.00891, "
+            "is close to 0. In a report, write it like this. \"Thistle counts rose with nettle counts (rate ratio "
+            "1.06 per nettle, 95 % CI 1.03 to 1.10; zero-inflated generalised Poisson regression).\""
         ),
-        references=("consul1973", "famoye1993", "famoye2006"),
+        references=("consul1973", "consul1992", "famoye1993", "famoye2006"),
         terms=("generalised Poisson regression", "alpha"),
         further=(
             "Most counts are messy. They spread at least as much as pure luck would make them. But some counts are "
@@ -477,7 +494,7 @@ ENTRIES = [
         question="Many of my counts are 0; are some places simply without any chance of a count?",
         idea=(
             "Thistles are missing from some plots of the practice table \"meadow\". A 0 can arise in two ways. A "
-            "plot may have thistles that were not there this year, by luck. Or a plot may never have thistles at "
+            "plot may suit thistles, but by luck none grew there this year. Or a plot may never have thistles at "
             "all, because they cannot grow there. Those are extra zeros. A zero-inflated model has two parts. The "
             "count part says how many thistles grow where they can. It gives rate ratios. The zero part says how "
             "likely a plot is to be one of the extra zeros. It gives odds ratios for being an extra zero. outcome="
@@ -493,8 +510,8 @@ ENTRIES = [
             "You want separate answers for whether a count can happen and for how many.",
         ),
         not_when=(
-            "Every zero means the same thing, and the model must first pass zero. Use outcome=\"counts in two "
-            "steps\" (this chapter).",
+            "Every zero means the same thing: nothing happened. Whether a count starts and how big it gets are "
+            "separate steps. Use outcome=\"counts in two steps\" (this chapter).",
             "The zeros fit a plain count model. Use outcome=\"counts that vary a lot\" (this chapter).",
             "The counts may also vary less than Poisson allows. Use outcome=\"counts with many zeros and any "
             "spread\" (this chapter).",
@@ -504,10 +521,13 @@ ENTRIES = [
         reading=(
             "The first model explains thistles from grazing and nettles, in 30 plots, with a negative binomial "
             "count part. Where thistles can grow, grazed plots have 0.195 times the expected thistles of plots "
-            "left alone (95 % CI 0.105 to 0.363). Suppose grazing truly made no difference. Then a gap this big or bigger "
-            "would turn up in fewer than 1 study in 10,000 (p < 0.0001). Nettles show no clear sign of a link "
+            "left alone (95 % CI 0.105 to 0.363). Suppose grazing truly made no difference. Then a ratio this far "
+            "from 1 "
+            "would turn up in fewer than 1 study in 10,000 (p < 0.0001). Nettles show no clear sign of an effect "
             "(p = 0.472). In the zero part, grazed plots have 4.68 times the odds of being an extra zero. The "
-            "interval runs from 0.135 to 162, so the data say almost nothing about it. Theta is 9.29. The second "
+            "interval runs from 0.135 to 162, so the data say almost nothing about it. Theta is 9.29, fairly large, "
+            "so the "
+            "extra spread is modest. The second "
             "model uses a Poisson count part, and only grazing in the zero part. Its count part gives 0.207 for "
             "grazing (95 % CI 0.127 to 0.337). Only 30 plots support all these effects. In a report, write it like "
             "this. \"Where thistles grew, grazed plots had fewer of them (rate ratio 0.195, 95 % CI 0.105 to 0.363; "
@@ -536,7 +556,8 @@ ENTRIES = [
             "patient first decides to see a doctor. After that, the doctor decides how many visits follow. A hurdle "
             "model fits the two steps apart. The first step is a logistic model for 0 against more than 0. It gives "
             "odds ratios for a count above 0. The second step models the counts above 0 alone. It is a count model "
-            "cut off at 1, and gives rate ratios. Here every 0 comes from the first step. That is the difference "
+            "with 0 left out, so its counts start at 1, as in the next entry. It gives rate ratios. Here every 0 "
+            "comes from the first step. That is the difference "
             "from a zero-inflated model, where a 0 can come from either part. outcome=\"counts in two steps\" uses "
             "a Poisson second step. \"counts in two steps that vary a lot\" uses a negative binomial one. "
             "zero_part_using= gives the first step its own columns. A column can matter in one step and not the "
@@ -548,7 +569,8 @@ ENTRIES = [
             "There are enough zeros and enough counts above 0 to fit both steps.",
         ),
         not_when=(
-            "Some zeros could never have been anything else. Use outcome=\"counts with many zeros\" (this "
+            "Some zeros come from places where a count could never happen. Use outcome=\"counts with many zeros\" "
+            "(this "
             "chapter).",
             "Every count is above 0 by design. Use outcome=\"counts above zero\" (this chapter).",
             "The zeros fit a plain count model. Use outcome=\"counts\" (this chapter).",
@@ -557,12 +579,13 @@ ENTRIES = [
         reading=(
             "The model explains thistles from grazing and nettles, in 30 plots, in two steps. The first step asks "
             "whether a plot has any thistle. Grazed plots have 0.116 times the odds of a count above 0 (95 % CI "
-            "0.00508 to 2.65). A gap this big or bigger would turn up in about 18 studies of 100 (p = 0.177). So "
-            "there is no clear sign that grazing changes whether thistles appear. Few plots have no thistle, so "
+            "0.00508 to 2.65). A ratio this far from 1 would turn up in about 18 studies of 100 (p = 0.177). So "
+            "the data cannot tell whether grazing changes whether thistles appear. Only 6 plots have no thistle, so "
             "this step has little to go on. The second step takes the plots with thistles. There, grazed plots "
             "have 0.206 times the expected thistles (95 % CI 0.127 to 0.336, p < 0.0001). Nettles show no clear "
-            "sign of a link in either step. So grazing seems to act on how many thistles grow, not on whether any "
-            "grow. In a report, write it like this. \"Where thistles grew, grazed plots had fewer (rate "
+            "sign of an effect in either step. So grazing clearly lowers how many thistles grow. Whether it also "
+            "changes whether any grow, these 30 plots cannot say. In a report, write it like this. \"Where thistles "
+            "grew, grazed plots had fewer (rate "
             "ratio 0.206, 95 % CI 0.127 to 0.336; hurdle model).\""
         ),
         references=("mullahy1986", "zeileis2008"),
@@ -585,11 +608,12 @@ ENTRIES = [
         question="Every row has a count of at least 1 by design; how do I model those counts?",
         idea=(
             "In the practice table \"fruit\", each row is one sale. A sale holds at least one piece of fruit. So "
-            "a count of 0 cannot appear. A Poisson model would expect some zeros. Without them, its average is "
-            "pushed up and its effects are off. A zero-truncated model knows that 0 cannot appear. It models the "
+            "a count of 0 cannot appear. A Poisson model would expect some zeros. Without them, its average can be "
+            "pushed up and its effects can be off. A zero-truncated model knows that 0 cannot appear. It models the "
             "counts behind the rows as if 0 could happen, and then leaves 0 out. Its effects are rate ratios of "
             "those counts behind. outcome=\"counts above zero\" uses a Poisson shape. outcome=\"counts above zero "
-            "that vary a lot\" uses a negative binomial one, with alpha for the extra spread. The same applies to "
+            "that vary a lot\" uses a negative binomial one. Its extra spread is printed as alpha, which is 1 divided "
+            "by theta. The same applies to "
             "the number of days in hospital, or the size of a group seen. In each case, the row exists only "
             "because the count is at least 1. Do not use it when zeros could appear but did not by chance."
         ),
@@ -612,19 +636,23 @@ ENTRIES = [
             "gives 1.54 (95 % CI 0.522 to 4.56, p = 0.432). Its alpha is 0.189. Its AIC is 258, against 345 for "
             "the Poisson model. So the counts vary more than Poisson allows, and the negative binomial model "
             "fits much better. Its wider interval is the honest one. There is no clear sign that price goes "
-            "with the size of a sale. Each fruit keeps its price, so price and fruit cannot be told apart here. "
+            "with the size of a sale. Each sale here holds several pieces, far from 0. So leaving 0 out changes "
+            "little; a plain Poisson model gives almost the same 1.48. The correction matters when many counts are "
+            "1 or 2. Each fruit sells at nearly one price, so price and fruit can hardly be told apart. "
             "Sales of the same fruit may be alike too. In a report, write it like this. \"Price was not clearly linked "
             "with the size of a sale (rate ratio 1.54, 95 % CI 0.522 to 4.56).\""
         ),
         references=("grogger1991",),
         terms=("zero-truncated model",),
         further=(
-            "Ask the people on a bus how many times they rode it this week. Everyone you ask rode at least once: "
-            "they are on the bus. People who never ride it are not there to ask.",
+            "Look at the receipts of a shop. Every receipt lists at least one item. Nobody gets a receipt for "
+            "buying nothing.",
             "So your counts start at 1. A model that expects some zeros gets confused. It sees no zeros and "
             "thinks the counts must be large.",
             "A model for counts above zero knows why the zeros are missing. It takes that into account. Its "
-            "answers then describe all riders, not only the heavy ones.",
+            "answers then describe the counts as if a 0 could have happened.",
+            "This fixes only the missing zeros. If big buyers are also more likely to be in your sample, that is "
+            "a second problem. It needs its own correction.",
         ),
     ),
     Entry(
@@ -637,10 +665,12 @@ ENTRIES = [
             "about the age bands within each county. matched_by= with outcome=\"counts\" fits conditional Poisson "
             "regression. It compares the counts within each set and lets the level of each set drop out. So no "
             "effect is given for the sets themselves. The age effects equal those of a Poisson model with a column "
-            "for each county. This form needs no value for each set. It stays fast with thousands of sets, such as "
+            "for each county. It does not estimate a level for each set. So it stays fast with thousands of sets, "
+            "such as "
             "people followed over years. A column that is the same within every set cannot be estimated. The "
-            "answers are ratios of expected counts. If the rows differ in person-time, the ratios mix rates with "
-            "how many people each row holds. Read them as ratios of counts, not of rates."
+            "answers are ratios of expected counts. simplydata's form takes no time=. So if the rows differ in "
+            "person-time, the ratios mix rates with how many people each row holds. Read them as ratios of "
+            "counts, not of rates."
         ),
         use_when=(
             "The counts come in sets, such as counties, people or shops.",
@@ -658,14 +688,16 @@ ENTRIES = [
             "The model explains deaths from age band within the 4 counties, on 24 rows. Within a county, the 20-39 "
             "band has 5.28 times the deaths of the youngest band (95 % CI 3.19 to 8.74). The band of 80 and "
             "over has 65.6 times as many (95 % CI 41.2 to 104). The likelihood-ratio chi-square is 2063 with 5 "
-            "degrees of freedom (p < 0.0001). These are ratios of deaths, not of death rates. The age bands hold "
-            "different person-years, so they are much smaller than the rate ratios of the Poisson entry. That "
-            "entry gave 401 for the oldest band, with time= and county as a column. Use that form when you want "
+            "degrees of freedom. If age truly made no difference, this would turn up in fewer than 1 study in "
+            "10,000 (p < 0.0001). These are ratios of deaths, not of death rates. The age bands hold different "
+            "person-years, so these ratios differ from the rate ratios of the Poisson entry. Some are larger, and "
+            "the oldest is far smaller. That entry gave 401 for the oldest band, with time= and county as a "
+            "column. Use that form when you want "
             "rates. The AIC of 7580 comes from a different likelihood. Compare it only with another conditional "
             "model of the same sets. In a report, write it like this. \"Within counties, the 80+ band had 65.6 "
-            "times the deaths of the 0-19 band (95 % CI 41.2 to 104).\""
+            "times the deaths of the 0-19 band (count ratio, 95 % CI 41.2 to 104).\""
         ),
-        references=("hausman1984",),
+        references=("hausman1984", "armstrong2014"),
         terms=("conditional Poisson regression",),
         further=(
             "Picture four towns. One town is large, so it has many deaths in every age group. Another is small. "
@@ -682,11 +714,12 @@ ENTRIES = [
         title="Shares between 0 and 1: beta regression",
         question="How do columns change a share that was measured, such as the part of the ground a plant covers?",
         idea=(
-            "Some outcomes are shares, between 0 and 1. The share of a plot covered by clover is one example. The "
+            "Some outcomes are shares, between 0 and 1. The share of a country covered by forest is one example. The "
             "share of a budget spent on food is another. They are measured, not counted from tries. A straight "
             "line can give shares below 0 or above 1. The spread of shares also shrinks near 0 and 1. Beta "
             "regression is built for this. It models the log odds of the average share as a straight line. So its "
-            "effects are odds ratios of the share. It adds a precision, which says how tightly the shares gather "
+            "effects are odds ratios of the share. The odds of a share are the share divided by the rest: 0.25 gives "
+            "odds of 1 to 3. It adds a precision, which says how tightly the shares gather "
             "around their average. A bigger precision means a tighter spread. The shares must lie strictly "
             "between 0 and 1. simplydata refuses 0 and 1 themselves, and percents above 1. Divide percents by 100 "
             "first. The model runs in R, with the betareg package."
@@ -699,27 +732,28 @@ ENTRIES = [
         not_when=(
             "The share is a count of yes out of a known number of tries. Use outcome=\"yes or no\" with out_of= "
             "(this chapter).",
-            "Some shares are exactly 0 or 1. Beta regression cannot take them; see the note in this chapter and "
-            "out_of= if the shares come from counts.",
+            "Some shares are exactly 0 or 1. Plain beta regression cannot take them. If they come from counts, use "
+            "out_of= (this chapter). Otherwise a common fix moves them slightly inside 0 and 1, and says so. R's "
+            "betareg 3.2 and later can take them; simplydata cannot yet.",
             "The shares of several parts add up to 1, such as the shares of several plants. Use "
             "table.add_log_ratio_columns (chapter 17).",
         ),
         code=('underneath:table.explain outcome="shares"',),
         reading=(
-            "The code first adds a column: the share of clover among four plants. The model explains that share "
-            "from grazing, in 30 plots. Grazed plots have 1.43 times the odds of the clover share of plots left "
-            "alone (95 % CI 0.827 to 2.46). If grazing truly made no difference, a gap this big or bigger would "
-            "turn up in about 20 studies of 100 (p = 0.202). So there is no clear sign that grazing changes the "
-            "clover share. The precision is 6.84, a fairly loose spread. The pseudo R squared is 0.050, so the "
-            "fitted shares follow the real ones only a little. The plots lie in 3 fields. Plots of one field may "
-            "be alike; with real data like these, use grouped_by= (chapter 12). In a report, write it like this. "
-            "\"Grazing was not clearly linked with the share of clover (odds ratio 1.43, 95 % CI 0.827 to 2.46; "
-            "beta regression).\""
+            "The code first adds a column: the forest share of each country, its forest percent divided by 100. "
+            "The model explains that share from year and country, on 52 rows. Each extra year multiplies the odds "
+            "of the forest share by 0.980 (95 % CI 0.977 to 0.984). So the forest share shrinks a little each "
+            "year. If year truly made no difference, this would turn up in fewer than 1 study in 10,000 (p < "
+            "0.0001). The precision is 436, a very tight spread. The pseudo R squared is 0.983. Most of that comes "
+            "from the large gaps between the countries. The same 4 countries are measured every two years. Rows "
+            "of one country are alike, and near years are alike too. With real data like these, use grouped_by= "
+            "(chapter 12). In a report, write it like this. \"With country held fixed, each year multiplied the "
+            "odds of the forest share by 0.980 (95 % CI 0.977 to 0.984; beta regression).\""
         ),
-        references=("ferrari2004", "cribari2010", "smithson2006"),
+        references=("ferrari2004", "cribari2010", "smithson2006", "kosmidis2026"),
         terms=("beta regression", "precision"),
         further=(
-            "A share is a part of a whole. Clover may cover a third of a plot. A family may spend a quarter of "
+            "A share is a part of a whole. Forest may cover a third of a country. A family may spend a quarter of "
             "its money on food. Shares run from 0, none of it, to 1, all of it.",
             "Shares behave in a special way near their ends. A share near 0 cannot fall much further. A share "
             "near 1 cannot rise much further. So shares near the ends spread less than shares in the middle.",
@@ -741,8 +775,10 @@ ENTRIES = [
             "gives odds ratios: the odds of being in that group rather than the baseline. So with three groups, "
             "each column gets two odds ratios. The models are fitted together, so the chances of all groups add "
             "up to 1. The model needs many rows. Each column costs one effect for each group but one. A small "
-            "table soon has too few rows for so many effects. Then the intervals grow very wide. With ordered groups, use the next entry; it needs "
-            "far fewer effects. The order of the rows does not change the answer."
+            "table soon has too few rows for so many effects. Then the intervals grow very wide. With ordered "
+            "groups, use the next entry; it needs "
+            "far fewer effects. The model assumes that adding or removing a group does not change the odds between "
+            "the others. The order of the rows does not change the answer."
         ),
         use_when=(
             "The outcome names one of three or more groups, with no natural order.",
@@ -760,10 +796,11 @@ ENTRIES = [
         reading=(
             "The model explains which field a plot lies in from its clover and nettle counts, on 30 plots. North "
             "field is the baseline. For River field against North field, each extra nettle multiplies the odds by "
-            "1.22 (95 % CI 0.983 to 1.53). A gap this big or bigger would turn up in about 7 studies of 100 (p = "
+            "1.22 (95 % CI 0.983 to 1.53). A ratio this far from 1 would turn up in about 7 studies of 100 (p = "
             "0.071). Each extra clover multiplies them by 1.04 (p = 0.264). For South field against North field, "
-            "the odds ratios are 0.978 for clover and 1.10 for nettle. Neither shows a clear sign of a link. The "
-            "pseudo R squared is 0.107. With 30 plots and 6 effects, the data say little. A larger study would be needed to tell the fields "
+            "the odds ratios are 0.978 for clover and 1.10 for nettle. Neither shows a clear sign of an effect. The "
+            "pseudo R squared is 0.107. With 30 plots and 6 numbers to estimate, the data say little. A larger study "
+            "would be needed to tell the fields "
             "apart, if they differ at all. In a report, write it like this. \"Clover and nettle counts did not "
             "clearly tell the fields apart (multinomial logistic regression).\""
         ),
@@ -792,9 +829,9 @@ ENTRIES = [
             "hidden scale. Each column shifts a row up or down that scale. So each column gets one odds ratio: the "
             "odds of a higher answer, at every cut-point at once. An odds ratio above 1 moves answers up. The "
             "model assumes this odds ratio is the same at every cut-point. That is the proportional-odds "
-            "assumption. simplydata does not test it yet; R's brant package or VGAM can. The cut-points are "
-            "printed on the log-odds scale. They show where the answers change, for a row with every number "
-            "column at 0."
+            "assumption. simplydata does not test it yet; R's brant package or VGAM can. Each cut-point is the log "
+            "odds of an answer at or below that step. It holds for a baseline row: every number column at 0 and "
+            "every group column at its first group."
         ),
         use_when=(
             "The outcome is ordered groups, such as answers on a scale or stages of a disease.",
@@ -812,12 +849,13 @@ ENTRIES = [
         reading=(
             "The model explains how strongly 120 students would recommend the course, from their programme. "
             "Biology is the baseline. Chemistry students have 0.510 times the odds of a higher answer (95 % CI "
-            "0.231 to 1.13). If programme truly made no difference, a gap this big or bigger would turn up in about "
+            "0.231 to 1.13). If programme truly made no difference, a ratio this far from 1 would turn up in about "
             "10 studies of 100 (p = 0.096). Medicine students have 0.470 times the odds (95 % CI 0.212 to 1.04, "
             "p = 0.063). So both lean towards lower answers than biology, but neither shows a clear sign. The "
             "cut-points run from -3.60 to 0.325. The highest cut-point is near 0, so many biology students "
             "strongly agree. The pseudo R squared is 0.013. In a report, write it like this. \"Programme showed no "
-            "clear link with recommending the course (odds ratios 0.510 and 0.470 against biology).\""
+            "clear link with recommending the course (odds ratios 0.510 and 0.470 against biology; both 95 % CIs "
+            "include 1).\""
         ),
         references=("mccullagh1980", "venables2002"),
         terms=("proportional-odds model", "cut-point", "proportional-odds assumption"),
@@ -842,7 +880,9 @@ ENTRIES = [
             "Some outcomes are positive amounts: lengths, costs, times or weights. Big amounts often spread more "
             "than small ones. Costs of 1000 vary by hundreds; costs of 10 vary by a few. A straight line by least "
             "squares assumes the same spread everywhere. outcome=\"positive numbers\" fits gamma regression. Its "
-            "spread grows in step with the average. simplydata uses a log link, so each effect multiplies the "
+            "typical distance from the average grows in step with the average. So each value varies by about "
+            "the same percentage. In the terms of the next entry, its spread, the variance, grows with the "
+            "square of the average. simplydata uses a log link, so each effect multiplies the "
             "average. The effects are ratios of averages. A ratio of 0.9 means 10 % lower. This differs from "
             "taking logs of the values and fitting a line. That would model the average of the logs, not the log "
             "of the average. Gamma regression gives ratios of plain averages, which are easier to report. The "
@@ -864,10 +904,11 @@ ENTRIES = [
             "The model explains the average root length in each dish from concentration and chemical, on 48 "
             "dishes. Each extra milligram per litre multiplies the expected root length by 0.937 (95 % CI 0.930 "
             "to 0.944). So the roots get shorter as the dose rises. Suppose concentration truly made no "
-            "difference. Then a gap this big or bigger would turn up in fewer than 1 study in 10,000 (p < 0.0001). "
+            "difference. Then a ratio this far from 1 would turn up in fewer than 1 study in 10,000 (p < 0.0001). "
             "Chemical B gives roots 1.18 times as long as chemical A, at the same concentration (95 % CI 1.00 to "
-            "1.38). A gap this big or bigger would turn up in about 5 studies of 100 (p = 0.051). So the sign for "
-            "the chemical is borderline. The dispersion is 0.0786. The residual deviance is 4.20 on 45 degrees "
+            "1.38). A ratio this far from 1 would turn up in about 5 studies of 100 (p = 0.051). So the sign for "
+            "the chemical is borderline. The dispersion is 0.0786. It sets the size of the spread here; 1 is not the "
+            "mark for this family. The residual deviance is 4.20 on 45 degrees "
             "of freedom. In a report, write it like this. \"Each extra mg per litre multiplied root length by "
             "0.937 (95 % CI 0.930 to 0.944; gamma regression).\""
         ),
@@ -891,13 +932,15 @@ ENTRIES = [
         question="My positive amounts have a very long tail, or many are exactly 0; which model fits?",
         idea=(
             "Two more families extend gamma regression. outcome=\"positive numbers with a long tail\" fits inverse "
-            "Gaussian regression. Its spread grows faster with the average than in the gamma model. It suits "
+            "Gaussian regression. Its spread grows even faster with the average than in the gamma model. It suits "
             "amounts with a few very large values, such as some waiting times. outcome=\"positive numbers or zero\" "
             "fits a Tweedie model. Many amounts are exactly 0 for some rows and positive for others. Insurance "
             "claims and yearly earnings are examples. The Tweedie model takes both in one model. spread_power= "
-            "sets how fast the spread grows with the average. The default 1.5 lies between Poisson and gamma. Both "
-            "models use a log link, so each effect is a ratio of averages. The Tweedie model has no AIC, because "
-            "its likelihood has no simple form. So compare it with other models by their residual pictures and "
+            "sets how fast the spread, the variance, grows with the average. The default 1.5 lies between "
+            "Poisson (1) and gamma (2). Both "
+            "models use a log link, so each effect is a ratio of averages. simplydata gives no AIC for the Tweedie "
+            "model. Its likelihood has no closed form, and statsmodels does not work it out. So compare it with "
+            "other models by their residual pictures and "
             "subject sense."
         ),
         use_when=(
@@ -906,8 +949,10 @@ ENTRIES = [
             "You want each effect as a ratio of averages.",
         ),
         not_when=(
-            "The spread grows in step with the average. Use outcome=\"positive numbers\" (this chapter).",
-            "You want to model whether a value is 0 and how big it is apart. Use outcome=\"yes or no\" for the "
+            "Big values vary more, by about the same percentage, and none is 0. Use outcome=\"positive numbers\" "
+            "(this chapter).",
+            "You want to model separately whether a value is 0, and how big it is when it is not. Use outcome=\"yes "
+            "or no\" for the "
             "first and outcome=\"positive numbers\" for the second (this chapter).",
             "You want the effect of a treatment from data that are not a trial. Use table.compare_balanced_groups_of "
             "(chapter 20).",
@@ -918,11 +963,11 @@ ENTRIES = [
             "The first model explains marks from hours, on 180 pupils, with the inverse Gaussian family. Each "
             "extra hour multiplies the expected mark by 1.06 (95 % CI 1.05 to 1.07). The pupils come from 12 "
             "schools; with real data like these, use grouped_by= (chapter 12). The second model explains 1978 "
-            "earnings in the table \"job_training\", on 614 men. 45 of them earned nothing. Trained men earned "
+            "earnings in the table \"job_training\", on 614 men. Of these, 45 earned nothing. Trained men earned "
             "0.696 times as much as the others, on average (95 % CI 0.603 to 0.803). "
-            "Age shows no clear sign of a link (p = 0.686). The spread power is 1.5, the default. That answer looks "
-            "like harm from the training. But the trained men differed from the others before the training: "
-            "younger, and they earned less before it. A plain model mixes the training with who took it. "
+            "Age shows no clear sign of an effect (p = 0.686). The spread power is 1.5, the default. That answer looks "
+            "like harm from the training. But the trained men differed from the others before the training. "
+            "They were younger, and they had earned less. A plain model mixes the training with who took it. "
             "Chapter 20 shows how to compare like with like. In a report, write it like this. \"Without allowance "
             "for differences before training, trained men earned less (ratio of averages 0.696, 95 % CI 0.603 to "
             "0.803; Tweedie model).\""

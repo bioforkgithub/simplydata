@@ -56,6 +56,16 @@ names the new word; a renamed option keeps working for one release and prints a 
   Smithson & Verkuilen 2006).
 - Chapter 10 also teaches the two options that chapter 8 moved to it: robust_errors= with link="cauchit" and
   spread_power= (NB1).
+- Chapter 10 review round: the alpha of outcome="counts with any spread" now takes its interval from interval=
+  (it was always 95 %) and gives no interval or verdict when its standard error cannot be worked out (it would have
+  printed "nan"); show="risk ratios" and test_method="log-binomial" count the rarer answer for the note on too few
+  rows, as outcome="yes or no" does (200 rows with 5 yes got no note); robust_errors= with link="cauchit" says that R
+  sandwich, on the expected information, gives slightly different errors; and the quasi-Poisson, quasi-binomial and
+  gamma tests of a whole column say they are R drop1()'s F test, with the dispersion as deviance / df. The example of
+  outcome="shares" is now a true measured share (forest cover in the practice table "growth"), and the example of
+  link="cauchit" also fits the logistic model for its AIC. Four new references (Koenker & Yoon 2009, Consul & Famoye
+  1992, Armstrong et al. 2014, Kosmidis & Zeileis 2026); Hosmer et al. 2013, Venables & Ripley 2002 and McCullagh &
+  Nelder 1989 now give publisher, place and edition.
 
 ### Added: the statistics book, chapter 11: Survival (2026-12-16)
 

@@ -576,7 +576,8 @@ TERMS: dict[str, Term] = {
     "link": Term("The scale on which a generalised linear model draws its straight line, such as the log of the "
                  "odds.", 10),
     "residual deviance": Term("How far a model's guesses lie from the data, on the scale of the likelihood. For "
-                              "many models it should be close to its degrees of freedom.", 10),
+                              "counts, and for yes counts out of tries, it should be close to its degrees of "
+                              "freedom; with one yes or no per row, this check does not work.", 10),
     "separation": Term("When a column splits the yes and the no rows perfectly. The odds ratio then grows without "
                        "end and cannot be estimated.", 10),
     "Firth's method": Term("A penalised logistic regression that gives finite odds ratios even with separation.",
@@ -601,7 +602,8 @@ TERMS: dict[str, Term] = {
                            10),
     "quasi-binomial model": Term("The binomial model with each wobble widened by the extra spread measured in the "
                                  "data.", 10),
-    "dispersion": Term("How much more (or less) the data spread than the model expects. 1 means as expected.", 10),
+    "dispersion": Term("How much the data spread around the model. For counts and yes counts, 1 means as the "
+                       "model expects; in gamma and similar models, it sets the size of the spread.", 10),
     "Poisson regression": Term("A model for counts. It fits a straight line to the log of the expected count, so "
                                "each effect is a rate ratio.", 10),
     "offset": Term("A column, such as person-time, that a count model divides by, so it compares rates instead of "
@@ -615,8 +617,8 @@ TERMS: dict[str, Term] = {
     "theta": Term("The extra-spread number of a negative binomial model. The smaller it is, the more the counts "
                   "vary.", 10),
     "generalised Poisson regression": Term("A model for counts that may vary less or more than Poisson allows.", 10),
-    "alpha": Term("The extra-spread number of a generalised Poisson or zero-truncated negative binomial model. 0 "
-                  "means as Poisson allows.", 10),
+    "alpha": Term("The extra-spread number of a generalised Poisson model, and of some negative binomial "
+                  "printouts, where it is 1 divided by theta. 0 means as Poisson allows.", 10),
     "zero-inflated model": Term("A count model with two parts: one for extra zeros, where a count could not "
                                 "happen, and one for the counts.", 10),
     "extra zero": Term("A 0 from a place where the count could not happen at all, not a 0 by luck.", 10),
@@ -639,14 +641,16 @@ TERMS: dict[str, Term] = {
                       "next begins.", 10),
     "proportional-odds assumption": Term("The assumption that a column's odds ratio is the same at every cut-point "
                                          "of an ordered outcome.", 10),
-    "gamma regression": Term("A model for positive amounts whose spread grows in step with their average.", 10),
+    "gamma regression": Term("A model for positive amounts whose typical distance from the average grows in step "
+                             "with the average. Its spread, the variance, grows with the square of the average.", 10),
     "ratio of averages": Term("How many times as high the average is, for a step in a column. A ratio of 0.9 is "
                               "10 % lower.", 10),
     "inverse Gaussian regression": Term("A model for positive amounts with a very long tail, whose spread grows "
                                         "faster than in gamma regression.", 10),
     "Tweedie model": Term("A model for amounts that are often exactly 0 and otherwise positive, such as insurance "
                           "claims.", 10),
-    "spread power": Term("In a Tweedie model, how fast the spread grows with the average.", 10),
+    "spread power": Term("How fast the spread, the variance, grows with the average: 1 as in Poisson, 2 as in "
+                         "gamma. It is set in a Tweedie model, and in some negative binomial ones.", 10),
     # chapter 11: survival
     "event": Term("The thing whose time a survival study measures, such as a death or a first infection.", 11),
     "follow-up": Term("The time a person is watched in a study, from the start until the event or the end of "
