@@ -126,6 +126,37 @@ ENTRIES = [
         also="simplydata also prints how to read the picture (parallel lines or not) and the explain() call that tests "
              "the interaction. Its averages and intervals are checked against pandas and SciPy in the tests.",
     ),
+    # the statistics book, chapter 8: the word itself, which had no tested example of its own
+    Entry(
+        word="table.find_model_averages_of",
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.find_model_averages_of("marks", for_each_group_in="class", using=["hours", "class"])
+        """,
+        code={
+            "R": """
+                # find_model_averages_of("marks", for_each_group_in="class", using=["hours", "class"])
+                m <- lm(marks ~ hours + group)
+                e <- as.data.frame(summary(emmeans::emmeans(m, ~ group)))    # (1)
+                list(average = e$emmean[1], low = e$lower.CL[1])
+            """,
+            "Python": """
+                {"model average": average, "95 % CI low": low}
+            """,
+        },
+        r_inputs=SCHOOL.replace('"breakfast", "sleep"', '"class"'),
+        r_packages=("emmeans",),
+        compare="result",
+        row="blue",
+        fields=("model average", "95 % CI low"),
+        tolerance=1e-9,
+        choices=("the number columns held at their average and the other group columns counted equally (emmeans' "
+                 "reference grid); every pair of groups then compared with Tukey's adjustment (pairs()).",),
+        python_note="no Python package gives emmeans' averages over a reference grid.",
+        also="simplydata also compares every pair of groups with Tukey-adjusted intervals and p-values, and notes when "
+             "the group column is part of an interaction. " + SENTENCE,
+    ),
 ]
 
 
@@ -169,7 +200,7 @@ OPTION_ENTRIES = [
         option="neighbours_alike_in_order_of=",
         data="made-up",
         ours="""
-            years = list(range(1, 41))
+            years = [t for t in range(1, 41)]
             level = [10 + 0.1 * t + (1.5 if t % 7 < 3 else -1.0) + (0.5 if t % 3 else -0.4) for t in years]
             table = sdata.table({"year": years, "level": level})
             result = table.explain("level", using=["year"], neighbours_alike_in_order_of="year")

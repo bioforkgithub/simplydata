@@ -446,6 +446,66 @@ TERMS: dict[str, Term] = {
                                          "it.", 6),
     "simultaneous intervals": Term("Intervals made to hold the truth all together, not each on its own, 95 times "
                                    "in 100.", 6),
+    # chapter 8: multiple regression, ANOVA tables and multiple imputation
+    "multiple regression": Term("A model that explains one column of numbers from several columns at once. Each "
+                                "effect holds the other columns fixed.", 8),
+    "baseline group": Term("The group that the other groups of a column are compared with in a model. simplydata "
+                           "takes the first group in sorted order.", 8),
+    "adjusted R squared": Term("R squared with a little taken off for each column in the model, so that adding "
+                               "columns does not raise it by itself.", 8),
+    "standardised effect": Term("An effect counted in standard deviations of the outcome, for one standard "
+                                "deviation more of the column.", 8),
+    "interaction": Term("When the effect of one column depends on the value of another column.", 8),
+    "interaction lines": Term("A chart of the average of each group of one column, with one line for each group of "
+                              "another. Lines that are not parallel hint at an interaction.", 8),
+    "simple effect": Term("The effect of one column within one group of another column.", 8),
+    "ANOVA table": Term("A table with one test for each column of a model, each column tested as a whole.", 8),
+    "balanced": Term("Data are balanced when every combination of groups has the same number of rows.", 8),
+    "type 2 test": Term("A test of a column after the other columns, but not after its own interactions.", 8),
+    "type 3 test": Term("A test of a column after all the other columns and interactions, with sum-to-zero "
+                        "coding.", 8),
+    "sum-to-zero coding": Term("A way to put a group column in a model in which each group is compared with the "
+                               "average of all groups, not with a baseline group.", 8),
+    "block": Term("A set of rows that are alike before the study starts, such as plots in one field. Each block "
+                  "gets every treatment.", 8),
+    "model average": Term("The average a model expects for a group, with the other columns held at chosen values.",
+                          8, textbook="estimated marginal mean"),
+    "ANCOVA": Term("A comparison of group averages with a number column held fixed in a model.", 8),
+    "contrast": Term("A planned comparison of group averages, such as each group against a control.", 8),
+    "predicted value": Term("The value a model expects for given values of the other columns.", 8),
+    "prediction interval": Term("A range where one new row with given values would fall, 95 times in 100. It is "
+                                "wider than the confidence interval of the average.", 8),
+    "weighted least squares": Term("Least squares in which some rows count more than others, by their weights.", 8),
+    "precision weight": Term("A weight that says how precise a row is: a row with weight 2 counts like the average "
+                             "of 2 rows, so its variance is half as large.", 8),
+    "robust errors": Term("A way of working out the wobble of the effects that stays right when the spread is "
+                          "uneven.", 8),
+    "cluster-robust errors": Term("Robust errors that also allow rows of the same group to be alike. They need many "
+                                  "groups, 20 to 50 or more.", 8),
+    "Newey-West errors": Term("Robust errors that also allow neighbouring rows in time to be alike.", 8),
+    "generalised least squares": Term("Least squares with an uneven spread or alike neighbours built into the "
+                                      "model.", 8),
+    "robust regression": Term("A model that gives rows far from it less weight, so that they cannot drag it.", 8),
+    "quantile regression": Term("A model of a percentile of the outcome, such as the median or the 90th "
+                                "percentile, instead of its average.", 8),
+    "generalised additive model": Term("A model in which a number column can follow a smooth curve whose shape the "
+                                       "data choose.", 8),
+    "effective degrees of freedom": Term("How bendy a smooth curve is. A value of 1 is a straight line.", 8),
+    "natural spline": Term("A curve made of smoothly joined pieces that runs straight beyond its outer knots.", 8),
+    "knot": Term("A point where two pieces of a spline curve join.", 8),
+    "multivariate linear model": Term("A model of several outcome columns at once, with one joint test for each "
+                                      "column.", 8),
+    "Oaxaca-Blinder decomposition": Term("A split of the gap between two groups into a part explained by the other "
+                                         "columns and a part not explained.", 8),
+    "multiple imputation": Term("Filling each empty cell many times, fitting the model to each filled-in table and "
+                                "pooling the answers.", 8),
+    "predictive mean matching": Term("Filling an empty cell with the value of a similar row, chosen at random from "
+                                     "a few close ones.", 8),
+    "Rubin's rules": Term("The rules that pool the answers of the filled-in tables. The wobble adds the spread "
+                          "between the tables to the wobble within them.", 8),
+    "missing at random": Term("Cells are missing at random when, once you know the other columns, whether a cell is "
+                              "empty has nothing more to do with what would have been in it. It cannot be checked "
+                              "from the data.", 8),
     # chapter 9: checking, comparing and choosing models
     "scale-location picture": Term("A chart of the size of each residual against the model's guess. A flat line "
                                    "means the spread is the same everywhere.", 9),

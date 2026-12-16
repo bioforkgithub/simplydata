@@ -150,19 +150,28 @@ def _cases(Case):
              ours="""
                  r = sdata.table(data).explain("Reaction", using=["Days"],
                                                robust_errors=["Subject", "Days"]).as_pandas()
-                 {"standard error (intercept)": r["standard error"][0], "standard error (Days)": r["standard error"][1]}
+                 {"standard error (intercept)": r["standard error"][0], "standard error (Days)": r["standard error"][1],
+                  "p-value (Days)": r["p-value"][1]}
              """,
              parent="""
                  import statsmodels.api as sm
                  groups = np.column_stack([pd.factorize(data["Subject"])[0], pd.factorize(data["Days"])[0]])
                  fit = sm.OLS(data["Reaction"].to_numpy(float), sm.add_constant(data["Days"].to_numpy(float))).fit(
-                     cov_type="cluster", cov_kwds={"groups": groups})
-                 {"standard error (intercept)": fit.bse[0], "standard error (Days)": fit.bse[1]}
+                     cov_type="cluster", cov_kwds={"groups": groups}, use_t=True)
+                 {"standard error (intercept)": fit.bse[0], "standard error (Days)": fit.bse[1],
+                  "p-value (Days)": fit.pvalues[1]}
              """, parent_label="statsmodels cov_cluster_2groups",
              r="""
-                 s <- sqrt(diag(sandwich::vcovCL(lm(Reaction ~ Days), cluster = ~ Subject + Days)))
-                 list(`standard error (intercept)` = unname(s[1]), `standard error (Days)` = unname(s[2]))
-             """, r_packages=("sandwich",), r_tolerance=1e-9),
+                 m <- lm(Reaction ~ Days)
+                 v <- sandwich::vcovCL(m, cluster = ~ Subject + Days)
+                 s <- sqrt(diag(v))
+                 groups <- min(length(unique(Subject)), length(unique(Days)))
+                 ct <- lmtest::coeftest(m, vcov. = v, df = groups - 1)
+                 list(`standard error (intercept)` = unname(s[1]), `standard error (Days)` = unname(s[2]),
+                      `p-value (Days)` = ct[2, 4])
+             """, r_packages=("sandwich", "lmtest"), r_tolerance=1e-9,
+             note="t-tests with the smaller number of groups - 1 (9 days) as degrees of freedom, as statsmodels gives "
+                  "them; R lmtest::coeftest(df = 9)."),
         Case("table.explain", "robust_errors=[\"Subject\", \"in time order\"]: reaction time over 10 days, with "
                               "errors that allow nearby days of the same person to be alike",
              "sleepstudy (lme4)", "real data", option='robust_errors=["a", "in time order"]',

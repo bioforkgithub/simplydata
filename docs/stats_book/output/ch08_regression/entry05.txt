@@ -1,0 +1,10 @@
+Model averages of "marks" for each "class" (180 rows), with "hours" held at its average (5.00):
+  blue: average 46.8 (95 % CI 44.6 to 49.0)
+  green: average 50.4 (95 % CI 48.2 to 52.6)
+  red: average 48.2 (95 % CI 46.0 to 50.4)
+Each pair of groups (difference, Tukey's adjustment for 3 comparisons):
+  blue minus green: difference -3.58 (95 % CI -7.34 to 0.176); Tukey-adjusted p = 0.065.
+  blue minus red: difference -1.36 (95 % CI -5.12 to 2.39); Tukey-adjusted p = 0.667.
+  green minus red: difference 2.22 (95 % CI -1.53 to 5.97); Tukey-adjusted p = 0.344.
+Method: the model lm(marks ~ hours + class), then R emmeans::emmeans(m, ~ class) and pairs(), with Tukey's adjustment for the intervals and p-values of the pairs.
+A large p-value does not show that there is no difference, only that the data cannot tell.

@@ -178,7 +178,7 @@ REFERENCES: dict[str, Reference] = {
     "diciccio1996": _ref("DiCiccio & Efron 1996", "DiCiccio TJ, Efron B (1996). Bootstrap confidence intervals. Statistical Science 11:189-228.", doi="10.1214/ss/1032280214"),
     "venzon1988": _ref("Venzon & Moolgavkar 1988", "Venzon DJ, Moolgavkar SH (1988). A Method for Computing Profile-Likelihood-Based Confidence Intervals. Applied Statistics 37:87.", doi="10.2307/2347496"),
     "huber1964": _ref("Huber 1964", "Huber PJ (1964). Robust Estimation of a Location Parameter. The Annals of Mathematical Statistics 35:73-101.", doi="10.1214/aoms/1177703732"),
-    "koenker1978": _ref("Koenker & Bassett 1978", "Koenker R, Bassett G (1978). Regression Quantiles. Econometrica 46:33.", doi="10.2307/1913643"),
+    "koenker1978": _ref("Koenker & Bassett 1978", "Koenker R, Bassett G (1978). Regression Quantiles. Econometrica 46(1):33-50.", doi="10.2307/1913643"),
     "tibshirani1996": _ref("Tibshirani 1996", "Tibshirani R (1996). Regression Shrinkage and Selection Via the Lasso. Journal of the Royal Statistical Society Series B: Statistical Methodology 58:267-288.", doi="10.1111/j.2517-6161.1996.tb02080.x"),
     "friedman2010": _ref("Friedman et al. 2010", "Friedman J, Hastie T, Tibshirani R (2010). Regularization Paths for Generalized Linear Models via Coordinate Descent. Journal of Statistical Software 33.", doi="10.18637/jss.v033.i01"),
     "hastie2009": _ref("Hastie et al. 2009", "Hastie T, Tibshirani R, Friedman J (2009). The Elements of Statistical Learning. Springer Series in Statistics.", doi="10.1007/978-0-387-84858-7"),
@@ -214,7 +214,7 @@ REFERENCES: dict[str, Reference] = {
     "gelman2008": _ref("Gelman 2008", "Gelman A (2008). Scaling regression inputs by dividing by two standard deviations. Statistics in Medicine 27:2865-2873.", doi="10.1002/sim.3107"),
     "box1964": _ref("Box & Cox 1964", "Box GEP, Cox DR (1964). An Analysis of Transformations. Journal of the Royal Statistical Society Series B: Statistical Methodology 26:211-243.", doi="10.1111/j.2517-6161.1964.tb00553.x"),
     "bernal2017": _ref("Lopez Bernal et al. 2017", "Lopez Bernal J, Cummins S, Gasparrini A (2017). Interrupted time series regression for the evaluation of public health interventions: a tutorial. International Journal of Epidemiology 46:348-355.", doi="10.1093/ije/dyw098"),
-    "white1980": _ref("White 1980", "White H (1980). A Heteroskedasticity-Consistent Covariance Matrix Estimator and a Direct Test for Heteroskedasticity. Econometrica 48:817.", doi="10.2307/1912934"),
+    "white1980": _ref("White 1980", "White H (1980). A Heteroskedasticity-Consistent Covariance Matrix Estimator and a Direct Test for Heteroskedasticity. Econometrica 48(4):817-838.", doi="10.2307/1912934"),
     "long2000": _ref("Long & Ervin 2000", "Long JS, Ervin LH (2000). Using Heteroscedasticity Consistent Standard Errors in the Linear Regression Model. The American Statistician 54:217-224.", doi="10.1080/00031305.2000.10474549"),
     "breusch1979": _ref("Breusch & Pagan 1979", "Breusch TS, Pagan AR (1979). A Simple Test for Heteroscedasticity and Random Coefficient Variation. Econometrica 47:1287.", doi="10.2307/1911963"),
     "koenker1981": _ref("Koenker 1981", "Koenker R (1981). A note on studentizing a test for heteroscedasticity. Journal of Econometrics 17:107-112.", doi="10.1016/0304-4076(81)90062-2"),
@@ -309,7 +309,7 @@ REFERENCES: dict[str, Reference] = {
     "hsieh2000": _ref("Hsieh & Lavori 2000", "Hsieh FY, Lavori PW (2000). Sample-Size Calculations for the Cox Proportional Hazards Regression Model with Nonbinary Covariates. Controlled Clinical Trials 21:552-560.", doi="10.1016/S0197-2456(00)00104-5"),
     "rubin1987": _ref("Rubin 1987", "Rubin DB (1987). Multiple Imputation for Nonresponse in Surveys. Wiley Series in Probability and Statistics.", doi="10.1002/9780470316696"),
     "barnard1999": _ref("Barnard & Rubin 1999", "Barnard J, Rubin DB (1999). Small-sample degrees of freedom with multiple imputation. Biometrika 86:948-955.", doi="10.1093/biomet/86.4.948"),
-    "vanbuuren2011": _ref("van Buuren & Groothuis-Oudshoorn 2011", "van Buuren S, Groothuis-Oudshoorn K (2011). mice: Multivariate Imputation by Chained Equations in R. Journal of Statistical Software 45.", doi="10.18637/jss.v045.i03"),
+    "vanbuuren2011": _ref("van Buuren & Groothuis-Oudshoorn 2011", "van Buuren S, Groothuis-Oudshoorn K (2011). mice: Multivariate Imputation by Chained Equations in R. Journal of Statistical Software 45(3):1-67.", doi="10.18637/jss.v045.i03"),
     "white2011": _ref("White et al. 2011", "White IR, Royston P, Wood AM (2011). Multiple imputation using chained equations: Issues and guidance for practice. Statistics in Medicine 30:377-399.", doi="10.1002/sim.4067"),
     "ferrari2004": _ref("Ferrari & Cribari-Neto 2004", "Ferrari S, Cribari-Neto F (2004). Beta Regression for Modelling Rates and Proportions. Journal of Applied Statistics 31:799-815.", doi="10.1080/0266476042000214501"),
     "mccullagh1980": _ref("McCullagh 1980", "McCullagh P (1980). Regression Models for Ordinal Data. Journal of the Royal Statistical Society Series B: Statistical Methodology 42:109-127.", doi="10.1111/j.2517-6161.1980.tb01109.x"),
@@ -1719,12 +1719,46 @@ BASIS["table.explain"] = _b(
     "robust_errors=, table_of_tests=, interval_by=, p_value_by= and the other options below.",
     "simplydata follows R's lm() so that every number matches what reviewers can check. It never chooses a model "
     "family from the data, because that choice belongs to the question asked; instead the printout checks the "
-    "model and points to a better family.",
-    ("obrien2007", "austin2015"), "P4",
+    "model and points to a better family. With an interaction, the effect of a column inside it holds only where "
+    "the other columns of the interaction are at their first group or 0 (Brambor, Clark & Golder 2006), and the "
+    "printout says so.",
+    ("obrien2007", "austin2015", "brambor2006"), "P4",
     "Notes: residuals not bell-shaped; fewer than 10 rows per effect (a starting value: Austin & Steyerberg 2015 "
     "found about 2 per column enough for linear models); a variance inflation factor above 5 (a rule of thumb whose "
     "limits O'Brien 2007 discusses); a 0/1 outcome suggests outcome=\"yes or no\". Refused: no more rows than "
     "values to estimate, columns that say the same thing, a group column with one level.", "convention")
+# the statistics book, chapter 8: multiple regression, ANOVA tables and multiple imputation (each DOI looked up in
+# Crossref on 2026-12-15)
+REFERENCES.update({
+    "brambor2006": _ref("Brambor et al. 2006", "Brambor T, Clark WR, Golder M (2006). Understanding Interaction "
+                        "Models: Improving Empirical Analyses. Political Analysis 14(1):63-82.",
+                        doi="10.1093/pan/mpi014"),
+    "yates1934unequal": _ref("Yates 1934b", "Yates F (1934). The Analysis of Multiple Classifications with Unequal "
+                             "Numbers in the Different Classes. Journal of the American Statistical Association "
+                             "29(185):51-66.", doi="10.1080/01621459.1934.10502686"),
+    "meeker2017": _ref("Meeker et al. 2017", "Meeker WQ, Hahn GJ, Escobar LA (2017). Statistical Intervals: A Guide "
+                       "for Practitioners and Researchers (2nd ed.). Wiley.", doi="10.1002/9781118594841"),
+    "aitken1936": _ref("Aitken 1936", "Aitken AC (1936). On Least Squares and Linear Combination of Observations. "
+                       "Proceedings of the Royal Society of Edinburgh 55:42-48.", doi="10.1017/S0370164600014346"),
+    "cameron2015": _ref("Cameron & Miller 2015", "Cameron AC, Miller DL (2015). A Practitioner's Guide to "
+                        "Cluster-Robust Inference. Journal of Human Resources 50(2):317-372.",
+                        doi="10.3368/jhr.50.2.317"),
+    "hastie1986": _ref("Hastie & Tibshirani 1986", "Hastie T, Tibshirani R (1986). Generalized Additive Models. "
+                       "Statistical Science 1(3):297-310.", doi="10.1214/ss/1177013604"),
+    "rubin1976": _ref("Rubin 1976", "Rubin DB (1976). Inference and missing data. Biometrika 63(3):581-592.",
+                      doi="10.1093/biomet/63.3.581"),
+    "sterne2009": _ref("Sterne et al. 2009", "Sterne JAC, White IR, Carlin JB, Spratt M, Royston P, Kenward MG, "
+                       "Wood AM, Carpenter JR (2009). Multiple imputation for missing data in epidemiological and "
+                       "clinical research: potential and pitfalls. BMJ 338:b2393.", doi="10.1136/bmj.b2393"),
+})
+BASIS["table.explain using="] = _b(
+    "Every column in using= enters one least-squares model (multiple regression, as R lm(y ~ a + b + c)); each "
+    "effect holds the other columns fixed; a group column is compared with its first group in sorted order "
+    "(treatment contrasts, R's default).",
+    "\"a * b\" in using= adds the interaction; table_of_tests= tests each column as a whole.",
+    "Holding the other columns fixed is how a regression allows for measured confounders; the columns are chosen "
+    "from the question, not from the data (Harrell 2015).",
+    ("harrell2015",), "P4", "Columns that say the same thing are refused.", "convention")
 BASIS["table.explain outcome=\"yes or no\""] = _b(
     "Logistic regression (as R glm(family = binomial)): odds ratios with Wald 95 % intervals (as R "
     "confint.default()) and z-tests, the model as a whole by a likelihood-ratio test; 'yes' chosen from the usual "
@@ -1823,8 +1857,9 @@ BASIS["table.explain weights="] = _b(
     "as R does.",
     "There is no frequency-weight option.",
     "Precision weights are what R's weights= means; frequency weights would change the degrees of freedom. The "
-    "printout says which kind was used.",
-    (), "P3", "Negative weights and text columns are refused.", "convention")
+    "printout says which kind was used. Weighted least squares is the case of Aitken 1936's generalised least "
+    "squares in which the rows are independent but differ in spread.",
+    ("aitken1936",), "P3", "Negative weights and text columns are refused.", "convention")
 BASIS["table.explain matched_by="] = _b(
     "Conditional logistic regression with the exact conditional likelihood (as R survival::clogit(), method = "
     "\"exact\"), fitted by Newton's method to the end.",
@@ -1905,15 +1940,19 @@ BASIS["table.explain robust_errors="] = _b(
     "HC3 standard errors (statsmodels for linear models, R sandwich::vcovHC(type = \"HC3\") for the others).",
     "Leave it out for the model's own standard errors; effects=\"for the whole population\" for grouped rows.",
     "HC3 keeps its error rate in small samples better than White's original HC0 (MacKinnon & White 1985; Long & "
-    "Ervin 2000, who recommend it below 250 rows).",
-    ("white1980", "mackinnon1985", "long2000"), "P2", "Refused with grouped_by= (GEE is suggested).")
+    "Ervin 2000, who recommend it below 250 rows). A column gives cluster-robust errors, which need many groups to "
+    "be right (Cameron & Miller 2015): with fewer than about 20, a note says they may be too small. Their t-tests "
+    "and F tests use the number of groups - 1 as degrees of freedom, as statsmodels does and Cameron & Miller 2015 "
+    "advise with few groups.",
+    ("white1980", "mackinnon1985", "long2000", "cameron2015"), "P2", "Refused with grouped_by= (GEE is suggested).")
 BASIS["table.explain table_of_tests="] = _b(
-    "No table unless asked; with table_of_tests=\"type 2\" (the usual choice), each column tested after the others but "
+    "No table unless asked; with table_of_tests=\"type 2\" (R car's default), each column tested after the others but "
     "before its interactions (as R car::Anova(type = 2)).",
     "table_of_tests=\"type 3\" (sum-to-zero coding done for you) or \"in order\" (type 1, as R anova()).",
     "Type II tests respect the principle of marginality and are more powerful than type III for unbalanced data "
-    "(Langsrud 2003); type III needs sum-to-zero coding to mean anything, which simplydata sets.",
-    ("langsrud2003",), "P2", "Not with grouped_by= and the newer outcome families.")
+    "(Langsrud 2003); type III needs sum-to-zero coding to mean anything, which simplydata sets. For main effects "
+    "type III gives the tests of Yates 1934's weighted squares of means for unequal numbers in the groups.",
+    ("langsrud2003", "yates1934unequal"), "P2", "Not with grouped_by= and the newer outcome families.")
 BASIS["table.explain grouped_by="] = _b(
     "A linear mixed model with a random intercept for each group, fitted by REML (as R lme4::lmer()); Wald "
     "z-tests and Wald intervals. Yes/no and count outcomes go to R lme4::glmer() (Laplace approximation).",
@@ -1952,16 +1991,19 @@ BASIS["table.explain empty_cells="] = _b(
     "Multiple imputation keeps the uncertainty of the filled cells (Rubin 1987; Barnard & Rubin 1999); predictive "
     "mean matching with 5 donors is mice's default (van Buuren & Groothuis-Oudshoorn 2011). 20 imputations is "
     "simplydata's starting value (mice's own default is 5); White, Royston & Wood 2011 suggest at least as many "
-    "as the percentage of incomplete rows, which simplydata does not check.",
-    ("rubin1987", "barnard1999", "vanbuuren2011", "white2011"), "P5",
+    "as the percentage of incomplete rows, which simplydata does not check. The answer holds when the cells are "
+    "missing at random, that is when, once the other columns are known, whether a cell is empty has nothing to do "
+    "with its own missing value (Rubin 1976); Sterne et al. 2009 list the pitfalls.",
+    ("rubin1987", "barnard1999", "vanbuuren2011", "white2011", "rubin1976", "sterne2009"), "P5",
     "Rows with gaps in text columns are left out, with a note; without gaps the ordinary fit is used; refused with "
     "grouped_by=, time=, out_of=.", "starting value")
 BASIS["table.explain curve_for="] = _b(
     "A generalised additive model (R mgcv::gam(method = \"REML\")) with a thin-plate regression spline for each "
     "column named.",
     "with_knots= for a natural spline with fixed knots.",
+    "A generalised additive model lets a column follow a smooth curve inside the model (Hastie & Tibshirani 1986). "
     "REML chooses the smoothness more reliably than GCV, which tends to under-smooth (Wood 2011).",
-    ("wood2011",), "P2", "Columns with fewer than 10 different values are refused (mgcv's own limit).")
+    ("hastie1986", "wood2011"), "P2", "Columns with fewer than 10 different values are refused (mgcv's own limit).")
 BASIS["table.explain for_percentile="] = _b(
     "Quantile regression by R quantreg's exact simplex (Barrodale-Roberts), with standard errors by \"nid\" for "
     "every number of rows.",
@@ -1996,8 +2038,18 @@ BASIS["table.add_predicted_column"] = _b(
     "No interval unless asked; for_new_rows=True gives a 95 % prediction interval; intervals of GLMs are worked "
     "out on the link scale.",
     "interval=, for_new_rows=.",
-    "Intervals on the link scale stay inside the possible range when turned back (McCullagh & Nelder 1989).",
-    ("mccullagh1989",), "P3", "for_new_rows= is refused for outcomes other than numbers.", "convention")
+    "Intervals on the link scale stay inside the possible range when turned back (McCullagh & Nelder 1989). The "
+    "confidence interval is for the average of rows like this one; the prediction interval, for one new row, is "
+    "wider (Meeker, Hahn & Escobar 2017).",
+    ("mccullagh1989", "meeker2017"), "P3", "for_new_rows= is refused for outcomes other than numbers.", "convention")
+BASIS["table.add_predicted_column for_new_rows="] = _b(
+    "With interval= and for_new_rows=True: the 95 % prediction interval, where one new row with these values "
+    "would fall (statsmodels get_prediction() obs_ci_lower and obs_ci_upper, as R predict(interval = "
+    "\"prediction\")).",
+    "Leave it out for the confidence interval of the predicted average.",
+    "A prediction interval adds the spread of single rows to the uncertainty of the average, so it is always "
+    "wider than the confidence interval (Meeker, Hahn & Escobar 2017).",
+    ("meeker2017",), "P3", "Refused for outcomes other than numbers.", "convention")
 BASIS["table.find_model_averages_of"] = _b(
     "Model averages from R emmeans on the response scale, other number columns at their average and groups "
     "counted equally; all pairs compared with Tukey's adjustment; for mixed models the degrees of freedom "
@@ -8024,11 +8076,11 @@ BASIS['table.check_model_of show="numbers" (Rainbow, Goldfeld-Quandt, Harvey-Col
 BASIS['table.explain robust_errors="in time order"'] = _b(
     "Newey and West's lag, floor(4 (n / 100)^(2/9)), unless rows_back= gives it. Newey-West errors with Bartlett "
     'weights in table order (statsmodels cov_type="HAC", as R sandwich::NeweyWest(m, lag = , prewhite = FALSE, adjust '
-    "= TRUE)).",
+    "= FALSE)).",
     'Leave out the option for the word\'s usual method; sdata.help("explain") lists the other values and options.',
-    "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("neweywest1987", "sm_cov_hac"), "P3", "", "convention")
+    "The parent's own method and settings (the package named), so the numbers agree with it; the lag rule is Newey "
+    "and West's (1994), the one statsmodels uses in S_hac_simple, and the printout names the method.",
+    ("neweywest1987", "neweywest1994", "sm_cov_hac"), "P3", "", "convention")
 BASIS['table.explain robust_errors=["a", "b"]'] = _b(
     'two-way cluster-robust errors, rows alike within a country and within a year (statsmodels cov_type="cluster" '
     "with two group columns, as R sandwich::vcovCL(cluster = ~country + year)).",
@@ -8482,8 +8534,8 @@ REFERENCES.update({
     "engle1987": _ref("Engle & Granger 1987", "Engle RF, Granger CWJ (1987). Co-Integration and Error Correction: Representation, Estimation, and Testing. Econometrica 55:251.", doi="10.2307/1913236"),
     "hotelling1936": _ref("Hotelling 1936", "Hotelling H (1936). Relations between two sets of variates. Biometrika 28:321-377.", doi="10.1093/biomet/28.3-4.321"),
     "pillai1955": _ref("Pillai 1955", "Pillai KCS (1955). Some New Test Criteria in Multivariate Analysis. The Annals of Mathematical Statistics 26(1):117-121.", doi="10.1214/aoms/1177728599"),
-    "oaxaca1973": _ref("Oaxaca 1973", "Oaxaca R (1973). Male-Female Wage Differentials in Urban Labor Markets. International Economic Review 14:693.", doi="10.2307/2525981"),
-    "blinder1973": _ref("Blinder 1973", "Blinder AS (1973). Wage Discrimination: Reduced Form and Structural Estimates. The Journal of Human Resources 8:436.", doi="10.2307/144855"),
+    "oaxaca1973": _ref("Oaxaca 1973", "Oaxaca R (1973). Male-Female Wage Differentials in Urban Labor Markets. International Economic Review 14(3):693-709.", doi="10.2307/2525981"),
+    "blinder1973": _ref("Blinder 1973", "Blinder AS (1973). Wage Discrimination: Reduced Form and Structural Estimates. The Journal of Human Resources 8(4):436-455.", doi="10.2307/144855"),
     "diebold1995": _ref("Diebold & Mariano 1995", "Diebold FX, Mariano RS (1995). Comparing Predictive Accuracy. Journal of Business & Economic Statistics 13:253-263.", doi="10.1080/07350015.1995.10524599"),
     "harvey1997": _ref("Harvey et al. 1997", "Harvey D, Leybourne S, Newbold P (1997). Testing the equality of prediction mean squared errors. International Journal of Forecasting 13:281-291.", doi="10.1016/S0169-2070(96)00719-4"),
     "breusch1978": _ref("Breusch 1978", "Breusch TS (1978). Testing for autocorrelation in dynamic linear models. Australian Economic Papers 17:334-355.", doi="10.1111/j.1467-8454.1978.tb00635.x"),
@@ -8495,6 +8547,8 @@ REFERENCES.update({
     "goldfeld1965": _ref("Goldfeld & Quandt 1965", "Goldfeld SM, Quandt RE (1965). Some Tests for Homoscedasticity. Journal of the American Statistical Association 60:539-547.", doi="10.1080/01621459.1965.10480811"),
     "harvey1977": _ref("Harvey & Collier 1977", "Harvey AC, Collier P (1977). Testing for functional misspecification in regression analysis. Journal of Econometrics 6:103-119.", doi="10.1016/0304-4076(77)90057-4"),
     "neweywest1987": _ref("Newey & West 1987", "Newey WK, West KD (1987). A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix. Econometrica 55:703.", doi="10.2307/1913610"),
+    "neweywest1994": _ref("Newey & West 1994", "Newey WK, West KD (1994). Automatic Lag Selection in Covariance Matrix "
+                          "Estimation. The Review of Economic Studies 61(4):631-653.", doi="10.2307/2297912"),
     "cameron2011": _ref("Cameron et al. 2011", "Cameron AC, Gelbach JB, Miller DL (2011). Robust Inference With Multiway Clustering. Journal of Business & Economic Statistics 29:238-249.", doi="10.1198/jbes.2010.07136"),
     "davidson1981": _ref("Davidson & MacKinnon 1981", "Davidson R, MacKinnon JG (1981). Several Tests for Model Specification in the Presence of Alternative Hypotheses. Econometrica 49:781.", doi="10.2307/1911522"),
     "pesaran1974": _ref("Pesaran 1974", "Pesaran MH (1974). On the General Problem of Model Selection. The Review of Economic Studies 41:153.", doi="10.2307/2296710"),

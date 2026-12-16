@@ -4923,7 +4923,7 @@ STEPS = {
         "the Box-Cox power of a model (powerTransform).",
         'table.find_best_power_of("marks", using=["breakfast"])',
         who="R (car)"),
-    'doc:explain(empty_cells="multiple imputation") - mice': Step(
+    "table.explain empty_cells=": Step(
         "A model when some cells are empty",
         "Some pupils have no sleep value. Multiple imputation fills them in many times and puts the models together.",
         "multiple imputation and pooling (mice, pool).",

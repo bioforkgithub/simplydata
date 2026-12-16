@@ -384,11 +384,13 @@ ENTRIES = [
         data="shop",
         ours="""
             table = sdata.get_example("shop")
+            table.keep_rows_where("shop", is_equal_to="Northgate")   # one shop, its days in time order
             table.explain("sales", using=["customers"], robust_errors="in time order")
         """,
         code={"statsmodels": """
             import numpy as np, pandas as pd, statsmodels.api as sm
-            df = pd.read_csv("shop.csv").dropna(subset=["sales", "customers"])
+            df = pd.read_csv("shop.csv")
+            df = df[df["shop"] == "Northgate"].dropna(subset=["sales", "customers"])
             # explain("sales", using=["customers"], robust_errors="in time order")
             lag = int(np.floor(4 * (len(df) / 100) ** (2 / 9)))             # (1)
             fit = sm.OLS(df["sales"].to_numpy(float), sm.add_constant(df["customers"].to_numpy(float))).fit(
@@ -396,10 +398,12 @@ ENTRIES = [
             {"estimate": fit.params[1], "standard error": fit.bse[1]}
         """},
         compare="result", row="customers", fields=("estimate", "standard error"), tolerance=1e-10,
-        choices=("Newey and West's lag, floor(4 (n / 100)^(2/9)), unless rows_back= gives it.",
+        choices=("Newey and West's (1994) lag, floor(4 (n / 100)^(2/9)), the rule statsmodels uses in S_hac_simple, "
+                 "unless rows_back= gives it.",
                  "Newey-West errors with Bartlett weights in table order (statsmodels cov_type=\"HAC\", as R "
-                 "sandwich::NeweyWest(m, lag = , prewhite = FALSE, adjust = TRUE)).",),
-        also="simplydata says the rows must be in time order and names the lag it used.",
+                 "sandwich::NeweyWest(m, lag = , prewhite = FALSE, adjust = FALSE)).",),
+        also="simplydata says the rows must be in time order, names the lag it used, and says when rows left out for "
+             "empty cells leave gaps, whose rows on either side then count as next-door rows.",
     ),
     Entry(
         word="table.explain", option='robust_errors=["a", "b"]',
@@ -414,12 +418,15 @@ ENTRIES = [
             # explain("forest", using=["population"], robust_errors=["country", "year"])
             groups = np.column_stack([pd.factorize(df["country"])[0], pd.factorize(df["year"])[0]])
             fit = sm.OLS(df["forest"].to_numpy(float), sm.add_constant(df["population"].to_numpy(float))).fit(
-                cov_type="cluster", cov_kwds={"groups": groups})            # (1)
-            {"estimate": fit.params[1], "standard error": fit.bse[1]}
+                cov_type="cluster", cov_kwds={"groups": groups},   # (1)
+                use_t=True)   # (2)
+            {"estimate": fit.params[1], "standard error": fit.bse[1], "p-value": fit.pvalues[1]}
         """},
-        compare="result", row="population", fields=("estimate", "standard error"), tolerance=1e-10,
+        compare="result", row="population", fields=("estimate", "standard error", "p-value"), tolerance=1e-10,
         choices=("two-way cluster-robust errors, rows alike within a country and within a year (statsmodels "
-                 "cov_type=\"cluster\" with two group columns, as R sandwich::vcovCL(cluster = ~country + year)).",),
+                 "cov_type=\"cluster\" with two group columns, as R sandwich::vcovCL(cluster = ~country + year)).",
+                 "t-tests with the smaller number of groups - 1 as degrees of freedom, as statsmodels gives them "
+                 "(use_t=True).",),
         also="simplydata warns when a cluster column has few groups.",
     ),
     Entry(
@@ -439,8 +446,12 @@ ENTRIES = [
             {"estimate": fit.params[1], "standard error": fit.bse[1]}
         """},
         compare="result", row="customers", fields=("estimate", "standard error"), tolerance=1e-10,
-        choices=("Newey-West errors within each shop, rows in table order (statsmodels cov_type=\"hac-panel\").",),
-        also="simplydata checks that the rows of each shop come together.",
+        choices=("Newey-West errors within each shop, rows in table order (statsmodels cov_type=\"hac-panel\"); "
+                 "simplydata then gives t-tests with the residual degrees of freedom (statsmodels itself gives "
+                 "z-tests here).",),
+        also="simplydata checks that the rows of each shop come together, says how many rows the shortest shop has "
+             "(these errors rest on long runs of rows, not on many groups), and says when rows left out for empty "
+             "cells leave gaps.",
     ),
     Entry(
         word="table.compare_models", option='test_method="j"',

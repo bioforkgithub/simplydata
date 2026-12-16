@@ -34,16 +34,21 @@ NATIONAL = '{"0-19": 0.3, "20-39": 1.0, "40-59": 4.0, "60-69": 12.0, "70-79": 30
 FILL_IN = """
     import numpy as np
     import pandas as pd
-    from statsmodels.imputation.mice import MICEData
-    import simplydata._r as r
-    r.need_r(("mice",), "mice")                                     # R first, as simplydata does
+    import statsmodels.imputation.mice as mice
+    from unittest import mock
     df = pd.read_csv("school.csv")
-    imputer = MICEData(pd.DataFrame({"v0": df["sleep"], "v1": df["marks"].astype(float)}), k_pmm=5, rng=1)
-    imputer.update_all(10)                                          # 10 cycles before the first table
+    class StableSort:                                 # as simplydata: tied predictions keep their row order,
+        def __getattr__(self, name):                  # so the same seed fills in the same values on every
+            return getattr(np, name)                  # computer (NumPy's default sort is not stable)
+        def argsort(self, a, axis=-1):
+            return np.argsort(a, axis=axis, kind="stable")
     tables = []
-    for _ in range(20):                                             # 20 tables, 3 cycles apart
-        imputer.update_all(3)
-        tables.append(imputer.data[["v0", "v1"]].to_numpy(dtype=float))
+    with mock.patch.object(mice, "np", StableSort()):
+        imputer = mice.MICEData(pd.DataFrame({"v0": df["sleep"], "v1": df["marks"].astype(float)}), k_pmm=5, rng=1)
+        imputer.update_all(10)                                      # 10 cycles before the first table
+        for _ in range(20):                                         # 20 tables, 3 cycles apart
+            imputer.update_all(3)
+            tables.append(imputer.data[["v0", "v1"]].to_numpy(dtype=float))
     X = np.vstack(tables)
 """
 EPIR_NOTE = ("No Python package gives attributable fractions, Fay-Feuer intervals or indirect standardisation as R "

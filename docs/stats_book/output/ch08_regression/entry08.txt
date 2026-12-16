@@ -1,0 +1,11 @@
+The average of "marks" for each "school" and "breakfast", with the values that fit the data (95 % confidence interval): School A / no: 38.33 (32.08 to 44.58); School A / yes: 46.08 (37.96 to 54.2); School B / yes: 50.7 (44.69 to 56.71); School B / no: 51.6 (39.74 to 63.46); School C / yes: 37.71 (29.24 to 46.19); School C / no: 32.25 (23.89 to 40.61); School D / yes: 56.11 (49.15 to 63.08); School D / no: 57.17 (51.88 to 62.45) .... The column "marks" now holds the average of each group.
+Interval: t interval, as R t.test().
+Explaining "marks" from "breakfast" (24 rows). Each effect below holds the other columns fixed:
+  intercept: 46.3, the expected "marks" when every number column is 0 and every group column is at its baseline.
+  breakfast "yes" against "no": "marks" is 3.40 higher (95 % CI -2.12 to 8.93); about 21 of 100 studies would show this much if there were truly none (p = 0.215).
+Method: linear model by least squares, as R lm(marks ~ breakfast, weights = count).
+R squared = 0.069 (adjusted 0.027): the model explains about 7 % of the differences in "marks". The model as a whole (F = 1.63, df = 1 and 22): about 21 of 100 studies would show this much if none of the columns truly mattered (p = 0.215).
+How well it fits: AIC 162, BIC 166: smaller is better, but only to compare models of the same rows (compare_models).
+Method: AIC and BIC as R AIC(), BIC().
+Weights: each row counts as much as its value in "count" says (precision weights: a row with weight 2 counts like the average of 2 rows, so its variance is half as large, as R lm(..., weights = count) and glm(..., weights = count); not frequency weights).
+A large p-value does not show that there is no effect, only that the data cannot tell. A link does not show that one thing causes the other.

@@ -38,18 +38,57 @@ def read_empty_cells(step, empty_cells, example):
                           f'{example.rstrip(")")}, empty_cells="multiple imputation")')
 
 
-def fill_in(columns, seed, what):
-    """The filled-in tables (a list of pandas DataFrames with the keys of columns), statsmodels MICEData as
-    explain() uses it. R (mice) is started first, as explain() does (table/models.py says why)."""
+def mice_data(frame, seed):
+    """statsmodels MICEData(frame, k_pmm=5, rng=seed), with its predictive mean matching sorting tied predictions
+    stably (NumPy argsort(kind="stable")), so the same seed fills in the same values on every computer.
+
+    statsmodels' impute_pmm sorts with NumPy's default sort, which is not stable: rows with the same predicted value
+    (pupils with the same marks and hours) come out in an order that depends on the processor (NumPy sorts with
+    AVX-512 where it can), and the donors drawn among them then differ. The statistics book, chapter 8, found the
+    same seed giving r = 0.241 on one computer and 0.242 on another. Everything else is statsmodels' own method: the
+    method below is statsmodels 0.15's MICEData.impute_pmm (BSD-3-Clause) with kind="stable" in its two sorts."""
     import pandas as pd
     from statsmodels.imputation.mice import MICEData
 
+    from .models import PMM_DONORS
+
+    class StableMICEData(MICEData):
+        def impute_pmm(self, vname):
+            k_pmm = self.k_pmm
+            endog_obs, exog_obs, exog_miss, predict_obs_kwds, predict_miss_kwds = self.get_split_data(vname)
+            model = self.models[vname]
+            pendog_obs = self._get_predicted(model.predict(self.params[vname], exog_obs, **predict_obs_kwds))
+            pendog_miss = self._get_predicted(model.predict(self.params[vname], exog_miss, **predict_miss_kwds))
+            ii = np.argsort(pendog_obs, kind="stable")
+            endog_obs, pendog_obs = endog_obs[ii], pendog_obs[ii]
+            ix = np.searchsorted(pendog_obs, pendog_miss)
+            ixm = ix[:, None] + np.arange(-k_pmm, k_pmm)[None, :]
+            msk = np.nonzero((ixm < 0) | (ixm > len(endog_obs) - 1))
+            ixm = np.clip(ixm, 0, len(endog_obs) - 1)
+            dx = np.abs(pendog_miss[:, None] - pendog_obs[ixm])
+            dx[msk] = np.inf
+            dxi = np.argsort(dx, 1, kind="stable")[:, 0:k_pmm]
+            if isinstance(self.rng, np.random.RandomState):
+                ir = self.rng.randint(0, k_pmm, len(pendog_miss))
+            else:
+                ir = self.rng.integers(0, k_pmm, len(pendog_miss))
+            jj = np.arange(dxi.shape[0])
+            iz = ixm[(jj, dxi[(jj, ir)])]
+            self._store_changes(vname, np.array(endog_obs[iz]).squeeze())
+
+    return StableMICEData(pd.DataFrame(frame), k_pmm=PMM_DONORS, rng=seed)
+
+
+def fill_in(columns, seed, what):
+    """The filled-in tables (a list of pandas DataFrames with the keys of columns), statsmodels MICEData as
+    explain() uses it (mice_data). R (mice) is started first, as explain() does, so that a missing R is said before
+    the filling-in."""
     from .._r import need_r
-    from .models import BETWEEN, BURN_IN, IMPUTATIONS, PMM_DONORS
+    from .models import BETWEEN, BURN_IN, IMPUTATIONS
 
     need_r(("mice",), what, "statsmodels MICE pools with Rubin's rules but without the Barnard-Rubin degrees of "
                             "freedom, so its p-values differ")
-    imputer = MICEData(pd.DataFrame(columns), k_pmm=PMM_DONORS, rng=seed)
+    imputer = mice_data(columns, seed)
     filled = []
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
