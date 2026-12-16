@@ -1092,7 +1092,7 @@ ENTRIES = [
                 # explain("pain", using=["week"], grouped_by="patient", ..., within_groups="in time order")
                 # pain, week and patient: one row per patient and week, the weeks of a patient in time order
                 m <- geepack::geeglm(pain ~ week, id = factor(patient, levels = unique(patient)),
-                                     family = gaussian, corstr = "ar1")          # (1)
+                                     family = stats::gaussian, corstr = "ar1")   # (1)
                 list(b = unname(coef(m)[3]), se = unname(sqrt(diag(vcov(m)))[3]))
             """,
             "Python": """
