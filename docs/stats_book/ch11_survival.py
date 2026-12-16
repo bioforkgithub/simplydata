@@ -19,7 +19,8 @@ ENTRIES = [
         idea=(
             "Hospital records rarely hold a time. They hold dates. Take a patient admitted on 3 January and sent "
             "home on 12 January, with no infection. She was followed for 9 days without the event. Another patient "
-            "grew ESBL-producing bacteria on day 4. His follow-up ends at the event. add_time_and_event_columns "
+            "grew ESBL-producing bacteria (germs that resist many common antibiotics) on day 4. His follow-up ends "
+            "at the event. add_time_and_event_columns "
             "turns the dates into two new columns. The column \"time\" holds the days from the start to the first "
             "end date. The column \"event\" holds 1 when the event date came first, and 0 when it did not. A row "
             "with 0 is censored. You know the patient was free of the event up to that time, but not after. A "
@@ -46,7 +47,8 @@ ENTRIES = [
             "The first line says how \"time\" was made. It runs from admission to the first of the ESBL date and "
             "discharge. The second line says that \"event\" is 1 in 22 of the 300 rows. Those patients grew "
             "ESBL-producing bacteria while in hospital. The other 278 went home without it, so their times are "
-            "censored. The third line adds up the time: 2,338 patient-days in all. The code then hands the new "
+            "censored. For a rate per patient-day, that is right. For the chance of ESBL by a given day, going "
+            "home is a competing event. A later entry of this chapter deals with that. The third line adds up the time: 2,338 patient-days in all. The code then hands the new "
             "columns to find_rate_of. In intensive care, 14 events in 1100 days give 12.7 per 1000 patient-days "
             "(95 % CI 6.96 to 21.4). In surgery, 8 events in 1238 days give 6.46 per 1000 (95 % CI 2.79 to 12.7). "
             "Whether the two rates differ needs a test of its own: table.compare_rates (chapter 6). In a report, "
@@ -58,14 +60,15 @@ ENTRIES = [
         further=(
             "A study follows people over time. It waits for something to happen, such as an infection. That "
             "something is called the event.",
-            "Not everyone has the event while you watch. Some go home first. Some are still well when the study "
+            "Not everyone has the event while you watch. Some move away. Some are still well when the study "
             "ends. For them you know one thing: the event had not happened by their last day.",
             "Their time is called censored. It is a real piece of information, not a gap. A patient who stayed well "
             "for 30 days tells you more than one who stayed well for 2 days.",
             "So keep these rows. Do not count their last day as an event either. The methods in this chapter use "
             "each kind of row in the right way.",
-            "They rest on one promise. Being censored must have nothing to do with the chance of the event. If the "
-            "sickest patients leave the study early, that promise breaks.",
+            "They rest on one promise. Being censored must have nothing to do with the chance of the event, once "
+            "the columns in the model are taken into account. If the sickest patients leave the study early, that "
+            "promise breaks.",
         ),
     ),
     # ---------------------------------------------------------------- survival curves
@@ -77,15 +80,17 @@ ENTRIES = [
         idea=(
             "Say 10 patients are followed. One dies on day 50, when all 10 are still followed. The share alive "
             "drops to 9 in 10. One patient leaves the study on day 80, still alive. Then one dies on day 120, when 8 "
-            "are followed. The share drops again, by 1 in 8. The Kaplan-Meier estimate multiplies these steps "
+            "are followed. Now 7 of those 8 live on, so the share becomes 9 in 10 times 7 in 8, about 0.79. The "
+            "Kaplan-Meier estimate multiplies these steps "
             "together. Each step uses only the patients still followed at that time: the number at risk. So a "
             "censored patient counts fully until she leaves, and then drops out. The result is the survival curve. "
             "It is a staircase that starts at 1 and steps down at each death. find_survival_over_time gives the "
-            "curve of each group, with a 95 % interval on the log scale, as R's survfit does. It also gives the "
-            "median survival time: the first time the curve reaches one half. Its interval comes from the interval "
+            "curve of each group, with a 95 % interval worked out as R's survfit does. It also gives the "
+            "median survival time: the first time the curve reaches one half. If the curve stays at exactly one "
+            "half for a while, the median is the middle of that stretch, as in R. Its interval comes from the interval "
             "of the curve. When the curve never falls to one half, the median is not reached. Deaths on the same day are "
-            "taken together, and the order of the rows does not matter. The cumulative hazard of Nelson and Aalen is not in "
-            "simplydata yet."
+            "taken together, and the order of the rows does not matter. A related curve, the Nelson-Aalen "
+            "cumulative hazard, is not in simplydata yet."
         ),
         use_when=(
             "Each row has a time and says whether the event happened by then.",
@@ -105,8 +110,8 @@ ENTRIES = [
             "day. The next lines give the median time of each group. With the new medicine, half the patients had "
             "died by day 706. Its interval runs from 486 days to not reached. The upper edge of the curve's band "
             "never fell to one half, so the top of the interval is unknown. With usual care, the median is 545 "
-            "days, from 394 days to not reached. Each line also counts the patients and the deaths: 25 deaths of "
-            "60 with the new medicine, and 34 of 60 with usual care. This entry does not test the gap between "
+            "days, from 394 days to not reached. Each line also counts the patients and the deaths. With the new "
+            "medicine, 25 of 60 died. With usual care, 34 of 60 died. This entry does not test the gap between "
             "the groups. The next entries draw the curves and test them. In a report, write it like this. "
             "\"Median survival was 706 days with the new medicine (95 % CI 486 to not reached). It was 545 days "
             "with usual care (95 % CI 394 to not reached).\""
@@ -137,8 +142,8 @@ ENTRIES = [
             "shades the 95 % interval around each curve. with_at_risk_table=True writes the number at risk under "
             "the time axis. That is how many patients were still followed at each mark of the axis. These two "
             "matter. Late in follow-up, few patients are left, and one death can make a big drop. Without the band "
-            "and the numbers at risk, such a drop looks as firm as the early part of the curve. Reporting guides "
-            "for trials ask for both. simplydata draws them only when you ask, so the plain picture stays simple. "
+            "and the numbers at risk, such a drop looks as firm as the early part of the curve. Good-practice "
+            "papers on trial plots ask for both. simplydata draws them only when you ask, so the plain picture stays simple. "
             "The numbers are those of find_survival_over_time. draw_risk_curves draws the same curves the other "
             "way up: the share who have had the event, rising from 0."
         ),
@@ -189,14 +194,15 @@ ENTRIES = [
             "time into intervals, such as years. test_method=\"life table\" counts, for each interval, the "
             "patients at its start, those lost and those with the event. Patients lost during an interval count as "
             "followed for half of it. That is the actuarial assumption. The survival at the start of each interval "
-            "comes from these counts, as R's KMsurv gives it. Use it when you only know the interval of each time. "
-            "The intervals must start at 0. Sometimes a time is known only to lie between two visits. Such "
-            "interval-censored times need other methods, which are not in simplydata yet."
+            "comes from these counts, as R's KMsurv gives it. Use it when every time is known only to the year, or "
+            "another fixed block shared by all. The intervals must start at 0. Sometimes each patient has visits "
+            "of their own, and the event lies somewhere between two of them. Such interval-censored times need "
+            "other methods, which are not in simplydata yet."
         ),
         use_when=(
-            "You want survival at times fixed in advance, such as 1 and 2 years.",
+            "You want survival at times chosen beforehand, such as 1 and 2 years.",
             "A paper or a protocol asks for survival at named times.",
-            "For the life table: times are known only by interval, or a classic table is expected.",
+            "For the life table: every time is known only to the year, or another fixed block shared by all.",
         ),
         not_when=(
             "You want the whole curve. Use table.find_survival_over_time without at_time_points= (this chapter).",
@@ -245,12 +251,12 @@ ENTRIES = [
             "Adding these up over all deaths gives the expected deaths of each group. The test compares them with "
             "the deaths seen. It gives every death the same weight, early or late. It has the best chance of "
             "finding a gap when one group's risk is a steady multiple of the other's. When curves cross, it can "
-            "miss a real difference. Deaths on the same day are handled exactly, and the order of the rows does not "
-            "matter."
+            "miss a real difference. Deaths on the same day are handled as R's survdiff does. The order of the rows "
+            "does not matter."
         ),
         use_when=(
             "You compare the whole survival curves of two groups or more.",
-            "Some times are censored, and censoring has nothing to do with the group.",
+            "Some times are censored, and censoring has nothing to do with the chance of the event.",
             "The risk in one group is roughly a steady multiple of the risk in the other.",
         ),
         not_when=(
@@ -272,7 +278,7 @@ ENTRIES = [
             "That is not rare, so nothing here argues that the treatments differ. But the test does not show that "
             "they are the same. With 59 deaths, a modest benefit could be missed. The last line names the test: "
             "chi-square = 1.53 with 1 degree of freedom, as R's survdiff gives. In a report, write it like this. "
-            "\"Survival did not differ clearly between the groups (log-rank test, chi-square = 1.53, df = 1, "
+            "\"Survival did not differ clearly between the new medicine and usual care (log-rank test, chi-square = 1.53, df = 1, "
             "p = 0.216).\""
         ),
         references=("mantel1966", "peto1972"),
@@ -285,7 +291,7 @@ ENTRIES = [
             "So a group with more patients still watched should get more of the deaths. The test works out how "
             "many deaths each group should have had. Then it compares this with how many it really had.",
             "A small gap between seen and expected is what chance gives. A large gap is hard to explain by chance "
-            "alone. The p-value says how large.",
+            "alone. The p-value says how often chance alone would give a gap this large.",
         ),
     ),
     Entry(
@@ -353,8 +359,9 @@ ENTRIES = [
             "this. At any moment, the death rate with usual care is twice that with the new medicine. It is not "
             "the chance of dying by the end. The model leaves the shape of the hazard over time free. Its one big "
             "promise is proportional hazards: each ratio stays the same over time. explain_survival checks this "
-            "promise with R's cox.zph, and prints a note only when a column fails. It also gives Harrell's C. When "
-            "deaths share a day, Efron's method shares them out, as R does. Breslow's method, the default of SAS "
+            "promise with R's cox.zph, and prints a note only when a column fails. It also gives Harrell's C, a "
+            "score of how well the model puts patients in the order they died. When deaths share a day, Efron's "
+            "method treats their order as unknown, as R does. Breslow's method, the default of SAS "
             "and Stata, gives slightly different numbers. Row order does not matter. empty_cells=\"multiple "
             "imputation\" fills empty cells of number columns many times (chapter 8)."
         ),
@@ -376,13 +383,16 @@ ENTRIES = [
         reading=(
             "The model used 120 patients with 59 deaths. Usual care has a hazard ratio of 1.33 against the new "
             "medicine, with age held fixed. At any moment, the death rate with usual care is 1.33 times as high. "
-            "Its interval runs from 0.795 to 2.24, so the data fit a lower rate as well as a much higher one. If "
-            "there were truly no difference, a ratio this far from 1 would turn up in about 28 studies of 100 "
-            "(p = 0.275). Each extra year of age multiplies the rate by 1.05 (95 % CI 1.03 to 1.08). Harrell's C "
-            "is 0.656. In 65.6 % of pairs, the patient who died first had the higher predicted risk. It is measured "
-            "on the same rows, so it is likely too high for new patients. No note about proportional hazards was printed. So the "
-            "check found no clear sign that a ratio changes over time. In a report, write it like this. \"With "
-            "age in the Cox model, the hazard ratio for usual care was 1.33 (95 % CI 0.795 to 2.24, p = 0.275). "
+            "Its interval runs from 0.795 to 2.24. So the data fit a lower rate as well as a much higher one. Say "
+            "there were truly no difference. Then a ratio this far from 1 would turn up in about 28 studies of "
+            "100 (p = 0.275). Each extra year of age multiplies the rate by 1.05 (95 % CI 1.03 to 1.08). Harrell's C "
+            "is 0.656. Only pairs where the earlier time is a death can be compared. In 65.6 % of those pairs, "
+            "the patient who died first had the higher predicted risk. Measured on the same rows, it is likely too "
+            "high for new patients. No note about proportional hazards was printed. So the check found "
+            "no clear sign that a ratio changes over time. But with 59 deaths it has little power, so look at the "
+            "curves too. In a report, write it like this. \"In a "
+            "Cox model allowing for age, the hazard ratio for usual care against the new medicine was 1.33. The "
+            "95 % CI ran from 0.795 to 2.24 (p = 0.275). "
             "The hazard rose by a factor of 1.05 for each year of age (95 % CI 1.03 to 1.08).\""
         ),
         references=("cox1972", "efron1977", "grambsch1994", "harrell1996"),
@@ -398,6 +408,8 @@ ENTRIES = [
             "promise breaks. The single ratio is then only an average over the follow-up.",
             "Harrell's C asks a simple question. Take two patients, one of whom died first. How often does the "
             "model give that one the higher risk? A value of 0.5 is a coin toss, and 1 is perfect.",
+            "Pairs where the first patient left the study alive cannot be compared. So C depends on how much is "
+            "censored.",
         ),
     ),
     Entry(
@@ -410,7 +422,8 @@ ENTRIES = [
             "Sometimes one column breaks the promise of proportional hazards. Say patients of two clinics have "
             "risks that differ early on, but not later. A single hazard ratio for the clinic would then be wrong. "
             "allowing_for= gives each group of that column its own baseline hazard. The baseline hazard is the "
-            "risk over time for a patient with every column at its starting value. Each stratum gets its own "
+            "risk over time of a reference patient. That patient is in the first group of each group column, with "
+            "each number column at 0. The other columns multiply it. Each stratum gets its own "
             "shape over time, with no promise about how the shapes relate. The other columns still get one hazard "
             "ratio each, shared by all strata. The price is that the stratifying column gets no hazard ratio at "
             "all. So stratify by columns you must allow for but need no number for, such as clinic. Here the code "
@@ -432,19 +445,21 @@ ENTRIES = [
         code=("underneath:table.explain_survival allowing_for=",),
         reading=(
             "The model explains survival from age, with treatment as the strata. Each extra year of age "
-            "multiplies the death rate by 1.05 (95 % CI 1.03 to 1.08). If age truly made no difference, a ratio "
-            "this far from 1 would turn up in fewer than 1 study in 1000 (p < 0.0001). The ratio is the same as in "
+            "multiplies the death rate by 1.05 (95 % CI 1.03 to 1.08). Say age truly made no difference. Then a "
+            "ratio this far from 1 would turn up in fewer than 1 study in 10,000 (p < 0.0001). The ratio is the same as in "
             "the last entry, where treatment had a ratio of its own. The next line says why treatment has no "
             "ratio here: each of its 2 groups has its own baseline risk. The model as a whole gives chi-square = "
             "20.1 with 1 degree of freedom. Harrell's C is 0.647, a little lower than before. Pairs are now "
-            "compared only within a stratum. No note was printed, so the check found no clear sign that the ratio "
-            "of age changes over time. In a report, write it like this. \"The Cox model was stratified by treatment. "
+            "compared only within a stratum. Treatment is also no longer part of the predicted risk. No note was "
+            "printed, so the check found no clear sign that the ratio of age changes over time. That is not proof "
+            "that it is steady, so look at the curves too. In a report, write it like this. \"The Cox model was stratified by treatment. "
             "The hazard rose by a factor of 1.05 for each year of age (95 % CI 1.03 to 1.08).\""
         ),
         references=("therneau2000", "kalbfleisch2002"),
         terms=("baseline hazard", "stratified Cox model"),
         further=(
-            "The baseline is the risk over time for a typical patient. In a plain Cox model, every group shares "
+            "The baseline is the risk over time of a reference patient. That is a patient in the first group of "
+            "each group column, with each number column at 0. The other columns multiply it. In a plain Cox model, every group shares "
             "the same baseline. Groups differ only by a fixed multiple.",
             "Strata give each group its own baseline instead. One clinic can have a high risk early and a low one "
             "later. Another can have the opposite.",
@@ -493,7 +508,7 @@ ENTRIES = [
             "like this. \"Survival curves were adjusted for age by direct adjustment over a Cox model. The adjusted "
             "median survival was 729 days with the new medicine and 600 days with usual care.\""
         ),
-        references=("nieto1996", "cole2004", "denz2023"),
+        references=("nieto1996", "denz2023"),
         terms=("adjusted survival curve", "direct adjustment"),
         further=(
             "Imagine two groups of patients. One group is mostly young, the other mostly old. The old group's curve "
@@ -503,7 +518,7 @@ ENTRIES = [
             "The model takes each patient and asks two things. How would this person fare in the first group? And "
             "how in the second? It does this for everyone.",
             "Then it averages, group by group. Both averages are over the very same people. So the gap left "
-            "between the curves is not due to age.",
+            "between the curves is not due to age, as far as the model is right.",
             "This is not the same as drawing the curve of one patient of average age. Averages of curves and "
             "curves of averages differ.",
         ),
@@ -517,11 +532,12 @@ ENTRIES = [
             "A hazard ratio can be hard to explain, and it needs a steady ratio. The restricted mean survival time "
             "is easier. Pick a horizon, such as 700 days. The area under the survival curve up to that day is the "
             "average number of days lived, out of the first 700. If nobody died, it would be 700. It needs no "
-            "promise about hazards, so it works when curves cross. You must choose the horizon yourself, before you "
-            "look at the results. simplydata never picks one for you. The horizon cannot pass the end of follow-up "
-            "of the shortest group. average_time_up_to= on find_survival_over_time gives the average of each group, "
-            "as R's survfit does. On compare_survival, it also gives the difference and the ratio of two averages, "
-            "with intervals and a test, from R's survRM2. That printout starts with the log-rank test."
+            "promise about hazards, so it works when curves cross. Show the curves with it, though. Two different "
+            "curves can give the same average. You must choose the horizon yourself, before you "
+            "look at the results. simplydata never picks one for you. Nor does it let the horizon go past the last "
+            "follow-up time of any group. average_time_up_to= on find_survival_over_time gives the average of each group, "
+            "as R's survfit does. On compare_survival, it also gives the difference and the ratio of the two "
+            "averages. Both come with intervals and a test, from R's survRM2. That printout starts with the log-rank test."
         ),
         use_when=(
             "You want a difference that anyone can read: days lived out of the first 700.",
@@ -543,8 +559,8 @@ ENTRIES = [
             "But the data fit anything from a loss of 140 days to a gain of 30.5. The ratio of the two averages is "
             "0.896. If the averages were truly the same, a difference this big or bigger would turn up in about 21 "
             "studies of 100 (p = 0.208). In a report, write it like this. \"Up to 700 days, the restricted mean "
-            "survival time was 473 days with usual care and 528 days with the new medicine. The difference was "
-            "-54.8 days (95 % CI -140 to 30.5, p = 0.208).\""
+            "survival time was 473 days with usual care and 528 days with the new medicine. The difference (usual "
+            "care minus the new medicine) was -54.8 days (95 % CI -140 to 30.5, p = 0.208).\""
         ),
         references=("royston2013", "uno2014"),
         terms=("restricted mean survival time", "horizon"),
@@ -573,8 +589,8 @@ ENTRIES = [
             "who joined at 70 and died at 72 tells you about ages 70 to 72. She tells you nothing about age 50, "
             "because the study did not know her then. followed_from= gives each row its start. A row is at risk "
             "only between its start and its end. This is delayed entry, also called left truncation. Counting rows "
-            "before they joined would add time in which no event could be seen. That is immortal time, and it makes "
-            "survival look too good. The example makes a column of age at the end of follow-up. Age is then the "
+            "before they joined would add time in which no event could be seen. Such time is sometimes called "
+            "immortal time. It makes survival look too good. The example makes a column of age at the end of follow-up. Age is then the "
             "clock, and each patient enters at their age on joining. find_survival_over_time, compare_survival, "
             "explain_survival and draw_survival_curves all take followed_from=. On explain_survival it also takes "
             "start-stop rows: one person split into rows, as when a column changes during follow-up."
@@ -586,7 +602,7 @@ ENTRIES = [
         ),
         not_when=(
             "Everyone was followed from time 0. Leave followed_from= out (this chapter).",
-            "Very few people are followed at the start of the clock. The start of the curve is then shaky; read it "
+            "Very few people are followed at the start of the clock. The start of the curve is then shaky. Read it "
             "only where the number at risk of chart.draw_survival_curves is large (this chapter).",
             "You want curves adjusted for other columns. allowing_for= does not take followed_from=; use "
             "table.explain_survival (this chapter).",
@@ -597,12 +613,14 @@ ENTRIES = [
             "The first part reads the survival curve with age as the clock. The median age at death comes out as "
             "44.2, with a 95 % CI of 41.2 to 53.6. Do not trust it. The note says why: only 4 patients were "
             "followed at the first death. Few patients joined in their early forties, so each early death cut the "
-            "curve by a big step. The start of the curve is shaky, and the median falls in that part. With delayed "
-            "entry, read a curve only where many patients are followed. The second part is a Cox model with age as "
+            "curve by a big step. In fact no age has more than 10 patients followed, because each was followed for "
+            "at most 3 years. So the whole curve is shaky, not only its start. Age as the clock needs long "
+            "follow-up or a wide range of ages on joining. The second part is a Cox model with age as "
             "the clock. Usual care has a hazard ratio of 1.41 against the new medicine, at the same age (95 % CI "
-            "0.724 to 2.75). If there were truly no difference, a ratio this far from 1 would turn up in about 31 "
-            "studies of 100 (p = 0.312). In a report, write it like this. \"Age was the time scale, with entry at the "
-            "age of joining. The hazard ratio for usual care was 1.41 (95 % CI 0.724 to 2.75).\""
+            "0.724 to 2.75). It rests on the same few patients at each age. Say there were truly no difference. "
+            "Then a ratio this far from 1 would turn up in about 31 studies of 100 (p = 0.312). In a report, write it like this. \"Age was the time scale, with entry at the "
+            "age of joining. The hazard ratio for usual care against the new medicine was 1.41 (95 % CI 0.724 to "
+            "2.75).\""
         ),
         references=("klein2003", "cain2011", "suissa2008", "therneau2000"),
         terms=("delayed entry", "time scale", "immortal time", "start-stop rows"),
@@ -631,7 +649,8 @@ ENTRIES = [
             "or \"log-logistic\". R's survreg fits the model. Unlike the Cox model, it assumes a shape, so check "
             "that the shape fits. Compare the AIC of several distributions on the same rows (chapter 2); lower is "
             "better. For the Weibull shape, the printout also says whether the risk rises or falls over time. The "
-            "Weibull model is the one shape that is both a time model and a proportional-hazards model. Times of 0 "
+            "Weibull model is the one shape that is both a time model and a proportional-hazards model. The "
+            "exponential, also on offer, is a special case of it. Times of 0 "
             "are refused, because the model works with the log of the time."
         ),
         use_when=(
@@ -648,8 +667,8 @@ ENTRIES = [
         reading=(
             "The model explains the days until death from age, with a Weibull shape. Each extra year of age makes "
             "the time until death 0.959 times as long (95 % CI 0.942 to 0.978). So each year shortens it by about "
-            "4 %. If age truly made no difference, a ratio this far from 1 would turn up in fewer than 1 study in "
-            "1000 (p < 0.0001). The Weibull shape is 1.23. A shape above 1 means the risk of death rises as time "
+            "4 %. Say age truly made no difference. Then a ratio this far from 1 would turn up in fewer than 1 "
+            "study in 10,000 (p < 0.0001). The Weibull shape is 1.23. A shape above 1 means the risk of death rises as time "
             "goes on. The AIC is 913. On its own it means nothing. Compare it with another distribution= on the "
             "same rows. The note points to the Cox model, which needs no shape. In a report, write it like this. "
             "\"A Weibull accelerated failure time model was fitted. Each year of age multiplied the time to death "
@@ -711,8 +730,8 @@ ENTRIES = [
             "chi-square = 8.10 with 1 degree of freedom. Say the wards truly did not differ. Then "
             "a gap this big or bigger would turn up in about 4 studies of 1000 (p = 0.004). The picture shows the "
             "curve of intensive care rising faster and higher. In a report, write it like this. \"Discharge "
-            "was a competing event. The cumulative incidence of ESBL was 13.1 % in intensive care and 4.1 % in "
-            "surgery (Gray's test, p = 0.004).\""
+            "was a competing event. The last days followed were day 69 in intensive care and day 44 in surgery. By "
+            "then, the cumulative incidence of ESBL was 13.1 % and 4.1 % (Gray's test, p = 0.004).\""
         ),
         references=("gooley1999", "gray1988", "klein2003", "austin2016"),
         terms=("competing event", "cumulative incidence", "Aalen-Johansen estimate", "Gray's test"),
@@ -741,9 +760,10 @@ ENTRIES = [
             "Its cause-specific hazard ratios suit questions about causes. The second asks what changes the chance "
             "of the event by each time. test_method=\"fine-gray\" fits the Fine-Gray model, with R's cmprsk. Its "
             "subdistribution hazard ratios give the direction of the effect on that chance. Their size is not a "
-            "ratio of chances. A column can lower the rate of the event and still raise its chance. That happens "
-            "when it lowers the rate of the competing event even more. So guides advise reporting both models, "
-            "and the risk curves too. The Fine-Gray model uses robust intervals."
+            "ratio of chances. A column can lower the rate of the event and still raise its chance. That can "
+            "happen when it also lowers the rate of the competing event. Patients then stay in hospital, and at "
+            "risk, for longer. So guides advise reporting both models, and the risk curves too. The Fine-Gray "
+            "model uses robust intervals, which do not trust the model's own sums (chapter 8)."
         ),
         use_when=(
             "Another event can come first, and you want to explain the event with several columns.",
@@ -770,7 +790,7 @@ ENTRIES = [
             "year was 0.993 (95 % CI 0.965 to 1.02). The subdistribution hazard ratio was 0.991 (95 % CI 0.962 to "
             "1.02).\""
         ),
-        references=("fine1999", "austin2016", "latouche2013"),
+        references=("fine1999", "austin2016", "austin2017", "latouche2013"),
         terms=("cause-specific hazard ratio", "Fine-Gray model", "subdistribution hazard ratio"),
         further=(
             "When two events race each other, you can ask two different questions.",
@@ -779,6 +799,9 @@ ENTRIES = [
             "The second is about the final count. By day 30, what share of patients have been infected? This "
             "depends on both races. A ward that sends people home sooner has fewer infections, even if it does "
             "nothing about germs.",
+            "The first question is answered by the cause-specific model, the second by the Fine-Gray model.",
+            "Fine-Gray keeps patients who went home in its count, as if still at risk. That is why the size of its "
+            "ratio is hard to read.",
             "The two answers can point different ways. That is not a contradiction. They answer different "
             "questions, so report both.",
         ),

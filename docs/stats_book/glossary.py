@@ -605,9 +605,11 @@ TERMS: dict[str, Term] = {
     "proportional hazards": Term("The promise of a Cox model that each hazard ratio stays the same over the whole "
                                  "follow-up.", 11),
     "Efron's method": Term("A way to handle events on the same day in a Cox model. It is R's default.", 11),
-    "Harrell's C": Term("The share of pairs of people in which the model gives the higher risk to the one who had "
-                        "the event first. 0.5 is a coin toss.", 11),
-    "baseline hazard": Term("The hazard over time for someone with every column at its starting value.", 11),
+    "Harrell's C": Term("The share of comparable pairs of people (the earlier time is an event) in which the model "
+                        "gives the higher risk to the one who had the event first. It depends on how much is "
+                        "censored, and 0.5 is a coin toss.", 11),
+    "baseline hazard": Term("The hazard over time of a reference patient: one in the first group of each group "
+                            "column, with each number column at 0. The other columns multiply it.", 11),
     "stratified Cox model": Term("A Cox model in which each stratum has its own baseline hazard, so the stratifying "
                                  "column gets no hazard ratio.", 11),
     "adjusted survival curve": Term("The survival curve a group would have with the same mix of other columns as "

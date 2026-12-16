@@ -178,7 +178,9 @@ _NO_WINDOW_BACKENDS = {"agg", "pdf", "ps", "svg", "pgf", "cairo", "template"}
 
 # The options of a chart type that name the columns it draws (the rest are settings).
 COLUMN_OPTIONS = ("x", "y", "z", "colour", "size", "shape", "value", "labels", "values", "angle", "distance",
-                  "low", "high")
+                  "low", "high", "followed_from")
+# The options of a chart type that name a list of columns it uses (draw_survival_curves(allowing_for=[...])).
+COLUMN_LIST_OPTIONS = ("allowing",)
 # Chart types that show empty cells on purpose, so they leave nothing out.
 SHOWS_EMPTY_CELLS = {"empty_cells"}
 # Chart types whose value= is a value of the event column (value="first_esbl"), not a column: a column of the same
@@ -688,6 +690,7 @@ class BaseChart:
                 continue
             used = [v for k, v in step.kwargs.items() if k in COLUMN_OPTIONS and isinstance(v, str)
                     and not (k == "value" and step.name in VALUE_IS_NOT_A_COLUMN)]
+            used += [c for k in COLUMN_LIST_OPTIONS for c in (step.kwargs.get(k) or ()) if isinstance(c, str)]
             used = list(dict.fromkeys(c for c in used + splitting if c in data.columns))
             if not used:
                 continue

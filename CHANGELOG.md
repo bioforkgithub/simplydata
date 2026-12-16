@@ -41,6 +41,12 @@ names the new word; a renamed option keeps working for one release and prints a 
 - Fixed: `draw_survival_curves` and `draw_risk_curves` took value= (a value of the event column) for a column when
   the table had a column of that name. `draw_risk_curves(..., value="first_esbl")` on "admissions" said "278 rows with
   empty "first_esbl" were left out of this chart", though no row was left out.
+- Fixed: `draw_survival_curves` left out the rows with an empty `followed_from=` or `allowing_for=` column without
+  the "left out of this chart" note that an empty time or event gets. It now says, for example, "Note: 5 rows with
+  empty "entry" were left out of this chart."
+- References: Austin & Fine 2017 (reporting Fine-Gray models) added; issue numbers, full page ranges (Peto & Peto
+  1972), the article number of Royston & Parmar 2013 and the publishers of three books added to the survival
+  references.
 
 ### Added: the statistics book, chapter 8: Multiple regression, ANOVA tables and multiple imputation (2026-12-15)
 

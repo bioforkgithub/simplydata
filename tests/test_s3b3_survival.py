@@ -288,6 +288,23 @@ def test_value_is_no_column_for_the_left_out_note(trial, capsys):
     assert 'Note: 1 row with empty "days" was left out of this chart.' in capsys.readouterr().out
 
 
+
+def test_an_empty_followed_from_is_said_on_the_chart(trial, capsys):
+    """A row with an empty followed_from= start is left out of the curve, like a row with an empty time. The chart
+    drew 115 of 120 rows here and said nothing (the review of the book's chapter 11 found it)."""
+    d = with_entry(trial)
+    d.loc[d.index[:5], "entry"] = None
+    sdata.chart(d).draw_survival_curves(time="days", event="died", followed_from="entry")._render()
+    assert 'Note: 5 rows with empty "entry" were left out of this chart.' in capsys.readouterr().out
+
+
+def test_an_empty_allowing_for_column_is_said_on_the_chart(trial, needs_r, capsys):
+    """Adjusted curves leave out the rows with an empty allowing_for= column; the chart must say so."""
+    d = trial.copy()
+    d.loc[d.index[:5], "age"] = None
+    sdata.chart(d).draw_survival_curves(time="days", event="died", colour="treatment", allowing_for=["age"])._render()
+    assert 'Note: 5 rows with empty "age" were left out of this chart.' in capsys.readouterr().out
+
 # ---------------------------------------------------------------- find_risk_over_time
 def test_risk_with_one_kind_is_one_minus_kaplan_meier(trial, engine, capsys):
     risk = frame(make(trial, engine).find_risk_over_time(time="days", event="died", for_each_group_in="treatment"))
