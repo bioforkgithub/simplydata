@@ -111,15 +111,15 @@ REFERENCES: dict[str, Reference] = {
     "benjamini1995": _ref("Benjamini & Hochberg 1995", "Benjamini Y, Hochberg Y (1995). Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. Journal of the Royal Statistical Society Series B: Statistical Methodology 57:289-300.", doi="10.1111/j.2517-6161.1995.tb02031.x"),
     "wilson1927": _ref("Wilson 1927", "Wilson EB (1927). Probable Inference, the Law of Succession, and Statistical Inference. Journal of the American Statistical Association 22:209-212.", doi="10.1080/01621459.1927.10502953"),
     "agresti1998": _ref("Agresti & Coull 1998", "Agresti A, Coull BA (1998). Approximate is Better than “Exact” for Interval Estimation of Binomial Proportions. The American Statistician 52:119-126.", doi="10.1080/00031305.1998.10480550"),
-    "brown2001": _ref("Brown et al. 2001", "Brown LD, Cai TT, DasGupta A (2001). Interval Estimation for a Binomial Proportion. Statistical Science 16:101-133.", doi="10.1214/ss/1009213286"),
+    "brown2001": _ref("Brown et al. 2001", "Brown LD, Cai TT, DasGupta A (2001). Interval Estimation for a Binomial Proportion. Statistical Science 16(2):101-133.", doi="10.1214/ss/1009213286"),
     "hyndman1996": _ref("Hyndman & Fan 1996", "Hyndman RJ, Fan Y (1996). Sample Quantiles in Statistical Packages. The American Statistician 50:361-365.", doi="10.1080/00031305.1996.10473566"),
     "mcgill1978": _ref("McGill et al. 1978", "McGill R, Tukey JW, Larsen WA (1978). Variations of Box Plots. The American Statistician 32:12-16.", doi="10.1080/00031305.1978.10479236"),
     "frigge1989": _ref("Frigge et al. 1989", "Frigge M, Hoaglin DC, Iglewicz B (1989). Some Implementations of the Boxplot. The American Statistician 43:50-54.", doi="10.1080/00031305.1989.10475612"),
     "hoaglin1986": _ref("Hoaglin et al. 1986", "Hoaglin DC, Iglewicz B, Tukey JW (1986). Performance of Some Resistant Rules for Outlier Labeling. Journal of the American Statistical Association 81:991-999.", doi="10.1080/01621459.1986.10478363"),
-    "cohen1960": _ref("Cohen 1960", "Cohen J (1960). A Coefficient of Agreement for Nominal Scales. Educational and Psychological Measurement 20:37-46.", doi="10.1177/001316446002000104"),
-    "cohen1968": _ref("Cohen 1968", "Cohen J (1968). Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit. Psychological Bulletin 70:213-220.", doi="10.1037/h0026256"),
-    "delong1988": _ref("DeLong et al. 1988", "DeLong ER, DeLong DM, Clarke-Pearson DL (1988). Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves: A Nonparametric Approach. Biometrics 44:837.", doi="10.2307/2531595"),
-    "youden1950": _ref("Youden 1950", "Youden WJ (1950). Index for rating diagnostic tests. Cancer 3:32-35.", doi="10.1002/1097-0142(1950)3:1<32::AID-CNCR2820030106>3.0.CO;2-3"),
+    "cohen1960": _ref("Cohen 1960", "Cohen J (1960). A Coefficient of Agreement for Nominal Scales. Educational and Psychological Measurement 20(1):37-46.", doi="10.1177/001316446002000104"),
+    "cohen1968": _ref("Cohen 1968", "Cohen J (1968). Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit. Psychological Bulletin 70(4):213-220.", doi="10.1037/h0026256"),
+    "delong1988": _ref("DeLong et al. 1988", "DeLong ER, DeLong DM, Clarke-Pearson DL (1988). Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves: A Nonparametric Approach. Biometrics 44(3):837-845.", doi="10.2307/2531595"),
+    "youden1950": _ref("Youden 1950", "Youden WJ (1950). Index for rating diagnostic tests. Cancer 3(1):32-35.", doi="10.1002/1097-0142(1950)3:1<32::AID-CNCR2820030106>3.0.CO;2-3"),
     "zou2004": _ref("Zou 2004", "Zou G (2004). A Modified Poisson Regression Approach to Prospective Studies with Binary Data. American Journal of Epidemiology 159(7):702-706.", doi="10.1093/aje/kwh090"),
     "kaplan1958": _ref("Kaplan & Meier 1958", "Kaplan EL, Meier P (1958). Nonparametric Estimation from Incomplete Observations. Journal of the American Statistical Association 53(282):457-481.", doi="10.1080/01621459.1958.10501452"),
     "cox1972": _ref("Cox 1972", "Cox DR (1972). Regression Models and Life-Tables. Journal of the Royal Statistical Society Series B: Statistical Methodology 34(2):187-202.", doi="10.1111/j.2517-6161.1972.tb00899.x"),
@@ -245,7 +245,7 @@ REFERENCES: dict[str, Reference] = {
     "bonett2000": _ref("Bonett & Wright 2000", "Bonett DG, Wright TA (2000). Sample Size Requirements for Estimating Pearson, Kendall and Spearman Correlations. Psychometrika 65:23-28.", doi="10.1007/BF02294183"),
     "mcnemar1947": _ref("McNemar 1947", "McNemar Q (1947). Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages. Psychometrika 12(2):153-157.", doi="10.1007/BF02295996"),
     "fagerland2013": _ref("Fagerland et al. 2013", "Fagerland MW, Lydersen S, Laake P (2013). The McNemar test for binary matched-pairs data: mid-p and asymptotic are better than exact conditional. BMC Medical Research Methodology 13:91.", doi="10.1186/1471-2288-13-91"),
-    "clopper1934": _ref("Clopper & Pearson 1934", "Clopper CJ, Pearson ES (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. Biometrika 26:404-413.", doi="10.1093/biomet/26.4.404"),
+    "clopper1934": _ref("Clopper & Pearson 1934", "Clopper CJ, Pearson ES (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. Biometrika 26(4):404-413.", doi="10.1093/biomet/26.4.404"),
     "garwood1936": _ref("Garwood 1936", "Garwood F (1936). (i) Fiducial Limits for the Poisson Distribution. Biometrika 28(3-4):437-442.", doi="10.1093/biomet/28.3-4.437"),
     "katz1978": _ref("Katz et al. 1978", "Katz D, Baptista J, Azen SP et al. (1978). Obtaining Confidence Intervals for the Risk Ratio in Cohort Studies. Biometrics 34(3):469-474.", doi="10.2307/2530610"),
     "woolf1955": _ref("Woolf 1955", "Woolf B (1955). On estimating the relation between blood group and disease. Annals of Human Genetics 19(4):251-253.", doi="10.1111/j.1469-1809.1955.tb01348.x"),
@@ -281,7 +281,7 @@ REFERENCES: dict[str, Reference] = {
     "harrell1996": _ref("Harrell et al. 1996", "Harrell FE, Lee KL, Mark DB (1996). Multivariable prognostic models: issues in developing models, evaluating assumptions and adequacy, and measuring and reducing errors. Statistics in Medicine 15(4):361-387.", doi="10.1002/(SICI)1097-0258(19960229)15:4<361::AID-SIM168>3.0.CO;2-4"),
     "therneau2000": _ref("Therneau & Grambsch 2000", "Therneau TM, Grambsch PM (2000). Modeling Survival Data: Extending the Cox Model. Statistics for Biology and Health. Springer, New York.", doi="10.1007/978-1-4757-3294-8"),
     "hosmer1997": _ref("Hosmer et al. 1997", "Hosmer DW, Hosmer T, Le Cessie S et al. (1997). A comparison of goodness-of-fit tests for the logistic regression model. Statistics in Medicine 16:965-980.", doi="10.1002/(SICI)1097-0258(19970515)16:9<965::AID-SIM509>3.0.CO;2-O"),
-    "vancalster2019": _ref("Van Calster et al. 2019", "Van Calster B, McLernon DJ, van Smeden M et al. (2019). Calibration: the Achilles heel of predictive analytics. BMC Medicine 17:230.", doi="10.1186/s12916-019-1466-7"),
+    "vancalster2019": _ref("Van Calster et al. 2019", "Van Calster B, McLernon DJ, van Smeden M et al. (2019). Calibration: the Achilles heel of predictive analytics. BMC Medicine 17(1):230.", doi="10.1186/s12916-019-1466-7"),
     "nagelkerke1991": _ref("Nagelkerke 1991", "Nagelkerke NJD (1991). A note on a general definition of the coefficient of determination. Biometrika 78:691-692.", doi="10.1093/biomet/78.3.691"),
     "tjur2009": _ref("Tjur 2009", "Tjur T (2009). Coefficients of Determination in Logistic Regression Models—A New Proposal: The Coefficient of Discrimination. The American Statistician 63:366-372.", doi="10.1198/tast.2009.08210"),
     "zuur2010": _ref("Zuur et al. 2010", "Zuur AF, Ieno EN, Elphick CS (2010). A protocol for data exploration to avoid common statistical problems. Methods in Ecology and Evolution 1:3-14.", doi="10.1111/j.2041-210X.2009.00001.x"),
@@ -297,13 +297,14 @@ REFERENCES: dict[str, Reference] = {
     "faith1987": _ref("Faith et al. 1987", "Faith DP, Minchin PR, Belbin L (1987). Compositional dissimilarity as a robust measure of ecological distance. Vegetatio 69:57-68.", doi="10.1007/BF00038687"),
     "anderson2006": _ref("Anderson 2006", "Anderson MJ (2006). Distance-Based Tests for Homogeneity of Multivariate Dispersions. Biometrics 62:245-253.", doi="10.1111/j.1541-0420.2005.00440.x"),
     "warton2012": _ref("Warton, Wright & Wang 2012", "Warton DI, Wright ST, Wang Y (2012). Distance-based multivariate analyses confound location and dispersion effects. Methods in Ecology and Evolution 3:89-101.", doi="10.1111/j.2041-210X.2011.00127.x"),
-    "feldt1965": _ref("Feldt 1965", "Feldt LS (1965). The Approximate Sampling Distribution of Kuder-Richardson Reliability Coefficient Twenty. Psychometrika 30:357-370.", doi="10.1007/BF02289499"),
-    "cronbach1951": _ref("Cronbach 1951", "Cronbach LJ (1951). Coefficient Alpha and the Internal Structure of Tests. Psychometrika 16:297-334.", doi="10.1007/BF02310555"),
-    "fleiss1971": _ref("Fleiss 1971", "Fleiss JL (1971). Measuring nominal scale agreement among many raters. Psychological Bulletin 76:378-382.", doi="10.1037/h0031619"),
+    "feldt1965": _ref("Feldt 1965", "Feldt LS (1965). The Approximate Sampling Distribution of Kuder-Richardson Reliability Coefficient Twenty. Psychometrika 30(3):357-370.", doi="10.1007/BF02289499"),
+    "feldt1987": _ref("Feldt et al. 1987", "Feldt LS, Woodruff DJ, Salih FA (1987). Statistical inference for coefficient alpha. Applied Psychological Measurement 11(1):93-103.", doi="10.1177/014662168701100107"),
+    "cronbach1951": _ref("Cronbach 1951", "Cronbach LJ (1951). Coefficient Alpha and the Internal Structure of Tests. Psychometrika 16(3):297-334.", doi="10.1007/BF02310555"),
+    "fleiss1971": _ref("Fleiss 1971", "Fleiss JL (1971). Measuring nominal scale agreement among many raters. Psychological Bulletin 76(5):378-382.", doi="10.1037/h0031619"),
     "sison1995": _ref("Sison & Glaz 1995", "Sison CP, Glaz J (1995). Simultaneous Confidence Intervals and Sample Size Determination for Multinomial Proportions. Journal of the American Statistical Association 90(429):366-369.", doi="10.1080/01621459.1995.10476521"),
     "zou2007": _ref("Zou 2007", "Zou GY (2007). Toward using confidence intervals to compare correlations. Psychological Methods 12:399-413.", doi="10.1037/1082-989X.12.4.399"),
     "steiger1980": _ref("Steiger 1980", "Steiger JH (1980). Tests for comparing elements of a correlation matrix. Psychological Bulletin 87:245-251.", doi="10.1037/0033-2909.87.2.245"),
-    "lin1989": _ref("Lin 1989", "Lin LIK (1989). A Concordance Correlation Coefficient to Evaluate Reproducibility. Biometrics 45:255.", doi="10.2307/2532051"),
+    "lin1989": _ref("Lin 1989", "Lin LIK (1989). A Concordance Correlation Coefficient to Evaluate Reproducibility. Biometrics 45(1):255-268.", doi="10.2307/2532051"),
     "friedman1937": _ref("Friedman 1937", "Friedman M (1937). The Use of Ranks to Avoid the Assumption of Normality Implicit in the Analysis of Variance. Journal of the American Statistical Association 32(200):675-701.", doi="10.1080/01621459.1937.10503522"),
     "cochran1950": _ref("Cochran 1950", "Cochran WG (1950). The comparison of percentages in matched samples. Biometrika 37(3-4):256-266.", doi="10.1093/biomet/37.3-4.256"),
     "bowker1948": _ref("Bowker 1948", "Bowker AH (1948). A Test for Symmetry in Contingency Tables. Journal of the American Statistical Association 43(244):572-574.", doi="10.1080/01621459.1948.10483284"),
@@ -372,12 +373,12 @@ REFERENCES: dict[str, Reference] = {
     "nelder1965": _ref("Nelder & Mead 1965", "Nelder JA, Mead R (1965). A Simplex Method for Function Minimization. The Computer Journal 7:308-313.", doi="10.1093/comjnl/7.4.308"),
     "hall1990": _ref("Hall et al. 1990", "Hall P, Kay JW, Titterington DM (1990). Asymptotically optimal difference-based estimation of variance in nonparametric regression. Biometrika 77:521-528.", doi="10.1093/biomet/77.3.521"),
     "hyndman2002": _ref("Hyndman et al. 2002", "Hyndman RJ, Koehler AB, Snyder RD et al. (2002). A state space framework for automatic forecasting using exponential smoothing methods. International Journal of Forecasting 18:439-454.", doi="10.1016/S0169-2070(01)00110-8"),
-    "perkins2006": _ref("Perkins & Schisterman 2006", "Perkins NJ, Schisterman EF (2006). The Inconsistency of “Optimal” Cutpoints Obtained using Two Criteria based on the Receiver Operating Characteristic Curve. American Journal of Epidemiology 163:670-675.", doi="10.1093/aje/kwj063"),
+    "perkins2006": _ref("Perkins & Schisterman 2006", "Perkins NJ, Schisterman EF (2006). The Inconsistency of “Optimal” Cutpoints Obtained using Two Criteria based on the Receiver Operating Characteristic Curve. American Journal of Epidemiology 163(7):670-675.", doi="10.1093/aje/kwj063"),
     "pocock2002": _ref("Pocock et al. 2002", "Pocock SJ, Clayton TC, Altman DG (2002). Survival plots of time-to-event outcomes in clinical trials: good practice and pitfalls. The Lancet 359(9318):1686-1689.", doi="10.1016/S0140-6736(02)08594-X"),
     "morris2019": _ref("Morris et al. 2019", "Morris TP, Jarvis CI, Cragg W et al. (2019). Proposals on Kaplan–Meier plots in medical research and a survey of stakeholder views: KMunicate. BMJ Open 9(9):e030215.", doi="10.1136/bmjopen-2019-030215"),
     "schober2018": _ref("Schober et al. 2018", "Schober P, Boer C, Schwarte LA (2018). Correlation Coefficients: Appropriate Use and Interpretation. Anesthesia & Analgesia 126:1763-1768.", doi="10.1213/ANE.0000000000002864"),
     "diedenhofen2015": _ref("Diedenhofen & Musch 2015", "Diedenhofen B, Musch J (2015). cocor: A Comprehensive Solution for the Statistical Comparison of Correlations. PLoS ONE 10:e0121945.", doi="10.1371/journal.pone.0121945"),
-    "hayes2007": _ref("Hayes & Krippendorff 2007", "Hayes AF, Krippendorff K (2007). Answering the Call for a Standard Reliability Measure for Coding Data. Communication Methods and Measures 1:77-89.", doi="10.1080/19312450709336664"),
+    "hayes2007": _ref("Hayes & Krippendorff 2007", "Hayes AF, Krippendorff K (2007). Answering the Call for a Standard Reliability Measure for Coding Data. Communication Methods and Measures 1(1):77-89.", doi="10.1080/19312450709336664"),
     "student1908": _ref("Student 1908", "Student (1908). The Probable Error of a Mean. Biometrika 6(1):1-25.", doi="10.1093/biomet/6.1.1"),
     "campbell1988": _ref("Campbell & Gardner 1988", "Campbell MJ, Gardner MJ (1988). Statistics in Medicine: Calculating confidence intervals for some non-parametric analyses. BMJ 296:1454-1456.", doi="10.1136/bmj.296.6634.1454"),
     "joanes1998": _ref("Joanes & Gill 1998", "Joanes DN, Gill CA (1998). Comparing measures of sample skewness and kurtosis. Journal of the Royal Statistical Society: Series D (The Statistician) 47:183-189.", doi="10.1111/1467-9884.00122"),
@@ -393,12 +394,13 @@ REFERENCES: dict[str, Reference] = {
     "lang2015": _ref("Lang & Altman 2015", "Lang TA, Altman DG (2015). Basic statistical reporting for articles published in Biomedical Journals: The “Statistical Analyses and Methods in the Published Literature” or the SAMPL Guidelines. International Journal of Nursing Studies 52:5-9.", doi="10.1016/j.ijnurstu.2014.09.006"),
     "weissgerber2015": _ref("Weissgerber et al. 2015", "Weissgerber TL, Milic NM, Winham SJ et al. (2015). Beyond Bar and Line Graphs: Time for a New Data Presentation Paradigm. PLOS Biology 13:e1002128.", doi="10.1371/journal.pbio.1002128"),
     "belia2005": _ref("Belia et al. 2005", "Belia S, Fidler F, Williams J et al. (2005). Researchers Misunderstand Confidence Intervals and Standard Error Bars. Psychological Methods 10:389-396.", doi="10.1037/1082-989X.10.4.389"),
-    "bland1986": _ref("Bland & Altman 1986", "Bland JM, Altman DG (1986). Statistical methods for assessing agreement between two methods of clinical measurement. The Lancet 327:307-310.", doi="10.1016/S0140-6736(86)90837-8"),
-    "bland1999": _ref("Bland & Altman 1999", "Bland JM, Altman DG (1999). Measuring agreement in method comparison studies. Statistical Methods in Medical Research 8:135-160.", doi="10.1177/096228029900800204"),
-    "koo2016": _ref("Koo & Li 2016", "Koo TK, Li MY (2016). A Guideline of Selecting and Reporting Intraclass Correlation Coefficients for Reliability Research. Journal of Chiropractic Medicine 15:155-163.", doi="10.1016/j.jcm.2016.02.012"),
-    "shrout1979": _ref("Shrout & Fleiss 1979", "Shrout PE, Fleiss JL (1979). Intraclass correlations: Uses in assessing rater reliability. Psychological Bulletin 86:420-428.", doi="10.1037/0033-2909.86.2.420"),
-    "mcgraw1996": _ref("McGraw & Wong 1996", "McGraw KO, Wong SP (1996). Forming inferences about some intraclass correlation coefficients. Psychological Methods 1:30-46.", doi="10.1037/1082-989X.1.1.30"),
-    "sijtsma2009": _ref("Sijtsma 2009", "Sijtsma K (2009). On the Use, the Misuse, and the Very Limited Usefulness of Cronbach’s Alpha. Psychometrika 74:107-120.", doi="10.1007/s11336-008-9101-0"),
+    "bland1986": _ref("Bland & Altman 1986", "Bland JM, Altman DG (1986). Statistical methods for assessing agreement between two methods of clinical measurement. The Lancet 327(8476):307-310.", doi="10.1016/S0140-6736(86)90837-8"),
+    "bland1995": _ref("Bland & Altman 1995", "Bland JM, Altman DG (1995). Comparing methods of measurement: why plotting difference against standard method is misleading. The Lancet 346(8982):1085-1087.", doi="10.1016/S0140-6736(95)91748-9"),
+    "bland1999": _ref("Bland & Altman 1999", "Bland JM, Altman DG (1999). Measuring agreement in method comparison studies. Statistical Methods in Medical Research 8(2):135-160.", doi="10.1177/096228029900800204"),
+    "koo2016": _ref("Koo & Li 2016", "Koo TK, Li MY (2016). A Guideline of Selecting and Reporting Intraclass Correlation Coefficients for Reliability Research. Journal of Chiropractic Medicine 15(2):155-163.", doi="10.1016/j.jcm.2016.02.012"),
+    "shrout1979": _ref("Shrout & Fleiss 1979", "Shrout PE, Fleiss JL (1979). Intraclass correlations: Uses in assessing rater reliability. Psychological Bulletin 86(2):420-428.", doi="10.1037/0033-2909.86.2.420"),
+    "mcgraw1996": _ref("McGraw & Wong 1996", "McGraw KO, Wong SP (1996). Forming inferences about some intraclass correlation coefficients. Psychological Methods 1(1):30-46.", doi="10.1037/1082-989X.1.1.30"),
+    "sijtsma2009": _ref("Sijtsma 2009", "Sijtsma K (2009). On the Use, the Misuse, and the Very Limited Usefulness of Cronbach’s Alpha. Psychometrika 74(1):107-120.", doi="10.1007/s11336-008-9101-0"),
     "bender2001": _ref("Bender & Lange 2001", "Bender R, Lange S (2001). Adjusting for multiple testing—when and how? Journal of Clinical Epidemiology 54(4):343-349.", doi="10.1016/S0895-4356(00)00314-0"),
     "hesterberg2015": _ref("Hesterberg 2015", "Hesterberg TC (2015). What Teachers Should Know About the Bootstrap: Resampling in the Undergraduate Statistics Curriculum. The American Statistician 69:371-386.", doi="10.1080/00031305.2015.1089789"),
     "gelman2006": _ref("Gelman & Stern 2006", "Gelman A, Stern H (2006). The Difference Between “Significant” and “Not Significant” is not Itself Statistically Significant. The American Statistician 60:328-331.", doi="10.1198/000313006X152649"),
@@ -407,8 +409,8 @@ REFERENCES: dict[str, Reference] = {
     "altman1998": _ref("Altman 1998", "Altman DG (1998). Confidence intervals for the number needed to treat. BMJ 317(7168):1309-1312.", doi="10.1136/bmj.317.7168.1309"),
     "davies1998": _ref("Davies et al. 1998", "Davies HTO, Crombie IK, Tavakoli M (1998). When can odds ratios mislead? BMJ 316:989-991.", doi="10.1136/bmj.316.7136.989"),
     "lakens2013": _ref("Lakens 2013", "Lakens D (2013). Calculating and reporting effect sizes to facilitate cumulative science: a practical primer for t-tests and ANOVAs. Frontiers in Psychology 4:863.", doi="10.3389/fpsyg.2013.00863"),
-    "bossuyt2015": _ref("Bossuyt et al. 2015", "Bossuyt PM, Reitsma JB, Bruns DE et al. (2015). STARD 2015: an updated list of essential items for reporting diagnostic accuracy studies. Bmj:h5527.", doi="10.1136/bmj.h5527"),
-    "gigerenzer1995": _ref("Gigerenzer & Hoffrage 1995", "Gigerenzer G, Hoffrage U (1995). How to improve Bayesian reasoning without instruction: Frequency formats. Psychological Review 102:684-704.", doi="10.1037/0033-295X.102.4.684"),
+    "bossuyt2015": _ref("Bossuyt et al. 2015", "Bossuyt PM, Reitsma JB, Bruns DE et al. (2015). STARD 2015: an updated list of essential items for reporting diagnostic accuracy studies. BMJ 351:h5527.", doi="10.1136/bmj.h5527"),
+    "gigerenzer1995": _ref("Gigerenzer & Hoffrage 1995", "Gigerenzer G, Hoffrage U (1995). How to improve Bayesian reasoning without instruction: Frequency formats. Psychological Review 102(4):684-704.", doi="10.1037/0033-295X.102.4.684"),
     "holm1979": _ref("Holm 1979", "Holm S (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics 6(2):65-70.", url="https://www.jstor.org/stable/4615733"),
     "mantel1966": _ref("Mantel 1966", "Mantel N (1966). Evaluation of survival data and two new rank order statistics arising in its consideration. Cancer Chemotherapy Reports 50(3):163-170.", url="https://pubmed.ncbi.nlm.nih.gov/5910392/"),
     "cochrane10": _ref("Deeks et al. (Cochrane Handbook, ch. 10)", "Deeks JJ, Higgins JPT, Altman DG et al. Chapter 10: Analysing data and undertaking meta-analyses. In: Cochrane Handbook for Systematic Reviews of Interventions (current version).", url="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-10"),
@@ -426,6 +428,10 @@ REFERENCES: dict[str, Reference] = {
     "lilliefors1967": _ref("Lilliefors 1967", "Lilliefors HW (1967). On the Kolmogorov-Smirnov Test for Normality with Mean and Variance Unknown. Journal of the American Statistical Association 62:399-402.", doi="10.1080/01621459.1967.10482916"),
     "dagostino1973": _ref("D'Agostino & Pearson 1973", "D'Agostino R, Pearson ES (1973). Tests for Departure from Normality. Empirical Results for the Distributions of b2 and sqrt(b1). Biometrika 60:613-622.", doi="10.1093/biomet/60.3.613"),
     "anderson1954": _ref("Anderson & Darling 1954", "Anderson TW, Darling DA (1954). A Test of Goodness of Fit. Journal of the American Statistical Association 49:765-769.", doi="10.1080/01621459.1954.10501232"),
+    "altman1994": _ref("Altman & Bland 1994", "Altman DG, Bland JM (1994). Diagnostic tests 2: predictive values. BMJ 309(6947):102.", doi="10.1136/bmj.309.6947.102"),
+    "deeks2004": _ref("Deeks & Altman 2004", "Deeks JJ, Altman DG (2004). Diagnostic tests 4: likelihood ratios. BMJ 329(7458):168-169.", doi="10.1136/bmj.329.7458.168"),
+    "glas2003": _ref("Glas et al. 2003", "Glas AS, Lijmer JG, Prins MH et al. (2003). The diagnostic odds ratio: a single indicator of test performance. Journal of Clinical Epidemiology 56(11):1129-1135.", doi="10.1016/S0895-4356(03)00177-X"),
+    "hanley1982": _ref("Hanley & McNeil 1982", "Hanley JA, McNeil BJ (1982). The meaning and use of the area under a receiver operating characteristic (ROC) curve. Radiology 143(1):29-36.", doi="10.1148/radiology.143.1.7063747"),
     "altman2005": _ref("Altman & Bland 2005", "Altman DG, Bland JM (2005). Standard deviations and standard errors. BMJ 331:903.", doi="10.1136/bmj.331.7521.903"),
     "ruxton2010": _ref("Ruxton & Neuhäuser 2010", "Ruxton GD, Neuhäuser M (2010). When should we use one-tailed hypothesis testing? Methods in Ecology and Evolution 1(2):114-117.", doi="10.1111/j.2041-210X.2010.00014.x"),
     "brunner2000": _ref("Brunner & Munzel 2000", "Brunner E, Munzel U (2000). The Nonparametric Behrens-Fisher Problem: Asymptotic Theory and a Small-Sample Approximation. Biometrical Journal 42(1):17-25.", doi="10.1002/(SICI)1521-4036(200001)42:1<17::AID-BIMJ17>3.0.CO;2-U"),
@@ -515,8 +521,8 @@ REFERENCES: dict[str, Reference] = {
     "huynh1976": _ref("Huynh & Feldt 1976", "Huynh H, Feldt LS (1976). Estimation of the Box Correction for Degrees of Freedom from Sample Data in Randomized Block and Split-Plot Designs. Journal of Educational Statistics 1(1):69-82.", doi="10.3102/10769986001001069"),
     "rochon2012": _ref("Rochon et al. 2012", "Rochon J, Gondan M, Kieser M (2012). To test or not to test: Preliminary assessment of normality when comparing two independent samples. BMC Medical Research Methodology 12.", doi="10.1186/1471-2288-12-81"),
     "albers2018": _ref("Albers & Lakens 2018", "Albers C, Lakens D (2018). When power analyses based on pilot data are biased: Inaccurate effect size estimators and follow-up bias. Journal of Experimental Social Psychology 74:187-195.", doi="10.1016/j.jesp.2017.09.004"),
-    "leeflang2008": _ref("Leeflang et al. 2008", "Leeflang MMG, Moons KGM, Reitsma JB et al. (2008). Bias in Sensitivity and Specificity Caused by Data-Driven Selection of Optimal Cutoff Values: Mechanisms, Magnitude, and Solutions. Clinical Chemistry 54:729-737.", doi="10.1373/clinchem.2007.096032"),
-    "ewald2006": _ref("Ewald 2006", "Ewald B (2006). Post hoc choice of cut points introduced bias to diagnostic research. Journal of Clinical Epidemiology 59:798-801.", doi="10.1016/j.jclinepi.2005.11.025"),
+    "leeflang2008": _ref("Leeflang et al. 2008", "Leeflang MMG, Moons KGM, Reitsma JB et al. (2008). Bias in Sensitivity and Specificity Caused by Data-Driven Selection of Optimal Cutoff Values: Mechanisms, Magnitude, and Solutions. Clinical Chemistry 54(4):729-737.", doi="10.1373/clinchem.2007.096032"),
+    "ewald2006": _ref("Ewald 2006", "Ewald B (2006). Post hoc choice of cut points introduced bias to diagnostic research. Journal of Clinical Epidemiology 59(8):798-801.", doi="10.1016/j.jclinepi.2005.11.025"),
     "hoaglin1987": _ref("Hoaglin & Iglewicz 1987", "Hoaglin DC, Iglewicz B (1987). Fine-Tuning Some Resistant Rules for Outlier Labeling. Journal of the American Statistical Association 82:1147-1149.", doi="10.1080/01621459.1987.10478551"),
     "yap2011": _ref("Yap & Sim 2011", "Yap BW, Sim CH (2011). Comparisons of various types of normality tests. Journal of Statistical Computation and Simulation 81:2141-2155.", doi="10.1080/00949655.2010.520163"),
     "stute1993": _ref("Stute et al. 1993", "Stute W, González Manteiga W, Presedo Quindimil M (1993). Bootstrap based goodness-of-fit-tests. Metrika 40:243-256.", doi="10.1007/BF02613687"),
@@ -526,16 +532,16 @@ REFERENCES: dict[str, Reference] = {
     "greenland1985": _ref("Greenland & Robins 1985", "Greenland S, Robins JM (1985). Estimation of a Common Effect Parameter from Sparse Follow-Up Data. Biometrics 41(1):55-68.", doi="10.2307/2530643"),
     "tarone1985": _ref("Tarone 1985", "Tarone RE (1985). On heterogeneity tests based on efficient scores. Biometrika 72(1):91-95.", doi="10.1093/biomet/72.1.91"),
     "mckinnon1998": _ref("McKinnon 1998", "McKinnon KIM (1998). Convergence of the Nelder--Mead Simplex Method to a Nonstationary Point. SIAM Journal on Optimization 9:148-158.", doi="10.1137/S1052623496303482"),
-    "carkeet2015": _ref("Carkeet 2015", "Carkeet A (2015). Exact Parametric Confidence Intervals for Bland-Altman Limits of Agreement. Optometry and Vision Science 92.", doi="10.1097/OPX.0000000000000513"),
+    "carkeet2015": _ref("Carkeet 2015", "Carkeet A (2015). Exact Parametric Confidence Intervals for Bland-Altman Limits of Agreement. Optometry and Vision Science 92(3):e71-e80.", doi="10.1097/OPX.0000000000000513"),
     "bonett2006": _ref("Bonett 2006", "Bonett DG (2006). Approximate confidence interval for standard deviation of nonnormal distributions. Computational Statistics & Data Analysis 50:775-782.", doi="10.1016/j.csda.2004.10.003"),
     "may2000": _ref("May & Johnson 2000", "May WL, Johnson WD (2000). Constructing Two-Sided Simultaneous Confidence Intervals for Multinomial Proportions for Small Counts in a Large Number of Cells. Journal of Statistical Software 5(6):1-24.", doi="10.18637/jss.v005.i06"),
     "swed1943": _ref("Swed & Eisenhart 1943", "Swed FS, Eisenhart C (1943). Tables for Testing Randomness of Grouping in a Sequence of Alternatives. The Annals of Mathematical Statistics 14:66-87.", doi="10.1214/aoms/1177731494"),
-    "mcneish2018": _ref("McNeish 2018", "McNeish D (2018). Thanks coefficient alpha, we’ll take it from here. Psychological Methods 23:412-433.", doi="10.1037/met0000144"),
+    "mcneish2018": _ref("McNeish 2018", "McNeish D (2018). Thanks coefficient alpha, we’ll take it from here. Psychological Methods 23(3):412-433.", doi="10.1037/met0000144"),
     "leys2013": _ref("Leys et al. 2013", "Leys C, Ley C, Klein O et al. (2013). Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median. Journal of Experimental Social Psychology 49:764-766.", doi="10.1016/j.jesp.2013.03.013"),
     "akaike1974": _ref("Akaike 1974", "Akaike H (1974). A new look at the statistical model identification. IEEE Transactions on Automatic Control 19:716-723.", doi="10.1109/TAC.1974.1100705"),
     "hosmer2013": _ref("Hosmer et al. 2013", "Hosmer DW, Lemeshow S, Sturdivant RX (2013). Applied Logistic Regression (3rd ed.). Wiley Series in Probability and Statistics. Wiley, Hoboken, NJ.", doi="10.1002/9781118548387"),
     "kalbfleisch2002": _ref("Kalbfleisch & Prentice 2002", "Kalbfleisch JD, Prentice RL (2002). The Statistical Analysis of Failure Time Data (2nd ed.). Wiley Series in Probability and Statistics. Wiley, Hoboken.", doi="10.1002/9781118032985"),
-    "feinstein1990": _ref("Feinstein & Cicchetti 1990", "Feinstein AR, Cicchetti DV (1990). High agreement but low Kappa: I. the problems of two paradoxes. Journal of Clinical Epidemiology 43:543-549.", doi="10.1016/0895-4356(90)90158-L"),
+    "feinstein1990": _ref("Feinstein & Cicchetti 1990", "Feinstein AR, Cicchetti DV (1990). High agreement but low Kappa: I. the problems of two paradoxes. Journal of Clinical Epidemiology 43(6):543-549.", doi="10.1016/0895-4356(90)90158-L"),
     "suissa2008": _ref("Suissa 2008", "Suissa S (2008). Immortal Time Bias in Pharmacoepidemiology. American Journal of Epidemiology 167(4):492-499.", doi="10.1093/aje/kwm324"),
     "berk2013": _ref("Berk et al. 2013", "Berk R, Brown L, Buja A et al. (2013). Valid post-selection inference. The Annals of Statistics 41:802-837.", doi="10.1214/12-AOS1077"),
     "whittingham2006": _ref("Whittingham et al. 2006", "Whittingham MJ, Stephens PA, Bradbury RB et al. (2006). Why do we still use stepwise modelling in ecology and behaviour? Journal of Animal Ecology 75:1182-1189.", doi="10.1111/j.1365-2656.2006.01141.x"),
@@ -1478,7 +1484,11 @@ BASIS["table.compare_to_truth"] = _b(
 BASIS["sdata.compare_to_truth"] = _b(
     "The same measures as table.compare_to_truth, from counts; from sensitivity, specificity and prevalence "
     "alone, the arithmetic only, without intervals.",
-    "As table.compare_to_truth.", "As table.compare_to_truth.", ("bossuyt2015", "gigerenzer1995"), "P1",
+    "As table.compare_to_truth.",
+    "As table.compare_to_truth. The likelihood ratios say how much a result changes the odds of the condition (Deeks "
+    "& Altman 2004), and the diagnostic odds ratio sums a test up in one number (Glas et al. 2003); the predictive "
+    "values depend on the prevalence, which prevalence= changes (Altman & Bland 1994).",
+    ("bossuyt2015", "gigerenzer1995", "deeks2004", "glas2003", "altman1994"), "P1",
     "Prevalence must lie between 0 and 100; the counts are given by name, and four numbers without names are "
     "refused with both readings (R epiR::epi.tests() reads them as true positives, false positives, false "
     "negatives, true negatives; simplydata's options are found, missed, false_alarms, correct_negatives).")
@@ -1510,7 +1520,9 @@ BASIS["table.find_agreement_between"] = _b(
     "Kappa is printed with the raw agreement, because it can be low when agreement is high (Feinstein & "
     "Cicchetti 1990). The ICC intervals follow McGraw & Wong (psych::ICC; irr::icc's interval for ICC(A,k) does not), "
     "and Krippendorff's alpha comes from R icr, which gives Krippendorff's published examples (irr::kripp.alpha "
-    "weights the pairs wrongly for 3 or more raters without empty cells; Hayes & Krippendorff 2007).",
+    "weights the pairs wrongly for 3 or more raters without empty cells; Hayes & Krippendorff 2007). Krippendorff's "
+    "alpha uses every value that can be paired, also in rows with an empty cell, as icr does; the other measures "
+    "use complete rows.",
     ("koo2016", "shrout1979", "mcgraw1996", "cohen1960", "cohen1968", "fleiss1971", "hayes2007", "feinstein1990"),
     "P1",
     "The ICC words (poor to excellent) use both ends of the interval (Koo & Li 2016); fewer than 2 complete rows "
@@ -1528,15 +1540,17 @@ BASIS["draw_difference_dots"] = _b(
     "95 % intervals shaded.",
     "There is no option for the limits.",
     "As table.find_limits_of_agreement (Bland & Altman 1999). statsmodels' own limits divide by n, so they come "
-    "from R.",
-    ("bland1986", "bland1999"), "P1", "Needs R; two different number columns.")
+    "from R. Across goes the average of the two readings, not one of them, which would make a false slope appear "
+    "(Bland & Altman 1995).",
+    ("bland1986", "bland1995", "bland1999"), "P1", "Needs R; two different number columns.")
 BASIS["table.find_reliability_of"] = _b(
     "Cronbach's alpha (raw), with Feldt's interval and alpha with each item left out (R psych).",
     "interval= another level.",
-    "Alpha with an interval is the usual report (Cronbach 1951; Feldt 1965); the printout says that alpha rises "
+    "Alpha with an interval is the usual report (Cronbach 1951); the interval is Feldt's (Feldt 1965; Feldt, "
+    "Woodruff & Salih 1987, as psych::alpha.ci()); the printout says that alpha rises "
     "with more items and does not show that the items measure one thing (Sijtsma 2009). Methodologists prefer "
-    "omega, which does not assume that every item weighs the same (McNeish 2018); simplydata does not yet offer it.",
-    ("cronbach1951", "feldt1965", "sijtsma2009", "mcneish2018"), "P3",
+    "omega, which does not assume that every item is tied equally strongly to the trait (McNeish 2018); simplydata does not yet offer it.",
+    ("cronbach1951", "feldt1965", "feldt1987", "sijtsma2009", "mcneish2018"), "P3",
     "Columns must hold numbers; a note names an item whose removal raises alpha.", "convention")
 
 # ---- Fitting
@@ -3992,8 +4006,9 @@ BASIS["table.compare_to_truth a column of numbers"] = _b(
     "positive_when=\"lower\"; cut_off= for a chosen cut-off.",
     "DeLong's interval needs no assumption about the shape of the scores (DeLong et al. 1988). Fixing the "
     "direction first keeps a score that works the wrong way round from looking good, as pROC's own guess would "
-    "make it; Youden's index is the usual summary of a cut-off (Youden 1950).",
-    ("delong1988", "youden1950"), "P5", "An AUC below 0.5 gets a note that suggests positive_when=.")
+    "make it; Youden's index is the usual summary of a cut-off (Youden 1950). The AUC is the chance that a person "
+    "with the condition scores higher than one without (Hanley & McNeil 1982).",
+    ("delong1988", "youden1950", "hanley1982"), "P5", "An AUC below 0.5 gets a note that suggests positive_when=.")
 BASIS["table.find_agreement_between columns of numbers"] = _b(
     "The intraclass correlation from R irr::icc(): two-way, absolute agreement, one rater (ICC(A,1), Shrout and "
     "Fleiss' ICC(2,1)).",

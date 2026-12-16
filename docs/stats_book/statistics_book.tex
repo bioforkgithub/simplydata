@@ -224,7 +224,7 @@
 \vspace{3.6cm}
 {\sffamily\Large\bfseries\color{brand} Easy to do, and you know why you're doing it.\par}
 \vspace{0.6cm}
-{\sffamily\large Chapters 1\textendash{}12 of 21 are written. New chapters are added one at a time.\par}
+{\sffamily\large Chapters 1\textendash{}13 of 21 are written. New chapters are added one at a time.\par}
 \vfill
 {\sffamily
 \textbf{simplydata version 0.3.0}\\[0.3em]
@@ -236,7 +236,7 @@ Made from the code by \code{docs/make\_stats\_book.py}; every example in it was 
 
 \unchapter{How to read this book}{start:how}
 
-Chapters 1\textendash{}12 of 21 are written. New chapters are added one at a time.
+Chapters 1\textendash{}13 of 21 are written. New chapters are added one at a time.
 
 This book is for students and researchers who use statistics. It explains each statistics method that simplydata has. For each one, it says what the method does, when to use it, and how to read the answer. You need no maths beyond adding, multiplying and dividing. You need a little Python: enough to type a line and run it.
 
@@ -254,7 +254,7 @@ Statistics is large, and simplydata does not do all of it yet. The appendix `{}`
 
 \unsection{What is in this edition}{start:edition}
 
-The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival) and chapter 12 (Repeated measures and mixed models). The chapters come one at a time, in this order:
+The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival), chapter 12 (Repeated measures and mixed models) and chapter 13 (Agreement, reliability and diagnostic accuracy). The chapters come one at a time, in this order:
 
 \begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
 \toprule
@@ -272,7 +272,7 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 10 & Other outcomes: yes or no, counts, shares and ordered groups & 19 & written \\
 11 & Survival & 17 & written \\
 12 & Repeated measures and mixed models & 21 & written \\
-13 & Agreement, reliability and diagnostic accuracy & 15 & coming \\
+13 & Agreement, reliability and diagnostic accuracy & 15 & written \\
 14 & Resampling, many tests at once, and equivalence & 14 & coming \\
 15 & Power, sample size, study designs and surveys & 23 & coming \\
 16 & Combining studies & 8 & coming \\
@@ -284,7 +284,7 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 \bottomrule
 \end{tabular}\end{center}
 
-The appendix `{}`Not in simplydata yet'{}' lists 82 more topics. Each line names a package that does it today.
+The appendix `{}`Not in simplydata yet'{}' lists 83 more topics. Each line names a package that does it today.
 
 \tableofcontents
 
@@ -475,6 +475,16 @@ Do you know your question, but not the name of the method? Find the question her
 \item Students of three programmes rated their teaching from strongly disagree to strongly agree. Does the rating go with whether they would recommend the course? \textbf{Ordered answers in groups: ordinal GEE}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:12})
 \item Eighteen volunteers took a test tablet and a reference tablet, in random order. Do the two give the same drug level in the blood? \textbf{Each person gets both treatments: crossover trials}: see the entry (chapter 12, page \pageref{entry:ch12_repeated_measures:13})
 \item Each of 6 rats gave 6 liver readings, and the rats got 3 diets. Do the diets change the average glycogen? \textbf{Several rows from each unit: nested ANOVA}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 12, page \pageref{entry:ch12_repeated_measures:14})
+\item A nurse and a doctor each rated the same patients as mild, moderate or severe. How well do they agree? \textbf{Do two raters agree on groups: Cohen's kappa, weighted kappa, Fleiss' kappa and Krippendorff's alpha}: \code{table.\allowbreak{}find\_\allowbreak{}agreement\_\allowbreak{}between} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:1})
+\item Two devices measured the same 200 patients. How well do their readings agree? \textbf{Do two devices agree on numbers: the intraclass correlation (ICC)}: \code{table.\allowbreak{}find\_\allowbreak{}agreement\_\allowbreak{}between} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:2})
+\item If I swap one device for the other, how far apart can the two readings be for one patient? \textbf{How far apart two methods can be: Bland-Altman limits of agreement and Lin's concordance}: \code{table.\allowbreak{}find\_\allowbreak{}limits\_\allowbreak{}of\_\allowbreak{}agreement} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:3})
+\item How do I see whether two methods disagree more for some patients than for others? \textbf{Drawing the differences: the Bland-Altman plot}: \code{draw\_\allowbreak{}difference\_\allowbreak{}dots} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:4})
+\item My questionnaire has five questions that should measure the same thing. Do the answers hang together? \textbf{Do the items of a questionnaire hang together: Cronbach's alpha}: \code{table.\allowbreak{}find\_\allowbreak{}reliability\_\allowbreak{}of} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:5})
+\item My rapid test says positive or negative. How often is it right, compared with what was really there? \textbf{How well a yes-or-no test finds the truth: sensitivity, specificity and predictive values}: \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:6})
+\item A paper gives the four counts of a test. How much does a positive or a negative result change the chance of disease? \textbf{From four counts, and for another setting: likelihood ratios and the diagnostic odds ratio}: \code{sdata.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:7})
+\item CRP is a blood level, not a yes or no. How well does it pick out infected patients, and where should the cut-off be? \textbf{A test that gives a number: the ROC curve, the AUC and the best cut-off}: \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:8})
+\item How do I draw the ROC curves of two scores, and read off the best cut-off? \textbf{Drawing the ROC curve: found cases against false positives}: \code{draw\_\allowbreak{}trade\_\allowbreak{}off\_\allowbreak{}curve} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:9})
+\item CRP and procalcitonin were measured in the same patients. Which one picks out infection better? \textbf{Which of two scores is better: comparing two AUCs with DeLong's test}: \code{table.\allowbreak{}compare\_\allowbreak{}accuracy} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:10})
 \end{itemize}
 
 \mainmatter
@@ -687,7 +697,7 @@ table.find_percent_of_rows_where("marks", is_above=60, for_each_group_in="class"
 
 \par\noindent\textbf{Why simplydata chose this.} The expectile is written in percent, as \code{\textquotedbl{}percentile 90\textquotedbl{}} is: \code{\textquotedbl{}expectile 90\textquotedbl{}} is SciPy \code{expectile(alpha=0.\allowbreak{}9)}; \code{\textquotedbl{}expectile 50\textquotedbl{}} is the average. Expectiles are Newey \& Powell's asymmetric least-squares counterpart of quantiles; writing them in percent, as percentiles are, keeps one way of writing for both.
 
-\par\noindent\textbf{Sources.} Hyndman RJ, Fan Y (1996). Sample Quantiles in Statistical Packages. The American Statistician 50:361-365. \url{https://doi.org/10.1080/00031305.1996.10473566}; Clopper CJ, Pearson ES (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. Biometrika 26:404-413. \url{https://doi.org/10.1093/biomet/26.4.404}
+\par\noindent\textbf{Sources.} Hyndman RJ, Fan Y (1996). Sample Quantiles in Statistical Packages. The American Statistician 50:361-365. \url{https://doi.org/10.1080/00031305.1996.10473566}; Clopper CJ, Pearson ES (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. Biometrika 26(4):404-413. \url{https://doi.org/10.1093/biomet/26.4.404}
 
 \needspace{16\baselineskip}\section{Nine ways to find a percentile: the quantile rules}\label{entry:ch01_describing_data:6}
 
@@ -2208,7 +2218,7 @@ table.compare_percent_to("passed", value="yes", percent=50, p_value_by="formula"
 
 \par\noindent\textbf{Why simplydata chose this.} the z-test with the variance at the percent tested (statsmodels \code{proportions\_\allowbreak{}ztest(prop\_\allowbreak{}var=0.\allowbreak{}5)}, as R \code{prop.\allowbreak{}test(correct = FALSE)}); statsmodels' own default takes it at the data's percent. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
 
-\par\noindent\textbf{Sources.} Clopper CJ, Pearson ES (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. Biometrika 26:404-413. \url{https://doi.org/10.1093/biomet/26.4.404}; Wilson EB (1927). Probable Inference, the Law of Succession, and Statistical Inference. Journal of the American Statistical Association 22:209-212. \url{https://doi.org/10.1080/01621459.1927.10502953}; Agresti A, Coull BA (1998). Approximate is Better than `{}`Exact'{}' for Interval Estimation of Binomial Proportions. The American Statistician 52:119-126. \url{https://doi.org/10.1080/00031305.1998.10480550}; Brown LD, Cai TT, DasGupta A (2001). Interval Estimation for a Binomial Proportion. Statistical Science 16:101-133. \url{https://doi.org/10.1214/ss/1009213286}
+\par\noindent\textbf{Sources.} Clopper CJ, Pearson ES (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. Biometrika 26(4):404-413. \url{https://doi.org/10.1093/biomet/26.4.404}; Wilson EB (1927). Probable Inference, the Law of Succession, and Statistical Inference. Journal of the American Statistical Association 22:209-212. \url{https://doi.org/10.1080/01621459.1927.10502953}; Agresti A, Coull BA (1998). Approximate is Better than `{}`Exact'{}' for Interval Estimation of Binomial Proportions. The American Statistician 52:119-126. \url{https://doi.org/10.1080/00031305.1998.10480550}; Brown LD, Cai TT, DasGupta A (2001). Interval Estimation for a Binomial Proportion. Statistical Science 16(2):101-133. \url{https://doi.org/10.1214/ss/1009213286}
 
 \needspace{16\baselineskip}\section{Bell-shaped or not: the Shapiro-Wilk test and other tests of the bell shape}\label{entry:ch03_samples_and_tests:6}
 
@@ -5177,7 +5187,7 @@ table.check_model_of("marks", using=["hours", "breakfast"], grouped_by="school")
 
 \par\noindent\textbf{Why simplydata chose this.} The four pictures of R \code{plot(lm)}: residuals against fitted values, Q-Q, scale-location, leverage with Cook's distance contours at 0.5 and 1; Breusch-Pagan (Koenker's studentised form) and White's tests as notes; for yes/no outcomes calibration in tenths, Hosmer-Lemeshow (10 groups) and the Brier score. Model checks are shown before they are tested: tests flag harmless departures in large samples, and the Hosmer-Lemeshow test depends on its groups (Hosmer et al. 1997); calibration is best shown (Van Calster et al. 2019). Koenker's form of the Breusch-Pagan test does not assume bell-shaped errors (Koenker 1981). The Brier score is the average squared distance between the predicted chance and what happened (Brier 1950).
 
-\par\noindent\textbf{Sources.} Cook RD (1977). Detection of Influential Observation in Linear Regression. Technometrics 19:15-18. \url{https://doi.org/10.2307/1268249}; Hosmer DW, Hosmer T, Le Cessie S et al. (1997). A comparison of goodness-of-fit tests for the logistic regression model. Statistics in Medicine 16:965-980. \url{https://doi.org/10.1002/(SICI)1097-0258(19970515)16:9<965::AID-SIM509>3.0.CO;2-O}; Van Calster B, McLernon DJ, van Smeden M et al. (2019). Calibration: the Achilles heel of predictive analytics. BMC Medicine 17:230. \url{https://doi.org/10.1186/s12916-019-1466-7}; Brier GW (1950). Verification of forecasts expressed in terms of probability. Monthly Weather Review 78(1):1-3. \url{https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2}
+\par\noindent\textbf{Sources.} Cook RD (1977). Detection of Influential Observation in Linear Regression. Technometrics 19:15-18. \url{https://doi.org/10.2307/1268249}; Hosmer DW, Hosmer T, Le Cessie S et al. (1997). A comparison of goodness-of-fit tests for the logistic regression model. Statistics in Medicine 16:965-980. \url{https://doi.org/10.1002/(SICI)1097-0258(19970515)16:9<965::AID-SIM509>3.0.CO;2-O}; Van Calster B, McLernon DJ, van Smeden M et al. (2019). Calibration: the Achilles heel of predictive analytics. BMC Medicine 17(1):230. \url{https://doi.org/10.1186/s12916-019-1466-7}; Brier GW (1950). Verification of forecasts expressed in terms of probability. Monthly Weather Review 78(1):1-3. \url{https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2}
 
 \needspace{16\baselineskip}\section{The check as numbers: tests of equal spread and variance inflation factors}\label{entry:ch09_checking_models:2}
 
@@ -7102,6 +7112,319 @@ sdata.table(rats).compare_averages_of("glycogen", for_each_group_in="treatment",
 
 \par\noindent\textbf{Sources.} Hurlbert SH (1984). Pseudoreplication and the Design of Ecological Field Experiments. Ecological Monographs 54(2):187-211. \url{https://doi.org/10.2307/1942661}; Sokal RR, Rohlf FJ (1995). Biometry: The Principles and Practice of Statistics in Biological Research. 3rd ed. W.H. Freeman, New York. \url{https://openlibrary.org/isbn/0716724111}; Bates D, M\"achler M, Bolker B, Walker S (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48. \url{https://doi.org/10.18637/jss.v067.i01}
 
+\setcounter{chapter}{12}
+
+\chapter{Agreement, reliability and diagnostic accuracy}\label{chapter:ch13_agreement_and_diagnosis}
+
+\begin{goodtoknow}Chapter 12 measured the same people more than once. This chapter asks whether two ways of measuring give the same answer, and whether a test finds what is really there. Chapter 7 measured how closely two columns go up and down together. Agreement is stricter. Two devices can rise and fall together and still differ by a lot for every patient. The first entries are about agreement. Two raters sort the same patients into groups, or two devices measure the same patients. Kappa and the intraclass correlation say how far they agree beyond chance. Limits of agreement say how far apart two devices can be for one patient. Then comes reliability: do the questions of a questionnaire hang together? The last entries are about tests. They compare a test with the truth, known from a better test. They give the share of sick people the test finds, and the share of well people it clears. A test that gives a number gets a curve that tries every cut-off. All examples use the practice table \code{\textquotedbl{}clinic\textquotedbl{}}, with 200 made-up patients. Chapter 14 turns to resampling and many tests at once.\end{goodtoknow}
+
+\needspace{16\baselineskip}\section{Do two raters agree on groups: Cohen's kappa, weighted kappa, Fleiss' kappa and Krippendorff's alpha}\label{entry:ch13_agreement_and_diagnosis:1}
+
+\noindent\textbf{Your question.} A nurse and a doctor each rated the same patients as mild, moderate or severe. How well do they agree?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Two doctors look at the same 100 X-rays. Each says broken or not broken. They agree on 90 of them. That sounds good.\par\smallskip\noindent But say 95 of the 100 X-rays show no break. Two doctors who nearly always say not broken will then agree most of the time. They would agree even without looking closely.\par\smallskip\noindent So some agreement comes from chance and habit alone. Kappa asks how much better the raters did than that. It puts chance agreement at 0 and perfect agreement at 1. This is why a high share of agreement can go with a low kappa.\par\smallskip\noindent A kappa of one half means they went half the way from chance to perfect. Always look at both numbers: the share of agreement and kappa.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say a nurse and a doctor sort 200 patients into three groups. They give the same answer for 136 of them. That is 68 \%, but some of it is luck. Two raters who guessed would still agree now and then. How often depends on how often each one uses each answer. Cohen's kappa allows for this chance agreement. It is 0 when the raters agree only as often as chance would give. Below 0, they agree less often than chance. It is 1 when they agree on every row. In between, it says how far they got from chance towards perfect. Kappa has a trap. It depends on how common each answer is. When one answer is very common, chance agreement is high. Then kappa can be low even when the raters agree on nearly every row. This is the prevalence paradox. So simplydata prints the raw agreement beside kappa. With ordered groups, mild against severe is a worse miss than mild against moderate. \code{near\_\allowbreak{}misses=\textquotedbl{}linear\textquotedbl{}} or \code{\textquotedbl{}quadratic\textquotedbl{}} counts near misses as partly right. This is weighted kappa. \code{\textquotedbl{}quadratic\textquotedbl{}} counts far misses much worse than near ones. Give the order with \code{in\_\allowbreak{}order=}. Give three columns or more, and you get Fleiss' kappa. \code{test\_\allowbreak{}method=\textquotedbl{}krippendorff\textquotedbl{}} gives Krippendorff's alpha. It suits any number of raters, and groups, ordered groups or numbers. It uses every rating, also in rows where a rater is missing. The other measures leave such rows out.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Two or more raters each put the same rows into groups, such as mild, moderate or severe.\item You want agreement beyond what chance alone would give.\item The groups are ordered, and a near miss should count less than a far miss. Add \code{near\_\allowbreak{}misses=}.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The raters give numbers, such as a blood pressure. Use \code{table.\allowbreak{}find\_\allowbreak{}agreement\_\allowbreak{}between} on columns of numbers for the intraclass correlation (this chapter).\item One of the two columns is the truth, such as a lab result. Use \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} (this chapter).\item You want to know whether the raters disagree more often in one direction, such as the nurse rating higher. Use \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} for McNemar's or Bowker's test (chapter 4).\item You want to know whether two columns are linked, not whether they agree. Use \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("clinic"))
+table.find_agreement_between("nurse_rating", "doctor_rating")
+table.find_agreement_between("device_a", "device_b")
+\end{lstlisting}
+
+\printedoutput{output/ch13_agreement_and_diagnosis/entry01.txt}
+
+\par\noindent\textbf{Reading the answer.} The nurse and the doctor give the same rating for 136 of the 200 patients. That is 68.0 \%. Raters who guessed with the same habits would agree on about 33.9 \%. Cohen's kappa is 0.516, with a 95 \% interval from 0.418 to 0.614. So they got about half of the way from chance to perfect. Say the two agreed only by chance. Then agreement this high would turn up in fewer than 1 study in 10,000 (p \textless{} 0.0001). That only shows that they agree better than chance. It does not show that they agree well. Look at the 32 \% of patients they rated differently. The second part of the output is for two columns of numbers. It gives the intraclass correlation of two devices, which the next entry explains. In a report, write it like this. \code{\textquotedbl{}The nurse and the doctor agreed on 136 of 200 patients (68.\allowbreak{}0 \%).\allowbreak{} Cohen's kappa was 0.\allowbreak{}516 (95 \% CI 0.\allowbreak{}418 to 0.\allowbreak{}614).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}agreement\_\allowbreak{}between}: statsmodels \code{Series()}, \code{sorted()}, \code{set()}, \code{crosstab()}.reindex().to\_numpy(), \code{cohens\_\allowbreak{}kappa()}, \code{trace()}, \code{sum()}
+
+\par\noindent\textbf{Why simplydata chose this.} Number columns: the ICC for single raters, absolute agreement, two-way random (\code{ICC(A,\allowbreak{}1)}, Shrout and Fleiss' \code{ICC(2,\allowbreak{}1)}), from R psych::\code{ICC()}. Categories: Cohen's kappa for two raters, Fleiss' kappa (a generalisation of Scott's pi) for more. The ICC form must be chosen and reported; \code{ICC(A,\allowbreak{}1)} is the form Koo \& Li's flowchart leads to when the raters are a sample of possible raters and single ratings will be used (Shrout \& Fleiss 1979; McGraw \& Wong 1996). Kappa is printed with the raw agreement, because it can be low when agreement is high (Feinstein \& Cicchetti 1990). The ICC intervals follow McGraw \& Wong (psych::ICC; irr::icc's interval for \code{ICC(A,\allowbreak{}k)} does not), and Krippendorff's alpha comes from R icr, which gives Krippendorff's published examples (irr::kripp.alpha weights the pairs wrongly for 3 or more raters without empty cells; Hayes \& Krippendorff 2007). Krippendorff's alpha uses every value that can be paired, also in rows with an empty cell, as icr does; the other measures use complete rows.
+
+\par\noindent\textbf{Sources.} Cohen J (1960). A Coefficient of Agreement for Nominal Scales. Educational and Psychological Measurement 20(1):37-46. \url{https://doi.org/10.1177/001316446002000104}; Fleiss JL (1971). Measuring nominal scale agreement among many raters. Psychological Bulletin 76(5):378-382. \url{https://doi.org/10.1037/h0031619}; Feinstein AR, Cicchetti DV (1990). High agreement but low Kappa: I. the problems of two paradoxes. Journal of Clinical Epidemiology 43(6):543-549. \url{https://doi.org/10.1016/0895-4356(90)90158-L}; Hayes AF, Krippendorff K (2007). Answering the Call for a Standard Reliability Measure for Coding Data. Communication Methods and Measures 1(1):77-89. \url{https://doi.org/10.1080/19312450709336664}
+
+\needspace{16\baselineskip}\section{Do two devices agree on numbers: the intraclass correlation (ICC)}\label{entry:ch13_agreement_and_diagnosis:2}
+
+\noindent\textbf{Your question.} Two devices measured the same 200 patients. How well do their readings agree?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture 20 patients, each measured by two devices. The patients differ a lot. Some have low readings and some have high ones.\par\smallskip\noindent The devices differ only a little. For one patient, one device reads 120 and the other 123.\par\smallskip\noindent The ICC compares these two kinds of difference. If the gaps between the devices are small next to the gaps between the patients, the ICC is close to 1. If they are large, it is close to 0.\par\smallskip\noindent This has a side effect. Say all the patients are much alike. Then even small gaps between the devices give a low ICC. So the same two devices can get a high ICC in one study and a low one in another. The limits of agreement of the next entry do not have this problem.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say two devices measure the same patients. A correlation (chapter 7) is not enough here. It stays high when one device always reads 10 higher. The intraclass correlation, or ICC, asks a stricter question. Chapter 12 met the ICC as the share of the spread that lies between groups. Here each patient is a group, and the two readings are its rows. How much of the spread of the readings comes from real differences between patients? The rest comes from the devices disagreeing. The ICC usually runs from 0 to 1, and 1 means perfect agreement. There are several forms of the ICC, and they give different answers. So a report must name the form, and simplydata always prints it. By default it gives \code{ICC(A,\allowbreak{}1)}. That is absolute agreement for one rater, with the raters a sample of many possible ones. Shrout and Fleiss call it \code{ICC(2,\allowbreak{}1)}. It answers the usual question: can I use one device and trust its reading? Absolute agreement counts a device that always reads higher as disagreeing. \code{checking\_\allowbreak{}for=\textquotedbl{}consistency\textquotedbl{}} ignores such a fixed gap. \code{of=\textquotedbl{}average of raters\textquotedbl{}} gives the ICC of the average reading. \code{raters=\textquotedbl{}different per row\textquotedbl{}} suits rows that each had their own raters. The interval follows McGraw and Wong. The error of one reading, and the smallest change you can trust, are not in simplydata yet.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Two or more raters or devices give numbers for the same rows.\item You want one number for how well they agree, with its interval.\item You plan to use one device's reading on its own and want to know if you can trust it.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The raters put rows into groups. Use \code{table.\allowbreak{}find\_\allowbreak{}agreement\_\allowbreak{}between} on columns of groups for kappa (this chapter).\item You want to know how far apart two devices can be for one patient. Use \code{table.\allowbreak{}find\_\allowbreak{}limits\_\allowbreak{}of\_\allowbreak{}agreement} (this chapter).\item The patients differ little from each other. The ICC is then low even when the devices agree well. Report \code{table.\allowbreak{}find\_\allowbreak{}limits\_\allowbreak{}of\_\allowbreak{}agreement} too (this chapter).\item You only want to know whether two columns go up together. Use \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} (chapter 7).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.find_agreement_between("device_a", "device_b")
+\end{lstlisting}
+
+\printedoutput{output/ch13_agreement_and_diagnosis/entry02.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line names the form: \code{ICC(A,\allowbreak{}1)}, two-way random. The ICC is 0.939, with a 95 \% interval from 0.894 to 0.962. So most of the spread of the readings comes from real differences between patients. By Koo and Li's guide, the interval runs from good to excellent. Such labels are rough. What is good enough depends on what the readings are used for. Report the interval, not only the best guess. The p-value tests an ICC of 0. Say there were truly no agreement. Then an ICC this high would turn up in fewer than 1 study in 10,000 (p \textless{} 0.0001). That is a low bar, so the p-value says little here. The last line names the form again, in McGraw and Wong's words and in Shrout and Fleiss' words. The ICC does not say how far apart the devices are, in the units of the reading. The next entry gives that. In a report, write it like this. \code{\textquotedbl{}Agreement between the devices was ICC(A,\allowbreak{}1) = 0.\allowbreak{}939 (two-way random effects,\allowbreak{} absolute agreement,\allowbreak{} single measurement; 95 \% CI 0.\allowbreak{}894 to 0.\allowbreak{}962).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}agreement\_\allowbreak{}between columns of numbers}: R irr::\code{icc()}
+
+\par\noindent\textbf{Why simplydata chose this.} The intraclass correlation from R irr::\code{icc()}: two-way, absolute agreement, one rater (\code{ICC(A,\allowbreak{}1)}, Shrout and Fleiss' \code{ICC(2,\allowbreak{}1)}). The ICC form must be chosen and named; \code{ICC(A,\allowbreak{}1)} is the form for raters who are a sample of possible raters when single ratings will be used (Shrout \& Fleiss 1979; McGraw \& Wong 1996; Koo \& Li 2016). irr's own default, the one-way model, would ignore that the same raters scored every row.
+
+\par\noindent\textbf{Sources.} Shrout PE, Fleiss JL (1979). Intraclass correlations: Uses in assessing rater reliability. Psychological Bulletin 86(2):420-428. \url{https://doi.org/10.1037/0033-2909.86.2.420}; McGraw KO, Wong SP (1996). Forming inferences about some intraclass correlation coefficients. Psychological Methods 1(1):30-46. \url{https://doi.org/10.1037/1082-989X.1.1.30}; Koo TK, Li MY (2016). A Guideline of Selecting and Reporting Intraclass Correlation Coefficients for Reliability Research. Journal of Chiropractic Medicine 15(2):155-163. \url{https://doi.org/10.1016/j.jcm.2016.02.012}
+
+\needspace{16\baselineskip}\section{How far apart two methods can be: Bland-Altman limits of agreement and Lin's concordance}\label{entry:ch13_agreement_and_diagnosis:3}
+
+\noindent\textbf{Your question.} If I swap one device for the other, how far apart can the two readings be for one patient?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Two scales weigh the same parcels. On average, scale A shows a little less than scale B. That average hides the gaps for single parcels.\par\smallskip\noindent For some parcels the two scales differ by almost nothing. For others they differ by half a kilo. The limits of agreement show the range of these gaps. They are set so that about 95 in 100 parcels fall inside.\par\smallskip\noindent A correlation cannot tell you this. Two scales can rise and fall together and still differ by a kilo every time.\par\smallskip\noindent Whether the limits are good enough is not a question for statistics. A gap that is harmless for parcels may matter a lot for babies. Decide what gap you can live with before you look.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Take each patient and subtract the reading of device b from that of device a. The average of these differences says how much device a reads higher or lower, on average. The differences also spread around that average. \code{find\_\allowbreak{}limits\_\allowbreak{}of\_\allowbreak{}agreement} gives the range in which about 95 \% of the differences lie. It is the average difference plus and minus 1.96 standard deviations of the differences. These are the limits of agreement. They answer a practical question, in the units of the reading. For one patient, how far apart can the two devices be? Each limit comes with a 95 \% interval, because a sample gives only an estimate. With few rows, these intervals are a little too narrow. The limits are not a test. They do not say whether the devices agree well enough. That is a question for your field, and it should be settled beforehand. Say you decide beforehand that a gap of up to 10 is harmless. Then both limits should lie between -10 and 10. To be safe, the far ends of their intervals should too. The limits assume that the differences are roughly bell-shaped, and of the same size across the range. The picture of the next entry checks that. The output also gives Lin's concordance correlation. It is like a correlation, but it drops when one device reads higher than the other. \code{test\_\allowbreak{}method=\textquotedbl{}lin\textquotedbl{}} on \code{find\_\allowbreak{}agreement\_\allowbreak{}between} gives it alone.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Two ways of measuring give numbers in the same units for the same rows.\item You want to know whether one method can replace the other.\item You know beforehand how big a difference would matter.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The two columns measure in different units, such as a score and a level. Use \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} or \code{table.\allowbreak{}fit\_\allowbreak{}line} (chapter 7).\item The gaps grow with the size of the reading. Then one pair of limits does not fit all readings. Check this with \code{chart.\allowbreak{}draw\_\allowbreak{}difference\_\allowbreak{}dots} (this chapter).\item Each patient was measured several times by each method. These limits count each row as a new patient. Limits for repeated readings are not in simplydata yet; chapter 12 covers repeated measures with \code{grouped\_\allowbreak{}by=}.\item You want one number for agreement. Use \code{table.\allowbreak{}find\_\allowbreak{}agreement\_\allowbreak{}between} for the ICC (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("clinic"))
+table.find_limits_of_agreement("device_a", "device_b")
+\end{lstlisting}
+
+\printedoutput{output/ch13_agreement_and_diagnosis/entry03.txt}
+
+\par\noindent\textbf{Reading the answer.} Device a reads on average 2.18 lower than device b. The 95 \% interval of this average difference runs from -2.86 to -1.50. It does not reach 0, so device a reads a little lower. For about 95 \% of patients like these, a minus b lies between -11.7 and 7.33. These are the limits of agreement. So for one patient, device a may read up to about 12 lower or 7 higher than device b. The lower limit has a 95 \% interval from -12.9 to -10.5. The upper limit has one from 6.16 to 8.50. Whether gaps of this size matter is for the field to judge. Lin's concordance correlation is 0.939 (95 \% CI 0.920 to 0.953). It matches the ICC of the previous entry. The two are close cousins, and both drop when the patients differ little. In a report, write it like this. \code{\textquotedbl{}Device a read on average 2.\allowbreak{}18 units lower than device b (95 \% CI -2.\allowbreak{}86 to -1.\allowbreak{}50).\allowbreak{} The 95 \% limits of agreement were -11.\allowbreak{}7 to 7.\allowbreak{}33.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}limits\_\allowbreak{}of\_\allowbreak{}agreement}: R BlandAltmanLeh::\code{bland.\allowbreak{}altman.\allowbreak{}stats()}, DescTools::\code{CCC()}
+
+\par\noindent\textbf{Why simplydata chose this.} Bland-Altman limits: the average difference plus and minus 1.96 standard deviations (n - 1), with intervals for the average and both limits; Lin's concordance as well. Bland \& Altman's limits answer 'do the two methods agree?', which a correlation does not (Bland \& Altman 1986); the intervals of the limits are their approximate ones (Bland \& Altman 1999), which are a little too narrow in small samples, where exact intervals exist (Carkeet 2015).
+
+\par\noindent\textbf{Sources.} Bland JM, Altman DG (1986). Statistical methods for assessing agreement between two methods of clinical measurement. The Lancet 327(8476):307-310. \url{https://doi.org/10.1016/S0140-6736(86)90837-8}; Bland JM, Altman DG (1999). Measuring agreement in method comparison studies. Statistical Methods in Medical Research 8(2):135-160. \url{https://doi.org/10.1177/096228029900800204}; Carkeet A (2015). Exact Parametric Confidence Intervals for Bland-Altman Limits of Agreement. Optometry and Vision Science 92(3):e71-e80. \url{https://doi.org/10.1097/OPX.0000000000000513}; Lin LIK (1989). A Concordance Correlation Coefficient to Evaluate Reproducibility. Biometrics 45(1):255-268. \url{https://doi.org/10.2307/2532051}
+
+\needspace{16\baselineskip}\section{Drawing the differences: the Bland-Altman plot}\label{entry:ch13_agreement_and_diagnosis:4}
+
+\noindent\textbf{Your question.} How do I see whether two methods disagree more for some patients than for others?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture one dot for each patient. Its height is the gap between the two readings. Its place across is the size of the reading.\par\smallskip\noindent If the dots form a flat, even band, one pair of limits fits everyone.\par\smallskip\noindent Sometimes the band opens like a funnel. Small readings then differ by little, and large readings by a lot. One pair of limits would be too wide for small readings and too narrow for large ones.\par\smallskip\noindent Sometimes the band tilts. Then one method may read higher at one end and lower at the other. Or one method may just have more random error than the other.\par\smallskip\noindent The picture shows these problems at once. The numbers alone hide them.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} The limits of agreement rest on two promises. The differences should be about the same size across the range of readings. And they should be roughly bell-shaped. \code{draw\_\allowbreak{}difference\_\allowbreak{}dots} shows whether they are. Each dot is one patient. Across, it puts the average of the two readings. Up, it puts the difference, first minus second. One line marks the average difference, and two more mark the limits of agreement. Shaded bands show the 95 \% interval of each limit. Why the average across, and not one of the readings? When both methods carry error, the average is the best guess of the true value. Plotting the difference against one reading alone makes a false slope appear. Look for three things. Do the dots form an even band? Does the band widen to the right? Do the dots slope up or down? A widening band means the gap grows with the size of the reading. A slope often means one method reads higher for high values and lower for low ones. It can also mean that one method has more random error. Either way, one pair of limits does not suit all patients.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You have found the limits of agreement and want to check their promises.\item You want a picture of how two methods compare, patient by patient.\item You want to show readers the gaps, not only the limits.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want the limits as numbers with their intervals. Use \code{table.\allowbreak{}find\_\allowbreak{}limits\_\allowbreak{}of\_\allowbreak{}agreement} (this chapter).\item The two methods measure in different units. Draw one against the other with \code{chart.\allowbreak{}draw\_\allowbreak{}dots} (chapter 7).\item The methods give groups, not numbers. Use \code{table.\allowbreak{}find\_\allowbreak{}agreement\_\allowbreak{}between} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+clinic = sdata.get_example("clinic")
+chart = sdata.chart(clinic)
+chart.draw_difference_dots(first="device_a", second="device_b")
+chart.save("draw_difference_dots.png")
+\end{lstlisting}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch13_agreement_and_diagnosis_entry04_draw_difference_dots.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} Each dot is one of the 200 patients. Across is the average of the two devices, from about 90 to 165. Up is device a minus device b. The middle line, below 0, marks the average difference of the previous entry. The two outer lines are the limits of agreement. The grey bands around them show their 95 \% intervals. The dots form an even band. There is no clear sign that it widens to the right or slopes. So one pair of limits looks fit for small and large readings alike. A few dots lie outside the limits. That is expected. The limits are meant to hold 95 in every 100 patients, so some 10 of the 200 may fall outside. Had the band opened like a funnel, the limits would be too wide for small readings and too narrow for large ones. In a report, write it like this. \code{\textquotedbl{}Figure 1 shows the differences between the devices against their average.\allowbreak{} The differences showed no clear change in spread or level with the size of the readings.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}difference\_\allowbreak{}dots}: R BlandAltmanLeh::\code{bland.\allowbreak{}altman.\allowbreak{}stats()} \textperiodcentered{} statsmodels \code{mean\_\allowbreak{}diff\_\allowbreak{}plot()}, \code{axhline()}, \code{set\_\allowbreak{}xlabel()}, \code{set\_\allowbreak{}ylabel()}, \code{set\_\allowbreak{}title()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Bland-Altman picture: differences against averages, with the limits (n - 1 standard deviation) and their 95 \% intervals shaded. As \code{table.\allowbreak{}find\_\allowbreak{}limits\_\allowbreak{}of\_\allowbreak{}agreement} (Bland \& Altman 1999). statsmodels' own limits divide by n, so they come from R. Across goes the average of the two readings, not one of them, which would make a false slope appear (Bland \& Altman 1995).
+
+\par\noindent\textbf{Sources.} Bland JM, Altman DG (1986). Statistical methods for assessing agreement between two methods of clinical measurement. The Lancet 327(8476):307-310. \url{https://doi.org/10.1016/S0140-6736(86)90837-8}; Bland JM, Altman DG (1995). Comparing methods of measurement: why plotting difference against standard method is misleading. The Lancet 346(8982):1085-1087. \url{https://doi.org/10.1016/S0140-6736(95)91748-9}; Bland JM, Altman DG (1999). Measuring agreement in method comparison studies. Statistical Methods in Medical Research 8(2):135-160. \url{https://doi.org/10.1177/096228029900800204}
+
+\needspace{16\baselineskip}\section{Do the items of a questionnaire hang together: Cronbach's alpha}\label{entry:ch13_agreement_and_diagnosis:5}
+
+\noindent\textbf{Your question.} My questionnaire has five questions that should measure the same thing. Do the answers hang together?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A questionnaire often asks the same thing in several ways. I am often on edge. My thoughts will not stop. I find it hard to relax.\par\smallskip\noindent Each answer alone is a rough measure. Added up, the answers make a better one. The chance ups and downs of single answers partly cancel out.\par\smallskip\noindent That only works if the items measure the same thing. If they do, people who score high on one item tend to score high on the others.\par\smallskip\noindent Reliability is the share of the spread of the total score that is real, not noise. Cronbach's alpha estimates it from how strongly the items go together.\par\smallskip\noindent More items give a higher alpha. So a long questionnaire can look good even when its items are weak.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say five questions all ask about pain, each scored from 1 to 5. In this book, each question is an item. A patient in much pain should score high on most items. If the items measure the same thing, their scores go up and down together across patients. Cronbach's alpha turns this into one number, usually between 0 and 1. It is high when the items go together, and when there are many of them. \code{find\_\allowbreak{}reliability\_\allowbreak{}of} gives alpha with Feldt's 95 \% interval. It also gives alpha with each item left out. If leaving one out raises alpha, that item may not fit with the rest. Alpha has limits. It rises with the number of items, even when they go together no better. A high alpha does not show that the items measure one thing. Two separate traits can give a high alpha too. Items that share wording can push alpha up too. Alpha also assumes that every item is tied equally strongly to the trait. If not, alpha tends to come out too low. McDonald's omega drops that assumption, and many methodologists prefer it. simplydata does not give omega yet. Models of single items, such as the Rasch model, are not in simplydata yet either.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Several items are meant to measure one trait, such as pain or worry.\item Each row is one person and each column one item, scored as numbers.\item You want the usual summary of how the items hang together, with an interval.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want to know how many traits the items measure. Use \code{table.\allowbreak{}find\_\allowbreak{}hidden\_\allowbreak{}factors\_\allowbreak{}behind} (chapter 17).\item You want to know whether two raters agree. Use \code{table.\allowbreak{}find\_\allowbreak{}agreement\_\allowbreak{}between} (this chapter).\item The items are tied to the trait with very different strengths. Alpha then gives too low a value, and omega fits better. \code{table.\allowbreak{}find\_\allowbreak{}hidden\_\allowbreak{}factors\_\allowbreak{}behind} shows these strengths (chapter 17).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("clinic"))
+table.find_reliability_of(["item_1", "item_2", "item_3", "item_4", "item_5"])
+\end{lstlisting}
+
+\printedoutput{output/ch13_agreement_and_diagnosis/entry05.txt}
+
+\par\noindent\textbf{Reading the answer.} Cronbach's alpha for the five items is 0.865. Its 95 \% interval runs from 0.833 to 0.893, by Feldt's method. The output counts 5 items and 200 rows. The next line looks at each item in turn. No item raises alpha when it is left out. The highest alpha without one item is 0.848, without \code{item\_\allowbreak{}1}. So every item adds to how the scale hangs together. The last line repeats a warning. Alpha rises with the number of items. It does not show that the items measure one thing. To check that, look for hidden factors (chapter 17). The table given back holds alpha, and alpha without each item. In a report, write it like this. \code{\textquotedbl{}The five items had a Cronbach's alpha of 0.\allowbreak{}865 (95 \% CI 0.\allowbreak{}833 to 0.\allowbreak{}893,\allowbreak{} Feldt).\allowbreak{} No item raised alpha when it was left out.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}reliability\_\allowbreak{}of}: R psych::\code{alpha()}, psych::\code{alpha.\allowbreak{}ci()}
+
+\par\noindent\textbf{Why simplydata chose this.} Cronbach's alpha (raw), with Feldt's interval and alpha with each item left out (R psych). Alpha with an interval is the usual report (Cronbach 1951); the interval is Feldt's (Feldt 1965; Feldt, Woodruff \& Salih 1987, as psych::\code{alpha.\allowbreak{}ci()}); the printout says that alpha rises with more items and does not show that the items measure one thing (Sijtsma 2009). Methodologists prefer omega, which does not assume that every item is tied equally strongly to the trait (McNeish 2018); simplydata does not yet offer it.
+
+\par\noindent\textbf{Sources.} Cronbach LJ (1951). Coefficient Alpha and the Internal Structure of Tests. Psychometrika 16(3):297-334. \url{https://doi.org/10.1007/BF02310555}; Feldt LS (1965). The Approximate Sampling Distribution of Kuder-Richardson Reliability Coefficient Twenty. Psychometrika 30(3):357-370. \url{https://doi.org/10.1007/BF02289499}; Feldt LS, Woodruff DJ, Salih FA (1987). Statistical inference for coefficient alpha. Applied Psychological Measurement 11(1):93-103. \url{https://doi.org/10.1177/014662168701100107}; McNeish D (2018). Thanks coefficient alpha, we'll take it from here. Psychological Methods 23(3):412-433. \url{https://doi.org/10.1037/met0000144}
+
+\needspace{16\baselineskip}\section{How well a yes-or-no test finds the truth: sensitivity, specificity and predictive values}\label{entry:ch13_agreement_and_diagnosis:6}
+
+\noindent\textbf{Your question.} My rapid test says positive or negative. How often is it right, compared with what was really there?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture a test for an infection. It can go right in two ways and wrong in two ways.\par\smallskip\noindent It can say yes to someone who has the infection, or no to someone who does not. Those are the right answers. It can say no to someone who has it. That is a false negative: a missed case. It can say yes to someone who does not have it. That is a false positive.\par\smallskip\noindent Sensitivity looks only at the people who have the infection. It asks what share of them the test finds. Specificity looks only at the people who do not. It asks what share of them the test clears.\par\smallskip\noindent A patient with a positive result asks a different question. How likely is it that I really have it? That is the positive predictive value. It depends on how common the infection is.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say 200 patients take a rapid test. A better test shows who is really infected. That better test is the reference standard. Each patient falls into one of four cells of a two-by-two table. The test is positive in an infected patient: a true positive. It misses an infected patient: a false negative. It is positive in a patient without infection: a false positive. Or it rightly clears a patient: a true negative. Sensitivity is the share of infected patients that the test finds. Specificity is the share of the others that it clears. The positive predictive value is the share of positive results that are right. The negative predictive value is the share of negative results that are right. \code{compare\_\allowbreak{}to\_\allowbreak{}truth} gives all four, each with an exact 95 \% interval. It writes them as counts out of 1000 people, which are easier to read than shares. It also gives the likelihood ratios of the next entry. The predictive values depend on how common the condition is. In this table, 25 \% are infected. Where only 1 \% are infected, most positive results would be wrong. \code{prevalence=} gives the predictive values for another share. Sensitivity and specificity do not depend on how common the condition is. But they can change with the mix of patients. A test finds severe cases more easily than mild ones.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item A test gives a yes-or-no answer, and a better test shows the truth for the same people.\item You want the share of cases the test finds, and the share of others it clears.\item You report a study of a test's accuracy, which needs these shares with their intervals.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The test gives a number, such as a blood level. Use \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} on that column for the ROC curve (this chapter).\item You only have the four counts from a paper. Use \code{sdata.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} (this chapter).\item Neither column is the truth: both are tests of equal standing. Use \code{table.\allowbreak{}find\_\allowbreak{}agreement\_\allowbreak{}between} for kappa (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+result = table.compare_to_truth("rapid_test", truth="infected")
+result.keep_rows_where("measure", is_equal_to="sensitivity")
+result
+\end{lstlisting}
+
+\printedoutput{output/ch13_agreement_and_diagnosis/entry06.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line says what counts as positive: a positive rapid test, against infected = yes. Then come the four shares, as counts out of 1000 people like these. Of 250 infected people, the test finds 195. That is a sensitivity of 78.0 \% (95 \% CI 64.0 \% to 88.5 \%). Of 750 people without infection, it clears 700. That is a specificity of 93.3 \% (88.1 \% to 96.8 \%). Of 245 positive results, 195 are right. That is a positive predictive value of 79.6 \%. Of 755 negative results, 700 are right: a negative predictive value of 92.7 \%. The interval of the sensitivity is wide, because only 50 of the 200 patients were infected. The predictive values hold only where 25 \% are infected. The code then keeps the row of sensitivity from the table that the word gives back. In a report, write it like this. \code{\textquotedbl{}Against the reference standard,\allowbreak{} the rapid test had a sensitivity of 78.\allowbreak{}0 \% (95 \% CI 64.\allowbreak{}0 \% to 88.\allowbreak{}5 \%).\allowbreak{} Its specificity was 93.\allowbreak{}3 \% (95 \% CI 88.\allowbreak{}1 \% to 96.\allowbreak{}8 \%).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth}: statsmodels boolean indexing, \code{sum()}, \code{proportion\_\allowbreak{}confint()}
+
+\par\noindent\textbf{Why simplydata chose this.} A 2 x 2 table: sensitivity, specificity and the predictive values with exact (Clopper-Pearson) intervals, likelihood ratios (R epiR), and the same results in natural frequencies ('of 1000 people'). A score column goes to an ROC curve (AUC with DeLong's interval, the best cut-off by Youden's index). STARD asks for these measures with their intervals (Bossuyt et al. 2015); natural frequencies make them easier to read (Gigerenzer \& Hoffrage 1995). The exact interval matches epiR; method comparisons prefer Wilson's interval for single proportions (Brown, Cai \& DasGupta 2001). A cut-off chosen on the same data makes the test look better than it is (Ewald 2006; Leeflang et al. 2008).
+
+\par\noindent\textbf{Sources.} Bossuyt PM, Reitsma JB, Bruns DE et al. (2015). STARD 2015: an updated list of essential items for reporting diagnostic accuracy studies. BMJ 351:h5527. \url{https://doi.org/10.1136/bmj.h5527}; Clopper CJ, Pearson ES (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. Biometrika 26(4):404-413. \url{https://doi.org/10.1093/biomet/26.4.404}; Gigerenzer G, Hoffrage U (1995). How to improve Bayesian reasoning without instruction: Frequency formats. Psychological Review 102(4):684-704. \url{https://doi.org/10.1037/0033-295X.102.4.684}; Altman DG, Bland JM (1994). Diagnostic tests 2: predictive values. BMJ 309(6947):102. \url{https://doi.org/10.1136/bmj.309.6947.102}
+
+\needspace{16\baselineskip}\section{From four counts, and for another setting: likelihood ratios and the diagnostic odds ratio}\label{entry:ch13_agreement_and_diagnosis:7}
+
+\noindent\textbf{Your question.} A paper gives the four counts of a test. How much does a positive or a negative result change the chance of disease?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Before a test, a doctor has a rough idea of how likely a disease is. Say it is 1 in 10.\par\smallskip\noindent The test result should change that idea. A positive result should raise it, and a negative result should lower it. The likelihood ratio says by how much.\par\smallskip\noindent Say the positive likelihood ratio is 10. A positive result is then ten times as common in sick people as in healthy ones. That turns odds of 1 to 9 into odds of 10 to 9. The chance of disease is now a bit more than one half.\par\smallskip\noindent A ratio of 1 means the result changes nothing. So a ratio far above 1, or far below it, moves the chance a lot. A ratio near 1 hardly moves it.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Sometimes you have no table, only four counts from a paper. \code{sdata.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} takes them by name. found counts the true positives and missed the false negatives. \code{false\_\allowbreak{}alarms} counts the false positives and \code{correct\_\allowbreak{}negatives} the true negatives. A false alarm here is a positive result in someone without the condition. It is the false alarm of chapter 3, for one person instead of one test. The word gives the same shares as the previous entry, and the likelihood ratios. The positive likelihood ratio says how many times as common a positive result is in people with the condition as in people without. As a rough guide, a value of 10 or more makes the condition much more likely. The negative likelihood ratio says the same for a negative result. A value below 0.1 makes it much less likely. How much depends on how likely it was before the test. Unlike the predictive values, the likelihood ratios do not depend directly on how common the condition is. The diagnostic odds ratio divides the positive likelihood ratio by the negative one. It gives one number for the whole test, but hides which kind of mistake the test makes. It is in the table that the word gives back. The second form takes sensitivity, specificity and prevalence, in percent. It shows what the test would do where the condition is rarer. It gives no intervals, because there are no counts behind it.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item A paper or a report gives the four counts of a test against the truth.\item You want the likelihood ratios, with their intervals.\item You want to see how the predictive values change where the condition is rarer or more common.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You have the rows of the patients. Use \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} (this chapter), which counts them for you.\item The counts come from several studies. Combining studies is in chapter 16, with \code{table.\allowbreak{}combine\_\allowbreak{}studies}. A joint model of sensitivity and specificity across studies is not in simplydata yet.\item The test gives a number. Use \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} on that column (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+sdata.compare_to_truth(found=45, missed=5, false_alarms=30, correct_negatives=920)
+sdata.compare_to_truth(sensitivity=90, specificity=95, prevalence=1)
+\end{lstlisting}
+
+\printedoutput{output/ch13_agreement_and_diagnosis/entry07.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part reads the four counts. Of the 1000 people, 50 have the condition. The test finds 45 of them: a sensitivity of 90.0 \%. It clears 920 of the 950 others: a specificity of 96.8 \%. The positive likelihood ratio is 28.5 (95 \% CI 19.8 to 41.0). So a positive result is 28.5 times as common in people with the condition as in people without. The negative likelihood ratio is 0.103 (0.0450 to 0.237). Still, only 45 of the 75 positive results are right: 60.0 \%. The condition is rare here, at 5.00 \%, so the false positives add up. The second part puts a test with a sensitivity of 90 \% and a specificity of 95 \% where 1 \% have the condition. Then only some 9 of 59 positive results are right: 15.4 \%. In a report, write it like this. \code{\textquotedbl{}The positive likelihood ratio was 28.\allowbreak{}5 (95 \% CI 19.\allowbreak{}8 to 41.\allowbreak{}0).\allowbreak{} The negative likelihood ratio was 0.\allowbreak{}103 (95 \% CI 0.\allowbreak{}0450 to 0.\allowbreak{}237).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{sdata.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth}: R epiR::\code{epi.\allowbreak{}tests()}
+
+\par\noindent\textbf{Why simplydata chose this.} The same measures as \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth}, from counts; from sensitivity, specificity and prevalence alone, the arithmetic only, without intervals. As \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth}. The likelihood ratios say how much a result changes the odds of the condition (Deeks \& Altman 2004), and the diagnostic odds ratio sums a test up in one number (Glas et al. 2003); the predictive values depend on the prevalence, which \code{prevalence=} changes (Altman \& Bland 1994).
+
+\par\noindent\textbf{Sources.} Deeks JJ, Altman DG (2004). Diagnostic tests 4: likelihood ratios. BMJ 329(7458):168-169. \url{https://doi.org/10.1136/bmj.329.7458.168}; Glas AS, Lijmer JG, Prins MH et al. (2003). The diagnostic odds ratio: a single indicator of test performance. Journal of Clinical Epidemiology 56(11):1129-1135. \url{https://doi.org/10.1016/S0895-4356(03)00177-X}; Altman DG, Bland JM (1994). Diagnostic tests 2: predictive values. BMJ 309(6947):102. \url{https://doi.org/10.1136/bmj.309.6947.102}; Gigerenzer G, Hoffrage U (1995). How to improve Bayesian reasoning without instruction: Frequency formats. Psychological Review 102(4):684-704. \url{https://doi.org/10.1037/0033-295X.102.4.684}
+
+\needspace{16\baselineskip}\section{A test that gives a number: the ROC curve, the AUC and the best cut-off}\label{entry:ch13_agreement_and_diagnosis:8}
+
+\noindent\textbf{Your question.} CRP is a blood level, not a yes or no. How well does it pick out infected patients, and where should the cut-off be?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture the CRP levels of infected and uninfected patients as two heaps on one line. The infected heap lies further right, but the heaps overlap.\par\smallskip\noindent A cut-off puts a mark through them. Everyone right of the mark counts as positive. Move the mark left, and you catch more infected people. But you also catch more people who are well. Move it right, and the opposite happens.\par\smallskip\noindent No mark is perfect when the heaps overlap. The ROC curve shows every possible mark at once.\par\smallskip\noindent The less the heaps overlap, the higher the area under the curve. It is the share of pairs, one from each heap, in which the infected person has the higher value.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Many tests give a number, such as a CRP level. To get a yes or no, you choose a test cut-off. Values at or above it count as positive. A low cut-off finds more of the infected patients, but clears fewer of the others. A high cut-off does the opposite. The ROC curve tries every cut-off and shows this trade-off. The area under it, the AUC, sums up the whole curve. This is not the AUC of drug levels in chapter 12. It is the chance that a random infected patient scores higher than a random patient without infection. An AUC of 0.5 is no better than tossing a coin, and 1 is perfect. \code{compare\_\allowbreak{}to\_\allowbreak{}truth} gives the AUC with DeLong's 95 \% interval. Higher scores count as positive, and \code{positive\_\allowbreak{}when=\textquotedbl{}lower\textquotedbl{}} turns that round. It also finds the best cut-off by Youden's index. That is the cut-off with the largest sensitivity plus specificity. Then it gives the shares of the previous entries at that cut-off. A cut-off chosen on the same data looks better here than it will on new patients. So check it in new data, or give a cut-off chosen beforehand with \code{cut\_\allowbreak{}off=}. Other rules choose other cut-offs, so say which rule you used.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item A test gives a number or a score, and a better test shows the truth.\item You want one number for how well the score separates the two groups, with its interval.\item You want a cut-off to propose, knowing that it needs checking in new data.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want to know whether one score beats another on the same patients. Use \code{table.\allowbreak{}compare\_\allowbreak{}accuracy} (this chapter).\item Your cut-off was fixed beforehand. Give it with \code{cut\_\allowbreak{}off=} (this chapter).\item The condition is rare and the positive results matter most. A precision-recall curve suits that, and it is not in simplydata yet. \code{cut\_\allowbreak{}off=} gives the predictive values at one cut-off (this chapter).\item The score is a predicted chance from a model. Check whether the chances are right with \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 9).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.compare_to_truth("crp", truth="infected")
+\end{lstlisting}
+
+\printedoutput{output/ch13_agreement_and_diagnosis/entry08.txt}
+
+\par\noindent\textbf{Reading the answer.} The AUC of CRP is 0.893 (95 \% CI 0.845 to 0.940). Pick one infected and one uninfected patient at random. In some 89 of 100 such pairs, the infected one has the higher CRP. The best cut-off by Youden's index is 2.15. So a CRP of 2.15 or more counts as positive. At that cut-off, the sensitivity is 90.0 \% (78.2 \% to 96.7 \%). The specificity is 78.0 \% (70.5 \% to 84.3 \%). Of 390 positive results per 1000 people, 225 are right. That is a positive predictive value of 57.7 \%. The positive likelihood ratio is 4.09 (2.98 to 5.61). The output warns that a cut-off chosen on these data looks better here than it will on new data. In a report, write it like this. \code{\textquotedbl{}The AUC of CRP was 0.\allowbreak{}893 (95 \% CI 0.\allowbreak{}845 to 0.\allowbreak{}940).\allowbreak{} At the cut-off with the highest Youden's index,\allowbreak{} 2.\allowbreak{}15,\allowbreak{} the sensitivity was 90.\allowbreak{}0 \% and the specificity 78.\allowbreak{}0 \%.\allowbreak{} This cut-off was chosen on the same data.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth a column of numbers}: R pROC::\code{roc()}, pROC::\code{ci.\allowbreak{}auc()}
+
+\par\noindent\textbf{Why simplydata chose this.} Higher scores count as positive, said before the ROC curve is made (pROC direction = \code{\textquotedbl{}\textless{}\textquotedbl{}}); the AUC with DeLong's interval; the best cut-off by Youden's index. DeLong's interval needs no assumption about the shape of the scores (DeLong et al. 1988). Fixing the direction first keeps a score that works the wrong way round from looking good, as pROC's own guess would make it; Youden's index is the usual summary of a cut-off (Youden 1950). The AUC is the chance that a person with the condition scores higher than one without (Hanley \& McNeil 1982).
+
+\par\noindent\textbf{Sources.} Hanley JA, McNeil BJ (1982). The meaning and use of the area under a receiver operating characteristic (ROC) curve. Radiology 143(1):29-36. \url{https://doi.org/10.1148/radiology.143.1.7063747}; Youden WJ (1950). Index for rating diagnostic tests. Cancer 3(1):32-35. \url{https://doi.org/10.1002/1097-0142(1950)3:1<32::AID-CNCR2820030106>3.0.CO;2-3}; Perkins NJ, Schisterman EF (2006). The Inconsistency of `{}`Optimal'{}' Cutpoints Obtained using Two Criteria based on the Receiver Operating Characteristic Curve. American Journal of Epidemiology 163(7):670-675. \url{https://doi.org/10.1093/aje/kwj063}; Leeflang MMG, Moons KGM, Reitsma JB et al. (2008). Bias in Sensitivity and Specificity Caused by Data-Driven Selection of Optimal Cutoff Values: Mechanisms, Magnitude, and Solutions. Clinical Chemistry 54(4):729-737. \url{https://doi.org/10.1373/clinchem.2007.096032}
+
+\needspace{16\baselineskip}\section{Drawing the ROC curve: found cases against false positives}\label{entry:ch13_agreement_and_diagnosis:9}
+
+\noindent\textbf{Your question.} How do I draw the ROC curves of two scores, and read off the best cut-off?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Every test with a cut-off trades two kinds of mistake. Lower the cut-off, and fewer sick people are missed. But more healthy people get a positive result.\par\smallskip\noindent The curve draws this trade for every cut-off at once. Its height is the share of sick people found. Its place across is the share of healthy people wrongly flagged.\par\smallskip\noindent A perfect test would jump straight to the top left corner: all found, none wrongly flagged. A test that guesses would follow the diagonal.\par\smallskip\noindent The best cut-off depends on what each mistake costs. Missing a cancer is worse than a second test for a healthy person. Youden's index gives sensitivity and specificity the same weight. That weighs the two mistakes alike only when half the people have the condition. When they cost different amounts, use the curve to pick the point whose trade suits your costs.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} \code{draw\_\allowbreak{}trade\_\allowbreak{}off\_\allowbreak{}curve} draws the ROC curve of one score or several. Across, it puts the share of people without the condition who test positive. That is 1 minus the specificity. Up, it puts the sensitivity. Each point of the curve is one cut-off. The curve starts at the bottom left, where nobody counts as positive. It ends at the top right, where everybody does. A useless score follows the diagonal. A good one bends towards the top left corner. The legend gives the AUC of each score, with DeLong's 95 \% interval. A dot marks the best cut-off by Youden's index. That is the point furthest above the diagonal. \code{get\_\allowbreak{}numbers\_\allowbreak{}drawn()} gives back the numbers of the chart as a table. Its row of the dot holds the best cut-off, with the sensitivity there. Curves of two scores on one chart show where one beats the other. Whether the gap between their AUCs is more than chance is for the next entry. Decision curves weigh the costs of the two kinds of mistake. They are not in simplydata yet.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want to show how a score trades found cases against false positives.\item You want to compare the curves of two or more scores on the same people by eye.\item You want the best cut-off as a number, read from \code{get\_\allowbreak{}numbers\_\allowbreak{}drawn()}.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want a test of the gap between the AUCs of two scores. Use \code{table.\allowbreak{}compare\_\allowbreak{}accuracy} (this chapter).\item You want the shares at one cut-off. Use \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} with \code{cut\_\allowbreak{}off=} (this chapter).\item Lower scores mean the condition. Add \code{positive\_\allowbreak{}when=\textquotedbl{}lower\textquotedbl{}} (this chapter), or the curve falls below the diagonal.\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+clinic = sdata.get_example("clinic")
+chart = sdata.chart(clinic)
+chart.draw_trade_off_curve(score=["crp", "procalcitonin"], truth="infected")
+chart.save("draw_trade_off_curve.png")
+chart = sdata.chart(sdata.get_example("clinic"))
+chart.draw_trade_off_curve(score="crp", truth="infected")
+drawn = chart.get_numbers_drawn()
+drawn.keep_rows_where("kind", is_equal_to="dot")
+\end{lstlisting}
+
+\printedoutput{output/ch13_agreement_and_diagnosis/entry09.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch13_agreement_and_diagnosis_entry09_draw_trade_off_curve.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} The chart shows one curve for CRP and one for procalcitonin. Both lie above the diagonal, which is no better than chance. The chart calls the share across false alarms: 1 minus the specificity. The curve of CRP lies above the other almost everywhere. So at nearly any share of false alarms among the uninfected, CRP finds more of the infected patients. The legend gives each AUC with its 95 \% interval, as in the entries before. Each curve has a dot at its best cut-off by Youden's index. For CRP it is 2.15, where 9 in 10 infected patients are found. For procalcitonin it is 0.375, where only some 6 in 10 are found. The second part draws CRP alone and asks for the numbers drawn. The first line says the chart holds 72 points in 3 layers: the curve, the diagonal and the dot. The code keeps the row of the dot. Its value column holds the best cut-off. Its y column holds the sensitivity, and its x column 1 minus the specificity. In a report, write it like this. \code{\textquotedbl{}Figure 1 shows the ROC curves of CRP and procalcitonin.\allowbreak{} The cut-off with the highest Youden's index is marked on each.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}trade\_\allowbreak{}off\_\allowbreak{}curve}: R pROC::\code{roc()}, pROC::\code{ci.\allowbreak{}auc()}, pROC::\code{coords()} \textperiodcentered{} matplotlib \code{plot()}
+
+\par\noindent\textbf{Why simplydata chose this.} Higher scores count as positive; the AUC with DeLong's 95 \% interval in the legend; the best cut-off by Youden's index marked with a dot. DeLong's interval needs no assumption about the score's distribution (DeLong et al. 1988). Youden's index is the usual summary of a cut-off (Youden 1950), though other criteria choose other points (Perkins \& Schisterman 2006), and a cut-off chosen on the same data is optimistic (Leeflang et al. 2008). The direction is fixed, not pROC's 'auto', which can hide a test that works the wrong way round.
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}trade\_\allowbreak{}off\_\allowbreak{}curve get\_\allowbreak{}numbers\_\allowbreak{}drawn()}: R pROC::\code{roc()}, pROC::\code{coords()}
+
+\par\noindent\textbf{Why simplydata chose this.} The row of the marked dot holds the best cut-off by Youden's index in its value column (R pROC::\code{coords(roc,\allowbreak{} \textquotedbl{}best\textquotedbl{},\allowbreak{} best.\allowbreak{}method = \textquotedbl{}youden\textquotedbl{})} threshold), the sensitivity there as y and the false alarms (1 - specificity) as x, as drawn. The number written next to the dot is pROC's threshold, given back unchanged. Youden's index is the usual summary of a cut-off (Youden 1950), though other criteria choose other points (Perkins \& Schisterman 2006).
+
+\par\noindent\textbf{Sources.} DeLong ER, DeLong DM, Clarke-Pearson DL (1988). Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves: A Nonparametric Approach. Biometrics 44(3):837-845. \url{https://doi.org/10.2307/2531595}; Youden WJ (1950). Index for rating diagnostic tests. Cancer 3(1):32-35. \url{https://doi.org/10.1002/1097-0142(1950)3:1<32::AID-CNCR2820030106>3.0.CO;2-3}; Perkins NJ, Schisterman EF (2006). The Inconsistency of `{}`Optimal'{}' Cutpoints Obtained using Two Criteria based on the Receiver Operating Characteristic Curve. American Journal of Epidemiology 163(7):670-675. \url{https://doi.org/10.1093/aje/kwj063}; Leeflang MMG, Moons KGM, Reitsma JB et al. (2008). Bias in Sensitivity and Specificity Caused by Data-Driven Selection of Optimal Cutoff Values: Mechanisms, Magnitude, and Solutions. Clinical Chemistry 54(4):729-737. \url{https://doi.org/10.1373/clinchem.2007.096032}
+
+\needspace{16\baselineskip}\section{Which of two scores is better: comparing two AUCs with DeLong's test}\label{entry:ch13_agreement_and_diagnosis:10}
+
+\noindent\textbf{Your question.} CRP and procalcitonin were measured in the same patients. Which one picks out infection better?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Two blood tests are tried on the same patients. Each gets an area under its ROC curve. One area is larger. Is that test truly better, or was it luck?\par\smallskip\noindent The two areas come from the same people. A patient whom one test gets wrong is often hard for the other test too. So the two areas move together from sample to sample.\par\smallskip\noindent A fair comparison must allow for that. DeLong's test does. With the same people in both, even a smaller real gap can be found.\par\smallskip\noindent The area only measures how well a test puts sick people above well people. It does not say whether a predicted chance of 30 \% means 30 in 100.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Two scores measured in the same patients each have an AUC. \code{compare\_\allowbreak{}accuracy} tests whether the two AUCs differ. The same patients give both scores, so the two AUCs are linked. A patient who is hard to sort for one score is often hard for the other too. DeLong's test allows for this link. It gives the difference in AUC with its 95 \% interval, a z value and a p-value. It makes no assumption about the shape of the scores. Higher scores count as positive for both, and \code{positive\_\allowbreak{}when=\textquotedbl{}lower\textquotedbl{}} turns that round. A higher AUC means better sorting of patients. It does not mean better predicted chances. Say a model gives each patient a chance of infection. Two more questions then matter. Are the chances right, group by group? That is calibration. How far are the chances from what happened? The Brier score measures that. \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} gives both for a yes-or-no model (chapter 9). For a column of chances made elsewhere, simplydata gives neither yet.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Two scores were measured on the same people, and the truth is known.\item You want to know whether one score separates the groups better than the other.\item You want the difference in AUC with its interval, not only two separate AUCs.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The two scores come from different people. This test is for the same people. The unpaired DeLong test, R pROC \code{roc.\allowbreak{}test(paired = FALSE)}, is not in simplydata yet. Report each AUC with its interval from \code{table.\allowbreak{}compare\_\allowbreak{}to\_\allowbreak{}truth} (this chapter). Overlapping intervals do not show that the AUCs are equal.\item One score is a model, and the other the same model plus one column. DeLong's test is then too cautious. Compare the two models with \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9).\item You want to know whether a model's predicted chances are right. Use \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} for calibration and the Brier score (chapter 9).\item You want to see where one score beats the other. Draw both with \code{chart.\allowbreak{}draw\_\allowbreak{}trade\_\allowbreak{}off\_\allowbreak{}curve} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("clinic"))
+table.compare_accuracy("crp", "procalcitonin", truth="infected")
+\end{lstlisting}
+
+\printedoutput{output/ch13_agreement_and_diagnosis/entry10.txt}
+
+\par\noindent\textbf{Reading the answer.} The AUC of CRP is 0.893 (95 \% CI 0.845 to 0.940). The AUC of procalcitonin is 0.715 (0.636 to 0.795). The difference is 0.177, with a 95 \% interval from 0.0853 to 0.270. Both AUCs come from the same 200 patients, and DeLong's test allows for that. Say the two scores were truly equally good. Then a difference this big or bigger would turn up in fewer than 1 study in 1000 (p = 0.0002). So CRP sorts the patients better. The gain could be as small as 0.0853 or as large as 0.270. The test gives z = 3.77. Note that this says nothing about the best cut-off of either score. In a report, write it like this. \code{\textquotedbl{}The AUC was 0.\allowbreak{}893 (95 \% CI 0.\allowbreak{}845 to 0.\allowbreak{}940) for CRP.\allowbreak{} It was 0.\allowbreak{}715 (95 \% CI 0.\allowbreak{}636 to 0.\allowbreak{}795) for procalcitonin.\allowbreak{} The difference was 0.\allowbreak{}177 (95 \% CI 0.\allowbreak{}0853 to 0.\allowbreak{}270; DeLong's test,\allowbreak{} p = 0.\allowbreak{}0002).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}accuracy}: R pROC::\code{roc()}, pROC::\code{roc.\allowbreak{}test()}
+
+\par\noindent\textbf{Why simplydata chose this.} DeLong's test of two AUCs on the same people (pROC::\code{roc.\allowbreak{}test(method = \textquotedbl{}delong\textquotedbl{},\allowbreak{} paired = TRUE)}). DeLong's method compares correlated ROC curves without assuming a shape (DeLong, DeLong \& Clarke-Pearson 1988).
+
+\par\noindent\textbf{Sources.} DeLong ER, DeLong DM, Clarke-Pearson DL (1988). Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves: A Nonparametric Approach. Biometrics 44(3):837-845. \url{https://doi.org/10.2307/2531595}; Van Calster B, McLernon DJ, van Smeden M et al. (2019). Calibration: the Achilles heel of predictive analytics. BMC Medicine 17(1):230. \url{https://doi.org/10.1186/s12916-019-1466-7}; Brier GW (1950). Verification of forecasts expressed in terms of probability. Monthly Weather Review 78(1):1-3. \url{https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2}
+
 \backmatter
 
 \unchapter{Not in simplydata yet}{start:appendix}
@@ -7254,6 +7577,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \item R06. Precision-recall curve. Importance 3. \textit{Who does it today:} R PRROC; scikit-learn \code{precision\_\allowbreak{}recall\_\allowbreak{}curve}.
 
+\item R07. Brier score and calibration plot: for a column of predicted chances made outside simplydata's models (the rest is in chapter 13). Importance 2. \textit{Who does it today:} R rms \code{val.\allowbreak{}prob()}; scikit-learn \code{brier\_\allowbreak{}score\_\allowbreak{}loss()} and \code{calibration\_\allowbreak{}curve()}.
+
 \item R08. Decision curve analysis (net benefit). Importance 3. \textit{Who does it today:} R dcurves \code{dca()}.
 
 \end{itemize}
@@ -7387,6 +7712,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[ANCOVA] A comparison of group averages with a number column held fixed in a model. Chapter 8.
 \item[ANOVA table] A table with one test for each column of a model, each column tested as a whole. Chapter 8.
 \item[AR(1)] Short for autoregressive of order 1: a pattern in which rows next to each other are most alike, and the likeness fades with each step apart. Chapter 12.
+\item[AUC] The area under the ROC curve: the chance that a person with the condition scores higher than one without (a tie counts as half). 0.5 is a coin toss and 1 is perfect. Chapter 13.
 \item[Aalen-Johansen estimate] The usual estimate of cumulative incidence. It counts a competing event as an ending of its own, not as censoring. Chapter 11.
 \item[Akaike weight] How strongly the data favour one model among a set, as shares that add up to 1 over the set. It is not the chance that the model is true. Chapter 9.
 \item[Alexander-Govern test] A test of several averages that, like Welch's ANOVA, lets each group keep its own spread. Chapter 5.
@@ -7397,6 +7723,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Barnard's test] An unconditional exact test of two groups' shares of yes, which measures how uneven a table is with a z-score. Chapter 6.
 \item[Bartlett's test] A test of whether groups differ in variance. It is badly misled by values that are not bell-shaped. Chapter 5.
 \item[Baumgartner-Weiss-Schindler test] A rank test of two groups that looks closely at the ends of the groups. Chapter 4.
+\item[Bland-Altman plot] A chart of the difference between two readings against their average, one dot per row, with the limits of agreement as lines. Chapter 13.
 \item[Bonferroni method] The simplest way of adjusting p-values for many tests: multiply each by the number of tests. Chapter 5.
 \item[Boschloo's test] An unconditional exact test of two groups' shares of yes, which uses Fisher's p-value as its measure. It is never weaker than Fisher's test. Chapter 6.
 \item[Bowker's test] McNemar's test for answers of three kinds or more, asked twice of the same people. Chapter 4.
@@ -7414,6 +7741,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Cohen's d] The gap divided by the standard deviation. It tells how big the gap is, whatever the units. Chapter 3.
 \item[Cohen's d\_z] The average change divided by the standard deviation of the changes. Chapter 4.
 \item[Cohen's h] The size of the gap between two percents, on a scale made for percents; 0.2 counts as small. Chapter 3.
+\item[Cohen's kappa] How far two raters got from chance agreement towards perfect agreement: 0 is no better than chance and 1 is perfect. Chapter 13.
 \item[Cohen's w] The size of the gap between counts and expected shares, whatever the number of rows; 0.1 counts as small. Chapter 3.
 \item[Conover's test] A t-test on the ranks within each matched row, for each pair of groups. Chapter 5.
 \item[Cook's distance] How much all the effects of a model would move if one row were left out. Chapter 9.
@@ -7421,7 +7749,9 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Cox test] A test of two non-nested models that compares their likelihoods. Chapter 9.
 \item[Cram\'er's V] The strength of the link between two columns of kinds, from 0 for none to 1 for a complete link. Chapter 6.
 \item[Cram\'er-von Mises test] A test of a fixed distribution from the squared gaps between the cumulative shares, added up along the whole range. Chapter 3.
+\item[Cronbach's alpha] An estimate of the reliability of a sum of items, from how strongly the items go together. It rises with the number of items. Chapter 13.
 \item[Davies' test] A test of whether a line bends at all, which allows for the data choosing the bend. Chapter 7.
+\item[DeLong's test] A test of whether two AUCs from the same people differ, which allows for their being linked. Chapter 13.
 \item[Deming regression] A line for comparing two ways to measure the same thing, when both carry error. Chapter 7.
 \item[Dunn's test] A rank test of each pair of groups, from the mean ranks of all the groups together. Chapter 5.
 \item[Dunnett's test] A test of each group against one control group, with intervals that hold for all the comparisons at once. Chapter 5.
@@ -7437,6 +7767,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Fisher's exact test] A test of a cross table that keeps all its row and column totals fixed and counts every way to fill the cells. Chapter 6.
 \item[Fisher's least significant difference] A t-test for each pair, with a pooled spread and no adjustment for the number of pairs. Chapter 5.
 \item[Fisher's z test] A test of whether two correlations from two separate groups differ. Chapter 7.
+\item[Fleiss' kappa] A kappa for three raters or more who sort the same rows into groups. Chapter 13.
 \item[Fligner-Killeen test] A rank test of whether groups differ in spread. It copes with lopsided values and outliers. Chapter 5.
 \item[Friedman test] A rank test of whether matched groups differ, such as the same patients at three visits. It ranks the groups within each row. Chapter 5.
 \item[G-test] A test like the chi-square test, with the gap between counts measured with logs. Chapter 3.
@@ -7453,6 +7784,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Holm's method] A way of adjusting p-values for many tests. It keeps the chance of any false alarm at 5 \% or less. Chapter 5.
 \item[Hosmer-Lemeshow test] A test of calibration that sorts the rows into ten groups by predicted chance and compares the yes counted with the yes expected. A large p-value is no proof of a good fit. Chapter 9.
 \item[Hotelling's T-squared test] The t-test for several columns at once. It asks whether their averages, together, are the numbers given. Chapter 3.
+\item[ICC form] Which kind of intraclass correlation is meant: which raters, absolute agreement or consistency, and one rater or their average. Each form gives another value. Chapter 13.
 \item[J test] A test of two non-nested models that adds one model's guesses to the other and asks if they help. Chapter 9.
 \item[Jarque-Bera test] A test of the bell shape from the skewness and the kurtosis together. Chapter 3.
 \item[Jonckheere-Terpstra test] A rank test of whether values rise or fall along groups in a natural order. Chapter 5.
@@ -7460,16 +7792,19 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Kendall's W] How alike the rows rank the columns, from 0 (no common order) to 1 (every row ranks the columns the same way). Chapter 12.
 \item[Kendall's tau] A correlation from pairs of rows: the share of pairs in the same order in both columns minus the share in the opposite order. Chapter 7.
 \item[Kolmogorov-Smirnov test] A test of a fixed distribution from the biggest gap between the cumulative share of the values and that of the distribution. Chapter 3.
+\item[Krippendorff's alpha] A measure of agreement beyond chance for any number of raters, for groups, ordered groups or numbers. Chapter 13.
 \item[Kruskal-Wallis test] A rank test of whether the values of some of several groups tend to lie higher than others. Chapter 5.
 \item[LOESS] A smooth line made of small curves fitted to the nearest dots. It can show a band. Chapter 7.
 \item[LOWESS] A smooth line made of many small straight lines, each fitted to the nearest dots. Chapter 7.
 \item[Laplace approximation] A quick way to work out the likelihood of a generalised linear mixed model, which has to average over every possible level of each group. It is the default of R lme4. Chapter 12.
 \item[Levene's test] A test of whether groups differ in spread, from each value's distance to its group's middle. Chapter 5.
 \item[Likert scale] Answers in ordered steps, such as from strongly disagree to strongly agree. Chapter 1.
+\item[Lin's concordance correlation] A correlation that is 1 only when the pairs lie on the line of equal values. It drops when one method reads higher than the other. Chapter 13.
 \item[MANOVA] A test of whether groups differ in several columns taken together. Chapter 5.
 \item[Mann-Whitney U test] A rank test of whether values of one group tend to lie higher than values of another. Chapter 4.
 \item[Mantel-Haenszel method] A way to compare two groups inside each group of a third column, then pool the comparisons into one. Chapter 6.
 \item[Mauchly's test] A test of sphericity. With few people it misses real problems. Chapter 12.
+\item[McDonald's omega] An estimate of reliability that lets each item be tied to the trait with its own strength. simplydata does not give it yet. Chapter 13.
 \item[McNemar's test] A test of whether a share of yes changed, from the people whose answer changed. Chapter 4.
 \item[Mood's median test] A test that counts, in each group, the values above the median of all the values together. Chapter 5.
 \item[Mood's test of scale] A rank test of whether one of two groups spreads more, from squared distances to the middle rank. Chapter 5.
@@ -7489,6 +7824,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[R squared] The share of the differences in one column that a line or curve explains, from 0 to 1. Chapter 7.
 \item[REML] The usual way to fit a mixed model. It allows for the effects being estimated when it estimates the variances. Chapter 12.
 \item[RESET test] A test of a straight-line model that adds the squares and cubes of its guesses and asks if they help. Chapter 9.
+\item[ROC curve] A curve of a score's sensitivity against 1 minus its specificity, one point for each possible test cut-off. Chapter 13.
 \item[Rainbow test] A test of a straight-line model that compares the fit of the middle half of the rows with the fit of all of them. Chapter 9.
 \item[Rubin's rules] The rules that pool the answers of the filled-in tables. The wobble adds the spread between the tables to the wobble within them. Chapter 8.
 \item[Satterthwaite degrees of freedom] Degrees of freedom of a test in a mixed model, worked out from how much the data say about each effect. Chapter 12.
@@ -7511,7 +7847,9 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Wilcoxon rank-sum test] The Mann-Whitney U test, written as a sum of the ranks of one group. Chapter 4.
 \item[Wilcoxon signed-rank test] A rank test of paired changes, which assumes they spread evenly about their centre. Chapter 4.
 \item[Yates' continuity correction] A small change to the chi-square test on a table of two rows and two columns: each gap is made half a count smaller before it is squared. It makes the p-value a little larger. Chapter 6.
+\item[Youden's index] Sensitivity plus specificity minus 1. The cut-off where it is largest is often called the best. Chapter 13.
 \item[Yuen's test] A t-test of trimmed averages, which lets each group keep its own spread. Chapter 4.
+\item[absolute agreement] Agreement in which a rater who always reads higher by the same amount counts as disagreeing. Chapter 13.
 \item[accelerated failure time model] A survival model in which each column stretches or shrinks the time until the event. Chapter 11.
 \item[actuarial assumption] In a life table, people lost during an interval count as followed for half of it. Chapter 11.
 \item[adjusted R squared] R squared with a little taken off for each column in the model, so that adding columns does not raise it by itself. Chapter 8.
@@ -7545,6 +7883,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[censoring] Losing sight of a person before the event, so you only know it had not happened by then. The methods assume it has nothing to do with the chance of the event. Chapter 11.
 \item[central limit theorem] Averages of many values are close to bell-shaped, even when the values are not. So methods for averages work well with many values. Chapter 3.
 \item[chance] How often something would happen in the long run, from 0 \% (never) to 100 \% (always). (textbook name: probability) Chapter 2.
+\item[chance agreement] The share of rows on which raters would agree if each guessed, using each answer as often as they really do. Chapter 13.
 \item[chi-square] The number a chi-square test adds up: each squared gap between a count seen and a count expected, divided by the count expected. Chapter 3.
 \item[chi-square goodness-of-fit test] A test of whether the counts of each value match the counts expected from chosen shares. Chapter 3.
 \item[chi-square test of independence] A test of whether two columns of kinds are linked, from the gaps between the counts of a cross table and the counts no link gives. Chapter 6.
@@ -7581,6 +7920,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[density] The height of a distribution's curve at a value. It shows where values crowd; it is not a chance, which is an area under the curve. Chapter 2.
 \item[density curve] A smooth outline of where the values crowd together, made by adding a small bump for each value. Chapter 1.
 \item[detection limit] The smallest amount a lab method can measure. Below it, the lab reports only \code{\textquotedbl{}below the limit\textquotedbl{}}. Chapter 2.
+\item[diagnostic odds ratio] The odds of a positive result in people with the condition, divided by those odds in people without: one number for the whole test. It equals the positive likelihood ratio divided by the negative one. Chapter 13.
 \item[direct adjustment] Predicting each person's curve in every group and averaging over all people, so the groups share one mix. Chapter 11.
 \item[direct standardisation] The rate each group would have with one standard age mix. Chapter 6.
 \item[dispersion] How much the data spread around the model. For counts and yes counts, 1 means as the model expects; in gamma and similar models, it sets the size of the spread. Chapter 10.
@@ -7602,6 +7942,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[extra zero] A 0 from a place where the count could not happen at all, not a 0 by luck. Chapter 10.
 \item[extrapolation] Using a line or curve beyond the range of the data. It often goes wrong. Chapter 7.
 \item[false alarm] A small p-value when there is nothing to find. Each extra test is one more chance of one. Chapter 3.
+\item[false negative] A negative test result in someone who has the condition: a missed case. Chapter 13.
+\item[false positive] A positive test result in someone who does not have the condition. Chapter 13.
 \item[family] A set of distributions with the same kind of shape, such as all bell shapes. The parameters pick one member. Chapter 2.
 \item[filling] Putting one value into each empty cell, such as the median or the value above. (textbook name: single imputation) Chapter 1.
 \item[fitting] Choosing the parameters of a distribution or a model so that it matches the data as well as possible. Chapter 2.
@@ -7635,9 +7977,10 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[interaction lines] A chart of the average of each group of one column, with one line for each group of another. Lines that are not parallel hint at an interaction. Chapter 8.
 \item[intercept] Where the line crosses the value 0 of the column across. Chapter 7.
 \item[interval-censored time] A time known only to lie between two visits, such as an infection found at a check-up. Chapter 11.
-\item[intraclass correlation] The share of the leftover differences that lies between groups, which also says how alike two rows of the same group are. Chapter 13 uses the same share for how well raters agree. Chapter 12.
+\item[intraclass correlation] The share of the leftover differences that lies between groups, such as schools, which says how alike two rows of the same group are. In chapter 13 each rated row is a group, so 1 means the raters agree perfectly. Chapter 12.
 \item[inverse Gaussian regression] A model for positive amounts with a very long tail, whose spread grows faster than in gamma regression. Chapter 10.
 \item[isotonic regression] The closest curve to the dots that only goes up, or only goes down. Chapter 7.
+\item[item] One question of a questionnaire, whose answers are added up with the others into a score. Chapter 13.
 \item[joint distribution] A distribution of several values at once, such as height and weight. It also says how they go together. Chapter 2.
 \item[k-sample] Of any number of groups; k stands for the number of groups. Chapter 4.
 \item[k-sample Anderson-Darling test] A test of whether several groups share a shape, with extra weight on the ends. Chapter 4.
@@ -7649,7 +7992,9 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[least-squares line] The straight line that makes the squared up-and-down distances of the dots from it as small as possible. Chapter 7.
 \item[leverage] How unusual a row's values are in the columns a model uses. It runs from 0 to 1. Chapter 9.
 \item[life table] A table of survival by intervals of time, such as years. It counts who started, who had the event and who was lost in each. Chapter 11.
+\item[likelihood ratio] How many times as common a test result is in people with the condition as in people without. Far from 1 means the result tells a lot. Chapter 13.
 \item[likelihood-ratio test] A test of two nested models that compares how likely the data are under each. Chapter 9.
+\item[limits of agreement] The range in which about 95 \% of the differences between two ways of measuring lie: the average difference plus and minus 1.96 standard deviations. Chapter 13.
 \item[link] The scale on which a generalised linear model draws its straight line, such as the log of the odds. Chapter 10.
 \item[linked columns] Columns of a model that move together, so the model cannot tell their effects apart. (textbook name: collinearity) Chapter 9.
 \item[log-binomial model] A binomial model with a log link. It gives risk ratios, but often fails to fit. Chapter 10.
@@ -7687,6 +8032,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[multivariate linear model] A model of several outcome columns at once, with one joint test for each column. Chapter 8.
 \item[natural spline] A curve made of smoothly joined pieces that runs straight beyond its outer knots. Chapter 8.
 \item[negative binomial regression] A model for counts that vary more than Poisson allows. One extra number, theta, measures the extra spread. Chapter 10.
+\item[negative predictive value] The share of negative test results that are right. It depends on how common the condition is. Chapter 13.
 \item[nested ANOVA] An ANOVA in which a treatment given to whole units, such as rats, is tested against the differences between units. Chapter 12.
 \item[nested groups] Groups that sit inside other groups, such as classes inside schools. Chapter 12.
 \item[nested models] Two models where the bigger one holds every column of the smaller one, and more. Chapter 9.
@@ -7724,6 +8070,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[population] All the people or things you want to learn about, of which your rows are a sample. Chapter 3.
 \item[population attributable fraction] The share of all the events, exposed or not, that goes with the exposure. Chapter 6.
 \item[population-average effect] The effect of a column averaged over all groups, as GEE gives it. Chapter 12.
+\item[positive predictive value] The share of positive test results that are right. It depends on how common the condition is. Chapter 13.
 \item[power] The chance that a test finds a real difference. A test with more power misses fewer real differences. Chapter 6.
 \item[precision] In beta regression, how tightly the shares gather around their average. Bigger is tighter. Chapter 10.
 \item[precision weight] A weight that says how precise a row is: a row with weight 2 counts like the average of 2 rows, so its variance is half as large. Chapter 8.
@@ -7731,6 +8078,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[prediction interval] A range where one new row with given values would fall, 95 times in 100. It is wider than the confidence interval of the average. Chapter 8.
 \item[predictive mean matching] Filling an empty cell with the value of a similar row, chosen at random from a few close ones. Chapter 8.
 \item[prevalence] The share of people who have a condition at one time. Chapter 6.
+\item[prevalence paradox] When one answer is very common, chance agreement is high, so kappa can be low even though the raters agree on nearly every row. Chapter 13.
 \item[probit link] A link that uses the bell curve. Its S-shaped curve is almost the same as the logistic one. Chapter 10.
 \item[profile-likelihood interval] An interval made from the values of an effect where the fit becomes clearly worse. It follows the real shape of the likelihood. Chapter 9.
 \item[proportional hazards] The promise of a Cox model that each hazard ratio stays the same over the whole follow-up. Chapter 11.
@@ -7753,7 +8101,11 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[rank-biserial correlation] An effect size for rank tests, from -1 to 1; 0 means neither side tends higher. Chapter 4.
 \item[rate] The number of events divided by the time followed, such as 2 infections per 1000 patient-days. Chapter 6.
 \item[rate ratio] One group's rate divided by another's. A ratio of 1 means the same rate. Chapter 6.
+\item[rater] A person or a device that scores or sorts the same rows as others, such as a nurse who rates each patient. Chapter 13.
 \item[ratio of averages] How many times as high the average is, for a step in a column. A ratio of 0.9 is 10 \% lower. Chapter 10.
+\item[raw agreement] The share of rows on which the raters give the same answer. Chapter 13.
+\item[reference standard] The best available way to know who truly has the condition, against which a test is checked. Chapter 13.
+\item[reliability] The share of the spread of a score that is real, not noise from the way it was measured. Chapter 13.
 \item[repeated measures] Several values from the same person or thing, such as pain scored at three visits. Chapter 12.
 \item[repeated-measures ANOVA] An ANOVA of the same people at several times. It takes away each person's own level first, so it tests the changes within people. Chapter 12.
 \item[resample] One draw of the bootstrap: as many rows as you have, drawn at random, each one put back after it is drawn. Chapter 3.
@@ -7773,6 +8125,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[scale-location picture] A chart of the size of each residual against the model's guess. A flat line means the spread is the same everywhere. Chapter 9.
 \item[seed] The starting number of random numbers. The same seed gives the same numbers again. Chapter 2.
 \item[self-starting curve] A curve of a known shape that finds its own starting values from the data. Chapter 7.
+\item[sensitivity] The share of people with the condition whom a test finds. Chapter 13.
 \item[separation] When a column splits the yes and the no rows perfectly. The odds ratio then grows without end and cannot be estimated. Chapter 10.
 \item[shrinkage] Pulling each group's level part of the way back to the average. Small and noisy groups are pulled more. Chapter 12.
 \item[shuffling test] A test that shuffles the group labels many times and asks how often the shuffled gap is as big as the real one. (textbook name: permutation test) Chapter 4.
@@ -7786,6 +8139,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[skewness test] A test of whether values lean to one side more than a bell shape allows (D'Agostino's test). Chapter 3.
 \item[slope] How much the line goes up when the column across goes up by one. Chapter 7.
 \item[smoothing spline] A smooth curve that balances staying close to the dots against bending too much. Chapter 7.
+\item[specificity] The share of people without the condition whom a test clears. Chapter 13.
 \item[sphericity] The promise of a repeated-measures ANOVA that the changes between any two times are equally spread. Chapter 12.
 \item[spread] How far the values lie from each other and from their middle. Chapter 1.
 \item[spread power] How fast the spread, the variance, grows with the average: 1 as in Poisson, 2 as in gamma. It is set in a Tweedie model, and in some negative binomial ones. Chapter 10.
@@ -7812,6 +8166,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[t-test] A test that measures a gap between averages in wobbles, and compares it with the t distribution. Chapter 3.
 \item[tails] The far ends of a set of values, where the rare low and high values lie. Chapter 1.
 \item[test] A method that supposes there is nothing to find, and asks how surprising the data would then be. Chapter 3.
+\item[test cut-off] The value of a score at or above which a test counts as positive. It is chosen for the test, unlike the cut-off of a distribution in chapter 2. Chapter 13.
 \item[theta] The extra-spread number of a negative binomial model. The smaller it is, the more the counts vary. Chapter 10.
 \item[tied values] Values that are exactly equal. With ranks, they share the average of their places. Chapter 4.
 \item[time ratio] How many times as long the time until the event is, for one more unit of a column. Chapter 11.
@@ -7819,6 +8174,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[transformed distribution] The distribution of a function of a value, such as its log, worked out from the distribution of the value. Chapter 2.
 \item[trend] A steady rise or fall along an order, such as time or dose. Chapter 5.
 \item[trimmed average] The average after cutting a share of the lowest and the highest values. Chapter 1.
+\item[true negative] A negative test result in someone who does not have the condition. Chapter 13.
+\item[true positive] A positive test result in someone who has the condition. Chapter 13.
 \item[truncated distribution] A distribution cut off at one or both ends, for values that cannot pass a limit. Chapter 2.
 \item[two-sample Cram\'er-von Mises test] A test of whether two groups share a shape, from the squared gaps between their cumulative shares. Chapter 4.
 \item[two-sample Kolmogorov-Smirnov test] A test of whether two groups share a shape, from the biggest gap between their cumulative shares. Chapter 4.
@@ -7831,6 +8188,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[variance inflation factor] How much the wobble of an effect, squared, grows because its column is linked with the others. 1 means no link. Chapter 9.
 \item[washout] A break between the periods of a crossover trial, long enough for the first treatment to leave the body. Chapter 12.
 \item[weight] How much a row counts in a summary, such as how many pieces one sale stands for. Chapter 1.
+\item[weighted kappa] Cohen's kappa for ordered groups, in which a near miss counts as partly right. Chapter 13.
 \item[weighted least squares] Least squares in which some rows count more than others, by their weights. Chapter 8.
 \item[winsorised average] The average after the lowest and highest values are set to the nearest value kept. Chapter 1.
 \item[within-subject CV] How much one person's value varies from one period to the next, as a percentage. Chapter 12.
