@@ -213,8 +213,8 @@ ENTRIES = [
             "interactions too. It needs each group to be compared with the average of all groups, not with the "
             "baseline group. This is called sum-to-zero coding, and simplydata sets it for you. Many statisticians "
             "prefer type 2 when the interaction is small. SPSS and SAS give type 3 by default. Whichever you use, "
-            "choose it before you look, and name it. With an interaction in the model, the type 3 test of a column "
-            "is about its effect averaged "
+            "choose it before you look, and name it. Take a model with an interaction. Its type 3 test of a column "
+            "is about the column's effect averaged "
             "over the other groups. A block design, such as fields in a farm trial, is the same model. Put the "
             "block column in using= with the treatment."
         ),
@@ -475,8 +475,8 @@ ENTRIES = [
             "bigger would turn up in about 22 studies of 100 (p = 0.215). So there is no clear sign of a gap here. "
             "The interval is wide because it rests on how far the 24 averages lie from the model. Those distances "
             "hold the big differences between schools. The weights line says that these are precision weights, as "
-            "R lm(weights = count) uses them. In a report, write: \"Weighting each group average by its number of "
-            "pupils, pupils who ate breakfast scored 3.40 marks more (95 % CI -2.12 to 8.93, p = 0.22).\""
+            "R lm(weights = count) uses them. In a report, write: \"Each group average was weighted by its number "
+            "of pupils. Pupils who ate breakfast scored 3.40 marks more (95 % CI -2.12 to 8.93, p = 0.22).\""
         ),
         references=("aitken1936",),
         terms=("weighted least squares", "precision weight"),
@@ -583,8 +583,8 @@ ENTRIES = [
         code=('underneath:table.explain robust_errors="in time order"',
               'underneath:table.explain robust_errors=["a", "in time order"]'),
         reading=(
-            "The code keeps the 90 days of the shop Northgate, in date order. 7 days with empty cells are left out, "
-            "so 83 days remain. Each extra customer goes with 7.12 more in sales (95 % CI 6.41 to 7.83). If "
+            "The code keeps the 90 days of the shop Northgate, in date order. It leaves out 7 days with empty "
+            "cells. So 83 days remain. Each extra customer goes with 7.12 more in sales (95 % CI 6.41 to 7.83). If "
             "customers truly made no difference, an effect this big or bigger would turn up in fewer than 1 study "
             "in 10,000 (p < 0.0001). R squared is 0.873. The method line says the errors look up to 3 rows back, by "
             "Newey and West's rule. The next line reminds you to sort the table by time first. A note says that "
@@ -592,7 +592,7 @@ ENTRIES = [
             "both shops: 165 shop-days, sorted by shop and then by date. It looks 3 rows back within each shop. The "
             "effect is 7.44, with an interval from 7.06 to 7.82. A line says that these errors rest on long runs of "
             "days in each shop, here at least 82. In a report, write: \"Each extra customer went with 7.12 more in "
-            "sales (95 % CI 6.41 to 7.83; Newey-West errors, 3 days back; n = 83 days of one shop).\""
+            "sales (95 % CI 6.41 to 7.83; n = 83 days of one shop). The errors were Newey-West, 3 days back.\""
         ),
         references=("neweywest1987", "neweywest1994"),
         terms=("Newey-West errors",),
@@ -982,9 +982,8 @@ ENTRIES = [
             "not explained by study and sleep. A bigger explained part would mean that more of the gap goes with the "
             "differences in hours and sleep. The method line names the statsmodels code. The table that comes back "
             "holds the three numbers. There are no intervals here, so the split is a description, not a test. In a "
-            "report, write: \"Of the 3.44-mark gap between pupils with and without breakfast, 0.21 marks were "
-            "explained by study and "
-            "sleep (two-fold Oaxaca-Blinder decomposition).\""
+            "report, write: \"Pupils with breakfast scored 3.44 marks more than pupils without. Of this gap, 0.21 "
+            "marks were explained by study and sleep (two-fold Oaxaca-Blinder decomposition).\""
         ),
         references=("oaxaca1973", "blinder1973"),
         terms=("Oaxaca-Blinder decomposition",),
@@ -1012,8 +1011,8 @@ ENTRIES = [
             "similar pupil, chosen at random from 5 close ones. This is predictive mean matching, the default of R's "
             "mice package. statsmodels does the filling, and R's mice does the pooling. The model is fitted to each "
             "table. Rubin's rules then pool the 20 answers. The interval adds the wobble within each table to the "
-            "differences between them. This rests on the cells being missing at random. Once you know the other "
-            "columns, whether a cell is empty must have nothing more to do with what would have been in it. It "
+            "differences between them. This rests on the cells being missing at random. Say you know the other "
+            "columns. Then whether a cell is empty must have nothing more to do with what would have been in it. It "
             "cannot be checked from the data. On "
             "find_correlation_between, the same option gives a correlation from filled-in tables."
         ),
@@ -1045,9 +1044,9 @@ ENTRIES = [
             "6 % of the wobble of an effect, counted as a variance, comes from the differences between the filled-in "
             "tables. That is small, as only 19 rows had gaps. The second part is the correlation of sleep and marks, "
             "from all 180 rows. It is r = 0.250 (95 % CI 0.0979 to 0.391, p = 0.001). In a report, write: \"Empty "
-            "sleep values (19 of 180 pupils) were filled in 20 times by predictive mean matching. Pooled by Rubin's "
-            "rules, each hour of sleep went with 2.18 more marks, with study hours held fixed (95 % CI 0.79 to 3.57, "
-            "p = 0.002).\""
+            "sleep values (19 of 180 pupils) were filled in 20 times by predictive mean matching. The results were "
+            "pooled by Rubin's rules. With study hours held fixed, each hour of sleep went with 2.18 more marks (95 % "
+            "CI 0.79 to 3.57, p = 0.002).\""
         ),
         references=("rubin1976", "rubin1987", "barnard1999", "vanbuuren2011"),
         terms=("multiple imputation", "predictive mean matching", "Rubin's rules", "missing at random"),
@@ -1061,8 +1060,8 @@ ENTRIES = [
             "Then you fit the model to each table and put the answers together. Where the tables agree, the "
             "guesses did not matter much. Where they differ, the answer gets a wider interval. That is honest: "
             "it shows what the empty cells cost you.",
-            "This only works if the other columns tell you enough about the empty ones. If pupils who sleep badly "
-            "also skip the question, and nothing else in the table hints at it, no method can fill that gap.",
+            "This only works if the other columns tell you enough about the empty ones. Say pupils who sleep badly "
+            "also skip the question. If nothing else in the table hints at it, no method can fill that gap.",
         ),
     ),
 ]
