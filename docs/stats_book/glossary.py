@@ -647,4 +647,77 @@ TERMS: dict[str, Term] = {
     "Tweedie model": Term("A model for amounts that are often exactly 0 and otherwise positive, such as insurance "
                           "claims.", 10),
     "spread power": Term("In a Tweedie model, how fast the spread grows with the average.", 10),
+    # chapter 11: survival
+    "event": Term("The thing whose time a survival study measures, such as a death or a first infection.", 11),
+    "follow-up": Term("The time a person is watched in a study, from the start until the event or the end of "
+                      "watching.", 11),
+    "censoring": Term("Losing sight of a person before the event, so you only know it had not happened by then. The "
+                      "methods assume it has nothing to do with the chance of the event.", 11),
+    "survival curve": Term("The share of people still free of the event at each time. It starts at 1 and steps down "
+                           "at each event.", 11),
+    "Kaplan-Meier estimate": Term("The usual survival curve. At each event it takes away the share of those still "
+                                  "followed who had the event then.", 11),
+    "number at risk": Term("The number of people still followed, and free of the event, just before a given time.",
+                           11),
+    "median survival time": Term("The time by which half the people have had the event: where the survival curve "
+                                 "crosses one half.", 11),
+    "censor mark": Term("A small tick on a survival curve at the time a person was censored.", 11),
+    "life table": Term("A table of survival by intervals of time, such as years. It counts who started, who had the "
+                       "event and who was lost in each.", 11),
+    "actuarial assumption": Term("In a life table, people lost during an interval count as followed for half of it.",
+                                 11),
+    "interval-censored time": Term("A time known only to lie between two visits, such as an infection found at a "
+                                   "check-up.", 11),
+    "log-rank test": Term("A test of whether survival curves differ. It compares the events seen in each group with "
+                          "those expected if the groups were alike.", 11),
+    "expected events": Term("The events a group would have if every group had the same risk at each moment.", 11),
+    "stratum": Term("A group of similar rows, such as an age group, analysed on its own before the results are "
+                    "added up. The plural is strata.", 11),
+    "stratified log-rank test": Term("A log-rank test done within each stratum and added up, so that groups are "
+                                     "compared only like with like.", 11),
+    "hazard": Term("The risk of the event at a given moment for someone still free of it. It is like the speed at "
+                   "which events happen.", 11),
+    "hazard ratio": Term("One hazard divided by another. A ratio of 2 means events happen twice as fast at every "
+                         "moment; it is not a ratio of risks.", 11),
+    "Cox model": Term("A model of survival in which each column multiplies the hazard by a fixed number, its hazard "
+                      "ratio.", 11),
+    "proportional hazards": Term("The promise of a Cox model that each hazard ratio stays the same over the whole "
+                                 "follow-up.", 11),
+    "Efron's method": Term("A way to handle events on the same day in a Cox model. It is R's default.", 11),
+    "Harrell's C": Term("The share of comparable pairs of people (the earlier time is an event) in which the model "
+                        "gives the higher risk to the one who had the event first. It depends on how much is "
+                        "censored, and 0.5 is a coin toss.", 11),
+    "baseline hazard": Term("The hazard over time of a reference patient: one in the first group of each group "
+                            "column, with each number column at 0. The other columns multiply it.", 11),
+    "stratified Cox model": Term("A Cox model in which each stratum has its own baseline hazard, so the stratifying "
+                                 "column gets no hazard ratio.", 11),
+    "adjusted survival curve": Term("The survival curve a group would have with the same mix of other columns as "
+                                    "all the rows together.", 11),
+    "direct adjustment": Term("Predicting each person's curve in every group and averaging over all people, so the "
+                              "groups share one mix.", 11),
+    "restricted mean survival time": Term("The average time without the event up to a chosen day: the area under "
+                                          "the survival curve up to it.", 11),
+    "horizon": Term("The last day of interest, chosen beforehand, up to which an average time is measured.", 11),
+    "delayed entry": Term("A person coming under watch only after the clock started, such as joining at age 70 "
+                          "when age is the clock.", 11),
+    "time scale": Term("The clock of a survival study, such as the time since joining, or age.", 11),
+    "immortal time": Term("Time counted in someone's follow-up in which the event could not have been seen. It makes "
+                          "survival look too good.", 11),
+    "start-stop rows": Term("Rows that each cover one period of a person's follow-up, from a start time to a stop "
+                            "time.", 11),
+    "accelerated failure time model": Term("A survival model in which each column stretches or shrinks the time "
+                                           "until the event.", 11),
+    "time ratio": Term("How many times as long the time until the event is, for one more unit of a column.", 11),
+    "competing event": Term("An event that stops the event studied from ever happening, such as going home before a "
+                            "hospital infection.", 11),
+    "cumulative incidence": Term("The chance of having had a given event by a given time, when other events can "
+                                 "come first.", 11),
+    "Aalen-Johansen estimate": Term("The usual estimate of cumulative incidence. It counts a competing event as an "
+                                    "ending of its own, not as censoring.", 11),
+    "Gray's test": Term("A test of whether the cumulative incidence of an event differs between groups.", 11),
+    "cause-specific hazard ratio": Term("A hazard ratio for one event among people still free of every event. It "
+                                        "suits questions about causes.", 11),
+    "Fine-Gray model": Term("A model of the chance of an event by each time, when other events can come first.", 11),
+    "subdistribution hazard ratio": Term("The effect of a column in a Fine-Gray model. Above 1 means a higher chance "
+                                         "of the event, but its size is not a ratio of chances.", 11),
 }

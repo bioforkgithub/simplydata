@@ -1,0 +1,14 @@
+Added the column "age_at_end"; the table now has 6 columns.
+The event is "died" = "yes" (59 of 120 rows); the other rows count as followed from their "age" without the event until their "age_at_end" (censored).
+Median time until the event (by then half have had it), with its 95 % CI:
+  median "age_at_end" 44.1855 (95 % CI 41.1944 to 53.5996; 120 rows, 59 events).
+Method: Kaplan-Meier estimate with 95 % confidence intervals on the log scale (Greenwood), as R survfit(Surv(age, age_at_end, died == "yes") ~ 1).
+Note: only 4 rows were followed at the first event, so the start of the curve is shaky where few rows were followed (delayed entry).
+Kept row 20 (1 of 59 rows). The table was changed (table.undo() takes it back).
+Added the column "age_at_end"; the table now has 6 columns.
+The event is "died" = "yes" (59 of 120 rows); the other rows count as followed from their "age" without the event until their "age_at_end" (censored).
+Hazard ratios from 120 rows with 59 events (above 1: a higher risk of the event at any moment; below 1: a lower risk):
+  "treatment" usual care vs new medicine: hazard ratio 1.41 (95 % CI 0.724 to 2.75); about 31 of 100 studies would show this much if there were truly none (p = 0.312).
+The model as a whole (likelihood-ratio test, chi-square = 1.04, df = 1): about 31 of 100 studies would show this much if none of the columns truly mattered (p = 0.309).
+Harrell's C = 0.551 (standard error 0.0478): in 55.1 % of the pairs where one row had the event first, the model gave that row the higher risk; 0.5 is a coin toss. Measured on the rows the model was fitted to, so it is likely too high for new rows.
+Method: Cox proportional hazards model, Efron's method for tied times, as R coxph(Surv(age, age_at_end, died == "yes") ~ treatment).

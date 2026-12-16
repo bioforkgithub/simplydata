@@ -504,8 +504,8 @@ ENTRIES = [
         reading=(
             "The first model explains thistles from grazing and nettles, in 30 plots, with a negative binomial "
             "count part. Where thistles can grow, grazed plots have 0.195 times the expected thistles of plots "
-            "left alone (95 % CI 0.105 to 0.363). If grazing truly made no difference, a gap this big or bigger "
-            "would turn up in fewer than 1 in 1000 studies (p < 0.0001). Nettles show no clear sign of a link "
+            "left alone (95 % CI 0.105 to 0.363). Suppose grazing truly made no difference. Then a gap this big or bigger "
+            "would turn up in fewer than 1 study in 10,000 (p < 0.0001). Nettles show no clear sign of a link "
             "(p = 0.472). In the zero part, grazed plots have 4.68 times the odds of being an extra zero. The "
             "interval runs from 0.135 to 162, so the data say almost nothing about it. Theta is 9.29. The second "
             "model uses a Poisson count part, and only grazing in the zero part. Its count part gives 0.207 for "
@@ -863,8 +863,8 @@ ENTRIES = [
         reading=(
             "The model explains the average root length in each dish from concentration and chemical, on 48 "
             "dishes. Each extra milligram per litre multiplies the expected root length by 0.937 (95 % CI 0.930 "
-            "to 0.944). So the roots get shorter as the dose rises. If concentration truly made no "
-            "difference, a gap this big or bigger would turn up in fewer than 1 in 1000 studies (p < 0.0001). "
+            "to 0.944). So the roots get shorter as the dose rises. Suppose concentration truly made no "
+            "difference. Then a gap this big or bigger would turn up in fewer than 1 study in 10,000 (p < 0.0001). "
             "Chemical B gives roots 1.18 times as long as chemical A, at the same concentration (95 % CI 1.00 to "
             "1.38). A gap this big or bigger would turn up in about 5 studies of 100 (p = 0.051). So the sign for "
             "the chemical is borderline. The dispersion is 0.0786. The residual deviance is 4.20 on 45 degrees "
