@@ -8,10 +8,10 @@ GEE has no likelihood, so there is no AIC, BIC or R squared.
 A link does not show that one thing causes the other.
 Explaining "marks" from "hours" (180 rows). Each effect below holds the other columns fixed:
   intercept: 33.4, the expected "marks" when every number column is 0.
-  hours: each 1 more "hours" goes with 2.03 more "marks" (95 % CI 1.94 to 2.12); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+  hours: each 1 more "hours" goes with 1.95 more "marks" (95 % CI 1.85 to 2.04); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
 Method: generalised estimating equations (GEE) for effects for the whole population, with the rows grouped by "school" and each pair of positions in a group with its own correlation ("unstructured", the rows of each group in table order: 1st, 2nd, 3rd ...): statsmodels GEE(family=gaussian, cov_struct=Unstructured(), time= the position of each row in its group). Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.
 R geepack::geeglm(corstr = "unstructured") gives slightly different numbers: it scales every pair by one variance for all positions, statsmodels by the variance of each position.
-12 groups in "school". Working correlations between the 105 pairs of positions in a group: from -0.0330 to 0.794 (each one in show="how well it fits"). Scale (variance) 104. The effects are averages over the whole population of groups, not for one group.
+12 groups in "school". Working correlations between the 105 pairs of positions in a group: from -0.0146 to 0.806 (each one in show="how well it fits"). Scale (variance) 109. The effects are averages over the whole population of groups, not for one group.
 Note: only 12 groups; robust standard errors need many groups (at least 20 or so) and may be too small with fewer.
 Note: statsmodels warned that the fit did not settle fully; check the results.
 GEE has no likelihood, so there is no AIC, BIC or R squared.
