@@ -1,0 +1,5 @@
+Note: 19 rows with an empty cell in "marks" or "hours" or "sleep" or "class" were skipped.
+Explaining "marks" and "hours" together from "sleep" and "class" (161 rows): a multivariate linear model. The effects on each column are those of a least-squares fit of that column alone; Pillai's trace tests each term on all the columns at once:
+  sleep: Pillai's trace 0.0722 (approximate F = 6.07, df = 2 and 156), p = 0.003
+  class: Pillai's trace 0.0485 (approximate F = 1.95, df = 4 and 314), p = 0.102
+Method: statsmodels MultivariateLS, with Pillai's trace of each term from its mv_test(), each term tested with all the other terms in the model (as R car::Manova(lm(cbind(...) ~ ...)) when there is no interaction); 95 % intervals (its conf_int(alpha=0.05)) and t-tests for each effect.

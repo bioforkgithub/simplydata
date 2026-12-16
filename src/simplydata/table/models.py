@@ -629,6 +629,41 @@ def _positions(groups):
     return positions
 
 
+def _interaction_note(model) -> str:
+    """With an interaction ("class * breakfast"), the effect printed for a column that is also inside the interaction
+    is its effect where the other columns of the interaction are at their baseline (a group column) or at 0 (a number
+    column; at its average for standardised effects), as R's coefficients are: not its effect over all of them. The
+    line above the effects says they hold the other columns fixed, so this note says where (the statistics book,
+    chapter 8, found the printout silent on it)."""
+    terms = [tuple(t) for t in model.get("terms") or ()]
+    kinds, levels = model.get("kinds") or {}, model.get("levels") or {}
+    where_zero = "at its average" if model.get("standardised") else "0"
+    order = {v: i for i, v in enumerate(model.get("variables") or ())}
+    # the columns first (in the order of the model), then the smaller interactions inside a bigger one ("hours :
+    # breakfast" inside "hours * breakfast * class" holds only where "class" is at its baseline)
+    inside = sorted((t for t in terms if any(set(t) < set(b) for b in terms)),
+                    key=lambda t: (len(t), [order.get(v, 0) for v in t]))
+    parts, groups_inside = [], False
+    for t in inside:
+        others = list(dict.fromkeys(u for b in terms if set(t) < set(b) for u in b if u not in t))
+        at = []
+        for u in others:
+            if kinds.get(u) == "group" and levels.get(u):
+                at.append(f'"{u}" is "{_label(levels[u][0])}"')
+                groups_inside = True
+            elif kinds.get(u) == "number":
+                at.append(f'"{u}" is {where_zero}')
+        if at:
+            parts.append(f'"{" : ".join(t)}" where {_list_words(at)}')
+    if not parts:
+        return ""
+    closing = (" find_model_averages_of() gives the averages of a group column over the other groups."
+               if groups_inside or any(kinds.get(v) == "group" for t in inside for v in t) else "")
+    return ("Note: the model has an interaction, so the effect printed for a column inside it holds only where the "
+            f"other columns of the interaction are at the values named here, not over all the rows: "
+            f"{'; '.join(parts)}.{closing}")
+
+
 # ---------------------------------------------------------------------------- the words
 def _call_example(column, using, **options):
     """table.explain(...) written with the user's own column, using= and the options given (None left out), for the
@@ -1159,7 +1194,7 @@ class ModelWords:
         upper = 0.975 if level == 95 else 0.5 + level / 200
         z = Z95 if level == 95 else float(stats.norm.ppf(upper))
         if kind == "lm" or (kind in ("quasipoisson", "gamma", "quasibinomial") and not fit.get("robust")):
-            df = float(fit["df"])
+            df = float(fit.get("robust_df", fit["df"]))  # cluster errors: groups - 1, as statsmodels
             p = 2 * stats.t.sf(np.abs(stat), df)
             q = float(stats.t.ppf(upper, df)) if kind == "lm" else z  # quasi-Poisson: R confint.default()
             low, high = beta - q * se, beta + q * se
@@ -1206,12 +1241,13 @@ class ModelWords:
             return out
         if fit.get("robust"):  # the model as a whole: a Wald test of every column but the intercept, robust errors
             slopes = np.arange(1, X.shape[1])
+            df2 = float(fit.get("robust_df", fit["df"]))  # cluster errors: groups - 1, as statsmodels f_test()
             if len(slopes):
                 b = fit["beta"][slopes]
                 chi = float(b @ np.linalg.solve(fit["cov"][np.ix_(slopes, slopes)], b))
                 k = len(slopes)
-                fit["robust_whole"] = (dict(name="F", stat=chi / k, df=float(k), df2=float(fit["df"]),
-                                            p=float(stats.f.sf(chi / k, k, fit["df"]))) if kind == "lm" else
+                fit["robust_whole"] = (dict(name="F", stat=chi / k, df=float(k), df2=df2,
+                                            p=float(stats.f.sf(chi / k, k, df2))) if kind == "lm" else
                                        dict(name="chi-square", stat=chi, df=float(k), p=float(stats.chi2.sf(chi, k))))
         for index, term in enumerate(terms):
             columns = np.flatnonzero(owner == index)
@@ -1223,8 +1259,8 @@ class ModelWords:
                 b = fit["beta"][columns]
                 chi = float(b @ np.linalg.solve(fit["cov"][np.ix_(columns, columns)], b))
                 if kind == "lm":
-                    out.append(dict(term=label, name="F", stat=chi / k, df=float(k), df2=float(fit["df"]),
-                                    p=float(stats.f.sf(chi / k, k, fit["df"])), test="Wald F test (robust errors)"))
+                    out.append(dict(term=label, name="F", stat=chi / k, df=float(k), df2=df2,
+                                    p=float(stats.f.sf(chi / k, k, df2)), test="Wald F test (robust errors)"))
                 else:
                     out.append(dict(term=label, name="chi-square", stat=chi, df=float(k), p=float(stats.chi2.sf(chi, k)),
                                     test="Wald chi-square test (robust errors)"))
@@ -1366,6 +1402,15 @@ class ModelWords:
                 way = "higher" if beta >= 0 else "lower"
                 return (f'  {var} "{_label(level)}" against "{_label(model["levels"][var][0])}": "{column}" is '
                         f"{_num(abs(beta))} {way} ({interval}); {words}.")
+            numbers = [name for name, level in parts if level is None]
+            if len(numbers) == 1 and (numbers[0],) not in {tuple(t) for t in model.get("terms") or ()}:
+                # "breakfast + hours : breakfast": with no "hours" of its own, R codes the term with every group,
+                # so each column is the slope of hours within one group, not a change in it
+                name = numbers[0]
+                within = " and ".join(f'{level[0]} "{_label(level[1])}"' for _, level in parts if level is not None)
+                more = "more" if beta >= 0 else "less"
+                return (f'  {name} within {within}: each 1 more "{name}" goes with {_num(abs(beta))} {more} '
+                        f'"{column}" ({interval}); {words}.')
             return (f"  {model['labels'][j]} (interaction): {_num(beta)} ({interval}), how much the effect of one "
                     f"changes with the other; {words}.")
         thing = ("the odds of yes" if outcome.startswith("yes or no") else f'the expected "{column}"' if
@@ -1453,6 +1498,9 @@ class ModelWords:
             if self._is_curve(model, j):
                 continue
             print(self._term_sentence(model, j, coef["beta"][j], coef["low"][j], coef["high"][j], coef["p"][j]))
+        note = _interaction_note(model)
+        if note:
+            print(note)
 
     @staticmethod
     def _is_curve(model, j) -> bool:
@@ -1689,7 +1737,7 @@ class ModelWords:
                     "statistic name": "F", "statistic": float(whole["stat"]), "degrees of freedom": float(k),
                     "p-value": float(whole["p"])})
                 line += (f" The model as a whole (Wald F with robust errors = {_num(whole['stat'])}, df = {k} and "
-                         f"{fit['df']}): {_p_clause(whole['p'], 'none of the columns truly mattered')}.")
+                         f"{whole['df2']:g}): {_p_clause(whole['p'], 'none of the columns truly mattered')}.")
             elif k > 0:
                 exact = 1 - r2 == 0  # NIST Wampler1/2: R squared is 1 to the last digit
                 if not exact:
@@ -1879,17 +1927,26 @@ class ModelWords:
                           '"HC0"), the sandwich statsmodels has for a GLM (asked for HC1, HC2 or HC3 it gives these same '
                           f"numbers): z-tests and {level}. The effects themselves do not change.")
             elif sandwich in ("HAC", "two-way", "hac-panel"):
-                for line in _time_robust_lines(sandwich, column, groups, fit.get("robust_lag")):
+                for line in _time_robust_lines(sandwich, column, groups, fit.get("robust_lag"), fit.get("robust_df"),
+                                               fit.get("robust_gaps", 0), fit.get("robust_shortest")):
                     print(line)
             elif sandwich == "cluster":
-                how = (f"statsmodels {_ls_name(fit)}(cov_type=\"cluster\")" if kind == "lm" else "R sandwich itself")
-                print(f'Instead of the usual standard errors: errors that allow rows of the same "{column}" to be alike '
-                      f"(cluster-robust, {groups} groups), as R sandwich::vcovCL(m, cluster = ~{column}) with "
-                      f"lmtest::coeftest() and coefci() ({how}): {tests_words} and 95 % intervals. The effects "
-                      "themselves do not change.")
+                if kind == "lm":
+                    df = round(fit["robust_df"])
+                    print(f'Instead of the usual standard errors: errors that allow rows of the same "{column}" to be '
+                          f"alike (cluster-robust, {groups} groups), statsmodels {_ls_name(fit)}(cov_type=\"cluster\", "
+                          f"use_t=True): t-tests and 95 % intervals with {groups} - 1 = {df} degrees of freedom, as "
+                          f"statsmodels gives them and Cameron and Miller (2015) advise with few groups (R "
+                          f"sandwich::vcovCL(m, cluster = ~{column}) with lmtest::coeftest() and coefci(), df = {df}). "
+                          "The effects themselves do not change.")
+                else:
+                    print(f'Instead of the usual standard errors: errors that allow rows of the same "{column}" to be '
+                          f"alike (cluster-robust, {groups} groups), as R sandwich::vcovCL(m, cluster = ~{column}) with "
+                          f"lmtest::coeftest() and coefci() (R sandwich itself): {tests_words} and 95 % intervals. The "
+                          "effects themselves do not change.")
                 if groups < 20:
-                    print(f"Note: only {groups} groups in \"{column}\"; cluster-robust errors need many groups (at least "
-                          "20 or so) and can be too small with fewer.")
+                    print(f"Note: only {groups} groups in \"{column}\"; cluster-robust errors need many groups (20 to 50 "
+                          "or more) and can be too small with fewer.")
             else:
                 how = f"statsmodels {_ls_name(fit)}(cov_type=\"{sandwich}\")" if kind == "lm" else "R sandwich itself"
                 print(f"Instead of the usual standard errors: robust ones (sandwich, {sandwich}), as R "
@@ -1923,8 +1980,11 @@ class ModelWords:
             return "Quasi-Poisson has no likelihood, so there is no AIC, BIC or pseudo R squared (as R)."
         if kind == "quasibinomial":
             return "Quasi-binomial has no likelihood, so there is no AIC, BIC or pseudo R squared (as R)."
-        if kind in ("rlm", "rlm-s", "rlm-mm"):
-            return "How well it fits: robust regression has no likelihood or R squared to compare (as R MASS::rlm())."
+        if kind == "rlm":
+            return "How well it fits: Huber's robust regression has no likelihood or R squared to compare (as R MASS::rlm())."
+        if kind in ("rlm-s", "rlm-mm"):
+            return ("How well it fits: robust regression has no likelihood to compare, and simplydata gives no R squared "
+                    "for it (R robustbase::lmrob() gives a robust R squared, which simplydata does not report).")
         if kind == "riskratio":
             return ("How well it fits: the Poisson model is used only to find risk ratios; it is not a model of the "
                     "chance of yes, so it has no AIC, BIC or pseudo R squared to report.")
@@ -2718,6 +2778,10 @@ class ModelWords:
                 groups = np.column_stack([np.asarray(self._frame[c].to_list(), dtype=object)[keep]
                                           for c in robust_how[1]])
             self._make_robust(model, robust_how, groups, rows_back)
+            if robust_how[0] in ("HAC", "hac-panel"):
+                within = (None if robust_how[0] == "HAC" else
+                          np.asarray(self._frame[robust_how[1][0]].to_list(), dtype=object))
+                model["fit"]["robust_gaps"] = _rows_between(keep, within)
         self._after_fit(model, options, with_seed)
         if table_of_tests is not None:
             from .anova_tables import need_r_for
@@ -3535,7 +3599,12 @@ class ModelWords:
         elif model["kind"] == "lm":
             if kind == "cluster":
                 codes = np.unique(groups.astype(str), return_inverse=True)[1]
-                result = _least_squares_model(model).fit(method="qr", cov_type="cluster", cov_kwds={"groups": codes})
+                result = _least_squares_model(model).fit(method="qr", cov_type="cluster", cov_kwds={"groups": codes},
+                                                         use_t=True)
+                # statsmodels' own t-tests and F tests with cluster errors: groups - 1 degrees of freedom
+                # (df_resid_inference), as Cameron and Miller (2015) advise with few groups; R lmtest::coeftest(m,
+                # vcov. = vcovCL(m, cluster = ~school), df = groups - 1)
+                fit["robust_df"] = float(result.df_resid_inference)
             else:
                 result = _least_squares_model(model).fit(method="qr", cov_type=kind)
             fit["cov"] = np.asarray(result.cov_params())
@@ -3570,7 +3639,9 @@ class ModelWords:
                                           f"{count}.")
             if kind == "two-way":
                 result = _least_squares_model(model).fit(method="qr", cov_type="cluster",
-                                                         cov_kwds={"groups": codes})
+                                                         cov_kwds={"groups": codes}, use_t=True)
+                # statsmodels' t-tests with two-way clusters: the smaller number of groups - 1 degrees of freedom
+                fit["robust_df"] = float(result.df_resid_inference)
             else:
                 code = codes[:, 0]
                 if int(np.sum(code[1:] != code[:-1])) + 1 != found[0]:
@@ -3579,6 +3650,7 @@ class ModelWords:
                                           f'table.sort_by("{columns[0]}", "week") with your time column.')
                 result = _least_squares_model(model).fit(method="qr", cov_type="hac-panel",
                                                          cov_kwds={"groups": code, "maxlags": lag})
+                fit["robust_shortest"] = int(np.bincount(code).min())
         fit["cov"] = np.asarray(result.cov_params())
         fit["robust"] = True
         fit["robust_how"] = (kind, columns, found)
@@ -3735,8 +3807,8 @@ class ModelWords:
         from scipy import stats
 
         self._need_statsmodels()
-        import pandas as pd
-        from statsmodels.imputation.mice import MICEData
+
+        from .imputation_more import mice_data
 
         names = [column] + variables
         size = len(raw[column])
@@ -3780,16 +3852,13 @@ class ModelWords:
                     frame[f"{key}_{j}"] = np.array([v == level for v in work[nm]], dtype=float)
         from .._r import need_r
 
-        # Pooling needs R (mice), so R is started before the filling-in, not after. Starting R changes
-        # the state of the process in some way that moves the filled-in values a little (not the
-        # floating-point control word: that was checked and stays the same), and predictive mean
-        # matching picks donors by the smallest distance, so the filled-in tables would otherwise
-        # depend on whether an earlier word had already started R. It also says R is missing before
-        # 20 fits, not after.
+        # Pooling needs R (mice), so R is started before the filling-in: a missing R is said before 20 fits, not
+        # after. The filling-in sorts tied predictions stably (mice_data), so the same seed gives the same tables on
+        # every computer.
         need_r(("mice",), "Pooling the filled-in tables (R mice::pool())",
                "statsmodels MICE pools with Rubin's rules but without the Barnard-Rubin degrees of freedom, "
                "so its p-values differ")
-        imputer = MICEData(pd.DataFrame(frame), k_pmm=PMM_DONORS, rng=seed)
+        imputer = mice_data(frame, seed)
         filled = []
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
@@ -4130,32 +4199,54 @@ class ModelWords:
         return [np.asarray(frame[f"{which}_ci_lower"]), np.asarray(frame[f"{which}_ci_upper"])]
 
 
-def _time_robust_lines(kind, columns, groups, lag):
-    """What explain() prints for robust_errors="in time order" and the lists (statsmodels batch 2, 2.8 and 2.9)."""
+def _time_robust_lines(kind, columns, groups, lag, df=None, gaps=0, shortest=None):
+    """What explain() prints for robust_errors="in time order" and the lists (statsmodels batch 2, 2.8 and 2.9).
+    df: the degrees of freedom of the two-way cluster t-tests (statsmodels'); gaps: the rows left out (empty cells)
+    that sat between rows used, which the time-order errors take as next-door rows; shortest: the fewest rows of a
+    group, for the panel form."""
     rows, rule = lag if lag else (None, False)
     said = (f"{rows} rows back (rows_back= not given: Newey and West's rule floor(4 (n / 100) ^ (2 / 9)), "
-            "statsmodels' default)" if rule else f"{rows} rows back (rows_back={rows})")
-    same = "t-tests and 95 % intervals. The effects themselves do not change."
+            "the rule statsmodels uses in S_hac_simple)" if rule else f"{rows} rows back (rows_back={rows})")
+    same = ("t-tests and 95 % intervals with the residual degrees of freedom, as R lmtest::coeftest(). The effects "
+            "themselves do not change.")
+    gap_note = ([f"Note: {gaps} {'row' if gaps == 1 else 'rows'} left out for empty cells sat between rows that are "
+                 f"used, so the rows on either side of each gap count as next-door rows here. Fill the empty cells "
+                 "first if the time between rows matters."] if gaps else [])
     if kind == "HAC":
         return [f"Instead of the usual standard errors: errors that allow rows near each other in table order to be "
                 f"alike, up to {said} (Newey-West, statsmodels OLS(cov_type=\"HAC\"), as R sandwich::NeweyWest(m, "
                 f"lag = {rows}, prewhite = FALSE, adjust = FALSE) with lmtest::coeftest()): {same}",
-                "The rows are taken in table order: sort the table by time first if it is not."]
-    few = _few_groups(columns, groups)
+                "The rows are taken in table order: sort the table by time first if it is not."] + gap_note
     if kind == "two-way":
         a, b = columns
+        df = round(df)
         return [f'Instead of the usual standard errors: errors that allow rows of the same "{a}" ({groups[0]} groups) '
                 f'and rows of the same "{b}" ({groups[1]} groups) to be alike (two-way clusters, statsmodels '
-                f'OLS(cov_type="cluster") with both columns, as R sandwich::vcovCL(m, cluster = ~{a} + {b})): {same}'] + few
+                f'OLS(cov_type="cluster", use_t=True) with both columns, as R sandwich::vcovCL(m, cluster = ~{a} + '
+                f"{b})): t-tests and 95 % intervals with {df} degrees of freedom (the smaller number of groups - 1), "
+                "as statsmodels gives them. The effects themselves do not change."] + _few_groups(columns, groups)
     return [f'Instead of the usual standard errors: errors that allow rows of the same "{columns[0]}" '
             f"({groups[0]} groups) near each other in table order to be alike, up to {said} (Newey-West within each "
-            f'group, statsmodels OLS(cov_type="hac-panel")): {same}'] + few
+            f'group, statsmodels OLS(cov_type="hac-panel")): {same}',
+            f"These errors rest on long runs of rows within each group, not on many groups; the shortest group here "
+            f"has {shortest} rows."] + gap_note
 
 
 def _few_groups(columns, groups):
     """The note of robust_errors="school" for few groups, for each column of a list on robust_errors=."""
-    return [f'Note: only {count} groups in "{name}"; cluster-robust errors need many groups (at least 20 or so) and '
+    return [f'Note: only {count} groups in "{name}"; cluster-robust errors need many groups (20 to 50 or more) and '
             "can be too small with fewer." for name, count in zip(columns, groups) if count < 20]
+
+
+def _rows_between(keep, groups=None):
+    """How many rows left out (keep False) sit between two rows used, in table order: the time-order errors take the
+    rows on either side as next-door rows. With groups (the panel form), only gaps inside one group count."""
+    used = np.flatnonzero(keep)
+    count = 0
+    for a, b in zip(used[:-1], used[1:]):
+        if b - a > 1 and (groups is None or groups[a] == groups[b]):
+            count += int(b - a - 1)
+    return count
 
 
 def _least_squares_model(model):

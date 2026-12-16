@@ -54,6 +54,48 @@ names the new word; a renamed option keeps working for one release and prints a 
 - References cited by chapter 10 now give the issue and the full page range (Lambert 1992, Hausman et al. 1984 and
   others), checked in Crossref; three new references (Heinze & Schemper 2002, Cribari-Neto & Zeileis 2010,
   Smithson & Verkuilen 2006).
+- Chapter 10 also teaches the two options that chapter 8 moved to it: robust_errors= with link="cauchit" and
+  spread_power= (NB1).
+
+### Added: the statistics book, chapter 8: Multiple regression, ANOVA tables and multiple imputation (2026-12-15)
+
+- `docs/stats_book/ch08_regression.py`: 18 entries (multiple regression with group columns, standardised effects,
+  interactions with interaction lines and simple effects, type 2 and type 3 ANOVA tables, model averages and
+  ANCOVA, each group against the first, predictions with confidence and prediction intervals, weighted least
+  squares, robust and cluster-robust errors, Newey-West errors, generalised least squares, robust regression,
+  quantile regression, generalised additive models, natural splines, the multivariate linear model, the
+  Oaxaca-Blinder decomposition and multiple imputation), with the chapter's opening, 35 glossary terms and a
+  "Further explanation" box for each entry.
+- New tested examples, only where none existed: six "same underneath" entries (explain with using= of several
+  columns, table_of_tests=, robust_errors= and empty_cells="multiple imputation", and add_predicted_column with
+  for_new_rows=, in `src/simplydata/_underneath/models.py`; find_model_averages_of itself in
+  `src/simplydata/_underneath/checking.py`), each run next to statsmodels or R (1539 -> 1545 entries), with the
+  basis of the two new option entries (1051 -> 1053 defaults), and seven reliability cases on mtcars, warpbreaks,
+  sleepstudy and airquality against statsmodels and R (lm, car::Anova type 2 and 3 with effectsize,
+  car::Anova(white.adjust = "hc3"), sandwich::vcovCL, mice, emmeans, predict(interval = "prediction");
+  1739 -> 1746 cases).
+  The R book's step for empty_cells="multiple imputation" now has the option's key, so the R chapter teaches it.
+- Fixed: explain() with an interaction now says that the effect printed for a column inside it holds only where
+  the other columns of the interaction are at their first group or 0, not over all the rows, and points to
+  find_model_averages_of() (tests/test_ch8_review_fixes.py, which fails on the old code). After review, also
+  fixed (each with a test in the same file that fails on the old code): the weights line says that a row with
+  weight 2 counts like the average of 2 rows (half the variance, not half the spread); robust_errors= with one
+  or two cluster columns now gives statsmodels' t-tests and F tests with the number of groups - 1 degrees of
+  freedom (use_t=True, as Cameron and Miller 2015 advise), and the R validation cases use coeftest(df = G - 1);
+  "in time order" says when rows left out for empty cells leave gaps; the panel Newey-West form says it rests on
+  long runs within each group, not on many groups; the "S" and "MM" robust fits no longer say R gives no R
+  squared (robustbase::lmrob() does); slopes of a number column within groups are no longer called an
+  interaction; two-way terms inside a three-way model get the interaction note; multiple imputation no longer
+  depends on how NumPy orders tied predictions (stable sorts in predictive mean matching; the same seed gives the
+  same numbers on one computer, and the third digit can still differ a little between computers, from tiny
+  floating-point differences in the fits); the missing-at-random wording in the basis is corrected, and the
+  airquality case also checks pooled standard errors and degrees of freedom against mice. The basis of explain,
+  weights=, robust_errors=, table_of_tests=, empty_cells=, curve_for= and add_predicted_column cites eight new
+  sources (each DOI looked up in Crossref).
+- Options moved to the chapters that teach them: robust_errors= with link="cauchit" and spread_power= to
+  chapter 10, effects= to chapter 12, changes_at= to chapter 18, and find_correlation_between with
+  empty_cells="multiple imputation" to chapter 8. No word, option, option value or result column was created or
+  renamed.
 
 ### Added: the statistics book, chapter 9: Checking, comparing and choosing models (2026-12-15)
 

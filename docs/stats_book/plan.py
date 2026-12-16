@@ -260,7 +260,19 @@ CHAPTERS = [
         built=True),
     Chapter(8, "ch08_regression", "Multiple regression, ANOVA tables and multiple imputation", (
         "table.explain", "table.add_predicted_column", "table.find_model_averages_of",
-        "draw_interaction_lines")),
+        "draw_interaction_lines"),
+        opening=(
+            "Chapter 7 fitted a line from one column. Real questions often have several columns at once. Do "
+            "marks go with study time, once breakfast and class are held fixed? This chapter is about such "
+            "models, all made with one word, table.explain. The first entries fit and read a model with several "
+            "columns. Then come interactions, where one effect depends on another, and ANOVA tables, with one "
+            "test for each column. Model averages compare groups with other columns held fixed, and predictions "
+            "say what the model expects. The middle entries handle rows that are not all alike: weights, uneven "
+            "spread, groups and neighbours in time. Then come lines that far-out rows cannot drag, lines for the "
+            "top of the values, and curves. The last entries model several outcomes at once, split a gap "
+            "between two groups, and fill empty cells many times over. Most examples use the practice table "
+            "\"school\". Chapter 9 checks, compares and chooses models."),
+        built=True),
     Chapter(9, "ch09_checking_models", "Checking, comparing and choosing models", (
         "table.check_model_of", "table.show_rows_that_pull_model", "table.compare_models",
         "table.find_columns_that_predict"),
@@ -355,6 +367,8 @@ OPTION_CHAPTERS = {
     'table.explain show="how well it fits"': 9,
     # chapter 10: other outcomes (generalised linear models)
     'table.explain link="cauchit"': 10,
+    'table.explain robust_errors= with link="cauchit"': 10,
+    'table.explain spread_power=': 10,
     'table.explain link="log-log"': 10,
     'table.explain matched_by=': 10,
     'table.explain matched_by= with outcome="counts"': 10,
@@ -378,7 +392,10 @@ OPTION_CHAPTERS = {
     'table.explain show="risk ratios"': 10,
     'table.explain test_method="log-binomial"': 10,
     'table.explain zero_part_using=': 10,
-    # chapter 12: repeated measures and mixed models
+    # chapter 12: repeated measures and mixed models (effects="for the whole population" is GEE, beside the mixed
+    # models of grouped_by=)
+    'table.add_predicted_column effects=': 12,
+    'table.explain effects=': 12,
     'table.compare_averages_of grouped_by=': 12,
     'table.compare_averages_of matched_by=': 12,
     'table.explain crossed_with=': 12,
@@ -413,7 +430,8 @@ OPTION_CHAPTERS = {
     'table.compare_spreads_of against="same spread and no links"': 17,
     # chapter 17: many columns (the canonical correlation of two sets of columns)
     "table.find_correlation_between two lists": 17,
-    # chapter 18: time series
+    # chapter 18: time series (changes_at= is an interrupted time series)
+    'table.explain changes_at=': 18,
     "table.fit_line changes_at=": 18,
     'table.explain show="long run"': 18,
     'table.explain sorted_by=, rows_back=': 18,

@@ -14,6 +14,7 @@ Explaining "marks" from "hours" and "breakfast" (180 rows). Each effect below ho
   hours: each 1 more "hours" goes with 3.24 more "marks" (95 % CI 2.26 to 4.22); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
   breakfast "yes" against "no": "marks" is 6.15 higher (95 % CI -0.175 to 12.5); about 6 of 100 studies would show this much if there were truly none (p = 0.057).
   hours : breakfast (yes) (interaction): -0.592 (95 % CI -1.75 to 0.564), how much the effect of one changes with the other; about 31 of 100 studies would show this much if there were truly none (p = 0.313).
+Note: the model has an interaction, so the effect printed for a column inside it holds only where the other columns of the interaction are at the values named here, not over all the rows: "hours" where "breakfast" is "no"; "breakfast" where "hours" is 0. find_model_averages_of() gives the averages of a group column over the other groups.
 Method: linear model by least squares, as R lm(marks ~ hours * breakfast).
 R squared = 0.407 (adjusted 0.397): the model explains about 41 % of the differences in "marks". The model as a whole (F = 40.2, df = 3 and 176): fewer than 1 in 1000 studies would show this much if none of the columns truly mattered (p < 0.0001).
 How well it fits: AIC 1293, BIC 1309: smaller is better, but only to compare models of the same rows (compare_models).

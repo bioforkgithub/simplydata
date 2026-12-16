@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-16. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**50970 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**50989 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -526,9 +526,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
-| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
+| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
+| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -585,6 +585,122 @@ Note: The paper's model fm_zinb (the zero part without health). simplydata runs 
 | zero: gender male | statsmodels Logit (the first step on its own) | -0.419147791025234 | -0.419147791543225 | relative 1e-06 | pass |
 
 Note: The first step of a hurdle model is a logistic regression of zero or not, so statsmodels' Logit gives the same numbers as pscl's zero hurdle.
+
+### `table.explain table_of_tests=`
+
+**type 2 and type 3 tables of tests: fuel use from cylinders and gearbox, an unbalanced two-way design** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| type 2 F cyl | statsmodels anova_lm (typ=2, and typ=3 with sum-to-zero coding) | 24.8190105377386 | 24.8190105377386 | relative 1e-09 | pass |
+| type 2 F am | statsmodels anova_lm (typ=2, and typ=3 with sum-to-zero coding) | 3.9987586342551 | 3.9987586342551 | relative 1e-09 | pass |
+| type 2 F interaction | statsmodels anova_lm (typ=2, and typ=3 with sum-to-zero coding) | 1.3832334930921 | 1.3832334930921 | relative 1e-09 | pass |
+| type 2 partial eta-squared cyl | statsmodels anova_lm (typ=2, and typ=3 with sum-to-zero coding) | 0.656257532517207 | 0.656257532517207 | relative 1e-09 | pass |
+| type 3 F cyl | statsmodels anova_lm (typ=2, and typ=3 with sum-to-zero coding) | 22.3209620988318 | 22.3209620988318 | relative 1e-09 | pass |
+| type 3 F am | statsmodels anova_lm (typ=2, and typ=3 with sum-to-zero coding) | 3.24836366636338 | 3.24836366636338 | relative 1e-09 | pass |
+| type 3 p-value am | statsmodels anova_lm (typ=2, and typ=3 with sum-to-zero coding) | 0.0831005254587755 | 0.0831005254587755 | relative 1e-09 | pass |
+| type 2 F cyl | R | 24.8190105377386 | 24.8190105377386 | relative 1e-08 | pass |
+| type 2 F am | R | 3.9987586342551 | 3.99875863425507 | relative 1e-08 | pass |
+| type 2 F interaction | R | 1.3832334930921 | 1.38323349309211 | relative 1e-08 | pass |
+| type 2 partial eta-squared cyl | R | 0.656257532517207 | 0.656257532517207 | relative 1e-08 | pass |
+| type 3 F cyl | R | 22.3209620988318 | 22.3209620988318 | relative 1e-08 | pass |
+| type 3 F am | R | 3.24836366636338 | 3.24836366636339 | relative 1e-08 | pass |
+| type 3 p-value am | R | 0.0831005254587755 | 0.0831005254587751 | relative 1e-08 | pass |
+
+Note: With unequal numbers of cars in the six groups, the type 2 and type 3 tests of cylinders and gearbox differ; R car::Anova() is the reference for both, with sum-to-zero coding for type 3. The partial eta-squared is also worked out from statsmodels' sums of squares.
+
+### `table.explain robust_errors=`
+
+**robust (HC3) errors and the heteroscedasticity-robust F test of tension on warp breaks** (real data; data: warpbreaks)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| wool B standard error | statsmodels OLS(cov_type="HC3") and wald_test() | 3.28582139231916 | 3.28582139231916 | relative 1e-09 | pass |
+| tension F (robust) | statsmodels OLS(cov_type="HC3") and wald_test() | 6.24065237350706 | 6.24065237350704 | relative 1e-09 | pass |
+| tension p-value (robust) | statsmodels OLS(cov_type="HC3") and wald_test() | 0.00380625480923117 | 0.00380625480923121 | relative 1e-09 | pass |
+| wool B standard error | R | 3.28582139231916 | 3.28582139231916 | relative 1e-08 | pass |
+| tension F (robust) | R | 6.24065237350706 | 6.24065237350706 | relative 1e-08 | pass |
+| tension p-value (robust) | R | 0.00380625480923117 | 0.00380625480923117 | relative 1e-08 | pass |
+
+Note: The test of tension as a whole with HC3 errors is the heteroscedasticity-robust (White-adjusted) ANOVA test of R car::Anova(white.adjust = "hc3").
+
+**errors clustered by driver: reaction time over 10 days of sleep deprivation** (real data; data: sleepstudy (lme4))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| standard error (Days) | statsmodels OLS(cov_type="cluster", use_t=True) | 1.55012491854643 | 1.55012491854643 | relative 1e-09 | pass |
+| p-value (Days) | statsmodels OLS(cov_type="cluster", use_t=True) | 3.38129827729295e-06 | 3.38129827729289e-06 | relative 1e-09 | pass |
+| standard error (Days) | R | 1.55012491854643 | 1.55012491854643 | relative 1e-08 | pass |
+| p-value (Days) | R | 3.38129827729295e-06 | 3.38129827729318e-06 | relative 1e-08 | pass |
+
+Note: R sandwich::vcovCL() with its default small-sample adjustment, and lmtest::coeftest() for the t-test with the number of groups - 1 (17) as degrees of freedom, as statsmodels gives it and Cameron and Miller (2015) advise.
+
+### `table.explain empty_cells=`
+
+**multiple imputation: ozone from temperature and wind, with 37 empty ozone cells** (real data; data: airquality (R datasets))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| Temp | R | 1.74616761230992 | 1.73002128325254 | within 4 Monte Carlo SE (0.113) | pass |
+| Wind | R | -3.04159224492194 | -3.04300938195339 | within 4 Monte Carlo SE (0.381) | pass |
+| standard error (Temp) | R | 0.244191704185917 | 0.252902873017041 | within 4 Monte Carlo SE (0.0473) | pass |
+| standard error (Wind) | R | 0.680114375664097 | 0.687690764529425 | within 4 Monte Carlo SE (0.177) | pass |
+| degrees of freedom (Temp) | R | 81.2845069462926 | 75.4823861265833 | within 4 Monte Carlo SE (63.8) | pass |
+| degrees of freedom (Wind) | R | 69.017976471476 | 72.9273398516532 | within 4 Monte Carlo SE (77) | pass |
+
+Note: R mice fills in with its own random draws, so the check is within the simulation error: R runs 10 times (seeds 1 to 10, 20 filled-in tables each), the reference is their average, and the difference may be 4 Monte Carlo standard errors from the spread of R's runs. The pooled standard errors and Barnard-Rubin degrees of freedom are checked the same way, as they show whether the filled-in tables differ as much as mice's do. The pooling itself is checked exactly in the same underneath.
+
+### `table.find_model_averages_of`
+
+**fuel use of 4, 6 and 8 cylinder cars at the same weight (ANCOVA)** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| average 4 | statsmodels OLS get_prediction() at the average weight | 23.677534760646 | 23.677534760646 | relative 1e-09 | pass |
+| average 8 | statsmodels OLS get_prediction() at the average weight | 17.6066750801551 | 17.6066750801551 | relative 1e-09 | pass |
+| average 8 low | statsmodels OLS get_prediction() at the average weight | 15.7579725295931 | 15.7579725295931 | relative 1e-09 | pass |
+| 4 - 8 | statsmodels OLS get_prediction() at the average weight | 6.07085968049088 | 6.07085968049088 | relative 1e-09 | pass |
+| average 4 | R | 23.677534760646 | 23.677534760646 | relative 1e-08 | pass |
+| average 8 | R | 17.6066750801551 | 17.6066750801551 | relative 1e-08 | pass |
+| average 8 low | R | 15.7579725295931 | 15.7579725295931 | relative 1e-08 | pass |
+| 4 - 8 | R | 6.07085968049088 | 6.07085968049088 | relative 1e-08 | pass |
+| 4 - 8 p-value (Tukey) | R | 0.0027853713197783 | 0.0027853713197783 | relative 1e-08 | pass |
+
+Note: With one number column, emmeans' model average of a group is the prediction at the average weight, so statsmodels' get_prediction() checks it without emmeans; R emmeans checks the pairs too.
+
+### `table.explain using=`
+
+**multiple regression: fuel use from weight, power and cylinders, each held fixed** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| wt | statsmodels OLS (formula with C(cyl)) | -3.18140404667962 | -3.18140404667962 | relative 1e-09 | pass |
+| standard error (wt) | statsmodels OLS (formula with C(cyl)) | 0.719601002134389 | 0.71960100213439 | relative 1e-09 | pass |
+| cyl 8 against 4 | statsmodels OLS (formula with C(cyl)) | -3.18588444497751 | -3.18588444497748 | relative 1e-09 | pass |
+| p-value (cyl 8) | statsmodels OLS (formula with C(cyl)) | 0.153704740567625 | 0.153704740567628 | relative 1e-09 | pass |
+| wt | R | -3.18140404667962 | -3.18140404667962 | relative 1e-08 | pass |
+| standard error (wt) | R | 0.719601002134389 | 0.719601002134389 | relative 1e-08 | pass |
+| cyl 8 against 4 | R | -3.18588444497751 | -3.18588444497753 | relative 1e-08 | pass |
+| p-value (cyl 8) | R | 0.153704740567625 | 0.153704740567624 | relative 1e-08 | pass |
+
+Note: Each effect holds the other columns fixed; cylinders are compared with 4, the first group, as R's treatment contrasts.
+
+### `table.add_predicted_column for_new_rows=`
+
+**95 % prediction intervals for one new car from its weight** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| first car | statsmodels get_prediction() (obs_ci_lower, obs_ci_upper) | 23.2826106468086 | 23.2826106468086 | relative 1e-09 | pass |
+| first car low | statsmodels get_prediction() (obs_ci_lower, obs_ci_upper) | 16.9289368418154 | 16.9289368418154 | relative 1e-09 | pass |
+| first car high | statsmodels get_prediction() (obs_ci_lower, obs_ci_upper) | 29.6362844518019 | 29.6362844518019 | relative 1e-09 | pass |
+| last car high | statsmodels get_prediction() (obs_ci_lower, obs_ci_upper) | 28.764163668361 | 28.764163668361 | relative 1e-09 | pass |
+| first car | R | 23.2826106468086 | 23.2826106468086 | relative 1e-08 | pass |
+| first car low | R | 16.9289368418154 | 16.9289368418154 | relative 1e-08 | pass |
+| first car high | R | 29.6362844518019 | 29.6362844518018 | relative 1e-08 | pass |
+| last car high | R | 28.764163668361 | 28.764163668361 | relative 1e-08 | pass |
+
+Note: The prediction interval is for one new car with this weight, as R predict(interval = "prediction").
 
 ### `table.fit_dose_response`
 
@@ -2212,15 +2328,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528158866107 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735273701833 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774196425058 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193042517018 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.24287747834784 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215633230868 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208767894163 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549575360423 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246639590413 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528189375694 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735989869802 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.5427742319594 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193078033126 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877338354777 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215560832578 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.50220849661004 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549340530506 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246784931867 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -3008,7 +3124,7 @@ Note: R lm() gives NA for the sequence (subject lies within it), as the EMA mode
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| r | R | 0.666261392680928 | 0.667755537160058 | within 4 Monte Carlo SE (0.0144) | pass |
+| r | R | 0.669260814436043 | 0.667755537160058 | within 4 Monte Carlo SE (0.0144) | pass |
 
 Note: R mice fills in with its own random draws, so the check is within the simulation error: R runs 10 times (seeds 1 to 10, 20 filled-in tables each), the reference is their average, and the difference may be 4 Monte Carlo standard errors, from the spread of R's runs (simplydata's one run of 20 tables is taken to vary as much as one of R's). The pooling itself is checked exactly in the same underneath.
 
@@ -60556,8 +60672,12 @@ Note: The two explained differences are statsmodels' own settings; the word keep
 |---|---|---|---|---|---|
 | standard error (intercept) | statsmodels cov_cluster_2groups | 5.39005560188823 | 5.39005560188828 | relative 1e-09 | pass |
 | standard error (Days) | statsmodels cov_cluster_2groups | 1.04150478813199 | 1.04150478813199 | relative 1e-09 | pass |
+| p-value (Days) | statsmodels cov_cluster_2groups | 3.43223273814443e-06 | 3.4322327381444e-06 | relative 1e-09 | pass |
 | standard error (intercept) | R | 5.39005560188823 | 5.39005560188835 | relative 1e-09 | pass |
 | standard error (Days) | R | 1.04150478813199 | 1.04150478813201 | relative 1e-09 | pass |
+| p-value (Days) | R | 3.43223273814443e-06 | 3.43223273814487e-06 | relative 1e-09 | pass |
+
+Note: t-tests with the smaller number of groups - 1 (9 days) as degrees of freedom, as statsmodels gives them; R lmtest::coeftest(df = 9).
 
 ### `table.explain robust_errors=["a", "in time order"]`
 
@@ -60867,108 +60987,6 @@ Note: No R check: pscl's zeroinfl has no generalised Poisson count part.
 | front SE | R | 6.12922387417823e-05 | 6.12922391126233e-05 | relative 1e-06 | pass |
 
 Note: For Poisson counts the conditional likelihood gives the same effects and standard errors as a Poisson model with one level per set.
-
-### `table.explain outcome="yes or no"`
-
-**outcome="yes or no": low birth weight from the mother's age, weight and smoking, logistic regression** (real data; data: birthwt)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| smoke | statsmodels GLM Binomial | 0.670763740745061 | 0.670763740745061 | relative 1e-08 | pass |
-| lwt | statsmodels GLM Binomial | -0.012138542338904 | -0.012138542338904 | relative 1e-08 | pass |
-| smoke SE | statsmodels GLM Binomial | 0.325877763585659 | 0.325877763585659 | relative 1e-08 | pass |
-| smoke | R | 0.670763740745061 | 0.670763740745131 | relative 1e-06 | pass |
-| lwt | R | -0.012138542338904 | -0.0121385423389043 | relative 1e-06 | pass |
-| smoke SE | R | 0.325877763585659 | 0.32587778228098 | relative 1e-06 | pass |
-
-Note: The estimates agree to 1e-10; the standard errors to about 1e-7, as R's summary() takes them from the weights of the last IRLS step and statsmodels from the final estimates.
-
-### `table.explain outcome="counts"`
-
-**outcome="counts": warp breaks per loom from wool and tension, Poisson regression** (real data; data: warpbreaks)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| wool B | statsmodels GLM Poisson | -0.205988442638621 | -0.205988442638621 | relative 1e-08 | pass |
-| tension L | statsmodels GLM Poisson | 0.518488496511564 | 0.518488496511564 | relative 1e-08 | pass |
-| wool B SE | statsmodels GLM Poisson | 0.0515712413087846 | 0.0515712413087846 | relative 1e-08 | pass |
-| wool B | R | -0.205988442638621 | -0.205988442638621 | relative 1e-06 | pass |
-| tension L | R | 0.518488496511564 | 0.51848849651156 | relative 1e-06 | pass |
-| wool B SE | R | 0.0515712413087846 | 0.0515712427835751 | relative 1e-06 | pass |
-
-Note: The baseline tension is H, the first in sorted order, as R's factor() of the text column. The standard errors agree to about 1e-7, as R's summary() takes them from the weights of the last IRLS step.
-
-### `table.explain outcome="counts (overdispersed)"`
-
-**outcome="counts (overdispersed)": warp breaks per loom from wool and tension, quasi-Poisson regression** (real data; data: warpbreaks)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| wool B | statsmodels GLM Poisson, scale="X2" | -0.20598844263862 | -0.205988442638621 | relative 1e-08 | pass |
-| wool B SE | statsmodels GLM Poisson, scale="X2" | 0.106460857231588 | 0.106460857231589 | relative 1e-08 | pass |
-| wool B p | statsmodels GLM Poisson, scale="X2" | 0.0586728367621745 | 0.058672836762174 | relative 1e-08 | pass |
-| wool B | R | -0.20598844263862 | -0.205988442638621 | relative 1e-07 | pass |
-| wool B SE | R | 0.106460857231588 | 0.1064608572317 | relative 1e-07 | pass |
-| wool B p | R | 0.0586728367621745 | 0.0586728367624293 | relative 1e-07 | pass |
-
-### `table.explain outcome="counts that vary a lot"`
-
-**outcome="counts that vary a lot": warp breaks per loom from wool and tension, negative binomial regression** (real data; data: warpbreaks)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| wool B | R | -0.186211033946725 | -0.186211052351015 | relative 1e-05 | pass |
-| tension L | R | 0.511395513537891 | 0.511395515191389 | relative 1e-05 | pass |
-| wool B SE | R | 0.100961399503927 | 0.100961399428824 | relative 1e-05 | pass |
-
-Note: theta by maximum likelihood on both sides (R 9.94); the estimates agree to the 1e-6 that glm.nb's alternating fit reaches.
-
-### `table.explain outcome="ordered groups"`
-
-**outcome="ordered groups": the state (poor, fair, good) of 72 patients from treatment and day, the proportional-odds model** (real data; data: koch (geepack))
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| trt | R | -1.16452078915164 | -1.16452078562888 | relative 1e-05 | pass |
-| trt SE | R | 0.241020112433197 | 0.241020153547884 | relative 1e-05 | pass |
-| cut-point poor \| fair | R | -3.57882604765502 | -3.57882605124274 | relative 1e-05 | pass |
-
-Note: Each patient is counted on four days, so the rows are not independent: this case checks the computation only; the GEE cases above allow for the patients.
-
-### `table.explain outcome="groups"`
-
-**outcome="groups": the species of 150 irises from the width of the sepal, multinomial logistic regression** (real data; data: iris)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| versicolor: Sepal.Width | R | -6.11896153954284 | -6.11894093821476 | relative 1e-05 | pass |
-| versicolor: Sepal.Width SE | R | 0.991225219925567 | 0.991222590316145 | relative 1e-05 | pass |
-
-Note: setosa, first in sorted order, is the baseline on both sides; nnet's optimiser stops at about 1e-6.
-
-### `table.explain outcome="positive numbers"`
-
-**outcome="positive numbers": survival times of animals from poison and treatment (Box & Cox), gamma regression with a log link** (real data; data: poisons (boot))
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| treat B | statsmodels GLM Gamma(Log), scale="X2" | 0.722182751472458 | 0.722182751472458 | relative 1e-07 | pass |
-| treat B SE | statsmodels GLM Gamma(Log), scale="X2" | 0.101059508642071 | 0.101059508642071 | relative 1e-07 | pass |
-| poison 2 p | statsmodels GLM Gamma(Log), scale="X2" | 0.0729766193953527 | 0.0729766193953531 | relative 1e-07 | pass |
-| treat B | R | 0.722182751472458 | 0.722182752333873 | relative 1e-07 | pass |
-| treat B SE | R | 0.101059508642071 | 0.10105950860264 | relative 1e-07 | pass |
-| poison 2 p | R | 0.0729766193953527 | 0.0729766205221131 | relative 1e-07 | pass |
-
-### `table.explain outcome="shares"`
-
-**outcome="shares": the share of income spent on food in 235 Belgian households (Engel) from income, beta regression** (real data; data: Engel food expenditure)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| income | R | -0.000319519146678593 | -0.000319519146678593 | relative 1e-06 | pass |
-| income SE | R | 4.71104882525922e-05 | 4.71104882525922e-05 | relative 1e-06 | pass |
-
-Note: simplydata runs R betareg itself; the case checks that the share column it makes and the model it calls give R's numbers.
 
 ### `table.find_correlation_between giving_outliers_less_weight=`
 
@@ -62081,22 +62099,16 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.explain outcome="counts in two steps"` | R + Python | polars | result | relative 1e-09 | pass |
 | `table.explain zero_part_using=` | R + Python | pandas | result | relative 1e-09 | pass |
 | `table.explain zero_part_using=` | R + Python | polars | result | relative 1e-09 | pass |
-| `table.explain outcome="yes or no"` | statsmodels | pandas | result | relative 1e-08 | pass |
-| `table.explain outcome="yes or no"` | statsmodels | polars | result | relative 1e-08 | pass |
-| `table.explain outcome="counts"` | statsmodels | pandas | result | relative 1e-08 | pass |
-| `table.explain outcome="counts"` | statsmodels | polars | result | relative 1e-08 | pass |
-| `table.explain outcome="counts (overdispersed)"` | statsmodels | pandas | result | relative 1e-08 | pass |
-| `table.explain outcome="counts (overdispersed)"` | statsmodels | polars | result | relative 1e-08 | pass |
-| `table.explain outcome="counts that vary a lot"` | statsmodels | pandas | result | relative 1e-06 | pass |
-| `table.explain outcome="counts that vary a lot"` | statsmodels | polars | result | relative 1e-06 | pass |
-| `table.explain outcome="ordered groups"` | statsmodels | pandas | result | relative 1e-06 | pass |
-| `table.explain outcome="ordered groups"` | statsmodels | polars | result | relative 1e-06 | pass |
-| `table.explain outcome="groups"` | statsmodels | pandas | result | relative 1e-06 | pass |
-| `table.explain outcome="groups"` | statsmodels | polars | result | relative 1e-06 | pass |
-| `table.explain outcome="positive numbers"` | statsmodels | pandas | result | relative 1e-08 | pass |
-| `table.explain outcome="positive numbers"` | statsmodels | polars | result | relative 1e-08 | pass |
-| `table.explain outcome="shares"` | R + Python | pandas | result | relative 1e-06 | pass |
-| `table.explain outcome="shares"` | R + Python | polars | result | relative 1e-06 | pass |
+| `table.explain using=` | statsmodels | pandas | result | relative 1e-09 | pass |
+| `table.explain using=` | statsmodels | polars | result | relative 1e-09 | pass |
+| `table.explain table_of_tests=` | statsmodels | pandas | result | relative 1e-09 | pass |
+| `table.explain table_of_tests=` | statsmodels | polars | result | relative 1e-09 | pass |
+| `table.explain robust_errors=` | statsmodels | pandas | result | relative 1e-09 | pass |
+| `table.explain robust_errors=` | statsmodels | polars | result | relative 1e-09 | pass |
+| `table.explain empty_cells=` | R + Python | pandas | result | relative 1e-06 | pass |
+| `table.explain empty_cells=` | R + Python | polars | result | relative 1e-06 | pass |
+| `table.add_predicted_column for_new_rows=` | statsmodels | pandas | table | relative 1e-09 | pass |
+| `table.add_predicted_column for_new_rows=` | statsmodels | polars | table | relative 1e-09 | pass |
 | `table.fit_dose_response` | R + Python | pandas | result | relative 1e-09 | pass |
 | `table.fit_dose_response` | R + Python | polars | result | relative 1e-09 | pass |
 | `fit_dose_response` | R + matplotlib | pandas | chart | relative 1e-06 | pass |
@@ -62144,6 +62156,8 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.find_group_levels_of` | R + Python | pandas | result | relative 1e-06 | pass |
 | `table.find_group_levels_of` | R + Python | polars | result | relative 1e-06 | pass |
 | `draw_interaction_lines` | seaborn | pandas | chart | relative 1e-09 | pass |
+| `table.find_model_averages_of` | R + Python | pandas | result | relative 1e-09 | pass |
+| `table.find_model_averages_of` | R + Python | polars | result | relative 1e-09 | pass |
 | `table.explain spread_changes_with=` | R + Python | pandas | result | relative 1e-09 | pass |
 | `table.explain spread_changes_with=` | R + Python | polars | result | relative 1e-09 | pass |
 | `table.explain neighbours_alike_in_order_of=` | R + Python | pandas | result | relative 1e-09 | pass |
@@ -64216,15 +64230,13 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.explain outcome="counts with many zeros that vary a lot"` (1): zero-inflated negative binomial regression with a logistic zero part and the same columns in both parts, pscl::zeroinfl(dist = "negbin")'s defaults.
 - `table.explain outcome="counts in two steps"` (1): a hurdle model: a logistic part for zero or not (pscl's binomial zero part, the textbook form) and a Poisson part cut off at 1 for the counts above 0.
 - `table.explain zero_part_using=` (1): the zero part gets its own columns, pscl's y ~ x \| z; without zero_part_using= both parts use the columns of using=.
-- `table.explain outcome="yes or no"` (1): logistic regression as R glm(family = binomial), fitted by IRLS (statsmodels GLM) to a change of 1e-10 (statsmodels' own default, 1e-8, stops a little sooner, in the sixth digit of the standard errors); odds ratios with Wald intervals as R confint.default().
-- `table.explain outcome="counts"` (1): Poisson regression as R glm(family = poisson) with offset = log(person_years): time= is the exposure, so the ratios compare rates per person-year.
-- `table.explain outcome="counts (overdispersed)"` (1): quasi-Poisson as R glm(family = quasipoisson): the Poisson estimates, with the Pearson dispersion (scale="X2") widening the standard errors.
-- `table.explain outcome="counts that vary a lot"` (1): negative binomial (NB2) as R MASS::glm.nb(): theta (1 / alpha) by maximum likelihood, BFGS and then Newton's method to the end.
-- `table.explain outcome="counts that vary a lot"` (2): the GLM with that theta held, whose standard errors are the ones glm.nb reports.
-- `table.explain outcome="ordered groups"` (1): the proportional-odds model with a logit link, as R MASS::polr(): no intercept, the cut-points take its place; one odds ratio per column for being in a higher group.
-- `table.explain outcome="groups"` (1): multinomial logistic regression, as R nnet::multinom(): each group against the first in sorted order (statsmodels MNLogit).
-- `table.explain outcome="positive numbers"` (1): Gamma regression with a log link, as R glm(family = Gamma(link = "log")), with the Pearson dispersion (scale="X2"), as R summary.glm().
-- `table.explain outcome="shares"` (1): beta regression with a logit link and one precision for every row, R betareg::betareg()'s defaults.
+- `table.explain using=` (1): each group column is compared with its first group in sorted order ("no", "blue"), as R's treatment contrasts: pandas get_dummies(drop_first=True) makes the same columns.
+- `table.explain using=` (2): a linear model by least squares, as R lm(marks ~ hours + breakfast + class).
+- `table.explain table_of_tests=` (1): type 3 tests need sum-to-zero coding to mean anything, so simplydata sets it for them (as R car::Anova(type = 3) after options(contrasts = c("contr.sum", "contr.poly"))); type 2, R car's default, does not depend on the coding.
+- `table.explain table_of_tests=` (2): statsmodels anova_lm(typ=1, 2 or 3) on the same least-squares model gives the F tests and sums of squares.
+- `table.explain robust_errors=` (1): a column gives errors that allow rows of the same group to be alike (cluster-robust, as R sandwich::vcovCL(m, cluster = ~school)); robust_errors=True gives HC3 errors instead (statsmodels cov_type="HC3", as R sandwich::vcovHC(m, type = "HC3")).
+- `table.explain empty_cells=` (1): Rubin's rules with the Barnard-Rubin degrees of freedom, as R mice::pool(): the estimate is the average over the 20 filled-in tables, and its variance adds the spread between the tables to the average variance within them.
+- `table.add_predicted_column for_new_rows=` (1): for_new_rows=True gives the 95 % prediction interval, where one new row like this one would fall (statsmodels get_prediction() obs_ci_lower and obs_ci_upper, as R predict(interval = "prediction")); without it, interval=95 gives the confidence interval of the average.
 - `table.fit_dose_response` (1): the 4 parameter log-logistic curve, the usual one in ecotoxicology (drc's LL.4); of_kind= chooses another.
 - `table.fit_dose_response` (2): the ED50 with its delta-method interval: drc's ED() gives no interval unless asked (interval = "none" is its default).
 - `table.fit_dose_response` (3): a tighter stopping rule than drc's default (relTol 1e-7), so that the fit has converged; the method is the same.
@@ -64264,6 +64276,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.find_group_levels_of` (2): the 95 % interval is the level plus and minus 1.96 conditional standard deviations, as lattice::dotplot(ranef(m, condVar = TRUE)) draws it.
 - `draw_interaction_lines` (1): 95 % t intervals of each average, as R t.test(); seaborn's own default is a bootstrap interval, which changes from run to run.
 - `draw_interaction_lines` (2): the groups are moved a little apart (dodged) so their bars do not hide each other.
+- `table.find_model_averages_of` (1): the number columns held at their average and the other group columns counted equally (emmeans' reference grid); every pair of groups then compared with Tukey's adjustment (pairs()).
 - `table.explain spread_changes_with=` (1): REML, nlme's default, for the effects.
 - `table.explain spread_changes_with=` (2): a group column gives each group its own spread (varIdent); a number column would give a spread that grows as a power of it (varPower).
 - `table.explain neighbours_alike_in_order_of=` (1): evenly spaced values give the AR(1) correlation (corAR1), each step one step apart; uneven gaps give corCAR1, which allows for the size of each gap.
@@ -65109,10 +65122,11 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.compare_counts_to expected=a fitted distribution` (2): one degree of freedom less for each fitted parameter (SciPy chisquare(ddof=), as R fitdistrplus::gofstat()).
 - `table.check_model_of sorted_by=` (1): with sorted_by= the rows are put in that order and the time-order tests are added: Breusch-Godfrey with rows_back= lags (statsmodels acorr_breusch_godfrey, as R lmtest::bgtest()), acorr_lm, ARCH, OLS-CUSUM and Hansen's test.
 - `table.check_model_of show="numbers" (Rainbow, Goldfeld-Quandt, Harvey-Collier)` (1): statsmodels' own settings, rows in table order: the Rainbow test's middle half starts at ceil(n/4) + 1 (R lmtest::raintest(center =) gives the same) and Goldfeld-Quandt splits at the middle. The Harvey-Collier test is R lmtest::harvtest() (without R, statsmodels' recursive_olsresiduals() from row k on, all n - k of them, with a one-sample t-test, the same test). statsmodels 0.15 linear_harvey_collier() takes its t-test from index 3 whatever the number of model values k, so its answer differs from Harvey & Collier (1977) and R whenever the model does not have exactly 3 values.
-- `table.explain robust_errors="in time order"` (1): Newey and West's lag, floor(4 (n / 100)^(2/9)), unless rows_back= gives it.
-- `table.explain robust_errors="in time order"` (2): Newey-West errors with Bartlett weights in table order (statsmodels cov_type="HAC", as R sandwich::NeweyWest(m, lag = , prewhite = FALSE, adjust = TRUE)).
+- `table.explain robust_errors="in time order"` (1): Newey and West's (1994) lag, floor(4 (n / 100)^(2/9)), the rule statsmodels uses in S_hac_simple, unless rows_back= gives it.
+- `table.explain robust_errors="in time order"` (2): Newey-West errors with Bartlett weights in table order (statsmodels cov_type="HAC", as R sandwich::NeweyWest(m, lag = , prewhite = FALSE, adjust = FALSE)).
 - `table.explain robust_errors=["a", "b"]` (1): two-way cluster-robust errors, rows alike within a country and within a year (statsmodels cov_type="cluster" with two group columns, as R sandwich::vcovCL(cluster = ~country + year)).
-- `table.explain robust_errors=["a", "in time order"]` (1): Newey-West errors within each shop, rows in table order (statsmodels cov_type="hac-panel").
+- `table.explain robust_errors=["a", "b"]` (2): t-tests with the smaller number of groups - 1 as degrees of freedom, as statsmodels gives them (use_t=True).
+- `table.explain robust_errors=["a", "in time order"]` (1): Newey-West errors within each shop, rows in table order (statsmodels cov_type="hac-panel"); simplydata then gives t-tests with the residual degrees of freedom (statsmodels itself gives z-tests here).
 - `table.compare_models test_method="j"` (1): Davidson and MacKinnon's J test both ways; the row compared asks whether the against= model adds to the using= model (statsmodels compare_j, as R lmtest::jtest()).
 - `table.compare_models test_method="cox"` (1): Cox's test both ways (statsmodels compare_cox, as R lmtest::coxtest()); test_method="combined model" is the encompassing test (compare_encompassing, as R lmtest::encomptest()).
 - `table.forecast trend="automatic", season="automatic"` (1): R forecast::ets chooses the form (errors, trend, season) by AICc, model = "ZZZ".
@@ -65208,6 +65222,9 @@ Where simplydata's default differs from the package underneath, it is listed her
 | [mtcars](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/mtcars.html) | 32 cars (1973-74 models): fuel use (miles per gallon) and 10 design and performance measures | Henderson, H. V. & Velleman, P. F. (1981). Building multiple regression models interactively. Biometrics 37, 391-411 (data from Motor Trend, 1974). Copy from R's datasets package (mtcars). | Published 1974 and 1981; R's datasets copy is GPL-2 \| GPL-3. Not stored here: read from the installed R package, so it needs R. |
 | [VerbAgg](https://cran.r-project.org/package=lme4) | verbal aggression: 316 people each answered 24 items (would they curse, scold or shout in a frustrating situation?), yes or no; people and items are crossed | De Boeck, P. & Wilson, M. (2004). Explanatory Item Response Models. Springer (data collected by Vansteelandt, 2000). Copy from the R package lme4 (VerbAgg). | The lme4 copy is GPL (>= 2). Not stored here: read from the installed R package, so it needs R. |
 | [NMES 1988](https://www.jstatsoft.org/v027/i08) | 4406 people aged 66 and over in the US National Medical Expenditure Survey 1987/88: physician office visits, hospital stays, self-rated health, chronic conditions, gender, years of school and private insurance (7 of the 19 columns) | Deb, P. & Trivedi, P. K. (1997). Demand for medical care by the elderly: a finite mixture approach. Journal of Applied Econometrics 12, 313-336. Analysed with hurdle and zero-inflated models in Zeileis, A., Kleiber, C. & Jackman, S. (2008). Regression models for count data in R. Journal of Statistical Software 27(8), 1-25. Copy from the R package AER (NMES1988), through Rdatasets. | A US Government survey (public domain); the AER copy is GPL-2 \| GPL-3; the JSS article is CC BY. Not stored here: read from the installed R package, so it needs R. |
+| [warpbreaks](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/warpbreaks.html) | the number of warp breaks per loom for two wools (A, B) at three tensions (L, M, H), 9 looms each | Tippett, L. H. C. (1950). Technological Applications of Statistics. Wiley, p. 106. Copy from R's datasets package (warpbreaks). | Published 1950 (facts). The copy in R's datasets package is GPL-2 \| GPL-3. Not stored here: read from the installed R package, so it needs R. |
+| [sleepstudy (lme4)](https://doi.org/10.18637/jss.v067.i01) | average reaction time of 18 truck drivers on each of 10 days of sleep deprivation (180 rows) | Belenky, G. et al. (2003). Patterns of performance degradation and restoration during sleep restriction and subsequent recovery. Journal of Sleep Research 12, 1-12. Analysed in Bates, D., Maechler, M., Bolker, B. & Walker, S. (2015). Fitting linear mixed-effects models using lme4. Journal of Statistical Software 67(1) (CC BY). Shipped with the R package lme4. | GPL (>= 2) (lme4). Not stored here: read from lme4, so it needs R. |
+| [airquality (R datasets)](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/airquality.html) | daily air quality in New York, May to September 1973: ozone (37 empty cells), solar radiation (7 empty), wind and temperature | Chambers, J. M. et al. (1983). Graphical Methods for Data Analysis. Wadsworth; data from the New York State Department of Conservation and the National Weather Service. R's datasets package. | Public data; R's datasets package is GPL-2 \| GPL-3; read from R, so it needs R. |
 | [ryegrass (drc)](https://doi.org/10.1371/journal.pone.0146021) | root length of perennial ryegrass at 7 concentrations of ferulic acid (24 rows) | Inderjit, Streibig, J. C. & Olofsdotter, M. (2002). Joint action of phenolic acid mixtures and its significance in allelopathy research. Physiologia Plantarum 114, 422-428. Analysed in Ritz, C., Baty, F., Streibig, J. C. & Gerhard, D. (2015). Dose-response analysis using R. PLoS ONE 10, e0146021. Shipped with the R package drc. | The article (Ritz et al. 2015) is CC BY 4.0; the data are shipped with drc (GPL-2 or later). Not stored here: read from the installed drc package, so it needs R. |
 | [Bliss beetles](https://doi.org/10.1111/j.1744-7348.1935.tb07713.x) | flour beetles killed after five hours of carbon disulphide at 8 doses (log10 mg per litre) | Bliss, C. I. (1935). The calculation of the dosage-mortality curve. Annals of Applied Biology 22, 134-167. Logistic fit printed in Dobson, A. J. & Barnett, A. G. (2008). An Introduction to Generalized Linear Models, 3rd ed., section 7.3. | Facts published in 1935 (24 numbers), typed from the paper; not covered by copyright. |
 | [poisons (boot)](https://doi.org/10.1111/j.2517-6161.1964.tb00553.x) | survival times of 48 animals: 3 poisons x 4 treatments, 4 animals each | Box, G. E. P. & Cox, D. R. (1964). An analysis of transformations. Journal of the Royal Statistical Society B 26, 211-252 (Table 1; the power found is about -0.75, the reciprocal suggested). Shipped with the R package boot. | Facts published in 1964; the copy in boot is GPL (Unlimited). Not stored here: read from boot, so it needs R. |
@@ -65232,8 +65249,6 @@ Where simplydata's default differs from the package underneath, it is listed her
 | [Lake Huron](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/LakeHuron.html) | annual level of Lake Huron in feet, 1875-1972 | Brockwell, P. J. & Davis, R. A. (1991). Time Series and Forecasting Methods, 2nd ed. Springer, pp. 328-329 (from the US Army Corps of Engineers). Copy from R's datasets package (LakeHuron). | US Government measurements (public domain). The copy in R's datasets package is GPL-2 \| GPL-3. Not stored here: read from the installed R package, so it needs R. |
 | [swiss](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/swiss.html) | fertility and five social measures of 47 French-speaking provinces of Switzerland in about 1888 | Mosteller, F. & Tukey, J. W. (1977). Data Analysis and Regression. Addison-Wesley, pp. 549-551 (from the Office of Population Research, Princeton, 1976). Copy from R's datasets package (swiss). | Official 1888 statistics (public domain). The copy in R's datasets package is GPL-2 \| GPL-3. Not stored here: read from the installed R package, so it needs R. |
 | [birthwt (MASS)](https://cran.r-project.org/package=MASS) | 189 births at Baystate Medical Center, Springfield, Massachusetts (1986): low birth weight, the mother's age, weight and smoking | Hosmer, D. W. & Lemeshow, S. (1989). Applied Logistic Regression. Wiley. Shipped with the R package MASS (Venables, W. N. & Ripley, B. D. (2002). Modern Applied Statistics with S, 4th ed.). | GPL-2 \| GPL-3 (MASS). Not stored here: read from MASS, so it needs R. |
-| [warpbreaks](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/warpbreaks.html) | the number of warp breaks per loom for two wools (A, B) at three tensions (L, M, H), 9 looms each | Tippett, L. H. C. (1950). Technological Applications of Statistics. Wiley, p. 106. Copy from R's datasets package (warpbreaks). | Published 1950 (facts). The copy in R's datasets package is GPL-2 \| GPL-3. Not stored here: read from the installed R package, so it needs R. |
-| [sleepstudy (lme4)](https://doi.org/10.18637/jss.v067.i01) | average reaction time of 18 truck drivers on each of 10 days of sleep deprivation (180 rows) | Belenky, G. et al. (2003). Patterns of performance degradation and restoration during sleep restriction and subsequent recovery. Journal of Sleep Research 12, 1-12. Analysed in Bates, D., Maechler, M., Bolker, B. & Walker, S. (2015). Fitting linear mixed-effects models using lme4. Journal of Statistical Software 67(1) (CC BY). Shipped with the R package lme4. | GPL (>= 2) (lme4). Not stored here: read from lme4, so it needs R. |
 | [rat liver glycogen](https://www.worldcat.org/title/biometry/oclc/7203719) | glycogen in the livers of 6 rats, 2 on each of 3 treatments (control, glucose, glucose and fructose), 3 preparations per liver and 2 readings per preparation (36 rows) | Sokal, R. R. & Rohlf, F. J. (1981). Biometry, 2nd ed. Freeman, Box 10.1 (nested ANOVA: treatments SS 1557.56 on 2 df, rats within treatments SS 797.67 on 3 df, F = 2.929); the same analysis in Crawley, M. J. (2007). The R Book. Wiley, chapter 11. | Facts published in the book (36 numbers), typed from it; not covered by copyright. |
 | [iris](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/iris.html) | sepal and petal length and width of 50 flowers of each of three iris species | Anderson, E. (1935). The irises of the Gaspe Peninsula. Bulletin of the American Iris Society 59, 2-5; Fisher, R. A. (1936). The use of multiple measurements in taxonomic problems. Annals of Eugenics 7, 179-188. Copy from R's datasets package (iris). | Published 1935 (public domain). The copy in R's datasets package is GPL-2 \| GPL-3. Not stored here: read from the installed R package, so it needs R. |
 | [udca (survival)](https://cran.r-project.org/package=survival) | 170 patients with primary biliary cirrhosis in a trial of ursodeoxycholic acid: dates of entry, last follow-up and death | Lindor, K. D. et al. (1994). Ursodeoxycholic acid in the treatment of primary biliary cirrhosis. Gastroenterology 106, 1284-1290. Shipped with R's survival package (udca). | LGPL (>= 2) (survival). Not stored here: read from survival, so it needs R. |
@@ -65284,7 +65299,6 @@ Where simplydata's default differs from the package underneath, it is listed her
 | [Down syndrome by birth order](https://cran.r-project.org/package=epitools) | Down syndrome cases and live births in Michigan by birth order and mother's age (6 x 6 bands) | Selvin, S. (2004). Statistical Analysis of Epidemiologic Data, 3rd ed. Oxford University Press; the example of R epitools::ageadjust.direct (Fay & Feuer 1997, Statistics in Medicine 16, 791-801). | Published counts (facts); stored unchanged. |
 | [JOBS II (mediation)](https://doi.org/10.18637/jss.v059.i05) | 899 unemployed workers in a randomised job-search workshop: treatment, job-search confidence, depression six months later, economic hardship, sex and age (6 of the columns) | Vinokur, A. D., Price, R. H. & Schul, Y. (1995). American Journal of Community Psychology 23, 39-74; Tingley, D. et al. (2014). mediation: R Package for Causal Mediation Analysis. Journal of Statistical Software 59(5). As shipped by the R package mediation (jobs). | Human-subject records distributed by ICPSR (study 2739), whose terms do not allow passing them on, and GPL (>= 2) in the R package mediation. Not stored here: read from the installed mediation package, so it needs R. (The practice table job_search is made up, with the same columns.) |
 | [bioequivalence reference datasets](https://doi.org/10.1208/s12248-014-9661-0) | three 2 x 2 crossover bioequivalence studies (AUC of a test and a reference formulation): A, 18 subjects (Sauter et al. 1992); B, 18 subjects (Clayton & Leslie 1981); C, 13 subjects (B with subjects removed, unbalanced) | Schütz, H., Labes, D. & Fuglsang, A. (2014). Reference Datasets for 2-Treatment, 2-Sequence, 2-Period Bioequivalence Studies. The AAPS Journal 16, 1292-1297, supplementary data sets A, B and C (PMC4389751). | (c) AAPS 2014, with no open licence for the article or its supplementary files, so not shipped (DATA_LICENSES.md). simplydata was tested on them on 2026-11-21 (all three ratios and 90 % intervals equal to Table II at its 2 printed decimals of percent, and to R lm() to 1e-9). To rerun the cases, save the data as a CSV file (columns dataset, subject, period, formulation, auc) and name it in the environment variable SIMPLYDATA_SCHUTZ2014_FILE; without it they are skipped. |
-| [airquality (R datasets)](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/airquality.html) | daily air quality in New York, May to September 1973: ozone (37 empty cells), solar radiation (7 empty), wind and temperature | Chambers, J. M. et al. (1983). Graphical Methods for Data Analysis. Wadsworth; data from the New York State Department of Conservation and the National Weather Service. R's datasets package. | Public data; R's datasets package is GPL-2 \| GPL-3; read from R, so it needs R. |
 | [lung with weight loss (survival)](https://doi.org/10.1200/JCO.1994.12.3.601) | 228 patients with advanced lung cancer: survival time, status, age, sex, Karnofsky score (empty cells) and weight loss (14 empty cells) | Loprinzi, C. L. et al. (1994). Journal of Clinical Oncology 12, 601-607. As shipped by the R package survival (lung). | LGPL (>= 2) (survival); read from the installed package, so it needs R. |
 | closed form (no data) | no data: systems, waves and window shapes made from a formula, and formulas, areas, volumes and paths over time (numbers phase, batch 3), checked against the answer worked out by hand from the same formula | The formulas are worked out for the check in simplydata's validation/cases_underneath_signals.py and cases_underneath_numbers_3.py. | No data, so no licence; the worked answers are the same as simplydata's (see LICENSE). |
 | [state.center (R datasets)](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/state.html) | the longitude and latitude of the centres of the 50 US states (Alaska and Hawaii placed off the coast, as R documents) | U.S. Department of Commerce, Bureau of the Census (1977). Statistical Abstract of the United States; and (1977) County and City Data Book. Copy from R's datasets package (state.center). | Published 1977 (facts); R's datasets copy is GPL-2 \| GPL-3. Not stored here: read from the installed R package, so it needs R. |
@@ -65299,6 +65313,6 @@ Where simplydata's default differs from the package underneath, it is listed her
 | [LifeCycleSavings (R datasets)](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/LifeCycleSavings.html) | savings ratio, population under 15 and over 75, income and its growth in 50 countries, 1960-1970 | Belsley, D. A., Kuh, E. & Welsch, R. E. (1980). Regression Diagnostics. Wiley; the data of R's cancor() help example (datasets::LifeCycleSavings). | Published 1980 (facts); R's datasets copy is GPL-2 \| GPL-3. Not stored here: read from R. |
 | [InsectSprays (R datasets)](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/InsectSprays.html) | the counts of insects in 72 agricultural experimental units treated with six insecticides | Beall, G. (1942). The transformation of data from entomological field experiments. Biometrika 32, 243-262; R's datasets::InsectSprays. | Published 1942 (facts); R's datasets copy is GPL-2 \| GPL-3. Not stored here: read from R. |
 | [EPA manganese (EnvStats)](https://cran.r-project.org/package=EnvStats) | manganese (ppb) in 25 groundwater samples from five wells, 5 of them below the detection limit (the limit given as the value) | USEPA (2009). Statistical Analysis of Groundwater Monitoring Data at RCRA Facilities, Unified Guidance, EPA 530/R-09-007, Example 15-1; shipped with the R package EnvStats (Millard 2013, EnvStats: An R Package for Environmental Statistics, Springer) as EPA.09.Ex.15.1.manganese.df. | Published by the US EPA (a US government work); EnvStats' copy is GPL (>= 3). Not stored here: read from EnvStats, so it needs R. |
-| [koch (geepack)](https://doi.org/10.18637/jss.v015.i02) | an ordered outcome (1 to 3) of 72 patients on days 3, 7, 10 and 14, with their treatment (288 rows) | Koch, G. G. et al., as published with the R package geepack (Halekoh, Hojsgaard & Yan 2006, Journal of Statistical Software 15(2)), the example of geepack::ordgee. | GPL (>= 3) (geepack). Not stored here: read from geepack, so it needs R. |
 | [ohio (geepack)](https://doi.org/10.18637/jss.v015.i02) | wheeze (yes or no) of 537 children at ages 7, 8, 9 and 10, and whether the mother smoked (2148 rows) | Ware, J. H., Dockery, D. W., Spiro, A., Speizer, F. E. & Ferris, B. G. (1984). Passive smoking, gas cooking and respiratory health of children living in six cities. American Review of Respiratory Disease 129, 366-374. Shipped with the R package geepack (Halekoh, Hojsgaard & Yan 2006, Journal of Statistical Software 15(2)). | GPL (>= 3) (geepack). Not stored here: read from geepack, so it needs R. |
 | [Oats (nlme)](https://cran.r-project.org/package=nlme) | yield of oats in a split-plot trial: 6 blocks, 3 varieties (whole plots) inside each block, 4 levels of nitrogen inside each plot (72 rows) | Yates, F. (1935). Complex experiments. Journal of the Royal Statistical Society Supplement 2, 181-247. Shipped with the R package nlme (Pinheiro & Bates 2000, Mixed-Effects Models in S and S-PLUS, Springer). | GPL (>= 2) (nlme). Not stored here: read from nlme, so it needs R. |
+| [koch (geepack)](https://doi.org/10.18637/jss.v015.i02) | an ordered outcome (1 to 3) of 72 patients on days 3, 7, 10 and 14, with their treatment (288 rows) | Koch, G. G. et al., as published with the R package geepack (Halekoh, Hojsgaard & Yan 2006, Journal of Statistical Software 15(2)), the example of geepack::ordgee. | GPL (>= 3) (geepack). Not stored here: read from geepack, so it needs R. |

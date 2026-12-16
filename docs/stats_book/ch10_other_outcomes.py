@@ -129,7 +129,8 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=('table.explain link="cauchit"', 'table.explain link="log-log"'),
+        keys=('table.explain link="cauchit"', 'table.explain link="log-log"',
+              'table.explain robust_errors= with link="cauchit"'),
         checklist=("K14",),
         title="Other scales for a yes or no: probit, complementary log-log, cauchit and log-log links",
         question="Does another curve from 0 to 1 fit my yes or no outcome better than the logistic one?",
@@ -155,7 +156,8 @@ ENTRIES = [
             "You want risk ratios. Use show=\"risk ratios\" (this chapter).",
             "The chance follows a dose and you want an ED50. Use table.fit_dose_response (chapter 7).",
         ),
-        code=('underneath:table.explain link="cauchit"', 'underneath:table.explain link="log-log"'),
+        code=('underneath:table.explain link="cauchit"', 'underneath:table.explain link="log-log"',
+              'underneath:table.explain robust_errors= with link="cauchit"'),
         reading=(
             "Both models explain passing from hours, on the 180 pupils of \"school\". With the cauchit link, each "
             "extra hour raises the cauchit of the chance by 0.523 (95 % CI 0.273 to 0.774). With the log-log "
@@ -163,7 +165,8 @@ ENTRIES = [
             "more hours go with passing more often (p < 0.0001). The sizes cannot be compared with each other. "
             "Each is on its own scale. The fits can be compared. The cauchit model has AIC 204 and the log-log "
             "model 205. That difference is tiny, so the data cannot choose between the links. Then keep the "
-            "logistic link, whose odds ratios readers know. The pupils come from 12 schools; with real data like "
+            "logistic link, whose odds ratios readers know. The third model adds robust_errors=True (chapter 8). "
+            "The effect stays 0.523. Its interval widens a little, to 0.268 to 0.779. The pupils come from 12 schools; with real data like "
             "these, use grouped_by= (chapter 12). In a report, write it like this. \"A logistic model was used. "
             "Cauchit and log-log links fitted about as well (AIC 204 and 205).\""
         ),
@@ -350,7 +353,8 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=('table.explain outcome="counts (overdispersed)"', 'table.explain outcome="counts that vary a lot"'),
+        keys=('table.explain outcome="counts (overdispersed)"', 'table.explain outcome="counts that vary a lot"',
+              "table.explain spread_power="),
         checklist=("K03", "K04", "O16"),
         title="Counts that vary more than Poisson allows: quasi-Poisson and negative binomial models",
         question="My counts vary far more than their average; how do I get honest intervals?",
@@ -364,7 +368,8 @@ ENTRIES = [
             "outcome=\"counts that vary a lot\" fits negative binomial regression. It adds one number, theta, for "
             "the extra spread. A small theta means much extra spread. Its effects can differ from the Poisson ones, "
             "because it weights the rows in another way. Quasi-Poisson lets the spread grow in step with the "
-            "average. The negative binomial lets it grow faster. Both are sound; choose one before you look at the "
+            "average. The negative binomial lets it grow faster. spread_power=1 gives a negative binomial whose "
+            "spread grows in step, too. Both kinds are sound; choose one before you look at the "
             "p-values. The same check exists for yes counts out of tries."
         ),
         use_when=(
@@ -380,7 +385,8 @@ ENTRIES = [
             "grouped_by= (chapter 12).",
         ),
         code=('underneath:table.explain outcome="counts (overdispersed)"',
-              'underneath:table.explain outcome="counts that vary a lot"'),
+              'underneath:table.explain outcome="counts that vary a lot"',
+              "underneath:table.explain spread_power="),
         reading=(
             "Each model explains the blaTEM reads of 24 samples from their site. The reads of each sample, in "
             "millions, are the time. The Poisson model comes first. It finds hospital effluent at 18.0 times the "
@@ -391,7 +397,8 @@ ENTRIES = [
             "negative binomial model gives theta = 2.82. It finds hospital effluent at 14.2 times the rate (95 % "
             "CI 7.20 to 27.9) and the treatment plant at 13.0 times. For the harbour, there is no clear sign "
             "of a difference (p = 0.615). The note warns that 24 rows are few for 3 "
-            "effects. In a report, write it like this. \"Hospital effluent had 14.2 times the blaTEM rate of fjord "
+            "effects. The last model uses spread_power=1 on days absent at school. Each extra hour multiplies "
+            "them by 0.861, with alpha 0.00891. In a report, write it like this. \"Hospital effluent had 14.2 times the blaTEM rate of fjord "
             "sediment (95 % CI 7.20 to 27.9; negative binomial).\""
         ),
         references=("wedderburn1974", "verhoef2007", "venables2002"),
