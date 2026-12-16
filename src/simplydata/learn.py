@@ -1503,7 +1503,7 @@ HELP_EXAMPLES = {
     "table.explain_survival": _tx("trial", 'table.explain_survival(time="days", event="died", '
                                            'using=["treatment", "age"])'),
     "draw_survival_curves": _ex("trial", 'chart.draw_survival_curves(time="days", event="died", colour="treatment", '
-                                    'with_confidence_band=True)', "draw_survival_curves"),
+                                    'with_confidence_band=True, with_at_risk_table=True)', "draw_survival_curves"),
     # S3b-3 (survival and person-time)
     "table.add_time_and_event_columns": _tx("admissions", 'table.add_time_and_event_columns(from_date="admitted", '
                                                       'to_date="discharged", event_date="first_esbl")\n'

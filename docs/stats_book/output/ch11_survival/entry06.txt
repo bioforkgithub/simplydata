@@ -1,0 +1,6 @@
+Groups in "older": "70 or under": 83 rows, "over 70": 37 rows.
+The event is "died" = "yes" (59 of 120 rows); the other rows count as followed without the event until their "days" (censored).
+Allowing for "older": the groups are compared within each of its 2 groups and the results added up (stratified log-rank test).
+Events in each "treatment" group, observed vs expected if all groups were alike within each "older" group: new medicine 25 vs 29.4 and usual care 34 vs 29.6.
+If the groups truly had the same time until the event within each "older" group, differences this big or bigger would turn up in about 24 of 100 studies like this one (p = 0.244). This does not show that the groups are alike.
+Test: stratified log-rank test (chi-square = 1.35, df = 1), as R survdiff(Surv(days, died == "yes") ~ treatment + strata(older)); it compares the whole curves, giving every event time the same weight.

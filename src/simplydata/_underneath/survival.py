@@ -228,16 +228,16 @@ OPTION_ENTRIES = [
         data="trial",
         ours="""
             table = sdata.get_example("trial")
-            table.add_column("joined", "days / 4 + 0.1")
-            result = table.find_survival_over_time(time="days", event="died", followed_from="joined")
+            table.add_column("age_at_end", "age + days / 365.25")
+            result = table.find_survival_over_time(time="age_at_end", event="died", followed_from="age")
             result.keep_rows_by_position([20])
         """,
         code={"statsmodels": """
             from statsmodels.duration.survfunc import SurvfuncRight
             import pandas as pd
             df = pd.read_csv("trial.csv")
-            # find_survival_over_time(time="days", event="died", followed_from="joined")
-            f = SurvfuncRight(df["days"], df["died"] == "yes", entry=df["days"] / 4 + 0.1)  # (1)
+            # find_survival_over_time(time="age_at_end", event="died", followed_from="age"): age as the time scale
+            f = SurvfuncRight(df["age"] + df["days"] / 365.25, df["died"] == "yes", entry=df["age"])  # (1)
             {"survival": f.surv_prob[20], "at risk": f.n_risk[20]}
         """},
         compare="result",
@@ -420,17 +420,19 @@ OPTION_ENTRIES = [
         data="trial",
         ours="""
             table = sdata.get_example("trial")
-            table.add_column("joined", "days / 4 + 0.1")
-            result = table.explain_survival(time="days", event="died", using=["age"], followed_from="joined")
+            table.add_column("age_at_end", "age + days / 365.25")
+            result = table.explain_survival(time="age_at_end", event="died", using=["treatment"], followed_from="age")
             result
         """,
         code={"statsmodels": """
             from statsmodels.duration.hazard_regression import PHReg
             import pandas as pd
             df = pd.read_csv("trial.csv")
-            # explain_survival(time="days", event="died", using=["age"], followed_from="joined")
-            m = PHReg(df["days"], df[["age"]], status=df["died"] == "yes", ties="efron",
-                      entry=df["days"] / 4 + 0.1).fit()                                     # (1)
+            # explain_survival(time="age_at_end", event="died", using=["treatment"], followed_from="age"): age as the
+            # time scale
+            usual_care = (df["treatment"] == "usual care").astype(float).to_frame()
+            m = PHReg(df["age"] + df["days"] / 365.25, usual_care, status=df["died"] == "yes", ties="efron",
+                      entry=df["age"]).fit()                                                # (1)
             {"coefficient": m.params[0], "standard error": m.bse[0]}
         """},
         compare="result",

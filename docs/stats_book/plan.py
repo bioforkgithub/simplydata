@@ -292,7 +292,19 @@ CHAPTERS = [
     Chapter(11, "ch11_survival", "Survival", (
         "table.find_survival_over_time", "table.compare_survival", "table.explain_survival",
         "draw_survival_curves", "table.add_time_and_event_columns", "table.find_risk_over_time",
-        "draw_risk_curves")),
+        "draw_risk_curves"),
+        opening=(
+            "Chapter 10 turned to outcomes that are not plain numbers. This chapter is about time: how long until "
+            "something happens. That something is the event. It may be a death, a relapse or a first infection. "
+            "Survival data have one twist. Some people are still free of the event when the study ends. You only "
+            "know that their time is longer than the time you saw. Such times are censored. The methods of this "
+            "chapter use them without treating them as events. The first entry makes time and event columns from "
+            "dates. Then come survival curves, survival at chosen times, and tests that compare curves. The Cox "
+            "model explains the risk with several columns at once. Later entries handle strata, adjusted curves, "
+            "the average time without the event, and late entry. The last entries handle events that compete, "
+            "such as going home before a hospital infection. The examples use the practice tables \"trial\" and "
+            "\"admissions\". Chapter 12 turns to repeated measures."),
+        built=True),
     Chapter(12, "ch12_repeated_measures", "Repeated measures and mixed models", (
         "table.find_group_levels_of", "table.compare_matched_columns")),
     Chapter(13, "ch13_agreement_and_diagnosis", "Agreement, reliability and diagnostic accuracy", (

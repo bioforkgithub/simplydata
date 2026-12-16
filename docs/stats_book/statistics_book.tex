@@ -224,7 +224,7 @@
 \vspace{3.6cm}
 {\sffamily\Large\bfseries\color{brand} Easy to do, and you know why you're doing it.\par}
 \vspace{0.6cm}
-{\sffamily\large Chapters 1\textendash{}9 of 21 are written. New chapters are added one at a time.\par}
+{\sffamily\large Chapters 1, 2, 3, 4, 5, 6, 7, 8, 9 and 11 of 21 are written. New chapters are added one at a time.\par}
 \vfill
 {\sffamily
 \textbf{simplydata version 0.3.0}\\[0.3em]
@@ -236,7 +236,7 @@ Made from the code by \code{docs/make\_stats\_book.py}; every example in it was 
 
 \unchapter{How to read this book}{start:how}
 
-Chapters 1\textendash{}9 of 21 are written. New chapters are added one at a time.
+Chapters 1, 2, 3, 4, 5, 6, 7, 8, 9 and 11 of 21 are written. New chapters are added one at a time.
 
 This book is for students and researchers who use statistics. It explains each statistics method that simplydata has. For each one, it says what the method does, when to use it, and how to read the answer. You need no maths beyond adding, multiplying and dividing. You need a little Python: enough to type a line and run it.
 
@@ -254,7 +254,7 @@ Statistics is large, and simplydata does not do all of it yet. The appendix `{}`
 
 \unsection{What is in this edition}{start:edition}
 
-The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation) and chapter 9 (Checking, comparing and choosing models). The chapters come one at a time, in this order:
+The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models) and chapter 11 (Survival). The chapters come one at a time, in this order:
 
 \begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
 \toprule
@@ -270,7 +270,7 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 8 & Multiple regression, ANOVA tables and multiple imputation & 26 & written \\
 9 & Checking, comparing and choosing models & 16 & written \\
 10 & Other outcomes: yes or no, counts, shares and ordered groups & 19 & coming \\
-11 & Survival & 17 & coming \\
+11 & Survival & 17 & written \\
 12 & Repeated measures and mixed models & 21 & coming \\
 13 & Agreement, reliability and diagnostic accuracy & 15 & coming \\
 14 & Resampling, many tests at once, and equivalence & 14 & coming \\
@@ -430,6 +430,20 @@ Do you know your question, but not the name of the method? Find the question her
 \item Can I trust the intervals and p-values of a model for a yes-or-no outcome? \textbf{Better intervals and tests for yes-or-no models: profile likelihood and likelihood-ratio tests}: \code{table.\allowbreak{}explain} (chapter 9, page \pageref{entry:ch09_checking_models:11})
 \item How well does my model predict rows it was not fitted to? \textbf{Checking a model on rows it did not see: k-fold cross-validation}: \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9, page \pageref{entry:ch09_checking_models:12})
 \item Which of many columns help to predict the outcome? \textbf{Letting the data choose columns, with care: the lasso and the elastic net}: \code{table.\allowbreak{}find\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}predict} (chapter 9, page \pageref{entry:ch09_checking_models:13})
+\item My table has dates of admission, discharge and infection. How do I get each patient's time followed, and whether the event happened? \textbf{Time and event columns from dates: follow-up, censoring and person-time}: \code{table.\allowbreak{}add\_\allowbreak{}time\_\allowbreak{}and\_\allowbreak{}event\_\allowbreak{}columns} (chapter 11, page \pageref{entry:ch11_survival:1})
+\item What share of patients are still alive at each time, and how long until half of them have died? \textbf{Survival curves: the Kaplan-Meier estimate and the median survival time}: \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time} (chapter 11, page \pageref{entry:ch11_survival:2})
+\item How do I draw survival curves so that readers see how sure they are, and how many patients are left? \textbf{Drawing survival curves: bands, censor marks and the number at risk}: \code{draw\_\allowbreak{}survival\_\allowbreak{}curves} (chapter 11, page \pageref{entry:ch11_survival:3})
+\item What share are still alive at one year and at two years, and what does a classic life table show? \textbf{Survival at chosen times and by intervals: reading the curve, and the actuarial life table}: \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time} (chapter 11, page \pageref{entry:ch11_survival:4})
+\item Do patients on the new medicine live longer than patients on usual care? \textbf{Comparing survival curves: the log-rank test}: \code{table.\allowbreak{}compare\_\allowbreak{}survival} (chapter 11, page \pageref{entry:ch11_survival:5})
+\item Do the treatments differ when patients are compared only with others of a similar age? \textbf{Comparing survival within groups of similar patients: the stratified log-rank test}: \code{table.\allowbreak{}compare\_\allowbreak{}survival} (chapter 11, page \pageref{entry:ch11_survival:6})
+\item How much does each column, such as treatment or age, change the risk of dying at any moment? \textbf{Explaining survival with several columns: the Cox model and hazard ratios}: \code{table.\allowbreak{}explain\_\allowbreak{}survival} (chapter 11, page \pageref{entry:ch11_survival:7})
+\item How do I allow for a column whose effect on the risk changes over time, without a hazard ratio for it? \textbf{A separate baseline for each group: the stratified Cox model}: \code{table.\allowbreak{}explain\_\allowbreak{}survival} (chapter 11, page \pageref{entry:ch11_survival:8})
+\item What would the survival curves of the two treatments look like if both groups had the same ages? \textbf{Survival curves adjusted for other columns: direct adjustment}: \code{draw\_\allowbreak{}survival\_\allowbreak{}curves}, \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time} (chapter 11, page \pageref{entry:ch11_survival:9})
+\item On average, how many of the first 700 days did patients live in each group? \textbf{Average time without the event up to a chosen day: the restricted mean survival time}: \code{table.\allowbreak{}compare\_\allowbreak{}survival}, \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time} (chapter 11, page \pageref{entry:ch11_survival:10})
+\item My patients joined the study at different ages. How do I count each one as at risk only after they joined? \textbf{Late entry and age as the clock: delayed entry and start-stop rows}: \code{draw\_\allowbreak{}survival\_\allowbreak{}curves}, \code{table.\allowbreak{}compare\_\allowbreak{}survival}, \code{table.\allowbreak{}explain\_\allowbreak{}survival}, \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time} (chapter 11, page \pageref{entry:ch11_survival:11})
+\item By how much does each year of age stretch or shrink the time until death? \textbf{How much longer or shorter: accelerated failure time models}: \code{table.\allowbreak{}explain\_\allowbreak{}survival} (chapter 11, page \pageref{entry:ch11_survival:12})
+\item What is the chance of acquiring ESBL in hospital, when going home first stops it from happening? \textbf{When another event can come first: cumulative incidence and Gray's test}: \code{draw\_\allowbreak{}risk\_\allowbreak{}curves}, \code{table.\allowbreak{}compare\_\allowbreak{}survival}, \code{table.\allowbreak{}find\_\allowbreak{}risk\_\allowbreak{}over\_\allowbreak{}time} (chapter 11, page \pageref{entry:ch11_survival:13})
+\item Does age change the risk of acquiring ESBL in hospital, when going home can come first? \textbf{Models with competing events: cause-specific hazards and the Fine-Gray model}: \code{table.\allowbreak{}explain\_\allowbreak{}survival} (chapter 11, page \pageref{entry:ch11_survival:14})
 \end{itemize}
 
 \mainmatter
@@ -1848,7 +1862,7 @@ likely.find_average_of("arsenic")
 
 \par\noindent\textbf{Why simplydata chose this.} regression on order statistics with a lognormal model, the values given back in statsmodels' own order, not put back into the rows (statsmodels \code{impute\_\allowbreak{}ros}, the same values as R NADA::ros); with too few measured values each value below a limit is half its limit, as statsmodels does. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method. The method comes from Helsel \& Cohn 1988; the printout names Helsel's 2005 book, as statsmodels does. R NADA::ros is described in Lee \& Helsel 2005.
 
-\par\noindent\textbf{Sources.} Kalbfleisch JD, Prentice RL (2002). The Statistical Analysis of Failure Time Data (2nd ed.). Wiley Series in Probability and Statistics. \url{https://doi.org/10.1002/9781118032985}; Helsel DR, Cohn TA (1988). Estimation of descriptive statistics for multiply censored water quality data. Water Resources Research 24(12):1997-2004. \url{https://doi.org/10.1029/wr024i012p01997}; Helsel DR (2005). Nondetects and Data Analysis: Statistics for Censored Environmental Data. Wiley (Statistics in Practice). ISBN 978-0-471-67173-2. \url{https://openlibrary.org/isbn/9780471671732}; Delignette-Muller ML, Dutang C (2015). fitdistrplus : An R Package for Fitting Distributions. Journal of Statistical Software 64(4):1-34. \url{https://doi.org/10.18637/jss.v064.i04}
+\par\noindent\textbf{Sources.} Kalbfleisch JD, Prentice RL (2002). The Statistical Analysis of Failure Time Data (2nd ed.). Wiley Series in Probability and Statistics. Wiley, Hoboken. \url{https://doi.org/10.1002/9781118032985}; Helsel DR, Cohn TA (1988). Estimation of descriptive statistics for multiply censored water quality data. Water Resources Research 24(12):1997-2004. \url{https://doi.org/10.1029/wr024i012p01997}; Helsel DR (2005). Nondetects and Data Analysis: Statistics for Censored Environmental Data. Wiley (Statistics in Practice). ISBN 978-0-471-67173-2. \url{https://openlibrary.org/isbn/9780471671732}; Delignette-Muller ML, Dutang C (2015). fitdistrplus : An R Package for Fitting Distributions. Journal of Statistical Software 64(4):1-34. \url{https://doi.org/10.18637/jss.v064.i04}
 
 \needspace{16\baselineskip}\section{Which family fits best: comparing fitted distributions}\label{entry:ch02_probability:11}
 
@@ -5506,6 +5520,496 @@ table.find_columns_that_predict("passed", using=["hours", "sleep", "breakfast", 
 
 \par\noindent\textbf{Sources.} Tibshirani R (1996). Regression Shrinkage and Selection Via the Lasso. Journal of the Royal Statistical Society Series B: Statistical Methodology 58:267-288. \url{https://doi.org/10.1111/j.2517-6161.1996.tb02080.x}; Hoerl AE, Kennard RW (1970). Ridge Regression: Biased Estimation for Nonorthogonal Problems. Technometrics 12(1):55-67. \url{https://doi.org/10.1080/00401706.1970.10488634}; Whittingham MJ, Stephens PA, Bradbury RB et al. (2006). Why do we still use stepwise modelling in ecology and behaviour? Journal of Animal Ecology 75:1182-1189. \url{https://doi.org/10.1111/j.1365-2656.2006.01141.x}; Hastie T, Tibshirani R, Friedman J (2009). The Elements of Statistical Learning. Springer Series in Statistics. \url{https://doi.org/10.1007/978-0-387-84858-7}
 
+\setcounter{chapter}{10}
+
+\chapter{Survival}\label{chapter:ch11_survival}
+
+\begin{goodtoknow}Chapter 10 turned to outcomes that are not plain numbers. This chapter is about time: how long until something happens. That something is the event. It may be a death, a relapse or a first infection. Survival data have one twist. Some people are still free of the event when the study ends. You only know that their time is longer than the time you saw. Such times are censored. The methods of this chapter use them without treating them as events. The first entry makes time and event columns from dates. Then come survival curves, survival at chosen times, and tests that compare curves. The Cox model explains the risk with several columns at once. Later entries handle strata, adjusted curves, the average time without the event, and late entry. The last entries handle events that compete, such as going home before a hospital infection. The examples use the practice tables \code{\textquotedbl{}trial\textquotedbl{}} and \code{\textquotedbl{}admissions\textquotedbl{}}. Chapter 12 turns to repeated measures.\end{goodtoknow}
+
+\needspace{16\baselineskip}\section{Time and event columns from dates: follow-up, censoring and person-time}\label{entry:ch11_survival:1}
+
+\noindent\textbf{Your question.} My table has dates of admission, discharge and infection. How do I get each patient's time followed, and whether the event happened?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A study follows people over time. It waits for something to happen, such as an infection. That something is called the event.\par\smallskip\noindent Not everyone has the event while you watch. Some move away. Some are still well when the study ends. For them you know one thing: the event had not happened by their last day.\par\smallskip\noindent Their time is called censored. It is a real piece of information, not a gap. A patient who stayed well for 30 days tells you more than one who stayed well for 2 days.\par\smallskip\noindent So keep these rows. Do not count their last day as an event either. The methods in this chapter use each kind of row in the right way.\par\smallskip\noindent They rest on one promise. Being censored must have nothing to do with the chance of the event, once the columns in the model are taken into account. If the sickest patients leave the study early, that promise breaks.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Hospital records rarely hold a time. They hold dates. Take a patient admitted on 3 January and sent home on 12 January, with no infection. She was followed for 9 days without the event. Another patient grew ESBL-producing bacteria (germs that resist many common antibiotics) on day 4. His follow-up ends at the event. \code{add\_\allowbreak{}time\_\allowbreak{}and\_\allowbreak{}event\_\allowbreak{}columns} turns the dates into two new columns. The column \code{\textquotedbl{}time\textquotedbl{}} holds the days from the start to the first end date. The column \code{\textquotedbl{}event\textquotedbl{}} holds 1 when the event date came first, and 0 when it did not. A row with 0 is censored. You know the patient was free of the event up to that time, but not after. A censored time is not an event time. It must not be dropped either, because it holds real information. The methods of this chapter assume that censoring has nothing to do with the chance of the event. An empty event date means no event. \code{unit=} counts weeks, months or years instead of days. The printout adds up the person-time: the time of all patients together (chapter 6).
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Your table has a start date, an end date, and the date of the event when it happened.\item You want a time column and an event column for the other words of this chapter.\item You want person-time for a rate, as \code{table.\allowbreak{}find\_\allowbreak{}rate\_\allowbreak{}of} gives it (chapter 6).\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Your table already has a time column and an event column. Go straight to \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time} (this chapter).\item Another event can stop the one you study, such as going home before an infection, and you want the risk. Use \code{competing\_\allowbreak{}with=} and \code{table.\allowbreak{}find\_\allowbreak{}risk\_\allowbreak{}over\_\allowbreak{}time} (this chapter).\item The event can happen many times to one person. This word keeps only the first; count all events per time with \code{table.\allowbreak{}find\_\allowbreak{}rate\_\allowbreak{}of} (chapter 6).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("admissions"))
+table.add_time_and_event_columns(from_date="admitted", to_date="discharged", event_date="first_esbl")
+table.find_rate_of("event", time="time", for_each_group_in="ward")
+\end{lstlisting}
+
+\printedoutput{output/ch11_survival/entry01.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line says how \code{\textquotedbl{}time\textquotedbl{}} was made. It runs from admission to the first of the ESBL date and discharge. The second line says that \code{\textquotedbl{}event\textquotedbl{}} is 1 in 22 of the 300 rows. Those patients grew ESBL-producing bacteria while in hospital. The other 278 went home without it, so their times are censored. For a rate per patient-day, that is right. For the chance of ESBL by a given day, going home is a competing event. A later entry of this chapter deals with that. The third line adds up the time: 2,338 patient-days in all. The code then hands the new columns to \code{find\_\allowbreak{}rate\_\allowbreak{}of}. In intensive care, 14 events in 1100 days give 12.7 per 1000 patient-days (95 \% CI 6.96 to 21.4). In surgery, 8 events in 1238 days give 6.46 per 1000 (95 \% CI 2.79 to 12.7). Whether the two rates differ needs a test of its own: \code{table.\allowbreak{}compare\_\allowbreak{}rates} (chapter 6). In a report, write it like this. \code{\textquotedbl{}Follow-up ran from admission to the first ESBL-positive culture or discharge.\allowbreak{} In 2,\allowbreak{}338 patient-days,\allowbreak{} 22 patients acquired ESBL-producing bacteria.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}add\_\allowbreak{}time\_\allowbreak{}and\_\allowbreak{}event\_\allowbreak{}columns}: pandas \code{min()}, \code{astype()}
+
+\par\noindent\textbf{Why simplydata chose this.} Follow-up ends at the first of the end dates (an empty date does not end it); the event counts when its date came first or on the same day; a year is 365.25 days and a month 30.4375 days. This is data preparation, not a statistical method; 365.25-day years are the convention of R Epi (cal.yr) and of person-year tables in epidemiology, and the printout says it.
+
+\par\noindent\textbf{Sources.} Klein JP, Moeschberger ML (2003). Survival Analysis: Techniques for Censored and Truncated Data (2nd ed.). Statistics for Biology and Health. Springer, New York. \url{https://doi.org/10.1007/b97377}; Garwood F (1936). (i) Fiducial Limits for the Poisson Distribution. Biometrika 28(3-4):437-442. \url{https://doi.org/10.1093/biomet/28.3-4.437}
+
+\needspace{16\baselineskip}\section{Survival curves: the Kaplan-Meier estimate and the median survival time}\label{entry:ch11_survival:2}
+
+\noindent\textbf{Your question.} What share of patients are still alive at each time, and how long until half of them have died?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture a staircase. It starts at the top, where everyone is alive. Each time someone dies, it steps down.\par\smallskip\noindent The size of each step depends on how many people were still being watched. One death among 10 people is a big step. One death among 100 is a small one.\par\smallskip\noindent People who leave the study early, still alive, do not make a step. They simply stop being counted from then on. Up to that day, they helped to make each step smaller.\par\smallskip\noindent The median is the time where the staircase crosses one half. By then, half the people have had the event. If the staircase never gets that low, the median is not reached. That is not a fault. More than half were simply still free of the event when the study ended.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say 10 patients are followed. One dies on day 50, when all 10 are still followed. The share alive drops to 9 in 10. One patient leaves the study on day 80, still alive. Then one dies on day 120, when 8 are followed. Now 7 of those 8 live on, so the share becomes 9 in 10 times 7 in 8, about 0.79. The Kaplan-Meier estimate multiplies these steps together. Each step uses only the patients still followed at that time: the number at risk. So a censored patient counts fully until she leaves, and then drops out. The result is the survival curve. It is a staircase that starts at 1 and steps down at each death. \code{find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time} gives the curve of each group, with a 95 \% interval worked out as R's survfit does. It also gives the median survival time: the first time the curve reaches one half. If the curve stays at exactly one half for a while, the median is the middle of that stretch, as in R. Its interval comes from the interval of the curve. When the curve never falls to one half, the median is not reached. Deaths on the same day are taken together, and the order of the rows does not matter. A related curve, the Nelson-Aalen cumulative hazard, is not in simplydata yet.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Each row has a time and says whether the event happened by then.\item Some times are censored: the patient was still free of the event when follow-up ended.\item You want the share without the event over time, and the median time, for each group.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want to test whether the curves of groups differ. Use \code{table.\allowbreak{}compare\_\allowbreak{}survival} (this chapter).\item Another event can come first and stop the one you study. Use \code{table.\allowbreak{}find\_\allowbreak{}risk\_\allowbreak{}over\_\allowbreak{}time} with \code{competing\_\allowbreak{}with=} (this chapter).\item Patients came under watch some time after the clock started. Add \code{followed\_\allowbreak{}from=} (this chapter).\item No time is censored and you only want the middle value. Use \code{table.\allowbreak{}find\_\allowbreak{}median\_\allowbreak{}of} (chapter 1).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("trial"))
+table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment")
+\end{lstlisting}
+
+\printedoutput{output/ch11_survival/entry02.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line says that 59 of the 120 patients died. The other 61 count as censored at their last day. The next lines give the median time of each group. With the new medicine, half the patients had died by day 706. Its interval runs from 486 days to not reached. The upper edge of the curve's band never fell to one half, so the top of the interval is unknown. With usual care, the median is 545 days, from 394 days to not reached. Each line also counts the patients and the deaths. With the new medicine, 25 of 60 died. With usual care, 34 of 60 died. This entry does not test the gap between the groups. The next entries draw the curves and test them. In a report, write it like this. \code{\textquotedbl{}Median survival was 706 days with the new medicine (95 \% CI 486 to not reached).\allowbreak{} It was 545 days with usual care (95 \% CI 394 to not reached).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Why simplydata chose this.} Kaplan-Meier curves with 95 \% intervals on the log scale (Greenwood's standard error), as R \code{survfit()}; the median time with its interval. Kaplan \& Meier's estimator is the standard (Kaplan \& Meier 1958); the log-scale interval is R survival's default (Therneau \& Grambsch 2000). Log-log and arcsine-root intervals cover better in small samples (Klein \& Moeschberger 2003), and SAS and Stata use log-log by default; simplydata does not yet offer them.
+
+\par\noindent\textbf{Sources.} Kaplan EL, Meier P (1958). Nonparametric Estimation from Incomplete Observations. Journal of the American Statistical Association 53(282):457-481. \url{https://doi.org/10.1080/01621459.1958.10501452}; Klein JP, Moeschberger ML (2003). Survival Analysis: Techniques for Censored and Truncated Data (2nd ed.). Statistics for Biology and Health. Springer, New York. \url{https://doi.org/10.1007/b97377}; Therneau TM, Grambsch PM (2000). Modeling Survival Data: Extending the Cox Model. Statistics for Biology and Health. Springer, New York. \url{https://doi.org/10.1007/978-1-4757-3294-8}
+
+\needspace{16\baselineskip}\section{Drawing survival curves: bands, censor marks and the number at risk}\label{entry:ch11_survival:3}
+
+\noindent\textbf{Your question.} How do I draw survival curves so that readers see how sure they are, and how many patients are left?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A curve alone hides how far each part of it can be trusted.\par\smallskip\noindent At the start, all patients are watched, and each step is small and firm. Near the end, only a handful are left. One death among 3 people drops the curve by a third.\par\smallskip\noindent The shaded band shows this. It is narrow where many patients are watched, and wide where few are.\par\smallskip\noindent The numbers under the axis show it too. They count the patients still watched at each time. When the count is small, the curve there is little more than a guess.\par\smallskip\noindent The small ticks on the curve mark people who left the study at that time, still free of the event.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} A survival curve is easiest to read as a picture. \code{draw\_\allowbreak{}survival\_\allowbreak{}curves} draws one staircase for each group. Small ticks mark the censored patients, at the time they left. \code{with\_\allowbreak{}confidence\_\allowbreak{}band=True} shades the 95 \% interval around each curve. \code{with\_\allowbreak{}at\_\allowbreak{}risk\_\allowbreak{}table=True} writes the number at risk under the time axis. That is how many patients were still followed at each mark of the axis. These two matter. Late in follow-up, few patients are left, and one death can make a big drop. Without the band and the numbers at risk, such a drop looks as firm as the early part of the curve. Good-practice papers on trial plots ask for both. simplydata draws them only when you ask, so the plain picture stays simple. The numbers are those of \code{find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time}. \code{draw\_\allowbreak{}risk\_\allowbreak{}curves} draws the same curves the other way up: the share who have had the event, rising from 0.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want to show survival over time for one group or several.\item You report a trial or a cohort, where readers expect the curves with the numbers at risk.\item You want to see where the curves part, where they cross, and where they rest on few patients.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want a test of whether the curves differ. Use \code{table.\allowbreak{}compare\_\allowbreak{}survival} (this chapter).\item Another event can come first. Use \code{chart.\allowbreak{}draw\_\allowbreak{}risk\_\allowbreak{}curves} with \code{competing\_\allowbreak{}with=} (this chapter).\item You want curves adjusted for other columns. Use \code{allowing\_\allowbreak{}for=} (this chapter); such curves have no number at risk.\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+trial = sdata.get_example("trial")
+chart = sdata.chart(trial)
+chart.draw_survival_curves(time="days", event="died", colour="treatment", with_confidence_band=True, with_at_risk_table=True)
+chart.save("draw_survival_curves.png")
+\end{lstlisting}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch11_survival_entry03_draw_survival_curves.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} Each group has its own staircase, with its band shaded in the same colour. The curve of the new medicine lies above that of usual care for most of the follow-up. The bands overlap almost everywhere. The table under the axis starts with 60 patients in each group. By day 600, 20 patients are still followed with the new medicine and 22 with usual care. By day 1000, only 4 and 2 are left. The last drop of usual care, after day 1000, rests on 2 patients. Its band is very wide there. So do not read much into the right end of the curves. The ticks show censored patients all along the follow-up. In a report, write it like this. \code{\textquotedbl{}Figure 1 shows Kaplan-Meier curves with 95 \% confidence bands.\allowbreak{} The numbers at risk are given below the time axis.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Why simplydata chose this.} Kaplan-Meier curves with censoring marks; no confidence band and no numbers at risk unless asked. Kaplan \& Meier 1958. Here simplydata departs from reporting advice, which asks for the numbers at risk and the uncertainty to be shown (Pocock, Clayton \& Altman 2002; Morris et al. 2019); both are one option away.
+
+\par\noindent\textbf{Sources.} Kaplan EL, Meier P (1958). Nonparametric Estimation from Incomplete Observations. Journal of the American Statistical Association 53(282):457-481. \url{https://doi.org/10.1080/01621459.1958.10501452}; Pocock SJ, Clayton TC, Altman DG (2002). Survival plots of time-to-event outcomes in clinical trials: good practice and pitfalls. The Lancet 359(9318):1686-1689. \url{https://doi.org/10.1016/S0140-6736(02)08594-X}; Morris TP, Jarvis CI, Cragg W et al. (2019). Proposals on Kaplan\textendash{}Meier plots in medical research and a survey of stakeholder views: KMunicate. BMJ Open 9(9):e030215. \url{https://doi.org/10.1136/bmjopen-2019-030215}
+
+\needspace{16\baselineskip}\section{Survival at chosen times and by intervals: reading the curve, and the actuarial life table}\label{entry:ch11_survival:4}
+
+\noindent\textbf{Your question.} What share are still alive at one year and at two years, and what does a classic life table show?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A survival curve has a value at every time. Often you need only one or two of them, such as the share still alive after one year.\par\smallskip\noindent To find it, go along the time axis to one year and read the height of the staircase. The staircase is flat between deaths, so you take the last step before that day.\par\smallskip\noindent Before computers, people made life tables instead. They cut time into blocks, such as years. For each block they counted who started it, who died in it and who left it.\par\smallskip\noindent Those who left during a block were counted as present for half of it. That is a fair guess when you do not know the exact day. When you do know it, the staircase uses it, and is more exact.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Papers often give survival at fixed times, such as one year. \code{at\_\allowbreak{}time\_\allowbreak{}points=} reads the curve at the times you name. The curve is flat between deaths. So the value at day 365 is the value after the last death on or before it. Each time comes with its 95 \% interval and the number still followed. A time after a group's last follow-up is left empty, not carried on. The life table is an older way. It cuts time into intervals, such as years. \code{test\_\allowbreak{}method=\textquotedbl{}life table\textquotedbl{}} counts, for each interval, the patients at its start, those lost and those with the event. Patients lost during an interval count as followed for half of it. That is the actuarial assumption. The survival at the start of each interval comes from these counts, as R's KMsurv gives it. Use it when every time is known only to the year, or another fixed block shared by all. The intervals must start at 0. Sometimes each patient has visits of their own, and the event lies somewhere between two of them. Such interval-censored times need other methods, which are not in simplydata yet.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want survival at times chosen beforehand, such as 1 and 2 years.\item A paper or a protocol asks for survival at named times.\item For the life table: every time is known only to the year, or another fixed block shared by all.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want the whole curve. Use \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time} without \code{at\_\allowbreak{}time\_\allowbreak{}points=} (this chapter).\item You want one number for the curve up to a time. Use \code{average\_\allowbreak{}time\_\allowbreak{}up\_\allowbreak{}to=} (this chapter).\item You know each exact time. The Kaplan-Meier curve of \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time} uses more of the data than \code{test\_\allowbreak{}method=\textquotedbl{}life table\textquotedbl{}} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("trial")
+result = table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment",
+                                       at_time_points=[365, 730])
+result.keep_rows_where("treatment", is_equal_to="new medicine").keep_rows_where("time", is_equal_to=365)
+table = sdata.get_example("trial")
+result = table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment",
+                                       test_method="life table", at_time_points=[0, 365, 730])
+result.keep_rows_where("treatment", is_equal_to="new medicine").keep_rows_where("interval start",
+                                                                    is_equal_to=365)
+\end{lstlisting}
+
+\printedoutput{output/ch11_survival/entry04.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part reads the curves at 365 and 730 days. With the new medicine, 76.0 \% were alive at one year (95 \% CI 65.8 \% to 87.9 \%). 37 patients were still followed then. At two years it was 50.0 \%, with only 13 still followed. With usual care, 64.3 \% were alive at one year and 39.0 \% at two years. The code keeps one row: the new medicine at 365 days. The second part is the life table, with yearly intervals. In the first year of the new medicine, 60 patients started, 9 were lost and 14 died. The 9 lost count as followed for half the year, so 55.5 were at risk in effect. Survival at the start of the second year is 0.748. That is close to the 76.0 \% of the Kaplan-Meier curve. In a report, write it like this. \code{\textquotedbl{}One-year survival was 76.\allowbreak{}0 \% (95 \% CI 65.\allowbreak{}8 \% to 87.\allowbreak{}9 \%) with the new medicine.\allowbreak{} It was 64.\allowbreak{}3 \% (95 \% CI 53.\allowbreak{}2 \% to 77.\allowbreak{}9 \%) with usual care.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time at\_\allowbreak{}time\_\allowbreak{}points=}: statsmodels boolean indexing, \code{SurvfuncRight()}, \code{searchsorted()}
+
+\par\noindent\textbf{Why simplydata chose this.} The curve is flat between event times: the survival at a time is that of the last event time at or before it (R \code{summary(survfit(),\allowbreak{} times =)}). This is the Kaplan-Meier step function itself (Kaplan \& Meier 1958). Times after a group's last follow-up are left empty, not carried on, which is said.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time test\_\allowbreak{}method=\textquotedbl{}life table\textquotedbl{}}: R KMsurv::\code{lifetab()}
+
+\par\noindent\textbf{Why simplydata chose this.} The actuarial life table (R KMsurv::\code{lifetab()}): intervals start at the times given, the last is open, rows lost in an interval count as followed for half of it. The actuarial method of Cutler \& Ederer 1958, for follow-up known only in intervals.
+
+\par\noindent\textbf{Sources.} Kaplan EL, Meier P (1958). Nonparametric Estimation from Incomplete Observations. Journal of the American Statistical Association 53(282):457-481. \url{https://doi.org/10.1080/01621459.1958.10501452}; Cutler SJ, Ederer F (1958). Maximum utilization of the life table method in analyzing survival. Journal of Chronic Diseases 8(6):699-712. \url{https://doi.org/10.1016/0021-9681(58)90126-7}; Klein JP, Moeschberger ML (2003). Survival Analysis: Techniques for Censored and Truncated Data (2nd ed.). Statistics for Biology and Health. Springer, New York. \url{https://doi.org/10.1007/b97377}
+
+\needspace{16\baselineskip}\section{Comparing survival curves: the log-rank test}\label{entry:ch11_survival:5}
+
+\noindent\textbf{Your question.} Do patients on the new medicine live longer than patients on usual care?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Two groups of patients are followed. In one, more die early. Is the treatment worse, or was it bad luck?\par\smallskip\noindent The test plays a fair game. At each death, it asks which patients could have died at that moment. If the treatment made no difference, the death was as likely to strike any one of them as any other.\par\smallskip\noindent So a group with more patients still watched should get more of the deaths. The test works out how many deaths each group should have had. Then it compares this with how many it really had.\par\smallskip\noindent A small gap between seen and expected is what chance gives. A large gap is hard to explain by chance alone. The p-value says how often chance alone would give a gap this large.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Two survival curves never match exactly, even when two treatments work the same. The log-rank test asks if the gap is bigger than chance would give. It goes through the deaths one at a time. At each death, it looks at who was still followed in each group. If the groups were alike, the death would fall in each group in proportion to its patients at risk. Say 30 patients are followed with the new medicine and 20 with usual care. Then a death is expected to come from the new medicine 3 times in 5. Adding these up over all deaths gives the expected deaths of each group. The test compares them with the deaths seen. It gives every death the same weight, early or late. It has the best chance of finding a gap when one group's risk is a steady multiple of the other's. When curves cross, it can miss a real difference. Deaths on the same day are handled as R's survdiff does. The order of the rows does not matter.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You compare the whole survival curves of two groups or more.\item Some times are censored, and censoring has nothing to do with the chance of the event.\item The risk in one group is roughly a steady multiple of the risk in the other.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item A column such as age goes with both the group and survival. Use \code{allowing\_\allowbreak{}for=} on \code{table.\allowbreak{}compare\_\allowbreak{}survival}, or \code{table.\allowbreak{}explain\_\allowbreak{}survival} (this chapter).\item You want the size of the difference, not only a p-value. Use \code{table.\allowbreak{}explain\_\allowbreak{}survival} for a hazard ratio, or \code{average\_\allowbreak{}time\_\allowbreak{}up\_\allowbreak{}to=} (this chapter).\item The curves cross. The log-rank test may then miss the gap; compare \code{average\_\allowbreak{}time\_\allowbreak{}up\_\allowbreak{}to=} instead (this chapter).\item Another event can come first. Use Gray's test: \code{competing\_\allowbreak{}with=} on \code{table.\allowbreak{}compare\_\allowbreak{}survival} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("trial"))
+table.compare_survival(time="days", event="died", for_each_group_in="treatment")
+\end{lstlisting}
+
+\printedoutput{output/ch11_survival/entry05.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line repeats how the event was read. The second line holds the heart of the test. With the new medicine, 25 patients died, against 29.7 expected if the groups were alike. With usual care, 34 died, against 29.3 expected. So usual care had a few more deaths than expected. If there were truly no difference, a gap this big or bigger would turn up in about 22 studies of 100 (p = 0.216). That is not rare, so nothing here argues that the treatments differ. But the test does not show that they are the same. With 59 deaths, a modest benefit could be missed. The last line names the test: chi-square = 1.53 with 1 degree of freedom, as R's survdiff gives. In a report, write it like this. \code{\textquotedbl{}Survival did not differ clearly between the new medicine and usual care (log-rank test,\allowbreak{} chi-square = 1.\allowbreak{}53,\allowbreak{} df = 1,\allowbreak{} p = 0.\allowbreak{}216).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Why simplydata chose this.} The log-rank test (equal weight to every event time), as R \code{survdiff()}. The log-rank test is the standard comparison of whole survival curves and the most powerful when hazards are proportional (Mantel 1966; Peto \& Peto 1972).
+
+\par\noindent\textbf{Sources.} Mantel N (1966). Evaluation of survival data and two new rank order statistics arising in its consideration. Cancer Chemotherapy Reports 50(3):163-170. \url{https://pubmed.ncbi.nlm.nih.gov/5910392/}; Peto R, Peto J (1972). Asymptotically Efficient Rank Invariant Test Procedures. Journal of the Royal Statistical Society. Series A (General) 135(2):185-207. \url{https://doi.org/10.2307/2344317}
+
+\needspace{16\baselineskip}\section{Comparing survival within groups of similar patients: the stratified log-rank test}\label{entry:ch11_survival:6}
+
+\noindent\textbf{Your question.} Do the treatments differ when patients are compared only with others of a similar age?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Older patients die sooner, whatever their treatment. Say most older patients ended up in one group. That group would look worse, even if its treatment were just as good.\par\smallskip\noindent Strata fix this by comparing like with like. Young patients are compared only with young patients, and old with old.\par\smallskip\noindent The test counts the deaths seen and expected in each stratum, then adds them up. The age mix of the groups no longer matters.\par\smallskip\noindent In a fair trial, where chance decides the treatment, the groups are usually alike already. Strata then mostly make the test a little sharper.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Age changes survival a lot. Say one treatment group happened to be older. The log-rank test would then mix the effect of age with that of the treatment. \code{allowing\_\allowbreak{}for=} splits the patients into strata, such as 70 or under and over 70. A stratum is a group of similar rows. Within each stratum, the test counts the deaths seen and expected, as the plain log-rank test does. Then it adds them up over the strata. So patients are only ever compared with others of their own stratum. Each stratum may have a curve of its own shape. The test has the most power when the treatment works the same way in each stratum. The column must hold groups, not numbers. Here \code{table.\allowbreak{}add\_\allowbreak{}group\_\allowbreak{}column} first cuts age into two groups. Weighted log-rank tests give early or late deaths more weight. They are not in simplydata yet, and the appendix names a package that has them.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item A column of groups, such as age group or hospital, changes survival a lot.\item You want the treatment groups compared only within each of its groups.\item Each stratum has enough deaths to count.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The column to allow for is a number, such as age. Cut it into groups with \code{table.\allowbreak{}add\_\allowbreak{}group\_\allowbreak{}column}, or use \code{table.\allowbreak{}explain\_\allowbreak{}survival} (this chapter).\item You want to allow for several columns at once. Use \code{table.\allowbreak{}explain\_\allowbreak{}survival} (this chapter).\item Patients come in clusters, such as hospitals, and you want that in the wobble. Survival with clusters is not in simplydata yet; \code{grouped\_\allowbreak{}by=} on \code{table.\allowbreak{}explain} does it for other outcomes (chapter 12).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("trial")
+table.add_group_column("older", from_column="age", cut_at=[71], names=["70 or under", "over 70"])
+table.compare_survival(time="days", event="died", for_each_group_in="treatment", allowing_for="older")
+\end{lstlisting}
+
+\printedoutput{output/ch11_survival/entry06.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line counts the age groups: 83 patients were 70 or under and 37 were over 70. Within these groups, 25 patients died with the new medicine, against 29.4 expected. With usual care, 34 died, against 29.6 expected. The plain test of the last entry expected 29.7 and 29.3. So allowing for age changed little here. Say there were truly no difference within the age groups. Then a gap this big or bigger would turn up in about 24 studies of 100 (p = 0.244). Nothing here argues for a difference. The last line gives chi-square = 1.35 with 1 degree of freedom, as R's survdiff with strata gives. In a report, write it like this. \code{\textquotedbl{}Within age groups (70 or under,\allowbreak{} over 70),\allowbreak{} survival did not differ clearly between treatments (stratified log-rank test,\allowbreak{} p = 0.\allowbreak{}244).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}survival allowing\_\allowbreak{}for=}: statsmodels \code{survdiff()}
+
+\par\noindent\textbf{Why simplydata chose this.} The stratified log-rank test: groups compared within each stratum and the results added up (R \code{survdiff(.\allowbreak{}.\allowbreak{}.\allowbreak{} + strata())}). Stratifying keeps a strong factor from hiding or creating a difference (Kalbfleisch \& Prentice 2002).
+
+\par\noindent\textbf{Sources.} Kalbfleisch JD, Prentice RL (2002). The Statistical Analysis of Failure Time Data (2nd ed.). Wiley Series in Probability and Statistics. Wiley, Hoboken. \url{https://doi.org/10.1002/9781118032985}; Klein JP, Moeschberger ML (2003). Survival Analysis: Techniques for Censored and Truncated Data (2nd ed.). Statistics for Biology and Health. Springer, New York. \url{https://doi.org/10.1007/b97377}
+
+\needspace{16\baselineskip}\section{Explaining survival with several columns: the Cox model and hazard ratios}\label{entry:ch11_survival:7}
+
+\noindent\textbf{Your question.} How much does each column, such as treatment or age, change the risk of dying at any moment?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent The hazard is the risk of the event right now, for someone who has not had it yet. Think of it as the speed at which deaths happen among those still alive.\par\smallskip\noindent A hazard ratio compares two such speeds. A ratio of 2 means deaths happen twice as fast in one group, at every moment. It does not mean that twice as many people die by the end of the study.\par\smallskip\noindent The Cox model gives each column its own ratio, with the other columns held fixed. It does not need to know how the speed changes over time. It only needs the ratios to stay the same.\par\smallskip\noindent That is the promise of proportional hazards. If a treatment helps at first but not later, the promise breaks. The single ratio is then only an average over the follow-up.\par\smallskip\noindent Harrell's C asks a simple question. Take two patients, one of whom died first. How often does the model give that one the higher risk? A value of 0.5 is a coin toss, and 1 is perfect.\par\smallskip\noindent Pairs where the first patient left the study alive cannot be compared. So C depends on how much is censored.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} The hazard is the risk of the event at a given moment, for someone still free of it. Think of it as a speed: a higher hazard means the event tends to come sooner. The Cox model says each column multiplies the hazard by a fixed number, its hazard ratio. A hazard ratio of 2 for usual care means this. At any moment, the death rate with usual care is twice that with the new medicine. It is not the chance of dying by the end. The model leaves the shape of the hazard over time free. Its one big promise is proportional hazards: each ratio stays the same over time. \code{explain\_\allowbreak{}survival} checks this promise with R's cox.zph, and prints a note only when a column fails. It also gives Harrell's C, a score of how well the model puts patients in the order they died. When deaths share a day, Efron's method treats their order as unknown, as R does. Breslow's method, the default of SAS and Stata, gives slightly different numbers. Row order does not matter. \code{empty\_\allowbreak{}cells=\textquotedbl{}multiple imputation\textquotedbl{}} fills empty cells of number columns many times (chapter 8).
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want the effect of several columns on survival at once.\item You want a hazard ratio, with its interval, for each column.\item Each hazard ratio is about the same over the whole follow-up.\item Each row is one patient, and the patients are independent.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The check flags a column whose ratio changes over time. Use \code{allowing\_\allowbreak{}for=} for that column, or \code{average\_\allowbreak{}time\_\allowbreak{}up\_\allowbreak{}to=} on \code{table.\allowbreak{}compare\_\allowbreak{}survival} (this chapter).\item Another event can come first. Use \code{competing\_\allowbreak{}with=} on \code{table.\allowbreak{}explain\_\allowbreak{}survival} (this chapter).\item Patients come in clusters, such as hospitals, or have repeated events. Such frailty models are not in simplydata yet. \code{grouped\_\allowbreak{}by=} on \code{table.\allowbreak{}explain} handles groups for other outcomes (chapter 12).\item You want how much longer patients live, not a ratio of rates. Use \code{distribution=} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("trial"))
+table.explain_survival(time="days", event="died", using=["treatment", "age"])
+\end{lstlisting}
+
+\printedoutput{output/ch11_survival/entry07.txt}
+
+\par\noindent\textbf{Reading the answer.} The model used 120 patients with 59 deaths. Usual care has a hazard ratio of 1.33 against the new medicine, with age held fixed. At any moment, the death rate with usual care is 1.33 times as high. Its interval runs from 0.795 to 2.24. So the data fit a lower rate as well as a much higher one. Say there were truly no difference. Then a ratio this far from 1 would turn up in about 28 studies of 100 (p = 0.275). Each extra year of age multiplies the rate by 1.05 (95 \% CI 1.03 to 1.08). Harrell's C is 0.656. Only pairs where the earlier time is a death can be compared. In 65.6 \% of those pairs, the patient who died first had the higher predicted risk. Measured on the same rows, it is likely too high for new patients. No note about proportional hazards was printed. So the check found no clear sign that a ratio changes over time. But with 59 deaths it has little power, so look at the curves too. In a report, write it like this. \code{\textquotedbl{}In a Cox model allowing for age,\allowbreak{} the hazard ratio for usual care against the new medicine was 1.\allowbreak{}33.\allowbreak{} The 95 \% CI ran from 0.\allowbreak{}795 to 2.\allowbreak{}24 (p = 0.\allowbreak{}275).\allowbreak{} The hazard rose by a factor of 1.\allowbreak{}05 for each year of age (95 \% CI 1.\allowbreak{}03 to 1.\allowbreak{}08).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Why simplydata chose this.} The Cox proportional hazards model with Efron's method for tied times (as R \code{coxph()}), Wald intervals; the proportional-hazards check by R \code{cox.\allowbreak{}zph()} and Harrell's C. Efron's approximation is more accurate than Breslow's when times are tied (Hertz-Picciotto \& Rockhill 1997) and is R's default; the Schoenfeld-residual test checks proportional hazards (Grambsch \& Therneau 1994); C is optimistic on the rows the model was fitted to (Harrell, Lee \& Mark 1996), which is said.
+
+\par\noindent\textbf{Why simplydata chose this.} The empty cells of the number columns of \code{using=} filled in 20 times (statsmodels MICEData) from the event, the Nelson-Aalen cumulative hazard (R mice::\code{nelsonaalen()}) and the other columns; R survival::\code{coxph()} on each filled-in table, pooled by R mice::\code{pool()} (Barnard-Rubin degrees of freedom). To fill in a covariate of a Cox model, the event and the cumulative hazard should be in the imputation model, not the time (White \& Royston 2009); small-sample degrees of freedom follow Barnard \& Rubin (1999).
+
+\par\noindent\textbf{Sources.} Cox DR (1972). Regression Models and Life-Tables. Journal of the Royal Statistical Society Series B: Statistical Methodology 34(2):187-202. \url{https://doi.org/10.1111/j.2517-6161.1972.tb00899.x}; Efron B (1977). The Efficiency of Cox's Likelihood Function for Censored Data. Journal of the American Statistical Association 72(359):557-565. \url{https://doi.org/10.1080/01621459.1977.10480613}; Grambsch PM, Therneau TM (1994). Proportional hazards tests and diagnostics based on weighted residuals. Biometrika 81(3):515-526. \url{https://doi.org/10.1093/biomet/81.3.515}; Harrell FE, Lee KL, Mark DB (1996). Multivariable prognostic models: issues in developing models, evaluating assumptions and adequacy, and measuring and reducing errors. Statistics in Medicine 15(4):361-387. \url{https://doi.org/10.1002/(SICI)1097-0258(19960229)15:4<361::AID-SIM168>3.0.CO;2-4}
+
+\needspace{16\baselineskip}\section{A separate baseline for each group: the stratified Cox model}\label{entry:ch11_survival:8}
+
+\noindent\textbf{Your question.} How do I allow for a column whose effect on the risk changes over time, without a hazard ratio for it?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent The baseline is the risk over time of a reference patient. That is a patient in the first group of each group column, with each number column at 0. The other columns multiply it. In a plain Cox model, every group shares the same baseline. Groups differ only by a fixed multiple.\par\smallskip\noindent Strata give each group its own baseline instead. One clinic can have a high risk early and a low one later. Another can have the opposite.\par\smallskip\noindent The model then compares patients only with others in the same stratum. The ratios of the other columns come from these comparisons.\par\smallskip\noindent Since each stratum has its own baseline, there is no single ratio between them. That is the price of the freedom.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Sometimes one column breaks the promise of proportional hazards. Say patients of two clinics have risks that differ early on, but not later. A single hazard ratio for the clinic would then be wrong. \code{allowing\_\allowbreak{}for=} gives each group of that column its own baseline hazard. The baseline hazard is the risk over time of a reference patient. That patient is in the first group of each group column, with each number column at 0. The other columns multiply it. Each stratum gets its own shape over time, with no promise about how the shapes relate. The other columns still get one hazard ratio each, shared by all strata. The price is that the stratifying column gets no hazard ratio at all. So stratify by columns you must allow for but need no number for, such as clinic. Here the code stratifies by treatment, only to show the option. In a real trial, treatment is the column you want a number for. The column must hold groups, not numbers.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item A column of groups fails the proportional-hazards check.\item You must allow for a column, such as clinic, but need no hazard ratio for it.\item Each stratum has enough events of its own.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want a hazard ratio for the column. Put it in \code{using=} on \code{table.\allowbreak{}explain\_\allowbreak{}survival} (this chapter).\item The column is a number, such as age. Keep it in \code{using=}, or cut it into groups with \code{table.\allowbreak{}add\_\allowbreak{}group\_\allowbreak{}column} first (this chapter).\item There are many small strata with few events each. The model then loses much information; use fewer, wider strata in \code{allowing\_\allowbreak{}for=} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("trial")
+result = table.explain_survival(time="days", event="died", using=["age"], allowing_for="treatment")
+result
+\end{lstlisting}
+
+\printedoutput{output/ch11_survival/entry08.txt}
+
+\par\noindent\textbf{Reading the answer.} The model explains survival from age, with treatment as the strata. Each extra year of age multiplies the death rate by 1.05 (95 \% CI 1.03 to 1.08). Say age truly made no difference. Then a ratio this far from 1 would turn up in fewer than 1 study in 10,000 (p \textless{} 0.0001). The ratio is the same as in the last entry, where treatment had a ratio of its own. The next line says why treatment has no ratio here: each of its 2 groups has its own baseline risk. The model as a whole gives chi-square = 20.1 with 1 degree of freedom. Harrell's C is 0.647, a little lower than before. Pairs are now compared only within a stratum. Treatment is also no longer part of the predicted risk. No note was printed, so the check found no clear sign that the ratio of age changes over time. That is not proof that it is steady, so look at the curves too. In a report, write it like this. \code{\textquotedbl{}The Cox model was stratified by treatment.\allowbreak{} The hazard rose by a factor of 1.\allowbreak{}05 for each year of age (95 \% CI 1.\allowbreak{}03 to 1.\allowbreak{}08).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain\_\allowbreak{}survival allowing\_\allowbreak{}for=}: statsmodels \code{PHReg()}.fit()
+
+\par\noindent\textbf{Why simplydata chose this.} A stratified Cox model: each stratum has its own baseline risk (R \code{coxph(.\allowbreak{}.\allowbreak{}.\allowbreak{} + strata())}), so it gets no hazard ratio. Stratification allows for a factor whose hazards are not proportional (Therneau \& Grambsch 2000).
+
+\par\noindent\textbf{Sources.} Therneau TM, Grambsch PM (2000). Modeling Survival Data: Extending the Cox Model. Statistics for Biology and Health. Springer, New York. \url{https://doi.org/10.1007/978-1-4757-3294-8}; Kalbfleisch JD, Prentice RL (2002). The Statistical Analysis of Failure Time Data (2nd ed.). Wiley Series in Probability and Statistics. Wiley, Hoboken. \url{https://doi.org/10.1002/9781118032985}
+
+\needspace{16\baselineskip}\section{Survival curves adjusted for other columns: direct adjustment}\label{entry:ch11_survival:9}
+
+\noindent\textbf{Your question.} What would the survival curves of the two treatments look like if both groups had the same ages?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Imagine two groups of patients. One group is mostly young, the other mostly old. The old group's curve falls faster, even if its treatment is just as good.\par\smallskip\noindent To compare fairly, you would like both groups to have the same ages. You cannot change the patients, but a model can ask what would happen.\par\smallskip\noindent The model takes each patient and asks two things. How would this person fare in the first group? And how in the second? It does this for everyone.\par\smallskip\noindent Then it averages, group by group. Both averages are over the very same people. So the gap left between the curves is not due to age, as far as the model is right.\par\smallskip\noindent This is not the same as drawing the curve of one patient of average age. Averages of curves and curves of averages differ.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Plain survival curves compare the groups as they are. If one group is older, its curve is lower partly because of age. \code{allowing\_\allowbreak{}for=} adjusts the curves for other columns. simplydata fits a Cox model with the group and those columns. Then it takes every patient in turn. It predicts that patient's curve as if in the first group, and again as if in the second. The adjusted curve of each group is the average of these curves over all patients. This is direct adjustment, done by R's adjustedCurves. Both groups now share the same mix of ages. This is not the curve of an average patient. Curves bend, so the curve of the average patient differs from the average of the curves. Adjusted curves rest on the Cox model, so its promises hold here too. They have no censor marks and no number at risk. \code{draw\_\allowbreak{}survival\_\allowbreak{}curves} with \code{allowing\_\allowbreak{}for=} draws them.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The groups differ in columns that change survival, such as age.\item You want curves that compare the groups as if they had the same mix of those columns.\item The Cox model with those columns fits the data.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want the curves as they were seen. Use \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time} without \code{allowing\_\allowbreak{}for=} (this chapter).\item You want one number for the group effect. Use \code{table.\allowbreak{}explain\_\allowbreak{}survival} (this chapter).\item Patients joined late. \code{allowing\_\allowbreak{}for=} does not work with \code{followed\_\allowbreak{}from=}; use \code{table.\allowbreak{}explain\_\allowbreak{}survival} with \code{followed\_\allowbreak{}from=} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("trial")
+result = table.find_survival_over_time(time="days", event="died", for_each_group_in="treatment",
+                                       allowing_for=["age"], at_time_points=[365])
+result.keep_rows_where("treatment", is_equal_to="usual care")
+\end{lstlisting}
+
+\printedoutput{output/ch11_survival/entry09.txt}
+
+\par\noindent\textbf{Reading the answer.} The first lines say how the curves were made. Each of the 120 patients was put in each group in turn, and the curves were averaged. The adjusted median survival is 729 days with the new medicine and 600 days with usual care. The plain medians of the second entry were 706 and 545 days. So allowing for age moves both medians later, and the gap between them shrinks a little. The method line names the R call that made the numbers. The code then keeps the row of usual care at 365 days. Like the plain curves, adjusted curves do not test the gap between the groups. \code{table.\allowbreak{}explain\_\allowbreak{}survival} does that. In a report, write it like this. \code{\textquotedbl{}Survival curves were adjusted for age by direct adjustment over a Cox model.\allowbreak{} The adjusted median survival was 729 days with the new medicine and 600 days with usual care.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time allowing\_\allowbreak{}for=}: R survival::\code{coxph()}, survival::\code{Surv()}, adjustedCurves::\code{adjustedsurv()}
+
+\par\noindent\textbf{Why simplydata chose this.} Direct adjustment: each row's curve is predicted as if in each group from a Cox model and averaged over all rows (R adjustedCurves, method = \code{\textquotedbl{}direct\textquotedbl{}}), with intervals; never the curve of an 'average' row. The curve of an 'average patient' is not the average of the patients' curves (Nieto \& Coresh 1996; Cole \& Hern\'an 2004); Denz, Klaa\ss{}en-Mielke \& Timmesfeld 2023 compare the adjustment methods.
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}survival\_\allowbreak{}curves allowing\_\allowbreak{}for=}: R survival::\code{coxph()}, survival::\code{Surv()}, adjustedCurves::\code{adjustedsurv()} \textperiodcentered{} matplotlib \code{step()}, boolean indexing
+
+\par\noindent\textbf{Why simplydata chose this.} Direct adjustment: each row's curve predicted in each group, then averaged over all rows. As \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time(allowing\_\allowbreak{}for=)} (Nieto \& Coresh 1996).
+
+\par\noindent\textbf{Sources.} Nieto FJ, Coresh J (1996). Adjusting Survival Curves for Confounders: A Review and a New Method. American Journal of Epidemiology 143(10):1059-1068. \url{https://doi.org/10.1093/oxfordjournals.aje.a008670}; Denz R, Klaa\ss{}en-Mielke R, Timmesfeld N (2023). A comparison of different methods to adjust survival curves for confounders. Statistics in Medicine 42(10):1461-1479. \url{https://doi.org/10.1002/sim.9681}
+
+\needspace{16\baselineskip}\section{Average time without the event up to a chosen day: the restricted mean survival time}\label{entry:ch11_survival:10}
+
+\noindent\textbf{Your question.} On average, how many of the first 700 days did patients live in each group?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture the survival curve as a hill that slopes down. The area under it, up to some day, has a plain meaning.\par\smallskip\noindent It is the average number of days a patient lived, out of all the days up to that point. If nobody died, the area would be the whole stretch of days.\par\smallskip\noindent Each death takes away the days that person did not live. A group whose curve stays higher keeps more days.\par\smallskip\noindent Comparing two groups then gives an answer anyone can follow. Within the first two years, patients on one treatment lived so many more days on average than on the other.\par\smallskip\noindent You must say up to which day. Choose it before you see the results, so that the choice cannot favour one answer.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} A hazard ratio can be hard to explain, and it needs a steady ratio. The restricted mean survival time is easier. Pick a horizon, such as 700 days. The area under the survival curve up to that day is the average number of days lived, out of the first 700. If nobody died, it would be 700. It needs no promise about hazards, so it works when curves cross. Show the curves with it, though. Two different curves can give the same average. You must choose the horizon yourself, before you look at the results. simplydata never picks one for you. Nor does it let the horizon go past the last follow-up time of any group. \code{average\_\allowbreak{}time\_\allowbreak{}up\_\allowbreak{}to=} on \code{find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time} gives the average of each group, as R's survfit does. On \code{compare\_\allowbreak{}survival}, it also gives the difference and the ratio of the two averages. Both come with intervals and a test, from R's survRM2. That printout starts with the log-rank test.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want a difference that anyone can read: days lived out of the first 700.\item The curves cross, or a hazard ratio changes over time.\item You can choose a sensible horizon before you look, with enough patients still followed there.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You have no good reason for a horizon. Show the curves with \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time} and test them with \code{table.\allowbreak{}compare\_\allowbreak{}survival} (this chapter).\item Few patients are still followed at the horizon. Choose an earlier \code{average\_\allowbreak{}time\_\allowbreak{}up\_\allowbreak{}to=} (this chapter).\item You want to allow for other columns. Use \code{table.\allowbreak{}explain\_\allowbreak{}survival} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("trial")
+table.compare_survival(time="days", event="died", for_each_group_in="treatment", average_time_up_to=700)
+\end{lstlisting}
+
+\printedoutput{output/ch11_survival/entry10.txt}
+
+\par\noindent\textbf{Reading the answer.} The first lines repeat the log-rank test of the earlier entry (p = 0.216). Then come the averages. In the first 700 days, patients on usual care lived 473 days on average (95 \% CI 410 to 537). Patients on the new medicine lived 528 days (95 \% CI 471 to 586). The difference, usual care minus the new medicine, is -54.8 days (95 \% CI -140 to 30.5). So patients on usual care lived about 55 fewer of the first 700 days. But the data fit anything from a loss of 140 days to a gain of 30.5. The ratio of the two averages is 0.896. If the averages were truly the same, a difference this big or bigger would turn up in about 21 studies of 100 (p = 0.208). In a report, write it like this. \code{\textquotedbl{}Up to 700 days,\allowbreak{} the restricted mean survival time was 473 days with usual care and 528 days with the new medicine.\allowbreak{} The difference (usual care minus the new medicine) was -54.\allowbreak{}8 days (95 \% CI -140 to 30.\allowbreak{}5,\allowbreak{} p = 0.\allowbreak{}208).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time average\_\allowbreak{}time\_\allowbreak{}up\_\allowbreak{}to=}: R survival::\code{survfit()}, survival::\code{Surv()}
+
+\par\noindent\textbf{Why simplydata chose this.} The restricted mean survival time up to the horizon you name (R \code{summary(survfit(),\allowbreak{} rmean =)}). The average time without the event up to a horizon is easier to read than a hazard ratio and needs no proportional hazards (Royston \& Parmar 2013; Uno et al. 2014). The horizon must be chosen by you, so none is set silently.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}survival average\_\allowbreak{}time\_\allowbreak{}up\_\allowbreak{}to=}: R survRM2::\code{rmst2()}
+
+\par\noindent\textbf{Why simplydata chose this.} The difference and ratio of restricted mean survival times up to the horizon you name (R survRM2::\code{rmst2()}); arm 1 is the second group in sorted order. Royston \& Parmar 2013 and Uno et al. 2014. survRM2's own default horizon is the shortest of the groups' last times; simplydata always passes yours.
+
+\par\noindent\textbf{Sources.} Royston P, Parmar MK (2013). Restricted mean survival time: an alternative to the hazard ratio for the design and analysis of randomized trials with a time-to-event outcome. BMC Medical Research Methodology 13(1):152. \url{https://doi.org/10.1186/1471-2288-13-152}; Uno H, Claggett B, Tian L et al. (2014). Moving Beyond the Hazard Ratio in Quantifying the Between-Group Difference in Survival Analysis. Journal of Clinical Oncology 32(22):2380-2385. \url{https://doi.org/10.1200/JCO.2014.55.2208}
+
+\needspace{16\baselineskip}\section{Late entry and age as the clock: delayed entry and start-stop rows}\label{entry:ch11_survival:11}
+
+\noindent\textbf{Your question.} My patients joined the study at different ages. How do I count each one as at risk only after they joined?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Imagine a study of old age. People join when they move into a care home, at 70, 80 or 90.\par\smallskip\noindent Someone who joined at 80 was never at risk of dying at 75 in your study. Had she died at 75, she would never have joined. So she can only tell you about ages after 80.\par\smallskip\noindent The method counts each person only from the age they joined. At each age, it compares those who died with those then being watched.\par\smallskip\noindent Say you counted her from birth instead. You would credit her with years in which she could not have died in your data. Those years are called immortal time. They make survival look better than it is.\par\smallskip\noindent At the youngest ages, few people are watched. The curve there jumps at each death, so do not lean on it.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Survival time need not start at day 0 of a study. For death, age is often the better clock. A patient who joined at 70 and died at 72 tells you about ages 70 to 72. She tells you nothing about age 50, because the study did not know her then. \code{followed\_\allowbreak{}from=} gives each row its start. A row is at risk only between its start and its end. This is delayed entry, also called left truncation. Counting rows before they joined would add time in which no event could be seen. Such time is sometimes called immortal time. It makes survival look too good. The example makes a column of age at the end of follow-up. Age is then the clock, and each patient enters at their age on joining. \code{find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time}, \code{compare\_\allowbreak{}survival}, \code{explain\_\allowbreak{}survival} and \code{draw\_\allowbreak{}survival\_\allowbreak{}curves} all take \code{followed\_\allowbreak{}from=}. On \code{explain\_\allowbreak{}survival} it also takes start-stop rows: one person split into rows, as when a column changes during follow-up.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Patients came under watch some time after the clock started, such as at different ages.\item You want age, not time since joining, as the clock.\item A column changes during follow-up, and each person has one row for each period.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Everyone was followed from time 0. Leave \code{followed\_\allowbreak{}from=} out (this chapter).\item Very few people are followed at the start of the clock. The start of the curve is then shaky. Read it only where the number at risk of \code{chart.\allowbreak{}draw\_\allowbreak{}survival\_\allowbreak{}curves} is large (this chapter).\item You want curves adjusted for other columns. \code{allowing\_\allowbreak{}for=} does not take \code{followed\_\allowbreak{}from=}; use \code{table.\allowbreak{}explain\_\allowbreak{}survival} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("trial")
+table.add_column("age_at_end", "age + days / 365.25")
+result = table.find_survival_over_time(time="age_at_end", event="died", followed_from="age")
+result.keep_rows_by_position([20])
+table = sdata.get_example("trial")
+table.add_column("age_at_end", "age + days / 365.25")
+result = table.explain_survival(time="age_at_end", event="died", using=["treatment"], followed_from="age")
+result
+\end{lstlisting}
+
+\printedoutput{output/ch11_survival/entry11.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part reads the survival curve with age as the clock. The median age at death comes out as 44.2, with a 95 \% CI of 41.2 to 53.6. Do not trust it. The note says why: only 4 patients were followed at the first death. Few patients joined in their early forties, so each early death cut the curve by a big step. In fact no age has more than 10 patients followed, because each was followed for at most 3 years. So the whole curve is shaky, not only its start. Age as the clock needs long follow-up or a wide range of ages on joining. The second part is a Cox model with age as the clock. Usual care has a hazard ratio of 1.41 against the new medicine, at the same age (95 \% CI 0.724 to 2.75). It rests on the same few patients at each age. Say there were truly no difference. Then a ratio this far from 1 would turn up in about 31 studies of 100 (p = 0.312). In a report, write it like this. \code{\textquotedbl{}Age was the time scale,\allowbreak{} with entry at the age of joining.\allowbreak{} The hazard ratio for usual care against the new medicine was 1.\allowbreak{}41 (95 \% CI 0.\allowbreak{}724 to 2.\allowbreak{}75).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time followed\_\allowbreak{}from=}: statsmodels \code{SurvfuncRight()}
+
+\par\noindent\textbf{Why simplydata chose this.} Each row is at risk only after its start (left truncation, R \code{Surv(start,\allowbreak{} stop,\allowbreak{} event)}). Counting a row as at risk before it entered the study biases the estimates (Cain et al. 2011); delayed entry is handled as Klein \& Moeschberger 2003 describe.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}survival followed\_\allowbreak{}from=}: statsmodels \code{survdiff()}
+
+\par\noindent\textbf{Why simplydata chose this.} The log-rank test with delayed entry: each row counts as at risk only after its start (statsmodels \code{survdiff(entry=)}). R survdiff takes no start times. The log-rank test with delayed entry equals the score test of a Cox model with exact ties (\code{coxph(Surv(start,\allowbreak{} stop,\allowbreak{} event) \textasciitilde{} group,\allowbreak{} ties = \textquotedbl{}exact\textquotedbl{})}); the printout names that R call and the reliability study checks against it (Channing House: equal to 1.6e-11).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain\_\allowbreak{}survival followed\_\allowbreak{}from=}: statsmodels \code{astype()}.to\_frame(), \code{PHReg()}.fit()
+
+\par\noindent\textbf{Why simplydata chose this.} Each row is at risk only after its start (R \code{coxph(Surv(start,\allowbreak{} stop,\allowbreak{} event) \textasciitilde{} .\allowbreak{}.\allowbreak{}.\allowbreak{})}); when a row starts at an event time, the model is fitted by R coxph itself, and the printout says so. Start-stop rows handle delayed entry and columns that change over time; an exposure that starts during follow-up must not count from time 0, which would add immortal time (Suissa 2008; Therneau \& Grambsch 2000).
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}survival\_\allowbreak{}curves followed\_\allowbreak{}from=}: matplotlib \code{SurvfuncRight()}, \code{step()}, \code{max()}
+
+\par\noindent\textbf{Why simplydata chose this.} Each row is at risk only after its start (delayed entry). As \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time(followed\_\allowbreak{}from=)}.
+
+\par\noindent\textbf{Sources.} Klein JP, Moeschberger ML (2003). Survival Analysis: Techniques for Censored and Truncated Data (2nd ed.). Statistics for Biology and Health. Springer, New York. \url{https://doi.org/10.1007/b97377}; Cain KC, Harlow SD, Little RJ et al. (2011). Bias Due to Left Truncation and Left Censoring in Longitudinal Studies of Developmental and Disease Processes. American Journal of Epidemiology 173(9):1078-1084. \url{https://doi.org/10.1093/aje/kwq481}; Suissa S (2008). Immortal Time Bias in Pharmacoepidemiology. American Journal of Epidemiology 167(4):492-499. \url{https://doi.org/10.1093/aje/kwm324}; Therneau TM, Grambsch PM (2000). Modeling Survival Data: Extending the Cox Model. Statistics for Biology and Health. Springer, New York. \url{https://doi.org/10.1007/978-1-4757-3294-8}
+
+\needspace{16\baselineskip}\section{How much longer or shorter: accelerated failure time models}\label{entry:ch11_survival:12}
+
+\noindent\textbf{Your question.} By how much does each year of age stretch or shrink the time until death?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent There are two ways to describe what brings death sooner. One talks about risk: how fast deaths happen among those still alive. The other talks about time: how long people last.\par\smallskip\noindent This model takes the second way. It says each column stretches or shrinks a person's time, like a clock that runs fast or slow.\par\smallskip\noindent A time ratio below 1 means the clock runs fast, so the event comes sooner. Above 1, it comes later.\par\smallskip\noindent To do this, the model must assume a shape for the spread of times. Several shapes are on offer. Try more than one, and keep the one that fits best.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} A Cox model speaks of risks at each moment. Sometimes you want to speak of time itself. An accelerated failure time model says that each column stretches or shrinks the time until the event. Its answer is a time ratio. A time ratio of 0.9 means the time until the event is 0.9 times as long, or 10 \% shorter. \code{distribution=} chooses the shape of the times: \code{\textquotedbl{}weibull\textquotedbl{}}, \code{\textquotedbl{}exponential\textquotedbl{}}, \code{\textquotedbl{}lognormal\textquotedbl{}} or \code{\textquotedbl{}log-logistic\textquotedbl{}}. R's survreg fits the model. Unlike the Cox model, it assumes a shape, so check that the shape fits. Compare the AIC of several distributions on the same rows (chapter 2); lower is better. For the Weibull shape, the printout also says whether the risk rises or falls over time. The Weibull model is the one shape that is both a time model and a proportional-hazards model. The exponential, also on offer, is a special case of it. Times of 0 are refused, because the model works with the log of the time.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want effects as how much longer or shorter the time is.\item The times follow a known shape, such as Weibull, and the AIC supports it.\item You want a model of the whole spread of times, not only of their order.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You do not want to assume a shape. Use \code{table.\allowbreak{}explain\_\allowbreak{}survival} without \code{distribution=} (this chapter).\item Some times are 0. Use the Cox model of \code{table.\allowbreak{}explain\_\allowbreak{}survival} (this chapter).\item Another event can come first. Use \code{competing\_\allowbreak{}with=} on \code{table.\allowbreak{}explain\_\allowbreak{}survival} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("trial")
+result = table.explain_survival(time="days", event="died", using=["age"], distribution="weibull")
+result
+\end{lstlisting}
+
+\printedoutput{output/ch11_survival/entry12.txt}
+
+\par\noindent\textbf{Reading the answer.} The model explains the days until death from age, with a Weibull shape. Each extra year of age makes the time until death 0.959 times as long (95 \% CI 0.942 to 0.978). So each year shortens it by about 4 \%. Say age truly made no difference. Then a ratio this far from 1 would turn up in fewer than 1 study in 10,000 (p \textless{} 0.0001). The Weibull shape is 1.23. A shape above 1 means the risk of death rises as time goes on. The AIC is 913. On its own it means nothing. Compare it with another \code{distribution=} on the same rows. The note points to the Cox model, which needs no shape. In a report, write it like this. \code{\textquotedbl{}A Weibull accelerated failure time model was fitted.\allowbreak{} Each year of age multiplied the time to death by 0.\allowbreak{}959 (95 \% CI 0.\allowbreak{}942 to 0.\allowbreak{}978).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain\_\allowbreak{}survival distribution=}: R survival::\code{survreg()}, survival::\code{Surv()}
+
+\par\noindent\textbf{Why simplydata chose this.} The accelerated failure time model of R \code{survreg()}: time ratios \code{exp(coefficient)}, never hazard ratios; for Weibull the shape in words. An accelerated failure time model estimates how much longer or shorter the time is (Kalbfleisch \& Prentice 2002); AIC is printed so that distributions can be compared.
+
+\par\noindent\textbf{Sources.} Kalbfleisch JD, Prentice RL (2002). The Statistical Analysis of Failure Time Data (2nd ed.). Wiley Series in Probability and Statistics. Wiley, Hoboken. \url{https://doi.org/10.1002/9781118032985}; Klein JP, Moeschberger ML (2003). Survival Analysis: Techniques for Censored and Truncated Data (2nd ed.). Statistics for Biology and Health. Springer, New York. \url{https://doi.org/10.1007/b97377}
+
+\needspace{16\baselineskip}\section{When another event can come first: cumulative incidence and Gray's test}\label{entry:ch11_survival:13}
+
+\noindent\textbf{Your question.} What is the chance of acquiring ESBL in hospital, when going home first stops it from happening?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Some events stop others from ever happening. A patient who goes home cannot catch a hospital infection after that.\par\smallskip\noindent That is not like a patient who leaves a study but could still have the event out of sight. Such a patient is censored. Her event may still come; you just will not see it.\par\smallskip\noindent Say you treat a patient who went home as censored. You pretend she could still be infected later in hospital. The method then counts on infections that could never happen. So it makes the risk look too high.\par\smallskip\noindent The right method keeps a running count of each kind of ending. By any day, some patients were infected, some went home first, and the rest are still in hospital. These three shares add up to the whole.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} In hospital, a patient can grow ESBL-producing bacteria. Or she can go home first, and then the hospital infection can no longer happen. Going home is a competing event. It does not hide the event, as censoring does. It takes away the chance of it. Here 1 minus the Kaplan-Meier curve goes wrong. It treats patients who went home as if they could still be infected later. So it overstates the risk. The Aalen-Johansen estimate does it right. It gives the cumulative incidence: the chance of having had each event by each time. The chances of all the events, and of none yet, add up to 1. \code{find\_\allowbreak{}risk\_\allowbreak{}over\_\allowbreak{}time} with \code{competing\_\allowbreak{}with=} gives it, from R's survfit. It also prints what 1 minus Kaplan-Meier would wrongly give. Gray's test compares the cumulative incidence of groups: \code{competing\_\allowbreak{}with=} on \code{compare\_\allowbreak{}survival}. \code{draw\_\allowbreak{}risk\_\allowbreak{}curves} draws the curves. Without \code{competing\_\allowbreak{}with=}, they are 1 minus Kaplan-Meier.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Another event can come first and stop the one you study, such as discharge or death.\item You want the real chance of the event by each time.\item You want to compare that chance between groups.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Nothing can stop the event, only the end of the study. Use \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time} (this chapter).\item You want to know what changes the rate of the event among those still at risk. Use \code{competing\_\allowbreak{}with=} on \code{table.\allowbreak{}explain\_\allowbreak{}survival} (this chapter).\item The other event only hides the event, such as moving away. Treat it as censoring in \code{table.\allowbreak{}find\_\allowbreak{}survival\_\allowbreak{}over\_\allowbreak{}time} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("admissions"))
+table.add_time_and_event_columns(from_date="admitted", event_date="first_esbl", competing_with="discharged")
+table.find_risk_over_time(time="time", event="event", value="first_esbl", competing_with="discharged", for_each_group_in="ward")
+table = sdata.get_example("admissions")
+table.add_time_and_event_columns(from_date="admitted", event_date="first_esbl", competing_with="discharged")
+
+table.compare_survival(time="time", event="event", value="first_esbl", competing_with="discharged",
+                       for_each_group_in="ward")
+table = sdata.table(sdata.get_example("admissions"))
+table.add_time_and_event_columns(from_date="admitted", event_date="first_esbl", competing_with="discharged")
+chart = table.start_chart()
+chart.draw_risk_curves(time="time", event="event", value="first_esbl", competing_with="discharged", colour="ward")
+chart.save("draw_risk_curves.png")
+\end{lstlisting}
+
+\printedoutput{output/ch11_survival/entry13.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch11_survival_entry13_draw_risk_curves.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} The first lines build the time to the first of ESBL and discharge. 22 patients grew ESBL-producing bacteria first, and 278 went home first. By day 69, 13.1 \% of the patients in intensive care had acquired ESBL (95 \% CI 8.0 \% to 21.3 \%). The other 86.9 \% had gone home first. If going home were wrongly treated as censoring, the risk would come out as 35.8 \%. In surgery, 4.1 \% had acquired ESBL by day 44 (95 \% CI 2.1 \% to 8.2 \%), against a wrong 11.5 \%. Gray's test compares the wards: chi-square = 8.10 with 1 degree of freedom. Say the wards truly did not differ. Then a gap this big or bigger would turn up in about 4 studies of 1000 (p = 0.004). The picture shows the curve of intensive care rising faster and higher. In a report, write it like this. \code{\textquotedbl{}Discharge was a competing event.\allowbreak{} The last days followed were day 69 in intensive care and day 44 in surgery.\allowbreak{} By then,\allowbreak{} the cumulative incidence of ESBL was 13.\allowbreak{}1 \% and 4.\allowbreak{}1 \% (Gray's test,\allowbreak{} p = 0.\allowbreak{}004).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}risk\_\allowbreak{}over\_\allowbreak{}time}: R survival::\code{survfit()}, survival::\code{Surv()}
+
+\par\noindent\textbf{Why simplydata chose this.} Nothing competing: 1 minus Kaplan-Meier. With \code{competing\_\allowbreak{}with=}: the Aalen-Johansen estimate (R survfit with a factor event) with log-scale 95 \% intervals; the competing event is a state of its own. 1 - Kaplan-Meier overstates the risk when another event can come first (Gooley et al. 1999); the Aalen-Johansen estimate does not. The printout shows what 1 - Kaplan-Meier would have given.
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}risk\_\allowbreak{}curves}: matplotlib \code{groupby()}, \code{SurvfuncRight()}, \code{step()}, \code{max()}
+
+\par\noindent\textbf{Why simplydata chose this.} With nothing competing, the chance of having had the event is 1 minus the Kaplan-Meier curve (R \code{plot(survfit(.\allowbreak{}.\allowbreak{}.\allowbreak{}),\allowbreak{} fun = \textquotedbl{}event\textquotedbl{})}). As \code{table.\allowbreak{}find\_\allowbreak{}risk\_\allowbreak{}over\_\allowbreak{}time} (Gooley et al. 1999).
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}risk\_\allowbreak{}curves competing\_\allowbreak{}with=}: R survival::\code{survfit()}, survival::\code{Surv()} \textperiodcentered{} matplotlib \code{step()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Aalen-Johansen estimate: the competing event is a state of its own, never counted as censored. As \code{table.\allowbreak{}find\_\allowbreak{}risk\_\allowbreak{}over\_\allowbreak{}time} (Gooley et al. 1999).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}survival competing\_\allowbreak{}with=}: R cmprsk::\code{cuminc()}
+
+\par\noindent\textbf{Why simplydata chose this.} Gray's test of the chance of each event over time (cmprsk::cuminc), not a log-rank test with the competing event censored. Gray 1988 compares cumulative incidence when another event can come first.
+
+\par\noindent\textbf{Sources.} Gooley TA, Leisenring W, Crowley J et al. (1999). Estimation of failure probabilities in the presence of competing risks: new representations of old estimators. Statistics in Medicine 18(6):695-706. \url{https://doi.org/10.1002/(SICI)1097-0258(19990330)18:6<695::AID-SIM60>3.0.CO;2-O}; Gray RJ (1988). A Class of K-Sample Tests for Comparing the Cumulative Incidence of a Competing Risk. The Annals of Statistics 16(3):1141-1154. \url{https://doi.org/10.1214/aos/1176350951}; Klein JP, Moeschberger ML (2003). Survival Analysis: Techniques for Censored and Truncated Data (2nd ed.). Statistics for Biology and Health. Springer, New York. \url{https://doi.org/10.1007/b97377}; Austin PC, Lee DS, Fine JP (2016). Introduction to the Analysis of Survival Data in the Presence of Competing Risks. Circulation 133(6):601-609. \url{https://doi.org/10.1161/CIRCULATIONAHA.115.017719}
+
+\needspace{16\baselineskip}\section{Models with competing events: cause-specific hazards and the Fine-Gray model}\label{entry:ch11_survival:14}
+
+\noindent\textbf{Your question.} Does age change the risk of acquiring ESBL in hospital, when going home can come first?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent When two events race each other, you can ask two different questions.\par\smallskip\noindent The first is about speed. Among patients still in hospital, does age make infection come faster? This compares rates, and suits questions about causes.\par\smallskip\noindent The second is about the final count. By day 30, what share of patients have been infected? This depends on both races. A ward that sends people home sooner has fewer infections, even if it does nothing about germs.\par\smallskip\noindent The first question is answered by the cause-specific model, the second by the Fine-Gray model.\par\smallskip\noindent Fine-Gray keeps patients who went home in its count, as if still at risk. That is why the size of its ratio is hard to read.\par\smallskip\noindent The two answers can point different ways. That is not a contradiction. They answer different questions, so report both.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} With a competing event, there are two good questions, and two models. The first asks what changes the rate of the event among patients still in hospital. \code{competing\_\allowbreak{}with=} on \code{explain\_\allowbreak{}survival} fits a cause-specific Cox model. It counts the competing event as the end of follow-up for this one model. Its cause-specific hazard ratios suit questions about causes. The second asks what changes the chance of the event by each time. \code{test\_\allowbreak{}method=\textquotedbl{}fine-gray\textquotedbl{}} fits the Fine-Gray model, with R's cmprsk. Its subdistribution hazard ratios give the direction of the effect on that chance. Their size is not a ratio of chances. A column can lower the rate of the event and still raise its chance. That can happen when it also lowers the rate of the competing event. Patients then stay in hospital, and at risk, for longer. So guides advise reporting both models, and the risk curves too. The Fine-Gray model uses robust intervals, which do not trust the model's own sums (chapter 8).
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Another event can come first, and you want to explain the event with several columns.\item For the cause-specific model: you ask what changes the rate of the event among those still at risk.\item For the Fine-Gray model: you want to predict the chance of the event by each time.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Nothing competes with the event. Use \code{table.\allowbreak{}explain\_\allowbreak{}survival} without \code{competing\_\allowbreak{}with=} (this chapter).\item You want the chance of the event by each time for each group, not a model. Use \code{table.\allowbreak{}find\_\allowbreak{}risk\_\allowbreak{}over\_\allowbreak{}time} (this chapter).\item You need strata or late entry. The Fine-Gray model refuses \code{allowing\_\allowbreak{}for=} and \code{followed\_\allowbreak{}from=}; use the cause-specific model of \code{table.\allowbreak{}explain\_\allowbreak{}survival} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("admissions")
+table.add_time_and_event_columns(from_date="admitted", event_date="first_esbl", competing_with="discharged")
+
+result = table.explain_survival(time="time", event="event", value="first_esbl",
+                                competing_with="discharged", using=["age"])
+result
+table = sdata.get_example("admissions")
+table.add_time_and_event_columns(from_date="admitted", event_date="first_esbl", competing_with="discharged")
+
+result = table.explain_survival(time="time", event="event", value="first_esbl",
+                                competing_with="discharged", using=["age"], test_method="fine-gray")
+result
+\end{lstlisting}
+
+\printedoutput{output/ch11_survival/entry14.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part is the cause-specific model. Each extra year of age gives a cause-specific hazard ratio of 0.993 (95 \% CI 0.965 to 1.02). If age truly made no difference, a ratio this far from 1 would turn up in about 63 studies of 100 (p = 0.629). So there is no clear sign that age changes the rate of ESBL among patients still in hospital. Harrell's C is 0.568, close to a coin toss. The note points to the other model. The second part is the Fine-Gray model. Its subdistribution hazard ratio for age is 0.991 (95 \% CI 0.962 to 1.02, p = 0.583). It gives no clear sign about the chance of ESBL by each time either. With only 22 events, both intervals are wide enough to hold modest effects. In a report, write it like this. \code{\textquotedbl{}Age was not clearly linked to ESBL acquisition.\allowbreak{} The cause-specific hazard ratio per year was 0.\allowbreak{}993 (95 \% CI 0.\allowbreak{}965 to 1.\allowbreak{}02).\allowbreak{} The subdistribution hazard ratio was 0.\allowbreak{}991 (95 \% CI 0.\allowbreak{}962 to 1.\allowbreak{}02).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain\_\allowbreak{}survival competing\_\allowbreak{}with=}: statsmodels \code{min()}, \code{PHReg()}.fit()
+
+\par\noindent\textbf{Why simplydata chose this.} Cause-specific Cox model: the event asked about, with the competing event counted as the end of follow-up. Austin, Lee \& Fine 2016 recommend cause-specific hazards for questions about causes and Fine-Gray for predicting risk; the printout names the other model.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain\_\allowbreak{}survival test\_\allowbreak{}method=\textquotedbl{}fine-gray\textquotedbl{}}: R cmprsk::\code{crr()}
+
+\par\noindent\textbf{Why simplydata chose this.} Fine and Gray's subdistribution hazard model (cmprsk::crr) with robust (sandwich) standard errors. Fine \& Gray 1999 model the risk of an event when another can come first; their hazard ratios are not ordinary hazard ratios, which the printout says (Austin, Lee \& Fine 2016; Latouche et al. 2013): they give the direction of the effect on the risk, not its size (Austin \& Fine 2017).
+
+\par\noindent\textbf{Sources.} Fine JP, Gray RJ (1999). A Proportional Hazards Model for the Subdistribution of a Competing Risk. Journal of the American Statistical Association 94(446):496-509. \url{https://doi.org/10.1080/01621459.1999.10474144}; Austin PC, Lee DS, Fine JP (2016). Introduction to the Analysis of Survival Data in the Presence of Competing Risks. Circulation 133(6):601-609. \url{https://doi.org/10.1161/CIRCULATIONAHA.115.017719}; Austin PC, Fine JP (2017). Practical recommendations for reporting Fine-Gray model analyses for competing risk data. Statistics in Medicine 36(27):4391-4400. \url{https://doi.org/10.1002/sim.7501}; Latouche A, Allignol A, Beyersmann J et al. (2013). A competing risks analysis should report results on all cause-specific hazards and cumulative incidence functions. Journal of Clinical Epidemiology 66(6):648-653. \url{https://doi.org/10.1016/j.jclinepi.2012.09.017}
+
 \backmatter
 
 \unchapter{Not in simplydata yet}{start:appendix}
@@ -5786,6 +6290,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[AICc] AIC with a correction for small samples. It costs more for each value estimated. Chapter 9.
 \item[ANCOVA] A comparison of group averages with a number column held fixed in a model. Chapter 8.
 \item[ANOVA table] A table with one test for each column of a model, each column tested as a whole. Chapter 8.
+\item[Aalen-Johansen estimate] The usual estimate of cumulative incidence. It counts a competing event as an ending of its own, not as censoring. Chapter 11.
 \item[Akaike weight] How strongly the data favour one model among a set, as shares that add up to 1 over the set. It is not the chance that the model is true. Chapter 9.
 \item[Alexander-Govern test] A test of several averages that, like Welch's ANOVA, lets each group keep its own spread. Chapter 5.
 \item[Anderson-Darling test] A test of a shape that compares the cumulative share of the values with that of the shape, with extra weight on the tails. Chapter 3.
@@ -5813,6 +6318,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Cohen's w] The size of the gap between counts and expected shares, whatever the number of rows; 0.1 counts as small. Chapter 3.
 \item[Conover's test] A t-test on the ranks within each matched row, for each pair of groups. Chapter 5.
 \item[Cook's distance] How much all the effects of a model would move if one row were left out. Chapter 9.
+\item[Cox model] A model of survival in which each column multiplies the hazard by a fixed number, its hazard ratio. Chapter 11.
 \item[Cox test] A test of two non-nested models that compares their likelihoods. Chapter 9.
 \item[Cram\'er's V] The strength of the link between two columns of kinds, from 0 for none to 1 for a complete link. Chapter 6.
 \item[Cram\'er-von Mises test] A test of a fixed distribution from the squared gaps between the cumulative shares, added up along the whole range. Chapter 3.
@@ -5823,9 +6329,11 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Durbin-Watson statistic] A number that says if next-door residuals are alike. Near 2 means not alike. Chapter 9.
 \item[E-test] A test of two rates that lets the total number of events vary, so it is less cautious than the exact test. Chapter 6.
 \item[ED50] The dose that gives half of the full effect. Chapter 7.
+\item[Efron's method] A way to handle events on the same day in a Cox model. It is R's default. Chapter 11.
 \item[Epps-Singleton test] A test of whether two groups share a shape, built from waves; it copes with tied values. Chapter 4.
 \item[F] The number an ANOVA works out: how far apart the group averages lie, compared with the spread inside the groups. Chapter 5.
 \item[F test of two variances] A test of the ratio of two groups' variances. It needs bell-shaped values. Chapter 5.
+\item[Fine-Gray model] A model of the chance of an event by each time, when other events can come first. Chapter 11.
 \item[Fisher's exact test] A test of a cross table that keeps all its row and column totals fixed and counts every way to fill the cells. Chapter 6.
 \item[Fisher's least significant difference] A t-test for each pair, with a pooled spread and no adjustment for the number of pairs. Chapter 5.
 \item[Fisher's z test] A test of whether two correlations from two separate groups differ. Chapter 7.
@@ -5835,6 +6343,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Games-Howell test] Tukey's test for groups with different spreads: each pair keeps its own spread. Chapter 5.
 \item[Goldfeld-Quandt test] A test of whether the second half of the rows is more spread out than the first. Chapter 9.
 \item[Goodman and Kruskal's gamma] A measure for ordered groups that counts pairs in the same and in the opposite order, and leaves tied pairs out. Chapter 7.
+\item[Gray's test] A test of whether the cumulative incidence of an event differs between groups. Chapter 11.
+\item[Harrell's C] The share of comparable pairs of people (the earlier time is an event) in which the model gives the higher risk to the one who had the event first. It depends on how much is censored, and 0.5 is a coin toss. Chapter 11.
 \item[Harvey-Collier test] A test of a straight-line model that guesses each row from the rows before it, in table order. Chapter 9.
 \item[Hedges' g] Cohen's d for two groups, with a small correction for small groups; 0.2 counts as small and 0.5 as medium. Chapter 4.
 \item[Hodges-Lehmann shift] The median of the gaps between every value of one group and every value of the other. Chapter 4.
@@ -5844,6 +6354,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[J test] A test of two non-nested models that adds one model's guesses to the other and asks if they help. Chapter 9.
 \item[Jarque-Bera test] A test of the bell shape from the skewness and the kurtosis together. Chapter 3.
 \item[Jonckheere-Terpstra test] A rank test of whether values rise or fall along groups in a natural order. Chapter 5.
+\item[Kaplan-Meier estimate] The usual survival curve. At each event it takes away the share of those still followed who had the event then. Chapter 11.
 \item[Kendall's tau] A correlation from pairs of rows: the share of pairs in the same order in both columns minus the share in the opposite order. Chapter 7.
 \item[Kolmogorov-Smirnov test] A test of a fixed distribution from the biggest gap between the cumulative share of the values and that of the distribution. Chapter 3.
 \item[Kruskal-Wallis test] A rank test of whether the values of some of several groups tend to lie higher than others. Chapter 5.
@@ -5890,14 +6401,18 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Wilcoxon signed-rank test] A rank test of paired changes, which assumes they spread evenly about their centre. Chapter 4.
 \item[Yates' continuity correction] A small change to the chi-square test on a table of two rows and two columns: each gap is made half a count smaller before it is squared. It makes the p-value a little larger. Chapter 6.
 \item[Yuen's test] A t-test of trimmed averages, which lets each group keep its own spread. Chapter 4.
+\item[accelerated failure time model] A survival model in which each column stretches or shrinks the time until the event. Chapter 11.
+\item[actuarial assumption] In a life table, people lost during an interval count as followed for half of it. Chapter 11.
 \item[adjusted R squared] R squared with a little taken off for each column in the model, so that adding columns does not raise it by itself. Chapter 8.
 \item[adjusted p-value] A p-value made larger to allow for the number of tests run. Chapter 5.
+\item[adjusted survival curve] The survival curve a group would have with the same mix of other columns as all the rows together. Chapter 11.
 \item[analysis of variance] A test of whether three averages or more differ, ANOVA for short. It compares two kinds of spread, and chapter 5 explains it. Chapter 4.
 \item[attributable fraction] The share of the events among the exposed that goes with the exposure. Chapter 6.
 \item[average] The sum of the values divided by how many there are. One very large value pulls it. Chapter 1.
 \item[balanced] Data are balanced when every combination of groups has the same number of rows. Chapter 8.
 \item[bandwidth] The width of the bumps that make a density curve: small shows every wiggle, large smooths them away. Chapter 1.
 \item[baseline group] The group that the other groups of a column are compared with in a model. simplydata takes the first group in sorted order. Chapter 8.
+\item[baseline hazard] The hazard over time of a reference patient: one in the first group of each group column, with each number column at 0. The other columns multiply it. Chapter 11.
 \item[bell-shaped] Values are bell-shaped when most lie near the middle and fewer further out, the same on both sides. Chapter 1.
 \item[bend] A point where a line changes its slope. (textbook name: breakpoint) Chapter 7.
 \item[bin] A stretch of a scale, such as 2 to 4 hours, that values are sorted into for counting. Chapter 1.
@@ -5906,7 +6421,10 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[bootstrap] Finding the wobble of a summary by drawing the rows again at random, with replacement, many times. Chapter 3.
 \item[box plot] A chart of the median, the middle half as a box, whiskers to the last values inside the fences, and dots for the values beyond. Chapter 1.
 \item[calibration] How well a model's predicted chances match what happens: of rows given a 30 \% chance, about 30 \% should be yes. Chapter 9.
+\item[cause-specific hazard ratio] A hazard ratio for one event among people still free of every event. It suits questions about causes. Chapter 11.
+\item[censor mark] A small tick on a survival curve at the time a person was censored. Chapter 11.
 \item[censored value] A value you only know to lie above (or below) a limit, such as the time of a patient still alive at the end of a study. Chapter 2.
+\item[censoring] Losing sight of a person before the event, so you only know it had not happened by then. The methods assume it has nothing to do with the chance of the event. Chapter 11.
 \item[central limit theorem] Averages of many values are close to bell-shaped, even when the values are not. So methods for averages work well with many values. Chapter 3.
 \item[chance] How often something would happen in the long run, from 0 \% (never) to 100 \% (always). (textbook name: probability) Chapter 2.
 \item[chi-square] The number a chi-square test adds up: each squared gap between a count seen and a count expected, divided by the count expected. Chapter 3.
@@ -5915,6 +6433,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[cluster-robust errors] Robust errors that also allow rows of the same group to be alike. They need many groups, 20 to 50 or more. Chapter 8.
 \item[coefficient of variation] The standard deviation divided by the average: a spread without units. Chapter 1.
 \item[cohort study] A study that follows people with and without an exposure, and counts the events that follow. Chapter 6.
+\item[competing event] An event that stops the event studied from ever happening, such as going home before a hospital infection. Chapter 11.
 \item[complete case] A row with no empty cell in the columns used. Chapter 1.
 \item[confidence band] A shaded band around a line that shows where the true line could lie. Chapter 7.
 \item[confidence interval] A range of values for the population that are in line with the sample. A 95 \% interval holds the true value in about 95 of 100 studies. Chapter 3.
@@ -5928,12 +6447,15 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[cross table] A table that counts the rows of each pair of groups of two columns, such as each shop with each kind of fruit. Chapter 1.
 \item[cross-validation] Checking a model on rows left out of its fit, each part of the rows in turn. Chapter 9.
 \item[crude rate] The events divided by the time, with no allowance for age or anything else. Chapter 6.
+\item[cumulative incidence] The chance of having had a given event by a given time, when other events can come first. Chapter 11.
 \item[cumulative share] For each value, the share of values at or below it, climbing from 0 to 1. (textbook name: empirical distribution function) Chapter 1.
 \item[cut-off] A value with a chosen chance beyond it, such as 2.5 \% above it. Tests compare their answers with cut-offs. (textbook name: critical value) Chapter 2.
 \item[degrees of freedom] A number that picks the member of a test's family, such as t or chi-square. It often grows with the number of rows. Chapter 3.
+\item[delayed entry] A person coming under watch only after the clock started, such as joining at age 70 when age is the clock. Chapter 11.
 \item[density] The height of a distribution's curve at a value. It shows where values crowd; it is not a chance, which is an area under the curve. Chapter 2.
 \item[density curve] A smooth outline of where the values crowd together, made by adding a small bump for each value. Chapter 1.
 \item[detection limit] The smallest amount a lab method can measure. Below it, the lab reports only \code{\textquotedbl{}below the limit\textquotedbl{}}. Chapter 2.
+\item[direct adjustment] Predicting each person's curve in every group and averaging over all people, so the groups share one mix. Chapter 11.
 \item[direct standardisation] The rate each group would have with one standard age mix. Chapter 6.
 \item[distribution] A rule that says how likely each value, or each stretch of values, is. Chapter 2.
 \item[dose-response curve] A curve of how a response changes as the dose of something rises. Chapter 7.
@@ -5944,14 +6466,17 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[energy distance] A distance between two groups' values from the gaps between values within and across the groups. 0 means the same values. Chapter 2.
 \item[epsilon-squared] An effect size for the Kruskal-Wallis test: the share of the differences in the ranks that the groups explain. Chapter 5.
 \item[error bar] A line above and below a point or a bar. It can show a standard deviation, how sure we are of an average, or a confidence interval, so the caption must say which. Chapter 1.
+\item[event] The thing whose time a survival study measures, such as a death or a first infection. Chapter 11.
 \item[exact binomial test] A test of one percent that adds up the exact chances of the binomial distribution, so it holds at any size. Chapter 3.
 \item[expected count] The count a value would have if the chosen shares were exactly true: the share times the total. Chapter 3.
+\item[expected events] The events a group would have if every group had the same risk at each moment. Chapter 11.
 \item[exposure] Anything people meet that may change their risk, such as a ward, a medicine or a habit. Chapter 6.
 \item[extrapolation] Using a line or curve beyond the range of the data. It often goes wrong. Chapter 7.
 \item[false alarm] A small p-value when there is nothing to find. Each extra test is one more chance of one. Chapter 3.
 \item[family] A set of distributions with the same kind of shape, such as all bell shapes. The parameters pick one member. Chapter 2.
 \item[filling] Putting one value into each empty cell, such as the median or the value above. (textbook name: single imputation) Chapter 1.
 \item[fitting] Choosing the parameters of a distribution or a model so that it matches the data as well as possible. Chapter 2.
+\item[follow-up] The time a person is watched in a study, from the start until the event or the end of watching. Chapter 11.
 \item[follow-up test] A test of which groups differ, run after an overall test found a difference. (textbook name: post hoc test) Chapter 5.
 \item[frequency table] A list of each value of a column with how many rows have it. Chapter 1.
 \item[gamma distribution] A family of values above 0 with a long tail to the right, such as waiting times. Chapter 2.
@@ -5961,13 +6486,18 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[geometric mean] The average for values that multiply, such as growth factors: multiply the values, then take the root. Chapter 1.
 \item[group letters] Letters next to each group: groups that share a letter do not differ clearly. (textbook name: compact letter display) Chapter 5.
 \item[harmonic mean] The average for rates, such as speeds over the same distance. Chapter 1.
+\item[hazard] The risk of the event at a given moment for someone still free of it. It is like the speed at which events happen. Chapter 11.
+\item[hazard ratio] One hazard divided by another. A ratio of 2 means events happen twice as fast at every moment; it is not a ratio of risks. Chapter 11.
 \item[histogram] A chart that sorts values into bins and draws a bar for each, as tall as its count. Chapter 1.
+\item[horizon] The last day of interest, chosen beforehand, up to which an average time is measured. Chapter 11.
+\item[immortal time] Time counted in someone's follow-up in which the event could not have been seen. It makes survival look too good. Chapter 11.
 \item[independent] Two columns are independent when knowing one tells you nothing about the other. Chapter 6.
 \item[independent groups] Groups with different people or things in each, so that no value in one group is linked to a value in the other. Chapter 4.
 \item[indirect standardisation] The events a group would have with standard rates for each age band, compared with the events it had. Chapter 6.
 \item[interaction] When the effect of one column depends on the value of another column. Chapter 8.
 \item[interaction lines] A chart of the average of each group of one column, with one line for each group of another. Lines that are not parallel hint at an interaction. Chapter 8.
 \item[intercept] Where the line crosses the value 0 of the column across. Chapter 7.
+\item[interval-censored time] A time known only to lie between two visits, such as an infection found at a check-up. Chapter 11.
 \item[isotonic regression] The closest curve to the dots that only goes up, or only goes down. Chapter 7.
 \item[joint distribution] A distribution of several values at once, such as height and weight. It also says how they go together. Chapter 2.
 \item[k-sample] Of any number of groups; k stands for the number of groups. Chapter 4.
@@ -5979,9 +6509,11 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[lasso] A model fit with a penalty that pushes weak effects to exactly 0, which drops their columns. Chapter 9.
 \item[least-squares line] The straight line that makes the squared up-and-down distances of the dots from it as small as possible. Chapter 7.
 \item[leverage] How unusual a row's values are in the columns a model uses. It runs from 0 to 1. Chapter 9.
+\item[life table] A table of survival by intervals of time, such as years. It counts who started, who had the event and who was lost in each. Chapter 11.
 \item[likelihood-ratio test] A test of two nested models that compares how likely the data are under each. Chapter 9.
 \item[linked columns] Columns of a model that move together, so the model cannot tell their effects apart. (textbook name: collinearity) Chapter 9.
 \item[log-likelihood] The log of how likely the data are under a fitted distribution. It is only compared between fits to the same values. Chapter 2.
+\item[log-rank test] A test of whether survival curves differ. It compares the events seen in each group with those expected if the groups were alike. Chapter 11.
 \item[logistic growth curve] An S-shaped curve that rises slowly, then fast, then levels off. Chapter 7.
 \item[lognormal distribution] A family of values above 0 whose logs are bell-shaped. Chapter 2.
 \item[lopsided] Values are lopsided when a few of them lie far out on one side, such as long waiting times. (textbook name: skewed) Chapter 1.
@@ -5990,6 +6522,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[mean rank] The average of the ranks of a group's values, when all the groups are ranked together. Chapter 5.
 \item[median] The middle value when the values are sorted: half lie below it and half above. Chapter 1.
 \item[median absolute deviation] The median distance of the values from their median, a spread that extreme values hardly move. simplydata scales it to match the standard deviation of bell-shaped values. Chapter 1.
+\item[median survival time] The time by which half the people have had the event: where the survival curve crosses one half. Chapter 11.
 \item[mid-p test] A version of an exact test that counts only half the chance of the result seen, so it is less cautious. Chapter 4.
 \item[middle half] The values between the two quartiles. Its width is a spread that ignores the extreme quarter at each end. (textbook name: interquartile range) Chapter 1.
 \item[middle range] The values between two cut-offs that leave the same small chance at each end, such as the middle 95 \%. Chapter 2.
@@ -6007,6 +6540,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[non-nested models] Two models where neither holds every column of the other. Chapter 9.
 \item[nonlinear least squares] Fitting the numbers in a formula of your own by making the squared distances of the dots from the curve as small as possible. Chapter 7.
 \item[normal distribution] The bell-shaped family, picked by its average and its standard deviation. Chapter 2.
+\item[number at risk] The number of people still followed, and free of the event, just before a given time. Chapter 11.
 \item[number needed to treat] How many people must have a treatment for one event fewer: 1 divided by the size of the risk difference, rounded up. Chapter 6.
 \item[odds] The chance of an event divided by the chance of no event: 25 deaths and 35 survivors give odds of 25 to 35. Chapter 6.
 \item[odds ratio] One group's odds divided by another's. For rare events it is close to the risk ratio. Chapter 6.
@@ -6039,6 +6573,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[predictive mean matching] Filling an empty cell with the value of a similar row, chosen at random from a few close ones. Chapter 8.
 \item[prevalence] The share of people who have a condition at one time. Chapter 6.
 \item[profile-likelihood interval] An interval made from the values of an effect where the fit becomes clearly worse. It follows the real shape of the likelihood. Chapter 9.
+\item[proportional hazards] The promise of a Cox model that each hazard ratio stays the same over the whole follow-up. Chapter 11.
 \item[pseudo R squared] A number from 0 up that says how much better a yes-or-no or count model fits than no columns. It is not a share of the variance explained. Chapter 9.
 \item[quantile regression] A model of a percentile of the outcome, such as the median or the 90th percentile, instead of its average. Chapter 8.
 \item[quartile] The 25th or the 75th percentile: they cut off the lowest and the highest quarter of the values. Chapter 1.
@@ -6052,6 +6587,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[rate ratio] One group's rate divided by another's. A ratio of 1 means the same rate. Chapter 6.
 \item[resample] One draw of the bootstrap: as many rows as you have, drawn at random, each one put back after it is drawn. Chapter 3.
 \item[residual] The up-and-down distance of a dot from the line or curve fitted through the dots. Chapter 7.
+\item[restricted mean survival time] The average time without the event up to a chosen day: the area under the survival curve up to it. Chapter 11.
 \item[ridge regression] A model fit with a penalty that shrinks effects towards 0 but never drops a column. Chapter 9.
 \item[risk] The share of people who have an event, such as 25 of 60 who died. Chapter 6.
 \item[risk difference] One group's risk minus another's, in percentage points. Chapter 6.
@@ -6081,18 +6617,26 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[standardised major axis] A line for two columns that both carry error, when neither predicts the other. Chapter 7.
 \item[standardised mortality ratio] The deaths a group had divided by the deaths standard rates would give it. Chapter 6.
 \item[standardised residual] A cell's count minus its expected count, divided by how much that gap wobbles when there is no link. Chapter 6.
+\item[start-stop rows] Rows that each cover one period of a person's follow-up, from a start time to a stop time. Chapter 11.
 \item[starting claim] The claim a test starts from: that there is nothing to find, such as no gap from the number chosen. (textbook name: null hypothesis) Chapter 3.
 \item[stepwise selection] Adding or dropping columns one at a time by their p-values or AIC. Its p-values come out too small. Chapter 9.
+\item[stratified Cox model] A Cox model in which each stratum has its own baseline hazard, so the stratifying column gets no hazard ratio. Chapter 11.
+\item[stratified log-rank test] A log-rank test done within each stratum and added up, so that groups are compared only like with like. Chapter 11.
+\item[stratum] A group of similar rows, such as an age group, analysed on its own before the results are added up. The plural is strata. Chapter 11.
 \item[studentised residual] A row's residual in wobbles of that residual, from a model fitted without the row. Chapter 9.
+\item[subdistribution hazard ratio] The effect of a column in a Fine-Gray model. Above 1 means a higher chance of the event, but its size is not a ratio of chances. Chapter 11.
 \item[sum-to-zero coding] A way to put a group column in a model in which each group is compared with the average of all groups, not with a baseline group. Chapter 8.
 \item[summary numbers] The average, standard deviation and count of each group, as papers often give them. Chapter 4.
 \item[summary table] A table of several summaries, such as the count, average and standard deviation, with one line for each group. Chapter 1.
+\item[survival curve] The share of people still free of the event at each time. It starts at 1 and steps down at each event. Chapter 11.
 \item[t distribution] A bell shape with heavier tails, picked by its degrees of freedom. Many tests use it. Chapter 2.
 \item[t interval] The usual confidence interval of an average: the average plus and minus about two wobbles, from the t distribution. Chapter 3.
 \item[t-test] A test that measures a gap between averages in wobbles, and compares it with the t distribution. Chapter 3.
 \item[tails] The far ends of a set of values, where the rare low and high values lie. Chapter 1.
 \item[test] A method that supposes there is nothing to find, and asks how surprising the data would then be. Chapter 3.
 \item[tied values] Values that are exactly equal. With ranks, they share the average of their places. Chapter 4.
+\item[time ratio] How many times as long the time until the event is, for one more unit of a column. Chapter 11.
+\item[time scale] The clock of a survival study, such as the time since joining, or age. Chapter 11.
 \item[transformed distribution] The distribution of a function of a value, such as its log, worked out from the distribution of the value. Chapter 2.
 \item[trend] A steady rise or fall along an order, such as time or dose. Chapter 5.
 \item[trimmed average] The average after cutting a share of the lowest and the highest values. Chapter 1.

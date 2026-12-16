@@ -190,15 +190,18 @@ def adjusted_curves(time, event, groups, levels, columns, at=None):
         values[f"c{i}"] = _codes(column) if is_text else np.asarray(column, dtype=float)
         parts.append(f"c{i} = " + (f"factor(c{i})" if is_text else f"c{i}"))
     terms = " + ".join(["group"] + [f"c{i}" for i in range(len(columns))])
-    times = ""
-    if at is not None:
+    curve = ("adjustedCurves::adjustedsurv(data = d, variable = 'group', ev_time = 'time', event = 'event', "
+             "method = 'direct', outcome_model = m, {})")
+    if at is None:
+        whole = f"a <- {curve.format('conf_int = TRUE')}; q <- adjustedCurves::adjusted_surv_quantile(a, p = 0.5); "
+    else:  # the median comes from the whole curve (its intervals are not needed for it): read only at the times
+        # asked, a curve still above 0.5 at the last of them gave "not reached" (the statistics book, chapter 11)
         values["at"] = np.asarray(at, dtype=float)
-        times = ", times = at"
+        whole = (f"q <- adjustedCurves::adjusted_surv_quantile({curve.format('conf_int = FALSE')}, p = 0.5); "
+                 f"a <- {curve.format('conf_int = TRUE, times = at')}; ")
     code = (f"d <- data.frame({', '.join(parts)}); "
             f"m <- survival::coxph(survival::Surv(time, event) ~ {terms}, data = d, x = TRUE); "
-            "a <- adjustedCurves::adjustedsurv(data = d, variable = 'group', ev_time = 'time', event = 'event', "
-            f"method = 'direct', outcome_model = m, conf_int = TRUE{times}); "
-            "q <- adjustedCurves::adjusted_surv_quantile(a, p = 0.5); "
+            + whole +
             "list(time = a$adj$time, survival = a$adj$surv, group = as.character(a$adj$group), "
             "low = a$adj$ci_lower, high = a$adj$ci_upper, median_group = as.character(q$group), "
             "median = q$q_surv, rows = nrow(d))")
