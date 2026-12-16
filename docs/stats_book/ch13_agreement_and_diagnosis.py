@@ -39,8 +39,8 @@ ENTRIES = [
             "The raters give numbers, such as a blood pressure. Use table.find_agreement_between on columns of "
             "numbers for the intraclass correlation (this chapter).",
             "One of the two columns is the truth, such as a lab result. Use table.compare_to_truth (this chapter).",
-            "You want to know whether one rater says severe more often than the other. Use "
-            "table.compare_before_and_after for McNemar's or Bowker's test (chapter 4).",
+            "You want to know whether the raters disagree more often in one direction, such as the nurse rating "
+            "higher. Use table.compare_before_and_after for McNemar's or Bowker's test (chapter 4).",
             "You want to know whether two columns are linked, not whether they agree. Use table.compare_counts_of "
             "(chapter 6).",
         ),
@@ -198,7 +198,7 @@ ENTRIES = [
             "the range of readings. And they should be roughly bell-shaped. draw_difference_dots shows whether "
             "they are. Each dot is one patient. Across, it puts the average of the two readings. Up, it puts the "
             "difference, first minus second. One line marks the average difference, and two more mark the limits "
-            "of agreement. Shaded bands show the 95 % interval of each line. Why the average across, and not one "
+            "of agreement. Shaded bands show the 95 % interval of each limit. Why the average across, and not one "
             "of the readings? When both methods carry error, the average is the best guess of the true value. "
             "Plotting the difference against one reading alone makes a false slope appear. Look for three things. "
             "Do the dots form an even band? Does the band widen to the right? Do the dots slope up or down? A "
@@ -219,15 +219,16 @@ ENTRIES = [
         ),
         code=("help:draw_difference_dots",),
         reading=(
-            "Each dot is one of the 200 patients. Across is the average of the two devices. Up is device a minus "
-            "device b. The middle line lies below 0, at the average difference of the previous entry. The two "
-            "outer lines are the limits of agreement. The shaded bands around the lines show their 95 % "
-            "intervals. Most dots lie between the limits, and a few lie outside. That is expected: the limits "
-            "hold about 95 of 100 patients. Look at the shape of the cloud. If it forms an even band, the limits "
-            "suit small and large readings alike. If it widens to the right, the gaps grow with the reading. Then "
-            "the limits are too wide for small readings and too narrow for large ones. If it slopes, one device "
-            "reads higher at one end. In a report, write it like this. \"Figure 1 shows the differences between "
-            "the devices against their average, with the 95 % limits of agreement.\""
+            "Each dot is one of the 200 patients. Across is the average of the two devices, from about 90 to "
+            "165. Up is device a minus device b. The middle line, below 0, marks the average difference of the "
+            "previous entry. The two outer lines are the limits of agreement. The grey bands around them show "
+            "their 95 % intervals. The dots form an even band. There is no clear sign that it widens to the right "
+            "or slopes. So one pair of limits looks fit for small and large readings alike. A few dots lie outside the "
+            "limits. That is expected. The limits are meant to hold 95 in every 100 patients, so some 10 of the "
+            "200 may fall outside. Had the band opened like a funnel, the limits would be too wide for small readings and too "
+            "narrow for large ones. In a report, write it like this. \"Figure 1 shows the differences between the "
+            "devices against their average. The spread of the differences showed no clear change with the "
+            "size of the readings.\""
         ),
         references=("bland1986", "bland1999"),
         terms=("Bland-Altman plot",),
@@ -340,7 +341,7 @@ ENTRIES = [
             "right. That is a positive predictive value of 79.6 %. Of 755 negative results, 700 are right: a "
             "negative predictive value of 92.7 %. The intervals are wide, because only 50 of the 200 patients were "
             "infected. The predictive values hold only where 25 % are infected. The code then keeps the row of "
-            "sensitivity, to show the table that the word gives back. In a report, write it like this. \"Against "
+            "sensitivity from the table that the word gives back. In a report, write it like this. \"Against "
             "the reference standard, the rapid test had a sensitivity of 78.0 % (95 % CI 64.0 % to 88.5 %). Its "
             "specificity was 93.3 % (95 % CI 88.1 % to 96.8 %).\""
         ),
@@ -397,7 +398,8 @@ ENTRIES = [
             "people with the condition as in people without. The negative likelihood ratio is 0.103 (0.0450 to "
             "0.237). Still, only 45 of the 75 positive results are right: 60.0 %. The condition is rare here, at "
             "5.00 %, so the false positives add up. The second part puts a test with a sensitivity of 90 % and a "
-            "specificity of 95 % where 1 % have the condition. Then most positive results are wrong. In a report, "
+            "specificity of 95 % where 1 % have the condition. Then only 9 of 59 positive results are right: "
+            "15.3 %. In a report, "
             "write it like this. \"The positive likelihood ratio was 28.5 (95 % CI 19.8 to 41.0). The negative "
             "likelihood ratio was 0.103 (95 % CI 0.0450 to 0.237).\""
         ),
@@ -504,14 +506,16 @@ ENTRIES = [
         ),
         code=("help:draw_trade_off_curve", "underneath:draw_trade_off_curve get_numbers_drawn()"),
         reading=(
-            "The chart shows one curve for CRP and one for procalcitonin. Both rise above the diagonal. The curve "
-            "of CRP lies above that of procalcitonin almost everywhere. So at nearly any share of false positives, "
-            "CRP finds more of the infected patients. The legend gives the AUC of each, with its interval. Each "
-            "curve has a dot at its best cut-off by Youden's index. The second part draws CRP alone and asks for "
-            "the numbers drawn. It keeps the row of the dot. Its value column holds the best cut-off, 2.15. Its y "
-            "column holds the sensitivity there, and its x column the share of false positives. These are the "
-            "numbers of the previous entry, read from the chart. In a report, write it like this. \"Figure 1 shows "
-            "the ROC curves of CRP and procalcitonin, with the best cut-off by Youden's index marked on each.\""
+            "The chart shows one curve for CRP and one for procalcitonin. Both lie above the diagonal, which is no "
+            "better than chance. The curve of CRP lies above the other almost everywhere. So at nearly any share "
+            "of false positives, CRP finds more of the infected patients. The legend gives each AUC with its 95 % "
+            "interval, as in the entries before. Each curve has a dot at its best cut-off by Youden's index. For "
+            "CRP it is 2.15, where 9 in 10 infected patients are found. For procalcitonin it is 0.375, where "
+            "only some 6 in 10 are found. The second part draws CRP alone and asks for the numbers drawn. The "
+            "first line says the chart holds 72 points in 3 layers: the curve, the diagonal and the dot. The code "
+            "keeps the row of the dot. Its value column holds the best cut-off, its y column the sensitivity, and "
+            "its x column the share of false positives. In a report, write it like this. \"Figure 1 shows the ROC "
+            "curves of CRP and procalcitonin. The cut-off with the highest Youden's index is marked on each.\""
         ),
         references=("delong1988", "youden1950", "perkins2006", "leeflang2008"),
         terms=(),

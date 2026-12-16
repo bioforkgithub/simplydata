@@ -1,0 +1,6 @@
+"nurse_rating" and "doctor_rating" agree on 136 of 200 rows (68.0 %); by chance alone they would agree on about 33.9 %. Cohen's kappa = 0.516 (95 % CI 0.418 to 0.614): they agree 52 % of the way from chance to perfect.
+If the two agreed only by chance, agreement this far above chance would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
+Method: Cohen's kappa (statsmodels cohens_kappa), as R irr::kappa2() and psych::cohen.kappa(). Kappa can be low even when the raw agreement is high, if one category is rare, so both are shown. Agreement is not correlation: two raters can rise and fall together and still disagree.
+ICC(A,1), two-way random = 0.939 (95 % CI 0.894 to 0.962) for 2 columns and 200 rows: by Koo and Li's guide the interval runs from good to excellent (below 0.5 poor, 0.5 to 0.75 moderate, 0.75 to 0.9 good, above 0.9 excellent).
+If there were truly no agreement (ICC = 0), agreement this high would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
+Method: ICC(A,1), two-way random: absolute agreement, one rater (McGraw and Wong; Shrout and Fleiss ICC(2,1)); R psych::ICC(lmer = FALSE), its row ICC2 (F = 37.7). Agreement is not correlation: two raters can rise and fall together and still disagree.

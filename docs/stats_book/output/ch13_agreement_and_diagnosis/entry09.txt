@@ -1,0 +1,2 @@
+Read 72 drawn points in 3 layers: 2 lines, 1 group of dots.
+Kept 1 of 72 rows where kind is "dot". The table was changed (table.undo() takes it back).
