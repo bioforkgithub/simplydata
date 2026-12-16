@@ -35081,8 +35081,8 @@ list(surv = a$adj$surv[2], low = a$adj$ci_lower[2])
 from statsmodels.duration.survfunc import SurvfuncRight
 import pandas as pd
 df = pd.read_csv("trial.csv")
-# find_survival_over_time(time="days", event="died", followed_from="joined")
-f = SurvfuncRight(df["days"], df["died"] == "yes", entry=df["days"] / 4 + 0.1)  # (1)
+# find_survival_over_time(time="age_at_end", event="died", followed_from="age"): age as the time scale
+f = SurvfuncRight(df["age"] + df["days"] / 365.25, df["died"] == "yes", entry=df["age"])  # (1)
 {"survival": f.surv_prob[20], "at risk": f.n_risk[20]}
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
@@ -35270,9 +35270,11 @@ m = PHReg(df["days"], df[["age"]], status=df["died"] == "yes", ties="efron",
 from statsmodels.duration.hazard_regression import PHReg
 import pandas as pd
 df = pd.read_csv("trial.csv")
-# explain_survival(time="days", event="died", using=["age"], followed_from="joined")
-m = PHReg(df["days"], df[["age"]], status=df["died"] == "yes", ties="efron",
-          entry=df["days"] / 4 + 0.1).fit()                                     # (1)
+# explain_survival(time="age_at_end", event="died", using=["treatment"], followed_from="age"): age as the
+# time scale
+usual_care = (df["treatment"] == "usual care").astype(float).to_frame()
+m = PHReg(df["age"] + df["days"] / 365.25, usual_care, status=df["died"] == "yes", ties="efron",
+          entry=df["age"]).fit()                                                # (1)
 {"coefficient": m.params[0], "standard error": m.bse[0]}
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
@@ -35368,7 +35370,7 @@ More: \code{followed\_\allowbreak{}from=\textquotedbl{}entry\_\allowbreak{}age\t
 import simplydata as sdata
 trial = sdata.get_example("trial")
 chart = sdata.chart(trial)
-chart.draw_survival_curves(time="days", event="died", colour="treatment", with_confidence_band=True)
+chart.draw_survival_curves(time="days", event="died", colour="treatment", with_confidence_band=True, with_at_risk_table=True)
 chart.save("draw_survival_curves.png")
 \end{lstlisting}
 \begin{center}\begin{minipage}{\linewidth}\centering
