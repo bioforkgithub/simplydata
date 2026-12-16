@@ -31849,17 +31849,20 @@ small = sm.GLM(y, X.drop(columns="hours"), family=sm.families.Binomial()).fit() 
 \undertext{\textbf{With \code{crossed\_\allowbreak{}with=}}: the same job with this option.}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
 \begin{lstlisting}[style=underr]
-# explain("marks", using=["hours"], grouped_by="school", crossed_with="class")
-# marks, hours, school and class: four columns of sdata.get_example("school")
-m <- lme4::lmer(marks ~ hours + (1 | school) + (1 | class_))   # (1)
+# explain("r2", using=["Anger", "Gender"], outcome="yes or no", grouped_by="id", crossed_with="item")
+d <- lme4::VerbAgg
+d$id <- factor(as.character(d$id))       # simplydata hands the groups to R as text,
+d$item <- factor(as.character(d$item))   # so their order is that of text
+m <- lme4::glmer(r2 ~ Anger + Gender + (1 | id) + (1 | item),
+                 family = binomial, data = d)                  # (1)
 list(b = lme4::fixef(m)[2], se = sqrt(diag(as.matrix(vcov(m))))[2])
 \end{lstlisting}
 \underlib{Python (with what R gives back)}
 \begin{lstlisting}[style=under]
-{"estimate": b, "standard error": se}
+{"log odds ratio": b, "standard error": se}
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
-\undertext{(1) two groupings crossed with each other, (1 \textbar{} school) + (1 \textbar{} class), fitted by REML as lme4's default; statsmodels MixedLM takes one grouping (or groups inside groups), so R fits it.}
+\undertext{(1) two groupings crossed with each other, (1 \textbar{} id) + (1 \textbar{} item): each person answers every item, fitted in R lme4 (glmer for yes or no, lmer by REML for numbers); statsmodels MixedLM takes one grouping (or groups inside groups), so R fits it.}
 \undertext{\textit{In Python only:} statsmodels MixedLM fits one grouping or groups inside groups, not two crossed ones.}
 \undertext{simplydata also prints the variance of each grouping and of the rows, the share of each, and a note for a grouping with fewer than 5 groups. simplydata also writes each effect as a sentence with its interval and p-value, and names the method.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
@@ -32219,10 +32222,11 @@ list(b = lme4::fixef(m)[2], se = sqrt(diag(as.matrix(vcov(m))))[2])
 \undertext{\textbf{With \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}}}: the same job with this option.}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
 \begin{lstlisting}[style=underr]
-# explain("marks", using=["hours", "breakfast"], grouped_by="school", p_value_by="satterthwaite")
-m <- lmerTest::lmer(marks ~ hours + breakfast + (1 | school))   # (1)
+# explain("weight", using=["Time", "Diet"], grouped_by="Chick", p_value_by="satterthwaite")
+m <- lmerTest::lmer(weight ~ Time + Diet + (1 | Chick),
+                    data = datasets::ChickWeight)               # (1)
 s <- summary(m)$coefficients
-list(df = s[3, "df"], p = s[3, "Pr(>|t|)"])
+list(df = s["Diet3", "df"], p = s["Diet3", "Pr(>|t|)"])
 \end{lstlisting}
 \underlib{Python (with what R gives back)}
 \begin{lstlisting}[style=under]
@@ -32277,15 +32281,35 @@ list(b = lme4::fixef(m)[2], se = sqrt(diag(as.matrix(vcov(m))))[2])
 import statsmodels.api as sm
 import pandas as pd
 df = pd.read_csv("school.csv")
-# explain("marks", using=["hours"], grouped_by="school", effects="for the whole population")
-fit = sm.GEE(df["marks"], sm.add_constant(df[["hours"]]), groups=df["school"],
-             family=sm.families.Gaussian(),
-             cov_struct=sm.cov_struct.Exchangeable()).fit(ddof_scale=0)   # (1)
-{"estimate": fit.params["hours"], "standard error": fit.bse["hours"]}
+# explain("passed", using=["hours"], outcome="yes or no", grouped_by="school", effects="for the whole ...")
+fit = sm.GEE((df["passed"] == "yes").astype(float), sm.add_constant(df[["hours"]]), groups=df["school"],
+             family=sm.families.Binomial(),
+             cov_struct=sm.cov_struct.Exchangeable()).fit(maxiter=200, ctol=1e-10, ddof_scale=0)   # (1)
+{"log odds ratio": fit.params["hours"], "standard error": fit.bse["hours"]}
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
-\undertext{(1) GEE with rows of a school alike (exchangeable working correlation) and robust (sandwich) standard errors; the scale without a degrees-of-freedom correction (\code{ddof\_\allowbreak{}scale=0}), as R geepack::\code{geeglm(corstr = \textquotedbl{}exchangeable\textquotedbl{})} estimates it.}
+\undertext{(1) GEE with rows of a school alike (exchangeable working correlation) and robust (sandwich) standard errors, as R geepack::\code{geeglm(corstr = \textquotedbl{}exchangeable\textquotedbl{})}; for numbers the scale without a degrees-of-freedom correction (\code{ddof\_\allowbreak{}scale=0}), as geepack estimates it.}
 \undertext{simplydata also prints the working correlation, warns when there are fewer than about 20 groups for the robust errors, and says the effects are for the whole population. simplydata also writes each effect as a sentence with its interval and p-value, and names the method.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
+\undertext{\textbf{With \code{within\_\allowbreak{}groups=\textquotedbl{}in time order\textquotedbl{}}}: the same job with this option.}
+\underlib{R (simplydata runs this in R for you, through rpy2)}
+\begin{lstlisting}[style=underr]
+# explain("pain", using=["week"], grouped_by="patient", ..., within_groups="in time order")
+# pain, week and patient: one row per patient and week, the weeks of a patient in time order
+m <- geepack::geeglm(pain ~ week, id = factor(patient, levels = unique(patient)),
+                     family = stats::gaussian, corstr = "ar1")   # (1)
+list(b = unname(coef(m)[3]), se = unname(sqrt(diag(vcov(m)))[3]))
+\end{lstlisting}
+\underlib{Python (with what R gives back)}
+\begin{lstlisting}[style=under]
+{"estimate": b, "standard error": se}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) an AR-1 working correlation: rows one step apart in a group correlate by one value, two steps apart by its square, in table order (R geepack::\code{geeglm(corstr = \textquotedbl{}ar1\textquotedbl{})}, run in R itself, because statsmodels' estimator of it differs from geepack's).}
+\undertext{\textit{In Python only:} statsmodels GEE has an Autoregressive working correlation, but it estimates it in another way than geepack, so simplydata runs geepack.}
+\undertext{simplydata also prints the working correlation of neighbouring rows and says the effects are for the whole population. simplydata also writes each effect as a sentence with its interval and p-value, and names the method.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
@@ -32846,13 +32870,16 @@ fit = sm.GLM(y, sm.add_constant(df[["hours"]]),
 \underlib{statsmodels}
 \begin{lstlisting}[style=under]
 import pandas as pd, statsmodels.api as sm
-df = pd.read_csv("school.csv").dropna(subset=["marks", "hours", "school"])
-# explain("marks", using=["hours"], grouped_by="school", ..., within_groups="each pair its own")
-fit = sm.GEE(df["marks"], sm.add_constant(df[["hours"]]), groups=df["school"],
+df = pd.read_csv("clinic.csv").melt(id_vars="patient", var_name="week", value_name="pain",
+                                    value_vars=["pain_week_0", "pain_week_4", "pain_week_8"])
+df = df.sort_values(["patient", "week"], kind="stable").dropna(subset=["pain"])
+# explain("pain", using=["week"], grouped_by="patient", ..., within_groups="each pair its own")
+X = sm.add_constant(pd.get_dummies(df["week"], drop_first=True, dtype=float))
+fit = sm.GEE(df["pain"], X, groups=df["patient"],
              cov_struct=sm.cov_struct.Unstructured(),
-             time=df.groupby("school").cumcount().to_numpy()   # (1)
-             ).fit(maxiter=200, ctol=1e-10, ddof_scale=0)      # (2)
-{"estimate": fit.params["hours"], "standard error": fit.bse["hours"]}
+             time=df.groupby("patient").cumcount().to_numpy()   # (1)
+             ).fit(maxiter=200, ctol=1e-10, ddof_scale=0)       # (2)
+{"estimate": fit.params["pain_week_8"], "standard error": fit.bse["pain_week_8"]}
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) each pair of positions in a group its own correlation, the position of each row in its group in table order (statsmodels \code{cov\_\allowbreak{}struct=Unstructured}() with \code{time=}).}
@@ -32865,12 +32892,15 @@ fit = sm.GEE(df["marks"], sm.add_constant(df[["hours"]]), groups=df["school"],
 \underlib{statsmodels}
 \begin{lstlisting}[style=under]
 import pandas as pd, statsmodels.api as sm
-df = pd.read_csv("school.csv").dropna(subset=["marks", "hours", "school"])
-# explain("marks", ..., grouped_by="school", within_groups="by gap in time", rows_back=2)
-fit = sm.GEE(df["marks"], sm.add_constant(df[["hours"]]), groups=df["school"],
-             cov_struct=sm.cov_struct.Stationary(max_lag=2, grid=True)   # (1)
+df = pd.read_csv("clinic.csv").melt(id_vars="patient", var_name="week", value_name="pain",
+                                    value_vars=["pain_week_0", "pain_week_4", "pain_week_8"])
+df = df.sort_values(["patient", "week"], kind="stable").dropna(subset=["pain"])
+# explain("pain", using=["week"], grouped_by="patient", ..., within_groups="by gap in time")
+X = sm.add_constant(pd.get_dummies(df["week"], drop_first=True, dtype=float))
+fit = sm.GEE(df["pain"], X, groups=df["patient"],
+             cov_struct=sm.cov_struct.Stationary(max_lag=1, grid=True)   # (1)
              ).fit(maxiter=200, ctol=1e-10, ddof_scale=0)
-{"estimate": fit.params["hours"], "standard error": fit.bse["hours"]}
+{"estimate": fit.params["pain_week_8"], "standard error": fit.bse["pain_week_8"]}
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) one correlation for each gap between rows of a group, up to \code{rows\_\allowbreak{}back=} rows apart and 0 further (statsmodels \code{cov\_\allowbreak{}struct=Stationary}(\code{max\_\allowbreak{}lag=}, \code{grid=True})); \code{rows\_\allowbreak{}back=} is 1 unless given.}
@@ -52637,7 +52667,7 @@ samples.count_each("crew")
 \part{How simplydata chooses methods}\label{part:basis}
 
 \unchapter{How simplydata chooses methods}{basis}
-simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 1068 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 205 defaults rest on published guidelines or method comparisons, 674 follow the convention of the package named so that results match it, and 189 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
+simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 1069 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 206 defaults rest on published guidelines or method comparisons, 674 follow the convention of the package named so that results match it, and 189 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
 \unsection{The five principles}{basis:principles}
 \begin{enumerate}
 \item \textbf{P1.} Follow published guidelines and consensus statements where they exist (for example the Cochrane Handbook, the ASA statement on p-values, the SAMPL guidelines, ICH E9 for clinical trials, the GUM for measurement). (Wasserstein \& Lazar 2016; Lang \& Altman 2015; ICH E9 1998; Deeks et al. (Cochrane Handbook, ch. 10); JCGM 100:2008 (GUM); Bland \& Altman 1994)
@@ -54967,9 +54997,9 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-averages-of-grouped-by-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of()} \code{grouped\_\allowbreak{}by=}}\par\nopagebreak
 \wordfield{Default}{Nested ANOVA: the treatment is tested against the variation between the units (\code{Error(rat)}), not between readings.}
 \wordfield{Alternatives}{\code{table.\allowbreak{}explain(grouped\_\allowbreak{}by=)} for a mixed model.}
-\wordfield{Why (P2)}{Readings of one unit are not independent; testing them as if they were is pseudoreplication (Hurlbert 1984).}
+\wordfield{Why (P2)}{Readings of one unit are not independent; testing them as if they were is pseudoreplication (Hurlbert 1984). The nested ANOVA tests the treatment against the units (Sokal \& Rohlf 1995, whose rat liver glycogen data are the example).}
 \wordfield{Checks}{Units that are not nested in one group, units with one row and fewer than 2 units per group are refused; an unbalanced design gets a note pointing to a mixed model.}
-\wordfield{References}{Hurlbert 1984}
+\wordfield{References}{Hurlbert 1984; Sokal \& Rohlf 1995}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-averages-of]{page \pageref{word:table.compare-averages-of}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-averages-of-for-each-group-in-eq-with-a-list-of-columns}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of()} \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in= with a list of columns}}\par\nopagebreak
 \wordfield{Default}{MANOVA with Pillai's trace first, as R \code{summary(manova())}.}
@@ -56900,9 +56930,9 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-own-slope-for-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{own\_\allowbreak{}slope\_\allowbreak{}for=}}\par\nopagebreak
 \wordfield{Default}{Its own starting level and its own slope for each group, correlated, (1 + x \textbar{} group), fitted by REML in R lme4.}
 \wordfield{Alternatives}{Leave out \code{own\_\allowbreak{}slope\_\allowbreak{}for=} for a random intercept only.}
-\wordfield{Why (P2)}{Leaving out a slope that varies between groups makes its test too liberal (Bolker et al. 2009); lme4 fits correlated slopes and levels by REML (Bates et al. 2015). A singular fit gets a note.}
+\wordfield{Why (P2)}{Leaving out a slope that varies between groups makes its test too liberal (Schielzeth \& Forstmeier 2009; Bolker et al. 2009); lme4 fits correlated slopes and levels by REML (Bates et al. 2015). A singular fit gets a note. The example is lme4's sleepstudy (Belenky et al. 2003).}
 \wordfield{Checks}{A singular fit gets its own note.}
-\wordfield{References}{Bates et al. 2015; Bolker et al. 2009}
+\wordfield{References}{Bates et al. 2015; Bolker et al. 2009; Schielzeth \& Forstmeier 2009; Belenky et al. 2003}
 \wordfield{In the dictionary}{\hyperref[word:table.explain]{page \pageref{word:table.explain}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-grouped-by-eq-a-list}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{grouped\_\allowbreak{}by= a list}}\par\nopagebreak
 \wordfield{Default}{Groups inside groups, (1 \textbar{} school/class), fitted by REML with statsmodels MixedLM (a variance component for the inner groups), reaching R lme4's optimum.}
@@ -56930,6 +56960,13 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P2)}{Generalised linear mixed models (Breslow \& Clayton 1993) give effects within a typical group; lme4 fits them by the Laplace approximation by default (Bates et al. 2015).}
 \wordfield{Checks}{A singular fit gets its own note.}
 \wordfield{References}{Breslow \& Clayton 1993; Bates et al. 2015}
+\wordfield{In the dictionary}{\hyperref[word:table.explain]{page \pageref{word:table.explain}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-within-groups-eq-in-time-order}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{within\_\allowbreak{}groups=\textquotedbl{}in time order\textquotedbl{}}}\par\nopagebreak
+\wordfield{Default}{An AR-1 working correlation in GEE, the rows of each group in table order (R geepack::\code{geeglm(corstr = \textquotedbl{}ar1\textquotedbl{})}).}
+\wordfield{Alternatives}{\code{within\_\allowbreak{}groups=\textquotedbl{}alike\textquotedbl{}} (the default), \code{\textquotedbl{}independent\textquotedbl{}}, \code{\textquotedbl{}by gap in time\textquotedbl{}} or \code{\textquotedbl{}each pair its own\textquotedbl{}}.}
+\wordfield{Why (P2)}{Neighbouring visits are usually more alike than distant ones; a working correlation near the truth gives sharper effects, and robust errors keep the inference valid when it is wrong (Liang \& Zeger 1986). With a column that changes within a group, a working correlation other than independence can bias its effect (Pepe \& Anderson 1994).}
+\wordfield{Checks}{Fewer than 20 groups get a note.}
+\wordfield{References}{Liang \& Zeger 1986; Pepe \& Anderson 1994}
 \wordfield{In the dictionary}{\hyperref[word:table.explain]{page \pageref{word:table.explain}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.add-predicted-column}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}add\_\allowbreak{}predicted\_\allowbreak{}column()}}\par\nopagebreak
 \wordfield{Default}{No interval unless asked; \code{for\_\allowbreak{}new\_\allowbreak{}rows=True} gives a 95 \% prediction interval; intervals of GLMs are worked out on the link scale.}
@@ -59463,9 +59500,10 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Bartlett MS (1937). Properties of Sufficiency and Statistical Tests. Proceedings of the Royal Society of London. Series A 160(901):268-282. \href{https://doi.org/10.1098/rspa.1937.0109}{doi:10.1098/rspa.1937.0109}
 \par\noindent\hangindent=1.5em Bartlett MS (1946). On the Theoretical Specification and Sampling Properties of Autocorrelated Time-Series. Journal of the Royal Statistical Society Series B: Statistical Methodology 8:27-41. \href{https://doi.org/10.2307/2983611}{doi:10.2307/2983611}
 \par\noindent\hangindent=1.5em Bartlett MS (1954). A note on the multiplying factors for various $\chi$2 approximations. Journal of the Royal Statistical Society Series B 16:296-298. \href{https://doi.org/10.1111/j.2517-6161.1954.tb00174.x}{doi:10.1111/j.2517-6161.1954.tb00174.x}
-\par\noindent\hangindent=1.5em Bates D, M\"achler M, Bolker B et al. (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48. \href{https://doi.org/10.18637/jss.v067.i01}{doi:10.18637/jss.v067.i01}
+\par\noindent\hangindent=1.5em Bates D, M\"achler M, Bolker B, Walker S (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48. \href{https://doi.org/10.18637/jss.v067.i01}{doi:10.18637/jss.v067.i01}
 \par\noindent\hangindent=1.5em Bates DM, Watts DG (1988). Nonlinear Regression Analysis and Its Applications. Wiley Series in Probability and Statistics. \href{https://doi.org/10.1002/9780470316757}{doi:10.1002/9780470316757}
 \par\noindent\hangindent=1.5em Baumgartner W, Wei\ss{} P, Schindler H (1998). A Nonparametric Test for the General Two-Sample Problem. Biometrics 54(3):1129-1135. \href{https://doi.org/10.2307/2533862}{doi:10.2307/2533862}
+\par\noindent\hangindent=1.5em Belenky G, Wesensten NJ, Thorne DR, Thomas ML, Sing HC, Redmond DP, Russo MB, Balkin TJ (2003). Patterns of performance degradation and restoration during sleep restriction and subsequent recovery: a sleep dose-response study. Journal of Sleep Research 12(1):1-12. \href{https://doi.org/10.1046/j.1365-2869.2003.00337.x}{doi:10.1046/j.1365-2869.2003.00337.x}
 \par\noindent\hangindent=1.5em Belia S, Fidler F, Williams J et al. (2005). Researchers Misunderstand Confidence Intervals and Standard Error Bars. Psychological Methods 10:389-396. \href{https://doi.org/10.1037/1082-989X.10.4.389}{doi:10.1037/1082-989X.10.4.389}
 \par\noindent\hangindent=1.5em Benavoli A, Corani G, Mangili F (2016). Should We Really Use Post-Hoc Tests Based on Mean-Ranks? Journal of Machine Learning Research 17(5):1-10. \href{https://jmlr.org/papers/v17/benavoli16a.html}{https://jmlr.org/papers/v17/benavoli16a.html}
 \par\noindent\hangindent=1.5em Bender R, Lange S (2001). Adjusting for multiple testing\textemdash{}when and how? Journal of Clinical Epidemiology 54(4):343-349. \href{https://doi.org/10.1016/S0895-4356(00)00314-0}{doi:10.1016/S0895-4356(00)00314-0}
@@ -59904,6 +59942,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Pearson K (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50:157-175. \href{https://doi.org/10.1080/14786440009463897}{doi:10.1080/14786440009463897}
 \par\noindent\hangindent=1.5em Pebesma EJ (2004). Multivariable geostatistics in S: the gstat package. Computers \& Geosciences 30:683-691. \href{https://doi.org/10.1016/j.cageo.2004.03.012}{doi:10.1016/j.cageo.2004.03.012}
 \par\noindent\hangindent=1.5em Peduzzi P, Concato J, Kemper E et al. (1996). A simulation study of the number of events per variable in logistic regression analysis. Journal of Clinical Epidemiology 49(12):1373-1379. \href{https://doi.org/10.1016/S0895-4356(96)00236-3}{doi:10.1016/S0895-4356(96)00236-3}
+\par\noindent\hangindent=1.5em Pepe MS, Anderson GL (1994). A cautionary note on inference for marginal regression models with longitudinal data and general correlated response data. Communications in Statistics - Simulation and Computation 23(4):939-951. \href{https://doi.org/10.1080/03610919408813210}{doi:10.1080/03610919408813210}
 \par\noindent\hangindent=1.5em Peres-Neto PR, Jackson DA (2001). How well do multivariate data sets match? The advantages of a Procrustean superimposition approach over the Mantel test. Oecologia 129:169-178. \href{https://doi.org/10.1007/s004420100720}{doi:10.1007/s004420100720}
 \par\noindent\hangindent=1.5em Peres-Neto PR, Legendre P, Dray S et al. (2006). Variation partitioning of species data matrices: estimation and comparison of fractions. Ecology 87:2614-2625. \href{https://doi.org/10.1890/0012-9658(2006)87\%5B2614:VPOSDM\%5D2.0.CO\%3B2}{doi:10.1890/0012-9658(2006)87[2614:VPOSDM]2.0.CO;2}
 \par\noindent\hangindent=1.5em Perkins NJ, Schisterman EF (2006). The Inconsistency of `{}`Optimal'{}' Cutpoints Obtained using Two Criteria based on the Receiver Operating Characteristic Curve. American Journal of Epidemiology 163:670-675. \href{https://doi.org/10.1093/aje/kwj063}{doi:10.1093/aje/kwj063}
@@ -59953,6 +59992,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Savitzky A, Golay MJE (1964). Smoothing and Differentiation of Data by Simplified Least Squares Procedures. Analytical Chemistry 36:1627-1639. \href{https://doi.org/10.1021/ac60214a047}{doi:10.1021/ac60214a047}
 \par\noindent\hangindent=1.5em Schafer JL, Graham JW (2002). Missing data: Our view of the state of the art. Psychological Methods 7:147-177. \href{https://doi.org/10.1037/1082-989X.7.2.147}{doi:10.1037/1082-989X.7.2.147}
 \par\noindent\hangindent=1.5em Scheff\'e H (1953). A Method for Judging All Contrasts in the Analysis of Variance. Biometrika 40(1-2):87-110. \href{https://doi.org/10.1093/biomet/40.1-2.87}{doi:10.1093/biomet/40.1-2.87}
+\par\noindent\hangindent=1.5em Schielzeth H, Forstmeier W (2009). Conclusions beyond support: overconfident estimates in mixed models. Behavioral Ecology 20(2):416-420. \href{https://doi.org/10.1093/beheco/arn145}{doi:10.1093/beheco/arn145}
 \par\noindent\hangindent=1.5em Schober P, Boer C, Schwarte LA (2018). Correlation Coefficients: Appropriate Use and Interpretation. Anesthesia \& Analgesia 126:1763-1768. \href{https://doi.org/10.1213/ANE.0000000000002864}{doi:10.1213/ANE.0000000000002864}
 \par\noindent\hangindent=1.5em Schoenfeld DA (1983). Sample-Size Formula for the Proportional-Hazards Regression Model. Biometrics 39:499. \href{https://doi.org/10.2307/2531021}{doi:10.2307/2531021}
 \par\noindent\hangindent=1.5em Scholz FW, Stephens MA (1987). K-Sample Anderson\textendash{}Darling Tests. Journal of the American Statistical Association 82(399):918-924. \href{https://doi.org/10.1080/01621459.1987.10478517}{doi:10.1080/01621459.1987.10478517}
@@ -59978,6 +60018,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Smirnov N (1948). Table for Estimating the Goodness of Fit of Empirical Distributions. The Annals of Mathematical Statistics 19(2):279-281. \href{https://doi.org/10.1214/aoms/1177730256}{doi:10.1214/aoms/1177730256}
 \par\noindent\hangindent=1.5em Smithson M, Verkuilen J (2006). A better lemon squeezer? Maximum-likelihood regression with beta-distributed dependent variables. Psychological Methods 11(1):54-71. \href{https://doi.org/10.1037/1082-989X.11.1.54}{doi:10.1037/1082-989X.11.1.54}
 \par\noindent\hangindent=1.5em Soetaert K, Petzoldt T, Setzer RW (2010). Solving Differential Equations in R: Package deSolve. Journal of Statistical Software 33(9). \href{https://doi.org/10.18637/jss.v033.i09}{doi:10.18637/jss.v033.i09}
+\par\noindent\hangindent=1.5em Sokal RR, Rohlf FJ (1995). Biometry: The Principles and Practice of Statistics in Biological Research. 3rd ed. W.H. Freeman, New York. \href{https://openlibrary.org/isbn/0716724111}{https://openlibrary.org/isbn/0716724111}
 \par\noindent\hangindent=1.5em Somers RH (1962). A New Asymmetric Measure of Association for Ordinal Variables. American Sociological Review 27(6):799-811. \href{https://doi.org/10.2307/2090408}{doi:10.2307/2090408}
 \par\noindent\hangindent=1.5em Spearman C (1904). The Proof and Measurement of Association between Two Things. The American Journal of Psychology 15(1):72-101. \href{https://doi.org/10.2307/1412159}{doi:10.2307/1412159}
 \par\noindent\hangindent=1.5em statsmodels developers. statsmodels.discrete.conditional\_models.ConditionalPoisson (statsmodels 0.15 documentation). \href{https://www.statsmodels.org/stable/generated/statsmodels.discrete.conditional_models.ConditionalPoisson.html}{https://www.statsmodels.org/stable/generated/statsmodels.discrete.conditional\_models.ConditionalPoisson.html}
