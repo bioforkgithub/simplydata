@@ -15,7 +15,7 @@ Explaining "blaTEM" from "site" (24 rows). Each rate ratio below holds the other
   site "harbour" against "fjord sediment": the rate (count per time) is 1.75 times as high (95 % CI 0.284 to 10.8); about 55 of 100 studies would show this much if there were truly none (p = 0.552).
   site "hospital effluent" against "fjord sediment": the rate (count per time) is 18.0 times as high (95 % CI 3.91 to 83.3); about 1 of 1000 studies would show this much if there were truly none (p = 0.001).
   site "treatment plant" against "fjord sediment": the rate (count per time) is 13.3 times as high (95 % CI 2.85 to 62.5); about 4 of 1000 studies would show this much if there were truly none (p = 0.004).
-  site, all groups together: F test (F = 20.9, df = 3 and 20); fewer than 1 in 1000 studies would show this much if the groups truly did not differ (p < 0.0001).
+  site, all groups together: drop-one F test, as R drop1(test = "F"), the dispersion taken as deviance / df (F = 20.9, df = 3 and 20); fewer than 1 in 1000 studies would show this much if the groups truly did not differ (p < 0.0001).
 Method: quasi-Poisson regression, as R glm(blaTEM ~ site, family = quasipoisson, offset = log(reads)): Poisson rate ratios with standard errors widened for counts that vary more than Poisson allows (dispersion 917); t-tests as R summary(), Wald 95 % intervals as R confint.default().
 Residual deviance 17550 on 20 df (with no columns: 72602 on 23 df).
 Quasi-Poisson has no likelihood, so there is no AIC, BIC or pseudo R squared (as R).
@@ -33,8 +33,3 @@ How well it fits: pseudo R squared 0.095 (0 = no better than no columns). AIC 38
 Method: McFadden's pseudo R squared (1 - log-likelihood / log-likelihood with no columns) as R performance::r2_mcfadden(); AIC and BIC as R AIC(), BIC().
 Note: only 24 rows for 3 effects; with fewer than 10 rows per effect the results are unstable. Use fewer columns.
 A large p-value does not show that there is no effect, only that the data cannot tell. A link does not show that one thing causes the other.
-Explaining "days_absent" from "hours" (180 rows). Each rate ratio below holds the other columns fixed:
-  each 1 more "hours" multiplies the expected count by 0.861 (95 % CI 0.828 to 0.896); fewer than 1 in 1000 studies would show this much if it truly made no difference (p < 0.0001).
-Alpha 0.00891: how much the counts vary beyond Poisson (0 is Poisson; the spread is the average + alpha times the average to the power 1).
-
-... (3 more lines)
