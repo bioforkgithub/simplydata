@@ -6055,7 +6055,7 @@ table.explain("marks", using=["hours"], grouped_by="school")
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain grouped\_\allowbreak{}by=}: R lme4::\code{lmer()}, lme4::\code{fixef()}
 
-\par\noindent\textbf{Why simplydata chose this.} A linear mixed model with a random intercept for each group, fitted by REML (as R lme4::\code{lmer()}); Wald z-tests and Wald intervals. Yes/no and count outcomes go to R lme4::\code{glmer()} (Laplace approximation). REML is the default of lme4 and nlme and corrects the downward bias of maximum likelihood in the variances (Harville 1977; Bates et al. 2015). lme4 itself prints no p-values: the Wald z-tests are simplydata's choice. They are anti-conservative with few groups, and Satterthwaite or Kenward-Roger degrees of freedom keep the error rate near 5 \% (Luke 2017), which \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}} gives (lmerTest's own default).
+\par\noindent\textbf{Why simplydata chose this.} A linear mixed model with a random intercept for each group, fitted by REML (as R lme4::\code{lmer()}); Wald z-tests and Wald intervals. Yes/no and count outcomes go to R lme4::\code{glmer()} (Laplace approximation). REML is the default of lme4 and nlme and corrects the downward bias of maximum likelihood in the variances (Harville 1977; Bates et al. 2015). lme4 itself prints no p-values: the Wald z-tests are simplydata's choice. They are anti-conservative with few groups, and Satterthwaite or Kenward-Roger degrees of freedom keep the error rate near 5 \% (Luke 2017), which \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}} gives (lmerTest's own default). The random-intercept model is that of Laird \& Ware 1982; the marginal and conditional R squared are Nakagawa \& Schielzeth 2013's, as R performance::\code{r2\_\allowbreak{}nakagawa()} gives them.
 
 \par\noindent\textbf{Sources.} Bates D, M\"achler M, Bolker B et al. (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48. \url{https://doi.org/10.18637/jss.v067.i01}; Nakagawa S, Schielzeth H (2013). A general and simple method for obtaining R2 from generalized linear mixed-effects models. Methods in Ecology and Evolution 4(2):133-142. \url{https://doi.org/10.1111/j.2041-210x.2012.00261.x}; Laird NM, Ware JH (1982). Random-Effects Models for Longitudinal Data. Biometrics 38(4):963-974. \url{https://doi.org/10.2307/2529876}
 
@@ -6086,7 +6086,7 @@ table.compare_averages_of("pain", for_each_group_in=["week", "ward"], matched_by
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of matched\_\allowbreak{}by=}: R afex::\code{aov\_\allowbreak{}ez()}
 
-\par\noindent\textbf{Why simplydata chose this.} Repeated-measures ANOVA with the Greenhouse-Geisser correction and Mauchly's test (R afex::\code{aov\_\allowbreak{}ez()}, whose default this is). Repeated measurements on the same subject are not independent, and a sphericity correction keeps the error rate (Greenhouse \& Geisser 1959). The Greenhouse-Geisser correction is conservative when sphericity is nearly met; Haverkamp \& Beauducel 2017 found the Huynh-Feldt correction (Huynh \& Feldt 1976) better, which simplydata does not yet offer.
+\par\noindent\textbf{Why simplydata chose this.} Repeated-measures ANOVA with the Greenhouse-Geisser correction and Mauchly's test (R afex::\code{aov\_\allowbreak{}ez()}, whose default this is). Repeated measurements on the same subject are not independent, and a sphericity correction keeps the error rate (Greenhouse \& Geisser 1959). The Greenhouse-Geisser correction is conservative when sphericity is nearly met; Haverkamp \& Beauducel 2017 found the Huynh-Feldt correction (Huynh \& Feldt 1976) better, which simplydata does not yet offer. The effect size is the generalised eta-squared, which can be compared across designs with and without repeated measures (Olejnik \& Algina 2003).
 
 \par\noindent\textbf{Sources.} Greenhouse SW, Geisser S (1959). On Methods in the Analysis of Profile Data. Psychometrika 24(2):95-112. \url{https://doi.org/10.1007/BF02289823}; Mauchly JW (1940). Significance test for sphericity of a normal n-variate distribution. The Annals of Mathematical Statistics 11(2):204-209. \url{https://doi.org/10.1214/aoms/1177731915}; Olejnik S, Algina J (2003). Generalized Eta and Omega Squared Statistics: Measures of Effect Size for Some Common Research Designs. Psychological Methods 8(4):434-447. \url{https://doi.org/10.1037/1082-989X.8.4.434}
 
@@ -6121,11 +6121,15 @@ table.compare_matched_columns("pain_week_8", "pain_week_4", "pain_week_0", test_
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns}: R effectsize::\code{kendalls\_\allowbreak{}w()} \textperiodcentered{} SciPy \code{pivot()}, \code{friedmanchisquare()}
 
-\par\noindent\textbf{Why simplydata chose this.} Friedman's test with Kendall's W; for yes/no columns Cochran's Q; two columns go to \code{compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after}. Friedman's rank test compares several measurements on the same subjects without a bell shape (Friedman 1937); Cochran's Q is its form for yes/no answers (Cochran 1950). For a comparison of averages in long format, \code{compare\_\allowbreak{}averages\_\allowbreak{}of(matched\_\allowbreak{}by=)} gives repeated-measures ANOVA.
+\par\noindent\textbf{Why simplydata chose this.} Friedman's test with Kendall's W; for yes/no columns Cochran's Q; two columns go to \code{compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after}. Friedman's rank test compares several measurements on the same subjects without a bell shape (Friedman 1937); Cochran's Q is its form for yes/no answers (Cochran 1950). For a comparison of averages in long format, \code{compare\_\allowbreak{}averages\_\allowbreak{}of(matched\_\allowbreak{}by=)} gives repeated-measures ANOVA. Kendall's W (Kendall \& Babington Smith 1939) is the effect size that goes with Friedman's test.
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns test\_\allowbreak{}method=\textquotedbl{}quade\textquotedbl{}}: R stats::\code{quade.\allowbreak{}test()}
 
+\par\noindent\textbf{Why simplydata chose this.} The Quade test (R stats::\code{quade.\allowbreak{}test()}): ranks within each row, weighted by the range of each row; rows with an empty cell are left out first. Quade 1979 weights the rows by how much they vary, which suits complete blocks with additive block effects and few columns. R's own function, so the numbers agree with it.
+
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns test\_\allowbreak{}method=\textquotedbl{}page\textquotedbl{}}: SciPy \code{dropna()}, \code{page\_\allowbreak{}trend\_\allowbreak{}test()}, \code{to\_\allowbreak{}numpy()}
+
+\par\noindent\textbf{Why simplydata chose this.} Page's test for a trend (SciPy \code{page\_\allowbreak{}trend\_\allowbreak{}test()}, the large-sample form unless SciPy chooses the exact one): values that rise from the first column given to the last. Page 1963 gives the test of an order known beforehand, which has more power than Friedman's test when the order is right. SciPy's own method, as R crank::\code{page.\allowbreak{}trend.\allowbreak{}test()}.
 
 \par\noindent\textbf{Sources.} Friedman M (1937). The Use of Ranks to Avoid the Assumption of Normality Implicit in the Analysis of Variance. Journal of the American Statistical Association 32(200):675-701. \url{https://doi.org/10.1080/01621459.1937.10503522}; Kendall MG, Babington Smith B (1939). The Problem of m Rankings. The Annals of Mathematical Statistics 10(3):275-287. \url{https://doi.org/10.1214/aoms/1177732186}; Quade D (1979). Using Weighted Rankings in the Analysis of Complete Blocks with Additive Block Effects. Journal of the American Statistical Association 74(367):680-683. \url{https://doi.org/10.1080/01621459.1979.10481670}; Page EB (1963). Ordered Hypotheses for Multiple Treatments: A Significance Test for Linear Ranks. Journal of the American Statistical Association 58(301):216-230. \url{https://doi.org/10.1080/01621459.1963.10500843}
 
@@ -6157,6 +6161,8 @@ table.compare_matched_columns("pain_0", "pain_4", "pain_8")
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns with yes/no columns}: statsmodels \code{astype()}, \code{cochrans\_\allowbreak{}q()}, \code{to\_\allowbreak{}numpy()}
 
+\par\noindent\textbf{Why simplydata chose this.} Cochran's Q test (statsmodels \code{cochrans\_\allowbreak{}q()}, as R DescTools::\code{CochranQTest()}) when every column holds two values; rows with an empty cell are left out. Cochran 1950 gives the test for several matched yes/no columns; it is Friedman's test for two values.
+
 \par\noindent\textbf{Sources.} Cochran WG (1950). The comparison of percentages in matched samples. Biometrika 37(3-4):256-266. \url{https://doi.org/10.1093/biomet/37.3-4.256}
 
 \needspace{16\baselineskip}\section{Each group's own level: group-level predictions (BLUPs)}\label{entry:ch12_repeated_measures:5}
@@ -6185,7 +6191,7 @@ result.keep_rows_where("term", is_equal_to="School A")
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}group\_\allowbreak{}levels\_\allowbreak{}of}: R lme4::\code{lmer()}, lme4::\code{ranef()}
 
-\par\noindent\textbf{Why simplydata chose this.} Each group's level from R lme4 \code{ranef(condVar = TRUE)}, with level plus and minus 1.96 conditional standard deviations. Without condVar \code{ranef()} gives no uncertainty. The printout warns not to use these levels as data in later tests, which ignores their uncertainty (Houslay \& Wilson 2017).
+\par\noindent\textbf{Why simplydata chose this.} Each group's level from R lme4 \code{ranef(condVar = TRUE)}, with level plus and minus 1.96 conditional standard deviations. Without condVar \code{ranef()} gives no uncertainty. The printout warns not to use these levels as data in later tests, which ignores their uncertainty (Houslay \& Wilson 2017). The levels are shrunk towards the average, as best linear unbiased predictions are (Robinson 1991).
 
 \par\noindent\textbf{Sources.} Robinson GK (1991). That BLUP is a Good Thing: The Estimation of Random Effects. Statistical Science 6(1):15-32. \url{https://doi.org/10.1214/ss/1177011926}; Houslay TM, Wilson AJ (2017). Avoiding the misuse of BLUP in behavioural ecology. Behavioral Ecology 28(4):948-952. \url{https://doi.org/10.1093/beheco/arx023}; Bates D, M\"achler M, Bolker B et al. (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48. \url{https://doi.org/10.18637/jss.v067.i01}
 
@@ -6213,6 +6219,8 @@ table.explain("Reaction", using=["Days"], grouped_by="Subject", own_slope_for="D
 \par\noindent\textbf{Reading the answer.} The first line loads the table from R. Each extra day of short sleep goes with a reaction time 10.5 milliseconds slower (95 \% CI 7.44 to 13.5). Say there were truly no change. Then a slope this steep would turn up in fewer than 1 study in 10,000. The average person starts at 251 milliseconds. The starting levels vary between people with a variance of 612. The variance within people is 655. The slopes vary with a variance of 35.1. The link between starting level and slope is 0.0656, close to none. So slow starters do not clearly slow down faster. The R squared is 0.279 from days alone. It is 0.799 with each person's own line. So people differ a lot. In a report, write it like this. \code{\textquotedbl{}We fitted a linear mixed model with a random intercept and a random slope for days,\allowbreak{} per person (18 people).\allowbreak{} Each extra day of short sleep went with a reaction time 10.\allowbreak{}5 ms slower (95 \% CI 7.\allowbreak{}44 to 13.\allowbreak{}5; p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain own\_\allowbreak{}slope\_\allowbreak{}for=}: R lme4::\code{lmer()}, lme4::\code{fixef()}
+
+\par\noindent\textbf{Why simplydata chose this.} Its own starting level and its own slope for each group, correlated, (1 + x \textbar{} group), fitted by REML in R lme4. Leaving out a slope that varies between groups makes its test too liberal (Bolker et al. 2009); lme4 fits correlated slopes and levels by REML (Bates et al. 2015). A singular fit gets a note.
 
 \par\noindent\textbf{Sources.} Bates D, M\"achler M, Bolker B et al. (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48. \url{https://doi.org/10.18637/jss.v067.i01}; Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. 1st ed. Springer, New York. \url{https://doi.org/10.1007/b98882}; Bolker BM, Brooks ME, Clark CJ et al. (2009). Generalized linear mixed models: a practical guide for ecology and evolution. Trends in Ecology \& Evolution 24(3):127-135. \url{https://doi.org/10.1016/j.tree.2008.10.008}
 
@@ -6242,6 +6250,8 @@ table.explain("marks", using=["hours"], grouped_by="school", crossed_with="class
 \par\noindent\textbf{Reading the answer.} The first model has classes inside schools. Each extra hour goes with 2.78 more marks (95 \% CI 2.35 to 3.21). The variance between schools is 29.3, between classes of a school 4.30, and within classes 45.5. So about 37 \% of the leftover differences lies between schools and 5 \% between classes. Pupils of a class are only a little more alike than pupils of a school. The R squared is 0.368 from hours alone and 0.637 with the groups. The second model crosses schools with the three class colours. Each extra hour now goes with 2.85 more marks (95 \% CI 2.43 to 3.28). The variance between colours is 2.48. The note warns that 3 groups are too few to estimate it well. So do not read much into that number. In a report, write it like this. \code{\textquotedbl{}We fitted a linear mixed model with random intercepts for school and for class within school.\allowbreak{} Each extra hour of study went with 2.\allowbreak{}78 more marks (95 \% CI 2.\allowbreak{}35 to 3.\allowbreak{}21; p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain grouped\_\allowbreak{}by= a list}: R lme4::\code{lmer()}, lme4::\code{fixef()}
+
+\par\noindent\textbf{Why simplydata chose this.} Groups inside groups, (1 \textbar{} school/class), fitted by REML with statsmodels MixedLM (a variance component for the inner groups), reaching R lme4's optimum. Nested groups each get their own level, so the inner groups are not mistaken for repeated outer groups (Pinheiro \& Bates 2000; Bates et al. 2015).
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain crossed\_\allowbreak{}with=}: R lme4::\code{lmer()}, lme4::\code{fixef()}
 
@@ -6277,7 +6287,11 @@ tests.keep_rows_where("statistic name", is_equal_to="chi-square")
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}}: R lmerTest::\code{lmer()}
 
+\par\noindent\textbf{Why simplydata chose this.} t-tests with Satterthwaite degrees of freedom (R lmerTest, its default) instead of Wald z-tests. Satterthwaite and Kenward-Roger degrees of freedom keep the error rate near 5 \% with few groups, where Wald z-tests do not (Luke 2017; Satterthwaite 1946).
+
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}models grouped\_\allowbreak{}by=}: R lme4::\code{lmer()}
+
+\par\noindent\textbf{Why simplydata chose this.} Both mixed models refitted by maximum likelihood, then a likelihood-ratio test and AIC and BIC (as R \code{anova()} refits lme4 models). REML likelihoods of models with different effects cannot be compared, so the models are refitted by maximum likelihood first (Pinheiro \& Bates 2000; Bates et al. 2015).
 
 \par\noindent\textbf{Sources.} Satterthwaite FE (1946). An Approximate Distribution of Estimates of Variance Components. Biometrics Bulletin 2(6):110-114. \url{https://doi.org/10.2307/3002019}; Luke SG (2017). Evaluating significance in linear mixed-effects models in R. Behavior Research Methods 49(4):1494-1502. \url{https://doi.org/10.3758/s13428-016-0809-y}; Kenward MG, Roger JH (1997). Small Sample Inference for Fixed Effects from Restricted Maximum Likelihood. Biometrics 53(3):983-997. \url{https://doi.org/10.2307/2533558}; Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. 1st ed. Springer, New York. \url{https://doi.org/10.1007/b98882}
 
@@ -6308,7 +6322,11 @@ table.explain("days_absent", using=["hours"], outcome="counts", grouped_by="scho
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain grouped\_\allowbreak{}by= with outcome=\textquotedbl{}yes or no\textquotedbl{}}: R lme4::\code{glmer()}, lme4::\code{fixef()}
 
+\par\noindent\textbf{Why simplydata chose this.} A logistic mixed model with the Laplace approximation (R lme4::\code{glmer()}, its default). Generalised linear mixed models (Breslow \& Clayton 1993) give effects within a typical group; lme4 fits them by the Laplace approximation by default (Bates et al. 2015; Bolker et al. 2009).
+
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain grouped\_\allowbreak{}by= with outcome=\textquotedbl{}counts\textquotedbl{}}: R lme4::\code{glmer()}, lme4::\code{fixef()}
+
+\par\noindent\textbf{Why simplydata chose this.} A Poisson mixed model with the Laplace approximation (R lme4::\code{glmer()}, its default). Generalised linear mixed models (Breslow \& Clayton 1993) give effects within a typical group; lme4 fits them by the Laplace approximation by default (Bates et al. 2015).
 
 \par\noindent\textbf{Sources.} Breslow NE, Clayton DG (1993). Approximate Inference in Generalized Linear Mixed Models. Journal of the American Statistical Association 88(421):9-25. \url{https://doi.org/10.1080/01621459.1993.10594284}; Bolker BM, Brooks ME, Clark CJ et al. (2009). Generalized linear mixed models: a practical guide for ecology and evolution. Trends in Ecology \& Evolution 24(3):127-135. \url{https://doi.org/10.1016/j.tree.2008.10.008}; Bates D, M\"achler M, Bolker B et al. (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48. \url{https://doi.org/10.18637/jss.v067.i01}; Nakagawa S, Schielzeth H (2013). A general and simple method for obtaining R2 from generalized linear mixed-effects models. Methods in Ecology and Evolution 4(2):133-142. \url{https://doi.org/10.1111/j.2041-210x.2012.00261.x}
 
@@ -6339,7 +6357,7 @@ table.add_predicted_column("marks", using=["hours"], grouped_by="school", effect
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain effects=}: statsmodels \code{GEE()}.fit(), \code{add\_\allowbreak{}constant()}, \code{families.\allowbreak{}Gaussian()}, \code{cov\_\allowbreak{}struct.\allowbreak{}Exchangeable()}
 
-\par\noindent\textbf{Why simplydata chose this.} With \code{effects=\textquotedbl{}for the whole population\textquotedbl{}}: GEE with exchangeable correlation and robust (sandwich) standard errors, as R geepack::\code{geeglm()}. GEE answers questions about the population average, mixed models about a typical group (Liang \& Zeger 1986; Hubbard et al. 2010). The sandwich standard errors are too small with few groups; Mancl \& DeRouen 2001 give a bias-corrected estimator, which simplydata does not yet offer.
+\par\noindent\textbf{Why simplydata chose this.} With \code{effects=\textquotedbl{}for the whole population\textquotedbl{}}: GEE with exchangeable correlation and robust (sandwich) standard errors, as R geepack::\code{geeglm()}. GEE answers questions about the population average, mixed models about a typical group (Liang \& Zeger 1986; Zeger, Liang \& Albert 1988; Hubbard et al. 2010). The sandwich standard errors are too small with few groups; Mancl \& DeRouen 2001 give a bias-corrected estimator, which simplydata does not yet offer.
 
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}add\_\allowbreak{}predicted\_\allowbreak{}column effects=}: statsmodels \code{GEE()}.fit(), \code{add\_\allowbreak{}constant()}, \code{cov\_\allowbreak{}struct.\allowbreak{}Exchangeable()}
 
