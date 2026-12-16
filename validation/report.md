@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-16. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**51112 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**51128 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -526,9 +526,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
-| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
+| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
+| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -2328,15 +2328,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.5125286027767 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735001786729 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774155428508 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193141187565 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877513720468 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.30521548232325 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208378218564 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549517361055 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246669099878 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528168276915 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.74873621641766 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.54277397122518 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193063363872 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877481816043 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215732762008 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208314362107 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.46854966571747 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246551730632 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -61524,9 +61524,9 @@ Note: simplydata fits the nested model with statsmodels MixedLM (a variance comp
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| age | R | -0.176766997246395 | -0.176766997246395 | relative 1e-05 | pass |
-| smoke | R | 0.414784836476877 | 0.414784836476877 | relative 1e-05 | pass |
-| smoke SE | R | 0.287048825827233 | 0.287048825827233 | relative 1e-05 | pass |
+| age | R | -0.176766997228248 | -0.176766997228248 | relative 1e-05 | pass |
+| smoke | R | 0.414784836436041 | 0.414784836436041 | relative 1e-05 | pass |
+| smoke SE | R | 0.287061087135658 | 0.287061087135658 | relative 1e-05 | pass |
 
 Note: simplydata runs lme4 itself (Laplace approximation); this case checks the model R gets from explain() against R's own formula.
 
@@ -62331,6 +62331,22 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.compare_matched_columns with yes/no columns` | statsmodels | polars | result | relative 1e-09 | pass |
 | `table.compare_averages_of matched_by=` | R + Python | pandas | result | relative 1e-09 | pass |
 | `table.compare_averages_of matched_by=` | R + Python | polars | result | relative 1e-09 | pass |
+| `table.add_adjusted_p_value_column` | statsmodels | pandas | table | relative 1e-12 | pass |
+| `table.add_adjusted_p_value_column` | statsmodels | polars | table | relative 1e-12 | pass |
+| `table.find_interval_of test_method="percentile bootstrap"` | SciPy | pandas | table | relative 1e-12 | pass |
+| `table.find_interval_of test_method="percentile bootstrap"` | SciPy | polars | table | relative 1e-12 | pass |
+| `table.compare_before_and_after p_value_by="shuffling"` | SciPy | pandas | result | relative 1e-12 | pass |
+| `table.compare_before_and_after p_value_by="shuffling"` | SciPy | polars | result | relative 1e-12 | pass |
+| `table.find_correlation_between p_value_by="shuffling"` | SciPy | pandas | result | relative 1e-12 | pass |
+| `table.find_correlation_between p_value_by="shuffling"` | SciPy | polars | result | relative 1e-12 | pass |
+| `table.compare_averages_of same_within=` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.compare_averages_of same_within=` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.compare_before_and_after same_within=` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.compare_before_and_after same_within=` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.compare_risks same_within=, not_higher=` | statsmodels | pandas | result | relative 1e-12 | pass |
+| `table.compare_risks same_within=, not_higher=` | statsmodels | polars | result | relative 1e-12 | pass |
+| `table.combine_studies p_values= with test_method="stouffer"` | SciPy | pandas | value | relative 1e-12 | pass |
+| `table.combine_studies p_values= with test_method="stouffer"` | SciPy | polars | value | relative 1e-12 | pass |
 | `table.explain weights=` | statsmodels | pandas | result | relative 1e-09 | pass |
 | `table.explain weights=` | statsmodels | polars | result | relative 1e-09 | pass |
 | `table.explain outcome="yes or no (overdispersed)"` | statsmodels | pandas | result | relative 1e-08 | pass |
@@ -64511,6 +64527,15 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.compare_matched_columns test_method="page"` (1): Page's test looks only for values that rise from the first column given to the last; for a fall, give the columns the other way round, as here.
 - `table.compare_matched_columns with yes/no columns` (1): yes/no columns get Cochran's Q test, the Friedman test's form for two values; a value on the cut (4) goes into the higher group, "yes".
 - `table.compare_averages_of matched_by=` (1): the repeated groups get the Greenhouse-Geisser correction of their degrees of freedom, afex's default, with Mauchly's test of sphericity; a patient not measured in every week is left out by afex, and the printout says how many.
+- `table.add_adjusted_p_value_column` (1): Holm's method when test_method= is left out, as R p.adjust()'s default; each new column is named after its method.
+- `table.find_interval_of test_method="percentile bootstrap"` (1): the percentile interval: the middle 95 % of the 9999 resampled standard deviations, seed 1, as R boot::boot.ci(type = "perc"); left out, test_method= gives the BCa interval.
+- `table.compare_before_and_after p_value_by="shuffling"` (1): 9999 random swaps of the two values in each row (each change's sign flipped at random), seed 1; every arrangement when there are no more than that; two-sided p twice the smaller side.
+- `table.find_correlation_between p_value_by="shuffling"` (1): 9999 random shuffles of the second column against the first, seed 1; every arrangement when there are no more than that; two-sided p twice the smaller side.
+- `table.compare_averages_of same_within=` (1): the groups in sorted order, no then yes, so the difference is no minus yes.
+- `table.compare_averages_of same_within=` (2): two one-sided Welch t-tests (statsmodels' own default pools the spreads), the larger p-value counting, as R TOSTER::t_TOST().
+- `table.compare_before_and_after same_within=` (1): the difference is the second column minus the first (device_b minus device_a), with two one-sided paired t-tests, the larger p-value counting, as R TOSTER::t_TOST(paired = TRUE).
+- `table.compare_risks same_within=, not_higher=` (1): one one-sided Wald z-test that the risk difference (new medicine minus usual care) is below the margin of 5 percentage points, with the end of the 90 % Wald interval as its one-sided 95 % interval, as R TOSTER::twoprop_test().
+- `table.combine_studies p_values= with test_method="stouffer"` (1): Stouffer's z with equal weights; counts= weighs each study by the square root of its size.
 - `table.explain weights=` (1): precision weights, as R lm(weights =): statsmodels WLS; for the other outcomes GLM(var_weights=). Not freq_weights, which would change the degrees of freedom.
 - `table.explain outcome="yes or no (overdispersed)"` (1): quasi-binomial as R glm(family = quasibinomial): the shares, with the tries as var_weights and the Pearson dispersion (scale="X2"). A two-column endog would give statsmodels another dispersion.
 - `table.explain matched_by=` (1): conditional logistic regression with the exact conditional likelihood, as R survival::clogit() (its default method = "exact"); no intercept, each pair compared only with itself.

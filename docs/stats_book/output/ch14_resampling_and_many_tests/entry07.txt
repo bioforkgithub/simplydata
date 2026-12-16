@@ -1,0 +1,6 @@
+The difference is -3.40; the 90 % confidence interval, -6.26 to -0.546, does not lie inside -5 to 5, so the data cannot tell whether no and yes are the same within 5: values from -6.82 to 0.00914 fit the data (95 % CI). More data would narrow the interval.
+If the difference were truly outside -5 to 5, a difference this far inside the margin would turn up in about 18 of 100 studies like this one (p = 0.178). This does not show that they differ by more than the margin.
+Method: two one-sided tests (TOST, Welch); the larger of the two p-values counts (p = 0.178 against -5, p = 1.58e-06 against 5). The 90 % interval goes with the two 5 % tests. As R TOSTER::t_TOST().
+The difference is 2.18; the 90 % confidence interval, 1.61 to 2.75, lies inside -5 to 5, so "device_b" and "device_a" are the same within 5.
+If the difference were truly outside -5 to 5, a difference this far inside the margin would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
+Method: two one-sided tests (TOST, paired); the larger of the two p-values counts (p = 1.78e-52 against -5, p = 1.29e-14 against 5). The 90 % interval goes with the two 5 % tests. As R TOSTER::t_TOST(paired = TRUE).

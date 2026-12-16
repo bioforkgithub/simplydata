@@ -224,7 +224,7 @@
 \vspace{3.6cm}
 {\sffamily\Large\bfseries\color{brand} Easy to do, and you know why you're doing it.\par}
 \vspace{0.6cm}
-{\sffamily\large Chapters 1\textendash{}12 of 21 are written. New chapters are added one at a time.\par}
+{\sffamily\large Chapters 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 and 14 of 21 are written. New chapters are added one at a time.\par}
 \vfill
 {\sffamily
 \textbf{simplydata version 0.3.0}\\[0.3em]
@@ -236,7 +236,7 @@ Made from the code by \code{docs/make\_stats\_book.py}; every example in it was 
 
 \unchapter{How to read this book}{start:how}
 
-Chapters 1\textendash{}12 of 21 are written. New chapters are added one at a time.
+Chapters 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 and 14 of 21 are written. New chapters are added one at a time.
 
 This book is for students and researchers who use statistics. It explains each statistics method that simplydata has. For each one, it says what the method does, when to use it, and how to read the answer. You need no maths beyond adding, multiplying and dividing. You need a little Python: enough to type a line and run it.
 
@@ -254,7 +254,7 @@ Statistics is large, and simplydata does not do all of it yet. The appendix `{}`
 
 \unsection{What is in this edition}{start:edition}
 
-The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival) and chapter 12 (Repeated measures and mixed models). The chapters come one at a time, in this order:
+The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival), chapter 12 (Repeated measures and mixed models) and chapter 14 (Resampling, many tests at once, and equivalence). The chapters come one at a time, in this order:
 
 \begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
 \toprule
@@ -273,7 +273,7 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 11 & Survival & 17 & written \\
 12 & Repeated measures and mixed models & 21 & written \\
 13 & Agreement, reliability and diagnostic accuracy & 15 & coming \\
-14 & Resampling, many tests at once, and equivalence & 14 & coming \\
+14 & Resampling, many tests at once, and equivalence & 14 & written \\
 15 & Power, sample size, study designs and surveys & 23 & coming \\
 16 & Combining studies & 8 & coming \\
 17 & Patterns across many columns & 21 & coming \\
@@ -475,6 +475,17 @@ Do you know your question, but not the name of the method? Find the question her
 \item Students of three programmes rated their teaching from strongly disagree to strongly agree. Does the rating go with whether they would recommend the course? \textbf{Ordered answers in groups: ordinal GEE}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:12})
 \item Eighteen volunteers took a test tablet and a reference tablet, in random order. Do the two give the same drug level in the blood? \textbf{Each person gets both treatments: crossover trials}: see the entry (chapter 12, page \pageref{entry:ch12_repeated_measures:13})
 \item Each of 6 rats gave 6 liver readings, and the rats got 3 diets. Do the diets change the average glycogen? \textbf{Several rows from each unit: nested ANOVA}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 12, page \pageref{entry:ch12_repeated_measures:14})
+\item I tested 2000 genes. Which of the small p-values can I trust? \textbf{Many tests at once: Holm, Bonferroni and the false discovery rate}: \code{table.\allowbreak{}add\_\allowbreak{}adjusted\_\allowbreak{}p\_\allowbreak{}value\_\allowbreak{}column} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:1})
+\item Among thousands of tests, how many findings can I expect to be real, and how sure am I of each one? \textbf{How many of the tests are real: Storey's q-values and the local false discovery rate}: \code{table.\allowbreak{}add\_\allowbreak{}adjusted\_\allowbreak{}p\_\allowbreak{}value\_\allowbreak{}column} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:2})
+\item I have only the p-values of several tests. Taken together, do they show that something is real? \textbf{One answer from several p-values: Fisher's and Stouffer's methods}: \code{table.\allowbreak{}combine\_\allowbreak{}studies} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:3})
+\item How sure can I be of a summary with no simple formula, or of a model's effect when the values are lopsided? \textbf{Resampling for any summary and for a model: the percentile and BCa bootstrap intervals}: \code{table.\allowbreak{}explain}, \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:4})
+\item Can I get a p-value for a change in the same people, or for a correlation, without the t distribution? \textbf{Shuffling for matched rows and for a correlation: shuffling tests}: \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after}, \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:5})
+\item The formula behind my test does not fit my data. Can the computer find the p-value by simulation? \textbf{P-values from simulated data: Monte Carlo tests of a shape and of a cross table}: see the entry (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:6})
+\item Do two groups, or two devices used on the same people, give the same average, within a margin I set beforehand? \textbf{The same within a margin: two one-sided tests (TOST) of averages}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of}, \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:7})
+\item Are the averages of three classes, or their spreads, the same within a margin? \textbf{Three groups or more the same: Wellek's equivalence test of averages and of spreads}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of}, \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:8})
+\item Is the share of pupils who passed the same as 50 \%, within 10 percentage points? \textbf{A percent the same as a target: two one-sided exact binomial tests}: \code{table.\allowbreak{}compare\_\allowbreak{}percent\_\allowbreak{}to} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:9})
+\item Is the risk of death on a new medicine not higher than on usual care by more than 5 percentage points? \textbf{Not worse by more than a margin: the non-inferiority test}: \code{table.\allowbreak{}compare\_\allowbreak{}risks} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:10})
+\item Does a test tablet give the same drug level as the reference tablet, within 80 \% to 125 \%? \textbf{Two medicines the same in the body: average bioequivalence of a 2 x 2 crossover}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 14, page \pageref{entry:ch14_resampling_and_many_tests:11})
 \end{itemize}
 
 \mainmatter
@@ -7102,6 +7113,394 @@ sdata.table(rats).compare_averages_of("glycogen", for_each_group_in="treatment",
 
 \par\noindent\textbf{Sources.} Hurlbert SH (1984). Pseudoreplication and the Design of Ecological Field Experiments. Ecological Monographs 54(2):187-211. \url{https://doi.org/10.2307/1942661}; Sokal RR, Rohlf FJ (1995). Biometry: The Principles and Practice of Statistics in Biological Research. 3rd ed. W.H. Freeman, New York. \url{https://openlibrary.org/isbn/0716724111}; Bates D, M\"achler M, Bolker B, Walker S (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48. \url{https://doi.org/10.18637/jss.v067.i01}
 
+\setcounter{chapter}{13}
+
+\chapter{Resampling, many tests at once, and equivalence}\label{chapter:ch14_resampling_and_many_tests}
+
+\begin{goodtoknow}This chapter gathers three groups of methods. Each one guards against a wrong reading of a p-value. The first group is about running many tests at once. Each test is one more chance of a false alarm, so the p-values need adjusting. Combining several p-values into one answer belongs here too. The second group finds p-values and intervals by resampling. The computer reuses your own rows many times, instead of leaning on a formula. The bootstrap, shuffling tests and Monte Carlo tests are of this kind. The third group asks the opposite question to a usual test. Are two things the same, within a margin you set beforehand? A large p-value can never show that. The examples use the practice tables \code{\textquotedbl{}many\_\allowbreak{}tests\textquotedbl{}}, \code{\textquotedbl{}job\_\allowbreak{}training\textquotedbl{}}, \code{\textquotedbl{}marks\textquotedbl{}}, \code{\textquotedbl{}clinic\textquotedbl{}}, \code{\textquotedbl{}shop\textquotedbl{}}, \code{\textquotedbl{}school\textquotedbl{}}, \code{\textquotedbl{}trial\textquotedbl{}} and \code{\textquotedbl{}drug\_\allowbreak{}levels\textquotedbl{}}. Chapter 15 turns to planning studies.\end{goodtoknow}
+
+\needspace{16\baselineskip}\section{Many tests at once: Holm, Bonferroni and the false discovery rate}\label{entry:ch14_resampling_and_many_tests:1}
+
+\noindent\textbf{Your question.} I tested 2000 genes. Which of the small p-values can I trust?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Roll a die once. A six is a small surprise. Roll it twenty times, and a six is almost sure to turn up. Tests act the same way.\par\smallskip\noindent When nothing is going on, one test at the 5 \% level gives a false alarm one time in twenty. Run twenty such tests, and one or two false alarms would be no surprise.\par\smallskip\noindent There are two ways to deal with this. The first keeps the chance of any false alarm low. It is safe. But with thousands of tests it lets almost nothing through.\par\smallskip\noindent The second allows a few false alarms, as long as they stay a small share of what you find. A scientist who screens genes often takes this view. The genes found are checked again later, so a few wrong ones do little harm.\par\smallskip\noindent Decide which promise you need before you look at the results.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say you test 2000 genes, and none of them truly differs. About 5 \% of the tests would still give a p-value below 0.05. That is some 100 false alarms. Each test is one more chance of one. Adjusted p-values allow for the number of tests. They come with one of two promises. The first is about any false alarm at all. Bonferroni's method multiplies each p-value by the number of tests. Holm's method, from chapter 5, does the same job a little better. Hochberg's and Hommel's methods do better still when the tests are independent. All four keep the family-wise error rate at 5 \% or less. That is the chance of even one false alarm among all the tests. With thousands of tests, this is very strict. The second promise is about the share of false findings. The Benjamini-Hochberg method keeps the false discovery rate at 5 \% or less. On average, at most 5 in 100 of the genes it picks are false alarms. It lets a few through, so it finds far more. It needs tests that are independent, or linked in the same direction. The Benjamini-Yekutieli method keeps the promise however the tests are linked. It pays for that by finding less.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You run many tests on one set of data, such as one for each gene or each question.\item Even one false alarm would be costly. Use Holm's method, the default.\item You screen many tests for ones worth a closer look. Use \code{test\_\allowbreak{}method=\textquotedbl{}benjamini-hochberg\textquotedbl{}}.\item The tests may be linked in ways you do not know. Use \code{test\_\allowbreak{}method=\textquotedbl{}benjamini-yekutieli\textquotedbl{}}.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You compare each pair of groups after a test of several groups. Use \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of}, which adjusts for you (chapter 5).\item You have hundreds of tests and expect many real findings. Use \code{test\_\allowbreak{}method=\textquotedbl{}storey\textquotedbl{}} (this chapter).\item You want one answer from several tests of the same question. Use \code{p\_\allowbreak{}values=} in \code{table.\allowbreak{}combine\_\allowbreak{}studies} (this chapter).\item One test, chosen before the study, answers your main question. Report its own p-value, such as \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} gives it (chapter 4); do not adjust it for side questions.\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("many_tests")
+table.add_adjusted_p_value_column(test_method="bonferroni")
+table.add_adjusted_p_value_column()
+table.add_adjusted_p_value_column(test_method="hochberg")
+table.add_adjusted_p_value_column(test_method="hommel")
+table.add_adjusted_p_value_column(test_method="benjamini-hochberg")
+table.add_adjusted_p_value_column(test_method="benjamini-yekutieli")
+\end{lstlisting}
+
+\printedoutput{output/ch14_resampling_and_many_tests/entry01.txt}
+
+\par\noindent\textbf{Reading the answer.} The table holds 2000 made-up genes. Before any adjusting, 373 p-values are below 0.05. The data were made so that about one gene in five truly differs. Each line adds one column of adjusted p-values. Bonferroni's method leaves 43 genes below 0.05. Holm's, Hochberg's and Hommel's methods also leave 43. They can never find fewer than Bonferroni, but here they find no more. The Benjamini-Hochberg method leaves 205 genes. That is almost five times as many, because it lets a few false alarms through. Its line says about 5 \% of these are expected to be false alarms. Strictly, the promise is at most 5 \%, on average over many studies. The Benjamini-Yekutieli method leaves 92. It allows for any link between the tests, so it finds less. Choose the method before you look at the results. Picking the one that finds most would break its promise. In a report, write it like this. \code{\textquotedbl{}Of 2000 genes,\allowbreak{} 205 had a Benjamini-Hochberg adjusted p-value below 0.\allowbreak{}05.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}add\_\allowbreak{}adjusted\_\allowbreak{}p\_\allowbreak{}value\_\allowbreak{}column}: statsmodels \code{items()}, \code{multipletests()}
+
+\par\noindent\textbf{Why simplydata chose this.} Holm's method (as R \code{p.\allowbreak{}adjust(method = \textquotedbl{}holm\textquotedbl{})}). Holm's method controls the chance of any false alarm, like Bonferroni, but is uniformly more powerful (Holm 1979; Aickin \& Gensler 1996); it is R's default. Benjamini-Hochberg controls the share of false alarms instead, for screening many tests (Benjamini \& Hochberg 1995). Benjamini-Yekutieli keeps the false discovery rate under any dependence between the tests, at a cost in power (Benjamini \& Yekutieli 2001). Hochberg's and Hommel's methods make Holm's promise with a little more power when the tests are independent (Hochberg 1988; Hommel 1988).
+
+\par\noindent\textbf{Sources.} Holm S (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics 6(2):65-70. \url{https://www.jstor.org/stable/4615733}; Benjamini Y, Hochberg Y (1995). Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. Journal of the Royal Statistical Society Series B: Statistical Methodology 57:289-300. \url{https://doi.org/10.1111/j.2517-6161.1995.tb02031.x}; Benjamini Y, Yekutieli D (2001). The control of the false discovery rate in multiple testing under dependency. The Annals of Statistics 29(4):1165-1188. \url{https://doi.org/10.1214/aos/1013699998}; Hochberg Y (1988). A sharper Bonferroni procedure for multiple tests of significance. Biometrika 75(4):800-802. \url{https://doi.org/10.1093/biomet/75.4.800}
+
+\needspace{16\baselineskip}\section{How many of the tests are real: Storey's q-values and the local false discovery rate}\label{entry:ch14_resampling_and_many_tests:2}
+
+\noindent\textbf{Your question.} Among thousands of tests, how many findings can I expect to be real, and how sure am I of each one?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of a fishing net. You pull up 200 things. Most are fish, but some are old boots.\par\smallskip\noindent The false discovery rate is the share of boots in the whole catch. A q-value asks: if I keep everything up to this one, what share of my catch is boots?\par\smallskip\noindent The local false discovery rate asks about one thing only. How likely is it that this one is a boot? Things near the edge of the catch are often boots, even when the catch as a whole is good.\par\smallskip\noindent To judge the catch, it helps to know how many boots lie on the sea floor. Storey's method guesses that from the tests that found nothing. If few tests are boots, it can keep more of the catch.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} The Benjamini-Hochberg method plays safe. It acts as if no test had anything to find. In a study of genes, that is rarely so. Often a share of the genes truly differ. Storey's method first estimates the share of true nulls: the tests with truly nothing to find. It reads this share from the large p-values. When there is nothing to find, p-values spread evenly from 0 to 1. So the number of large p-values shows roughly how many true nulls there are. simplydata calls R qvalue, the package of Storey's own group. Each test then gets a q-value. It is the false discovery rate you accept if you call this test, and every test with a smaller p-value, a finding. The local false discovery rate is something else. It is the chance that this one test, on its own, is a false alarm. The two-stage method of Benjamini, Krieger and Yekutieli also estimates the number of true nulls. It runs in Python, through statsmodels. All three need many p-values. With fewer than 100, the estimated share is shaky, and a note says so.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You have hundreds or thousands of p-values, such as one for each gene.\item You expect a fair share of the tests to find something real.\item You want a q-value for each test, or the chance that one given finding is false.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You have fewer than about 100 tests. Use \code{test\_\allowbreak{}method=\textquotedbl{}benjamini-hochberg\textquotedbl{}} (this chapter).\item Even one false alarm would be costly. Use Holm's method, the default of \code{table.\allowbreak{}add\_\allowbreak{}adjusted\_\allowbreak{}p\_\allowbreak{}value\_\allowbreak{}column} (this chapter).\item R is not installed. Use \code{test\_\allowbreak{}method=\textquotedbl{}two-stage\textquotedbl{}}, which needs only Python (this chapter).\item The p-values are not spread evenly when nothing is going on, such as p-values from discrete counts. The share of true nulls is then off; use \code{test\_\allowbreak{}method=\textquotedbl{}benjamini-hochberg\textquotedbl{}} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("many_tests")
+table.add_adjusted_p_value_column(test_method="storey")
+table = sdata.get_example("many_tests")
+table.add_adjusted_p_value_column(test_method="local fdr")
+table = sdata.get_example("many_tests")
+table.add_adjusted_p_value_column(test_method="two-stage")
+\end{lstlisting}
+
+\printedoutput{output/ch14_resampling_and_many_tests/entry02.txt}
+
+\par\noindent\textbf{Reading the answer.} Storey's method finds that about 80.5 \% of the tests look like true nulls (pi0 = 0.805). The data were made with about four genes in five having nothing to find, so the estimate is close. With this share, 223 genes have a q-value below 0.05. The Benjamini-Hochberg method found 205 in the last entry. The gain comes from not treating all 2000 tests as true nulls. The next line says the same. The local false discovery rate is below 0.05 for 139 genes. This list is shorter, because each gene must pass on its own. Its last line warns that it is not an adjusted p-value. The two-stage method takes 1792 of the 2000 tests as true nulls. It finds 208 genes below 0.05. Its last line says to read its numbers against 0.05 only. In a report, write it like this. \code{\textquotedbl{}Storey's q-values (R qvalue,\allowbreak{} pi0 = 0.\allowbreak{}805) gave 223 genes with a q-value below 0.\allowbreak{}05.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}add\_\allowbreak{}adjusted\_\allowbreak{}p\_\allowbreak{}value\_\allowbreak{}column test\_\allowbreak{}method=\textquotedbl{}storey\textquotedbl{}}: R qvalue::\code{qvalue()} \textperiodcentered{} Python \code{read\_\allowbreak{}csv()}
+
+\par\noindent\textbf{Why simplydata chose this.} Storey's q-values from R qvalue::\code{qvalue()} with its defaults: the share of true nulls (pi0) estimated from the p-values by the smoother over lambda = 0.05 to 0.95. Estimating pi0 makes the false discovery rate less conservative than Benjamini-Hochberg when many tests are real (Storey 2002; Storey \& Tibshirani 2003); qvalue is the authors' own package. The gain needs many p-values: with few, pi0 is unstable.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}add\_\allowbreak{}adjusted\_\allowbreak{}p\_\allowbreak{}value\_\allowbreak{}column test\_\allowbreak{}method=\textquotedbl{}local fdr\textquotedbl{}}: R qvalue::\code{qvalue()} \textperiodcentered{} Python \code{read\_\allowbreak{}csv()}
+
+\par\noindent\textbf{Why simplydata chose this.} Each test's local false discovery rate from R qvalue::\code{qvalue()}\$lfdr (pi0 from the smoother), in a column called \code{\textquotedbl{}local false discovery rate\textquotedbl{}}. The local false discovery rate is the chance that one test is a false discovery (Efron et al. 2001); qvalue gives it with the same pi0 as the q-values (Storey \& Tibshirani 2003).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}add\_\allowbreak{}adjusted\_\allowbreak{}p\_\allowbreak{}value\_\allowbreak{}column test\_\allowbreak{}method=\textquotedbl{}two-stage\textquotedbl{}}: statsmodels \code{fdrcorrection\_\allowbreak{}twostage()}, \code{to\_\allowbreak{}numpy()}
+
+\par\noindent\textbf{Why simplydata chose this.} the two-stage false discovery rate of Benjamini, Krieger and Yekutieli at 0.05 (statsmodels \code{fdrcorrection\_\allowbreak{}twostage(method=\textquotedbl{}bky\textquotedbl{})}); R \code{p.\allowbreak{}adjust()} has no two-stage method. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Storey JD (2002). A Direct Approach to False Discovery Rates. Journal of the Royal Statistical Society Series B: Statistical Methodology 64:479-498. \url{https://doi.org/10.1111/1467-9868.00346}; Storey JD, Tibshirani R (2003). Statistical significance for genomewide studies. Proceedings of the National Academy of Sciences 100:9440-9445. \url{https://doi.org/10.1073/pnas.1530509100}; Efron B, Tibshirani R, Storey JD, Tusher V (2001). Empirical Bayes Analysis of a Microarray Experiment. Journal of the American Statistical Association 96:1151-1160. \url{https://doi.org/10.1198/016214501753382129}; Benjamini Y, Krieger AM, Yekutieli D (2006). Adaptive linear step-up procedures that control the false discovery rate. Biometrika 93:491-507. \url{https://doi.org/10.1093/biomet/93.3.491}
+
+\needspace{16\baselineskip}\section{One answer from several p-values: Fisher's and Stouffer's methods}\label{entry:ch14_resampling_and_many_tests:3}
+
+\noindent\textbf{Your question.} I have only the p-values of several tests. Taken together, do they show that something is real?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Ten friends each flip a coin twenty times. Each one reports how surprised they are by their own count of heads. None of them is struck by it.\par\smallskip\noindent Can you still learn something from all ten together? Perhaps. If all ten are a little surprised in the same way, the coins may all lean the same way.\par\smallskip\noindent Or one friend may be very surprised, and the rest not at all. Then one coin may be odd, and the rest fair.\par\smallskip\noindent Combining p-values puts the ten answers together. Different ways of doing it listen for different patterns. One listens hard for one loud voice. Another listens for many quiet voices saying the same thing.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Sometimes you have only p-values, not the effects behind them. Old papers may give nothing else. Combining the p-values gives one answer to one question. Could all the starting claims be true together? The answer is a combined p-value. Fisher's method of combining p-values in effect multiplies them. A very small p-value pulls the result down hard. So one strong result can make the combined p-value small on its own. Stouffer's method turns each p-value into a z-score of the bell shape. It adds the z-scores and divides by the square root of how many there are. One very small p-value then counts for less. Many small effects in the same direction count for more. Each method is best against its own kind of effect, so choose before you look. Neither says how big an effect is, or which test has it. Both assume the tests are independent. With one-sided p-values, effects in opposite directions cancel out in Stouffer's method. Two-sided p-values hide the direction, so both methods then count effects either way.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You have p-values from several independent tests, but not the effects behind them.\item You want to know whether any of the tests found something real.\item You expect one or two strong effects: use Fisher's method, the default.\item You expect many small effects in the same direction: use \code{test\_\allowbreak{}method=\textquotedbl{}stouffer\textquotedbl{}}.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You have each study's effect and its wobble. Combine those with \code{estimates=} in \code{table.\allowbreak{}combine\_\allowbreak{}studies} (chapter 16); it also says how big the effect is.\item You want to know which of the tests found something. Use \code{table.\allowbreak{}add\_\allowbreak{}adjusted\_\allowbreak{}p\_\allowbreak{}value\_\allowbreak{}column} (this chapter).\item The tests share data, such as several tests on the same people. The combined p-value is then too small; report the tests with \code{add\_\allowbreak{}adjusted\_\allowbreak{}p\_\allowbreak{}value\_\allowbreak{}column()} instead (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("many_tests")
+table.keep_first_rows(10)
+result = table.combine_studies(names="gene", p_values="p-value", test_method="fisher")
+result.get_cell_at(row=0, column="p-value")
+table = sdata.get_example("many_tests")
+table.keep_first_rows(10)
+result = table.combine_studies(names="gene", p_values="p-value", test_method="stouffer")
+result.get_cell_at(row=0, column="p-value")
+\end{lstlisting}
+
+\printedoutput{output/ch14_resampling_and_many_tests/entry03.txt}
+
+\par\noindent\textbf{Reading the answer.} Both parts keep the first 10 genes of the table. Fisher's method gives a combined p-value of 0.0217, with a chi-square of 34.7. Say none of the 10 effects were real. Then p-values this small together would turn up in about 2 studies of 100. The next line is that p-value again, from the result table. Stouffer's method gives 0.270, with z = 0.613. Here the data cannot tell. Why do they differ so much? The fourth gene, G0004, has a tiny p-value, below 1 in 10,000. The other nine are all above 1 in 20. That one tiny value drives Fisher's answer. Stouffer's method weighs it less, so its answer stays large. The method lines give a warning. Combining p-values says whether any effect is real, not how big it is. In a report, write it like this. \code{\textquotedbl{}Fisher's method gave a combined p-value of 0.\allowbreak{}022 for the 10 genes,\allowbreak{} mainly from gene G0004.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}combine\_\allowbreak{}studies p\_\allowbreak{}values=}: SciPy \code{combine\_\allowbreak{}pvalues()}
+
+\par\noindent\textbf{Why simplydata chose this.} Fisher's method when \code{test\_\allowbreak{}method=} is left out (SciPy \code{combine\_\allowbreak{}pvalues}'s default \code{method=\textquotedbl{}fisher\textquotedbl{}}); no R needed. Fisher's method is the classic way to combine p-values and SciPy's default. It says whether any study shows an effect, not how big it is, which the sentence says. SciPy's own default (scipy.stats), so the numbers agree with SciPy's; no study fixes this choice.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}combine\_\allowbreak{}studies p\_\allowbreak{}values= with test\_\allowbreak{}method=\textquotedbl{}stouffer\textquotedbl{}}: SciPy \code{combine\_\allowbreak{}pvalues()}
+
+\par\noindent\textbf{Why simplydata chose this.} Stouffer's z: each p-value turned into a z of the bell shape, the z's added and divided by the square root of their number (SciPy \code{combine\_\allowbreak{}pvalues(method=\textquotedbl{}stouffer\textquotedbl{})}). Each way of combining p-values is the most powerful against its own kind of effect, so the choice should follow the effect expected (Heard \& Rubin-Delanchy 2018). Stouffer's z adds the evidence on the z scale, so one very small p-value counts for less than in Fisher's method.
+
+\par\noindent\textbf{Sources.} Heard NA, Rubin-Delanchy P (2018). Choosing between methods of combining p-values. Biometrika 105(1):239-246. \url{https://doi.org/10.1093/biomet/asx076}
+
+\needspace{16\baselineskip}\section{Resampling for any summary and for a model: the percentile and BCa bootstrap intervals}\label{entry:ch14_resampling_and_many_tests:4}
+
+\noindent\textbf{Your question.} How sure can I be of a summary with no simple formula, or of a model's effect when the values are lopsided?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture your rows as slips of paper in a hat. Draw one, note it, and put it back. Do this as many times as you have rows. You have made one new sample from your own.\par\smallskip\noindent Make thousands of such samples, and work out your summary in each. The answers spread out. That spread shows how much your summary would wobble in new samples.\par\smallskip\noindent Now trim off the lowest 2.5 \% and the highest 2.5 \% of the answers. What is left is a 95 \% interval.\par\smallskip\noindent The trick works because a fair sample looks, roughly, like the world it came from. It works badly when the sample is tiny. It also works badly for the largest value. No new sample can hold a value above your largest one, so the hat can never show how much higher the truth might be.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Chapter 3 met the bootstrap. It draws your rows again at random, with replacement, many times. Each draw is a resample. The summaries of the resamples show how much your summary wobbles. There are several ways to turn them into an interval. The percentile interval simply takes the middle 95 \% of them. The BCa interval, the default, moves both ends a little. It corrects for resampled summaries that lean to one side, or sit off-centre. That makes it more accurate in general. The percentile interval is simpler. It still works when the summaries take too few different values for BCa. The same idea works for a model. \code{interval\_\allowbreak{}by=\textquotedbl{}bootstrap\textquotedbl{}} in \code{explain()} draws whole rows, and fits the model again to each new table. This is case resampling: each row keeps its columns together. It needs no bell shape and no even spread of the leftovers. The bootstrap has limits. With fewer than about 20 rows, its intervals tend to be too narrow. It fails for summaries like the largest value, which a resample can never go beyond. The jackknife leaves out one row at a time instead. simplydata does not offer it.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want an interval for a summary with no simple formula, such as the standard deviation of lopsided values.\item You want intervals for a model's effects, and the leftovers are lopsided or unevenly spread.\item You have about 20 independent rows or more.\item You want the interval to repeat: \code{with\_\allowbreak{}seed=} fixes the draws.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You have fewer than about 20 rows. Bootstrap intervals are then too narrow; for an average, use the t interval of \code{find\_\allowbreak{}summary\_\allowbreak{}of()} (chapter 3).\item You want to learn about the largest values. The bootstrap fails for them; use \code{table.\allowbreak{}find\_\allowbreak{}return\_\allowbreak{}levels\_\allowbreak{}of} (chapter 19).\item The rows come in groups, such as pupils in schools. Drawing single rows breaks the groups; use \code{grouped\_\allowbreak{}by=} in \code{table.\allowbreak{}explain} (chapter 12).\item You want the jackknife. simplydata does not offer it; the appendix Not in simplydata yet names R's bootstrap::\code{jackknife()} (this chapter's part of it).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("job_training")
+table.find_interval_of("re78", "standard deviation")
+table.find_interval_of("re78", "standard deviation", test_method="percentile bootstrap")
+table = sdata.get_example("job_training")
+table.explain("re78", using=["educ"], interval_by="bootstrap", resamples=999, with_seed=1)
+\end{lstlisting}
+
+\printedoutput{output/ch14_resampling_and_many_tests/entry04.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part works out the standard deviation of the 1978 earnings of 614 men: 6879.22 dollars. The BCa interval runs from 6218.9 to 7989.02. The percentile interval runs from 6095.31 to 7731.31. Both reach further above 6879.22 than below it. The BCa interval is shifted further up. Earnings have a long tail of high values, and BCa allows for the lean this gives. Another seed would move the ends a little. The second part explains the earnings by years of schooling. Each extra year goes with 219 more dollars. The bootstrap interval runs from -22.9 to 448. Its low end lies close to 0. The p-value, 0.049, lies just below 0.05. Both say the same: the evidence of a link is weak. The p-value comes from the model's usual t-test, which assumes an even spread of the leftovers. The bootstrap interval does not. The rows were drawn only 999 times, with seed 1, so that the example runs fast. With so few resamples, the ends move with the seed. Here the low end can land on either side of 0. For a report, keep the default of 9999 resamples. Then write it like this, with your own numbers. \code{\textquotedbl{}Each extra year of schooling went with .\allowbreak{}.\allowbreak{}.\allowbreak{} more dollars (95 \% BCa bootstrap interval .\allowbreak{}.\allowbreak{}.\allowbreak{} to .\allowbreak{}.\allowbreak{}.\allowbreak{}; 9999 resamples of whole rows,\allowbreak{} seed 1).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}percentile bootstrap\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{bootstrap()}, \code{std()}, \code{random.\allowbreak{}default\_\allowbreak{}rng()}, \code{DataFrame()}
+
+\par\noindent\textbf{Why simplydata chose this.} The percentile interval: the middle 95 \% of the summaries of the 9999 resamples (SciPy \code{stats.\allowbreak{}bootstrap(method=\textquotedbl{}percentile\textquotedbl{})}, as R boot::\code{boot.\allowbreak{}ci(type = \textquotedbl{}perc\textquotedbl{})}). The percentile interval is the simplest bootstrap interval. BCa corrects it for bias and skew and is usually more accurate (Efron 1987; DiCiccio \& Efron 1996), so BCa stays the default; the percentile interval still gives an answer when the resampled summaries take too few different values for BCa.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain interval\_\allowbreak{}by=\textquotedbl{}bootstrap\textquotedbl{}}: SciPy and statsmodels \code{add\_\allowbreak{}constant()}.to\_numpy(), \code{to\_\allowbreak{}numpy()}, \code{OLS()}.fit(), \code{bootstrap()}, \code{arange()}, \code{random.\allowbreak{}default\_\allowbreak{}rng()}
+
+\par\noindent\textbf{Why simplydata chose this.} Rows drawn again whole (case resampling), the same model fitted to each, 9999 times (seed 1), BCa intervals (as R boot::\code{boot.\allowbreak{}ci(type = \textquotedbl{}bca\textquotedbl{})}). Case resampling keeps each row's columns together (Davison \& Hinkley 1997); BCa intervals correct for bias and skew (Efron 1987).
+
+\par\noindent\textbf{Sources.} Efron B (1987). Better Bootstrap Confidence Intervals. Journal of the American Statistical Association 82:171-185. \url{https://doi.org/10.1080/01621459.1987.10478410}; Davison AC, Hinkley DV (1997). Bootstrap Methods and their Application. Cambridge University Press. \url{https://doi.org/10.1017/CBO9780511802843}; DiCiccio TJ, Efron B (1996). Bootstrap confidence intervals. Statistical Science 11:189-228. \url{https://doi.org/10.1214/ss/1032280214}; Hesterberg TC (2015). What Teachers Should Know About the Bootstrap: Resampling in the Undergraduate Statistics Curriculum. The American Statistician 69:371-386. \url{https://doi.org/10.1080/00031305.2015.1089789}
+
+\needspace{16\baselineskip}\section{Shuffling for matched rows and for a correlation: shuffling tests}\label{entry:ch14_resampling_and_many_tests:5}
+
+\noindent\textbf{Your question.} Can I get a p-value for a change in the same people, or for a correlation, without the t distribution?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Each child sat a Maths test and a Science test. Suppose the subject made no difference. Then which mark is labelled Maths and which Science is just luck.\par\smallskip\noindent So swap the two labels for some children, chosen by a coin. Work out the average gain again. Do this thousands of times. You get a pile of gains that luck alone made.\par\smallskip\noindent If the real gain sits far out in the pile, luck is a poor reason for it.\par\smallskip\noindent A correlation works the same way. Deal one column out again in a random order. Any real link is now broken. Count how often the shuffled link is as strong as the real one.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Chapter 4 shuffled group labels to test two averages. The same idea works for other designs. What gets shuffled depends on what would be fair if nothing were going on. For matched rows, such as two marks of the same child, simplydata swaps the two values within each row at random. That flips the sign of the row's change. It works out the average change again, 9999 times. The p-value counts how often a shuffled average change is at least as big as the real one. This is fair when, with no true change, each change is as likely to go up as down. For a correlation, simplydata shuffles one column against the other. Each shuffle breaks any link, and gives a new r. The p-value counts how often a shuffled r is at least as strong as the real one. This tests that the columns are unlinked in every way, not only that r is 0. In every shuffling test, the real data count as one of the shuffles. So the p-value is never 0. With 9999 shuffles, the smallest p-value is 0.0002.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The same people or things were measured twice, and you doubt the t distribution fits, such as with few rows.\item You want a p-value for a correlation without assuming bell-shaped values.\item Swapping is fair when nothing is going on: each change as likely up as down, or the columns truly unlinked.\item You want a p-value that anyone can repeat with the same seed.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The changes may lean one way even with no true change. Swapping then misleads, as does the signed-rank test; use \code{test\_\allowbreak{}method=\textquotedbl{}sign\textquotedbl{}} in \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 4).\item You compare two separate groups. Use \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{}} in \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4).\item The rows are not independent, such as pupils of the same school. Shuffling single rows ignores the groups; use \code{grouped\_\allowbreak{}by=} in \code{table.\allowbreak{}explain} (chapter 12).\item You want an interval, not a p-value. Use \code{interval\_\allowbreak{}by=\textquotedbl{}bootstrap\textquotedbl{}} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.keep_columns("name", "subject", "marks")
+table.spread_into_columns(names_from="subject", values_from="marks")
+table.compare_before_and_after("Maths", "Science", p_value_by="shuffling")
+table = sdata.get_example("clinic")
+table.find_correlation_between("crp", "procalcitonin", p_value_by="shuffling", show="result table")
+\end{lstlisting}
+
+\printedoutput{output/ch14_resampling_and_many_tests/entry05.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part turns the marks table round, so that each child has one row with a column for each subject. On average, Science is 6.89 marks higher than Maths. The interval runs from -3.09 to 16.9. The p-value from swapping is 0.163. If there were truly no change, a change this big or bigger would turn up in about 16 studies of 100. There are only 18 children, so this check on the t distribution is welcome. The values in each row were swapped 9999 times, with seed 1. Another seed may move the p-value by about 1 in 100. The second part tests the link between two blood tests of 200 patients. Pearson's r is 0.22, a weak link going up. The p-value from shuffling is 0.008. If the two were truly unlinked, a link this strong would turn up in about 1 study of 100. The values of both blood tests are lopsided, so the shuffled p-value is the safer one. In a report, write it like this. \code{\textquotedbl{}Science marks were 6.\allowbreak{}89 higher on average than Maths marks (95 \% CI -3.\allowbreak{}09 to 16.\allowbreak{}9).\allowbreak{} The p-value from 9999 random swaps (seed 1) was 0.\allowbreak{}163.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{}}: SciPy \code{to\_\allowbreak{}numpy()}, \code{permutation\_\allowbreak{}test()}, \code{random.\allowbreak{}default\_\allowbreak{}rng()}
+
+\par\noindent\textbf{Why simplydata chose this.} The p-value from 9999 random swaps of the two values within each row (the sign of each change flipped at random, seed 1), exact when there are fewer arrangements than that; two-sided p twice the smaller side (SciPy \code{permutation\_\allowbreak{}test(permutation\_\allowbreak{}type=\textquotedbl{}samples\textquotedbl{})}). Swapping the two values of a row is fair when, with no true change, each change is as likely to be up as down (Ernst 2004). The real data count as one of the shuffles, so the p-value is never 0 (Phipson \& Smyth 2010). 9999 swaps and seed 1 are simplydata's starting values.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{}}: SciPy \code{to\_\allowbreak{}numpy()}, \code{pearsonr()}, \code{broadcast\_\allowbreak{}to()}, \code{shape()}, \code{permutation\_\allowbreak{}test()}, \code{random.\allowbreak{}default\_\allowbreak{}rng()}
+
+\par\noindent\textbf{Why simplydata chose this.} The p-value from 9999 random shuffles of one column against the other (seed 1), exact when there are fewer arrangements than that; two-sided p twice the smaller side (SciPy \code{permutation\_\allowbreak{}test(permutation\_\allowbreak{}type=\textquotedbl{}pairings\textquotedbl{})}). Shuffling the pairing tests that the two columns are unlinked without needing bell-shaped values (Ernst 2004). The real data count as one of the shuffles, so the p-value is never 0 (Phipson \& Smyth 2010). 9999 shuffles and seed 1 are simplydata's starting values.
+
+\par\noindent\textbf{Sources.} Ernst MD (2004). Permutation Methods: A Basis for Exact Inference. Statistical Science 19(4):676-685. \url{https://doi.org/10.1214/088342304000000396}; Phipson B, Smyth GK (2010). Permutation P-values should never be zero: calculating exact P-values when permutations are randomly drawn. Statistical Applications in Genetics and Molecular Biology 9(1):Article 39. \url{https://doi.org/10.2202/1544-6115.1585}
+
+\needspace{16\baselineskip}\section{P-values from simulated data: Monte Carlo tests of a shape and of a cross table}\label{entry:ch14_resampling_and_many_tests:6}
+
+\noindent\textbf{Your question.} The formula behind my test does not fit my data. Can the computer find the p-value by simulation?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Say you want to know how often a fair coin gives 8 heads or more in 10 flips. You could work it out with a formula. Or you could flip a fair coin 10 times, again and again, and count.\par\smallskip\noindent A computer can flip a fake coin millions of times in a second. So it can find the answer by trying.\par\smallskip\noindent A Monte Carlo test does just that. It makes up many data sets in which nothing is going on. Then it sees how often they look as odd as yours. No formula is needed, only a fair way to make up the data.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Many p-values come from a formula, such as the chi-square distribution. Some formulas only hold for large samples. For some tests there is no formula at all. A Monte Carlo p-value gets round this by simulation. The computer makes many data sets in which the starting claim is true. It works out the test's number for each one. The p-value is about the share of simulated numbers at least as extreme as yours. Hope described this recipe in 1968. Chapter 3 used it for a shape. To test whether daily sales follow a lognormal shape, simplydata fits that shape. It then draws 9999 samples from the fitted shape, and fits each one again. Chapter 6 used it for a cross table. With small expected counts, the chi-square formula is off. simplydata then makes 9999 random tables with the same row and column totals. As with shuffling, your own data count as one of the draws. So the p-value is never 0. The seed fixes the draws, so the same code gives the same p-value.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The usual formula for the p-value holds only for large samples, and yours is small.\item The shape's parameters were fitted to the same values you test.\item A cross table has expected counts below 5.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The usual formula fits, such as a cross table with large expected counts. Use the default of \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6).\item A 2 x 2 table has small counts. Fisher's exact test is exact and needs no seed; use \code{test\_\allowbreak{}method=\textquotedbl{}fisher\textquotedbl{}} (chapter 6).\item You want to choose among several shapes. Use \code{table.\allowbreak{}compare\_\allowbreak{}distributions\_\allowbreak{}for} (chapter 2).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("shop")
+table.compare_shape_to("sales", "lognormal")
+table = sdata.get_example("clinic")
+
+table.compare_counts_of("infected", for_each_group_in="age_group", p_value_by="shuffling")
+\end{lstlisting}
+
+\printedoutput{output/ch14_resampling_and_many_tests/entry06.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part tests whether the daily sales follow a lognormal shape. 10 empty cells are skipped, leaving 170 values. The Anderson-Darling number is A = 0.283. From 9999 simulated samples, each fitted again, the p-value is 0.652. Nothing argues against the lognormal shape. That does not prove the shape is right. The second part asks whether infection goes with age group, in 200 patients. The chi-square is 4.47. From 9999 random tables with the same totals, the p-value is 0.111. If the two were truly unrelated, differences this big or bigger would turn up in about 11 studies of 100. So there is no clear sign of a link. Both p-values used seed 1. Another seed may change the last digit. In a report, write it like this. \code{\textquotedbl{}Infection did not clearly differ by age group (chi-square = 4.\allowbreak{}47; p = 0.\allowbreak{}111 from 9999 random tables,\allowbreak{} seed 1).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Sources.} Hope ACA (1968). A Simplified Monte Carlo Significance Test Procedure. Journal of the Royal Statistical Society Series B 30(3):582-598. \url{https://doi.org/10.1111/j.2517-6161.1968.tb00759.x}; Patefield WM (1981). Algorithm AS 159: An Efficient Method of Generating Random R \texttimes{} C Tables with Given Row and Column Totals. Applied Statistics 30(1):91-97. \url{https://doi.org/10.2307/2346669}; Phipson B, Smyth GK (2010). Permutation P-values should never be zero: calculating exact P-values when permutations are randomly drawn. Statistical Applications in Genetics and Molecular Biology 9(1):Article 39. \url{https://doi.org/10.2202/1544-6115.1585}
+
+\needspace{16\baselineskip}\section{The same within a margin: two one-sided tests (TOST) of averages}\label{entry:ch14_resampling_and_many_tests:7}
+
+\noindent\textbf{Your question.} Do two groups, or two devices used on the same people, give the same average, within a margin I set beforehand?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A baker wants to swap one flour for a cheaper one. She does not need the new loaf to be better. She needs it to be as good. A loaf 5 grams lighter would not matter to anyone.\par\smallskip\noindent So she bakes with both flours and weighs the loaves. If the new loaves differ by less than 5 grams, with room to spare, she can switch.\par\smallskip\noindent Note what would not do. Finding no clear difference is not enough. With only a few loaves, even a big difference could hide in the noise.\par\smallskip\noindent She must show that the whole range of likely differences sits inside her 5 grams. And she must pick the 5 grams before she weighs a single loaf.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} A usual test asks whether two averages differ. A large p-value then only says the data cannot tell. It never shows that they are the same. An equivalence test asks the opposite question. First you fix an equivalence margin: the largest difference that would not matter. It must come from subject knowledge, before you see the data. A margin picked after seeing the data proves nothing. Then two one-sided tests run, one at each end of the margin. The first asks whether the difference is clearly above the low end. The second asks whether it is clearly below the high end. Both must give p below 0.05, so the larger p-value counts. This is the same as asking whether the 90 \% interval lies inside the margin. It is 90 \%, not 95 \%, because each end gets its own 5 \% test. For two groups, simplydata uses Welch's form, so the spreads may differ. For matched rows, it tests the average change. \code{compare\_\allowbreak{}average\_\allowbreak{}to()} with \code{same\_\allowbreak{}within=} tests one average against a number in the same way. The answer is one of three: the same within the margin, different, or the data cannot tell.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want to show that two groups, or two methods, give about the same average.\item You can name the largest difference that would not matter, from subject knowledge, before seeing the data.\item The values are close to bell-shaped, or each group has about 30 values or more that are not strongly lopsided.\item The same people or things were measured twice: use \code{compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after()} with \code{same\_\allowbreak{}within=}.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You only want to know whether the averages differ. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} without \code{same\_\allowbreak{}within=} (chapter 4).\item Only one direction matters, such as a new treatment not being worse. Use \code{not\_\allowbreak{}higher=} or \code{not\_\allowbreak{}lower=} with \code{same\_\allowbreak{}within=} (this chapter).\item You want to know whether single readings of two devices agree, not their averages. Use \code{table.\allowbreak{}find\_\allowbreak{}limits\_\allowbreak{}of\_\allowbreak{}agreement} (chapter 13).\item There are three groups or more. Use \code{same\_\allowbreak{}within=} with three groups, Wellek's test (this chapter).\item The values are drug levels, and the margin is a ratio. Use \code{period=} with \code{same\_\allowbreak{}within=[0.\allowbreak{}8,\allowbreak{} 1.\allowbreak{}25]} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.compare_averages_of("marks", for_each_group_in="breakfast", same_within=5)
+table = sdata.get_example("clinic")
+table.compare_before_and_after("device_a", "device_b", same_within=5)
+\end{lstlisting}
+
+\printedoutput{output/ch14_resampling_and_many_tests/entry07.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part compares the marks of pupils with and without breakfast. Say the school decided beforehand that a gap of up to 5 marks would not matter. The difference, no breakfast minus breakfast, is -3.40 marks. The 90 \% interval runs from -6.26 to -0.546. It does not lie inside -5 to 5. So the data cannot tell whether the groups are the same within 5. The larger of the two p-values is 0.178. The 95 \% interval, -6.82 to 0.00914, holds 0, so a usual test finds no clear difference either. So neither a difference nor sameness is shown. That is the point of this test: no clear difference is not evidence of no difference. The second part compares two blood pressure devices on the same 200 patients. Standards for such devices accept an average gap of up to 5 mmHg. Device B reads 2.18 mmHg higher on average. The 90 \% interval, 1.61 to 2.75, lies inside -5 to 5. So the two devices are the same within 5 mmHg. The p-value line shows this would happen in fewer than 1 study in 10,000 if they truly differed by more. A difference can be clear and still too small to matter. In a report, write it like this. \code{\textquotedbl{}Device B read 2.\allowbreak{}18 mmHg higher than device A (90 \% CI 1.\allowbreak{}61 to 2.\allowbreak{}75),\allowbreak{} within the margin of 5 mmHg set beforehand.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of same\_\allowbreak{}within=}: statsmodels \code{loc.\allowbreak{}dropna()}, loc[], \code{ttost\_\allowbreak{}ind()}
+
+\par\noindent\textbf{Why simplydata chose this.} Two one-sided tests (TOST) with Welch's t, the larger p-value counting, with the 90 \% interval (as R TOSTER::\code{t\_\allowbreak{}TOST()}). 'No evidence of a difference' is not evidence of no difference; the TOST procedure tests equivalence directly (Schuirmann 1987; Lakens 2017), and Welch's form keeps it valid when the spreads differ (statsmodels' own default pools them).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after same\_\allowbreak{}within=}: statsmodels \code{ttost\_\allowbreak{}paired()}
+
+\par\noindent\textbf{Why simplydata chose this.} Two one-sided paired t-tests against the margin, the larger p-value counting, with the 90 \% interval (statsmodels \code{ttost\_\allowbreak{}paired}, as R TOSTER::\code{t\_\allowbreak{}TOST(paired = TRUE)}). 'No evidence of a difference' is not evidence of no difference; the TOST procedure tests equivalence directly (Schuirmann 1987; Lakens 2017), and the 90 \% interval inside the margin is the same decision as both 5 \% tests.
+
+\par\noindent\textbf{Sources.} Schuirmann DJ (1987). A comparison of the Two One-Sided Tests Procedure and the Power Approach for assessing the equivalence of average bioavailability. Journal of Pharmacokinetics and Biopharmaceutics 15:657-680. \url{https://doi.org/10.1007/BF01068419}; Lakens D (2017). Equivalence Tests. Social Psychological and Personality Science 8:355-362. \url{https://doi.org/10.1177/1948550617697177}; Walker E, Nowacki AS (2011). Understanding equivalence and noninferiority testing. Journal of General Internal Medicine 26(2):192-196. \url{https://doi.org/10.1007/s11606-010-1513-8}
+
+\needspace{16\baselineskip}\section{Three groups or more the same: Wellek's equivalence test of averages and of spreads}\label{entry:ch14_resampling_and_many_tests:8}
+
+\noindent\textbf{Your question.} Are the averages of three classes, or their spreads, the same within a margin?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent With two groups, sameness is easy to picture. The gap between them must be small.\par\smallskip\noindent With three groups, there are three gaps. One way to sum them up is to ask how far the group averages scatter around their common middle.\par\smallskip\noindent If the scatter is tiny next to how much single values vary, the groups are much alike. Wellek's test checks whether the scatter is clearly smaller than a limit you set in advance.\par\smallskip\noindent Here the limit is in standard deviations. A limit of half a standard deviation is a loose one. Choose it from what matters in your field, not from your data.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} With three groups or more, there is no single difference to put inside a margin. Wellek's test measures how far the group averages spread out around their overall average. It puts that spread in units of the standard deviation within the groups. The margin, Wellek's psi, is a number in those units. A psi of 0.5 lets the averages spread by up to half a standard deviation. The test asks whether the spread of the averages is clearly below that margin. simplydata uses Welch's form, so the groups may differ in spread. The same idea works for spreads. \code{compare\_\allowbreak{}spreads\_\allowbreak{}of()} with \code{same\_\allowbreak{}within=} asks whether groups are equally spread out. It measures each value's distance from its group's median, as Levene's test does in chapter 5. Then it runs Wellek's test on those distances. As with two groups, the margin must be set beforehand. Wellek's guide calls 0.25 strict and 0.5 loose. A margin from your own field is better than either. The answer is one of three: the same within the margin, different, or the data cannot tell.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want to show that three groups or more have about the same average.\item You want to show that three groups or more are about equally spread out, such as before pooling them.\item You can say beforehand how far apart the averages may be, in standard deviations.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item There are only two groups. Use \code{same\_\allowbreak{}within=} with a margin in the data's units (this chapter).\item You only want to know whether the averages differ. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 5).\item You only want to know whether the spreads differ. Use \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of} without \code{same\_\allowbreak{}within=} (chapter 5).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.compare_averages_of("marks", for_each_group_in="class", same_within=0.5)
+table = sdata.get_example("school")
+table.compare_spreads_of("marks", for_each_group_in="class", same_within=0.5)
+\end{lstlisting}
+
+\printedoutput{output/ch14_resampling_and_many_tests/entry08.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part compares the marks of the red, blue and green classes. Their averages are 47.5, 50.0 and 48.0. Wellek's effect, psi squared, is 0.0290. It must be below 0.0943 for the test to call the averages the same. It is, so the averages are the same within psi = 0.5. Say the averages truly spread by psi = 0.5 or more. Then averages this close would turn up in about 3 studies of 1000. The method line names Welch's ANOVA, with F = 0.869. The note says how psi is worked out. The second part compares the spreads. The standard deviations are 12.4, 10.4 and 10.5. Cohen's f squared is 0.00792, below the limit of 0.0159. So the spreads are the same within psi = 0.5 too, with p = 0.009. In a report, write it like this. \code{\textquotedbl{}The average marks of the three classes were 47.\allowbreak{}5,\allowbreak{} 50.\allowbreak{}0 and 48.\allowbreak{}0.\allowbreak{} They were the same within Wellek's psi of 0.\allowbreak{}5,\allowbreak{} set beforehand (p = 0.\allowbreak{}003).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of same\_\allowbreak{}within= (3 groups)}: statsmodels \code{loc.\allowbreak{}to\_\allowbreak{}numpy()}, loc[], \code{sorted()}, \code{unique()}, \code{equivalence\_\allowbreak{}oneway()}
+
+\par\noindent\textbf{Why simplydata chose this.} Wellek's equivalence test of 3 or more averages, the margin in standard deviations, with Welch's ANOVA (statsmodels \code{equivalence\_\allowbreak{}oneway(use\_\allowbreak{}var=\textquotedbl{}unequal\textquotedbl{},\allowbreak{} margin\_\allowbreak{}type=\textquotedbl{}wellek\textquotedbl{})}); \code{test\_\allowbreak{}method=\textquotedbl{}anova\textquotedbl{}} uses equal spreads. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of same\_\allowbreak{}within=}: statsmodels \code{loc.\allowbreak{}to\_\allowbreak{}numpy()}, loc[], \code{sorted()}, \code{unique()}, \code{equivalence\_\allowbreak{}scale\_\allowbreak{}oneway()}, \code{wellek\_\allowbreak{}to\_\allowbreak{}f2()}
+
+\par\noindent\textbf{Why simplydata chose this.} the equivalence test of the spreads, the margin given as Wellek's psi and turned into Cohen's f squared (statsmodels \code{equivalence\_\allowbreak{}scale\_\allowbreak{}oneway} with \code{wellek\_\allowbreak{}to\_\allowbreak{}f2}). The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Wellek S (2010). Testing Statistical Hypotheses of Equivalence and Noninferiority. Chapman and Hall/CRC. \url{https://doi.org/10.1201/EBK1439808184}; Lakens D (2017). Equivalence Tests. Social Psychological and Personality Science 8:355-362. \url{https://doi.org/10.1177/1948550617697177}
+
+\needspace{16\baselineskip}\section{A percent the same as a target: two one-sided exact binomial tests}\label{entry:ch14_resampling_and_many_tests:9}
+
+\noindent\textbf{Your question.} Is the share of pupils who passed the same as 50 \%, within 10 percentage points?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A coin maker wants to show that a new coin is fair enough. Heads between 40 \% and 60 \% of the time would do for a game.\par\smallskip\noindent She flips the coin many times. One test asks: is the share of heads clearly above 40 \%? Another asks: is it clearly below 60 \%?\par\smallskip\noindent Only if both answers are yes can she say the coin is fair enough. If either is unclear, she needs more flips.\par\smallskip\noindent Note that she must choose the 40 \% and the 60 \% before she flips. Choosing them after she sees the count would be cheating.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} The same idea works for one percent against a target. Say a school wants to show that its pass rate is close to 50 \%. It decides beforehand that 10 percentage points either way would not matter. So the equivalence margin runs from 40 \% to 60 \%. \code{compare\_\allowbreak{}percent\_\allowbreak{}to()} with \code{same\_\allowbreak{}within=10} runs two one-sided tests. One asks whether the percent is clearly above 40 \%. The other asks whether it is clearly below 60 \%. By default, each is an exact binomial test, as in chapter 3. With \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}formula\textquotedbl{}}, each is a z-test instead, with its spread worked out at the margin. A margin can be lopsided. \code{same\_\allowbreak{}within=[-5,\allowbreak{} 10]} runs from 5 points below the target to 10 points above it. The answer is the same three-way answer as for averages. For two groups, \code{compare\_\allowbreak{}risks()} takes \code{same\_\allowbreak{}within=} too, in percentage points. For rates, \code{compare\_\allowbreak{}rates()} takes it as a ratio, such as [0.8, 1.25].
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want to show that a percent is close to a target, within a margin set beforehand.\item Each row is one yes or no from a separate person or thing.\item The margin is in percentage points; it can be lopsided, such as [-5, 10].\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You only want to know whether the percent differs from the target. Use \code{table.\allowbreak{}compare\_\allowbreak{}percent\_\allowbreak{}to} without \code{same\_\allowbreak{}within=} (chapter 3).\item You compare the risks of two groups. Use \code{same\_\allowbreak{}within=} in \code{table.\allowbreak{}compare\_\allowbreak{}risks} (this chapter).\item The rows come in groups, such as pupils of one school, and the groups differ. Each row is then not a separate yes or no; use \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} with \code{grouped\_\allowbreak{}by=} in \code{table.\allowbreak{}explain} (chapter 12).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.compare_percent_to("passed", value="yes", percent=50, same_within=10)
+table = sdata.get_example("school")
+table.compare_percent_to("passed", value="yes", percent=45, same_within=[-5, 10], p_value_by="formula")
+\end{lstlisting}
+
+\printedoutput{output/ch14_resampling_and_many_tests/entry09.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part tests the pass rate of 180 pupils: 78 passed, which is 43.3 \%. The target is 50 \%, with a margin of 10 points. The difference is -6.67 points. The 90 \% interval runs from -12.9 to -0.265. Its low end lies below -10. So the data cannot tell whether the rate is the same as 50 \% within 10 points. The test against 40 \% gives p = 0.201, and this larger p-value counts. More pupils would narrow the interval. The second part uses a target of 45 \% and a lopsided margin, from 5 points below to 10 above. The z-tests give a difference of -1.67 points, with a 90 \% interval from -7.60 to 4.46. Its low end falls below -5. So again the data cannot tell, with p = 0.181. Note what this does not say. It does not say the rate differs from the target. In the first part, the 95 \% interval, -14.0 to 0.909, still holds 0. In a report, write it like this. \code{\textquotedbl{}The pass rate was 43.\allowbreak{}3 \% (78 of 180).\allowbreak{} Equivalence to 50 \% within 10 percentage points was not shown (p = 0.\allowbreak{}201).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}percent\_\allowbreak{}to same\_\allowbreak{}within=}: statsmodels \code{sum()}, \code{binom\_\allowbreak{}tost()}
+
+\par\noindent\textbf{Why simplydata chose this.} two one-sided exact binomial tests at \code{percent=} minus and plus \code{same\_\allowbreak{}within=} (statsmodels \code{binom\_\allowbreak{}tost}), with the 90 \% exact interval that goes with them. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}percent\_\allowbreak{}to same\_\allowbreak{}within= with p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}formula\textquotedbl{}}: statsmodels \code{sum()}, \code{proportions\_\allowbreak{}ztost()}
+
+\par\noindent\textbf{Why simplydata chose this.} two one-sided z-tests with the variance at each margin (statsmodels \code{proportions\_\allowbreak{}ztost(prop\_\allowbreak{}var=\textquotedbl{}limits\textquotedbl{})}), with the 90 \% Wilson interval. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Schuirmann DJ (1987). A comparison of the Two One-Sided Tests Procedure and the Power Approach for assessing the equivalence of average bioavailability. Journal of Pharmacokinetics and Biopharmaceutics 15:657-680. \url{https://doi.org/10.1007/BF01068419}; Walker E, Nowacki AS (2011). Understanding equivalence and noninferiority testing. Journal of General Internal Medicine 26(2):192-196. \url{https://doi.org/10.1007/s11606-010-1513-8}
+
+\needspace{16\baselineskip}\section{Not worse by more than a margin: the non-inferiority test}\label{entry:ch14_resampling_and_many_tests:10}
+
+\noindent\textbf{Your question.} Is the risk of death on a new medicine not higher than on usual care by more than 5 percentage points?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A new pill is much cheaper than the old one. If it works almost as well, many more people could afford it.\par\smallskip\noindent So the question is not whether it is better. It is whether it is not much worse. How much worse is too much? Doctors must agree on that before the trial starts.\par\smallskip\noindent Then the trial checks one side only. Is the new pill clearly no worse than the old one by more than that amount?\par\smallskip\noindent Pick the amount with care. If it is too generous, a pill that is truly worse could pass.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} A new treatment may be cheaper, safer or easier to take. Then it need not be better. It is enough to show that it is not much worse. A non-inferiority test asks just that, in one direction. First you fix the margin: the largest loss you would accept for the other gains. Then one one-sided test asks whether the difference is clearly better than that margin. That matches asking whether the one-sided 95 \% interval stays on the good side of the margin. In simplydata, \code{same\_\allowbreak{}within=} gives the margin. Then you name the group that must not be worse. \code{not\_\allowbreak{}higher=\textquotedbl{}new medicine\textquotedbl{}} says its risk must not be higher by more than the margin. \code{not\_\allowbreak{}lower=} is the mirror, for outcomes where higher is better. Without either, \code{compare\_\allowbreak{}risks()} with \code{same\_\allowbreak{}within=} runs the two one-sided tests of equivalence. \code{compare\_\allowbreak{}averages\_\allowbreak{}of()} and \code{compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after()} take the same options for averages. The margin is the hardest part. It must be set from earlier trials and clinical judgement, before the data are seen. Too wide a margin lets a worse treatment through.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item A new treatment has other gains, and you want to show it is not worse by more than a margin.\item The margin was fixed beforehand, from earlier studies and clinical judgement.\item Each group has enough people that the risks are not close to 0 or 100 \%.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want to show the two are the same in both directions. Use \code{same\_\allowbreak{}within=} without \code{not\_\allowbreak{}higher=} (this chapter).\item You want to show that the new treatment is better. Use a one-sided test, \code{sides=1}, in \code{table.\allowbreak{}compare\_\allowbreak{}risks} (chapter 6).\item The groups are small, or the risks are near 0 or 100 \%. The Wald test used here is then too generous; check the margin against Newcombe's interval of \code{table.\allowbreak{}compare\_\allowbreak{}risks} (chapter 6).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("trial")
+table.compare_risks("died", for_each_group_in="treatment", against="usual care", same_within=5,
+                    not_higher="new medicine")
+\end{lstlisting}
+
+\printedoutput{output/ch14_resampling_and_many_tests/entry10.txt}
+
+\par\noindent\textbf{Reading the answer.} 25 of 60 patients died on the new medicine: 41.7 \%. On usual care, 34 of 60 died: 56.7 \%. Say the trial team set the margin at 5 percentage points before the trial. The second line says how simplydata reads \code{same\_\allowbreak{}within=5} for risks. The risk difference is -15.0 points: fewer deaths on the new medicine. The one-sided 95 \% interval reaches at most -0.157. That is well below the margin of 5. So the new medicine is not worse by more than 5 points. Say its risk were truly higher by 5 points or more. Then a difference this far from that would turn up in about 1 study of 100 (p = 0.013). The method line names the one-sided Wald z-test. In a report, write it like this. \code{\textquotedbl{}The risk of death was 41.\allowbreak{}7 \% with the new medicine and 56.\allowbreak{}7 \% with usual care.\allowbreak{} The new medicine was non-inferior within a margin of 5 percentage points (upper one-sided 95 \% limit -0.\allowbreak{}157; p = 0.\allowbreak{}013).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Why simplydata chose this.} Two one-sided tests of the risk difference against the margin, with the 90 \% Wald interval (as R TOSTER::\code{twoprop\_\allowbreak{}test()}); \code{not\_\allowbreak{}lower=} or \code{not\_\allowbreak{}higher=} give one-sided Wald tests. Equivalence is tested with two one-sided tests (Schuirmann 1987; Lakens 2017). The Wald interval matches TOSTER; it is too narrow for small samples or risks near 0 or 100 \% (Newcombe 1998), where score intervals do better.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}risks same\_\allowbreak{}within=,\allowbreak{} not\_\allowbreak{}higher=}: statsmodels \code{groupby()}.apply(), \code{sum()}, \code{groupby()}.size(), \code{test\_\allowbreak{}proportions\_\allowbreak{}2indep()}, \code{confint\_\allowbreak{}proportions\_\allowbreak{}2indep()}
+
+\par\noindent\textbf{Why simplydata chose this.} One one-sided Wald z-test of the risk difference against the margin (statsmodels \code{test\_\allowbreak{}proportions\_\allowbreak{}2indep(method=\textquotedbl{}wald\textquotedbl{})}), with the one-sided 95 \% interval, the end of the 90 \% Wald interval (as R TOSTER::\code{twoprop\_\allowbreak{}test()}). Non-inferiority is one one-sided test against a margin fixed before the data are seen (Walker \& Nowacki 2011; Schuirmann 1987). The Wald form matches TOSTER; it is too narrow for small samples or risks near 0 or 100 \% (Newcombe 1998).
+
+\par\noindent\textbf{Sources.} Walker E, Nowacki AS (2011). Understanding equivalence and noninferiority testing. Journal of General Internal Medicine 26(2):192-196. \url{https://doi.org/10.1007/s11606-010-1513-8}; Schuirmann DJ (1987). A comparison of the Two One-Sided Tests Procedure and the Power Approach for assessing the equivalence of average bioavailability. Journal of Pharmacokinetics and Biopharmaceutics 15:657-680. \url{https://doi.org/10.1007/BF01068419}; Newcombe RG (1998). Interval estimation for the difference between independent proportions: comparison of eleven methods. Statistics in Medicine 17(8):873-890. \url{https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I}
+
+\needspace{16\baselineskip}\section{Two medicines the same in the body: average bioequivalence of a 2 x 2 crossover}\label{entry:ch14_resampling_and_many_tests:11}
+
+\noindent\textbf{Your question.} Does a test tablet give the same drug level as the reference tablet, within 80 \% to 125 \%?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A cheaper copy of a medicine must do the same job in the body as the original. One check is how much of the drug reaches the blood over time.\par\smallskip\noindent Some people take up drugs more than others, by a factor. One person may get twice the level of another from the same tablet. So it makes sense to compare the two tablets as a ratio, within each person.\par\smallskip\noindent Agencies say the copy is close enough if the ratio is between 80 \% and 125 \%. The whole likely range of the ratio must sit inside those limits, not only the best guess.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Chapter 12 showed how a crossover trial works. Here the focus is the decision. The drug level is measured as the AUC: the area under the curve of drug level over time. Drug levels vary by a factor, not by a fixed amount. So the comparison is a ratio: the test level divided by the reference level. On the log scale, a ratio becomes a difference, and the two one-sided tests of this chapter apply. simplydata fits the model on the logs, then takes the answer back to a ratio. This gives the ratio of the geometric means, test over reference. The usual margin for bioequivalence is 80 \% to 125 \%. It looks lopsided, but it is even on the log scale: 125 \% is 1 divided by 80 \%. The rule is that the 90 \% interval of the ratio lies inside it. That is the same as two one-sided tests at 5 \% each. The limits come from the guidelines of medicine agencies, such as the European Medicines Agency, not from the data. Some drugs with a narrow safe range need tighter limits.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Two forms of a medicine are compared in a 2 x 2 crossover trial.\item The outcome is a drug level, such as the AUC, that is above 0 and varies by a factor.\item The limits, usually 80 \% to 125 \%, come from a guideline.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The two forms were given to separate groups of people. Use \code{same\_\allowbreak{}within=} in \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} with \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} on the logs (this chapter).\item There are more than two forms or periods. Use \code{table.\allowbreak{}explain} with \code{grouped\_\allowbreak{}by=} (chapter 12).\item The margin is a difference in the data's units, not a ratio. Use \code{same\_\allowbreak{}within=} with a number (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("drug_levels")
+table.compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject", period="period",
+                          same_within=[0.8, 1.25])
+\end{lstlisting}
+
+\printedoutput{output/ch14_resampling_and_many_tests/entry11.txt}
+
+\par\noindent\textbf{Reading the answer.} The 18 volunteers took both tablets, 9 in each order. The test tablet gives 94.74 \% of the reference level, as a ratio of geometric means. Its 90 \% interval runs from 88.18 \% to 101.80 \%. Both ends lie inside 80.00 \% to 125.00 \%. So the two tablets are bioequivalent. The within-subject CV is 12.39 \%: how much one person's level moves between periods. A larger CV needs more volunteers to fit the interval inside the limits. Note that the interval includes 100 \%. A usual test would find no clear difference. That alone would prove nothing. What counts is that the whole interval lies inside the limits. The method line names the model, and the last line says why simplydata does not test for carry-over first. In a report, write it like this. \code{\textquotedbl{}The ratio of geometric means for AUC,\allowbreak{} test over reference,\allowbreak{} was 94.\allowbreak{}74 \% (90 \% CI 88.\allowbreak{}18 \% to 101.\allowbreak{}80 \%).\allowbreak{} This lies within 80.\allowbreak{}00 \% to 125.\allowbreak{}00 \%.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of period=}: statsmodels boolean indexing, \code{set\_\allowbreak{}index()}, \code{map()}, \code{ols()}.fit(), \code{conf\_\allowbreak{}int()}, loc[], \code{exp()}, \code{sqrt()}
+
+\par\noindent\textbf{Why simplydata chose this.} The EMA guideline's 2 x 2 crossover analysis with all effects fixed: statsmodels OLS of \code{log(column)} on sequence, subject, period and formulation; the ratio of the geometric means with its 90 \% interval and the within-subject CV. The 90 \% interval on the log scale inside 80-125 \% is the regulatory rule (EMA 2010), the same as two one-sided tests at 5 \% (Schuirmann 1987). No test for carry-over comes first: the two-stage procedure biases the result (Freeman 1989); a long enough washout is the defence (Senn 2002). The model gives the published answers of the reference datasets (Sch\"utz et al. 2014).
+
+\par\noindent\textbf{Sources.} European Medicines Agency, Committee for Medicinal Products for Human Use (2010). Guideline on the Investigation of Bioequivalence. CPMP/EWP/QWP/1401/98 Rev. 1/Corr**. \url{https://www.ema.europa.eu/en/documents/scientific-guideline/guideline-investigation-bioequivalence-rev1_en.pdf}; Schuirmann DJ (1987). A comparison of the Two One-Sided Tests Procedure and the Power Approach for assessing the equivalence of average bioavailability. Journal of Pharmacokinetics and Biopharmaceutics 15:657-680. \url{https://doi.org/10.1007/BF01068419}; Senn S (2002). Cross-over Trials in Clinical Research. 2nd ed. Wiley, Chichester. \url{https://doi.org/10.1002/0470854596}
+
 \backmatter
 
 \unchapter{Not in simplydata yet}{start:appendix}
@@ -7392,11 +7791,14 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Alexander-Govern test] A test of several averages that, like Welch's ANOVA, lets each group keep its own spread. Chapter 5.
 \item[Anderson-Darling test] A test of a shape that compares the cumulative share of the values with that of the shape, with extra weight on the tails. Chapter 3.
 \item[Ansari-Bradley test] A rank test of whether one of two groups spreads more. It assumes both share the same middle. Chapter 5.
+\item[BCa interval] A bootstrap interval whose ends are moved to correct for resampled summaries that lean to one side or sit off-centre. BCa stands for bias-corrected and accelerated. Chapter 14.
 \item[BIC] Like AIC, a score for how well a model fits with a cost for each value estimated, but a higher cost. Smaller is better. Chapter 9.
 \item[BLUP] Best linear unbiased prediction: the statisticians' name for a group level. Chapter 12.
 \item[Barnard's test] An unconditional exact test of two groups' shares of yes, which measures how uneven a table is with a z-score. Chapter 6.
 \item[Bartlett's test] A test of whether groups differ in variance. It is badly misled by values that are not bell-shaped. Chapter 5.
 \item[Baumgartner-Weiss-Schindler test] A rank test of two groups that looks closely at the ends of the groups. Chapter 4.
+\item[Benjamini-Hochberg method] A way of adjusting p-values that keeps the false discovery rate at 5 \% or less. It needs tests that are independent or linked in the same direction. Chapter 14.
+\item[Benjamini-Yekutieli method] A stricter form of the Benjamini-Hochberg method. It keeps its promise however the tests are linked. Chapter 14.
 \item[Bonferroni method] The simplest way of adjusting p-values for many tests: multiply each by the number of tests. Chapter 5.
 \item[Boschloo's test] An unconditional exact test of two groups' shares of yes, which uses Fisher's p-value as its measure. It is never weaker than Fisher's test. Chapter 6.
 \item[Bowker's test] McNemar's test for answers of three kinds or more, asked twice of the same people. Chapter 4.
@@ -7436,6 +7838,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Firth's method] A penalised logistic regression that gives finite odds ratios even with separation. Chapter 10.
 \item[Fisher's exact test] A test of a cross table that keeps all its row and column totals fixed and counts every way to fill the cells. Chapter 6.
 \item[Fisher's least significant difference] A t-test for each pair, with a pooled spread and no adjustment for the number of pairs. Chapter 5.
+\item[Fisher's method of combining p-values] A combined p-value that in effect multiplies the p-values, so one very small p-value weighs a lot. Chapter 14.
 \item[Fisher's z test] A test of whether two correlations from two separate groups differ. Chapter 7.
 \item[Fligner-Killeen test] A rank test of whether groups differ in spread. It copes with lopsided values and outliers. Chapter 5.
 \item[Friedman test] A rank test of whether matched groups differ, such as the same patients at three visits. It ranks the groups within each row. Chapter 5.
@@ -7449,8 +7852,10 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Harrell's C] The share of comparable pairs of people (the earlier time is an event) in which the model gives the higher risk to the one who had the event first. It depends on how much is censored, and 0.5 is a coin toss. Chapter 11.
 \item[Harvey-Collier test] A test of a straight-line model that guesses each row from the rows before it, in table order. Chapter 9.
 \item[Hedges' g] Cohen's d for two groups, with a small correction for small groups; 0.2 counts as small and 0.5 as medium. Chapter 4.
+\item[Hochberg's method] A way of adjusting p-values with the same promise as Holm's method. It finds a little more when the tests are independent. Chapter 14.
 \item[Hodges-Lehmann shift] The median of the gaps between every value of one group and every value of the other. Chapter 4.
 \item[Holm's method] A way of adjusting p-values for many tests. It keeps the chance of any false alarm at 5 \% or less. Chapter 5.
+\item[Hommel's method] A way of adjusting p-values with the same promise as Holm's method. It finds at least as much as Hochberg's method when the tests are independent. Chapter 14.
 \item[Hosmer-Lemeshow test] A test of calibration that sorts the rows into ten groups by predicted chance and compares the yes counted with the yes expected. A large p-value is no proof of a good fit. Chapter 9.
 \item[Hotelling's T-squared test] The t-test for several columns at once. It asks whether their averages, together, are the numbers given. Chapter 3.
 \item[J test] A test of two non-nested models that adds one model's guesses to the other and asks if they help. Chapter 9.
@@ -7471,6 +7876,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Mantel-Haenszel method] A way to compare two groups inside each group of a third column, then pool the comparisons into one. Chapter 6.
 \item[Mauchly's test] A test of sphericity. With few people it misses real problems. Chapter 12.
 \item[McNemar's test] A test of whether a share of yes changed, from the people whose answer changed. Chapter 4.
+\item[Monte Carlo p-value] A p-value found by making up many data sets in which the starting claim is true, and counting how often they look as extreme as yours. Chapter 14.
 \item[Mood's median test] A test that counts, in each group, the values above the median of all the values together. Chapter 5.
 \item[Mood's test of scale] A rank test of whether one of two groups spreads more, from squared distances to the middle rank. Chapter 5.
 \item[Nemenyi's test] A rank test of each pair of matched groups that allows for all the pairs at once, like Tukey's test. Chapter 5.
@@ -7496,6 +7902,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Shapiro-Wilk test] A test of the bell shape that compares the sorted values with those a bell shape would give. Chapter 3.
 \item[Somers' d] A one-way measure for ordered groups: how well the order of one column predicts the order of the other. Chapter 7.
 \item[Spearman's rho] Pearson's r worked out on the ranks of the values instead of the values. Chapter 7.
+\item[Stouffer's method] A combined p-value from adding the z-scores of the p-values. Many small effects in the same direction weigh a lot. Chapter 14.
 \item[Student's t-test] The older test of two averages, which pools the two spreads into one. Chapter 4.
 \item[Theil-Sen line] A straight line whose slope is the middle one of the slopes between every pair of dots. Outliers pull it little. Chapter 7.
 \item[Tukey's test] A test of every pair of averages, with intervals that hold for all the pairs at once. It assumes equal spreads. Chapter 5.
@@ -7507,6 +7914,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Weibull distribution] A family of times until an event, with values above 0. Chapter 2.
 \item[Welch's ANOVA] The one-way ANOVA that lets each group keep its own spread, as Welch's t-test does. Chapter 5.
 \item[Welch's t-test] A test of whether two averages differ, which lets each group keep its own spread. Chapter 4.
+\item[Wellek's test] An equivalence test of three groups or more, with the margin in standard deviations. Chapter 14.
 \item[White's test] A test of equal spread that also tries the squares and products of the columns. Chapter 9.
 \item[Wilcoxon rank-sum test] The Mann-Whitney U test, written as a sum of the ranks of one group. Chapter 4.
 \item[Wilcoxon signed-rank test] A rank test of paired changes, which assumes they spread evenly about their centre. Chapter 4.
@@ -7537,6 +7945,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[box plot] A chart of the median, the middle half as a box, whiskers to the last values inside the fences, and dots for the values beyond. Chapter 1.
 \item[calibration] How well a model's predicted chances match what happens: of rows given a 30 \% chance, about 30 \% should be yes. Chapter 9.
 \item[carry-over] An effect of the first period of a crossover trial that lasts into the second. Chapter 12.
+\item[case resampling] A bootstrap of a model that draws whole rows, so each row keeps its columns together. Chapter 14.
 \item[case-control study] A study that starts from people with a disease (cases) and people without it (controls), and looks back at what they were exposed to. Chapter 10.
 \item[cauchit link] A link with long tails, so a few rows far from the rest pull the curve less. Chapter 10.
 \item[cause-specific hazard ratio] A hazard ratio for one event among people still free of every event. It suits questions about causes. Chapter 11.
@@ -7551,6 +7960,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[cluster-robust errors] Robust errors that also allow rows of the same group to be alike. They need many groups, 20 to 50 or more. Chapter 8.
 \item[coefficient of variation] The standard deviation divided by the average: a spread without units. Chapter 1.
 \item[cohort study] A study that follows people with and without an exposure, and counts the events that follow. Chapter 6.
+\item[combined p-value] One p-value from several, for the claim that none of the effects behind them is real. Chapter 14.
 \item[competing event] An event that stops the event studied from ever happening, such as going home before a hospital infection. Chapter 11.
 \item[complementary log-log link] A link whose S-shaped curve rises slowly at first and then fast towards 1. Chapter 10.
 \item[complete case] A row with no empty cell in the columns used. Chapter 1.
@@ -7592,6 +8002,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[empty cell] A cell with no value: missing, not a number, or only spaces. (textbook name: missing value) Chapter 1.
 \item[energy distance] A distance between two groups' values from the gaps between values within and across the groups. 0 means the same values. Chapter 2.
 \item[epsilon-squared] An effect size for the Kruskal-Wallis test: the share of the differences in the ranks that the groups explain. Chapter 5.
+\item[equivalence margin] The largest difference that would not matter, fixed from subject knowledge before the data are seen. Chapter 14.
+\item[equivalence test] A test of whether a difference lies inside a margin set beforehand, so that two things count as the same. Chapter 14.
 \item[error bar] A line above and below a point or a bar. It can show a standard deviation, how sure we are of an average, or a confidence interval, so the caption must say which. Chapter 1.
 \item[event] The thing whose time a survival study measures, such as a death or a first infection. Chapter 11.
 \item[exact binomial test] A test of one percent that adds up the exact chances of the binomial distribution, so it holds at any size. Chapter 3.
@@ -7602,7 +8014,9 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[extra zero] A 0 from a place where the count could not happen at all, not a 0 by luck. Chapter 10.
 \item[extrapolation] Using a line or curve beyond the range of the data. It often goes wrong. Chapter 7.
 \item[false alarm] A small p-value when there is nothing to find. Each extra test is one more chance of one. Chapter 3.
+\item[false discovery rate] The share of false alarms among the findings, on average over many studies. Chapter 14.
 \item[family] A set of distributions with the same kind of shape, such as all bell shapes. The parameters pick one member. Chapter 2.
+\item[family-wise error rate] The chance of even one false alarm among all the tests of a study. Chapter 14.
 \item[filling] Putting one value into each empty cell, such as the median or the value above. (textbook name: single imputation) Chapter 1.
 \item[fitting] Choosing the parameters of a distribution or a model so that it matches the data as well as possible. Chapter 2.
 \item[follow-up] The time a person is watched in a study, from the start until the event or the end of watching. Chapter 11.
@@ -7638,6 +8052,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[intraclass correlation] The share of the leftover differences that lies between groups, which also says how alike two rows of the same group are. Chapter 13 uses the same share for how well raters agree. Chapter 12.
 \item[inverse Gaussian regression] A model for positive amounts with a very long tail, whose spread grows faster than in gamma regression. Chapter 10.
 \item[isotonic regression] The closest curve to the dots that only goes up, or only goes down. Chapter 7.
+\item[jackknife] Leaving out one row at a time and working out the summary again, to see how much it moves. Chapter 14.
 \item[joint distribution] A distribution of several values at once, such as height and weight. It also says how they go together. Chapter 2.
 \item[k-sample] Of any number of groups; k stands for the number of groups. Chapter 4.
 \item[k-sample Anderson-Darling test] A test of whether several groups share a shape, with extra weight on the ends. Chapter 4.
@@ -7652,6 +8067,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[likelihood-ratio test] A test of two nested models that compares how likely the data are under each. Chapter 9.
 \item[link] The scale on which a generalised linear model draws its straight line, such as the log of the odds. Chapter 10.
 \item[linked columns] Columns of a model that move together, so the model cannot tell their effects apart. (textbook name: collinearity) Chapter 9.
+\item[local false discovery rate] The chance that one given test, on its own, is a false alarm. Chapter 14.
 \item[log-binomial model] A binomial model with a log link. It gives risk ratios, but often fails to fit. Chapter 10.
 \item[log-likelihood] The log of how likely the data are under a fitted distribution. It is only compared between fits to the same values. Chapter 2.
 \item[log-linear model] A Poisson model of the counts in a cross table, to see which columns are linked. Chapter 10.
@@ -7690,6 +8106,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[nested ANOVA] An ANOVA in which a treatment given to whole units, such as rats, is tested against the differences between units. Chapter 12.
 \item[nested groups] Groups that sit inside other groups, such as classes inside schools. Chapter 12.
 \item[nested models] Two models where the bigger one holds every column of the smaller one, and more. Chapter 9.
+\item[non-inferiority test] A one-sided test of whether a new treatment is not worse than another by more than a margin set beforehand. Chapter 14.
 \item[non-nested models] Two models where neither holds every column of the other. Chapter 9.
 \item[nonlinear least squares] Fitting the numbers in a formula of your own by making the squared distances of the dots from the curve as small as possible. Chapter 7.
 \item[normal distribution] The bell-shaped family, picked by its average and its standard deviation. Chapter 2.
@@ -7717,6 +8134,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[penalty] A cost a model pays for big effects, so it keeps them small unless the data clearly need them. Chapter 9.
 \item[percentage point] One step on the percent scale: from 50 \% to 40 \% is a fall of 10 percentage points. Chapter 4.
 \item[percentile] The value below which a given percent of the values lie: 90 \% of the values lie below the 90th percentile. Chapter 1.
+\item[percentile interval] A bootstrap interval made of the middle 95 \% of the resampled summaries. Chapter 14.
 \item[percentile of a distribution] The value with a given chance below it, such as the 95th percentile with 95 \% below it. Chapter 2.
 \item[period effect] A drift of the values from the first period of a crossover trial to the second, whatever the treatment. Chapter 12.
 \item[person-time] The time of all the people followed, added up, such as patient-days or person-years. Chapter 6.
@@ -7738,6 +8156,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[proportional-odds model] A model for ordered groups. Each column gets one odds ratio for a higher group, the same at every step. Chapter 10.
 \item[pseudo R squared] A number from 0 up that says how much better a yes-or-no or count model fits than no columns. It is not a share of the variance explained. Chapter 9.
 \item[pseudoreplication] Counting repeated samples from one unit as if they were separate units. It makes p-values far too small. Chapter 12.
+\item[q-value] The false discovery rate you accept if you call this test, and every test with a smaller p-value, a finding. Chapter 14.
 \item[quantile regression] A model of a percentile of the outcome, such as the median or the 90th percentile, instead of its average. Chapter 8.
 \item[quartile] The 25th or the 75th percentile: they cut off the lowest and the highest quarter of the values. Chapter 1.
 \item[quasi-Poisson model] The Poisson model with each wobble widened by the extra spread measured in the data. It has no AIC. Chapter 10.
@@ -7819,10 +8238,13 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[transformed distribution] The distribution of a function of a value, such as its log, worked out from the distribution of the value. Chapter 2.
 \item[trend] A steady rise or fall along an order, such as time or dose. Chapter 5.
 \item[trimmed average] The average after cutting a share of the lowest and the highest values. Chapter 1.
+\item[true null] A test with truly nothing to find, where the starting claim is true. Chapter 14.
 \item[truncated distribution] A distribution cut off at one or both ends, for values that cannot pass a limit. Chapter 2.
+\item[two one-sided tests] An equivalence test made of one one-sided test at each end of the margin. Both must give a small p-value. Chapter 14.
 \item[two-sample Cram\'er-von Mises test] A test of whether two groups share a shape, from the squared gaps between their cumulative shares. Chapter 4.
 \item[two-sample Kolmogorov-Smirnov test] A test of whether two groups share a shape, from the biggest gap between their cumulative shares. Chapter 4.
 \item[two-sided test] A test that looks for a gap in either direction. Chapter 4.
+\item[two-stage method] A way of keeping the false discovery rate that first estimates how many tests are true nulls, then adjusts with that number. Chapter 14.
 \item[type 2 test] A test of a column after the other columns, but not after its own interactions. Chapter 8.
 \item[type 3 test] A test of a column after all the other columns and interactions, with sum-to-zero coding. Chapter 8.
 \item[unconditional exact test] An exact test that keeps only the group sizes fixed, so it is less cautious than Fisher's exact test. Chapter 6.

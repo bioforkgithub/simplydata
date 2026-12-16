@@ -1,0 +1,10 @@
+Kept 10 of 2000 rows. The table was changed (table.undo() takes it back).
+Combined p-value of 10 studies ("p-value"): 0.0217 (chi-square = 34.7).
+If none of the studies' effects were real, p-values this small together would turn up in about 2 of 100 studies like this one (p = 0.022).
+Method: Fisher's method of combining p-values (SciPy combine_pvalues(method="fisher")); it says whether any study shows an effect, not how big it is: combine the estimates with their standard errors (estimates=, standard_errors=) when you have them.
+0.0217272934472334
+Kept 10 of 2000 rows. The table was changed (table.undo() takes it back).
+Combined p-value of 10 studies ("p-value"): 0.270 (z = 0.613).
+If none of the studies' effects were real, p-values this small together would turn up in about 27 of 100 studies like this one (p = 0.270). This does not show that there is no difference.
+Method: Stouffer's z method of combining p-values (SciPy combine_pvalues(method="stouffer")); it says whether any study shows an effect, not how big it is: combine the estimates with their standard errors (estimates=, standard_errors=) when you have them.
+0.2698439854992608

@@ -1,0 +1,5 @@
+"died" = "yes": 25 of 60 (41.7 %) in new medicine and 34 of 60 (56.7 %) in usual care.
+same_within=5 on risks means risk differences from -5 to 5 percentage points.
+The risk difference (new medicine minus usual care) is -15.0 percentage points; the one-sided 95 % interval is at most -0.157, so the risk in new medicine is not higher than in usual care by more than 5 percentage points.
+If the risk in new medicine were truly higher than in usual care by 5 points or more, a difference this far from that would turn up in about 1 of 100 studies like this one (p = 0.013).
+Method: one one-sided Wald z-test against the margin (non-inferiority, statsmodels test_proportions_2indep), as R TOSTER::twoprop_test(); one-sided, as you asked before seeing the data.
