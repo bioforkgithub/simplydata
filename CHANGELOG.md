@@ -39,6 +39,52 @@ names the new word; a renamed option keeps working for one release and prints a 
   ranges added to the agreement and diagnostic references (Lin 1989, DeLong et al. 1988 and Carkeet 2015 had only
   their first page or none), and BMJ's volume to Bossuyt et al. 2015.
 
+### Added: the statistics book, chapter 10: Other outcomes: yes or no, counts, shares and ordered groups (2026-12-15)
+
+- `docs/stats_book/ch10_other_outcomes.py`: 17 entries (logistic regression with the checks for few events and
+  separation; risk ratios by modified Poisson and log-binomial models; the probit, complementary log-log, cauchit and
+  log-log links; conditional logistic regression for matched case-control sets; yes counts out of tries, binomial and
+  quasi-binomial; Poisson regression with person-time and log-linear models; quasi-Poisson and negative binomial
+  models; generalised Poisson, also with extra zeros; zero-inflated and hurdle models; zero-truncated models;
+  conditional Poisson regression; beta regression; multinomial logistic regression; the proportional-odds model;
+  gamma, inverse Gaussian and Tweedie models), with the chapter's opening, 45 glossary terms and a "Further
+  explanation" box for each entry. Firth's penalised logistic regression (K17) stays in the appendix "Not in
+  simplydata yet"; the entry on separation says so.
+- The same underneath: eight new entries for the outcome= values of `explain()` that had none (yes or no, counts,
+  counts (overdispersed), counts that vary a lot, ordered groups, groups, positive numbers, shares), each run next
+  to statsmodels or R betareg. The entry of outcome="yes or no (overdispersed)" now uses the practice table
+  "toxicity" (dead seedlings out of seedlings, first the binomial model and its note) instead of a table made with
+  pandas, and the entry of matched_by= types its small table with `sdata.table`, so the simplydata side of both uses
+  only simplydata words.
+- Fixed: `explain(outcome="counts")` counted rows for its note on too few rows per effect. A Poisson model's
+  information grows with the counts, not the rows: deaths in 24 cells of age band and county (about 2,700 deaths)
+  got "only 24 rows for 8 effects ... the results are unstable", although every interval is narrow. The note now
+  counts the events (the counts added up) for a Poisson model, as it counts the rarer answer for yes or no.
+- Fixed: `explain(outcome="counts with any spread")` (and with many zeros) said "the counts vary more than Poisson
+  allows" from the sign of alpha alone, also for alpha 0.00445 (days absent from hours, as good as Poisson). Alpha
+  now comes with its 95 % interval, and the printout says more or less spread only when the interval leaves 0 out.
+- The notes on too few events say "for 1 effect", not "for 1 effects".
+- The reliability study gains eight cases on real data for these outcome= values, each compared with R (glm, MASS glm.nb
+  and polr, nnet multinom, betareg) and, where it has the model, statsmodels: low birth weight (birthwt), warp breaks
+  (Poisson, quasi-Poisson, negative binomial), koch's ordered states, the iris species, Box and Cox's poisons (gamma) and
+  Engel's food shares (beta). The R book's chapter on counts with many zeros and shares now teaches outcome="shares" as
+  an option entry.
+- References cited by chapter 10 now give the issue and the full page range (Lambert 1992, Hausman et al. 1984 and
+  others), checked in Crossref; three new references (Heinze & Schemper 2002, Cribari-Neto & Zeileis 2010,
+  Smithson & Verkuilen 2006).
+- Chapter 10 also teaches the two options that chapter 8 moved to it: robust_errors= with link="cauchit" and
+  spread_power= (NB1).
+- Chapter 10 review round: the alpha of outcome="counts with any spread" now takes its interval from interval=
+  (it was always 95 %) and gives no interval or verdict when its standard error cannot be worked out (it would have
+  printed "nan"); show="risk ratios" and test_method="log-binomial" count the rarer answer for the note on too few
+  rows, as outcome="yes or no" does (200 rows with 5 yes got no note); robust_errors= with link="cauchit" says that R
+  sandwich, on the expected information, gives slightly different errors; and the quasi-Poisson, quasi-binomial and
+  gamma tests of a whole column say they are R drop1()'s F test, with the dispersion as deviance / df. The example of
+  outcome="shares" is now a true measured share (forest cover in the practice table "growth"), and the example of
+  link="cauchit" also fits the logistic model for its AIC. Four new references (Koenker & Yoon 2009, Consul & Famoye
+  1992, Armstrong et al. 2014, Kosmidis & Zeileis 2026); Hosmer et al. 2013, Venables & Ripley 2002 and McCullagh &
+  Nelder 1989 now give publisher, place and edition.
+
 ### Added: the statistics book, chapter 11: Survival (2026-12-16)
 
 - `docs/stats_book/ch11_survival.py`: 14 entries (time and event columns from dates, with person-time; Kaplan-Meier

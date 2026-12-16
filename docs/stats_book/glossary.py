@@ -568,6 +568,89 @@ TERMS: dict[str, Term] = {
     "elastic net": Term("A mix of the lasso and ridge regression.", 9),
     "ridge regression": Term("A model fit with a penalty that shrinks effects towards 0 but never drops a "
                              "column.", 9),
+    # chapter 10: other outcomes: yes or no, counts, shares and ordered groups
+    "logistic regression": Term("A model for a yes-or-no outcome. It fits a straight line to the log of the odds, so "
+                                "each effect is an odds ratio.", 10),
+    "generalised linear model": Term("A model that fits a straight line on the scale of a link, with a shape that "
+                                     "suits the outcome, such as counts or yes and no.", 10),
+    "link": Term("The scale on which a generalised linear model draws its straight line, such as the log of the "
+                 "odds.", 10),
+    "residual deviance": Term("How far a model's guesses lie from the data, on the scale of the likelihood. For "
+                              "counts, and for yes counts out of tries, it should be close to its degrees of "
+                              "freedom; with one yes or no per row, this check does not work.", 10),
+    "separation": Term("When a column splits the yes and the no rows perfectly. The odds ratio then grows without "
+                       "end and cannot be estimated.", 10),
+    "Firth's method": Term("A penalised logistic regression that gives finite odds ratios even with separation.",
+                           10),
+    "modified Poisson regression": Term("A Poisson model of a yes-or-no outcome with robust wobbles. It gives risk "
+                                        "ratios with other columns held fixed.", 10),
+    "log-binomial model": Term("A binomial model with a log link. It gives risk ratios, but often fails to fit.",
+                               10),
+    "probit link": Term("A link that uses the bell curve. Its S-shaped curve is almost the same as the logistic "
+                        "one.", 10),
+    "complementary log-log link": Term("A link whose S-shaped curve rises slowly at first and then fast towards "
+                                       "1.", 10),
+    "log-log link": Term("A link whose S-shaped curve rises fast at first and then slowly towards 1.", 10),
+    "cauchit link": Term("A link with long tails, so a few rows far from the rest pull the curve less.", 10),
+    "case-control study": Term("A study that starts from people with a disease (cases) and people without it "
+                               "(controls), and looks back at what they were exposed to.", 10),
+    "matched set": Term("A case and the controls chosen to be like it, such as in age and sex.", 10),
+    "conditional logistic regression": Term("Logistic regression that compares each case only with the controls of "
+                                            "its own matched set.", 10),
+    "binomial model": Term("Logistic regression for counts of yes out of a known number of tries.", 10),
+    "overdispersion": Term("Counts that spread more than the model expects, which makes its intervals too narrow.",
+                           10),
+    "quasi-binomial model": Term("The binomial model with each wobble widened by the extra spread measured in the "
+                                 "data.", 10),
+    "dispersion": Term("How much the data spread around the model. For counts and yes counts, 1 means as the "
+                       "model expects; in gamma and similar models, it sets the size of the spread.", 10),
+    "Poisson regression": Term("A model for counts. It fits a straight line to the log of the expected count, so "
+                               "each effect is a rate ratio.", 10),
+    "offset": Term("A column, such as person-time, that a count model divides by, so it compares rates instead of "
+                   "counts.", 10),
+    "log-linear model": Term("A Poisson model of the counts in a cross table, to see which columns are linked.",
+                             10),
+    "quasi-Poisson model": Term("The Poisson model with each wobble widened by the extra spread measured in the "
+                                "data. It has no AIC.", 10),
+    "negative binomial regression": Term("A model for counts that vary more than Poisson allows. One extra number, "
+                                         "theta, measures the extra spread.", 10),
+    "theta": Term("The extra-spread number of a negative binomial model. The smaller it is, the more the counts "
+                  "vary.", 10),
+    "generalised Poisson regression": Term("A model for counts that may vary less or more than Poisson allows.", 10),
+    "alpha": Term("The extra-spread number of a generalised Poisson model, and of some negative binomial "
+                  "printouts, where it is 1 divided by theta. 0 means as Poisson allows.", 10),
+    "zero-inflated model": Term("A count model with two parts: one for extra zeros, where a count could not "
+                                "happen, and one for the counts.", 10),
+    "extra zero": Term("A 0 from a place where the count could not happen at all, not a 0 by luck.", 10),
+    "zero part": Term("The part of a zero-inflated or hurdle model that explains the zeros.", 10),
+    "count part": Term("The part of a zero-inflated or hurdle model that explains how many.", 10),
+    "hurdle model": Term("A count model in two steps: first 0 or more than 0, then how many among the counts above "
+                         "0.", 10),
+    "zero-truncated model": Term("A count model for counts that cannot be 0, such as items in a sale.", 10),
+    "conditional Poisson regression": Term("A Poisson model that compares counts only within each set, so the level "
+                                           "of each set drops out.", 10),
+    "beta regression": Term("A model for shares strictly between 0 and 1. Each effect is an odds ratio of the "
+                            "share.", 10),
+    "precision": Term("In beta regression, how tightly the shares gather around their average. Bigger is "
+                      "tighter.", 10),
+    "multinomial logistic regression": Term("A model for an outcome of three or more groups with no order. Each "
+                                            "group is compared with a baseline group.", 10),
+    "proportional-odds model": Term("A model for ordered groups. Each column gets one odds ratio for a higher "
+                                    "group, the same at every step.", 10),
+    "cut-point": Term("In a model for ordered groups, the place on the hidden scale where one group ends and the "
+                      "next begins.", 10),
+    "proportional-odds assumption": Term("The assumption that a column's odds ratio is the same at every cut-point "
+                                         "of an ordered outcome.", 10),
+    "gamma regression": Term("A model for positive amounts whose typical distance from the average grows in step "
+                             "with the average. Its spread, the variance, grows with the square of the average.", 10),
+    "ratio of averages": Term("How many times as high the average is, for a step in a column. A ratio of 0.9 is "
+                              "10 % lower.", 10),
+    "inverse Gaussian regression": Term("A model for positive amounts with a very long tail, whose spread grows "
+                                        "faster than in gamma regression.", 10),
+    "Tweedie model": Term("A model for amounts that are often exactly 0 and otherwise positive, such as insurance "
+                          "claims.", 10),
+    "spread power": Term("How fast the spread, the variance, grows with the average: 1 as in Poisson, 2 as in "
+                         "gamma. It is set in a Tweedie model, and in some negative binomial ones.", 10),
     # chapter 11: survival
     "event": Term("The thing whose time a survival study measures, such as a death or a first infection.", 11),
     "follow-up": Term("The time a person is watched in a study, from the start until the event or the end of "

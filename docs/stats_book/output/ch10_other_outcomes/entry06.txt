@@ -1,0 +1,17 @@
+Explaining "deaths" from "age_band" and "county" (24 rows). Each rate ratio below holds the other columns fixed:
+  intercept: 0.000219, the expected count per 1 of "person_years" when every number column is 0 and every group column is at its baseline.
+  age_band "20-39" against "0-19": the rate (count per time) is 4.07 times as high (95 % CI 2.46 to 6.74); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+  age_band "40-59" against "0-19": the rate (count per time) is 17.8 times as high (95 % CI 11.1 to 28.6); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+  age_band "60-69" against "0-19": the rate (count per time) is 54.1 times as high (95 % CI 33.8 to 86.8); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+  age_band "70-79" against "0-19": the rate (count per time) is 127 times as high (95 % CI 79.4 to 203); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+  age_band "80+" against "0-19": the rate (count per time) is 401 times as high (95 % CI 251 to 639); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+  county "Northvale" against "Eastmere": the rate (count per time) is 1.21 times as high (95 % CI 1.09 to 1.35); fewer than 1 in 1000 studies would show this much if there were truly none (p = 0.0004).
+  county "Southby" against "Eastmere": the rate (count per time) is 1.00 times as high (95 % CI 0.907 to 1.11); about 94 of 100 studies would show this much if there were truly none (p = 0.944).
+  county "Westford" against "Eastmere": the rate (count per time) is 1.04 times as high (95 % CI 0.940 to 1.16); about 42 of 100 studies would show this much if there were truly none (p = 0.419).
+  age_band, all groups together: likelihood-ratio test (chi-square = 6124, df = 5); fewer than 1 in 1000 studies would show this much if the groups truly did not differ (p < 0.0001).
+  county, all groups together: likelihood-ratio test (chi-square = 13.8, df = 3); about 3 of 1000 studies would show this much if the groups truly did not differ (p = 0.003).
+Method: Poisson regression, as R glm(deaths ~ age_band + county, family = poisson, offset = log(person_years)). Wald 95 % intervals and z-tests, as R confint.default() and summary().
+Residual deviance 13.4 on 15 df (with no columns: 6559 on 23 df). The model as a whole (likelihood-ratio chi-square = 6546, df = 8): fewer than 1 in 1000 studies would show this much if none of the columns truly mattered (p < 0.0001).
+How well it fits: pseudo R squared 0.977 (0 = no better than no columns). AIC 172, BIC 183: smaller is better, but only to compare models of the same rows (compare_models).
+Method: McFadden's pseudo R squared (1 - log-likelihood / log-likelihood with no columns) as R performance::r2_mcfadden(); AIC and BIC as R AIC(), BIC().
+A large p-value does not show that there is no effect, only that the data cannot tell. A link does not show that one thing causes the other.

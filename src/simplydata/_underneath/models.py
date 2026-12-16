@@ -2,16 +2,14 @@
 
 Each entry is one option of table.explain, keyed "table.explain weights=" and so on: the box shows the call
 in statsmodels, SciPy, patsy or R that gives the numbers of one row of explain()'s result table. Where no
-practice table fits (yes counts out of tries, matched sets), the box makes its own small table with pandas.
+practice table fits (matched sets), the simplydata side types its own small table with sdata.table and the box makes
+the same table with pandas. The entries for the outcome= values themselves (yes or no, counts, ordered groups ...)
+come last: the book "Statistics with simplydata" takes its chapter 10 examples from them.
 """
 
 from . import Entry
 
 SENTENCE = "simplydata also writes each effect as a sentence with its interval and p-value, and names the method."
-SEEDS = """\
-seeds = pd.DataFrame({"extract": ["bean"] * 5 + ["cucumber"] * 6,
-                      "germinated": [10, 23, 23, 26, 17, 5, 53, 55, 32, 46, 10],
-                      "seeds": [39, 62, 81, 51, 39, 6, 74, 72, 51, 79, 13]})"""
 PAIRS = """\
 pairs = pd.DataFrame({"pair": [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8],
                       "case": [1, 0] * 8,
@@ -65,35 +63,38 @@ ENTRIES = [
     ),
     Entry(
         word="table.explain", option='outcome="yes or no (overdispersed)"',
-        ours=f"""
-            import pandas as pd
-{_indent(SEEDS)}
-            table = sdata.table(seeds)
-            table.explain("germinated", using=["extract"], outcome="yes or no (overdispersed)", out_of="seeds")
+        data="toxicity",
+        ours="""
+            table = sdata.get_example("toxicity")
+            table.explain("dead", using=["concentration", "chemical"], outcome="yes or no", out_of="seedlings")
+            table.explain("dead", using=["concentration", "chemical"], outcome="yes or no (overdispersed)",
+                          out_of="seedlings")
         """,
-        code={"statsmodels": f"""
+        code={"statsmodels": """
             import pandas as pd
             import statsmodels.api as sm
-{_indent(SEEDS)}
-            # explain("germinated", using=["extract"], outcome="yes or no (overdispersed)", out_of="seeds")
-            X = sm.add_constant((seeds["extract"] == "cucumber").astype(float))
-            share = seeds["germinated"] / seeds["seeds"]
+            df = pd.read_csv("toxicity.csv")
+            # explain("dead", using=["concentration", "chemical"], outcome="yes or no (overdispersed)", out_of="seedlings")
+            X = sm.add_constant(df[["concentration"]].assign(B=(df["chemical"] == "B") * 1.0))
+            share = df["dead"] / df["seedlings"]
             fit = sm.GLM(share, X, family=sm.families.Binomial(),
-                         var_weights=seeds["seeds"]).fit(scale="X2")   # (1)
-            {{"log odds ratio": fit.params.iloc[1], "standard error": fit.bse.iloc[1]}}
+                         var_weights=df["seedlings"]).fit(scale="X2")   # (1)
+            {"log odds ratio": fit.params.iloc[2], "standard error": fit.bse.iloc[2]}
         """},
-        compare="result", row="extract (cucumber)", fields=("log odds ratio", "standard error"), tolerance=1e-8,
+        compare="result", row="chemical (B)", fields=("log odds ratio", "standard error"), tolerance=1e-8,
         choices=("quasi-binomial as R glm(family = quasibinomial): the shares, with the tries as var_weights and the "
                  "Pearson dispersion (scale=\"X2\"). A two-column endog would give statsmodels another dispersion.",),
         also="simplydata also gives t-based p-values with the residual degrees of freedom, as R summary(), and says "
-             "that quasi-binomial has no AIC. The 11 plates are Crowder's (1978) Orobanche seeds. " + SENTENCE,
+             "that quasi-binomial has no AIC. The first line fits the plain binomial model of the dead seedlings out "
+             "of the seedlings in each dish, whose note says the counts vary more than the binomial allows. "
+             + SENTENCE,
     ),
     Entry(
         word="table.explain", option="matched_by=",
-        ours=f"""
-            import pandas as pd
-{_indent(PAIRS)}
-            table = sdata.table(pairs)
+        ours="""
+            table = sdata.table({"pair": [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8],
+                                 "case": [1, 0] * 8,
+                                 "smoker": [1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 0]})
             table.explain("case", using=["smoker"], outcome="yes or no", matched_by="pair")
         """,
         code={"statsmodels": f"""
@@ -476,6 +477,216 @@ ENTRIES = [
         python_note="statsmodels ZeroInflatedPoisson takes exog_infl= for the zero part too, with other standard "
                     "errors.",
         also=SENTENCE,
+    ),
+    # ---------------------------------------------------------------- the outcome= values (chapter 10 of the book)
+    Entry(
+        word="table.explain", option='outcome="yes or no"',
+        data="clinic",
+        ours="""
+            table = sdata.get_example("clinic")
+            table.explain("caught_infection", using=["ward", "patient_days"], outcome="yes or no")
+        """,
+        code={"statsmodels": """
+            import statsmodels.api as sm
+            import pandas as pd
+            df = pd.read_csv("clinic.csv")
+            # explain("caught_infection", using=["ward", "patient_days"], outcome="yes or no")
+            X = sm.add_constant(df[["patient_days"]].assign(b=(df["ward"] == "ward B") * 1.0))
+            y = (df["caught_infection"] == "yes").astype(float)
+            fit = sm.GLM(y, X, family=sm.families.Binomial()).fit(tol=1e-10)   # (1)
+            {"log odds ratio": fit.params.iloc[2], "standard error": fit.bse.iloc[2]}
+        """},
+        compare="result", row="ward (ward B)", fields=("log odds ratio", "standard error"), tolerance=1e-8,
+        choices=("logistic regression as R glm(family = binomial), fitted by IRLS (statsmodels GLM) to a change of "
+                 "1e-10 (statsmodels' own default, 1e-8, stops a little sooner, in the sixth digit of the standard "
+                 "errors); odds ratios with Wald intervals as R confint.default().",),
+        also="simplydata also counts the rows in the smaller of yes and no for each effect, checks for separation "
+             "and says when an odds ratio is not a risk ratio. " + SENTENCE,
+    ),
+    Entry(
+        word="table.explain", option='outcome="counts"',
+        data="deaths_by_age",
+        ours="""
+            table = sdata.get_example("deaths_by_age")
+            table.explain("deaths", using=["age_band", "county"], outcome="counts", time="person_years")
+        """,
+        code={"statsmodels": """
+            import numpy as np
+            import statsmodels.api as sm
+            import pandas as pd
+            df = pd.read_csv("deaths_by_age.csv")
+            # explain("deaths", using=["age_band", "county"], outcome="counts", time="person_years")
+            X = sm.add_constant(pd.get_dummies(df[["age_band", "county"]], drop_first=True, dtype=float))
+            fit = sm.GLM(df["deaths"], X, family=sm.families.Poisson(),
+                         exposure=df["person_years"]).fit()          # (1)
+            {"log rate ratio": fit.params["county_Northvale"], "standard error": fit.bse["county_Northvale"]}
+        """},
+        compare="result", row="county (Northvale)", fields=("log rate ratio", "standard error"), tolerance=1e-8,
+        choices=("Poisson regression as R glm(family = poisson) with offset = log(person_years): time= is the "
+                 "exposure, so the ratios compare rates per person-year.",),
+        also="simplydata also tests each group column as a whole by a likelihood-ratio test and checks the residual "
+             "deviance for counts that vary more than Poisson allows. " + SENTENCE,
+    ),
+    Entry(
+        word="table.explain", option='outcome="counts (overdispersed)"',
+        data="resistome",
+        ours="""
+            table = sdata.get_example("resistome")
+            table.explain("blaTEM", using=["site"], outcome="counts", time="reads")
+            table.explain("blaTEM", using=["site"], outcome="counts (overdispersed)", time="reads")
+        """,
+        code={"statsmodels": """
+            import statsmodels.api as sm
+            import pandas as pd
+            df = pd.read_csv("resistome.csv")
+            # explain("blaTEM", using=["site"], outcome="counts (overdispersed)", time="reads")
+            X = sm.add_constant(pd.get_dummies(df["site"], drop_first=True, dtype=float))
+            fit = sm.GLM(df["blaTEM"], X, family=sm.families.Poisson(),
+                         exposure=df["reads"]).fit(scale="X2")      # (1)
+            {"log rate ratio": fit.params["hospital effluent"], "standard error": fit.bse["hospital effluent"]}
+        """},
+        compare="result", row="site (hospital effluent)", fields=("log rate ratio", "standard error"),
+        tolerance=1e-8,
+        choices=("quasi-Poisson as R glm(family = quasipoisson): the Poisson estimates, with the Pearson dispersion "
+                 "(scale=\"X2\") widening the standard errors.",),
+        also="The first line fits the plain Poisson model, whose note says the counts vary more than Poisson allows. "
+             "simplydata also gives t-based p-values and says that quasi-Poisson has no AIC. " + SENTENCE,
+    ),
+    Entry(
+        word="table.explain", option='outcome="counts that vary a lot"',
+        data="resistome",
+        ours="""
+            table = sdata.get_example("resistome")
+            table.explain("blaTEM", using=["site"], outcome="counts that vary a lot", time="reads")
+        """,
+        code={"statsmodels": """
+            import numpy as np
+            import statsmodels.api as sm
+            import pandas as pd
+            from statsmodels.discrete.discrete_model import NegativeBinomial
+            df = pd.read_csv("resistome.csv")
+            # explain("blaTEM", using=["site"], outcome="counts that vary a lot", time="reads")
+            X = sm.add_constant(pd.get_dummies(df["site"], drop_first=True, dtype=float))
+            nb = NegativeBinomial(df["blaTEM"], X, exposure=df["reads"], loglike_method="nb2")
+            first = nb.fit(method="bfgs", maxiter=1000, gtol=1e-10, disp=0)
+            alpha = nb.fit(start_params=first.params, method="newton", disp=0).params.iloc[-1]   # (1)
+            fit = sm.GLM(df["blaTEM"], X, family=sm.families.NegativeBinomial(alpha=alpha),
+                         exposure=df["reads"]).fit()                 # (2)
+            {"log rate ratio": fit.params["hospital effluent"], "standard error": fit.bse["hospital effluent"]}
+        """},
+        compare="result", row="site (hospital effluent)", fields=("log rate ratio", "standard error"),
+        tolerance=1e-6,
+        choices=("negative binomial (NB2) as R MASS::glm.nb(): theta (1 / alpha) by maximum likelihood, BFGS and then "
+                 "Newton's method to the end.",
+                 "the GLM with that theta held, whose standard errors are the ones glm.nb reports.",),
+        also="simplydata also prints theta, and refuses the fit (pointing to outcome=\"counts\") when the counts do "
+             "not vary more than Poisson allows. " + SENTENCE,
+    ),
+    Entry(
+        word="table.explain", option='outcome="ordered groups"',
+        data="course_feedback",
+        ours="""
+            table = sdata.get_example("course_feedback")
+            table.explain("would_recommend", using=["programme"], outcome="ordered groups",
+                          in_order=["strongly disagree", "disagree", "neutral", "agree", "strongly agree"])
+        """,
+        code={"statsmodels": """
+            import numpy as np
+            import pandas as pd
+            from statsmodels.miscmodels.ordinal_model import OrderedModel
+            df = pd.read_csv("course_feedback.csv")
+            # explain("would_recommend", using=["programme"], outcome="ordered groups", in_order=[...])
+            order = ["strongly disagree", "disagree", "neutral", "agree", "strongly agree"]
+            y = df["would_recommend"].map({v: i for i, v in enumerate(order)}).to_numpy()
+            X = pd.get_dummies(df["programme"], drop_first=True, dtype=float).to_numpy()
+            model = OrderedModel(y, X, distr="logit")                   # (1)
+            first = model.fit(method="bfgs", disp=0, maxiter=5000, gtol=1e-10)
+            fit = model.fit(start_params=first.params, method="newton", disp=0)
+            {"log odds ratio": np.asarray(fit.params)[0], "standard error": np.asarray(fit.bse)[0]}
+        """},
+        compare="result", row="programme (chemistry)", fields=("log odds ratio", "standard error"), tolerance=1e-6,
+        choices=("the proportional-odds model with a logit link, as R MASS::polr(): no intercept, the cut-points take "
+                 "its place; one odds ratio per column for being in a higher group.",),
+        also="simplydata also prints the cut-points between the groups on polr's scale. " + SENTENCE,
+    ),
+    Entry(
+        word="table.explain", option='outcome="groups"',
+        data="meadow",
+        ours="""
+            table = sdata.get_example("meadow")
+            table.explain("field", using=["clover", "nettle"], outcome="groups")
+        """,
+        code={"statsmodels": """
+            import numpy as np
+            import statsmodels.api as sm
+            import pandas as pd
+            from statsmodels.discrete.discrete_model import MNLogit
+            df = pd.read_csv("meadow.csv")
+            # explain("field", using=["clover", "nettle"], outcome="groups")
+            y = df["field"].map({"North field": 0, "River field": 1, "South field": 2})
+            fit = MNLogit(y, sm.add_constant(df[["clover", "nettle"]])).fit(method="newton", disp=0)   # (1)
+            {"log odds ratio": np.asarray(fit.params)[2, 0], "standard error": np.asarray(fit.bse)[2, 0]}
+        """},
+        compare="result", row="nettle", fields=("log odds ratio", "standard error"), tolerance=1e-6,
+        choices=("multinomial logistic regression, as R nnet::multinom(): each group against the first in sorted "
+                 "order (statsmodels MNLogit).",),
+        also="The row compared is \"River field\" against \"North field\"; simplydata prints one block per group. "
+             + SENTENCE,
+    ),
+    Entry(
+        word="table.explain", option='outcome="positive numbers"',
+        data="toxicity",
+        ours="""
+            table = sdata.get_example("toxicity")
+            table.explain("root_length", using=["concentration", "chemical"], outcome="positive numbers")
+        """,
+        code={"statsmodels": """
+            import statsmodels.api as sm
+            import pandas as pd
+            df = pd.read_csv("toxicity.csv")
+            # explain("root_length", using=["concentration", "chemical"], outcome="positive numbers")
+            X = sm.add_constant(df[["concentration"]].assign(B=(df["chemical"] == "B") * 1.0))
+            log = sm.families.links.Log()
+            fit = sm.GLM(df["root_length"], X, family=sm.families.Gamma(link=log)).fit(scale="X2")   # (1)
+            {"log ratio of averages": fit.params.iloc[1], "standard error": fit.bse.iloc[1]}
+        """},
+        compare="result", row="concentration", fields=("log ratio of averages", "standard error"), tolerance=1e-8,
+        choices=("Gamma regression with a log link, as R glm(family = Gamma(link = \"log\")), with the Pearson "
+                 "dispersion (scale=\"X2\"), as R summary.glm().",),
+        also="simplydata also gives t-based p-values, as R summary(). " + SENTENCE,
+    ),
+    Entry(
+        word="table.explain", option='outcome="shares"',
+        data="growth",
+        ours="""
+            table = sdata.get_example("growth")
+            table.add_column("forest_share", "forest / 100")
+            table.explain("forest_share", using=["year", "country"], outcome="shares")
+        """,
+        code={
+            "R": """
+                # explain("forest_share", using=["year", "country"], outcome="shares")
+                # share, year and country: made from sdata.get_example("growth")
+                b <- betareg::betareg(share ~ year + country)               # (1)
+                list(b = coef(b)[2], se = sqrt(diag(vcov(b)))[2])
+            """,
+            "Python": """
+                {"log odds ratio": b, "standard error": se}
+            """,
+        },
+        r_inputs="""
+            import pandas as pd
+            df = pd.read_csv("growth.csv")
+            share = (df["forest"] / 100).to_numpy(dtype=float)
+            year = df["year"].to_numpy(dtype=float)
+            country = df["country"].to_numpy(dtype=object)
+        """,
+        r_packages=("betareg",),
+        compare="result", row="year", fields=("log odds ratio", "standard error"), tolerance=1e-6,
+        choices=("beta regression with a logit link and one precision for every row, R betareg::betareg()'s "
+                 "defaults.",),
+        python_note="statsmodels BetaModel gives the same estimates but other standard errors.",
+        also="simplydata also prints the precision and the pseudo R squared of betareg. " + SENTENCE,
     ),
     # ------------------------------------------------------------------ the statistics book, chapter 8: the
     # options that had no tested example of their own (using= with several columns: multiple regression)

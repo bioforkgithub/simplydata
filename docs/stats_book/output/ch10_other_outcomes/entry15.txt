@@ -1,0 +1,7 @@
+Explaining "would_recommend" (strongly disagree < disagree < neutral < agree < strongly agree) from "programme" (120 rows). Each odds ratio below holds the other columns fixed:
+  "programme" "chemistry" against "biology": the odds of a higher "would_recommend" are 0.510 times as high (95 % CI 0.231 to 1.13); about 10 of 100 studies would show this much if it truly made no difference (p = 0.096).
+  "programme" "medicine" against "biology": the odds of a higher "would_recommend" are 0.470 times as high (95 % CI 0.212 to 1.04); about 6 of 100 studies would show this much if it truly made no difference (p = 0.063).
+Cut-points between the groups (log-odds, when every number column is 0): strongly disagree | disagree -3.60, disagree | neutral -2.41, neutral | agree -1.18, agree | strongly agree 0.325.
+Method: proportional-odds (ordered logistic) regression, as R MASS::polr(would_recommend ~ programme) (statsmodels OrderedModel): one odds ratio per column for being in a higher group, the same at every cut-point. Wald 95 % intervals and z-tests.
+How well it fits: pseudo R squared 0.013 (0 = no better than no columns). AIC 342, BIC 359: smaller is better, but only to compare models of the same rows (compare_models).
+Method: McFadden's pseudo R squared (1 - log-likelihood / log-likelihood with no columns) as R performance::r2_mcfadden(); AIC and BIC as R AIC(), BIC().

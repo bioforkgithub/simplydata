@@ -405,7 +405,7 @@ R = [
         ("Counts with many zeros, shares and percentiles", "meadow",
          ["table.explain outcome=\"counts with many zeros that vary a lot\"", "table.explain outcome=\"counts in two steps\"",
           "table.explain zero_part_using=", "doc:explain(robust_errors=True) - sandwich",
-          "doc:multinomial and ordered models refitted in R - nnet, MASS", "doc:explain(outcome=\"shares\") - betareg",
+          "doc:multinomial and ordered models refitted in R - nnet, MASS", "table.explain outcome=\"shares\"",
           "table.explain for_percentile=", "doc:explain(curve_for=) - mgcv", "table.explain repeats_every="]),
         ("Choosing columns and checking a model", "school",
          ["table.find_columns_that_predict", "table.compare_models check_on_left_out_rows=True",

@@ -286,7 +286,8 @@ QUOTED_ELSEWHERE = {
         14: {"3.5"},                        # a response typed in the code
         15: {"3.0"},                        # exp(b) - 1, the yearly growth in %
         17: {"9.35"}},                      # the ED50 of chemical B, in the chart's legend
-    13: {9: {"2.15", "0.375"}},            # the best cut-offs written on the ROC chart
+    10: {2: {"5.80"}},                      # the odds ratio of ward B in entry 1, beside its risk ratio
+    13: {9: {"2.15", "0.375"}},             # the best cut-offs written on the ROC chart
 }
 NUMBER = re.compile(r"(?<![\w.])-?\d+\.\d+")
 ABOUT = re.compile(r"about (\d+) (?:studies |such studies )?(?:of|in) (\d+)")

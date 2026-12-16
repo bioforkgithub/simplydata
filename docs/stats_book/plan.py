@@ -288,7 +288,19 @@ CHAPTERS = [
             "keep them simple, the examples mostly leave the schools out; with real data like these, use grouped_by= "
             "(chapter 12). Chapter 10 turns to outcomes that are not plain numbers."),
         built=True),
-    Chapter(10, "ch10_other_outcomes", "Other outcomes: yes or no, counts, shares and ordered groups", ()),
+    Chapter(10, "ch10_other_outcomes", "Other outcomes: yes or no, counts, shares and ordered groups", (),
+            opening=(
+                "Chapter 8 explained numbers, such as marks, from several columns. Many outcomes are not plain "
+                "numbers. A patient catches an infection or does not. A net holds 0, 1 or 12 fish. Clover covers a "
+                "share of a plot. A student strongly agrees, or only agrees. Each kind needs its own model. All of "
+                "them are run by table.explain, with outcome= naming the kind. The first entries are for yes or no: "
+                "odds ratios, risk ratios, other curves and matched cases. Then come counts: rates, counts that "
+                "vary a lot, and counts with many zeros or none. Then come shares, groups with and without an order, "
+                "and positive amounts with long tails. Each model checks some of its own promises and says when "
+                "another may fit better. Some examples use pupils from 12 schools or plots from 3 fields. To keep "
+                "them simple, they leave the schools and fields out; with real data like these, use grouped_by= "
+                "(chapter 12). Chapter 11 turns to times until an event."),
+            built=True),
     Chapter(11, "ch11_survival", "Survival", (
         "table.find_survival_over_time", "table.compare_survival", "table.explain_survival",
         "draw_survival_curves", "table.add_time_and_event_columns", "table.find_risk_over_time",
