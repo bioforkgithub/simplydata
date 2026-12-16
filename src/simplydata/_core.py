@@ -181,6 +181,9 @@ COLUMN_OPTIONS = ("x", "y", "z", "colour", "size", "shape", "value", "labels", "
                   "low", "high")
 # Chart types that show empty cells on purpose, so they leave nothing out.
 SHOWS_EMPTY_CELLS = {"empty_cells"}
+# Chart types whose value= is a value of the event column (value="first_esbl"), not a column: a column of the same
+# name, with its own empty cells, leaves no row out of them.
+VALUE_IS_NOT_A_COLUMN = {"survival_curves", "risk_curves"}
 
 
 @contextmanager
@@ -683,7 +686,8 @@ class BaseChart:
         for step in self._steps:
             if step.phase != PHASES["draw"] or step.name in SHOWS_EMPTY_CELLS:
                 continue
-            used = [v for k, v in step.kwargs.items() if k in COLUMN_OPTIONS and isinstance(v, str)]
+            used = [v for k, v in step.kwargs.items() if k in COLUMN_OPTIONS and isinstance(v, str)
+                    and not (k == "value" and step.name in VALUE_IS_NOT_A_COLUMN)]
             used = list(dict.fromkeys(c for c in used + splitting if c in data.columns))
             if not used:
                 continue

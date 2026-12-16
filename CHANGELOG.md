@@ -21,6 +21,27 @@ names the new word; a renamed option keeps working for one release and prints a 
 - Tied values in three rank tests now follow the parent package or say what they do: the Wilcoxon signed-rank test (compare_before_and_after and compare_average_to with based_on="ranks", compare_each_pair_of with matched_by=) below 50 values with ties or zero changes gives R 4.6 wilcox.test()'s exact p-value and V, run in R (Student's sleep data: p = 0.003906, was 0.00909), and without R says it is the normal approximation; compare_spreads_of(test_method="ansari") with ties, or with 50 to 54 values in a group (SciPy exact, R not), runs R ansari.test() (iris sepal widths: p = 0.7385, SciPy 0.6626), and without R names SciPy and no longer says "as R"; the runs tests (compare_shapes_of(test_method="runs"), check_random_order) give a note with advice when values are tied, and check_random_order reads a large p-value as "no clear sign of a pattern".
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 11: Survival (2026-12-16)
+
+- `docs/stats_book/ch11_survival.py`: 14 entries (time and event columns from dates, with person-time; Kaplan-Meier
+  curves with the median survival time; drawn curves with bands and the number at risk; survival at chosen times and
+  the actuarial life table; the log-rank test; the stratified log-rank test; the Cox model with Efron's ties, the
+  proportional-hazards check and Harrell's C; the stratified Cox model; adjusted curves by direct adjustment; the
+  restricted mean survival time; delayed entry with age as the clock; accelerated failure time models; cumulative
+  incidence with Gray's test; cause-specific and Fine-Gray models), with the chapter's opening, 40 glossary terms and
+  a "Further explanation" box for each entry. Nelson-Aalen curves (P17), frailty and clustered survival (P18) and
+  interval-censored times (P19) stay in the appendix "Not in simplydata yet".
+- The manual's example of `draw_survival_curves` adds `with_at_risk_table=True`, as reporting guides ask (Morris et
+  al. 2019). The "same underneath" examples of `followed_from=` on `find_survival_over_time` and `explain_survival`
+  now use age as the clock (entry at the age of joining), instead of a start made from each patient's own time.
+- Fixed: `find_survival_over_time(allowing_for=, at_time_points=)` read the adjusted median from the curve at the
+  asked times only. In the manual's own example (trial, adjusted for age, at 365 days) both medians came out "not
+  reached", and at 365 and 730 days both came out 730. The median now comes from the whole adjusted curve, as R
+  adjustedCurves::adjusted_surv_quantile() gives it: 729 days with the new medicine and 600 with usual care.
+- Fixed: `draw_survival_curves` and `draw_risk_curves` took value= (a value of the event column) for a column when
+  the table had a column of that name. `draw_risk_curves(..., value="first_esbl")` on "admissions" said "278 rows with
+  empty "first_esbl" were left out of this chart", though no row was left out.
+
 ### Added: the statistics book, chapter 8: Multiple regression, ANOVA tables and multiple imputation (2026-12-15)
 
 - `docs/stats_book/ch08_regression.py`: 18 entries (multiple regression with group columns, standardised effects,

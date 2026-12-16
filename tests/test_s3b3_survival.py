@@ -273,6 +273,21 @@ def test_value_names_the_event_in_a_two_valued_column(trial, capsys):
         sdata.table(data).find_survival_over_time(time="days", event="died", value="gone")
 
 
+def test_value_is_no_column_for_the_left_out_note(trial, capsys):
+    """value= names a value of the event column. A column of the same name (the admissions table has "first_esbl",
+    empty when there was no ESBL) leaves no row out of the curves, so the chart must not say it did (the book's
+    chapter 11 found "Note: 278 rows with empty "first_esbl" were left out of this chart" under draw_risk_curves)."""
+    data = trial.assign(died=np.where(trial["died"] == "yes", "dead", "alive"),
+                        dead=[None if i % 2 else "2024-01-01" for i in range(len(trial))])
+    for draw in ("draw_survival_curves", "draw_risk_curves"):
+        getattr(sdata.chart(data), draw)(time="days", event="died", value="dead")._render()
+        assert "left out of this chart" not in capsys.readouterr().out, draw
+    # a row really left out (an empty time) is still said
+    data.loc[0, "days"] = None
+    sdata.chart(data).draw_risk_curves(time="days", event="died", value="dead")._render()
+    assert 'Note: 1 row with empty "days" was left out of this chart.' in capsys.readouterr().out
+
+
 # ---------------------------------------------------------------- find_risk_over_time
 def test_risk_with_one_kind_is_one_minus_kaplan_meier(trial, engine, capsys):
     risk = frame(make(trial, engine).find_risk_over_time(time="days", event="died", for_each_group_in="treatment"))
@@ -384,6 +399,18 @@ def test_adjusted_curves_are_adjustedcurves_direct(trial, needs_r, capsys):
     assert "not the curves of an \"average\" row" in capsys.readouterr().out
     with pytest.raises(SimplydataError, match="needs for_each_group_in="):
         sdata.table(trial).find_survival_over_time(time="days", event="died", allowing_for=["age"])
+
+
+def test_the_adjusted_median_comes_from_the_whole_curve(trial, needs_r, capsys):
+    """at_time_points= chooses the rows of the result, not the curve the median is read from. Read from the curve at
+    365 days only, both medians came out "not reached" (and with [365, 730] the usual-care median came out as 730).
+    R: adjusted_surv_quantile(adjustedsurv(..., method = "direct", outcome_model = coxph(... ~ group + age)),
+    p = 0.5) gives 729 (new medicine) and 600 (usual care)."""
+    for points in ([365], [365, 730]):
+        sdata.table(trial).find_survival_over_time(time="days", event="died", for_each_group_in="treatment",
+                                                   allowing_for=["age"], at_time_points=points)
+        printed = capsys.readouterr().out
+        assert "  new medicine: 729.\n  usual care: 600.\n" in printed, (points, printed)
 
 
 def test_adjusted_chart_and_its_refusals(trial, needs_r):
