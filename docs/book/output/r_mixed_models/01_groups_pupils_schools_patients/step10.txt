@@ -1,0 +1,16 @@
+Each "school"'s own starting level, from the mixed model of "marks" (180 rows, 12 groups):
+  (the starting level is where every number column in using= is 0; the average starting level is 34.4. Each line: the group's distance from the average, with its 95 % interval, then the group's own value.)
+  School C: starting level -10.8 (95 % interval -14.2 to -7.50), own 23.5
+  School A: starting level -5.52 (95 % interval -8.87 to -2.17), own 28.8
+  School J: starting level -2.45 (95 % interval -5.80 to 0.899), own 31.9
+  School F: starting level -2.08 (95 % interval -5.43 to 1.27), own 32.3
+  School I: starting level -2.05 (95 % interval -5.40 to 1.30), own 32.3
+  School G: starting level -1.38 (95 % interval -4.73 to 1.97), own 33.0
+  School B: starting level +0.668 (95 % interval -2.68 to 4.02), own 35.0
+  School H: starting level +1.38 (95 % interval -1.98 to 4.73), own 35.7
+  School L: starting level +3.78 (95 % interval 0.429 to 7.13), own 38.1
+  School K: starting level +4.41 (95 % interval 1.05 to 7.76), own 38.8
+  School E: starting level +5.76 (95 % interval 2.41 to 9.11), own 40.1
+  School D: starting level +8.34 (95 % interval 4.99 to 11.7), own 42.7
+Note: these levels are shrunk towards the average and carry uncertainty; do not use them as data in a later test (Houslay & Wilson 2017). The table that comes back says this too, in its "note" column.
+Method: the mixed model R lme4::lmer(marks ~ hours + (1 | school)), then lme4::ranef(m, condVar = TRUE) (each level with its conditional standard deviation; the 95 % interval is the level plus and minus 1.96 of them, as lattice::dotplot(ranef(m, condVar = TRUE)) draws it) and coef(m) (the group's own line).

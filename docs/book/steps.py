@@ -4718,26 +4718,59 @@ STEPS = {
         "genes.show_first_rows(5)",
         who="R (qvalue)"),
     # ---------------------------------------------------------------- 12.1 Pupils in schools, patients over time
-    "doc:Nakagawa's R squared - performance": Step(
+    "table.explain grouped_by=": Step(
         "A model for pupils in schools",
         "Pupils of the same school are alike, so grouped_by= gives each school its own starting level. R adds two R "
         "squared values: one for hours alone, one for hours and the schools together.",
         "a mixed model with Nakagawa's R squared (lmer, r2_nakagawa).",
         'table.explain("marks", using=["hours"], grouped_by="school")',
         who="R (lme4, performance)"),
-    "doc:explain(grouped_by=, own_slope_for=) - lme4, lmerTest, pbkrtest": Step(
+    "table.explain own_slope_for=": Step(
         "Each school with its own slope",
-        "own_slope_for= lets the effect of homework be a little different in each school. The tests use degrees of "
-        "freedom made for mixed models.",
-        "random slopes and their tests (lmer, lmerTest).",
+        "own_slope_for= lets the effect of homework be a little different in each school. With these data the "
+        "schools hardly differ in slope, and simplydata says the fit is singular.",
+        "random slopes (lmer).",
         'table.explain("marks", using=["hours"], grouped_by="school", own_slope_for="hours")',
-        who="R (lme4, lmerTest, pbkrtest)"),
+        who="R (lme4)"),
+    "table.explain grouped_by= a list": Step(
+        "Classes inside schools",
+        "Each school has its own red, blue and green class. A list in grouped_by=, largest group first, gives each "
+        "school and each class inside it its own level.",
+        "a mixed model with nested groups (lmer with school/class).",
+        'table.explain("marks", using=["hours"], grouped_by=["school", "class"])',
+        who="R (lme4)"),
     "table.explain crossed_with=": Step(
         "Two groupings at the same time",
         "Every school has a red, a blue and a green class. crossed_with= gives the schools and the class colours each "
         "their own level.",
         "a mixed model with crossed groups (lmer).",
         'table.explain("marks", using=["hours"], grouped_by="school", crossed_with="class")',
+        who="R (lme4)"),
+    'table.explain p_value_by="satterthwaite"': Step(
+        "Safer tests with few schools",
+        "With only 12 schools, p_value_by=\"satterthwaite\" gives t-tests whose degrees of freedom allow for the "
+        "number of schools.",
+        "t-tests with Satterthwaite degrees of freedom (lmerTest).",
+        'table.explain("marks", using=["hours", "breakfast"], grouped_by="school", p_value_by="satterthwaite")',
+        who="R (lmerTest)"),
+    "table.compare_models grouped_by=": Step(
+        "Does breakfast help?",
+        "compare_models fits the two mixed models again by maximum likelihood and compares them with a "
+        "likelihood-ratio test.",
+        "two mixed models compared (anova of two lmer fits).",
+        'table.compare_models("marks", using=["hours"], against=["hours", "breakfast"], grouped_by="school")',
+        who="R (lme4)"),
+    'table.explain grouped_by= with outcome="yes or no"': Step(
+        "Passing or not, pupils in schools",
+        "outcome=\"yes or no\" with grouped_by= gives a logistic mixed model: odds ratios within a typical school.",
+        "a logistic mixed model (glmer, family = binomial).",
+        'table.explain("passed", using=["hours"], outcome="yes or no", grouped_by="school")',
+        who="R (lme4, performance)"),
+    'table.explain grouped_by= with outcome="counts"': Step(
+        "Days away from school",
+        "outcome=\"counts\" with grouped_by= gives a Poisson mixed model: rate ratios within a typical school.",
+        "a Poisson mixed model (glmer, family = poisson).",
+        'table.explain("days_absent", using=["hours"], outcome="counts", grouped_by="school")',
         who="R (lme4)"),
     "table.find_group_levels_of": Step(
         "The level of each school",
@@ -4751,7 +4784,7 @@ STEPS = {
         "the influence of each group (influence, cooks.distance).",
         'table.show_rows_that_pull_model("marks", using=["hours"], grouped_by="school")',
         who="R (lme4)"),
-    "doc:compare_averages_of(matched_by=) repeated-measures ANOVA - afex": Step(
+    "table.compare_averages_of matched_by=": Step(
         "The same patients measured three times",
         "A second practice table has a pain score for each patient in week 0, 4 and 8; first the weeks go into one "
         "column. The repeated-measures ANOVA compares the weeks within each patient.",
@@ -4767,7 +4800,7 @@ STEPS = {
         "the ANOVA of a nested design (aov with an error term).",
         'patients.compare_averages_of("pain", for_each_group_in="ward", grouped_by="patient")',
         who="R"),
-    'doc:explain(effects="for the whole population", within_groups="in time order") - geepack': Step(
+    'table.explain within_groups="in time order"': Step(
         "The average change over the weeks",
         "This model gives the change in pain for patients on average. The rows are sorted by patient and week, "
         "because scores close in time are more alike.",
@@ -6427,11 +6460,13 @@ PROGRAMS = {
         "You can compare two correlations, find a partial correlation, measure how ordered scores go together, "
         "find the interval of a median, and turn many p-values into q-values and local false discovery rates."),
     "r_mixed_models/01_groups_pupils_schools_patients": ProgramText(
-        "It fits models for pupils in schools, finds each school's level and the schools that pull the model, "
-        "then compares the same patients over three weeks.",
+        "It fits models for pupils in schools, with own slopes, groups inside groups, safer tests and yes/no and "
+        "count outcomes, finds each school's level and the schools that pull the model, then compares the same "
+        "patients over three weeks.",
         _read_r("school", "180 pupils in 12 schools, with their homework, sleep, marks and days away from school."),
-        "You can fit a mixed model, with own slopes or crossed groups, see each group's level and the groups that "
-        "pull the model, and compare measurements of the same people over time."),
+        "You can fit a mixed model, with own slopes, nested or crossed groups, safer tests, model comparisons and "
+        "yes/no or count outcomes, see each group's level and the groups that pull the model, and compare "
+        "measurements of the same people over time."),
     "r_mixed_models/02_model_averages_unequal_spread": ProgramText(
         "It finds the average of each class with other columns allowed for, and fits models where the spread "
         "changes or neighbouring rows are alike.",

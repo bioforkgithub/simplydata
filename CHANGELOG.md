@@ -21,6 +21,49 @@ names the new word; a renamed option keeps working for one release and prints a 
 - Tied values in three rank tests now follow the parent package or say what they do: the Wilcoxon signed-rank test (compare_before_and_after and compare_average_to with based_on="ranks", compare_each_pair_of with matched_by=) below 50 values with ties or zero changes gives R 4.6 wilcox.test()'s exact p-value and V, run in R (Student's sleep data: p = 0.003906, was 0.00909), and without R says it is the normal approximation; compare_spreads_of(test_method="ansari") with ties, or with 50 to 54 values in a group (SciPy exact, R not), runs R ansari.test() (iris sepal widths: p = 0.7385, SciPy 0.6626), and without R names SciPy and no longer says "as R"; the runs tests (compare_shapes_of(test_method="runs"), check_random_order) give a note with advice when values are tied, and check_random_order reads a large p-value as "no clear sign of a pattern".
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 12: Repeated measures and mixed models (2026-12-16)
+
+- `docs/stats_book/ch12_repeated_measures.py`: 14 entries (a mixed model with a random intercept, the ICC and the
+  marginal and conditional R squared; repeated-measures and mixed ANOVA with Mauchly's test and the
+  Greenhouse-Geisser correction; the Friedman, Quade and Page tests with Kendall's W; Cochran's Q test; group-level
+  predictions; random slopes; nested and crossed groups; Satterthwaite degrees of freedom and likelihood-ratio tests
+  of mixed models; logistic and Poisson mixed models; GEE and its working correlations; ordinal GEE; crossover trials;
+  nested ANOVA), with the chapter's opening, 43 glossary terms and a "Further explanation" box for each entry. The
+  Huynh-Feldt correction (N05) and Kenward-Roger degrees of freedom in explain() (M06) are now listed as missing
+  parts, next to negative binomial and zero-inflated mixed models (M09), nonlinear mixed models (M14) and QIF (SM03).
+- 13 new "same underneath" entries (1567 in all): explain() with grouped_by=, own_slope_for=, grouped_by= a list,
+  p_value_by="satterthwaite", the yes/no and count outcomes with grouped_by= (R lme4, lmerTest, performance) and
+  effects= (statsmodels GEE); compare_models(grouped_by=) (R anova()); compare_matched_columns with the Quade test
+  (R stats), Page's test (SciPy) and yes/no columns (statsmodels Cochran's Q); compare_averages_of(matched_by=) (R
+  afex), each with a case on real data in the reliability study (validation/cases_repeated_measures.py: sleepstudy,
+  Oats, ohio, grouseticks and the rounding first base times, against R lme4, lmerTest, afex, geepack and stats,
+  statsmodels and SciPy) and, where it makes a choice, an entry in "How simplydata chooses methods". The R
+  mixed-models chapter of "Understanding N Packages" now teaches these options by their own steps.
+- Fixed: explain(grouped_by=) fitted in R lme4 read lme4's "boundary (singular) fit" message as a failure to
+  converge, so a singular fit (own_slope_for= on "school", the count model of days absent) also printed "the fit
+  did not settle fully", and for linear models the note named statsmodels. A singular fit now gets only its own note,
+  and a real convergence note names R lme4.
+- Fixed: explain(outcome="ordered groups", grouped_by=, effects="for the whole population") dropped statsmodels'
+  warning that the working covariance had to be projected. On "course_feedback" the odds ratios came out far from
+  those with within_groups="independent" (0.0869 against 0.765) with no note. The printout now says so.
+- Fixed: explain(grouped_by=["school", "class"]) stopped short of the REML optimum (hours 2.778933 against R lme4's
+  2.779100). A finer BFGS step now reaches lme4's answer. Its own warnings no longer count when its answer is not
+  kept, so a fit that settled is no longer called unsettled.
+- Fixed (review of the chapter): the R lme4 check left out every message with "singular" in it, so it also hid lme4's
+  real failure "Hessian is numerically singular"; only lme4's own "boundary (singular) fit" is now left out.
+  explain(effects="for the whole population") now says when statsmodels GEE had to project a working covariance (as
+  ordinal GEE does). A singular fit's note now says the data cannot tell the groups apart, not that they "differ no
+  more than chance", and the AIC of a REML fit is said to compare only models with the same rows and the same
+  columns.
+- Chapter 12 review: examples that suit their method. crossed_with= on lme4's VerbAgg (people and questions),
+  p_value_by="satterthwaite" on ChickWeight (a diet per chick), effects= on passing, and the working correlations,
+  with a new entry for within_groups="in time order" (R geepack, AR-1), on the clinic's pain scores in time order.
+  The Oats validation case uses tight lme4 tolerances (1e-6), and two tolerances go from 1e-5 to 1e-6.
+- References: Laird & Ware 1982, Nakagawa & Schielzeth 2013, Robinson 1991, Breslow & Clayton 1993, Zeger, Liang &
+  Albert 1988, Olejnik & Algina 2003, Quade 1979, Page 1963, Kendall & Babington Smith 1939, Senn 2002, Pepe &
+  Anderson 1994, Schielzeth & Forstmeier 2009, Belenky et al. 2003 and Sokal & Rohlf 1995 added;
+  issue numbers and full page ranges added to 19 references of the chapter.
+
 ### Added: the statistics book, chapter 10: Other outcomes: yes or no, counts, shares and ordered groups (2026-12-15)
 
 - `docs/stats_book/ch10_other_outcomes.py`: 17 entries (logistic regression with the checks for few events and

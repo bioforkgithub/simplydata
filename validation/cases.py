@@ -1425,6 +1425,20 @@ def _add_statsmodels_batch_7():
 _add_statsmodels_batch_7()
 
 
+# ---------------------------------------------------------------- 2026-12-16: the statistics book, chapter 12 (validation/cases_repeated_measures.py)
+def _add_repeated_measures():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("simplydata_validation_repeated_measures",
+                                                  HERE / "cases_repeated_measures.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.add_to(globals())
+
+
+_add_repeated_measures()
+
+
 # ---------------------------------------------------------------- tables read from R packages (DATA_LICENSES.md)
 def _read_from_r():
     """Every dataset whose table comes from a GPL or LGPL R package is read from that package (validation/r_data.py)

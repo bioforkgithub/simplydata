@@ -23614,6 +23614,29 @@ res = stats.ttest_ind(a, b, equal_var=False)       # (1)
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
+\undertext{\textbf{With \code{matched\_\allowbreak{}by=}}: the same job with this option.}
+\underlib{R (simplydata runs this in R for you, through rpy2)}
+\begin{lstlisting}[style=underr]
+# compare_averages_of("pain", for_each_group_in=["week", "ward"], matched_by="patient")
+# patient, week, ward and pain: one value per patient and week (the long form)
+d <- data.frame(patient, week, ward, pain)
+a <- afex::aov_ez(id = "patient", dv = "pain", data = d, within = "week",
+                  between = "ward")                          # (1)
+t <- anova(a, correction = "GG")
+list(f = t["week", "F"], df1 = t["week", "num Df"], df2 = t["week", "den Df"],
+     p = t["week", "Pr(>F)"])
+\end{lstlisting}
+\underlib{Python (with what R gives back)}
+\begin{lstlisting}[style=under]
+{"statistic": f, "degrees of freedom 1": df1, "degrees of freedom 2": df2, "p-value": p}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the repeated groups get the Greenhouse-Geisser correction of their degrees of freedom, afex's default, with Mauchly's test of sphericity; a patient not measured in every week is left out by afex, and the printout says how many.}
+\undertext{\textit{In Python only:} statsmodels AnovaRM gives the repeated-measures ANOVA without the Greenhouse-Geisser correction, Mauchly's test or groups of patients (between), so simplydata runs afex.}
+\undertext{simplydata also gives the averages of each group, the generalised eta-squared and the sphericity test of each repeated term. simplydata also writes the result as a sentence and names the test.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
 \undertext{\textbf{With \code{grouped\_\allowbreak{}by=}}: the same job with this option.}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
 \begin{lstlisting}[style=underr]
@@ -25428,6 +25451,60 @@ res = stats.friedmanchisquare(wide["Maths"], wide["Science"], wide["English"])  
 \undertext{(3) the Friedman test, which compares the ranks within each row, so it needs no bell shape (as R \code{friedman.\allowbreak{}test()}); rows with an empty cell are skipped first.}
 \undertext{\textit{In Python only:} Python has no Kendall's W with a bootstrap interval, so the effect size comes from R effectsize; the test itself is SciPy's.}
 \undertext{Yes/no columns get Cochran's Q test (statsmodels \code{cochrans\_\allowbreak{}q}); \code{test\_\allowbreak{}method=\textquotedbl{}quade\textquotedbl{}} (R \code{quade.\allowbreak{}test()}) and \code{\textquotedbl{}page\textquotedbl{}} (SciPy \code{page\_\allowbreak{}trend\_\allowbreak{}test}) are the other tests. simplydata also gives the median of each column. simplydata also writes the result as a sentence and names the test.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
+\undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}quade\textquotedbl{}}}: the same job with this option.}
+\underlib{R (simplydata runs this in R for you, through rpy2)}
+\begin{lstlisting}[style=underr]
+# compare_matched_columns("pain_week_0", "pain_week_4", "pain_week_8", test_method="quade")
+# y: one row per patient, one column per week, in that order
+q <- stats::quade.test(y)                                   # (1)
+list(f = unname(q$statistic), df1 = unname(q$parameter[1]), df2 = unname(q$parameter[2]),
+     p = q$p.value)
+\end{lstlisting}
+\underlib{Python (with what R gives back)}
+\begin{lstlisting}[style=under]
+{"statistic": f, "degrees of freedom 1": df1, "degrees of freedom 2": df2, "p-value": p}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the Quade test ranks within each row, like Friedman's, and gives more weight to rows whose values spread more; rows with an empty cell are skipped first.}
+\undertext{\textit{In Python only:} SciPy and statsmodels have no Quade test, so simplydata runs R's \code{quade.\allowbreak{}test()}.}
+\undertext{simplydata also gives the median of each column and Kendall's W. simplydata also writes the result as a sentence and names the test.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
+\undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}page\textquotedbl{}}}: the same job with this option.}
+\underlib{SciPy}
+\begin{lstlisting}[style=under]
+from scipy import stats
+import pandas as pd
+df = pd.read_csv("clinic.csv")
+# compare_matched_columns("pain_week_8", "pain_week_4", "pain_week_0", test_method="page")
+y = df[["pain_week_8", "pain_week_4", "pain_week_0"]].dropna()
+res = stats.page_trend_test(y.to_numpy(dtype=float))           # (1)
+{"statistic": res.statistic, "p-value": res.pvalue}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) Page's test looks only for values that rise from the first column given to the last; for a fall, give the columns the other way round, as here.}
+\undertext{simplydata also gives the median of each column, in the order given. simplydata also writes the result as a sentence and names the test.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{statsmodels}}
+\undertext{\textbf{With \code{with yes/no columns}}: the same job with this option.}
+\underlib{statsmodels}
+\begin{lstlisting}[style=under]
+from statsmodels.stats.contingency_tables import cochrans_q
+import pandas as pd
+df = pd.read_csv("clinic.csv")
+# compare_matched_columns("pain_0", "pain_4", "pain_8"): in pain (4 or more) at week 0, 4 and 8
+y = (df[["pain_week_0", "pain_week_4", "pain_week_8"]] >= 4).astype(int)
+res = cochrans_q(y.to_numpy())                                  # (1)
+{"statistic": res.statistic, "degrees of freedom": res.df, "p-value": res.pvalue}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) yes/no columns get Cochran's Q test, the Friedman test's form for two values; a value on the cut (4) goes into the higher group, \code{\textquotedbl{}yes\textquotedbl{}}.}
+\undertext{simplydata also counts the yes answers of each column and says which value counts as yes. simplydata also writes the result as a sentence and names the test.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
 \wordentry{table.compare\_shapes\_of()}{word:table.compare-shapes-of}
@@ -31772,17 +31849,20 @@ small = sm.GLM(y, X.drop(columns="hours"), family=sm.families.Binomial()).fit() 
 \undertext{\textbf{With \code{crossed\_\allowbreak{}with=}}: the same job with this option.}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
 \begin{lstlisting}[style=underr]
-# explain("marks", using=["hours"], grouped_by="school", crossed_with="class")
-# marks, hours, school and class: four columns of sdata.get_example("school")
-m <- lme4::lmer(marks ~ hours + (1 | school) + (1 | class_))   # (1)
+# explain("r2", using=["Anger", "Gender"], outcome="yes or no", grouped_by="id", crossed_with="item")
+d <- lme4::VerbAgg
+d$id <- factor(as.character(d$id))       # simplydata hands the groups to R as text,
+d$item <- factor(as.character(d$item))   # so their order is that of text
+m <- lme4::glmer(r2 ~ Anger + Gender + (1 | id) + (1 | item),
+                 family = binomial, data = d)                  # (1)
 list(b = lme4::fixef(m)[2], se = sqrt(diag(as.matrix(vcov(m))))[2])
 \end{lstlisting}
 \underlib{Python (with what R gives back)}
 \begin{lstlisting}[style=under]
-{"estimate": b, "standard error": se}
+{"log odds ratio": b, "standard error": se}
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
-\undertext{(1) two groupings crossed with each other, (1 \textbar{} school) + (1 \textbar{} class), fitted by REML as lme4's default; statsmodels MixedLM takes one grouping (or groups inside groups), so R fits it.}
+\undertext{(1) two groupings crossed with each other, (1 \textbar{} id) + (1 \textbar{} item): each person answers every item, fitted in R lme4 (glmer for yes or no, lmer by REML for numbers); statsmodels MixedLM takes one grouping (or groups inside groups), so R fits it.}
 \undertext{\textit{In Python only:} statsmodels MixedLM fits one grouping or groups inside groups, not two crossed ones.}
 \undertext{simplydata also prints the variance of each grouping and of the rows, the share of each, and a note for a grouping with fewer than 5 groups. simplydata also writes each effect as a sentence with its interval and p-value, and names the method.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
@@ -32080,6 +32160,156 @@ list(b = p$qbar, se = sqrt(p$t), df = p$df)
 \undertext{(1) Rubin's rules with the Barnard-Rubin degrees of freedom, as R mice::\code{pool()}: the estimate is the average over the 20 filled-in tables, and its variance adds the spread between the tables to the average variance within them.}
 \undertext{\textit{In Python only:} statsmodels fills in the empty cells (MICEData, predictive mean matching with 5 donors, as R \code{mice()}'s default, with its two sorts made stable so that ties come out the same on every computer); statsmodels MICE pools with Rubin's rules but without the Barnard-Rubin degrees of freedom, so the pooling comes from R mice.}
 \undertext{simplydata also says how many rows had cells filled in and how much of each effect's variance comes from the filling-in, and leaves out rows whose empty cells are in text columns, with a note. simplydata also writes each effect as a sentence with its interval and p-value, and names the method.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
+\undertext{\textbf{With \code{grouped\_\allowbreak{}by=}}: the same job with this option.}
+\underlib{R (simplydata runs this in R for you, through rpy2)}
+\begin{lstlisting}[style=underr]
+# explain("marks", using=["hours"], grouped_by="school")
+# marks, hours and school: three columns of sdata.get_example("school")
+m <- lme4::lmer(marks ~ hours + (1 | school))             # (1)
+list(b = lme4::fixef(m)[2], se = sqrt(diag(as.matrix(vcov(m))))[2])
+\end{lstlisting}
+\underlib{Python (with what R gives back)}
+\begin{lstlisting}[style=under]
+{"estimate": b, "standard error": se}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) a random intercept for each school, fitted by REML, as R lme4::\code{lmer()}'s default; simplydata fits it with statsmodels MixedLM and takes the standard errors from the fixed-effects block, as lme4 \code{vcov()}.}
+\undertext{\textit{In Python only:} statsmodels \code{MixedLM(reml=True)} finds the same two variances; its own standard errors of the effects come from the joint information of effects and variances, so simplydata takes lme4's.}
+\undertext{simplydata also prints the variance between and within the groups, the intraclass correlation, and Nakagawa's marginal and conditional R squared (R performance). simplydata also writes each effect as a sentence with its interval and p-value, and names the method.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
+\undertext{\textbf{With \code{own\_\allowbreak{}slope\_\allowbreak{}for=}}: the same job with this option.}
+\underlib{R (simplydata runs this in R for you, through rpy2)}
+\begin{lstlisting}[style=underr]
+# explain("Reaction", using=["Days"], grouped_by="Subject", own_slope_for="Days")
+m <- lme4::lmer(Reaction ~ Days + (1 + Days | Subject),
+                data = lme4::sleepstudy)                  # (1)
+list(b = lme4::fixef(m)[2], se = sqrt(diag(as.matrix(vcov(m))))[2])
+\end{lstlisting}
+\underlib{Python (with what R gives back)}
+\begin{lstlisting}[style=under]
+{"estimate": b, "standard error": se}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) each subject gets its own starting level and its own slope for Days, and the two may be correlated: (1 + Days \textbar{} Subject), fitted by REML in R lme4 itself.}
+\undertext{\textit{In Python only:} statsmodels MixedLM takes random slopes too (\code{re\_\allowbreak{}formula=}), but its optimiser can stop at another optimum than lme4's, so simplydata asks lme4.}
+\undertext{simplydata also prints the variance of the starting levels and of the slopes, their correlation, a note when the fit is singular, and Nakagawa's R squared. simplydata also writes each effect as a sentence with its interval and p-value, and names the method.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
+\undertext{\textbf{With \code{grouped\_\allowbreak{}by= a list}}: the same job with this option.}
+\underlib{R (simplydata runs this in R for you, through rpy2)}
+\begin{lstlisting}[style=underr]
+# explain("marks", using=["hours"], grouped_by=["school", "class"])
+m <- lme4::lmer(marks ~ hours + (1 | school/class_))       # (1)
+list(b = lme4::fixef(m)[2], se = sqrt(diag(as.matrix(vcov(m))))[2])
+\end{lstlisting}
+\underlib{Python (with what R gives back)}
+\begin{lstlisting}[style=under]
+{"estimate": b, "standard error": se}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) classes inside schools, (1 \textbar{} school/class): a class \code{\textquotedbl{}red\textquotedbl{}} of one school is not the class \code{\textquotedbl{}red\textquotedbl{}} of another; simplydata fits it with statsmodels MixedLM (a variance component for the classes within each school), which reaches lme4's REML optimum.}
+\undertext{\textit{In Python only:} statsmodels \code{MixedLM(exog\_\allowbreak{}vc=)} fits the same model; the box shows lme4, the model simplydata names.}
+\undertext{simplydata also prints the three variances (schools, classes inside them, pupils) and the share of each. simplydata also writes each effect as a sentence with its interval and p-value, and names the method.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
+\undertext{\textbf{With \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}}}: the same job with this option.}
+\underlib{R (simplydata runs this in R for you, through rpy2)}
+\begin{lstlisting}[style=underr]
+# explain("weight", using=["Time", "Diet"], grouped_by="Chick", p_value_by="satterthwaite")
+m <- lmerTest::lmer(weight ~ Time + Diet + (1 | Chick),
+                    data = datasets::ChickWeight)               # (1)
+s <- summary(m)$coefficients
+list(df = s["Diet3", "df"], p = s["Diet3", "Pr(>|t|)"])
+\end{lstlisting}
+\underlib{Python (with what R gives back)}
+\begin{lstlisting}[style=under]
+{"degrees of freedom": df, "p-value": p}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) t-tests with Satterthwaite's degrees of freedom, lmerTest's default, instead of Wald z-tests: safer when there are few groups.}
+\undertext{\textit{In Python only:} statsmodels has no Satterthwaite or Kenward-Roger degrees of freedom for MixedLM, so simplydata runs lmerTest.}
+\undertext{simplydata also gives each effect's interval from the same t distribution, and tests a group column with three or more groups as a whole (lmerTest \code{contest()}). simplydata also writes each effect as a sentence with its interval and p-value, and names the method.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
+\undertext{\textbf{With \code{grouped\_\allowbreak{}by= with outcome=\textquotedbl{}yes or no\textquotedbl{}}}: the same job with this option.}
+\underlib{R (simplydata runs this in R for you, through rpy2)}
+\begin{lstlisting}[style=underr]
+# explain("passed", using=["hours"], outcome="yes or no", grouped_by="school")
+m <- lme4::glmer(passed ~ hours + (1 | school), family = binomial)   # (1)
+list(b = lme4::fixef(m)[2], se = sqrt(diag(as.matrix(vcov(m))))[2])
+\end{lstlisting}
+\underlib{Python (with what R gives back)}
+\begin{lstlisting}[style=under]
+{"log odds ratio": b, "standard error": se}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) a logistic mixed model with the Laplace approximation, R lme4::\code{glmer()}'s default; \code{\textquotedbl{}yes\textquotedbl{}} is counted as yes.}
+\undertext{\textit{In Python only:} statsmodels has only Bayesian approximations for mixed logistic models (BinomialBayesMixedGLM), which give other numbers, so simplydata runs lme4.}
+\undertext{simplydata also gives odds ratios with their intervals, the variance between groups on the log-odds scale and Nakagawa's R squared. simplydata also writes each effect as a sentence with its interval and p-value, and names the method.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
+\undertext{\textbf{With \code{grouped\_\allowbreak{}by= with outcome=\textquotedbl{}counts\textquotedbl{}}}: the same job with this option.}
+\underlib{R (simplydata runs this in R for you, through rpy2)}
+\begin{lstlisting}[style=underr]
+# explain("days_absent", using=["hours"], outcome="counts", grouped_by="school")
+m <- lme4::glmer(days_absent ~ hours + (1 | school), family = poisson)   # (1)
+list(b = lme4::fixef(m)[2], se = sqrt(diag(as.matrix(vcov(m))))[2])
+\end{lstlisting}
+\underlib{Python (with what R gives back)}
+\begin{lstlisting}[style=under]
+{"log rate ratio": b, "standard error": se}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) a Poisson mixed model with the Laplace approximation, R lme4::\code{glmer()}'s default.}
+\undertext{\textit{In Python only:} statsmodels has only Bayesian approximations for mixed Poisson models (PoissonBayesMixedGLM), which give other numbers, so simplydata runs lme4.}
+\undertext{simplydata also gives rate ratios with their intervals and the variance between groups on the log scale, and says when that variance is about 0 (a singular fit). simplydata also writes each effect as a sentence with its interval and p-value, and names the method.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{statsmodels}}
+\undertext{\textbf{With \code{effects=}}: the same job with this option.}
+\underlib{statsmodels}
+\begin{lstlisting}[style=under]
+import statsmodels.api as sm
+import pandas as pd
+df = pd.read_csv("school.csv")
+# explain("passed", using=["hours"], outcome="yes or no", grouped_by="school", effects="for the whole ...")
+fit = sm.GEE((df["passed"] == "yes").astype(float), sm.add_constant(df[["hours"]]), groups=df["school"],
+             family=sm.families.Binomial(),
+             cov_struct=sm.cov_struct.Exchangeable()).fit(maxiter=200, ctol=1e-10, ddof_scale=0)   # (1)
+{"log odds ratio": fit.params["hours"], "standard error": fit.bse["hours"]}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) GEE with rows of a school alike (exchangeable working correlation) and robust (sandwich) standard errors, as R geepack::\code{geeglm(corstr = \textquotedbl{}exchangeable\textquotedbl{})}; for numbers the scale without a degrees-of-freedom correction (\code{ddof\_\allowbreak{}scale=0}), as geepack estimates it.}
+\undertext{simplydata also prints the working correlation, warns when there are fewer than about 20 groups for the robust errors, and says the effects are for the whole population. simplydata also writes each effect as a sentence with its interval and p-value, and names the method.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
+\undertext{\textbf{With \code{within\_\allowbreak{}groups=\textquotedbl{}in time order\textquotedbl{}}}: the same job with this option.}
+\underlib{R (simplydata runs this in R for you, through rpy2)}
+\begin{lstlisting}[style=underr]
+# explain("pain", using=["week"], grouped_by="patient", ..., within_groups="in time order")
+# pain, week and patient: one row per patient and week, the weeks of a patient in time order
+m <- geepack::geeglm(pain ~ week, id = factor(patient, levels = unique(patient)),
+                     family = stats::gaussian, corstr = "ar1")   # (1)
+list(b = unname(coef(m)[3]), se = unname(sqrt(diag(vcov(m)))[3]))
+\end{lstlisting}
+\underlib{Python (with what R gives back)}
+\begin{lstlisting}[style=under]
+{"estimate": b, "standard error": se}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) an AR-1 working correlation: rows one step apart in a group correlate by one value, two steps apart by its square, in table order (R geepack::\code{geeglm(corstr = \textquotedbl{}ar1\textquotedbl{})}, run in R itself, because statsmodels' estimator of it differs from geepack's).}
+\undertext{\textit{In Python only:} statsmodels GEE has an Autoregressive working correlation, but it estimates it in another way than geepack, so simplydata runs geepack.}
+\undertext{simplydata also prints the working correlation of neighbouring rows and says the effects are for the whole population. simplydata also writes each effect as a sentence with its interval and p-value, and names the method.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
@@ -32640,13 +32870,16 @@ fit = sm.GLM(y, sm.add_constant(df[["hours"]]),
 \underlib{statsmodels}
 \begin{lstlisting}[style=under]
 import pandas as pd, statsmodels.api as sm
-df = pd.read_csv("school.csv").dropna(subset=["marks", "hours", "school"])
-# explain("marks", using=["hours"], grouped_by="school", ..., within_groups="each pair its own")
-fit = sm.GEE(df["marks"], sm.add_constant(df[["hours"]]), groups=df["school"],
+df = pd.read_csv("clinic.csv").melt(id_vars="patient", var_name="week", value_name="pain",
+                                    value_vars=["pain_week_0", "pain_week_4", "pain_week_8"])
+df = df.sort_values(["patient", "week"], kind="stable").dropna(subset=["pain"])
+# explain("pain", using=["week"], grouped_by="patient", ..., within_groups="each pair its own")
+X = sm.add_constant(pd.get_dummies(df["week"], drop_first=True, dtype=float))
+fit = sm.GEE(df["pain"], X, groups=df["patient"],
              cov_struct=sm.cov_struct.Unstructured(),
-             time=df.groupby("school").cumcount().to_numpy()   # (1)
-             ).fit(maxiter=200, ctol=1e-10, ddof_scale=0)      # (2)
-{"estimate": fit.params["hours"], "standard error": fit.bse["hours"]}
+             time=df.groupby("patient").cumcount().to_numpy()   # (1)
+             ).fit(maxiter=200, ctol=1e-10, ddof_scale=0)       # (2)
+{"estimate": fit.params["pain_week_8"], "standard error": fit.bse["pain_week_8"]}
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) each pair of positions in a group its own correlation, the position of each row in its group in table order (statsmodels \code{cov\_\allowbreak{}struct=Unstructured}() with \code{time=}).}
@@ -32659,12 +32892,15 @@ fit = sm.GEE(df["marks"], sm.add_constant(df[["hours"]]), groups=df["school"],
 \underlib{statsmodels}
 \begin{lstlisting}[style=under]
 import pandas as pd, statsmodels.api as sm
-df = pd.read_csv("school.csv").dropna(subset=["marks", "hours", "school"])
-# explain("marks", ..., grouped_by="school", within_groups="by gap in time", rows_back=2)
-fit = sm.GEE(df["marks"], sm.add_constant(df[["hours"]]), groups=df["school"],
-             cov_struct=sm.cov_struct.Stationary(max_lag=2, grid=True)   # (1)
+df = pd.read_csv("clinic.csv").melt(id_vars="patient", var_name="week", value_name="pain",
+                                    value_vars=["pain_week_0", "pain_week_4", "pain_week_8"])
+df = df.sort_values(["patient", "week"], kind="stable").dropna(subset=["pain"])
+# explain("pain", using=["week"], grouped_by="patient", ..., within_groups="by gap in time")
+X = sm.add_constant(pd.get_dummies(df["week"], drop_first=True, dtype=float))
+fit = sm.GEE(df["pain"], X, groups=df["patient"],
+             cov_struct=sm.cov_struct.Stationary(max_lag=1, grid=True)   # (1)
              ).fit(maxiter=200, ctol=1e-10, ddof_scale=0)
-{"estimate": fit.params["hours"], "standard error": fit.bse["hours"]}
+{"estimate": fit.params["pain_week_8"], "standard error": fit.bse["pain_week_8"]}
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) one correlation for each gap between rows of a group, up to \code{rows\_\allowbreak{}back=} rows apart and 0 further (statsmodels \code{cov\_\allowbreak{}struct=Stationary}(\code{max\_\allowbreak{}lag=}, \code{grid=True})); \code{rows\_\allowbreak{}back=} is 1 unless given.}
@@ -33121,6 +33357,26 @@ table.compare_models("marks", using=["hours"], against=["hours", "breakfast"])
 table.compare_models("passed", using=["hours"], against=["hours", "breakfast"], outcome="yes or no")
 table.compare_models("marks", using=["hours"], against=["hours", "breakfast"], grouped_by="school")
 \end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
+\undertext{\textbf{With \code{grouped\_\allowbreak{}by=}}: the same job with this option.}
+\underlib{R (simplydata runs this in R for you, through rpy2)}
+\begin{lstlisting}[style=underr]
+# compare_models("marks", using=["hours"], against=["hours", "breakfast"], grouped_by="school")
+m0 <- lme4::lmer(marks ~ hours + (1 | school))
+m1 <- lme4::lmer(marks ~ hours + breakfast + (1 | school))
+a <- anova(m0, m1)                                         # (1)
+list(chisq = a$Chisq[2], df = a$Df[2], p = a[["Pr(>Chisq)"]][2])
+\end{lstlisting}
+\underlib{Python (with what R gives back)}
+\begin{lstlisting}[style=under]
+{"statistic": chisq, "degrees of freedom": df, "p-value": p}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) both mixed models are fitted again by maximum likelihood before the likelihood-ratio test, as R \code{anova()} refits lme4 models (REML likelihoods of models with different effects cannot be compared).}
+\undertext{\textit{In Python only:} statsmodels \code{MixedLM(reml=False)} gives the same maximum-likelihood fits; simplydata uses it, and the box shows lme4's \code{anova()}, which reviewers know.}
+\undertext{simplydata also prints the AIC and BIC of both maximum-likelihood fits and names the refit.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{statsmodels}}
 \undertext{\textbf{With \code{using=[[.\allowbreak{}.\allowbreak{}.\allowbreak{}],\allowbreak{} [.\allowbreak{}.\allowbreak{}.\allowbreak{}]]}}: the same job with this option.}
 \underlib{statsmodels}
@@ -52411,7 +52667,7 @@ samples.count_each("crew")
 \part{How simplydata chooses methods}\label{part:basis}
 
 \unchapter{How simplydata chooses methods}{basis}
-simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 1059 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 198 defaults rest on published guidelines or method comparisons, 672 follow the convention of the package named so that results match it, and 189 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
+simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 1069 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 206 defaults rest on published guidelines or method comparisons, 674 follow the convention of the package named so that results match it, and 189 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
 \unsection{The five principles}{basis:principles}
 \begin{enumerate}
 \item \textbf{P1.} Follow published guidelines and consensus statements where they exist (for example the Cochrane Handbook, the ASA statement on p-values, the SAMPL guidelines, ICH E9 for clinical trials, the GUM for measurement). (Wasserstein \& Lazar 2016; Lang \& Altman 2015; ICH E9 1998; Deeks et al. (Cochrane Handbook, ch. 10); JCGM 100:2008 (GUM); Bland \& Altman 1994)
@@ -54734,16 +54990,16 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-averages-of-matched-by-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of()} \code{matched\_\allowbreak{}by=}}\par\nopagebreak
 \wordfield{Default}{Repeated-measures ANOVA with the Greenhouse-Geisser correction and Mauchly's test (R afex::\code{aov\_\allowbreak{}ez()}, whose default this is).}
 \wordfield{Alternatives}{\code{table.\allowbreak{}explain(grouped\_\allowbreak{}by=)} for a mixed model; \code{compare\_\allowbreak{}matched\_\allowbreak{}columns()} for a rank test on columns.}
-\wordfield{Why (P3)}{Repeated measurements on the same subject are not independent, and a sphericity correction keeps the error rate (Greenhouse \& Geisser 1959). The Greenhouse-Geisser correction is conservative when sphericity is nearly met; Haverkamp \& Beauducel 2017 found the Huynh-Feldt correction (Huynh \& Feldt 1976) better, which simplydata does not yet offer. \textit{Basis: convention.}}
+\wordfield{Why (P3)}{Repeated measurements on the same subject are not independent, and a sphericity correction keeps the error rate (Greenhouse \& Geisser 1959). The Greenhouse-Geisser correction is conservative when sphericity is nearly met; Haverkamp \& Beauducel 2017 found the Huynh-Feldt correction (Huynh \& Feldt 1976) better, which simplydata does not yet offer. The effect size is the generalised eta-squared, which can be compared across designs with and without repeated measures (Olejnik \& Algina 2003). \textit{Basis: convention.}}
 \wordfield{Checks}{Refused with \code{based\_\allowbreak{}on=}, \code{test\_\allowbreak{}method=}, \code{sides=}, \code{p\_\allowbreak{}value\_\allowbreak{}by=}, \code{same\_\allowbreak{}within=}.}
-\wordfield{References}{Greenhouse \& Geisser 1959; Huynh \& Feldt 1976; Haverkamp \& Beauducel 2017}
+\wordfield{References}{Greenhouse \& Geisser 1959; Huynh \& Feldt 1976; Haverkamp \& Beauducel 2017; Olejnik \& Algina 2003}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-averages-of]{page \pageref{word:table.compare-averages-of}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-averages-of-grouped-by-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of()} \code{grouped\_\allowbreak{}by=}}\par\nopagebreak
 \wordfield{Default}{Nested ANOVA: the treatment is tested against the variation between the units (\code{Error(rat)}), not between readings.}
 \wordfield{Alternatives}{\code{table.\allowbreak{}explain(grouped\_\allowbreak{}by=)} for a mixed model.}
-\wordfield{Why (P2)}{Readings of one unit are not independent; testing them as if they were is pseudoreplication (Hurlbert 1984).}
+\wordfield{Why (P2)}{Readings of one unit are not independent; testing them as if they were is pseudoreplication (Hurlbert 1984). The nested ANOVA tests the treatment against the units (Sokal \& Rohlf 1995, whose rat liver glycogen data are the example).}
 \wordfield{Checks}{Units that are not nested in one group, units with one row and fewer than 2 units per group are refused; an unbalanced design gets a note pointing to a mixed model.}
-\wordfield{References}{Hurlbert 1984}
+\wordfield{References}{Hurlbert 1984; Sokal \& Rohlf 1995}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-averages-of]{page \pageref{word:table.compare-averages-of}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-averages-of-for-each-group-in-eq-with-a-list-of-columns}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of()} \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in= with a list of columns}}\par\nopagebreak
 \wordfield{Default}{MANOVA with Pillai's trace first, as R \code{summary(manova())}.}
@@ -54755,9 +55011,9 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-averages-of-period-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of()} \code{period=}}\par\nopagebreak
 \wordfield{Default}{The EMA guideline's 2 x 2 crossover analysis with all effects fixed: statsmodels OLS of \code{log(column)} on sequence, subject, period and formulation; the ratio of the geometric means with its 90 \% interval and the within-subject CV.}
 \wordfield{Alternatives}{\code{same\_\allowbreak{}within=[0.\allowbreak{}8,\allowbreak{} 1.\allowbreak{}25]} (or 1.25) for the bioequivalence decision; \code{against=} the reference formulation.}
-\wordfield{Why (P1)}{The 90 \% interval on the log scale inside 80-125 \% is the regulatory rule (EMA 2010), the same as two one-sided tests at 5 \% (Schuirmann 1987). No test for carry-over comes first: the two-stage procedure biases the result (Freeman 1989). The model gives the published answers of the reference datasets (Sch\"utz et al. 2014).}
+\wordfield{Why (P1)}{The 90 \% interval on the log scale inside 80-125 \% is the regulatory rule (EMA 2010), the same as two one-sided tests at 5 \% (Schuirmann 1987). No test for carry-over comes first: the two-stage procedure biases the result (Freeman 1989); a long enough washout is the defence (Senn 2002). The model gives the published answers of the reference datasets (Sch\"utz et al. 2014).}
 \wordfield{Checks}{Two formulations in two periods only; subjects without both periods are left out and named; values of 0 or less are refused (the log scale); all subjects in one order is refused.}
-\wordfield{References}{EMA 2010; Schuirmann 1987; Freeman 1989; Sch\"utz et al. 2014}
+\wordfield{References}{EMA 2010; Schuirmann 1987; Freeman 1989; Sch\"utz et al. 2014; Senn 2002}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-averages-of]{page \pageref{word:table.compare-averages-of}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-averages-of-after-use-survey-design}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of()} \code{after use\_\allowbreak{}survey\_\allowbreak{}design()}}\par\nopagebreak
 \wordfield{Default}{The design-based t test of R survey::\code{svyttest()} for two groups.}
@@ -55176,9 +55432,27 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-matched-columns}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns()}}\par\nopagebreak
 \wordfield{Default}{Friedman's test with Kendall's W; for yes/no columns Cochran's Q; two columns go to \code{compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after}.}
 \wordfield{Alternatives}{\code{test\_\allowbreak{}method=\textquotedbl{}quade\textquotedbl{}} or \code{\textquotedbl{}page\textquotedbl{}}; \code{compare\_\allowbreak{}averages\_\allowbreak{}of(matched\_\allowbreak{}by=)} for repeated-measures ANOVA on averages.}
-\wordfield{Why (P3)}{Friedman's rank test compares several measurements on the same subjects without a bell shape (Friedman 1937); Cochran's Q is its form for yes/no answers (Cochran 1950). For a comparison of averages in long format, \code{compare\_\allowbreak{}averages\_\allowbreak{}of(matched\_\allowbreak{}by=)} gives repeated-measures ANOVA. \textit{Basis: convention.}}
+\wordfield{Why (P3)}{Friedman's rank test compares several measurements on the same subjects without a bell shape (Friedman 1937); Cochran's Q is its form for yes/no answers (Cochran 1950). For a comparison of averages in long format, \code{compare\_\allowbreak{}averages\_\allowbreak{}of(matched\_\allowbreak{}by=)} gives repeated-measures ANOVA. Kendall's W (Kendall \& Babington Smith 1939) is the effect size that goes with Friedman's test. \textit{Basis: convention.}}
 \wordfield{Checks}{Text with more than 2 values and fewer than 2 rows are refused.}
-\wordfield{References}{Friedman 1937; Cochran 1950}
+\wordfield{References}{Friedman 1937; Cochran 1950; Kendall \& Babington Smith 1939}
+\wordfield{In the dictionary}{\hyperref[word:table.compare-matched-columns]{page \pageref{word:table.compare-matched-columns}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-matched-columns-test-method-eq-quade}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns()} \code{test\_\allowbreak{}method=\textquotedbl{}quade\textquotedbl{}}}\par\nopagebreak
+\wordfield{Default}{The Quade test (R stats::\code{quade.\allowbreak{}test()}): ranks within each row, weighted by the range of each row; rows with an empty cell are left out first.}
+\wordfield{Alternatives}{Leave out \code{test\_\allowbreak{}method=} for the Friedman test; \code{test\_\allowbreak{}method=\textquotedbl{}page\textquotedbl{}} for an ordered trend.}
+\wordfield{Why (P3)}{Quade 1979 weights the rows by how much they vary, which suits complete blocks with additive block effects and few columns. R's own function, so the numbers agree with it. \textit{Basis: convention.}}
+\wordfield{References}{Quade 1979}
+\wordfield{In the dictionary}{\hyperref[word:table.compare-matched-columns]{page \pageref{word:table.compare-matched-columns}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-matched-columns-test-method-eq-page}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns()} \code{test\_\allowbreak{}method=\textquotedbl{}page\textquotedbl{}}}\par\nopagebreak
+\wordfield{Default}{Page's test for a trend (SciPy \code{page\_\allowbreak{}trend\_\allowbreak{}test()}, the large-sample form unless SciPy chooses the exact one): values that rise from the first column given to the last.}
+\wordfield{Alternatives}{Leave out \code{test\_\allowbreak{}method=} for the Friedman test, which looks for any difference; give the columns the other way round to look for a fall.}
+\wordfield{Why (P3)}{Page 1963 gives the test of an order known beforehand, which has more power than Friedman's test when the order is right. SciPy's own method, as R crank::\code{page.\allowbreak{}trend.\allowbreak{}test()}. \textit{Basis: convention.}}
+\wordfield{References}{Page 1963}
+\wordfield{In the dictionary}{\hyperref[word:table.compare-matched-columns]{page \pageref{word:table.compare-matched-columns}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-matched-columns-with-yes-no-columns}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns()} \code{with yes/no columns}}\par\nopagebreak
+\wordfield{Default}{Cochran's Q test (statsmodels \code{cochrans\_\allowbreak{}q()}, as R DescTools::\code{CochranQTest()}) when every column holds two values; rows with an empty cell are left out.}
+\wordfield{Alternatives}{\code{compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after()} for two columns (McNemar's test).}
+\wordfield{Why (P3)}{Cochran 1950 gives the test for several matched yes/no columns; it is Friedman's test for two values.}
+\wordfield{References}{Cochran 1950}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-matched-columns]{page \pageref{word:table.compare-matched-columns}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-shapes-of}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}shapes\_\allowbreak{}of()}}\par\nopagebreak
 \wordfield{Default}{Two groups: the two-sample Kolmogorov-Smirnov test (exact below 10000 pairs, as R \code{ks.\allowbreak{}test()}). Three or more: the k-sample Anderson-Darling test with a permutation p-value (9999, seed 1).}
@@ -56410,9 +56684,9 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-grouped-by-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{grouped\_\allowbreak{}by=}}\par\nopagebreak
 \wordfield{Default}{A linear mixed model with a random intercept for each group, fitted by REML (as R lme4::\code{lmer()}); Wald z-tests and Wald intervals. Yes/no and count outcomes go to R lme4::\code{glmer()} (Laplace approximation).}
 \wordfield{Alternatives}{\code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}} (lmerTest t-tests); \code{own\_\allowbreak{}slope\_\allowbreak{}for=} (random slopes); \code{crossed\_\allowbreak{}with=}; nested groups with a list.}
-\wordfield{Why (P5)}{REML is the default of lme4 and nlme and corrects the downward bias of maximum likelihood in the variances (Harville 1977; Bates et al. 2015). lme4 itself prints no p-values: the Wald z-tests are simplydata's choice. They are anti-conservative with few groups, and Satterthwaite or Kenward-Roger degrees of freedom keep the error rate near 5 \% (Luke 2017), which \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}} gives (lmerTest's own default). \textit{Basis: starting value.}}
+\wordfield{Why (P5)}{REML is the default of lme4 and nlme and corrects the downward bias of maximum likelihood in the variances (Harville 1977; Bates et al. 2015). lme4 itself prints no p-values: the Wald z-tests are simplydata's choice. They are anti-conservative with few groups, and Satterthwaite or Kenward-Roger degrees of freedom keep the error rate near 5 \% (Luke 2017), which \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}} gives (lmerTest's own default). The random-intercept model is that of Laird \& Ware 1982; the marginal and conditional R squared are Nakagawa \& Schielzeth 2013's, as R performance::\code{r2\_\allowbreak{}nakagawa()} gives them. \textit{Basis: starting value.}}
 \wordfield{Checks}{Fewer than 5 groups get a note (poorly estimated; Harrison et al. 2018); groups at least as many as rows, fewer than 2 groups and other outcomes are refused; a singular fit and a fit that did not settle get notes.}
-\wordfield{References}{Harville 1977; Bates et al. 2015; Luke 2017; Satterthwaite 1946; Kenward \& Roger 1997; Harrison et al. 2018; Bolker et al. 2009}
+\wordfield{References}{Harville 1977; Bates et al. 2015; Luke 2017; Satterthwaite 1946; Kenward \& Roger 1997; Harrison et al. 2018; Bolker et al. 2009; Laird \& Ware 1982; Nakagawa \& Schielzeth 2013}
 \wordfield{In the dictionary}{\hyperref[word:table.explain]{page \pageref{word:table.explain}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-crossed-with-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{crossed\_\allowbreak{}with=}}\par\nopagebreak
 \wordfield{Default}{Two groupings crossed with each other, (1 \textbar{} school) + (1 \textbar{} class), fitted by REML as lme4's default.}
@@ -56424,9 +56698,9 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-effects-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{effects=}}\par\nopagebreak
 \wordfield{Default}{With \code{effects=\textquotedbl{}for the whole population\textquotedbl{}}: GEE with exchangeable correlation and robust (sandwich) standard errors, as R geepack::\code{geeglm()}.}
 \wordfield{Alternatives}{\code{within\_\allowbreak{}groups=\textquotedbl{}in time order\textquotedbl{}} (AR-1), \code{\textquotedbl{}independent\textquotedbl{}}, \code{\textquotedbl{}each pair its own\textquotedbl{}} (unstructured) or \code{\textquotedbl{}by gap in time\textquotedbl{}} (stationary, up to \code{rows\_\allowbreak{}back=} rows); \code{grouped\_\allowbreak{}by=} with two columns for groups inside groups (nested); \code{outcome=\textquotedbl{}ordered groups\textquotedbl{}} for ordinal GEE (global odds ratio); leave \code{effects=} out for a mixed model.}
-\wordfield{Why (P2)}{GEE answers questions about the population average, mixed models about a typical group (Liang \& Zeger 1986; Hubbard et al. 2010). The sandwich standard errors are too small with few groups; Mancl \& DeRouen 2001 give a bias-corrected estimator, which simplydata does not yet offer.}
+\wordfield{Why (P2)}{GEE answers questions about the population average, mixed models about a typical group (Liang \& Zeger 1986; Zeger, Liang \& Albert 1988; Hubbard et al. 2010). The sandwich standard errors are too small with few groups; Mancl \& DeRouen 2001 give a bias-corrected estimator, which simplydata does not yet offer.}
 \wordfield{Checks}{Fewer than 20 groups (a starting value) get a note that the robust standard errors may be too small.}
-\wordfield{References}{Liang \& Zeger 1986; Hubbard et al. 2010; Mancl \& DeRouen 2001}
+\wordfield{References}{Liang \& Zeger 1986; Zeger et al. 1988; Hubbard et al. 2010; Mancl \& DeRouen 2001}
 \wordfield{In the dictionary}{\hyperref[word:table.explain]{page \pageref{word:table.explain}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-empty-cells-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{empty\_\allowbreak{}cells=}}\par\nopagebreak
 \wordfield{Default}{With \code{empty\_\allowbreak{}cells=\textquotedbl{}multiple imputation\textquotedbl{}}: 20 tables filled by chained equations (predictive mean matching with 5 donors, seed 1), each fitted and pooled by Rubin's rules with Barnard-Rubin degrees of freedom (as R mice).}
@@ -56653,6 +56927,47 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P3)}{The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method. \textit{Basis: convention.}}
 \wordfield{References}{Liang \& Zeger 1986; statsmodels OrdinalGEE; statsmodels OrdinalIndependence}
 \wordfield{In the dictionary}{\hyperref[word:table.explain]{page \pageref{word:table.explain}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-own-slope-for-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{own\_\allowbreak{}slope\_\allowbreak{}for=}}\par\nopagebreak
+\wordfield{Default}{Its own starting level and its own slope for each group, correlated, (1 + x \textbar{} group), fitted by REML in R lme4.}
+\wordfield{Alternatives}{Leave out \code{own\_\allowbreak{}slope\_\allowbreak{}for=} for a random intercept only.}
+\wordfield{Why (P2)}{Leaving out a slope that varies between groups makes its test too liberal (Schielzeth \& Forstmeier 2009; Bolker et al. 2009); lme4 fits correlated slopes and levels by REML (Bates et al. 2015). A singular fit gets a note. The example is lme4's sleepstudy (Belenky et al. 2003).}
+\wordfield{Checks}{A singular fit gets its own note.}
+\wordfield{References}{Bates et al. 2015; Bolker et al. 2009; Schielzeth \& Forstmeier 2009; Belenky et al. 2003}
+\wordfield{In the dictionary}{\hyperref[word:table.explain]{page \pageref{word:table.explain}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-grouped-by-eq-a-list}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{grouped\_\allowbreak{}by= a list}}\par\nopagebreak
+\wordfield{Default}{Groups inside groups, (1 \textbar{} school/class), fitted by REML with statsmodels MixedLM (a variance component for the inner groups), reaching R lme4's optimum.}
+\wordfield{Alternatives}{\code{crossed\_\allowbreak{}with=} when the groupings cross; one column in \code{grouped\_\allowbreak{}by=} for one grouping.}
+\wordfield{Why (P2)}{Nested groups each get their own level, so the inner groups are not mistaken for repeated outer groups (Pinheiro \& Bates 2000; Bates et al. 2015).}
+\wordfield{Checks}{Fewer than 5 groups get a note.}
+\wordfield{References}{Pinheiro \& Bates 2000; Bates et al. 2015}
+\wordfield{In the dictionary}{\hyperref[word:table.explain]{page \pageref{word:table.explain}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-p-value-by-eq-satterthwaite}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}}}\par\nopagebreak
+\wordfield{Default}{t-tests with Satterthwaite degrees of freedom (R lmerTest, its default) instead of Wald z-tests.}
+\wordfield{Alternatives}{Leave out \code{p\_\allowbreak{}value\_\allowbreak{}by=} for Wald z-tests.}
+\wordfield{Why (P5)}{Satterthwaite and Kenward-Roger degrees of freedom keep the error rate near 5 \% with few groups, where Wald z-tests do not (Luke 2017; Satterthwaite 1946).}
+\wordfield{References}{Luke 2017; Satterthwaite 1946}
+\wordfield{In the dictionary}{\hyperref[word:table.explain]{page \pageref{word:table.explain}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-grouped-by-eq-with-outcome-eq-yes-or-no}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{grouped\_\allowbreak{}by= with outcome=\textquotedbl{}yes or no\textquotedbl{}}}\par\nopagebreak
+\wordfield{Default}{A logistic mixed model with the Laplace approximation (R lme4::\code{glmer()}, its default).}
+\wordfield{Alternatives}{\code{effects=\textquotedbl{}for the whole population\textquotedbl{}} for population-average odds ratios (GEE).}
+\wordfield{Why (P2)}{Generalised linear mixed models (Breslow \& Clayton 1993) give effects within a typical group; lme4 fits them by the Laplace approximation by default (Bates et al. 2015; Bolker et al. 2009).}
+\wordfield{Checks}{A singular fit gets its own note.}
+\wordfield{References}{Breslow \& Clayton 1993; Bates et al. 2015; Bolker et al. 2009}
+\wordfield{In the dictionary}{\hyperref[word:table.explain]{page \pageref{word:table.explain}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-grouped-by-eq-with-outcome-eq-counts}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{grouped\_\allowbreak{}by= with outcome=\textquotedbl{}counts\textquotedbl{}}}\par\nopagebreak
+\wordfield{Default}{A Poisson mixed model with the Laplace approximation (R lme4::\code{glmer()}, its default).}
+\wordfield{Alternatives}{\code{effects=\textquotedbl{}for the whole population\textquotedbl{}} for population-average rate ratios (GEE).}
+\wordfield{Why (P2)}{Generalised linear mixed models (Breslow \& Clayton 1993) give effects within a typical group; lme4 fits them by the Laplace approximation by default (Bates et al. 2015).}
+\wordfield{Checks}{A singular fit gets its own note.}
+\wordfield{References}{Breslow \& Clayton 1993; Bates et al. 2015}
+\wordfield{In the dictionary}{\hyperref[word:table.explain]{page \pageref{word:table.explain}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-within-groups-eq-in-time-order}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{within\_\allowbreak{}groups=\textquotedbl{}in time order\textquotedbl{}}}\par\nopagebreak
+\wordfield{Default}{An AR-1 working correlation in GEE, the rows of each group in table order (R geepack::\code{geeglm(corstr = \textquotedbl{}ar1\textquotedbl{})}).}
+\wordfield{Alternatives}{\code{within\_\allowbreak{}groups=\textquotedbl{}alike\textquotedbl{}} (the default), \code{\textquotedbl{}independent\textquotedbl{}}, \code{\textquotedbl{}by gap in time\textquotedbl{}} or \code{\textquotedbl{}each pair its own\textquotedbl{}}.}
+\wordfield{Why (P2)}{Neighbouring visits are usually more alike than distant ones; a working correlation near the truth gives sharper effects, and robust errors keep the inference valid when it is wrong (Liang \& Zeger 1986). With a column that changes within a group, a working correlation other than independence can bias its effect (Pepe \& Anderson 1994).}
+\wordfield{Checks}{Fewer than 20 groups get a note.}
+\wordfield{References}{Liang \& Zeger 1986; Pepe \& Anderson 1994}
+\wordfield{In the dictionary}{\hyperref[word:table.explain]{page \pageref{word:table.explain}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.add-predicted-column}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}add\_\allowbreak{}predicted\_\allowbreak{}column()}}\par\nopagebreak
 \wordfield{Default}{No interval unless asked; \code{for\_\allowbreak{}new\_\allowbreak{}rows=True} gives a 95 \% prediction interval; intervals of GLMs are worked out on the link scale.}
 \wordfield{Alternatives}{\code{interval=}, \code{for\_\allowbreak{}new\_\allowbreak{}rows=}.}
@@ -56778,6 +57093,13 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P3)}{The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method. \textit{Basis: convention.}}
 \wordfield{References}{Boos 1992; Guo et al. 2005; statsmodels GEE.compare\_score\_test}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-models]{page \pageref{word:table.compare-models}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-models-grouped-by-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}models()} \code{grouped\_\allowbreak{}by=}}\par\nopagebreak
+\wordfield{Default}{Both mixed models refitted by maximum likelihood, then a likelihood-ratio test and AIC and BIC (as R \code{anova()} refits lme4 models).}
+\wordfield{Alternatives}{\code{explain(p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{})} for a test of each effect.}
+\wordfield{Why (P2)}{REML likelihoods of models with different effects cannot be compared, so the models are refitted by maximum likelihood first (Pinheiro \& Bates 2000; Bates et al. 2015).}
+\wordfield{Checks}{Both models must use the same rows.}
+\wordfield{References}{Pinheiro \& Bates 2000; Bates et al. 2015}
+\wordfield{In the dictionary}{\hyperref[word:table.compare-models]{page \pageref{word:table.compare-models}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-columns-that-predict}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}predict()}}\par\nopagebreak
 \wordfield{Default}{The lasso (R glmnet, alpha = 1), its penalty by 10-fold cross-validation (seed 1), the largest penalty within one standard error of the best (lambda.1se); columns standardised; no p-values.}
 \wordfield{Alternatives}{\code{test\_\allowbreak{}method=\textquotedbl{}elastic net\textquotedbl{}} (alpha = 0.5); \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} or \code{\textquotedbl{}counts\textquotedbl{}}.}
@@ -56788,9 +57110,9 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-group-levels-of}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}group\_\allowbreak{}levels\_\allowbreak{}of()}}\par\nopagebreak
 \wordfield{Default}{Each group's level from R lme4 \code{ranef(condVar = TRUE)}, with level plus and minus 1.96 conditional standard deviations.}
 \wordfield{Alternatives}{There is no other method here.}
-\wordfield{Why (P4)}{Without condVar \code{ranef()} gives no uncertainty. The printout warns not to use these levels as data in later tests, which ignores their uncertainty (Houslay \& Wilson 2017).}
+\wordfield{Why (P4)}{Without condVar \code{ranef()} gives no uncertainty. The printout warns not to use these levels as data in later tests, which ignores their uncertainty (Houslay \& Wilson 2017). The levels are shrunk towards the average, as best linear unbiased predictions are (Robinson 1991).}
 \wordfield{Checks}{Needs \code{grouped\_\allowbreak{}by=}; nested groups and other outcomes are refused.}
-\wordfield{References}{Houslay \& Wilson 2017; Bates et al. 2015}
+\wordfield{References}{Houslay \& Wilson 2017; Bates et al. 2015; Robinson 1991}
 \wordfield{In the dictionary}{\hyperref[word:table.find-group-levels-of]{page \pageref{word:table.find-group-levels-of}}}
 \unsection{Patterns across columns}{basis-group:Patterns-across-columns}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.add-principal-components}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}add\_\allowbreak{}principal\_\allowbreak{}components()}}\par\nopagebreak
@@ -59170,7 +59492,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Austin PC, Steyerberg EW (2015). The number of subjects per variable required in linear regression analyses. Journal of Clinical Epidemiology 68:627-636. \href{https://doi.org/10.1016/j.jclinepi.2014.12.014}{doi:10.1016/j.jclinepi.2014.12.014}
 \par\noindent\hangindent=1.5em Austin PC, Stuart EA (2015). Moving towards best practice when using inverse probability of treatment weighting (IPTW) using the propensity score to estimate causal treatment effects in observational studies. Statistics in Medicine 34:3661-3679. \href{https://doi.org/10.1002/sim.6607}{doi:10.1002/sim.6607}
 \par\noindent\hangindent=1.5em Ayer M, Brunk HD, Ewing GM, Reid WT, Silverman E (1955). An Empirical Distribution Function for Sampling with Incomplete Information. The Annals of Mathematical Statistics 26:641-647. \href{https://doi.org/10.1214/aoms/1177728423}{doi:10.1214/aoms/1177728423}
-\par\noindent\hangindent=1.5em Baayen RH, Davidson DJ, Bates DM (2008). Mixed-effects modeling with crossed random effects for subjects and items. Journal of Memory and Language 59:390-412. \href{https://doi.org/10.1016/j.jml.2007.12.005}{doi:10.1016/j.jml.2007.12.005}
+\par\noindent\hangindent=1.5em Baayen RH, Davidson DJ, Bates DM (2008). Mixed-effects modeling with crossed random effects for subjects and items. Journal of Memory and Language 59(4):390-412. \href{https://doi.org/10.1016/j.jml.2007.12.005}{doi:10.1016/j.jml.2007.12.005}
 \par\noindent\hangindent=1.5em Babyak MA (2004). What You See May Not Be What You Get: A Brief, Nontechnical Introduction to Overfitting in Regression-Type Models. Psychosomatic Medicine 66(3):411-421. \href{https://doi.org/10.1097/01.psy.0000127692.23278.a9}{doi:10.1097/01.psy.0000127692.23278.a9}
 \par\noindent\hangindent=1.5em Barber CB, Dobkin DP, Huhdanpaa H (1996). The quickhull algorithm for convex hulls. ACM Transactions on Mathematical Software 22:469-483. \href{https://doi.org/10.1145/235815.235821}{doi:10.1145/235815.235821}
 \par\noindent\hangindent=1.5em Barnard GA (1945). A New Test for 2 \texttimes{} 2 Tables. Nature 156(3954):177. \href{https://doi.org/10.1038/156177a0}{doi:10.1038/156177a0}
@@ -59178,9 +59500,10 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Bartlett MS (1937). Properties of Sufficiency and Statistical Tests. Proceedings of the Royal Society of London. Series A 160(901):268-282. \href{https://doi.org/10.1098/rspa.1937.0109}{doi:10.1098/rspa.1937.0109}
 \par\noindent\hangindent=1.5em Bartlett MS (1946). On the Theoretical Specification and Sampling Properties of Autocorrelated Time-Series. Journal of the Royal Statistical Society Series B: Statistical Methodology 8:27-41. \href{https://doi.org/10.2307/2983611}{doi:10.2307/2983611}
 \par\noindent\hangindent=1.5em Bartlett MS (1954). A note on the multiplying factors for various $\chi$2 approximations. Journal of the Royal Statistical Society Series B 16:296-298. \href{https://doi.org/10.1111/j.2517-6161.1954.tb00174.x}{doi:10.1111/j.2517-6161.1954.tb00174.x}
-\par\noindent\hangindent=1.5em Bates D, M\"achler M, Bolker B et al. (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67. \href{https://doi.org/10.18637/jss.v067.i01}{doi:10.18637/jss.v067.i01}
+\par\noindent\hangindent=1.5em Bates D, M\"achler M, Bolker B, Walker S (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48. \href{https://doi.org/10.18637/jss.v067.i01}{doi:10.18637/jss.v067.i01}
 \par\noindent\hangindent=1.5em Bates DM, Watts DG (1988). Nonlinear Regression Analysis and Its Applications. Wiley Series in Probability and Statistics. \href{https://doi.org/10.1002/9780470316757}{doi:10.1002/9780470316757}
 \par\noindent\hangindent=1.5em Baumgartner W, Wei\ss{} P, Schindler H (1998). A Nonparametric Test for the General Two-Sample Problem. Biometrics 54(3):1129-1135. \href{https://doi.org/10.2307/2533862}{doi:10.2307/2533862}
+\par\noindent\hangindent=1.5em Belenky G, Wesensten NJ, Thorne DR, Thomas ML, Sing HC, Redmond DP, Russo MB, Balkin TJ (2003). Patterns of performance degradation and restoration during sleep restriction and subsequent recovery: a sleep dose-response study. Journal of Sleep Research 12(1):1-12. \href{https://doi.org/10.1046/j.1365-2869.2003.00337.x}{doi:10.1046/j.1365-2869.2003.00337.x}
 \par\noindent\hangindent=1.5em Belia S, Fidler F, Williams J et al. (2005). Researchers Misunderstand Confidence Intervals and Standard Error Bars. Psychological Methods 10:389-396. \href{https://doi.org/10.1037/1082-989X.10.4.389}{doi:10.1037/1082-989X.10.4.389}
 \par\noindent\hangindent=1.5em Benavoli A, Corani G, Mangili F (2016). Should We Really Use Post-Hoc Tests Based on Mean-Ranks? Journal of Machine Learning Research 17(5):1-10. \href{https://jmlr.org/papers/v17/benavoli16a.html}{https://jmlr.org/papers/v17/benavoli16a.html}
 \par\noindent\hangindent=1.5em Bender R, Lange S (2001). Adjusting for multiple testing\textemdash{}when and how? Journal of Clinical Epidemiology 54(4):343-349. \href{https://doi.org/10.1016/S0895-4356(00)00314-0}{doi:10.1016/S0895-4356(00)00314-0}
@@ -59194,7 +59517,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Bland JM, Altman DG (1994). Statistics Notes: One and two sided tests of significance. BMJ 309:248. \href{https://doi.org/10.1136/bmj.309.6949.248}{doi:10.1136/bmj.309.6949.248}
 \par\noindent\hangindent=1.5em Bland JM, Altman DG (1999). Measuring agreement in method comparison studies. Statistical Methods in Medical Research 8:135-160. \href{https://doi.org/10.1177/096228029900800204}{doi:10.1177/096228029900800204}
 \par\noindent\hangindent=1.5em Blinder AS (1973). Wage Discrimination: Reduced Form and Structural Estimates. The Journal of Human Resources 8(4):436-455. \href{https://doi.org/10.2307/144855}{doi:10.2307/144855}
-\par\noindent\hangindent=1.5em Bolker BM, Brooks ME, Clark CJ et al. (2009). Generalized linear mixed models: a practical guide for ecology and evolution. Trends in Ecology \& Evolution 24:127-135. \href{https://doi.org/10.1016/j.tree.2008.10.008}{doi:10.1016/j.tree.2008.10.008}
+\par\noindent\hangindent=1.5em Bolker BM, Brooks ME, Clark CJ et al. (2009). Generalized linear mixed models: a practical guide for ecology and evolution. Trends in Ecology \& Evolution 24(3):127-135. \href{https://doi.org/10.1016/j.tree.2008.10.008}{doi:10.1016/j.tree.2008.10.008}
 \par\noindent\hangindent=1.5em Bollen KA, Jackman RW (1985). Regression Diagnostics. Sociological Methods \& Research 13:510-542. \href{https://doi.org/10.1177/0049124185013004004}{doi:10.1177/0049124185013004004}
 \par\noindent\hangindent=1.5em Bollen KA, Jackman RW (1990). Regression diagnostics: an expository treatment of outliers and influential cases. In Fox J, Long JS (eds.), Modern Methods of Data Analysis, pp. 257-291. Sage, Newbury Park, CA (ISBN 0-8039-3366-5). \href{https://ci.nii.ac.jp/ncid/BA10580603}{https://ci.nii.ac.jp/ncid/BA10580603}
 \par\noindent\hangindent=1.5em Bonett DG (2006). Approximate confidence interval for standard deviation of nonnormal distributions. Computational Statistics \& Data Analysis 50:775-782. \href{https://doi.org/10.1016/j.csda.2004.10.003}{doi:10.1016/j.csda.2004.10.003}
@@ -59213,6 +59536,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Brambor T, Clark WR, Golder M (2006). Understanding Interaction Models: Improving Empirical Analyses. Political Analysis 14(1):63-82. \href{https://doi.org/10.1093/pan/mpi014}{doi:10.1093/pan/mpi014}
 \par\noindent\hangindent=1.5em Bray JR, Curtis JT (1957). An Ordination of the Upland Forest Communities of Southern Wisconsin. Ecological Monographs 27:325-349. \href{https://doi.org/10.2307/1942268}{doi:10.2307/1942268}
 \par\noindent\hangindent=1.5em Breiman L, Spector P (1992). Submodel Selection and Evaluation in Regression. The X-Random Case. International Statistical Review / Revue Internationale de Statistique 60:291. \href{https://doi.org/10.2307/1403680}{doi:10.2307/1403680}
+\par\noindent\hangindent=1.5em Breslow NE, Clayton DG (1993). Approximate Inference in Generalized Linear Mixed Models. Journal of the American Statistical Association 88(421):9-25. \href{https://doi.org/10.1080/01621459.1993.10594284}{doi:10.1080/01621459.1993.10594284}
 \par\noindent\hangindent=1.5em Breslow NE, Day NE (1980). Statistical Methods in Cancer Research, Volume I: The Analysis of Case-Control Studies. IARC Scientific Publications No. 32. Lyon: International Agency for Research on Cancer. \href{https://publications.iarc.who.int/Book-And-Report-Series/Iarc-Scientific-Publications/Statistical-Methods-In-Cancer-Research-Volume-I-The-Analysis-Of-Case-Control-Studies-1980}{https://publications.iarc.who.int/Book-And-Report-Series/Iarc-Scientific-Publications/Statistical-Methods-In-Cancer-Research-Volume-I-The-Analysis-Of-Case-Control-Studies-1980}
 \par\noindent\hangindent=1.5em Breslow NE, Day NE (1987). Statistical Methods in Cancer Research, Volume II: The Design and Analysis of Cohort Studies. IARC Scientific Publications No. 82. Lyon: International Agency for Research on Cancer. \href{https://publications.iarc.who.int/Book-And-Report-Series/Iarc-Scientific-Publications/Statistical-Methods-In-Cancer-Research-Volume-II-The-Design-And-Analysis-Of-Cohort-Studies-1986}{https://publications.iarc.who.int/Book-And-Report-Series/Iarc-Scientific-Publications/Statistical-Methods-In-Cancer-Research-Volume-II-The-Design-And-Analysis-Of-Cohort-Studies-1986}
 \par\noindent\hangindent=1.5em Breusch TS (1978). Testing for autocorrelation in dynamic linear models. Australian Economic Papers 17:334-355. \href{https://doi.org/10.1111/j.1467-8454.1978.tb00635.x}{doi:10.1111/j.1467-8454.1978.tb00635.x}
@@ -59245,7 +59569,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Cleveland WS (1979). Robust Locally Weighted Regression and Smoothing Scatterplots. Journal of the American Statistical Association 74:829-836. \href{https://doi.org/10.1080/01621459.1979.10481038}{doi:10.1080/01621459.1979.10481038}
 \par\noindent\hangindent=1.5em Cleveland WS, Devlin SJ (1988). Locally Weighted Regression: An Approach to Regression Analysis by Local Fitting. Journal of the American Statistical Association 83:596-610. \href{https://doi.org/10.1080/01621459.1988.10478639}{doi:10.1080/01621459.1988.10478639}
 \par\noindent\hangindent=1.5em Clopper CJ, Pearson ES (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. Biometrika 26:404-413. \href{https://doi.org/10.1093/biomet/26.4.404}{doi:10.1093/biomet/26.4.404}
-\par\noindent\hangindent=1.5em Cochran WG (1950). The comparison of percentages in matched samples. Biometrika 37:256-266. \href{https://doi.org/10.1093/biomet/37.3-4.256}{doi:10.1093/biomet/37.3-4.256}
+\par\noindent\hangindent=1.5em Cochran WG (1950). The comparison of percentages in matched samples. Biometrika 37(3-4):256-266. \href{https://doi.org/10.1093/biomet/37.3-4.256}{doi:10.1093/biomet/37.3-4.256}
 \par\noindent\hangindent=1.5em Cochran WG (1954). Some Methods for Strengthening the Common $\chi$\textsuperscript{2} Tests. Biometrics 10(4):417-451. \href{https://doi.org/10.2307/3001616}{doi:10.2307/3001616}
 \par\noindent\hangindent=1.5em Cohen J (1960). A Coefficient of Agreement for Nominal Scales. Educational and Psychological Measurement 20:37-46. \href{https://doi.org/10.1177/001316446002000104}{doi:10.1177/001316446002000104}
 \par\noindent\hangindent=1.5em Cohen J (1968). Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit. Psychological Bulletin 70:213-220. \href{https://doi.org/10.1037/h0026256}{doi:10.1037/h0026256}
@@ -59347,10 +59671,10 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Fox J, Monette G (1992). Generalized Collinearity Diagnostics. Journal of the American Statistical Association 87(417):178-183. \href{https://doi.org/10.1080/01621459.1992.10475190}{doi:10.1080/01621459.1992.10475190}
 \par\noindent\hangindent=1.5em Freedman D, Diaconis P (1981). On the histogram as a density estimator: L2 theory. Zeitschrift f\"ur Wahrscheinlichkeitstheorie und Verwandte Gebiete 57:453-476. \href{https://doi.org/10.1007/BF01025868}{doi:10.1007/BF01025868}
 \par\noindent\hangindent=1.5em Freedman LS (1982). Tables of the number of patients required in clinical trials using the logrank test. Statistics in Medicine 1:121-129. \href{https://doi.org/10.1002/sim.4780010204}{doi:10.1002/sim.4780010204}
-\par\noindent\hangindent=1.5em Freeman PR (1989). The performance of the two-stage analysis of two-treatment, two-period crossover trials. Statistics in Medicine 8:1421-1432. \href{https://doi.org/10.1002/sim.4780081202}{doi:10.1002/sim.4780081202}
+\par\noindent\hangindent=1.5em Freeman PR (1989). The performance of the two-stage analysis of two-treatment, two-period crossover trials. Statistics in Medicine 8(12):1421-1432. \href{https://doi.org/10.1002/sim.4780081202}{doi:10.1002/sim.4780081202}
 \par\noindent\hangindent=1.5em Freidlin B, Gastwirth JL (2000). Should the Median Test be Retired from General Use? The American Statistician 54(3):161-164. \href{https://doi.org/10.1080/00031305.2000.10474539}{doi:10.1080/00031305.2000.10474539}
 \par\noindent\hangindent=1.5em Friedman J, Hastie T, Tibshirani R (2010). Regularization Paths for Generalized Linear Models via Coordinate Descent. Journal of Statistical Software 33. \href{https://doi.org/10.18637/jss.v033.i01}{doi:10.18637/jss.v033.i01}
-\par\noindent\hangindent=1.5em Friedman M (1937). The Use of Ranks to Avoid the Assumption of Normality Implicit in the Analysis of Variance. Journal of the American Statistical Association 32:675-701. \href{https://doi.org/10.1080/01621459.1937.10503522}{doi:10.1080/01621459.1937.10503522}
+\par\noindent\hangindent=1.5em Friedman M (1937). The Use of Ranks to Avoid the Assumption of Normality Implicit in the Analysis of Variance. Journal of the American Statistical Association 32(200):675-701. \href{https://doi.org/10.1080/01621459.1937.10503522}{doi:10.1080/01621459.1937.10503522}
 \par\noindent\hangindent=1.5em Frigge M, Hoaglin DC, Iglewicz B (1989). Some Implementations of the Boxplot. The American Statistician 43:50-54. \href{https://doi.org/10.1080/00031305.1989.10475612}{doi:10.1080/00031305.1989.10475612}
 \par\noindent\hangindent=1.5em Gabry J, Simpson D, Vehtari A, Betancourt M, Gelman A (2019). Visualization in Bayesian Workflow. Journal of the Royal Statistical Society Series A 182:389-402. \href{https://doi.org/10.1111/rssa.12378}{doi:10.1111/rssa.12378}
 \par\noindent\hangindent=1.5em Gail MH, Lubin JH, Rubinstein LV (1981). Likelihood calculations for matched case-control studies and survival studies with tied death times. Biometrika 68(3):703-707. \href{https://doi.org/10.1093/biomet/68.3.703}{doi:10.1093/biomet/68.3.703}
@@ -59374,7 +59698,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Gray RJ (1988). A Class of K-Sample Tests for Comparing the Cumulative Incidence of a Competing Risk. The Annals of Statistics 16(3):1141-1154. \href{https://doi.org/10.1214/aos/1176350951}{doi:10.1214/aos/1176350951}
 \par\noindent\hangindent=1.5em Green PJ, Silverman BW (1994). Nonparametric Regression and Generalized Linear Models: A roughness penalty approach. Chapman and Hall. \href{https://doi.org/10.1007/978-1-4899-4473-3}{doi:10.1007/978-1-4899-4473-3}
 \par\noindent\hangindent=1.5em Greene W (2008). Functional forms for the negative binomial model for count data. Economics Letters 99:585-590. \href{https://doi.org/10.1016/j.econlet.2007.10.015}{doi:10.1016/j.econlet.2007.10.015}
-\par\noindent\hangindent=1.5em Greenhouse SW, Geisser S (1959). On Methods in the Analysis of Profile Data. Psychometrika 24:95-112. \href{https://doi.org/10.1007/BF02289823}{doi:10.1007/BF02289823}
+\par\noindent\hangindent=1.5em Greenhouse SW, Geisser S (1959). On Methods in the Analysis of Profile Data. Psychometrika 24(2):95-112. \href{https://doi.org/10.1007/BF02289823}{doi:10.1007/BF02289823}
 \par\noindent\hangindent=1.5em Greenland S, Robins JM (1985). Estimation of a Common Effect Parameter from Sparse Follow-Up Data. Biometrics 41(1):55-68. \href{https://doi.org/10.2307/2530643}{doi:10.2307/2530643}
 \par\noindent\hangindent=1.5em Greenland S, Schlesselman JJ, Criqui MH (1986). The fallacy of employing standardized regression coefficients and correlations as measures of effect. American Journal of Epidemiology 123:203-208. \href{https://doi.org/10.1093/oxfordjournals.aje.a114229}{doi:10.1093/oxfordjournals.aje.a114229}
 \par\noindent\hangindent=1.5em Grogger JT, Carson RT (1991). Models for truncated counts. Journal of Applied Econometrics 6(3):225-238. \href{https://doi.org/10.1002/jae.3950060302}{doi:10.1002/jae.3950060302}
@@ -59407,7 +59731,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Haynes A, Lenz A, Stalder O et al. (2021). presize: An R-package for precision-based sample size calculation in clinical research. Journal of Open Source Software 6:3118. \href{https://doi.org/10.21105/joss.03118}{doi:10.21105/joss.03118}
 \par\noindent\hangindent=1.5em Hayter AJ (1984). A Proof of the Conjecture that the Tukey-Kramer Multiple Comparisons Procedure is Conservative. The Annals of Statistics 12(1):61-75. \href{https://doi.org/10.1214/aos/1176346392}{doi:10.1214/aos/1176346392}
 \par\noindent\hangindent=1.5em Hayter AJ (1986). The Maximum Familywise Error Rate of Fisher's Least Significant Difference Test. Journal of the American Statistical Association 81(396):1000-1004. \href{https://doi.org/10.1080/01621459.1986.10478364}{doi:10.1080/01621459.1986.10478364}
-\par\noindent\hangindent=1.5em Heagerty PJ, Zeger SL (1996). Marginal regression models for clustered ordinal measurements. Journal of the American Statistical Association 91:1024-1036. \href{https://doi.org/10.1080/01621459.1996.10476973}{doi:10.1080/01621459.1996.10476973}
+\par\noindent\hangindent=1.5em Heagerty PJ, Zeger SL (1996). Marginal regression models for clustered ordinal measurements. Journal of the American Statistical Association 91(435):1024-1036. \href{https://doi.org/10.1080/01621459.1996.10476973}{doi:10.1080/01621459.1996.10476973}
 \par\noindent\hangindent=1.5em Hedges LV (1981). Distribution Theory for Glass's Estimator of Effect size and Related Estimators. Journal of Educational Statistics 6(2):107-128. \href{https://doi.org/10.3102/10769986006002107}{doi:10.3102/10769986006002107}
 \par\noindent\hangindent=1.5em Hedges LV, Gurevitch J, Curtis PS (1999). The meta-analysis of response ratios in experimental ecology. Ecology 80:1150-1156. \href{https://doi.org/10.1890/0012-9658(1999)080\%5B1150:TMAORR\%5D2.0.CO\%3B2}{doi:10.1890/0012-9658(1999)080[1150:TMAORR]2.0.CO;2}
 \par\noindent\hangindent=1.5em Heiberger RM, Robbins NB (2014). Design of Diverging Stacked Bar Charts for Likert Scales and Other Applications. Journal of Statistical Software 57(5). \href{https://doi.org/10.18637/jss.v057.i05}{doi:10.18637/jss.v057.i05}
@@ -59439,20 +59763,20 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Hosmer DW, Lemeshow S, Sturdivant RX (2013). Applied Logistic Regression (3rd ed.). Wiley Series in Probability and Statistics. Wiley, Hoboken, NJ. \href{https://doi.org/10.1002/9781118548387}{doi:10.1002/9781118548387}
 \par\noindent\hangindent=1.5em Hotelling H (1931). The generalization of Student's ratio. The Annals of Mathematical Statistics 2:360-378. \href{https://doi.org/10.1214/aoms/1177732979}{doi:10.1214/aoms/1177732979}
 \par\noindent\hangindent=1.5em Hotelling H (1936). Relations between two sets of variates. Biometrika 28:321-377. \href{https://doi.org/10.1093/biomet/28.3-4.321}{doi:10.1093/biomet/28.3-4.321}
-\par\noindent\hangindent=1.5em Houslay TM, Wilson AJ (2017). Avoiding the misuse of BLUP in behavioural ecology. Behavioral Ecology 28:948-952. \href{https://doi.org/10.1093/beheco/arx023}{doi:10.1093/beheco/arx023}
+\par\noindent\hangindent=1.5em Houslay TM, Wilson AJ (2017). Avoiding the misuse of BLUP in behavioural ecology. Behavioral Ecology 28(4):948-952. \href{https://doi.org/10.1093/beheco/arx023}{doi:10.1093/beheco/arx023}
 \par\noindent\hangindent=1.5em Hsieh FY, Bloch DA, Larsen MD (1998). A simple method of sample size calculation for linear and logistic regression. Statistics in Medicine 17:1623-1634. \href{https://doi.org/10.1002/(SICI)1097-0258(19980730)17:14\%3C1623::AID-SIM871\%3E3.0.CO\%3B2-S}{doi:10.1002/(SICI)1097-0258(19980730)17:14\textless{}1623::AID-SIM871\textgreater{}3.0.CO;2-S}
 \par\noindent\hangindent=1.5em Hsieh FY, Lavori PW (2000). Sample-Size Calculations for the Cox Proportional Hazards Regression Model with Nonbinary Covariates. Controlled Clinical Trials 21:552-560. \href{https://doi.org/10.1016/S0197-2456(00)00104-5}{doi:10.1016/S0197-2456(00)00104-5}
 \par\noindent\hangindent=1.5em Hu L, Bentler PM (1999). Cutoff criteria for fit indexes in covariance structure analysis: Conventional criteria versus new alternatives. Structural Equation Modeling: A Multidisciplinary Journal 6:1-55. \href{https://doi.org/10.1080/10705519909540118}{doi:10.1080/10705519909540118}
-\par\noindent\hangindent=1.5em Hubbard AE, Ahern J, Fleischer NL et al. (2010). To GEE or Not to GEE. Epidemiology 21:467-474. \href{https://doi.org/10.1097/EDE.0b013e3181caeb90}{doi:10.1097/EDE.0b013e3181caeb90}
+\par\noindent\hangindent=1.5em Hubbard AE, Ahern J, Fleischer NL et al. (2010). To GEE or Not to GEE. Epidemiology 21(4):467-474. \href{https://doi.org/10.1097/EDE.0b013e3181caeb90}{doi:10.1097/EDE.0b013e3181caeb90}
 \par\noindent\hangindent=1.5em Huber PJ (1964). Robust Estimation of a Location Parameter. The Annals of Mathematical Statistics 35:73-101. \href{https://doi.org/10.1214/aoms/1177703732}{doi:10.1214/aoms/1177703732}
 \par\noindent\hangindent=1.5em Hubert M, Rousseeuw P, Vanpaemel D et al. (2015). The DetS and DetMM estimators for multivariate location and scatter. Computational Statistics \& Data Analysis 81:64-75. \href{https://doi.org/10.1016/j.csda.2014.07.013}{doi:10.1016/j.csda.2014.07.013}
 \par\noindent\hangindent=1.5em Hubert M, Rousseeuw PJ, Verdonck T (2012). A deterministic algorithm for robust location and scatter. Journal of Computational and Graphical Statistics 21:618-637. \href{https://doi.org/10.1080/10618600.2012.672100}{doi:10.1080/10618600.2012.672100}
 \par\noindent\hangindent=1.5em Huberty CJ, Morris JD (1989). Multivariate Analysis Versus Multiple Univariate Analyses. Psychological Bulletin 105(2):302-308. \href{https://doi.org/10.1037/0033-2909.105.2.302}{doi:10.1037/0033-2909.105.2.302}
 \par\noindent\hangindent=1.5em Humphreys LG, Ilgen DR (1969). Note On a Criterion for the Number of Common Factors. Educational and Psychological Measurement 29:571-578. \href{https://doi.org/10.1177/001316446902900303}{doi:10.1177/001316446902900303}
 \par\noindent\hangindent=1.5em Hurlbert SH (1971). The Nonconcept of Species Diversity: A Critique and Alternative Parameters. Ecology 52:577-586. \href{https://doi.org/10.2307/1934145}{doi:10.2307/1934145}
-\par\noindent\hangindent=1.5em Hurlbert SH (1984). Pseudoreplication and the Design of Ecological Field Experiments. Ecological Monographs 54:187-211. \href{https://doi.org/10.2307/1942661}{doi:10.2307/1942661}
+\par\noindent\hangindent=1.5em Hurlbert SH (1984). Pseudoreplication and the Design of Ecological Field Experiments. Ecological Monographs 54(2):187-211. \href{https://doi.org/10.2307/1942661}{doi:10.2307/1942661}
 \par\noindent\hangindent=1.5em Hurvich CM, Tsai CL (1989). Regression and time series model selection in small samples. Biometrika 76:297-307. \href{https://doi.org/10.1093/biomet/76.2.297}{doi:10.1093/biomet/76.2.297}
-\par\noindent\hangindent=1.5em Huynh H, Feldt LS (1976). Estimation of the Box Correction for Degrees of Freedom from Sample Data in Randomized Block and Split-Plot Designs. Journal of Educational Statistics 1:69-82. \href{https://doi.org/10.3102/10769986001001069}{doi:10.3102/10769986001001069}
+\par\noindent\hangindent=1.5em Huynh H, Feldt LS (1976). Estimation of the Box Correction for Degrees of Freedom from Sample Data in Randomized Block and Split-Plot Designs. Journal of Educational Statistics 1(1):69-82. \href{https://doi.org/10.3102/10769986001001069}{doi:10.3102/10769986001001069}
 \par\noindent\hangindent=1.5em Hyndman R, Koehler A, Ord K et al. (2008). Forecasting with Exponential Smoothing. Springer Series in Statistics. \href{https://doi.org/10.1007/978-3-540-71918-2}{doi:10.1007/978-3-540-71918-2}
 \par\noindent\hangindent=1.5em Hyndman RJ et al. forecast: Arima, fit an ARIMA model (R package reference). \href{https://pkg.robjhyndman.com/forecast/reference/Arima.html}{https://pkg.robjhyndman.com/forecast/reference/Arima.html}
 \par\noindent\hangindent=1.5em Hyndman RJ et al. forecast: dm.test, Diebold-Mariano test for predictive accuracy (R package reference). \href{https://pkg.robjhyndman.com/forecast/reference/dm.test.html}{https://pkg.robjhyndman.com/forecast/reference/dm.test.html}
@@ -59482,7 +59806,8 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Katz D, Baptista J, Azen SP et al. (1978). Obtaining Confidence Intervals for the Risk Ratio in Cohort Studies. Biometrics 34(3):469-474. \href{https://doi.org/10.2307/2530610}{doi:10.2307/2530610}
 \par\noindent\hangindent=1.5em Kaufman L, Rousseeuw PJ (1990). Finding Groups in Data. Wiley Series in Probability and Statistics. \href{https://doi.org/10.1002/9780470316801}{doi:10.1002/9780470316801}
 \par\noindent\hangindent=1.5em Kendall MG (1938). A New Measure of Rank Correlation. Biometrika 30(1-2):81-93. \href{https://doi.org/10.1093/biomet/30.1-2.81}{doi:10.1093/biomet/30.1-2.81}
-\par\noindent\hangindent=1.5em Kenward MG, Roger JH (1997). Small Sample Inference for Fixed Effects from Restricted Maximum Likelihood. Biometrics 53:983. \href{https://doi.org/10.2307/2533558}{doi:10.2307/2533558}
+\par\noindent\hangindent=1.5em Kendall MG, Babington Smith B (1939). The Problem of m Rankings. The Annals of Mathematical Statistics 10(3):275-287. \href{https://doi.org/10.1214/aoms/1177732186}{doi:10.1214/aoms/1177732186}
+\par\noindent\hangindent=1.5em Kenward MG, Roger JH (1997). Small Sample Inference for Fixed Effects from Restricted Maximum Likelihood. Biometrics 53(3):983-997. \href{https://doi.org/10.2307/2533558}{doi:10.2307/2533558}
 \par\noindent\hangindent=1.5em Kiefer J (1953). Sequential minimax search for a maximum. Proceedings of the American Mathematical Society 4:502-506. \href{https://doi.org/10.1090/S0002-9939-1953-0055639-3}{doi:10.1090/S0002-9939-1953-0055639-3}
 \par\noindent\hangindent=1.5em Kierzenka J, Shampine LF (2001). A BVP solver based on residual control and the Matlab PSE. ACM Transactions on Mathematical Software 27:299-316. \href{https://doi.org/10.1145/502800.502801}{doi:10.1145/502800.502801}
 \par\noindent\hangindent=1.5em Killick R, Eckley IA (2014). changepoint : An R Package for Changepoint Analysis. Journal of Statistical Software 58. \href{https://doi.org/10.18637/jss.v058.i03}{doi:10.18637/jss.v058.i03}
@@ -59505,6 +59830,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Kruskal JB (1964). Multidimensional Scaling by Optimizing Goodness of Fit to a Nonmetric Hypothesis. Psychometrika 29:1-27. \href{https://doi.org/10.1007/BF02289565}{doi:10.1007/BF02289565}
 \par\noindent\hangindent=1.5em Kruskal WH, Wallis WA (1952). Use of Ranks in One-Criterion Variance Analysis. Journal of the American Statistical Association 47(260):583-621. \href{https://doi.org/10.1080/01621459.1952.10483441}{doi:10.1080/01621459.1952.10483441}
 \par\noindent\hangindent=1.5em Kwiatkowski D, Phillips PCB, Schmidt P et al. (1992). Testing the null hypothesis of stationarity against the alternative of a unit root. Journal of Econometrics 54:159-178. \href{https://doi.org/10.1016/0304-4076(92)90104-Y}{doi:10.1016/0304-4076(92)90104-Y}
+\par\noindent\hangindent=1.5em Laird NM, Ware JH (1982). Random-Effects Models for Longitudinal Data. Biometrics 38(4):963-974. \href{https://doi.org/10.2307/2529876}{doi:10.2307/2529876}
 \par\noindent\hangindent=1.5em Lakens D (2013). Calculating and reporting effect sizes to facilitate cumulative science: a practical primer for t-tests and ANOVAs. Frontiers in Psychology 4:863. \href{https://doi.org/10.3389/fpsyg.2013.00863}{doi:10.3389/fpsyg.2013.00863}
 \par\noindent\hangindent=1.5em Lakens D (2017). Equivalence Tests. Social Psychological and Personality Science 8:355-362. \href{https://doi.org/10.1177/1948550617697177}{doi:10.1177/1948550617697177}
 \par\noindent\hangindent=1.5em Lambert D (1992). Zero-Inflated Poisson Regression, with an Application to Defects in Manufacturing. Technometrics 34(1):1-14. \href{https://doi.org/10.2307/1269547}{doi:10.2307/1269547}
@@ -59523,7 +59849,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Lewis S, Clarke M (2001). Forest plots: trying to see the wood and the trees. BMJ 322:1479-1480. \href{https://doi.org/10.1136/bmj.322.7300.1479}{doi:10.1136/bmj.322.7300.1479}
 \par\noindent\hangindent=1.5em Leybourne SJ, McCabe BPM (1994). A Consistent Test for a Unit Root. Journal of Business \& Economic Statistics 12:157-166. \href{https://doi.org/10.1080/07350015.1994.10510004}{doi:10.1080/07350015.1994.10510004}
 \par\noindent\hangindent=1.5em Leys C, Ley C, Klein O et al. (2013). Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median. Journal of Experimental Social Psychology 49:764-766. \href{https://doi.org/10.1016/j.jesp.2013.03.013}{doi:10.1016/j.jesp.2013.03.013}
-\par\noindent\hangindent=1.5em Liang KY, Zeger SL (1986). Longitudinal data analysis using generalized linear models. Biometrika 73:13-22. \href{https://doi.org/10.1093/biomet/73.1.13}{doi:10.1093/biomet/73.1.13}
+\par\noindent\hangindent=1.5em Liang KY, Zeger SL (1986). Longitudinal data analysis using generalized linear models. Biometrika 73(1):13-22. \href{https://doi.org/10.1093/biomet/73.1.13}{doi:10.1093/biomet/73.1.13}
 \par\noindent\hangindent=1.5em Lilliefors HW (1967). On the Kolmogorov-Smirnov Test for Normality with Mean and Variance Unknown. Journal of the American Statistical Association 62:399-402. \href{https://doi.org/10.1080/01621459.1967.10482916}{doi:10.1080/01621459.1967.10482916}
 \par\noindent\hangindent=1.5em Lim S, Jahng S (2019). Determining the number of factors using parallel analysis and its recent variants.. Psychological Methods 24:452-467. \href{https://doi.org/10.1037/met0000230}{doi:10.1037/met0000230}
 \par\noindent\hangindent=1.5em Limpert E, Stahel WA, Abbt M (2001). Log-normal distributions across the sciences: keys and clues. BioScience 51:341-352. \href{https://doi.org/10.1641/0006-3568(2001)051\%5B0341:LNDATS\%5D2.0.CO\%3B2}{doi:10.1641/0006-3568(2001)051[0341:LNDATS]2.0.CO;2}
@@ -59534,7 +59860,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Long JS, Ervin LH (2000). Using Heteroscedasticity Consistent Standard Errors in the Linear Regression Model. The American Statistician 54:217-224. \href{https://doi.org/10.1080/00031305.2000.10474549}{doi:10.1080/00031305.2000.10474549}
 \par\noindent\hangindent=1.5em Lopez Bernal J, Cummins S, Gasparrini A (2017). Interrupted time series regression for the evaluation of public health interventions: a tutorial. International Journal of Epidemiology 46:348-355. \href{https://doi.org/10.1093/ije/dyw098}{doi:10.1093/ije/dyw098}
 \par\noindent\hangindent=1.5em Lubbe S, Filzmoser P, Templ M (2021). Comparison of zero replacement strategies for compositional data with large numbers of zeros. Chemometrics and Intelligent Laboratory Systems 210:104248. \href{https://doi.org/10.1016/j.chemolab.2021.104248}{doi:10.1016/j.chemolab.2021.104248}
-\par\noindent\hangindent=1.5em Luke SG (2017). Evaluating significance in linear mixed-effects models in R. Behavior Research Methods 49:1494-1502. \href{https://doi.org/10.3758/s13428-016-0809-y}{doi:10.3758/s13428-016-0809-y}
+\par\noindent\hangindent=1.5em Luke SG (2017). Evaluating significance in linear mixed-effects models in R. Behavior Research Methods 49(4):1494-1502. \href{https://doi.org/10.3758/s13428-016-0809-y}{doi:10.3758/s13428-016-0809-y}
 \par\noindent\hangindent=1.5em Lumley T (2004). Analysis of Complex Survey Samples. Journal of Statistical Software 9(8). \href{https://doi.org/10.18637/jss.v009.i08}{doi:10.18637/jss.v009.i08}
 \par\noindent\hangindent=1.5em Lumley T (2010). Complex Surveys: A Guide to Analysis Using R. Wiley Series in Survey Methodology. Wiley. \href{https://doi.org/10.1002/9780470580066}{doi:10.1002/9780470580066}
 \par\noindent\hangindent=1.5em Lunceford JK, Davidian M (2004). Stratification and weighting via the propensity score in estimation of causal treatment effects: a comparative study. Statistics in Medicine 23:2937-2960. \href{https://doi.org/10.1002/sim.1903}{doi:10.1002/sim.1903}
@@ -59544,7 +59870,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em MacCallum RC, Widaman KF, Zhang S et al. (1999). Sample size in factor analysis.. Psychological Methods 4:84-99. \href{https://doi.org/10.1037/1082-989X.4.1.84}{doi:10.1037/1082-989X.4.1.84}
 \par\noindent\hangindent=1.5em MacKinnon JG (1996). Numerical distribution functions for unit root and cointegration tests. Journal of Applied Econometrics 11:601-618. \href{https://doi.org/10.1002/(SICI)1099-1255(199611)11:6\%3C601::AID-JAE417\%3E3.0.CO\%3B2-T}{doi:10.1002/(SICI)1099-1255(199611)11:6\textless{}601::AID-JAE417\textgreater{}3.0.CO;2-T}
 \par\noindent\hangindent=1.5em MacKinnon JG, White H (1985). Some heteroskedasticity-consistent covariance matrix estimators with improved finite sample properties. Journal of Econometrics 29:305-325. \href{https://doi.org/10.1016/0304-4076(85)90158-7}{doi:10.1016/0304-4076(85)90158-7}
-\par\noindent\hangindent=1.5em Mancl LA, DeRouen TA (2001). A Covariance Estimator for GEE with Improved Small-Sample Properties. Biometrics 57:126-134. \href{https://doi.org/10.1111/j.0006-341X.2001.00126.x}{doi:10.1111/j.0006-341X.2001.00126.x}
+\par\noindent\hangindent=1.5em Mancl LA, DeRouen TA (2001). A Covariance Estimator for GEE with Improved Small-Sample Properties. Biometrics 57(1):126-134. \href{https://doi.org/10.1111/j.0006-341X.2001.00126.x}{doi:10.1111/j.0006-341X.2001.00126.x}
 \par\noindent\hangindent=1.5em Mann HB (1945). Nonparametric Tests Against Trend. Econometrica 13:245. \href{https://doi.org/10.2307/1907187}{doi:10.2307/1907187}
 \par\noindent\hangindent=1.5em Mann HB, Whitney DR (1947). On a Test of Whether one of Two Random Variables is Stochastically Larger than the Other. The Annals of Mathematical Statistics 18(1):50-60. \href{https://doi.org/10.1214/aoms/1177730491}{doi:10.1214/aoms/1177730491}
 \par\noindent\hangindent=1.5em Mantel N (1966). Evaluation of survival data and two new rank order statistics arising in its consideration. Cancer Chemotherapy Reports 50(3):163-170. \href{https://pubmed.ncbi.nlm.nih.gov/5910392/}{https://pubmed.ncbi.nlm.nih.gov/5910392/}
@@ -59553,7 +59879,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Marsh HW, Hau KT, Wen Z (2004). In Search of Golden Rules: Comment on Hypothesis-Testing Approaches to Setting Cutoff Values for Fit Indexes and Dangers in Overgeneralizing Hu and Bentler's (1999) Findings. Structural Equation Modeling: A Multidisciplinary Journal 11:320-341. \href{https://doi.org/10.1207/s15328007sem1103_2}{doi:10.1207/s15328007sem1103\_2}
 \par\noindent\hangindent=1.5em Mart\'{\i}n-Fern\'andez JA, Hron K, Templ M et al. (2015). Bayesian-multiplicative treatment of count zeros in compositional data sets. Statistical Modelling 15:134-158. \href{https://doi.org/10.1177/1471082X14535524}{doi:10.1177/1471082X14535524}
 \par\noindent\hangindent=1.5em Massey FJ (1951). The Kolmogorov-Smirnov Test for Goodness of Fit. Journal of the American Statistical Association 46:68-78. \href{https://doi.org/10.1080/01621459.1951.10500769}{doi:10.1080/01621459.1951.10500769}
-\par\noindent\hangindent=1.5em Mauchly JW (1940). Significance test for sphericity of a normal n-variate distribution. The Annals of Mathematical Statistics 11:204-209. \href{https://doi.org/10.1214/aoms/1177731915}{doi:10.1214/aoms/1177731915}
+\par\noindent\hangindent=1.5em Mauchly JW (1940). Significance test for sphericity of a normal n-variate distribution. The Annals of Mathematical Statistics 11(2):204-209. \href{https://doi.org/10.1214/aoms/1177731915}{doi:10.1214/aoms/1177731915}
 \par\noindent\hangindent=1.5em May WL, Johnson WD (2000). Constructing Two-Sided Simultaneous Confidence Intervals for Multinomial Proportions for Small Counts in a Large Number of Cells. Journal of Statistical Software 5(6):1-24. \href{https://doi.org/10.18637/jss.v005.i06}{doi:10.18637/jss.v005.i06}
 \par\noindent\hangindent=1.5em McArdle BH, Anderson MJ (2001). Fitting multivariate models to community data: a comment on distance-based redundancy analysis. Ecology 82:290-297. \href{https://doi.org/10.1890/0012-9658(2001)082\%5B0290:FMMTCD\%5D2.0.CO\%3B2}{doi:10.1890/0012-9658(2001)082[0290:FMMTCD]2.0.CO;2}
 \par\noindent\hangindent=1.5em McCullagh P (1980). Regression Models for Ordinal Data. Journal of the Royal Statistical Society Series B: Statistical Methodology 42(2):109-127. \href{https://doi.org/10.1111/j.2517-6161.1980.tb01109.x}{doi:10.1111/j.2517-6161.1980.tb01109.x}
@@ -59579,6 +59905,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Mullahy J (1986). Specification and testing of some modified count data models. Journal of Econometrics 33(3):341-365. \href{https://doi.org/10.1016/0304-4076(86)90002-3}{doi:10.1016/0304-4076(86)90002-3}
 \par\noindent\hangindent=1.5em Murtagh F, Legendre P (2014). Ward's Hierarchical Agglomerative Clustering Method: Which Algorithms Implement Ward's Criterion?. Journal of Classification 31:274-295. \href{https://doi.org/10.1007/s00357-014-9161-z}{doi:10.1007/s00357-014-9161-z}
 \par\noindent\hangindent=1.5em Nagelkerke NJD (1991). A note on a general definition of the coefficient of determination. Biometrika 78:691-692. \href{https://doi.org/10.1093/biomet/78.3.691}{doi:10.1093/biomet/78.3.691}
+\par\noindent\hangindent=1.5em Nakagawa S, Schielzeth H (2013). A general and simple method for obtaining R2 from generalized linear mixed-effects models. Methods in Ecology and Evolution 4(2):133-142. \href{https://doi.org/10.1111/j.2041-210x.2012.00261.x}{doi:10.1111/j.2041-210x.2012.00261.x}
 \par\noindent\hangindent=1.5em Nakatsukasa Y, S\`ete O, Trefethen LN (2018). The AAA Algorithm for Rational Approximation. SIAM Journal on Scientific Computing 40:A1494-A1522. \href{https://doi.org/10.1137/16M1106122}{doi:10.1137/16M1106122}
 \par\noindent\hangindent=1.5em Nash SG (1984). Newton-Type Minimization via the Lanczos Method. SIAM Journal on Numerical Analysis 21:770-788. \href{https://doi.org/10.1137/0721052}{doi:10.1137/0721052}
 \par\noindent\hangindent=1.5em National Institute of Standards and Technology. Statistical Reference Datasets: Linear Least Squares Regression (11 problems with certified values, among them the polynomials Pontius, Filip and Wampler 1-5). \href{https://www.itl.nist.gov/div898/strd/lls/lls.shtml}{https://www.itl.nist.gov/div898/strd/lls/lls.shtml}
@@ -59601,9 +59928,11 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em OECD (2006). Current Approaches in the Statistical Analysis of Ecotoxicity Data. OECD Series on Testing and Assessment. \href{https://doi.org/10.1787/9789264085275-en}{doi:10.1787/9789264085275-en}
 \par\noindent\hangindent=1.5em Okabe M, Ito K (2008). Color Universal Design (CUD): how to make figures and presentations that are friendly to colorblind people. \href{https://jfly.uni-koeln.de/color/}{https://jfly.uni-koeln.de/color/}
 \par\noindent\hangindent=1.5em Okada K (2013). Is Omega Squared Less Biased? a Comparison of Three Major Effect Size Indices in One-Way Anova. Behaviormetrika 40(2):129-147. \href{https://doi.org/10.2333/bhmk.40.129}{doi:10.2333/bhmk.40.129}
+\par\noindent\hangindent=1.5em Olejnik S, Algina J (2003). Generalized Eta and Omega Squared Statistics: Measures of Effect Size for Some Common Research Designs. Psychological Methods 8(4):434-447. \href{https://doi.org/10.1037/1082-989X.8.4.434}{doi:10.1037/1082-989X.8.4.434}
 \par\noindent\hangindent=1.5em Oliphant TE (2006). A Bayesian perspective on estimating mean, variance, and standard-deviation from data. Brigham Young University, Faculty Publications 278. \href{https://scholarsarchive.byu.edu/facpub/278}{https://scholarsarchive.byu.edu/facpub/278}
 \par\noindent\hangindent=1.5em Olson CL (1974). Comparative Robustness of Six Tests in Multivariate Analysis of Variance. Journal of the American Statistical Association 69(348):894-908. \href{https://doi.org/10.1080/01621459.1974.10480224}{doi:10.1080/01621459.1974.10480224}
 \par\noindent\hangindent=1.5em Olson CL (1976). On choosing a test statistic in multivariate analysis of variance. Psychological Bulletin 83(4):579-586. \href{https://doi.org/10.1037/0033-2909.83.4.579}{doi:10.1037/0033-2909.83.4.579}
+\par\noindent\hangindent=1.5em Page EB (1963). Ordered Hypotheses for Multiple Treatments: A Significance Test for Linear Ranks. Journal of the American Statistical Association 58(301):216-230. \href{https://doi.org/10.1080/01621459.1963.10500843}{doi:10.1080/01621459.1963.10500843}
 \par\noindent\hangindent=1.5em Palarea-Albaladejo J, Mart\'{\i}n-Fern\'andez JA (2015). zCompositions \textemdash{} R package for multivariate imputation of left-censored data under a compositional approach. Chemometrics and Intelligent Laboratory Systems 143:85-96. \href{https://doi.org/10.1016/j.chemolab.2015.02.019}{doi:10.1016/j.chemolab.2015.02.019}
 \par\noindent\hangindent=1.5em Partlett C, Riley RD (2017). Random effects meta-analysis: Coverage performance of 95 \% confidence and prediction intervals following REML estimation. Statistics in Medicine 36:301-317. \href{https://doi.org/10.1002/sim.7140}{doi:10.1002/sim.7140}
 \par\noindent\hangindent=1.5em Passing H, Bablok W (1983). A New Biometrical Procedure for Testing the Equality of Measurements from Two Different Analytical Methods. Application of linear regression procedures for method comparison studies in Clinical Chemistry, Part I. Journal of Clinical Chemistry and Clinical Biochemistry 21(11):709-720. \href{https://doi.org/10.1515/cclm.1983.21.11.709}{doi:10.1515/cclm.1983.21.11.709}
@@ -59613,6 +59942,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Pearson K (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50:157-175. \href{https://doi.org/10.1080/14786440009463897}{doi:10.1080/14786440009463897}
 \par\noindent\hangindent=1.5em Pebesma EJ (2004). Multivariable geostatistics in S: the gstat package. Computers \& Geosciences 30:683-691. \href{https://doi.org/10.1016/j.cageo.2004.03.012}{doi:10.1016/j.cageo.2004.03.012}
 \par\noindent\hangindent=1.5em Peduzzi P, Concato J, Kemper E et al. (1996). A simulation study of the number of events per variable in logistic regression analysis. Journal of Clinical Epidemiology 49(12):1373-1379. \href{https://doi.org/10.1016/S0895-4356(96)00236-3}{doi:10.1016/S0895-4356(96)00236-3}
+\par\noindent\hangindent=1.5em Pepe MS, Anderson GL (1994). A cautionary note on inference for marginal regression models with longitudinal data and general correlated response data. Communications in Statistics - Simulation and Computation 23(4):939-951. \href{https://doi.org/10.1080/03610919408813210}{doi:10.1080/03610919408813210}
 \par\noindent\hangindent=1.5em Peres-Neto PR, Jackson DA (2001). How well do multivariate data sets match? The advantages of a Procrustean superimposition approach over the Mantel test. Oecologia 129:169-178. \href{https://doi.org/10.1007/s004420100720}{doi:10.1007/s004420100720}
 \par\noindent\hangindent=1.5em Peres-Neto PR, Legendre P, Dray S et al. (2006). Variation partitioning of species data matrices: estimation and comparison of fractions. Ecology 87:2614-2625. \href{https://doi.org/10.1890/0012-9658(2006)87\%5B2614:VPOSDM\%5D2.0.CO\%3B2}{doi:10.1890/0012-9658(2006)87[2614:VPOSDM]2.0.CO;2}
 \par\noindent\hangindent=1.5em Perkins NJ, Schisterman EF (2006). The Inconsistency of `{}`Optimal'{}' Cutpoints Obtained using Two Criteria based on the Receiver Operating Characteristic Curve. American Journal of Epidemiology 163:670-675. \href{https://doi.org/10.1093/aje/kwj063}{doi:10.1093/aje/kwj063}
@@ -59626,10 +59956,11 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Piepho HP (2004). An Algorithm for a Letter-Based Representation of All-Pairwise Comparisons. Journal of Computational and Graphical Statistics 13(2):456-466. \href{https://doi.org/10.1198/1061860043515}{doi:10.1198/1061860043515}
 \par\noindent\hangindent=1.5em Piessens R, de Doncker-Kapenga E, \"Uberhuber CW, Kahaner DK (1983). QUADPACK: A Subroutine Package for Automatic Integration. Springer Series in Computational Mathematics 1. Springer, Berlin. \href{https://doi.org/10.1007/978-3-642-61786-7}{doi:10.1007/978-3-642-61786-7}
 \par\noindent\hangindent=1.5em Pillai KCS (1955). Some New Test Criteria in Multivariate Analysis. The Annals of Mathematical Statistics 26(1):117-121. \href{https://doi.org/10.1214/aoms/1177728599}{doi:10.1214/aoms/1177728599}
-\par\noindent\hangindent=1.5em Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. Springer. \href{https://doi.org/10.1007/b98882}{doi:10.1007/b98882}
+\par\noindent\hangindent=1.5em Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. 1st ed. Springer, New York. \href{https://doi.org/10.1007/b98882}{doi:10.1007/b98882}
 \par\noindent\hangindent=1.5em Ploberger W, Kr\"amer W (1992). The Cusum Test with OLS Residuals. Econometrica 60:271-285. \href{https://doi.org/10.2307/2951597}{doi:10.2307/2951597}
 \par\noindent\hangindent=1.5em Pocock SJ, Clayton TC, Altman DG (2002). Survival plots of time-to-event outcomes in clinical trials: good practice and pitfalls. The Lancet 359(9318):1686-1689. \href{https://doi.org/10.1016/S0140-6736(02)08594-X}{doi:10.1016/S0140-6736(02)08594-X}
 \par\noindent\hangindent=1.5em Przyborowski J, Wilenski H (1940). Homogeneity of results in testing samples from poisson series. Biometrika 31(3-4):313-323. \href{https://doi.org/10.1093/biomet/31.3-4.313}{doi:10.1093/biomet/31.3-4.313}
+\par\noindent\hangindent=1.5em Quade D (1979). Using Weighted Rankings in the Analysis of Complete Blocks with Additive Block Effects. Journal of the American Statistical Association 74(367):680-683. \href{https://doi.org/10.1080/01621459.1979.10481670}{doi:10.1080/01621459.1979.10481670}
 \par\noindent\hangindent=1.5em Racine J, Li Q (2004). Nonparametric estimation of regression functions with both categorical and continuous data. Journal of Econometrics 119:99-130. \href{https://doi.org/10.1016/S0304-4076(03)00157-X}{doi:10.1016/S0304-4076(03)00157-X}
 \par\noindent\hangindent=1.5em Ramdas A, Garcia Trillos N, Cuturi M (2017). On Wasserstein two-sample testing and related families of nonparametric tests. Entropy 19:47. \href{https://doi.org/10.3390/e19020047}{doi:10.3390/e19020047}
 \par\noindent\hangindent=1.5em Ramsey JB (1969). Tests for Specification Errors in Classical Linear Least-Squares Regression Analysis. Journal of the Royal Statistical Society Series B 31(2):350-371. \href{https://doi.org/10.1111/j.2517-6161.1969.tb00796.x}{doi:10.1111/j.2517-6161.1969.tb00796.x}
@@ -59638,6 +59969,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Renka RL, Cline AK (1984). A triangle-based C1 interpolation method. Rocky Mountain Journal of Mathematics 14:223-238. \href{https://doi.org/10.1216/RMJ-1984-14-1-223}{doi:10.1216/RMJ-1984-14-1-223}
 \par\noindent\hangindent=1.5em Riley RD, Higgins JPT, Deeks JJ (2011). Interpretation of random effects meta-analyses. BMJ 342:d549-d549. \href{https://doi.org/10.1136/bmj.d549}{doi:10.1136/bmj.d549}
 \par\noindent\hangindent=1.5em Ritz C, Baty F, Streibig JC et al. (2015). Dose-Response Analysis Using R. PLoS ONE 10:e0146021. \href{https://doi.org/10.1371/journal.pone.0146021}{doi:10.1371/journal.pone.0146021}
+\par\noindent\hangindent=1.5em Robinson GK (1991). That BLUP is a Good Thing: The Estimation of Random Effects. Statistical Science 6(1):15-32. \href{https://doi.org/10.1214/ss/1177011926}{doi:10.1214/ss/1177011926}
 \par\noindent\hangindent=1.5em Rochon J, Gondan M, Kieser M (2012). To test or not to test: Preliminary assessment of normality when comparing two independent samples. BMC Medical Research Methodology 12. \href{https://doi.org/10.1186/1471-2288-12-81}{doi:10.1186/1471-2288-12-81}
 \par\noindent\hangindent=1.5em Rockhill B, Newman B, Weinberg C (1998). Use and misuse of population attributable fractions. American Journal of Public Health 88(1):15-19. \href{https://doi.org/10.2105/AJPH.88.1.15}{doi:10.2105/AJPH.88.1.15}
 \par\noindent\hangindent=1.5em Rosenbaum PR, Rubin DB (1983). The central role of the propensity score in observational studies for causal effects. Biometrika 70:41-55. \href{https://doi.org/10.1093/biomet/70.1.41}{doi:10.1093/biomet/70.1.41}
@@ -59656,10 +59988,11 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Salibian-Barrera M, Yohai VJ (2006). A fast algorithm for S-regression estimates. Journal of Computational and Graphical Statistics 15:414-427. \href{https://doi.org/10.1198/106186006x113629}{doi:10.1198/106186006x113629}
 \par\noindent\hangindent=1.5em Saltelli A, Annoni P, Azzini I et al. (2010). Variance based sensitivity analysis of model output. Design and estimator for the total sensitivity index. Computer Physics Communications 181:259-270. \href{https://doi.org/10.1016/j.cpc.2009.09.018}{doi:10.1016/j.cpc.2009.09.018}
 \par\noindent\hangindent=1.5em Sass DA, Schmitt TA (2010). A Comparative Investigation of Rotation Criteria Within Exploratory Factor Analysis. Multivariate Behavioral Research 45:73-103. \href{https://doi.org/10.1080/00273170903504810}{doi:10.1080/00273170903504810}
-\par\noindent\hangindent=1.5em Satterthwaite FE (1946). An Approximate Distribution of Estimates of Variance Components. Biometrics Bulletin 2:110. \href{https://doi.org/10.2307/3002019}{doi:10.2307/3002019}
+\par\noindent\hangindent=1.5em Satterthwaite FE (1946). An Approximate Distribution of Estimates of Variance Components. Biometrics Bulletin 2(6):110-114. \href{https://doi.org/10.2307/3002019}{doi:10.2307/3002019}
 \par\noindent\hangindent=1.5em Savitzky A, Golay MJE (1964). Smoothing and Differentiation of Data by Simplified Least Squares Procedures. Analytical Chemistry 36:1627-1639. \href{https://doi.org/10.1021/ac60214a047}{doi:10.1021/ac60214a047}
 \par\noindent\hangindent=1.5em Schafer JL, Graham JW (2002). Missing data: Our view of the state of the art. Psychological Methods 7:147-177. \href{https://doi.org/10.1037/1082-989X.7.2.147}{doi:10.1037/1082-989X.7.2.147}
 \par\noindent\hangindent=1.5em Scheff\'e H (1953). A Method for Judging All Contrasts in the Analysis of Variance. Biometrika 40(1-2):87-110. \href{https://doi.org/10.1093/biomet/40.1-2.87}{doi:10.1093/biomet/40.1-2.87}
+\par\noindent\hangindent=1.5em Schielzeth H, Forstmeier W (2009). Conclusions beyond support: overconfident estimates in mixed models. Behavioral Ecology 20(2):416-420. \href{https://doi.org/10.1093/beheco/arn145}{doi:10.1093/beheco/arn145}
 \par\noindent\hangindent=1.5em Schober P, Boer C, Schwarte LA (2018). Correlation Coefficients: Appropriate Use and Interpretation. Anesthesia \& Analgesia 126:1763-1768. \href{https://doi.org/10.1213/ANE.0000000000002864}{doi:10.1213/ANE.0000000000002864}
 \par\noindent\hangindent=1.5em Schoenfeld DA (1983). Sample-Size Formula for the Proportional-Hazards Regression Model. Biometrics 39:499. \href{https://doi.org/10.2307/2531021}{doi:10.2307/2531021}
 \par\noindent\hangindent=1.5em Scholz FW, Stephens MA (1987). K-Sample Anderson\textendash{}Darling Tests. Journal of the American Statistical Association 82(399):918-924. \href{https://doi.org/10.1080/01621459.1987.10478517}{doi:10.1080/01621459.1987.10478517}
@@ -59673,6 +60006,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Scott DW (1992). Multivariate Density Estimation. Wiley Series in Probability and Statistics. \href{https://doi.org/10.1002/9780470316849}{doi:10.1002/9780470316849}
 \par\noindent\hangindent=1.5em Searle SR, Speed FM, Milliken GA (1980). Population Marginal Means in the Linear Model: An Alternative to Least Squares Means. The American Statistician 34:216-221. \href{https://doi.org/10.1080/00031305.1980.10483031}{doi:10.1080/00031305.1980.10483031}
 \par\noindent\hangindent=1.5em Sen PK (1968). Estimates of the Regression Coefficient Based on Kendall's Tau. Journal of the American Statistical Association 63:1379-1389. \href{https://doi.org/10.1080/01621459.1968.10480934}{doi:10.1080/01621459.1968.10480934}
+\par\noindent\hangindent=1.5em Senn S (2002). Cross-over Trials in Clinical Research. 2nd ed. Wiley, Chichester. \href{https://doi.org/10.1002/0470854596}{doi:10.1002/0470854596}
 \par\noindent\hangindent=1.5em Shannon CE (1948). A Mathematical Theory of Communication. Bell System Technical Journal 27:379-423. \href{https://doi.org/10.1002/j.1538-7305.1948.tb01338.x}{doi:10.1002/j.1538-7305.1948.tb01338.x}
 \par\noindent\hangindent=1.5em Shapiro SS, Wilk MB (1965). An analysis of variance test for normality (complete samples). Biometrika 52:591-611. \href{https://doi.org/10.1093/biomet/52.3-4.591}{doi:10.1093/biomet/52.3-4.591}
 \par\noindent\hangindent=1.5em Shrout PE, Fleiss JL (1979). Intraclass correlations: Uses in assessing rater reliability. Psychological Bulletin 86:420-428. \href{https://doi.org/10.1037/0033-2909.86.2.420}{doi:10.1037/0033-2909.86.2.420}
@@ -59684,6 +60018,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Smirnov N (1948). Table for Estimating the Goodness of Fit of Empirical Distributions. The Annals of Mathematical Statistics 19(2):279-281. \href{https://doi.org/10.1214/aoms/1177730256}{doi:10.1214/aoms/1177730256}
 \par\noindent\hangindent=1.5em Smithson M, Verkuilen J (2006). A better lemon squeezer? Maximum-likelihood regression with beta-distributed dependent variables. Psychological Methods 11(1):54-71. \href{https://doi.org/10.1037/1082-989X.11.1.54}{doi:10.1037/1082-989X.11.1.54}
 \par\noindent\hangindent=1.5em Soetaert K, Petzoldt T, Setzer RW (2010). Solving Differential Equations in R: Package deSolve. Journal of Statistical Software 33(9). \href{https://doi.org/10.18637/jss.v033.i09}{doi:10.18637/jss.v033.i09}
+\par\noindent\hangindent=1.5em Sokal RR, Rohlf FJ (1995). Biometry: The Principles and Practice of Statistics in Biological Research. 3rd ed. W.H. Freeman, New York. \href{https://openlibrary.org/isbn/0716724111}{https://openlibrary.org/isbn/0716724111}
 \par\noindent\hangindent=1.5em Somers RH (1962). A New Asymmetric Measure of Association for Ordinal Variables. American Sociological Review 27(6):799-811. \href{https://doi.org/10.2307/2090408}{doi:10.2307/2090408}
 \par\noindent\hangindent=1.5em Spearman C (1904). The Proof and Measurement of Association between Two Things. The American Journal of Psychology 15(1):72-101. \href{https://doi.org/10.2307/1412159}{doi:10.2307/1412159}
 \par\noindent\hangindent=1.5em statsmodels developers. statsmodels.discrete.conditional\_models.ConditionalPoisson (statsmodels 0.15 documentation). \href{https://www.statsmodels.org/stable/generated/statsmodels.discrete.conditional_models.ConditionalPoisson.html}{https://www.statsmodels.org/stable/generated/statsmodels.discrete.conditional\_models.ConditionalPoisson.html}
@@ -59842,6 +60177,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Yue S, Pilon P, Phinney B et al. (2002). The influence of autocorrelation on the ability to detect trend in hydrological series. Hydrological Processes 16:1807-1829. \href{https://doi.org/10.1002/hyp.1095}{doi:10.1002/hyp.1095}
 \par\noindent\hangindent=1.5em Yuen KK (1974). The two-sample trimmed t for unequal population variances. Biometrika 61(1):165-170. \href{https://doi.org/10.1093/biomet/61.1.165}{doi:10.1093/biomet/61.1.165}
 \par\noindent\hangindent=1.5em Yusuf S, Peto R, Lewis J et al. (1985). Beta blockade during and after myocardial infarction: An overview of the randomized trials. Progress in Cardiovascular Diseases 27:335-371. \href{https://doi.org/10.1016/S0033-0620(85)80003-7}{doi:10.1016/S0033-0620(85)80003-7}
+\par\noindent\hangindent=1.5em Zeger SL, Liang KY, Albert PS (1988). Models for Longitudinal Data: A Generalized Estimating Equation Approach. Biometrics 44(4):1049-1060. \href{https://doi.org/10.2307/2531734}{doi:10.2307/2531734}
 \par\noindent\hangindent=1.5em Zeileis A, Hothorn T. lmtest::harvtest(), the Harvey-Collier test (R package lmtest, CRAN). \href{https://cran.r-project.org/package=lmtest}{https://cran.r-project.org/package=lmtest}
 \par\noindent\hangindent=1.5em Zeileis A, Kleiber C, Jackman S (2008). Regression Models for Count Data in R. Journal of Statistical Software 27(8):1-25. \href{https://doi.org/10.18637/jss.v027.i08}{doi:10.18637/jss.v027.i08}
 \par\noindent\hangindent=1.5em Zhang J, Yu KF (1998). What's the Relative Risk? JAMA 280(19):1690-1691. \href{https://doi.org/10.1001/jama.280.19.1690}{doi:10.1001/jama.280.19.1690}

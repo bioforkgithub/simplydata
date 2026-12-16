@@ -1,0 +1,9 @@
+Explaining "passed" from "hours" (180 rows). Each odds ratio below holds the other columns fixed:
+  intercept: 0.0627, the odds of yes when every number column is 0.
+  hours: each 1 more "hours" multiplies the odds of yes by 1.64 (95 % CI 1.41 to 1.90); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+Method: generalised estimating equations (GEE) for effects for the whole population, with the rows grouped by "school" and rows in the same group alike ("exchangeable"), as R geepack::geeglm(passed ~ hours, id = school, family = binomial, corstr = "exchangeable") (statsmodels GEE); counted as yes: "passed" = "yes". Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.
+12 groups in "school". Working correlation between rows of a group: 0.199. The effects are averages over the whole population of groups, not for one group.
+Note: only 12 groups; robust standard errors need many groups (at least 20 or so) and may be too small with fewer.
+GEE has no likelihood, so there is no AIC, BIC or R squared.
+A link does not show that one thing causes the other.
+Added "predicted marks": the fitted value of "marks" from "hours" (GEE, effects for the whole population (statsmodels GEE, as R geepack::geeglm()), 180 rows).

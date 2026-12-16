@@ -1,0 +1,5 @@
+Comparing the average "pain" for each "ward", with several rows from each "patient" (200 "patient" groups inside 2 "ward" groups, 600 rows): a nested ANOVA, so "ward" is tested against the differences between "patient" groups, not between rows.
+  averages: ward A 5.17, ward B 4.68
+  "ward": F = 4.75, df = 1 and 198; about 3 of 100 studies would show this much if the averages truly did not differ (p = 0.031).
+  Variances (R lme4::lmer(), REML): between "patient" groups 1.89, between rows of a "patient" 1.92: about 50 % of the differences the groups do not explain lies between "patient" groups.
+Method: R aov(pain ~ ward + Error(patient)), the classical nested table: "ward" tested against the mean square between "patient" groups (7.59 on 198 df); the variances from R lme4::lmer(pain ~ ward + (1 | patient)).

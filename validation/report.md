@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-16. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**51039 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**51112 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -526,9 +526,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
-| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
+| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
+| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -2328,15 +2328,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528235095031 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735835047548 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774456995297 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193022767898 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877169207434 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215674321877 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208703857255 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549712168901 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246216864853 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.5125286027767 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735001786729 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774155428508 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193141187565 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877513720468 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.30521548232325 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208378218564 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549517361055 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246669099878 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -61468,6 +61468,160 @@ Note: explain()'s GEE with within_groups="alike" (exchangeable), as the follow-u
 
 Note: GEE has no likelihood, so there is no likelihood-ratio test, AIC or BIC; R geepack's anova.geeglm gives a Wald test instead of the score test.
 
+### `table.explain grouped_by=`
+
+**grouped_by=: reaction time over days of short sleep, a random intercept for each driver (linear mixed model, REML)** (real data; data: sleepstudy (lme4))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| Days | R | 10.467285959596 | 10.467285959596 | relative 1e-06 | pass |
+| Days SE | R | 0.80422143597035 | 0.80422142894524 | relative 1e-06 | pass |
+| between | R | 1378.17826821082 | 1378.17851380905 | relative 1e-06 | pass |
+| within | R | 960.456595340206 | 960.456578560467 | relative 1e-06 | pass |
+
+Note: simplydata fits this model with statsmodels MixedLM by REML; lme4 reaches the same optimum to about 7 digits.
+
+### `table.explain own_slope_for=`
+
+**own_slope_for=: reaction time over days of short sleep, each driver with an own starting level and an own slope (random slopes, REML)** (real data; data: sleepstudy (lme4))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| Days | R | 10.467285959596 | 10.467285959596 | relative 1e-06 | pass |
+| Days SE | R | 1.54578964390598 | 1.54578964390598 | relative 1e-06 | pass |
+| between | R | 612.100158024769 | 612.100158024769 | relative 1e-06 | pass |
+| within | R | 654.940008259961 | 654.940008259961 | relative 1e-06 | pass |
+
+Note: simplydata runs lme4 itself for random slopes; this case checks the model R gets from explain() against R's own formula.
+
+### `table.explain grouped_by= a list`
+
+**grouped_by= a list: oat yield from nitrogen, plots of a variety inside blocks (nested random effects, REML)** (real data; data: Oats (nlme))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| nitro | R | 73.6666666666667 | 73.6666666666669 | relative 1e-06 | pass |
+| nitro SE | R | 6.78147989760938 | 6.78147989987586 | relative 1e-06 | pass |
+| between blocks | R | 210.423611111138 | 210.423593579567 | relative 1e-06 | pass |
+| within | R | 165.558490566049 | 165.558490676713 | relative 1e-06 | pass |
+
+Note: simplydata fits the nested model with statsmodels MixedLM (a variance component for the plots inside each block). lme4's default optimiser stops about 5 digits short on these data; with tighter tolerances it gives simplydata's (statsmodels MixedLM's) numbers to 7 digits.
+
+### `table.explain p_value_by="satterthwaite"`
+
+**p_value_by="satterthwaite": reaction time over days, t-test with Satterthwaite degrees of freedom** (real data; data: sleepstudy (lme4))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| Days df | R | 161.000000054592 | 161.000000054592 | relative 1e-06 | pass |
+| Days t | R | 13.0154278198283 | 13.0154278198283 | relative 1e-06 | pass |
+| intercept df | R | 22.8101989552553 | 22.8101989552553 | relative 1e-06 | pass |
+| intercept p-value | R | 2.24135095934467e-18 | 2.24135095934467e-18 | relative 1e-06 | pass |
+
+### `table.explain grouped_by= with outcome="yes or no"`
+
+**grouped_by= with outcome="yes or no": wheeze of 537 children from age and the mother's smoking, a random intercept for each child (logistic mixed model)** (real data; data: ohio (geepack))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| age | R | -0.176766997246395 | -0.176766997246395 | relative 1e-05 | pass |
+| smoke | R | 0.414784836476877 | 0.414784836476877 | relative 1e-05 | pass |
+| smoke SE | R | 0.287048825827233 | 0.287048825827233 | relative 1e-05 | pass |
+
+Note: simplydata runs lme4 itself (Laplace approximation); this case checks the model R gets from explain() against R's own formula.
+
+### `table.explain grouped_by= with outcome="counts"`
+
+**grouped_by= with outcome="counts": ticks on red grouse chicks in three years, a random intercept for each brood (Poisson mixed model)** (real data; data: grouseticks (lme4))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| 1996 | R | 1.3449207258166 | 1.3449207258166 | relative 1e-05 | pass |
+| 1997 | R | -0.904198693782999 | -0.904198693782999 | relative 1e-05 | pass |
+| 1996 SE | R | 0.310171142382375 | 0.310171142382375 | relative 1e-05 | pass |
+
+Note: simplydata runs lme4 itself (Laplace approximation); this case checks the model R gets from explain() against R's own formula.
+
+### `table.explain effects=`
+
+**effects="for the whole population": wheeze of 537 children from age and the mother's smoking, rows of a child alike (exchangeable GEE)** (real data; data: ohio (geepack))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| age | statsmodels GEE(cov_struct=Exchangeable()) | -0.113384996708165 | -0.113384996708165 | relative 1e-06 | pass |
+| smoke | statsmodels GEE(cov_struct=Exchangeable()) | 0.265075740617399 | 0.265075740617399 | relative 1e-06 | pass |
+| smoke SE | statsmodels GEE(cov_struct=Exchangeable()) | 0.17774655114959 | 0.17774655114959 | relative 1e-06 | pass |
+| age | R | -0.113384996708165 | -0.113384996676234 | relative 0.001 | pass |
+| smoke | R | 0.265075740617399 | 0.265075783001197 | relative 0.001 | pass |
+| smoke SE | R | 0.17774655114959 | 0.177746549868113 | relative 0.001 | pass |
+
+Note: statsmodels and geepack estimate the working correlation in slightly different ways, so they agree to about 4 digits.
+
+### `table.explain within_groups="in time order"`
+
+**within_groups="in time order": wheeze of 537 children at ages 7 to 10 from age and the mother's smoking, neighbouring ages more alike (AR-1 GEE)** (real data; data: ohio (geepack))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| age | R | -0.114892983793643 | -0.114892983793643 | relative 1e-06 | pass |
+| smoke | R | 0.234477233968161 | 0.234477233968161 | relative 1e-06 | pass |
+| smoke SE | R | 0.181194399542642 | 0.181194399542642 | relative 1e-06 | pass |
+
+Note: simplydata runs geepack itself for an AR-1 working correlation (statsmodels estimates it in another way); the rows of each child are in age order. This case checks the model R gets from explain() against R's own formula.
+
+### `table.compare_models grouped_by=`
+
+**grouped_by=: does the variety help explain oat yield, plots in blocks (likelihood-ratio test of two mixed models refitted by maximum likelihood)** (real data; data: Oats (nlme))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| chi-square | R | 7.52674802828392 | 7.52674805919173 | relative 1e-05 | pass |
+| degrees of freedom | R | 2 | 2 | relative 1e-05 | pass |
+| p-value | R | 0.0232053130873841 | 0.0232053127287714 | relative 1e-05 | pass |
+
+### `table.compare_averages_of matched_by=`
+
+**matched_by=: reaction time of 18 drivers on each of 10 days of short sleep (repeated-measures ANOVA, Greenhouse-Geisser)** (real data; data: sleepstudy (lme4))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| F | R | 18.7026979326383 | 18.7026979326383 | relative 1e-06 | pass |
+| df 1 | R | 3.32126860314697 | 3.32126860314697 | relative 1e-06 | pass |
+| df 2 | R | 56.4615662534985 | 56.4615662534985 | relative 1e-06 | pass |
+| p-value | R | 5.46309176758162e-09 | 5.46309176758158e-09 | relative 1e-06 | pass |
+| epsilon | R | 0.369029844794108 | 0.369029844794108 | relative 1e-06 | pass |
+| Mauchly W | R | 0.00021902040339433 | 0.00021902040339433 | relative 1e-06 | pass |
+
+Note: simplydata runs afex itself; this case checks the table R gets from compare_averages_of() against R's own call.
+
+### `table.compare_matched_columns test_method="quade"`
+
+**test_method="quade": rounding first base, 22 players, three routes** (real data; data: rounding first base)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| F | R | 7.04226511492974 | 7.04226511492974 | relative 1e-10 | pass |
+| p-value | R | 0.00230425363508036 | 0.00230425363508036 | relative 1e-10 | pass |
+
+### `table.compare_matched_columns test_method="page"`
+
+**test_method="page": rounding first base, 22 players, a rise from the wide angle to the round out** (real data; data: rounding first base)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| L | SciPy page_trend_test | 285 | 285 | relative 1e-12 | pass |
+| p-value | SciPy page_trend_test | 0.000773101738540369 | 0.000773101738540369 | relative 1e-12 | pass |
+
+### `table.compare_matched_columns with yes/no columns`
+
+**with yes/no columns: wheeze of 537 children at ages 7, 8, 9 and 10 (Cochran's Q test)** (real data; data: ohio (geepack))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| Q | statsmodels cochrans_q | 10.634328358209 | 10.634328358209 | relative 1e-12 | pass |
+| degrees of freedom | statsmodels cochrans_q | 3 | 3 | relative 1e-12 | pass |
+| p-value | statsmodels cochrans_q | 0.0138768164627809 | 0.0138768164627809 | relative 1e-12 | pass |
+
 ## 2. The same underneath (the manual's boxes)
 
 Each box's library code is run next to the simplydata word and compared. Table words run on a pandas and on a Polars table.
@@ -62169,6 +62323,14 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.find_principal_components_of` | statsmodels | polars | table | relative 1e-09 | pass |
 | `table.use_survey_design` | R + Python | pandas | result | relative 1e-09 | pass |
 | `table.use_survey_design` | R + Python | polars | result | relative 1e-09 | pass |
+| `table.compare_matched_columns test_method="quade"` | R + Python | pandas | result | relative 1e-09 | pass |
+| `table.compare_matched_columns test_method="quade"` | R + Python | polars | result | relative 1e-09 | pass |
+| `table.compare_matched_columns test_method="page"` | SciPy | pandas | result | relative 1e-09 | pass |
+| `table.compare_matched_columns test_method="page"` | SciPy | polars | result | relative 1e-09 | pass |
+| `table.compare_matched_columns with yes/no columns` | statsmodels | pandas | result | relative 1e-09 | pass |
+| `table.compare_matched_columns with yes/no columns` | statsmodels | polars | result | relative 1e-09 | pass |
+| `table.compare_averages_of matched_by=` | R + Python | pandas | result | relative 1e-09 | pass |
+| `table.compare_averages_of matched_by=` | R + Python | polars | result | relative 1e-09 | pass |
 | `table.explain weights=` | statsmodels | pandas | result | relative 1e-09 | pass |
 | `table.explain weights=` | statsmodels | polars | result | relative 1e-09 | pass |
 | `table.explain outcome="yes or no (overdispersed)"` | statsmodels | pandas | result | relative 1e-08 | pass |
@@ -62227,6 +62389,24 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.explain empty_cells=` | R + Python | polars | result | relative 1e-06 | pass |
 | `table.add_predicted_column for_new_rows=` | statsmodels | pandas | table | relative 1e-09 | pass |
 | `table.add_predicted_column for_new_rows=` | statsmodels | polars | table | relative 1e-09 | pass |
+| `table.explain grouped_by=` | R + Python | pandas | result | relative 1e-06 | pass |
+| `table.explain grouped_by=` | R + Python | polars | result | relative 1e-06 | pass |
+| `table.explain own_slope_for=` | R + Python | pandas | result | relative 1e-06 | pass |
+| `table.explain own_slope_for=` | R + Python | polars | result | relative 1e-06 | pass |
+| `table.explain grouped_by= a list` | R + Python | pandas | result | relative 1e-06 | pass |
+| `table.explain grouped_by= a list` | R + Python | polars | result | relative 1e-06 | pass |
+| `table.explain p_value_by="satterthwaite"` | R + Python | pandas | result | relative 1e-06 | pass |
+| `table.explain p_value_by="satterthwaite"` | R + Python | polars | result | relative 1e-06 | pass |
+| `table.explain grouped_by= with outcome="yes or no"` | R + Python | pandas | result | relative 1e-05 | pass |
+| `table.explain grouped_by= with outcome="yes or no"` | R + Python | polars | result | relative 1e-05 | pass |
+| `table.explain grouped_by= with outcome="counts"` | R + Python | pandas | result | relative 1e-05 | pass |
+| `table.explain grouped_by= with outcome="counts"` | R + Python | polars | result | relative 1e-05 | pass |
+| `table.explain effects=` | statsmodels | pandas | result | relative 1e-06 | pass |
+| `table.explain effects=` | statsmodels | polars | result | relative 1e-06 | pass |
+| `table.explain within_groups="in time order"` | R + Python | pandas | result | relative 1e-06 | pass |
+| `table.explain within_groups="in time order"` | R + Python | polars | result | relative 1e-06 | pass |
+| `table.compare_models grouped_by=` | R + Python | pandas | result | relative 1e-05 | pass |
+| `table.compare_models grouped_by=` | R + Python | polars | result | relative 1e-05 | pass |
 | `table.fit_dose_response` | R + Python | pandas | result | relative 1e-09 | pass |
 | `table.fit_dose_response` | R + Python | polars | result | relative 1e-09 | pass |
 | `fit_dose_response` | R + matplotlib | pandas | chart | relative 1e-06 | pass |
@@ -64327,6 +64507,10 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.use_survey_design` (1): a stratum with only one cluster is centred at the overall average (survey.lonely.psu = "adjust"); survey's own default stops with an error.
 - `table.use_survey_design` (2): clusters are counted within their stratum (nest = TRUE): a district that turns up in two school types is two clusters; without it survey refuses these data.
 - `table.use_survey_design` (3): the intervals use t on the design's degrees of freedom (degf(design), here 159), not survey's own normal-curve confint().
+- `table.compare_matched_columns test_method="quade"` (1): the Quade test ranks within each row, like Friedman's, and gives more weight to rows whose values spread more; rows with an empty cell are skipped first.
+- `table.compare_matched_columns test_method="page"` (1): Page's test looks only for values that rise from the first column given to the last; for a fall, give the columns the other way round, as here.
+- `table.compare_matched_columns with yes/no columns` (1): yes/no columns get Cochran's Q test, the Friedman test's form for two values; a value on the cut (4) goes into the higher group, "yes".
+- `table.compare_averages_of matched_by=` (1): the repeated groups get the Greenhouse-Geisser correction of their degrees of freedom, afex's default, with Mauchly's test of sphericity; a patient not measured in every week is left out by afex, and the printout says how many.
 - `table.explain weights=` (1): precision weights, as R lm(weights =): statsmodels WLS; for the other outcomes GLM(var_weights=). Not freq_weights, which would change the degrees of freedom.
 - `table.explain outcome="yes or no (overdispersed)"` (1): quasi-binomial as R glm(family = quasibinomial): the shares, with the tries as var_weights and the Pearson dispersion (scale="X2"). A two-column endog would give statsmodels another dispersion.
 - `table.explain matched_by=` (1): conditional logistic regression with the exact conditional likelihood, as R survival::clogit() (its default method = "exact"); no intercept, each pair compared only with itself.
@@ -64344,7 +64528,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.explain interval_by="bootstrap"` (2): BCa intervals (bias-corrected and accelerated), as R boot::boot.ci(type = "bca"); with_seed= fixes the random draws.
 - `table.explain interval_by="profile"` (1): profile-likelihood intervals, R's confint() of a glm (in stats since R 4.4; before, in MASS); safer than Wald intervals with few rows or effects far from 1.
 - `table.explain p_value_by="likelihood ratio"` (1): each column left out in turn and the deviances compared (chi-square, 1 df), as R drop1(m, test = "LRT"); a group column is tested whole, and a column inside an interaction is not tested alone.
-- `table.explain crossed_with=` (1): two groupings crossed with each other, (1 \| school) + (1 \| class), fitted by REML as lme4's default; statsmodels MixedLM takes one grouping (or groups inside groups), so R fits it.
+- `table.explain crossed_with=` (1): two groupings crossed with each other, (1 \| id) + (1 \| item): each person answers every item, fitted in R lme4 (glmer for yes or no, lmer by REML for numbers); statsmodels MixedLM takes one grouping (or groups inside groups), so R fits it.
 - `table.explain outcome="counts with many zeros that vary a lot"` (1): zero-inflated negative binomial regression with a logistic zero part and the same columns in both parts, pscl::zeroinfl(dist = "negbin")'s defaults.
 - `table.explain outcome="counts in two steps"` (1): a hurdle model: a logistic part for zero or not (pscl's binomial zero part, the textbook form) and a Poisson part cut off at 1 for the counts above 0.
 - `table.explain zero_part_using=` (1): the zero part gets its own columns, pscl's y ~ x \| z; without zero_part_using= both parts use the columns of using=.
@@ -64364,6 +64548,15 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.explain robust_errors=` (1): a column gives errors that allow rows of the same group to be alike (cluster-robust, as R sandwich::vcovCL(m, cluster = ~school)); robust_errors=True gives HC3 errors instead (statsmodels cov_type="HC3", as R sandwich::vcovHC(m, type = "HC3")).
 - `table.explain empty_cells=` (1): Rubin's rules with the Barnard-Rubin degrees of freedom, as R mice::pool(): the estimate is the average over the 20 filled-in tables, and its variance adds the spread between the tables to the average variance within them.
 - `table.add_predicted_column for_new_rows=` (1): for_new_rows=True gives the 95 % prediction interval, where one new row like this one would fall (statsmodels get_prediction() obs_ci_lower and obs_ci_upper, as R predict(interval = "prediction")); without it, interval=95 gives the confidence interval of the average.
+- `table.explain grouped_by=` (1): a random intercept for each school, fitted by REML, as R lme4::lmer()'s default; simplydata fits it with statsmodels MixedLM and takes the standard errors from the fixed-effects block, as lme4 vcov().
+- `table.explain own_slope_for=` (1): each subject gets its own starting level and its own slope for Days, and the two may be correlated: (1 + Days \| Subject), fitted by REML in R lme4 itself.
+- `table.explain grouped_by= a list` (1): classes inside schools, (1 \| school/class): a class "red" of one school is not the class "red" of another; simplydata fits it with statsmodels MixedLM (a variance component for the classes within each school), which reaches lme4's REML optimum.
+- `table.explain p_value_by="satterthwaite"` (1): t-tests with Satterthwaite's degrees of freedom, lmerTest's default, instead of Wald z-tests: safer when there are few groups.
+- `table.explain grouped_by= with outcome="yes or no"` (1): a logistic mixed model with the Laplace approximation, R lme4::glmer()'s default; "yes" is counted as yes.
+- `table.explain grouped_by= with outcome="counts"` (1): a Poisson mixed model with the Laplace approximation, R lme4::glmer()'s default.
+- `table.explain effects=` (1): GEE with rows of a school alike (exchangeable working correlation) and robust (sandwich) standard errors, as R geepack::geeglm(corstr = "exchangeable"); for numbers the scale without a degrees-of-freedom correction (ddof_scale=0), as geepack estimates it.
+- `table.explain within_groups="in time order"` (1): an AR-1 working correlation: rows one step apart in a group correlate by one value, two steps apart by its square, in table order (R geepack::geeglm(corstr = "ar1"), run in R itself, because statsmodels' estimator of it differs from geepack's).
+- `table.compare_models grouped_by=` (1): both mixed models are fitted again by maximum likelihood before the likelihood-ratio test, as R anova() refits lme4 models (REML likelihoods of models with different effects cannot be compared).
 - `table.fit_dose_response` (1): the 4 parameter log-logistic curve, the usual one in ecotoxicology (drc's LL.4); of_kind= chooses another.
 - `table.fit_dose_response` (2): the ED50 with its delta-method interval: drc's ED() gives no interval unless asked (interval = "none" is its default).
 - `table.fit_dose_response` (3): a tighter stopping rule than drc's default (relTol 1e-7), so that the fit has converged; the method is the same.
@@ -65443,3 +65636,4 @@ Where simplydata's default differs from the package underneath, it is listed her
 | [koch (geepack)](https://doi.org/10.18637/jss.v015.i02) | an ordered outcome (1 to 3) of 72 patients on days 3, 7, 10 and 14, with their treatment (288 rows) | Koch, G. G. et al., as published with the R package geepack (Halekoh, Hojsgaard & Yan 2006, Journal of Statistical Software 15(2)), the example of geepack::ordgee. | GPL (>= 3) (geepack). Not stored here: read from geepack, so it needs R. |
 | [ohio (geepack)](https://doi.org/10.18637/jss.v015.i02) | wheeze (yes or no) of 537 children at ages 7, 8, 9 and 10, and whether the mother smoked (2148 rows) | Ware, J. H., Dockery, D. W., Spiro, A., Speizer, F. E. & Ferris, B. G. (1984). Passive smoking, gas cooking and respiratory health of children living in six cities. American Review of Respiratory Disease 129, 366-374. Shipped with the R package geepack (Halekoh, Hojsgaard & Yan 2006, Journal of Statistical Software 15(2)). | GPL (>= 3) (geepack). Not stored here: read from geepack, so it needs R. |
 | [Oats (nlme)](https://cran.r-project.org/package=nlme) | yield of oats in a split-plot trial: 6 blocks, 3 varieties (whole plots) inside each block, 4 levels of nitrogen inside each plot (72 rows) | Yates, F. (1935). Complex experiments. Journal of the Royal Statistical Society Supplement 2, 181-247. Shipped with the R package nlme (Pinheiro & Bates 2000, Mixed-Effects Models in S and S-PLUS, Springer). | GPL (>= 2) (nlme). Not stored here: read from nlme, so it needs R. |
+| [grouseticks (lme4)](https://doi.org/10.1017/S0031182001007740) | the number of ticks on the heads of 403 red grouse chicks in 118 broods, with the height of their site above sea level and the year (403 rows) | Elston, D. A., Moss, R., Boulinier, T., Arrowsmith, C. & Lambin, X. (2001). Analysis of aggregation, a worked example: numbers of ticks on red grouse chicks. Parasitology 122, 563-569. Shipped with the R package lme4. | GPL (>= 2) (lme4). Not stored here: read from lme4, so it needs R. |

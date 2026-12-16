@@ -1,0 +1,6 @@
+Groups in "pain_0": "no": 13 rows, "yes": 187 rows.
+Groups in "pain_4": "no": 40 rows, "yes": 160 rows.
+Groups in "pain_8": "no": 76 rows, "yes": 124 rows.
+"yes": 187 of 200 in "pain_0", 160 of 200 in "pain_4" and 124 of 200 in "pain_8" (each row measured 3 times).
+If the columns truly did not differ, differences this big or bigger between them would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
+Test: Cochran's Q test (Q = 85.6, df = 2), because the columns are yes/no (counted as yes: "yes"); as R DescTools::CochranQTest().
