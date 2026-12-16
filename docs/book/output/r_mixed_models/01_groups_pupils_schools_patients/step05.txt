@@ -1,6 +1,6 @@
 Explaining "marks" from "hours" (180 rows). Each effect below holds the other columns fixed:
   intercept: 34.2, the expected "marks" when every number column is 0.
-  hours: each 1 more "hours" goes with 2.85 more "marks" (95 % CI 2.43 to 3.28); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+  hours: each 1 more "hours" goes with 2.85 more "marks" (95 % CI 2.43 to 3.28); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
 Method: linear mixed model with a random intercept (its own starting level) for each "school", and its own starting level for each "class" (crossed with "school"), fitted by REML in R, as R lme4::lmer(marks ~ hours + (1 | school) + (1 | class)).
 12 groups in "school" and 3 in "class" (crossed: each "school" group meets several "class" groups). Variance between the "school" groups 30.6, between the "class" groups 2.48, and within 46.7: about 38 % of the differences in "marks" that the columns do not explain lies between the "school" groups and 3 % between the "class" groups.
 Note: only 3 groups in "class"; with fewer than 5 its variance is poorly estimated.

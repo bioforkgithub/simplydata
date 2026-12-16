@@ -1,6 +1,6 @@
 Combining 37 studies (random effects, REML, Hartung-Knapp): "odds ratio" (ratios, combined on the log scale and shown back as ratios; estimates_are_ratios=False says they are not).
 Combined odds ratio 1.33 (95 % CI 1.23 to 1.43, Hartung-Knapp; 37 studies).
-If there were truly no effect on average (an odds ratio of 1), a combined effect this far from 1 or further would turn up in fewer than 1 in 1000 sets of studies like these (p < 0.0001).
+If there were truly no effect on average (an odds ratio of 1), a combined effect this far from 1 or further would turn up in fewer than 1 in 10,000 sets of studies like these (p < 0.0001).
 In a new setting like these studies, the true odds ratio would lie between 1.22 and 1.45 (95 % prediction interval, t with 36 degrees of freedom, as metafor uses with Hartung-Knapp; Higgins et al. 2009 use 35).
 The true odds ratios typically differ from the average by a factor of about 1.02 up or down (tau = 0.0222 on the log scale; tau-squared = 0.000491, 95 % CI 0 to 0.0566).
 I-squared = 1 % (95 % CI 0 to 57 %): the share of the spread in the study results that is beyond chance; it says how much of the spread is real, not how big it is.

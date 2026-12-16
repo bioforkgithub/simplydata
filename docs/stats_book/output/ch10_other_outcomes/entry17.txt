@@ -1,10 +1,10 @@
 Explaining "marks" from "hours" (180 rows). Each ratio of averages below holds the other columns fixed:
-  each 1 more "hours" multiplies the expected "marks" by 1.06 (95 % CI 1.05 to 1.07); fewer than 1 in 1000 studies would show this much if it truly made no difference (p < 0.0001).
+  each 1 more "hours" multiplies the expected "marks" by 1.06 (95 % CI 1.05 to 1.07); fewer than 1 in 10,000 studies would show this much if it truly made no difference (p < 0.0001).
 Method: inverse Gaussian regression with a log link: each effect multiplies the average, for positive numbers with a longer tail than Gamma (outcome="positive numbers"), as R glm(marks ~ hours, family = inverse.gaussian(link = "log")) (statsmodels GLM, family InverseGaussian): dispersion 0.000783 (Pearson); t-tests as R summary(), Wald 95 % intervals as R confint.default(level =).
 How well it fits: AIC 1332, BIC 1341: smaller is better, but only to compare models of the same rows (compare_models).
 Method: the log-likelihood with the dispersion taken as deviance / n (one more value), as R logLik(); AIC and BIC as R AIC(), BIC().
 Explaining "re78" from "treat" and "age" (614 rows, 45 of them 0). Each ratio of averages below holds the other columns fixed:
-  each 1 more "treat" multiplies the expected "re78" by 0.696 (95 % CI 0.603 to 0.803); fewer than 1 in 1000 studies would show this much if it truly made no difference (p < 0.0001).
+  each 1 more "treat" multiplies the expected "re78" by 0.696 (95 % CI 0.603 to 0.803); fewer than 1 in 10,000 studies would show this much if it truly made no difference (p < 0.0001).
   each 1 more "age" multiplies the expected "re78" by 0.998 (95 % CI 0.991 to 1.01); about 69 of 100 studies would show this much if it truly made no difference (p = 0.686).
 Spread power 1.5 (spread_power=1.5, the default): the spread grows as the average to the power 1.5; between 1 and 2 a value can be exactly 0 (a Poisson number of Gamma amounts).
 Method: Tweedie regression with the log link for amounts that are often exactly 0, otherwise positive, as R glm(re78 ~ treat + age, family = statmod::tweedie(var.power = 1.5, link.power = 0)) (statsmodels GLM, family Tweedie(var_power=1.5)): dispersion 57.1 (Pearson); t-tests as R summary(), Wald 95 % intervals as R confint.default(level =).

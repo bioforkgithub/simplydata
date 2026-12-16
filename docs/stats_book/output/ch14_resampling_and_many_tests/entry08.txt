@@ -1,10 +1,10 @@
-The average "marks" is 47.5 in blue, 50.0 in green and 48.0 in red.
-Wellek's psi squared is 0.0290 (it must be below 0.0943 for the 5 % test to call them the same), so the averages are the same within Wellek's psi = 0.5.
-If the averages truly differed by Wellek's psi = 0.5 or more, averages this close would turn up in about 3 of 1000 studies like this one (p = 0.003).
-Method: Wellek's equivalence test (statsmodels equivalence_oneway(use_var="unequal", margin_type="wellek"), on Welch's ANOVA): the F statistic, 0.869 with df = 2 and 117, against the noncentral F at the margin.
+The average "pain_week_0" is 5.98 in 50 to 69, 5.94 in 70 or over and 6.07 in under 50.
+Wellek's psi squared is 0.00270 (it must be below 0.0995 for the 5 % test to call them the same), so the averages are the same within Wellek's psi = 0.5.
+If the averages truly differed by Wellek's psi = 0.5 or more, averages this close would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
+Method: Wellek's equivalence test (statsmodels equivalence_oneway(use_var="unequal", margin_type="wellek"), on Welch's ANOVA): the F statistic, 0.0901 with df = 2 and 121, against the noncentral F at the margin.
 Note: with 3 or more groups same_within= is Wellek's psi, in standard deviations: the square root of the sum of each group average's squared distance from their overall average, over the variance (Wellek 2010 calls 0.25 strict and 0.5 liberal).
-The standard deviation of "marks" is 12.4 in blue, 10.4 in green and 10.5 in red.
-Cohen's f squared is 0.00792 (it must be below 0.0159 for the 5 % test to call them the same), so the spreads are the same within Wellek's psi = 0.5.
-If the spreads truly differed by Wellek's psi = 0.5 or more, spreads this close would turn up in about 1 of 100 studies like this one (p = 0.009).
-Method: Wellek's equivalence test (statsmodels equivalence_scale_oneway() with its defaults: the distance of each value from its group's median, compared by Brown-Forsythe's ANOVA; the margin turned into Cohen's f squared by statsmodels wellek_to_f2()): the F statistic, 1.43 with df = 1.98 and 174, against the noncentral F at the margin.
+The standard deviation of "pain_week_0" is 1.68 in 50 to 69, 1.73 in 70 or over and 1.81 in under 50.
+Cohen's f squared is 0.000279 (it must be below 0.0168 for the 5 % test to call them the same), so the spreads are the same within Wellek's psi = 0.5.
+If the spreads truly differed by Wellek's psi = 0.5 or more, spreads this close would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
+Method: Wellek's equivalence test (statsmodels equivalence_scale_oneway() with its defaults: the distance of each value from its group's median, compared by Brown-Forsythe's ANOVA; the margin turned into Cohen's f squared by statsmodels wellek_to_f2()): the F statistic, 0.0558 with df = 1.98 and 170, against the noncentral F at the margin.
 Note: same_within= is Wellek's psi of the distances of the values from their group's median, in standard deviations of those distances (Wellek 2010 calls 0.25 strict and 0.5 liberal); statsmodels reports the effect as Cohen's f squared, and takes the margin as psi squared over the number of groups (wellek_to_f2).

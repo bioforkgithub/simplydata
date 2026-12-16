@@ -2,7 +2,7 @@ The median "marks" is 45.0 in no and 48.0 in yes: the values in no tend to be lo
 If there were truly no difference, a difference this big or bigger would turn up in about 7 of 100 studies like this one (p = 0.069). This does not show that there is no difference.
 Test: Mann-Whitney U test (U = 3126.5, normal approximation with continuity correction), which compares ranks rather than averages, so it does not need bell-shaped values.
 Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
-Kept 12 of 18 rows where class is one of "A", "B". The table was changed (table.undo() takes it back).
+Kept 12 of 18 rows where class is one of "A", "B".
 The median "marks" is 73.5 in A and 67.5 in B.
 If there were truly no difference, a difference this big or bigger in the ranks would turn up in about 81 of 100 studies like this one (p = 0.810). This does not show that there is no difference.
 Test: Wilcoxon rank-sum test (z = 0.240), the rank sum of A against the normal curve, with no continuity correction and no allowance for ties (SciPy ranksums); test_method="mann-whitney" gives the exact p-value for small groups. As R wilcox.test(exact = FALSE, correct = FALSE) without ties.

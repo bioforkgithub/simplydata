@@ -1,6 +1,6 @@
 The median change from "pain_week_0" to "pain_week_8" is -2.00; the changes lean down (rank-biserial correlation = -0.977 (95 % CI -0.984 to -0.968)).
-If there were truly no change, a change this big or bigger would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
+If there were truly no change, a change this big or bigger would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
 Test: Wilcoxon signed-rank test (V = 179, normal approximation with continuity correction), which uses the ranks of the changes, so it does not need bell-shaped values. 24 rows with no change were left out, as R does.
 "pain_week_8" is higher than "pain_week_0" in 5 rows and lower in 171 (24 with no change, left out); the median change is -2.00.
-If ups and downs were truly equally likely, a split this uneven or more would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
+If ups and downs were truly equally likely, a split this uneven or more would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
 Test: sign test, chosen with test_method=; it counts only whether each row went up or down, so it needs no bell shape and ignores how big the changes are. As R DescTools::SignTest() and statsmodels sign_test().

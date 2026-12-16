@@ -1,7 +1,7 @@
 Loaded "ChickWeight" from the R package datasets: 578 rows, 4 columns (R utils::data(ChickWeight, package = "datasets")). Groups (factors) became categories in the order of R's levels, so R's first level is the baseline ("Chick" not in A to Z order).
 Explaining "weight" from "Time" and "Diet" (578 rows). Each effect below holds the other columns fixed:
   intercept: 11.2, the expected "weight" when every number column is 0 and every group column is at its baseline.
-  Time: each 1 more "Time" goes with 8.72 more "weight" (95 % CI 8.37 to 9.06); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+  Time: each 1 more "Time" goes with 8.72 more "weight" (95 % CI 8.37 to 9.06); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
   Diet "2" against "1": "weight" is 16.2 higher (95 % CI -2.84 to 35.3); about 9 of 100 studies would show this much if there were truly none (p = 0.093).
   Diet "3" against "1": "weight" is 36.5 higher (95 % CI 17.5 to 55.6); fewer than 1 in 1000 studies would show this much if there were truly none (p = 0.0003).
   Diet "4" against "1": "weight" is 30.0 higher (95 % CI 11.0 to 49.1); about 3 of 1000 studies would show this much if there were truly none (p = 0.003).
