@@ -21,6 +21,24 @@ names the new word; a renamed option keeps working for one release and prints a 
 - Tied values in three rank tests now follow the parent package or say what they do: the Wilcoxon signed-rank test (compare_before_and_after and compare_average_to with based_on="ranks", compare_each_pair_of with matched_by=) below 50 values with ties or zero changes gives R 4.6 wilcox.test()'s exact p-value and V, run in R (Student's sleep data: p = 0.003906, was 0.00909), and without R says it is the normal approximation; compare_spreads_of(test_method="ansari") with ties, or with 50 to 54 values in a group (SciPy exact, R not), runs R ansari.test() (iris sepal widths: p = 0.7385, SciPy 0.6626), and without R names SciPy and no longer says "as R"; the runs tests (compare_shapes_of(test_method="runs"), check_random_order) give a note with advice when values are tied, and check_random_order reads a large p-value as "no clear sign of a pattern".
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 13: Agreement, reliability and diagnostic accuracy (2026-12-16)
+
+- `docs/stats_book/ch13_agreement_and_diagnosis.py`: 10 entries (Cohen's, weighted and Fleiss' kappa and
+  Krippendorff's alpha, with the prevalence paradox; the intraclass correlation and its forms; Bland-Altman limits of
+  agreement with Lin's concordance correlation; the Bland-Altman plot; Cronbach's alpha; sensitivity, specificity and
+  predictive values with exact intervals; likelihood ratios and the diagnostic odds ratio from four counts; the ROC
+  curve, the AUC and Youden's cut-off; the drawn ROC curve; DeLong's test of two AUCs), with the chapter's opening,
+  34 glossary terms and a "Further explanation" box for each entry. The measurement error of one reading and the
+  smallest detectable change (Q10), item response theory (Q13), precision-recall curves (R06), decision curves (R08)
+  and McDonald's omega (Q09) stay in the appendix "Not in simplydata yet"; so do the Brier score and calibration plot
+  of a column of predicted chances made outside simplydata's models (R07 is now "partly": those of a yes-or-no model
+  are in chapter 9).
+- References: Altman & Bland 1994 (predictive values), Deeks & Altman 2004 (likelihood ratios), Glas et al. 2003
+  (the diagnostic odds ratio) and Hanley & McNeil 1982 (the meaning of the AUC) added, and cited in the basis of
+  `sdata.compare_to_truth` and of `table.compare_to_truth` on a column of numbers; issue numbers and full page
+  ranges added to the agreement and diagnostic references (Lin 1989, DeLong et al. 1988 and Carkeet 2015 had only
+  their first page or none), and BMJ's volume to Bossuyt et al. 2015.
+
 ### Added: the statistics book, chapter 11: Survival (2026-12-16)
 
 - `docs/stats_book/ch11_survival.py`: 14 entries (time and event columns from dates, with person-time; Kaplan-Meier

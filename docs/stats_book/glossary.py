@@ -641,4 +641,64 @@ TERMS: dict[str, Term] = {
     "Fine-Gray model": Term("A model of the chance of an event by each time, when other events can come first.", 11),
     "subdistribution hazard ratio": Term("The effect of a column in a Fine-Gray model. Above 1 means a higher chance "
                                          "of the event, but its size is not a ratio of chances.", 11),
+    # chapter 13: agreement, reliability and diagnostic accuracy
+    "rater": Term("A person or a device that scores or sorts the same rows as others, such as a nurse who rates "
+                  "each patient.", 13),
+    "raw agreement": Term("The share of rows on which the raters give the same answer.", 13),
+    "chance agreement": Term("The share of rows on which raters would agree if each guessed, using each answer as "
+                             "often as they really do.", 13),
+    "Cohen's kappa": Term("How far two raters got from chance agreement towards perfect agreement: 0 is no better "
+                          "than chance and 1 is perfect.", 13),
+    "prevalence paradox": Term("When one answer is very common, chance agreement is high, so kappa can be low even "
+                               "though the raters agree on nearly every row.", 13),
+    "weighted kappa": Term("Cohen's kappa for ordered groups, in which a near miss counts as partly right.", 13),
+    "Fleiss' kappa": Term("A kappa for three raters or more who sort the same rows into groups.", 13),
+    "Krippendorff's alpha": Term("A measure of agreement beyond chance for any number of raters, for groups, "
+                                 "ordered groups or numbers.", 13),
+    "intraclass correlation": Term("The share of the spread of the readings that comes from real differences "
+                                   "between the rows, not from the raters disagreeing. 1 is perfect agreement.",
+                                   13),
+    "ICC form": Term("Which kind of intraclass correlation is meant: which raters, absolute agreement or "
+                     "consistency, and one rater or their average. Each form gives another value.", 13),
+    "absolute agreement": Term("Agreement in which a rater who always reads higher by the same amount counts as "
+                               "disagreeing.", 13),
+    "limits of agreement": Term("The range in which about 95 % of the differences between two ways of measuring "
+                                "lie: the average difference plus and minus 1.96 standard deviations.", 13),
+    "Lin's concordance correlation": Term("A correlation that is 1 only when the pairs lie on the line of equal "
+                                          "values. It drops when one method reads higher than the other.", 13),
+    "Bland-Altman plot": Term("A chart of the difference between two readings against their average, one dot per "
+                              "row, with the limits of agreement as lines.", 13),
+    "item": Term("One question of a questionnaire, whose answers are added up with the others into a score.", 13),
+    "reliability": Term("The share of the spread of a score that is real, not noise from the way it was "
+                        "measured.", 13),
+    "Cronbach's alpha": Term("An estimate of the reliability of a sum of items, from how strongly the items go "
+                             "together. It rises with the number of items.", 13),
+    "McDonald's omega": Term("An estimate of reliability that lets each item weigh differently. simplydata does "
+                             "not give it yet.", 13),
+    "reference standard": Term("The best available way to know who truly has the condition, against which a "
+                               "test is checked.", 13),
+    "true positive": Term("A positive test result in someone who has the condition.", 13),
+    "false negative": Term("A negative test result in someone who has the condition: a missed case.", 13),
+    "false positive": Term("A positive test result in someone who does not have the condition.", 13),
+    "true negative": Term("A negative test result in someone who does not have the condition.", 13),
+    "sensitivity": Term("The share of people with the condition whom a test finds.", 13),
+    "specificity": Term("The share of people without the condition whom a test clears.", 13),
+    "positive predictive value": Term("The share of positive test results that are right. It depends on how "
+                                      "common the condition is.", 13),
+    "negative predictive value": Term("The share of negative test results that are right. It depends on how "
+                                      "common the condition is.", 13),
+    "likelihood ratio": Term("How many times as common a test result is in people with the condition as in people "
+                             "without. Far from 1 means the result tells a lot.", 13),
+    "diagnostic odds ratio": Term("The odds of a positive result in people with the condition, divided by those "
+                                  "odds in people without: one number for the whole test.", 13),
+    "test cut-off": Term("The value of a score at or above which a test counts as positive. It is chosen for the "
+                         "test, unlike the cut-off of a distribution in chapter 2.", 13),
+    "ROC curve": Term("A curve of a score's sensitivity against its share of false positives, one point for each "
+                      "possible test cut-off.", 13),
+    "AUC": Term("The area under the ROC curve: the chance that a person with the condition scores higher than one "
+                "without. 0.5 is a coin toss and 1 is perfect.", 13),
+    "Youden's index": Term("Sensitivity plus specificity minus 1. The cut-off where it is largest is often called "
+                           "the best.", 13),
+    "DeLong's test": Term("A test of whether two AUCs from the same people differ, which allows for their being "
+                          "linked.", 13),
 }

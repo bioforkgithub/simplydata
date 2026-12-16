@@ -262,7 +262,7 @@ R03,Diagnostic test accuracy,ROC curve and AUC with CI (DeLong),1,covered,13,,
 R04,Diagnostic test accuracy,Comparing two AUCs (DeLong test),2,covered,13,,
 R05,Diagnostic test accuracy,Optimal cut-off (Youden),2,covered,13,,
 R06,Diagnostic test accuracy,Precision-recall curve,3,gap,13,,R PRROC; scikit-learn precision_recall_curve
-R07,Diagnostic test accuracy,Brier score and calibration plot,2,covered,13,,
+R07,Diagnostic test accuracy,Brier score and calibration plot,2,partly,13,for a column of predicted chances made outside simplydata's models,"R rms val.prob(); scikit-learn brier_score_loss() and calibration_curve()"
 R08,Diagnostic test accuracy,Decision curve analysis (net benefit),3,gap,13,,R dcurves dca()
 S01,Epidemiology,Risk ratio with CI (2 x 2),1,covered,6,,
 S02,Epidemiology,Odds ratio with CI (Woolf / exact) from a 2 x 2 table,1,covered,6,,
