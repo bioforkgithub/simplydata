@@ -282,28 +282,26 @@ ENTRIES = [
     ),
     Entry(
         word="table.explain", option='interval_by="bootstrap"',
-        data="marks",
+        data="job_training",
         ours="""
-            table = sdata.get_example("marks")
-            table.keep_rows_where("subject", is_equal_to="Maths")
-            table.explain("marks", using=["hours"], interval_by="bootstrap", resamples=999, with_seed=1)
+            table = sdata.get_example("job_training")
+            table.explain("re78", using=["educ"], interval_by="bootstrap", resamples=999, with_seed=1)
         """,
         code={"SciPy and statsmodels": """
             import numpy as np
             import statsmodels.api as sm
             from scipy import stats
             import pandas as pd
-            df = pd.read_csv("marks.csv")
-            df = df[df["subject"] == "Maths"].reset_index(drop=True)   # one row per child
-            # explain("marks", using=["hours"], interval_by="bootstrap", resamples=999, with_seed=1)
-            X, y = sm.add_constant(df["hours"]).to_numpy(), df["marks"].to_numpy()
+            df = pd.read_csv("job_training.csv")
+            # explain("re78", using=["educ"], interval_by="bootstrap", resamples=999, with_seed=1)
+            X, y = sm.add_constant(df["educ"]).to_numpy(), df["re78"].to_numpy()
             def refit(rows):                                          # (1)
                 return sm.OLS(y[rows], X[rows]).fit().params
             res = stats.bootstrap((np.arange(len(y)),), refit, n_resamples=999, method="BCa",
                                   vectorized=False, rng=np.random.default_rng(1))   # (2)
             {"95 % CI low": res.confidence_interval.low[1], "95 % CI high": res.confidence_interval.high[1]}
         """},
-        compare="result", row="hours", fields=("95 % CI low", "95 % CI high"), tolerance=1e-9,
+        compare="result", row="educ", fields=("95 % CI low", "95 % CI high"), tolerance=1e-9,
         choices=("the rows are drawn again whole (case resampling), and the same model is fitted to each new "
                  "table.",
                  "BCa intervals (bias-corrected and accelerated), as R boot::boot.ci(type = \"bca\"); with_seed= "

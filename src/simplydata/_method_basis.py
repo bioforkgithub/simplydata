@@ -1327,8 +1327,11 @@ BASIS["table.add_adjusted_p_value_column"] = _b(
     "\"storey\" (q-values) and \"local fdr\" (R qvalue).",
     "Holm's method controls the chance of any false alarm, like Bonferroni, but is uniformly more powerful (Holm "
     "1979; Aickin & Gensler 1996); it is R's default. Benjamini-Hochberg controls the share of false alarms "
-    "instead, for screening many tests (Benjamini & Hochberg 1995).",
-    ("holm1979", "aickin1996", "benjamini1995", "bender2001"), "P2",
+    "instead, for screening many tests (Benjamini & Hochberg 1995). Benjamini-Yekutieli keeps the false discovery "
+    "rate under any dependence between the tests, at a cost in power (Benjamini & Yekutieli 2001). Hochberg's and "
+    "Hommel's methods make Holm's promise with a little more power when the tests are independent (Hochberg 1988; "
+    "Hommel 1988).",
+    ("holm1979", "aickin1996", "benjamini1995", "bender2001", "benjamini2001", "hochberg1988", "hommel1988"), "P2",
     "p-values outside 0 to 1 are refused; empty p-values stay empty and are not counted.")
 BASIS["table.compare_spreads_of"] = _b(
     "Levene's test centred on the median (the Brown-Forsythe form), as R car::leveneTest().",
@@ -8914,3 +8917,79 @@ REFERENCES.update({
                          "for [0, 1] responses. Journal of the Royal Statistical Society Series C: Applied Statistics "
                          "75(1):139-157.", doi="10.1093/jrsssc/qlaf039"),
 })
+
+# the statistics book, chapter 14: resampling, many tests at once, and equivalence (each DOI looked up in Crossref on
+# 2026-12-16)
+REFERENCES.update({
+    "benjamini2001": _ref("Benjamini & Yekutieli 2001", "Benjamini Y, Yekutieli D (2001). The control of the false "
+                          "discovery rate in multiple testing under dependency. The Annals of Statistics "
+                          "29(4):1165-1188.", doi="10.1214/aos/1013699998"),
+    "hochberg1988": _ref("Hochberg 1988", "Hochberg Y (1988). A sharper Bonferroni procedure for multiple tests of "
+                         "significance. Biometrika 75(4):800-802.", doi="10.1093/biomet/75.4.800"),
+    "hommel1988": _ref("Hommel 1988", "Hommel G (1988). A stagewise rejective multiple test procedure based on a "
+                       "modified Bonferroni test. Biometrika 75(2):383-386.", doi="10.1093/biomet/75.2.383"),
+    "walker2011": _ref("Walker & Nowacki 2011", "Walker E, Nowacki AS (2011). Understanding equivalence and "
+                       "noninferiority testing. Journal of General Internal Medicine 26(2):192-196.",
+                       doi="10.1007/s11606-010-1513-8"),
+    "phipson2010": _ref("Phipson & Smyth 2010", "Phipson B, Smyth GK (2010). Permutation P-values should never be "
+                        "zero: calculating exact P-values when permutations are randomly drawn. Statistical "
+                        "Applications in Genetics and Molecular Biology 9(1):Article 39.",
+                        doi="10.2202/1544-6115.1585"),
+    "heard2018": _ref("Heard & Rubin-Delanchy 2018", "Heard NA, Rubin-Delanchy P (2018). Choosing between methods of "
+                      "combining p-values. Biometrika 105(1):239-246.", doi="10.1093/biomet/asx076"),
+})
+BASIS['table.find_interval_of test_method="percentile bootstrap"'] = _b(
+    "The percentile interval: the middle 95 % of the summaries of the 9999 resamples (SciPy "
+    "stats.bootstrap(method=\"percentile\"), as R boot::boot.ci(type = \"perc\")).",
+    "Leave out test_method= for the BCa interval; \"reverse percentile bootstrap\" (R's \"basic\").",
+    "The percentile interval is the simplest bootstrap interval. BCa corrects it for bias and skew and is usually "
+    "more accurate (Efron 1987; DiCiccio & Efron 1996), so BCa stays the default; the percentile interval still "
+    "gives an answer when the resampled summaries take too few different values for BCa.",
+    ("efron1987", "diciccio1996"), "P2", "As the default: below 20 values a note says the interval is often too "
+    "narrow.")
+BASIS['table.compare_before_and_after p_value_by="shuffling"'] = _b(
+    "The p-value from 9999 random swaps of the two values within each row (the sign of each change flipped at "
+    "random, seed 1), exact when there are fewer arrangements than that; two-sided p twice the smaller side (SciPy "
+    "permutation_test(permutation_type=\"samples\")).",
+    "shuffles=, with_seed=; based_on=\"ranks\" for the Wilcoxon signed-rank test.",
+    "Swapping the two values of a row is fair when, with no true change, each change is as likely to be up as "
+    "down (Ernst 2004). The real data count as one of the shuffles, so the p-value is never 0 (Phipson & Smyth "
+    "2010). 9999 swaps and seed 1 are simplydata's starting values.",
+    ("ernst2004", "phipson2010"), "P5", "The average change only (based_on=\"averages\"); fewer than 99 shuffles "
+    "are refused.", "starting value")
+BASIS['table.find_correlation_between p_value_by="shuffling"'] = _b(
+    "The p-value from 9999 random shuffles of one column against the other (seed 1), exact when there are fewer "
+    "arrangements than that; two-sided p twice the smaller side (SciPy permutation_test(permutation_type="
+    "\"pairings\")).",
+    "shuffles=, with_seed=; interval_by=\"bootstrap\" for the interval.",
+    "Shuffling the pairing tests that the two columns are unlinked without needing bell-shaped values (Ernst 2004). "
+    "The real data count as one of the shuffles, so the p-value is never 0 (Phipson & Smyth 2010). 9999 shuffles "
+    "and seed 1 are simplydata's starting values.",
+    ("ernst2004", "phipson2010"), "P5", "Two columns only; fewer than 99 shuffles are refused.", "starting value")
+BASIS["table.compare_before_and_after same_within="] = _b(
+    "Two one-sided paired t-tests against the margin, the larger p-value counting, with the 90 % interval "
+    "(statsmodels ttost_paired, as R TOSTER::t_TOST(paired = TRUE)).",
+    "not_lower= or not_higher= for non-inferiority.",
+    "'No evidence of a difference' is not evidence of no difference; the TOST procedure tests equivalence directly "
+    "(Schuirmann 1987; Lakens 2017), and the 90 % interval inside the margin is the same decision as both 5 % tests.",
+    ("schuirmann1987", "lakens2017"), "P2", "The margin must lie on both sides of 0; not with based_on= or "
+    "p_value_by=.")
+BASIS["table.compare_risks same_within=, not_higher="] = _b(
+    "One one-sided Wald z-test of the risk difference against the margin (statsmodels test_proportions_2indep("
+    "method=\"wald\")), with the one-sided 95 % interval, the end of the 90 % Wald interval (as R "
+    "TOSTER::twoprop_test()).",
+    "not_lower= for the other direction; leave out not_higher= for the two one-sided tests of equivalence.",
+    "Non-inferiority is one one-sided test against a margin fixed before the data are seen (Walker & Nowacki 2011; "
+    "Schuirmann 1987). The Wald form matches TOSTER; it is too narrow for small samples or risks near 0 or 100 % "
+    "(Newcombe 1998).",
+    ("walker2011", "schuirmann1987", "newcombe1998"), "P3",
+    "Two groups only; a margin between 0 and 1 gets a note asking whether percentage points were meant.",
+    "convention")
+BASIS['table.combine_studies p_values= with test_method="stouffer"'] = _b(
+    "Stouffer's z: each p-value turned into a z of the bell shape, the z's added and divided by the square root of "
+    "their number (SciPy combine_pvalues(method=\"stouffer\")).",
+    "test_method=\"fisher\" (the default); counts= weighs each study by the square root of its size.",
+    "Each way of combining p-values is the most powerful against its own kind of effect, so the choice should "
+    "follow the effect expected (Heard & Rubin-Delanchy 2018). Stouffer's z adds the evidence on the z scale, so "
+    "one very small p-value counts for less than in Fisher's method.",
+    ("heard2018",), "P3", "At least 2 p-values, each above 0 and at most 1.")

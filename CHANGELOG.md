@@ -21,6 +21,25 @@ names the new word; a renamed option keeps working for one release and prints a 
 - Tied values in three rank tests now follow the parent package or say what they do: the Wilcoxon signed-rank test (compare_before_and_after and compare_average_to with based_on="ranks", compare_each_pair_of with matched_by=) below 50 values with ties or zero changes gives R 4.6 wilcox.test()'s exact p-value and V, run in R (Student's sleep data: p = 0.003906, was 0.00909), and without R says it is the normal approximation; compare_spreads_of(test_method="ansari") with ties, or with 50 to 54 values in a group (SciPy exact, R not), runs R ansari.test() (iris sepal widths: p = 0.7385, SciPy 0.6626), and without R names SciPy and no longer says "as R"; the runs tests (compare_shapes_of(test_method="runs"), check_random_order) give a note with advice when values are tied, and check_random_order reads a large p-value as "no clear sign of a pattern".
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 14: Resampling, many tests at once, and equivalence (2026-12-16)
+
+- `docs/stats_book/ch14_resampling_and_many_tests.py`: 11 entries (adjusted p-values: Bonferroni, Holm, Hochberg,
+  Hommel, Benjamini-Hochberg and Benjamini-Yekutieli; Storey's q-values, the local false discovery rate and the
+  two-stage method; combining p-values by Fisher's and Stouffer's methods; percentile and BCa bootstrap intervals and
+  the bootstrap of a model; shuffling tests for matched rows and for a correlation; Monte Carlo p-values of a shape
+  and of a cross table; two one-sided tests of averages; Wellek's test for three groups or more and for spreads;
+  equivalence of a percent; non-inferiority of risks; average bioequivalence of a 2 x 2 crossover), with the
+  chapter's opening, 23 glossary terms and a "Further explanation" box for each entry. The jackknife (H06) stays a
+  missing part, said plainly in the text.
+- 8 new "same underneath" entries: add_adjusted_p_value_column (statsmodels multipletests, six methods),
+  find_interval_of(test_method="percentile bootstrap") (SciPy bootstrap), compare_before_and_after and
+  find_correlation_between with p_value_by="shuffling" (SciPy permutation_test), compare_averages_of and
+  compare_before_and_after with same_within= (statsmodels ttost_ind, ttost_paired), compare_risks(same_within=,
+  not_higher=) (statsmodels test_proportions_2indep) and combine_studies(p_values=, test_method="stouffer") (SciPy
+  combine_pvalues); the explain(interval_by="bootstrap") entry now uses the 614 rows of job_training instead of 18
+  marks. Six new entries in "How simplydata chooses methods" (1075 in all), and the Benjamini-Yekutieli, Hochberg
+  and Hommel methods named in the entry of add_adjusted_p_value_column, with six new references.
+
 ### Added: the statistics book, chapter 12: Repeated measures and mixed models (2026-12-16)
 
 - `docs/stats_book/ch12_repeated_measures.py`: 14 entries (a mixed model with a random intercept, the ICC and the

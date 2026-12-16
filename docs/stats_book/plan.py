@@ -336,7 +336,18 @@ CHAPTERS = [
         "table.find_agreement_between", "table.find_limits_of_agreement", "table.find_reliability_of",
         "draw_difference_dots")),
     Chapter(14, "ch14_resampling_and_many_tests", "Resampling, many tests at once, and equivalence", (
-        "table.add_adjusted_p_value_column",)),
+        "table.add_adjusted_p_value_column",),
+        opening=(
+            "This chapter gathers three groups of methods. Each one guards against a wrong reading of a p-value. "
+            "The first group is about running many tests at once. Each test is one more chance of a false alarm, "
+            "so the p-values need adjusting. Combining several p-values into one answer belongs here too. The "
+            "second group finds p-values and intervals by resampling. The computer reuses your own rows many "
+            "times, instead of leaning on a formula. The bootstrap, shuffling tests and Monte Carlo tests are of "
+            "this kind. The third group asks the opposite question to a usual test. Are two things the same, "
+            "within a margin you set beforehand? A large p-value can never show that. The examples use the "
+            "practice tables \"many_tests\", \"job_training\", \"marks\", \"clinic\", \"shop\", \"school\", "
+            "\"trial\" and \"drug_levels\". Chapter 15 turns to planning studies."),
+        built=True),
     Chapter(15, "ch15_planning_and_surveys", "Power, sample size, study designs and surveys", (
         "sdata.find_how_many_needed", "sdata.find_chance_of_finding", "sdata.make_design_table",
         "sdata.make_random_assignments", "table.use_survey_design")),
@@ -436,7 +447,15 @@ OPTION_CHAPTERS = {
     'table.explain within_groups="by gap in time"': 12,
     'table.explain within_groups="each pair its own"': 12,
     'table.explain within_groups="in time order"': 12,
-    # chapter 14: resampling and equivalence
+    # chapter 14: resampling, many tests at once, and equivalence (combining p-values is a way of handling many
+    # tests, so it is taught here and not with combine_studies in chapter 16)
+    'table.combine_studies p_values=': 14,
+    'table.combine_studies p_values= with test_method="stouffer"': 14,
+    'table.compare_before_and_after p_value_by="shuffling"': 14,
+    'table.compare_before_and_after same_within=': 14,
+    'table.compare_risks same_within=, not_higher=': 14,
+    'table.find_correlation_between p_value_by="shuffling"': 14,
+    'table.find_interval_of test_method="percentile bootstrap"': 14,
     'table.compare_averages_of period=': 14,
     'table.compare_averages_of same_within=': 14,
     'table.compare_averages_of same_within= (3 groups)': 14,

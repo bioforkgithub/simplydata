@@ -1730,3 +1730,212 @@ ENTRIES += [
              "test of each repeated term. " + SENTENCE,
     ),
 ]
+ENTRIES += [
+    # ------------------------------------------------------------------ the statistics book, chapter 14: resampling,
+    # many tests at once and equivalence, where the option had no tested example of its own
+    Entry(
+        word="table.add_adjusted_p_value_column",
+        data="many_tests",
+        ours="""
+            table = sdata.get_example("many_tests")
+            table.add_adjusted_p_value_column(test_method="bonferroni")
+            table.add_adjusted_p_value_column()
+            table.add_adjusted_p_value_column(test_method="hochberg")
+            table.add_adjusted_p_value_column(test_method="hommel")
+            table.add_adjusted_p_value_column(test_method="benjamini-hochberg")
+            table.add_adjusted_p_value_column(test_method="benjamini-yekutieli")
+        """,
+        code={"statsmodels": """
+            import pandas as pd
+            from statsmodels.stats.multitest import multipletests
+            df = pd.read_csv("many_tests.csv")
+            # add_adjusted_p_value_column(): Holm's method, then the five others
+            methods = {"Bonferroni": "bonferroni", "Holm": "holm", "Hochberg": "simes-hochberg",
+                       "Hommel": "hommel", "Benjamini-Hochberg": "fdr_bh",
+                       "Benjamini-Yekutieli": "fdr_by"}                     # (1)
+            for name, method in methods.items():
+                df[f"p-value ({name})"] = multipletests(df["p-value"], method=method)[1]
+            df
+        """},
+        compare="table", tolerance=1e-12,
+        choices=("Holm's method when test_method= is left out, as R p.adjust()'s default; each new column is named "
+                 "after its method.",),
+        also="simplydata also counts the p-values below 0.05 before and after adjusting, says what each method "
+             "promises, and leaves empty cells empty and uncounted, as R p.adjust().",
+    ),
+    Entry(
+        word="table.find_interval_of", option='test_method="percentile bootstrap"',
+        data="job_training",
+        ours="""
+            table = sdata.get_example("job_training")
+            table.find_interval_of("re78", "standard deviation")
+            table.find_interval_of("re78", "standard deviation", test_method="percentile bootstrap")
+        """,
+        code={"SciPy": """
+            import numpy as np
+            import pandas as pd
+            from scipy import stats
+            df = pd.read_csv("job_training.csv")
+            # find_interval_of("re78", "standard deviation", test_method="percentile bootstrap")
+            x = df["re78"].dropna().to_numpy(dtype=float)
+            ci = stats.bootstrap((x,), lambda v: np.std(v, ddof=1), n_resamples=9999,
+                                 method="percentile", vectorized=False,
+                                 rng=np.random.default_rng(1)).confidence_interval   # (1)
+            pd.DataFrame({"re78": [np.std(x, ddof=1)], "re78 95 % CI low": [ci.low],
+                          "re78 95 % CI high": [ci.high], "count": [len(x)]})
+        """},
+        compare="table", tolerance=1e-12,
+        choices=("the percentile interval: the middle 95 % of the 9999 resampled standard deviations, seed 1, as R "
+                 "boot::boot.ci(type = \"perc\"); left out, test_method= gives the BCa interval.",),
+        also="simplydata also prints the interval in a sentence with the method and the seed, and a note below 20 "
+             "values.",
+    ),
+    Entry(
+        word="table.compare_before_and_after", option='p_value_by="shuffling"',
+        data="marks",
+        ours="""
+            table = sdata.get_example("marks")
+            table.keep_columns("name", "subject", "marks")
+            table.spread_into_columns(names_from="subject", values_from="marks")
+            table.compare_before_and_after("Maths", "Science", p_value_by="shuffling")
+        """,
+        code={"SciPy": """
+            import numpy as np
+            import pandas as pd
+            from scipy import stats
+            df = pd.read_csv("marks.csv").pivot(index="name", columns="subject", values="marks")
+            change = (df["Science"] - df["Maths"]).to_numpy(dtype=float)
+            # compare_before_and_after("Maths", "Science", p_value_by="shuffling")
+            found = stats.permutation_test((change,), np.mean, permutation_type="samples",
+                                           n_resamples=9999, rng=np.random.default_rng(1))   # (1)
+            {"p-value": found.pvalue}
+        """},
+        compare="result", fields=("p-value",), tolerance=1e-12,
+        choices=("9999 random swaps of the two values in each row (each change's sign flipped at random), seed 1; "
+                 "every arrangement when there are no more than that; two-sided p twice the smaller side.",),
+        also="The t, the interval and Cohen's d_z stay those of the paired t-test; only the p-value comes from the "
+             "swaps. " + SENTENCE,
+    ),
+    Entry(
+        word="table.find_correlation_between", option='p_value_by="shuffling"',
+        data="clinic",
+        ours="""
+            table = sdata.get_example("clinic")
+            table.find_correlation_between("crp", "procalcitonin", p_value_by="shuffling", show="result table")
+        """,
+        code={"SciPy": """
+            import numpy as np
+            import pandas as pd
+            from scipy import stats
+            df = pd.read_csv("clinic.csv").dropna(subset=["crp", "procalcitonin"])
+            x, y = df["crp"].to_numpy(dtype=float), df["procalcitonin"].to_numpy(dtype=float)
+            # find_correlation_between("crp", "procalcitonin", p_value_by="shuffling")
+            def r(y, axis=-1):
+                return stats.pearsonr(np.broadcast_to(x, np.shape(y)), y, axis=axis).statistic
+            found = stats.permutation_test((y,), r, permutation_type="pairings", n_resamples=9999,
+                                           rng=np.random.default_rng(1))                # (1)
+            {"p-value": found.pvalue}
+        """},
+        compare="result", fields=("p-value",), tolerance=1e-12,
+        choices=("9999 random shuffles of the second column against the first, seed 1; every arrangement when "
+                 "there are no more than that; two-sided p twice the smaller side.",),
+        also="Pearson's r and its interval stay the usual ones; only the p-value comes from the shuffles. "
+             + SENTENCE,
+    ),
+    Entry(
+        word="table.compare_averages_of", option="same_within=",
+        data="school",
+        ours="""
+            table = sdata.get_example("school")
+            table.compare_averages_of("marks", for_each_group_in="breakfast", same_within=5)
+        """,
+        code={"statsmodels": """
+            import pandas as pd
+            from statsmodels.stats.weightstats import ttost_ind
+            df = pd.read_csv("school.csv")
+            no, yes = (df.loc[df["breakfast"] == g, "marks"].dropna() for g in ("no", "yes"))   # (1)
+            # compare_averages_of("marks", for_each_group_in="breakfast", same_within=5)
+            p, low, high = ttost_ind(no, yes, -5, 5, usevar="unequal")                     # (2)
+            {"p-value": p, "p-value against the low margin": low[1],
+             "p-value against the high margin": high[1]}
+        """},
+        compare="result",
+        fields=("p-value", "p-value against the low margin", "p-value against the high margin"), tolerance=1e-12,
+        choices=("the groups in sorted order, no then yes, so the difference is no minus yes.",
+                 "two one-sided Welch t-tests (statsmodels' own default pools the spreads), the larger p-value "
+                 "counting, as R TOSTER::t_TOST().",),
+        also="simplydata also gives the 90 % interval that goes with the two tests, and one of three answers: the "
+             "same within the margin, different, or the data cannot tell. " + SENTENCE,
+    ),
+    Entry(
+        word="table.compare_before_and_after", option="same_within=",
+        data="clinic",
+        ours="""
+            table = sdata.get_example("clinic")
+            table.compare_before_and_after("device_a", "device_b", same_within=5)
+        """,
+        code={"statsmodels": """
+            import pandas as pd
+            from statsmodels.stats.weightstats import ttost_paired
+            df = pd.read_csv("clinic.csv").dropna(subset=["device_a", "device_b"])
+            # compare_before_and_after("device_a", "device_b", same_within=5)
+            p, low, high = ttost_paired(df["device_b"], df["device_a"], -5, 5)             # (1)
+            {"p-value": p, "p-value against the low margin": low[1],
+             "p-value against the high margin": high[1]}
+        """},
+        compare="result",
+        fields=("p-value", "p-value against the low margin", "p-value against the high margin"), tolerance=1e-12,
+        choices=("the difference is the second column minus the first (device_b minus device_a), with two "
+                 "one-sided paired t-tests, the larger p-value counting, as R TOSTER::t_TOST(paired = TRUE).",),
+        also="simplydata also gives the 90 % interval that goes with the two tests, and one of three answers: the "
+             "same within the margin, different, or the data cannot tell. " + SENTENCE,
+    ),
+    Entry(
+        word="table.compare_risks", option="same_within=, not_higher=",
+        data="trial",
+        ours="""
+            table = sdata.get_example("trial")
+            table.compare_risks("died", for_each_group_in="treatment", against="usual care", same_within=5,
+                                not_higher="new medicine")
+        """,
+        code={"statsmodels": """
+            import pandas as pd
+            from statsmodels.stats.proportion import confint_proportions_2indep, test_proportions_2indep
+            df = pd.read_csv("trial.csv")
+            died = df.groupby("treatment")["died"].apply(lambda s: (s == "yes").sum())
+            n = df.groupby("treatment")["died"].size()
+            counts = (died["new medicine"], n["new medicine"], died["usual care"], n["usual care"])
+            # compare_risks("died", ..., same_within=5, not_higher="new medicine")
+            res = test_proportions_2indep(*counts, value=0.05, method="wald", alternative="smaller")   # (1)
+            high = confint_proportions_2indep(*counts, method="wald", compare="diff", alpha=0.10)[1]
+            {"p-value": res.pvalue, "estimate one-sided 95 % CI high": high * 100}
+        """},
+        compare="result", row="risk difference (percentage points), non-inferiority",
+        fields=("p-value", "estimate one-sided 95 % CI high"), tolerance=1e-12,
+        choices=("one one-sided Wald z-test that the risk difference (new medicine minus usual care) is below the "
+                 "margin of 5 percentage points, with the end of the 90 % Wald interval as its one-sided 95 % "
+                 "interval, as R TOSTER::twoprop_test().",),
+        also="simplydata also gives each group's risk and says in words whether the new medicine is shown to be "
+             "not worse by more than the margin. " + SENTENCE,
+    ),
+    Entry(
+        word="table.combine_studies", option='p_values= with test_method="stouffer"',
+        data="many_tests",
+        ours="""
+            table = sdata.get_example("many_tests")
+            table.keep_first_rows(10)
+            result = table.combine_studies(names="gene", p_values="p-value", test_method="stouffer")
+            result.get_cell_at(row=0, column="p-value")
+        """,
+        code={"SciPy": """
+            import pandas as pd
+            from scipy import stats
+            df = pd.read_csv("many_tests.csv").head(10)
+            # combine_studies(names="gene", p_values="p-value", test_method="stouffer")
+            stats.combine_pvalues(df["p-value"], method="stouffer").pvalue   # (1)
+        """},
+        compare="value", tolerance=1e-12,
+        choices=("Stouffer's z with equal weights; counts= weighs each study by the square root of its size.",),
+        also="simplydata also prints the answer in words, with the method, and gives back a one-row result table.",
+    ),
+]
