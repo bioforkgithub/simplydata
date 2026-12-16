@@ -318,7 +318,19 @@ CHAPTERS = [
             "\"admissions\". Chapter 12 turns to repeated measures."),
         built=True),
     Chapter(12, "ch12_repeated_measures", "Repeated measures and mixed models", (
-        "table.find_group_levels_of", "table.compare_matched_columns")),
+        "table.find_group_levels_of", "table.compare_matched_columns"),
+        opening=(
+            "Chapter 11 was about the time until an event. This chapter is about rows that come in groups. A "
+            "patient scored at three visits gives three linked rows. So do pupils of one school, or samples from "
+            "one rat. Most tests assume that each row brings new information. Linked rows break that promise, and "
+            "the p-values come out too small. The first entry shows how much rows of a group are alike. Then come "
+            "tests of the same people at several times: by averages, by ranks, and for yes or no answers. Mixed "
+            "models follow. They give each group its own level, and each group its own slope if needed. Later "
+            "entries handle groups inside groups, safer tests with few groups, and yes or no or count outcomes. "
+            "GEE gives effects for the whole population instead of for a typical group. The last entries cover "
+            "crossover trials and samples taken from the same unit. Most examples use the practice tables "
+            "\"school\" and \"clinic\". Chapter 13 turns to agreement and diagnosis."),
+        built=True),
     Chapter(13, "ch13_agreement_and_diagnosis", "Agreement, reliability and diagnostic accuracy", (
         "table.compare_to_truth", "table.compare_accuracy", "sdata.compare_to_truth", "draw_trade_off_curve",
         "table.find_agreement_between", "table.find_limits_of_agreement", "table.find_reliability_of",
@@ -423,13 +435,20 @@ OPTION_CHAPTERS = {
     'table.explain effects=': 12,
     'table.compare_averages_of grouped_by=': 12,
     'table.compare_averages_of matched_by=': 12,
+    'table.compare_models grouped_by=': 12,
     'table.explain crossed_with=': 12,
     'table.explain grouped_by=': 12,
+    'table.explain grouped_by= a list': 12,
+    'table.explain grouped_by= with outcome="counts"': 12,
+    'table.explain grouped_by= with outcome="yes or no"': 12,
+    'table.explain own_slope_for=': 12,
+    'table.explain p_value_by="satterthwaite"': 12,
     'table.explain grouped_by= a list with effects="for the whole population"': 12,
     'table.explain outcome="ordered groups" with grouped_by=': 12,
     'table.explain outcome="ordered groups" with within_groups="independent"': 12,
     'table.explain within_groups="by gap in time"': 12,
     'table.explain within_groups="each pair its own"': 12,
+    'table.explain within_groups="in time order"': 12,
     # chapter 14: resampling and equivalence
     'table.compare_averages_of period=': 14,
     'table.compare_averages_of same_within=': 14,

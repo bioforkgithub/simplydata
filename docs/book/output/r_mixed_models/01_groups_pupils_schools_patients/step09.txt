@@ -1,10 +1,9 @@
-Sorted by patient, smallest first (A to Z); then week, smallest first (A to Z). Empty cells go last; rows that tie keep their order.
-Explaining "pain" from "week" (600 rows). Each effect below holds the other columns fixed:
-  intercept: 5.99, the expected "pain" when every number column is 0 and every group column is at its baseline.
-  week "pain_week_4" against "pain_week_0": "pain" is 1.17 lower (95 % CI -1.35 to -0.997); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
-  week "pain_week_8" against "pain_week_0": "pain" is 2.01 lower (95 % CI -2.21 to -1.81); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
-  week, all groups together: Wald chi-square test (chi-square = 406, df = 2); fewer than 1 in 1000 studies would show this much if the groups truly did not differ (p < 0.0001).
-Method: generalised estimating equations (GEE) for effects for the whole population, with the rows grouped by "patient" and neighbouring rows in a group more alike than distant ones ("AR-1", rows in table order), as R geepack::geeglm(pain ~ week, id = patient, family = gaussian, corstr = "ar1") (R geepack itself). Robust (sandwich) standard errors, Wald 95 % intervals and z-tests.
-200 groups in "patient". Working correlation between rows of a group: 0.784. Scale (variance) 3.17. The effects are averages over the whole population of groups, not for one group.
-GEE has no likelihood, so there is no AIC, BIC or R squared.
+Explaining "days_absent" from "hours" (180 rows). Each rate ratio below holds the other columns fixed:
+  intercept: 6.14, the expected count when every number column is 0.
+  hours: each 1 more "hours" multiplies the expected count by 0.861 (95 % CI 0.828 to 0.895); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+Method: Poisson mixed model with a random intercept (its own starting level) for each "school", run in R: lme4::glmer(days_absent ~ hours + (1 | school), family = poisson) with the Laplace approximation. Wald 95 % intervals and z-tests, as R summary().
+12 groups in "school". Variance between groups 0 (on the log scale).
+Note: the variance between groups is about 0 (R calls this a singular fit): the groups in "school" cannot be told apart by these data, so the model is the same as without grouped_by=.
+How well it fits: no R squared for this model. AIC 694, BIC 703: smaller is better, but only to compare models of the same rows (compare_models).
+Method: R performance::r2_nakagawa() cannot give one for it; AIC and BIC as R AIC(), BIC().
 A link does not show that one thing causes the other.

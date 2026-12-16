@@ -724,6 +724,86 @@ TERMS: dict[str, Term] = {
     "Fine-Gray model": Term("A model of the chance of an event by each time, when other events can come first.", 11),
     "subdistribution hazard ratio": Term("The effect of a column in a Fine-Gray model. Above 1 means a higher chance "
                                          "of the event, but its size is not a ratio of chances.", 11),
+    # chapter 12: repeated measures and mixed models
+    "mixed model": Term("A model with ordinary effects for the columns and, for the groups, a spread of their own "
+                        "levels, such as one per school.", 12),
+    "random intercept": Term("A starting level of its own for each group in a mixed model.", 12),
+    "random effect": Term("A group's own departure from the average in a mixed model. The model estimates how much "
+                          "these vary, not each one as an effect of its own.", 12),
+    "REML": Term("The usual way to fit a mixed model. It allows for the effects being estimated when it estimates "
+                 "the variances.", 12),
+    "intraclass correlation": Term("The share of the leftover differences that lies between groups, such as "
+                                   "schools, which says how alike two rows of the same group are. In chapter 13 "
+                                   "each rated row is a group, so 1 means the raters agree perfectly.", 12),
+    "marginal R squared": Term("In a mixed model, the share explained by the columns alone.", 12),
+    "conditional R squared": Term("In a mixed model, the share explained by the columns and the groups "
+                                  "together.", 12),
+    "repeated measures": Term("Several values from the same person or thing, such as pain scored at three "
+                              "visits.", 12),
+    "repeated-measures ANOVA": Term("An ANOVA of the same people at several times. It takes away each person's own "
+                                    "level first, so it tests the changes within people.", 12),
+    "sphericity": Term("The promise of a repeated-measures ANOVA that the changes between any two times are equally "
+                       "spread.", 12),
+    "Mauchly's test": Term("A test of sphericity. With few people it misses real problems.", 12),
+    "Greenhouse-Geisser correction": Term("A correction of a repeated-measures ANOVA for a lack of sphericity. It "
+                                          "shrinks the degrees of freedom by a factor called epsilon.", 12),
+    "mixed ANOVA": Term("An ANOVA with times measured within people and groups, such as wards, that differ between "
+                        "people.", 12),
+    "generalised eta-squared": Term("The share of the differences explained by a column in an ANOVA, worked out so "
+                                    "that designs with and without repeated measures can be compared.", 12),
+    "Kendall's W": Term("How alike the rows rank the columns, from 0 (no common order) to 1 (every row ranks the "
+                        "columns the same way).", 12),
+    "Quade test": Term("A rank test of matched columns like the Friedman test, in which rows that vary more count "
+                       "for more.", 12),
+    "Page's test": Term("A rank test of matched columns that only asks whether values rise from the first column to "
+                        "the last, in a given order.", 12),
+    "Cochran's Q test": Term("A test of whether the share of yes differs between three or more matched yes or no "
+                             "columns.", 12),
+    "group level": Term("A group's own level as the mixed model predicts it, pulled towards the average.", 12),
+    "BLUP": Term("Best linear unbiased prediction: the statisticians' name for a group level.", 12),
+    "shrinkage": Term("Pulling each group's level part of the way back to the average. Small and noisy groups are "
+                      "pulled more.", 12),
+    "random slope": Term("A slope of its own for each group in a mixed model.", 12),
+    "singular fit": Term("A mixed model fit with a variance of 0, or a link of -1 or 1. It is a sign the model is "
+                         "richer than the data can support.", 12),
+    "nested groups": Term("Groups that sit inside other groups, such as classes inside schools.", 12),
+    "crossed groups": Term("Two groupings that cut across each other, such as pupils of many schools rated by "
+                           "several examiners.", 12),
+    "Satterthwaite degrees of freedom": Term("Degrees of freedom of a test in a mixed model, worked out from how "
+                                             "much the data say about each effect.", 12),
+    "generalised linear mixed model": Term("A mixed model for yes or no, or count outcomes.", 12),
+    "Laplace approximation": Term("A quick way to work out the likelihood of a generalised linear mixed model, "
+                                  "which has to average over every possible level of each group. It is the default "
+                                  "of R lme4.", 12),
+    "subject-specific effect": Term("The effect of a column within one group, as a mixed model gives it.", 12),
+    "population-average effect": Term("The effect of a column averaged over all groups, as GEE gives it.", 12),
+    "GEE": Term("Generalised estimating equations: a model for rows in groups that weights the rows of a group by "
+                "an assumed working correlation and uses cluster-robust errors, giving population-average "
+                "effects.", 12),
+    "working correlation": Term("The pattern of likeness between rows of a group that GEE is told to assume.", 12),
+    "exchangeable": Term("A working correlation in which every two rows of a group are equally alike.", 12),
+    "AR(1)": Term("Short for autoregressive of order 1: a pattern in which rows next to each other are most alike, and the likeness fades with each step "
+                  "apart.", 12),
+    "unstructured": Term("A working correlation in which every pair of positions in a group gets its own "
+                         "correlation.", 12),
+    "ordinal GEE": Term("GEE for ordered outcomes, such as ratings from strongly disagree to strongly agree.", 12),
+    "global odds ratio": Term("An odds ratio for how much more likely two rows of a group are to fall on the same "
+                              "side of a cut-point between ordered groups. 1 means no link.", 12),
+    "crossover trial": Term("A trial in which each person gets both treatments, one after the other, in a random "
+                            "order.", 12),
+    "washout": Term("A break between the periods of a crossover trial, long enough for the first treatment to leave "
+                    "the body.", 12),
+    "period effect": Term("A drift of the values from the first period of a crossover trial to the second, "
+                          "whatever the treatment.", 12),
+    "bioequivalence": Term("Two medicines giving drug levels close enough to count as the same, usually within 80 % "
+                           "to 125 %.", 12),
+    "carry-over": Term("An effect of the first period of a crossover trial that lasts into the second.", 12),
+    "within-subject CV": Term("How much one person's value varies from one period to the next, as a percentage.",
+                              12),
+    "nested ANOVA": Term("An ANOVA in which a treatment given to whole units, such as rats, is tested against the "
+                         "differences between units.", 12),
+    "pseudoreplication": Term("Counting repeated samples from one unit as if they were separate units. It makes "
+                              "p-values far too small.", 12),
     # chapter 13: agreement, reliability and diagnostic accuracy
     "rater": Term("A person or a device that scores or sorts the same rows as others, such as a nurse who rates "
                   "each patient.", 13),
@@ -738,9 +818,6 @@ TERMS: dict[str, Term] = {
     "Fleiss' kappa": Term("A kappa for three raters or more who sort the same rows into groups.", 13),
     "Krippendorff's alpha": Term("A measure of agreement beyond chance for any number of raters, for groups, "
                                  "ordered groups or numbers.", 13),
-    "intraclass correlation": Term("The share of the spread that lies between groups, not within them, such "
-                                   "as schools in chapter 12. In chapter 13 each rated row is a group, so 1 means "
-                                   "the raters agree perfectly.", 13),
     "ICC form": Term("Which kind of intraclass correlation is meant: which raters, absolute agreement or "
                      "consistency, and one rater or their average. Each form gives another value.", 13),
     "absolute agreement": Term("Agreement in which a rater who always reads higher by the same amount counts as "

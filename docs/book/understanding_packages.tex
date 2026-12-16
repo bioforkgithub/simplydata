@@ -8867,7 +8867,7 @@ Its 2 programs fit models for rows that belong together, such as pupils in the s
 
 \noindent{\sffamily\small\color{inkgrey}Program 1 of 2: \code{programs/r\_\allowbreak{}mixed\_\allowbreak{}models/01\_\allowbreak{}groups\_\allowbreak{}pupils\_\allowbreak{}schools\_\allowbreak{}patients.\allowbreak{}py}}\par\medskip
 
-It fits models for pupils in schools, finds each school's level and the schools that pull the model, then compares the same patients over three weeks.
+It fits models for pupils in schools, with own slopes, groups inside groups, safer tests and yes/no and count outcomes, finds each school's level and the schools that pull the model, then compares the same patients over three weeks.
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 1: Read the practice table}\par\nopagebreak
 This reads the practice table school: 180 pupils in 12 schools, with their homework, sleep, marks and days away from school.
@@ -8887,38 +8887,78 @@ table.explain("marks", using=["hours"], grouped_by="school")
 \printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step02.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 3: Each school with its own slope}\par\nopagebreak
-\code{own\_\allowbreak{}slope\_\allowbreak{}for=} lets the effect of homework be a little different in each school. The tests use degrees of freedom made for mixed models.
-\par\noindent{\sffamily\small\color{inkgrey}R (lme4, lmerTest, pbkrtest) job: random slopes and their tests (lmer, lmerTest).}\par\nopagebreak
+\code{own\_\allowbreak{}slope\_\allowbreak{}for=} lets the effect of homework be a little different in each school. With these data the schools hardly differ in slope, and simplydata says the fit is singular.
+\par\noindent{\sffamily\small\color{inkgrey}R (lme4) job: random slopes (lmer).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.explain("marks", using=["hours"], grouped_by="school", own_slope_for="hours")
 \end{lstlisting}
 \printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step03.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Two groupings at the same time}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Classes inside schools}\par\nopagebreak
+Each school has its own red, blue and green class. A list in \code{grouped\_\allowbreak{}by=}, largest group first, gives each school and each class inside it its own level.
+\par\noindent{\sffamily\small\color{inkgrey}R (lme4) job: a mixed model with nested groups (lmer with school/class).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("marks", using=["hours"], grouped_by=["school", "class"])
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Two groupings at the same time}\par\nopagebreak
 Every school has a red, a blue and a green class. \code{crossed\_\allowbreak{}with=} gives the schools and the class colours each their own level.
 \par\noindent{\sffamily\small\color{inkgrey}R (lme4) job: a mixed model with crossed groups (lmer).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.explain("marks", using=["hours"], grouped_by="school", crossed_with="class")
 \end{lstlisting}
-\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step04.txt}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step05.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: The level of each school}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Safer tests with few schools}\par\nopagebreak
+With only 12 schools, \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}} gives t-tests whose degrees of freedom allow for the number of schools.
+\par\noindent{\sffamily\small\color{inkgrey}R (lmerTest) job: t-tests with Satterthwaite degrees of freedom (lmerTest).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("marks", using=["hours", "breakfast"], grouped_by="school", p_value_by="satterthwaite")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step06.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Does breakfast help?}\par\nopagebreak
+\code{compare\_\allowbreak{}models} fits the two mixed models again by maximum likelihood and compares them with a likelihood-ratio test.
+\par\noindent{\sffamily\small\color{inkgrey}R (lme4) job: two mixed models compared (anova of two lmer fits).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_models("marks", using=["hours"], against=["hours", "breakfast"], grouped_by="school")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Passing or not, pupils in schools}\par\nopagebreak
+\code{outcome=\textquotedbl{}yes or no\textquotedbl{}} with \code{grouped\_\allowbreak{}by=} gives a logistic mixed model: odds ratios within a typical school.
+\par\noindent{\sffamily\small\color{inkgrey}R (lme4, performance) job: a logistic mixed model (glmer, family = binomial).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("passed", using=["hours"], outcome="yes or no", grouped_by="school")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: Days away from school}\par\nopagebreak
+\code{outcome=\textquotedbl{}counts\textquotedbl{}} with \code{grouped\_\allowbreak{}by=} gives a Poisson mixed model: rate ratios within a typical school.
+\par\noindent{\sffamily\small\color{inkgrey}R (lme4) job: a Poisson mixed model (glmer, family = poisson).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.explain("days_absent", using=["hours"], outcome="counts", grouped_by="school")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step09.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: The level of each school}\par\nopagebreak
 This gives each school's own level: how far above or below the average school it lies, with an interval.
 \par\noindent{\sffamily\small\color{inkgrey}R (lme4) job: the levels of each group (ranef, coef).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.find_group_levels_of("marks", using=["hours"], grouped_by="school")
 \end{lstlisting}
-\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step05.txt}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step10.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Schools that pull the model}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Schools that pull the model}\par\nopagebreak
 Each school is left out in turn and the model fitted again. The schools that move it most are shown first.
 \par\noindent{\sffamily\small\color{inkgrey}R (lme4) job: the influence of each group (influence, cooks.distance).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.show_rows_that_pull_model("marks", using=["hours"], grouped_by="school")
 \end{lstlisting}
-\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step06.txt}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step11.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: The same patients measured three times}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: The same patients measured three times}\par\nopagebreak
 A second practice table has a pain score for each patient in week 0, 4 and 8; first the weeks go into one column. The repeated-measures ANOVA compares the weeks within each patient.
 \par\noindent{\sffamily\small\color{inkgrey}R (afex) job: the repeated-measures ANOVA (\code{aov\_\allowbreak{}ez}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
@@ -8926,26 +8966,26 @@ patients = sdata.get_example("clinic")
 patients.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
 patients.compare_averages_of("pain", for_each_group_in="week", matched_by="patient")
 \end{lstlisting}
-\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step07.txt}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step12.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Patients inside wards}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 13: Patients inside wards}\par\nopagebreak
 Each patient has three scores, so the rows are not independent. \code{grouped\_\allowbreak{}by=} compares the wards with the patients as the units.
 \par\noindent{\sffamily\small\color{inkgrey}R job: the ANOVA of a nested design (aov with an error term).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 patients.compare_averages_of("pain", for_each_group_in="ward", grouped_by="patient")
 \end{lstlisting}
-\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step08.txt}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step13.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: The average change over the weeks}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 14: The average change over the weeks}\par\nopagebreak
 This model gives the change in pain for patients on average. The rows are sorted by patient and week, because scores close in time are more alike.
 \par\noindent{\sffamily\small\color{inkgrey}R (geepack) job: generalised estimating equations with neighbours in time (geeglm).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 patients.sort_by("patient", "week")
 patients.explain("pain", using=["week"], grouped_by="patient", effects="for the whole population", within_groups="in time order")
 \end{lstlisting}
-\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step09.txt}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step14.txt}
 
-\begin{learnedbox}You can fit a mixed model, with own slopes or crossed groups, see each group's level and the groups that pull the model, and compare measurements of the same people over time.\end{learnedbox}
+\begin{learnedbox}You can fit a mixed model, with own slopes, nested or crossed groups, safer tests, model comparisons and yes/no or count outcomes, see each group's level and the groups that pull the model, and compare measurements of the same people over time.\end{learnedbox}
 
 \section{Model averages, unequal spread and rows in time order}
 

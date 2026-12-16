@@ -224,7 +224,7 @@
 \vspace{3.6cm}
 {\sffamily\Large\bfseries\color{brand} Easy to do, and you know why you're doing it.\par}
 \vspace{0.6cm}
-{\sffamily\large Chapters 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 and 13 of 21 are written. New chapters are added one at a time.\par}
+{\sffamily\large Chapters 1\textendash{}13 of 21 are written. New chapters are added one at a time.\par}
 \vfill
 {\sffamily
 \textbf{simplydata version 0.3.0}\\[0.3em]
@@ -236,7 +236,7 @@ Made from the code by \code{docs/make\_stats\_book.py}; every example in it was 
 
 \unchapter{How to read this book}{start:how}
 
-Chapters 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 and 13 of 21 are written. New chapters are added one at a time.
+Chapters 1\textendash{}13 of 21 are written. New chapters are added one at a time.
 
 This book is for students and researchers who use statistics. It explains each statistics method that simplydata has. For each one, it says what the method does, when to use it, and how to read the answer. You need no maths beyond adding, multiplying and dividing. You need a little Python: enough to type a line and run it.
 
@@ -254,7 +254,7 @@ Statistics is large, and simplydata does not do all of it yet. The appendix `{}`
 
 \unsection{What is in this edition}{start:edition}
 
-The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival) and chapter 13 (Agreement, reliability and diagnostic accuracy). The chapters come one at a time, in this order:
+The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival), chapter 12 (Repeated measures and mixed models) and chapter 13 (Agreement, reliability and diagnostic accuracy). The chapters come one at a time, in this order:
 
 \begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
 \toprule
@@ -271,7 +271,7 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 9 & Checking, comparing and choosing models & 16 & written \\
 10 & Other outcomes: yes or no, counts, shares and ordered groups & 19 & written \\
 11 & Survival & 17 & written \\
-12 & Repeated measures and mixed models & 21 & coming \\
+12 & Repeated measures and mixed models & 21 & written \\
 13 & Agreement, reliability and diagnostic accuracy & 15 & written \\
 14 & Resampling, many tests at once, and equivalence & 14 & coming \\
 15 & Power, sample size, study designs and surveys & 23 & coming \\
@@ -284,7 +284,7 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 \bottomrule
 \end{tabular}\end{center}
 
-The appendix `{}`Not in simplydata yet'{}' lists 81 more topics. Each line names a package that does it today.
+The appendix `{}`Not in simplydata yet'{}' lists 83 more topics. Each line names a package that does it today.
 
 \tableofcontents
 
@@ -461,6 +461,20 @@ Do you know your question, but not the name of the method? Find the question her
 \item By how much does each year of age stretch or shrink the time until death? \textbf{How much longer or shorter: accelerated failure time models}: \code{table.\allowbreak{}explain\_\allowbreak{}survival} (chapter 11, page \pageref{entry:ch11_survival:12})
 \item What is the chance of acquiring ESBL in hospital, when going home first stops it from happening? \textbf{When another event can come first: cumulative incidence and Gray's test}: \code{draw\_\allowbreak{}risk\_\allowbreak{}curves}, \code{table.\allowbreak{}compare\_\allowbreak{}survival}, \code{table.\allowbreak{}find\_\allowbreak{}risk\_\allowbreak{}over\_\allowbreak{}time} (chapter 11, page \pageref{entry:ch11_survival:13})
 \item Does age change the risk of acquiring ESBL in hospital, when going home can come first? \textbf{Models with competing events: cause-specific hazards and the Fine-Gray model}: \code{table.\allowbreak{}explain\_\allowbreak{}survival} (chapter 11, page \pageref{entry:ch11_survival:14})
+\item My 180 pupils come from 12 schools. How do I explain their marks by hours of study, when pupils of one school are alike? \textbf{Rows that come in groups: a mixed model with a random intercept, and the ICC}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:1})
+\item I scored the pain of 200 patients at weeks 0, 4 and 8. Does the average pain change, and does it change in the same way in two wards? \textbf{The same people at several times: repeated-measures ANOVA and mixed ANOVA}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 12, page \pageref{entry:ch12_repeated_measures:2})
+\item Each pupil has a mark in Maths, Science and English. Do the subjects differ, without assuming bell-shaped marks? \textbf{Matched columns by ranks: the Friedman, Quade and Page tests}: \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns} (chapter 12, page \pageref{entry:ch12_repeated_measures:3})
+\item The same 200 patients said whether they had pain at weeks 0, 4 and 8. Does the share in pain change? \textbf{Yes or no, asked three times or more: Cochran's Q test}: \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns} (chapter 12, page \pageref{entry:ch12_repeated_measures:4})
+\item Which schools do better or worse than the average, after allowing for hours of study? \textbf{Each group's own level: group-level predictions (BLUPs)}: \code{table.\allowbreak{}find\_\allowbreak{}group\_\allowbreak{}levels\_\allowbreak{}of} (chapter 12, page \pageref{entry:ch12_repeated_measures:5})
+\item Reaction times grow with each day of a sleep study. Does each person slow down at their own pace? \textbf{Each group its own slope: random slopes}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:6})
+\item My pupils sit in classes inside schools. How do I allow for both, and what if two groupings cross? \textbf{Groups inside groups, and groups that cross: nested and crossed random effects}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:7})
+\item Four diets were each given to whole chicks, weighed many times. How sure can I be about the diets, and how do I test a column by comparing two models? \textbf{Safer tests in mixed models: Satterthwaite degrees of freedom and likelihood-ratio tests}: \code{table.\allowbreak{}compare\_\allowbreak{}models}, \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:8})
+\item Does each extra hour of study raise the odds of passing, when pupils of a school are alike? \textbf{Yes or no and counts in groups: generalised linear mixed models}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:9})
+\item I want the effect of hours of study on passing across all pupils, not within one school. How do I allow for the schools? \textbf{Effects for the whole population: generalised estimating equations (GEE)}: \code{table.\allowbreak{}add\_\allowbreak{}predicted\_\allowbreak{}column}, \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:10})
+\item My rows are classes inside schools, or visits in time order. Which working correlation should GEE assume? \textbf{How alike rows of a group are: working correlations in GEE, including AR(1)}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:11})
+\item Students of three programmes rated their teaching from strongly disagree to strongly agree. Does the rating go with whether they would recommend the course? \textbf{Ordered answers in groups: ordinal GEE}: \code{table.\allowbreak{}explain} (chapter 12, page \pageref{entry:ch12_repeated_measures:12})
+\item Eighteen volunteers took a test tablet and a reference tablet, in random order. Do the two give the same drug level in the blood? \textbf{Each person gets both treatments: crossover trials}: see the entry (chapter 12, page \pageref{entry:ch12_repeated_measures:13})
+\item Each of 6 rats gave 6 liver readings, and the rats got 3 diets. Do the diets change the average glycogen? \textbf{Several rows from each unit: nested ANOVA}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 12, page \pageref{entry:ch12_repeated_measures:14})
 \item A nurse and a doctor each rated the same patients as mild, moderate or severe. How well do they agree? \textbf{Do two raters agree on groups: Cohen's kappa, weighted kappa, Fleiss' kappa and Krippendorff's alpha}: \code{table.\allowbreak{}find\_\allowbreak{}agreement\_\allowbreak{}between} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:1})
 \item Two devices measured the same 200 patients. How well do their readings agree? \textbf{Do two devices agree on numbers: the intraclass correlation (ICC)}: \code{table.\allowbreak{}find\_\allowbreak{}agreement\_\allowbreak{}between} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:2})
 \item If I swap one device for the other, how far apart can the two readings be for one patient? \textbf{How far apart two methods can be: Bland-Altman limits of agreement and Lin's concordance}: \code{table.\allowbreak{}find\_\allowbreak{}limits\_\allowbreak{}of\_\allowbreak{}agreement} (chapter 13, page \pageref{entry:ch13_agreement_and_diagnosis:3})
@@ -4392,7 +4406,7 @@ table.fit_curve(x="hour", y="density", of_kind="logistic growth")
 
 \par\noindent\textbf{Why simplydata chose this.} Start values from R's self-starting model (stats::\code{getInitial()}), or a search of the whole range without R; then least squares. Self-starting models find start values from the data, so the fit does not depend on a guess (Pinheiro \& Bates 2000; Bates \& Watts 1988); the least-squares answer is the same either way.
 
-\par\noindent\textbf{Sources.} Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. Springer. \url{https://doi.org/10.1007/b98882}; Bates DM, Watts DG (1988). Nonlinear Regression Analysis and Its Applications. Wiley Series in Probability and Statistics. \url{https://doi.org/10.1002/9780470316757}
+\par\noindent\textbf{Sources.} Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. 1st ed. Springer, New York. \url{https://doi.org/10.1007/b98882}; Bates DM, Watts DG (1988). Nonlinear Regression Analysis and Its Applications. Wiley Series in Probability and Statistics. \url{https://doi.org/10.1002/9780470316757}
 
 \needspace{16\baselineskip}\section{Dose and response: the log-logistic curve and the ED50}\label{entry:ch07_correlation_and_lines:17}
 
@@ -4913,7 +4927,7 @@ result.keep_rows_where("term", is_equal_to="year")
 
 \par\noindent\textbf{Why simplydata chose this.} Evenly spaced values give \code{AR(1)} correlation (corAR1); uneven gaps give continuous-time \code{AR(1)} (corCAR1). corCAR1 allows for the size of each gap (Pinheiro \& Bates 2000); which one was used is printed.
 
-\par\noindent\textbf{Sources.} Aitken AC (1936). On Least Squares and Linear Combination of Observations. Proceedings of the Royal Society of Edinburgh 55:42-48. \url{https://doi.org/10.1017/S0370164600014346}; Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. Springer. \url{https://doi.org/10.1007/b98882}
+\par\noindent\textbf{Sources.} Aitken AC (1936). On Least Squares and Linear Combination of Observations. Proceedings of the Royal Society of Edinburgh 55:42-48. \url{https://doi.org/10.1017/S0370164600014346}; Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. 1st ed. Springer, New York. \url{https://doi.org/10.1007/b98882}
 
 \needspace{16\baselineskip}\section{Lines that far-out rows cannot drag: robust regression}\label{entry:ch08_regression:12}
 
@@ -5322,7 +5336,7 @@ table.compare_models("marks", using=["hours"], against=["hours", "breakfast"], g
 
 \par\noindent\textbf{Why simplydata chose this.} Nested models tested as R \code{anova(m0,\allowbreak{} m1)}: the F test for linear models, quasi-Poisson and Gamma; the likelihood-ratio test for the others; mixed models refitted by maximum likelihood first; AIC and BIC as R logLik. Comparing nested models by F or likelihood-ratio tests is standard; models fitted by REML must be refitted by maximum likelihood before their fixed effects are compared (Pinheiro \& Bates 2000). The likelihood-ratio statistic follows a chi-square distribution in large samples (Wilks 1938); BIC is Schwarz's criterion (Schwarz 1978).
 
-\par\noindent\textbf{Sources.} Wilks SS (1938). The Large-Sample Distribution of the Likelihood Ratio for Testing Composite Hypotheses. The Annals of Mathematical Statistics 9(1):60-62. \url{https://doi.org/10.1214/aoms/1177732360}; Schwarz G (1978). Estimating the Dimension of a Model. The Annals of Statistics 6(2):461-464. \url{https://doi.org/10.1214/aos/1176344136}; Burnham KP, Anderson DR (2002). Model Selection and Multimodel Inference (2nd ed.). Springer. \url{https://doi.org/10.1007/b97636}; Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. Springer. \url{https://doi.org/10.1007/b98882}
+\par\noindent\textbf{Sources.} Wilks SS (1938). The Large-Sample Distribution of the Likelihood Ratio for Testing Composite Hypotheses. The Annals of Mathematical Statistics 9(1):60-62. \url{https://doi.org/10.1214/aoms/1177732360}; Schwarz G (1978). Estimating the Dimension of a Model. The Annals of Statistics 6(2):461-464. \url{https://doi.org/10.1214/aos/1176344136}; Burnham KP, Anderson DR (2002). Model Selection and Multimodel Inference (2nd ed.). Springer. \url{https://doi.org/10.1007/b97636}; Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. 1st ed. Springer, New York. \url{https://doi.org/10.1007/b98882}
 
 \needspace{16\baselineskip}\section{Comparing models of grouped rows for the whole population: the generalised score test}\label{entry:ch09_checking_models:7}
 
@@ -6602,6 +6616,502 @@ result
 
 \par\noindent\textbf{Sources.} Fine JP, Gray RJ (1999). A Proportional Hazards Model for the Subdistribution of a Competing Risk. Journal of the American Statistical Association 94(446):496-509. \url{https://doi.org/10.1080/01621459.1999.10474144}; Austin PC, Lee DS, Fine JP (2016). Introduction to the Analysis of Survival Data in the Presence of Competing Risks. Circulation 133(6):601-609. \url{https://doi.org/10.1161/CIRCULATIONAHA.115.017719}; Austin PC, Fine JP (2017). Practical recommendations for reporting Fine-Gray model analyses for competing risk data. Statistics in Medicine 36(27):4391-4400. \url{https://doi.org/10.1002/sim.7501}; Latouche A, Allignol A, Beyersmann J et al. (2013). A competing risks analysis should report results on all cause-specific hazards and cumulative incidence functions. Journal of Clinical Epidemiology 66(6):648-653. \url{https://doi.org/10.1016/j.jclinepi.2012.09.017}
 
+\setcounter{chapter}{11}
+
+\chapter{Repeated measures and mixed models}\label{chapter:ch12_repeated_measures}
+
+\begin{goodtoknow}Chapter 11 was about the time until an event. This chapter is about rows that come in groups. A patient scored at three visits gives three linked rows. So do pupils of one school, or samples from one rat. Most tests assume that each row brings new information. Linked rows break that promise, and the p-values come out too small. The first entry shows how much rows of a group are alike. Then come tests of the same people at several times: by averages, by ranks, and for yes or no answers. Mixed models follow. They give each group its own level, and each group its own slope if needed. Later entries handle groups inside groups, safer tests with few groups, and yes or no or count outcomes. GEE gives effects for the whole population instead of for a typical group. The last entries cover crossover trials and samples taken from the same unit. Most examples use the practice tables \code{\textquotedbl{}school\textquotedbl{}} and \code{\textquotedbl{}clinic\textquotedbl{}}. Chapter 13 turns to agreement and diagnosis.\end{goodtoknow}
+
+\needspace{16\baselineskip}\section{Rows that come in groups: a mixed model with a random intercept, and the ICC}\label{entry:ch12_repeated_measures:1}
+
+\noindent\textbf{Your question.} My 180 pupils come from 12 schools. How do I explain their marks by hours of study, when pupils of one school are alike?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Most tests treat each row as a fresh piece of news. Pupils of one school are not fresh news. They share teachers and friends, so their marks are alike.\par\smallskip\noindent Think of tasting soup. Ten spoons from one pot tell you about that pot. They tell you little about other pots. To learn about soup in general, you need many pots.\par\smallskip\noindent A mixed model keeps track of the pots. Each school gets its own starting level. The model learns how far these levels spread. It does not learn each level as a fixed fact.\par\smallskip\noindent The share of the spread that lies between schools has a name: the intraclass correlation. Near 0, schools hardly differ. When it is large, pupils of one school are much alike.\par\smallskip\noindent Leave the schools out and your p-values are wrong, most often too small. You would claim to know more than you do.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Pupils of one school share teachers, rooms and friends. So their marks are more alike than marks from different schools. If you treat them as unlinked, the p-values are wrong. Most often they come out too small. A mixed model deals with this. It gives each school its own starting level. That is a random intercept: a starting level of its own for each group. The model does not estimate each school's level as an effect of its own. It estimates how much the levels vary between schools. A group's own departure from the average is a random effect. \code{explain()} fits this model when you add \code{grouped\_\allowbreak{}by=}. It works as R lme4 does, by REML. REML is the usual way to fit a mixed model. It allows for the effects being estimated when it estimates the variances. The printout splits the leftover differences into a part between schools and a part within them. The share between schools is the intraclass correlation (ICC). It is the share left after the columns, so it changes when columns are added. Chapter 13 uses the same share for how well raters agree. Two R squared values follow. Marginal R squared is the share explained by the columns alone. Conditional R squared is the share explained by the columns and the groups together. A pupil with an empty cell is left out, but the rest of the school stays in. The order of the rows does not matter.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Rows come in groups, such as pupils in schools or several visits of one patient.\item Rows of a group are likely to be more alike than rows of different groups.\item You want the effect of a column within groups, with p-values that allow for the grouping.\item You want to know how much of the leftover differences lies between groups.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want the average effect over the whole population of groups. Use \code{effects=\textquotedbl{}for the whole population\textquotedbl{}} (this chapter).\item There are fewer than about 5 groups. Their variance is then poorly estimated; put the group column in \code{using=} instead (chapter 8).\item You only compare a few fixed times in the same people, with no empty cells. \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} with \code{matched\_\allowbreak{}by=} gives a repeated-measures ANOVA (this chapter).\item The outcome is yes or no, or a count. Add \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} or \code{outcome=\textquotedbl{}counts\textquotedbl{}} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.explain("marks", using=["hours"], grouped_by="school")
+\end{lstlisting}
+
+\printedoutput{output/ch12_repeated_measures/entry01.txt}
+
+\par\noindent\textbf{Reading the answer.} The first lines give the effects. Each extra hour of study goes with 2.82 more marks (95 \% CI 2.39 to 3.25). Say there were truly no link. Then a slope this steep would turn up in fewer than 1 study in 10,000. The next line counts 12 schools. The variance between schools is 30.5, and within schools 48.5. So the ICC is 0.386: about 39 \% of the leftover differences lies between schools. Pupils of one school are clearly alike. The line on p-values says how they were worked out. Wald z-tests are fine with many groups. Twelve schools are few, so entry 8 gives a safer choice. The R squared is 0.376 from hours alone. It is 0.617 with the schools too. So the schools explain a good share that hours do not. These AIC and BIC come from REML. They only compare models with the same rows and the same columns. Entry 8 shows how to compare columns. In a report, write it like this. \code{\textquotedbl{}We fitted a linear mixed model with a random intercept for school (180 pupils in 12 schools).\allowbreak{} Each extra hour of study went with 2.\allowbreak{}82 more marks (95 \% CI 2.\allowbreak{}39 to 3.\allowbreak{}25; p \textless{} 0.\allowbreak{}0001).\allowbreak{} The ICC was 0.\allowbreak{}386.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain grouped\_\allowbreak{}by=}: R lme4::\code{lmer()}, lme4::\code{fixef()}
+
+\par\noindent\textbf{Why simplydata chose this.} A linear mixed model with a random intercept for each group, fitted by REML (as R lme4::\code{lmer()}); Wald z-tests and Wald intervals. Yes/no and count outcomes go to R lme4::\code{glmer()} (Laplace approximation). REML is the default of lme4 and nlme and corrects the downward bias of maximum likelihood in the variances (Harville 1977; Bates et al. 2015). lme4 itself prints no p-values: the Wald z-tests are simplydata's choice. They are anti-conservative with few groups, and Satterthwaite or Kenward-Roger degrees of freedom keep the error rate near 5 \% (Luke 2017), which \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}} gives (lmerTest's own default). The random-intercept model is that of Laird \& Ware 1982; the marginal and conditional R squared are Nakagawa \& Schielzeth 2013's, as R performance::\code{r2\_\allowbreak{}nakagawa()} gives them.
+
+\par\noindent\textbf{Sources.} Bates D, M\"achler M, Bolker B, Walker S (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48. \url{https://doi.org/10.18637/jss.v067.i01}; Nakagawa S, Schielzeth H (2013). A general and simple method for obtaining R2 from generalized linear mixed-effects models. Methods in Ecology and Evolution 4(2):133-142. \url{https://doi.org/10.1111/j.2041-210x.2012.00261.x}; Laird NM, Ware JH (1982). Random-Effects Models for Longitudinal Data. Biometrics 38(4):963-974. \url{https://doi.org/10.2307/2529876}; Hurlbert SH (1984). Pseudoreplication and the Design of Ecological Field Experiments. Ecological Monographs 54(2):187-211. \url{https://doi.org/10.2307/1942661}
+
+\needspace{16\baselineskip}\section{The same people at several times: repeated-measures ANOVA and mixed ANOVA}\label{entry:ch12_repeated_measures:2}
+
+\noindent\textbf{Your question.} I scored the pain of 200 patients at weeks 0, 4 and 8. Does the average pain change, and does it change in the same way in two wards?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Say you weigh the same ten people each month. Some are heavy and some are light. That gap between people is large, but it is not what you want to study.\par\smallskip\noindent A repeated-measures ANOVA first takes each person's own level away. What is left is how each person changed. So the big gaps between people no longer hide a small change over time.\par\smallskip\noindent The test makes one promise about those changes. The change from month 1 to month 2 should be about as spread out as the change from month 1 to month 3. This promise is called sphericity.\par\smallskip\noindent When it fails, the test finds changes too often. A correction makes the test more careful. It is safe to use it every time, so simplydata does.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Each patient gives three pain scores. These are repeated measures: several values from the same person. Scores of one patient are linked, so a one-way ANOVA (chapter 5) would be wrong. A repeated-measures ANOVA compares the averages of the weeks. It takes away each patient's own level first. So it tests the changes within patients. \code{compare\_\allowbreak{}averages\_\allowbreak{}of} does this when you add \code{matched\_\allowbreak{}by=} with the column that names the patient. The table needs one row per patient and week, so \code{gather\_\allowbreak{}into\_\allowbreak{}rows} comes first. The test rests on sphericity. That means the changes between any two weeks are equally spread. Mauchly's test checks it, but with few patients it misses real problems. So simplydata always applies the Greenhouse-Geisser correction. It shrinks the degrees of freedom by a factor called epsilon. An epsilon of 1 means no correction. The milder Huynh-Feldt correction is not in simplydata yet. Add a column that does not change within a patient, such as the ward, to \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}. Then you get a mixed ANOVA. It tests the wards, the weeks and their interaction. The effect size is the generalised eta-squared. A patient with an empty week is left out whole. A mixed model keeps that patient's other weeks.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The same people are measured at the same few times, or under the same few conditions.\item Every person has a value at every time.\item The values are numbers, roughly bell-shaped within each time.\item You may also have a group column that stays the same within a person, such as the ward.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Some people miss a time. They would be left out whole; use \code{table.\allowbreak{}explain} with \code{grouped\_\allowbreak{}by=} (this chapter).\item The values are ranks, scores on a short scale or lopsided. Use \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns} (this chapter).\item There are only two times. Use \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 4).\item Time is a number and you want a slope over it. Use \code{table.\allowbreak{}explain} with \code{grouped\_\allowbreak{}by=} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
+table.compare_averages_of("pain", for_each_group_in="week", matched_by="patient")
+table.compare_averages_of("pain", for_each_group_in=["week", "ward"], matched_by="patient")
+\end{lstlisting}
+
+\printedoutput{output/ch12_repeated_measures/entry02.txt}
+
+\par\noindent\textbf{Reading the answer.} Pain falls from 5.99 at week 0 to 4.82 at week 4 and 3.98 at week 8. The test gives F = 225, with 1.97 and 392 degrees of freedom after the correction. Say pain truly did not change. Then a fall this big would turn up in fewer than 1 study in 10,000. The generalised eta-squared is 0.177. Mauchly's test gives W = 0.984. A gap from sphericity this big or bigger would turn up in about 20 studies of 100 if the spread were truly the same. That is no proof, but nothing argues against sphericity. Epsilon is 0.984, so the correction is tiny. The second part adds the ward. Ward A averages 5.17 and ward B 4.68, over all weeks. A gap this big or bigger would turn up in about 3 studies of 100 if there were truly no difference. For the interaction, about 49 studies of 100 would show this much. So there is no clear sign that pain fell at a different pace in the two wards. In a report, write it like this. \code{\textquotedbl{}Average pain fell from 5.\allowbreak{}99 at week 0 to 3.\allowbreak{}98 at week 8.\allowbreak{} A repeated-measures ANOVA with the Greenhouse-Geisser correction gave F = 225 (df 1.\allowbreak{}97 and 392,\allowbreak{} p \textless{} 0.\allowbreak{}0001).\allowbreak{} In a mixed ANOVA,\allowbreak{} pain was lower in ward B than in ward A (4.\allowbreak{}68 against 5.\allowbreak{}17; p = 0.\allowbreak{}031).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of matched\_\allowbreak{}by=}: R afex::\code{aov\_\allowbreak{}ez()}
+
+\par\noindent\textbf{Why simplydata chose this.} Repeated-measures ANOVA with the Greenhouse-Geisser correction and Mauchly's test (R afex::\code{aov\_\allowbreak{}ez()}, whose default this is). Repeated measurements on the same subject are not independent, and a sphericity correction keeps the error rate (Greenhouse \& Geisser 1959). The Greenhouse-Geisser correction is conservative when sphericity is nearly met; Haverkamp \& Beauducel 2017 found the Huynh-Feldt correction (Huynh \& Feldt 1976) better, which simplydata does not yet offer. The effect size is the generalised eta-squared, which can be compared across designs with and without repeated measures (Olejnik \& Algina 2003).
+
+\par\noindent\textbf{Sources.} Greenhouse SW, Geisser S (1959). On Methods in the Analysis of Profile Data. Psychometrika 24(2):95-112. \url{https://doi.org/10.1007/BF02289823}; Mauchly JW (1940). Significance test for sphericity of a normal n-variate distribution. The Annals of Mathematical Statistics 11(2):204-209. \url{https://doi.org/10.1214/aoms/1177731915}; Olejnik S, Algina J (2003). Generalized Eta and Omega Squared Statistics: Measures of Effect Size for Some Common Research Designs. Psychological Methods 8(4):434-447. \url{https://doi.org/10.1037/1082-989X.8.4.434}
+
+\needspace{16\baselineskip}\section{Matched columns by ranks: the Friedman, Quade and Page tests}\label{entry:ch12_repeated_measures:3}
+
+\noindent\textbf{Your question.} Each pupil has a mark in Maths, Science and English. Do the subjects differ, without assuming bell-shaped marks?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A rank is a place in a line. The smallest value gets rank 1, the next gets rank 2, and so on.\par\smallskip\noindent Here the ranks are given inside each row. Take one pupil. Her lowest mark gets rank 1 and her highest gets rank 3. A pupil who is good at all subjects still gets ranks 1, 2 and 3.\par\smallskip\noindent So the test does not care how strong each pupil is. It only asks which subjects come out high and low for each pupil.\par\smallskip\noindent If the subjects are truly alike, each one comes out on top about as often as the others. When one subject comes out on top for most pupils, the test notices.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Each pupil sat three tests. Rank each pupil's three marks: 1 for the lowest, 3 for the highest. If the subjects do not differ, each subject gets every rank about equally often. The Friedman test checks this. It only compares marks within a pupil, so it needs no bell shape. \code{compare\_\allowbreak{}matched\_\allowbreak{}columns} gives it when the columns hold numbers measured in the same rows. Tied marks within a row share their ranks, as R does. A row with an empty cell is left out whole. Kendall's W comes with it. It runs from 0 (no common order) to 1 (every row ranks the columns the same way). \code{test\_\allowbreak{}method=\textquotedbl{}quade\textquotedbl{}} gives the Quade test. It also ranks within rows, but rows that vary more count for more. So the values must be on one scale that can be compared between rows. It often finds a difference with fewer rows when there are only a few columns. \code{test\_\allowbreak{}method=\textquotedbl{}page\textquotedbl{}} gives Page's test. It only asks whether values rise from the first column to the last, in the order you give. A fall would not count, so give the columns the other way round to look for one. The order of the columns matters for Page's test only.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The same rows are measured in three or more columns, such as subjects, weeks or treatments.\item The values are ranks, scores on a short scale, or lopsided numbers.\item Every row has a value in every column.\item With \code{test\_\allowbreak{}method=\textquotedbl{}page\textquotedbl{}}: you expected beforehand that the values rise in a given order.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item There are only two columns. Use \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} with \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} (chapter 4).\item The values are bell-shaped numbers and you want averages. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} with \code{matched\_\allowbreak{}by=} (this chapter).\item The columns hold yes or no answers. \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns} then gives Cochran's Q test (this chapter).\item You want to know which pairs of columns differ. Use \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} with \code{matched\_\allowbreak{}by=} (chapter 5).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("marks"))
+table.keep_columns("name", "subject", "marks")
+table.spread_into_columns(names_from="subject", values_from="marks")
+table.compare_matched_columns("Maths", "Science", "English")
+table = sdata.get_example("clinic")
+table.compare_matched_columns("pain_week_0", "pain_week_4", "pain_week_8", test_method="quade")
+table = sdata.get_example("clinic")
+table.compare_matched_columns("pain_week_8", "pain_week_4", "pain_week_0", test_method="page")
+\end{lstlisting}
+
+\printedoutput{output/ch12_repeated_measures/entry03.txt}
+
+\par\noindent\textbf{Reading the answer.} The first lines turn the marks into one column per subject. The medians are 64.5 in Maths, 70.0 in Science and 62.0 in English. Kendall's W is 0.160 (95 \% CI 0.0216 to 0.528), so the pupils share only a weak common order. The Friedman test gives a chi-square of 5.78. A gap this big or bigger would turn up in about 6 studies of 100 if there were truly no difference. That is no proof that the subjects are alike. The next example uses the pain scores of 200 patients. R prints its note first. In 102 patients, two or more weeks have the same score. Tied scores share their ranks. The Quade test gives F = 202. Say pain truly did not change. Then a gap this big would turn up in fewer than 1 study in 10,000. Page's test gives the columns from week 8 to week 0. It asks whether pain rises in that order, so whether it falls over time. A trend this steady would turn up in fewer than 1 study in 10,000 if there were none. In a report, write it like this. \code{\textquotedbl{}Marks did not clearly differ between Maths,\allowbreak{} Science and English (Friedman test,\allowbreak{} chi-square 5.\allowbreak{}78,\allowbreak{} df 2,\allowbreak{} p = 0.\allowbreak{}056).\allowbreak{} Kendall's W was 0.\allowbreak{}160.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns}: R effectsize::\code{kendalls\_\allowbreak{}w()} \textperiodcentered{} SciPy \code{pivot()}, \code{friedmanchisquare()}
+
+\par\noindent\textbf{Why simplydata chose this.} Friedman's test with Kendall's W; for yes/no columns Cochran's Q; two columns go to \code{compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after}. Friedman's rank test compares several measurements on the same subjects without a bell shape (Friedman 1937); Cochran's Q is its form for yes/no answers (Cochran 1950). For a comparison of averages in long format, \code{compare\_\allowbreak{}averages\_\allowbreak{}of(matched\_\allowbreak{}by=)} gives repeated-measures ANOVA. Kendall's W (Kendall \& Babington Smith 1939) is the effect size that goes with Friedman's test.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns test\_\allowbreak{}method=\textquotedbl{}quade\textquotedbl{}}: R stats::\code{quade.\allowbreak{}test()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Quade test (R stats::\code{quade.\allowbreak{}test()}): ranks within each row, weighted by the range of each row; rows with an empty cell are left out first. Quade 1979 weights the rows by how much they vary, which suits complete blocks with additive block effects and few columns. R's own function, so the numbers agree with it.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns test\_\allowbreak{}method=\textquotedbl{}page\textquotedbl{}}: SciPy \code{dropna()}, \code{page\_\allowbreak{}trend\_\allowbreak{}test()}, \code{to\_\allowbreak{}numpy()}
+
+\par\noindent\textbf{Why simplydata chose this.} Page's test for a trend (SciPy \code{page\_\allowbreak{}trend\_\allowbreak{}test()}, the large-sample form unless SciPy chooses the exact one): values that rise from the first column given to the last. Page 1963 gives the test of an order known beforehand, which has more power than Friedman's test when the order is right. SciPy's own method, as R crank::\code{page.\allowbreak{}trend.\allowbreak{}test()}.
+
+\par\noindent\textbf{Sources.} Friedman M (1937). The Use of Ranks to Avoid the Assumption of Normality Implicit in the Analysis of Variance. Journal of the American Statistical Association 32(200):675-701. \url{https://doi.org/10.1080/01621459.1937.10503522}; Kendall MG, Babington Smith B (1939). The Problem of m Rankings. The Annals of Mathematical Statistics 10(3):275-287. \url{https://doi.org/10.1214/aoms/1177732186}; Quade D (1979). Using Weighted Rankings in the Analysis of Complete Blocks with Additive Block Effects. Journal of the American Statistical Association 74(367):680-683. \url{https://doi.org/10.1080/01621459.1979.10481670}; Page EB (1963). Ordered Hypotheses for Multiple Treatments: A Significance Test for Linear Ranks. Journal of the American Statistical Association 58(301):216-230. \url{https://doi.org/10.1080/01621459.1963.10500843}
+
+\needspace{16\baselineskip}\section{Yes or no, asked three times or more: Cochran's Q test}\label{entry:ch12_repeated_measures:4}
+
+\noindent\textbf{Your question.} The same 200 patients said whether they had pain at weeks 0, 4 and 8. Does the share in pain change?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of 200 people asked the same question in three weeks. Many give the same answer each time. Those people say nothing about a change.\par\smallskip\noindent The test looks at the people whose answer changes. Some of them say yes in week 1 and no in week 3. Others do the opposite.\par\smallskip\noindent If nothing really changes, both kinds of switch should be about as common. If most people switch from yes to no, that is a sign of a real change.\par\smallskip\noindent This is the same idea as McNemar's test in chapter 4. Cochran's test lets you ask about three or more weeks at once.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Each patient answers the same yes or no question three times. The answers of one patient are linked. So a chi-square test of the three weeks (chapter 6) would be wrong. Cochran's Q test looks only at patients whose answers change. A patient who says yes every week tells you nothing about the weeks. Nor does one who always says no. If the weeks do not differ, a patient's yes answers are equally likely to fall in any week. Cochran's Q checks this. \code{compare\_\allowbreak{}matched\_\allowbreak{}columns} gives it when every column holds two values, such as \code{\textquotedbl{}yes\textquotedbl{}} and \code{\textquotedbl{}no\textquotedbl{}}. It counts the yes answers in each column first. In the example, a pain score of 4 or more counts as yes. \code{add\_\allowbreak{}group\_\allowbreak{}column} makes the three yes or no columns from the scores. A row with an empty cell is left out whole. The order of the rows does not matter. With only two columns, Cochran's Q is the same as McNemar's test without a continuity correction. Cochran's Q says whether the weeks differ, not which ones. With few patients whose answers change, its p-value is only rough.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The same rows answer a yes or no question in three or more columns.\item Every row has an answer in every column.\item You want to know whether the share of yes differs between the columns.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item There are only two columns. Use \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after}, which gives McNemar's test (chapter 4).\item Each row answers only once, in one group. Use \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6).\item The answers are numbers or ranks. \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns} then gives the Friedman test (this chapter).\item You want the effect of other columns on the chance of yes. Use \code{table.\allowbreak{}explain} with \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} and \code{grouped\_\allowbreak{}by=} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.add_group_column("pain_0", from_column="pain_week_0", cut_at=[4], names=["no", "yes"])
+table.add_group_column("pain_4", from_column="pain_week_4", cut_at=[4], names=["no", "yes"])
+table.add_group_column("pain_8", from_column="pain_week_8", cut_at=[4], names=["no", "yes"])
+table.compare_matched_columns("pain_0", "pain_4", "pain_8")
+\end{lstlisting}
+
+\printedoutput{output/ch12_repeated_measures/entry04.txt}
+
+\par\noindent\textbf{Reading the answer.} The first three lines come from \code{add\_\allowbreak{}group\_\allowbreak{}column}. They count the patients in pain at each week. There were 187 at week 0, 160 at week 4 and 124 at week 8, out of 200. So fewer patients were in pain over time. Cochran's Q is 85.6 with 2 degrees of freedom. Say the share in pain truly stayed the same. Then a change this big would turn up in fewer than 1 study in 10,000. The last line names the test and the value counted as yes. To see which weeks differ, compare pairs of weeks with \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after}. Then adjust the p-values for the number of pairs (chapter 5). In a report, write it like this. \code{\textquotedbl{}The share of patients in pain fell from 187 of 200 at week 0 to 124 of 200 at week 8.\allowbreak{} Cochran's Q test gave Q = 85.\allowbreak{}6 (df 2,\allowbreak{} p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}} Give the three counts too. They say how big the change is, which the p-value does not.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}matched\_\allowbreak{}columns with yes/no columns}: statsmodels \code{astype()}, \code{cochrans\_\allowbreak{}q()}, \code{to\_\allowbreak{}numpy()}
+
+\par\noindent\textbf{Why simplydata chose this.} Cochran's Q test (statsmodels \code{cochrans\_\allowbreak{}q()}, as R DescTools::\code{CochranQTest()}) when every column holds two values; rows with an empty cell are left out. Cochran 1950 gives the test for several matched yes/no columns; it is Friedman's test for two values.
+
+\par\noindent\textbf{Sources.} Cochran WG (1950). The comparison of percentages in matched samples. Biometrika 37(3-4):256-266. \url{https://doi.org/10.1093/biomet/37.3-4.256}
+
+\needspace{16\baselineskip}\section{Each group's own level: group-level predictions (BLUPs)}\label{entry:ch12_repeated_measures:5}
+
+\noindent\textbf{Your question.} Which schools do better or worse than the average, after allowing for hours of study?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture two players. One scored in her only game. The other scored in 30 of 60 games. Who is the better player? The first has a perfect record, but from one game only.\par\smallskip\noindent A wise guess pulls the first player towards the average of all players. One game says little. The second player has a long record, so her own numbers count for more.\par\smallskip\noindent A mixed model makes the same kind of guess for each group. Small and noisy groups are pulled most towards the average. This is called shrinkage.\par\smallskip\noindent These guesses are useful for ranking groups. They are still guesses. So do not treat them as measured values in a later test.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} A mixed model estimates how much schools vary. It does not give each school's own level directly. \code{find\_\allowbreak{}group\_\allowbreak{}levels\_\allowbreak{}of} works them out after the fit. Each is a group level: a group's own level as the mixed model predicts it, pulled towards the average. Statisticians call a group level a BLUP: a best linear unbiased prediction. Why pulled? Say a school had 15 pupils with one very bad day. Its raw average would be too low. The model knows that schools vary only so much. So it moves each school's level part of the way back to the average. This is shrinkage. Small groups and noisy groups are pulled more. Large groups keep most of their own value. Shrunk levels predict new pupils of a school better than raw averages do. The printout gives each school's distance from the average starting level, with a 95 \% interval. It also gives the school's own value. These levels are predictions, not measured data. Do not use them as data in a later test, such as a t-test of the levels. That test would treat them as exact, and give p-values that are too small. Put the column you want to test in the mixed model instead. The order of the rows does not change the levels.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You fitted a mixed model and want each group's own starting level.\item You want to rank or plot the groups, with their uncertainty.\item Some groups are small, and you want levels that are not thrown about by a few rows.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want to test whether a group column explains the levels. Put it in \code{using=} of \code{table.\allowbreak{}explain} with \code{grouped\_\allowbreak{}by=} (this chapter).\item You want the plain average of each group. Use \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}of} with \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} (chapter 1).\item You want a predicted value for each row. Use \code{table.\allowbreak{}add\_\allowbreak{}predicted\_\allowbreak{}column} (chapter 8).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+result = table.find_group_levels_of("marks", using=["hours"], grouped_by="school")
+result.keep_rows_where("term", is_equal_to="School A")
+\end{lstlisting}
+
+\printedoutput{output/ch12_repeated_measures/entry05.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line names the model: 180 pupils in 12 schools. The next line says how to read the rest. The average starting level is 34.4 marks, where hours is 0. Each school then gets a line, from the lowest to the highest. School C is lowest, at -10.8 from the average, so its own level is 23.5 (after rounding). School D is highest, at +8.34, with its own level at 42.7. School A is at -5.52 (95 \% interval -8.87 to -2.17). Its interval does not reach 0, so School A is likely below the average. Intervals that cross 0, such as School J's, do not say that. The note repeats the warning: these levels are shrunk and carry uncertainty. The last line keeps only the row of School A. In a report, write it like this. \code{\textquotedbl{}After allowing for hours of study,\allowbreak{} School A's own level was 28.\allowbreak{}8 marks,\allowbreak{} against 34.\allowbreak{}4 for the average school.\allowbreak{} The gap had a 95 \% interval of -8.\allowbreak{}87 to -2.\allowbreak{}17.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}group\_\allowbreak{}levels\_\allowbreak{}of}: R lme4::\code{lmer()}, lme4::\code{ranef()}
+
+\par\noindent\textbf{Why simplydata chose this.} Each group's level from R lme4 \code{ranef(condVar = TRUE)}, with level plus and minus 1.96 conditional standard deviations. Without condVar \code{ranef()} gives no uncertainty. The printout warns not to use these levels as data in later tests, which ignores their uncertainty (Houslay \& Wilson 2017). The levels are shrunk towards the average, as best linear unbiased predictions are (Robinson 1991).
+
+\par\noindent\textbf{Sources.} Robinson GK (1991). That BLUP is a Good Thing: The Estimation of Random Effects. Statistical Science 6(1):15-32. \url{https://doi.org/10.1214/ss/1177011926}; Houslay TM, Wilson AJ (2017). Avoiding the misuse of BLUP in behavioural ecology. Behavioral Ecology 28(4):948-952. \url{https://doi.org/10.1093/beheco/arx023}; Bates D, M\"achler M, Bolker B, Walker S (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48. \url{https://doi.org/10.18637/jss.v067.i01}
+
+\needspace{16\baselineskip}\section{Each group its own slope: random slopes}\label{entry:ch12_repeated_measures:6}
+
+\noindent\textbf{Your question.} Reaction times grow with each day of a sleep study. Does each person slow down at their own pace?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of people learning to type. All of them get faster with practice. Some get faster quickly. Others improve slowly.\par\smallskip\noindent A model with one slope for everyone would miss this. It would act as if everyone improved at the same pace.\par\smallskip\noindent A random slope lets each person have a pace of their own. The model learns the average pace, and how much paces differ.\par\smallskip\noindent That makes the average pace less certain, and that is honest. If paces really differ, a single pace would claim too much.\par\smallskip\noindent With few people or few rows each, the model may fail to learn the spread. Then it reports a spread of 0. That is a warning sign, not a finding.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} The practice table \code{\textquotedbl{}sleepstudy\textquotedbl{}} comes with R lme4. It holds the reaction times of 18 people over 10 days of a sleep study by Belenky and others. After day 2, they spent only 3 hours a night in bed. A random intercept would give each person a starting level. It would still force one slope on all of them. But some people slow down much faster than others. \code{own\_\allowbreak{}slope\_\allowbreak{}for=} adds a random slope: a slope of its own for each group. The model then estimates three more things: how far the starting levels spread, how far the slopes spread, and how the two are linked. A positive link means that people who start slow also slow down faster. The shared slope is now the slope of the average person. Its interval is wider, and fairer, because people really differ in their slopes. Leaving out a slope that truly varies makes the p-value of that column too small. Some data are too thin for this model. Then a variance comes out as 0, or the link as -1 or 1. That is a singular fit: a sign the model is richer than the data can support. simplydata says so in a note. A person with a missing day keeps the other days.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Each group has several rows across a range of a number column, such as days or doses.\item The effect of that column may differ from group to group.\item You want the average slope, with an interval that allows for groups that differ.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Each group has only one or two values of the column. Use \code{table.\allowbreak{}explain} with \code{grouped\_\allowbreak{}by=} alone (this chapter).\item There are few groups, say fewer than 5. Use \code{table.\allowbreak{}explain} with \code{grouped\_\allowbreak{}by=} alone (this chapter).\item You want the average slope over the whole population. Use \code{effects=\textquotedbl{}for the whole population\textquotedbl{}} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("sleepstudy", from_r_package="lme4")
+table.explain("Reaction", using=["Days"], grouped_by="Subject", own_slope_for="Days")
+\end{lstlisting}
+
+\printedoutput{output/ch12_repeated_measures/entry06.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line loads the table from R. Each extra day of the study goes with a reaction time 10.5 milliseconds slower (95 \% CI 7.44 to 13.5). Say there were truly no change. Then a slope this steep would turn up in fewer than 1 study in 10,000. The average person starts at 251 milliseconds. The starting levels vary between people with a variance of 612. The variance within people is 655. The slopes vary with a variance of 35.1. The link between starting level and slope is 0.0656, close to none. So slow starters do not clearly slow down faster. The R squared is 0.279 from days alone. It is 0.799 with each person's own line. So people differ a lot. In a report, write it like this. \code{\textquotedbl{}We fitted a linear mixed model with a random intercept and a random slope for days,\allowbreak{} per person (18 people).\allowbreak{} Each extra day of the study went with a reaction time 10.\allowbreak{}5 ms slower (95 \% CI 7.\allowbreak{}44 to 13.\allowbreak{}5; p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain own\_\allowbreak{}slope\_\allowbreak{}for=}: R lme4::\code{lmer()}, lme4::\code{fixef()}
+
+\par\noindent\textbf{Why simplydata chose this.} Its own starting level and its own slope for each group, correlated, (1 + x \textbar{} group), fitted by REML in R lme4. Leaving out a slope that varies between groups makes its test too liberal (Schielzeth \& Forstmeier 2009; Bolker et al. 2009); lme4 fits correlated slopes and levels by REML (Bates et al. 2015). A singular fit gets a note. The example is lme4's sleepstudy (Belenky et al. 2003).
+
+\par\noindent\textbf{Sources.} Bates D, M\"achler M, Bolker B, Walker S (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48. \url{https://doi.org/10.18637/jss.v067.i01}; Bolker BM, Brooks ME, Clark CJ et al. (2009). Generalized linear mixed models: a practical guide for ecology and evolution. Trends in Ecology \& Evolution 24(3):127-135. \url{https://doi.org/10.1016/j.tree.2008.10.008}; Schielzeth H, Forstmeier W (2009). Conclusions beyond support: overconfident estimates in mixed models. Behavioral Ecology 20(2):416-420. \url{https://doi.org/10.1093/beheco/arn145}; Belenky G, Wesensten NJ, Thorne DR, Thomas ML, Sing HC, Redmond DP, Russo MB, Balkin TJ (2003). Patterns of performance degradation and restoration during sleep restriction and subsequent recovery: a sleep dose-response study. Journal of Sleep Research 12(1):1-12. \url{https://doi.org/10.1046/j.1365-2869.2003.00337.x}
+
+\needspace{16\baselineskip}\section{Groups inside groups, and groups that cross: nested and crossed random effects}\label{entry:ch12_repeated_measures:7}
+
+\noindent\textbf{Your question.} My pupils sit in classes inside schools. How do I allow for both, and what if two groupings cross?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of a family tree. Each child has one mother. Each mother has one mother too. Children sit inside families, and families sit inside larger families. Groups like these are nested.\par\smallskip\noindent Now think of a school exam. Each pupil is marked by several examiners. Each examiner marks pupils from many schools. Examiners and schools cut across each other. Groups like these are crossed.\par\smallskip\noindent A mixed model can allow for both kinds. It just needs to know which kind you have.\par\smallskip\noindent Each grouping needs enough groups. Five is a rough minimum. With three groups, the model can hardly tell how far they spread.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Each school in the table has three classes, called red, blue and green. The red class of School A is not the red class of School B. Each class belongs to one school only. These are nested groups: groups that sit inside other groups. Give \code{grouped\_\allowbreak{}by=} a list, outer grouping first: school, then class. Then each school gets its own level, and each class gets its own level around its school. The printout splits the leftover differences three ways. Some lie between schools, some between classes of a school, and the rest between pupils. Crossed groups are different. They cut across each other. Think of pupils rated by several examiners, where each examiner rates pupils of many schools. \code{crossed\_\allowbreak{}with=} names the second grouping. Each value of it is one group across all of the first grouping. The second example uses the practice table \code{\textquotedbl{}VerbAgg\textquotedbl{}} of R lme4. There, 316 people answered the same 24 questions about cursing or scolding. Each person meets every question, so people and questions cross. Leaving out a grouping that matters makes p-values wrong, most often too small. With fewer than 5 groups in a grouping, its variance is poorly estimated, and simplydata says so. Rows with an empty cell are left out, and row order does not matter.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Rows come in groups inside groups, such as pupils in classes in schools.\item Rows belong to two groupings that cross, such as pupils and examiners, or patients and doctors.\item Each grouping has enough groups, say 5 or more.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item There is one grouping only. Use \code{table.\allowbreak{}explain} with \code{grouped\_\allowbreak{}by=} a single column (this chapter).\item You want the effect for the whole population. Use \code{effects=\textquotedbl{}for the whole population\textquotedbl{}} with \code{grouped\_\allowbreak{}by=} a list (this chapter).\item You compare the averages of groups that each hold several rows, in a balanced design. \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} with \code{grouped\_\allowbreak{}by=} gives a nested ANOVA (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.explain("marks", using=["hours"], grouped_by=["school", "class"])
+table = sdata.get_example("VerbAgg", from_r_package="lme4")
+table.explain("r2", using=["Anger", "Gender"], outcome="yes or no", grouped_by="id", crossed_with="item")
+\end{lstlisting}
+
+\printedoutput{output/ch12_repeated_measures/entry07.txt}
+
+\par\noindent\textbf{Reading the answer.} The first model has classes inside schools. Each extra hour goes with 2.78 more marks (95 \% CI 2.35 to 3.21). The variance between schools is 29.3, between classes of a school 4.30, and within classes 45.5. So about 37 \% of the leftover differences lies between schools and 5 \% between classes. Pupils of a class are only a little more alike than pupils of a school. The R squared is 0.368 from hours alone and 0.637 with the groups. The second model asks whether each person would curse or scold. Its outcome is yes or no, so the model gives odds ratios. Each extra point on an anger scale multiplies the odds of yes by 1.06 (95 \% CI 1.02 to 1.09). The odds of men are 1.38 times those of women (95 \% CI 0.946 to 2.01). A gap this big or bigger would turn up in about 10 studies of 100 if there were truly no difference. The variance is 1.80 between people and 1.28 between questions. So both groupings matter. In a report, write it like this. \code{\textquotedbl{}We fitted a linear mixed model with random intercepts for school and for class within school.\allowbreak{} Each extra hour of study went with 2.\allowbreak{}78 more marks (95 \% CI 2.\allowbreak{}35 to 3.\allowbreak{}21; p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain grouped\_\allowbreak{}by= a list}: R lme4::\code{lmer()}, lme4::\code{fixef()}
+
+\par\noindent\textbf{Why simplydata chose this.} Groups inside groups, (1 \textbar{} school/class), fitted by REML with statsmodels MixedLM (a variance component for the inner groups), reaching R lme4's optimum. Nested groups each get their own level, so the inner groups are not mistaken for repeated outer groups (Pinheiro \& Bates 2000; Bates et al. 2015).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain crossed\_\allowbreak{}with=}: R lme4::\code{glmer()}, lme4::\code{fixef()}
+
+\par\noindent\textbf{Why simplydata chose this.} Two groupings crossed with each other, (1 \textbar{} school) + (1 \textbar{} class), fitted by REML as lme4's default. Leaving out a crossed grouping (subjects and items) inflates false positives (Baayen, Davidson \& Bates 2008); lme4 fits crossed groupings directly (Bates et al. 2015).
+
+\par\noindent\textbf{Sources.} Bates D, M\"achler M, Bolker B, Walker S (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48. \url{https://doi.org/10.18637/jss.v067.i01}; Baayen RH, Davidson DJ, Bates DM (2008). Mixed-effects modeling with crossed random effects for subjects and items. Journal of Memory and Language 59(4):390-412. \url{https://doi.org/10.1016/j.jml.2007.12.005}; Bolker BM, Brooks ME, Clark CJ et al. (2009). Generalized linear mixed models: a practical guide for ecology and evolution. Trends in Ecology \& Evolution 24(3):127-135. \url{https://doi.org/10.1016/j.tree.2008.10.008}
+
+\needspace{16\baselineskip}\section{Safer tests in mixed models: Satterthwaite degrees of freedom and likelihood-ratio tests}\label{entry:ch12_repeated_measures:8}
+
+\noindent\textbf{Your question.} Four diets were each given to whole chicks, weighed many times. How sure can I be about the diets, and how do I test a column by comparing two models?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A t-test has degrees of freedom. They say how much the data can tell you about the wobble of a value. More degrees of freedom means the wobble is better known, and the interval is narrower.\par\smallskip\noindent In a mixed model, the degrees of freedom are not simply the number of rows. A diet given to whole chicks can only learn from the chicks. With 50 chicks, that is 50 pieces of news, not 578.\par\smallskip\noindent Satterthwaite's method works out a fair number for each effect. With few groups, the number is small, and the p-value is a little larger. That is the honest answer.\par\smallskip\noindent Comparing two models is another way to ask the same question. Fit one model with the column and one without. If the column helps, the model with it fits clearly better.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} \code{explain()} with \code{grouped\_\allowbreak{}by=} gives Wald z-tests by default. They treat the wobble of each effect as known exactly. With many groups that is fine. With few groups it is not, and the p-values come out too small. \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}} gives t-tests instead, as R lmerTest does. Their degrees of freedom are worked out from how much the data say about each effect. These are Satterthwaite degrees of freedom. A column that is the same for every row of a group can only learn from the groups. So it gets few degrees of freedom when there are few groups, and a wider interval. The Kenward-Roger method, a close cousin, is not in \code{explain()} yet. A second way to test a column is to compare two models. \code{compare\_\allowbreak{}models} with \code{grouped\_\allowbreak{}by=} fits the model with and without breakfast. REML values of models with different columns cannot be compared. So \code{compare\_\allowbreak{}models} refits both by maximum likelihood (chapter 2) first, as R \code{anova()} does. Then it gives a likelihood-ratio test (chapter 9) and the AIC of each model. Both ways answer the same question. With many groups, they agree closely. The order of the rows does not matter for either.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You fitted a mixed model with few groups, say fewer than 50.\item You want t-tests and intervals that allow for the number of groups.\item You want to test whether one or more columns help, by comparing two mixed models of the same rows.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want to test a variance, such as whether schools differ at all. A variance cannot fall below 0, so the usual likelihood-ratio p-value is then about twice too large. Read the ICC of \code{table.\allowbreak{}explain} with \code{grouped\_\allowbreak{}by=} and its size instead (this chapter).\item The two models are fitted to different rows. Keep only the rows complete in both with \code{table.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} (chapter 1).\item The outcome is yes or no. Use \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} with \code{grouped\_\allowbreak{}by=} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("ChickWeight", from_r_package="datasets")
+table.explain("weight", using=["Time", "Diet"], grouped_by="Chick", p_value_by="satterthwaite")
+table = sdata.get_example("school")
+tests = table.compare_models("marks", using=["hours"], against=["hours", "breakfast"], grouped_by="school")
+tests.keep_rows_where("statistic name", is_equal_to="chi-square")
+\end{lstlisting}
+
+\printedoutput{output/ch12_repeated_measures/entry08.txt}
+
+\par\noindent\textbf{Reading the answer.} The first model uses R's practice table \code{\textquotedbl{}ChickWeight\textquotedbl{}}. It holds 50 chicks on 4 diets, each weighed up to 12 times. Each extra day goes with 8.72 g more weight. Chicks on diet 3 weighed 36.5 g more than chicks on diet 1 (95 \% CI 17.5 to 55.6). The test of all four diets gives F = 6.28, with 3 and 46.0 degrees of freedom. A chick keeps its diet in every row. So the test can only learn from the 50 chicks, not from the 578 rows. Say the diets truly did not differ. Then a gap this big would turn up in about 1 study of 1000. The second part uses the pupils again. It compares the models with and without breakfast. Both are refitted by maximum likelihood. The AIC falls from 1244 to 1238 with breakfast, by 5.26 (the AICs are rounded). The likelihood-ratio test gives a chi-square of 7.26 with 1 degree of freedom. A gap this big or bigger would turn up in about 1 study of 100 if breakfast truly did not help. The last line keeps only the row of the chi-square. In a report, write it like this. \code{\textquotedbl{}Chicks on diet 3 weighed 36.\allowbreak{}5 g more than chicks on diet 1 (95 \% CI 17.\allowbreak{}5 to 55.\allowbreak{}6; p = 0.\allowbreak{}0003).\allowbreak{} This used a linear mixed model with a random intercept for chick and Satterthwaite degrees of freedom.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}}: R lmerTest::\code{lmer()}
+
+\par\noindent\textbf{Why simplydata chose this.} t-tests with Satterthwaite degrees of freedom (R lmerTest, its default) instead of Wald z-tests. Satterthwaite and Kenward-Roger degrees of freedom keep the error rate near 5 \% with few groups, where Wald z-tests do not (Luke 2017; Satterthwaite 1946).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}models grouped\_\allowbreak{}by=}: R lme4::\code{lmer()}
+
+\par\noindent\textbf{Why simplydata chose this.} Both mixed models refitted by maximum likelihood, then a likelihood-ratio test and AIC and BIC (as R \code{anova()} refits lme4 models). REML likelihoods of models with different effects cannot be compared, so the models are refitted by maximum likelihood first (Pinheiro \& Bates 2000; Bates et al. 2015).
+
+\par\noindent\textbf{Sources.} Satterthwaite FE (1946). An Approximate Distribution of Estimates of Variance Components. Biometrics Bulletin 2(6):110-114. \url{https://doi.org/10.2307/3002019}; Luke SG (2017). Evaluating significance in linear mixed-effects models in R. Behavior Research Methods 49(4):1494-1502. \url{https://doi.org/10.3758/s13428-016-0809-y}; Kenward MG, Roger JH (1997). Small Sample Inference for Fixed Effects from Restricted Maximum Likelihood. Biometrics 53(3):983-997. \url{https://doi.org/10.2307/2533558}; Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. 1st ed. Springer, New York. \url{https://doi.org/10.1007/b98882}
+
+\needspace{16\baselineskip}\section{Yes or no and counts in groups: generalised linear mixed models}\label{entry:ch12_repeated_measures:9}
+
+\noindent\textbf{Your question.} Does each extra hour of study raise the odds of passing, when pupils of a school are alike?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Some outcomes are yes or no, such as passing a test. Others are counts, such as days absent. Chapter 9 showed models for both.\par\smallskip\noindent When rows come in groups, these models need the same fix as before. Each school gets its own starting level. The model learns how far the levels spread.\par\smallskip\noindent There is one twist. For yes or no outcomes, the effect inside one school is not the same as the effect over all schools together. Mixing schools blurs the effect, so the overall effect is weaker.\par\smallskip\noindent So ask yourself which one you want. For a pupil in a given school, use this model. For a whole country of pupils, use the model of a later entry.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Chapter 9 explained yes or no outcomes with odds ratios, and counts with rate ratios. Pupils of one school are still alike. Add \code{grouped\_\allowbreak{}by=} and the model gives each school its own starting level, on the log-odds or log scale. This is a generalised linear mixed model: a mixed model for yes or no, or count outcomes. simplydata runs it in R lme4. It uses the Laplace approximation: a quick way to work out the likelihood (chapter 2) of such a model. That likelihood has to average over every possible level of each group. Read each odds ratio as the effect for two pupils of the same school. It lies further from 1 than the effect averaged over all schools, because of how odds work. For the average over the whole population, use \code{effects=\textquotedbl{}for the whole population\textquotedbl{}} (a later entry). For counts, the rate ratio says how many times the expected count is multiplied. Both outcomes get a variance between schools, on their own scale. A variance of 0 is a singular fit. Then the data cannot tell the schools apart, and the model is the same as without \code{grouped\_\allowbreak{}by=}. Rows with an empty cell are left out, and row order does not matter.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The outcome is yes or no, or a count, and rows come in groups.\item You want the effect of a column within a typical group.\item Each grouping has enough groups, say 5 or more.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want the effect over the whole population of groups. Use \code{effects=\textquotedbl{}for the whole population\textquotedbl{}} (this chapter).\item The counts vary far more than a Poisson count would. A negative binomial mixed model is not in simplydata yet; use \code{effects=\textquotedbl{}for the whole population\textquotedbl{}} (this chapter).\item The outcome is a number. Leave out \code{outcome=} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.explain("passed", using=["hours"], outcome="yes or no", grouped_by="school")
+table = sdata.get_example("school")
+table.explain("days_absent", using=["hours"], outcome="counts", grouped_by="school")
+\end{lstlisting}
+
+\printedoutput{output/ch12_repeated_measures/entry09.txt}
+
+\par\noindent\textbf{Reading the answer.} The first model is about passing. Each extra hour multiplies the odds of passing by 1.94 (95 \% CI 1.55 to 2.42). Say there were truly no link. Then an effect this big would turn up in fewer than 1 study in 10,000. The variance between schools is 2.14 on the log-odds scale. The R squared is 0.324 from hours alone and 0.591 with the schools. So schools matter a lot for passing. The second model is about days absent. Each extra hour multiplies the expected number of days absent by 0.861 (95 \% CI 0.828 to 0.895). Pupils who study more miss fewer days. Here the variance between schools is 0. The note calls this a singular fit. So the data cannot tell the schools apart in days absent. There is no R squared for this model. In a report, write it like this. \code{\textquotedbl{}We fitted a logistic mixed model with a random intercept for school.\allowbreak{} Each extra hour of study multiplied the odds of passing by 1.\allowbreak{}94 (95 \% CI 1.\allowbreak{}55 to 2.\allowbreak{}42; p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain grouped\_\allowbreak{}by= with outcome=\textquotedbl{}yes or no\textquotedbl{}}: R lme4::\code{glmer()}, lme4::\code{fixef()}
+
+\par\noindent\textbf{Why simplydata chose this.} A logistic mixed model with the Laplace approximation (R lme4::\code{glmer()}, its default). Generalised linear mixed models (Breslow \& Clayton 1993) give effects within a typical group; lme4 fits them by the Laplace approximation by default (Bates et al. 2015; Bolker et al. 2009).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain grouped\_\allowbreak{}by= with outcome=\textquotedbl{}counts\textquotedbl{}}: R lme4::\code{glmer()}, lme4::\code{fixef()}
+
+\par\noindent\textbf{Why simplydata chose this.} A Poisson mixed model with the Laplace approximation (R lme4::\code{glmer()}, its default). Generalised linear mixed models (Breslow \& Clayton 1993) give effects within a typical group; lme4 fits them by the Laplace approximation by default (Bates et al. 2015).
+
+\par\noindent\textbf{Sources.} Breslow NE, Clayton DG (1993). Approximate Inference in Generalized Linear Mixed Models. Journal of the American Statistical Association 88(421):9-25. \url{https://doi.org/10.1080/01621459.1993.10594284}; Bolker BM, Brooks ME, Clark CJ et al. (2009). Generalized linear mixed models: a practical guide for ecology and evolution. Trends in Ecology \& Evolution 24(3):127-135. \url{https://doi.org/10.1016/j.tree.2008.10.008}; Bates D, M\"achler M, Bolker B, Walker S (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48. \url{https://doi.org/10.18637/jss.v067.i01}; Nakagawa S, Schielzeth H (2013). A general and simple method for obtaining R2 from generalized linear mixed-effects models. Methods in Ecology and Evolution 4(2):133-142. \url{https://doi.org/10.1111/j.2041-210x.2012.00261.x}
+
+\needspace{16\baselineskip}\section{Effects for the whole population: generalised estimating equations (GEE)}\label{entry:ch12_repeated_measures:10}
+
+\noindent\textbf{Your question.} I want the effect of hours of study on passing across all pupils, not within one school. How do I allow for the schools?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent There are two ways to ask about an effect. One asks about a single school. The other asks about all pupils of the country at once.\par\smallskip\noindent For marks, the two answers are the same. For yes or no outcomes, they differ. The effect inside one school is stronger than the effect over all schools mixed together.\par\smallskip\noindent GEE answers the second question. It fits a plain model, weighted for how alike pupils of a school are. Then it fixes how sure it is, from how the answers of each school move together.\par\smallskip\noindent It also needs a guess of how alike rows of a group are. A wrong guess does not spoil the effects, as long as there are many groups and the model of the average is right. It only makes them less sharp.\par\smallskip\noindent With few groups, GEE is too sure of itself. Its intervals are then too narrow.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} A mixed model gives subject-specific effects: the effect of a column within one group. Sometimes you want the population-average effect: the effect of a column averaged over all groups. \code{effects=\textquotedbl{}for the whole population\textquotedbl{}} gives it, with generalised estimating equations (GEE). GEE fits the same kind of model as chapter 8 or 9. But it weights the rows of a group by a working correlation. That is the pattern of likeness between rows of a group that GEE is told to assume. Then it uses cluster-robust errors (chapter 8) for the wobble. The default is exchangeable: every two rows of a group are equally alike. A wrong working correlation makes the effects less sharp, not wrong. That holds when there are many groups and the model of the average is right. A column that changes within a group, such as a dose over time, is an exception. Then a wrong working correlation can bias its effect, and \code{\textquotedbl{}independent\textquotedbl{}} is the safe choice. With fewer than about 40 groups, the robust errors tend to be too small. Below 20 they can be much too small, and simplydata warns. GEE has no likelihood, so there is no AIC or R squared. For plain numbers, both kinds of effect are the same. For counts, they agree when only the starting level varies. For yes or no outcomes, they differ. \code{add\_\allowbreak{}predicted\_\allowbreak{}column} with the same options adds the fitted values. Rows with an empty cell are left out.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Rows come in groups, and you want the average effect over the whole population.\item There are many groups, say 40 or more.\item You care about the effects, not about how much the groups vary.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want the effect within a typical group, or each group's own level. Use \code{table.\allowbreak{}explain} with \code{grouped\_\allowbreak{}by=} alone (this chapter).\item There are few groups, say fewer than 40, and the outcome is a number. Use \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}satterthwaite\textquotedbl{}} with \code{grouped\_\allowbreak{}by=} (this chapter).\item Whether a value is empty may depend on earlier values of the outcome. GEE then gives biased effects; use \code{table.\allowbreak{}explain} with \code{grouped\_\allowbreak{}by=} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.explain("passed", using=["hours"], outcome="yes or no", grouped_by="school",
+              effects="for the whole population")
+table = sdata.get_example("school")
+table.add_predicted_column("marks", using=["hours"], grouped_by="school", effects="for the whole population")
+\end{lstlisting}
+
+\printedoutput{output/ch12_repeated_measures/entry10.txt}
+
+\par\noindent\textbf{Reading the answer.} Each extra hour of study multiplies the odds of passing by 1.64 (95 \% CI 1.41 to 1.90). Say there were truly no link. Then an effect this big would turn up in fewer than 1 study in 10,000. The mixed model of entry 9 gave a larger odds ratio for the same data. The GEE odds ratio lies nearer 1, as expected. It averages over schools with high and low starting levels. The method line names the working correlation, \code{\textquotedbl{}exchangeable\textquotedbl{}}. The next line gives it: 0.199 between two pupils of a school. The note warns that 12 schools are too few. The robust errors may be too small, so the interval may be too narrow. Read it with care. GEE gives no AIC, BIC or R squared. The last line comes from \code{add\_\allowbreak{}predicted\_\allowbreak{}column}, run on a model of marks. It adds a column \code{\textquotedbl{}predicted marks\textquotedbl{}} with the fitted value of each pupil. In a report, write it like this. \code{\textquotedbl{}Across the population of pupils,\allowbreak{} each extra hour of study multiplied the odds of passing by 1.\allowbreak{}64.\allowbreak{} This used GEE with an exchangeable working correlation and cluster-robust errors.\allowbreak{} With only 12 schools,\allowbreak{} the interval (1.\allowbreak{}41 to 1.\allowbreak{}90) may be too narrow.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain effects=}: statsmodels \code{GEE()}.fit(), \code{astype()}, \code{add\_\allowbreak{}constant()}, \code{families.\allowbreak{}Binomial()}, \code{cov\_\allowbreak{}struct.\allowbreak{}Exchangeable()}
+
+\par\noindent\textbf{Why simplydata chose this.} With \code{effects=\textquotedbl{}for the whole population\textquotedbl{}}: GEE with exchangeable correlation and robust (sandwich) standard errors, as R geepack::\code{geeglm()}. GEE answers questions about the population average, mixed models about a typical group (Liang \& Zeger 1986; Zeger, Liang \& Albert 1988; Hubbard et al. 2010). The sandwich standard errors are too small with few groups; Mancl \& DeRouen 2001 give a bias-corrected estimator, which simplydata does not yet offer.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}add\_\allowbreak{}predicted\_\allowbreak{}column effects=}: statsmodels \code{GEE()}.fit(), \code{add\_\allowbreak{}constant()}, \code{cov\_\allowbreak{}struct.\allowbreak{}Exchangeable()}
+
+\par\noindent\textbf{Why simplydata chose this.} \code{explain()}'s GEE with \code{within\_\allowbreak{}groups=\textquotedbl{}alike\textquotedbl{}} (statsmodels GEE with an exchangeable working correlation), its fitted values; \code{show=\textquotedbl{}residuals\textquotedbl{}} gives \code{resid\_\allowbreak{}response}. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Liang KY, Zeger SL (1986). Longitudinal data analysis using generalized linear models. Biometrika 73(1):13-22. \url{https://doi.org/10.1093/biomet/73.1.13}; Zeger SL, Liang KY, Albert PS (1988). Models for Longitudinal Data: A Generalized Estimating Equation Approach. Biometrics 44(4):1049-1060. \url{https://doi.org/10.2307/2531734}; Hubbard AE, Ahern J, Fleischer NL et al. (2010). To GEE or Not to GEE. Epidemiology 21(4):467-474. \url{https://doi.org/10.1097/EDE.0b013e3181caeb90}; Mancl LA, DeRouen TA (2001). A Covariance Estimator for GEE with Improved Small-Sample Properties. Biometrics 57(1):126-134. \url{https://doi.org/10.1111/j.0006-341X.2001.00126.x}
+
+\needspace{16\baselineskip}\section{How alike rows of a group are: working correlations in GEE, including AR(1)}\label{entry:ch12_repeated_measures:11}
+
+\noindent\textbf{Your question.} My rows are classes inside schools, or visits in time order. Which working correlation should GEE assume?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of a patient seen every month. Her blood pressure this month is close to last month's. It is less close to the value of a year ago.\par\smallskip\noindent A working correlation is GEE's picture of this. The simplest picture says every two visits are just as alike. Another says the likeness fades as visits grow further apart.\par\smallskip\noindent The picture only has to be roughly right. With many patients and a right model of the average, GEE still gives fair effects. A better picture makes them sharper.\par\smallskip\noindent Some pictures need the visits in the right order. Sort the table by time within each patient before you use them.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} GEE needs a working correlation. \code{within\_\allowbreak{}groups=} chooses it. \code{\textquotedbl{}alike\textquotedbl{}} is the default, exchangeable. \code{\textquotedbl{}independent\textquotedbl{}} assumes no likeness, and lets the robust errors do all the work. \code{\textquotedbl{}in time order\textquotedbl{}} is \code{AR(1)}, short for autoregressive of order 1. Rows next to each other are most alike, and the likeness fades with each step apart. It suits visits in time order. \code{\textquotedbl{}by gap in time\textquotedbl{}} gives each gap, up to \code{rows\_\allowbreak{}back=} rows, its own correlation, and none beyond. \code{\textquotedbl{}each pair its own\textquotedbl{}} is unstructured: every pair of positions in a group gets its own correlation. That needs many groups and the same positions in each. These last three read the rows of each group in table order. So the table must be sorted in time within each group. With \code{grouped\_\allowbreak{}by=} a list, GEE allows for groups inside groups, such as classes in schools. A good working correlation gives sharper effects. A poor one still gives fair effects when there are many groups and the model of the average is right. With a column that changes within a group, \code{\textquotedbl{}independent\textquotedbl{}} is the safest choice. Mixed models with \code{AR(1)} rows, as R nlme fits, are not in simplydata yet.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You fit GEE and know something about how rows of a group are linked.\item Rows of a group are visits in time order: use \code{\textquotedbl{}in time order\textquotedbl{}} or \code{\textquotedbl{}by gap in time\textquotedbl{}}.\item Rows sit in groups inside groups: give \code{grouped\_\allowbreak{}by=} a list.\item There are many groups, say 40 or more.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The rows of a group have no order, such as pupils of a school. Use the default \code{within\_\allowbreak{}groups=\textquotedbl{}alike\textquotedbl{}} (this chapter).\item There are few groups, or few rows in each. Use \code{within\_\allowbreak{}groups=\textquotedbl{}alike\textquotedbl{}} or \code{\textquotedbl{}independent\textquotedbl{}} (this chapter).\item You want a mixed model with \code{AR(1)} rows. That is not in simplydata yet; use \code{within\_\allowbreak{}groups=\textquotedbl{}in time order\textquotedbl{}} with \code{effects=\textquotedbl{}for the whole population\textquotedbl{}} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.explain("marks", using=["hours"], grouped_by=["school", "class"], effects="for the whole population")
+table = sdata.get_example("clinic")
+table.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
+table.sort_by("patient", "week")
+table.explain("pain", using=["week"], grouped_by="patient", effects="for the whole population",
+              within_groups="in time order")
+table = sdata.get_example("clinic")
+table.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
+table.sort_by("patient", "week")
+table.explain("pain", using=["week"], grouped_by="patient", effects="for the whole population",
+              within_groups="each pair its own")
+table = sdata.get_example("clinic")
+table.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
+table.sort_by("patient", "week")
+table.explain("pain", using=["week"], grouped_by="patient", effects="for the whole population",
+              within_groups="by gap in time")
+\end{lstlisting}
+
+\printedoutput{output/ch12_repeated_measures/entry11.txt}
+
+\par\noindent\textbf{Reading the answer.} The first model allows for classes inside schools. Each extra hour goes with 2.78 more marks (95 \% CI 2.42 to 3.14). The working variances are 26.5 between schools, 4.29 between classes of a school, and 46.0 within. The note warns that 12 schools are too few for robust errors. The next three models use the pain scores of 200 patients at weeks 0, 4 and 8. \code{gather\_\allowbreak{}into\_\allowbreak{}rows} makes one row per patient and week. \code{sort\_\allowbreak{}by} puts the weeks of each patient in time order. The \code{AR(1)} model gives a working correlation of 0.784 between neighbouring weeks. The unstructured model gives one for each pair of weeks: 0.732, 0.681 and 0.733. The model by gap in time gives 0.732 for weeks next to each other, and 0 further apart. All three give the same effects. Pain is 2.01 lower at week 8 than at week 0 (95 \% CI -2.21 to -1.81). They agree because each patient has all three weeks, and the model has one effect per week. With missing weeks or a number column, the choice would matter more. In a report, write it like this. \code{\textquotedbl{}Across the population of patients,\allowbreak{} pain was 2.\allowbreak{}01 lower at week 8 than at week 0 (95 \% CI -2.\allowbreak{}21 to -1.\allowbreak{}81).\allowbreak{} This used GEE with an AR(1) working correlation and cluster-robust errors.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain grouped\_\allowbreak{}by= a list with effects=\textquotedbl{}for the whole population\textquotedbl{}}: statsmodels \code{GEE()}.fit(), \code{add\_\allowbreak{}constant()}, \code{to\_\allowbreak{}numpy()}, \code{cov\_\allowbreak{}struct.\allowbreak{}Nested()}
+
+\par\noindent\textbf{Why simplydata chose this.} GEE with classes inside schools (statsmodels \code{cov\_\allowbreak{}struct=Nested}() with \code{dep\_\allowbreak{}data=} the inner groups); its variance parts are fit measures. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain within\_\allowbreak{}groups=\textquotedbl{}in time order\textquotedbl{}}: R geepack::\code{geeglm()}
+
+\par\noindent\textbf{Why simplydata chose this.} An AR-1 working correlation in GEE, the rows of each group in table order (R geepack::\code{geeglm(corstr = \textquotedbl{}ar1\textquotedbl{})}). Neighbouring visits are usually more alike than distant ones; a working correlation near the truth gives sharper effects, and robust errors keep the inference valid when it is wrong (Liang \& Zeger 1986). With a column that changes within a group, a working correlation other than independence can bias its effect (Pepe \& Anderson 1994).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain within\_\allowbreak{}groups=\textquotedbl{}each pair its own\textquotedbl{}}: statsmodels \code{sort\_\allowbreak{}values()}.dropna(), \code{add\_\allowbreak{}constant()}, \code{get\_\allowbreak{}dummies()}, \code{GEE()}.fit(), \code{cov\_\allowbreak{}struct.\allowbreak{}Unstructured()}, \code{groupby()}.cumcount().to\_numpy()
+
+\par\noindent\textbf{Why simplydata chose this.} each pair of positions in a group its own correlation, the position of each row in its group in table order (statsmodels \code{cov\_\allowbreak{}struct=Unstructured}() with \code{time=}). robust (sandwich) standard errors and the scale without a degrees-of-freedom correction, as R geepack. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain within\_\allowbreak{}groups=\textquotedbl{}by gap in time\textquotedbl{}}: statsmodels \code{sort\_\allowbreak{}values()}.dropna(), \code{add\_\allowbreak{}constant()}, \code{get\_\allowbreak{}dummies()}, \code{GEE()}.fit(), \code{cov\_\allowbreak{}struct.\allowbreak{}Stationary()}
+
+\par\noindent\textbf{Why simplydata chose this.} one correlation for each gap between rows of a group, up to \code{rows\_\allowbreak{}back=} rows apart and 0 further (statsmodels \code{cov\_\allowbreak{}struct=Stationary}(\code{max\_\allowbreak{}lag=}, \code{grid=True})); \code{rows\_\allowbreak{}back=} is 1 unless given. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Liang KY, Zeger SL (1986). Longitudinal data analysis using generalized linear models. Biometrika 73(1):13-22. \url{https://doi.org/10.1093/biomet/73.1.13}; Zeger SL, Liang KY, Albert PS (1988). Models for Longitudinal Data: A Generalized Estimating Equation Approach. Biometrics 44(4):1049-1060. \url{https://doi.org/10.2307/2531734}; Pepe MS, Anderson GL (1994). A cautionary note on inference for marginal regression models with longitudinal data and general correlated response data. Communications in Statistics - Simulation and Computation 23(4):939-951. \url{https://doi.org/10.1080/03610919408813210}; Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. 1st ed. Springer, New York. \url{https://doi.org/10.1007/b98882}
+
+\needspace{16\baselineskip}\section{Ordered answers in groups: ordinal GEE}\label{entry:ch12_repeated_measures:12}
+
+\noindent\textbf{Your question.} Students of three programmes rated their teaching from strongly disagree to strongly agree. Does the rating go with whether they would recommend the course?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Some answers come in an order, such as from strongly disagree to strongly agree. The gaps between them are not known. Only the order is.\par\smallskip\noindent An ordered model asks how a column moves people up the scale. It gives one odds ratio for moving up, at every step of the scale.\par\smallskip\noindent When answers come in groups, such as students of one programme, GEE fixes how sure the model is. It does this as for other outcomes.\par\smallskip\noindent With very few groups, GEE cannot judge how much its effects wobble. Then its intervals mean little, whatever the model.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Ratings such as strongly disagree, disagree, neutral, agree and strongly agree are ordered groups. Chapter 9 explained them with an ordered model and odds ratios. Students of one programme may be alike. With \code{effects=\textquotedbl{}for the whole population\textquotedbl{}} and \code{grouped\_\allowbreak{}by=}, \code{explain()} fits an ordinal GEE: GEE for ordered outcomes. Each odds ratio says how much the odds of a higher rating change. It is the same at every cut-point between the groups. By default, simplydata links the rows of a group by one global odds ratio. It says how much more likely two students of a programme are to fall on the same side of a cut-point. A value of 1 means no link. statsmodels' own default is independence. It reads the rows in table order, so the row order matters a little. \code{within\_\allowbreak{}groups=\textquotedbl{}independent\textquotedbl{}} leaves out the link and lets the robust errors do the work. Sometimes statsmodels has to adjust the working correlation to fit it. The effects can then move a long way. simplydata says so in a note. Compare with \code{within\_\allowbreak{}groups=\textquotedbl{}independent\textquotedbl{}} when you see it. Ordinal GEE has the same need for many groups as all GEE. The example has only 3 programmes, far too few. It shows the options, and the warnings that too few groups bring. Nominal GEE, for groups with no order, is not in simplydata yet.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The outcome is ordered groups, such as a rating scale.\item Rows come in groups, and you want effects over the whole population.\item There are many groups, say 40 or more.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item There are few groups, say fewer than 40. Put the group column in \code{using=} of \code{table.\allowbreak{}explain} with \code{outcome=\textquotedbl{}ordered groups\textquotedbl{}} (chapter 9).\item The groups of the outcome have no order. Nominal GEE is not in simplydata yet; use \code{outcome=\textquotedbl{}groups\textquotedbl{}} of \code{table.\allowbreak{}explain} (chapter 9).\item The outcome is yes or no. Use \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} with \code{effects=\textquotedbl{}for the whole population\textquotedbl{}} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("course_feedback")
+table.explain("teaching", using=["would_recommend"], outcome="ordered groups",
+              in_order=["strongly disagree", "disagree", "neutral", "agree", "strongly agree"],
+              grouped_by="programme", effects="for the whole population")
+table = sdata.get_example("course_feedback")
+table.explain("teaching", using=["would_recommend"], outcome="ordered groups",
+              in_order=["strongly disagree", "disagree", "neutral", "agree", "strongly agree"],
+              grouped_by="programme", effects="for the whole population", within_groups="independent")
+\end{lstlisting}
+
+\printedoutput{output/ch12_repeated_measures/entry12.txt}
+
+\par\noindent\textbf{Reading the answer.} The first model links the students of a programme by a global odds ratio of 0.903. Below 1, students of a programme are, if anything, a little less alike than chance. It says students who disagree that they would recommend the course have odds of a higher rating 0.0869 times those who agree. Then comes a note. statsmodels had to adjust the working correlation of some programmes. The note says to compare with the second model, and the gap is large. With \code{within\_\allowbreak{}groups=\textquotedbl{}independent\textquotedbl{}}, the same odds ratio is 0.765 (95 \% CI 0.252 to 2.32). A gap this big or bigger would turn up in about 64 studies of 100 if there were truly no difference. None of the four odds ratios is clear there. So the strong effect of the first model most likely comes from the adjustment, not from the data. Both models also warn that 3 programmes are far too few for robust errors. So neither interval can be trusted. In a report, write it like this. \code{\textquotedbl{}With only three programmes,\allowbreak{} an ordinal GEE could not give intervals we could trust.\allowbreak{} We therefore report no population-average effect of recommending the course on the teaching rating.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain outcome=\textquotedbl{}ordered groups\textquotedbl{} with grouped\_\allowbreak{}by=}: statsmodels \code{map()}.to\_numpy(), \code{enumerate()}, \code{get\_\allowbreak{}dummies()}.to\_numpy(), \code{OrdinalGEE()}.fit(), \code{cov\_\allowbreak{}struct.\allowbreak{}GlobalOddsRatio()}
+
+\par\noindent\textbf{Why simplydata chose this.} ordinal GEE with one global odds ratio between rows of the same group (statsmodels OrdinalGEE with \code{GlobalOddsRatio(\textquotedbl{}ordinal\textquotedbl{})}); the cut-points are given on R polr's scale, statsmodels' intercepts with the other sign. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain outcome=\textquotedbl{}ordered groups\textquotedbl{} with within\_\allowbreak{}groups=\textquotedbl{}independent\textquotedbl{}}: statsmodels \code{map()}.to\_numpy(), \code{enumerate()}, \code{get\_\allowbreak{}dummies()}.to\_numpy(), \code{OrdinalGEE()}.fit(), \code{cov\_\allowbreak{}struct.\allowbreak{}OrdinalIndependence()}
+
+\par\noindent\textbf{Why simplydata chose this.} ordinal GEE with independence (statsmodels OrdinalGEE with \code{OrdinalIndependence()}): the estimates of R MASS::polr with robust standard errors. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
+
+\par\noindent\textbf{Sources.} Heagerty PJ, Zeger SL (1996). Marginal regression models for clustered ordinal measurements. Journal of the American Statistical Association 91(435):1024-1036. \url{https://doi.org/10.1080/01621459.1996.10476973}; Liang KY, Zeger SL (1986). Longitudinal data analysis using generalized linear models. Biometrika 73(1):13-22. \url{https://doi.org/10.1093/biomet/73.1.13}; Mancl LA, DeRouen TA (2001). A Covariance Estimator for GEE with Improved Small-Sample Properties. Biometrics 57(1):126-134. \url{https://doi.org/10.1111/j.0006-341X.2001.00126.x}
+
+\needspace{16\baselineskip}\section{Each person gets both treatments: crossover trials}\label{entry:ch12_repeated_measures:13}
+
+\noindent\textbf{Your question.} Eighteen volunteers took a test tablet and a reference tablet, in random order. Do the two give the same drug level in the blood?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent In most trials, each person gets one treatment. Then you compare two groups of people. People differ a lot, so you need many of them.\par\smallskip\noindent In a crossover trial, each person gets both treatments, one after the other. Each person is compared with themselves. The big gaps between people drop out.\par\smallskip\noindent This only works if the first treatment has worn off before the second starts. The break between them is called the washout.\par\smallskip\noindent It also needs a stable illness. If patients get better on their own, the second period is not like the first.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} In a crossover trial, each person gets both treatments, one after the other. Half get the reference first and the test second. The other half get them the other way round. Each order is a sequence, and each turn is a period. Between the periods comes a washout: a break long enough for the first treatment to leave the body. Each person is compared with themselves, so fewer people are needed. \code{compare\_\allowbreak{}averages\_\allowbreak{}of} with \code{matched\_\allowbreak{}by=} and \code{period=} analyses this design, as the European Medicines Agency asks. It fits the sequence, the person, the period and the treatment, on the log scale. The period is in because values can drift from the first turn to the second, whatever the tablet. That drift is a period effect. The answer is the ratio of the geometric means (chapter 1), test over reference. \code{same\_\allowbreak{}within=} gives the limits for bioequivalence: the two tablets give drug levels close enough to count as the same. The usual limits are 80 \% to 125 \%. The 90 \% interval must lie inside them. It is 90 \%, not 95 \%, because it stands for two one-sided tests at 5 \% each (chapter 14). Carry-over is an effect of the first period that lasts into the second. simplydata does not test for it first. That two-stage way biases the answer. A long enough washout is the defence. A person missing one period drops out of the comparison.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Each person gets two treatments in two periods, in one of two orders.\item The washout is long enough for the first treatment to wear off.\item You want the ratio of the two treatments, or to show they are equivalent.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Each person gets one treatment only. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} with \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} (chapter 4).\item The disease changes over the trial, or the treatment cures it. Then the periods are not alike; use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} with \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} (chapter 4).\item There are more than two treatments or periods. Use \code{table.\allowbreak{}explain} with \code{grouped\_\allowbreak{}by=} and the period in \code{using=} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("drug_levels")
+table.compare_averages_of("auc", for_each_group_in="formulation", matched_by="subject", period="period",
+                          same_within=[0.8, 1.25])
+\end{lstlisting}
+
+\printedoutput{output/ch12_repeated_measures/entry13.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line counts 18 people, 9 in each sequence. The values are the AUC: the area under the curve of drug level over time, a measure of total exposure. The test tablet gives a drug level 94.74 \% of the reference level, as a ratio of geometric means. The 90 \% interval runs from 88.18 \% to 101.80 \%. The within-subject CV is 12.39 \%. That is how much one person's level varies from one period to the next. The next line checks the limits. The interval lies inside 80.00 \% to 125.00 \%. So the two tablets count as bioequivalent. The method line names the model and the limits. The last line says why simplydata does not test for carry-over first. In a report, write it like this. \code{\textquotedbl{}This was a 2 x 2 crossover trial of 18 volunteers.\allowbreak{} The test tablet gave 94.\allowbreak{}74 \% of the reference tablet's drug level (90 \% CI 88.\allowbreak{}18 \% to 101.\allowbreak{}80 \%).\allowbreak{} This lies within the limits of 80.\allowbreak{}00 \% to 125.\allowbreak{}00 \%,\allowbreak{} so the two are bioequivalent.\allowbreak{} The within-subject CV was 12.\allowbreak{}39 \%.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Sources.} Senn S (2002). Cross-over Trials in Clinical Research. 2nd ed. Wiley, Chichester. \url{https://doi.org/10.1002/0470854596}; European Medicines Agency, Committee for Medicinal Products for Human Use (2010). Guideline on the Investigation of Bioequivalence. CPMP/EWP/QWP/1401/98 Rev. 1/Corr**. \url{https://www.ema.europa.eu/en/documents/scientific-guideline/guideline-investigation-bioequivalence-rev1_en.pdf}; Freeman PR (1989). The performance of the two-stage analysis of two-treatment, two-period crossover trials. Statistics in Medicine 8(12):1421-1432. \url{https://doi.org/10.1002/sim.4780081202}
+
+\needspace{16\baselineskip}\section{Several rows from each unit: nested ANOVA}\label{entry:ch12_repeated_measures:14}
+
+\noindent\textbf{Your question.} Each of 6 rats gave 6 liver readings, and the rats got 3 diets. Do the diets change the average glycogen?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Say you test a fertiliser on two pots. You measure ten leaves from each pot. You now have twenty numbers, but only two pots.\par\smallskip\noindent The fertiliser went to pots, not to leaves. Leaves of one pot share the same soil and light. So they are alike for reasons that have nothing to do with the fertiliser.\par\smallskip\noindent To judge the fertiliser, you must ask how much pots differ. Counting the twenty leaves as twenty pots would fool you. You would find effects that are not there.\par\smallskip\noindent A nested ANOVA counts the pots, not the leaves. The leaves still help, because they pin down each pot's own value.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Three diets were each given to two rats. From each rat came six readings: three pieces of liver, each measured twice. Here the six readings of a rat are treated alike. The data are a classic example of Sokal and Rohlf. That makes 36 rows, but only 6 rats. The diet was given to rats, not to readings. So the diets must be compared by how much the rats differ, not the readings. Treating the 36 readings as independent is pseudoreplication: counting repeated samples from one unit as if they were separate units. It makes p-values far too small. \code{compare\_\allowbreak{}averages\_\allowbreak{}of} with \code{grouped\_\allowbreak{}by=\textquotedbl{}rat\textquotedbl{}} gives a nested ANOVA. It tests the diets against the differences between rats, as R \code{aov()} does with an error term. With only 6 rats, there are only 3 degrees of freedom left for that test. The printout also splits the variance into a part between rats and a part within a rat. These come from a mixed model, as R lme4 fits it. The classical table needs the same number of readings from each unit. With unequal numbers, use a mixed model instead. A unit with no readings drops out, and row order does not matter.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item A treatment was given to whole units, such as rats, pots or tanks.\item Each unit gave several rows, such as samples or plants.\item Each unit gave the same number of rows.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Units gave different numbers of rows. Use \code{table.\allowbreak{}explain} with \code{grouped\_\allowbreak{}by=} (this chapter).\item Each unit was measured under every treatment. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} with \code{matched\_\allowbreak{}by=} (this chapter).\item Each unit gave one row only. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} with \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} (chapter 5).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+rats = {"treatment": ["control"] * 12 + ["glucose"] * 12 + ["glucose and fructose"] * 12,
+        "rat": [f"rat {i // 6 + 1}" for i in range(36)],
+        "glycogen": [131, 130, 131, 125, 136, 142, 150, 148, 140, 143, 160, 150, 157, 145, 154, 142, 147,
+                     153, 151, 155, 147, 147, 162, 152, 134, 125, 138, 138, 135, 136, 138, 140, 139, 138,
+                     134, 127]}
+sdata.table(rats).compare_averages_of("glycogen", for_each_group_in="treatment", grouped_by="rat")
+\end{lstlisting}
+
+\printedoutput{output/ch12_repeated_measures/entry14.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line counts 36 rows from 6 rats in 3 diets. It says the diet is tested against the rats, not the rows. The average glycogen is 140 with the control diet, 151 with glucose and 135 with glucose and fructose. The test gives F = 2.93 with 2 and 3 degrees of freedom. A gap this big or bigger would turn up in about 20 studies of 100 if there were truly no difference. With only 6 rats, the test has little power. So this is no proof that the diets are alike. The variance between rats is 38.9, and within a rat 32.5. So about 54 \% of the leftover differences lies between rats. The readings of a rat are much alike. Counting them as 36 separate rats would make the p-value far too small. In a report, write it like this. \code{\textquotedbl{}Average liver glycogen was 151 with glucose,\allowbreak{} against 140 with the control diet.\allowbreak{} A nested ANOVA with rats as units gave F = 2.\allowbreak{}93 (df 2 and 3,\allowbreak{} p = 0.\allowbreak{}197).\allowbreak{} This is no clear sign of a difference.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of grouped\_\allowbreak{}by=}: R stats::\code{aov()}
+
+\par\noindent\textbf{Why simplydata chose this.} Nested ANOVA: the treatment is tested against the variation between the units (\code{Error(rat)}), not between readings. Readings of one unit are not independent; testing them as if they were is pseudoreplication (Hurlbert 1984). The nested ANOVA tests the treatment against the units (Sokal \& Rohlf 1995, whose rat liver glycogen data are the example).
+
+\par\noindent\textbf{Sources.} Hurlbert SH (1984). Pseudoreplication and the Design of Ecological Field Experiments. Ecological Monographs 54(2):187-211. \url{https://doi.org/10.2307/1942661}; Sokal RR, Rohlf FJ (1995). Biometry: The Principles and Practice of Statistics in Biological Research. 3rd ed. W.H. Freeman, New York. \url{https://openlibrary.org/isbn/0716724111}; Bates D, M\"achler M, Bolker B, Walker S (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48. \url{https://doi.org/10.18637/jss.v067.i01}
+
 \setcounter{chapter}{12}
 
 \chapter{Agreement, reliability and diagnostic accuracy}\label{chapter:ch13_agreement_and_diagnosis}
@@ -6644,7 +7154,7 @@ table.find_agreement_between("device_a", "device_b")
 
 \needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture 20 patients, each measured by two devices. The patients differ a lot. Some have low readings and some have high ones.\par\smallskip\noindent The devices differ only a little. For one patient, one device reads 120 and the other 123.\par\smallskip\noindent The ICC compares these two kinds of difference. If the gaps between the devices are small next to the gaps between the patients, the ICC is close to 1. If they are large, it is close to 0.\par\smallskip\noindent This has a side effect. Say all the patients are much alike. Then even small gaps between the devices give a low ICC. So the same two devices can get a high ICC in one study and a low one in another. The limits of agreement of the next entry do not have this problem.\end{furtherbox}
 
-\par\noindent\textbf{The idea.} Say two devices measure the same patients. A correlation (chapter 7) is not enough here. It stays high when one device always reads 10 higher. The intraclass correlation, or ICC, asks a stricter question. How much of the spread of the readings comes from real differences between patients? The rest comes from the devices disagreeing. The ICC usually runs from 0 to 1, and 1 means perfect agreement. There are several forms of the ICC, and they give different answers. So a report must name the form, and simplydata always prints it. By default it gives \code{ICC(A,\allowbreak{}1)}. That is absolute agreement for one rater, with the raters a sample of many possible ones. Shrout and Fleiss call it \code{ICC(2,\allowbreak{}1)}. It answers the usual question: can I use one device and trust its reading? Absolute agreement counts a device that always reads higher as disagreeing. \code{checking\_\allowbreak{}for=\textquotedbl{}consistency\textquotedbl{}} ignores such a fixed gap. \code{of=\textquotedbl{}average of raters\textquotedbl{}} gives the ICC of the average reading. \code{raters=\textquotedbl{}different per row\textquotedbl{}} suits rows that each had their own raters. The interval follows McGraw and Wong. The error of one reading, and the smallest change you can trust, are not in simplydata yet.
+\par\noindent\textbf{The idea.} Say two devices measure the same patients. A correlation (chapter 7) is not enough here. It stays high when one device always reads 10 higher. The intraclass correlation, or ICC, asks a stricter question. Chapter 12 met the ICC as the share of the spread that lies between groups. Here each patient is a group, and the two readings are its rows. How much of the spread of the readings comes from real differences between patients? The rest comes from the devices disagreeing. The ICC usually runs from 0 to 1, and 1 means perfect agreement. There are several forms of the ICC, and they give different answers. So a report must name the form, and simplydata always prints it. By default it gives \code{ICC(A,\allowbreak{}1)}. That is absolute agreement for one rater, with the raters a sample of many possible ones. Shrout and Fleiss call it \code{ICC(2,\allowbreak{}1)}. It answers the usual question: can I use one device and trust its reading? Absolute agreement counts a device that always reads higher as disagreeing. \code{checking\_\allowbreak{}for=\textquotedbl{}consistency\textquotedbl{}} ignores such a fixed gap. \code{of=\textquotedbl{}average of raters\textquotedbl{}} gives the ICC of the average reading. \code{raters=\textquotedbl{}different per row\textquotedbl{}} suits rows that each had their own raters. The interval follows McGraw and Wong. The error of one reading, and the smallest change you can trust, are not in simplydata yet.
 
 \par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Two or more raters or devices give numbers for the same rows.\item You want one number for how well they agree, with its interval.\item You plan to use one device's reading on its own and want to know if you can trust it.\end{itemize}
 
@@ -7039,6 +7549,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
+\item M06. Satterthwaite / Kenward-Roger degrees of freedom: Kenward-Roger degrees of freedom for the effects of explain() (Satterthwaite is in simplydata) (the rest is in chapter 12). Importance 2. \textit{Who does it today:} R lmerTest \code{summary(ddf = \textquotedbl{}Kenward-Roger\textquotedbl{})}, pbkrtest.
+
 \item M09. GLMM negative binomial / zero-inflated. Importance 3. \textit{Who does it today:} R glmmTMB.
 
 \item M11. Ordinal / nominal GEE: nominal GEE (ordinal GEE is in simplydata) (the rest is in chapter 12). Importance 3. \textit{Who does it today:} R multgee \code{nomLORgee()}.
@@ -7046,6 +7558,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item M13. Residual correlation structures in mixed models (AR-1): AR(1) residuals inside a mixed model (the rest is in chapter 12). Importance 3. \textit{Who does it today:} R nlme \code{lme(correlation =)}.
 
 \item M14. Nonlinear mixed models. Importance 3. \textit{Who does it today:} R nlme \code{nlme()}.
+
+\item N05. Repeated-measures ANOVA with Mauchly, Greenhouse-Geisser, Huynh-Feldt: the Huynh-Feldt correction (Mauchly's test and the Greenhouse-Geisser correction are in simplydata) (the rest is in chapter 12). Importance 1. \textit{Who does it today:} R afex \code{anova(correction = \textquotedbl{}HF\textquotedbl{})}.
 
 \item SM03. Quadratic inference functions (QIF). Importance 3. \textit{Who does it today:} statsmodels QIF.
 
@@ -7197,6 +7711,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[AICc] AIC with a correction for small samples. It costs more for each value estimated. Chapter 9.
 \item[ANCOVA] A comparison of group averages with a number column held fixed in a model. Chapter 8.
 \item[ANOVA table] A table with one test for each column of a model, each column tested as a whole. Chapter 8.
+\item[AR(1)] Short for autoregressive of order 1: a pattern in which rows next to each other are most alike, and the likeness fades with each step apart. Chapter 12.
 \item[AUC] The area under the ROC curve: the chance that a person with the condition scores higher than one without (a tie counts as half). 0.5 is a coin toss and 1 is perfect. Chapter 13.
 \item[Aalen-Johansen estimate] The usual estimate of cumulative incidence. It counts a competing event as an ending of its own, not as censoring. Chapter 11.
 \item[Akaike weight] How strongly the data favour one model among a set, as shares that add up to 1 over the set. It is not the chance that the model is true. Chapter 9.
@@ -7204,6 +7719,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Anderson-Darling test] A test of a shape that compares the cumulative share of the values with that of the shape, with extra weight on the tails. Chapter 3.
 \item[Ansari-Bradley test] A rank test of whether one of two groups spreads more. It assumes both share the same middle. Chapter 5.
 \item[BIC] Like AIC, a score for how well a model fits with a cost for each value estimated, but a higher cost. Smaller is better. Chapter 9.
+\item[BLUP] Best linear unbiased prediction: the statisticians' name for a group level. Chapter 12.
 \item[Barnard's test] An unconditional exact test of two groups' shares of yes, which measures how uneven a table is with a z-score. Chapter 6.
 \item[Bartlett's test] A test of whether groups differ in variance. It is badly misled by values that are not bell-shaped. Chapter 5.
 \item[Baumgartner-Weiss-Schindler test] A rank test of two groups that looks closely at the ends of the groups. Chapter 4.
@@ -7220,6 +7736,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Brunner-Munzel test] A rank test of whether one group tends to lie higher, which allows different spreads. Chapter 4.
 \item[CUSUM test] A test of whether the effects of a model stay the same over time, from the running sum of its residuals. Chapter 9.
 \item[Chatterjee's xi] A measure from 0 to 1 of how well one column follows from another, in any shape. Chapter 7.
+\item[Cochran's Q test] A test of whether the share of yes differs between three or more matched yes or no columns. Chapter 12.
 \item[Cochran-Armitage test] A test of whether a share of yes rises or falls steadily across groups in a natural order. Chapter 6.
 \item[Cohen's d] The gap divided by the standard deviation. It tells how big the gap is, whatever the units. Chapter 3.
 \item[Cohen's d\_z] The average change divided by the standard deviation of the changes. Chapter 4.
@@ -7254,10 +7771,12 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Fligner-Killeen test] A rank test of whether groups differ in spread. It copes with lopsided values and outliers. Chapter 5.
 \item[Friedman test] A rank test of whether matched groups differ, such as the same patients at three visits. It ranks the groups within each row. Chapter 5.
 \item[G-test] A test like the chi-square test, with the gap between counts measured with logs. Chapter 3.
+\item[GEE] Generalised estimating equations: a model for rows in groups that weights the rows of a group by an assumed working correlation and uses cluster-robust errors, giving population-average effects. Chapter 12.
 \item[Games-Howell test] Tukey's test for groups with different spreads: each pair keeps its own spread. Chapter 5.
 \item[Goldfeld-Quandt test] A test of whether the second half of the rows is more spread out than the first. Chapter 9.
 \item[Goodman and Kruskal's gamma] A measure for ordered groups that counts pairs in the same and in the opposite order, and leaves tied pairs out. Chapter 7.
 \item[Gray's test] A test of whether the cumulative incidence of an event differs between groups. Chapter 11.
+\item[Greenhouse-Geisser correction] A correction of a repeated-measures ANOVA for a lack of sphericity. It shrinks the degrees of freedom by a factor called epsilon. Chapter 12.
 \item[Harrell's C] The share of comparable pairs of people (the earlier time is an event) in which the model gives the higher risk to the one who had the event first. It depends on how much is censored, and 0.5 is a coin toss. Chapter 11.
 \item[Harvey-Collier test] A test of a straight-line model that guesses each row from the rows before it, in table order. Chapter 9.
 \item[Hedges' g] Cohen's d for two groups, with a small correction for small groups; 0.2 counts as small and 0.5 as medium. Chapter 4.
@@ -7270,18 +7789,21 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Jarque-Bera test] A test of the bell shape from the skewness and the kurtosis together. Chapter 3.
 \item[Jonckheere-Terpstra test] A rank test of whether values rise or fall along groups in a natural order. Chapter 5.
 \item[Kaplan-Meier estimate] The usual survival curve. At each event it takes away the share of those still followed who had the event then. Chapter 11.
+\item[Kendall's W] How alike the rows rank the columns, from 0 (no common order) to 1 (every row ranks the columns the same way). Chapter 12.
 \item[Kendall's tau] A correlation from pairs of rows: the share of pairs in the same order in both columns minus the share in the opposite order. Chapter 7.
 \item[Kolmogorov-Smirnov test] A test of a fixed distribution from the biggest gap between the cumulative share of the values and that of the distribution. Chapter 3.
 \item[Krippendorff's alpha] A measure of agreement beyond chance for any number of raters, for groups, ordered groups or numbers. Chapter 13.
 \item[Kruskal-Wallis test] A rank test of whether the values of some of several groups tend to lie higher than others. Chapter 5.
 \item[LOESS] A smooth line made of small curves fitted to the nearest dots. It can show a band. Chapter 7.
 \item[LOWESS] A smooth line made of many small straight lines, each fitted to the nearest dots. Chapter 7.
+\item[Laplace approximation] A quick way to work out the likelihood of a generalised linear mixed model, which has to average over every possible level of each group. It is the default of R lme4. Chapter 12.
 \item[Levene's test] A test of whether groups differ in spread, from each value's distance to its group's middle. Chapter 5.
 \item[Likert scale] Answers in ordered steps, such as from strongly disagree to strongly agree. Chapter 1.
 \item[Lin's concordance correlation] A correlation that is 1 only when the pairs lie on the line of equal values. It drops when one method reads higher than the other. Chapter 13.
 \item[MANOVA] A test of whether groups differ in several columns taken together. Chapter 5.
 \item[Mann-Whitney U test] A rank test of whether values of one group tend to lie higher than values of another. Chapter 4.
 \item[Mantel-Haenszel method] A way to compare two groups inside each group of a third column, then pool the comparisons into one. Chapter 6.
+\item[Mauchly's test] A test of sphericity. With few people it misses real problems. Chapter 12.
 \item[McDonald's omega] An estimate of reliability that lets each item be tied to the trait with its own strength. simplydata does not give it yet. Chapter 13.
 \item[McNemar's test] A test of whether a share of yes changed, from the people whose answer changed. Chapter 4.
 \item[Mood's median test] A test that counts, in each group, the values above the median of all the values together. Chapter 5.
@@ -7291,17 +7813,21 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Newey-West errors] Robust errors that also allow neighbouring rows in time to be alike. Chapter 8.
 \item[O'Brien's test] A test of spread: a one-way ANOVA on a score whose group average is the group's variance. Chapter 5.
 \item[Oaxaca-Blinder decomposition] A split of the gap between two groups into a part explained by the other columns and a part not explained. Chapter 8.
+\item[Page's test] A rank test of matched columns that only asks whether values rise from the first column to the last, in a given order. Chapter 12.
 \item[Passing-Bablok regression] A line from ranks for comparing two measuring methods. Outliers pull it little. Chapter 7.
 \item[Pearson's r] The usual correlation. It measures how close the dots lie to a straight line. Chapter 7.
 \item[Pillai's trace] The number a MANOVA usually reports. It is the safest of four choices when groups differ in size or spread. Chapter 5.
 \item[Poisson distribution] A family for counts of events, such as days absent, with one parameter: the average count. Chapter 3.
 \item[Poisson regression] A model for counts. It fits a straight line to the log of the expected count, so each effect is a rate ratio. Chapter 10.
 \item[Q-Q plot] A chart of the sorted values against where they would lie if they were bell-shaped. Bell-shaped values lie close to a straight line. Chapter 1.
+\item[Quade test] A rank test of matched columns like the Friedman test, in which rows that vary more count for more. Chapter 12.
 \item[R squared] The share of the differences in one column that a line or curve explains, from 0 to 1. Chapter 7.
+\item[REML] The usual way to fit a mixed model. It allows for the effects being estimated when it estimates the variances. Chapter 12.
 \item[RESET test] A test of a straight-line model that adds the squares and cubes of its guesses and asks if they help. Chapter 9.
 \item[ROC curve] A curve of a score's sensitivity against 1 minus its specificity, one point for each possible test cut-off. Chapter 13.
 \item[Rainbow test] A test of a straight-line model that compares the fit of the middle half of the rows with the fit of all of them. Chapter 9.
 \item[Rubin's rules] The rules that pool the answers of the filled-in tables. The wobble adds the spread between the tables to the wobble within them. Chapter 8.
+\item[Satterthwaite degrees of freedom] Degrees of freedom of a test in a mixed model, worked out from how much the data say about each effect. Chapter 12.
 \item[Scheff\'e's test] A cautious follow-up test whose intervals hold for every comparison of the averages, not only the pairs. Chapter 5.
 \item[Shapiro-Wilk test] A test of the bell shape that compares the sorted values with those a bell shape would give. Chapter 3.
 \item[Somers' d] A one-way measure for ordered groups: how well the order of one column predicts the order of the other. Chapter 7.
@@ -7343,10 +7869,12 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[bin] A stretch of a scale, such as 2 to 4 hours, that values are sorted into for counting. Chapter 1.
 \item[binomial distribution] The chances of each number of successes in a fixed number of tries, each with the same chance of success. Chapter 2.
 \item[binomial model] Logistic regression for counts of yes out of a known number of tries. Chapter 10.
+\item[bioequivalence] Two medicines giving drug levels close enough to count as the same, usually within 80 \% to 125 \%. Chapter 12.
 \item[block] A set of rows that are alike before the study starts, such as plots in one field. Each block gets every treatment. Chapter 8.
 \item[bootstrap] Finding the wobble of a summary by drawing the rows again at random, with replacement, many times. Chapter 3.
 \item[box plot] A chart of the median, the middle half as a box, whiskers to the last values inside the fences, and dots for the values beyond. Chapter 1.
 \item[calibration] How well a model's predicted chances match what happens: of rows given a 30 \% chance, about 30 \% should be yes. Chapter 9.
+\item[carry-over] An effect of the first period of a crossover trial that lasts into the second. Chapter 12.
 \item[case-control study] A study that starts from people with a disease (cases) and people without it (controls), and looks back at what they were exposed to. Chapter 10.
 \item[cauchit link] A link with long tails, so a few rows far from the rest pull the curve less. Chapter 10.
 \item[cause-specific hazard ratio] A hazard ratio for one event among people still free of every event. It suits questions about causes. Chapter 11.
@@ -7366,6 +7894,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[complementary log-log link] A link whose S-shaped curve rises slowly at first and then fast towards 1. Chapter 10.
 \item[complete case] A row with no empty cell in the columns used. Chapter 1.
 \item[conditional Poisson regression] A Poisson model that compares counts only within each set, so the level of each set drops out. Chapter 10.
+\item[conditional R squared] In a mixed model, the share explained by the columns and the groups together. Chapter 12.
 \item[conditional logistic regression] Logistic regression that compares each case only with the controls of its own matched set. Chapter 10.
 \item[confidence band] A shaded band around a line that shows where the true line could lie. Chapter 7.
 \item[confidence interval] A range of values for the population that are in line with the sample. A 95 \% interval holds the true value in about 95 of 100 studies. Chapter 3.
@@ -7379,6 +7908,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[covariance] A number for how two values move together: above 0 when they tend to rise together. Chapter 2.
 \item[cross table] A table that counts the rows of each pair of groups of two columns, such as each shop with each kind of fruit. Chapter 1.
 \item[cross-validation] Checking a model on rows left out of its fit, each part of the rows in turn. Chapter 9.
+\item[crossed groups] Two groupings that cut across each other, such as pupils of many schools rated by several examiners. Chapter 12.
+\item[crossover trial] A trial in which each person gets both treatments, one after the other, in a random order. Chapter 12.
 \item[crude rate] The events divided by the time, with no allowance for age or anything else. Chapter 6.
 \item[cumulative incidence] The chance of having had a given event by a given time, when other events can come first. Chapter 11.
 \item[cumulative share] For each value, the share of values at or below it, climbing from 0 to 1. (textbook name: empirical distribution function) Chapter 1.
@@ -7404,6 +7935,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[error bar] A line above and below a point or a bar. It can show a standard deviation, how sure we are of an average, or a confidence interval, so the caption must say which. Chapter 1.
 \item[event] The thing whose time a survival study measures, such as a death or a first infection. Chapter 11.
 \item[exact binomial test] A test of one percent that adds up the exact chances of the binomial distribution, so it holds at any size. Chapter 3.
+\item[exchangeable] A working correlation in which every two rows of a group are equally alike. Chapter 12.
 \item[expected count] The count a value would have if the chosen shares were exactly true: the share times the total. Chapter 3.
 \item[expected events] The events a group would have if every group had the same risk at each moment. Chapter 11.
 \item[exposure] Anything people meet that may change their risk, such as a ward, a medicine or a habit. Chapter 6.
@@ -7422,11 +7954,15 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[gamma regression] A model for positive amounts whose typical distance from the average grows in step with the average. Its spread, the variance, grows with the square of the average. Chapter 10.
 \item[generalised Poisson regression] A model for counts that may vary less or more than Poisson allows. Chapter 10.
 \item[generalised additive model] A model in which a number column can follow a smooth curve whose shape the data choose. Chapter 8.
+\item[generalised eta-squared] The share of the differences explained by a column in an ANOVA, worked out so that designs with and without repeated measures can be compared. Chapter 12.
 \item[generalised least squares] Least squares with an uneven spread or alike neighbours built into the model. Chapter 8.
+\item[generalised linear mixed model] A mixed model for yes or no, or count outcomes. Chapter 12.
 \item[generalised linear model] A model that fits a straight line on the scale of a link, with a shape that suits the outcome, such as counts or yes and no. Chapter 10.
 \item[generalised score test] A test of nested models that fits only the smaller one and asks how hard the extra columns would pull on it. Chapter 9.
 \item[geometric mean] The average for values that multiply, such as growth factors: multiply the values, then take the root. Chapter 1.
+\item[global odds ratio] An odds ratio for how much more likely two rows of a group are to fall on the same side of a cut-point between ordered groups. 1 means no link. Chapter 12.
 \item[group letters] Letters next to each group: groups that share a letter do not differ clearly. (textbook name: compact letter display) Chapter 5.
+\item[group level] A group's own level as the mixed model predicts it, pulled towards the average. Chapter 12.
 \item[harmonic mean] The average for rates, such as speeds over the same distance. Chapter 1.
 \item[hazard] The risk of the event at a given moment for someone still free of it. It is like the speed at which events happen. Chapter 11.
 \item[hazard ratio] One hazard divided by another. A ratio of 2 means events happen twice as fast at every moment; it is not a ratio of risks. Chapter 11.
@@ -7441,7 +7977,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[interaction lines] A chart of the average of each group of one column, with one line for each group of another. Lines that are not parallel hint at an interaction. Chapter 8.
 \item[intercept] Where the line crosses the value 0 of the column across. Chapter 7.
 \item[interval-censored time] A time known only to lie between two visits, such as an infection found at a check-up. Chapter 11.
-\item[intraclass correlation] The share of the spread that lies between groups, not within them, such as schools in chapter 12. In chapter 13 each rated row is a group, so 1 means the raters agree perfectly. Chapter 13.
+\item[intraclass correlation] The share of the leftover differences that lies between groups, such as schools, which says how alike two rows of the same group are. In chapter 13 each rated row is a group, so 1 means the raters agree perfectly. Chapter 12.
 \item[inverse Gaussian regression] A model for positive amounts with a very long tail, whose spread grows faster than in gamma regression. Chapter 10.
 \item[isotonic regression] The closest curve to the dots that only goes up, or only goes down. Chapter 7.
 \item[item] One question of a questionnaire, whose answers are added up with the others into a score. Chapter 13.
@@ -7470,6 +8006,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[logistic regression] A model for a yes-or-no outcome. It fits a straight line to the log of the odds, so each effect is an odds ratio. Chapter 10.
 \item[lognormal distribution] A family of values above 0 whose logs are bell-shaped. Chapter 2.
 \item[lopsided] Values are lopsided when a few of them lie far out on one side, such as long waiting times. (textbook name: skewed) Chapter 1.
+\item[marginal R squared] In a mixed model, the share explained by the columns alone. Chapter 12.
 \item[matched set] A case and the controls chosen to be like it, such as in age and sex. Chapter 10.
 \item[matched-pairs rank-biserial correlation] An effect size for paired changes, from -1 to 1: the rank total of the rises minus that of the falls, as a share of all the ranks. Chapter 4.
 \item[maximum likelihood] The usual way of fitting: the parameters under which the data seen are most likely. Chapter 2.
@@ -7481,6 +8018,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[middle half] The values between the two quartiles. Its width is a spread that ignores the extreme quarter at each end. (textbook name: interquartile range) Chapter 1.
 \item[middle range] The values between two cut-offs that leave the same small chance at each end, such as the middle 95 \%. Chapter 2.
 \item[missing at random] Cells are missing at random when, once you know the other columns, whether a cell is empty has nothing more to do with what would have been in it. It cannot be checked from the data. Chapter 8.
+\item[mixed ANOVA] An ANOVA with times measured within people and groups, such as wards, that differ between people. Chapter 12.
+\item[mixed model] A model with ordinary effects for the columns and, for the groups, a spread of their own levels, such as one per school. Chapter 12.
 \item[mixture] A distribution made of two or more distributions, each with a share, such as two groups in one column. Chapter 2.
 \item[model average] The average a model expects for a group, with the other columns held at chosen values. (textbook name: estimated marginal mean) Chapter 8.
 \item[modified Poisson regression] A Poisson model of a yes-or-no outcome with robust wobbles. It gives risk ratios with other columns held fixed. Chapter 10.
@@ -7494,6 +8033,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[natural spline] A curve made of smoothly joined pieces that runs straight beyond its outer knots. Chapter 8.
 \item[negative binomial regression] A model for counts that vary more than Poisson allows. One extra number, theta, measures the extra spread. Chapter 10.
 \item[negative predictive value] The share of negative test results that are right. It depends on how common the condition is. Chapter 13.
+\item[nested ANOVA] An ANOVA in which a treatment given to whole units, such as rats, is tested against the differences between units. Chapter 12.
+\item[nested groups] Groups that sit inside other groups, such as classes inside schools. Chapter 12.
 \item[nested models] Two models where the bigger one holds every column of the smaller one, and more. Chapter 9.
 \item[non-nested models] Two models where neither holds every column of the other. Chapter 9.
 \item[nonlinear least squares] Fitting the numbers in a formula of your own by making the squared distances of the dots from the curve as small as possible. Chapter 7.
@@ -7507,6 +8048,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[one-sided test] A test that looks for a gap in one direction only, chosen before the data are seen. Chapter 4.
 \item[one-way ANOVA] The analysis of variance with one column that sorts the rows into groups. The classic form pools one spread for all the groups. Chapter 5.
 \item[order statistic] The value at a given place when several values are sorted, such as the smallest of 5. Chapter 2.
+\item[ordinal GEE] GEE for ordered outcomes, such as ratings from strongly disagree to strongly agree. Chapter 12.
 \item[outlier] A value far from the others. It may be an error or a real, unusual value. Chapter 1.
 \item[overdispersion] Counts that spread more than the model expects, which makes its intervals too narrow. Chapter 10.
 \item[overfitting] A model fitting the chance ups and downs of its own rows, so it predicts new rows worse than it seems. Chapter 9.
@@ -7522,10 +8064,12 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[percentage point] One step on the percent scale: from 50 \% to 40 \% is a fall of 10 percentage points. Chapter 4.
 \item[percentile] The value below which a given percent of the values lie: 90 \% of the values lie below the 90th percentile. Chapter 1.
 \item[percentile of a distribution] The value with a given chance below it, such as the 95th percentile with 95 \% below it. Chapter 2.
+\item[period effect] A drift of the values from the first period of a crossover trial to the second, whatever the treatment. Chapter 12.
 \item[person-time] The time of all the people followed, added up, such as patient-days or person-years. Chapter 6.
 \item[polynomial curve] A curve made of powers of one column, such as hours and hours times hours. Chapter 7.
 \item[population] All the people or things you want to learn about, of which your rows are a sample. Chapter 3.
 \item[population attributable fraction] The share of all the events, exposed or not, that goes with the exposure. Chapter 6.
+\item[population-average effect] The effect of a column averaged over all groups, as GEE gives it. Chapter 12.
 \item[positive predictive value] The share of positive test results that are right. It depends on how common the condition is. Chapter 13.
 \item[power] The chance that a test finds a real difference. A test with more power misses fewer real differences. Chapter 6.
 \item[precision] In beta regression, how tightly the shares gather around their average. Bigger is tighter. Chapter 10.
@@ -7541,11 +8085,15 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[proportional-odds assumption] The assumption that a column's odds ratio is the same at every cut-point of an ordered outcome. Chapter 10.
 \item[proportional-odds model] A model for ordered groups. Each column gets one odds ratio for a higher group, the same at every step. Chapter 10.
 \item[pseudo R squared] A number from 0 up that says how much better a yes-or-no or count model fits than no columns. It is not a share of the variance explained. Chapter 9.
+\item[pseudoreplication] Counting repeated samples from one unit as if they were separate units. It makes p-values far too small. Chapter 12.
 \item[quantile regression] A model of a percentile of the outcome, such as the median or the 90th percentile, instead of its average. Chapter 8.
 \item[quartile] The 25th or the 75th percentile: they cut off the lowest and the highest quarter of the values. Chapter 1.
 \item[quasi-Poisson model] The Poisson model with each wobble widened by the extra spread measured in the data. It has no AIC. Chapter 10.
 \item[quasi-binomial model] The binomial model with each wobble widened by the extra spread measured in the data. Chapter 10.
+\item[random effect] A group's own departure from the average in a mixed model. The model estimates how much these vary, not each one as an effect of its own. Chapter 12.
+\item[random intercept] A starting level of its own for each group in a mixed model. Chapter 12.
 \item[random numbers] Numbers drawn by the computer so that they follow a chosen distribution. Chapter 2.
+\item[random slope] A slope of its own for each group in a mixed model. Chapter 12.
 \item[random tables] Tables made by dealing the rows out again at random, keeping every row and column total. Chapter 6.
 \item[randomised trial] A study where chance alone, such as a coin, decides who goes in which group. Chapter 4.
 \item[range] The biggest value minus the smallest. Chapter 1.
@@ -7558,6 +8106,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[raw agreement] The share of rows on which the raters give the same answer. Chapter 13.
 \item[reference standard] The best available way to know who truly has the condition, against which a test is checked. Chapter 13.
 \item[reliability] The share of the spread of a score that is real, not noise from the way it was measured. Chapter 13.
+\item[repeated measures] Several values from the same person or thing, such as pain scored at three visits. Chapter 12.
+\item[repeated-measures ANOVA] An ANOVA of the same people at several times. It takes away each person's own level first, so it tests the changes within people. Chapter 12.
 \item[resample] One draw of the bootstrap: as many rows as you have, drawn at random, each one put back after it is drawn. Chapter 3.
 \item[residual] The up-and-down distance of a dot from the line or curve fitted through the dots. Chapter 7.
 \item[residual deviance] How far a model's guesses lie from the data, on the scale of the likelihood. For counts, and for yes counts out of tries, it should be close to its degrees of freedom; with one yes or no per row, this check does not work. Chapter 10.
@@ -7577,17 +8127,20 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[self-starting curve] A curve of a known shape that finds its own starting values from the data. Chapter 7.
 \item[sensitivity] The share of people with the condition whom a test finds. Chapter 13.
 \item[separation] When a column splits the yes and the no rows perfectly. The odds ratio then grows without end and cannot be estimated. Chapter 10.
+\item[shrinkage] Pulling each group's level part of the way back to the average. Small and noisy groups are pulled more. Chapter 12.
 \item[shuffling test] A test that shuffles the group labels many times and asks how often the shuffled gap is as big as the real one. (textbook name: permutation test) Chapter 4.
 \item[side histograms] Small histograms of each column along the edges of a dot chart. Chapter 1.
 \item[sign test] A test of paired changes from the counts of ups and downs alone. Chapter 4.
 \item[simple effect] The effect of one column within one group of another column. Chapter 8.
 \item[simulation] Learning about a distribution or a method by drawing many random numbers and looking at the results. Chapter 2.
 \item[simultaneous intervals] Intervals made to hold the truth all together, not each on its own, 95 times in 100. Chapter 6.
+\item[singular fit] A mixed model fit with a variance of 0, or a link of -1 or 1. It is a sign the model is richer than the data can support. Chapter 12.
 \item[skewness] A number for how lopsided the values are: 0 for values the same on both sides, above 0 when the long side is on the right. Chapter 1.
 \item[skewness test] A test of whether values lean to one side more than a bell shape allows (D'Agostino's test). Chapter 3.
 \item[slope] How much the line goes up when the column across goes up by one. Chapter 7.
 \item[smoothing spline] A smooth curve that balances staying close to the dots against bending too much. Chapter 7.
 \item[specificity] The share of people without the condition whom a test clears. Chapter 13.
+\item[sphericity] The promise of a repeated-measures ANOVA that the changes between any two times are equally spread. Chapter 12.
 \item[spread] How far the values lie from each other and from their middle. Chapter 1.
 \item[spread power] How fast the spread, the variance, grows with the average: 1 as in Poisson, 2 as in gamma. It is set in a Tweedie model, and in some negative binomial ones. Chapter 10.
 \item[standard deviation] Roughly, the typical distance of a value from the average. simplydata divides by the number of values minus one. Chapter 1.
@@ -7603,6 +8156,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[stratum] A group of similar rows, such as an age group, analysed on its own before the results are added up. The plural is strata. Chapter 11.
 \item[studentised residual] A row's residual in wobbles of that residual, from a model fitted without the row. Chapter 9.
 \item[subdistribution hazard ratio] The effect of a column in a Fine-Gray model. Above 1 means a higher chance of the event, but its size is not a ratio of chances. Chapter 11.
+\item[subject-specific effect] The effect of a column within one group, as a mixed model gives it. Chapter 12.
 \item[sum-to-zero coding] A way to put a group column in a model in which each group is compared with the average of all groups, not with a baseline group. Chapter 8.
 \item[summary numbers] The average, standard deviation and count of each group, as papers often give them. Chapter 4.
 \item[summary table] A table of several summaries, such as the count, average and standard deviation, with one line for each group. Chapter 1.
@@ -7629,13 +8183,17 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[type 2 test] A test of a column after the other columns, but not after its own interactions. Chapter 8.
 \item[type 3 test] A test of a column after all the other columns and interactions, with sum-to-zero coding. Chapter 8.
 \item[unconditional exact test] An exact test that keeps only the group sizes fixed, so it is less cautious than Fisher's exact test. Chapter 6.
+\item[unstructured] A working correlation in which every pair of positions in a group gets its own correlation. Chapter 12.
 \item[variance] The standard deviation times itself. Its unit is squared. Chapter 1.
 \item[variance inflation factor] How much the wobble of an effect, squared, grows because its column is linked with the others. 1 means no link. Chapter 9.
+\item[washout] A break between the periods of a crossover trial, long enough for the first treatment to leave the body. Chapter 12.
 \item[weight] How much a row counts in a summary, such as how many pieces one sale stands for. Chapter 1.
 \item[weighted kappa] Cohen's kappa for ordered groups, in which a near miss counts as partly right. Chapter 13.
 \item[weighted least squares] Least squares in which some rows count more than others, by their weights. Chapter 8.
 \item[winsorised average] The average after the lowest and highest values are set to the nearest value kept. Chapter 1.
+\item[within-subject CV] How much one person's value varies from one period to the next, as a percentage. Chapter 12.
 \item[wobble] How much a number worked out from a sample, such as an average, would move if you took another sample of the same size. Bigger samples wobble less. (textbook name: standard error) Chapter 3.
+\item[working correlation] The pattern of likeness between rows of a group that GEE is told to assume. Chapter 12.
 \item[z-score] How many standard deviations a value lies above (or, below 0, under) the average. Chapter 1.
 \item[z-test] A test like the t-test, for when the spread is known beforehand; it uses the bell shape instead of t. Chapter 3.
 \item[zero part] The part of a zero-inflated or hurdle model that explains the zeros. Chapter 10.

@@ -82,6 +82,8 @@ ENTRIES = [
         idea=(
             "Say two devices measure the same patients. A correlation (chapter 7) is not enough here. It stays high "
             "when one device always reads 10 higher. The intraclass correlation, or ICC, asks a stricter question. "
+            "Chapter 12 met the ICC as the share of the spread that lies between groups. Here each patient is a "
+            "group, and the two readings are its rows. "
             "How much of the spread of the readings comes from real differences between patients? The rest comes "
             "from the devices disagreeing. The ICC usually runs from 0 to 1, and 1 means perfect agreement. There are "
             "several forms of the ICC, and they give different answers. So a report must name the form, and "

@@ -6,7 +6,6 @@ Method: linear mixed model with its own starting level and its own slope for "ho
 Variance of the own slopes between groups: "hours" 0.00156. Correlation of starting level and slope: -1.000.
 Note: a correlation of about 1 or -1, or a variance of about 0 (R calls this a singular fit), means the data cannot tell the slopes apart; the model without own_slope_for= may be enough.
 P-values: Wald z-tests, with Wald 95 % intervals (standard errors as R vcov(), intervals as R confint(method = "Wald")); p_value_by="satterthwaite" gives Satterthwaite t-tests (R lmerTest) instead, which give slightly larger p-values when there are few groups.
-Note: the fit did not settle fully (statsmodels warned about convergence); check the results or use fewer columns.
-How well it fits: R squared 0.376 from the columns alone and 0.617 with the groups too. AIC 1246, BIC 1265: smaller is better, but only to compare models of the same rows (compare_models).
+How well it fits: R squared 0.376 from the columns alone and 0.617 with the groups too. AIC 1246, BIC 1265: smaller is better, but only to compare models of the same rows and the same columns (compare_models).
 Method: Nakagawa's R squared for mixed models (marginal: the columns alone; conditional: with the groups) as R performance::r2_nakagawa(); AIC and BIC of the REML fit as R AIC(), BIC().
 A link does not show that one thing causes the other.
