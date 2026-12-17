@@ -109,7 +109,7 @@ ENTRIES = [
             "to 2004 it grew by 6.35 %. Note that each step here is 2 years, not 1. The third part works on daily "
             "sales. every=\"month\" groups the dates into calendar months. \"share\" is each day's sales as a "
             "percent of its month's total. The line says only that the column was added. In a report, write it "
-            "like this. \"Growth was the change in population from one census to the next, in percent.\""
+            "like this. \"Growth was the change in population from one count to the next, in percent.\""
         ),
         references=("fpp3",),
         terms=("lag", "difference"),
@@ -763,7 +763,7 @@ ENTRIES = [
             "method found the right day. The Method line names the R call, with the MBIC penalty. It also says how "
             "simplydata sizes the noise first, a step that is its own choice. The second part searches 20 typed "
             "readings. They run near 1.00 for 10 readings, then near 1.40. The search finds one change, after "
-            "reading 9. In a report, write it like this. \"A PELT search (MBIC penalty) found one change point at "
+            "reading 9. The printout counts from 0, so that is the 10th reading. In a report, write it like this. \"A PELT search (MBIC penalty) found one change point at "
             "Station B. Mean nitrate fell from 4.13 to 2.67 mg/L on 2025-04-01.\""
         ),
         references=("killick2012", "zhang2007", "killick2014"),
@@ -809,12 +809,12 @@ ENTRIES = [
         ),
         code=("underneath:table.fit_line changes_at=", "underneath:table.explain changes_at="),
         reading=(
-            "The code keeps Station B, 722 days. Before 2025-04-01 the nitrate rose by 0.000406 a day (95 % CI "
+            "The code keeps Station B, with 722 daily readings. Before 2025-04-01 the nitrate rose by 0.000406 a day (95 % CI "
             "0.000168 to 0.000643). At that date the level dropped by 1.57 mg/L (95 % CI -1.67 to -1.47). Say there "
             "were truly no jump. Then a drop this big would turn up in fewer than 1 study in 10,000 (p < 0.0001). "
             "The slope changed by -0.000248 a day, with an interval from -0.000812 to 0.000317. A change this big "
             "would turn up in about 39 of 100 studies if the slope truly stayed the same (p = 0.389). So the data "
-            "cannot tell whether the slope changed. The model used 453 days before and 269 after. The correlation "
+            "cannot tell whether the slope changed. The model used 453 readings before and 269 after. The correlation "
             "of each leftover with the one before is 0.01, near 0, as the intervals assume. The second part gives "
             "the same jump by explain. Station A, without the works, makes a useful comparison. In a report, write "
             "it like this. \"When the works opened, nitrate changed by -1.57 mg/L (95 % CI -1.67 to -1.47).\""
@@ -1133,8 +1133,8 @@ ENTRIES = [
         reading=(
             "The first part forecasts the two sensor columns 4 steps ahead by VAR(2). The next signal is forecast at "
             "-0.0295, with a 95 % prediction interval from -1.06 to 0.999. The next vibration is 0.160 (-0.358 to "
-            "0.678). The intervals are wide next to the forecasts, so the model predicts little. That is "
-            "expected: 2 rows back is short for cycles of 5 to 50 per second. The second part asks the Granger "
+            "0.678). The intervals are wide next to the forecasts. So these forecasts are rough guides at best. "
+            "rows_back= tries more rows back. The second part asks the Granger "
             "question, 3 rows back. The past of signal helps predict vibration (p < 0.0001). But the past of "
             "vibration also helps predict signal (p < 0.0001). The vibration was made as a later copy of the "
             "signal. It cannot cause the signal. It helps only because it carries the signal's own past. That is "

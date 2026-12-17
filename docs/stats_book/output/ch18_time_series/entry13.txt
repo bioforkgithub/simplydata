@@ -1,0 +1,6 @@
+"signal" looks steady (Zivot-Andrews, p below 0.00001). The break is placed at time 3.375.
+Question: does it stay steady around one level?
+Method: Zivot-Andrews test, statsmodels zivot_andrews(x, regression="c") with its defaults (rows back chosen by AIC, the break searched over the middle 70 % of the readings): an augmented Dickey-Fuller test that allows one jump (regression="c": in the level; "ct": in the level and the slope) at the place that speaks most for steadiness; p-value read from Zivot and Andrews' simulated table (run in statsmodels).
+"signal" wanders (Leybourne-McCabe, p < 0.0001).
+Question: does it stay steady around one level?
+Method: Leybourne-McCabe test, statsmodels leybourne(x, regression="c") with its defaults (the rows back of its ARIMA chosen by AIC): a KPSS-type test that starts from "steady" and allows the readings to depend on earlier ones; p-value read from the simulated table (run in statsmodels).

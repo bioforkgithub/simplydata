@@ -1,0 +1,20 @@
+Each "rain_3_months" is the total of rain in this row and the 2 rows before it (separately for each city), in order of month_number.
+  month  month_number       city  ...  wind_direction  wind_speed rain_3_months
+0   Jan             1  Sunnyvale  ...             221        21.0           NaN
+1   Feb             2  Sunnyvale  ...             191         8.7           NaN
+2   Mar             3  Sunnyvale  ...             224         6.7            52
+3   Apr             4  Sunnyvale  ...             225        23.0            76
+4   May             5  Sunnyvale  ...             245         6.9            64
+
+[5 rows x 8 columns]
+Each "rank_3" is the place (rank) of rain in this row and the 2 rows before it (separately for each city), in order of month_number.
+Each "spread" is the exponentially weighted standard deviation of temperature in all the rows up to and including this row, with half_life=3, so newest_weight = 1 - exp(-ln 2 / half_life) = 0.2063, starting from the first value (pandas adjust=False); an empty cell counts as a step (separately for each city), in order of month_number.
+Each "smooth" is the average of temperature in the 5 rows centred on this row, weighted by a hann window (pandas rolling(win_type=)), once it holds at least 3 filled values (separately for each city), in order of month_number.
+  month  month_number       city  ...  rank_3    spread     smooth
+0   Jan             1  Sunnyvale  ...     NaN       NaN   8.966667
+1   Feb             2  Sunnyvale  ...     NaN  1.414214   9.975000
+2   Mar             3  Sunnyvale  ...     1.0  1.605895  12.200000
+3   Apr             4  Sunnyvale  ...     3.0  3.853348  16.000000
+4   May             5  Sunnyvale  ...     2.0  5.432364  20.125000
+
+[5 rows x 11 columns]
