@@ -1,6 +1,6 @@
 """Planning an experiment and survey answers (phase S3d-1): the design words (R blockrand and agricolae), stratified
 random rows (pandas), patterns of empty cells (pandas), answers on a scale (pandas and matplotlib) and the survey
-words (R survey). Practice tables: "marks", "shop", "course_feedback" (made up) and "sampled_schools" (made up after the R survey
+words (R survey). Practice tables: "marks", "clinic", "shop", "course_feedback" (made up) and "sampled_schools" (made up after the R survey
 package's apistrat).
 """
 
@@ -180,13 +180,13 @@ ENTRIES = [
     Entry(
         word="sdata.make_design_table", option='of_kind="split plot"',
         ours="""
-            sdata.make_design_table({"irrigation": ["dry", "wet"], "variety": ["A", "B", "C"]}, repeats=2,
+            sdata.make_design_table({"irrigation": ["dry", "wet"], "variety": ["A", "B", "C"]}, repeats=3,
                                     of_kind="split plot", whole_plots="irrigation", with_seed=1)
         """,
         code={
             "R": """
-                # make_design_table(..., repeats=2, of_kind="split plot", whole_plots="irrigation", with_seed=1)
-                d <- agricolae::design.split(irrigation, variety, r = 2, design = "rcbd",
+                # make_design_table(..., repeats=3, of_kind="split plot", whole_plots="irrigation", with_seed=1)
+                d <- agricolae::design.split(irrigation, variety, r = 3, design = "rcbd",
                                              serie = 0, seed = 1, kinds = "Mersenne-Twister")   # (1)
                 b <- d$book
                 list(whole = b$plots, part = as.numeric(as.character(b$splots)),
@@ -215,16 +215,16 @@ ENTRIES = [
     # ------------------------------------------------------------------ V02: stratified random rows
     Entry(
         word="table.keep_random_rows", option="for_each_group_in=",
-        data="marks",
+        data="clinic",
         ours="""
-            table = sdata.get_example("marks")
-            table.keep_random_rows(2, for_each_group_in="class", with_seed=1)
+            table = sdata.get_example("clinic")
+            table.keep_random_rows(5, for_each_group_in="ward", with_seed=1)
         """,
         code={"pandas": """
             import pandas as pd
-            df = pd.read_csv("marks.csv")
-            # keep_random_rows(2, for_each_group_in="class", with_seed=1)
-            df.groupby("class").sample(n=2, random_state=1).sort_index()   # (1)
+            df = pd.read_csv("clinic.csv")
+            # keep_random_rows(5, for_each_group_in="ward", with_seed=1)
+            df.groupby("ward").sample(n=5, random_state=1).sort_index()   # (1)
         """},
         compare="table", tolerance=1e-12,
         choices=("the rows keep their order in the table (sort_index()); a group with n rows or fewer is kept whole, "

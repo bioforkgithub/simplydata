@@ -1549,7 +1549,7 @@ HELP_EXAMPLES = {
         sdata.make_design_table({"variety": ["A", "B", "C", "D"]}, of_kind="latin square", with_seed=1)"""),
     "sdata.make_random_assignments": textwrap.dedent("""\
         import simplydata as sdata
-        sdata.make_random_assignments(how_many=60, groups=["A", "B"], in_blocks_of=[4, 6], with_seed=1)
+        sdata.make_random_assignments(how_many=60, groups=["A", "B"], in_blocks_of=[6, 10], with_seed=1)
         sdata.make_random_assignments(how_many=40, groups=2, for_each_of=["Bergen", "Oslo"], with_seed=1)"""),
     "table.use_survey_design": _tx("sampled_schools", """\
         table.use_survey_design(weights="weight", strata="school_type", population_sizes="schools_of_type")

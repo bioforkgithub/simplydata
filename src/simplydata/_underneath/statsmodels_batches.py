@@ -1450,13 +1450,13 @@ ENTRIES = [
         word="sdata.find_how_many_needed", option="extra_spread=",
         ours="""
             sdata.find_how_many_needed(for_test="compare_rates", rates=[0.3, 0.2], outcome="counts that vary a lot",
-                                       extra_spread=0.5)
+                                       extra_spread=0.5, time=2)
         """,
         code={"statsmodels": """
             from statsmodels.stats.rates import power_negbin_ratio_2indep
-            # find_how_many_needed(for_test="compare_rates", rates=[0.3, 0.2], ..., extra_spread=0.5)
+            # find_how_many_needed(for_test="compare_rates", rates=[0.3, 0.2], ..., extra_spread=0.5, time=2)
             def power(n):
-                return float(power_negbin_ratio_2indep(0.3, 0.2, n, value=1, dispersion=0.5,
+                return float(power_negbin_ratio_2indep(0.3, 0.2, n, exposure=2, value=1, dispersion=0.5,
                                                        alternative="two-sided", return_results=False))   # (1)
             n = 1
             while power(n) < 0.8:

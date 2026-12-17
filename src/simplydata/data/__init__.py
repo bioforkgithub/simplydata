@@ -345,7 +345,7 @@ EXAMPLES = {
             "p-value": "the p-value of the test of that gene",
         },
     ),
-    # S3d-1 (planning and surveys): a real stratified survey sample, and made-up answers on a scale
+    # S3d-1 (planning and surveys): a made-up stratified survey sample, and made-up answers on a scale
     "sampled_schools": (
         "MADE-UP DATA: 200 made-up schools sampled at random within school type (100 elementary of 4400, 50 "
         "middle of 1000, 50 high of 750), with their weights, for survey-weighted answers "
@@ -501,8 +501,7 @@ EXAMPLES = {
 
 def _list_examples() -> None:
     print("Example tables you can use (made up for practice, except bcg and passive_smoking, real published "
-          "studies, ability_tests, real published test scores, sea_levels, real published sea levels, and "
-          "sampled_schools, a real survey sample):\n")
+          "studies, ability_tests, real published test scores, and sea_levels, real published sea levels):\n")
     for name, (about, columns) in EXAMPLES.items():
         print(f'  sdata.get_example("{name}")')
         print(f"      {about}")

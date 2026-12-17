@@ -112,7 +112,8 @@ TERMS: dict[str, Term] = {
     "kurtosis": Term("A number for how heavy the tails are. simplydata gives the excess kurtosis, 0 for a bell "
                      "shape.", 1),
     "tails": Term("The far ends of a set of values, where the rare low and high values lie.", 1),
-    "weight": Term("How much a row counts in a summary, such as how many pieces one sale stands for.", 1),
+    "weight": Term("How much a row counts in a summary, such as how many pieces one sale stands for. In a survey, "
+                   "it is how many rows of the population one row stands for.", 1),
     "z-score": Term("How many standard deviations a value lies above (or, below 0, under) the average.", 1),
     "outlier": Term("A value far from the others. It may be an error or a real, unusual value.", 1),
     "Likert scale": Term("Answers in ordered steps, such as from strongly disagree to strongly agree.", 1),
@@ -675,8 +676,8 @@ TERMS: dict[str, Term] = {
     "log-rank test": Term("A test of whether survival curves differ. It compares the events seen in each group with "
                           "those expected if the groups were alike.", 11),
     "expected events": Term("The events a group would have if every group had the same risk at each moment.", 11),
-    "stratum": Term("A group of similar rows, such as an age group, analysed on its own before the results are "
-                    "added up. The plural is strata.", 11),
+    "stratum": Term("A group of similar rows, such as an age group, that is sampled or analysed on its own before "
+                    "the results are added up. The plural is strata.", 11),
     "stratified log-rank test": Term("A log-rank test done within each stratum and added up, so that groups are "
                                      "compared only like with like.", 11),
     "hazard": Term("The risk of the event at a given moment for someone still free of it. It is like the speed at "
@@ -910,6 +911,76 @@ TERMS: dict[str, Term] = {
     "non-inferiority test": Term("A one-sided test of whether a new treatment is not worse than another by more "
                                  "than a margin set beforehand.", 14),
     "Cmax": Term("The highest level of a drug in the blood after one dose.", 14),
+    # chapter 15: power, sample size, study designs and surveys
+    "sample size": Term("The number of people, rows or things a study measures.", 15),
+    "smallest difference that matters": Term("The smallest effect that would change what people do, chosen from "
+                                             "subject knowledge or earlier studies before a study. The study is "
+                                             "planned to find it.", 15),
+    "drop-out": Term("A person who leaves a study before the end, so that their outcome is not measured.", 15),
+    "Cohen's f": Term("An effect size for several group averages: how far they spread, in standard deviations. "
+                      "Cohen called 0.1 small, 0.25 medium and 0.4 large.", 15),
+    "post hoc power": Term("Power worked out after a study from the effect it found. It follows from the p-value "
+                           "and adds nothing to it.", 15),
+    "Monte Carlo error": Term("The wobble of an answer found by simulation, which comes from making only so many "
+                              "made-up studies. More tries make it smaller.", 15),
+    "Wilson interval": Term("An interval for a percent that keeps its 95 % promise better than the simple textbook "
+                            "interval, also near 0 or 100 %.", 15),
+    "regression f-squared": Term("An effect size for a set of columns in a model: what they explain, next to what "
+                                 "the model leaves unexplained. Cohen called 0.15 medium.", 15),
+    "Schoenfeld's formula": Term("A formula for the number of events a log-rank test needs to find a given hazard "
+                                 "ratio.", 15),
+    "Freedman's formula": Term("Another formula for the number of events a log-rank test needs, which are then "
+                               "turned into people. It gives slightly larger numbers than Schoenfeld's.", 15),
+    "cluster": Term("A group of rows that were picked or treated together, such as the pupils of one class. Rows of "
+                    "a cluster tend to be alike.", 15),
+    "cluster randomised trial": Term("A trial in which whole clusters, such as classes or wards, get the treatment, "
+                                     "not single people.", 15),
+    "design effect": Term("How many times larger the squared wobble of an estimate is under a survey or cluster "
+                          "design than under a simple random sample of the same size, so how many times as many rows "
+                          "the design needs. For clusters of one size it is 1 plus the cluster size minus 1, times "
+                          "the intraclass correlation.", 15),
+    "simple random sample": Term("A sample picked by chance alone, so that every row of the list has the same "
+                                 "chance to be in it.", 15),
+    "stratified random sample": Term("A sample picked by chance within each group of the list, so that every "
+                                     "group is in it.", 15),
+    "randomisation list": Term("A list, made before a trial starts, that says which treatment each new person "
+                               "will get.", 15),
+    "permuted block": Term("A short run of places in a randomisation list that holds each treatment equally "
+                           "often, in a random order.", 15),
+    "stratified randomisation": Term("A separate randomisation list for each group of people, such as each "
+                                     "centre, so the treatments stay balanced within each group.", 15),
+    "allocation concealment": Term("Keeping the randomisation list hidden from the people who recruit, so that "
+                                   "nobody knows the next treatment in advance.", 15),
+    "factor (of an experiment)": Term("Something an experiment sets on purpose, such as temperature. Its settings "
+                                      "are its levels.", 15),
+    "full factorial design": Term("An experiment that tries every combination of the levels of its factors.", 15),
+    "replicate": Term("A separate plot, tank or animal that gets the same treatment. Readings from one tank are not "
+                      "replicates.", 15),
+    "completely randomised design": Term("An experiment in which all runs are put in one random order.", 15),
+    "randomised block design": Term("An experiment in which each block holds every treatment once, in its own "
+                                    "random order.", 15),
+    "Latin square": Term("A layout in a grid in which each treatment is once in every row and once in every "
+                         "column.", 15),
+    "split plot": Term("A layout in which a factor that is hard to change goes on whole plots, and another factor "
+                       "on the parts of each whole plot.", 15),
+    "Latin hypercube sample": Term("A set of runs in which the range of each input is cut into as many slices as "
+                                   "there are runs, with one run in each slice.", 15),
+    "discrepancy": Term("A measure of how far a set of points is from being perfectly even. Smaller is more even.",
+                        15),
+    "survey design": Term("The plan by which a survey picked its rows: its weights, strata, clusters and "
+                          "population sizes.", 15),
+    "population size": Term("The number of rows in the population, or in one stratum of it. When much of it was "
+                            "sampled, it makes the wobble smaller.", 15),
+    "design-based estimate": Term("A number for the population worked out from the survey design. It describes "
+                                  "the population that was sampled, not cause and effect.", 15),
+    "design degrees of freedom": Term("The degrees of freedom of a survey design: the number of clusters, or of "
+                                      "rows when there are none, minus the number of strata.", 15),
+    "Woodruff interval": Term("An interval for a median or percentile from a survey, found by turning an interval "
+                              "for a share back into values.", 15),
+    "Rao-Scott correction": Term("A change to the chi-square test for survey data, so that its false alarms keep "
+                                 "to the stated rate.", 15),
+    "survey-weighted model": Term("A model in which each row counts by its weight, with the wobble of each effect "
+                                  "taken from the survey design.", 15),
     # chapter 18: time series and forecasts
     "time series": Term("Readings of one thing taken one after another in time, usually at even steps.", 18),
     "window": Term("The few neighbouring rows that a rolling summary or a smoother uses at each row.", 18),
