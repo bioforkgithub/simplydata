@@ -126,8 +126,11 @@ class NearestWords:
             gaps, found = np.atleast_1d(gaps), np.atleast_1d(found)
             said = f"the {count} row{'s' if count != 1 else ''} nearest to the point"
         place = ", ".join(f"{c} {v:g}" for c, v in zip(using, here))
-        shown = ", ".join(str(int(rows[i]) + 1) for i in found[:10]) + (" ..." if len(found) > 10 else "")
-        print(f"{said[0].upper()}{said[1:]} ({place}): row{'s' if len(found) != 1 else ''} {shown or 'none'}. "
+        # the table's rows, counted from 0 as in Python and as every other simplydata word (chapter 19 of the
+        # statistics book found them counted from 1 here)
+        shown = ", ".join(str(int(rows[i])) for i in found[:10]) + (" ..." if len(found) > 10 else "")
+        counted = " (the table's rows, from 0)" if len(found) else ""
+        print(f"{said[0].upper()}{said[1:]} ({place}): row{'s' if len(found) != 1 else ''} {shown or 'none'}{counted}. "
               f"Straight-line distance in {_list_words(using)} (SciPy spatial.KDTree).")
         name = "distance" if "distance" not in self._columns else "distance to the point"
         return self._rows_with(rows[found], {name: gaps})

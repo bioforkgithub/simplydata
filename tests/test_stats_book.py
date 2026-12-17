@@ -291,6 +291,9 @@ QUOTED_ELSEWHERE = {
     16: {4: {"1.23", "1.43"},               # the random-effects interval of entry 3, beside the common effect
          5: {"0.472", "0.358", "0.623", "0.162"},  # REML (entry 1), beside DerSimonian-Laird
          6: {"0.358", "0.623", "0.188", "1.19", "0.36", "0.62"}},  # Hartung-Knapp (entry 1), beside the normal
+    19: {4: {"0.199"}},                     # Moran's I with straight lines on the degrees, worked out from the
+                                            # data (test_s3c3_places.py asserts 0.19950 in
+                                            # test_moran_on_the_globe_uses_great_circle_distances)
 }
 NUMBER = re.compile(r"(?<![\w.])-?\d+\.\d+")
 ABOUT = re.compile(r"about (\d+) (?:studies |such studies )?(?:of|in) (\d+)")

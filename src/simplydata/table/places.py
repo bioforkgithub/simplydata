@@ -59,7 +59,7 @@ FEW_BLOCKS = 15  # fewer blocks: a note ("the 100-year level from 20 years is un
 LEAST_BLOCKS = 5
 FEW_ABOVE = 30  # fewer values above the threshold: a note
 LEAST_ABOVE = 10
-RUNS_GUIDE = 0.7  # an extremal index below 0.7: the values above come in runs (design AB08)
+RUNS_GUIDE = 0.7  # an extremal index below 0.7: the values above come in bursts (design AB08)
 # time step of the readings (series_of unit, step) -> extRemes time.units
 TIME_UNITS = {("days", 1.0): "days", ("seconds", 3600.0): "hours", ("seconds", 60.0): "minutes",
               ("months", 1.0): "months"}
@@ -339,7 +339,8 @@ class PlaceWords:
                 continue
             even = p >= 0.05
             any_even = any_even or even
-            looks = "could well be spread evenly around the circle" if even else "have a preferred direction"
+            looks = ("show no clear preferred direction: the data cannot tell them from an even spread" if even
+                     else "have a preferred direction")
             if groups:
                 lines.append(f"  {label}: {looks} (resultant length {r:.2f}, {_p_shown(p)}, {len(v)} values)")
             else:
@@ -416,7 +417,7 @@ class PlaceWords:
                   f"{permutations:,} permutations after set.seed({int(with_seed)})",
                   "a one-sided test (nearby places more alike), spdep's default"]
         if on_globe:
-            chosen.append("great-circle distances (on_globe=True, in km)")
+            chosen.append("great-circle distances in metres (on_globe=True)")
         print(f"simplydata chooses: {_list_words(c for c in chosen if c)}. The weights change Moran's I, so say them "
               "when you report it.")
         _lon_lat_note(x, y, xs, ys, on_globe, step)
@@ -467,12 +468,12 @@ class PlaceWords:
         table = sdata.get_example("stations")
         table.find_variogram_of("zinc", x="east", y="north")
         Places close together usually have alike values; further apart they differ more, until
-        beyond some distance (the range) they are unrelated. The variogram shows this: the
+        beyond some distance (the variogram range) they are unrelated. The variogram shows this: the
         semivariance (half the average squared difference) of all pairs of places in bins of
         distance, with a curve fitted through them. Prints the range (in the units of x and y),
-        the nugget (differences even between very close places: measurement error or variation
-        at shorter distances than were sampled) and the partial sill (the rise from the nugget
-        to the plateau). of_kind="spherical" (default), "exponential", "gaussian" or "matern"
+        the nugget (the semivariance left even between very close places: measurement error or
+        variation at shorter distances than were sampled) and the partial sill (the rise from the
+        nugget to the plateau). of_kind="spherical" (default), "exponential", "gaussian" or "matern"
         chooses the curve; between=[0, 1500] sets the largest distance (default: a third of the
         diagonal of the area, as R gstat). Gives back one row per distance bin: distance,
         semivariance, pairs, the fitted semivariance, and the fitted nugget, partial sill and range.
@@ -490,16 +491,17 @@ class PlaceWords:
         nugget, psill, rng = found["nugget"], found["psill"], found["range"]
         units = f'in the units of "{x}" and "{y}"'
         if kind == "spherical":
-            print(f'Values of "{column}" become unrelated beyond about {_say(rng)} (the range, {units}).')
+            print(f'Values of "{column}" become unrelated beyond about {_say(rng)} (the variogram range, '
+                  f"{units}).")
         else:
             times = {"exponential": "three times", "gaussian": "about 1.7 times",
                      "matern": "three times (with kappa 0.5, as here)" if math.isclose(found["kappa"], 0.5)
                      else "a few times"}[kind]
             print(f'Values of "{column}" become nearly unrelated at about {times} the range parameter {_say(rng)} '
                   f"({units}): for the {kind} curve, gstat's range is not the distance where the curve levels off.")
-        print(f"Nugget {_say(nugget)} (differences even between very close places: measurement error or variation at "
-              f"shorter distances than were sampled), partial sill {_say(psill)} (the further rise from the nugget up "
-              "to the plateau).")
+        print(f"Nugget {_say(nugget)} (the semivariance left even between very close places: measurement error or "
+              f"variation at shorter distances than were sampled), partial sill {_say(psill)} (the further rise from "
+              "the nugget up to the plateau).")
         cut = f", cutoff = {cutoff:g}" if cutoff is not None else ""
         model = places_r.VARIOGRAM_MODELS[kind]
         print(f"Method: R gstat::variogram(z ~ 1, locations = ~ x + y, data{cut}) ({len(found['dist'])} distance bins"
@@ -642,16 +644,16 @@ class PlaceWords:
         print(f'Method: R extRemes::fevd(x, threshold = {threshold:g}, type = "GP", time.units = "{units}", '
               'optim.args = list(method = "BFGS", control = list(reltol = 1e-12, maxit = 10000))); '
               'extRemes::return.level(); extRemes::ci.fevd(type = "return.level", method = "proflik") for each '
-              f"interval; extRemes::extremalindex(x, {threshold:g}) for the runs.")
+              f"interval; extRemes::extremalindex(x, {threshold:g}) for the bursts.")
         self._extremes_choices()
         theta = found.get("extremal_index", math.nan)
         if math.isfinite(theta) and theta < RUNS_GUIDE:
-            print(f"Note: the values above {threshold:g} come in runs (extremal index {theta:.2f}, below "
+            print(f"Note: the values above {threshold:g} come in bursts (extremal index {theta:.2f}, below "
                   f"{RUNS_GUIDE}): one storm gives several of them, which the curve counts as separate. Consider "
-                  "keeping one peak per run; simplydata does not do this for you.")
+                  "keeping one peak per burst; simplydata does not do this for you.")
         elif math.isfinite(theta):
             print(f"The values above {threshold:g} come mostly one at a time (extremal index {theta:.2f}; 1 = never "
-                  "in runs).")
+                  "in bursts).")
         if above < FEW_ABOVE:
             print(f"Note: only {above} values above the threshold; with fewer than {FEW_ABOVE} the curve is rough.")
         return _new_rows_table(self, rows)
@@ -684,7 +686,9 @@ class PlaceWords:
     def _say_shape(shape, low, high, rest, kind):
         light = "a Gumbel curve" if kind == "GEV" else "an exponential tail"
         if low <= 0 <= high:
-            reading = f"its interval includes 0, so the upper tail is close to {light}"
+            # an interval that holds 0 does not show the tail is light: the data cannot tell (the book's rule)
+            tail = "the tail of a Gumbel curve" if kind == "GEV" else "an exponential tail"
+            reading = f"its interval includes 0, so the data cannot tell this tail from {tail} (shape 0)"
         elif shape < 0:
             reading = "below 0: the values have an upper limit"
         else:

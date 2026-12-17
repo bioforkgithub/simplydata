@@ -199,6 +199,39 @@ def test_moran_on_the_globe_and_the_lon_lat_note(needs_r, capsys):
     assert "crs = 4326" in out and "look like longitude" not in out
 
 
+def _moran_1_over_distance(z, distances):
+    """Moran's I with 1 / distance weights between all pairs, each row's weights summing to 1."""
+    w = np.zeros_like(distances)
+    np.divide(1.0, distances, out=w, where=distances > 0)
+    w = w / w.sum(axis=1, keepdims=True)
+    dev = z - z.mean()
+    return len(z) / w.sum() * (dev @ w @ dev) / (dev @ dev)
+
+
+def test_moran_on_the_globe_uses_great_circle_distances(needs_r):
+    """Regression (chapter 19 of the statistics book, 2026-12-17): spdep::nb2listwdist() does not read the crs of
+    the points, so on_globe=True gave the straight-line distances on the degrees (0.1995 on stations) instead of the
+    great-circle distances it promises (0.1741). Checked here with the haversine distance worked out in NumPy.
+    sf measures great-circle distances on the sphere only with s2 switched on (sf_use_s2(), its default); with s2 off
+    it measures on the ellipsoid, which differs from the sphere by far more than rel=1e-9. So the test switches s2 on
+    for its call, and back to what it was afterwards, rather than fail for that reason."""
+    frame = example_frame("stations")
+    lon, lat = np.radians(frame["lon"].to_numpy(float)), np.radians(frame["lat"].to_numpy(float))
+    z = frame["zinc"].to_numpy(float)
+    half = (np.sin((lat[:, None] - lat) / 2) ** 2
+            + np.cos(lat[:, None]) * np.cos(lat) * np.sin((lon[:, None] - lon) / 2) ** 2)
+    great_circle = _moran_1_over_distance(z, 2 * np.arcsin(np.sqrt(half)))
+    on_degrees = _moran_1_over_distance(z, np.hypot(np.degrees(lon[:, None] - lon), np.degrees(lat[:, None] - lat)))
+    assert great_circle == pytest.approx(0.17405, abs=5e-6) and on_degrees == pytest.approx(0.19950, abs=5e-6)
+    s2_was_on = bool(np.atleast_1d(_r("sf::sf_use_s2()"))[0])
+    _r("invisible(suppressMessages(sf::sf_use_s2(TRUE)))")
+    try:
+        found = _table("stations").find_autocorrelation_of("zinc", x="lon", y="lat", on_globe=True).as_pandas()
+    finally:
+        _r(f"invisible(suppressMessages(sf::sf_use_s2({'TRUE' if s2_was_on else 'FALSE'})))")
+    assert found["Moran's I"][0] == pytest.approx(great_circle, rel=1e-9)
+
+
 # ---------------------------------------------------------------- AC09: variogram
 def test_variogram_is_gstats_on_meuse(needs_r, capsys):
     found = _r('e <- new.env(); utils::data("meuse", package = "sp", envir = e); '
@@ -352,3 +385,104 @@ def test_chart_refusals():
         sdata.chart(sdata.get_example("rain")).draw_threshold_check(x="rain", between=[10, 500])
     with pytest.raises(SimplydataError, match="x= and y="):
         sdata.chart(sdata.get_example("stations")).draw_variogram("zinc")
+
+
+# ---------------------------------------------------------------- printouts (review of chapter 19, 2026-12-17)
+# These check only the words simplydata prints around R's answers, so R's answers are stood in for by fixed numbers
+# here (the numbers themselves are checked against R in the tests above): each one failed on the printout before.
+def _stand_in(monkeypatch, name, found):
+    from simplydata.table import places_r
+
+    monkeypatch.setattr(places_r, name, lambda *args, **kwargs: found)
+
+
+def test_moran_on_the_globe_says_its_distances_are_in_metres(monkeypatch, capsys):
+    """spdep's great-circle distances are in metres (sf::st_distance), not km as the printout said."""
+    _stand_in(monkeypatch, "moran", {"i": 0.174, "p": 0.001, "expected": -0.017, "p_less": 1.0,
+                                     "code": "pts <- ...; t <- spdep::moran.test(z, lw)"})
+    _table("stations").find_autocorrelation_of("zinc", x="lon", y="lat", on_globe=True)
+    out = capsys.readouterr().out
+    assert "great-circle distances in metres (on_globe=True)" in out and "km" not in out
+
+
+def test_variogram_says_variogram_range_and_nugget_as_a_semivariance(monkeypatch, capsys):
+    """"the range" alone is chapter 1's biggest minus smallest; the nugget is a semivariance, not a difference."""
+    _stand_in(monkeypatch, "variogram", {
+        "dist": np.array([100.0, 200.0]), "gamma": np.array([2000.0, 4000.0]), "np": np.array([6.0, 10.0]),
+        "fitted": np.array([2100.0, 3900.0]), "nugget": 2177.0, "psill": 4154.0, "range": 1894.0, "kappa": 0.5,
+        "singular": False, "warnings": [], "line_dist": None, "line_gamma": None})
+    _table("stations").find_variogram_of("zinc", x="east", y="north")
+    out = capsys.readouterr().out
+    assert 'beyond about 1,894 (the variogram range, in the units of "east" and "north").' in out
+    assert "Nugget 2,177 (the semivariance left even between very close places" in out
+    assert "differences even between" not in out
+
+
+def _extremes(**extra):
+    found = {"par": np.array([7.52, 0.207]), "par_low": np.array([5.15, -0.033]), "par_high": np.array([9.89, 0.447]),
+             "level": np.array([75.7]), "normal_low": np.array([55.0]), "normal_high": np.array([96.4]),
+             "profile_low": np.array([58.9]), "profile_high": np.array([133.0]), "names": ["scale", "shape"],
+             "convergence": 0.0}
+    found.update(extra)
+    return found
+
+
+def _rain_above_20():
+    table = _table("rain")
+    table.turn_into_dates("date")
+    table.find_return_levels_of("rain", once_in=[10], values_above=20, sorted_by="date")
+
+
+def test_a_shape_interval_with_0_says_the_data_cannot_tell(monkeypatch, capsys):
+    """An interval that holds 0 does not show a light tail (the book's rule: the data cannot tell), and the extremal
+    index speaks of bursts, as the book does ("runs" is the runs test of chapter 3)."""
+    from simplydata.table.places import PlaceWords
+
+    PlaceWords._say_shape(-0.136, -0.279, 0.006, "Location 3.86, scale 0.195.", "GEV")
+    out = capsys.readouterr().out
+    assert "its interval includes 0, so the data cannot tell this tail from the tail of a Gumbel curve (shape 0)." in out
+    _stand_in(monkeypatch, "over_threshold", _extremes(extremal_index=1.0))
+    _rain_above_20()
+    out = capsys.readouterr().out
+    assert "its interval includes 0, so the data cannot tell this tail from an exponential tail (shape 0)." in out
+    assert "(extremal index 1.00; 1 = never in bursts)" in out and "for the bursts." in out
+    assert "close to" not in out and "runs" not in out
+    _stand_in(monkeypatch, "over_threshold", _extremes(extremal_index=0.5))
+    _rain_above_20()
+    out = capsys.readouterr().out
+    assert "come in bursts (extremal index 0.50" in out and "one peak per burst;" in out and "runs" not in out
+
+
+def test_rayleigh_with_a_large_p_says_the_data_cannot_tell(monkeypatch, capsys):
+    """A large p-value is "the data cannot tell", never "could well be even"."""
+    _stand_in(monkeypatch, "rayleigh", {"statistic": 0.1, "p": 0.55})
+    _table("stations").compare_shape_to("current_direction", shape="even around the circle", full_turn=360)
+    out = capsys.readouterr().out
+    assert ("show no clear preferred direction: the data cannot tell them from an even spread (Rayleigh test" in out
+            and "could well" not in out)
+
+
+def test_nearest_rows_are_counted_from_0_as_everywhere_in_simplydata(capsys):
+    """find_nearest_rows_to counted the rows from 1, unlike find_triangles_between_points and every other word."""
+    frame = example_frame("stations")
+    sdata.table(sdata.get_example("stations")).find_nearest_rows_to({"east": 4000, "north": 1000}, how_many=3)
+    out = capsys.readouterr().out
+    rows = [frame.index[frame["station"] == s][0] for s in ("S01", "S44", "S57")]
+    assert rows == [0, 43, 56]
+    assert "rows 0, 43, 56 (the table's rows, from 0)." in out
+
+
+def test_smooth_triangles_do_not_claim_to_match_r_interp(capsys):
+    """R interp::interp(linear = FALSE) uses Akima's splines, not Clough-Tocher, so the printout names SciPy."""
+    table = sdata.table({"east": [0, 1, 0, 1, 0.5, 0.2], "north": [0, 0, 1, 1, 0.5, 0.7],
+                         "height": [1, 2, 3, 4, 2.5, 3.1]})
+    table.find_values_at("height", at={"east": [0.3, 0.6], "north": [0.4, 0.2]}, joined_by="smooth triangles")
+    out = capsys.readouterr().out
+    assert "(Clough-Tocher, piecewise cubic, SciPy CloughTocher2DInterpolator)" in out and "R interp" not in out
+
+
+def test_the_list_of_practice_tables_says_they_are_all_made_up(capsys):
+    """The list said sea_levels and three others were real published data; every one is made up."""
+    sdata.get_example()
+    first = capsys.readouterr().out.splitlines()[0]
+    assert first.startswith("Example tables you can use (all made up for practice;") and "real published" not in first

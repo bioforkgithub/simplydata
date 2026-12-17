@@ -56,8 +56,8 @@ Two or more directions (at= with two or more columns):
 * "nearest": the value of the nearest point.
 * experts on full grids: "cubic", "quintic", "pchip" (SciPy RegularGridInterpolator).
 * "smooth triangles" (two directions; families for 100 %, batch 15): a smooth surface over the Delaunay triangles,
-  piecewise cubic with matching slopes (Clough-Tocher; SciPy CloughTocher2DInterpolator, as R
-  interp::interp(linear = FALSE)).
+  piecewise cubic with matching slopes (Clough-Tocher; SciPy CloughTocher2DInterpolator. R
+  interp::interp(linear = FALSE) uses Akima's splines instead, which give other values).
 
 outside= says what happens at places beyond the known points: "empty" (default, as R
 approx(rule = 1)), "nearest end" (the value at the nearest end, as R approx(rule = 2); with
@@ -724,8 +724,9 @@ class BetweenWords:
         if how == "nearest":
             return "the value of the nearest known point"
         if how == "smooth triangles":
+            # not "as R interp(linear = FALSE)": R uses Akima's splines there, which give other values
             return ("a smooth surface over the Delaunay triangles between the points (Clough-Tocher, piecewise cubic, "
-                    "as R interp::interp(linear = FALSE))")
+                    "SciPy CloughTocher2DInterpolator)")
         return f'{how} curves along each direction of the full grid (SciPy RegularGridInterpolator(method="{how}"))'
 
     def _notes(self, facts, directions, outside, how, smoothness, count, keys):

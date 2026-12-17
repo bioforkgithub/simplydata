@@ -559,16 +559,21 @@ REFERENCES: dict[str, Reference] = {
     "berk2013": _ref("Berk et al. 2013", "Berk R, Brown L, Buja A et al. (2013). Valid post-selection inference. The Annals of Statistics 41:802-837.", doi="10.1214/12-AOS1077"),
     "whittingham2006": _ref("Whittingham et al. 2006", "Whittingham MJ, Stephens PA, Bradbury RB et al. (2006). Why do we still use stepwise modelling in ecology and behaviour? Journal of Animal Ecology 75:1182-1189.", doi="10.1111/j.1365-2656.2006.01141.x"),
     # S3c-3: directions, places and extremes (each DOI looked up in Crossref on 2026-11-21)
-    "fisher1993": _ref("Fisher 1993", "Fisher NI (1993). Statistical Analysis of Circular Data. Cambridge University Press.", doi="10.1017/CBO9780511564345"),
-    "mardia1999": _ref("Mardia & Jupp 1999", "Mardia KV, Jupp PE (1999). Directional Statistics. Wiley Series in Probability and Statistics. Wiley.", doi="10.1002/9780470316979"),
-    "moran1950": _ref("Moran 1950", "Moran PAP (1950). Notes on continuous stochastic phenomena. Biometrika 37:17-23.", doi="10.1093/biomet/37.1-2.17"),
-    "bivand2018": _ref("Bivand & Wong 2018", "Bivand RS, Wong DWS (2018). Comparing implementations of global and local indicators of spatial association. TEST 27:716-748.", doi="10.1007/s11749-018-0599-x"),
-    "cressie1985": _ref("Cressie 1985", "Cressie N (1985). Fitting variogram models by weighted least squares. Journal of the International Association for Mathematical Geology 17:563-586.", doi="10.1007/BF01032109"),
-    "pebesma2004": _ref("Pebesma 2004", "Pebesma EJ (2004). Multivariable geostatistics in S: the gstat package. Computers & Geosciences 30:683-691.", doi="10.1016/j.cageo.2004.03.012"),
-    "coles2001": _ref("Coles 2001", "Coles S (2001). An Introduction to Statistical Modeling of Extreme Values. Springer Series in Statistics. Springer.", doi="10.1007/978-1-4471-3675-0"),
-    "gilleland2016": _ref("Gilleland & Katz 2016", "Gilleland E, Katz RW (2016). extRemes 2.0: An Extreme Value Analysis Package in R. Journal of Statistical Software 72(8).", doi="10.18637/jss.v072.i08"),
-    "davison1990": _ref("Davison & Smith 1990", "Davison AC, Smith RL (1990). Models for Exceedances Over High Thresholds. Journal of the Royal Statistical Society Series B 52:393-425.", doi="10.1111/j.2517-6161.1990.tb01796.x"),
-    "ferro2003": _ref("Ferro & Segers 2003", "Ferro CAT, Segers J (2003). Inference for Clusters of Extreme Values. Journal of the Royal Statistical Society Series B 65:545-556.", doi="10.1111/1467-9868.00401"),
+    "fisher1993": _ref("Fisher 1993", "Fisher NI (1993). Statistical Analysis of Circular Data. 1st ed. Cambridge University Press, Cambridge.", doi="10.1017/CBO9780511564345"),
+    "mardia1999": _ref("Mardia & Jupp 1999", "Mardia KV, Jupp PE (1999). Directional Statistics. 1st ed. (Wiley Series in Probability and Statistics). Wiley, Chichester.", doi="10.1002/9780470316979"),
+    "moran1950": _ref("Moran 1950", "Moran PAP (1950). Notes on continuous stochastic phenomena. Biometrika 37(1-2):17-23.", doi="10.1093/biomet/37.1-2.17"),
+    "bivand2018": _ref("Bivand & Wong 2018", "Bivand RS, Wong DWS (2018). Comparing implementations of global and local indicators of spatial association. TEST 27(3):716-748.", doi="10.1007/s11749-018-0599-x"),
+    "cressie1985": _ref("Cressie 1985", "Cressie N (1985). Fitting variogram models by weighted least squares. Journal of the International Association for Mathematical Geology 17(5):563-586.", doi="10.1007/BF01032109"),
+    "pebesma2004": _ref("Pebesma 2004", "Pebesma EJ (2004). Multivariable geostatistics in S: the gstat package. Computers & Geosciences 30(7):683-691.", doi="10.1016/j.cageo.2004.03.012"),
+    "coles2001": _ref("Coles 2001", "Coles S (2001). An Introduction to Statistical Modeling of Extreme Values. 1st ed. (Springer Series in Statistics). Springer, London.", doi="10.1007/978-1-4471-3675-0"),
+    "gilleland2016": _ref("Gilleland & Katz 2016", "Gilleland E, Katz RW (2016). extRemes 2.0: An Extreme Value Analysis Package in R. Journal of Statistical Software 72(8):1-39.", doi="10.18637/jss.v072.i08"),
+    "davison1990": _ref("Davison & Smith 1990", "Davison AC, Smith RL (1990). Models for Exceedances Over High Thresholds. Journal of the Royal Statistical Society Series B 52(3):393-425.", doi="10.1111/j.2517-6161.1990.tb01796.x"),
+    "legendre1993": _ref("Legendre 1993", "Legendre P (1993). Spatial Autocorrelation: Trouble or New Paradigm?. Ecology 74(6):1659-1673.", doi="10.2307/1939924"),
+    "banerjee2005": _ref("Banerjee 2005", "Banerjee S (2005). On Geodetic Distance Computations in Spatial Modeling. Biometrics 61(2):617-625.", doi="10.1111/j.1541-0420.2005.00320.x"),
+    "journel1978": _ref("Journel & Huijbregts 1978", "Journel AG, Huijbregts CJ (1978). Mining Geostatistics. 1st ed. Academic Press, London.", url="https://archive.org/details/mininggeostatist0000jour"),
+    "okabe2000": _ref("Okabe et al. 2000", "Okabe A, Boots B, Sugihara K, Chiu SN (2000). Spatial Tessellations: Concepts and Applications of Voronoi Diagrams. 2nd ed. (Wiley Series in Probability and Statistics). Wiley, Chichester.", doi="10.1002/9780470317013"),
+    "bentley1975": _ref("Bentley 1975", "Bentley JL (1975). Multidimensional binary search trees used for associative searching. Communications of the ACM 18(9):509-517.", doi="10.1145/361002.361007"),
+    "ferro2003": _ref("Ferro & Segers 2003", "Ferro CAT, Segers J (2003). Inference for Clusters of Extreme Values. Journal of the Royal Statistical Society Series B 65(2):545-556.", doi="10.1111/1467-9868.00401"),
     # S3d-2: epidemiology and cause and effect (each DOI looked up in Crossref on 2026-11-21; the EMA guideline and
     # van Buuren's book at their URL)
     "rosenbaum1983": _ref("Rosenbaum & Rubin 1983", "Rosenbaum PR, Rubin DB (1983). The central role of the propensity score in observational studies for causal effects. Biometrika 70:41-55.", doi="10.1093/biomet/70.1.41"),
@@ -3186,7 +3191,8 @@ BASIS['table.compare_shape_to shape="even around the circle"'] = _b(
     "is given.",
     "test_method=\"rayleigh\" says the same; on a line, the bell-shape tests of compare_shape_to.",
     "The Rayleigh test is the standard test of uniformity against one preferred direction, and the most powerful "
-    "against a von Mises alternative (Mardia & Jupp 1999, 6.3; Fisher 1993, 4.3). It cannot see directions gathered at "
+    "invariant test against a von Mises alternative, that is among tests that do not need the direction in advance "
+    "(Mardia & Jupp 1999, 6.3; Fisher 1993, 4.3); when the direction is known beforehand, the V test does better. It cannot see directions gathered at "
     "two opposite sides, so the printout says so when it finds no preferred direction.",
     ("mardia1999", "fisher1993"), "P1",
     "Fewer than 5 directions refused; full_turn= required; a fixed distribution with full_turn= refused.")
@@ -3197,8 +3203,9 @@ BASIS["table.find_autocorrelation_of x="] = _b(
     "Moran's I (Moran 1950) depends on the weights, which must be reported (Bivand & Wong 2018). Inverse-distance "
     "weights between all pairs need no distance band chosen by hand; row-standardising and the one-sided permutation "
     "test are spdep's defaults (Bivand & Wong 2018). No study fixes the weights for every field, so this is a "
-    "starting value, printed every time.",
-    ("moran1950", "bivand2018"), "P5",
+    "starting value, printed every time. Nearby places that are alike break the independence that ordinary tests "
+    "assume (Legendre 1993), which is why the test exists.",
+    ("moran1950", "bivand2018", "legendre1993"), "P5",
     "Two rows at one place refused, with the line that averages them; fewer than 10 places noted; longitude and "
     "latitude without on_globe=True noted; sorted_by= or rows_back= with x= refused. With every pair as neighbours "
     "R keeps a neighbour, a distance and a weight for each pair (256 bytes a pair of places): above about 3,900 "
@@ -3213,21 +3220,25 @@ BASIS["table.find_autocorrelation_of nearest="] = _b(
     "8 nearest), so the printout names them.",
     ("bivand2018",), "P5", "nearest= must be below the number of places.", "convention")
 BASIS["table.find_autocorrelation_of on_globe="] = _b(
-    "Longitude and latitude read as places on the earth (crs 4326): great-circle distances in km.",
+    "Longitude and latitude read as places on the earth (crs 4326): great-circle distances in metres.",
     "Leave on_globe= out for straight-line distances on x and y.",
     "Straight-line distances on degrees are wrong away from the equator, because a degree east shortens with "
-    "latitude; spdep uses great-circle distances for geographic coordinates (Bivand & Wong 2018). simplydata does "
-    "not guess: it notes columns that look like longitude and latitude.",
-    ("bivand2018",), "P4", "Refused when x= is beyond -180 to 180 or y= beyond -90 to 90.")
+    "latitude; spdep measures great-circle distances when it is told that the places are longitude and latitude "
+    "(longlat = TRUE), which simplydata tells it (Bivand & Wong 2018), and flat distances "
+    "on longitude and latitude can mislead spatial models (Banerjee 2005). simplydata does not guess: it notes "
+    "columns that look like longitude and latitude.",
+    ("bivand2018", "banerjee2005"), "P4", "Refused when x= is beyond -180 to 180 or y= beyond -90 to 90.")
 BASIS["table.find_variogram_of"] = _b(
     "R gstat's sample variogram (cutoff a third of the diagonal, 15 bins) and a spherical curve fitted by gstat's "
     "weighted least squares (fit.method = 7, weights pairs / distance^2) from gstat's own start values.",
     "of_kind=\"exponential\", \"gaussian\" or \"matern\"; between=[0, cutoff].",
-    "Weighted least squares with weights from the number of pairs and the distance follows Cressie (1985); the "
-    "cutoff and bins are gstat's defaults (Pebesma 2004). The spherical curve is the usual first choice in gstat's "
+    "Fitting by weighted least squares follows Cressie (1985); the weights pairs / distance^2, the cutoff and the "
+    "bins are gstat's defaults (Pebesma 2004). The spherical curve is the usual first choice in gstat's "
     "own examples, not a published rule, so other curves are one option away; the range is said in words, because "
-    "for the exponential, Gaussian and Matern curves gstat's range is not where the curve levels off.",
-    ("cressie1985", "pebesma2004"), "P3",
+    "for the exponential, Gaussian and Matern curves gstat's range is not where the curve levels off. The cutoff "
+    "stays below half the largest distance, beyond which the sample variogram is not trusted (Journel & Huijbregts "
+    "1978).",
+    ("cressie1985", "pebesma2004", "journel1978"), "P3",
     "Refused when gstat does not converge or the fit is singular; fewer than 30 places noted; shared places noted.",
     "convention")
 BASIS["draw_variogram"] = _b(
@@ -3250,8 +3261,8 @@ BASIS["table.find_return_levels_of values_above="] = _b(
     "readings per year from the dates, the extremal index with a note below 0.7, and no silent declustering.",
     "Leave values_above= out for yearly maxima; choose the threshold with chart.draw_threshold_check().",
     "The peaks-over-threshold model (Davison & Smith 1990; Coles 2001, ch. 4) uses more of the data than yearly "
-    "maxima. Values above a threshold often come in runs; the extremal index (Ferro & Segers 2003) says how much, and "
-    "declustering is left to the user, because the run length is a choice.",
+    "maxima. Values above a threshold often come in bursts; the extremal index (Ferro & Segers 2003) says how much, and "
+    "declustering is left to the user, because the gap that ends a burst is a choice.",
     ("davison1990", "coles2001", "ferro2003"), "P1",
     "sorted_by= dates required, evenly spaced (daily, hourly, by the minute or monthly); empty readings refused; fewer "
     "than 10 values above refused and fewer than 30 noted.")
@@ -5523,7 +5534,7 @@ REFERENCES.update({
     "dormand1980": _ref("Dormand & Prince 1980", "Dormand JR, Prince PJ (1980). A family of embedded Runge-Kutta formulae. Journal of Computational and Applied Mathematics 6:19-26.", doi="10.1016/0771-050X(80)90013-3"),
     "soetaert2010": _ref("Soetaert et al. 2010", "Soetaert K, Petzoldt T, Setzer RW (2010). Solving Differential Equations in R: Package deSolve. Journal of Statistical Software 33(9).", doi="10.18637/jss.v033.i09"),
     "almohy2009": _ref("Al-Mohy & Higham 2009", "Al-Mohy AH, Higham NJ (2009). A New Scaling and Squaring Algorithm for the Matrix Exponential. SIAM Journal on Matrix Analysis and Applications 31:970-989.", doi="10.1137/09074721X"),
-    "barber1996": _ref("Barber et al. 1996", "Barber CB, Dobkin DP, Huhdanpaa H (1996). The quickhull algorithm for convex hulls. ACM Transactions on Mathematical Software 22:469-483.", doi="10.1145/235815.235821"),
+    "barber1996": _ref("Barber et al. 1996", "Barber CB, Dobkin DP, Huhdanpaa H (1996). The quickhull algorithm for convex hulls. ACM Transactions on Mathematical Software 22(4):469-483.", doi="10.1145/235815.235821"),
     "ahmed1974": _ref("Ahmed et al. 1974", "Ahmed N, Natarajan T, Rao KR (1974). Discrete Cosine Transform. IEEE Transactions on Computers C-23:90-93.", doi="10.1109/T-C.1974.223784"),
     "meurer2017": _ref("Meurer et al. 2017", "Meurer A, Smith CP, Paprocki M et al. (2017). SymPy: symbolic computing in Python. PeerJ Computer Science 3:e103.", doi="10.7717/peerj-cs.103"),
 })
@@ -5648,7 +5659,8 @@ BASIS["table.find_nearest_rows_to"] = _b(
     "The straight-line (Euclidean) distance in the columns given, nearest first (SciPy spatial.KDTree).",
     "within= for every row up to a distance; how_many= for more rows.",
     "Straight-line distance is what \"nearest\" means on a map in metres; columns in other units should be put on "
-    "one scale first.", (), "P5", "Rows with an empty cell in the columns used are left out, with a note.",
+    "one scale first. The k-d tree (Bentley 1975) finds the nearest rows without measuring every distance.",
+    ("bentley1975",), "P5", "Rows with an empty cell in the columns used are left out, with a note.",
     "convention")
 BASIS["table.find_distances_to_rows_of"] = _b(
     "The straight-line (Euclidean) distance (SciPy spatial.distance.cdist, metric=\"euclidean\").",
@@ -5934,7 +5946,9 @@ BASIS["grid.move_and_stretch_by test_method=\"fourier\""] = _b(
     "shift= alone.", "starting value")
 BASIS["table.find_triangles_between_points"] = _b(
     "The Delaunay triangles of SciPy spatial.Delaunay (Qhull); the corners are the table's rows, counted from 0.",
-    "containing= gives the triangle that holds each of some points.", _SCIPY_OWN, (), "P3",
+    "containing= gives the triangle that holds each of some points.",
+    _SCIPY_OWN + " Delaunay triangles and Voronoi regions are the standard geometry of points (Okabe et al. 2000).",
+    ("okabe2000",), "P3",
     "At least 3 points not on one straight line; rows with an empty cell are left out.", "convention")
 BASIS["table.find_triangles_between_points containing="] = _b(
     "The triangle numbers count from 0, as SciPy's find_simplex; a point outside every triangle is empty.",
@@ -5943,7 +5957,9 @@ BASIS["table.find_triangles_between_points containing="] = _b(
 BASIS["table.find_regions_around_points"] = _b(
     "A region that reaches out without end is open and has no area; a closed region is convex, so SciPy ConvexHull "
     "gives its area.",
-    "longitude= and latitude= for regions on the earth.", _SCIPY_OWN, (), "P3",
+    "longitude= and latitude= for regions on the earth.",
+    _SCIPY_OWN + " Delaunay triangles and Voronoi regions are the standard geometry of points (Okabe et al. 2000).",
+    ("okabe2000",), "P3",
     "At least 3 points, no two at the same place.", "convention")
 BASIS["table.find_regions_around_points longitude="] = _b(
     "Areas in square kilometres on a sphere of the earth's mean radius, 6371.0088 km (SciPy SphericalVoronoi's areas "
@@ -6633,7 +6649,7 @@ REFERENCES.update({
                         "minimum norm network. Mathematics of Computation 40:253-271.",
                         doi="10.1090/S0025-5718-1983-0679444-7"),
     "renka1984": _ref("Renka & Cline 1984", "Renka RL, Cline AK (1984). A triangle-based C1 interpolation method. "
-                      "Rocky Mountain Journal of Mathematics 14:223-238.",
+                      "Rocky Mountain Journal of Mathematics 14(1):223-238.",
                       doi="10.1216/RMJ-1984-14-1-223"),
     "deboor1978": _ref("de Boor 1978", "de Boor C (1978). A Practical Guide to Splines. Applied Mathematical Sciences. "
                        "Springer, New York.", doi="10.1007/978-1-4612-6333-3"),

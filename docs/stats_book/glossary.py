@@ -1025,6 +1025,73 @@ TERMS: dict[str, Term] = {
                          "wobble. simplydata also uses it for risk ratios.", 16),
     "trim and fill": Term("A what-if that guesses how many studies are missing from a lopsided funnel and adds "
                           "mirror images of them.", 16),
+    # chapter 19: directions, places and extremes
+    "circular data": Term("Values that go round in a circle, such as compass directions, times of day or months, "
+                          "so that the largest value lies next to the smallest.", 19),
+    "average direction": Term("The way the average of the directions points, when each direction is taken as an "
+                              "arrow of length 1. Textbooks call it the circular mean.", 19),
+    "resultant length": Term("The length of the average arrow of a set of directions, from 0 to 1. Near 1 the "
+                             "directions point nearly the same way; near 0 they have no clear average direction.",
+                             19),
+    "circular standard deviation": Term("How widely directions spread around their average direction, in degrees "
+                                        "or hours. It grows as the resultant length shrinks.", 19),
+    "rose diagram": Term("A chart of directions with a bar round a compass for each slice of directions, as long "
+                         "as the number of values in it.", 19),
+    "Rayleigh test": Term("A test of whether directions favour one way, against the starting claim that every "
+                          "direction is as likely as any other. It misses two clumps on opposite sides.", 19),
+    "von Mises distribution": Term("The usual shape of one clump of directions round a circle: the circle's "
+                                   "cousin of the bell curve.", 19),
+    "von Mises concentration": Term("How tightly a von Mises shape gathers round its average direction. 0 means "
+                                    "evenly spread.", 19),
+    "spatial autocorrelation": Term("Values at nearby places being more alike than values at places far apart.",
+                                    19),
+    "Moran's I": Term("A measure of spatial autocorrelation: about 0 when values are scattered over the places at "
+                      "random, above 0 when nearby values are alike, and below 0 when they are unlike.", 19),
+    "spatial weights": Term("The choice of which places count as neighbours of each place, and how much each "
+                            "one counts.", 19),
+    "longitude and latitude": Term("A place on the earth given in degrees: longitude east or west, from -180 to "
+                                   "180, and latitude north or south, from -90 to 90.", 19),
+    "great-circle distance": Term("The shortest distance between two places over the round surface of the earth.",
+                                  19),
+    "variogram": Term("A curve of how much the values of two places differ, against how far apart the places "
+                      "are.", 19),
+    "semivariance": Term("Half the average squared difference between the values of pairs of places a given "
+                         "distance apart.", 19),
+    "nugget": Term("Where a variogram starts, at distance 0: the semivariance left between two samples from almost "
+                   "the same spot.", 19),
+    "partial sill": Term("How far a variogram rises above its nugget before it levels off.", 19),
+    "variogram range": Term("The distance at which a variogram levels off. Places further apart than this are "
+                            "unrelated.", 19),
+    "kriging": Term("Filling in values between places from a fitted variogram, with an interval for each "
+                    "filled-in value.", 19),
+    "interpolation": Term("Filling in values between known points, such as the height between measured spots.",
+                          19),
+    "thin-plate spline": Term("A smooth, bendy surface laid through all the known points, used to fill in values "
+                              "between them.", 19),
+    "nearest neighbours": Term("The rows whose places lie closest to a given point.", 19),
+    "convex hull": Term("The shortest fence around a set of points: the shape a rubber band takes when stretched "
+                        "around them.", 19),
+    "Delaunay triangles": Term("A way of joining points into triangles that avoids long thin ones: no point lies "
+                               "inside the circle through any triangle's corners.", 19),
+    "Voronoi region": Term("The part of an area that is closer to one point than to any other point.", 19),
+    "block maxima": Term("The largest value of each block of time, such as the highest sea level of each year.",
+                         19),
+    "GEV distribution": Term("The family of curves that the largest values of many blocks follow. GEV stands for "
+                             "generalised extreme value.", 19),
+    "extreme-value shape": Term("The number that says how heavy the upper tail of a curve for extremes is: above 0 "
+                                "a heavy tail, below 0 an upper limit.", 19),
+    "return level": Term("A level with a chance of 1 in N of being reached in any one year, for an N-year return "
+                         "period.", 19),
+    "return period": Term("The N of an N-year return level: the average time between years that reach it.", 19),
+    "threshold": Term("A level chosen so that only the values above it count as extremes.", 19),
+    "mean excess": Term("The average amount by which the values above a threshold exceed it.", 19),
+    "peaks over threshold": Term("Studying extremes from every value above a threshold, instead of only the "
+                                 "largest value of each year.", 19),
+    "generalised Pareto distribution": Term("The family of curves that the amounts above a high threshold follow.",
+                                            19),
+    "extremal index": Term("A number from 0 to 1 for how far extremes come in bursts. 1 means they come one at a "
+                           "time.", 19),
+    "declustering": Term("Keeping one peak from each burst of extremes, so that one storm counts once.", 19),
     # chapter 18: time series and forecasts
     "time series": Term("Readings of one thing taken one after another in time, usually at even steps.", 18),
     "window": Term("The few neighbouring rows that a rolling summary or a smoother uses at each row.", 18),
