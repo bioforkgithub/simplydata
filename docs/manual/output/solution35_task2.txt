@@ -1,6 +1,6 @@
 Groups made alike in age, educ, race, married, nodegree, re74 and re75 (weighting), then compared: "re78" in "1" against "0" (614 rows: 185 and 429).
 Propensity score: each row's chance of being in "1" given age, educ, race, married, nodegree, re74 and re75, from logistic regression (R glm(family = binomial)).
-Overlap: the scores run from 0.00564 to 0.966 in "1" and from 0 to 0.862 in "0"; 33 rows of "1" and 70 of "0" lie outside the other group's range (no row like them in the other group: their effect is guessed from the model).
+Overlap: the scores run from 0.00564 to 0.966 in "1" and from below 0.001 to 0.862 in "0"; 33 rows of "1" and 70 of "0" lie outside the other group's range (no row like them in the other group, so the answer for them leans on the propensity model and on a few rows with large weights).
 Balance (standardised differences, positive: higher in "1"; within 0.1 is the usual guide, Austin 2009):
   column        before  after
   age           -0.235  -0.058
