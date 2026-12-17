@@ -526,9 +526,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
-| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
+| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
+| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -2328,15 +2328,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528215582376 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735685848427 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774523636425 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.27919304747174 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.24287730022511 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215621563127 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208671616423 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549654806684 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246527597698 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512527674555033 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736407730108 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774486314565 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.27919288165475 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877274970637 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215805462015 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208496721956 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.46854966736122 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246589130838 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -2468,9 +2468,9 @@ Note: With only the 8 nearest neighbours Moran's I is 0.49 instead of 0.12: the 
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| Moran's I | R | 0.119126632940198 | 0.119126632940198 | relative 1e-09 | pass |
+| Moran's I | R | 0.116566169069327 | 0.116566169069327 | relative 1e-09 | pass |
 
-Note: The R side measures the great-circle distances on its own (sf::st_distance, on the sphere) and takes Moran's I from ape::Moran.I, not from spdep. Over 3 km great-circle and grid distances hardly differ, so Moran's I is close to the grid's 0.1191.
+Note: Over 3 km great-circle and grid distances hardly differ, so Moran's I is close to the grid's 0.1191.
 
 ### `table.find_variogram_of`
 
@@ -61524,9 +61524,9 @@ Note: simplydata fits the nested model with statsmodels MixedLM (a variance comp
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| age | R | -0.176766997228248 | -0.176766997228248 | relative 1e-05 | pass |
-| smoke | R | 0.414784836436041 | 0.414784836436041 | relative 1e-05 | pass |
-| smoke SE | R | 0.287061087135658 | 0.287061087135658 | relative 1e-05 | pass |
+| age | R | -0.176766997246395 | -0.176766997246395 | relative 1e-05 | pass |
+| smoke | R | 0.414784836476877 | 0.414784836476877 | relative 1e-05 | pass |
+| smoke SE | R | 0.287048825827233 | 0.287048825827233 | relative 1e-05 | pass |
 
 Note: simplydata runs lme4 itself (Laplace approximation); this case checks the model R gets from explain() against R's own formula.
 
@@ -64717,11 +64717,11 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.fit_line test_method="passing-bablok"` (1): Passing and Bablok's own rank-based intervals (mcr's "analytical" for PaBa); mcr's default bootstrap is random.
 - `table.fit_line with_bends=` (1): a continuous line: it bends, it does not jump (segmented's model); seed 1 fixes segmented's random restarts.
 - `table.fit_line with_bends=` (2): Davies' test of "no bend at all": the bend's own p-value is not valid, because the data chose where it is.
-- `table.fit_line changes_at=` (1): the change starts at the point itself: rows at 10 or later count as after.
+- `table.fit_line changes_at=` (1): the change starts at the point itself: rows on 2025-04-01 or later count as after; dates count as days since the first date.
 - `table.fit_curve of_kind="logistic growth"` (1): start values: simplydata takes them from R's self-starting model (stats::getInitial()), or searches the whole range without R; the least-squares answer is the same.
 - `table.explain for_percentile=` (1): R quantreg's exact simplex (Barrodale-Roberts); statsmodels QuantReg gives the same line to about 1e-7 but none of R's standard errors.
 - `table.explain for_percentile=` (2): standard errors by "nid" for every number of rows (R's default below 1001 rows is "rank", intervals only).
-- `table.explain changes_at=` (1): the change starts at the point itself: rows at 10 or later count as after.
+- `table.explain changes_at=` (1): the change starts at the point itself: rows on 2025-04-01 or later count as after; dates count as days since the first date.
 - `table.add_smoothed_column test_method="loess", interval=` (1): R loess's own defaults: span 0.75 (smoothness=), local curves of degree 2, no robustness steps.
 - `table.add_smoothed_column test_method="loess", interval=` (2): the band uses loess's own degrees of freedom, as R's predict.loess intervals do.
 - `draw_smooth_line test_method="loess", with_confidence_band=` (1): R loess's own defaults: span 0.75, local curves of degree 2, no robustness steps (not lowess).
@@ -64886,8 +64886,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.find_autocorrelation_of x=` (2): weights 1 / distance, each row's weights summing to 1 (row-standardised): nearer pairs count more.
 - `table.find_autocorrelation_of x=` (3): a permutation p-value from 999 shuffles after set.seed(1), one-sided (nearby places more alike), spdep's default.
 - `table.find_autocorrelation_of nearest=` (1): each place's k nearest places count alike, the others not at all, each row's weights summing to 1.
-- `table.find_autocorrelation_of on_globe=` (1): longitude and latitude as places on the earth (crs 4326): great-circle distances in metres.
-- `table.find_autocorrelation_of on_globe=` (2): longlat = TRUE given to nb2listwdist(), which does not read the crs of an sf table: without it the distances are straight lines on the degrees.
+- `table.find_autocorrelation_of on_globe=` (1): longitude and latitude as places on the earth (crs 4326): great-circle distances in km.
 - `table.find_variogram_of` (1): gstat's own bins: up to a third of the diagonal of the area, in 15 bins.
 - `table.find_variogram_of` (2): the spherical curve, fitted with gstat's own start values (vgm with no numbers) and its default weighted least squares (fit.method = 7).
 - `draw_variogram` (1): the fitted curve at 200 distances up to the largest bin, from gstat::variogramLine.
@@ -65583,7 +65582,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.find_correlation_between two lists` (1): rows with an empty cell in any of the columns are left out; the tests are Wilks' lambda F tests of statsmodels CanCorr.corr_test() (as R cancor() for the correlations).
 - `table.explain a list of columns` (1): one least-squares model for the columns together (statsmodels MultivariateLS), with Pillai's trace for each using= column (mv_test(), as R anova(test = "Pillai")).
 - `table.explain split_gap_between=` (1): the two-fold Oaxaca-Blinder split with the pooled model as the reference (statsmodels OaxacaBlinder.two_fold()): the gap, the part the using= columns explain and the part they do not.
-- `table.compare_forecasts_for two methods` (1): the Diebold-Mariano test of the two methods' errors on the last 12 rows, squared errors, one step ahead (R forecast::dm.test() defaults).
+- `table.compare_forecasts_for two methods` (1): the Diebold-Mariano test of the two methods' errors on the last 12 rows, squared errors, treated as one-step errors (R forecast::dm.test() defaults, h = 1); the 12 errors come from one forecast, 1 to 12 steps ahead, so they are linked and the p-value is too small.
 - `table.explain repeats_every=` (1): a cyclic cubic spline whose ends are one cycle apart, starting half the smallest gap before the first value (knots 0.5 and 12.5 for months 1 to 12), fitted by REML.
 - `table.compare_counts_to expected=a fitted distribution` (1): one cell for each value that turns up, the first and the last holding the tails.
 - `table.compare_counts_to expected=a fitted distribution` (2): one degree of freedom less for each fitted parameter (SciPy chisquare(ddof=), as R fitdistrplus::gofstat()).

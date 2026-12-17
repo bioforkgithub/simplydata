@@ -148,21 +148,24 @@ ENTRIES = [
     ),
     Entry(
         word="table.check_steady_over_time", option="a list of columns",
-        data="sensor",
+        data="fjord_logger",
         ours="""
-            table = sdata.get_example("sensor")
-            table.check_steady_over_time(["signal", "vibration"], sorted_by="time")
+            table = sdata.get_example("fjord_logger")
+            table.check_steady_over_time("oxygen", sorted_by="time_utc")
+            table.check_steady_over_time("temperature", sorted_by="time_utc")
+            table.check_steady_over_time(["oxygen", "temperature"], sorted_by="time_utc")
         """,
         code={"statsmodels": """
             import pandas as pd
             from statsmodels.tsa.stattools import coint
-            df = pd.read_csv("sensor.csv").sort_values("time", kind="stable")
-            # check_steady_over_time(["signal", "vibration"], sorted_by="time")
-            t, p, _ = coint(df["signal"].to_numpy(float),
-                            df[["vibration"]].to_numpy(float), trend="c")   # (1)
+            df = pd.read_csv("fjord_logger.csv").sort_values("time_utc", kind="stable")
+            # check_steady_over_time(["oxygen", "temperature"], sorted_by="time_utc")
+            t, p, _ = coint(df["oxygen"].to_numpy(float),
+                            df[["temperature"]].to_numpy(float), trend="c")   # (1)
             {"statistic": t, "p-value": p}
         """},
         compare="result", fields=("statistic", "p-value"), tolerance=1e-12,
+        ours_r=("urca", "tseries"),  # the one-column checks before it (R urca::ur.df, tseries::kpss.test)
         choices=("the Engle-Granger test: the first column on the others, a unit-root test of the residuals with a "
                  "constant (statsmodels coint(trend=\"c\")); around=\"straight line\" adds a trend (trend=\"ct\").",),
         also="simplydata says in words whether the columns wander together.",
@@ -240,14 +243,16 @@ ENTRIES = [
         ours="""
             table = sdata.get_example("visitors")
             table.keep_rows_where("museum", is_equal_to="Harbour Museum")
-            result = table.compare_forecasts_for("visitors", sorted_by="month", test_method=["average", "last value"])
+            result = table.compare_forecasts_for("visitors", sorted_by="month", repeats_every="year",
+                                                 test_method=["exponential smoothing", "same season last time"])
             result.keep_rows_where("method", contains="Diebold-Mariano")
         """,
         code={
             "R": """
-                # compare_forecasts_for("visitors", test_method=["average", "last value"]): the test row
-                y1 <- ts(y[1:(length(y) - 12)]); h <- y[(length(y) - 11):length(y)]
-                e1 <- h - forecast::meanf(y1, 12)$mean; e2 <- h - forecast::naive(y1, 12)$mean
+                # compare_forecasts_for(..., test_method=["exponential smoothing", "same season last time"]): the test
+                y1 <- ts(y[1:(length(y) - 12)], frequency = 12); h <- y[(length(y) - 11):length(y)]
+                e1 <- h - forecast::forecast(stats::HoltWinters(y1), h = 12)$mean
+                e2 <- h - forecast::snaive(y1, 12)$mean
                 d <- forecast::dm.test(e1, e2)                                    # (1)
                 list(statistic = unname(d$statistic), p = d$p.value)
             """,
@@ -262,8 +267,9 @@ ENTRIES = [
         """,
         r_packages=("forecast",),
         compare="result", fields=("statistic", "p-value"), tolerance=1e-9,
-        choices=("the Diebold-Mariano test of the two methods' errors on the last 12 rows, squared errors, one step "
-                 "ahead (R forecast::dm.test() defaults).",),
+        choices=("the Diebold-Mariano test of the two methods' errors on the last 12 rows, squared errors, treated "
+                 "as one-step errors (R forecast::dm.test() defaults, h = 1); the 12 errors come from one forecast, 1 "
+                 "to 12 steps ahead, so they are linked and the p-value is too small.",),
         python_note="statsmodels has no Diebold-Mariano test, so the test comes from R forecast.",
         also="With two methods simplydata adds the test as a third row; with three or more it adds none.",
     ),
@@ -570,17 +576,18 @@ ENTRIES = [
     ),
     Entry(
         word="table.forecast", option="using=",
-        data="sensor",
+        data="fjord_logger",
         ours="""
-            table = sdata.get_example("sensor")
-            table.forecast("signal", sorted_by="time", test_method="arima", order=(1, 0, 0), using=["vibration"],
-                           check_on_last=12)
+            table = sdata.get_example("fjord_logger")
+            table.forecast("oxygen", sorted_by="time_utc", test_method="arima", order=(1, 1, 0), check_on_last=12)
+            table.forecast("oxygen", sorted_by="time_utc", test_method="arima", order=(1, 1, 0),
+                           using=["temperature"], check_on_last=12)
         """,
         code={
             "R": """
-                # forecast("signal", test_method="arima", order=(1, 0, 0), using=["vibration"], check_on_last=12)
-                n <- length(y); X <- matrix(x, ncol = 1); colnames(X) <- "vibration"
-                m <- forecast::Arima(y[1:(n - 12)], order = c(1, 0, 0), xreg = X[1:(n - 12), , drop = FALSE],
+                # forecast("oxygen", test_method="arima", order=(1, 1, 0), using=["temperature"], check_on_last=12)
+                n <- length(y); X <- matrix(x, ncol = 1); colnames(X) <- "temperature"
+                m <- forecast::Arima(y[1:(n - 12)], order = c(1, 1, 0), xreg = X[1:(n - 12), , drop = FALSE],
                                      method = "ML")                               # (1)
                 f <- forecast::forecast(m, xreg = X[(n - 11):n, , drop = FALSE], level = 95)
                 list(mean = f$mean[1], high = f$upper[1])
@@ -591,9 +598,9 @@ ENTRIES = [
         },
         r_inputs="""
             import pandas as pd
-            df = pd.read_csv("sensor.csv").sort_values("time")
-            y = df["signal"].to_numpy(dtype=float)
-            x = df["vibration"].to_numpy(dtype=float)
+            df = pd.read_csv("fjord_logger.csv").sort_values("time_utc")
+            y = df["oxygen"].to_numpy(dtype=float)
+            x = df["temperature"].to_numpy(dtype=float)
         """,
         r_packages=("forecast",),
         compare="result", fields=("forecast", "forecast 95 % prediction high"), tolerance=1e-9,
@@ -674,6 +681,7 @@ ENTRIES = [
         data="sensor",
         ours="""
             table = sdata.get_example("sensor")
+            table.check_steady_over_time("signal", sorted_by="time", test_method="range")
             table.check_steady_over_time("signal", sorted_by="time", test_method="leybourne")
         """,
         code={"statsmodels": """
@@ -692,20 +700,20 @@ ENTRIES = [
     ),
     Entry(
         word="table.explain", option="sorted_by=, rows_back=",
-        data="sensor",
+        data="fjord_logger",
         ours="""
-            table = sdata.get_example("sensor")
-            table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2)
+            table = sdata.get_example("fjord_logger")
+            table.explain("oxygen", using=["temperature"], sorted_by="time_utc", rows_back=2)
         """,
         code={"statsmodels": """
             import pandas as pd
             from statsmodels.tsa.api import ARDL
-            df = pd.read_csv("sensor.csv").sort_values("time", kind="stable").reset_index(drop=True)
-            # explain("signal", using=["vibration"], sorted_by="time", rows_back=2)
-            fit = ARDL(df["signal"], 2, df[["vibration"]], 2).fit()       # (1)
-            {"estimate": fit.params["vibration.L1"], "standard error": fit.bse["vibration.L1"]}
+            df = pd.read_csv("fjord_logger.csv").sort_values("time_utc", kind="stable").reset_index(drop=True)
+            # explain("oxygen", using=["temperature"], sorted_by="time_utc", rows_back=2)
+            fit = ARDL(df["oxygen"], 2, df[["temperature"]], 2).fit()       # (1)
+            {"estimate": fit.params["temperature.L1"], "standard error": fit.bse["temperature.L1"]}
         """},
-        compare="result", row="vibration.L1", fields=("estimate", "standard error"), tolerance=1e-12,
+        compare="result", row="temperature.L1", fields=("estimate", "standard error"), tolerance=1e-12,
         choices=("an autoregressive distributed lag model with rows_back= past values of the column and of each using= "
                  "column, and a constant (statsmodels ARDL); rows_back=\"automatic\" chooses them by AIC "
                  "(ardl_select_order).",),
@@ -713,24 +721,24 @@ ENTRIES = [
     ),
     Entry(
         word="table.explain", option='show="long run"',
-        data="sensor",
+        data="fjord_logger",
         ours="""
-            table = sdata.get_example("sensor")
-            table.explain("signal", using=["vibration"], sorted_by="time", rows_back=2, show="long run")
+            table = sdata.get_example("fjord_logger")
+            table.explain("oxygen", using=["temperature"], sorted_by="time_utc", rows_back=2, show="long run")
         """,
         code={"statsmodels": """
             import pandas as pd
             from statsmodels.tsa.api import ARDL, UECM
-            df = pd.read_csv("sensor.csv").sort_values("time", kind="stable").reset_index(drop=True)
-            # explain("signal", using=["vibration"], sorted_by="time", rows_back=2, show="long run")
-            fit = UECM.from_ardl(ARDL(df["signal"], 2, df[["vibration"]], 2)).fit()   # (1)
-            {"estimate": fit.ci_params["vibration"], "p-value": fit.ci_pvalues["vibration"]}
+            df = pd.read_csv("fjord_logger.csv").sort_values("time_utc", kind="stable").reset_index(drop=True)
+            # explain("oxygen", using=["temperature"], sorted_by="time_utc", rows_back=2, show="long run")
+            fit = UECM.from_ardl(ARDL(df["oxygen"], 2, df[["temperature"]], 2)).fit()   # (1)
+            {"estimate": fit.ci_params["temperature"], "p-value": fit.ci_pvalues["temperature"]}
         """},
-        compare="result", row="vibration (long-run relation)", fields=("estimate", "p-value"), tolerance=1e-8,
+        compare="result", row="temperature (long-run relation)", fields=("estimate", "p-value"), tolerance=1e-8,
         choices=("the error-correction form of the ARDL model and its long-run relation (statsmodels UECM.from_ardl, "
                  "ci_params), with the bounds test of case 3 (bounds_test(case=3)).",),
-        also="simplydata says how far signal moves in the long run for each 1 of vibration, and adds the bounds test "
-             "rows.",
+        also="simplydata says how far oxygen moves in the long run for each 1 of temperature, and adds the bounds "
+             "test rows.",
     ),
     Entry(
         word="table.add_rolling_column", option='show="slope"',

@@ -145,6 +145,14 @@ def test_autocorrelation_matches_r_acf(engine, capsys):
     assert "acf(x, lag.max = 19)" in out
 
 
+def test_the_autocorrelation_sentence_of_numbers_says_are(capsys):
+    """Chapter 18 of the statistics book: nums.find_autocorrelation printed "The numbers is most like itself"."""
+    sdata.number_list(SEASONAL.tolist()).find_autocorrelation(rows_back=5)
+    out = capsys.readouterr().out
+    assert "The numbers are most like themselves 1 row back" in out
+    assert "The numbers is" not in out and "like itself" not in out
+
+
 def test_autocorrelation_partial_covariance_and_bartlett():
     nums = sdata.number_list(SEASONAL.tolist())
     partial = acf_rows(nums.find_autocorrelation(rows_back=24, show="partial"))
@@ -203,3 +211,48 @@ def test_time_words_with_r_on_sixty_readings(needs_r, capsys):
     t.find_change_points_in("x", sorted_by="t")
     sdata.number_list(list(frame.x)).find_spectrum(test_method="lomb", time_points=list(frame.t))
     assert "Method" in capsys.readouterr().out
+
+
+def test_the_autocovariance_sentence_of_numbers_says_themselves(capsys):
+    """Chapter 18 review: the covariance sentence of nums.find_autocorrelation said "covariance with itself"."""
+    sdata.number_list(SEASONAL.tolist()).find_autocorrelation(rows_back=5, show="covariance")
+    out = capsys.readouterr().out
+    assert "The numbers: covariance with themselves 1 to 5 rows back" in out
+
+
+def test_leybourne_and_zivot_andrews_method_lines_say_what_statsmodels_does(capsys):
+    """Chapter 18 of the statistics book: statsmodels leybourne(x) chooses its rows back from the partial
+    autocorrelations (not AIC), and both p-value tables are statsmodels' own simulations."""
+    import inspect
+
+    from statsmodels.tsa.stattools import leybourne
+
+    table = sdata.get_example("sensor")
+    capsys.readouterr()
+    got = table.check_steady_over_time("signal", sorted_by="time", test_method="leybourne").as_pandas()
+    out = capsys.readouterr().out
+    assert inspect.signature(leybourne.__call__).parameters["arlags"].default is None  # the PACF rule runs
+    assert got["rows back"].iloc[0] == 3.0
+    assert ("the rows back of its ARIMA: as many as the partial autocorrelations outside the 95 % band before the "
+            "first one inside it, at most 10") in out
+    assert "chosen by AIC" not in out and "read from statsmodels' own simulated table" in out
+    table.check_steady_over_time("signal", sorted_by="time", test_method="one break")
+    out = capsys.readouterr().out
+    assert "p-value read from statsmodels' own simulated table (100,000 runs)" in out
+    assert "Zivot and Andrews' simulated table" not in out
+
+
+def test_engle_granger_names_mackinnon_1994_for_its_p_value(capsys):
+    """Chapter 18 of the statistics book: statsmodels coint reads its p-value from MacKinnon (1994); the printout
+    said MacKinnon (2010), the source of its critical values."""
+    sdata.get_example("fjord_logger").check_steady_over_time(["oxygen", "temperature"], sorted_by="time_utc")
+    out = capsys.readouterr().out
+    assert "the p-value is MacKinnon's (1994), as coint reads it (its critical values are MacKinnon's 2010)" in out
+
+
+def test_a_tiny_table_bound_p_value_is_not_written_as_zero():
+    """Chapter 18 review: format(p, "f") keeps 6 decimals, so a table end below 5e-7 read "p below 0"."""
+    from simplydata.table.time_series import _p_bounded
+
+    assert _p_bounded(1e-06, "below") == "p below 0.000001"
+    assert _p_bounded(1e-07, "below") == "p below 0.0000001"

@@ -1,0 +1,6 @@
+Forecast of "signal" by VAR(2) (2 past values of every column): next -0.0295 (95 % prediction interval -1.06 to 0.999); 4 steps ahead 0.110 (-1.35 to 1.57).
+Forecast of "vibration" by VAR(2) (2 past values of every column): next 0.160 (95 % prediction interval -0.358 to 0.678); 4 steps ahead 0.0749 (-0.602 to 0.752).
+Method: VAR(2), as statsmodels VAR(columns).fit(2) and forecast_interval(last 2 rows, 4); 95 % intervals (run in statsmodels).
+The past of "vibration" helps predict "signal" beyond signal's own past (Granger F test, 3 rows back, p < 0.0001).
+The past of "signal" helps predict "vibration" beyond vibration's own past (Granger F test, 3 rows back, p < 0.0001).
+Method: Granger tests, statsmodels grangercausalitytests(the two columns, maxlag=[rows_back]), its F test (ssr_ftest): the column fitted on its own past, then on its own past and the other column's past. Helping to predict is not the same as causing. (run in statsmodels)

@@ -1,0 +1,2 @@
+"vibration" follows "signal" by 6 rows: the strongest correlation (r = 0.974) pairs signal with vibration 6 rows later. 39 of the 41 shifts are outside the band expected from random noise (+/- 0.0620).
+Method: cross-correlation for shifts -20 to 20, as R ccf(signal, vibration, lag.max = 20) with the sign of the lag reversed (shift s pairs signal at row t with vibration at row t + s); statsmodels ccf. A correlation does not show that one thing causes the other.

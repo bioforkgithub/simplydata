@@ -478,7 +478,8 @@ EXAMPLES = {
     ),
     "fjord_logger": (
         "MADE-UP DATA: a logger 10 m deep at St.4 during the fjord cruise: temperature and oxygen every 10 minutes, "
-        "in UTC (the samples are in local time).",
+        "in UTC (the samples are in local time). A slowly wandering water mass moves both columns, so they wander "
+        "together.",
         {
             "time_utc": "date and time in UTC, every 10 minutes from 2026-05-12 00:00 to 2026-05-14 23:50",
             "temperature": "water temperature in °C",
