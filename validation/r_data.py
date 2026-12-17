@@ -57,6 +57,12 @@ TABLES = {
                       "front = as.integer(s[, 'front']), rear = as.integer(s[, 'rear']))"),
     "puromycin": ((), "d <- datasets::Puromycin; d <- d[d$state == 'treated', ]; "
                       "list(conc = d$conc, rate = as.integer(d$rate))"),
+    # book gaps, batch A: the data of WRS2 (GPL-3), the package of the trimmed-average tests
+    "eurosoccer": (("WRS2",), "d <- WRS2::eurosoccer; list(League = as.character(d$League), Team = d$Team, "
+                              "GoalsGame = d$GoalsGame)"),
+    "spider": (("WRS2",), "d <- WRS2::spider; list(Group = as.character(d$Group), Anxiety = as.integer(d$Anxiety))"),
+    "hangover": (("WRS2",), "d <- WRS2::hangover; list(symptoms = d$symptoms, group = as.character(d$group), "
+                            "time = as.integer(as.character(d$time)), id = as.integer(d$id))"),
     # MASS (GPL-2 | GPL-3), which comes with R
     "birthwt": (("MASS",), "d <- MASS::birthwt; lapply(d[c('low', 'age', 'lwt', 'race', 'smoke', 'ptl', 'ht', 'ui', "
                            "'ftv', 'bwt')], as.integer)"),

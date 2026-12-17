@@ -71,8 +71,8 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=('table.check_model_of show="numbers"',),
-        checklist=("O02", "O05"),
+        keys=('table.check_model_of show="numbers"', 'table.check_model_of outcome="yes or no" (Box-Tidwell)'),  # book gaps, batch A: entry text follows with the chapter extensions
+        checklist=("O02", "O05", "O31"),
         title="The check as numbers: tests of equal spread and variance inflation factors",
         question="Is the spread of the residuals the same everywhere, and are my columns too much alike?",
         idea=(
@@ -243,8 +243,8 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=("table.show_rows_that_pull_model",),
-        checklist=("O04",),
+        keys=("table.show_rows_that_pull_model", 'table.show_rows_that_pull_model show="all measures"'),  # book gaps, batch A: entry text follows with the chapter extensions
+        checklist=("O04", "O29"),
         title="Rows that pull the model: leverage, studentised residuals and Cook's distance",
         question="Which rows change my model the most, and should I worry about them?",
         idea=(

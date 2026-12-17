@@ -910,6 +910,10 @@ class StatTestWords:
         bell shape (Shapiro-Wilk) and a note says if it does not look like one; with 30 or
         more values that matters little (the central limit theorem).
         To see which groups differ, use compare_each_pair_of().
+        based_on="trimmed averages" sets aside the lowest and highest 20 % of each group ("trimmed averages 10":
+        10 %), so a few extreme values matter less: 2 groups get Yuen's test (as test_method="yuen"), 3 or more
+        Wilcox's one-way ANOVA on trimmed averages, R WRS2::t1way (needs R), with its explanatory measure of effect
+        size and a bootstrap interval of it (100 resamples, with_seed=1).
         sides=1, higher="B" (or lower="A") tests in one direction only (2 groups): that B is
         higher, as decided before seeing the data (R t.test(alternative = ...), wilcox.test(
         alternative = ...)); the 95 % interval is then one-sided too. R's and SciPy's
@@ -1058,6 +1062,24 @@ class StatTestWords:
             _no_interval(level, "the repeated-measures ANOVA (R afex::aov_ez()) gives a p-value, not an interval")
             return self._repeated_averages(column, for_each_group_in, matched_by)
         example = 'with sdata.get_example("marks"): table.compare_averages_of("marks", for_each_group_in="class")'
+        from .trimmed import trimmed_share
+
+        trim = trimmed_share(based_on)  # book gaps, batch A (F3): Yuen's test, or R WRS2::t1way for 3 or more
+        if trim is not None:
+            if test_method not in (None, "yuen"):
+                raise SimplydataError(f'based_on="{based_on}" chooses the test itself: Yuen\'s test for 2 groups, '
+                                      "Wilcox's ANOVA on trimmed averages (R WRS2::t1way) for 3 or more; leave out "
+                                      "test_method=.")
+            if p_value_by != "formula":
+                raise SimplydataError('p_value_by="shuffling" shuffles the averages, not the trimmed averages; leave '
+                                      f'out p_value_by= with based_on="{based_on}".')
+            given = [name for name, value in (("same_within=", same_within), ("not_lower=", not_lower),
+                                              ("not_higher=", not_higher), ("in_order=", in_order)) if value is not None]
+            if given:
+                raise SimplydataError(f'{_list_words(given)} cannot be used with based_on="{based_on}": the tests on '
+                                      "trimmed averages ask whether the groups differ. Leave out "
+                                      f"{_list_words(given)}.")
+            based_on = "averages"
         self._check_based_on(step, based_on)
         self._check_choice(step, "p_value_by", p_value_by, ("formula", "shuffling"))
         if isinstance(test_method, str) and test_method.strip().lower() in AVERAGE_TEST_ALIASES:
@@ -1087,6 +1109,12 @@ class StatTestWords:
                 f"A test of {k} groups looks for any difference between them, so it has no one direction; "
                 f'sides=1 and higher= work with 2 groups.\nUse the usual two-sided test, or compare two groups at a '
                 f'time with table.compare_each_pair_of("{column}", for_each_group_in="{for_each_group_in}").')
+        if trim is not None and k >= 3:
+            from .trimmed import several_groups
+
+            return several_groups(self, column, for_each_group_in, groups, trim, level, with_seed)
+        if trim is not None:
+            test_method = "yuen"
         side_example = f'table.compare_averages_of("{column}", for_each_group_in="{for_each_group_in}", sides=1, higher="{names[-1]}")'
         alt, up = _direction(step, sides, higher, lower, alternative, {names[0]: "greater", names[1]: "less"}
                              if k == 2 else {}, side_example)
@@ -1136,7 +1164,7 @@ class StatTestWords:
         found = None
         if test_method in MORE_AVERAGE_TESTS:
             return self._more_average_test(column, for_each_group_in, groups, test_method, alt, up, side_words, if_none,
-                                           level)
+                                           level, 0.2 if trim is None else trim)
         arrays = [g[1] for g in groups]
         what = f'the average of "{column}" in each "{for_each_group_in}" ({", ".join(names)})'
         row = {"test": None, "what it compares": what}
@@ -1339,7 +1367,7 @@ class StatTestWords:
             row[f"count in {g}"] = len(v)
         return self._result_table(row)
 
-    def _more_average_test(self, column, for_each, groups, test, alt, up, side_words, if_none, level=95):
+    def _more_average_test(self, column, for_each, groups, test, alt, up, side_words, if_none, level=95, trim=0.2):
         """compare_averages(test_method="yuen" | "brunner-munzel" | "alexander-govern" | "median" | "wilcoxon rank
         sum" | "baumgartner-weiss-schindler"): SciPy, as R."""
         from scipy import stats
@@ -1359,22 +1387,24 @@ class StatTestWords:
         row = {"test": None, "what it compares": f'"{column}" in each "{for_each}" ({", ".join(names)})'}
         if test == "yuen":
             a, b = arrays
-            result = stats.ttest_ind(a, b, trim=0.2, equal_var=False, alternative=alt)
+            result = stats.ttest_ind(a, b, trim=trim, equal_var=False, alternative=alt)
             low, high = result.confidence_interval(level / 100)
             t, p, df = float(result.statistic), float(result.pvalue), float(result.df)
-            trimmed = [float(stats.trim_mean(v, 0.2)) for v in arrays]
+            trimmed = [float(stats.trim_mean(v, trim)) for v in arrays]
             diff = trimmed[0] - trimmed[1]
-            row.update({"test": "Yuen's test (20 % trimmed averages)", "statistic name": "t", "statistic": t,
+            pct = f"{trim * 100:g} %"
+            row.update({"test": f"Yuen's test ({pct} trimmed averages)", "statistic name": "t", "statistic": t,
                         "degrees of freedom": df, "p-value": p, "difference": diff,
                         f"difference {ci} low": float(low), f"difference {ci} high": float(high)})
             for n, m in zip(names, trimmed):
                 row[f"trimmed average in {n}"] = m
-            first = (f'The 20 % trimmed average "{column}" is {_num(trimmed[0])} in {names[0]} and {_num(trimmed[1])} in '
+            first = (f'The {pct} trimmed average "{column}" is {_num(trimmed[0])} in {names[0]} and {_num(trimmed[1])} in '
                      f"{names[1]}: {names[0]} is {_num(abs(diff))} {'higher' if diff > 0 else 'lower'} "
                      f"({'' if up is None else 'one-sided '}{ci} of the difference {_interval_words(low, high)}).")
             p_line = _p_sentence(p, if_none)
             second = (f"Test: Yuen's test (t = {_num(t)}, df = {_whole(df)}), which leaves out the lowest and highest "
-                      "20 % of each group, so a few extreme values matter less; as R WRS2::yuen(tr = 0.2).")
+                      f"{pct} of each group, so a few extreme values matter less; SciPy ttest_ind(trim={trim:g}), as R "
+                      f"WRS2::yuen(tr = {trim:g}).")
         elif test == "brunner-munzel":
             a, b = arrays
             result = stats.brunnermunzel(a, b, alternative=alt)
@@ -1518,6 +1548,9 @@ class StatTestWords:
         tukey_hsd), Games-Howell (R rstatix conf.level =), Scheffe and LSD (R DescTools conf.level =), the
         rank-biserial correlation (R effectsize ci =) and Newcombe's interval (statsmodels alpha=); the column names
         follow it. Dunn, Conover, Nemenyi, the signed-rank pairs and show="letters" have no interval and stop.
+        based_on="trimmed averages" ("trimmed averages 10" for 10 %) compares the trimmed averages of each pair with
+        Yuen's test, R WRS2::lincon (needs R): 95 % intervals that hold for all the pairs at once, and p-values
+        adjusted by Hochberg's method, WRS2's own default (the printout says so: the other tests here use Holm's).
         sides=1 with higher= or lower= (as on compare_averages_of) asks a one-sided question where the parent has
         one: with against= (Dunnett, SciPy dunnett(alternative=)) name the control group, lower="A" (every other
         group higher than A) or higher="A"; with exactly 2 groups, Welch's t-test or Mann-Whitney U (SciPy
@@ -1528,6 +1561,27 @@ class StatTestWords:
         self._check_choice(step, "show", show, ("pairs", "letters"))
         level = _interval_level(step, interval, f'table.{step}("marks", for_each_group_in="class", interval=90)')
         sided = _side_given(sides, higher, lower, alternative)
+        from .trimmed import pairs as trimmed_pairs, trimmed_share
+
+        trim = trimmed_share(based_on)  # book gaps, batch A (F3): R WRS2::lincon
+        if trim is not None:
+            given = [name for name, value, default in (
+                ("test_method=", test_method, None), ("against=", against, None), ("matched_by=", matched_by, None),
+                ("value=", value, None), ("show=", show, "pairs")) if value != default]
+            if given:
+                raise SimplydataError(f'based_on="{based_on}" compares every pair of trimmed averages with Yuen\'s '
+                                      f"test (R WRS2::lincon); leave out {_list_words(given)}.")
+            _no_sides(sided, "R WRS2::lincon compares every pair either way")
+            if level != 95:
+                raise SimplydataError(f"interval={level:g} cannot be used here: R WRS2::lincon gives 95 % intervals "
+                                      "that hold for all the pairs at once (its other levels need a table it has only "
+                                      "for 99 %, or random numbers). Leave out interval=.")
+            if isinstance(with_seed, bool) or not isinstance(with_seed, (int, np.integer)):
+                raise SimplydataError("with_seed= needs a whole number, such as with_seed=1.")
+            groups = self._groups(step, column, for_each_group_in,
+                                  'table.compare_each_pair_of("clover", for_each_group_in="field", '
+                                  'based_on="trimmed averages")')
+            return trimmed_pairs(self, column, for_each_group_in, groups, trim, int(with_seed))
         if based_on == "percents":
             if matched_by is not None or show != "pairs":
                 raise SimplydataError('based_on="percents" compares the percent of every pair of groups (or of each '
@@ -2648,6 +2702,9 @@ class StatTestWords:
         change (SciPy confidence_interval(confidence_level=)), of the effect size (R effectsize ci =) and of the
         change in percent for yes/no columns (R exact2x2::mcnemarExactDP(conf.level =)); the column names follow it.
         The sign test, Bowker's test, same_within= and test_method="bayesian" stop and say why.
+        based_on="trimmed averages" (columns of numbers) compares the 20 % trimmed averages of the two columns,
+        allowing for the pairing ("trimmed averages 10": 10 %): Yuen's test for paired values, R WRS2::yuend (needs
+        R), with its explanatory measure of effect size; two-sided, with a 95 % interval.
         """
         step = "compare_before_and_after"
         level = _interval_level(step, interval, 'table.compare_before_and_after("before", "after", interval=90)')
@@ -2655,6 +2712,33 @@ class StatTestWords:
         example = 'table.compare_before_and_after("before", "after")'
         self._need_name(step, "before", before, example)
         self._need_name(step, "after", after, example)
+        from .trimmed import before_and_after as trimmed_before_and_after, trimmed_share
+
+        trim = trimmed_share(based_on)  # book gaps, batch A (F6): R WRS2::yuend
+        if trim is not None:
+            if before == after:
+                raise SimplydataError(f"{step}() needs two different columns, for example {example}.")
+            given = [name for name, value, default in (
+                ("test_method=", test_method, None), ("p_value_by=", p_value_by, "formula"),
+                ("same_within=", same_within, None), ("not_lower=", not_lower, None),
+                ("not_higher=", not_higher, None)) if value != default]
+            if given:
+                raise SimplydataError(f'based_on="{based_on}" gives Yuen\'s paired test (R WRS2::yuend); leave out '
+                                      f"{_list_words(given)}.")
+            _no_sides(_side_given(sides, higher, lower, alternative),
+                      "R WRS2::yuend gives the two-sided test only; leave out sides= and higher=")
+            if level != 95:
+                raise SimplydataError(f"interval={level:g} cannot be used here: R WRS2::yuend gives the 95 % interval "
+                                      "only. Leave out interval=.")
+            self._need_columns(before, after)
+            if self._paired_kind(before, after)[0] != "numbers":
+                raise SimplydataError(f'based_on="{based_on}" compares two columns of numbers; "{before}" and '
+                                      f'"{after}" are yes/no or text columns. Leave out based_on= for McNemar\'s or '
+                                      "Bowker's test.")
+            b, a = self._number_values(step, [before, after])
+            if len(a) < 2:
+                raise SimplydataError(f'{step}() needs at least 2 rows with a number in both "{before}" and "{after}".')
+            return trimmed_before_and_after(self, before, after, b, a, trim)
         self._check_based_on(step, based_on)
         if before == after:
             raise SimplydataError(f"{step}() needs two different columns, for example {example}.")

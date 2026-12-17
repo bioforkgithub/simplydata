@@ -5,6 +5,21 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Book gaps, batch A (the statistics book's topic checklist): `show_rows_that_pull_model(show="all measures")`
+  gives every row with DFBETAS ("pull on <effect>"), DFFITS ("pull on own prediction") and the covariance ratio
+  ("pull on errors"), from statsmodels OLSInfluence (R `influence.measures()` for the other outcomes), and counts
+  the rows beyond the usual cut-offs; `based_on="trimmed averages"` (20 %, or "trimmed averages 10") on
+  `compare_averages_of` (2 groups: Yuen's test, SciPy; 3 or more: Wilcox's one-way ANOVA, R WRS2 `t1way`),
+  `compare_each_pair_of` (R WRS2 `lincon`, with Hochberg's adjustment, which the printout says differs from the
+  Holm adjustment of the other pair tests) and `compare_before_and_after` (Yuen's paired test, R WRS2 `yuend`);
+  `find_correlation_between(allowing_for=, taken_out_of=)` gives the semi-partial correlation (R ppcor
+  `spcor.test`); `check_model_of(outcome="yes or no")` adds the Box-Tidwell check of a straight log-odds link for
+  each number column (statsmodels GLM, checked against R `glm()`); and the new chart word `draw_share_tiles` draws
+  a mosaic plot (statsmodels `mosaic`). WRS2 (GPL-3, a separate R program) joins the R packages CI installs and
+  environment-full.yml. Nine new reliability-study cases (validation/cases_book_gaps.py), on LifeCycleSavings,
+  WRS2's eurosoccer, spider and hangover, swiss, birthwt and mtcars; checklist rows O29 and L12 are now covered,
+  with new rows O31, E13, G14, B15 and D16.
+
 - Statistics book chapter 15, "Power, sample size, study designs and surveys": 21 entries from tested examples,
   35 glossary terms and the reference McKay et al. 1979 for Latin hypercube samples. Printouts fixed: the z-test
   power sentence had two commas before "using"; the rates plan now names the follow-up time and the extra spread;

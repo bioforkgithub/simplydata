@@ -227,7 +227,9 @@ CHAPTERS = [
         built=True),
     Chapter(6, "ch06_counts_risks_rates", "Counts and tables, risks and rates", (
         "table.compare_counts_of", "sdata.compare_counts", "table.compare_risks", "table.compare_rates",
-        "table.find_rate_of", "sdata.compare_risks", "sdata.compare_rates"),
+        "table.find_rate_of", "sdata.compare_risks", "sdata.compare_rates",
+        # book gaps, batch A: the mosaic plot of two columns of kinds
+        "draw_share_tiles"),
         opening=(
             "Chapters 3 to 5 compared numbers, such as marks and waiting times. This chapter is about counts. "
             "Many questions ask how often something happens: who caught an infection, who died, who passed. The "
@@ -427,6 +429,9 @@ OPTION_CHAPTERS = {
     'table.compare_averages_of test_method="anova"': 5,
     'table.compare_averages_of test_method="jonckheere"': 5,
     'table.compare_averages_of test_method="median"': 5,
+    # book gaps, batch A: trimmed averages of 3 or more groups (Wilcox's ANOVA), beside the other tests of several
+    # groups; with 2 groups it is Yuen's test of chapter 4
+    'table.compare_averages_of based_on="trimmed averages"': 5,
     # chapter 6: counts (the share of each value with intervals that hold for all of them at once)
     "table.count_each interval=": 6,
     # chapter 6: counts (each pair of percents, beside the other tests of percents)

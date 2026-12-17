@@ -132,8 +132,9 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=("table.compare_averages_of based_on= (3 groups)", 'table.compare_averages_of test_method="median"'),
-        checklist=("C03", "C06"),
+        keys=("table.compare_averages_of based_on= (3 groups)", 'table.compare_averages_of test_method="median"',
+              'table.compare_averages_of based_on="trimmed averages"'),  # book gaps, batch A: entry text follows with the chapter extensions
+        checklist=("C03", "C06", "L12"),
         title="Several groups by ranks: the Kruskal-Wallis test and Mood's median test",
         question="Do the values of some groups tend to lie higher than others, when the values are not "
                  "bell-shaped?",
@@ -365,8 +366,9 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=('table.compare_each_pair_of test_method="tukey"', 'table.compare_each_pair_of test_method="games-howell"'),
-        checklist=("G04", "G06"),
+        keys=('table.compare_each_pair_of test_method="tukey"', 'table.compare_each_pair_of test_method="games-howell"',
+              'table.compare_each_pair_of based_on="trimmed averages"'),  # book gaps, batch A: entry text follows with the chapter extensions
+        checklist=("G04", "G06", "G14"),
         title="Every pair with intervals: Tukey's test and the Games-Howell test",
         question="Which pairs of groups differ, and by how much, with intervals that hold for all the pairs at once?",
         idea=(
