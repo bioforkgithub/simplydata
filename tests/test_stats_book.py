@@ -275,6 +275,16 @@ def test_the_sources_of_an_entry_are_known_references(chapter):
         assert not unknown, f"{e.title}: not in simplydata._method_basis.REFERENCES: {unknown}"
 
 
+@pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
+def test_a_printed_source_has_no_double_full_stop(chapter):
+    """Review of chapter 17: titles that end in ".", "?" or "!" were printed with a second full stop ("research..",
+    "Criterion?.", "Use R!.")."""
+    _need_written(chapter)
+    for n, e in enumerate(plan.entries(chapter), 1):
+        sources = make_stats_book._entry_tex(chapter, n, e).split(r"\textbf{Sources.}", 1)[1]
+        assert not re.search(r"[.?!]\.(\s|$)", sources), f"{e.title}: {sources}"
+
+
 # Numbers a reading quotes that its own output does not print: worked out from other entries, the data or the code
 # (chapter number -> entry number -> the quoted numbers). Every other decimal in a reading must be a printed number.
 QUOTED_ELSEWHERE = {
@@ -288,6 +298,7 @@ QUOTED_ELSEWHERE = {
         17: {"9.35"}},                      # the ED50 of chemical B, in the chart's legend
     10: {2: {"5.80"}},                      # the odds ratio of ward B in entry 1, beside its risk ratio
     13: {9: {"2.15", "0.375"}},             # the best cut-offs written on the ROC chart
+    17: {17: {"0.68"}},                     # the Mantel p-value with shuffles only within sites, run in R
 }
 NUMBER = re.compile(r"(?<![\w.])-?\d+\.\d+")
 ABOUT = re.compile(r"about (\d+) (?:studies |such studies )?(?:of|in) (\d+)")

@@ -39,6 +39,21 @@ names the new word; a renamed option keeps working for one release and prints a 
   Regression tests fail on the old code.
 - The help example of chart.draw_cluster_tree uses the meadow plots (Bray-Curtis suits their counts) instead of
   the resistome, whose read totals differ up to 55-fold.
+- Fix round after three checks of the chapter. Printouts: the silhouette guide now uses the cut-offs of its labels
+  ("above 0.25 to 0.50 weak", not "0.26 to 0.50", so 0.253 lies in the band it is called), and a width just above
+  a cut-off keeps the decimals that show it (0.25001, not 0.2500); ANOSIM says its R runs from -1 to 1; the note
+  on very different row totals says raw counts are right when the totals are real amounts (plants in a plot), and
+  shares or Aitchison distances when they come from sampling effort (sequencing depth); Chao1 is called an
+  estimate of the kinds in all and a lower bound, not "the number there would be if sampling went on"; the SIMPER
+  ratio line says the ratio is a column of the table given back. Regression tests fail on the old code. No new
+  word or option.
+- Examples (the same underneath boxes): canonical correlation on ability_tests (visual against speed tests, 301
+  independent pupils) instead of the school table, whose pupils are clustered in schools; ANOSIM and SIMPER on the
+  meadow plots instead of raw reads; Mantel and Procrustes with measure="aitchison"; rarefaction at the smallest
+  total, 1,285 reads, so no sample is left out. The book prints a source without a second full stop after a
+  title's own "." or "?". Reliability study: two cases on the published Holzinger and Swineford scores
+  (compare_spreads_of against="no links" against R psych::cortest.bartlett, and find_correlation_between with two
+  lists against R cancor and the Wilks test).
 
 ### Added: the statistics book, chapter 14: Resampling, many tests at once, and equivalence (2026-12-16)
 

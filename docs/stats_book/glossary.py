@@ -921,12 +921,13 @@ TERMS: dict[str, Term] = {
     "covariance matrix": Term("A square table with the spread of each column and the covariance of every pair of "
                               "columns.", 17),
     "Bartlett's test of sphericity": Term("A test of whether a set of columns is linked at all, against the "
-                                          "claim that every correlation between them is 0. It is not Bartlett's "
-                                          "test of equal spreads.", 17),
+                                          "claim that every correlation between them is 0. It is neither "
+                                          "Bartlett's test of equal spreads nor the sphericity of repeated measures.",
+                                          17),
     "hidden factor": Term("In factor analysis, an ability or cause that nobody measured directly, seen only "
                           "through the columns it drives. It is not a grouping column.", 17),
     "factor analysis": Term("A method that looks for a few hidden factors behind many linked columns, and splits "
-                            "each column into a shared part and its own noise.", 17),
+                            "each column into a shared part and its own part.", 17),
     "loading": Term("How strongly one column goes with one hidden factor, usually between -1 and 1.", 17),
     "shared part": Term("The share of a column's spread that comes from the hidden factors.", 17, "communality"),
     "parallel analysis": Term("A way to choose the number of hidden factors: keep those that stand out more than "
@@ -939,6 +940,8 @@ TERMS: dict[str, Term] = {
                                       "explaining another.", 17),
     "CFI": Term("The comparative fit index: how much better a model fits than one in which the columns are "
                 "unrelated, up to 1.", 17),
+    "TLI": Term("The Tucker-Lewis index: like the CFI, but with a penalty for each value the model estimates.",
+                17),
     "RMSEA": Term("The root mean square error of approximation: the misfit of a model for each degree of "
                   "freedom. 0 means none.", 17),
     "SRMR": Term("The standardised root mean square residual: the average gap between the correlations a model "
@@ -987,6 +990,8 @@ TERMS: dict[str, Term] = {
     "correspondence analysis": Term("A map of the rows of a table of counts by their profiles, using "
                                     "chi-square distances.", 17),
     "profile": Term("A row of counts turned into shares of its total.", 17),
+    "chi-square distance": Term("A distance between two profiles in which the gap in each column is weighed by "
+                                "how rare that column is.", 17),
     "total inertia": Term("How different the profiles of a table are in all. Each axis of a correspondence "
                           "analysis holds a share of it.", 17),
     "multiple correspondence analysis": Term("Correspondence analysis of several columns of groups, such as the "
@@ -994,12 +999,12 @@ TERMS: dict[str, Term] = {
     "make-up": Term("The whole set of counts of a row, such as all the plants of a plot.", 17),
     "PERMANOVA": Term("A test of whether groups differ in make-up, from the distances between rows and a "
                       "p-value from shuffles.", 17),
-    "pseudo-F": Term("The number PERMANOVA and redundancy analysis test: differences between groups next to "
-                     "those within them.", 17),
+    "pseudo-F": Term("The number PERMANOVA and redundancy analysis test: the explained differences next to the "
+                     "leftover ones.", 17),
     "spread check": Term("A test of whether groups differ in the spread of their rows around each group's "
                          "centre, as with vegan's betadisper.", 17),
     "ANOSIM": Term("A test of whether groups differ, from the ranks of the distances between rows. Its R runs "
-                   "from 0 to 1.", 17),
+                   "from -1 to 1, and is usually between 0 and 1.", 17),
     "SIMPER": Term("A list of how much each column adds to the Bray-Curtis difference between two groups. A "
                    "description, not a test.", 17),
     "linear discriminant analysis": Term("A method that finds the mixes of columns that best separate known "
@@ -1019,7 +1024,8 @@ TERMS: dict[str, Term] = {
     "evenness": Term("How equally the counts of a row are spread over its kinds.", 17),
     "Shannon diversity": Term("A diversity number from the logs of the shares, which grows with both richness "
                               "and evenness.", 17),
-    "Simpson's index": Term("The chance that two counts drawn at random from a row are of different kinds.", 17),
+    "Simpson's index": Term("The chance that two counts drawn at random from a row are of different kinds. "
+                            "Simpson's own number is 1 minus this.", 17),
     "Hill number": Term("A diversity number given as a number of equally common kinds. Order 0 is the richness, "
                         "order 1 comes from Shannon and order 2 from Simpson.", 17),
     "effective number of kinds": Term("The number of equally common kinds that would give the same diversity.",

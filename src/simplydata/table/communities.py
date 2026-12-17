@@ -117,7 +117,7 @@ class CommunityWords:
         "richness" (the number of kinds present), "shannon" (Shannon diversity, natural log),
         "simpson" (1 - the sum of squared shares: the chance that two counts drawn at random are of
         different kinds), "inverse simpson", "chao1" (the bias-corrected estimate of how many kinds
-        there would be if sampling went on, with its standard error) and "hill numbers" (q = 0, 1, 2:
+        there are in all, seen and unseen: a lower bound, with its standard error) and "hill numbers" (q = 0, 1, 2:
         diversity as a number of equally common kinds). The default is richness, Shannon and
         Simpson. at_total_count=1000 adds the expected richness in a sample of 1000 counts
         (rarefaction: the expected value, not a random subsample), so rows sequenced to different
@@ -202,7 +202,8 @@ class CommunityWords:
                 chao = found["chao"]
                 column("chao1", chao[1])
                 column("chao1 standard error", chao[2])
-                lines.append(f"Chao1 averages {avg(chao[1]):.1f} kinds: the number there would be if sampling went on "
+                lines.append(f"Chao1 averages {avg(chao[1]):.1f} kinds: an estimate of how many kinds there are in "
+                             "all, seen and unseen, and a lower bound, so the true number can be higher "
                              "(bias-corrected; it leans on the kinds seen once or twice), against "
                              f"{avg(chao[0]):.1f} seen.")
             elif w == "hill numbers":

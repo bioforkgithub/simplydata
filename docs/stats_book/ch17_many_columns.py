@@ -50,8 +50,8 @@ ENTRIES = [
             "half of the spread. The other 8 components hold the rest. PC1 weighs most on thistle (0.45), orchid "
             "(0.45) and nettle (0.41). PC2 weighs most on buttercup (0.54) and clover (0.47), against dandelion "
             "(-0.51). In the picture, grazed plots lie mostly on the left of PC1, and ungrazed ones on the right. "
-            "So thistles, orchids and nettles go with plots that sheep do not graze. PCA did not know about "
-            "grazing. It found the direction of most spread, and grazing happens to line up with it. That is a "
+            "So thistles, orchids and nettles go with plots that sheep do not graze. At the other end, clover, daisy and "
+            "yarrow go with the grazed plots. PCA did not know about grazing. It found the direction of most spread, and grazing happens to line up with it. That is a "
             "pattern, not proof of a cause. The second line comes from find_principal_components_of. It gives "
             "back a table of all ten components and their weights. In a report, write it like this. \"A principal "
             "component analysis of the ten standardised plant counts gave a first component with 29.9 % of the "
@@ -83,7 +83,8 @@ ENTRIES = [
             "nothing to find. A covariance matrix is a square table. It holds the spread of each column, and the "
             "covariance of every pair. compare_spreads_of with against= tests this whole table against a simple "
             "starting claim. against=\"no links\" claims that no two columns are linked. It is the same test as "
-            "Bartlett's test of sphericity, often run before factor analysis. against=\"same spread and no links\" "
+            "Bartlett's test of sphericity, often run before factor analysis. Its sphericity is not the sphericity of "
+            "repeated measures in chapter 12. against=\"same spread and no links\" "
             "claims more: no links, and the same spread in every column. against= with a list of lists claims "
             "that columns of one block are not linked to columns of another block. All three use a chi-square "
             "number, which assumes bell-shaped columns. With many rows, these tests find even tiny links. So a "
@@ -99,8 +100,8 @@ ENTRIES = [
             "You want to compare the spread of one column between groups. Use table.compare_spreads_of with "
             "for_each_group_in= (chapter 5).",
             "You want to know how strongly two columns are linked. Use table.find_correlation_between (chapter 7).",
-            "Repeated measures need sphericity. Mauchly's test comes with table.compare_averages_of and "
-            "matched_by= (chapter 12).",
+            "You want to check sphericity for repeated measures. Use Mauchly's test, which comes with "
+            "table.compare_averages_of and matched_by= (chapter 12).",
             "The columns are far from bell-shaped. These tests can then give small p-values for the shape alone. "
             "Look at table.find_correlation_between with test_method=\"spearman\" (chapter 7).",
         ),
@@ -110,7 +111,8 @@ ENTRIES = [
             "The table \"ability_tests\" holds nine test scores of 301 made-up pupils. The first test asks whether "
             "x1, x2 and x3 are unlinked. The chi-square is 139 with 3 degrees of freedom. Say the three scores were "
             "truly unlinked. Then links this strong would turn up in fewer than 1 study in 10,000 (p < 0.0001). So "
-            "the scores are linked, and factor analysis has something to work on. The second test splits four "
+            "the links are not all zero. Whether they are strong enough for factor analysis, the correlations "
+            "themselves show. The second test splits four "
             "scores into two blocks: x1 with x3, and x2 with x4. It claims the two blocks are unlinked. The "
             "chi-square is 95.5 with 4 degrees of freedom, and p < 0.0001 again. So the blocks are linked. Both "
             "tests say only that the links are not zero. With 301 rows, weak links give small p-values too. The "
@@ -126,7 +128,7 @@ ENTRIES = [
             "one would find only noise.",
             "This test asks that first question. It looks at all the pairs of tests at once. It asks whether all "
             "the links could be zero.",
-            "A yes or no answer is not much. With many pupils, even very weak links count as real. So also look "
+            "A yes or no answer is not much. With many pupils, even very weak links give a small p-value. So also look "
             "at how strong the links are.",
         ),
     ),
@@ -138,16 +140,19 @@ ENTRIES = [
         question="Nine tests were given to 301 pupils. Do a few hidden abilities lie behind the nine scores?",
         idea=(
             "Say pupils who do well in one word test also do well in two others. Perhaps one hidden skill lies "
-            "behind all three. Factor analysis looks for such hidden factors. A hidden factor here is an ability "
-            "you cannot measure directly. It is not the grouping column that other chapters call a factor. Factor "
+            "behind all three. Factor analysis looks for such hidden factors. A hidden factor here is something, such "
+            "as an ability, that you cannot measure directly. It is not the grouping column that other chapters call a factor. Factor "
             "analysis is not PCA. PCA sums up all the spread of the columns. Factor analysis splits each column "
-            "into two parts. The shared part, or communality, comes from the hidden factors. The rest is the column's own noise. A "
+            "into two parts. The shared part, or communality, comes from the hidden factors. The rest is the column's own part: its noise, and "
+            "anything only it measures. A "
             "loading says how strongly a column goes with a factor. How many factors? That is a judgment. "
             "simplydata suggests a number by parallel analysis. It keeps the factors that stand out more than in "
             "random data of the same size. how_many= sets the number yourself. A rotation turns the factors so "
             "that each column loads on few of them. It changes the loadings, but not how well the factors fit. "
             "rotation=\"oblimin\", the default, lets the factors correlate. rotation=\"varimax\" keeps them "
-            "unlinked. test_method=\"maximum likelihood\" fits by maximum likelihood instead of minres. The "
+            "unlinked. By default simplydata fits by minimum residual, or minres. It makes the gaps between the "
+            "model's correlations and the data's as small as it can. test_method=\"maximum likelihood\" fits by "
+            "maximum likelihood instead. The "
             "factors have no names. People name them, by the columns that load on each."
         ),
         use_when=(
@@ -200,15 +205,15 @@ ENTRIES = [
         title="Checking a model of hidden factors: confirmatory factor analysis and structural equation models",
         question="I think x1 to x3 measure one ability, x4 to x6 another and x7 to x9 a third. Do the data agree?",
         idea=(
-            "Factor analysis of the last entry searched for factors. Here you say beforehand which column goes "
+            "The factor analysis of the last entry searched for factors. Here you say beforehand which column goes "
             "with which factor. This is confirmatory factor analysis. measured_by= takes a dictionary: each "
-            "factor's name, and its columns. The model allows each column only on its own factor. simplydata fits "
+            "factor's name, and its columns. The model lets each column load only on its own factor. simplydata fits "
             "it with lavaan, an R package, by maximum likelihood. Then it asks how well the model matches the "
             "data. The chi-square test asks whether the model is exactly right. With many rows it nearly always "
-            "says no, even for a useful model. So other numbers matter more. CFI and TLI say how much better the "
-            "model fits than one with no links. RMSEA is the misfit for each degree of freedom. SRMR is the "
+            "says no, even for a useful model. So other numbers matter more. CFI and TLI, the Tucker-Lewis index, say "
+            "how much better the model fits than one with no links. RMSEA is the misfit for each degree of freedom. SRMR is the "
             "average gap between the model's correlations and the real ones. Hu and Bentler gave cut-offs for "
-            "these. Many use them as pass marks, which they warned against. Modification indices say what the "
+            "these. Many use them as pass marks. Marsh and colleagues warned against that. Modification indices say what the "
             "model leaves out. formula= takes a model in lavaan's own words. It can add paths between factors, "
             "which makes it a structural equation model."
         ),
@@ -223,24 +228,25 @@ ENTRIES = [
             "(this chapter).",
             "The hidden factors are not the question, and you have measured columns only. Use table.explain "
             "(chapter 8).",
-            "You found the model in the same data, and now test it there. Test it on new data with "
-            "table.check_hidden_factors (this chapter).",
+            "You found the model in the same data, and now want to test it there. Split the rows: find the model in "
+            "one half with table.find_hidden_factors_behind, and check it in the other half (this chapter).",
         ),
         code=("help:table.check_hidden_factors",),
         reading=(
             "The model has three factors: visual, textual and speed. The chi-square is 44.6 with 24 degrees of "
-            "freedom. Say the model were exactly right. Then a gap this big would turn up in about 1 of 100 "
-            "studies (p = 0.007). So the model is not exactly right. With 301 rows that is expected. CFI is 0.977 "
+            "freedom. Say the model were exactly right. Then a gap this big would turn up in about 7 studies of "
+            "1000 (p = 0.007). So the model is not exactly right. With 301 rows that is expected. CFI is 0.977 "
             "and TLI 0.965, both above the 0.95 of Hu and Bentler. RMSEA is 0.053, with a 90 % interval from 0.028 "
             "to 0.077. Its upper end is above their 0.06. SRMR is 0.042, below their 0.08. So the fit is good by "
             "most guides, but not perfect. The loadings run from 0.57 to 0.84. The factors correlate from 0.36 to "
             "0.46. The note gives the largest misfit: visual may also be measured by x9. The data were made up "
             "with that built in. Add it only if you can defend it, and test the change on new data. In a "
-            "report, write it like this. \"The three-factor model fitted well (chi-square = 44.6, df = 24, "
+            "report, write it like this. \"The three-factor model fitted acceptably by most guides (chi-square = "
+            "44.6, df = 24, "
             "p = 0.007; CFI = 0.977; RMSEA = 0.053, 90 % CI 0.028 to 0.077; SRMR = 0.042).\""
         ),
         references=("hu1999", "marsh2004", "rosseel2012"),
-        terms=("confirmatory factor analysis", "structural equation model", "CFI", "RMSEA", "SRMR",
+        terms=("confirmatory factor analysis", "structural equation model", "CFI", "TLI", "RMSEA", "SRMR",
                "modification index"),
         further=(
             "In the last entry, you went looking for groups of marks. Here you come with a plan. You say: these "
@@ -258,7 +264,7 @@ ENTRIES = [
         keys=("table.find_correlation_between two lists",),
         checklist=("Y09",),
         title="How two sets of columns are linked: canonical correlation",
-        question="Are study habits (hours and sleep) linked to school results (marks and days absent)?",
+        question="Are three visual tests, taken together, linked to three speed tests of the same pupils?",
         idea=(
             "Chapter 7 linked one column with one other. Here you have two sets of columns. find_correlation_"
             "between with two lists finds the canonical correlations. It makes one weighted sum of the first set, "
@@ -277,23 +283,24 @@ ENTRIES = [
         not_when=(
             "One set holds outcomes and the other explains them. Use table.explain with a list of outcomes for a "
             "multivariate linear model (chapter 8).",
-            "The rows come in groups, such as pupils of the same school. The p-values here then come out too "
-            "small. Use grouped_by= in table.explain (chapter 12).",
+            "The rows come in groups, such as pupils of the same school. The p-values then come out too small, "
+            "and a version for grouped rows is not in simplydata yet. Read the canonical correlations of "
+            "table.find_correlation_between as a description only (this chapter).",
             "The two sets are counts of species and the water they live in. Use table.explain_profiles_of or "
             "table.find_correlation_between_profiles (this chapter).",
         ),
         code=("underneath:table.find_correlation_between two lists",),
         reading=(
-            "The table \"school\" holds 180 made-up pupils. 19 rows have an empty cell, so 161 are used. Pair 1 "
-            "has a canonical correlation of 0.712. Say the two sets were truly unlinked. Then a link this strong "
-            "would turn up in fewer than 1 study in 10,000 (p < 0.0001). Pair 2 has a correlation of 0.0179. Say "
-            "it were truly zero. Then one this big would turn up in about 82 of 100 studies (p = 0.822). So the "
-            "data show one link between the sets, and no clear sign of a second. But the pupils come from 12 "
-            "schools. Pupils of one school are alike, and this test treats them as independent. So the p-values "
-            "are too small. Treat pair 1 as a description, not a firm finding. simplydata does not give the weights "
-            "of the columns yet, so it cannot say which columns carry pair 1. R cancor() gives them. In a report, write it like this. \"The "
-            "first canonical correlation between study habits and school results was 0.712 (161 pupils). "
-            "Pupils were clustered in schools, which the test did not allow for.\""
+            "The table \"ability_tests\" holds nine test scores of 301 made-up pupils, one row each. The first set "
+            "is the three visual tests, x1 to x3. The second is the three speed tests, x7 to x9. That gives about "
+            "50 rows for each column. Pair 1 has a canonical correlation of 0.430. Say the two sets were truly "
+            "unlinked. Then a link this strong would turn up in fewer than 1 study in 10,000 (p < 0.0001). Pair 2 "
+            "has a correlation of 0.0699, and pair 3 of 0.0175. Say these two were truly zero. Then pairs this "
+            "strong would turn up in about 82 of 100 studies (p = 0.819). So the data show one link between the "
+            "sets. They cannot tell whether there is a second. simplydata does not give the weights of the columns "
+            "yet, so it cannot say which columns carry pair 1. R cancor() gives them. In a report, write it like "
+            "this. \"The first canonical correlation between the visual and the speed tests was 0.430 (301 "
+            "pupils, p < 0.0001).\""
         ),
         references=("hotelling1936", "rencher2012"),
         terms=("canonical correlation",),
@@ -323,7 +330,7 @@ ENTRIES = [
             "It finds round clusters of similar size best. Its answer depends on where it starts. So simplydata "
             "starts it 25 times and keeps the best, from a seed you can give with with_seed=. Each column is put on "
             "the same scale first. The silhouette width says how well each row sits in its cluster. Near 1, it "
-            "sits well inside. Near 0, it sits between two clusters. The average width says how clear the "
+            "sits well inside. Near 0, it sits between two clusters. Below 0, it may be in the wrong one. The average width says how clear the "
             "clusters are. k-means always finds clusters, even in random data. A high width helps choose the "
             "number. It does not prove that the groups are real."
         ),
@@ -337,21 +344,25 @@ ENTRIES = [
             "(this chapter).",
             "You want to see how rows join step by step, or need distances for counts. Use "
             "test_method=\"hierarchical\" in table.add_clusters, and chart.draw_cluster_tree (this chapter).",
-            "The clusters may be long, curved or of very different sizes. k-means then splits them badly. Use "
-            "test_method=\"hierarchical\" with linkage=\"single\" (this chapter).",
-            "You want a model that gives each row a chance of each cluster. That is not in simplydata yet "
-            "(R mclust); see chart.draw_density for one column (chapter 1).",
+            "The clusters may be long or curved. k-means then splits them badly. Use test_method=\"hierarchical\" "
+            "with linkage=\"single\" (this chapter), which can chain through stray rows.",
+            "The clusters may differ a lot in size or spread, or you want each row's chance of each cluster. "
+            "That needs a mixture model, which is not in simplydata yet (R mclust). Meanwhile, show=\"silhouette\" "
+            "in table.add_clusters shows the rows that sit badly (this chapter).",
         ),
         code=("help:table.add_clusters",),
         reading=(
-            "k-means made 2 clusters of 14 and 16 plots. 24.4 % of the spread lies between them. The count table "
+            "The code asks for 2 clusters, because two kinds of plot may exist. With your own data, try a few "
+            "numbers and compare their silhouette widths. The meadow counts have few zeros (19 of 300 cells), "
+            "so straight-line distances are fair here. k-means made 2 clusters of 14 and 16 plots. 24.4 % of "
+            "the spread lies between them. The count table "
             "shows that cluster 1 holds 14 grazed plots and no ungrazed one. Cluster 2 holds 15 ungrazed plots "
             "and 1 grazed one. So the plants alone almost find the grazing. Yet the average silhouette width is "
             "0.20. Kaufman and Rousseeuw's guide calls that no real structure. These two facts do not clash. The "
             "clusters overlap a lot, so many plots sit near the border. The width says the groups are not well "
             "apart. It does not say grazing has no effect. The seed was 1, with 25 starts. In R, seeds 2 to 6 "
             "gave the same two clusters, only with their numbers swapped. The last line makes 2 clusters by a "
-            "tree instead. The next entry explains it. In a report, write it like this. \"k-means clustering "
+            "tree instead, of 15 plots each. The next entry explains trees. In a report, write it like this. \"k-means clustering "
             "(two clusters, 25 random starts, seed 1) of the standardised plant counts gave clusters that almost "
             "matched grazing. The average silhouette width was 0.20.\""
         ),
@@ -404,13 +415,14 @@ ENTRIES = [
         ),
         code=("help:draw_cluster_tree", 'underneath:table.add_clusters show="tree fit"'),
         reading=(
-            "The tree uses Bray-Curtis distances and average linkage. The plot names end in G for grazed and U "
-            "for ungrazed. The top split cuts off four plots. Below it, ungrazed plots join on one side, and grazed "
+            "The tree uses Bray-Curtis distances and average linkage. The second letter of each plot name is G for "
+            "grazed or U for ungrazed. The top split cuts off four plots. Below it, ungrazed plots join on one side, and grazed "
             "plots on the other. The cophenetic correlation is 0.74, so the tree keeps the distances fairly well. "
-            "The note says the plots have different totals. For plants, a total is a real amount of plants. Keep "
-            "raw counts if the amounts matter, and use shares if only the make-up does. The second code cuts the "
-            "same tree into 3 clusters, of 12, 4 and 14 plots. The silhouette width is 0.253. That is just above "
-            "the 0.25 of Kaufman and Rousseeuw, so a weak structure that the method could have made. The tree "
+            "The note says the plots have different totals, and comes once for each line of code. For plants, a "
+            "total is a real amount. So keep raw counts if the amounts matter, and use shares if only the mix of "
+            "plants does. The second code cuts the same tree into 3 clusters, of 12, 4 and 14 plots. The "
+            "silhouette width is 0.253, on the border of Kaufman and Rousseeuw's 0.25. So it is at best a weak "
+            "structure, which the method could have made. The tree "
             "fit gives the cophenetic correlation with three decimals: 0.742. In a report, write it like this. "
             "\"Hierarchical clustering (Bray-Curtis distances, average linkage) gave a tree that largely "
             "separated grazed from ungrazed plots (cophenetic correlation 0.742).\""
@@ -476,10 +488,10 @@ ENTRIES = [
         code=("help:table.find_distances_between_rows",),
         reading=(
             "The first table holds the Bray-Curtis distances between the 30 plots. The code shows its first 3 "
-            "rows. NG1 and NG2 are 0.336 apart. NG1 and NG3 are 0.281 apart, so NG3 is more like NG1. NG2 and "
-            "RU4 are 0.602 apart, so they share much less. The note says the plots have totals from 60 to 136. "
-            "For plants that is a real amount, so raw counts can stay. For reads of genes it would be the depth "
-            "of sequencing, and the advice of the note would hold. The last line makes the Mahalanobis distances "
+            "rows. NG1 and NG2 are 0.336 apart. NG1 and NG3 are 0.281 apart, so NG3 is closer to NG1 than NG2 is. "
+            "NG2 and RU4 are 0.602 apart, so they share much less. The note says the plots have totals from 60 "
+            "to 136. For plants a total is a real amount, so raw counts can stay, as the note says. For reads "
+            "of genes a total is the depth of sequencing. Then shares or Aitchison distances are better. The last line makes the Mahalanobis distances "
             "and keeps them in a table called allowing. It prints only what it did. Mahalanobis needs more rows "
             "than columns, and here there are 30 rows for 10 columns. With counts that have many zeros it suits "
             "badly, as Euclidean does. In a report, write it like this. \"Distances between plots were Bray-Curtis "
@@ -512,7 +524,8 @@ ENTRIES = [
             "\"manhattan\", \"chebyshev\", \"bray-curtis\", \"canberra\" and \"cosine\" are others. One use is "
             "places: how far each sample lies from each source. Another is profiles: how far each new plot lies "
             "from a few reference plots. test_method=\"hausdorff\" compares the two sets of rows as wholes. Take "
-            "the row of one table that is farthest from its nearest row in the other. Its distance is one way. "
+            "the row of one table that is farthest from its nearest row in the other. That distance is the one-way "
+            "distance. "
             "Do the same the other way round. The Hausdorff distance is the larger of the two. It is 0 only when "
             "the two sets are the same. One far-out row is enough to make it large."
         ),
@@ -535,8 +548,9 @@ ENTRIES = [
             "of the 3 stations lies within 2035.78 metres of one of the other 2. But one of the 2 stations lies "
             "3222.37 metres from its nearest station among the 3. The larger of these is the Hausdorff distance. "
             "So the two sets are not equally close each way. The table given back names the stations that are "
-            "that far apart. In a report, write it like this. \"Every station of the first set lay within 2035.78 "
-            "metres of the second set. The Hausdorff distance between the two sets was 3222.37 metres.\""
+            "that far apart. In a report, write it like this. \"Every station of the first set lay within about "
+            "2,036 metres of the second set. The Hausdorff distance between the two sets was about 3,222 "
+            "metres.\""
         ),
         references=("huttenlocher1993",),
         terms=("Hausdorff distance",),
@@ -560,10 +574,10 @@ ENTRIES = [
             "plot. Close points should be similar plots. NMDS, non-metric multidimensional scaling, draws such a "
             "map. It uses only the order of the distances, not their size. If plot A is closer to B than to C in "
             "the data, it tries to keep A closer to B on the map. Stress says how badly the map keeps that order. "
-            "0 is perfect. Clarke gave a rough guide: below 0.05 excellent, below 0.1 good, below 0.2 still a "
-            "useful picture. Above 0.3 the points are close to placed at random. These are rules of thumb, not "
-            "tests. NMDS can get stuck in a poor map. So simplydata starts from at least 20 random maps, up to "
-            "100, and keeps the best. with_seed= makes the starts the same every time. The axes have no units, "
+            "0 is perfect. Clarke gave a rough guide: below 0.05 excellent, below 0.1 good, below 0.2 usable. "
+            "Above 0.2 the map is hard to trust. These are rules of thumb, not tests. NMDS can get stuck in a "
+            "poor map. So simplydata starts from a metric map, then from at least 20 random maps. It goes on, "
+            "up to 100, until the best map turns up twice, and keeps the best. with_seed= makes the starts the same every time. The axes have no units, "
             "and their turn and signs are arbitrary. Only the closeness of points counts. dimensions= asks for "
             "a map with more axes, which lowers the stress."
         ),
@@ -581,12 +595,13 @@ ENTRIES = [
         ),
         code=("help:table.add_nmds",),
         reading=(
-            "The map has a stress of 0.195. By Clarke's guide that is a useful picture, but close to the edge. Do "
+            "The map has a stress of 0.195. By Clarke's guide that is usable, but close to hard to trust. Do "
             "not read much into small details. In the picture, grazed plots lie mostly on the left, and ungrazed "
             "ones on the right. A few grazed plots sit high up, near some ungrazed ones. The seed was 1. In R, "
             "seeds 2 to 5 gave the same stress, so this map is not a lucky start. The first note says simplydata "
-            "does not transform the counts. R's metaMDS takes square roots first by default, so its map would "
-            "differ. The second note is the one of the last entries about totals. In a report, write it like "
+            "does not transform the counts. Here the largest count is above 50. So R's metaMDS would by default "
+            "take square roots and then rescale them (Wisconsin standardisation), and its map would differ. The "
+            "second note is the one of the last entries about totals. In a report, write it like "
             "this. \"An NMDS of Bray-Curtis distances (two dimensions, at least 20 random starts, seed 1) had "
             "a stress of 0.195. Grazed and ungrazed plots lay largely apart.\""
         ),
@@ -614,9 +629,11 @@ ENTRIES = [
             "Principal coordinate analysis, or PCoA, also draws a map from distances. Unlike NMDS, it keeps the "
             "size of the distances as well as it can. Its first axis, PCo1, shows the largest share of the "
             "differences between rows. PCo2 shows the next largest. With straight-line distances, PCoA gives the "
-            "same map as PCA. Bray-Curtis, the default, cannot always be drawn exactly on a flat map. Then some "
-            "eigenvalues are negative. An eigenvalue is the amount of the differences an axis holds. simplydata "
-            "gives shares of the positive ones, and names the other way of counting. measure=\"aitchison\" is for "
+            "same map as PCA without rescaling (same_scale=False). Bray-Curtis distances, the default, cannot "
+            "always be drawn exactly with straight lines, however many axes you use. Then some eigenvalues are "
+            "negative. An eigenvalue is the amount of the differences an axis holds. simplydata gives each "
+            "axis's share of the positive eigenvalues. When some are negative, a note also gives the share "
+            "counted with them, as other packages do. measure=\"aitchison\" is for "
             "counts that are parts of a whole. The reads of each gene are such parts: a sample with more reads "
             "has more of every gene. The Aitchison distance is the straight-line distance between the log ratios "
             "of two rows. The next entries explain log ratios. Zeros have no log, so they are replaced by small "
@@ -644,7 +661,7 @@ ENTRIES = [
             "two, coloured by site, shows how the samples group. Another way of replacing zeros would move the "
             "map a little. In a report, write it like this. \"A principal coordinate analysis of Aitchison "
             "distances showed 43.6 % of the differences on the first axis, and 66.1 % on the first two. Zeros "
-            "were first replaced by the GBM method.\""
+            "were first replaced by the geometric Bayesian multiplicative (GBM) method.\""
         ),
         references=("gower1966", "aitchison1982", "gloor2017"),
         terms=("principal coordinate analysis", "eigenvalue", "compositional data", "Aitchison distance"),
@@ -665,12 +682,14 @@ ENTRIES = [
         question="Which samples have similar mixes of genes, judged by the shares of each gene?",
         idea=(
             "Correspondence analysis, or CA, is made for a table of counts. Each row is turned into its profile: "
-            "the share of each column in it. So a sample with many reads and one with few compare fairly. CA "
-            "then draws the rows on axes CA1, CA2 and so on. Rows with alike profiles lie close. The distance "
-            "it keeps is the chi-square distance of chapter 6. The total inertia says how different the profiles "
+            "the share of each column in it. So a sample with many reads and one with few compare fairly. But a "
+            "row with a larger total weighs more in finding the axes. CA then draws the rows on axes CA1, CA2 "
+            "and so on. Rows with alike profiles lie close. The distance it keeps is the chi-square distance. "
+            "It compares two profiles, and weighs the gap in each column by how rare that column is. The total "
+            "inertia says how different the profiles "
             "are in all. Each axis holds a share of it, shown by its eigenvalue. CA weighs rare columns strongly. "
-            "A gene found in only a few samples can pull the map. CA also suits one long change, such as plants "
-            "along a slope. Give columns of groups instead of counts, such as answers to questions, and you get "
+            "A gene found in only a few samples can pull the map. CA also suits kinds that each peak somewhere "
+            "along one long change, such as plants along a slope. Give columns of groups instead of counts, such as answers to questions, and you get "
             "multiple correspondence analysis, or MCA. show=\"numbers\" gives back the eigenvalues as a table "
             "and leaves the table itself as it was."
         ),
@@ -681,8 +700,8 @@ ENTRIES = [
         ),
         not_when=(
             "The columns are measurements, not counts. Use table.add_principal_components (this chapter).",
-            "Rare kinds should not pull the map. Use table.add_principal_coordinates with "
-            "measure=\"aitchison\" (this chapter).",
+            "Rare kinds should not pull the map. Use table.add_principal_coordinates with its default Bray-Curtis "
+            "distances, or with measure=\"hellinger\" (this chapter).",
             "You have two columns of groups and want a test. Use table.compare_counts_of (chapter 6).",
             "You want the axes to follow columns such as temperature. Use test_method=\"canonical "
             "correspondence\" in table.explain_profiles_of (this chapter).",
@@ -693,12 +712,13 @@ ENTRIES = [
             "with an eigenvalue of 0.168. CA2 holds 27.1 %, with an eigenvalue of 0.110. So the two axes show "
             "about two thirds of the differences in the profiles. The code adds CA1 and CA2 to the table. A "
             "picture of them, coloured by site, would show how the profiles group. The signs of the axes are "
-            "arbitrary. CA looks at shares, so the very different read totals of the samples do not matter "
-            "here. In a report, write it like this. \"A correspondence analysis of the six genes showed 41.4 % "
+            "arbitrary. CA compares shares, so a sample's read total does not change its profile. But samples "
+            "with more reads weigh more in finding the axes, and here some have many times the reads of others. In a report, write it like this. \"A correspondence analysis of the six genes showed 41.4 % "
             "of the total inertia on the first axis and 27.1 % on the second.\""
         ),
         references=("hill1973b", "terbraak1985"),
-        terms=("correspondence analysis", "profile", "total inertia", "multiple correspondence analysis"),
+        terms=("correspondence analysis", "profile", "chi-square distance", "total inertia",
+               "multiple correspondence analysis"),
         further=(
             "Two shops sell bread, milk and eggs. One shop sells ten times as much as the other. Are the shops "
             "alike?",
@@ -724,7 +744,7 @@ ENTRIES = [
             "also reacts when the groups differ in spread, not in centre. So simplydata always adds a spread "
             "check. It gives each group's average distance to its centre, with a test. For bell-shaped "
             "measurements, the classic test is MANOVA in chapter 5. With two groups, MANOVA gives the same test as "
-            "Hotelling's T-squared test of chapter 3. measure=\"aitchison\" suits reads of genes. The plots of "
+            "the two-group form of Hotelling's T-squared test. Chapter 3 shows its one-group form. measure=\"aitchison\" suits reads of genes. The plots of "
             "the example lie in three fields. simplydata cannot yet shuffle within fields, so it treats the plots "
             "as independent."
         ),
@@ -741,20 +761,20 @@ ENTRIES = [
             "Look at table.add_nmds (this chapter) before you trust it.",
             "You want to know which columns make the difference. Use show=\"contributions\" in "
             "table.compare_profiles_of (this chapter).",
-            "Groups are explained by number columns, such as temperature. Use table.explain_profiles_of "
-            "(this chapter).",
+            "You want to explain the make-up by number columns, such as temperature. Use "
+            "table.explain_profiles_of (this chapter).",
         ),
         code=("help:table.compare_profiles_of", 'underneath:table.compare_profiles_of measure="aitchison"'),
         reading=(
             "Grazing explains 24.6 % of the differences between the plots (R squared = 0.246, pseudo-F = 9.14). "
             "Say grazed and ungrazed plots truly had the same make-up. Then a difference this big would turn up "
             "in at most about 1 of 1000 studies (p = 0.001). That is the smallest p-value 999 shuffles can give. "
-            "The spread check gives 0.240 for ungrazed and 0.278 for grazed plots. Its p-value is 0.124, so no "
-            "clear sign that the spreads differ. Seeds 2 to 4 moved that p-value by about one hundredth. The groups "
-            "have 15 plots each, so PERMANOVA is safe here. The plots lie in three fields. In R, shuffling only "
+            "The spread check gives 0.240 for ungrazed and 0.278 for grazed plots. Its p-value is 0.124, so the "
+            "data cannot tell whether the spreads differ. Seeds 2 to 4 moved that p-value by about one hundredth. The groups "
+            "have 15 plots each, so a difference in spread would mislead PERMANOVA little. The plots lie in three fields. In R, shuffling only "
             "within fields gave the same smallest p-value. The second code compares the 4 sites of the "
             "\"resistome\" table on Aitchison distances. Site explains 53.6 % of the differences (p = 0.001). The "
-            "spread check gives p = 0.753, so no clear sign that the sites differ in spread. In a report, write "
+            "spread check gives p = 0.753, so the data cannot tell whether the sites differ in spread. In a report, write "
             "it like this. \"Grazing explained 24.6 % of the differences in plant make-up (PERMANOVA on "
             "Bray-Curtis distances, pseudo-F = 9.14, p = 0.001, 999 shuffles). The spread did not clearly differ "
             "(p = 0.124).\""
@@ -769,7 +789,7 @@ ENTRIES = [
             "Instead, measure how different each pair of flower beds is. Beds of the same garden should be more "
             "alike than beds of two gardens, if the gardens truly differ.",
             "To see whether the gap is bigger than luck, shuffle the garden labels on the beds. Do it many times. "
-            "If the real gap beats nearly all the shuffled ones, it is not luck.",
+            "If the real gap beats nearly all the shuffled ones, luck alone is an unlikely explanation.",
             "One more check is needed. One garden may just be more varied than the other. That can look like a "
             "difference in mix, so the spread is checked too.",
         ),
@@ -778,12 +798,13 @@ ENTRIES = [
         keys=('table.compare_profiles_of test_method="anosim"', 'table.compare_profiles_of show="contributions"'),
         checklist=("Y13",),
         title="Ranks of distances, and which columns add most: ANOSIM and SIMPER",
-        question="Do the four sites differ in their genes, and which genes add most to the differences?",
+        question="Do grazed and ungrazed plots differ by ANOSIM too, and which plants add most to the difference?",
         idea=(
             "ANOSIM is an older test of the same question as PERMANOVA. It ranks all the distances between rows. "
-            "Then it compares the ranks between groups with the ranks within groups. Its R runs from 0 to 1. At "
-            "0 the groups are as different as the rows within them. At 1 they are completely apart. This R is not "
-            "R squared. ANOSIM is even more thrown by differences in spread than PERMANOVA. It is usually less "
+            "Then it compares the ranks between groups with the ranks within groups. Its R usually lies between 0 "
+            "and 1. At 0 the groups are as different as the rows within them. At 1 they are completely apart. R "
+            "can fall below 0, though rarely. Then rows are less alike within groups than between them. This R "
+            "is not R squared. ANOSIM is even more thrown by differences in spread than PERMANOVA. It is usually less "
             "able to find a real difference, too. So PERMANOVA is the better first choice. SIMPER answers another "
             "question: which columns add most to the Bray-Curtis difference between two groups? show="
             "\"contributions\" gives each pair of groups, with what each column adds, and a p-value from "
@@ -807,16 +828,17 @@ ENTRIES = [
         code=('underneath:table.compare_profiles_of test_method="anosim"',
               'underneath:table.compare_profiles_of show="contributions"'),
         reading=(
-            "ANOSIM R is 0.502 for the four sites. Say the sites did not differ. Then an R this big would turn up "
-            "in at most about 1 of 1000 studies (p = 0.001). But the spread check differs this time. The average "
-            "distance to the centre runs from 0.237 to 0.355, with p = 0.019. The note warns that ANOSIM can "
-            "then mistake spread for make-up. The second note warns about the read totals, from 1,285 to 59,389. "
-            "Bray-Curtis on raw reads mixes depth with make-up. So this result is weak. The PERMANOVA on "
-            "Aitchison distances in the last entry is the better answer. SIMPER lists three genes for each pair "
-            "of sites. Between hospital effluent and harbour, blaTEM adds 0.140 to the average difference "
-            "(p = 0.008). sul1 adds 0.110, but its p-value is 0.390. It is large and variable, as the last note "
-            "warns. In a report, write it like this. \"blaTEM, sul1 and blaCTXM added most to the Bray-Curtis "
-            "difference between hospital effluent and harbour (SIMPER).\""
+            "This code uses the meadow plots again. Plants are real amounts, so Bray-Curtis on raw counts suits "
+            "them. ANOSIM R is 0.555 for grazed against ungrazed plots. Say the two kinds of plot did not differ. "
+            "Then an R this big would turn up in at most about 1 of 1000 studies (p = 0.001). The spread check is "
+            "the one of the last entry, with p = 0.124. So the data cannot tell whether the spreads differ. "
+            "PERMANOVA gave the same answer in the last entry. The note about totals comes once for each line of "
+            "code; for plants, raw counts are right. SIMPER then lists the plants that add most to the "
+            "Bray-Curtis difference. Clover adds most (0.085), then thistle (0.062) and daisy (0.059). Each has "
+            "a p-value from shuffles. But SIMPER mixes a difference with how variable a plant is. So read the "
+            "list as a description, and test single plants with table.compare_averages_of. In a report, write it "
+            "like this. \"ANOSIM separated grazed from ungrazed plots (R = 0.555, p = 0.001, 999 shuffles). By "
+            "SIMPER, clover, thistle and daisy added most to the Bray-Curtis difference.\""
         ),
         references=("clarke1993", "anderson2013", "warton2012"),
         terms=("ANOSIM", "SIMPER"),
@@ -843,8 +865,10 @@ ENTRIES = [
             "too kind. The rule has learned those rows. So simplydata uses leave-one-out. It makes the rule "
             "without one row, then puts that row in a group. It does this for every row. The share it gets right "
             "is a fair guess for new rows. LDA assumes that the groups have about the same spread, and roughly "
-            "bell-shaped columns. With many columns and few rows, it fits the rows by chance. Then even the "
-            "leave-one-out share drops for new data. Hotelling's T-squared test makes the same assumptions."
+            "bell-shaped columns. With many columns and few rows, the axes fit chance. The share right on the rows "
+            "that made the rule is then far too high. Leave-one-out gives a lower, more honest share. It stays "
+            "honest only if any choice of columns is made again each time. The two-group Hotelling's T-squared "
+            "test makes the same assumptions."
         ),
         use_when=(
             "You have known groups and several number columns.",
@@ -858,6 +882,9 @@ ENTRIES = [
             "You want the chance of each group from a model. Use outcome=\"groups\" in table.explain "
             "(chapter 10).",
             "The columns are counts of species. Use table.compare_profiles_of (this chapter).",
+            "The groups differ a lot in spread. LDA then places rows badly. Quadratic discriminant analysis is "
+            "not in simplydata yet (R MASS::qda). outcome=\"groups\" in table.explain does not need equal spreads "
+            "(chapter 10).",
         ),
         code=("help:table.add_axes_that_separate_groups",),
         reading=(
@@ -865,8 +892,8 @@ ENTRIES = [
             "nearly all the work. Leave-one-out put 100.0 % of the 24 samples in the right site. Always guessing "
             "the largest group would get 25.0 %. The table shows no mistakes at all. This is a very easy case. "
             "Hospital effluent is warm and fresh, and the fjord is cold and salty. Any rule would find that. But "
-            "the sites differ in spread too. Salinity hardly varies in the effluent and the treatment plant, and "
-            "varies more at sea. That breaks the assumption of equal spread. With such clear groups it changes "
+            "the sites differ in spread too. Salinity varies about 25 times more at sea than in the treatment "
+            "plant. That breaks the assumption of equal spread badly. With such clear groups it changes "
             "little, but the axes should not be read too finely. The prior chances are the group shares, 0.25 "
             "each. In a report, write it like this. \"Linear discriminant analysis of temperature and salinity "
             "placed all 24 samples in their site under leave-one-out.\""
@@ -912,19 +939,22 @@ ENTRIES = [
             "The outcome is one number column. Use table.explain (chapter 8).",
             "You only want to know whether two sets of distances go together. Use "
             "table.find_correlation_between_profiles (this chapter).",
-            "Raw counts would go into Euclidean distances. The double zeros mislead. Use measure=\"hellinger\" "
-            "in table.explain_profiles_of (this chapter).",
+            "You chose measure=\"euclidean\" for raw counts. The double zeros then mislead. Use "
+            "measure=\"hellinger\" in table.explain_profiles_of (this chapter).",
         ),
         code=('underneath:table.explain_profiles_of measure="hellinger"',),
         reading=(
             "Temperature and salinity together explain 33.7 % of the differences in make-up, after adjusting. "
             "Before adjusting it is 39.5 %. Say these columns had no link with the make-up. Then a link this "
             "strong would turn up in at most about 1 of 1000 studies (p = 0.001). Each column is then tested after "
-            "the other. Temperature has pseudo-F = 2.59. A link this strong would turn up in about 5 of 100 such "
-            "studies (p = 0.046). Salinity has pseudo-F = 1.51 and p = 0.189. That does not show that salinity "
-            "has no link. In these sites, temperature and salinity go together. So most of what they explain, they "
+            "the other. Temperature has pseudo-F = 2.59. Say it had no link once salinity is allowed for. Then a "
+            "link this strong would turn up in about 5 of 100 studies (p = 0.046). Salinity has pseudo-F = 1.51 "
+            "and p = 0.189. So the data cannot tell whether salinity has a link of its own. In these sites, temperature and salinity go together. So most of what they explain, they "
             "explain together. Neither can claim it alone. The Hellinger shares make the read totals of the "
-            "samples matter much less. In a report, write it like this. \"Temperature and salinity explained "
+            "samples matter much less. The 24 samples come from four sites, six each. Temperature and salinity "
+            "differ mostly between sites. The shuffles treat the 24 samples as independent, so these p-values "
+            "are too small. simplydata cannot yet shuffle within sites. So read the 33.7 % as a description: "
+            "it largely says that the sites differ. In a report, write it like this. \"Temperature and salinity explained "
             "33.7 % of the variation in gene make-up (RDA on Hellinger-transformed counts, adjusted R squared; "
             "p = 0.001, 999 shuffles).\""
         ),
@@ -953,8 +983,8 @@ ENTRIES = [
             "with which part of the water. It is also weak: a real link in the raw columns often gives only a "
             "small Mantel r. So use it only when your question is about distances, such as distance in space. "
             "test_method=\"procrustes\" draws a map of the rows from each set. Then it turns and scales one map "
-            "to fit the other as well as it can. The Procrustes correlation says how well they match. It is "
-            "often stronger than Mantel. measure= sets the distance of first=. second= gets straight-line "
+            "to fit the other as well as it can. The Procrustes correlation says how well they match. It has more "
+            "power than Mantel: it often finds a real match that Mantel misses. measure= sets the distance of first=. second= gets straight-line "
             "distances on the same scale, unless it holds counts too."
         ),
         use_when=(
@@ -972,16 +1002,18 @@ ENTRIES = [
         code=("underneath:table.find_correlation_between_profiles",
               'underneath:table.find_correlation_between_profiles test_method="procrustes"'),
         reading=(
-            "The first line says that temperature and salinity get straight-line distances, after each is put on "
-            "the same scale. The Mantel r is 0.562. Say the two sets of differences were unrelated. Then a "
-            "correlation this big would turn up in at most about 1 of 1000 studies (p = 0.001). So samples that "
-            "differ in genes also tend to differ in water. The note says this is about distances, not single "
-            "genes. The Procrustes correlation is 0.716, also with p = 0.001. The two maps match fairly well. "
-            "But the genes use Bray-Curtis on raw reads. The read totals differ a lot, so some of the gene "
-            "distances come from depth. The sites differ hugely in salinity, too. So these numbers mostly say "
-            "that the four sites differ. In a report, write it like this. \"Differences in genes went with "
-            "differences in temperature and salinity (Mantel r = 0.562, p = 0.001; Procrustes correlation 0.716, "
-            "p = 0.001; 999 shuffles).\""
+            "The genes get Aitchison distances (measure=\"aitchison\"), because their read totals differ a lot. "
+            "Their zeros are replaced first, as in the PCoA entry. The line about second= says that temperature "
+            "and salinity get straight-line distances, after each is put on the same scale. The Mantel r is "
+            "0.483. Say the two sets of differences were unrelated. Then a correlation this big would turn up in "
+            "at most about 1 of 1000 studies (p = 0.001). So samples that differ in genes also tend to differ in "
+            "water. The note says this is about distances, not single genes. The Procrustes correlation is 0.713, "
+            "also with p = 0.001. The two maps match fairly well. But the 24 samples come from four sites, and "
+            "the shuffles treat them as independent. In R, shuffling only within sites gave the Mantel test a "
+            "p-value of 0.68. So these numbers mostly say that the four sites differ. In a report, write it like "
+            "this. \"Differences in genes (Aitchison distances) went with differences in temperature and "
+            "salinity (Mantel r = 0.483, Procrustes correlation 0.713; p = 0.001 with 999 free shuffles). Most "
+            "of both sets of differences lay between the four sites.\""
         ),
         references=("legendre2015", "peresneto2001"),
         terms=("Mantel test", "Procrustes analysis"),
@@ -1026,13 +1058,14 @@ ENTRIES = [
         code=("underneath:table.add_diversity_columns", 'underneath:table.add_diversity_columns show="hill numbers"'),
         reading=(
             "The samples hold on average 12.9 of the 14 genes, from 11 to 14. Shannon diversity averages 1.99. "
-            "That is as diverse as 7.4 equally common genes. Simpson's index averages 0.83. Two reads drawn at "
-            "random are of different genes 83 times in 100. That is as diverse as 6.1 equally common genes. The "
-            "second code gives the three Hill numbers: 12.9, 7.4 and 6.1. They fall from left to right, as Hill "
-            "numbers always do. The gap says the reads are spread unevenly: a few genes hold many of them. The "
-            "note warns that the samples have from 1,285 to 59,389 reads. So the richness of 12.9 should not be "
-            "compared between samples as it is. In a report, write it like this. \"On average the samples "
-            "held 12.9 genes, with a Shannon diversity of 1.99 (7.4 effective genes) and a Simpson index of "
+            "On average, each sample is as diverse as 7.4 equally common genes. Simpson's index averages 0.83. "
+            "Two reads drawn at random are of different genes 83 times in 100. On average, each sample is as "
+            "diverse as 6.1 equally common genes. The second code gives the three Hill numbers: 12.9, 7.4 and "
+            "6.1. They fall from left to right. Hill numbers never rise with the order, and stay equal only "
+            "when all kinds are equally common. The gap says the reads are spread unevenly: a few genes hold many of them. The "
+            "note warns that the samples have from 1,285 to 59,389 reads. So each sample's richness should not be "
+            "compared with another's as it is. In a report, write it like this. \"On average the samples "
+            "held 12.9 genes, with a Shannon diversity of 1.99 (on average 7.4 effective genes) and a Simpson index of "
             "0.83.\""
         ),
         references=("hill1973", "jost2006", "shannon1948", "simpson1949"),
@@ -1065,8 +1098,9 @@ ENTRIES = [
             "curve that still climbs at its end would find more kinds with more counts. A flat curve has found "
             "most of what is there. Chao1 looks the other way. It estimates how many kinds there are in all, "
             "seen and unseen. It leans on the kinds seen once or twice. Many such kinds mean many kinds still "
-            "unseen. Chao1 is a lower bound: the true number can be higher. Rarefaction throws away counts, "
-            "which some fields avoid for tests."
+            "unseen. Chao1 is a lower bound: the true number can be higher. Rarefying by random draws throws "
+            "counts away. McMurdie and Holmes advise against it before testing single genes. The expected "
+            "value used here draws nothing. But it still judges every sample at the smallest total."
         ),
         use_when=(
             "Your rows are samples with very different numbers of counts.",
@@ -1087,13 +1121,13 @@ ENTRIES = [
         reading=(
             "The first line describes the richness curves of the 24 samples. The smallest total is 1,285 reads. "
             "It suggests comparing richness at that total or below. The code draws the curves but does not save "
-            "them. The second code asks for the expected richness at 2,000 reads. It averages 12.3, against 12.9 "
-            "seen. Two samples have fewer than 2,000 reads, so their cells are left empty. That is why the curve "
-            "suggests the smallest total. The third code gives Chao1. It also averages 12.9 genes, the same as "
-            "seen. So the samples show no sign of unseen genes. With 14 genes and thousands of reads, nearly "
-            "every gene is found. With rare species in small samples, Chao1 would add more. In a report, write "
-            "it like this. \"At 2,000 reads, the expected richness averaged 12.3 genes (rarefaction). Chao1 "
-            "suggested no unseen genes.\""
+            "them. The second code asks for the expected richness at 1,285 reads, so every sample is kept. It "
+            "averages 11.9, against 12.9 seen in the same 24 samples. So part of the richness seen comes from "
+            "deeper reading. The third code gives Chao1. It averages 12.9 genes, almost the same as seen. A few "
+            "samples have a gene seen only once, so Chao1 adds a little there. It is a lower bound, so the true "
+            "number can be higher. With 14 genes and thousands of reads, nearly every gene is found. With rare "
+            "species in small samples, Chao1 would add more. In a report, write it like this. \"At 1,285 reads, "
+            "the expected richness averaged 11.9 genes (rarefaction). Chao1 suggested few or no unseen genes.\""
         ),
         references=("hurlbert1971", "chao1987", "chao2014", "mcmurdie2014"),
         terms=("rarefaction", "richness curve", "Chao1"),
@@ -1145,8 +1179,8 @@ ENTRIES = [
             "27 of the 336 cells are zero. The first code replaces them with estimated small values, by the GBM "
             "method of R's zCompositions. Then it adds 14 clr columns, one per gene. The counts stay in the "
             "table. The code keeps the clr columns only. The second code adds 1 to every count instead. The note "
-            "says the answer depends on that 1. Compare the two tables cell by cell, and you see how much the "
-            "choice moves the zeros most. A gene with a zero gets a very low clr either way. How low depends on "
+            "says the answer depends on that 1. Compare the two tables cell by cell. The choice moves the cells "
+            "that were zero most. A gene with a zero gets a very low clr either way. How low depends on "
             "the method. The next line points to measure=\"aitchison\". It does the log ratios inside the other "
             "words. In a report, write it like this. \"Zero counts (27 of 336) were replaced by the "
             "geometric Bayesian multiplicative method, and the counts were turned into centred log ratios.\""
@@ -1161,7 +1195,7 @@ ENTRIES = [
             "The way out is to compare slices with each other, not with the whole. How many times bigger is "
             "Ann's slice than Ben's? Such a ratio does not care how big the cake was.",
             "A friend with no slice at all is a problem. You cannot divide by nothing. So you give them a tiny "
-            "crumb first. How big the crumb is changes the answer a little.",
+            "crumb first. How big the crumb is changes the answer, sometimes a lot.",
         ),
     ),
 ]

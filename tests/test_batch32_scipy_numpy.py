@@ -441,7 +441,6 @@ def test_an_inverted_tree_is_named_and_not_said_to_be_cut_by_r(capsys):
         assert "tied heights" not in out, out
 
 
-
 def test_a_tree_cut_into_fewer_clusters_is_not_said_to_be_cut_into_the_number_asked(capsys):
     """Chapter 17 of the statistics book: with median linkage the meadow tree has an inversion and gives 2 clusters
     when 3 are asked; the Method line said "cut into 3" (fcluster's maxclust gives at most 3)."""
@@ -469,6 +468,109 @@ def test_a_silhouette_width_is_printed_in_the_band_its_label_names(monkeypatch, 
                                                 test_method="hierarchical")
         out = capsys.readouterr().out
         assert f"Average silhouette width {shown}: {label}" in out, out
+
+
+SILHOUETTE_GUIDE = ("Kaufman & Rousseeuw's guide: above 0.70 strong, above 0.50 to 0.70 reasonable, above 0.25 to 0.50 "
+                    "weak and could be made by the method, 0.25 or less no real structure")
+
+
+def _band_of_the_guide(width):
+    """The band SILHOUETTE_GUIDE puts a printed width in, read literally."""
+    if width > 0.70:
+        return "strong structure"
+    if width > 0.50:
+        return "reasonable structure"
+    if width > 0.25:
+        return "weak structure"
+    return "no real structure"
+
+
+def test_the_silhouette_guide_and_the_label_agree_at_every_boundary(monkeypatch, capsys):
+    """Chapter 17 fix round (review FIX-FIRST 1): the guide printed "0.26 to 0.50 weak, 0.25 or less no real
+    structure", so 0.253 labelled weak lay in neither band, and 0.25001 was printed as 0.2500 with the label weak.
+    The printed guide now uses the cut-offs of the label, and the printed width lies in the band its label names."""
+    from simplydata import _r
+    from simplydata.table import community_r
+
+    monkeypatch.setattr(_r, "r_ready", lambda *a, **k: True)
+    for width, shown, label in ((0.2504, "0.2504", "weak structure"), (0.253, "0.253", "weak structure"),
+                                (0.25001, "0.25001", "weak structure"), (0.25, "0.25", "no real structure"),
+                                (0.50, "0.50", "weak structure"), (0.505, "0.51", "reasonable structure"),
+                                (0.70, "0.70", "reasonable structure"), (0.7004, "0.7004", "strong structure")):
+        monkeypatch.setattr(community_r, "silhouettes", lambda *a, w=width, **k: {"average": w})
+        _table("meadow", "pandas").add_clusters(columns=["clover", "daisy", "moss"], how_many=3,
+                                                test_method="hierarchical")
+        out = capsys.readouterr().out
+        assert f"Average silhouette width {shown}: {label}" in out, out
+        assert SILHOUETTE_GUIDE in out, out
+        assert _band_of_the_guide(float(shown)).startswith(label.split(" that")[0]), (width, shown, label)
+
+
+def test_the_anosim_printout_says_r_runs_from_minus_1_to_1(monkeypatch, capsys):
+    """Chapter 17 fix round: the ANOSIM line said only what 0 and 1 mean, as if R ran from 0 to 1; R runs from -1
+    to 1 (vegan::anosim), and below 0 the rows are less alike within groups than between them."""
+    from simplydata.table import community_r
+
+    plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
+    table = _table("meadow", "pandas")
+    monkeypatch.setattr(community_r, "anosim", lambda *a, **k: {"r": -0.04, "p": 0.71, "spread_f": 0.5,
+                                                                "spread_p": 0.5, "distances": np.full(30, 0.3)})
+    table.compare_profiles_of(plants, for_each_group_in="grazed", test_method="anosim")
+    out = capsys.readouterr().out
+    assert "ANOSIM R = -0.0400" in out or "ANOSIM R = -0.04" in out, out
+    assert ("R runs from -1 to 1 and is usually between 0 and 1; 0 means the groups are as different as the rows "
+            "within them, 1 that they are completely apart, and below 0 that rows are less alike within groups than "
+            "between them") in out, out
+
+
+def test_the_totals_note_leaves_real_amounts_as_raw_counts(capsys):
+    """Chapter 17 fix round: on the meadow plots (plants: real amounts) the note told the reader to turn the counts
+    into shares or use Aitchison distances; it now says that depends on where the totals come from."""
+    plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
+    _table("meadow", "pandas").find_distances_between_rows(columns=plants)
+    out = capsys.readouterr().out
+    assert ("Note: the rows have very different totals (from 60 to 136). If the totals come from the effort of "
+            "sampling (such as sequencing depth), Bray-Curtis on raw counts mixes them with the make-up: turn the "
+            'counts into shares first, or use measure="aitchison". If they are real amounts (such as plants in a '
+            "plot), raw counts are right.") in out, out
+
+
+def test_the_simper_printout_says_the_ratio_is_in_the_table(monkeypatch, capsys):
+    """Chapter 17 fix round: the last SIMPER line explained a ratio the printout does not show; it now says the
+    ratio is a column of the table given back."""
+    from simplydata.table import community_r
+
+    found = {"no_yes": {"column": ["clover", "moss"], "average": np.array([0.1, 0.05]), "sd": np.array([0.08, 0.05]),
+                        "ratio": np.array([1.25, 1.0]), "ava": np.array([5.0, 2.0]), "avb": np.array([9.0, 3.0]),
+                        "cumsum": np.array([0.6, 0.9]), "p": np.array([0.01, 0.4])}}
+    monkeypatch.setattr(community_r, "simper", lambda *a, **k: found)
+    result = _table("meadow", "pandas").compare_profiles_of(["clover", "moss"], for_each_group_in="grazed",
+                                                            show="contributions")
+    out = capsys.readouterr().out
+    assert ('The table given back also has each column\'s "ratio": the average contribution over its standard '
+            "deviation; a column that adds steadily has a ratio above 1.") in out, out
+    assert result.as_pandas()["ratio"].tolist() == [1.25, 1.0]
+
+
+def test_the_chao1_printout_calls_it_a_lower_bound(monkeypatch, capsys):
+    """Chapter 17 fix round: the Chao1 line said "the number there would be if sampling went on"; Chao1 is an
+    estimate of the number in all, seen and unseen, and a lower bound (Chao 1987)."""
+    from simplydata.table import community_r
+
+    genes = ["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"]
+    rows = 24
+    chao = np.vstack([np.full(rows, 6.0), np.full(rows, 6.5), np.full(rows, 0.4), np.full(rows, 6.0),
+                      np.full(rows, 0.1)])
+    monkeypatch.setattr(community_r, "diversity", lambda x, *a, **k: {
+        "richness": np.full(len(x), 6.0), "shannon": np.full(len(x), 1.5), "simpson": np.full(len(x), 0.7),
+        "invsimpson": np.full(len(x), 3.3), "hill": np.full((len(x), 3), 4.0), "chao": chao[:, :len(x)],
+        "rarefied": None})
+    _table("resistome", "pandas").add_diversity_columns(columns=genes, show="chao1")
+    out = capsys.readouterr().out
+    assert ("Chao1 averages 6.5 kinds: an estimate of how many kinds there are in all, seen and unseen, and a lower "
+            "bound, so the true number can be higher") in out, out
+    assert "if sampling went on" not in out, out
+
 
 def test_mat_files_keep_matlab_sizes(tmp_path):
     from scipy.io import loadmat, savemat
