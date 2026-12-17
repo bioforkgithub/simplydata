@@ -5,6 +5,19 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Statistics book chapter 15, "Power, sample size, study designs and surveys": 21 entries from tested examples,
+  35 glossary terms and the reference McKay et al. 1979 for Latin hypercube samples. Printouts fixed: the z-test
+  power sentence had two commas before "using"; the rates plan now names the follow-up time and the extra spread;
+  `sdata.make_random_assignments(for_each_of=)` now says the count is for all the lists together. Reference texts
+  of chapter 15 checked in Crossref (issue numbers and places added). After three checks of the chapter, more
+  printouts were fixed: Freedman's formula is said to work out the events first, then people (as R powerSurvEpi
+  does); the few-clusters note no longer quotes an unsourced "add one cluster" rule and advises a simulation
+  instead; `make_random_assignments` says random block sizes make the end of a block hard (not impossible) to
+  guess, advises larger blocks in an open trial, and names R 3.6.0 (not the running R) as the oldest R that gives
+  the same list; the rates plan says "1 unit" and that `extra_spread=` is the negative binomial's alpha, 1 divided
+  by R's theta. The book's examples now have 10 clusters per group, the same follow-up time in both rate plans,
+  a one-row-per-patient table for stratified rows, larger random blocks, and a split plot in 3 blocks.
+
 - Reading R's .rds files: `sdata.table("results.rds")` opens an R data frame saved with saveRDS. R's own readRDS
   reads it (through rpy2, so it needs `pip install "simplydata[r]"` and R), compressed with gzip, bzip2 or xz or
   not at all. Factors become categories in the order of R's levels, NA becomes an empty cell and dates stay dates,

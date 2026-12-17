@@ -1,0 +1,4 @@
+With bell-shaped values whose averages differ by 0.5 standard deviations (Cohen's d): to find the difference with an 80 % chance, using the Mann-Whitney test (two-sided, at 0.05), you need about 68 values in each group: the smallest number whose simulated chance reaches 80 %. In 10000 simulated studies with 68 values in each group, the Mann-Whitney test found a difference in 81 % (95 % interval 80.2 to 81.7 %: the Monte Carlo error, the wobble that comes from simulating 10000 studies and not infinitely many).
+Method: power by simulation, SciPy stats.power() with scipy.stats.mannwhitneyu at 0.05, 10000 tries, with_seed=1; data: bell-shaped values whose averages differ by 0.5 standard deviations (Cohen's d).
+Note: a simulated answer moves a little with the seed; for a firmer number, use more tries.
+Cohen's rough guide calls this a medium effect (Cohen's d: 0.2 small, 0.5 medium, 0.8 large); it is only a hint, sizes from your own field are better.
