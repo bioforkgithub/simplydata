@@ -5,7 +5,7 @@ averages, Holm's method when you adjust many p-values, REML and Hartung-Knapp in
 studies. This document answers the question a reviewer asks first: *how does simplydata know which method is
 right, and what logic does it use?*
 
-The answer is five principles, applied in order, and one entry for each of the 1076 choices simplydata
+The answer is five principles, applied in order, and one entry for each of the 1077 choices simplydata
 makes. Each entry gives the default, the alternatives (and the option that asks for them), why simplydata
 chose it, the published evidence, and what simplydata checks in your data before it uses the method.
 
@@ -26,7 +26,7 @@ chose it, the published evidence, and what simplydata checks in your data before
   checks in your data, and when it refuses or warns and says what to use instead.
 - **References**: short citations; the full list with links is at the end.
 
-The basis of each default is one of three kinds. *published*: published guideline or method comparison; *convention*: the package named does this, so that results agree with it; studies may prefer another method, and when they do the entry says so (and names the option, if there is one); *starting value*: simplydata's own starting value: no published rule fixes it; change it with the option named. Of the 1076 defaults, 210 rest on
+The basis of each default is one of three kinds. *published*: published guideline or method comparison; *convention*: the package named does this, so that results agree with it; studies may prefer another method, and when they do the entry says so (and names the option, if there is one); *starting value*: simplydata's own starting value: no published rule fixes it; change it with the option named. Of the 1077 defaults, 211 rest on
 published guidelines or method comparisons, 675 follow the convention of the package named so that
 results match it, and 191 are simplydata's own starting values, marked as such, each changed with the
 option named.
