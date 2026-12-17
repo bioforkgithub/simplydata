@@ -910,4 +910,45 @@ TERMS: dict[str, Term] = {
     "non-inferiority test": Term("A one-sided test of whether a new treatment is not worse than another by more "
                                  "than a margin set beforehand.", 14),
     "Cmax": Term("The highest level of a drug in the blood after one dose.", 14),
+    # chapter 16: combining studies
+    "meta-analysis": Term("Combining the results of several studies of the same question into one answer.", 16),
+    "random-effects model": Term("A meta-analysis that lets each study have its own true effect. It estimates the "
+                                 "average of the true effects and how much they differ.", 16),
+    "between-study spread": Term("How much the true effects of the studies differ, beyond chance. Its usual names "
+                                 "are tau and, for its square, tau-squared.", 16),
+    "Q test": Term("A test of whether the studies of a meta-analysis differ by more than chance. Its starting claim "
+                   "is that they all measured the same effect.", 16),
+    "I-squared": Term("The share of the spread in the study results that is beyond chance. It says how much of the "
+                      "spread is real, not how big the spread is.", 16),
+    "Hartung-Knapp interval": Term("A confidence interval of a combined effect that allows for the between-study "
+                                   "spread being estimated. simplydata never lets it be narrower than the older "
+                                   "interval.", 16),
+    "forest plot": Term("A picture of each study's result and interval, one row each, with the combined effect as a "
+                        "diamond.", 16),
+    "log scale": Term("An axis on which each step multiplies by the same amount, so that a ratio of 2 and of 0.5 "
+                      "lie the same distance from 1.", 16),
+    "common-effect model": Term("A meta-analysis that assumes every study measured one and the same true effect. "
+                                "It is also called a fixed-effect model.", 16),
+    "DerSimonian-Laird method": Term("The oldest way to estimate the between-study spread, in one step from the Q "
+                                     "test. It tends to give too small a spread.", 16),
+    "Paule-Mandel method": Term("A way to estimate the between-study spread by trying values until the studies "
+                                "fit.", 16),
+    "Peto's method": Term("A quick way to combine odds ratios from counts, from the events seen and expected in each "
+                          "study. It suits rare events, groups of like size and small effects.", 16),
+    "subgroup analysis": Term("Combining the studies of each group on its own, such as trials of each design.", 16),
+    "test of subgroup difference": Term("A test of whether groups of studies differ in their combined effect.", 16),
+    "meta-regression": Term("A line through the results of the studies against a number that describes each study, "
+                            "such as its latitude.", 16),
+    "funnel plot": Term("A picture of each study's result against its wobble, with the big studies at the top. "
+                        "Without bias it looks like an upside-down funnel.", 16),
+    "publication bias": Term("Too big a combined effect, because studies that found nothing were less often "
+                             "published.", 16),
+    "small-study effects": Term("Small studies finding different effects from large ones. Publication bias is one "
+                                "cause among several.", 16),
+    "Egger's test": Term("A test of whether a funnel plot is lopsided: whether small studies find bigger "
+                         "effects.", 16),
+    "Peters' test": Term("Egger's test made for risk and odds ratios from counts, with study size in place of the "
+                         "wobble.", 16),
+    "trim and fill": Term("A what-if that guesses how many studies are missing from a lopsided funnel and adds "
+                          "mirror images of them.", 16),
 }

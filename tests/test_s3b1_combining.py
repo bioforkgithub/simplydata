@@ -195,6 +195,30 @@ def test_two_studies_have_no_prediction_interval(needs_r, capsys):
     assert "no prediction interval (it needs 3)" in out and "honest, not an error" in out
 
 
+def test_an_end_beyond_metafors_search_is_said_as_a_limit(needs_r, capsys):
+    """Statistics book, chapter 16: with 2 trials in a subgroup, metafor's confint() cannot reach the upper end of
+    tau-squared within its search (tau-squared up to 100) and prints ">100.0000"; the words said "0.0293 to 100", as
+    if 100 were the end. They now say "above 100", and I-squared "above 99 %" (metafor: >99.93)."""
+    table = sdata.table(sdata.get_example("bcg"))
+    table.combine_studies(**CALL, for_each_group_in="allocation")
+    out = capsys.readouterr().out
+    assert "tau-squared = 0.414, 95 % CI 0.0293 to above 100)" in out
+    assert "I-squared = 86 % (95 % CI 31 to above 99 %)" in out
+    assert "to 100)" not in out and "to 100 %)" not in out
+    assert "tau-squared = 0.162, 95 % CI 0.0644 to 0.540)" in out  # all 13 trials: both ends found
+
+
+def test_forest_and_funnel_plots_say_no_row_left_out_that_they_draw(needs_r, capsys, tmp_path):
+    """Statistics book, chapter 16: on combine_studies' result the forest plot said "Note: 3 rows with empty ...
+    were left out of this chart", but it draws the prediction interval (it has no weight) and leaves out the rows of
+    the tests by their row kind, not for an empty cell. Only a study with an empty cell is now counted."""
+    result = sdata.table(sdata.get_example("bcg")).combine_studies(**CALL)
+    capsys.readouterr()
+    result.start_chart().draw_forest_plot(x="estimate", y="study", size="weight %").save(str(tmp_path / "f.png"))
+    result.start_chart().draw_funnel_plot(x="estimate", y="standard error").save(str(tmp_path / "g.png"))
+    assert "left out of this chart" not in capsys.readouterr().out
+
+
 def test_double_zero_study_is_left_out_and_said(needs_r, capsys):
     frame = pd.DataFrame({"trial": list("abcd"), "e1": [0, 3, 0, 5], "n1": [20, 30, 25, 40], "e2": [2, 6, 0, 9],
                           "n2": [20, 30, 25, 40]})

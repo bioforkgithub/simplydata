@@ -147,32 +147,34 @@ REFERENCES: dict[str, Reference] = {
     "campbell2012": _ref("Campbell et al. 2012", "Campbell MK, Piaggio G, Elbourne DR et al. (2012). Consort 2010 statement: extension to cluster randomised trials. BMJ 345:e5661-e5661.", doi="10.1136/bmj.e5661"),
     "hoenig2001": _ref("Hoenig & Heisey 2001", "Hoenig JM, Heisey DM (2001). The Abuse of Power. The American Statistician 55:19-24.", doi="10.1198/000313001300339897"),
     "arnold2011": _ref("Arnold et al. 2011", "Arnold BF, Hogan DR, Colford JM et al. (2011). Simulation methods to estimate design power: an overview for applied research. BMC Medical Research Methodology 11.", doi="10.1186/1471-2288-11-94"),
-    "veroniki2016": _ref("Veroniki et al. 2016", "Veroniki AA, Jackson D, Viechtbauer W et al. (2016). Methods to estimate the between-study variance and its uncertainty in meta-analysis. Research Synthesis Methods 7:55-79.", doi="10.1002/jrsm.1164"),
-    "langan2019": _ref("Langan et al. 2019", "Langan D, Higgins JPT, Jackson D et al. (2019). A comparison of heterogeneity variance estimators in simulated random-effects meta-analyses. Research Synthesis Methods 10:83-98.", doi="10.1002/jrsm.1316"),
-    "inthout2014": _ref("IntHout et al. 2014", "IntHout J, Ioannidis JP, Borm GF (2014). The Hartung-Knapp-Sidik-Jonkman method for random effects meta-analysis is straightforward and considerably outperforms the standard DerSimonian-Laird method. BMC Medical Research Methodology 14.", doi="10.1186/1471-2288-14-25"),
-    "hartung2001": _ref("Hartung & Knapp 2001", "Hartung J, Knapp G (2001). A refined method for the meta-analysis of controlled clinical trials with binary outcome. Statistics in Medicine 20:3875-3889.", doi="10.1002/sim.1009"),
-    "knapp2003": _ref("Knapp & Hartung 2003", "Knapp G, Hartung J (2003). Improved tests for a random effects meta-regression with a single covariate. Statistics in Medicine 22:2693-2710.", doi="10.1002/sim.1482"),
-    "rover2015": _ref("Röver et al. 2015", "Röver C, Knapp G, Friede T (2015). Hartung-Knapp-Sidik-Jonkman approach and its modification for random-effects meta-analysis with few studies. BMC Medical Research Methodology 15.", doi="10.1186/s12874-015-0091-1"),
-    "inthout2016": _ref("IntHout et al. 2016", "IntHout J, Ioannidis JPA, Rovers MM et al. (2016). Plea for routinely presenting prediction intervals in meta-analysis. BMJ Open 6:e010247.", doi="10.1136/bmjopen-2015-010247"),
-    "riley2011": _ref("Riley et al. 2011", "Riley RD, Higgins JPT, Deeks JJ (2011). Interpretation of random effects meta-analyses. BMJ 342:d549-d549.", doi="10.1136/bmj.d549"),
-    "higgins2009": _ref("Higgins et al. 2009", "Higgins JPT, Thompson SG, Spiegelhalter DJ (2009). A Re-Evaluation of Random-Effects Meta-Analysis. Journal of the Royal Statistical Society Series A: Statistics in Society 172:137-159.", doi="10.1111/j.1467-985X.2008.00552.x"),
-    "borenstein2010": _ref("Borenstein et al. 2010", "Borenstein M, Hedges LV, Higgins JPT et al. (2010). A basic introduction to fixed-effect and random-effects models for meta-analysis. Research Synthesis Methods 1:97-111.", doi="10.1002/jrsm.12"),
-    "sterne2011": _ref("Sterne et al. 2011", "Sterne JAC, Sutton AJ, Ioannidis JPA et al. (2011). Recommendations for examining and interpreting funnel plot asymmetry in meta-analyses of randomised controlled trials. BMJ 343:d4002-d4002.", doi="10.1136/bmj.d4002"),
-    "egger1997": _ref("Egger et al. 1997", "Egger M, Smith GD, Schneider M et al. (1997). Bias in meta-analysis detected by a simple, graphical test. BMJ 315:629-634.", doi="10.1136/bmj.315.7109.629"),
-    "peters2006": _ref("Peters et al. 2006", "Peters JL, Sutton AJ, Jones DR et al. (2006). Comparison of Two Methods to Detect Publication Bias in Meta-analysis. JAMA 295:676-680.", doi="10.1001/jama.295.6.676"),
-    "duval2000": _ref("Duval & Tweedie 2000", "Duval S, Tweedie R (2000). Trim and Fill: A Simple Funnel-Plot–Based Method of Testing and Adjusting for Publication Bias in Meta-Analysis. Biometrics 56:455-463.", doi="10.1111/j.0006-341X.2000.00455.x"),
-    "dersimonian1986": _ref("DerSimonian & Laird 1986", "DerSimonian R, Laird N (1986). Meta-analysis in clinical trials. Controlled Clinical Trials 7:177-188.", doi="10.1016/0197-2456(86)90046-2"),
-    "paule1982": _ref("Paule & Mandel 1982", "Paule RC, Mandel J (1982). Consensus Values and Weighting Factors. Journal of Research of the National Bureau of Standards 87:377.", doi="10.6028/jres.087.022"),
-    "viechtbauer2010": _ref("Viechtbauer 2010", "Viechtbauer W (2010). Conducting Meta-Analyses in R with the metafor Package. Journal of Statistical Software 36.", doi="10.18637/jss.v036.i03"),
+    "veroniki2016": _ref("Veroniki et al. 2016", "Veroniki AA, Jackson D, Viechtbauer W et al. (2016). Methods to estimate the between-study variance and its uncertainty in meta-analysis. Research Synthesis Methods 7(1):55-79.", doi="10.1002/jrsm.1164"),
+    "langan2019": _ref("Langan et al. 2019", "Langan D, Higgins JPT, Jackson D et al. (2019). A comparison of heterogeneity variance estimators in simulated random-effects meta-analyses. Research Synthesis Methods 10(1):83-98.", doi="10.1002/jrsm.1316"),
+    "inthout2014": _ref("IntHout et al. 2014", "IntHout J, Ioannidis JP, Borm GF (2014). The Hartung-Knapp-Sidik-Jonkman method for random effects meta-analysis is straightforward and considerably outperforms the standard DerSimonian-Laird method. BMC Medical Research Methodology 14:25.", doi="10.1186/1471-2288-14-25"),
+    "hartung2001": _ref("Hartung & Knapp 2001", "Hartung J, Knapp G (2001). A refined method for the meta-analysis of controlled clinical trials with binary outcome. Statistics in Medicine 20(24):3875-3889.", doi="10.1002/sim.1009"),
+    "knapp2003": _ref("Knapp & Hartung 2003", "Knapp G, Hartung J (2003). Improved tests for a random effects meta-regression with a single covariate. Statistics in Medicine 22(17):2693-2710.", doi="10.1002/sim.1482"),
+    "rover2015": _ref("Röver et al. 2015", "Röver C, Knapp G, Friede T (2015). Hartung-Knapp-Sidik-Jonkman approach and its modification for random-effects meta-analysis with few studies. BMC Medical Research Methodology 15(1):99.", doi="10.1186/s12874-015-0091-1"),
+    "inthout2016": _ref("IntHout et al. 2016", "IntHout J, Ioannidis JPA, Rovers MM et al. (2016). Plea for routinely presenting prediction intervals in meta-analysis. BMJ Open 6(7):e010247.", doi="10.1136/bmjopen-2015-010247"),
+    "riley2011": _ref("Riley et al. 2011", "Riley RD, Higgins JPT, Deeks JJ (2011). Interpretation of random effects meta-analyses. BMJ 342:d549.", doi="10.1136/bmj.d549"),
+    "higgins2009": _ref("Higgins et al. 2009", "Higgins JPT, Thompson SG, Spiegelhalter DJ (2009). A Re-Evaluation of Random-Effects Meta-Analysis. Journal of the Royal Statistical Society Series A: Statistics in Society 172(1):137-159.", doi="10.1111/j.1467-985X.2008.00552.x"),
+    "rucker2008": _ref("Rücker et al. 2008", "Rücker G, Schwarzer G, Carpenter JR, Schumacher M (2008). Undue reliance on I2 in assessing heterogeneity may mislead. BMC Medical Research Methodology 8:79.", doi="10.1186/1471-2288-8-79"),
+    "bender2018": _ref("Bender et al. 2018", "Bender R, Friede T, Koch A et al. (2018). Methods for evidence synthesis in the case of very few studies. Research Synthesis Methods 9(3):382-392.", doi="10.1002/jrsm.1297"),
+    "borenstein2010": _ref("Borenstein et al. 2010", "Borenstein M, Hedges LV, Higgins JPT et al. (2010). A basic introduction to fixed-effect and random-effects models for meta-analysis. Research Synthesis Methods 1(2):97-111.", doi="10.1002/jrsm.12"),
+    "sterne2011": _ref("Sterne et al. 2011", "Sterne JAC, Sutton AJ, Ioannidis JPA et al. (2011). Recommendations for examining and interpreting funnel plot asymmetry in meta-analyses of randomised controlled trials. BMJ 343:d4002.", doi="10.1136/bmj.d4002"),
+    "egger1997": _ref("Egger et al. 1997", "Egger M, Smith GD, Schneider M et al. (1997). Bias in meta-analysis detected by a simple, graphical test. BMJ 315(7109):629-634.", doi="10.1136/bmj.315.7109.629"),
+    "peters2006": _ref("Peters et al. 2006", "Peters JL, Sutton AJ, Jones DR et al. (2006). Comparison of Two Methods to Detect Publication Bias in Meta-analysis. JAMA 295(6):676-680.", doi="10.1001/jama.295.6.676"),
+    "duval2000": _ref("Duval & Tweedie 2000", "Duval S, Tweedie R (2000). Trim and Fill: A Simple Funnel-Plot–Based Method of Testing and Adjusting for Publication Bias in Meta-Analysis. Biometrics 56(2):455-463.", doi="10.1111/j.0006-341X.2000.00455.x"),
+    "dersimonian1986": _ref("DerSimonian & Laird 1986", "DerSimonian R, Laird N (1986). Meta-analysis in clinical trials. Controlled Clinical Trials 7(3):177-188.", doi="10.1016/0197-2456(86)90046-2"),
+    "paule1982": _ref("Paule & Mandel 1982", "Paule RC, Mandel J (1982). Consensus Values and Weighting Factors. Journal of Research of the National Bureau of Standards 87(5):377-385.", doi="10.6028/jres.087.022"),
+    "viechtbauer2010": _ref("Viechtbauer 2010", "Viechtbauer W (2010). Conducting Meta-Analyses in R with the metafor Package. Journal of Statistical Software 36(3):1-48.", doi="10.18637/jss.v036.i03"),
     "mantel1959": _ref("Mantel & Haenszel 1959", "Mantel N, Haenszel W (1959). Statistical Aspects of the Analysis of Data From Retrospective Studies of Disease. Journal of the National Cancer Institute 22(4):719-748.", doi="10.1093/jnci/22.4.719"),
-    "yusuf1985": _ref("Yusuf et al. 1985", "Yusuf S, Peto R, Lewis J et al. (1985). Beta blockade during and after myocardial infarction: An overview of the randomized trials. Progress in Cardiovascular Diseases 27:335-371.", doi="10.1016/S0033-0620(85)80003-7"),
-    "bradburn2007": _ref("Bradburn et al. 2007", "Bradburn MJ, Deeks JJ, Berlin JA et al. (2007). Much ado about nothing: a comparison of the performance of meta-analytical methods with rare events. Statistics in Medicine 26:53-77.", doi="10.1002/sim.2528"),
+    "yusuf1985": _ref("Yusuf et al. 1985", "Yusuf S, Peto R, Lewis J et al. (1985). Beta blockade during and after myocardial infarction: An overview of the randomized trials. Progress in Cardiovascular Diseases 27(5):335-371.", doi="10.1016/S0033-0620(85)80003-7"),
+    "bradburn2007": _ref("Bradburn et al. 2007", "Bradburn MJ, Deeks JJ, Berlin JA et al. (2007). Much ado about nothing: a comparison of the performance of meta-analytical methods with rare events. Statistics in Medicine 26(1):53-77.", doi="10.1002/sim.2528"),
     "sweeting2004": _ref("Sweeting et al. 2004", "Sweeting MJ, Sutton AJ, Lambert PC (2004). What to add to nothing? Use and avoidance of continuity corrections in meta-analysis of sparse data. Statistics in Medicine 23:1351-1375.", doi="10.1002/sim.1761"),
     "hedges1981": _ref("Hedges 1981", "Hedges LV (1981). Distribution Theory for Glass's Estimator of Effect size and Related Estimators. Journal of Educational Statistics 6(2):107-128.", doi="10.3102/10769986006002107"),
     "hedges1999": _ref("Hedges et al. 1999", "Hedges LV, Gurevitch J, Curtis PS (1999). The meta-analysis of response ratios in experimental ecology. Ecology 80:1150-1156.", doi="10.1890/0012-9658(1999)080[1150:TMAORR]2.0.CO;2"),
-    "deeks2002": _ref("Deeks 2002", "Deeks JJ (2002). Issues in the selection of a summary statistic for meta-analysis of clinical trials with binary outcomes. Statistics in Medicine 21:1575-1600.", doi="10.1002/sim.1188"),
-    "sun2010": _ref("Sun et al. 2010", "Sun X, Briel M, Walter SD et al. (2010). Is a subgroup effect believable? Updating criteria to evaluate the credibility of subgroup analyses. BMJ 340:c117-c117.", doi="10.1136/bmj.c117"),
-    "thompson2002": _ref("Thompson & Higgins 2002", "Thompson SG, Higgins JPT (2002). How should meta-regression analyses be undertaken and interpreted? Statistics in Medicine 21:1559-1573.", doi="10.1002/sim.1187"),
+    "deeks2002": _ref("Deeks 2002", "Deeks JJ (2002). Issues in the selection of a summary statistic for meta-analysis of clinical trials with binary outcomes. Statistics in Medicine 21(11):1575-1600.", doi="10.1002/sim.1188"),
+    "sun2010": _ref("Sun et al. 2010", "Sun X, Briel M, Walter SD et al. (2010). Is a subgroup effect believable? Updating criteria to evaluate the credibility of subgroup analyses. BMJ 340:c117.", doi="10.1136/bmj.c117"),
+    "thompson2002": _ref("Thompson & Higgins 2002", "Thompson SG, Higgins JPT (2002). How should meta-regression analyses be undertaken and interpreted? Statistics in Medicine 21(11):1559-1573.", doi="10.1002/sim.1187"),
     "burnham2002": _ref("Burnham & Anderson 2002", "Burnham KP, Anderson DR (2002). Model Selection and Multimodel Inference (2nd ed.). Springer.", doi="10.1007/b97636"),
     "hurvich1989": _ref("Hurvich & Tsai 1989", "Hurvich CM, Tsai CL (1989). Regression and time series model selection in small samples. Biometrika 76:297-307.", doi="10.1093/biomet/76.2.297"),
     "efron1987": _ref("Efron 1987", "Efron B (1987). Better Bootstrap Confidence Intervals. Journal of the American Statistical Association 82(397):171-185.", doi="10.1080/01621459.1987.10478410"),
@@ -348,12 +350,12 @@ REFERENCES: dict[str, Reference] = {
     "hintze1998": _ref("Hintze & Nelson 1998", "Hintze JL, Nelson RD (1998). Violin Plots: A Box Plot-Density Trace Synergism. The American Statistician 52:181-184.", doi="10.1080/00031305.1998.10480559"),
     "filliben1975": _ref("Filliben 1975", "Filliben JJ (1975). The Probability Plot Correlation Coefficient Test for Normality. Technometrics 17:111-117.", doi="10.1080/00401706.1975.10489279"),
     "newman2012": _ref("Newman & Scholl 2012", "Newman GE, Scholl BJ (2012). Bar graphs depicting averages are perceptually misinterpreted: The within-the-bar bias. Psychonomic Bulletin & Review 19:601-607.", doi="10.3758/s13423-012-0247-5"),
-    "lewis2001": _ref("Lewis & Clarke 2001", "Lewis S, Clarke M (2001). Forest plots: trying to see the wood and the trees. BMJ 322:1479-1480.", doi="10.1136/bmj.322.7300.1479"),
-    "sterne2001": _ref("Sterne & Egger 2001", "Sterne JAC, Egger M (2001). Funnel plots for detecting bias in meta-analysis. Journal of Clinical Epidemiology 54:1046-1055.", doi="10.1016/S0895-4356(01)00377-8"),
+    "lewis2001": _ref("Lewis & Clarke 2001", "Lewis S, Clarke M (2001). Forest plots: trying to see the wood and the trees. BMJ 322(7300):1479-1480.", doi="10.1136/bmj.322.7300.1479"),
+    "sterne2001": _ref("Sterne & Egger 2001", "Sterne JAC, Egger M (2001). Funnel plots for detecting bias in meta-analysis. Journal of Clinical Epidemiology 54(10):1046-1055.", doi="10.1016/S0895-4356(01)00377-8"),
     "klein2003": _ref("Klein & Moeschberger 2003", "Klein JP, Moeschberger ML (2003). Survival Analysis: Techniques for Censored and Truncated Data (2nd ed.). Statistics for Biology and Health. Springer, New York.", doi="10.1007/b97377"),
     "cutler1958": _ref("Cutler & Ederer 1958", "Cutler SJ, Ederer F (1958). Maximum utilization of the life table method in analyzing survival. Journal of Chronic Diseases 8(6):699-712.", doi="10.1016/0021-9681(58)90126-7"),
-    "partlett2017": _ref("Partlett & Riley 2017", "Partlett C, Riley RD (2017). Random effects meta-analysis: Coverage performance of 95 % confidence and prediction intervals following REML estimation. Statistics in Medicine 36:301-317.", doi="10.1002/sim.7140"),
-    "borenstein2013": _ref("Borenstein & Higgins 2013", "Borenstein M, Higgins JPT (2013). Meta-Analysis and Subgroups. Prevention Science 14:134-143.", doi="10.1007/s11121-013-0377-7"),
+    "partlett2017": _ref("Partlett & Riley 2017", "Partlett C, Riley RD (2017). Random effects meta-analysis: Coverage performance of 95 % confidence and prediction intervals following REML estimation. Statistics in Medicine 36(2):301-317.", doi="10.1002/sim.7140"),
+    "borenstein2013": _ref("Borenstein & Higgins 2013", "Borenstein M, Higgins JPT (2013). Meta-Analysis and Subgroups. Prevention Science 14(2):134-143.", doi="10.1007/s11121-013-0377-7"),
     "cohen1988": _ref("Cohen 1988", "Cohen J (1988; reprinted 2013). Statistical Power Analysis for the Behavioral Sciences (2nd ed.). Routledge.", doi="10.4324/9780203771587"),
     "haynes2021": _ref("Haynes et al. 2021", "Haynes A, Lenz A, Stalder O et al. (2021). presize: An R-package for precision-based sample size calculation in clinical research. Journal of Open Source Software 6:3118.", doi="10.21105/joss.03118"),
     "noether1987": _ref("Noether 1987", "Noether GE (1987). Sample Size Determination for Some Common Nonparametric Tests. Journal of the American Statistical Association 82:645-647.", doi="10.1080/01621459.1987.10478478"),
@@ -517,7 +519,7 @@ REFERENCES: dict[str, Reference] = {
     "gardner1985": _ref("Gardner & McKenzie 1985", "Gardner ES, McKenzie E (1985). Forecasting Trends in Time Series. Management Science 31:1237-1246.", doi="10.1287/mnsc.31.10.1237"),
     "lenth2001": _ref("Lenth 2001", "Lenth RV (2001). Some Practical Guidelines for Effective Sample Size Determination. The American Statistician 55:187-193.", doi="10.1198/000313001317098149"),
     "austin2015": _ref("Austin & Steyerberg 2015", "Austin PC, Steyerberg EW (2015). The number of subjects per variable required in linear regression analyses. Journal of Clinical Epidemiology 68:627-636.", doi="10.1016/j.jclinepi.2014.12.014"),
-    "peters2007": _ref("Peters et al. 2007", "Peters JL, Sutton AJ, Jones DR et al. (2007). Performance of the trim and fill method in the presence of publication bias and between-study heterogeneity. Statistics in Medicine 26:4544-4562.", doi="10.1002/sim.2889"),
+    "peters2007": _ref("Peters et al. 2007", "Peters JL, Sutton AJ, Jones DR et al. (2007). Performance of the trim and fill method in the presence of publication bias and between-study heterogeneity. Statistics in Medicine 26(25):4544-4562.", doi="10.1002/sim.2889"),
     "huynh1976": _ref("Huynh & Feldt 1976", "Huynh H, Feldt LS (1976). Estimation of the Box Correction for Degrees of Freedom from Sample Data in Randomized Block and Split-Plot Designs. Journal of Educational Statistics 1(1):69-82.", doi="10.3102/10769986001001069"),
     "rochon2012": _ref("Rochon et al. 2012", "Rochon J, Gondan M, Kieser M (2012). To test or not to test: Preliminary assessment of normality when comparing two independent samples. BMC Medical Research Methodology 12.", doi="10.1186/1471-2288-12-81"),
     "albers2018": _ref("Albers & Lakens 2018", "Albers C, Lakens D (2018). When power analyses based on pilot data are biased: Inaccurate effect size estimators and follow-up bias. Journal of Experimental Social Psychology 74:187-195.", doi="10.1016/j.jesp.2017.09.004"),
@@ -2444,14 +2446,16 @@ BASIS["table.combine_studies"] = _b(
     "Paule-Mandel for counts and Langan et al. 2019 favour REML, the default of metafor and RevMan (Cochrane "
     "Handbook). Hartung-Knapp intervals keep their coverage (IntHout, Ioannidis & Borm 2014) once made never "
     "narrower than the normal ones (Röver, Knapp & Friede 2015). Prediction intervals say how much true effects "
-    "differ (Riley, Higgins & Deeks 2011; IntHout et al. 2016). Funnel tests need 10 studies (Sterne et al. "
-    "2011); Peters' test was developed for odds ratios (Peters et al. 2006), and trim-and-fill performs poorly "
+    "differ (Riley, Higgins & Deeks 2011; IntHout et al. 2016); I-squared is the share of the spread that is "
+    "beyond chance, not its size, and grows with the size of the studies (Rücker et al. 2008). "
+    "Funnel tests need 10 studies (Sterne et al. 2011); Peters' test was developed for odds ratios (Peters et al. 2006), and trim-and-fill performs poorly "
     "under heterogeneity (Peters et al. 2007), so it is printed as a what-if only. With rare events, inverse-variance "
     "methods with a 0.5 correction are biased and Mantel-Haenszel or Peto do better (Bradburn et al. 2007), which "
     "test_method= gives.",
     ("cochrane10", "borenstein2010", "veroniki2016", "langan2019", "inthout2014", "rover2015", "riley2011",
      "inthout2016", "higgins2009", "sterne2011", "peters2006", "peters2007", "egger1997", "duval2000", "deeks2002",
-     "hedges1981", "viechtbauer2010", "hartung2001", "hedges1999", "sweeting2004", "bradburn2007"), "P1",
+     "hedges1981", "viechtbauer2010", "hartung2001", "hedges1999", "sweeting2004", "bradburn2007", "rucker2008"),
+    "P1",
     "Fewer than 2 studies, impossible values (events above the count, an estimate outside its interval ...) and "
     "mixed input routes are refused; notes below 5 studies (the spread is hard to estimate), without a prediction "
     "interval below 3, and 'too few studies (under 10)' for small-study effects, which are 'not proof of "
@@ -2475,6 +2479,17 @@ BASIS["table.combine_studies test_method="] = _b(
     "biased upward when study sizes differ widely.",
     ("dersimonian1986", "paule1982", "veroniki2016", "langan2019"), "P2",
     "When REML does not converge, the refusal names Paule-Mandel and DerSimonian-Laird.")
+BASIS["table.combine_studies test_method=\"common effect\""] = _b(
+    "With test_method=\"common effect\": one effect shared by every study (metafor \"EE\"), each study weighted by 1 / "
+    "its variance, with the normal interval; no between-study spread and no prediction interval.",
+    "Leave test_method= out for random effects (REML).",
+    "A common-effect (fixed-effect) model assumes one true effect behind every study, so its answer is that shared "
+    "effect; a random-effects model assumes the true effects differ and estimates their average (Borenstein et al. "
+    "2010). The model is chosen before the data, never by the heterogeneity test (Borenstein et al. 2010; Cochrane "
+    "Handbook, chapter 10).",
+    ("borenstein2010", "cochrane10"), "P2",
+    "The printout says that it gives no prediction interval and no between-study spread; interval_by=\"Hartung-Knapp\" "
+    "with it is refused.")
 BASIS["table.combine_studies test_method=\"mantel-haenszel\""] = _b(
     "Mantel-Haenszel weights, a common-effect method: no between-study spread and no prediction interval.",
     "Leave test_method= out for random effects.",
@@ -2491,8 +2506,9 @@ BASIS["table.combine_studies interval_by="] = _b(
     "With interval_by=\"normal\": the normal (z) interval and p-value of older meta-analyses.",
     "Leave it out for Hartung-Knapp.",
     "The normal interval is too narrow with few studies (IntHout, Ioannidis & Borm 2014; Partlett & Riley 2017), "
-    "so it is offered for comparison with older papers only.",
-    ("inthout2014", "partlett2017"), "P2", "Hartung-Knapp with a common-effect method is refused.")
+    "so it is offered for comparison with older papers only. With very few studies (2 to 4) the Hartung-Knapp "
+    "interval is honest but very wide, so the test has very low power (Bender et al. 2018).",
+    ("inthout2014", "partlett2017", "bender2018"), "P2", "Hartung-Knapp with a common-effect method is refused.")
 BASIS["table.combine_studies for_each_group_in="] = _b(
     "Each subgroup its own random-effects model with its own between-study spread; the test of subgroup "
     "difference compares the subgroup estimates (a common-effect meta-regression), as RevMan and R meta do.",

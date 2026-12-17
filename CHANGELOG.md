@@ -21,6 +21,36 @@ names the new word; a renamed option keeps working for one release and prints a 
 - Tied values in three rank tests now follow the parent package or say what they do: the Wilcoxon signed-rank test (compare_before_and_after and compare_average_to with based_on="ranks", compare_each_pair_of with matched_by=) below 50 values with ties or zero changes gives R 4.6 wilcox.test()'s exact p-value and V, run in R (Student's sleep data: p = 0.003906, was 0.00909), and without R says it is the normal approximation; compare_spreads_of(test_method="ansari") with ties, or with 50 to 54 values in a group (SciPy exact, R not), runs R ansari.test() (iris sepal widths: p = 0.7385, SciPy 0.6626), and without R names SciPy and no longer says "as R"; the runs tests (compare_shapes_of(test_method="runs"), check_random_order) give a note with advice when values are tied, and check_random_order reads a large p-value as "no clear sign of a pattern".
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 16: Combining studies (2026-12-17)
+
+- `docs/stats_book/ch16_combining_studies.py`: 10 entries (random-effects meta-analysis with REML, Hartung-Knapp
+  intervals, the prediction interval, tau, I-squared and the Q test; the forest plot; effect sizes from published
+  estimates and the show= measures; the common-effect model; DerSimonian-Laird and Paule-Mandel; Hartung-Knapp
+  against the normal interval; Mantel-Haenszel and Peto pooling of 2 x 2 tables; subgroups and the test of subgroup
+  difference; meta-regression; the funnel plot with Egger's and Peters' tests and trim and fill), with the
+  chapter's opening, 21 glossary terms and a "Further explanation" box for each entry. Leave-one-out and influence
+  (T09) and multilevel and network meta-analysis (T10) stay gaps, said plainly. Every pooled number was checked
+  against R metafor (rma, rma.mh, rma.peto, regtest, trimfill, confint) and R meta (metabias).
+- A new "same underneath" entry, combine_studies(test_method="common effect") (metafor rma(method = "EE")), on the
+  homogeneous passive_smoking studies, with its entry in "How simplydata chooses methods" (1076 in all); its
+  real-data case is the BCG common-effect case of the reliability study, now labelled with this option. Examples
+  that suit their method: the Mantel-Haenszel and Peto entries keep the three trials nearest the equator (rare
+  events, groups of like size, a small effect, trials that agree) instead of all 13 heterogeneous trials. The
+  manual's example of draw_forest_plot is now a forest plot of combine_studies' result (squares by weight, the
+  diamond and the prediction interval) instead of Tukey's differences. Two new references (Rücker et al. 2008 on
+  I-squared, Bender et al. 2018 on very few studies); issue numbers and full page ranges added to 27 references of
+  combining studies.
+
+### Fixed: printouts read in chapter 16 (2026-12-17)
+
+- combine_studies: when metafor's confint() cannot reach an end of the interval of tau-squared and I-squared
+  within its search (tau-squared up to 100, as with two studies in a subgroup), the line says "0.0293 to above 100"
+  and "31 to above 99 %", as metafor prints ">100"; it said "0.0293 to 100" and "31 to 100 %", as if those were the
+  ends.
+- draw_forest_plot and draw_funnel_plot on combine_studies' result no longer say "Note: 3 rows with empty ... were
+  left out of this chart": the forest plot draws the prediction interval (which has no weight), and both leave out
+  the rows of the tests by their row kind, not for an empty cell. Only a study with an empty cell is now counted.
+
 ### Added: the statistics book, chapter 14: Resampling, many tests at once, and equivalence (2026-12-16)
 
 - `docs/stats_book/ch14_resampling_and_many_tests.py`: 11 entries (adjusted p-values: Bonferroni, Holm, Hochberg,

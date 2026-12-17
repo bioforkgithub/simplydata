@@ -1525,10 +1525,11 @@ HELP_EXAMPLES = {
     "draw_difference_dots": _ex("clinic", 'chart.draw_difference_dots(first="device_a", second="device_b")', "draw_difference_dots"),
     "draw_forest_plot": textwrap.dedent("""\
         import simplydata as sdata
-        table = sdata.table(sdata.get_example("marks"))
-        pairs = table.compare_each_pair_of("marks", for_each_group_in="class", test_method="tukey")
-        chart = pairs.start_chart()
-        chart.draw_forest_plot(x="difference", y="group 1")
+        table = sdata.table(sdata.get_example("bcg"))
+        result = table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"],
+                                       out_of=["vaccinated", "unvaccinated"])
+        chart = result.start_chart()
+        chart.draw_forest_plot(x="estimate", y="study", size="weight %")
         chart.save("forest_plot.png")"""),
     # combining studies (S3b-1)
     "table.combine_studies": _tx("bcg", 'table.combine_studies(names="trial", events=["tb_vaccinated", '

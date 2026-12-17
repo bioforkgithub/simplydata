@@ -87,12 +87,16 @@ about <- function(f) {
             I2 = if (is.null(f$I2)) NA_real_ else as.numeric(f$I2),
             tau2 = if (is.null(f$tau2)) NA_real_ else as.numeric(f$tau2),
             tau2_low = NA_real_, tau2_high = NA_real_, tau_low = NA_real_, tau_high = NA_real_,
-            I2_low = NA_real_, I2_high = NA_real_)
+            I2_low = NA_real_, I2_high = NA_real_, low_beyond = FALSE, high_beyond = FALSE)
   if (inherits(f, "rma.uni") && f$method != "EE" && f$k > 1) {
-    ci <- tryCatch(stats::confint(f)$random, error = function(err) NULL)
+    found <- tryCatch(stats::confint(f), error = function(err) NULL)
+    ci <- if (is.null(found)) NULL else found$random
     if (!is.null(ci)) {
       r$tau2_low <- ci[1, 2]; r$tau2_high <- ci[1, 3]; r$tau_low <- ci[2, 2]; r$tau_high <- ci[2, 3]
       r$I2_low <- ci[3, 2]; r$I2_high <- ci[3, 3]
+      # an end that lies beyond the range confint() searches (tau^2 up to 100) is only a limit: metafor prints
+      # it as ">100.0000" (ub.sign), so the words say "above" (chapter 16 of the statistics book)
+      r$low_beyond <- identical(found$lb.sign, "<"); r$high_beyond <- identical(found$ub.sign, ">")
     }
   }
   r$tau <- sqrt(r$tau2)
