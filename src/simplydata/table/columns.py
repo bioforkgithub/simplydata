@@ -2982,6 +2982,14 @@ class ColumnWords:
             span_words = "this row only" if window == 1 else f"this row and the {_rows_word(window - 1)} before it"
         if shape is not None:
             span_words += f", weighted by a {shape[2]} window (pandas rolling(win_type=))"
+            import numpy as np
+            from scipy.signal import windows as _windows  # the weights pandas gives the rows (SciPy, sym=True)
+
+            weights = np.asarray(getattr(_windows, shape[0])(window, **shape[1]), dtype=float)
+            zero = (int(np.argmax(weights != 0)) + int(np.argmax(weights[::-1] != 0))) if weights.any() else 0
+            if 0 < zero < window:
+                span_words += (f" whose {zero} end row{'s' if zero != 1 else ''} weigh{'' if zero != 1 else 's'} 0, "
+                               f"so only the middle {window - zero} rows count")
         if least is not None:
             span_words += f", once it holds at least {least} filled value{'s' if least != 1 else ''}"
         print(f'Each "{name}" is the {what} in {span_words}{group}, {how}.')

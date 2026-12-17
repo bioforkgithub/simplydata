@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-17. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**51173 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**51171 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -12,7 +12,7 @@ Each case runs a simplydata word on real or published data and compares it with 
 
 | | |
 |---|---|
-| system | Linux 7.0.0-1018-aws (x86_64) |
+| system | Linux 7.0.0-1020-azure (x86_64) |
 | Python | 3.12.16 |
 | simplydata | 0.3.0 (imported from src/simplydata of this copy) |
 | pandas | 3.1.2 |
@@ -1654,9 +1654,7 @@ Note: The study's log risk ratios are written out for statsmodels (the parent ch
 
 Note: Paule-Mandel is found by iteration. simplydata runs metafor to 1e-10 (its default, 1e-5, left tau squared 7.9e-5 short) and the reference to 1e-12, so they agree to 1e-8.
 
-### `table.combine_studies test_method="common effect"`
-
-**test_method="common effect": BCG trials, a common effect** (real data; data: BCG trials (metadat))
+**test_method=: BCG trials, a common effect** (real data; data: BCG trials (metadat))
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -2330,15 +2328,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512527833869933 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736019025514 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774101594487 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.2791931027356 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877234152704 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215811570107 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208586086209 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549888295299 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246403070779 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512527674555033 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736407730108 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774486314565 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.27919288165475 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877274970637 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215805462015 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208496721956 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.46854966736122 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246589130838 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -62660,8 +62658,6 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.combine_studies test_method="mantel-haenszel"` | R + Python | polars | result | relative 1e-09 | pass |
 | `table.combine_studies test_method="peto"` | R + Python | pandas | result | relative 1e-09 | pass |
 | `table.combine_studies test_method="peto"` | R + Python | polars | result | relative 1e-09 | pass |
-| `table.combine_studies test_method="common effect"` | R + Python | pandas | result | relative 1e-09 | pass |
-| `table.combine_studies test_method="common effect"` | R + Python | polars | result | relative 1e-09 | pass |
 | `table.combine_studies interval_by=` | R + Python | pandas | result | relative 1e-09 | pass |
 | `table.combine_studies interval_by=` | R + Python | polars | result | relative 1e-09 | pass |
 | `table.combine_studies for_each_group_in=` | R + Python | pandas | result | relative 1e-09 | pass |
@@ -64721,11 +64717,11 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.fit_line test_method="passing-bablok"` (1): Passing and Bablok's own rank-based intervals (mcr's "analytical" for PaBa); mcr's default bootstrap is random.
 - `table.fit_line with_bends=` (1): a continuous line: it bends, it does not jump (segmented's model); seed 1 fixes segmented's random restarts.
 - `table.fit_line with_bends=` (2): Davies' test of "no bend at all": the bend's own p-value is not valid, because the data chose where it is.
-- `table.fit_line changes_at=` (1): the change starts at the point itself: rows at 10 or later count as after.
+- `table.fit_line changes_at=` (1): the change starts at the point itself: rows on 2025-04-01 or later count as after; dates count as days since the first date.
 - `table.fit_curve of_kind="logistic growth"` (1): start values: simplydata takes them from R's self-starting model (stats::getInitial()), or searches the whole range without R; the least-squares answer is the same.
 - `table.explain for_percentile=` (1): R quantreg's exact simplex (Barrodale-Roberts); statsmodels QuantReg gives the same line to about 1e-7 but none of R's standard errors.
 - `table.explain for_percentile=` (2): standard errors by "nid" for every number of rows (R's default below 1001 rows is "rank", intervals only).
-- `table.explain changes_at=` (1): the change starts at the point itself: rows at 10 or later count as after.
+- `table.explain changes_at=` (1): the change starts at the point itself: rows on 2025-04-01 or later count as after; dates count as days since the first date.
 - `table.add_smoothed_column test_method="loess", interval=` (1): R loess's own defaults: span 0.75 (smoothness=), local curves of degree 2, no robustness steps.
 - `table.add_smoothed_column test_method="loess", interval=` (2): the band uses loess's own degrees of freedom, as R's predict.loess intervals do.
 - `draw_smooth_line test_method="loess", with_confidence_band=` (1): R loess's own defaults: span 0.75, local curves of degree 2, no robustness steps (not lowess).
@@ -64799,7 +64795,6 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.combine_studies test_method=` (1): DerSimonian-Laird's between-study spread (metafor "DL"); "paule-mandel" is "PM" and "common effect" is "EE" (metafor 4 renamed "FE").
 - `table.combine_studies test_method="mantel-haenszel"` (1): Mantel-Haenszel weights, a common-effect method: there is no between-study spread and no prediction interval (compare_risks(allowing_for=) gives the same from raw rows).
 - `table.combine_studies test_method="peto"` (1): Peto's one-step odds ratio, a common-effect method for rare events; it gives odds ratios only.
-- `table.combine_studies test_method="common effect"` (1): one effect shared by every study (metafor "EE", the equal-effects model, called "FE" before metafor 4): each study weighted by 1 / its variance, with the normal interval; there is no between-study spread and no prediction interval.
 - `table.combine_studies interval_by=` (1): the normal (z) interval and p-value, as in older meta-analyses; the default is Hartung-Knapp (test = "adhoc").
 - `table.combine_studies for_each_group_in=` (1): each subgroup its own random-effects model, with its own between-study spread; for this test each subgroup's estimate with its normal (z) standard error, as RevMan and R meta do (the subgroups' own intervals stay Hartung-Knapp).
 - `table.combine_studies for_each_group_in=` (2): the test of the difference between the subgroup estimates (a common-effect meta-regression on the subgroup), not metafor's rma(mods = ~ group), which assumes one spread for all.
@@ -65587,7 +65582,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.find_correlation_between two lists` (1): rows with an empty cell in any of the columns are left out; the tests are Wilks' lambda F tests of statsmodels CanCorr.corr_test() (as R cancor() for the correlations).
 - `table.explain a list of columns` (1): one least-squares model for the columns together (statsmodels MultivariateLS), with Pillai's trace for each using= column (mv_test(), as R anova(test = "Pillai")).
 - `table.explain split_gap_between=` (1): the two-fold Oaxaca-Blinder split with the pooled model as the reference (statsmodels OaxacaBlinder.two_fold()): the gap, the part the using= columns explain and the part they do not.
-- `table.compare_forecasts_for two methods` (1): the Diebold-Mariano test of the two methods' errors on the last 12 rows, squared errors, one step ahead (R forecast::dm.test() defaults).
+- `table.compare_forecasts_for two methods` (1): the Diebold-Mariano test of the two methods' errors on the last 12 rows, squared errors, treated as one-step errors (R forecast::dm.test() defaults, h = 1); the 12 errors come from one forecast, 1 to 12 steps ahead, so they are linked and the p-value is too small.
 - `table.explain repeats_every=` (1): a cyclic cubic spline whose ends are one cycle apart, starting half the smallest gap before the first value (knots 0.5 and 12.5 for months 1 to 12), fitted by REML.
 - `table.compare_counts_to expected=a fitted distribution` (1): one cell for each value that turns up, the first and the last holding the tails.
 - `table.compare_counts_to expected=a fitted distribution` (2): one degree of freedom less for each fitted parameter (SciPy chisquare(ddof=), as R fitdistrplus::gofstat()).

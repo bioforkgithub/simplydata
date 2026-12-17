@@ -1,0 +1,6 @@
+Smoothed "signal" with a Savitzky-Golay filter (a degree-2 curve fitted in each window of 11 readings); the first and last 5 readings use the curve of the first and last window in order of "time". Added "signal_smoothed".
+Method: as R signal::sgolayfilt(x, 2, 11).
+Smoothed the numbers with a running median over 5 readings, Tukey's end rule (the ends from medians of 3), run in R.
+Method: as R runmed(x, 5, endrule = "median").
+Smoothed the numbers with a moving average over 5 readings centred on each one; the first and last 2 readings have no full window, so they are empty.
+Method: as R stats::filter(x, rep(1 / 5, 5), sides = 2).

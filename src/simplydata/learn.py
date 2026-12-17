@@ -1398,7 +1398,7 @@ HELP_EXAMPLES = {
     "table.add_trend_and_season": _tx("visitors", """\
         table.add_trend_and_season("visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum")
         table.show_first_rows(3)"""),
-    "table.find_trend_of": _tx("visitors", 'table.find_trend_of("visitors", sorted_by="month", for_each_group_in="museum")'),
+    "table.find_trend_of": _tx("visitors", 'table.find_trend_of("visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum")'),
     "sdata.make_run_of_dates": "\n".join([
         "import simplydata as sdata", 'table = sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day")',
         'working = sdata.make_run_of_dates("2026-12-01", to="2026-12-31", every="working day", '

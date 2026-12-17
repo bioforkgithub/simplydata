@@ -405,7 +405,19 @@ CHAPTERS = [
         "table.add_trend_and_season", "table.find_autocorrelation_of", "nums.find_autocorrelation",
         "table.check_steady_over_time", "table.find_change_points_in", "draw_trend_and_season",
         "draw_autocorrelation_bars", "draw_cross_correlation_bars", "draw_lag_dots", "table.forecast",
-        "nums.forecast", "draw_forecast", "table.compare_forecasts_for")),
+        "nums.forecast", "draw_forecast", "table.compare_forecasts_for"),
+        opening=(
+            "A time series is a run of readings taken one after another, such as visitors each month. Earlier "
+            "chapters treated each row as new information. In a time series, each reading is often like the one "
+            "before. So ordinary tests feel surer than they should. This chapter starts with simple steps: sums of "
+            "the last few rows, earlier values and changes, and smooth lines. Then it asks whether a series rises "
+            "or falls, and splits off a season that repeats. Next it asks how far back a series remembers its "
+            "past. Then it asks whether a series stays steady, or jumped at some point. After that come "
+            "forecasts, with intervals, and fair checks of them on held-back readings. The last entries take two "
+            "series together. The examples use the practice tables \"weather\", \"visitors\", \"sensor\", "
+            "\"river\" and \"fjord_logger\", and a few more. Chapter 19 turns to directions, places and "
+            "extremes."),
+        built=True),
     Chapter(19, "ch19_directions_places_extremes", "Directions, places and extremes", (
         "table.find_average_direction_of", "table.find_return_levels_of", "table.find_variogram_of",
         "table.find_nearest_rows_to", "table.find_fence_around", "table.find_triangles_between_points",

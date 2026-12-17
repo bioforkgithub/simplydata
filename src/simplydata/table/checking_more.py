@@ -1909,7 +1909,9 @@ def explain_over_time(words, column, using, sorted_by, rows_back, show):
         print(f"AIC chose {lags} rows back of {_quoted(column)} and "
               + ", ".join(f"{o} of {_quoted(c)}" if o is not None else f"none of {_quoted(c)}"
                           for c, o in orders.items())
-              + f" (statsmodels ardl_select_order(ic=\"aic\"), up to {limit} rows back).")
+              + f" (statsmodels ardl_select_order(ic=\"aic\"), up to {limit} rows back)."
+              + (f" {limit} is the most it searched, so the best may lie further back; give rows_back= yourself to "
+                 "check more." if limit in (lags, *orders.values()) else ""))
     else:
         lags, orders = int(rows_back), {c: int(rows_back) for c in using}
         model = ARDL(y, lags, x, orders)

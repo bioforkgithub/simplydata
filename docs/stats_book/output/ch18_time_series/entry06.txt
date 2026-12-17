@@ -1,0 +1,4 @@
+From the numbers took away the least-squares straight line.
+Method: SciPy signal.detrend, as R residuals(lm(x ~ seq_along(x))).
+From the numbers took away the least-squares straight line.
+Method: SciPy signal.detrend, as R residuals(lm(x ~ seq_along(x))).

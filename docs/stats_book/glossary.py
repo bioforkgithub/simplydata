@@ -336,7 +336,7 @@ TERMS: dict[str, Term] = {
                             "that the groups explain.", 5),
     "Mood's median test": Term("A test that counts, in each group, the values above the median of all the values "
                                "together.", 5),
-    "trend": Term("A steady rise or fall along an order, such as time or dose.", 5),
+    "trend": Term("A rise or fall along an order, such as time or dose.", 5),
     "Jonckheere-Terpstra test": Term("A rank test of whether values rise or fall along groups in a natural "
                                      "order.", 5),
     "MANOVA": Term("A test of whether groups differ in several columns taken together.", 5),
@@ -1025,4 +1025,104 @@ TERMS: dict[str, Term] = {
                          "wobble. simplydata also uses it for risk ratios.", 16),
     "trim and fill": Term("A what-if that guesses how many studies are missing from a lopsided funnel and adds "
                           "mirror images of them.", 16),
+    # chapter 18: time series and forecasts
+    "time series": Term("Readings of one thing taken one after another in time, usually at even steps.", 18),
+    "window": Term("The few neighbouring rows that a rolling summary or a smoother uses at each row.", 18),
+    "rolling summary": Term("A summary, such as a total, of the last few rows, worked out again at each row as the "
+                            "window moves on.", 18),
+    "lag": Term("An earlier reading put next to the current one, such as last month's value next to this "
+                "month's.", 18),
+    "differencing": Term("Replacing each reading by its change from the reading before. The changes often stay "
+                         "around one level even when the readings climb.", 18),
+    "smoother": Term("A method that replaces each reading by a summary of its neighbours, so that noise shrinks.",
+                     18),
+    "moving average": Term("The average of a few neighbouring readings, worked out again at each row.", 18),
+    "running median": Term("The median of a few neighbouring readings at each row. It removes single spikes.", 18),
+    "Savitzky-Golay filter": Term("A smoother that fits a small curve to each window, so that the height of peaks "
+                                  "is kept.", 18),
+    "exponential smoothing": Term("A weighted average of past readings in which the weights shrink the further "
+                                  "back you go.", 18),
+    "kernel regression": Term("A smooth curve in which each value is a weighted average of nearby values, nearer "
+                              "ones counting more.", 18),
+    "Mann-Kendall test": Term("A test of a rise or fall over time that compares every earlier reading with every "
+                              "later one.", 18),
+    "Sen's slope": Term("The median of the slopes between every pair of readings. A few odd readings hardly move "
+                        "it.", 18),
+    "seasonal Mann-Kendall test": Term("The Mann-Kendall test done within each season, such as each month compared "
+                                       "only with the same month in other years.", 18),
+    "season": Term("A pattern that repeats every cycle, such as more visitors each summer.", 18),
+    "detrending": Term("Taking a fitted straight line away from a series, so that only the ups and downs around it "
+                       "are left.", 18),
+    "decomposition": Term("Splitting a series into a trend, a season and the rest, which add up to the series.",
+                          18),
+    "STL": Term("A decomposition that finds the season and the trend by loess. The name stands for season and "
+                "trend by loess.", 18),
+    "autocorrelation": Term("The correlation of a series with itself some rows back.", 18),
+    "noise band": Term("The range that autocorrelations of pure noise stay within about 19 times in 20.", 18),
+    "partial autocorrelation": Term("The autocorrelation some rows back once the links over fewer rows are taken "
+                                    "into account.", 18),
+    "Ljung-Box test": Term("A test of whether the first few autocorrelations, taken together, could come from pure "
+                           "noise.", 18),
+    "lag-dot chart": Term("A chart of each reading against the reading some rows earlier.", 18),
+    "cross-correlation": Term("The correlation of one series with another shifted by some rows, for each "
+                              "shift.", 18),
+    "frequency of a cycle": Term("How often a cycle repeats in one unit of time, such as 5 times a second.", 18),
+    "periodogram": Term("A chart or table of how much of the spread of a series each frequency carries.", 18),
+    "Lomb-Scargle periodogram": Term("A periodogram for readings taken at uneven times.", 18),
+    "steady series": Term("A series that keeps the same average and spread over time, and comes back to its level "
+                          "after each swing.", 18, textbook="stationary"),
+    "unit root": Term("The way a series wanders when each reading is the one before plus a new random step.", 18),
+    "ADF test": Term("The augmented Dickey-Fuller test. It starts from the claim that a series wanders, so a small "
+                     "p-value says steady.", 18),
+    "KPSS test": Term("A test that starts from the claim that a series is steady, so a small p-value says it "
+                      "wanders.", 18),
+    "Zivot-Andrews test": Term("An ADF test that allows one jump in the level, placed by the test itself.", 18),
+    "range unit-root test": Term("A test of wandering that counts how often a series sets new highs and lows.",
+                                 18),
+    "Leybourne-McCabe test": Term("A test like KPSS that starts from a steady series, and lets each reading depend "
+                                  "on the ones before.", 18),
+    "change point": Term("A place in a series where the level jumps to a new value.", 18),
+    "PELT": Term("A fast search that finds the best set of change points for a given penalty.", 18),
+    "change-point penalty": Term("The price each extra change point must pay. A larger penalty finds fewer "
+                                 "points.", 18),
+    "interrupted time series": Term("A study of a series before and after an event of known date, asking whether "
+                                    "the level or the trend changed.", 18),
+    "level change": Term("In an interrupted time series, the jump of the line at the event.", 18),
+    "slope change": Term("In an interrupted time series, how much steeper or flatter the line is after the "
+                         "event.", 18),
+    "comparison series": Term("A series like the one studied, but without the event, used to rule out other "
+                              "causes.", 18),
+    "forecast": Term("A best guess of future readings, worked out from the past of the series.", 18),
+    "Holt-Winters exponential smoothing": Term("Exponential smoothing with a running level, trend and season, "
+                                               "each nudged towards every new reading.", 18),
+    "smoothing weight": Term("A number from 0 to 1 that says how far an estimate moves towards each new reading. "
+                             "Near 0, it hardly moves.", 18),
+    "ARIMA model": Term("A forecast model built from past readings, differences and past forecast errors.", 18),
+    "seasonal ARIMA": Term("An ARIMA model with extra parts one season back, such as 12 months.", 18),
+    "drift": Term("A slow rise or fall over time. In an ARIMA model, the rise per step that the forecast carries "
+                  "on.", 18),
+    "ETS form": Term("The kind of exponential smoothing: added or multiplied errors, the kind of trend and the kind "
+                     "of season.", 18),
+    "damped trend": Term("A trend that flattens out the further ahead the forecast looks.", 18),
+    "held-back readings": Term("The last readings of a series, hidden from a forecast method so that its forecasts "
+                               "can be checked on them.", 18),
+    "MASE": Term("The average forecast error divided by the average one-step error of a simple forecast within the "
+                 "fitted readings. Below 1 means smaller errors than that yardstick.", 18),
+    "Diebold-Mariano test": Term("A test of whether two forecast methods made errors of different size on the same "
+                                 "readings.", 18),
+    "vector autoregression": Term("A model in which each of several series is explained by the past of all of "
+                                  "them.", 18),
+    "Granger test": Term("A test of whether the past of one series helps predict another, beyond that series' own "
+                         "past. It is about prediction, not cause.", 18),
+    "autoregressive distributed lag model": Term("A model that explains a series by its own past and by another "
+                                                 "series now and in the past.", 18),
+    "outside column": Term("A column that helps a forecast of another column. Its future values must be "
+                           "known.", 18),
+    "wander together": Term("Two series wander together when each one wanders but the gap between them stays "
+                            "steady.", 18, textbook="cointegrated"),
+    "Engle-Granger test": Term("A test of whether series wander together. It asks whether the gap between them "
+                               "wanders.", 18),
+    "long-run effect": Term("How far one series moves for each 1 of another, once things have settled.", 18),
+    "bounds test": Term("A test of a long-run link between series, with one p-value if they are steady and one if "
+                        "they wander.", 18),
 }
