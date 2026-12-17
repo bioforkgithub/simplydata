@@ -115,9 +115,8 @@ def cluster_needed_words(m, icc, found, unit="values", each=True):
 
 def few_clusters_note(each=True):
     where = "in each group" if each else "in all"
-    rule = "adds one cluster to each group" if each else "adds one cluster"
-    return (f"Note: with fewer than about 10 clusters {where}, the design-effect answer is too small; a common rule "
-            f"{rule} (Hayes & Moulton 2017, Cluster Randomised Trials).")
+    return (f"Note: with few clusters (here fewer than 10 {where}), the design-effect answer can be too small; check "
+            "the plan by simulation with by_running= on find_chance_of_finding().")
 
 
 def cluster_row(m, icc, found):
@@ -629,7 +628,7 @@ def survival_needed(step, plan, target):
         reached = power_r.freedman_power(ratio, plan["first"], plan["second"], people, sig)
         print(f"{head} {people} people in each group ({2 * people} in all), if {_num(plan['first'] * 100)} % of the "
               f"first group and {_num(plan['second'] * 100)} % of the second have the event during the study. "
-              "Method: Freedman's (1982) formula, which gives people directly (not events first), as R "
+              "Method: Freedman's (1982) formula, which works out the events needed and turns them into people, as R "
               "powerSurvEpi::ssizeCT.default().")
         row.update({"method": "Freedman's formula", "R function": "powerSurvEpi::ssizeCT.default()",
                     "percent 1": plan["first"] * 100, "percent 2": plan["second"] * 100,

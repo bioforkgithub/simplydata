@@ -345,7 +345,7 @@ EXAMPLES = {
             "p-value": "the p-value of the test of that gene",
         },
     ),
-    # S3d-1 (planning and surveys): a real stratified survey sample, and made-up answers on a scale
+    # S3d-1 (planning and surveys): a made-up stratified survey sample, and made-up answers on a scale
     "sampled_schools": (
         "MADE-UP DATA: 200 made-up schools sampled at random within school type (100 elementary of 4400, 50 "
         "middle of 1000, 50 high of 750), with their weights, for survey-weighted answers "

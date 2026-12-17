@@ -138,15 +138,17 @@ REFERENCES: dict[str, Reference] = {
     "nieto1996": _ref("Nieto & Coresh 1996", "Nieto FJ, Coresh J (1996). Adjusting Survival Curves for Confounders: A Review and a New Method. American Journal of Epidemiology 143(10):1059-1068.", doi="10.1093/oxfordjournals.aje.a008670"),
     "denz2023": _ref("Denz et al. 2023", "Denz R, Klaaßen-Mielke R, Timmesfeld N (2023). A comparison of different methods to adjust survival curves for confounders. Statistics in Medicine 42(10):1461-1479.", doi="10.1002/sim.9681"),
     "cole2004": _ref("Cole & Hernán 2004", "Cole SR, Hernán MA (2004). Adjusted survival curves with inverse probability weights. Computer Methods and Programs in Biomedicine 75(1):45-49.", doi="10.1016/j.cmpb.2003.10.004"),
-    "schoenfeld1983": _ref("Schoenfeld 1983", "Schoenfeld DA (1983). Sample-Size Formula for the Proportional-Hazards Regression Model. Biometrics 39:499.", doi="10.2307/2531021"),
-    "freedman1982": _ref("Freedman 1982", "Freedman LS (1982). Tables of the number of patients required in clinical trials using the logrank test. Statistics in Medicine 1:121-129.", doi="10.1002/sim.4780010204"),
-    "demidenko2007": _ref("Demidenko 2007", "Demidenko E (2007). Sample size determination for logistic regression revisited. Statistics in Medicine 26:3385-3397.", doi="10.1002/sim.2771"),
-    "hsieh1998": _ref("Hsieh et al. 1998", "Hsieh FY, Bloch DA, Larsen MD (1998). A simple method of sample size calculation for linear and logistic regression. Statistics in Medicine 17:1623-1634.", doi="10.1002/(SICI)1097-0258(19980730)17:14<1623::AID-SIM871>3.0.CO;2-S"),
-    "faul2009": _ref("Faul et al. 2009", "Faul F, Erdfelder E, Buchner A et al. (2009). Statistical power analyses using G*Power 3.1: Tests for correlation and regression analyses. Behavior Research Methods 41:1149-1160.", doi="10.3758/BRM.41.4.1149"),
-    "donner1981": _ref("Donner et al. 1981", "Donner A, Birkett N, Buck C (1981). Randomization by cluster. American Journal of Epidemiology 114:906-914.", doi="10.1093/oxfordjournals.aje.a113261"),
-    "campbell2012": _ref("Campbell et al. 2012", "Campbell MK, Piaggio G, Elbourne DR et al. (2012). Consort 2010 statement: extension to cluster randomised trials. BMJ 345:e5661-e5661.", doi="10.1136/bmj.e5661"),
-    "hoenig2001": _ref("Hoenig & Heisey 2001", "Hoenig JM, Heisey DM (2001). The Abuse of Power. The American Statistician 55:19-24.", doi="10.1198/000313001300339897"),
-    "arnold2011": _ref("Arnold et al. 2011", "Arnold BF, Hogan DR, Colford JM et al. (2011). Simulation methods to estimate design power: an overview for applied research. BMC Medical Research Methodology 11.", doi="10.1186/1471-2288-11-94"),
+    "schoenfeld1983": _ref("Schoenfeld 1983", "Schoenfeld DA (1983). Sample-Size Formula for the Proportional-Hazards Regression Model. Biometrics 39(2):499-503.", doi="10.2307/2531021"),
+    "freedman1982": _ref("Freedman 1982", "Freedman LS (1982). Tables of the number of patients required in clinical trials using the logrank test. Statistics in Medicine 1(2):121-129.", doi="10.1002/sim.4780010204"),
+    "demidenko2007": _ref("Demidenko 2007", "Demidenko E (2007). Sample size determination for logistic regression revisited. Statistics in Medicine 26(18):3385-3397.", doi="10.1002/sim.2771"),
+    "hsieh1998": _ref("Hsieh et al. 1998", "Hsieh FY, Bloch DA, Larsen MD (1998). A simple method of sample size calculation for linear and logistic regression. Statistics in Medicine 17(14):1623-1634.", doi="10.1002/(SICI)1097-0258(19980730)17:14<1623::AID-SIM871>3.0.CO;2-S"),
+    "faul2009": _ref("Faul et al. 2009", "Faul F, Erdfelder E, Buchner A et al. (2009). Statistical power analyses using G*Power 3.1: Tests for correlation and regression analyses. Behavior Research Methods 41(4):1149-1160.", doi="10.3758/BRM.41.4.1149"),
+    "donner1981": _ref("Donner et al. 1981", "Donner A, Birkett N, Buck C (1981). Randomization by cluster. American Journal of Epidemiology 114(6):906-914.", doi="10.1093/oxfordjournals.aje.a113261"),
+    "campbell2012": _ref("Campbell et al. 2012", "Campbell MK, Piaggio G, Elbourne DR et al. (2012). Consort 2010 statement: extension to cluster randomised trials. BMJ 345:e5661.", doi="10.1136/bmj.e5661"),
+    "hoenig2001": _ref("Hoenig & Heisey 2001", "Hoenig JM, Heisey DM (2001). The Abuse of Power: The Pervasive Fallacy of Power Calculations for Data Analysis. The American Statistician 55(1):19-24.", doi="10.1198/000313001300339897"),
+    "arnold2011": _ref("Arnold et al. 2011", "Arnold BF, Hogan DR, Colford JM et al. (2011). Simulation methods to estimate design power: an overview for applied research. BMC Medical Research Methodology 11(1):94.", doi="10.1186/1471-2288-11-94"),
+    "gpower_manual": _ref("Faul et al. 2023", "Faul F, Erdfelder E, Buchner A, Lang A-G (2023). G*Power 3.1 manual (June 1, 2023), chapter 29: logistic regression. Heinrich-Heine-Universität Düsseldorf.", url="https://www.psychologie.hhu.de/fileadmin/redaktion/Fakultaeten/Mathematisch-Naturwissenschaftliche_Fakultaet/Psychologie/AAP/gpower/GPowerManual.pdf"),
+    "powersurvepi": _ref("Qiu et al. (powerSurvEpi)", "Qiu W, Chavarro J, Lazarus R, Rosner B, Ma J. powerSurvEpi: Power and Sample Size Calculation for Survival Analysis of Epidemiological Studies. R package version 0.1.5.", url="https://CRAN.R-project.org/package=powerSurvEpi"),
     "veroniki2016": _ref("Veroniki et al. 2016", "Veroniki AA, Jackson D, Viechtbauer W et al. (2016). Methods to estimate the between-study variance and its uncertainty in meta-analysis. Research Synthesis Methods 7(1):55-79.", doi="10.1002/jrsm.1164"),
     "langan2019": _ref("Langan et al. 2019", "Langan D, Higgins JPT, Jackson D et al. (2019). A comparison of heterogeneity variance estimators in simulated random-effects meta-analyses. Research Synthesis Methods 10(1):83-98.", doi="10.1002/jrsm.1316"),
     "inthout2014": _ref("IntHout et al. 2014", "IntHout J, Ioannidis JP, Borm GF (2014). The Hartung-Knapp-Sidik-Jonkman method for random effects meta-analysis is straightforward and considerably outperforms the standard DerSimonian-Laird method. BMC Medical Research Methodology 14(1):25.", doi="10.1186/1471-2288-14-25"),
@@ -315,8 +317,8 @@ REFERENCES: dict[str, Reference] = {
     "hodges1963": _ref("Hodges & Lehmann 1963", "Hodges JL, Lehmann EL (1963). Estimates of Location Based on Rank Tests. The Annals of Mathematical Statistics 34(2):598-611.", doi="10.1214/aoms/1177704172"),
     "fagerland2009": _ref("Fagerland & Sandvik 2009", "Fagerland MW, Sandvik L (2009). The Wilcoxon–Mann–Whitney test under scrutiny. Statistics in Medicine 28:1487-1497.", doi="10.1002/sim.3561"),
     "fay2010": _ref("Fay & Proschan 2010", "Fay MP, Proschan MA (2010). Wilcoxon-Mann-Whitney or t-test? On assumptions for hypothesis tests and multiple interpretations of decision rules. Statistics Surveys 4:1-39.", doi="10.1214/09-SS051"),
-    "eldridge2006": _ref("Eldridge et al. 2006", "Eldridge SM, Ashby D, Kerry S (2006). Sample size for cluster randomized trials: effect of coefficient of variation of cluster size and analysis method. International Journal of Epidemiology 35:1292-1300.", doi="10.1093/ije/dyl129"),
-    "hsieh2000": _ref("Hsieh & Lavori 2000", "Hsieh FY, Lavori PW (2000). Sample-Size Calculations for the Cox Proportional Hazards Regression Model with Nonbinary Covariates. Controlled Clinical Trials 21:552-560.", doi="10.1016/S0197-2456(00)00104-5"),
+    "eldridge2006": _ref("Eldridge et al. 2006", "Eldridge SM, Ashby D, Kerry S (2006). Sample size for cluster randomized trials: effect of coefficient of variation of cluster size and analysis method. International Journal of Epidemiology 35(5):1292-1300.", doi="10.1093/ije/dyl129"),
+    "hsieh2000": _ref("Hsieh & Lavori 2000", "Hsieh FY, Lavori PW (2000). Sample-Size Calculations for the Cox Proportional Hazards Regression Model with Nonbinary Covariates. Controlled Clinical Trials 21(6):552-560.", doi="10.1016/S0197-2456(00)00104-5"),
     "rubin1987": _ref("Rubin 1987", "Rubin DB (1987). Multiple Imputation for Nonresponse in Surveys. Wiley Series in Probability and Statistics.", doi="10.1002/9780470316696"),
     "barnard1999": _ref("Barnard & Rubin 1999", "Barnard J, Rubin DB (1999). Small-sample degrees of freedom with multiple imputation. Biometrika 86:948-955.", doi="10.1093/biomet/86.4.948"),
     "vanbuuren2011": _ref("van Buuren & Groothuis-Oudshoorn 2011", "van Buuren S, Groothuis-Oudshoorn K (2011). mice: Multivariate Imputation by Chained Equations in R. Journal of Statistical Software 45(3):1-67.", doi="10.18637/jss.v045.i03"),
@@ -356,9 +358,9 @@ REFERENCES: dict[str, Reference] = {
     "cutler1958": _ref("Cutler & Ederer 1958", "Cutler SJ, Ederer F (1958). Maximum utilization of the life table method in analyzing survival. Journal of Chronic Diseases 8(6):699-712.", doi="10.1016/0021-9681(58)90126-7"),
     "partlett2017": _ref("Partlett & Riley 2017", "Partlett C, Riley RD (2017). Random effects meta-analysis: Coverage performance of 95 % confidence and prediction intervals following REML estimation. Statistics in Medicine 36(2):301-317.", doi="10.1002/sim.7140"),
     "borenstein2013": _ref("Borenstein & Higgins 2013", "Borenstein M, Higgins JPT (2013). Meta-Analysis and Subgroups. Prevention Science 14(2):134-143.", doi="10.1007/s11121-013-0377-7"),
-    "cohen1988": _ref("Cohen 1988", "Cohen J (1988; reprinted 2013). Statistical Power Analysis for the Behavioral Sciences (2nd ed.). Routledge.", doi="10.4324/9780203771587"),
-    "haynes2021": _ref("Haynes et al. 2021", "Haynes A, Lenz A, Stalder O et al. (2021). presize: An R-package for precision-based sample size calculation in clinical research. Journal of Open Source Software 6:3118.", doi="10.21105/joss.03118"),
-    "noether1987": _ref("Noether 1987", "Noether GE (1987). Sample Size Determination for Some Common Nonparametric Tests. Journal of the American Statistical Association 82:645-647.", doi="10.1080/01621459.1987.10478478"),
+    "cohen1988": _ref("Cohen 1988", "Cohen J (1988; reprinted 2013). Statistical Power Analysis for the Behavioral Sciences. 2nd ed. Hillsdale, NJ: Lawrence Erlbaum Associates; reprinted New York: Routledge.", doi="10.4324/9780203771587"),
+    "haynes2021": _ref("Haynes et al. 2021", "Haynes A, Lenz A, Stalder O et al. (2021). presize: An R-package for precision-based sample size calculation in clinical research. Journal of Open Source Software 6(60):3118.", doi="10.21105/joss.03118"),
+    "noether1987": _ref("Noether 1987", "Noether GE (1987). Sample Size Determination for Some Common Nonparametric Tests. Journal of the American Statistical Association 82(398):645-647.", doi="10.1080/01621459.1987.10478478"),
     "aickin1996": _ref("Aickin & Gensler 1996", "Aickin M, Gensler H (1996). Adjusting for multiple testing when reporting research results: the Bonferroni vs Holm methods. American Journal of Public Health 86(5):726-728.", doi="10.2105/AJPH.86.5.726"),
     "linnet1993": _ref("Linnet 1993", "Linnet K (1993). Evaluation of regression procedures for methods comparison studies. Clinical Chemistry 39:424-432.", doi="10.1093/clinchem/39.3.424"),
     "nist_strd_lls": _ref("NIST StRD linear", "National Institute of Standards and Technology. Statistical Reference Datasets: Linear Least Squares Regression (11 problems with certified values, among them the polynomials Pontius, Filip and Wampler 1-5).", url="https://www.itl.nist.gov/div898/strd/lls/lls.shtml"),
@@ -517,7 +519,7 @@ REFERENCES: dict[str, Reference] = {
     "cain2011": _ref("Cain et al. 2011", "Cain KC, Harlow SD, Little RJ et al. (2011). Bias Due to Left Truncation and Left Censoring in Longitudinal Studies of Developmental and Disease Processes. American Journal of Epidemiology 173(9):1078-1084.", doi="10.1093/aje/kwq481"),
     "kocherginsky2005": _ref("Kocherginsky et al. 2005", "Kocherginsky M, He X, Mu Y (2005). Practical Confidence Intervals for Regression Quantiles. Journal of Computational and Graphical Statistics 14:41-55.", doi="10.1198/106186005X27563"),
     "gardner1985": _ref("Gardner & McKenzie 1985", "Gardner ES, McKenzie E (1985). Forecasting Trends in Time Series. Management Science 31:1237-1246.", doi="10.1287/mnsc.31.10.1237"),
-    "lenth2001": _ref("Lenth 2001", "Lenth RV (2001). Some Practical Guidelines for Effective Sample Size Determination. The American Statistician 55:187-193.", doi="10.1198/000313001317098149"),
+    "lenth2001": _ref("Lenth 2001", "Lenth RV (2001). Some Practical Guidelines for Effective Sample Size Determination. The American Statistician 55(3):187-193.", doi="10.1198/000313001317098149"),
     "austin2015": _ref("Austin & Steyerberg 2015", "Austin PC, Steyerberg EW (2015). The number of subjects per variable required in linear regression analyses. Journal of Clinical Epidemiology 68:627-636.", doi="10.1016/j.jclinepi.2014.12.014"),
     "peters2007": _ref("Peters et al. 2007", "Peters JL, Sutton AJ, Jones DR et al. (2007). Performance of the trim and fill method in the presence of publication bias and between-study heterogeneity. Statistics in Medicine 26(25):4544-4562.", doi="10.1002/sim.2889"),
     "huynh1976": _ref("Huynh & Feldt 1976", "Huynh H, Feldt LS (1976). Estimation of the Box Correction for Degrees of Freedom from Sample Data in Randomized Block and Split-Plot Designs. Journal of Educational Statistics 1(1):69-82.", doi="10.3102/10769986001001069"),
@@ -582,20 +584,20 @@ REFERENCES: dict[str, Reference] = {
     "storey2002": _ref("Storey 2002", "Storey JD (2002). A Direct Approach to False Discovery Rates. Journal of the Royal Statistical Society Series B: Statistical Methodology 64(3):479-498.", doi="10.1111/1467-9868.00346"),
     "efron2001": _ref("Efron et al. 2001", "Efron B, Tibshirani R, Storey JD, Tusher V (2001). Empirical Bayes Analysis of a Microarray Experiment. Journal of the American Statistical Association 96(456):1151-1160.", doi="10.1198/016214501753382129"),
     "hyndman2008auto": _ref("Hyndman & Khandakar 2008", "Hyndman RJ, Khandakar Y (2008). Automatic Time Series Forecasting: The forecast Package for R. Journal of Statistical Software 27(3).", doi="10.18637/jss.v027.i03"),
-    "lumley2004": _ref("Lumley 2004", "Lumley T (2004). Analysis of Complex Survey Samples. Journal of Statistical Software 9(8).", doi="10.18637/jss.v009.i08"),
+    "lumley2004": _ref("Lumley 2004", "Lumley T (2004). Analysis of Complex Survey Samples. Journal of Statistical Software 9(8):1-19.", doi="10.18637/jss.v009.i08"),
     "yates1934": _ref("Yates 1934", "Yates F (1934). Contingency Tables Involving Small Numbers and the χ2 Test. Supplement to the Journal of the Royal Statistical Society 1(2):217-235.", doi="10.2307/2983604"),
     "demsar2006": _ref("Demšar 2006", "Demšar J (2006). Statistical Comparisons of Classifiers over Multiple Data Sets. Journal of Machine Learning Research 7:1-30.", url="https://jmlr.org/papers/v7/demsar06a.html"),
     "benavoli2016": _ref("Benavoli et al. 2016", "Benavoli A, Corani G, Mangili F (2016). Should We Really Use Post-Hoc Tests Based on Mean-Ranks? Journal of Machine Learning Research 17(5):1-10.", url="https://jmlr.org/papers/v17/benavoli16a.html"),
     "conover1979": _ref("Conover & Iman 1979", "Conover WJ, Iman RL (1979). On multiple-comparisons procedures. Technical Report LA-7677-MS, Los Alamos Scientific Laboratory.", url="https://www.osti.gov/biblio/6057803"),
     # S3d-1: planning and surveys (each DOI looked up in Crossref on 2026-11-21)
-    "schulz2002gen": _ref("Schulz & Grimes 2002a", "Schulz KF, Grimes DA (2002). Generation of allocation sequences in randomised trials: chance, not choice. The Lancet 359:515-519.", doi="10.1016/S0140-6736(02)07683-3"),
-    "schulz2002conceal": _ref("Schulz & Grimes 2002b", "Schulz KF, Grimes DA (2002). Allocation concealment in randomised trials: defending against deciphering. The Lancet 359:614-618.", doi="10.1016/S0140-6736(02)07750-4"),
-    "efird2011": _ref("Efird 2011", "Efird J (2011). Blocked Randomization with Randomly Selected Block Sizes. International Journal of Environmental Research and Public Health 8:15-20.", doi="10.3390/ijerph8010015"),
-    "casler2015": _ref("Casler 2015", "Casler MD (2015). Fundamentals of Experimental Design: Guidelines for Designing Successful Experiments. Agronomy Journal 107:692-705.", doi="10.2134/agronj2013.0114"),
-    "lumley2010": _ref("Lumley 2010", "Lumley T (2010). Complex Surveys: A Guide to Analysis Using R. Wiley Series in Survey Methodology. Wiley.", doi="10.1002/9780470580066"),
-    "korn1999": _ref("Korn & Graubard 1999", "Korn EL, Graubard BI (1999). Analysis of Health Surveys. Wiley Series in Probability and Statistics. Wiley.", doi="10.1002/9781118032619"),
-    "woodruff1952": _ref("Woodruff 1952", "Woodruff RS (1952). Confidence Intervals for Medians and Other Position Measures. Journal of the American Statistical Association 47:635-646.", doi="10.1080/01621459.1952.10483443"),
-    "rao1984": _ref("Rao & Scott 1984", "Rao JNK, Scott AJ (1984). On Chi-Squared Tests for Multiway Contingency Tables with Cell Proportions Estimated from Survey Data. The Annals of Statistics 12:46-60.", doi="10.1214/aos/1176346391"),
+    "schulz2002gen": _ref("Schulz & Grimes 2002a", "Schulz KF, Grimes DA (2002). Generation of allocation sequences in randomised trials: chance, not choice. The Lancet 359(9305):515-519.", doi="10.1016/S0140-6736(02)07683-3"),
+    "schulz2002conceal": _ref("Schulz & Grimes 2002b", "Schulz KF, Grimes DA (2002). Allocation concealment in randomised trials: defending against deciphering. The Lancet 359(9306):614-618.", doi="10.1016/S0140-6736(02)07750-4"),
+    "efird2011": _ref("Efird 2011", "Efird J (2011). Blocked Randomization with Randomly Selected Block Sizes. International Journal of Environmental Research and Public Health 8(1):15-20.", doi="10.3390/ijerph8010015"),
+    "casler2015": _ref("Casler 2015", "Casler MD (2015). Fundamentals of Experimental Design: Guidelines for Designing Successful Experiments. Agronomy Journal 107(2):692-705.", doi="10.2134/agronj2013.0114"),
+    "lumley2010": _ref("Lumley 2010", "Lumley T (2010). Complex Surveys: A Guide to Analysis Using R. Wiley Series in Survey Methodology. Hoboken, NJ: Wiley.", doi="10.1002/9780470580066"),
+    "korn1999": _ref("Korn & Graubard 1999", "Korn EL, Graubard BI (1999). Analysis of Health Surveys. Wiley Series in Probability and Statistics. New York: Wiley.", doi="10.1002/9781118032619"),
+    "woodruff1952": _ref("Woodruff 1952", "Woodruff RS (1952). Confidence Intervals for Medians and Other Position Measures. Journal of the American Statistical Association 47(260):635-646.", doi="10.1080/01621459.1952.10483443"),
+    "rao1984": _ref("Rao & Scott 1984", "Rao JNK, Scott AJ (1984). On Chi-Squared Tests for Multiway Contingency Tables with Cell Proportions Estimated from Survey Data. The Annals of Statistics 12(1):46-60.", doi="10.1214/aos/1176346391"),
     "jamieson2004": _ref("Jamieson 2004", "Jamieson S (2004). Likert scales: how to (ab)use them. Medical Education 38:1217-1218.", doi="10.1111/j.1365-2929.2004.02012.x"),
     "norman2010": _ref("Norman 2010", "Norman G (2010). Likert scales, levels of measurement and the 'laws' of statistics. Advances in Health Sciences Education 15:625-632.", doi="10.1007/s10459-010-9222-y"),
     "heiberger2014": _ref("Heiberger & Robbins 2014", "Heiberger RM, Robbins NB (2014). Design of Diverging Stacked Bar Charts for Likert Scales and Other Applications. Journal of Statistical Software 57(5).", doi="10.18637/jss.v057.i05"),
@@ -2582,7 +2584,7 @@ BASIS["sdata.find_how_many_needed test_method="] = _b(
     "With test_method=\"freedman\": Freedman's (1982) formula, two groups of the same size.",
     "Leave test_method= out for Schoenfeld's formula.",
     "Freedman 1982 is the other classic log-rank formula; it gives slightly larger numbers than Schoenfeld's.",
-    ("freedman1982",), "P3", "Needs percents=.", "convention")
+    ("freedman1982", "powersurvepi"), "P3", "Needs percents=.", "convention")
 BASIS["sdata.find_how_many_needed using="] = _b(
     "Regression power on Cohen's f squared, statsmodels FTestPowerF2 (as R pwr::pwr.f2.test()); the rows are "
     "the denominator degrees of freedom plus the columns plus 1.",
@@ -2596,7 +2598,7 @@ BASIS["sdata.find_how_many_needed outcome="] = _b(
     "by_running= on find_chance_of_finding for several columns.",
     "Demidenko 2007 showed that Hsieh's formula (Hsieh, Bloch & Larsen 1998) is inaccurate; the corrected formula "
     "gives G*Power's answer (337 in the G*Power manual's example).",
-    ("demidenko2007", "hsieh1998", "faul2009"), "P2", "Several columns are refused.")
+    ("demidenko2007", "hsieh1998", "faul2009", "gpower_manual"), "P2", "Several columns are refused.")
 BASIS["sdata.find_how_many_needed in_clusters_of="] = _b(
     "The independent number times the design effect 1 + (m - 1) x ICC, rounded up, then whole clusters.",
     "alike_within_clusters= the ICC.",
@@ -3817,6 +3819,13 @@ BASIS['sdata.make_spread_out_points kind="poisson disk"'] = _b(
     "\"sobol\" or \"halton\" when every point asked for is needed.",
     "SciPy's own default radius; no published rule fixes it. When the space is full SciPy gives fewer points, and "
     "simplydata says so.", (), "P5", "A note when fewer points fit than how_many= asked for.", "convention")
+BASIS['sdata.make_spread_out_points kind="latin hypercube"'] = _b(
+    "SciPy stats.qmc.LatinHypercube with the seed given: each direction is cut into how_many= equal slices, and each "
+    "slice holds exactly one point.",
+    "\"sobol\" or \"halton\" for points that are even in every direction together, not only one at a time.",
+    "Latin hypercube sampling (McKay, Beckman & Conover 1979) spreads a few runs over the whole range of every "
+    "input, which a plain random sample does not promise; SciPy's own settings are kept.", ("mckay1979",), "P3",
+    "", "published")
 BASIS["sdata.make_run_of_dates"] = _b(
     "Month, quarter and year steps are counted from the first date, staying on its day or on the month's last "
     "day when the month is shorter.",
@@ -6588,6 +6597,9 @@ REFERENCES.update({
     "halton1960": _ref("Halton 1960", "Halton JH (1960). On the efficiency of certain quasi-random sequences of points "
                        "in evaluating multi-dimensional integrals. Numerische Mathematik 2:84-90.",
                        doi="10.1007/BF01386213"),
+    "mckay1979": _ref("McKay et al. 1979", "McKay MD, Beckman RJ, Conover WJ (1979). A Comparison of Three Methods for "
+                      "Selecting Values of Input Variables in the Analysis of Output from a Computer Code. "
+                      "Technometrics 21(2):239-245.", doi="10.1080/00401706.1979.10489755"),
     "kierzenka2001": _ref("Kierzenka & Shampine 2001", "Kierzenka J, Shampine LF (2001). A BVP solver based on "
                           "residual control and the Matlab PSE. ACM Transactions on Mathematical Software 27:299-316.",
                           doi="10.1145/502800.502801"),
@@ -8642,9 +8654,9 @@ REFERENCES.update({
     "mauchly1940": _ref("Mauchly 1940", "Mauchly JW (1940). Significance test for sphericity of a normal n-variate distribution. The Annals of Mathematical Statistics 11(2):204-209.", doi="10.1214/aoms/1177731915"),
     "bartlett1954": _ref("Bartlett 1954", "Bartlett MS (1954). A note on the multiplying factors for various χ2 approximations. Journal of the Royal Statistical Society Series B 16:296-298.", doi="10.1111/j.2517-6161.1954.tb00174.x"),
     "hotelling1931": _ref("Hotelling 1931", "Hotelling H (1931). The generalization of Student's ratio. The Annals of Mathematical Statistics 2:360-378.", doi="10.1214/aoms/1177732979"),
-    "wellek2010": _ref("Wellek 2010", "Wellek S (2010). Testing Statistical Hypotheses of Equivalence and Noninferiority. 2nd ed. Chapman and Hall/CRC, Boca Raton.", doi="10.1201/EBK1439808184"),
-    "zhu2017": _ref("Zhu 2017", "Zhu H (2017). Sample size calculation for comparing two Poisson or negative binomial rates in noninferiority or equivalence trials. Statistics in Biopharmaceutical Research 9:107-115.", doi="10.1080/19466315.2016.1225594"),
-    "zhu2014": _ref("Zhu & Lakkis 2014", "Zhu H, Lakkis H (2014). Sample size calculation for comparing two negative binomial rates. Statistics in Medicine 33:376-387.", doi="10.1002/sim.5947"),
+    "wellek2010": _ref("Wellek 2010", "Wellek S (2010). Testing Statistical Hypotheses of Equivalence and Noninferiority. 2nd ed. Chapman and Hall/CRC, Boca Raton, FL.", doi="10.1201/EBK1439808184"),
+    "zhu2017": _ref("Zhu 2017", "Zhu H (2017). Sample size calculation for comparing two Poisson or negative binomial rates in noninferiority or equivalence trials. Statistics in Biopharmaceutical Research 9(1):107-115.", doi="10.1080/19466315.2016.1225594"),
+    "zhu2014": _ref("Zhu & Lakkis 2014", "Zhu H, Lakkis H (2014). Sample size calculation for comparing two negative binomial rates. Statistics in Medicine 33(3):376-387.", doi="10.1002/sim.5947"),
     "heagerty1996": _ref("Heagerty & Zeger 1996", "Heagerty PJ, Zeger SL (1996). Marginal regression models for clustered ordinal measurements. Journal of the American Statistical Association 91(435):1024-1036.", doi="10.1080/01621459.1996.10476973"),
     "helsel2011": _ref("Helsel 2011", "Helsel DR (2011). Statistics for Censored Environmental Data Using Minitab and R, 2nd edition. Wiley.", doi="10.1002/9781118162729"),
     "boos1992": _ref("Boos 1992", "Boos DD (1992). On generalized score tests. The American Statistician 46:327-333.", doi="10.1080/00031305.1992.10475921"),

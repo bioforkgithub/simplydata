@@ -5,6 +5,19 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Statistics book chapter 15, "Power, sample size, study designs and surveys": 21 entries from tested examples,
+  35 glossary terms and the reference McKay et al. 1979 for Latin hypercube samples. Printouts fixed: the z-test
+  power sentence had two commas before "using"; the rates plan now names the follow-up time and the extra spread;
+  `sdata.make_random_assignments(for_each_of=)` now says the count is for all the lists together. Reference texts
+  of chapter 15 checked in Crossref (issue numbers and places added). After three checks of the chapter, more
+  printouts were fixed: Freedman's formula is said to work out the events first, then people (as R powerSurvEpi
+  does); the few-clusters note no longer quotes an unsourced "add one cluster" rule and advises a simulation
+  instead; `make_random_assignments` says random block sizes make the end of a block hard (not impossible) to
+  guess, advises larger blocks in an open trial, and names R 3.6.0 (not the running R) as the oldest R that gives
+  the same list; the rates plan says "1 unit" and that `extra_spread=` is the negative binomial's alpha, 1 divided
+  by R's theta. The book's examples now have 10 clusters per group, the same follow-up time in both rate plans,
+  a one-row-per-patient table for stratified rows, larger random blocks, and a split plot in 3 blocks.
+
 - Reading R's .rds files: `sdata.table("results.rds")` opens an R data frame saved with saveRDS. R's own readRDS
   reads it (through rpy2, so it needs `pip install "simplydata[r]"` and R), compressed with gzip, bzip2 or xz or
   not at all. Factors become categories in the order of R's levels, NA becomes an empty cell and dates stay dates,
@@ -32,7 +45,7 @@ names the new word; a renamed option keeps working for one release and prints a 
   (T09) and multilevel and network meta-analysis (T10) stay gaps, said plainly. Every pooled number was checked
   against R metafor (rma, rma.mh, rma.peto, regtest, trimfill, confint) and R meta (metabias).
 - A new "same underneath" entry, combine_studies(test_method="common effect") (metafor rma(method = "EE")), on the
-  homogeneous passive_smoking studies, with its entry in "How simplydata chooses methods" (1076 in all); its
+  homogeneous passive_smoking studies, with its entry in "How simplydata chooses methods" (1077 in all after chapter 15); its
   real-data case is the BCG common-effect case of the reliability study, now labelled with this option. Examples
   that suit their method: the Mantel-Haenszel and Peto entries keep the three trials nearest the equator (rare
   events, groups of like size, a small effect, trials that agree) instead of all 13 heterogeneous trials. The
@@ -57,8 +70,8 @@ names the new word; a renamed option keeps working for one release and prints a 
   metafor's search, the line says "95 % CI above 100" once instead of "100 to above 100".
 - The manual's example of draw_funnel_plot uses the 37 passive_smoking studies (they hardly differ, so a funnel
   can be read) instead of the BCG trials, whose spread latitude explains.
-- `sdata.get_example()` with no name no longer says that bcg, passive_smoking, ability_tests, sea_levels and
-  sampled_schools are real published data: every practice table has been made up since 2026-11-22
+- `sdata.get_example()` with no name no longer says that bcg, passive_smoking, ability_tests and sea_levels
+  are real published data: every practice table has been made up since 2026-11-22
   (DATA_LICENSES.md).
 - References: the Cochrane Handbook chapter 10 with its version (6.5.1, 2026), editors and current address; issue
   numbers for Rücker et al. 2008, IntHout et al. 2014, Sweeting et al. 2004 and Hedges et al. 1999.
