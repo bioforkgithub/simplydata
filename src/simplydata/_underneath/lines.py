@@ -325,7 +325,7 @@ OPTION_ENTRIES = [
         choices=("the change starts at the point itself: rows on 2025-04-01 or later count as after; dates count "
                  "as days since the first date.",),
         also="simplydata also prints the lag-1 autocorrelation of the leftovers (statsmodels acf), which an "
-             "interrupted time series must check (Bernal et al. 2017). " + SENTENCE,
+             "interrupted time series must check (Lopez Bernal et al. 2017). " + SENTENCE,
     ),
     Entry(
         word="table.fit_curve",

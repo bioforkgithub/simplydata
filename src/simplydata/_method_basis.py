@@ -254,6 +254,11 @@ REFERENCES: dict[str, Reference] = {
     "mann1945": _ref("Mann 1945", "Mann HB (1945). Nonparametric Tests Against Trend. Econometrica 13(3):245-259.", doi="10.2307/1907187"),
     "hamed1998": _ref("Hamed & Ramachandra Rao 1998", "Hamed KH, Ramachandra Rao A (1998). A modified Mann-Kendall trend test for autocorrelated data. Journal of Hydrology 204(1-4):182-196.", doi="10.1016/S0022-1694(97)00125-X"),
     "dickey1979": _ref("Dickey & Fuller 1979", "Dickey DA, Fuller WA (1979). Distribution of the Estimators for Autoregressive Time Series with a Unit Root. Journal of the American Statistical Association 74(366):427-431.", doi="10.1080/01621459.1979.10482531"),
+    "mackinnon1994": _ref("MacKinnon 1994", "MacKinnon JG (1994). Approximate asymptotic distribution functions for unit-root and cointegration tests. Journal of Business & Economic Statistics 12(2):167-176.", doi="10.1080/07350015.1994.10510005"),
+    "said1984": _ref("Said & Dickey 1984", "Said SE, Dickey DA (1984). Testing for unit roots in autoregressive-moving average models of unknown order. Biometrika 71(3):599-607.", doi="10.1093/biomet/71.3.599"),
+    "murray1994": _ref("Murray 1994", "Murray MP (1994). A Drunk and Her Dog: An Illustration of Cointegration and Error Correction. The American Statistician 48(1):37-39.", doi="10.1080/00031305.1994.10476017"),
+    "li2004": _ref("Li & Racine 2004", "Li Q, Racine J (2004). Cross-validated local linear nonparametric regression. Statistica Sinica 14(2):485-512.", url="https://www3.stat.sinica.edu.tw/statistica/j14n2/j14n29/j14n29.html"),
+    "tukey1977": _ref("Tukey 1977", "Tukey JW (1977). Exploratory Data Analysis. Addison-Wesley, Reading, MA.", url="https://openlibrary.org/isbn/0201076160"),
     "mackinnon1996": _ref("MacKinnon 1996", "MacKinnon JG (1996). Numerical distribution functions for unit root and cointegration tests. Journal of Applied Econometrics 11(6):601-618.", doi="10.1002/(SICI)1099-1255(199611)11:6<601::AID-JAE417>3.0.CO;2-T"),
     "kwiatkowski1992": _ref("Kwiatkowski et al. 1992", "Kwiatkowski D, Phillips PCB, Schmidt P, Shin Y (1992). Testing the null hypothesis of stationarity against the alternative of a unit root. Journal of Econometrics 54(1-3):159-178.", doi="10.1016/0304-4076(92)90104-Y"),
     "killick2012": _ref("Killick et al. 2012", "Killick R, Fearnhead P, Eckley IA (2012). Optimal Detection of Changepoints With a Linear Computational Cost. Journal of the American Statistical Association 107(500):1590-1598.", doi="10.1080/01621459.2012.737745"),
@@ -2627,8 +2632,9 @@ BASIS["table.add_smoothed_column"] = _b(
     "test_method=\"median\", \"savitzky-golay\", \"exponential\", \"gaussian\", \"lowess\", \"loess\", \"spline\", "
     "\"whittaker\", \"wiener\"; window=, ends=.",
     "The moving average is the simplest smoother and repeats R exactly; the window of 5 is a starting value, not a "
-    "published rule. The other methods keep their packages' defaults (Savitzky & Golay 1964; Cleveland 1979).",
-    ("savitzky1964", "cleveland1979"), "P5",
+    "published rule. The other methods keep their packages' defaults (Savitzky & Golay 1964; Cleveland 1979); the "
+    "running median and its end rule are Tukey's (1977), as R runmed().",
+    ("savitzky1964", "cleveland1979", "tukey1977"), "P5",
     "Even or too large windows are refused; empty cells and uneven spacing are refused for window methods.",
     "starting value")
 BASIS["nums.smooth"] = _b(
@@ -2679,8 +2685,9 @@ BASIS["table.check_steady_over_time"] = _b(
     "'cannot tell' (Dickey & Fuller 1979; Kwiatkowski et al. 1992); that only works when both ask the same "
     "question, so the ADF regression follows around= (tseries::adf.test always includes a trend, which would pass a "
     "steadily rising series as steady around a level). tseries has no constant-only ADF test, so that one is "
-    "urca's, with MacKinnon's (1996) response-surface p-value.",
-    ("dickey1979", "kwiatkowski1992", "mackinnon1996"), "P3",
+    "urca's, with MacKinnon's (1996) response-surface p-value. The rows back make it the augmented test of Said & "
+    "Dickey (1984).",
+    ("dickey1979", "said1984", "kwiatkowski1992", "mackinnon1996"), "P3",
     "Fewer than 10 readings are refused; needs R; the printout says which question both tests ask.", "convention")
 BASIS["table.find_change_points_in"] = _b(
     "Changes in the average by PELT with the MBIC penalty (R changepoint::cpt.mean(method = \"PELT\")), after "
@@ -2698,12 +2705,16 @@ BASIS["table.forecast"] = _b(
     "Holt-Winters exponential smoothing (R HoltWinters()) with an undamped trend, and a season added when "
     "repeats_every= is given; 12 steps ahead with 95 % intervals; a Ljung-Box check of the residuals.",
     "test_method=\"last value\", \"same season last time\", \"average\", \"straight on\", \"arima\" (order= "
-    "required); steps_ahead=, interval=, trend=False, season=\"multiplied\".",
+    "three numbers, or \"automatic\": R auto.arima), \"season removed first\" (R stlf); trend=\"automatic\", "
+    "season=\"automatic\" (R ets chooses the form); steps_ahead=, interval=, trend=False, season=\"multiplied\".",
     "Holt-Winters is the classic exponential smoothing (Winters 1960). The evidence favours other defaults: modern "
     "practice chooses among exponential smoothing models by AICc (Hyndman et al. 2002; Hyndman & Athanasopoulos "
     "2021), and damped trends usually forecast better than straight ones (Gardner & McKenzie 1985); simplydata "
-    "offers neither yet. The residual check uses the lag rule of Hyndman & Athanasopoulos. Prediction intervals "
-    "take the model as known, so they are usually too narrow (Chatfield 1993).",
+    "offers both through trend=\"automatic\" and season=\"automatic\" (R ets, by AICc, damped trends tried), but "
+    "keeps Holt-Winters as the default. The residual check uses the lag rule of Hyndman & Athanasopoulos, with the "
+    "degrees of freedom forecast::checkresiduals takes off (every ets value, the ARIMA estimates, none for "
+    "HoltWinters), named in the printout, so the p-values of two methods are not on one footing. Prediction "
+    "intervals take the model as known, so they are usually too narrow (Chatfield 1993).",
     ("winters1960", "hyndman2002", "hyndman2008", "fpp3", "gardner1985", "ljung1978", "chatfield1993"), "P3",
     "A season needs 2 full cycles; ARIMA orders are chosen only when asked (order=\"automatic\"), and the order "
     "chosen is printed; residuals that still hold a pattern get a note.", "convention")
@@ -2714,7 +2725,9 @@ BASIS["table.compare_forecasts_for"] = _b(
     "The last 12 readings held back; last value, same season last time (or the average), straight on and "
     "exponential smoothing compared by MASE.",
     "test_method=, check_on_last=.",
-    "MASE compares forecasts across series and is defined even with zeros (Hyndman & Koehler 2006).",
+    "MASE compares forecasts across series and is defined even with zeros (Hyndman & Koehler 2006). It divides by "
+    "the one-step error of the simple forecast within the fitted readings, so below 1 is not the same as beating "
+    "the simple forecast on the held-back readings; the printout says so.",
     ("hyndman2006", "fpp3"), "P2", "At least 2 methods; ARIMA needs order= (three numbers, or \"automatic\").")
 
 # ---- Cycles and filters
@@ -8051,8 +8064,9 @@ BASIS["table.check_steady_over_time a list of columns"] = _b(
     'Leave out the option for the word\'s usual method; sdata.help("check_steady_over_time") lists the other values '
     "and options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("engle1987", "mackinnon1996", "sm_coint"), "P3", "", "convention")
+    "fixes these settings, and the printout names the method. The p-value is MacKinnon's (1994), as coint reads it; "
+    "the picture of a drunk and her dog (Murray 1994) explains wandering together.",
+    ("engle1987", "mackinnon1994", "murray1994", "sm_coint"), "P3", "", "convention")
 BASIS["table.find_correlation_between two lists"] = _b(
     "rows with an empty cell in any of the columns are left out; the tests are Wilks' lambda F tests of statsmodels "
     "CanCorr.corr_test() (as R cancor() for the correlations).",
@@ -8076,8 +8090,9 @@ BASIS["table.explain split_gap_between="] = _b(
     "fixes these settings, and the printout names the method.",
     ("oaxaca1973", "blinder1973", "sm_oaxaca"), "P3", "", "convention")
 BASIS["table.compare_forecasts_for two methods"] = _b(
-    "the Diebold-Mariano test of the two methods' errors on the last 12 rows, squared errors, one step ahead (R "
-    "forecast::dm.test() defaults).",
+    "the Diebold-Mariano test of the two methods' errors on the last 12 rows, squared errors, treated as one-step "
+    "errors (R forecast::dm.test() defaults, h = 1); the 12 errors come from one forecast, 1 to 12 steps ahead, so "
+    "they are linked and the p-value is too small.",
     'Leave out the option for the word\'s usual method; sdata.help("compare_forecasts_for") lists the other values and '
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
@@ -8381,8 +8396,9 @@ BASIS['table.add_smoothed_column test_method="kernel"'] = _b(
     'Leave out the option for the word\'s usual method; sdata.help("add_smoothed_column") lists the other values and '
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("racine2004", "sm_kernel_reg"), "P3", "", "convention")
+    "fixes these settings, and the printout names the method. Local linear regression with the width chosen by "
+    "cross-validation is Li & Racine (2004).",
+    ("racine2004", "li2004", "sm_kernel_reg"), "P3", "", "convention")
 BASIS['table.compare_spreads_of against="no links"'] = _b(
     "the likelihood-ratio test of a diagonal covariance matrix (statsmodels test_cov_diagonal, as R "
     "psych::cortest.bartlett()).",

@@ -84,7 +84,7 @@ def _list(names) -> str:
 
 def _p_bounded(p, flag) -> str:
     """The p-value of a table-based test: "p below 0.01" when it lies past the end of the table."""
-    plain = format(p, "f").rstrip("0").rstrip(".")  # 0.00001, not 1e-05 (chapter 18 of the statistics book)
+    plain = np.format_float_positional(p, trim="-")  # 0.00001, not 1e-05 (chapter 18 of the statistics book)
     if flag == "below":
         return f"p below {plain}"
     if flag == "above":
@@ -97,14 +97,15 @@ STATSMODELS_SAYS = {
     "one break": 'Zivot-Andrews test, statsmodels zivot_andrews(x, regression="{regression}") with its defaults (rows back '
                  "chosen by AIC, the break searched over the middle 70 % of the readings): an augmented Dickey-Fuller "
                  'test that allows one jump (regression="c": in the level; "ct": in the level and the slope) at the place '
-                 "that speaks most for steadiness; p-value read from Zivot and Andrews' simulated table",
+                 "that speaks most for steadiness; p-value read from statsmodels' own simulated table (100,000 runs)",
     "range": "range unit-root test, statsmodels range_unit_root_test(x): it counts how often a reading is a new "
              "highest or lowest so far (Aparicio, Escribano and Sipols 2006), with no rows back; a column that wanders "
              "keeps setting new records. The p-value is read from their table, which only holds 0.01, 0.025, 0.05, "
              "0.10, 0.90 and 0.95",
-    "leybourne": 'Leybourne-McCabe test, statsmodels leybourne(x, regression="{regression}") with its defaults (the '
-                 "rows back of its ARIMA chosen by AIC): a KPSS-type test that starts from \"steady\" and allows the "
-                 "readings to depend on earlier ones; p-value read from the simulated table",
+    "leybourne": 'Leybourne-McCabe test, statsmodels leybourne(x, regression="{regression}") with its defaults (least '
+                 "squares; the rows back of its ARIMA: as many as the partial autocorrelations outside the 95 % band "
+                 "before the first one inside it, at most 10): a KPSS-type test that starts from \"steady\" and "
+                 "allows the readings to depend on earlier ones; p-value read from statsmodels' own simulated table",
 }
 STATSMODELS_TEST_NAMES = {"one break": "Zivot-Andrews (one break)", "range": "range unit-root",
                           "leybourne": "Leybourne-McCabe"}
@@ -435,7 +436,8 @@ class TimeSeriesWords:
             rows.append(row)
         print(f'Method: Engle-Granger test, statsmodels coint("{columns[0]}", the others, trend="{trend}"): the first '
               "column is fitted on the others, and the augmented Dickey-Fuller test (rows back chosen by AIC, not "
-              "reported by coint) asks whether what is left wanders; the p-value is MacKinnon's (2010). It starts "
+              "reported by coint) asks whether what is left wanders; the p-value is MacKinnon's (1994), as coint "
+              "reads it (its critical values are MacKinnon's 2010). It starts "
               "from \"they wander apart\", so a small p-value says they wander together. Each column should wander "
               "on its own (check each one first)." + (f" Each {', '.join(groups)} is tested on its own rows."
                                                       if groups else ""))

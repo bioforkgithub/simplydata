@@ -383,7 +383,7 @@ class LinesMoreWords:
               f"series over {n} rows ({before} before, {after} after).")
         print(f"Lag-1 autocorrelation of the leftovers (statsmodels acf): {lag1:.2f}. Near 0 is what the intervals "
               "assume; if it is well away from 0, neighbouring rows are alike and the intervals are too narrow "
-              f'(look with table.find_autocorrelation_of(...), Bernal et al. 2017).')
+              f'(look with table.find_autocorrelation_of(...), Lopez Bernal et al. 2017).')
         # one row per term, as the rest of fit_line (owner decision 2026-12-02, #2 extended)
         t, df = np.asarray(fit.tvalues), float(fit.df_resid)
         later_t, later_p = float(np.asarray(later.tvalue).ravel()[0]), float(np.asarray(later.pvalue).ravel()[0])
@@ -1213,5 +1213,5 @@ def explain_changes(table, column, using, changes_at, call):
     print(f'Interrupted time series: "{after_name}" is the jump in level at {at} and "{since_name}" the change of '
           f'slope after it{how}. Lag-1 autocorrelation of the leftovers (observed minus fitted, in "{time_column}" '
           f"order; statsmodels acf): {lag1:.2f}. Near 0 is what the intervals assume; well away from 0, neighbouring "
-          "rows are alike and the intervals are too narrow (Bernal et al. 2017).")
+          "rows are alike and the intervals are too narrow (Lopez Bernal et al. 2017).")
     return result

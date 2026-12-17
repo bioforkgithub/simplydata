@@ -101,7 +101,8 @@ def sentence(result, what, show, band):
     values, lags, k = result["values"], result["rows_back"], result["k"]
     stat, p = result["ljung_box"]
     if show == "covariance":
-        return (f"{what}: covariance with itself 1 to {k} rows back; Ljung-Box test up to {k} rows back: "
+        own = "themselves" if what == "The numbers" else "itself"  # nums.find_autocorrelation
+        return (f"{what}: covariance with {own} 1 to {k} rows back; Ljung-Box test up to {k} rows back: "
                 f"{_p_clause(p, NOISE)}.")
     best = int(np.argmax(values))
     word = "correlation" if show == "correlation" else "partial correlation"

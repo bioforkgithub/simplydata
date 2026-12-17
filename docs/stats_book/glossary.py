@@ -333,7 +333,7 @@ TERMS: dict[str, Term] = {
                             "that the groups explain.", 5),
     "Mood's median test": Term("A test that counts, in each group, the values above the median of all the values "
                                "together.", 5),
-    "trend": Term("A steady rise or fall along an order, such as time or dose.", 5),
+    "trend": Term("A rise or fall along an order, such as time or dose.", 5),
     "Jonckheere-Terpstra test": Term("A rank test of whether values rise or fall along groups in a natural "
                                      "order.", 5),
     "MANOVA": Term("A test of whether groups differ in several columns taken together.", 5),
@@ -917,8 +917,8 @@ TERMS: dict[str, Term] = {
                             "window moves on.", 18),
     "lag": Term("An earlier reading put next to the current one, such as last month's value next to this "
                 "month's.", 18),
-    "difference": Term("The change from the reading before. A series of differences often stays around one level "
-                       "even when the readings climb.", 18),
+    "differencing": Term("Replacing each reading by its change from the reading before. The changes often stay "
+                         "around one level even when the readings climb.", 18),
     "smoother": Term("A method that replaces each reading by a summary of its neighbours, so that noise shrinks.",
                      18),
     "moving average": Term("The average of a few neighbouring readings, worked out again at each row.", 18),
@@ -929,8 +929,8 @@ TERMS: dict[str, Term] = {
                                   "back you go.", 18),
     "kernel regression": Term("A smooth curve in which each value is a weighted average of nearby values, nearer "
                               "ones counting more.", 18),
-    "Mann-Kendall test": Term("A test of a steady rise or fall that compares every earlier reading with every later "
-                              "one.", 18),
+    "Mann-Kendall test": Term("A test of a rise or fall over time that compares every earlier reading with every "
+                              "later one.", 18),
     "Sen's slope": Term("The median of the slopes between every pair of readings. A few odd readings hardly move "
                         "it.", 18),
     "seasonal Mann-Kendall test": Term("The Mann-Kendall test done within each season, such as each month compared "
@@ -951,7 +951,7 @@ TERMS: dict[str, Term] = {
     "lag-dot chart": Term("A chart of each reading against the reading some rows earlier.", 18),
     "cross-correlation": Term("The correlation of one series with another shifted by some rows, for each "
                               "shift.", 18),
-    "frequency": Term("How often a cycle repeats in one unit of time, such as 5 times a second.", 18),
+    "frequency of a cycle": Term("How often a cycle repeats in one unit of time, such as 5 times a second.", 18),
     "periodogram": Term("A chart or table of how much of the spread of a series each frequency carries.", 18),
     "Lomb-Scargle periodogram": Term("A periodogram for readings taken at uneven times.", 18),
     "steady series": Term("A series that keeps the same average and spread over time, and comes back to its level "
@@ -984,14 +984,15 @@ TERMS: dict[str, Term] = {
                              "Near 0, it hardly moves.", 18),
     "ARIMA model": Term("A forecast model built from past readings, differences and past forecast errors.", 18),
     "seasonal ARIMA": Term("An ARIMA model with extra parts one season back, such as 12 months.", 18),
-    "drift": Term("In an ARIMA model, a steady rise or fall per step that the forecast carries on.", 18),
+    "drift": Term("A slow rise or fall over time. In an ARIMA model, the rise per step that the forecast carries "
+                  "on.", 18),
     "ETS form": Term("The kind of exponential smoothing: added or multiplied errors, the kind of trend and the kind "
                      "of season.", 18),
     "damped trend": Term("A trend that flattens out the further ahead the forecast looks.", 18),
     "held-back readings": Term("The last readings of a series, hidden from a forecast method so that its forecasts "
                                "can be checked on them.", 18),
-    "MASE": Term("The average forecast error divided by that of a simple forecast. Below 1 beats the simple "
-                 "forecast.", 18),
+    "MASE": Term("The average forecast error divided by the average one-step error of a simple forecast within the "
+                 "fitted readings. Below 1 means smaller errors than that yardstick.", 18),
     "Diebold-Mariano test": Term("A test of whether two forecast methods made errors of different size on the same "
                                  "readings.", 18),
     "vector autoregression": Term("A model in which each of several series is explained by the past of all of "

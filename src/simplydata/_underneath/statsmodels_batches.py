@@ -151,6 +151,8 @@ ENTRIES = [
         data="fjord_logger",
         ours="""
             table = sdata.get_example("fjord_logger")
+            table.check_steady_over_time("oxygen", sorted_by="time_utc")
+            table.check_steady_over_time("temperature", sorted_by="time_utc")
             table.check_steady_over_time(["oxygen", "temperature"], sorted_by="time_utc")
         """,
         code={"statsmodels": """
@@ -163,6 +165,7 @@ ENTRIES = [
             {"statistic": t, "p-value": p}
         """},
         compare="result", fields=("statistic", "p-value"), tolerance=1e-12,
+        ours_r=("urca", "tseries"),  # the one-column checks before it (R urca::ur.df, tseries::kpss.test)
         choices=("the Engle-Granger test: the first column on the others, a unit-root test of the residuals with a "
                  "constant (statsmodels coint(trend=\"c\")); around=\"straight line\" adds a trend (trend=\"ct\").",),
         also="simplydata says in words whether the columns wander together.",
@@ -240,14 +243,16 @@ ENTRIES = [
         ours="""
             table = sdata.get_example("visitors")
             table.keep_rows_where("museum", is_equal_to="Harbour Museum")
-            result = table.compare_forecasts_for("visitors", sorted_by="month", test_method=["average", "last value"])
+            result = table.compare_forecasts_for("visitors", sorted_by="month", repeats_every="year",
+                                                 test_method=["exponential smoothing", "same season last time"])
             result.keep_rows_where("method", contains="Diebold-Mariano")
         """,
         code={
             "R": """
-                # compare_forecasts_for("visitors", test_method=["average", "last value"]): the test row
-                y1 <- ts(y[1:(length(y) - 12)]); h <- y[(length(y) - 11):length(y)]
-                e1 <- h - forecast::meanf(y1, 12)$mean; e2 <- h - forecast::naive(y1, 12)$mean
+                # compare_forecasts_for(..., test_method=["exponential smoothing", "same season last time"]): the test
+                y1 <- ts(y[1:(length(y) - 12)], frequency = 12); h <- y[(length(y) - 11):length(y)]
+                e1 <- h - forecast::forecast(stats::HoltWinters(y1), h = 12)$mean
+                e2 <- h - forecast::snaive(y1, 12)$mean
                 d <- forecast::dm.test(e1, e2)                                    # (1)
                 list(statistic = unname(d$statistic), p = d$p.value)
             """,
@@ -262,8 +267,9 @@ ENTRIES = [
         """,
         r_packages=("forecast",),
         compare="result", fields=("statistic", "p-value"), tolerance=1e-9,
-        choices=("the Diebold-Mariano test of the two methods' errors on the last 12 rows, squared errors, one step "
-                 "ahead (R forecast::dm.test() defaults).",),
+        choices=("the Diebold-Mariano test of the two methods' errors on the last 12 rows, squared errors, treated "
+                 "as one-step errors (R forecast::dm.test() defaults, h = 1); the 12 errors come from one forecast, 1 "
+                 "to 12 steps ahead, so they are linked and the p-value is too small.",),
         python_note="statsmodels has no Diebold-Mariano test, so the test comes from R forecast.",
         also="With two methods simplydata adds the test as a third row; with three or more it adds none.",
     ),
@@ -573,6 +579,7 @@ ENTRIES = [
         data="fjord_logger",
         ours="""
             table = sdata.get_example("fjord_logger")
+            table.forecast("oxygen", sorted_by="time_utc", test_method="arima", order=(1, 1, 0), check_on_last=12)
             table.forecast("oxygen", sorted_by="time_utc", test_method="arima", order=(1, 1, 0),
                            using=["temperature"], check_on_last=12)
         """,
@@ -674,6 +681,7 @@ ENTRIES = [
         data="sensor",
         ours="""
             table = sdata.get_example("sensor")
+            table.check_steady_over_time("signal", sorted_by="time", test_method="range")
             table.check_steady_over_time("signal", sorted_by="time", test_method="leybourne")
         """,
         code={"statsmodels": """

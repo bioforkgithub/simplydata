@@ -61,13 +61,19 @@ def _next_words(series, k: int) -> str:
 
 
 def _box_words(box, lag) -> str:
-    stat, p = box
+    """The Ljung-Box sentence, with its degrees of freedom: R takes off one for each fitted value as
+    forecast::checkresiduals counts them (every ets value, the ARIMA estimates, none for HoltWinters), so the
+    p-values of two methods can differ for the same pattern."""
+    stat, p, df = box
     if math.isnan(p):
         return ""
+    taken = int(round(lag - df))
+    off = ("none taken off for the fitted values" if taken == 0 else
+           f"{taken} taken off for the fitted value{'s' if taken != 1 else ''}")
+    how = f"Ljung-Box up to {lag} rows back on {int(round(df))} degrees of freedom, {off}, {_p_shown(p)}"
     if p < 0.05:
-        return (f" The leftover one-step errors still hold a pattern (Ljung-Box up to {lag} rows back, "
-                f"{_p_shown(p)}): another method may do better.")
-    return f" The leftover one-step errors show no clear pattern (Ljung-Box up to {lag} rows back, {_p_shown(p)})."
+        return f" The leftover one-step errors still hold a pattern ({how}): another method may do better."
+    return f" The leftover one-step errors show no clear pattern ({how})."
 
 
 def _model_words(method, got) -> str:
@@ -93,8 +99,16 @@ def _model_words(method, got) -> str:
 def _accuracy_words(accuracy, scale_words) -> str:
     mae, rmse, mape, mase = accuracy
     mape_words = f", MAPE {_num(mape)} %" if math.isfinite(mape) else ""
-    return (f"off by {_num(mae)} on average (MAE; RMSE {_num(rmse)}{mape_words}, MASE {_num(mase)}: below 1 means "
-            f"better than {scale_words})")
+    return (f"off by {_num(mae)} on average (MAE; RMSE {_num(rmse)}{mape_words}, MASE {_num(mase)}: "
+            f"{_mase_words(scale_words)})")
+
+
+def _mase_words(scale_words) -> str:
+    """What MASE below 1 means (Hyndman & Koehler 2006): the errors on the held-back readings were smaller than the
+    one-step errors of the simple forecast within the fitted readings, not smaller than its errors on the held-back
+    readings (forecasting further ahead is harder, so the simple forecast itself often scores above 1)."""
+    return (f"below 1 means smaller than the one-step errors of {scale_words} within the fitted readings, not its "
+            "errors on the held-back readings")
 
 
 def _diebold_mariano(results, held, what, groups, label):
@@ -109,7 +123,9 @@ def _diebold_mariano(results, held, what, groups, label):
     statistic, p = float(np.asarray(found["s"])[0]), float(np.asarray(found["p"])[0])
     print(f"Are the errors of {first} and {second} on the last {held} readings of {what} really different? "
           f"Diebold-Mariano test, DM = {_num(statistic)}, {_p_shown(p)} (R forecast::dm.test(), squared errors, "
-          "one step ahead, both directions). With few readings it rarely finds a difference.")
+          f"both directions, the errors treated as one-step errors: h = 1). The {held} errors come from one forecast "
+          f"made at one time, 1 to {held} steps ahead, so they are linked, and this p-value is too small: read it as "
+          "a rough guide.")
     row = {", ".join(groups): label} if groups else {}
     row.update({"method": f"{first} against {second} (Diebold-Mariano test)", "statistic name": "DM",
                 "statistic": statistic, "p-value": p})
@@ -174,9 +190,10 @@ class ForecastWords:
         forecast::naive), "same season last time" (R snaive), "average" (R meanf), "straight on" (the
         line from the first to the last reading carried on: R rwf(drift = TRUE)) or "arima" (R arima
         with order=(p, d, q): past values, differences, past errors; seasonal_order= the same for the
-        season; empty cells allowed). order="automatic" lets R forecast::auto.arima choose both orders by
-        AICc, trying every order for series of up to 1,000 readings (Hyndman & Khandakar 2008); the
-        printout names the order it chose, and says the intervals are a little too narrow because the
+        season; empty cells allowed). order="automatic" lets R forecast::auto.arima choose both orders
+        (the differences by a test, the rest by AICc), trying every order for series of up to 1,000
+        readings (Hyndman & Khandakar 2008); the printout names the order it chose, and says the intervals
+        are a little too narrow because the
         order was chosen from the same data. check_on_last=12 fits on all but the last 12 rows, forecasts them
         and says how far off it was (R forecast::accuracy: MAE, RMSE, MAPE, MASE); the table gains the
         actual values and the errors. show="model" gives the fitted weights or estimates instead. All in
@@ -375,8 +392,9 @@ class ForecastWords:
         table.compare_forecasts_for("visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum")
         Each method in test_method= is fitted on all but the last
         check_on_last= rows (12) and forecasts them; the methods are ranked by MASE, the average error
-        divided by the average error of the simplest forecast inside the fitted rows (the same season
-        last time with repeats_every=, otherwise the last value): below 1 is better than that. Also MAE
+        divided by the average one-step error of the simplest forecast inside the fitted rows (the same
+        season last time with repeats_every=, otherwise the last value): below 1 means smaller errors than
+        that, not better than the simple forecast on the held-back rows. Also MAE
         (the average size of the errors), RMSE and MAPE (the average error in % of the actual values).
         test_method= defaults to "last value", "same season last time" (with repeats_every=; else "average"),
         "straight on" and "exponential smoothing"; "season removed first" (R forecast::stlf) can be given too;
@@ -384,7 +402,8 @@ class ForecastWords:
         R forecast::auto.arima chooses the order on the fitted rows only). Runs in R itself (simplydata[r]).
         Gives back one row per method. With exactly two methods a last row asks whether their errors on the
         held-back rows really differ: the Diebold-Mariano test (R forecast::dm.test(), its defaults: squared errors,
-        one step ahead, two-sided), with "statistic name", "statistic" and "p-value".
+        h = 1, two-sided), with "statistic name", "statistic" and "p-value". The held-back errors come from one
+        forecast, 1 to check_on_last= steps ahead, so they are linked and its p-value is too small.
         """
         step_name = "compare_forecasts_for"
         example = 'table.compare_forecasts_for("visitors", sorted_by="month", repeats_every="year")'
@@ -429,7 +448,7 @@ class ForecastWords:
                     label, _, _, _ = fc.chosen_words(got, period)
                     where = f'"{column}"' + (f" for {one.label}" if one.label else "")
                     print(f"For {where}, auto.arima chose {label} on the readings before the last {held} (the "
-                          "smallest AICc among the orders it tried).")
+                          "differences by a test, then the smallest AICc among the orders it tried).")
                     method = f"arima ({label}, chosen by auto.arima)"
                 results.append((method, got["accuracy"], np.asarray(test, dtype=float) - got["mean"]))
             ranked = sorted(results, key=lambda item: (math.isnan(item[1][3]), item[1][3]))
@@ -437,7 +456,7 @@ class ForecastWords:
             best, *others = ranked
             then = ", ".join(f"{m} ({_num(a[3])})" for m, a, _ in others)
             print(f"Best on the last {held} readings of {what}: {best[0]} (MASE {_num(best[1][3])}), then {then}. "
-                  f"Below 1 means better than {scale}.")
+                  f"{_mase_words(scale)[0].upper() + _mase_words(scale)[1:]}.")
             for rank, (method, accuracy, _) in enumerate(ranked, start=1):
                 row = {", ".join(groups): one.label} if groups else {}
                 row.update({"method": method, "MAE": float(accuracy[0]), "RMSE": float(accuracy[1]),

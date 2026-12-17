@@ -13,7 +13,8 @@ that each cleaning word of simplydata has a real mess to fix in its examples and
   such as "3-12" and "2/4" are the kind a spreadsheet turns into dates; 6 rows were pasted twice; 2 rows and
   the column "checked_by" are completely empty, as a spreadsheet export leaves them.
 - fjord_stations: column names as a spreadsheet writes them ("Latitude (°N)", "Distance to outfall (km)").
-- fjord_logger: a temperature and oxygen logger, every 10 minutes in UTC (the samples are in local time, UTC+2).
+- fjord_logger: a temperature and oxygen logger, every 10 minutes in UTC (the samples are in local time, UTC+2);
+  a shared, slowly wandering water mass moves both columns, so they wander together.
 
 Run once from the repository root: python docs/make_fjord_tables.py. It writes the same files on every computer.
 """
@@ -116,13 +117,17 @@ def fjord_lab(samples, seed=SEED + 1):
 
 
 def fjord_logger(seed=SEED + 2):
-    """A logger at St.4, 10 m deep, every 10 minutes in UTC over the three cruise days."""
+    """A logger at St.4, 10 m deep, every 10 minutes in UTC over the three cruise days. Slowly changing water masses
+    pass the logger: a shared random walk ("water", with a small warming drift) moves both columns, warmer water
+    going with less oxygen, so each column wanders and the two wander together (chapter 18 of the statistics book).
+    The 12.42-hour tide and plain noise come on top."""
     rng = np.random.default_rng(seed)
     time = pd.date_range("2026-05-12 00:00", "2026-05-14 23:50", freq="10min")
     hours = (time - time[0]).total_seconds().to_numpy() / 3600
     tide = np.sin(2 * np.pi * hours / 12.42)
-    temperature = 8.4 + 0.02 * hours + 0.35 * tide + rng.normal(0, 0.05, len(time))
-    oxygen = 9.1 - 0.15 * tide - 0.003 * hours + rng.normal(0, 0.04, len(time))
+    water = np.cumsum(rng.normal(0.002, 0.04, len(time)))
+    temperature = 8.4 + water + 0.2 * tide + rng.normal(0, 0.05, len(time))
+    oxygen = 9.1 - 0.45 * water - 0.08 * tide + rng.normal(0, 0.04, len(time))
     return pd.DataFrame({"time_utc": time.strftime("%Y-%m-%d %H:%M"), "temperature": np.round(temperature, 2),
                          "oxygen": np.round(oxygen, 2)})
 

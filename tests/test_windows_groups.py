@@ -561,3 +561,19 @@ def test_review_plain_errors():
                                       "v": [1.0, 2.0, 3.0]}))
     with pytest.raises(SimplydataError, match="needs a date in every row"):
         gappy.add_rolling_column("w", from_column="v", window="2 days", sorted_by="date")
+
+
+def test_a_window_shape_with_zero_ends_says_only_the_middle_rows_count(capsys):
+    """Chapter 18 of the statistics book: a hann window of 5 gives its 2 end rows weight 0 (SciPy hann(5) = 0, 0.5,
+    1, 0.5, 0), so it averages 3 rows; the printout said "the 5 rows"."""
+    from scipy.signal import windows
+
+    assert list(windows.hann(5)) == [0.0, 0.5, 1.0, 0.5, 0.0]
+    table = sdata.get_example("weather")
+    capsys.readouterr()
+    table.add_rolling_column("smooth", from_column="temperature", window=5, window_shape="hann", centre=True)
+    out = capsys.readouterr().out
+    assert ("weighted by a hann window (pandas rolling(win_type=)) whose 2 end rows weigh 0, so only the middle 3 "
+            "rows count") in out
+    table.add_rolling_column("tri", from_column="temperature", window=5, window_shape="triangle", centre=True)
+    assert "weigh 0" not in capsys.readouterr().out  # triang(5) has no zero weight

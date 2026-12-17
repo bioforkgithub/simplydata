@@ -21,13 +21,13 @@ ENTRIES = [
             "than in single months. A rolling summary does this. At each row it takes a window: this row and a few "
             "rows before it. It sums up the window as a total, an average, a rank or a standard deviation. Then the "
             "window moves one row on. table.add_rolling_column adds the result as a new column. window= sets how "
-            "many rows the window holds. Rows before the first full window stay empty, unless needs_at_least= "
-            "allows fewer. centre=True puts each row in the middle of its window. A centred window also uses rows "
-            "after the row. So it has no value for the latest rows until newer readings come in, and then the "
-            "value changes. weights=\"exponential\" gives older rows less weight, and half_life= says how fast. "
+            "many rows the window holds. Rows before the first full window stay empty, unless needs_at_least= allows "
+            "fewer. centre=True puts each row in the middle of its window. A centred window also uses rows after the "
+            "row. So it has no value for the latest rows until newer readings come in, and then the value changes. "
+            "weights=\"exponential\" uses all earlier rows instead, the older ones counting less, and half_life= "
+            "says how fast. window_shape= weighs the rows of each window, such as \"hann\", high in the middle. "
             "sorted_by= puts the rows in time order first. for_each_group_in= starts again in each group, such as "
-            "each city. The window counts rows, not days. So the rows should be evenly spaced in time, with no "
-            "gaps."
+            "each city. The window counts rows, not days. So the rows should be evenly spaced in time, with no gaps."
         ),
         use_when=(
             "You want a total, average, rank or spread of the last few readings at each row.",
@@ -45,14 +45,16 @@ ENTRIES = [
         reading=(
             "The first line says what \"rain_3_months\" holds. It is the rain of each month and the 2 months before "
             "it, added up for each city on its own. The table shows Sunnyvale first. January and February have no "
-            "total, since they lack 2 months before them. March holds 52 mm, the rain of January to March. The "
-            "next three columns use other summaries. \"rank_3\" gives the place of this month's rain among the last "
-            "3. In April it is 3: April was the wettest of February to April. \"spread\" is a standard deviation of the "
-            "temperature, in which older months count less. With half_life=3, a month's weight halves every 3 months. \"smooth\" "
-            "is a weighted average of the temperature over 5 months centred on each month. It starts once 3 months are there. Its "
-            "January value, 8.97, uses only January to March. So the ends rest on fewer months than the middle. "
-            "In a report, write it like this. \"Rain was added up over moving windows of 3 months, for each city "
-            "separately.\""
+            "total, since they lack 2 months before them. March holds 52 mm, the rain of January to March. The next "
+            "three columns use other summaries. \"rank_3\" gives the place of this month's rain among the last 3. In "
+            "April it is 3: April was the wettest of February to April. \"spread\" is a standard deviation of the "
+            "temperature, in which older months count less. With half_life=3, a month's weight halves every 3 "
+            "months. \"smooth\" is a weighted average of the temperature, centred on each month. Its window holds 5 "
+            "months. But a hann window gives the two outer months no weight, as the printout says. So each value "
+            "mixes 3 months: half this month and a quarter each neighbour. It starts once 3 months are in the "
+            "window. Its January value, 8.97, uses only January and February. So the ends rest on fewer months than "
+            "the middle. In a report, write it like this. \"Rain was added up over moving windows of 3 months, for "
+            "each city separately.\""
         ),
         references=("fpp3",),
         terms=("time series", "window", "rolling summary"),
@@ -75,15 +77,14 @@ ENTRIES = [
         idea=(
             "Many questions about a series compare a reading with an earlier one. How much warmer is April than "
             "March? table.add_previous_value_column puts the value from the row before into a new column. That "
-            "earlier value is called a lag. rows_back=2 takes the value 2 rows back instead. "
-            "table.add_change_column works out the change from the row before. in_percent=True gives it as a "
-            "percent of the earlier value. Changes from one reading to the next are also called differences. "
-            "Taking differences is a common first step. A series that rises steadily becomes a series of changes "
-            "that stays around one level. Later entries use this. Readings are often taken more often than you "
-            "need. Daily sales may be wanted as monthly totals. every=\"month\" groups dates into calendar months, "
-            "with for_each_group_in= naming the date column. It works with table.add_column, table.find_summary_of "
-            "and table.find_average_of. All these words need the rows in time order. sorted_by= gives the order, "
-            "and for_each_group_in= starts again in each group."
+            "earlier value is called a lag. rows_back=2 takes the value 2 rows back instead. table.add_change_column "
+            "works out the change from the row before. in_percent=True gives it as a percent of the earlier value. "
+            "Taking these changes is called differencing. It is a common first step. A series that keeps rising "
+            "becomes a series of changes that stays around one level. Later entries use this. Readings are often "
+            "taken more often than you need. Daily sales may be wanted as monthly totals. every=\"month\" groups "
+            "dates into calendar months, with for_each_group_in= naming the date column. It works with "
+            "table.add_column, table.find_summary_of and table.find_average_of. All these words need the rows in "
+            "time order. sorted_by= gives the order, and for_each_group_in= starts again in each group."
         ),
         use_when=(
             "You want last month's value, or the change since then, beside each reading.",
@@ -91,11 +92,11 @@ ENTRIES = [
             "You want totals, averages or shares for each calendar month, week or year.",
         ),
         not_when=(
-            "You want a summary of the last few rows, not of one earlier row. Use table.add_rolling_column "
-            "(previous entry, this chapter).",
-            "You want to know how strongly each value goes with the one before. Use "
-            "table.find_autocorrelation_of (this chapter).",
-            "You want to know whether the changes still drift. Use table.check_steady_over_time on the change "
+            "You want a summary of the last few rows, not of one earlier row. Use table.add_rolling_column (previous "
+            "entry, this chapter).",
+            "You want to know how strongly each value goes with the one before. Use table.find_autocorrelation_of "
+            "(this chapter).",
+            "You want to know whether the changes still wander. Use table.check_steady_over_time on the change "
             "column (this chapter).",
         ),
         code=("help:table.add_previous_value_column", "help:table.add_change_column",
@@ -103,16 +104,17 @@ ENTRIES = [
         reading=(
             "The first part adds \"last_month\" to the weather table. Each row gets the temperature of the month "
             "before, in the same city. January has none, so its cell is empty. February holds 8.3, the January "
-            "temperature of Sunnyvale. March holds 10.3, and so on. The second part works on the population of "
-            "four countries, read every 2 years. \"growth\" is the change from the reading before, in percent. "
-            "Applia grew from 12.0 to 12.6 million between 2000 and 2002. That is a growth of 5.00 %. From 2002 "
-            "to 2004 it grew by 6.35 %. Note that each step here is 2 years, not 1. The third part works on daily "
-            "sales. every=\"month\" groups the dates into calendar months. \"share\" is each day's sales as a "
-            "percent of its month's total. The line says only that the column was added. In a report, write it "
-            "like this. \"Growth was the change in population from one count to the next, in percent.\""
+            "temperature of Sunnyvale. March holds 10.3, and so on. The second part works on the population of four "
+            "countries, read every 2 years. \"growth\" is the change from the reading before, in percent. Applia "
+            "grew from 12.0 to 12.6 million between 2000 and 2002. That is a growth of 5.00 %. From 2002 to 2004 it "
+            "grew by 6.35 %. Note that each step here is 2 years, not 1. The third part works on daily sales. "
+            "every=\"month\" groups the dates into calendar months. \"share\" is the sales of each row, one shop on "
+            "one day, as a percent of the month's total of both shops. The line says only that the column was added. "
+            "In a report, write it like this. \"Growth was the change in population from one count to the next, in "
+            "percent.\""
         ),
         references=("fpp3",),
-        terms=("lag", "difference"),
+        terms=("lag", "differencing"),
         further=(
             "A lag is simply an earlier reading put next to the current one. Last month's sales next to this "
             "month's sales is a lag of one month.",
@@ -157,17 +159,17 @@ ENTRIES = [
         ),
         code=("help:table.add_smoothed_column", "help:nums.smooth", "underneath:nums.smooth"),
         reading=(
-            "The first part smooths the sensor signal with a Savitzky-Golay filter. In each window of 11 readings "
-            "it fits a curve of degree 2. The first and last 5 readings have no full window. They use the curve of "
-            "the first or last window instead. The new column is \"signal_smoothed\". The Method line names the R "
+            "The first part smooths the sensor signal with a Savitzky-Golay filter. In each window of 11 readings it "
+            "fits a curve of degree 2. The first and last 5 readings have no full window. They use the curve of the "
+            "first or last window instead. The new column is \"signal_smoothed\". The Method line names the R "
             "function that gives the same numbers. The second part takes a running median of 5 readings. Its ends "
-            "follow Tukey's rule. This one runs in R itself. The third part shows the default on ten numbers: 3, "
-            "5, 4, 30, 6, 7, 5, 8, 6, 9. A moving average of 5 is centred on each number. So the first 2 and last "
-            "2 have no full window, and they stay empty. The spike of 30 is spread over its neighbours. A running "
-            "median would have removed it. In a report, write it like this. \"The signal was smoothed with a "
-            "Savitzky-Golay filter (window of 11 readings, degree 2).\""
+            "follow Tukey's rule. This one runs in R itself. The third part shows the default on ten numbers: 3, 5, "
+            "4, 30, 6, 7, 5, 8, 6, 9. A moving average of 5 is centred on each number. So the first 2 and last 2 "
+            "have no full window, and they stay empty. The spike of 30 is spread over its neighbours. To see them, "
+            "look at the list it gives back. A running median would have removed it. In a report, write it like "
+            "this. \"The signal was smoothed with a Savitzky-Golay filter (window of 11 readings, degree 2).\""
         ),
-        references=("savitzky1964", "fpp3"),
+        references=("savitzky1964", "tukey1977", "fpp3"),
         terms=("smoother", "moving average", "running median", "Savitzky-Golay filter", "exponential smoothing"),
         further=(
             "Think of a shaky hand drawing a line. The line wobbles, but you can still see where it is going. A "
@@ -216,16 +218,16 @@ ENTRIES = [
         reading=(
             "The first part smooths the days in hospital of the practice table \"trial\" against age. This is not a "
             "time series. It shows that kernel regression works for any number column. The Method line gives the "
-            "width chosen by cross-validation: 11.38 years. So each smooth value is a weighted average mostly over "
-            "patients within about 11 years of age. A very large width would mean that one straight line fits "
-            "best. The second part keeps flask A of the practice table \"culture\". It smooths the cloudiness of "
-            "the bacteria against the hour by loess. Three columns are added: the smooth curve, and the low and high "
-            "ends of its 95 % band. The line names the settings: the nearest 75 % of the readings and local curves "
-            "of degree 2. The band width comes from loess's own degrees of freedom, as in R. In a report, write it "
-            "like this. \"The growth curve was smoothed by loess (span 0.75, degree 2) with a 95 % confidence "
-            "band.\""
+            "width chosen by cross-validation: 11.38 years. So each smooth value comes from a small straight line, "
+            "with most of the weight on patients within about 11 years either side. A very large width would mean "
+            "that one straight line fits best. The second part keeps flask A of the practice table \"culture\". It "
+            "smooths the cloudiness of the bacteria against the hour by loess. Three columns are added: the smooth "
+            "curve, and the low and high ends of its 95 % band. The line names the settings: the nearest 75 % of the "
+            "readings and local curves of degree 2. The width of the band uses a t value with loess's own degrees of "
+            "freedom, as in R. In a report, write it like this. \"The growth curve was smoothed by loess (span 0.75, "
+            "degree 2) with a 95 % confidence band.\""
         ),
-        references=("cleveland1988", "racine2004"),
+        references=("cleveland1988", "li2004", "racine2004"),
         terms=("kernel regression",),
         further=(
             "Picture a torch that you move along the readings. Its light is brightest in the middle and fades to "
@@ -242,20 +244,22 @@ ENTRIES = [
     Entry(
         keys=("table.find_trend_of",),
         checklist=("C19", "AA14"),
-        title="Is there a steady rise or fall: the Mann-Kendall test and Sen's slope",
+        title=(
+            "Is there a rise or fall over time: the Mann-Kendall test and Sen's slope"
+        ),
         question="Have the visitors to the museum gone up over the years, and by how much per year?",
         idea=(
-            "Take every pair of readings, an earlier one and a later one. Count the pairs in which the later "
-            "reading is higher. Then count those in which it is lower. If the series has no trend, the two counts "
-            "should be about equal. The Mann-Kendall test asks whether the gap between them could be chance. It "
-            "uses only the order of the readings, so outliers and lopsided values do it no harm. Sen's slope gives "
-            "the size of the trend. For every pair it works out the slope, the change per step of time. Sen's "
-            "slope is the median of all these slopes. A few odd readings barely move it. Sen's slope describes "
-            "the past. It is a robust slope, not a forecast. Both assume that the readings are independent. "
-            "Monthly readings with a season break this. repeats_every=\"year\" gives the seasonal Mann-Kendall "
-            "test instead. It compares each month only with the same month in other years. Without "
+            "Take every pair of readings, an earlier one and a later one. Count the pairs in which the later reading "
+            "is higher. Then count those in which it is lower. If the series has no trend, the two counts should be "
+            "about equal. The Mann-Kendall test asks whether the gap between them could be chance. It uses only "
+            "which reading of each pair is larger, not by how much. So outliers and lopsided values do it little "
+            "harm. Sen's slope gives the size of the trend. For every pair it works out the slope, the change per "
+            "step of time. Sen's slope is the median of all these slopes. A few odd readings barely move it. Sen's "
+            "slope describes the past. It is a robust slope, not a forecast. Both assume that the readings are "
+            "independent. Monthly readings with a season break this. repeats_every=\"year\" gives the seasonal "
+            "Mann-Kendall test instead. It compares each month only with the same month in other years. Without "
             "repeats_every=, simplydata checks the readings for a link with the one before. When it finds one, a "
-            "note says that the p-value is too small."
+            "note warns that the p-value may be too small."
         ),
         use_when=(
             "You want to know whether a series keeps rising or falling, without assuming a straight line.",
@@ -263,35 +267,34 @@ ENTRIES = [
             "The readings have a season, and you add repeats_every= to compare like with like.",
         ),
         not_when=(
-            "Neighbouring readings are strongly alike and there is no season. The p-value is then too small, and "
-            "the modified test is not in simplydata yet. Look first with table.find_autocorrelation_of (this "
-            "chapter).",
+            "Neighbouring readings are strongly alike and there is no season. The p-value is then too small, and the "
+            "modified Mann-Kendall test of Hamed and Rao, which allows for this, is not in simplydata yet. Look "
+            "first with table.find_autocorrelation_of (this chapter).",
             "The level jumps once instead of changing steadily. Use table.find_change_points_in (this chapter).",
             "You want the trend as a smooth curve. Use table.add_trend_and_season (this chapter).",
             "You want to predict future values. Use table.forecast (this chapter).",
         ),
         code=("help:table.find_trend_of",),
         reading=(
-            "Each museum gets its own line. The visitors to Harbour Museum rise by 83.6 a year. That is the "
-            "seasonal Sen's slope: the median of the yearly changes, each month compared with itself. Say there "
-            "were truly no trend. Then a trend this steady would turn up in fewer than 1 study in 10,000 "
-            "(seasonal Mann-Kendall, p < 0.0001). Hill Gallery rises by 30.5 a year, with the same p-value. The "
-            "Method line warns that the p-value assumes the readings are independent from one year to the next. "
+            "Each museum gets its own line. The visitors to Harbour Museum rise by 83.6 a year. That is the seasonal "
+            "Sen's slope: the median of the slopes per year, each month compared only with the same month in other "
+            "years. Say there were truly no trend. Then a trend this steady would turn up in fewer than 1 study in "
+            "10,000 (seasonal Mann-Kendall, p < 0.0001). Hill Gallery rises by 30.5 a year, also with p < 0.0001. "
+            "The Method line warns that the p-value assumes the readings are independent from one year to the next. "
             "simplydata does not check that here. The seasonal slope comes without an interval. Without "
-            "repeats_every=, the word gives the plain test, with a 95 % interval for the slope. It then checks "
-            "the link with the reading before. These 12 years are a short series. A rise over 12 years could still "
-            "be part of a longer cycle. In a report, write it like this. \"Visitors to Harbour Museum rose by 83.6 "
-            "a year (seasonal Sen's slope; seasonal Mann-Kendall test, p < 0.0001).\""
+            "repeats_every=, the word gives the plain test, with a 95 % interval for the slope. It then checks the "
+            "link with the reading before. These 12 years are a short series. A rise over 12 years could still be "
+            "part of a longer cycle. In a report, write it like this. \"Visitors to Harbour Museum rose by 83.6 a "
+            "year (seasonal Sen's slope; seasonal Mann-Kendall test, p < 0.0001).\""
         ),
         references=("mann1945", "sen1968", "hirsch1982", "hamed1998"),
         terms=("Mann-Kendall test", "Sen's slope", "seasonal Mann-Kendall test", "season"),
         further=(
-            "Say you weigh yourself every Monday for a year. Some weeks the scale goes up, some weeks down. Is "
-            "there a real rise under all that?",
+            "Say you weigh yourself every Monday for a year. Some weeks the scale goes up, some weeks down. Is there "
+            "a real rise under all that?",
             "One simple way is to compare pairs of weeks. Take any two weeks. Is the later one heavier or lighter? "
-            "Do this for every pair. If you are slowly gaining weight, later is heavier much more often than "
-            "lighter.",
-            "This only uses the order of the readings, not their exact sizes. One odd week cannot pull it far.",
+            "Do this for every pair. If you are slowly gaining weight, later is heavier much more often than lighter.",
+            "This only uses which week of each pair is heavier, not by how much. One odd week cannot pull it far.",
             "The size of the rise comes from the same pairs. Each pair gives a slope. The middle slope of all of "
             "them is a fair summary of how fast things changed.",
         ),
@@ -327,14 +330,13 @@ ENTRIES = [
         code=("help:nums.remove_trend", "underneath:nums.remove_trend"),
         reading=(
             "The first part takes the straight-line drift out of the sensor signal. The line says only what was "
-            "done: the least-squares straight line was taken away. The Method line names the same step in SciPy "
-            "and in R. The second part does the same on eight numbers: 2, 4, 3, 7, 6, 9, 8, 12. They climb "
-            "steadily. After detrending they go up and down around 0, and the climb is gone. The word "
-            "gives back the new numbers, so later words can use them. To see them, look at the list it gives "
-            "back. Nothing here says whether the drift was real. For that, use find_trend_of. Nor does it say "
-            "whether a straight line was the right shape. Draw the numbers before and after to check. In a "
-            "report, write it like this. \"A least-squares straight line was removed from the signal before its "
-            "cycles were studied.\""
+            "done: the least-squares straight line was taken away. The Method line names the same step in SciPy and "
+            "in R. The second part does the same on eight numbers: 2, 4, 3, 7, 6, 9, 8, 12. They climb steadily. "
+            "After detrending they go up and down around 0, and the climb is gone. The word gives back the new "
+            "numbers, so later words can use them. To see them, look at the list it gives back. Nothing here says "
+            "whether the drift was real. For that, use table.find_trend_of (this chapter). Nor does it say whether a "
+            "straight line was the right shape. Draw the numbers before and after to check. In a report, write it "
+            "like this. \"A least-squares straight line was removed from the signal before its cycles were studied.\""
         ),
         references=("shumway2017",),
         terms=("detrending",),
@@ -359,12 +361,13 @@ ENTRIES = [
             "Monthly visitors to a museum often do two things at once. They rise slowly over the years, and they "
             "peak every summer. table.add_trend_and_season splits the column into three new columns. The trend is "
             "the slow movement. The season is the pattern that repeats every cycle, here every 12 months. The rest "
-            "is what is left. Added up, the three give the column back. This split is a decomposition. The default method is STL, season and "
-            "trend by loess. repeats_every=\"year\" says how long one cycle is. season_window=7 lets the season "
-            "change slowly from year to year. \"fixed\" keeps it the same every year. robust=True stops a few odd "
-            "months from pulling the trend. STL needs at least 2 full cycles, and more are better. The split is a "
-            "description, not a cause. It does not say why visitors peak in summer. Nor does it prove that the "
-            "trend will go on. draw_trend_and_season draws the column and its three parts in four panels."
+            "is what is left. Added up, the three give the column back. This split is a decomposition. The default "
+            "method is STL, season and trend by loess. repeats_every=\"year\" says how long one cycle is. "
+            "season_window=7 lets the season change slowly from year to year. \"fixed\" keeps it the same every "
+            "year. robust=True keeps a few odd months from pulling the trend much. STL needs more than 2 full "
+            "cycles, and more are better. The split is a description, not a cause. It does not say why visitors peak "
+            "in summer. Nor does it prove that the trend will go on. draw_trend_and_season draws the column and its "
+            "three parts in four panels."
         ),
         use_when=(
             "Readings are evenly spaced and show a pattern that repeats, such as every year.",
@@ -376,20 +379,20 @@ ENTRIES = [
             "chapter).",
             "You want to forecast. Use table.forecast with repeats_every= (this chapter).",
             "There is no repeating pattern. Use table.add_smoothed_column for the trend alone (this chapter).",
-            "Fewer than 2 full cycles were measured. A season cannot be told apart from noise then. Use "
+            "No more than 2 full cycles were measured. A season cannot be told apart from noise then. Use "
             "table.add_smoothed_column (this chapter).",
         ),
         code=("help:table.add_trend_and_season", "help:draw_trend_and_season"),
         reading=(
             "The first part splits the visitors of each museum. For Harbour Museum the season moves visitors from "
-            "-263 to +457. So the quietest month has about 263 fewer visitors than the trend, and the busiest 457 "
-            "more. The trend goes from 1203 to 2248 over the 12 years. The rest has a standard deviation of 43.8. "
-            "That is small next to the season, so trend and season explain most of the ups and downs. Hill Gallery "
-            "has a smaller season, from -127 to +220. The table shows the first rows with the new columns. The "
-            "chart shows Harbour Museum in four panels. The trend climbs steadily, a little faster near the end. "
-            "The season looks much the same every year. The rest shows no clear pattern. In a report, write it "
-            "like this. \"An STL decomposition (season window 7) split visitors into a trend, which rose from 1203 "
-            "to 2248, and a yearly season.\""
+            "-263 to +457. So the quietest month of a year has at most about 263 fewer visitors than the trend, and "
+            "the busiest at most 457 more. The trend goes from 1203 to 2248 over the 12 years. The rest has a "
+            "standard deviation of 43.8. That is small next to the season, so trend and season explain most of the "
+            "ups and downs. Hill Gallery has a smaller season, from -127 to +220. The table shows the first rows "
+            "with the new columns. The chart shows Harbour Museum in four panels. The trend climbs throughout, a "
+            "little faster near the end. The season looks much the same every year. The rest shows no clear pattern. "
+            "In a report, write it like this. \"An STL decomposition (season window 7) split visitors into a trend, "
+            "which rose from 1203 to 2248, and a yearly season.\""
         ),
         references=("cleveland1990", "fpp3"),
         terms=("decomposition", "STL"),
@@ -412,17 +415,17 @@ ENTRIES = [
         question="Is each sensor reading linked to the readings just before it, and how far back does the link "
                  "reach?",
         idea=(
-            "Put each reading next to the reading one row back, and find the correlation of the two columns. That "
-            "is the autocorrelation 1 row back. Do it again 2 rows back, 3 rows back, and so on. "
-            "table.find_autocorrelation_of gives these correlations, with a noise band. The band shows how far "
-            "they could stray by chance if the readings were pure noise. Even then, about 1 correlation in 20 falls "
-            "outside the band. So one bar just outside means little. A pattern that repeats every 12 rows shows "
-            "as a high correlation 12 rows back. A series with a trend keeps high correlations for many rows back. "
-            "That hides the shorter memory. Detrending or differences first change what it shows. "
-            "show=\"partial\" gives the partial autocorrelation. It is each correlation with the shorter steps "
-            "held fixed. The Ljung-Box test asks whether all the correlations together could be chance. The "
-            "readings must be evenly spaced and filled in. nums.find_autocorrelation does the same for a list of "
-            "numbers."
+            "Put each reading next to the reading one row back, and find the correlation of the two columns. That is "
+            "the autocorrelation 1 row back. Do it again 2 rows back, 3 rows back, and so on. "
+            "table.find_autocorrelation_of gives these correlations, with a noise band. The band shows how far they "
+            "could stray by chance if the readings were pure noise. Even then, about 1 correlation in 20 falls "
+            "outside the band. So one bar just outside means little. A pattern that repeats every 12 rows shows as a "
+            "high correlation 12 rows back. A series with a trend keeps high correlations for many rows back. That "
+            "hides the shorter memory. Taking out the trend, or taking differences, first changes what it shows. "
+            "show=\"partial\" gives the partial autocorrelation. It is the link that many rows back that is left "
+            "once the links over fewer rows back are taken out. The Ljung-Box test asks whether all the correlations "
+            "together could be chance. The readings must be evenly spaced and filled in. nums.find_autocorrelation "
+            "does the same for a list of numbers."
         ),
         use_when=(
             "Readings are evenly spaced in time, and you want to know how far back they are linked.",
@@ -440,26 +443,26 @@ ENTRIES = [
         ),
         code=("help:table.find_autocorrelation_of", "underneath:nums.find_autocorrelation"),
         reading=(
-            "The sensor signal is most like itself 1 row back, with a correlation of 0.788. All 10 correlations "
-            "lie outside the noise band, which reaches 0.0620 either side of zero. So each reading is strongly "
-            "linked to the ones just before it. The Ljung-Box test checks all 10 together. Say the readings were "
-            "truly not linked. Then this much correlation would turn up in fewer than 1 study in 10,000 "
-            "(p < 0.0001). The second part uses the numbers word with its default: 30 rows back for 1000 "
-            "readings. 28 of the 30 correlations lie outside the band. The signal holds cycles, so its "
-            "correlations rise and fall with them. In a report, write it like this. \"The readings were strongly "
-            "autocorrelated (0.788 one reading back; Ljung-Box test over 10 readings, p < 0.0001).\""
+            "The sensor signal is most like itself 1 row back, with a correlation of 0.788. All 10 correlations lie "
+            "outside the noise band, which reaches 0.0620 either side of zero. So each reading is strongly linked to "
+            "the ones just before it. The Ljung-Box test checks all 10 together. Say the readings were truly not "
+            "linked. Then this much correlation would turn up in fewer than 1 study in 10,000 (p < 0.0001). The "
+            "second part uses the numbers word with its default: 30 rows back for 1000 readings. 28 of the 30 "
+            "correlations lie outside the band. The signal holds cycles, so its correlations rise and fall with "
+            "them. In a report, write it like this. \"The readings were strongly autocorrelated (0.788 one reading "
+            "back; Ljung-Box test up to 10 rows back, p < 0.0001).\""
         ),
         references=("ljung1978", "bartlett1946", "fpp3"),
         terms=("autocorrelation", "noise band", "partial autocorrelation", "Ljung-Box test"),
         further=(
             "Today's weather is a good guess for tomorrow's. Warm days tend to follow warm days. That is a link "
             "between a reading and the one before it.",
-            "Autocorrelation measures this link. It is the correlation of a series with itself, shifted by one "
-            "step, or two, or more.",
+            "Autocorrelation measures this link. It is the correlation of a series with itself, shifted by one step, "
+            "or two, or more.",
             "Why does it matter? Most tests of earlier chapters treat each row as new information. Linked readings "
             "are partly repeats. So those tests feel surer than they should be.",
             "The band around zero shows what pure noise would give. Even pure noise pokes outside the band now and "
-            "then, about once in 20 steps.",
+            "then, about 1 bar in 20.",
         ),
     ),
     Entry(
@@ -492,15 +495,15 @@ ENTRIES = [
         ),
         code=("help:draw_autocorrelation_bars", "help:draw_lag_dots"),
         reading=(
-            "The code keeps Harbour Museum, 144 months. The bar chart shows 21 rows back. The first bar is "
-            "highest, at 0.889. The bars fall to their lowest near 6 months back and then rise again. They peak "
-            "again at 12 months back, and fall once more. This is a yearly season on top of a rising trend. 18 of the "
-            "21 bars lie outside the band. Only the bars 17 to 19 months back lie inside. The lag-dot chart shows "
-            "each month against the month before, in one colour, and against the same month a year before, in "
-            "another. Both clouds lie close to the dashed line. Last month and last year are both good guides to "
-            "this month. The dots for a year back sit a little above the line. A year later, visitors are a little "
-            "higher: the trend. In a report, write it like this. \"Figure 1 shows the autocorrelation of monthly "
-            "visitors, with peaks 1 and 12 months back.\""
+            "The code keeps Harbour Museum, 144 months. The bar chart shows 21 rows back. The first bar is highest, "
+            "at 0.889. The bars fall to a low near 6 months back, and rise to a peak at 12. Then they fall to their "
+            "lowest, near 18. Every bar stays above zero, because of the trend. This is a yearly season on top of a "
+            "rising trend. 18 of the 21 bars lie outside the band. Only the bars 17 to 19 months back lie inside. "
+            "The lag-dot chart shows each month against the month before, in one colour, and against the same month "
+            "a year before, in another. Both clouds lie close to the dashed line, the one for a year back more "
+            "tightly. Last month and last year are both good guides to this month. The dots for a year back sit a "
+            "little above the line. A year later, visitors are a little higher: the trend. In a report, write it "
+            "like this. \"Figure 1 shows the autocorrelation of monthly visitors, with peaks 1 and 12 months back.\""
         ),
         references=("fpp3", "bartlett1946"),
         terms=("lag-dot chart",),
@@ -570,16 +573,16 @@ ENTRIES = [
         question="My sensor seems to hum and wobble. Which cycles are in it, and how fast are they?",
         idea=(
             "Any series can be built from waves of different speeds. A slow wave might repeat 5 times a second, a "
-            "fast one 50 times. The number of repeats per unit of time is the frequency. The periodogram shows "
-            "how much of the spread of the readings each frequency carries. A tall peak means a strong cycle at "
-            "that speed. table.find_spectrum_of names the strongest cycles. chart.draw_spectrum draws the "
-            "periodogram. sorted_by= gives the time column, which also sets the units. The readings must be "
-            "evenly spaced. For uneven times, test_method=\"lomb-scargle\" gives the Lomb-Scargle periodogram, "
-            "run in R. A periodogram of a short series is noisy. Each bar rests on little data, so small peaks "
-            "come and go by chance. test_method=\"welch\" averages the periodograms of pieces of the series. "
-            "That makes it calmer, at the cost of detail. A trend puts a large peak at the slowest frequencies. "
-            "Take it away first if you care about cycles. These words belong to the manual's group on cycles. "
-            "They are here because the question is a time-series one."
+            "fast one 50 times. The number of repeats per unit of time is the frequency of a cycle. The periodogram "
+            "shows how much of the spread of the readings each frequency carries. A tall peak means a strong cycle "
+            "at that speed. table.find_spectrum_of names the strongest cycles. chart.draw_spectrum draws the "
+            "periodogram. sorted_by= gives the time column, which also sets the units. The readings must be evenly "
+            "spaced. For uneven times, test_method=\"lomb-scargle\" gives the Lomb-Scargle periodogram, run in R. "
+            "Each bar of a periodogram is noisy, however long the series. In a short series a real cycle has little "
+            "time to build a tall peak, so it can drown in the noise. test_method=\"welch\" averages the "
+            "periodograms of pieces of the series. That makes it calmer, at the cost of detail. A trend puts a large "
+            "peak at the slowest frequencies. Take it away first if you care about cycles. These words belong to the "
+            "manual's group on cycles. They are here because the question is a time-series one."
         ),
         use_when=(
             "You want to know which repeating cycles a series holds, and how fast they are.",
@@ -604,7 +607,7 @@ ENTRIES = [
             "showed peaks at 5, 20 and 50 cycles per second.\""
         ),
         references=("shumway2017", "welch1967", "lomb1976", "scargle1982"),
-        terms=("frequency", "periodogram", "Lomb-Scargle periodogram"),
+        terms=("frequency of a cycle", "periodogram", "Lomb-Scargle periodogram"),
         further=(
             "A chord on a piano is several notes at once. Your ear hears one sound, but a tuner can pick out each "
             "note.",
@@ -622,17 +625,16 @@ ENTRIES = [
         title="Does a series stay steady, or wander off: the ADF and KPSS tests",
         question="Does my sensor signal stay around one level, or does it drift away and never come back?",
         idea=(
-            "Some series go up and down around one level and always come back. Others wander off like a walker "
-            "who takes each step from where the last one ended. A steady series, which textbooks call "
-            "stationary, keeps the same average and spread over time. A series that wanders this way is said to "
-            "have a unit root. Many time-series methods assume a steady series. "
-            "table.check_steady_over_time runs two tests that start from opposite claims. The augmented "
-            "Dickey-Fuller test, or ADF test, starts from the claim that the series wanders. A small p-value says steady. "
-            "The KPSS test starts from the claim that the series is steady. A small p-value says it wanders. So "
-            "the two can disagree. When both p-values are large, the data cannot tell. around=\"straight line\" "
-            "asks about steadiness around a rising or falling line instead of one level. A series that wanders "
-            "often becomes steady after taking changes. Both tests run in R. The readings must be evenly spaced "
-            "and filled in."
+            "Some series go up and down around one level and always come back. Others wander off like a walker who "
+            "takes each step from where the last one ended. A steady series, which textbooks call stationary, keeps "
+            "the same average and spread over time. A series that wanders this way is said to have a unit root. Many "
+            "time-series methods assume a steady series. table.check_steady_over_time runs two tests that start from "
+            "opposite claims. The augmented Dickey-Fuller test, or ADF test, starts from the claim that the series "
+            "wanders. Augmented means that it also looks a few rows back. A small p-value says steady. The KPSS test "
+            "starts from the claim that the series is steady. A small p-value says it wanders. So the two can "
+            "disagree. When both p-values are large, the data cannot tell. around=\"straight line\" asks about "
+            "steadiness around a rising or falling line instead of one level. A series that wanders often becomes "
+            "steady after taking changes. Both tests run in R. The readings must be evenly spaced and filled in."
         ),
         use_when=(
             "You plan a method that assumes a steady series, such as ARIMA without differences.",
@@ -651,15 +653,17 @@ ENTRIES = [
         code=("help:table.check_steady_over_time",),
         reading=(
             "The sensor signal looks steady around one level. ADF gives p < 0.0001. Say the signal truly wandered. "
-            "Then a result this far towards steady would turn up in fewer than 1 study in 10,000. KPSS gives "
-            "p = 0.095. That is not small, so nothing argues against steady. The two tests agree. The second line "
-            "states the question both tests asked: steady around one level. The Method line names the R functions "
-            "and how many rows back ADF uses. The KPSS p-value comes from published tables. They cover only a range "
-            "of p-values. A value past either end is shown as below or above that end. In a report, write it "
-            "like this. \"The ADF test (p < 0.0001) and the KPSS test (p = 0.095) both pointed to a signal that "
-            "stays around a steady level.\""
+            "Then a result this far towards steady would turn up in fewer than 1 study in 10,000. KPSS gives p = "
+            "0.095. Say the signal were truly steady. Then a result this far towards wandering would turn up in "
+            "about 10 of 100 studies. So KPSS finds no clear sign of wandering, but 0.095 sits near the top of its "
+            "table. The signal also holds a slow drift, which entry 6 took out. around=\"straight line\" asks about "
+            "steadiness around such a line. The second line states the question both tests asked: steady around one "
+            "level. The Method line names the R functions and how many rows back ADF uses. The KPSS p-value comes "
+            "from published tables. They cover only a range of p-values. A value past either end is shown as below "
+            "or above that end. In a report, write it like this. \"The ADF test pointed to a signal that stays "
+            "around a steady level (p < 0.0001). The KPSS test could not rule that out (p = 0.095).\""
         ),
-        references=("dickey1979", "kwiatkowski1992", "mackinnon1996", "fpp3"),
+        references=("dickey1979", "said1984", "kwiatkowski1992", "mackinnon1996"),
         terms=("steady series", "unit root", "ADF test", "KPSS test"),
         further=(
             "Picture a dog on a lead tied to a post. It runs about, but it always stays near the post. That is a "
@@ -704,15 +708,18 @@ ENTRIES = [
         code=('underneath:table.check_steady_over_time test_method="one break"',
               'underneath:table.check_steady_over_time test_method="range", "leybourne"'),
         reading=(
-            "The Zivot-Andrews test says the sensor signal looks steady, with a p-value below 0.00001. It placed "
-            "its break at time 3.375 seconds. That place is just where the test found the break that speaks most "
-            "for steadiness. The practice table has no real jump there. The Leybourne-McCabe test says the "
-            "signal wanders, with p < 0.0001. So two tests disagree on the same series. ADF and KPSS in the "
-            "previous entry said steady. This signal holds strong cycles at 5, 20 and 50 per second. "
-            "Leybourne-McCabe fits a short model of the readings before. That model may miss such fast cycles, "
-            "and then the test calls them wandering. When tests disagree, report all of them. Then say which "
-            "question each one answers. In a report, write it like this. \"ADF, KPSS and Zivot-Andrews tests "
-            "pointed to a steady signal. The Leybourne-McCabe test did not (p < 0.0001).\""
+            "The Zivot-Andrews test says the sensor signal looks steady. Say the signal truly wandered. Then a "
+            "result this far towards steady would turn up in fewer than 1 study in 10,000. The printout says p below "
+            "0.00001, the end of its table. It placed its break at time 3.375 seconds. That place is just where the "
+            "test found the break that speaks most for steadiness. The practice table has no real jump. So this "
+            "example shows only how the test reads a series without one. The range test also says steady (p below "
+            "0.01, the end of its table). The Leybourne-McCabe test says the signal wanders (p < 0.0001). Say the "
+            "signal were truly steady. Then this result would turn up in fewer than 1 study in 10,000. So the tests "
+            "disagree on the same series. This signal holds strong cycles at 5, 20 and 50 per second. "
+            "Leybourne-McCabe fits a short model of the readings before. That model may miss such fast cycles, and "
+            "then the test calls them wandering. When tests disagree, report all of them. Then say which question "
+            "each one answers. In a report, write it like this. \"ADF, Zivot-Andrews and the range test pointed to a "
+            "steady signal, and KPSS could not rule it out. The Leybourne-McCabe test did not (p < 0.0001).\""
         ),
         references=("zivot1992", "leybourne1994", "aparicio2006"),
         terms=("Zivot-Andrews test", "range unit-root test", "Leybourne-McCabe test"),
@@ -732,16 +739,16 @@ ENTRIES = [
         title="Where did the level jump: change points by PELT",
         question="Did the nitrate in the river drop at some point, and when?",
         idea=(
-            "Say nitrate in a river runs near 4 mg/L for a year, then near 2.7. The point where the level jumps is a "
-            "change point. table.find_change_points_in splits the readings into pieces, each with its own "
+            "Say nitrate in a river runs near 4 mg/L for over a year, then near 2.7. The point where the level jumps "
+            "is a change point. table.find_change_points_in splits the readings into pieces, each with its own "
             "average. It uses PELT, which searches all ways of cutting the series quickly and exactly. Each extra "
-            "cut must pay a price, the change-point penalty. The default penalty, MBIC, is changepoint's own. "
-            "penalty=\"aic\" is smaller, so it finds more points. change=\"average and spread\" lets the spread jump "
-            "too. The method finds the points that its model and penalty allow. A smaller penalty finds more "
-            "points, and a larger one fewer. A found point is not proof of a real event. It only says that the "
-            "average looks different on the two sides. Linked neighbouring readings can look like small jumps. "
-            "Pettitt's test of a single change point is not in simplydata yet. The readings must be in order and "
-            "filled in. It runs in R."
+            "cut must pay a price, the change-point penalty. The default penalty is MBIC, a stricter form of BIC and "
+            "the default of R's changepoint package. penalty=\"aic\" is smaller, so it finds as many points or more. "
+            "change=\"average and spread\" lets the spread jump too. The method finds the points that its model and "
+            "penalty allow. A smaller penalty finds more points, and a larger one fewer. A found point is not proof "
+            "of a real event. It only says that the average looks different on the two sides. Linked neighbouring "
+            "readings can look like small jumps. Pettitt's test of a single change point is not in simplydata yet. "
+            "The readings must be in order and filled in. It runs in R."
         ),
         use_when=(
             "You expect the level of a series to jump, but do not know when.",
@@ -761,10 +768,11 @@ ENTRIES = [
             "stays near 3.29. Station B changes once. Its average is 4.13 up to 2025-03-31, then 2.67 from "
             "2025-04-01 on. A new treatment works opened there that day, as the practice table describes. Here the "
             "method found the right day. The Method line names the R call, with the MBIC penalty. It also says how "
-            "simplydata sizes the noise first, a step that is its own choice. The second part searches 20 typed "
-            "readings. They run near 1.00 for 10 readings, then near 1.40. The search finds one change, after "
-            "reading 9. The printout counts from 0, so that is the 10th reading. In a report, write it like this. \"A PELT search (MBIC penalty) found one change point at "
-            "Station B. Mean nitrate fell from 4.13 to 2.67 mg/L on 2025-04-01.\""
+            "simplydata sizes the noise first, a step that is its own choice. The second part searches 20 readings "
+            "typed into the code. They run near 1.00 for 10 readings, then near 1.40. The search finds one change, "
+            "after reading 9. The printout counts from 0, so that is the 10th reading. In a report, write it like "
+            "this. \"A PELT search (MBIC penalty) found one change point at Station B. Mean nitrate fell from 4.13 "
+            "to 2.67 mg/L on 2025-04-01.\""
         ),
         references=("killick2012", "zhang2007", "killick2014"),
         terms=("change point", "PELT", "change-point penalty"),
@@ -785,15 +793,15 @@ ENTRIES = [
         question="A treatment works opened on 1 April 2025. How much did the nitrate in the river change after it?",
         idea=(
             "Say you know the date of an event, such as a new law or a new treatment works. An interrupted time "
-            "series asks what changed at that date. table.fit_line with changes_at= fits a line before the date. "
-            "At the date the line may jump: the level change. After it the line may be steeper or flatter: the "
-            "slope change. This is segmented regression. table.explain with changes_at= fits the same model and "
-            "allows more columns. It also works for counts with outcome=\"counts\". The design needs enough "
-            "readings before and after the event. It also needs nothing else to change at the same date. A "
-            "comparison series without the event helps to rule that out. The readings are in time order, so "
-            "neighbouring leftovers may be alike. Then the intervals are too narrow. simplydata prints the "
-            "correlation of each leftover with the one before. It does not correct for it. Dates count as days "
-            "since the first date."
+            "series asks what changed at that date. table.fit_line with changes_at= fits a line before the date. At "
+            "the date the line may jump: the level change. After it the line may be steeper or flatter: the slope "
+            "change. This is segmented regression: a line in two pieces that meet at the date, with a jump allowed "
+            "there. table.explain with changes_at= fits the same model and allows more columns. It also works for "
+            "counts with outcome=\"counts\". The design needs enough readings before and after the event. It also "
+            "needs nothing else to change at the same date. A comparison series without the event helps to rule that "
+            "out. The readings are in time order, so neighbouring leftovers may be alike. Then the intervals are too "
+            "narrow. simplydata prints the correlation of each leftover with the one before. It does not correct for "
+            "it. Dates count as days since the first date."
         ),
         use_when=(
             "You know the date of an event and want the jump and the change of slope at it.",
@@ -809,15 +817,16 @@ ENTRIES = [
         ),
         code=("underneath:table.fit_line changes_at=", "underneath:table.explain changes_at="),
         reading=(
-            "The code keeps Station B, with 722 daily readings. Before 2025-04-01 the nitrate rose by 0.000406 a day (95 % CI "
-            "0.000168 to 0.000643). At that date the level dropped by 1.57 mg/L (95 % CI -1.67 to -1.47). Say there "
-            "were truly no jump. Then a drop this big would turn up in fewer than 1 study in 10,000 (p < 0.0001). "
-            "The slope changed by -0.000248 a day, with an interval from -0.000812 to 0.000317. A change this big "
-            "would turn up in about 39 of 100 studies if the slope truly stayed the same (p = 0.389). So the data "
-            "cannot tell whether the slope changed. The model used 453 readings before and 269 after. The correlation "
-            "of each leftover with the one before is 0.01, near 0, as the intervals assume. The second part gives "
-            "the same jump by explain. Station A, without the works, makes a useful comparison. In a report, write "
-            "it like this. \"When the works opened, nitrate changed by -1.57 mg/L (95 % CI -1.67 to -1.47).\""
+            "The code keeps Station B, with 722 readings, nearly one a day. Before 2025-04-01 the nitrate rose by "
+            "0.000406 a day (95 % CI 0.000168 to 0.000643). At that date the level changed by -1.57 mg/L (95 % CI "
+            "-1.67 to -1.47). Say there were truly no jump. Then a jump this big would turn up in fewer than 1 study "
+            "in 10,000 (p < 0.0001). The slope changed by -0.000248 a day, with an interval from -0.000812 to "
+            "0.000317. A change this big would turn up in about 39 of 100 studies if the slope truly stayed the same "
+            "(p = 0.389). So the data cannot tell whether the slope changed. The model used 453 readings before and "
+            "269 after. The correlation of each leftover with the one before is 0.01, near 0, as the intervals "
+            "assume. The second part gives the same jump by explain. Fitting the same model to Station A, without "
+            "the works, would make a useful comparison series. In a report, write it like this. \"When the works "
+            "opened, nitrate changed by -1.57 mg/L (95 % CI -1.67 to -1.47).\""
         ),
         references=("bernal2017",),
         terms=("interrupted time series", "level change", "slope change", "comparison series"),
@@ -847,8 +856,9 @@ ENTRIES = [
             "season. steps_ahead= says how far to forecast. Other test_method= values give simpler forecasts, such "
             "as \"last value\" and \"same season last time\". The intervals widen the further ahead you go. They "
             "assume that the future behaves like the past. They also take the model as known. So real forecasts "
-            "miss their intervals more often than 5 times in 100. Damped trends often forecast better. simplydata "
-            "gives them only through trend=\"automatic\", where R may choose one. nums.forecast does the same for a list of numbers."
+            "often miss their intervals more than 5 times in 100. A damped trend flattens out further ahead, and "
+            "such trends often forecast better. simplydata gives them only through trend=\"automatic\", where R may "
+            "choose one. nums.forecast does the same for a list of numbers."
         ),
         use_when=(
             "You want forecasts of a series, with an interval for each step.",
@@ -866,17 +876,19 @@ ENTRIES = [
         code=("help:table.forecast", "help:nums.forecast"),
         reading=(
             "Each museum gets its own forecast for the 12 months of 2026. For Harbour Museum the weights are 0.0579 "
-            "on the level, 0.0266 on the trend and 0.285 on the season. So the level and trend move slowly. "
-            "January 2026 is forecast at 2016 visitors, with a 95 % prediction interval from 1887 to 2146. December "
-            "is forecast at 2109 (1976 to 2241). The intervals widen only a little over the year, because the small "
-            "weights treat trend and season as nearly fixed. The leftover one-step errors show no clear pattern "
-            "(Ljung-Box, p = 0.282). That is no proof that the model is right. Hill Gallery is forecast at 947 for "
-            "January. The second part uses the numbers word on the first 144 values. Those are Harbour Museum, so "
-            "the numbers are the same. In a report, write it like this. \"Holt-Winters forecast 2016 visitors to "
-            "Harbour Museum for January 2026 (95 % prediction interval 1887 to 2146).\""
+            "on the level, 0.0266 on the trend and 0.285 on the season. So the level and trend move slowly. January "
+            "2026 is forecast at 2016 visitors, with a 95 % prediction interval from 1887 to 2146. December is "
+            "forecast at 2109 (1976 to 2241). The intervals widen only a little over the year, because the small "
+            "weights let the level and trend move little. The leftover one-step errors show no clear pattern "
+            "(Ljung-Box, p = 0.282). Say there were truly no pattern. Then this much would turn up in about 28 of "
+            "100 studies. So the data cannot tell. That is no proof that the model is right. The printout names 24 "
+            "degrees of freedom, none taken off for the fitted weights. Hill Gallery is forecast at 947 for January. "
+            "The second part uses the numbers word on the first 144 values. Those are Harbour Museum, so the numbers "
+            "are the same. In a report, write it like this. \"Holt-Winters forecast 2016 visitors to Harbour Museum "
+            "for January 2026 (95 % prediction interval 1887 to 2146).\""
         ),
         references=("winters1960", "fpp3", "chatfield1993", "gardner1985"),
-        terms=("forecast", "Holt-Winters exponential smoothing", "smoothing weight"),
+        terms=("forecast", "Holt-Winters exponential smoothing", "smoothing weight", "damped trend"),
         further=(
             "A weather forecaster does not guess from nothing. She starts from today's weather, the way it has "
             "been changing, and what is normal for the time of year.",
@@ -894,14 +906,15 @@ ENTRIES = [
         question="Which ARIMA model suits my monthly visitors, and what does it forecast?",
         idea=(
             "An ARIMA model forecasts a reading from three things. Past values are readings some rows back. "
-            "Differences are changes from the reading before, which turn a wandering series steady. Past errors "
-            "are how far earlier one-step forecasts were off. order=(p, d, q) gives the number of each. A seasonal "
-            "ARIMA adds the same three, 12 rows back, for a yearly season. Choosing these numbers by hand needs "
-            "skill. order=\"automatic\" lets R's auto.arima choose them. It tries every order up to its limits, and "
-            "keeps the one with the smallest AICc (chapter 9). That choice is only among the models it tried. It "
-            "says nothing about models it did not try. Nor does a small AICc prove a good forecast. The chosen "
-            "order comes from the same data, so the intervals are a little too narrow. The printout names the "
-            "order chosen, and checks the leftover errors with the Ljung-Box test."
+            "Differences are changes from the reading before, which turn a wandering series steady. Past errors are "
+            "how far earlier one-step forecasts were off. order=(p, d, q) gives the number of each. A seasonal ARIMA "
+            "adds the same three, 12 rows back, for a yearly season. Choosing these numbers by hand needs skill. "
+            "order=\"automatic\" lets R's auto.arima choose them. It picks the differences by a test first. Then it "
+            "tries every order of past values and past errors up to its limits. It keeps the one with the smallest "
+            "AICc (chapter 9). That choice is only among the models it tried. It says nothing about models it did "
+            "not try. Nor does a small AICc prove a good forecast. The chosen order comes from the same data, so the "
+            "intervals are a little too narrow. The printout names the order chosen, and checks the leftover errors "
+            "with the Ljung-Box test."
         ),
         use_when=(
             "You want a forecast from an ARIMA model, without choosing its order by hand.",
@@ -918,13 +931,14 @@ ENTRIES = [
         code=('underneath:table.forecast order="automatic"',),
         reading=(
             "For Harbour Museum, auto.arima chose ARIMA(0,0,0)(2,1,0)[12] with drift. In words: no past values or "
-            "errors of the month before. For the season, it takes the change from the same month last year, and "
-            "2 past values 12 rows back. The drift, 6.94, is the rise per month. January 2026 is forecast at 1997 "
+            "errors of the month before. For the season, it takes the change from the same month last year, and the "
+            "values 12 and 24 months back. The drift, 6.94, is the rise per month. January 2026 is forecast at 1997 "
             "(95 % prediction interval 1868 to 2126). But the leftover errors still hold a pattern (Ljung-Box, p = "
-            "0.0006). So this model misses something that Holt-Winters caught. For Hill Gallery, auto.arima chose "
-            "ARIMA(0,0,0)(0,1,1)[12] with drift. Its leftovers show no clear pattern (p = 0.316). Each printout "
-            "warns that the intervals are a little too narrow. The last note suggests the log of the column, for "
-            "swings that grow with the level. In a report, write it like this. \"Auto.arima chose "
+            "0.0006). Say there were truly no pattern. Then this much would turn up in fewer than 1 study in 1000. "
+            "The Holt-Winters leftovers showed no clear pattern; this model leaves one. For Hill Gallery, auto.arima "
+            "chose ARIMA(0,0,0)(0,1,1)[12] with drift. Its leftovers show no clear pattern (p = 0.316). Each "
+            "printout warns that the intervals are a little too narrow. The last note suggests the log of the "
+            "column, for swings that grow with the level. In a report, write it like this. \"Auto.arima chose "
             "ARIMA(0,0,0)(0,1,1)[12] with drift for Hill Gallery (smallest AICc).\""
         ),
         references=("hyndman2008auto", "fpp3", "ljung1978"),
@@ -932,12 +946,12 @@ ENTRIES = [
         further=(
             "An ARIMA model is a recipe for the next reading. It mixes recent readings, recent changes and recent "
             "surprises.",
-            "Say sales were high last month and the forecast was too low. A model with a past error raises next "
+            "Say sales were high last month and the forecast was too low. A model with a past error may raise next "
             "month's forecast a little.",
             "There are many possible recipes. The computer tries a lot of them and keeps the one that fits best, "
             "with a fine for being complicated.",
-            "That is a contest among the recipes it tried. A recipe it never tried might be better. And the "
-            "winner of a contest on old data still has to prove itself on new data.",
+            "That is a contest among the recipes it tried. A recipe it never tried might be better. And the winner "
+            "of a contest on old data still has to prove itself on new data.",
         ),
     ),
     Entry(
@@ -947,15 +961,15 @@ ENTRIES = [
         title="Letting R choose the form of exponential smoothing: ETS and STL forecasts",
         question="Should my exponential smoothing have a damped trend, or a season that grows? Can R choose?",
         idea=(
-            "Exponential smoothing comes in many forms. Errors can be added or multiplied. The trend can be "
-            "missing, added or damped. A damped trend flattens out further ahead. The season can be missing, added "
-            "or multiplied. A multiplied season grows with the level. Each ETS form has a three-letter name, such as "
-            "ETS(A,A,A): added errors, an added trend and an added season. trend=\"automatic\" and "
-            "season=\"automatic\" let R's ets choose the form with the smallest AICc. As with ARIMA, the choice is "
-            "among the forms tried, and the intervals come out a little too narrow. test_method=\"season removed "
-            "first\" takes another road. It takes the season out by STL, forecasts what is left, and puts the "
-            "season back. ets chooses the form of the middle step. Both need repeats_every= for a season. Both "
-            "run in R's forecast package."
+            "Exponential smoothing comes in many forms. Errors can be added or multiplied. The trend can be missing, "
+            "added or damped. A damped trend flattens out further ahead. The season can be missing, added or "
+            "multiplied. A multiplied season grows with the level. ETS stands for error, trend and season. Each form "
+            "has a three-letter name, such as ETS(A,A,A): added errors, an added trend and an added season. "
+            "trend=\"automatic\" and season=\"automatic\" let R's ets choose the form with the smallest AICc. As "
+            "with ARIMA, the choice is among the forms tried, and the intervals come out a little too narrow. "
+            "test_method=\"season removed first\" takes another road. It takes the season out by STL, forecasts what "
+            "is left, and puts the season back. ets chooses the form of the middle step. Both need repeats_every= "
+            "for a season. Both run in R's forecast package."
         ),
         use_when=(
             "You want exponential smoothing, and are unsure which trend or season form fits.",
@@ -973,20 +987,22 @@ ENTRIES = [
         reading=(
             "Both parts forecast Harbour Museum 6 months ahead. In the first, ets chose ETS(A,A,A). The weights are "
             "tiny: 0.00252 on the level, 0.00251 on the trend and 0.000126 on the season. So the model treats the "
-            "trend and season as almost fixed. January 2026 is forecast at 1988 (95 % prediction interval 1876 to "
-            "2101). The leftover errors still hold a pattern (Ljung-Box, p = 0.0003). In the second part, STL took "
-            "the season out first. Then ets chose ETS(M,A,N) for the rest: multiplied errors, an added trend and no "
-            "season. January is forecast at 2015 (1895 to 2135). Its leftovers also hold a pattern (p < 0.0001). "
-            "Both printouts warn that the form was chosen from the data. The patterns left suggest that "
-            "Holt-Winters, with its larger weights, fits this series better. In a report, write it like this. "
-            "\"Exponential smoothing with the form chosen by ets, ETS(A,A,A), forecast 1988 visitors for January "
-            "2026.\""
+            "trend and season as almost fixed. ets measures these weights on another scale than Holt-Winters, so do "
+            "not compare them directly. January 2026 is forecast at 1988 (95 % prediction interval 1876 to 2101). "
+            "The leftover errors still hold a pattern (Ljung-Box, p = 0.0003). That test uses 8 degrees of freedom: "
+            "it takes off the 16 values ets fitted. Holt-Winters took none off, so the two p-values are not on one "
+            "footing. In the second part, STL took the season out first. Then ets chose ETS(M,A,N) for the rest: "
+            "multiplied errors, an added trend and no season. January is forecast at 2015 (1895 to 2135). Its "
+            "leftovers also hold a pattern (p < 0.0001). Both printouts warn that the form was chosen from the data. "
+            "To see which method forecasts better, check them on held-back readings with table.compare_forecasts_for "
+            "(this chapter). In a report, write it like this. \"Exponential smoothing with the form chosen by ets, "
+            "ETS(A,A,A), forecast 1988 visitors for January 2026.\""
         ),
         references=("hyndman2002", "hyndman2008", "fpp3", "cleveland1990"),
-        terms=("ETS form", "damped trend"),
+        terms=("ETS form",),
         further=(
-            "Some shops grow by the same number of customers each year. Others grow by the same share. The first "
-            "is an added trend, the second more like a multiplied one.",
+            "Some shops grow by the same number of customers each year. Others grow by the same share. The first is "
+            "an added trend, the second more like a multiplied one, which ets does not try here.",
             "Seasons differ in the same way. A summer peak of 200 extra visitors every year is added. A summer peak "
             "that is always a third above normal is multiplied, and grows as the museum grows.",
             "A damped trend slows down the further you look ahead. Many real trends do. That often makes damped "
@@ -1005,12 +1021,12 @@ ENTRIES = [
             "before it. Each colour group of the lines is forecast on its own. The forecast is a dashed line. Its "
             "prediction interval is a shaded band. The numbers and the printed sentences are those of "
             "table.forecast, with the same options. So test_method=, repeats_every=, steps_ahead= and interval= all "
-            "work here. A chart shows at once whether the forecast carries on the pattern of the data. It also "
-            "shows how the band compares with the ups and downs of the past. A band that looks narrower than the "
-            "past swings is a warning. Remember that the band assumes the model is right. It leaves out the "
-            "chance that the future breaks the pattern. It also leaves out the chance that another model would "
-            "fit as well and forecast something else. So show the chart with the method named, and keep the "
-            "check on held-back readings beside it."
+            "work here. A chart shows at once whether the forecast carries on the pattern of the data. It also shows "
+            "how the band compares with the ups and downs of the past. A band that looks narrower than the past "
+            "swings is a warning. Remember that the band assumes the model is right. It leaves out the chance that "
+            "the future breaks the pattern. It also leaves out the chance that another model would fit as well and "
+            "forecast something else. So show the chart with the method named, and keep the check on held-back "
+            "readings (next entry) beside it."
         ),
         use_when=(
             "You want to show a forecast and its interval next to the data.",
@@ -1027,13 +1043,13 @@ ENTRIES = [
         code=("help:draw_forecast",),
         reading=(
             "The chart draws the visitors of both museums from 2014 to 2025, one colour each. After the data come "
-            "dashed lines for the 12 months of 2026, with shaded bands. The printed lines are those of the "
-            "forecast entry. Harbour Museum is forecast at 2016 visitors in January, with a 95 % prediction "
-            "interval from 1887 to 2146. Hill Gallery is forecast at 947 (887 to 1008). On the chart, both "
-            "forecasts carry on the summer peaks and the slow rise. The bands are about as wide as the month-to-"
-            "month noise of the past. They do not widen much over the year. Year-to-year surprises, such as a "
-            "closed gallery, would fall outside them. In a report, write it like this. \"Figure 1 shows the "
-            "monthly visitors and the Holt-Winters forecasts for 2026 with 95 % prediction intervals.\""
+            "dashed lines for the 12 months of 2026, with shaded bands. The printed lines are those of the forecast "
+            "entry. Harbour Museum is forecast at 2016 visitors in January, with a 95 % prediction interval from "
+            "1887 to 2146. Hill Gallery is forecast at 947 (887 to 1008). On the chart, both forecasts carry on the "
+            "summer peaks and the slow rise. They do not widen much over the year. A band that looked much narrower "
+            "than the past swings would be a warning, as the idea says. Year-to-year surprises, such as a closed "
+            "gallery, would fall outside them. In a report, write it like this. \"Figure 1 shows the monthly "
+            "visitors and the Holt-Winters forecasts for 2026 with 95 % prediction intervals.\""
         ),
         references=("fpp3", "chatfield1993"),
         terms=(),
@@ -1056,12 +1072,15 @@ ENTRIES = [
         idea=(
             "A model that fits the past well can still forecast badly. The fair check is to hide the last readings. "
             "table.compare_forecasts_for fits each method on all but the last 12 readings. Then it forecasts those "
-            "12 and compares them with what happened. The readings stay in time order. Shuffled cross-validation, "
-            "as in chapter 9, would let a method peek at the future. The methods are ranked by MASE, the mean "
-            "absolute scaled error. It divides the average error by that of a simple forecast within the fitted "
-            "readings. Below 1 is better than that simple forecast. MAE, RMSE and MAPE come too. MAPE breaks down "
-            "when readings are near 0. With exactly two methods, the Diebold-Mariano test asks whether their "
-            "errors really differ. With 12 held-back readings it has little power. One held-back year is one test. "
+            "12 and compares them with what happened. The readings stay in time order. Shuffled cross-validation, as "
+            "in chapter 9, would let a method peek at the future. The methods are ranked by MASE, the mean absolute "
+            "scaled error. It divides the average error by the average one-step error of a simple forecast within "
+            "the fitted readings. So below 1 means smaller errors than that yardstick. It does not mean the method "
+            "beat the simple forecast on the held-back readings. MAE, the mean absolute error, is the average size "
+            "of the errors. RMSE, the root mean squared error, weighs large errors more. MAPE gives them in percent, "
+            "and breaks down when readings are near 0. With exactly two methods, the Diebold-Mariano test asks "
+            "whether their errors really differ. The 12 errors come from one forecast, so they are linked. The test "
+            "treats them as one-step errors, so its p-value comes out too small. One held-back year is one test. "
             "Another year could rank the methods differently."
         ),
         use_when=(
@@ -1079,14 +1098,16 @@ ENTRIES = [
         code=("help:table.compare_forecasts_for", "underneath:table.compare_forecasts_for two methods"),
         reading=(
             "For Harbour Museum, exponential smoothing did best on the last 12 months, with a MASE of 0.693. So its "
-            "errors were about 70 % of those of repeating the same month last year, within the fitted years. "
-            "Then come the same season last time (1.38), straight on (3.27) and last value (3.73). For Hill "
-            "Gallery the order is the same, with exponential smoothing at 0.515. The second part compares only "
-            "the average and the last value, with no season. The last value wins, with a MASE of 2.52. The "
-            "Diebold-Mariano test gives DM = 5.36. Say the two methods truly erred equally. Then a gap this big "
-            "would turn up in fewer than 1 study in 1000 (p = 0.0002). The code keeps that row. In a report, "
-            "write it like this. \"On the 12 held-back months, exponential smoothing had the smallest MASE "
-            "(0.693).\""
+            "errors were about 70 % of the one-step errors of repeating the same month last year, within the fitted "
+            "years. Then come the same season last time (1.38), straight on (3.27) and last value (3.73). Straight "
+            "on draws a line from the first to the last reading and carries it on. Even the same season last time "
+            "scores above 1, since forecasting 12 months ahead is harder than one. For Hill Gallery the order is the "
+            "same, with exponential smoothing at 0.515. The second part asks the entry's question for Harbour Museum "
+            "alone. The Diebold-Mariano test compares exponential smoothing with the same season last time: DM = "
+            "-3.29. Say the two methods truly erred equally. Then a gap this big would turn up in about 7 of 1000 "
+            "studies (p = 0.007). But the 12 errors are linked, so this p-value is too small, as the printout warns. "
+            "Read it as a rough guide. The code keeps that row. In a report, write it like this. \"On the 12 "
+            "held-back months, exponential smoothing had the smallest MASE (0.693).\""
         ),
         references=("hyndman2006", "diebold1995", "harvey1997", "fpp3"),
         terms=("held-back readings", "MASE", "Diebold-Mariano test"),
@@ -1133,13 +1154,15 @@ ENTRIES = [
         reading=(
             "The first part forecasts the two sensor columns 4 steps ahead by VAR(2). The next signal is forecast at "
             "-0.0295, with a 95 % prediction interval from -1.06 to 0.999. The next vibration is 0.160 (-0.358 to "
-            "0.678). The intervals are wide next to the forecasts. So these forecasts are rough guides at best. "
-            "rows_back= tries more rows back. The second part asks the Granger "
-            "question, 3 rows back. The past of signal helps predict vibration (p < 0.0001). But the past of "
-            "vibration also helps predict signal (p < 0.0001). The vibration was made as a later copy of the "
-            "signal. It cannot cause the signal. It helps only because it carries the signal's own past. That is "
-            "the warning in the last line. In a report, write it like this. \"Each sensor's past improved the "
-            "forecasts of the other (Granger F tests, p < 0.0001).\""
+            "0.678). The intervals are wide next to the forecasts. So these forecasts are rough guides at best. A "
+            "larger rows_back= uses more rows back. The second part asks the Granger question, 3 rows back. The past "
+            "of signal helps predict vibration (p < 0.0001). Say it truly did not help. Then a gain this big would "
+            "turn up in fewer than 1 study in 10,000. But the past of vibration also helps predict signal (p < "
+            "0.0001). The vibration was made as a later copy of the signal. It cannot cause the signal. It helps "
+            "only because it carries the signal's own past. Vibration follows signal by 6 rows (entry 10). So "
+            "vibration 1 to 3 rows back carries the signal 7 to 9 rows back. The test's own 3 rows of signal leave "
+            "those out. That is the warning in the last line. In a report, write it like this. \"Each sensor's past "
+            "improved the forecasts of the other (Granger F tests, p < 0.0001).\""
         ),
         references=("granger1969", "lutkepohl2005"),
         terms=("vector autoregression", "Granger test"),
@@ -1160,15 +1183,16 @@ ENTRIES = [
         question="Oxygen in a fjord seems to follow the water temperature. How do I explain or forecast oxygen from "
                  "temperature?",
         idea=(
-            "Say a logger reads oxygen and temperature every 10 minutes. Oxygen this time may depend on oxygen "
-            "just before, and on temperature now and just before. table.explain with sorted_by= and rows_back= "
-            "fits such a model. It is an autoregressive distributed lag model, or ARDL. rows_back=2 uses 2 rows "
-            "back of both columns. Each effect is named as statsmodels names it: temperature.L1 is temperature "
-            "1 row back. rows_back=\"automatic\" lets AIC choose. table.forecast with using= forecasts a column by "
-            "ARIMA, with other columns as outside columns. The forecast then needs the future values of those "
-            "columns. With check_on_last=, the last rows are held back to check the forecast. Their true outside "
-            "values are used. That is fair only if those values would be known in advance. Wandering columns can "
-            "show links that are not there. Check steadiness first, or use differences."
+            "Say a logger reads oxygen and temperature every 10 minutes. Oxygen this time may depend on oxygen just "
+            "before, and on temperature now and just before. table.explain with sorted_by= and rows_back= fits such "
+            "a model. It is an autoregressive distributed lag model, or ARDL. rows_back=2 uses 2 rows back of both "
+            "columns. Each effect is named as statsmodels names it: temperature.L1 is temperature 1 row back. "
+            "rows_back=\"automatic\" lets AIC choose, among the orders up to a limit. If it chooses the limit "
+            "itself, the printout says so. table.forecast with using= forecasts a column by ARIMA, with other "
+            "columns as outside columns. The forecast then needs the future values of those columns. With "
+            "check_on_last=, the last rows are held back to check the forecast. Their true outside values are used. "
+            "That is fair only if those values would be known in advance. Wandering columns can show links that are "
+            "not there. Check steadiness first, or use differences."
         ),
         use_when=(
             "You want one series explained by its own past and another series now and before.",
@@ -1183,15 +1207,17 @@ ENTRIES = [
         ),
         code=('underneath:table.explain sorted_by=, rows_back=', 'underneath:table.forecast using='),
         reading=(
-            "The first part explains oxygen from its own last 2 rows, and temperature now and 2 rows back. It used "
-            "430 rows, since the first 2 have no rows before them. The table it gives back holds one row per "
-            "effect. The second part forecasts oxygen by ARIMA(1,1,0), with temperature as an outside column. It "
-            "holds back the last 12 readings to check. The model takes the changes of oxygen. ar1 is -0.503, and "
-            "temperature has an effect of -0.186. Warmer water goes with less oxygen. On the 12 held-back "
-            "readings, the forecast was off by 0.0479 on average. The MASE is 1.05. So it did a little worse than "
-            "the last value within the fitted readings. The outside column did not beat that simple yardstick. In "
-            "a report, write it like this. \"ARIMA(1,1,0) with temperature forecast oxygen with a MAE of 0.0479 on "
-            "12 held-back readings (MASE 1.05).\""
+            "The first part explains oxygen from its own last 2 rows, and temperature now and in each of its last 2 "
+            "rows. It used 430 rows, since the first 2 have no rows before them. The table it gives back holds one "
+            "row per effect. The next entry turns them into one long-run effect. The second part forecasts oxygen by "
+            "ARIMA(1,1,0) alone, and holds back the last 12 readings to check. ar1, the weight on the change one row "
+            "back, is -0.471. The forecast was off by 0.0614 on average. The third part adds temperature as an "
+            "outside column. Its effect is -0.153: in these data, warmer water goes with less oxygen. Now the "
+            "forecast was off by 0.0502 on average. So temperature helped here. But this check used the true "
+            "temperatures of the held-back rows. A real forecast would not know them in advance, so the check is too "
+            "kind. The MASE of 1.04 says these errors were about the size of the one-step errors of the last value "
+            "within the fitted readings. In a report, write it like this. \"ARIMA(1,1,0) with the true temperatures "
+            "forecast oxygen with an MAE of 0.0502 on 12 held-back readings (MASE 1.04).\""
         ),
         references=("pesaran1999", "durbin2012", "fpp3"),
         terms=("autoregressive distributed lag model", "outside column"),
@@ -1211,13 +1237,13 @@ ENTRIES = [
         question="Oxygen and temperature both wander. Do they wander together, held by a link that lasts?",
         idea=(
             "Two series can each wander, yet stay close to each other. A dog and its owner both roam the park, but "
-            "the lead keeps them together. Such series are cointegrated: in this book, they wander together. "
-            "Give table.check_steady_over_time a list of columns, and it runs the Engle-Granger test. It fits the "
-            "first column on the others. Then it asks whether the gap between them wanders. The test starts from "
-            "the claim that they wander apart. A small p-value says they wander together. Each column should "
-            "wander on its own. Check each one first. table.explain with show=\"long run\" gives the long-run "
-            "effect from an ARDL model. It says how far one column moves for each 1 of the other, once things "
-            "settle. The bounds test asks whether a long-run link exists. It gives two p-values: one if every "
+            "the lead keeps them together, in Murray's picture. Such series are cointegrated: in this book, they "
+            "wander together. Give table.check_steady_over_time a list of columns, and it runs the Engle-Granger "
+            "test. It fits the first column on the others. Then it asks whether the gap between them wanders. The "
+            "test starts from the claim that they wander apart. A small p-value says they wander together. Each "
+            "column should wander on its own. Check each one first. table.explain with show=\"long run\" gives the "
+            "long-run effect from an ARDL model. It says how far one column moves for each 1 of the other, once "
+            "things settle. The bounds test asks whether a long-run link exists. It gives two p-values: one if every "
             "column is steady, one if every column wanders. Both must be small."
         ),
         use_when=(
@@ -1226,26 +1252,29 @@ ENTRIES = [
             "You need to know whether to model the levels or only the changes.",
         ),
         not_when=(
-            "The columns are steady on their own. Then ask about their link with table.forecast and "
-            "show=\"what helps predict\" (this chapter).",
-            "You have not checked each column alone. Run table.check_steady_over_time on each first (this "
-            "chapter).",
+            "The columns are steady on their own. The Engle-Granger test then means nothing, though the bounds test "
+            "still works. Ask about their link with table.forecast and show=\"what helps predict\" (this chapter).",
+            "You have not checked each column alone. Run table.check_steady_over_time on each first (this chapter).",
             "You want a forecast of all the columns that keeps their link. Use table.forecast with "
             "wander_together=True (this chapter).",
         ),
         code=('underneath:table.check_steady_over_time a list of columns', 'underneath:table.explain show="long run"'),
         reading=(
-            "Checked one at a time, oxygen and temperature both wander. The first part asks whether they wander "
-            "together. The Engle-Granger test says yes. Say they truly wandered apart. Then a gap this steady would "
-            "turn up in about 3 of 100 studies (p = 0.031). The Method line repeats the warning: each column should "
-            "wander on its own. The second part gives the long-run link from the ARDL model of the previous entry. "
-            "In the long run, oxygen moves by -0.214 for each 1 °C of temperature. Warmer water holds less oxygen. "
-            "The bounds test gives F = 12.2. Both of its p-values are below 0.0001. So the data point to a "
-            "long-run link whether the columns are steady or wander. In a report, write it like this. \"Oxygen "
-            "and temperature wandered together (Engle-Granger, p = 0.031). In the long run, oxygen fell by 0.214 "
-            "per 1 °C.\""
+            "The first two checks look at each column alone. Oxygen wanders: ADF gives p = 0.278 and KPSS p below "
+            "0.01, so both tests agree. Temperature wanders too (ADF p = 0.227, KPSS p below 0.01). The practice "
+            "table was made that way: a slowly wandering water mass moves both. Then the Engle-Granger test asks "
+            "whether they wander together. It points that way. Say they truly wandered apart. Then a gap this steady "
+            "would turn up in fewer than 1 study in 10,000 (p < 0.0001). The Method line repeats the warning: each "
+            "column should wander on its own. The second part gives the long-run link from the ARDL model of the "
+            "previous entry, with 2 rows back. In the long run, oxygen moves by -0.430 mg/L for each 1 °C of "
+            "temperature. In these data, warmer water goes with less oxygen; that alone does not show a cause. The "
+            "bounds test gives F = 94.7. Both of its p-values are below 0.0001. With no long-run link, an F this "
+            "large would turn up in fewer than 1 study in 10,000. So the data point to a long-run link whether the "
+            "columns are steady or wander. In a report, write it like this. \"Oxygen and temperature wandered "
+            "together (Engle-Granger, p < 0.0001). In the long run, oxygen was 0.430 mg/L lower for each 1 °C "
+            "warmer.\""
         ),
-        references=("engle1987", "pesaran2001", "mackinnon1996"),
+        references=("engle1987", "pesaran2001", "mackinnon1994", "murray1994"),
         terms=("wander together", "Engle-Granger test", "long-run effect", "bounds test"),
         further=(
             "Picture two drunk friends walking home arm in arm. Each one staggers about. You cannot say where "
