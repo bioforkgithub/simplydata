@@ -43,6 +43,10 @@ names the new word; a renamed option keeps working for one release and prints a 
   clinic's patients instead of pupils clustered in schools. Six new entries in "How simplydata chooses methods"
   (1075 in all), the Benjamini-Yekutieli, Hochberg and Hommel methods named in the entry of
   add_adjusted_p_value_column, and eight new references; issue numbers and editions added to twelve references.
+- Reliability study (`validation/cases_resampling.py`): a case on real data for each of the ten new underneath
+  entries (Hedenfalk's gene p-values, birthwt, Student's sleep data, mtcars), each compared with statsmodels or SciPy
+  called directly, and with R where R gives the same number without random draws (p.adjust, t.test, the 1,024 sign
+  swaps of the sleep data); 1785 cases in all.
 
 ### Fixed: printouts read in chapter 14 (review, 2026-12-16)
 
