@@ -1,0 +1,13 @@
+The shortest fence around all 60 points (convex hull): 10 corners, area 1.90548e+07, length 16903.8 (in the units of east and north; SciPy spatial.ConvexHull). The corner rows go round anticlockwise.
+simplydata table: 10 rows, 8 columns
+  station    east   north      lon       lat  depth  current_direction  zinc
+0     S02  5800.0  2100.0  5.30545  60.40886     35                 16   107
+1     S03  4670.0  3870.0  5.28491  60.42476     52                  2    41
+2     S37  4260.0  3960.0  5.27745  60.42557     67                357    35
+3     S45  2090.0  3740.0  5.23800  60.42360     69                339    45
+4     S26   860.0  3560.0  5.21564  60.42198     48                347   341
+5     S38   250.0  2600.0  5.20455  60.41336     42                345   283
+6     S20    60.0   910.0  5.20109  60.39817     26                353   186
+7     S06   380.0   180.0  5.20691  60.39162      3                342    99
+8     S19  5690.0    90.0  5.30345  60.39081     25                345   104
+9     S04  5770.0   970.0  5.30490  60.39871     16                  8   129

@@ -224,7 +224,7 @@
 \vspace{3.6cm}
 {\sffamily\Large\bfseries\color{brand} Easy to do, and you know why you're doing it.\par}
 \vspace{0.6cm}
-{\sffamily\large Chapters 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18 and 20 of 21 are written. New chapters are added one at a time.\par}
+{\sffamily\large Chapters 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19 and 20 of 21 are written. New chapters are added one at a time.\par}
 \vfill
 {\sffamily
 \textbf{simplydata version 0.3.0}\\[0.3em]
@@ -236,7 +236,7 @@ Made from the code by \code{docs/make\_stats\_book.py}; every example in it was 
 
 \unchapter{How to read this book}{start:how}
 
-Chapters 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18 and 20 of 21 are written. New chapters are added one at a time.
+Chapters 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19 and 20 of 21 are written. New chapters are added one at a time.
 
 This book is for students and researchers who use statistics. It explains each statistics method that simplydata has. For each one, it says what the method does, when to use it, and how to read the answer. You need no maths beyond adding, multiplying and dividing. You need a little Python: enough to type a line and run it.
 
@@ -254,7 +254,7 @@ Statistics is large, and simplydata does not do all of it yet. The appendix `{}`
 
 \unsection{What is in this edition}{start:edition}
 
-The book has 21 chapters, in the order of a statistics course. Together they explain 344 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 58 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival), chapter 12 (Repeated measures and mixed models), chapter 13 (Agreement, reliability and diagnostic accuracy), chapter 14 (Resampling, many tests at once, and equivalence), chapter 15 (Power, sample size, study designs and surveys), chapter 18 (Time series and forecasts) and chapter 20 (Cause and effect from observational data). The chapters come one at a time, in this order:
+The book has 21 chapters, in the order of a statistics course. Together they explain 344 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 58 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival), chapter 12 (Repeated measures and mixed models), chapter 13 (Agreement, reliability and diagnostic accuracy), chapter 14 (Resampling, many tests at once, and equivalence), chapter 15 (Power, sample size, study designs and surveys), chapter 18 (Time series and forecasts), chapter 19 (Directions, places and extremes) and chapter 20 (Cause and effect from observational data). The chapters come one at a time, in this order:
 
 \begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
 \toprule
@@ -278,7 +278,7 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 16 & Combining studies & 8 & coming \\
 17 & Patterns across many columns & 21 & coming \\
 18 & Time series and forecasts & 18 & written \\
-19 & Directions, places and extremes & 10 & coming \\
+19 & Directions, places and extremes & 10 & written \\
 20 & Cause and effect from observational data & 4 & written \\
 21 & Bayesian answers & 6 & coming \\
 \bottomrule
@@ -540,6 +540,18 @@ Do you know your question, but not the name of the method? Find the question her
 \item Two sensors move together. Can I forecast both at once, and does the past of one help predict the other? \textbf{Forecasting two series together, and does one help predict the other: VAR and Granger tests}: \code{table.\allowbreak{}forecast} (chapter 18, page \pageref{entry:ch18_time_series:21})
 \item Oxygen in a fjord seems to follow the water temperature. How do I explain or forecast oxygen from temperature? \textbf{Explaining or forecasting one series from another: ARDL models and ARIMA with an outside column}: \code{table.\allowbreak{}explain}, \code{table.\allowbreak{}forecast} (chapter 18, page \pageref{entry:ch18_time_series:22})
 \item Oxygen and temperature both wander. Do they wander together, held by a link that lasts? \textbf{Two series that wander together: the Engle-Granger test and the long-run effect}: \code{table.\allowbreak{}check\_\allowbreak{}steady\_\allowbreak{}over\_\allowbreak{}time}, \code{table.\allowbreak{}explain} (chapter 18, page \pageref{entry:ch18_time_series:23})
+\item My currents flow to 350\textdegree{} and 10\textdegree{} and so on. What is their average direction, and how close together are they? \textbf{The average of directions: circular mean, resultant length and rose diagram}: \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}direction\_\allowbreak{}of}, \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of} (chapter 19, page \pageref{entry:ch19_directions_places_extremes:1})
+\item Do my currents favour one direction, or could they point any way at all? \textbf{Do the directions have a preferred way: the Rayleigh test and the von Mises shape}: \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to} (chapter 19, page \pageref{entry:ch19_directions_places_extremes:2})
+\item Is the zinc in the mud more alike at stations close together than at stations far apart? \textbf{Are nearby places alike: Moran's I}: \code{table.\allowbreak{}find\_\allowbreak{}autocorrelation\_\allowbreak{}of} (chapter 19, page \pageref{entry:ch19_directions_places_extremes:3})
+\item My places are given as longitude and latitude. Can I treat them as x and y on a flat map? \textbf{Places on the globe: great-circle distances}: \code{table.\allowbreak{}find\_\allowbreak{}autocorrelation\_\allowbreak{}of} (chapter 19, page \pageref{entry:ch19_directions_places_extremes:4})
+\item Up to what distance are the zinc values at two stations still alike? \textbf{How fast nearby places stop being alike: the variogram}: \code{draw\_\allowbreak{}variogram}, \code{table.\allowbreak{}find\_\allowbreak{}variogram\_\allowbreak{}of} (chapter 19, page \pageref{entry:ch19_directions_places_extremes:5})
+\item I measured the height at some points. What is it likely to be at a point in between? \textbf{Filling in between points: interpolation}: see the entry (chapter 19, page \pageref{entry:ch19_directions_places_extremes:6})
+\item Which three stations lie nearest to the point where a new pipe will end? \textbf{The nearest places to a point: nearest neighbours}: \code{table.\allowbreak{}find\_\allowbreak{}nearest\_\allowbreak{}rows\_\allowbreak{}to} (chapter 19, page \pageref{entry:ch19_directions_places_extremes:7})
+\item What is the smallest area that holds all my stations, and how long is the fence around it? \textbf{The shortest fence around all the points: the convex hull}: \code{table.\allowbreak{}find\_\allowbreak{}fence\_\allowbreak{}around} (chapter 19, page \pageref{entry:ch19_directions_places_extremes:8})
+\item How do I join my stations into triangles, and which part of the area is closest to each station? \textbf{Triangles between points and regions around them: Delaunay triangles and Voronoi regions}: \code{table.\allowbreak{}find\_\allowbreak{}regions\_\allowbreak{}around\_\allowbreak{}points}, \code{table.\allowbreak{}find\_\allowbreak{}triangles\_\allowbreak{}between\_\allowbreak{}points} (chapter 19, page \pageref{entry:ch19_directions_places_extremes:9})
+\item How high will the sea reach once in 100 years, and how sure can I be? \textbf{The largest value of each year: block maxima, the GEV curve and return levels}: \code{table.\allowbreak{}find\_\allowbreak{}return\_\allowbreak{}levels\_\allowbreak{}of}, \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (chapter 19, page \pageref{entry:ch19_directions_places_extremes:10})
+\item I want to use every very wet day. Above how many mm does a day count as very wet? \textbf{Choosing the threshold: the mean excess and the shape at many thresholds}: \code{draw\_\allowbreak{}threshold\_\allowbreak{}check} (chapter 19, page \pageref{entry:ch19_directions_places_extremes:11})
+\item Using every day above 20 mm, how much rain falls in a day once in 10 years? \textbf{Peaks over a threshold: the generalised Pareto curve}: \code{table.\allowbreak{}find\_\allowbreak{}return\_\allowbreak{}levels\_\allowbreak{}of}, \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (chapter 19, page \pageref{entry:ch19_directions_places_extremes:12})
 \item Men chose for themselves whether to take a job training. Did it raise their earnings, or were they different to start with? \textbf{Making two groups alike by weighting: propensity scores and inverse probability weighting}: \code{table.\allowbreak{}compare\_\allowbreak{}balanced\_\allowbreak{}groups\_\allowbreak{}of} (chapter 20, page \pageref{entry:ch20_cause_and_effect:1})
 \item Can I pair each trained man with an untrained man who looked just as likely to be trained, and compare the pairs? \textbf{Pairs that look alike: matching on the propensity score}: \code{table.\allowbreak{}compare\_\allowbreak{}balanced\_\allowbreak{}groups\_\allowbreak{}of} (chapter 20, page \pageref{entry:ch20_cause_and_effect:2})
 \item A job-search workshop lowered depression. How much of that came through the workers' confidence in finding a job? \textbf{How a cause works: direct and indirect effects (mediation)}: \code{table.\allowbreak{}explain} (chapter 20, page \pageref{entry:ch20_cause_and_effect:3})
@@ -9365,6 +9377,430 @@ table.explain("oxygen", using=["temperature"], sorted_by="time_utc", rows_back=2
 
 \par\noindent\textbf{Sources.} Engle RF, Granger CWJ (1987). Co-Integration and Error Correction: Representation, Estimation, and Testing. Econometrica 55(2):251-276. \url{https://doi.org/10.2307/1913236}; Pesaran MH, Shin Y, Smith RJ (2001). Bounds testing approaches to the analysis of level relationships. Journal of Applied Econometrics 16(3):289-326. \url{https://doi.org/10.1002/jae.616}; MacKinnon JG (1994). Approximate asymptotic distribution functions for unit-root and cointegration tests. Journal of Business \& Economic Statistics 12(2):167-176. \url{https://doi.org/10.1080/07350015.1994.10510005}; Murray MP (1994). A Drunk and Her Dog: An Illustration of Cointegration and Error Correction. The American Statistician 48(1):37-39. \url{https://doi.org/10.1080/00031305.1994.10476017}
 
+\setcounter{chapter}{18}
+
+\chapter{Directions, places and extremes}\label{chapter:ch19_directions_places_extremes}
+
+\begin{goodtoknow}Chapter 18 was about readings in time. This chapter takes three kinds of data that ordinary methods handle badly. The first is directions: compass bearings, times of day and months. They go round in a circle, so 359\textdegree{} lies next to 1\textdegree{}. Their average and spread need their own methods. The second is places on a map. Near places tend to be alike, so their rows are not independent. The entries ask whether nearby places are alike, and how fast that fades with distance. Then come tools for filling in between points, and for the geometry of points: nearest places, fences, triangles and regions. The third is extremes: the rare, very high values, such as floods and storms. They follow their own curves, and the entries give the level reached once in 100 years, on average. The examples use the practice tables \code{\textquotedbl{}stations\textquotedbl{}}, \code{\textquotedbl{}sea\_\allowbreak{}levels\textquotedbl{}}, \code{\textquotedbl{}rain\textquotedbl{}} and \code{\textquotedbl{}island\textquotedbl{}}, and two small tables made in the code. Chapter 20 turns to cause and effect.\end{goodtoknow}
+
+\needspace{16\baselineskip}\section{The average of directions: circular mean, resultant length and rose diagram}\label{entry:ch19_directions_places_extremes:1}
+
+\noindent\textbf{Your question.} My currents flow to 350\textdegree{} and 10\textdegree{} and so on. What is their average direction, and how close together are they?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Some values go round in a circle. After 359 degrees comes 0 again. After 23:59 comes midnight. After December comes January.\par\smallskip\noindent For such values, the plain average can be badly wrong. Two winds from just west and just east of north have a plain average that points south.\par\smallskip\noindent The fix is to think of each value as a short arrow. Lay all the arrows end to end. The line from the start to the end points in the average direction.\par\smallskip\noindent If the arrows all point the same way, that line is long. If they point every way, they cancel out, and the line is short. Divide its length by the number of arrows. That is the resultant length, from 0 to 1.\par\smallskip\noindent A short line has two possible stories. The values may be spread all round the circle. Or they may form two clumps on opposite sides. The numbers cannot tell these apart, so always draw the rose diagram too.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say one current flows to 350\textdegree{} and another to 10\textdegree{}. Both point a little off north. The plain average of 350 and 10 is 180, which points south. That is plainly wrong. A compass goes round, so 360 is the same as 0. Values like these are circular data. Times of day are circular too: 23:00 and 01:00 lie two hours apart. So are months of the year. \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}direction\_\allowbreak{}of} turns each direction into an arrow of length 1. It adds the arrows up and takes their average. The way that average arrow points is the average direction, or circular mean. Its length is the resultant length. It runs from 0 to 1. Near 1, the directions point nearly the same way. Near 0, they have no clear average direction. \code{full\_\allowbreak{}turn=} gives the size of a full turn: 360 for degrees, 24 for hours, 12 for months. It has no default. Radians are a unit for angles in which a full turn is about 6.28. Degrees read as radians would give a wrong answer without any warning. \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of} with \code{show=[\textquotedbl{}circular average in degrees\textquotedbl{}]} puts the same mean into a summary table. A rose diagram, drawn by \code{chart.\allowbreak{}draw\_\allowbreak{}wind\_\allowbreak{}rose}, shows how many directions fall in each slice of the compass.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The values are angles, compass bearings, times of day, days of the year or months.\item You want the average direction and how close together the directions are.\item You can say how big a full turn is: 360 degrees, 24 hours or 12 months.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The values lie on a line with two ends, such as depths or marks. Use \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}of} (chapter 1).\item The resultant length is near 0. Then the average direction means little. Look at the rose diagram with \code{chart.\allowbreak{}draw\_\allowbreak{}wind\_\allowbreak{}rose} (this chapter), and test with \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to} and \code{shape=\textquotedbl{}even around the circle\textquotedbl{}} (this chapter).\item You want to compare the directions of two groups. simplydata cannot test that yet; \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} only describes each group (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("stations"))
+table.find_average_direction_of("current_direction", full_turn=360)
+rose = sdata.chart(table)
+rose.draw_wind_rose(direction="current_direction")
+rose.save("rose.png")
+\end{lstlisting}
+
+\printedoutput{output/ch19_directions_places_extremes/entry01.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch19_directions_places_extremes_entry01_rose.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} The table holds 60 made-up stations in a fjord. Each has the direction in which its current mostly flows. The first line gives the average direction: 354\textdegree{}, a little west of north. A plain average would be far off, since many directions lie just below 360 and many just above 0. The resultant length is 0.93. So the directions lie close together. The circular standard deviation is 22\textdegree{}. It says how widely the directions spread around the average, in degrees. The next lines name the method. They also say that R circular gives the same direction from -180 to 180: it would print -6\textdegree{} for 354\textdegree{}. The rose diagram shows one clump of bars round north and almost nothing elsewhere. That fits the high resultant length. In a report, write it like this. \code{\textquotedbl{}The average current direction was 354\textdegree{} (resultant length 0.\allowbreak{}93,\allowbreak{} circular standard deviation 22\textdegree{},\allowbreak{} 60 stations).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}direction\_\allowbreak{}of}: SciPy \code{to\_\allowbreak{}numpy()}, \code{deg2rad()}, \code{circmean()}, \code{directional\_\allowbreak{}stats()}, \code{column\_\allowbreak{}stack()}, \code{cos()}, \code{sin()}, \code{circstd()}, \code{circvar()}
+
+\par\noindent\textbf{Why simplydata chose this.} The circular mean direction from 0 up to the full turn, the mean resultant length and the circular standard deviation \code{sqrt(-2 ln R)} (SciPy circmean, \code{directional\_\allowbreak{}stats}, circstd); \code{full\_\allowbreak{}turn=} has no default. Directions must be averaged as unit vectors, not as numbers (Fisher 1993; Mardia \& Jupp 1999): the plain average of 350\textdegree{} and 10\textdegree{} is 180\textdegree{}. The circular standard deviation \code{sqrt(-2 ln R)} is the standard one in both books and in R circular. \code{full\_\allowbreak{}turn=} is required because R circular reads plain numbers as radians without a word, the trap the design checked.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of show=\textquotedbl{}circular average\textquotedbl{}}: SciPy \code{dropna()}.to\_numpy(), \code{circmean()}
+
+\par\noindent\textbf{Why simplydata chose this.} The unit of the angles is part of the name: \code{\textquotedbl{}in degrees\textquotedbl{}} (a full turn from 0 to 360), \code{\textquotedbl{}in radians\textquotedbl{}} (0 to 2 pi) or \code{\textquotedbl{}in hours\textquotedbl{}} (0 to 24), given to SciPy circmean as \code{high=} with \code{low=0}; circular standard deviation and circular variance (circstd, circvar) the same. The circular average is the direction of the average unit vector (Fisher 1993; Mardia \& Jupp 1999), as SciPy circmean works it out; the unit is asked for rather than assumed, because degrees read as radians give a wrong answer without any warning.
+
+\par\noindent\textbf{Sources.} Fisher NI (1993). Statistical Analysis of Circular Data. 1st ed. Cambridge University Press, Cambridge. \url{https://doi.org/10.1017/CBO9780511564345}; Mardia KV, Jupp PE (1999). Directional Statistics. 1st ed. (Wiley Series in Probability and Statistics). Wiley, Chichester. \url{https://doi.org/10.1002/9780470316979}
+
+\needspace{16\baselineskip}\section{Do the directions have a preferred way: the Rayleigh test and the von Mises shape}\label{entry:ch19_directions_places_extremes:2}
+
+\noindent\textbf{Your question.} Do my currents favour one direction, or could they point any way at all?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Spin a fair arrow 60 times. It stops at a new place each time. The stops are spread all round the circle, but never quite evenly.\par\smallskip\noindent So even fair spins give a short average arrow, not a length of exactly 0. The question is whether your arrow is longer than fair spins would give.\par\smallskip\noindent The test answers that with a p-value. A small p-value says the directions favour one way.\par\smallskip\noindent Picture a road through a valley. Cars go both up and down it. Their directions form two clumps on opposite sides, and the arrows cancel out. The test then sees nothing, though every car follows the road. That is why the picture comes first.\par\smallskip\noindent A clump of directions often has a hump shape round the circle. It is high at the favoured direction and low on the far side. This hump is the von Mises shape.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say directions were spread evenly all round the compass. Their resultant length would still not be exactly 0, because of chance. The Rayleigh test asks whether the resultant length is bigger than chance alone would give. Its starting claim is that every direction is as likely as any other. A small p-value says the directions favour one way. \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to} with \code{shape=\textquotedbl{}even around the circle\textquotedbl{}} runs it, and \code{full\_\allowbreak{}turn=} gives the size of a full turn. The test looks for one clump only. Directions gathered on two opposite sides cancel out, like wind that blows up and down a valley. Then the test sees no preferred way, though there clearly is a pattern. So look at the rose diagram first. The usual shape for one clump of directions is the von Mises distribution. It is the circle's cousin of the bell curve. It has an average direction and a von Mises concentration: the higher it is, the tighter the clump. \code{sdata.\allowbreak{}distribution(\textquotedbl{}von mises\textquotedbl{},\allowbreak{} average=0,\allowbreak{} concentration=2)} makes one, with angles in radians. Say you do not know the favoured direction beforehand. Then no test finds one clump more often than the Rayleigh test. A test told the direction in advance, such as the V test, can do better. The V test is not in simplydata yet.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The values are directions or times of day, and you want to know whether they favour one way.\item The rose diagram shows at most one clump.\item There are at least 5 directions.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The rose diagram shows two clumps on opposite sides. The Rayleigh test usually misses them. Describe them with \code{chart.\allowbreak{}draw\_\allowbreak{}wind\_\allowbreak{}rose} (this chapter); a test for two clumps is not in simplydata yet.\item You want to know whether the values on a line follow a bell curve. Use \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to} without \code{full\_\allowbreak{}turn=} (chapter 3).\item You want to compare two groups of directions. simplydata cannot do that yet; describe each group with \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}direction\_\allowbreak{}of} and \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("stations")
+table.compare_shape_to("current_direction", shape="even around the circle", full_turn=360)
+\end{lstlisting}
+
+\printedoutput{output/ch19_directions_places_extremes/entry02.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line gives the answer in words: the current directions have a preferred direction. The resultant length is 0.93, from 60 directions. The next line gives the p-value. Say the directions were spread evenly around the circle. Then directions this close together would turn up in fewer than 1 study in 10,000 (p \textless{} 0.0001). The last line names the test and the R package behind it. It also says that the units are always given to R, because R circular reads plain numbers as radians. The answer agrees with the rose diagram of the last entry, which showed one clump round north. Had the p-value been large, the test would not have shown that the directions are even. They might form two opposite clumps, or there might be too few of them. In a report, write it like this. \code{\textquotedbl{}The current directions were not spread evenly (Rayleigh test,\allowbreak{} resultant length 0.\allowbreak{}93,\allowbreak{} n = 60,\allowbreak{} p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to shape=\textquotedbl{}even around the circle\textquotedbl{}}: R circular::\code{rayleigh.\allowbreak{}test()}, circular::\code{circular()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Rayleigh test (R circular::rayleigh.test), with the units always given; the default test when \code{full\_\allowbreak{}turn=} is given. The Rayleigh test is the standard test of uniformity against one preferred direction, and the most powerful invariant test against a von Mises alternative, that is among tests that do not need the direction in advance (Mardia \& Jupp 1999, 6.3; Fisher 1993, 4.3); when the direction is known beforehand, the V test does better. It cannot see directions gathered at two opposite sides, so the printout says so when it finds no preferred direction.
+
+\par\noindent\textbf{Sources.} Mardia KV, Jupp PE (1999). Directional Statistics. 1st ed. (Wiley Series in Probability and Statistics). Wiley, Chichester. \url{https://doi.org/10.1002/9780470316979}; Fisher NI (1993). Statistical Analysis of Circular Data. 1st ed. Cambridge University Press, Cambridge. \url{https://doi.org/10.1017/CBO9780511564345}
+
+\needspace{16\baselineskip}\section{Are nearby places alike: Moran's I}\label{entry:ch19_directions_places_extremes:3}
+
+\noindent\textbf{Your question.} Is the zinc in the mud more alike at stations close together than at stations far apart?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of house prices along a street. A big house sits next to other big houses. A run-down corner has several cheap ones.\par\smallskip\noindent So knowing one price tells you something about the next one. Places close together tend to be alike.\par\smallskip\noindent Most tests assume that each row brings new information. Two stations side by side bring less than two stations far apart. They partly repeat each other.\par\smallskip\noindent A test that ignores this thinks it has more information than it has. Its p-values come out too small. Moran's I is a check for this. It is also a finding in its own right.\par\smallskip\noindent Which places count as neighbours is your choice. You might take all places, nearer ones counting more. You might take only the six nearest. The answer depends on that choice, so say it.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say you measure zinc in the mud at 60 stations. Stations near an old harbour may all have a lot. Stations far out may all have little. Near things tend to be alike. This is spatial autocorrelation. It matters for two reasons. First, it may be what you want to find. Second, it breaks a promise of ordinary tests. Rows from nearby places are not independent. So ordinary tests on such rows are too sure of themselves. Moran's I measures how alike nearby values are. It is near 0 when the values are scattered over the places at random, and above 0 when nearby values are alike. Below 0, nearby values differ more than chance would give, like the squares of a chessboard. With no pattern it is a little below 0: -1 divided by the number of places minus 1. \code{table.\allowbreak{}find\_\allowbreak{}autocorrelation\_\allowbreak{}of} with \code{x=} and \code{y=} gives it. You must say which places count as neighbours, and how much. These are the spatial weights. By default every pair counts, and nearer pairs count more: the weight is 1 divided by the distance. \code{nearest=6} counts only the 6 nearest places of each place. Different weights give a different Moran's I, so always report them. The p-value comes from shuffling the values over the places 999 times, with a fixed seed.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Each row is a place with an x and a y, such as metres east and north on a map.\item You want to know whether nearby places have more alike values than places far apart.\item You want to check whether rows from places are independent. Check what is left after your model (its residuals), not only the raw values.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The places are given as longitude and latitude. Add \code{on\_\allowbreak{}globe=True} (next entry, this chapter).\item You want to know how fast nearby places stop being alike, not just whether they are alike. Use \code{table.\allowbreak{}find\_\allowbreak{}variogram\_\allowbreak{}of} (this chapter).\item The rows are readings in time, not places. Use \code{table.\allowbreak{}find\_\allowbreak{}autocorrelation\_\allowbreak{}of} with \code{sorted\_\allowbreak{}by=} (chapter 18).\item Two rows share one place. simplydata refuses this; average them first with \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}of} and \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} (chapter 1).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("stations")
+table.find_autocorrelation_of("zinc", x="east", y="north")
+table = sdata.get_example("stations")
+table.find_autocorrelation_of("zinc", x="east", y="north", nearest=6)
+\end{lstlisting}
+
+\printedoutput{output/ch19_directions_places_extremes/entry03.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part uses the default weights: every pair counts, nearer pairs more. Moran's I is 0.174. With no pattern it would be about 0: -0.017 for 60 places. So nearby stations have more alike zinc than distant ones. The p-value is 0.001. That is the smallest p-value 999 shuffles can give. Say the zinc values were scattered over the places at random. Then values this alike would turn up in at most about 1 study in 1,000. The second part counts only the 6 nearest stations of each station. Now Moran's I is 0.445. Same data, other weights, another answer. Both say that nearby stations are alike. But the size of Moran's I depends on the weights, so a report must name them. Choose them before you look at the answer. In a report, write it like this. \code{\textquotedbl{}Zinc was alike at nearby stations (Moran's I = 0.\allowbreak{}174,\allowbreak{} inverse-distance weights; permutation p = 0.\allowbreak{}001).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}autocorrelation\_\allowbreak{}of x=}: R sf::\code{st\_\allowbreak{}as\_\allowbreak{}sf()}, spdep::\code{dnearneigh()}, spdep::\code{nb2listwdist()}, spdep::\code{moran.\allowbreak{}mc()}, spdep::\code{moran.\allowbreak{}test()}
+
+\par\noindent\textbf{Why simplydata chose this.} Moran's I with every pair of places as neighbours, weights 1 / distance, each row's weights summing to 1, and a permutation p-value from 999 shuffles after \code{set.\allowbreak{}seed(1)}, one-sided (nearby places more alike) (R spdep). Moran's I (Moran 1950) depends on the weights, which must be reported (Bivand \& Wong 2018). Inverse-distance weights between all pairs need no distance band chosen by hand; row-standardising and the one-sided permutation test are spdep's defaults (Bivand \& Wong 2018). No study fixes the weights for every field, so this is a starting value, printed every time. Nearby places that are alike break the independence that ordinary tests assume (Legendre 1993), which is why the test exists.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}autocorrelation\_\allowbreak{}of nearest=}: R sf::\code{st\_\allowbreak{}as\_\allowbreak{}sf()}, spdep::\code{knn2nb()}, spdep::\code{knearneigh()}, spdep::\code{nb2listw()}, spdep::\code{moran.\allowbreak{}mc()}
+
+\par\noindent\textbf{Why simplydata chose this.} Each place's k nearest places as neighbours, alike, each row's weights summing to 1 (R spdep knearneigh). k-nearest-neighbour weights give every place the same number of neighbours, useful when places are unevenly spread (Bivand \& Wong 2018). Moran's I changes with the weights (on meuse 0.12 with 1 / distance, 0.49 with the 8 nearest), so the printout names them.
+
+\par\noindent\textbf{Sources.} Moran PAP (1950). Notes on continuous stochastic phenomena. Biometrika 37(1-2):17-23. \url{https://doi.org/10.1093/biomet/37.1-2.17}; Bivand RS, Wong DWS (2018). Comparing implementations of global and local indicators of spatial association. TEST 27(3):716-748. \url{https://doi.org/10.1007/s11749-018-0599-x}; Legendre P (1993). Spatial Autocorrelation: Trouble or New Paradigm?. Ecology 74(6):1659-1673. \url{https://doi.org/10.2307/1939924}
+
+\needspace{16\baselineskip}\section{Places on the globe: great-circle distances}\label{entry:ch19_directions_places_extremes:4}
+
+\noindent\textbf{Your question.} My places are given as longitude and latitude. Can I treat them as x and y on a flat map?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A map on paper is flat, but the earth is round. Any flat map stretches some places.\par\smallskip\noindent Lines of longitude run from pole to pole. They are far apart at the equator and meet at the poles. So a degree east is long at the equator and short in the far north.\par\smallskip\noindent A degree north is about the same length everywhere.\par\smallskip\noindent Planes often take the shortest way over the round earth. That way is part of a great circle. Its length is the great-circle distance.\par\smallskip\noindent On a flat map in metres, a few km of curve hardly matter. But degrees are not metres. Even over a few km, a degree east is shorter than a degree north, away from the equator.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say your places are given in degrees: longitude east and latitude north. Near the equator, one degree east is about 111 km. Near Bergen, at 60\textdegree{} north, it is only about 56 km. At the poles it is 0. So a flat distance on degrees treats a step east as longer than it is, the further you go from the equator. That error does not shrink with the area. At 60\textdegree{} north a step east counts double, in a small bay as in an ocean. The right distance follows the curve of the earth. It is the great-circle distance, the shortest way over the surface. \code{on\_\allowbreak{}globe=True} tells \code{table.\allowbreak{}find\_\allowbreak{}autocorrelation\_\allowbreak{}of} that \code{x=} is longitude and \code{y=} is latitude. It then uses great-circle distances in metres for the weights. It refuses columns outside -180 to 180 and -90 to 90. Flat distances are fine when the places are in metres, such as east and north on a map. That is why the stations table also has east and north in metres. simplydata uses great-circle distances inside this word and in the regions of a later entry. It has no word yet that gives the distance between two places. Nor can it turn degrees into metres yet.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The places are given as longitude and latitude in degrees.\item The area can be of any size: a bay, a sea or the whole earth.\item You want Moran's I with distances that follow the earth's surface.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The places are in metres on a map, such as east and north. Leave \code{on\_\allowbreak{}globe=} out (previous entry, this chapter).\item You want the distance between two places as a number of its own. simplydata cannot give it yet; \code{table.\allowbreak{}find\_\allowbreak{}distances\_\allowbreak{}between\_\allowbreak{}rows} gives flat distances only (chapter 17).\item You want another word of this chapter on longitude and latitude, such as \code{table.\allowbreak{}find\_\allowbreak{}variogram\_\allowbreak{}of}. Only this word has \code{on\_\allowbreak{}globe=}, and simplydata cannot turn degrees into metres yet (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("stations")
+table.find_autocorrelation_of("zinc", x="lon", y="lat", on_globe=True)
+\end{lstlisting}
+
+\printedoutput{output/ch19_directions_places_extremes/entry04.txt}
+
+\par\noindent\textbf{Reading the answer.} The code uses the longitude and latitude of the same 60 stations. Moran's I is 0.174, with weights 1 / distance between all pairs. The distances are great-circle distances in metres. In the last entry, east and north in metres also gave 0.174. Both ways measure true distances, so they agree. Distances worked out on the degrees as if they were metres would not. A step of one degree east is only about half a step of one degree north at 60\textdegree{}. Such distances would stretch the map from east to west, and give a Moran's I of 0.199. That happens even though the stations lie within about 6 km. The p-value is again 0.001, the smallest 999 shuffles can give. So nearby stations are alike. In a report, name the distance as well as the weights. \code{\textquotedbl{}Moran's I was 0.\allowbreak{}174 (inverse great-circle distance weights; permutation p = 0.\allowbreak{}001).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}autocorrelation\_\allowbreak{}of on\_\allowbreak{}globe=}: R sf::\code{st\_\allowbreak{}as\_\allowbreak{}sf()}, spdep::\code{dnearneigh()}, spdep::\code{nb2listwdist()}, spdep::\code{moran.\allowbreak{}mc()}
+
+\par\noindent\textbf{Why simplydata chose this.} Longitude and latitude read as places on the earth (crs 4326): great-circle distances in metres. Straight-line distances on degrees are wrong away from the equator, because a degree east shortens with latitude; spdep measures great-circle distances when it is told that the places are longitude and latitude (longlat = TRUE), which simplydata tells it (Bivand \& Wong 2018), and flat distances on longitude and latitude can mislead spatial models (Banerjee 2005). simplydata does not guess: it notes columns that look like longitude and latitude.
+
+\par\noindent\textbf{Sources.} Bivand RS, Wong DWS (2018). Comparing implementations of global and local indicators of spatial association. TEST 27(3):716-748. \url{https://doi.org/10.1007/s11749-018-0599-x}; Banerjee S (2005). On Geodetic Distance Computations in Spatial Modeling. Biometrics 61(2):617-625. \url{https://doi.org/10.1111/j.1541-0420.2005.00320.x}
+
+\needspace{16\baselineskip}\section{How fast nearby places stop being alike: the variogram}\label{entry:ch19_directions_places_extremes:5}
+
+\noindent\textbf{Your question.} Up to what distance are the zinc values at two stations still alike?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Walk out from one station with a measuring tape. Pick another station at each distance and compare its zinc with the first.\par\smallskip\noindent Next door, the two values are close. A kilometre away, they differ more. Far away, they differ as much as any two random stations.\par\smallskip\noindent Do this for every pair of stations. Group the pairs by distance, and work out how much each group differs. Then draw it. That picture is the variogram.\par\smallskip\noindent It rises and then levels off. Where it levels off, places stop being alike. Where it starts, at distance 0, tells you how much two samples from one spot would differ.\par\smallskip\noindent Few pairs lie very far apart. So the right end of the picture rests on little data. Trust the left and middle parts most.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Take every pair of stations. Note how far apart they are, and how different their zinc is. Pairs close together usually differ little. Pairs far apart differ more. Beyond some distance, they differ as much as any two stations. A variogram shows this. \code{table.\allowbreak{}find\_\allowbreak{}variogram\_\allowbreak{}of} sorts the pairs into 15 bins by distance. For each bin it gives half the average squared difference of the values. That is the semivariance. Then it fits a curve through the bins. Three numbers describe the curve. The nugget is where the curve starts, at distance 0. It comes from measurement error, and from change over shorter distances than you sampled. The partial sill is how far the curve rises above the nugget. The variogram range is the distance at which the curve levels off. Beyond it, places are unrelated. The default curve is spherical; \code{of\_\allowbreak{}kind=} chooses another. The bins stop at a third of the diagonal of the box around the places. A common rule trusts a variogram only out to about half the largest distance, so the bins stay inside it. Pairs far apart are few, so the far end of a variogram is shaky. \code{chart.\allowbreak{}draw\_\allowbreak{}variogram} draws the bins and the curve.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Each row is a place with an x and a y in the same units, such as metres.\item You want to know how far apart places must be before their values are unrelated.\item The places are spread over the area. simplydata adds a note below 30 places.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You only want to know whether nearby places are alike. Use \code{table.\allowbreak{}find\_\allowbreak{}autocorrelation\_\allowbreak{}of} with \code{x=} (this chapter).\item You want a map of predicted values with their uncertainty from the variogram (kriging). simplydata cannot do that yet. \code{table.\allowbreak{}make\_\allowbreak{}map\_\allowbreak{}of} fills in a map without an interval (next entry, this chapter).\item The places are longitude and latitude. \code{table.\allowbreak{}find\_\allowbreak{}variogram\_\allowbreak{}of} uses flat distances, which are wrong on degrees. simplydata cannot turn degrees into metres yet (this chapter).\item The values drift steadily across the area, such as more zinc further south. The curve then never levels off. Take the drift out first with \code{table.\allowbreak{}explain} (chapter 8).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("stations"))
+table.find_variogram_of("zinc", x="east", y="north")
+stations = sdata.get_example("stations")
+chart = sdata.chart(stations)
+chart.draw_variogram("zinc", x="east", y="north")
+chart.save("stations_variogram.png")
+\end{lstlisting}
+
+\printedoutput{output/ch19_directions_places_extremes/entry05.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch19_directions_places_extremes_entry05_stations_variogram.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} The first line gives the answer in words. Zinc values become unrelated beyond about 1,894 m, the variogram range. So stations closer than about 2 km are alike. The area is 6000 m by 4000 m, so many pairs lie further apart than that. The nugget is 2,177, in squared units of zinc. It is not a difference in mg/kg: very close stations differ typically by about 66 mg/kg. The partial sill is 4,154: the curve rises by that much above the nugget. So the curve levels off at about 6,300, the nugget and the partial sill together. About a third of the variance between far-apart stations (2,177 of about 6,300) is there even at tiny distances. The Method line names R gstat, its 15 bins and the fitting. The chart shows the bins as dots and the curve as a line. The dots scatter widely around the curve. With 60 stations each bin holds few pairs, so these numbers are rough. The first two bins, which set the nugget, hold only 6 and 10 pairs. In a report, write it like this. \code{\textquotedbl{}The zinc variogram levelled off at about 1,\allowbreak{}894 m (spherical curve; nugget 2,\allowbreak{}177,\allowbreak{} partial sill 4,\allowbreak{}154).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}variogram\_\allowbreak{}of}: R gstat::\code{variogram()}, gstat::\code{fit.\allowbreak{}variogram()}, gstat::\code{vgm()}
+
+\par\noindent\textbf{Why simplydata chose this.} R gstat's sample variogram (cutoff a third of the diagonal, 15 bins) and a spherical curve fitted by gstat's weighted least squares (fit.method = 7, weights pairs / distance\textasciicircum{}2) from gstat's own start values. Fitting by weighted least squares follows Cressie (1985); the weights pairs / distance\textasciicircum{}2, the cutoff and the bins are gstat's defaults (Pebesma 2004). The spherical curve is the usual first choice in gstat's own examples, not a published rule, so other curves are one option away; the range is said in words, because for the exponential, Gaussian and Matern curves gstat's range is not where the curve levels off. The cutoff stays below half the largest distance, beyond which the sample variogram is not trusted (Journel \& Huijbregts 1978).
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}variogram}: R gstat::\code{variogram()}, gstat::\code{fit.\allowbreak{}variogram()}, gstat::\code{vgm()}, gstat::\code{variogramLine()} \textperiodcentered{} matplotlib \code{scatter()}, \code{plot()}, \code{set\_\allowbreak{}xlabel()}, \code{set\_\allowbreak{}ylabel()}
+
+\par\noindent\textbf{Why simplydata chose this.} The binned semivariances as dots and gstat's fitted curve at 200 distances (gstat::variogramLine). The same fit as \code{find\_\allowbreak{}variogram\_\allowbreak{}of} (Cressie 1985; Pebesma 2004), so the picture and the numbers agree.
+
+\par\noindent\textbf{Sources.} Cressie N (1985). Fitting variogram models by weighted least squares. Journal of the International Association for Mathematical Geology 17(5):563-586. \url{https://doi.org/10.1007/BF01032109}; Pebesma EJ (2004). Multivariable geostatistics in S: the gstat package. Computers \& Geosciences 30(7):683-691. \url{https://doi.org/10.1016/j.cageo.2004.03.012}; Journel AG, Huijbregts CJ (1978). Mining Geostatistics. 1st ed. Academic Press, London. \url{https://archive.org/details/mininggeostatist0000jour}
+
+\needspace{16\baselineskip}\section{Filling in between points: interpolation}\label{entry:ch19_directions_places_extremes:6}
+
+\noindent\textbf{Your question.} I measured the height at some points. What is it likely to be at a point in between?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent You know the height of a hill at a few spots. Between them, you have to guess.\par\smallskip\noindent The simplest guess draws straight lines between the spots. It never goes higher than the spots around it.\par\smallskip\noindent A smoother guess lays a bendy sheet through all the spots. It looks nicer, and may be closer to the truth. But it can also bulge where there is nothing to support it.\par\smallskip\noindent Neither guess knows more than the spots you measured. A finer map only looks more detailed.\par\smallskip\noindent So choose the way of joining before you look, and say which one you used.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say you know the height of the ground at a few points. You want it at a point in between, or a whole map. Filling in between known points is interpolation. \code{table.\allowbreak{}find\_\allowbreak{}values\_\allowbreak{}at} gives the value at chosen points. \code{table.\allowbreak{}make\_\allowbreak{}map\_\allowbreak{}of} gives it at evenly spaced places across the area, ready for a contour chart. \code{joined\_\allowbreak{}by=} says how the points are joined. \code{\textquotedbl{}straight lines\textquotedbl{}}, the default, joins scattered points into triangles with flat tops. \code{\textquotedbl{}smooth triangles\textquotedbl{}} uses curved tops that meet without a kink. \code{\textquotedbl{}smooth surface\textquotedbl{}} lays one bendy sheet through all the points, a thin-plate spline. \code{\textquotedbl{}nearest\textquotedbl{}} copies the value of the nearest point. Each way gives a different map from the same points. The smoothness comes from the method you choose, not from the data. Interpolation invents no new information. Between two far-apart points, it can only guess. Places outside the outline of the points (their convex hull, two entries on) are left empty, unless you ask to go beyond them. Kriging, which uses the variogram and gives each guess an interval, is not in simplydata yet. Inverse-distance weighting is not in simplydata either.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You know a value at some points, and want it at points in between.\item The value changes smoothly from place to place, such as height or temperature.\item You want a map for a contour chart or a heat map.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The values are noisy, and you want a smooth trend rather than a surface through every point. Give \code{joined\_\allowbreak{}by=\textquotedbl{}smooth surface\textquotedbl{}} a \code{smoothness=} number, so that it passes near the points (this chapter).\item You need an interval for each filled-in value. simplydata cannot give one yet; describe how alike places are with \code{table.\allowbreak{}find\_\allowbreak{}variogram\_\allowbreak{}of} (this chapter).\item You want values outside the outline of the points. Any method only guesses there, so simplydata leaves them empty unless you set \code{outside=} (extrapolation, chapter 7).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table({"east": [0, 1, 0, 1, 0.5, 0.2], "north": [0, 0, 1, 1, 0.5, 0.7],
+                     "height": [1, 2, 3, 4, 2.5, 3.1]})
+table.find_values_at("height", at={"east": [0.3, 0.6], "north": [0.4, 0.2]}, joined_by="smooth triangles")
+table = sdata.table(sdata.get_example("island"))
+heights = table.make_map_of("height", across=["east", "north"], steps=60, joined_by="smooth surface")
+chart = heights.start_chart()
+chart.draw_contour(x="east", y="north", z="height")
+chart.save("map_of.png")
+\end{lstlisting}
+
+\printedoutput{output/ch19_directions_places_extremes/entry06.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch19_directions_places_extremes_entry06_map_of.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} The first part uses six points typed in the code, scattered over a square. It asks for the height at two places in between, joined by smooth triangles. The line says how: the points are joined into Delaunay triangles, and each triangle gets a curved top. The answer is a small table with the two new heights, which this code does not show. The second part uses the practice table \code{\textquotedbl{}island\textquotedbl{}}. It holds the height of a made-up island at the points of a 15 by 15 grid, 225 points in all. Those points are not scattered: they form a full grid. \code{table.\allowbreak{}make\_\allowbreak{}map\_\allowbreak{}of} fills in 60 by 60 places with a smooth surface, a thin-plate spline through every point. The contour chart shows the two hills and the sea around them. It looks finer than the grid, but it holds no new information. Its smooth shape comes from the method. With straight lines the same points would give a map with sharper edges. In a report, name the method. \code{\textquotedbl{}Heights between the measured points were filled in with a thin-plate spline.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Sources.} Renka RL, Cline AK (1984). A triangle-based C1 interpolation method. Rocky Mountain Journal of Mathematics 14(1):223-238. \url{https://doi.org/10.1216/RMJ-1984-14-1-223}; Green PJ, Silverman BW (1994). Nonparametric Regression and Generalized Linear Models: A roughness penalty approach. Chapman and Hall. \url{https://doi.org/10.1007/978-1-4899-4473-3}
+
+\needspace{16\baselineskip}\section{The nearest places to a point: nearest neighbours}\label{entry:ch19_directions_places_extremes:7}
+
+\noindent\textbf{Your question.} Which three stations lie nearest to the point where a new pipe will end?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture pins on a map. You put a finger on one spot and ask which pins are closest.\par\smallskip\noindent With a ruler, you could measure the distance to every pin and sort them. For a few pins that is fine.\par\smallskip\noindent With millions of pins it is slow. So the computer stores the pins in a clever order first. Then it only needs to look at the pins near your finger.\par\smallskip\noindent The ruler must measure the same way in every direction. So both map columns must be in the same units.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say a new pipe will end at a point 4000 m east and 1000 m north. You want the stations closest to it, perhaps to sample them first. \code{table.\allowbreak{}find\_\allowbreak{}nearest\_\allowbreak{}rows\_\allowbreak{}to} gives them. You give the point as a small dictionary of column names and values. \code{how\_\allowbreak{}many=} says how many rows to give. \code{within=} gives every row up to a distance instead. The answer is the rows themselves, nearest first, with their distance added. The distance is the straight-line distance in the columns given. So the columns must be in the same units, such as metres east and north. If one column is in metres and another in km, the metres column would count a thousand times as much as the km column. Rows with an empty cell in those columns are left out, with a note. Underneath, SciPy keeps the points in a k-d tree. That is a way of storing points that finds the nearest ones without measuring every distance. This is a tool for finding places, not a test. It says nothing about whether places are spread at random. Tests of that, such as Ripley's K (a count of neighbours within each distance), are not in simplydata yet.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Each row is a place with an x and a y in the same units, such as metres.\item You want the few places nearest to one point, or all places within a distance.\item The columns are not longitude and latitude, whose degrees are not equal steps.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The columns are in different units, such as height and weight. Put them on one scale first, or use \code{table.\allowbreak{}find\_\allowbreak{}distances\_\allowbreak{}to\_\allowbreak{}rows\_\allowbreak{}of} (chapter 17).\item You want to know whether points are clumped or spread out. simplydata cannot test that yet; \code{table.\allowbreak{}find\_\allowbreak{}autocorrelation\_\allowbreak{}of} tests whether their values are alike (this chapter).\item The places are longitude and latitude. Away from the equator, a degree east is shorter than a degree north. So nearest by degrees can be wrong, and \code{table.\allowbreak{}find\_\allowbreak{}nearest\_\allowbreak{}rows\_\allowbreak{}to} cannot measure on the globe yet (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("stations"))
+nearest = table.find_nearest_rows_to({"east": 4000, "north": 1000}, how_many=3)
+print(nearest)
+\end{lstlisting}
+
+\printedoutput{output/ch19_directions_places_extremes/entry07.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line names the 3 stations nearest to the point 4000 east, 1000 north. They are rows 0, 43 and 56, counting from 0 as in Python. It also says how the distance was measured. The table shows them, nearest first. Each row keeps all its columns, and a new column gives its distance from the point, in metres. Station S01 lies about 182 m away, S44 about 233 m and S57 about 620 m. So the third station is much further away than the first two. These stations are the obvious ones to sample first. The answer is a plain table, so other words can work on it, such as \code{table.\allowbreak{}find\_\allowbreak{}average\_\allowbreak{}of} on its zinc. In a report, name the point and the rule. \code{\textquotedbl{}The three stations nearest to the pipe outlet (straight-line distance) were sampled first.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}nearest\_\allowbreak{}rows\_\allowbreak{}to}: SciPy \code{KDTree()}.query(), \code{to\_\allowbreak{}numpy()}, \code{iloc.\allowbreak{}assign()}, iloc[]
+
+\par\noindent\textbf{Why simplydata chose this.} The straight-line (Euclidean) distance in the columns given, nearest first (SciPy spatial.KDTree). Straight-line distance is what \code{\textquotedbl{}nearest\textquotedbl{}} means on a map in metres; columns in other units should be put on one scale first. The k-d tree (Bentley 1975) finds the nearest rows without measuring every distance.
+
+\par\noindent\textbf{Sources.} Bentley JL (1975). Multidimensional binary search trees used for associative searching. Communications of the ACM 18(9):509-517. \url{https://doi.org/10.1145/361002.361007}
+
+\needspace{16\baselineskip}\section{The shortest fence around all the points: the convex hull}\label{entry:ch19_directions_places_extremes:8}
+
+\noindent\textbf{Your question.} What is the smallest area that holds all my stations, and how long is the fence around it?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Hammer a nail into a board at each point. Stretch a rubber band around all the nails and let it go.\par\smallskip\noindent The band snaps against the outer nails and runs straight between them. The nails inside do not touch it.\par\smallskip\noindent The shape of the band is the convex hull. It is the smallest shape with no dents that holds every point.\par\smallskip\noindent It is a drawing tool, not a test. It tells you where you looked, not what you found. One stray point far out can stretch it a lot.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say you put a peg in the ground at each station. Then you stretch a rubber band around all the pegs and let it go. It snaps tight around the outer pegs. That shape is the convex hull. \code{table.\allowbreak{}find\_\allowbreak{}fence\_\allowbreak{}around} gives it. The answer is the corner rows, going round anticlockwise. It also prints the number of corners, the area inside and the length of the fence. The area and length are in the units of the x and y columns. For a map in metres, they are square metres and metres. The hull is a plain outline of where you sampled. It is useful to check that a new point lies inside the sampled area, before you fill in a value there. It is also a first idea of the area a group of animals uses. It is geometry, not statistics. It has no p-value and no interval. One far-out point stretches it a lot, so look at the corners. Underneath, SciPy uses Qhull, the same routine as MATLAB and the R package geometry.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Each row is a point with an x and a y in the same units.\item You want the outline of where the points lie, its area or its length.\item There are at least 3 points that do not all lie on one line.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want the area around each point, not around all of them. Use \code{table.\allowbreak{}find\_\allowbreak{}regions\_\allowbreak{}around\_\allowbreak{}points} (next entry, this chapter).\item The points are longitude and latitude. The area would come out in square degrees, which are not equal in size. simplydata cannot turn degrees into metres for \code{x=} and \code{y=} yet (this chapter).\item One or two far-out points would make the fence much too big. Check the smallest and biggest x and y first with \code{table.\allowbreak{}find\_\allowbreak{}smallest\_\allowbreak{}of} and \code{table.\allowbreak{}find\_\allowbreak{}biggest\_\allowbreak{}of} (chapter 1).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("stations"))
+corners = table.find_fence_around(x="east", y="north")
+print(corners)
+\end{lstlisting}
+
+\printedoutput{output/ch19_directions_places_extremes/entry08.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line gives the fence: 10 corners, an area of 1.90548e+07 and a length of 16903.8. The e+07 means times 10 million, so 1.90548e+07 is about 19 million. The units are those of east and north, so the area is about 19 million square metres. That is 19 square km. The fence is about 17 km long. The whole area of the map is 6000 by 4000 m, or 24 square km. So the stations cover most of it. The table lists the 10 corner stations, in order round the fence. Each keeps all its columns. In a report, write it like this. \code{\textquotedbl{}The 60 stations covered about 19 square km,\allowbreak{} the area inside their convex hull.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}fence\_\allowbreak{}around}: SciPy \code{ConvexHull()}, \code{to\_\allowbreak{}numpy()}, iloc[]
+
+\par\noindent\textbf{Why simplydata chose this.} The convex hull from Qhull (SciPy spatial.ConvexHull), its corners in Qhull's order (anticlockwise). Quickhull (Barber et al. 1996) is the standard convex-hull algorithm in SciPy, MATLAB and R geometry.
+
+\par\noindent\textbf{Sources.} Barber CB, Dobkin DP, Huhdanpaa H (1996). The quickhull algorithm for convex hulls. ACM Transactions on Mathematical Software 22(4):469-483. \url{https://doi.org/10.1145/235815.235821}
+
+\needspace{16\baselineskip}\section{Triangles between points and regions around them: Delaunay triangles and Voronoi regions}\label{entry:ch19_directions_places_extremes:9}
+
+\noindent\textbf{Your question.} How do I join my stations into triangles, and which part of the area is closest to each station?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Put a few towns on a map. Draw lines between neighbouring towns, so that the map is cut into triangles.\par\smallskip\noindent There are many ways to do this. One way avoids long thin triangles. Its triangles are as round as they can be. These are the Delaunay triangles.\par\smallskip\noindent Now give each town the land that is closer to it than to any other town. Each town gets a patch with straight edges. These patches are the Voronoi regions.\par\smallskip\noindent A town at the edge of the map gets a patch that goes on for ever. Its area has no end.\par\smallskip\noindent The triangles and the patches belong together. Each edge of a patch lies halfway between two neighbouring towns. It runs at a right angle to the side of the triangle that joins them.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say you want to join your stations into a net of triangles. Many nets are possible. The Delaunay triangles avoid long thin ones as far as they can. No station lies inside the circle through the corners of any triangle. \code{table.\allowbreak{}find\_\allowbreak{}triangles\_\allowbreak{}between\_\allowbreak{}points} gives them, one row per triangle, with the rows of its corners. Corner rows count from 0, as in Python. \code{containing=} gives the triangle that holds each of some points. These triangles are what interpolation with straight lines uses. Now ask the opposite question. Which part of the area is closer to one station than to any other? Each such part is a Voronoi region. \code{table.\allowbreak{}find\_\allowbreak{}regions\_\allowbreak{}around\_\allowbreak{}points} gives one row per station, with its corners and its area. Regions at the edge reach out without end. They are open, and their area has no end, so simplydata gives none. \code{longitude=} and \code{latitude=} give regions on the round earth, with areas in square km. The triangles and the regions are two views of one structure. Both are geometry, not statistics. They have no p-values. They help to share out an area among stations, or to find the station that stands for a place.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Each row is a point with an x and a y in the same units, or a longitude and latitude.\item You want a net of triangles between the points, or the area closest to each point.\item There are at least 3 points, no two at the same place, not all on one line.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want only the outline around all the points. Use \code{table.\allowbreak{}find\_\allowbreak{}fence\_\allowbreak{}around} (previous entry, this chapter).\item You want values in between the points. Use \code{table.\allowbreak{}find\_\allowbreak{}values\_\allowbreak{}at} (this chapter).\item You want to know whether the points are clumped. simplydata cannot test that yet; the areas from \code{table.\allowbreak{}find\_\allowbreak{}regions\_\allowbreak{}around\_\allowbreak{}points} only describe it (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("stations"))
+triangles = table.find_triangles_between_points(x="east", y="north")
+triangles.show_first_rows(5)
+table.find_triangles_between_points(x="east", y="north", containing={"east": [4000], "north": [1000]})
+table = sdata.table(sdata.get_example("stations"))
+regions = table.find_regions_around_points(x="east", y="north")
+regions.show_first_rows(5)
+table = sdata.table({"lon": [0, 90, 180, -90, 0, 0, 45, -120], "lat": [0, 0, 0, 0, 90, -90, 30, -40]})
+regions = table.find_regions_around_points(longitude="lon", latitude="lat")
+regions.get_column("area")
+\end{lstlisting}
+
+\printedoutput{output/ch19_directions_places_extremes/entry09.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line says that the 60 stations are joined into 108 triangles. The table shows the first 5. Each row gives the triangle's number, the rows of its three corners and their east and north. The next line says that the point 4000 east, 1000 north lies inside one of the triangles. The second part gives the region around each station. 50 regions are closed and 10 are open. The open ones belong to the 10 corner stations of the fence in the last entry. Their regions reach out without end, so the table gives no area. The table shows each region's number of corners, whether it is open and the places of its corners. Its area column is hidden by the dots in the middle. The last part uses 8 points spread over the whole earth, typed in the code. It gives the area of each region in square km. Together the 8 areas add up to about 510 million square km, the area of the whole earth. In a report, say what the regions were used for. \code{\textquotedbl{}Each station stood for its Voronoi region: the part of the fjord closer to it than to any other.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}triangles\_\allowbreak{}between\_\allowbreak{}points}: SciPy \code{Delaunay()}, \code{to\_\allowbreak{}numpy()}, \code{DataFrame()}, \code{range()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Delaunay triangles of SciPy spatial.Delaunay (Qhull); the corners are the table's rows, counted from 0. SciPy's own default, so the numbers agree with SciPy (and with R and MATLAB, which call the same routines). Delaunay triangles and Voronoi regions are the standard geometry of points (Okabe et al. 2000).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}triangles\_\allowbreak{}between\_\allowbreak{}points containing=}: SciPy \code{Delaunay()}, \code{to\_\allowbreak{}numpy()}, \code{find\_\allowbreak{}simplex()}.astype()
+
+\par\noindent\textbf{Why simplydata chose this.} The triangle numbers count from 0, as SciPy's \code{find\_\allowbreak{}simplex}; a point outside every triangle is empty. Positions count from 0 everywhere in simplydata, as in Python.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}regions\_\allowbreak{}around\_\allowbreak{}points}: SciPy \code{Voronoi()}, \code{ConvexHull()}
+
+\par\noindent\textbf{Why simplydata chose this.} A region that reaches out without end is open and has no area; a closed region is convex, so SciPy ConvexHull gives its area. SciPy's own default, so the numbers agree with SciPy (and with R and MATLAB, which call the same routines). Delaunay triangles and Voronoi regions are the standard geometry of points (Okabe et al. 2000).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}regions\_\allowbreak{}around\_\allowbreak{}points longitude=}: SciPy \code{radians()}, \code{column\_\allowbreak{}stack()}, \code{cos()}, \code{sin()}, \code{SphericalVoronoi()}.calculate\_areas()
+
+\par\noindent\textbf{Why simplydata chose this.} Areas in square kilometres on a sphere of the earth's mean radius, 6371.0088 km (SciPy SphericalVoronoi's areas times the radius squared). The mean radius of the earth is the IUGG value.
+
+\par\noindent\textbf{Sources.} Okabe A, Boots B, Sugihara K, Chiu SN (2000). Spatial Tessellations: Concepts and Applications of Voronoi Diagrams. 2nd ed. (Wiley Series in Probability and Statistics). Wiley, Chichester. \url{https://doi.org/10.1002/9780470317013}; Barber CB, Dobkin DP, Huhdanpaa H (1996). The quickhull algorithm for convex hulls. ACM Transactions on Mathematical Software 22(4):469-483. \url{https://doi.org/10.1145/235815.235821}
+
+\needspace{16\baselineskip}\section{The largest value of each year: block maxima, the GEV curve and return levels}\label{entry:ch19_directions_places_extremes:10}
+
+\noindent\textbf{Your question.} How high will the sea reach once in 100 years, and how sure can I be?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Write down the highest sea level of each year. Over 65 years you get 65 numbers. Each one is the top of its year.\par\smallskip\noindent Such tops do not follow the bell curve. They usually lean towards high values. They follow a family of their own.\par\smallskip\noindent Once that curve fits, you can ask about rare levels. Which level has a 1 in 100 chance each year?\par\smallskip\noindent That level is not a promise of one flood per century. It is like a die with 100 sides. Each year you roll once. Two floods can come close together.\par\smallskip\noindent The rarer the level, the less your data say about it. A 100-year level from 65 years is already a stretch. A 1000-year level is mostly guesswork.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say you have the highest sea level of each year for 65 years. You want the level of a flood that comes about once in 100 years. When each block holds many values, the largest values of the blocks, such as years, roughly follow their own family of curves. A block here is a stretch of time. It is not the block of an experiment in chapter 8. The family is the GEV distribution. The location says where the curve sits, and the scale how widely it spreads. The shape says how heavy the upper tail is. At 0 it is the Gumbel curve. Above 0, the upper tail is heavy and has no limit: very high values are less rare than at 0. Below 0, the values have an upper limit. \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} with \code{distribution=\textquotedbl{}gev\textquotedbl{}} fits the curve. \code{table.\allowbreak{}find\_\allowbreak{}return\_\allowbreak{}levels\_\allowbreak{}of} goes on to the return levels. The 100-year return level is the level with a 1-in-100 chance of being reached in any one year. It does not come exactly once every 100 years. It can come twice in a decade, or not in 200 years. Its interval is wide, and it leans upwards. So simplydata gives profile-likelihood intervals, which allow for that. Going far beyond the years you have is guesswork. The curve also assumes the sea stays the same over the years. A curve with a trend is not in simplydata yet.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Each row is the largest value of one block, such as a year.\item There are many blocks: simplydata adds a note below 15.\item The sea, or the rain, behaves the same way over the years, with no trend.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You have daily readings, not yearly largest values. simplydata refuses them; use \code{values\_\allowbreak{}above=} (this chapter), or take the yearly largest first with \code{table.\allowbreak{}find\_\allowbreak{}biggest\_\allowbreak{}of} (chapter 1).\item The sea is rising over the years. The curve assumes it is not. Check with \code{table.\allowbreak{}find\_\allowbreak{}trend\_\allowbreak{}of} (chapter 18); a curve with a trend is not in simplydata yet.\item You have few years and want a 1000-year level. No method can give it well; report the shorter return periods with \code{once\_\allowbreak{}in=} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("sea_levels")
+table.fit_distribution_to("sea_level", distribution="gev").turn_into_table()
+table = sdata.table(sdata.get_example("sea_levels"))
+table.find_return_levels_of("sea_level", once_in=[10, 100], sorted_by="year")
+\end{lstlisting}
+
+\printedoutput{output/ch19_directions_places_extremes/entry10.txt}
+
+\par\noindent\textbf{Reading the answer.} The table \code{\textquotedbl{}sea\_\allowbreak{}levels\textquotedbl{}} holds the highest sea level of each year at a made-up town, 1923 to 1987. The first part fits the GEV curve to the 65 values. The location is 3.86 m and the scale 0.195 m. The shape is -0.136. Its interval, in the second part, runs from -0.279 to 0.006. It includes 0, so the data cannot tell this tail from that of a Gumbel curve, the case with shape 0. A tail with an upper limit fits too. The second part gives the return levels. The 10-year level is 4.24 m, with a 95 \% interval from 4.16 to 4.34 m. A level of 4.53 m is reached on average once in 100 years: a 1-in-100 chance in any one year. Its interval runs from 4.41 to 4.84 m. That interval is more than twice as wide as the 10-year one. It is not centred on 4.53 either: it reaches further up than down. In a report, write it like this. \code{\textquotedbl{}The 100-year return level was 4.\allowbreak{}53 m (95 \% profile-likelihood CI 4.\allowbreak{}41 to 4.\allowbreak{}84 m).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}return\_\allowbreak{}levels\_\allowbreak{}of}: R extRemes::\code{fevd()}, extRemes::\code{return.\allowbreak{}level()}, extRemes::\code{ci.\allowbreak{}fevd()}
+
+\par\noindent\textbf{Why simplydata chose this.} A GEV curve fitted by maximum likelihood to block maxima (R extRemes::fevd), return levels with profile-likelihood 95 \% intervals; the shape in the xi sign; no declustering. Coles (2001, 3.3.3) shows that normal-approximation intervals of long return levels are too narrow and too symmetric, and recommends the profile likelihood; maximum likelihood is extRemes's default (Gilleland \& Katz 2016). The interval search range starts at the normal interval, because extRemes needs one.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to distribution=\textquotedbl{}gev\textquotedbl{}}: R extRemes::\code{fevd()}
+
+\par\noindent\textbf{Why simplydata chose this.} The GEV fitted by maximum likelihood with SciPy (genextreme, then a numerical polish), the shape stored as xi. Maximum likelihood is the standard fit of the GEV (Coles 2001, 3.3); the xi sign follows Coles and extRemes, while SciPy's genextreme takes c = -xi, so simplydata turns it round and says so.
+
+\par\noindent\textbf{Sources.} Coles S (2001). An Introduction to Statistical Modeling of Extreme Values. 1st ed. (Springer Series in Statistics). Springer, London. \url{https://doi.org/10.1007/978-1-4471-3675-0}; Gilleland E, Katz RW (2016). extRemes 2.0: An Extreme Value Analysis Package in R. Journal of Statistical Software 72(8):1-39. \url{https://doi.org/10.18637/jss.v072.i08}
+
+\needspace{16\baselineskip}\section{Choosing the threshold: the mean excess and the shape at many thresholds}\label{entry:ch19_directions_places_extremes:11}
+
+\noindent\textbf{Your question.} I want to use every very wet day. Above how many mm does a day count as very wet?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Imagine a high-jump bar. You keep only the jumps that clear it.\par\smallskip\noindent Set the bar low, and ordinary jumps get in. They do not tell you much about the very best jumps.\par\smallskip\noindent Set it high, and only a handful clear it. Then any answer from them wobbles a lot.\par\smallskip\noindent So you look for the lowest bar at which the jumps above it already behave like top jumps. The two pictures help you see where that starts.\par\smallskip\noindent No picture gives an exact answer. Two careful people may choose a little differently. That is why you say which bar you chose.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Yearly largest values throw much away. A wet year may have five big storms, and only one counts. Another way uses every value above a threshold, such as 20 mm of rain in a day. But which threshold? Too low, and ordinary days creep in. The curve for extremes then fits badly, and the answer is biased. Too high, and few values are left. The answer then wobbles a lot. \code{chart.\allowbreak{}draw\_\allowbreak{}threshold\_\allowbreak{}check} helps to choose. \code{between=} gives the lowest and highest threshold to try. The top panel shows the mean excess. For each threshold, it is the average amount by which the values above it exceed it. Above a good threshold it runs along a straight line, within its interval band. The bottom panel fits the generalised Pareto curve (next entry) at 10 thresholds. It shows its shape, with an interval. Above a good threshold the shape stays about level. Choose the lowest threshold above which both hold. Both panels are rough, so the choice needs judgement. Say which threshold you chose and why. simplydata refuses a highest threshold with fewer than 10 values above it.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You have many readings in time, such as daily rain, and want to use the high ones.\item You need a threshold for \code{values\_\allowbreak{}above=} of \code{table.\allowbreak{}find\_\allowbreak{}return\_\allowbreak{}levels\_\allowbreak{}of}.\item There are tens of values above the thresholds you try.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Each row is already the largest value of a year. Use \code{table.\allowbreak{}find\_\allowbreak{}return\_\allowbreak{}levels\_\allowbreak{}of} without \code{values\_\allowbreak{}above=} (previous entry, this chapter).\item You want a threshold set by a rule, such as a flood warning level. Use that level with \code{values\_\allowbreak{}above=} (next entry, this chapter), and check it here.\item You want to see the spread of all values, not only the high ones. Use \code{chart.\allowbreak{}draw\_\allowbreak{}density} (chapter 1).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+rain = sdata.get_example("rain")
+chart = sdata.chart(rain)
+chart.draw_threshold_check(x="rain", between=[10, 30])
+chart.save("rain_threshold.png")
+\end{lstlisting}
+
+\printedoutput{output/ch19_directions_places_extremes/entry11.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch19_directions_places_extremes_entry11_rain_threshold.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} The table \code{\textquotedbl{}rain\textquotedbl{}} holds 10 years of made-up daily rain. The chart tries thresholds from 10 to 30 mm. The line under the code says how to read the two panels. In the top panel, the mean excess climbs roughly along a line up to about 21 mm. Above that it bends to about level, but its interval band widens fast. That band is so wide that one straight line from 10 mm still fits inside it. In the bottom panel, the shape stays roughly level over the whole range, within its intervals. Those intervals also widen as the threshold rises, since fewer days lie above it. So the rule of the idea allows a threshold as low as about 10 mm. The panels do not point to one exact threshold. The next entry uses 20 mm, just below the bend. That keeps only the very wet days, which guards against bias, but it costs wider intervals. It still leaves 89 days above it, well over the 30 below which simplydata adds a note. In a report, give the range you checked and the threshold you used. \code{\textquotedbl{}Thresholds from 10 to 30 mm were checked; 20 mm was used.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}threshold\_\allowbreak{}check}: R extRemes::\code{mrlplot()}, extRemes::\code{threshrange.\allowbreak{}plot()} \textperiodcentered{} matplotlib \code{set\_\allowbreak{}axis\_\allowbreak{}off()}, \code{inset\_\allowbreak{}axes()}
+
+\par\noindent\textbf{Why simplydata chose this.} Two panels: the mean excess with its 95 \% interval (extRemes::mrlplot) and the generalised Pareto shape with its 95 \% interval at 10 thresholds (extRemes::threshrange.plot). Coles (2001, 4.3.1) chooses the threshold where the mean excess becomes linear and the shape stays stable; the two panels are extRemes's own (Gilleland \& Katz 2016).
+
+\par\noindent\textbf{Sources.} Coles S (2001). An Introduction to Statistical Modeling of Extreme Values. 1st ed. (Springer Series in Statistics). Springer, London. \url{https://doi.org/10.1007/978-1-4471-3675-0}; Gilleland E, Katz RW (2016). extRemes 2.0: An Extreme Value Analysis Package in R. Journal of Statistical Software 72(8):1-39. \url{https://doi.org/10.18637/jss.v072.i08}
+
+\needspace{16\baselineskip}\section{Peaks over a threshold: the generalised Pareto curve}\label{entry:ch19_directions_places_extremes:12}
+
+\noindent\textbf{Your question.} Using every day above 20 mm, how much rain falls in a day once in 10 years?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Keep every day with more than 20 mm of rain. Then look only at how much more than 20 mm fell.\par\smallskip\noindent Those extra amounts follow a curve of their own. Small extras are common. Large extras are rare, and how rare depends on the shape.\par\smallskip\noindent This uses every very wet day, not only the wettest day of each year. So it uses more of your data.\par\smallskip\noindent One storm can bring three wet days in a row. They are not three separate events. Counting them as three makes the answer look surer than it is.\par\smallskip\noindent So check whether the wet days come in bursts. If they do, keep only the wettest day of each burst.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say you keep every day with more than 20 mm of rain. The amounts above 20 mm follow their own family of curves: the generalised Pareto distribution. It has a scale and a shape, and the shape means the same as for the GEV. \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} with \code{distribution=\textquotedbl{}generalised pareto\textquotedbl{}} fits it to the amounts above the threshold. \code{table.\allowbreak{}find\_\allowbreak{}return\_\allowbreak{}levels\_\allowbreak{}of} with \code{values\_\allowbreak{}above=20} does the whole job. It needs \code{sorted\_\allowbreak{}by=} with the dates, to know how many readings make a year. It fits the curve, gives return levels with profile-likelihood intervals, and checks the shape. This is called peaks over threshold. It uses more of the data than yearly maxima. There is a catch. One storm can give several wet days in a row. They are not independent. The extremal index measures this, from 0 to 1. Near 1, very wet days come one at a time. Below 0.7, simplydata adds a note that they come in bursts. Keeping one peak per burst is called declustering. simplydata does not do it for you yet. The curve also assumes the rain stays the same over the years.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You have evenly spaced readings in time, such as daily rain, with dates.\item You chose a threshold with \code{chart.\allowbreak{}draw\_\allowbreak{}threshold\_\allowbreak{}check}. simplydata adds a note below 30 values above it.\item The very high values come mostly one at a time.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Each row is the largest value of a year. Use \code{table.\allowbreak{}find\_\allowbreak{}return\_\allowbreak{}levels\_\allowbreak{}of} without \code{values\_\allowbreak{}above=} (this chapter).\item The high values come in bursts, one storm giving several wet days. Keep one peak per burst first; simplydata cannot do that for you yet, but \code{table.\allowbreak{}keep\_\allowbreak{}rows\_\allowbreak{}where} can keep chosen rows (chapter 1).\item Some days are missing. simplydata refuses gaps; use the yearly largest values instead, with \code{table.\allowbreak{}find\_\allowbreak{}return\_\allowbreak{}levels\_\allowbreak{}of} (this chapter).\item The rain is changing over the years. Check with \code{table.\allowbreak{}find\_\allowbreak{}trend\_\allowbreak{}of} (chapter 18); a curve with a trend is not in simplydata yet.\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("rain")
+table.turn_into_dates("date")
+table.find_return_levels_of("rain", once_in=[10], values_above=20, sorted_by="date")
+table = sdata.get_example("rain")
+table.keep_rows_where("rain > 20")
+table.add_column("excess", "rain - 20")
+table.fit_distribution_to("excess", distribution="generalised pareto").turn_into_table()
+\end{lstlisting}
+
+\printedoutput{output/ch19_directions_places_extremes/entry12.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part uses the 10 years of daily rain, with the threshold of 20 mm from the last entry. The line after the one about the dates says that 89 of the 3,653 days lie above 20 mm. The next line gives the 10-year return level: 75.7 mm in a day. That is the daily rain with a 1-in-10 chance of being reached in any one year. Its 95 \% interval runs from 58.9 to 133 mm. It is wide and lopsided, as return levels often are. The shape is 0.207, but its interval runs from -0.033 to 0.447. It includes 0, so the data cannot tell a heavy tail from a plain one. The last line gives the extremal index: 1.00. So the very wet days come mostly one at a time, and declustering is not needed here. The second part fits the curve to the 89 amounts above 20 mm on their own, and gets the same scale (7.52) and shape (0.207). In a report, write it like this. \code{\textquotedbl{}The 10-year daily rain was 75.\allowbreak{}7 mm (generalised Pareto curve above 20 mm; 95 \% profile-likelihood CI 58.\allowbreak{}9 to 133 mm).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}return\_\allowbreak{}levels\_\allowbreak{}of values\_\allowbreak{}above=}: R extRemes::\code{fevd()}, extRemes::\code{return.\allowbreak{}level()}, extRemes::\code{ci.\allowbreak{}fevd()}
+
+\par\noindent\textbf{Why simplydata chose this.} Every value above the threshold, fitted with a generalised Pareto curve by maximum likelihood (R extRemes), the readings per year from the dates, the extremal index with a note below 0.7, and no silent declustering. The peaks-over-threshold model (Davison \& Smith 1990; Coles 2001, ch. 4) uses more of the data than yearly maxima. Values above a threshold often come in bursts; the extremal index (Ferro \& Segers 2003) says how much, and declustering is left to the user, because the gap that ends a burst is a choice.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to distribution=\textquotedbl{}generalised pareto\textquotedbl{}}: R extRemes::\code{fevd()}
+
+\par\noindent\textbf{Why simplydata chose this.} The generalised Pareto curve fitted by maximum likelihood with SciPy (genpareto with the threshold at 0), the shape as xi. Maximum likelihood is the standard fit of the generalised Pareto curve to the amounts above a threshold (Davison \& Smith 1990; Coles 2001, 4.3); SciPy's genpareto and extRemes share the xi sign.
+
+\par\noindent\textbf{Sources.} Davison AC, Smith RL (1990). Models for Exceedances Over High Thresholds. Journal of the Royal Statistical Society Series B 52(3):393-425. \url{https://doi.org/10.1111/j.2517-6161.1990.tb01796.x}; Coles S (2001). An Introduction to Statistical Modeling of Extreme Values. 1st ed. (Springer Series in Statistics). Springer, London. \url{https://doi.org/10.1007/978-1-4471-3675-0}; Ferro CAT, Segers J (2003). Inference for Clusters of Extreme Values. Journal of the Royal Statistical Society Series B 65(2):545-556. \url{https://doi.org/10.1111/1467-9868.00401}
+
 \setcounter{chapter}{19}
 
 \chapter{Cause and effect from observational data}\label{chapter:ch20_cause_and_effect}
@@ -9796,6 +10232,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Cronbach's alpha] An estimate of the reliability of a sum of items, from how strongly the items go together. It rises with the number of items. Chapter 13.
 \item[Davies' test] A test of whether a line bends at all, which allows for the data choosing the bend. Chapter 7.
 \item[DeLong's test] A test of whether two AUCs from the same people differ, which allows for their being linked. Chapter 13.
+\item[Delaunay triangles] A way of joining points into triangles that avoids long thin ones: no point lies inside the circle through any triangle's corners. Chapter 19.
 \item[Deming regression] A line for comparing two ways to measure the same thing, when both carry error. Chapter 7.
 \item[Diebold-Mariano test] A test of whether two forecast methods made errors of different size on the same readings. Chapter 18.
 \item[Dunn's test] A rank test of each pair of groups, from the mean ranks of all the groups together. Chapter 5.
@@ -9821,6 +10258,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Friedman test] A rank test of whether matched groups differ, such as the same patients at three visits. It ranks the groups within each row. Chapter 5.
 \item[G-test] A test like the chi-square test, with the gap between counts measured with logs. Chapter 3.
 \item[GEE] Generalised estimating equations: a model for rows in groups that weights the rows of a group by an assumed working correlation and uses cluster-robust errors, giving population-average effects. Chapter 12.
+\item[GEV distribution] The family of curves that the largest values of many blocks follow. GEV stands for generalised extreme value. Chapter 19.
 \item[Games-Howell test] Tukey's test for groups with different spreads: each pair keeps its own spread. Chapter 5.
 \item[Goldfeld-Quandt test] A test of whether the second half of the rows is more spread out than the first. Chapter 9.
 \item[Goodman and Kruskal's gamma] A measure for ordered groups that counts pairs in the same and in the opposite order, and leaves tied pairs out. Chapter 7.
@@ -9871,6 +10309,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Monte Carlo p-value] A p-value found by making up many data sets in which the starting claim is true, and counting how often they look as extreme as yours. Chapter 14.
 \item[Mood's median test] A test that counts, in each group, the values above the median of all the values together. Chapter 5.
 \item[Mood's test of scale] A rank test of whether one of two groups spreads more, from squared distances to the middle rank. Chapter 5.
+\item[Moran's I] A measure of spatial autocorrelation: about 0 when values are scattered over the places at random, above 0 when nearby values are alike, and below 0 when they are unlike. Chapter 19.
 \item[Nemenyi's test] A rank test of each pair of matched groups that allows for all the pairs at once, like Tukey's test. Chapter 5.
 \item[Newcombe's interval] An interval for the difference between two percents, built from the Wilson interval of each. Chapter 6.
 \item[Newey-West errors] Robust errors that also allow neighbouring rows in time to be alike. Chapter 8.
@@ -9891,6 +10330,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[ROC curve] A curve of a score's sensitivity against 1 minus its specificity, one point for each possible test cut-off. Chapter 13.
 \item[Rainbow test] A test of a straight-line model that compares the fit of the middle half of the rows with the fit of all of them. Chapter 9.
 \item[Rao-Scott correction] A change to the chi-square test for survey data, so that its false alarms keep to the stated rate. Chapter 15.
+\item[Rayleigh test] A test of whether directions favour one way, against the starting claim that every direction is as likely as any other. It misses two clumps on opposite sides. Chapter 19.
 \item[Rubin's rules] The rules that pool the answers of the filled-in tables. The wobble adds the spread between the tables to the wobble within them. Chapter 8.
 \item[STL] A decomposition that finds the season and the trend by loess. The name stands for season and trend by loess. Chapter 18.
 \item[Satterthwaite degrees of freedom] Degrees of freedom of a test in a mixed model, worked out from how much the data say about each effect. Chapter 12.
@@ -9907,6 +10347,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Tukey's test] A test of every pair of averages, with intervals that hold for all the pairs at once. It assumes equal spreads. Chapter 5.
 \item[Tukey-Kramer test] Tukey's test for groups of different sizes. Chapter 5.
 \item[Tweedie model] A model for amounts that are often exactly 0 and otherwise positive, such as insurance claims. Chapter 10.
+\item[Voronoi region] The part of an area that is closer to one point than to any other point. Chapter 19.
 \item[Wald interval] An interval made as the estimate plus or minus about two wobbles. Chapter 9.
 \item[Wald-Wolfowitz runs test] A test of whether two groups mix like random draws, from the number of runs in the sorted values. Chapter 4.
 \item[Wasserstein distance] How far the values of one group must move, on average, to match the other group, in the units of the values. Chapter 2.
@@ -9936,6 +10377,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[autocorrelation] The correlation of a series with itself some rows back. Chapter 18.
 \item[autoregressive distributed lag model] A model that explains a series by its own past and by another series now and in the past. Chapter 18.
 \item[average] The sum of the values divided by how many there are. One very large value pulls it. Chapter 1.
+\item[average direction] The way the average of the directions points, when each direction is taken as an arrow of length 1. Textbooks call it the circular mean. Chapter 19.
 \item[balance table] A table of the standardised difference of each column, before and after making the groups alike. Chapter 20.
 \item[balanced] Data are balanced when every combination of groups has the same number of rows. Chapter 8.
 \item[bandwidth] The width of the bumps that make a density curve: small shows every wiggle, large smooths them away. Chapter 1.
@@ -9949,6 +10391,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[binomial model] Logistic regression for counts of yes out of a known number of tries. Chapter 10.
 \item[bioequivalence] Two medicines giving drug levels close enough to count as the same, usually within 80 \% to 125 \%. Chapter 12.
 \item[block] A set of rows that are alike before the study starts, such as plots in one field. Each block gets every treatment. Chapter 8.
+\item[block maxima] The largest value of each block of time, such as the highest sea level of each year. Chapter 19.
 \item[bootstrap] Finding the wobble of a summary by drawing the rows again at random, with replacement, many times. Chapter 3.
 \item[bounds test] A test of a long-run link between series, with one p-value if they are steady and one if they wander. Chapter 18.
 \item[box plot] A chart of the median, the middle half as a box, whiskers to the last values inside the fences, and dots for the values beyond. Chapter 1.
@@ -9970,6 +10413,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[chi-square] The number a chi-square test adds up: each squared gap between a count seen and a count expected, divided by the count expected. Chapter 3.
 \item[chi-square goodness-of-fit test] A test of whether the counts of each value match the counts expected from chosen shares. Chapter 3.
 \item[chi-square test of independence] A test of whether two columns of kinds are linked, from the gaps between the counts of a cross table and the counts no link gives. Chapter 6.
+\item[circular data] Values that go round in a circle, such as compass directions, times of day or months, so that the largest value lies next to the smallest. Chapter 19.
+\item[circular standard deviation] How widely directions spread around their average direction, in degrees or hours. It grows as the resultant length shrinks. Chapter 19.
 \item[cluster] A group of rows that were picked or treated together, such as the pupils of one class. Rows of a cluster tend to be alike. Chapter 15.
 \item[cluster randomised trial] A trial in which whole clusters, such as classes or wards, get the treatment, not single people. Chapter 15.
 \item[cluster-robust errors] Robust errors that also allow rows of the same group to be alike. They need many groups, 20 to 50 or more. Chapter 8.
@@ -9991,6 +10436,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[continuity correction] A small fix to a p-value from the smooth bell shape, when the numbers behind it can only take whole steps. Chapter 4.
 \item[contrast] A planned comparison of group averages, such as each group against a control. Chapter 8.
 \item[control group] The group that gets no treatment, or the usual one. The other groups are judged against it. Chapter 5.
+\item[convex hull] The shortest fence around a set of points: the shape a rubber band takes when stretched around them. Chapter 19.
 \item[correlation] A number from -1 to 1 for how closely two columns go up or down together. 0 means no link of that kind. Chapter 7.
 \item[correlation table] A square table with the correlation of every pair of columns. Chapter 7.
 \item[count part] The part of a zero-inflated or hurdle model that explains how many. Chapter 10.
@@ -10007,6 +10453,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[cut-off] A value with a chosen chance beyond it, such as 2.5 \% above it. Tests compare their answers with cut-offs. (textbook name: critical value) Chapter 2.
 \item[cut-point] In a model for ordered groups, the place on the hidden scale where one group ends and the next begins. Chapter 10.
 \item[damped trend] A trend that flattens out the further ahead the forecast looks. Chapter 18.
+\item[declustering] Keeping one peak from each burst of extremes, so that one storm counts once. Chapter 19.
 \item[decomposition] Splitting a series into a trend, a season and the rest, which add up to the series. Chapter 18.
 \item[degrees of freedom] A number that picks the member of a test's family, such as t or chi-square. It often grows with the number of rows. Chapter 3.
 \item[delayed entry] A person coming under watch only after the clock started, such as joining at age 70 when age is the clock. Chapter 11.
@@ -10049,6 +10496,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[exposure] Anything people meet that may change their risk, such as a ward, a medicine or a habit. Chapter 6.
 \item[extra zero] A 0 from a place where the count could not happen at all, not a 0 by luck. Chapter 10.
 \item[extrapolation] Using a line or curve beyond the range of the data. It often goes wrong. Chapter 7.
+\item[extremal index] A number from 0 to 1 for how far extremes come in bursts. 1 means they come one at a time. Chapter 19.
+\item[extreme-value shape] The number that says how heavy the upper tail of a curve for extremes is: above 0 a heavy tail, below 0 an upper limit. Chapter 19.
 \item[factor (of an experiment)] Something an experiment sets on purpose, such as temperature. Its settings are its levels. Chapter 15.
 \item[false alarm] A small p-value when there is nothing to find. Each extra test is one more chance of one. Chapter 3.
 \item[false discovery rate] The share of false alarms among the findings, on average over many studies. Chapter 14.
@@ -10066,6 +10515,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[full factorial design] An experiment that tries every combination of the levels of its factors. Chapter 15.
 \item[gamma distribution] A family of values above 0 with a long tail to the right, such as waiting times. Chapter 2.
 \item[gamma regression] A model for positive amounts whose typical distance from the average grows in step with the average. Its spread, the variance, grows with the square of the average. Chapter 10.
+\item[generalised Pareto distribution] The family of curves that the amounts above a high threshold follow. Chapter 19.
 \item[generalised Poisson regression] A model for counts that may vary less or more than Poisson allows. Chapter 10.
 \item[generalised additive model] A model in which a number column can follow a smooth curve whose shape the data choose. Chapter 8.
 \item[generalised eta-squared] The share of the differences explained by a column in an ANOVA, worked out so that designs with and without repeated measures can be compared. Chapter 12.
@@ -10075,6 +10525,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[generalised score test] A test of nested models that fits only the smaller one and asks how hard the extra columns would pull on it. Chapter 9.
 \item[geometric mean] The average for values that multiply, such as growth factors: multiply the values, then take the root. Chapter 1.
 \item[global odds ratio] An odds ratio for how much more likely two rows of a group are to fall on the same side of a cut-point between ordered groups. 1 means no link. Chapter 12.
+\item[great-circle distance] The shortest distance between two places over the round surface of the earth. Chapter 19.
 \item[group letters] Letters next to each group: groups that share a letter do not differ clearly. (textbook name: compact letter display) Chapter 5.
 \item[group level] A group's own level as the mixed model predicts it, pulled towards the average. Chapter 12.
 \item[harmonic mean] The average for rates, such as speeds over the same distance. Chapter 1.
@@ -10092,6 +10543,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[interaction] When the effect of one column depends on the value of another column. Chapter 8.
 \item[interaction lines] A chart of the average of each group of one column, with one line for each group of another. Lines that are not parallel hint at an interaction. Chapter 8.
 \item[intercept] Where the line crosses the value 0 of the column across. Chapter 7.
+\item[interpolation] Filling in values between known points, such as the height between measured spots. Chapter 19.
 \item[interrupted time series] A study of a series before and after an event of known date, asking whether the level or the trend changed. Chapter 18.
 \item[interval-censored time] A time known only to lie between two visits, such as an infection found at a check-up. Chapter 11.
 \item[intraclass correlation] The share of the leftover differences that lies between groups, such as schools, which says how alike two rows of the same group are. In chapter 13 each rated row is a group, so 1 means the raters agree perfectly. Chapter 12.
@@ -10105,6 +10557,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[kernel density] A smooth distribution made from the data by putting a small bump on each value. Chapter 2.
 \item[kernel regression] A smooth curve in which each value is a weighted average of nearby values, nearer ones counting more. Chapter 18.
 \item[knot] A point where two pieces of a spline curve join. Chapter 8.
+\item[kriging] Filling in values between places from a fitted variogram, with an interval for each filled-in value. Chapter 19.
 \item[kurtosis] A number for how heavy the tails are. simplydata gives the excess kurtosis, 0 for a bell shape. Chapter 1.
 \item[kurtosis test] A test of whether the tails are heavier or lighter than those of a bell shape (the Anscombe-Glynn test). Chapter 3.
 \item[lag] An earlier reading put next to the current one, such as last month's value next to this month's. Chapter 18.
@@ -10129,12 +10582,14 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[logistic regression] A model for a yes-or-no outcome. It fits a straight line to the log of the odds, so each effect is an odds ratio. Chapter 10.
 \item[lognormal distribution] A family of values above 0 whose logs are bell-shaped. Chapter 2.
 \item[long-run effect] How far one series moves for each 1 of another, once things have settled. Chapter 18.
+\item[longitude and latitude] A place on the earth given in degrees: longitude east or west, from -180 to 180, and latitude north or south, from -90 to 90. Chapter 19.
 \item[lopsided] Values are lopsided when a few of them lie far out on one side, such as long waiting times. (textbook name: skewed) Chapter 1.
 \item[marginal R squared] In a mixed model, the share explained by the columns alone. Chapter 12.
 \item[matched set] A case and the controls chosen to be like it, such as in age and sex. Chapter 10.
 \item[matched-pairs rank-biserial correlation] An effect size for paired changes, from -1 to 1: the rank total of the rises minus that of the falls, as a share of all the ranks. Chapter 4.
 \item[matching on the propensity score] Pairing each row of one group with the row of the other group whose propensity score is closest, then comparing the pairs. Chapter 20.
 \item[maximum likelihood] The usual way of fitting: the parameters under which the data seen are most likely. Chapter 2.
+\item[mean excess] The average amount by which the values above a threshold exceed it. Chapter 19.
 \item[mean rank] The average of the ranks of a group's values, when all the groups are ranked together. Chapter 5.
 \item[median] The middle value when the values are sorted: half lie below it and half above. Chapter 1.
 \item[median absolute deviation] The median distance of the values from their median, a spread that extreme values hardly move. simplydata scales it to match the standard deviation of bell-shaped values. Chapter 1.
@@ -10158,6 +10613,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[multiscale graph correlation] A measure of any kind of link between two columns, straight or not, with a p-value from shuffling. Chapter 7.
 \item[multivariate linear model] A model of several outcome columns at once, with one joint test for each column. Chapter 8.
 \item[natural spline] A curve made of smoothly joined pieces that runs straight beyond its outer knots. Chapter 8.
+\item[nearest neighbours] The rows whose places lie closest to a given point. Chapter 19.
 \item[negative binomial regression] A model for counts that vary more than Poisson allows. One extra number, theta, measures the extra spread. Chapter 10.
 \item[negative predictive value] The share of negative test results that are right. It depends on how common the condition is. Chapter 13.
 \item[nested ANOVA] An ANOVA in which a treatment given to whole units, such as rats, is tested against the differences between units. Chapter 12.
@@ -10168,6 +10624,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[non-nested models] Two models where neither holds every column of the other. Chapter 9.
 \item[nonlinear least squares] Fitting the numbers in a formula of your own by making the squared distances of the dots from the curve as small as possible. Chapter 7.
 \item[normal distribution] The bell-shaped family, picked by its average and its standard deviation. Chapter 2.
+\item[nugget] Where a variogram starts, at distance 0: the semivariance left between two samples from almost the same spot. Chapter 19.
 \item[number at risk] The number of people still followed, and free of the event, just before a given time. Chapter 11.
 \item[number needed to treat] How many people must have a treatment for one event fewer: 1 divided by the size of the risk difference, rounded up. Chapter 6.
 \item[observational study] A study that records who had a treatment, without choosing who gets it. Chapter 20.
@@ -10193,7 +10650,9 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[partial autocorrelation] The autocorrelation some rows back once the links over fewer rows are taken into account. Chapter 18.
 \item[partial correlation] The correlation of two columns that is left after taking out what both share with a third column. Chapter 7.
 \item[partial eta-squared] An effect size: the share of the differences that one part of a model explains, leaving out what the other parts explain. Chapter 5.
+\item[partial sill] How far a variogram rises above its nugget before it levels off. Chapter 19.
 \item[pattern of empty cells] A set of columns that are empty together in one row. Chapter 1.
+\item[peaks over threshold] Studying extremes from every value above a threshold, instead of only the largest value of each year. Chapter 19.
 \item[penalty] A cost a model pays for big effects, so it keeps them small unless the data clearly need them. Chapter 9.
 \item[percentage point] One step on the percent scale: from 50 \% to 40 \% is a fall of 10 percentage points. Chapter 4.
 \item[percentile] The value below which a given percent of the values lie: 90 \% of the values lie below the 90th percentile. Chapter 1.
@@ -10258,6 +10717,9 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[residual] The up-and-down distance of a dot from the line or curve fitted through the dots. Chapter 7.
 \item[residual deviance] How far a model's guesses lie from the data, on the scale of the likelihood. For counts, and for yes counts out of tries, it should be close to its degrees of freedom; with one yes or no per row, this check does not work. Chapter 10.
 \item[restricted mean survival time] The average time without the event up to a chosen day: the area under the survival curve up to it. Chapter 11.
+\item[resultant length] The length of the average arrow of a set of directions, from 0 to 1. Near 1 the directions point nearly the same way; near 0 they have no clear average direction. Chapter 19.
+\item[return level] A level with a chance of 1 in N of being reached in any one year, for an N-year return period. Chapter 19.
+\item[return period] The N of an N-year return level: the average time between years that reach it. Chapter 19.
 \item[ridge regression] A model fit with a penalty that shrinks effects towards 0 but never drops a column. Chapter 9.
 \item[risk] The share of people who have an event, such as 25 of 60 who died. Chapter 6.
 \item[risk difference] One group's risk minus another's, in percentage points. Chapter 6.
@@ -10266,6 +10728,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[robust errors] A way of working out the wobble of the effects that stays right when the spread is uneven. Chapter 8.
 \item[robust regression] A model that gives rows far from it less weight, so that they cannot drag it. Chapter 8.
 \item[rolling summary] A summary, such as a total, of the last few rows, worked out again at each row as the window moves on. Chapter 18.
+\item[rose diagram] A chart of directions with a bar round a compass for each slice of directions, as long as the number of values in it. Chapter 19.
 \item[run] A stretch of values on the same side of the median, one after the other. Chapter 3.
 \item[running median] The median of a few neighbouring readings at each row. It removes single spikes. Chapter 18.
 \item[runs test] A test of whether values above and below the median follow each other at random, from the number of runs. Chapter 3.
@@ -10277,6 +10740,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[seasonal Mann-Kendall test] The Mann-Kendall test done within each season, such as each month compared only with the same month in other years. Chapter 18.
 \item[seed] The starting number of random numbers. The same seed gives the same numbers again. Chapter 2.
 \item[self-starting curve] A curve of a known shape that finds its own starting values from the data. Chapter 7.
+\item[semivariance] Half the average squared difference between the values of pairs of places a given distance apart. Chapter 19.
 \item[sensitivity] The share of people with the condition whom a test finds. Chapter 13.
 \item[separation] When a column splits the yes and the no rows perfectly. The odds ratio then grows without end and cannot be estimated. Chapter 10.
 \item[shrinkage] Pulling each group's level part of the way back to the average. Small and noisy groups are pulled more. Chapter 12.
@@ -10296,6 +10760,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[smoother] A method that replaces each reading by a summary of its neighbours, so that noise shrinks. Chapter 18.
 \item[smoothing spline] A smooth curve that balances staying close to the dots against bending too much. Chapter 7.
 \item[smoothing weight] A number from 0 to 1 that says how far an estimate moves towards each new reading. Near 0, it hardly moves. Chapter 18.
+\item[spatial autocorrelation] Values at nearby places being more alike than values at places far apart. Chapter 19.
+\item[spatial weights] The choice of which places count as neighbours of each place, and how much each one counts. Chapter 19.
 \item[specificity] The share of people without the condition whom a test clears. Chapter 13.
 \item[sphericity] The promise of a repeated-measures ANOVA that the changes between any two times are equally spread. Chapter 12.
 \item[split plot] A layout in which a factor that is hard to change goes on whole plots, and another factor on the parts of each whole plot. Chapter 15.
@@ -10332,6 +10798,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[test] A method that supposes there is nothing to find, and asks how surprising the data would then be. Chapter 3.
 \item[test cut-off] The value of a score at or above which a test counts as positive. It is chosen for the test, unlike the cut-off of a distribution in chapter 2. Chapter 13.
 \item[theta] The extra-spread number of a negative binomial model. The smaller it is, the more the counts vary. Chapter 10.
+\item[thin-plate spline] A smooth, bendy surface laid through all the known points, used to fill in values between them. Chapter 19.
+\item[threshold] A level chosen so that only the values above it count as extremes. Chapter 19.
 \item[tied values] Values that are exactly equal. With ranks, they share the average of their places. Chapter 4.
 \item[time ratio] How many times as long the time until the event is, for one more unit of a column. Chapter 11.
 \item[time scale] The clock of a survival study, such as the time since joining, or age. Chapter 11.
@@ -10356,7 +10824,11 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[unstructured] A working correlation in which every pair of positions in a group gets its own correlation. Chapter 12.
 \item[variance] The standard deviation times itself. Its unit is squared. Chapter 1.
 \item[variance inflation factor] How much the wobble of an effect, squared, grows because its column is linked with the others. 1 means no link. Chapter 9.
+\item[variogram] A curve of how much the values of two places differ, against how far apart the places are. Chapter 19.
+\item[variogram range] The distance at which a variogram levels off. Places further apart than this are unrelated. Chapter 19.
 \item[vector autoregression] A model in which each of several series is explained by the past of all of them. Chapter 18.
+\item[von Mises concentration] How tightly a von Mises shape gathers round its average direction. 0 means evenly spread. Chapter 19.
+\item[von Mises distribution] The usual shape of one clump of directions round a circle: the circle's cousin of the bell curve. Chapter 19.
 \item[wander together] Two series wander together when each one wanders but the gap between them stays steady. (textbook name: cointegrated) Chapter 18.
 \item[washout] A break between the periods of a crossover trial, long enough for the first treatment to leave the body. Chapter 12.
 \item[weight] How much a row counts in a summary, such as how many pieces one sale stands for. In a survey, it is how many rows of the population one row stands for. Chapter 1.

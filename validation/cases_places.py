@@ -182,10 +182,13 @@ def _cases(Case):
              """,
              r="""
                  pts <- sf::st_as_sf(data.frame(x = lon, y = lat), coords = c("x", "y"), crs = 4326)
-                 lw <- spdep::nb2listwdist(spdep::dnearneigh(pts, 0, Inf), pts, type = "idw", alpha = 1, style = "W")
-                 list(`Moran's I` = spdep::moran(log_zinc, lw, length(log_zinc), spdep::Szero(lw))$I)
-             """, r_packages=("spdep", "sf"), r_tolerance=1e-9,
-             note="Over 3 km great-circle and grid distances hardly differ, so Moran's I is close to the grid's 0.1191."),
+                 d <- matrix(as.numeric(sf::st_distance(pts)), length(lon))
+                 w <- 1 / d; diag(w) <- 0
+                 list(`Moran's I` = ape::Moran.I(log_zinc, w)$observed)
+             """, r_packages=("ape", "sf"), r_tolerance=1e-9,
+             note="The R side measures the great-circle distances on its own (sf::st_distance, on the sphere) and "
+                  "takes Moran's I from ape::Moran.I, not from spdep. Over 3 km great-circle and grid distances "
+                  "hardly differ, so Moran's I is close to the grid's 0.1191."),
         # ---------------------------------------------------------------- AC09: variogram
         Case("table.find_variogram_of", "meuse: the spherical variogram of log zinc", "meuse (sp)", "published",
              ours="""

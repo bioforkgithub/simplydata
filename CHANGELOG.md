@@ -47,6 +47,35 @@ names the new word; a renamed option keeps working for one release and prints a 
 - Tied values in three rank tests now follow the parent package or say what they do: the Wilcoxon signed-rank test (compare_before_and_after and compare_average_to with based_on="ranks", compare_each_pair_of with matched_by=) below 50 values with ties or zero changes gives R 4.6 wilcox.test()'s exact p-value and V, run in R (Student's sleep data: p = 0.003906, was 0.00909), and without R says it is the normal approximation; compare_spreads_of(test_method="ansari") with ties, or with 50 to 54 values in a group (SciPy exact, R not), runs R ansari.test() (iris sepal widths: p = 0.7385, SciPy 0.6626), and without R names SciPy and no longer says "as R"; the runs tests (compare_shapes_of(test_method="runs"), check_random_order) give a note with advice when values are tied, and check_random_order reads a large p-value as "no clear sign of a pattern".
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 19: Directions, places and extremes (2026-12-17)
+
+- `docs/stats_book/ch19_directions_places_extremes.py`: 12 entries (the average direction with the resultant length,
+  the circular standard deviation and a rose diagram; the Rayleigh test and the von Mises shape; Moran's I with two
+  kinds of weights; great-circle distances on the globe; the variogram; filling in between points; nearest rows,
+  the convex hull, Delaunay triangles and Voronoi regions; block maxima, the GEV curve and return levels with
+  profile-likelihood intervals; choosing a threshold; peaks over a threshold with the generalised Pareto curve and
+  the extremal index), with the chapter's opening, 36 glossary terms and a "Further explanation" box for each
+  entry. The gaps are said plainly in the text: comparing directions between groups, kriging, point-pattern tests,
+  great-circle distances as a result of their own, declustering and extremes with a trend.
+- Five new references, each cited in the basis of the word it supports: Legendre 1993 (find_autocorrelation_of),
+  Banerjee 2005 (on_globe=), Journel & Huijbregts 1978 (find_variogram_of), Okabe et al. 2000 (Delaunay triangles
+  and Voronoi regions) and Bentley 1975 (find_nearest_rows_to). The references of the chapter give issue numbers,
+  page ranges and the place of the publisher. No new word or option.
+- Fixed: `table.find_autocorrelation_of(on_globe=True)` with every pair as neighbours (the default weights) gave
+  straight-line distances on the degrees, not great-circle distances, because spdep's nb2listwdist() does not read
+  the crs of an sf table; it is now given longlat = TRUE. Moran's I of the practice table "stations" moves from
+  0.1995 to 0.1741 (the value with east and north in metres is 0.1739). Results from 0.3.0 and earlier with
+  `on_globe=True` and no `nearest=` should be worked out again; `nearest=` was right.
+- Printouts fixed after three checks of the chapter: on_globe=True says its great-circle distances are in metres
+  (spdep measures them in metres, not km); `find_nearest_rows_to` counts the rows from 0, as every other word does
+  (it counted from 1); `find_variogram_of` says "the variogram range" and calls the nugget a semivariance;
+  `find_return_levels_of` reads a shape interval that holds 0 as "the data cannot tell this tail from" a Gumbel or
+  exponential tail (it said "close to"), and speaks of bursts, not runs, for the extremal index; the Rayleigh test
+  with a large p-value says the data cannot tell the directions from an even spread (it said "could well be
+  spread evenly"); `find_values_at(joined_by="smooth triangles")` no longer says "as R interp(linear = FALSE)",
+  which uses Akima's splines; `sdata.get_example()` says every practice table is made up (it called four of them
+  real published data). The method basis of the Rayleigh test says "most powerful invariant test".
+
 ### Added: the statistics book, chapter 18: Time series and forecasts (2026-12-17)
 
 - `docs/stats_book/ch18_time_series.py`: 23 entries (rolling summaries; lags, changes and totals per month;
