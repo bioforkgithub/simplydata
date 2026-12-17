@@ -129,7 +129,7 @@ def test_arima_matches_r(engine, needs_r, capsys):
     assert col(result, "forecast 95 % prediction high") == pytest.approx([2110.67905093415, 2134.07265953319, 2111.05951690099], rel=1e-7)
     out = capsys.readouterr().out
     assert ("ARIMA(0,1,1)(0,1,1)[12] (1 difference and 1 past error; for the season, 1 difference 12 rows back and "
-            "1 past error 12 rows back)") in out
+            "1 past error, 12 rows back)") in out
     # Box.test(residuals(f), lag = 24, type = "Ljung-Box", fitdf = 2): p 0.0541912249565278
     assert "p = 0.054" in out
 
@@ -198,7 +198,8 @@ def test_compare_forecasts_without_a_season_matches_r(needs_r, capsys):
     row = frame[frame["method"] == "average"].iloc[0]
     assert [row["MAE"], row["RMSE"], row["MAPE"], row["MASE"]] == pytest.approx(
         [524.484848484848, 589.80056837616, 22.8537670284506, 3.79893371400615], rel=1e-9)
-    assert "better than the last value" in capsys.readouterr().out
+    assert ("Below 1 means smaller than the one-step errors of the last value within the fitted readings, not its "
+            "errors on the held-back readings.") in capsys.readouterr().out
 
 
 def test_forecast_for_each_group(engine, needs_r):
