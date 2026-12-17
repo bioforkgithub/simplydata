@@ -12,6 +12,6 @@ Explaining "caught_infection" from "ward" and "patient_days" (200 rows). Each ri
   ward "ward B" against "ward A": the chance of yes is 4.63 times as high (95 % CI 1.65 to 13.0); about 4 of 1000 studies would show this much if there were truly none (p = 0.004).
   patient_days: each 1 more "patient_days" multiplies the chance of yes by 1.08 (95 % CI 1.03 to 1.15); about 4 of 1000 studies would show this much if there were truly none (p = 0.004).
 Method: risk ratios by modified Poisson regression (Zou 2004): a Poisson model for the yes/no column with robust (sandwich, HC0) standard errors, as R glm(caught_infection ~ ward + patient_days, family = poisson) with sandwich::vcovHC(m, type = "HC0") (statsmodels GLM, cov_type="HC0"); counted as yes: "caught_infection" = "yes". Wald 95 % intervals and z-tests.
-The model as a whole (Wald chi-square with robust errors = 19.1, df = 2): fewer than 1 in 1000 studies would show this much if none of the columns truly mattered (p < 0.0001).
+The model as a whole (Wald chi-square with robust errors = 19.1, df = 2): fewer than 1 in 10,000 studies would show this much if none of the columns truly mattered (p < 0.0001).
 How well it fits: the Poisson model is used only to find risk ratios; it is not a model of the chance of yes, so it has no AIC, BIC or pseudo R squared to report.
 A link does not show that one thing causes the other.

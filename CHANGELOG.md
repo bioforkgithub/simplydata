@@ -21,6 +21,46 @@ names the new word; a renamed option keeps working for one release and prints a 
 - Tied values in three rank tests now follow the parent package or say what they do: the Wilcoxon signed-rank test (compare_before_and_after and compare_average_to with based_on="ranks", compare_each_pair_of with matched_by=) below 50 values with ties or zero changes gives R 4.6 wilcox.test()'s exact p-value and V, run in R (Student's sleep data: p = 0.003906, was 0.00909), and without R says it is the normal approximation; compare_spreads_of(test_method="ansari") with ties, or with 50 to 54 values in a group (SciPy exact, R not), runs R ansari.test() (iris sepal widths: p = 0.7385, SciPy 0.6626), and without R names SciPy and no longer says "as R"; the runs tests (compare_shapes_of(test_method="runs"), check_random_order) give a note with advice when values are tied, and check_random_order reads a large p-value as "no clear sign of a pattern".
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 14: Resampling, many tests at once, and equivalence (2026-12-16)
+
+- `docs/stats_book/ch14_resampling_and_many_tests.py`: 11 entries (adjusted p-values: Bonferroni, Holm, Hochberg,
+  Hommel, Benjamini-Hochberg and Benjamini-Yekutieli; Storey's q-values, the local false discovery rate and the
+  two-stage method; combining p-values by Fisher's and Stouffer's methods; percentile and BCa bootstrap intervals and
+  the bootstrap of a model; shuffling tests for matched rows and for a correlation; Monte Carlo p-values of a shape
+  and of a cross table; two one-sided tests of averages; Wellek's test for three groups or more and for spreads;
+  equivalence of a percent; non-inferiority of risks; average bioequivalence of a 2 x 2 crossover), with the
+  chapter's opening, 25 glossary terms and a "Further explanation" box for each entry. The jackknife (H06) stays a
+  missing part, said plainly in the text.
+- 10 new "same underneath" entries: add_adjusted_p_value_column (statsmodels multipletests, six methods),
+  find_interval_of(test_method="percentile bootstrap") (SciPy bootstrap), compare_before_and_after and
+  find_correlation_between with p_value_by="shuffling" (SciPy permutation_test), compare_averages_of and
+  compare_before_and_after with same_within= (statsmodels ttost_ind, ttost_paired), compare_risks(same_within=,
+  not_higher=) (statsmodels test_proportions_2indep), combine_studies(p_values=, test_method="stouffer") (SciPy
+  combine_pvalues), a lognormal Monte Carlo test of a blood test and a Monte Carlo cross table with small expected
+  counts (SciPy). Examples that suit their method: explain(interval_by="bootstrap") uses the 614 rows of
+  job_training instead of 18 marks; combine_studies(p_values=) combines six separate trials instead of genes of one
+  experiment; the equivalence entries of compare_averages_of, compare_spreads_of and compare_percent_to use the
+  clinic's patients instead of pupils clustered in schools. Six new entries in "How simplydata chooses methods"
+  (1075 in all), the Benjamini-Yekutieli, Hochberg and Hommel methods named in the entry of
+  add_adjusted_p_value_column, and eight new references; issue numbers and editions added to twelve references.
+- Reliability study (`validation/cases_resampling.py`): a case on real data for each of the ten new underneath
+  entries (Hedenfalk's gene p-values, birthwt, Student's sleep data, mtcars), each compared with statsmodels or SciPy
+  called directly, and with R where R gives the same number without random draws (p.adjust, t.test, the 1,024 sign
+  swaps of the sleep data); 1785 cases in all.
+
+### Fixed: printouts read in chapter 14 (review, 2026-12-16)
+
+- Below p = 0.0001 the p-value sentence says "fewer than 1 in 10,000 studies", as the p-value is shown (p < 0.0001);
+  it said "fewer than 1 in 1000". "fewer than 1 in 1000" stays for 0.0001 to 0.001. The readings of chapters 5, 7 and
+  9 that quoted the old line say the same now.
+- add_adjusted_p_value_column: a false discovery rate is a ceiling, so Benjamini-Hochberg, Benjamini-Yekutieli and
+  the two-stage method now say "at most 5 % of the findings below 0.05 are expected to be false alarms, on average"
+  (it said "about 5 %", far off for Benjamini-Yekutieli with many tests); Hochberg's and Hommel's methods say they
+  hold "when the tests are independent or linked in the same direction"; a Storey q-value line says "on average".
+- Non-inferiority tests (compare_averages_of, compare_risks, compare_rates with not_lower= or not_higher=) say
+  "one-sided, which must be chosen before seeing the data" instead of "as you asked before seeing the data", which
+  simplydata cannot know.
+
 ### Added: the statistics book, chapter 13: Agreement, reliability and diagnostic accuracy (2026-12-16)
 
 - `docs/stats_book/ch13_agreement_and_diagnosis.py`: 10 entries (Cohen's, weighted and Fleiss' kappa and

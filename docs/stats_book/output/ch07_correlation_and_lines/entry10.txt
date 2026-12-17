@@ -2,7 +2,7 @@ Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo()
 "marks" goes up by 6.99 for each 1 more "hours" (95 % CI 5.45 to 8.97), by the standardised major axis line.
 Line: marks = 6.99 * hours + 25.9 (intercept 95 % CI 15.8 to 36.1), over 18 rows.
 This line answers another question than least squares: it describes how the two measures change together, when both carry error (it does not predict one from the other).
-R squared = 0.78 (how closely the two measures go together). If the two measures were truly uncorrelated, a correlation this strong or stronger would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
+R squared = 0.78 (how closely the two measures go together). If the two measures were truly uncorrelated, a correlation this strong or stronger would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
 Method: R smatr::sma(marks ~ hours, method = "SMA") (Warton et al. 2006); its 95 % intervals. Fit both columns on a log scale first (table.add_column) for allometry.
 Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
 "marks" goes up by 7.80 for each 1 more "hours" (95 % CI 5.58 to 10.0), by the deming line.

@@ -1,9 +1,9 @@
 Added the column "forest_share"; the table now has 5 columns.
 Explaining the share "forest_share" from "year" and "country" (52 rows). Each odds ratio below holds the other columns fixed:
-  each 1 more "year" multiplies the odds of the share (share / (1 - share)) by 0.980 (95 % CI 0.977 to 0.984); fewer than 1 in 1000 studies would show this much if it truly made no difference (p < 0.0001).
-  "country" "Bananaland" against "Applia": the odds of the share (share / (1 - share)) are 0.415 times as high (95 % CI 0.384 to 0.448); fewer than 1 in 1000 studies would show this much if it truly made no difference (p < 0.0001).
-  "country" "Cherria" against "Applia": the odds of the share (share / (1 - share)) are 1.68 times as high (95 % CI 1.56 to 1.81); fewer than 1 in 1000 studies would show this much if it truly made no difference (p < 0.0001).
-  "country" "Dateland" against "Applia": the odds of the share (share / (1 - share)) are 0.205 times as high (95 % CI 0.188 to 0.223); fewer than 1 in 1000 studies would show this much if it truly made no difference (p < 0.0001).
+  each 1 more "year" multiplies the odds of the share (share / (1 - share)) by 0.980 (95 % CI 0.977 to 0.984); fewer than 1 in 10,000 studies would show this much if it truly made no difference (p < 0.0001).
+  "country" "Bananaland" against "Applia": the odds of the share (share / (1 - share)) are 0.415 times as high (95 % CI 0.384 to 0.448); fewer than 1 in 10,000 studies would show this much if it truly made no difference (p < 0.0001).
+  "country" "Cherria" against "Applia": the odds of the share (share / (1 - share)) are 1.68 times as high (95 % CI 1.56 to 1.81); fewer than 1 in 10,000 studies would show this much if it truly made no difference (p < 0.0001).
+  "country" "Dateland" against "Applia": the odds of the share (share / (1 - share)) are 0.205 times as high (95 % CI 0.188 to 0.223); fewer than 1 in 10,000 studies would show this much if it truly made no difference (p < 0.0001).
 Precision 436: how tightly the shares gather around their average (bigger is tighter).
 Method: beta regression for shares between 0 and 1, run in R: betareg::betareg(forest_share ~ year + country) (logit link, the same precision for every row). Wald 95 % intervals and z-tests.
 How well it fits: pseudo R squared 0.983 (how closely the fitted shares follow the real ones). AIC -238, BIC -227: smaller is better, but only to compare models of the same rows (compare_models).

@@ -541,6 +541,28 @@ def test_adjusted_p_values_match_r(engine, method, capsys):
     assert "q" not in t.get_column_names()
 
 
+@pytest.mark.parametrize("method", ["benjamini-hochberg", "benjamini-yekutieli", "two-stage"])
+def test_a_false_discovery_rate_is_said_as_a_ceiling(engine, method, capsys):
+    """Review of chapter 14 of the statistics book (2026-12-16): the false discovery rate promises at most 5 % false
+    alarms on average (Benjamini-Hochberg: at most pi0 x 5 %; Benjamini-Yekutieli about 5 % / 8.2 for 2000 tests), so
+    "about 5 %" was wrong, most of all for Benjamini-Yekutieli."""
+    t = make(pd.DataFrame({"p-value": P_VALUES}), engine)
+    t.add_adjusted_p_value_column("q", test_method=method)
+    out = capsys.readouterr().out
+    assert ("at most 5 % of the findings below 0.05 are expected to be false alarms, on average (the false discovery "
+            "rate)") in out
+    assert "about 5 % of the findings" not in out
+
+
+@pytest.mark.parametrize("method", ["hochberg", "hommel"])
+def test_hochberg_and_hommel_say_when_their_promise_holds(engine, method, capsys):
+    """R p.adjust: Hochberg's and Hommel's methods "are valid when the hypothesis tests are independent or when they
+    are non-negatively associated" (review of chapter 14, 2026-12-16)."""
+    t = make(pd.DataFrame({"p-value": P_VALUES}), engine)
+    t.add_adjusted_p_value_column("q", test_method=method)
+    assert "at most 5 % (when the tests are independent or linked in the same direction)" in capsys.readouterr().out
+
+
 def test_adjusted_p_value_defaults_and_aliases(engine, capsys):
     t = make(pd.DataFrame({"p": [0.01, 0.02, 0.03]}), engine)
     t.add_adjusted_p_value_column(from_column="p")

@@ -5206,7 +5206,7 @@ table.compare_shape_to("current_direction", shape="even around the circle", full
   \item[2] One row per station: where it is, its depth, its current and the zinc in its sediment.
   \item[3] 222: south-west, yet almost every current flows to the north. The plain average of 350\textdegree{} and 10\textdegree{} is 180\textdegree{}, the opposite way; a note says so.
   \item[4] 354\textdegree{}, a little west of north. The resultant length 0.93 says the directions are close together (1 = all the same, 0 = no average direction). \code{full\_\allowbreak{}turn=360} says the values are degrees.
-  \item[5] The Rayleigh test: if the currents flowed every way evenly, directions this close together would turn up in fewer than 1 in 1000 studies like this one.
+  \item[5] The Rayleigh test: if the currents flowed every way evenly, directions this close together would turn up in fewer than 1 in 10,000 studies like this one.
 \end{lineexplain}
 \printedoutput{output/lesson33_example1.txt}
 \section*{Example 2}
@@ -23152,6 +23152,27 @@ pd.DataFrame({"marks": [x.mean()], "marks 95 % CI low": [ci.low],
 \undertext{\textit{Checked:} a test runs both and compares the table (on a pandas and on a Polars table).}
 \end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
+\undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}percentile bootstrap\textquotedbl{}}}: the same job with this option.}
+\underlib{SciPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+import pandas as pd
+from scipy import stats
+df = pd.read_csv("job_training.csv")
+# find_interval_of("re78", "standard deviation", test_method="percentile bootstrap")
+x = df["re78"].dropna().to_numpy(dtype=float)
+ci = stats.bootstrap((x,), lambda v: np.std(v, ddof=1), n_resamples=9999,
+                     method="percentile", vectorized=False,
+                     rng=np.random.default_rng(1)).confidence_interval   # (1)
+pd.DataFrame({"re78": [np.std(x, ddof=1)], "re78 95 % CI low": [ci.low],
+              "re78 95 % CI high": [ci.high], "count": [len(x)]})
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the percentile interval: the middle 95 \% of the 9999 resampled standard deviations, seed 1, as R boot::\code{boot.\allowbreak{}ci(type = \textquotedbl{}perc\textquotedbl{})}; left out, \code{test\_\allowbreak{}method=} gives the BCa interval.}
+\undertext{simplydata also prints the interval in a sentence with the method and the seed, and a note below 20 values.}
+\undertext{\textit{Checked:} a test runs both and compares the table (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
 \undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}}: the same job with this option.}
 \underlib{SciPy}
 \begin{lstlisting}[style=under]
@@ -23246,6 +23267,27 @@ stats.pearsonr(maths["hours"], maths["marks"]).statistic   # (1)
 \undertext{(1) Pearson's r, the usual measure of a straight-line link; \code{test\_\allowbreak{}method=} chooses another.}
 \undertext{simplydata also prints the 95 \% interval of r (Fisher's z, SciPy pearsonr), the two-sided p-value and the strength of the link in words.}
 \undertext{\textit{Checked:} a test runs both and compares the number (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
+\undertext{\textbf{With \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{}}}: the same job with this option.}
+\underlib{SciPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+import pandas as pd
+from scipy import stats
+df = pd.read_csv("clinic.csv").dropna(subset=["crp", "procalcitonin"])
+x, y = df["crp"].to_numpy(dtype=float), df["procalcitonin"].to_numpy(dtype=float)
+# find_correlation_between("crp", "procalcitonin", p_value_by="shuffling")
+def r(y, axis=-1):
+    return stats.pearsonr(np.broadcast_to(x, np.shape(y)), y, axis=axis).statistic
+found = stats.permutation_test((y,), r, permutation_type="pairings", n_resamples=9999,
+                               rng=np.random.default_rng(1))                # (1)
+{"p-value": found.pvalue}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) 9999 random shuffles of the second column against the first, seed 1; every arrangement when there are no more than that; two-sided p twice the smaller side.}
+\undertext{Pearson's r and its interval stay the usual ones; only the p-value comes from the shuffles. simplydata also writes the result as a sentence and names the test.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
 \undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}spearman\textquotedbl{}}}: the same job with this option.}
@@ -23636,6 +23678,25 @@ list(f = t["week", "F"], df1 = t["week", "num Df"], df2 = t["week", "den Df"],
 \undertext{simplydata also gives the averages of each group, the generalised eta-squared and the sphericity test of each repeated term. simplydata also writes the result as a sentence and names the test.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{statsmodels}}
+\undertext{\textbf{With \code{same\_\allowbreak{}within=}}: the same job with this option.}
+\underlib{statsmodels}
+\begin{lstlisting}[style=under]
+import pandas as pd
+from statsmodels.stats.weightstats import ttost_ind
+df = pd.read_csv("clinic.csv")
+a, b = (df.loc[df["ward"] == g, "pain_week_0"].dropna() for g in ("ward A", "ward B"))   # (1)
+# compare_averages_of("pain_week_0", for_each_group_in="ward", same_within=1)
+p, low, high = ttost_ind(a, b, -1, 1, usevar="unequal")                        # (2)
+{"p-value": p, "p-value against the low margin": low[1],
+ "p-value against the high margin": high[1]}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the groups in sorted order, ward A then ward B, so the difference is ward A minus ward B.}
+\undertext{(2) two one-sided Welch t-tests (statsmodels' own default pools the spreads), the larger p-value counting, as R TOSTER::\code{t\_\allowbreak{}TOST()}.}
+\undertext{simplydata also gives the 90 \% interval that goes with the two tests, and one of three answers: the same within the margin, different, or the data cannot tell. simplydata also writes the result as a sentence and names the test.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
 \undertext{\textbf{With \code{grouped\_\allowbreak{}by=}}: the same job with this option.}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
@@ -23998,9 +24059,10 @@ found = jonckheere_terpstra(doses, alternative="two-sided")    # (2)
 \begin{lstlisting}[style=under]
 import pandas as pd
 from statsmodels.stats.oneway import equivalence_oneway
-df = pd.read_csv("school.csv").dropna(subset=["marks", "class"])
-# compare_averages_of("marks", for_each_group_in="class", same_within=0.5)
-groups = [df.loc[df["class"] == g, "marks"].to_numpy(float) for g in sorted(df["class"].unique())]
+df = pd.read_csv("clinic.csv").dropna(subset=["pain_week_0", "age_group"])
+# compare_averages_of("pain_week_0", for_each_group_in="age_group", same_within=0.5)
+groups = [df.loc[df["age_group"] == g, "pain_week_0"].to_numpy(float)
+          for g in sorted(df["age_group"].unique())]
 r = equivalence_oneway(groups, 0.5, use_var="unequal", margin_type="wellek")   # (1)
 {"statistic": float(r.statistic), "p-value": float(r.pvalue), "effect size": float(r.effectsize)}
 \end{lstlisting}
@@ -24325,6 +24387,42 @@ table.keep_columns("name", "subject", "marks")
 table.spread_into_columns(names_from="subject", values_from="marks")
 table.compare_before_and_after("Maths", "Science")
 \end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
+\undertext{\textbf{With \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{}}}: the same job with this option.}
+\underlib{SciPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+import pandas as pd
+from scipy import stats
+df = pd.read_csv("marks.csv").pivot(index="name", columns="subject", values="marks")
+change = (df["Science"] - df["Maths"]).to_numpy(dtype=float)
+# compare_before_and_after("Maths", "Science", p_value_by="shuffling")
+found = stats.permutation_test((change,), np.mean, permutation_type="samples",
+                               n_resamples=9999, rng=np.random.default_rng(1))   # (1)
+{"p-value": found.pvalue}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) 9999 random swaps of the two values in each row (each change's sign flipped at random), seed 1; every arrangement when there are no more than that; two-sided p twice the smaller side.}
+\undertext{The t, the interval and Cohen's \code{d\_\allowbreak{}z} stay those of the paired t-test; only the p-value comes from the swaps. simplydata also writes the result as a sentence and names the test.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{statsmodels}}
+\undertext{\textbf{With \code{same\_\allowbreak{}within=}}: the same job with this option.}
+\underlib{statsmodels}
+\begin{lstlisting}[style=under]
+import pandas as pd
+from statsmodels.stats.weightstats import ttost_paired
+df = pd.read_csv("clinic.csv").dropna(subset=["device_a", "device_b"])
+# compare_before_and_after("device_a", "device_b", same_within=5)
+p, low, high = ttost_paired(df["device_b"], df["device_a"], -5, 5)             # (1)
+{"p-value": p, "p-value against the low margin": low[1],
+ "p-value against the high margin": high[1]}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the difference is the second column minus the first (\code{device\_\allowbreak{}b} minus \code{device\_\allowbreak{}a}), with two one-sided paired t-tests, the larger p-value counting, as R TOSTER::\code{t\_\allowbreak{}TOST(paired = TRUE)}.}
+\undertext{simplydata also gives the 90 \% interval that goes with the two tests, and one of three answers: the same within the margin, different, or the data cannot tell. simplydata also writes the result as a sentence and names the test.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
 \undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}}: the same job with this option.}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
@@ -24563,6 +24661,24 @@ v = stats.contingency.association(counts, method="cramer", correction=False)   #
 \undertext{simplydata also gives the interval of Cram\'er's V (R effectsize) and the smallest expected count, with a note when an expected count is below 5. simplydata also prints the answer in words, with the test it used, and gives back a one-row result table.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
+\undertext{\textbf{With \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{} (small counts)}}: the same job with this option.}
+\underlib{SciPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+import pandas as pd
+from scipy import stats
+df = pd.read_csv("course_feedback.csv")
+# compare_counts_of("would_recommend", for_each_group_in="programme", p_value_by="shuffling")
+counts = pd.crosstab(df["would_recommend"], df["programme"]).to_numpy()
+plain = stats.chi2_contingency(counts, correction=False)
+found = stats.chi2_contingency(counts, correction=False, method=stats.MonteCarloMethod(
+    n_resamples=9999, rng=np.random.default_rng(1)))
+{"statistic": plain.statistic, "p-value": found.pvalue}
+\end{lstlisting}
+\undertext{6 of the 15 expected counts are below 5, so the p-value comes from 9999 random tables with the same totals (seed 1), as R \code{chisq.\allowbreak{}test(simulate.\allowbreak{}p.\allowbreak{}value = TRUE)}; the chi-square stays that of the usual test. simplydata also writes the result as a sentence and names the test.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
 \undertext{\textbf{With \code{after use\_\allowbreak{}survey\_\allowbreak{}design()}}: the same job with this option.}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
@@ -24784,6 +24900,25 @@ table.keep_rows_where("subject", is_equal_to="Maths")
 table.compare_shape_to("marks", "normal", for_each_group_in="class")
 table.compare_shape_to("marks", "normal", test_method="jarque-bera")
 \end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
+\undertext{\textbf{With \code{shape=\textquotedbl{}lognormal\textquotedbl{} (a blood test)}}: the same job with this option.}
+\underlib{SciPy}
+\begin{lstlisting}[style=under]
+import numpy as np
+import pandas as pd
+from scipy import stats
+df = pd.read_csv("clinic.csv")
+# compare_shape_to("procalcitonin", "lognormal")
+x = df["procalcitonin"].dropna().to_numpy(dtype=float)
+s, _, scale = stats.lognorm.fit(x, floc=0)
+found = stats.goodness_of_fit(stats.lognorm, x, known_params={"loc": 0},
+                              fit_params={"s": s, "scale": scale}, statistic="ad",
+                              n_mc_samples=9999, rng=np.random.default_rng(1))
+{"statistic": found.statistic, "p-value": found.pvalue}
+\end{lstlisting}
+\undertext{The p-value comes from 9999 simulated samples, each fitted again (seed 1). simplydata also writes the result as a sentence and names the test.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
 \undertext{\textbf{With \code{shape=\textquotedbl{}even around the circle\textquotedbl{}}}: the same job with this option.}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
@@ -24889,7 +25024,7 @@ Adjust p-values for testing many things at once, in a new column.
 
 \codeline{table = sdata.table(sdata.get\_example(\textquotedbl{}marks\textquotedbl{})).find\_correlation\_between(\textquotedbl{}hours\textquotedbl{}, \textquotedbl{}marks\textquotedbl{}, \textquotedbl{}height\textquotedbl{}, show=\textquotedbl{}each pair\textquotedbl{})}\\{}
 \codeline{table.add\_adjusted\_p\_value\_column(\textquotedbl{}p\_adjusted\textquotedbl{}, test\_method=\textquotedbl{}benjamini-hochberg\textquotedbl{})}\\{}
-(table is now one row per pair of columns, with its p-value) The more tests you run, the more likely one of them looks real by chance; adjusted p-values allow for that. \code{test\_\allowbreak{}method=\textquotedbl{}holm\textquotedbl{}} (the default, as R \code{p.\allowbreak{}adjust()}): the chance of even one false alarm among all the tests is at most 5 \%. \code{\textquotedbl{}bonferroni\textquotedbl{}}: the same promise, simpler and stricter. \code{\textquotedbl{}benjamini-hochberg\textquotedbl{}} (also \code{\textquotedbl{}bh\textquotedbl{}} or \code{\textquotedbl{}fdr\textquotedbl{}}): about 5 \% of the findings below 0.05 are expected to be false alarms (the false discovery rate); it finds more with many tests. \code{\textquotedbl{}benjamini-yekutieli\textquotedbl{}} (\code{\textquotedbl{}by\textquotedbl{}}): a false discovery rate that is safe however the tests depend on each other. \code{\textquotedbl{}hochberg\textquotedbl{}} and \code{\textquotedbl{}hommel\textquotedbl{}}: the same promise as Holm, a little stronger, when the tests do not depend on each other in an unusual way (statsmodels multipletests, as R \code{p.\allowbreak{}adjust()}). \code{test\_\allowbreak{}method=\textquotedbl{}storey\textquotedbl{}} (\code{\textquotedbl{}q-values\textquotedbl{}} accepted): Storey's q-values, the false discovery rate with the share of true nulls (pi0) estimated from the p-values instead of set to 1 as in Benjamini-Hochberg (R qvalue::\code{qvalue()}, from Bioconductor; Storey \& Tibshirani 2003); for hundreds or thousands of tests, such as genes. \code{test\_\allowbreak{}method=\textquotedbl{}local fdr\textquotedbl{}}: each test's own chance of being a false discovery (qvalue's \$lfdr), in a column called \code{\textquotedbl{}local false discovery rate\textquotedbl{}}; it is not an adjusted p-value. With fewer than 100 p-values pi0 is unstable, and a note says so. \code{test\_\allowbreak{}method=\textquotedbl{}two-stage\textquotedbl{}} (\code{\textquotedbl{}two-stage benjamini-hochberg\textquotedbl{}} and \code{\textquotedbl{}bky\textquotedbl{}} accepted): the two-stage false discovery rate of Benjamini, Krieger and Yekutieli (2006), which first estimates how many tests are true nulls and then runs Benjamini-Hochberg with that number (statsmodels \code{fdrcorrection\_\allowbreak{}twostage(method=\textquotedbl{}bky\textquotedbl{})}, at the 0.05 level); it finds a little more than Benjamini-Hochberg when many tests are real findings. \code{from\_\allowbreak{}column=} is the column of p-values (\code{\textquotedbl{}p-value\textquotedbl{}} in simplydata result tables). Without a name the new column is called, for example, \code{\textquotedbl{}p-value (Holm)\textquotedbl{}}. Empty cells stay empty and are not counted, as R \code{p.\allowbreak{}adjust()}.
+(table is now one row per pair of columns, with its p-value) The more tests you run, the more likely one of them looks real by chance; adjusted p-values allow for that. \code{test\_\allowbreak{}method=\textquotedbl{}holm\textquotedbl{}} (the default, as R \code{p.\allowbreak{}adjust()}): the chance of even one false alarm among all the tests is at most 5 \%. \code{\textquotedbl{}bonferroni\textquotedbl{}}: the same promise, simpler and stricter. \code{\textquotedbl{}benjamini-hochberg\textquotedbl{}} (also \code{\textquotedbl{}bh\textquotedbl{}} or \code{\textquotedbl{}fdr\textquotedbl{}}): at most 5 \% of the findings below 0.05 are expected to be false alarms, on average (the false discovery rate); it finds more with many tests. \code{\textquotedbl{}benjamini-yekutieli\textquotedbl{}} (\code{\textquotedbl{}by\textquotedbl{}}): a false discovery rate that is safe however the tests depend on each other. \code{\textquotedbl{}hochberg\textquotedbl{}} and \code{\textquotedbl{}hommel\textquotedbl{}}: the same promise as Holm, a little stronger, when the tests are independent or linked in the same direction (statsmodels multipletests, as R \code{p.\allowbreak{}adjust()}). \code{test\_\allowbreak{}method=\textquotedbl{}storey\textquotedbl{}} (\code{\textquotedbl{}q-values\textquotedbl{}} accepted): Storey's q-values, the false discovery rate with the share of true nulls (pi0) estimated from the p-values instead of set to 1 as in Benjamini-Hochberg (R qvalue::\code{qvalue()}, from Bioconductor; Storey \& Tibshirani 2003); for hundreds or thousands of tests, such as genes. \code{test\_\allowbreak{}method=\textquotedbl{}local fdr\textquotedbl{}}: each test's own chance of being a false discovery (qvalue's \$lfdr), in a column called \code{\textquotedbl{}local false discovery rate\textquotedbl{}}; it is not an adjusted p-value. With fewer than 100 p-values pi0 is unstable, and a note says so. \code{test\_\allowbreak{}method=\textquotedbl{}two-stage\textquotedbl{}} (\code{\textquotedbl{}two-stage benjamini-hochberg\textquotedbl{}} and \code{\textquotedbl{}bky\textquotedbl{}} accepted): the two-stage false discovery rate of Benjamini, Krieger and Yekutieli (2006), which first estimates how many tests are true nulls and then runs Benjamini-Hochberg with that number (statsmodels \code{fdrcorrection\_\allowbreak{}twostage(method=\textquotedbl{}bky\textquotedbl{})}, at the 0.05 level); it finds a little more than Benjamini-Hochberg when many tests are real findings. \code{from\_\allowbreak{}column=} is the column of p-values (\code{\textquotedbl{}p-value\textquotedbl{}} in simplydata result tables). Without a name the new column is called, for example, \code{\textquotedbl{}p-value (Holm)\textquotedbl{}}. Empty cells stay empty and are not counted, as R \code{p.\allowbreak{}adjust()}.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -24899,7 +25034,7 @@ Adjust p-values for testing many things at once, in a new column.
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:table.add-adjusted-p-value-column]{How simplydata chooses methods}, page \pageref{basis:table.add-adjusted-p-value-column}: the default, the evidence and the checks.}
-\wordfield{Underneath}{statsmodels (stats.multitest.multipletests: Holm, Bonferroni, Benjamini-Hochberg, Benjamini-Yekutieli, Hochberg and Hommel, as R \code{p.\allowbreak{}adjust()}); R qvalue::qvalue for \code{test\_\allowbreak{}method=\textquotedbl{}storey\textquotedbl{}} and \code{\textquotedbl{}local fdr\textquotedbl{}} (Bioconductor, simplydata[r])}
+\wordfield{Underneath}{statsmodels \code{items()}, \code{multipletests()}}
 \wordfield{Example you can run}{(it uses the practice table \code{marks})}\par\nopagebreak
 \begin{lstlisting}[style=py]
 import simplydata as sdata
@@ -24909,6 +25044,25 @@ table = table.find_correlation_between("hours", "marks", "height", show="each pa
 table.add_adjusted_p_value_column("q", test_method="benjamini-hochberg")
 table.show()
 \end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{statsmodels}}
+\underlib{statsmodels}
+\begin{lstlisting}[style=under]
+import pandas as pd
+from statsmodels.stats.multitest import multipletests
+df = pd.read_csv("many_tests.csv")
+# add_adjusted_p_value_column(): Holm's method, then the five others
+methods = {"Bonferroni": "bonferroni", "Holm": "holm", "Hochberg": "simes-hochberg",
+           "Hommel": "hommel", "Benjamini-Hochberg": "fdr_bh",
+           "Benjamini-Yekutieli": "fdr_by"}                     # (1)
+for name, method in methods.items():
+    df[f"p-value ({name})"] = multipletests(df["p-value"], method=method)[1]
+df
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) Holm's method when \code{test\_\allowbreak{}method=} is left out, as R \code{p.\allowbreak{}adjust()}'s default; each new column is named after its method.}
+\undertext{simplydata also counts the p-values below 0.05 before and after adjusting, says what each method promises, and leaves empty cells empty and uncounted, as R \code{p.\allowbreak{}adjust()}.}
+\undertext{\textit{Checked:} a test runs both and compares the table (on a pandas and on a Polars table).}
+\end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
 \undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}storey\textquotedbl{}}}: the same job with this option.}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
@@ -25187,9 +25341,10 @@ r = test_cov_blockdiagonal(np.cov(x, rowvar=False, ddof=1), len(x), [2, 2])   # 
 \begin{lstlisting}[style=under]
 import pandas as pd
 from statsmodels.stats.oneway import equivalence_scale_oneway, wellek_to_f2
-df = pd.read_csv("school.csv").dropna(subset=["marks", "class"])
-# compare_spreads_of("marks", for_each_group_in="class", same_within=0.5)
-groups = [df.loc[df["class"] == g, "marks"].to_numpy(float) for g in sorted(df["class"].unique())]
+df = pd.read_csv("clinic.csv").dropna(subset=["pain_week_0", "age_group"])
+# compare_spreads_of("pain_week_0", for_each_group_in="age_group", same_within=0.5)
+groups = [df.loc[df["age_group"] == g, "pain_week_0"].to_numpy(float)
+          for g in sorted(df["age_group"].unique())]
 r = equivalence_scale_oneway(groups, wellek_to_f2(0.5, 3))      # (1)
 {"statistic": float(r.statistic), "p-value": float(r.pvalue), "effect size": float(r.effectsize)}
 \end{lstlisting}
@@ -25355,10 +25510,10 @@ ci = res.proportion_ci(confidence_level=0.95, method="wilson")
 \begin{lstlisting}[style=under]
 import pandas as pd
 from statsmodels.stats.proportion import binom_tost
-df = pd.read_csv("school.csv").dropna(subset=["passed"])
-# compare_percent_to("passed", value="yes", percent=50, same_within=10)
-hits, n = int((df["passed"] == "yes").sum()), len(df)
-p, p_low, p_high = binom_tost(hits, n, 0.40, 0.60)              # (1)
+df = pd.read_csv("clinic.csv").dropna(subset=["infected"])
+# compare_percent_to("infected", value="yes", percent=30, same_within=10)
+hits, n = int((df["infected"] == "yes").sum()), len(df)
+p, p_low, p_high = binom_tost(hits, n, 0.20, 0.40)              # (1)
 {"p-value": float(p), "p-value against the low margin": float(p_low),
  "p-value against the high margin": float(p_high)}
 \end{lstlisting}
@@ -25373,10 +25528,10 @@ p, p_low, p_high = binom_tost(hits, n, 0.40, 0.60)              # (1)
 \begin{lstlisting}[style=under]
 import pandas as pd
 from statsmodels.stats.proportion import proportions_ztost
-df = pd.read_csv("school.csv").dropna(subset=["passed"])
-# compare_percent_to("passed", value="yes", percent=45, same_within=[-5, 10], p_value_by="formula")
-hits, n = int((df["passed"] == "yes").sum()), len(df)
-p, low, high = proportions_ztost(hits, n, 0.40, 0.55, prop_var="limits")   # (1)
+df = pd.read_csv("clinic.csv").dropna(subset=["infected"])
+# compare_percent_to("infected", value="yes", percent=20, same_within=[-5, 10], p_value_by="formula")
+hits, n = int((df["infected"] == "yes").sum()), len(df)
+p, low, high = proportions_ztost(hits, n, 0.15, 0.30, prop_var="limits")   # (1)
 {"p-value": float(p), "p-value against the low margin": float(low[1]),
  "p-value against the high margin": float(high[1])}
 \end{lstlisting}
@@ -25840,6 +25995,26 @@ import simplydata as sdata
 table = sdata.table(sdata.get_example("trial"))
 table.compare_risks("died", for_each_group_in="treatment", against="usual care")
 \end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{statsmodels}}
+\undertext{\textbf{With \code{same\_\allowbreak{}within=,\allowbreak{} not\_\allowbreak{}higher=}}: the same job with this option.}
+\underlib{statsmodels}
+\begin{lstlisting}[style=under]
+import pandas as pd
+from statsmodels.stats.proportion import confint_proportions_2indep, test_proportions_2indep
+df = pd.read_csv("trial.csv")
+died = df.groupby("treatment")["died"].apply(lambda s: (s == "yes").sum())
+n = df.groupby("treatment")["died"].count()
+counts = (died["new medicine"], n["new medicine"], died["usual care"], n["usual care"])
+# compare_risks("died", ..., same_within=5, not_higher="new medicine")
+res = test_proportions_2indep(*counts, value=0.05, method="wald", alternative="smaller")   # (1)
+high = confint_proportions_2indep(*counts, method="wald", compare="diff", alpha=0.10)[1]
+{"p-value": res.pvalue, "estimate one-sided 95 % CI high": high * 100}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) one one-sided Wald z-test that the risk difference (new medicine minus usual care) is below the margin of 5 percentage points, with the end of the 90 \% Wald interval as its one-sided 95 \% interval, as R TOSTER::\code{twoprop\_\allowbreak{}test()}.}
+\undertext{simplydata also gives each group's risk and says in words whether the new medicine is shown to be not worse by more than the margin. simplydata also writes the result as a sentence and names the test.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
 \undertext{\textbf{With \code{show=\textquotedbl{}attributable fractions\textquotedbl{}}}: the same job with this option.}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
@@ -31788,10 +31963,9 @@ import numpy as np
 import statsmodels.api as sm
 from scipy import stats
 import pandas as pd
-df = pd.read_csv("marks.csv")
-df = df[df["subject"] == "Maths"].reset_index(drop=True)   # one row per child
-# explain("marks", using=["hours"], interval_by="bootstrap", resamples=999, with_seed=1)
-X, y = sm.add_constant(df["hours"]).to_numpy(), df["marks"].to_numpy()
+df = pd.read_csv("job_training.csv")
+# explain("re78", using=["educ"], interval_by="bootstrap", resamples=999, with_seed=1)
+X, y = sm.add_constant(df["educ"]).to_numpy(), df["re78"].to_numpy()
 def refit(rows):                                          # (1)
     return sm.OLS(y[rows], X[rows]).fit().params
 res = stats.bootstrap((np.arange(len(y)),), refit, n_resamples=999, method="BCa",
@@ -36079,6 +36253,22 @@ list(b = p$pred, low = p$ci.lb, high = p$ci.ub, p = f$pval,
 \undertext{simplydata also says the combined effect, the prediction interval, tau (as a factor for ratios) and I-squared in words, gives each p-value as a count of sets of studies, and adds the notes on small-study effects from 10 studies.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
+\undertext{\textbf{With \code{p\_\allowbreak{}values= with test\_\allowbreak{}method=\textquotedbl{}stouffer\textquotedbl{}}}: the same job with this option.}
+\underlib{SciPy}
+\begin{lstlisting}[style=under]
+import pandas as pd
+from scipy import stats
+df = pd.DataFrame({"study": ["trial 1", "trial 2", "trial 3", "trial 4", "trial 5", "trial 6"],
+                   "p-value": [0.08, 0.12, 0.06, 0.30, 0.07, 0.15]})
+# combine_studies(names="study", p_values="p-value", test_method="stouffer")
+stats.combine_pvalues(df["p-value"], method="stouffer").pvalue   # (1)
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) Stouffer's z with equal weights; \code{counts=} weighs each study by the square root of its size.}
+\undertext{simplydata also prints the answer in words, with the method, and gives back a one-row result table.}
+\undertext{\textit{Checked:} a test runs both and compares the number (on a pandas and on a Polars table).}
+\end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
 \undertext{\textbf{With \code{estimates=}}: the same job with this option.}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
@@ -36235,8 +36425,9 @@ list(b = f$b[2], low = f$ci.lb[2], high = f$ci.ub[2], p = f$pval[2])
 \begin{lstlisting}[style=under]
 import pandas as pd
 from scipy import stats
-df = pd.read_csv("many_tests.csv").head(10)
-# combine_studies(names="gene", p_values="p-value", test_method="fisher")
+df = pd.DataFrame({"study": ["trial 1", "trial 2", "trial 3", "trial 4", "trial 5", "trial 6"],
+                   "p-value": [0.08, 0.12, 0.06, 0.30, 0.07, 0.15]})
+# combine_studies(names="study", p_values="p-value", test_method="fisher")
 stats.combine_pvalues(df["p-value"], method="fisher").pvalue   # (1)
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
@@ -51857,7 +52048,7 @@ table.save("lesson15_weather.xlsx")
 \includegraphics[width=0.52\textwidth,height=0.30\textheight,keepaspectratio]{figures/solution15_task1_lesson15_rain_boxes.pdf}
 \captionof*{figure}{Lesson 15, task 1: \code{lesson15\_\allowbreak{}rain\_\allowbreak{}boxes.\allowbreak{}png}.}
 \end{minipage}\end{center}
-\solutionanswer{Rainbridge is much wetter (109 mm a month on average) than Frostby (42) and Sunnyvale (26); if the cities truly had the same rain, differences this big would turn up in fewer than 1 in 1000 studies (p \textless{} 0.0001).}
+\solutionanswer{Rainbridge is much wetter (109 mm a month on average) than Frostby (42) and Sunnyvale (26); if the cities truly had the same rain, differences this big would turn up in fewer than 1 in 10,000 studies (p \textless{} 0.0001).}
 \solutiontask{2}{Make a second chart of the temperature, then put the two charts together with \code{sdata.\allowbreak{}put\_\allowbreak{}side\_\allowbreak{}by\_\allowbreak{}side(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} with\_\allowbreak{}letters=True)}.}
 \begin{lstlisting}[style=py]
 import simplydata as sdata
@@ -51905,7 +52096,7 @@ table = sdata.table(sdata.get_example("school"))
 table.explain("passed", using=["hours", "sleep"], outcome="yes or no")
 \end{lstlisting}
 \printedoutput{output/solution16_task2.txt}
-\solutionanswer{Each extra hour of study multiplies the odds of passing by 1.69 and each extra hour of sleep by 1.98; with truly no effect, fewer than 1 in 1000 studies (hours) and about 2 of 1000 (sleep) would show this much.}
+\solutionanswer{Each extra hour of study multiplies the odds of passing by 1.69 and each extra hour of sleep by 1.98; with truly no effect, fewer than 1 in 10,000 studies (hours) and about 2 of 1000 (sleep) would show this much.}
 \solutiontask{3}{Explain \code{\textquotedbl{}days\_\allowbreak{}absent\textquotedbl{}} using \code{\textquotedbl{}hours\textquotedbl{}} and \code{\textquotedbl{}breakfast\textquotedbl{}} with \code{outcome=\textquotedbl{}counts\textquotedbl{}}. Does breakfast matter?}
 \begin{lstlisting}[style=py]
 import simplydata as sdata
@@ -52667,7 +52858,7 @@ samples.count_each("crew")
 \part{How simplydata chooses methods}\label{part:basis}
 
 \unchapter{How simplydata chooses methods}{basis}
-simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 1069 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 206 defaults rest on published guidelines or method comparisons, 674 follow the convention of the package named so that results match it, and 189 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
+simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 1075 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 209 defaults rest on published guidelines or method comparisons, 675 follow the convention of the package named so that results match it, and 191 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
 \unsection{The five principles}{basis:principles}
 \begin{enumerate}
 \item \textbf{P1.} Follow published guidelines and consensus statements where they exist (for example the Cochrane Handbook, the ASA statement on p-values, the SAMPL guidelines, ICH E9 for clinical trials, the GUM for measurement). (Wasserstein \& Lazar 2016; Lang \& Altman 2015; ICH E9 1998; Deeks et al. (Cochrane Handbook, ch. 10); JCGM 100:2008 (GUM); Bland \& Altman 1994)
@@ -54784,6 +54975,13 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Checks}{The \code{\textquotedbl{}average\textquotedbl{}}, \code{\textquotedbl{}variance\textquotedbl{}} or \code{\textquotedbl{}standard deviation\textquotedbl{}} only; at least 2 different numbers in each group.}
 \wordfield{References}{Oliphant 2006}
 \wordfield{In the dictionary}{\hyperref[word:table.find-interval-of]{page \pageref{word:table.find-interval-of}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-interval-of-test-method-eq-percentile-bootstrap}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of()} \code{test\_\allowbreak{}method=\textquotedbl{}percentile bootstrap\textquotedbl{}}}\par\nopagebreak
+\wordfield{Default}{The percentile interval: the middle 95 \% of the summaries of the 9999 resamples (SciPy \code{stats.\allowbreak{}bootstrap(method=\textquotedbl{}percentile\textquotedbl{})}, as R boot::\code{boot.\allowbreak{}ci(type = \textquotedbl{}perc\textquotedbl{})}).}
+\wordfield{Alternatives}{Leave out \code{test\_\allowbreak{}method=} for the BCa interval; \code{\textquotedbl{}reverse percentile bootstrap\textquotedbl{}} (R's \code{\textquotedbl{}basic\textquotedbl{}}).}
+\wordfield{Why (P2)}{The percentile interval is the simplest bootstrap interval. BCa corrects it for bias and skew and is usually more accurate (Efron 1987; DiCiccio \& Efron 1996), so BCa stays the default; the percentile interval still gives an answer when the resampled summaries take too few different values for BCa.}
+\wordfield{Checks}{As the default: below 20 values a note says the interval is often too narrow.}
+\wordfield{References}{Efron 1987; DiCiccio \& Efron 1996}
+\wordfield{In the dictionary}{\hyperref[word:table.find-interval-of]{page \pageref{word:table.find-interval-of}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-correlation-between}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between()}}\par\nopagebreak
 \wordfield{Default}{Pearson's r with its 95 \% interval (Fisher's z, SciPy) and a two-sided p-value; the strength in words (below 0.2 very weak ... 0.8 and above very strong).}
 \wordfield{Alternatives}{\code{test\_\allowbreak{}method=\textquotedbl{}spearman\textquotedbl{}} (Fisher-z interval, DescTools::SpearmanRho), \code{\textquotedbl{}kendall\textquotedbl{}} (tau-b, asymptotic interval), \code{\textquotedbl{}somers\textquotedbl{}}, \code{\textquotedbl{}gamma\textquotedbl{}}; \code{allowing\_\allowbreak{}for=} (partial correlation); \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{}}; \code{interval\_\allowbreak{}by=\textquotedbl{}bootstrap\textquotedbl{}}.}
@@ -54901,6 +55099,13 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Alternatives}{Leave out the option for the word's usual method; \code{sdata.\allowbreak{}help(\textquotedbl{}find\_\allowbreak{}correlation\_\allowbreak{}between\textquotedbl{})} lists the other values and options.}
 \wordfield{Why (P3)}{The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method. \textit{Basis: convention.}}
 \wordfield{References}{Hubert et al. 2015; Tatsuoka \& Tyler 2000; statsmodels CovDetMM}
+\wordfield{In the dictionary}{\hyperref[word:table.find-correlation-between]{page \pageref{word:table.find-correlation-between}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-correlation-between-p-value-by-eq-shuffling}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between()} \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{}}}\par\nopagebreak
+\wordfield{Default}{The p-value from 9999 random shuffles of one column against the other (seed 1), exact when there are fewer arrangements than that; two-sided p twice the smaller side (SciPy \code{permutation\_\allowbreak{}test(permutation\_\allowbreak{}type=\textquotedbl{}pairings\textquotedbl{})}).}
+\wordfield{Alternatives}{\code{shuffles=}, \code{with\_\allowbreak{}seed=}; \code{interval\_\allowbreak{}by=\textquotedbl{}bootstrap\textquotedbl{}} for the interval.}
+\wordfield{Why (P5)}{Shuffling the pairing tests that the two columns are unlinked without needing bell-shaped values (Ernst 2004). The real data count as one of the shuffles, so the p-value is never 0 (Phipson \& Smyth 2010). 9999 shuffles and seed 1 are simplydata's starting values. \textit{Basis: starting value.}}
+\wordfield{Checks}{Two columns only; fewer than 99 shuffles are refused.}
+\wordfield{References}{Ernst 2004; Phipson \& Smyth 2010}
 \wordfield{In the dictionary}{\hyperref[word:table.find-correlation-between]{page \pageref{word:table.find-correlation-between}}}
 \unsection{Statistical tests}{basis-group:Statistical-tests}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-averages-of}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of()}}\par\nopagebreak
@@ -55047,7 +55252,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Default}{Wellek's equivalence test of 3 or more averages, the margin in standard deviations, with Welch's ANOVA (statsmodels \code{equivalence\_\allowbreak{}oneway(use\_\allowbreak{}var=\textquotedbl{}unequal\textquotedbl{},\allowbreak{} margin\_\allowbreak{}type=\textquotedbl{}wellek\textquotedbl{})}); \code{test\_\allowbreak{}method=\textquotedbl{}anova\textquotedbl{}} uses equal spreads.}
 \wordfield{Alternatives}{Leave out the option for the word's usual method; \code{sdata.\allowbreak{}help(\textquotedbl{}compare\_\allowbreak{}averages\_\allowbreak{}of\textquotedbl{})} lists the other values and options.}
 \wordfield{Why (P3)}{The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method. \textit{Basis: convention.}}
-\wordfield{References}{Wellek 2010; statsmodels equivalence\_oneway}
+\wordfield{References}{Wellek 2010; Jan \& Shieh 2019; statsmodels equivalence\_oneway}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-averages-of]{page \pageref{word:table.compare-averages-of}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-each-pair-of-test-method-eq-tukey}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of()} \code{test\_\allowbreak{}method=\textquotedbl{}tukey\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{Tukey's honest significant difference with one pooled spread, the Tukey-Kramer form when the groups differ in size (SciPy \code{tukey\_\allowbreak{}hsd}, as R \code{TukeyHSD(aov())}), with intervals that hold for all the pairs at once.}
@@ -55165,6 +55370,20 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P3)}{A Bayes factor says how much more likely the data are under one hypothesis than under the other, so it can also speak for no difference, which a p-value cannot (Rouder et al. 2009; Wagenmakers et al. 2018). The default prior widths are BayesFactor's (the field's reference software, also used by JASP for t tests); the Bayesian reporting guidelines ask for the prior to be stated and for its influence to be checked (Kruschke 2021), so the width is printed and \code{prior\_\allowbreak{}width=} changes it. The interval comes from 10,000 posterior draws with a fixed seed, so it is the same on every run. \textit{Basis: convention.}}
 \wordfield{Checks}{Both columns must hold numbers; The other options of the usual test are refused with \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}; \code{prior\_\allowbreak{}width=} without \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} is refused; no p-value and no verdict words are printed.}
 \wordfield{References}{Rouder et al. 2009; Wagenmakers et al. 2018; Kruschke 2021}
+\wordfield{In the dictionary}{\hyperref[word:table.compare-before-and-after]{page \pageref{word:table.compare-before-and-after}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-before-and-after-p-value-by-eq-shuffling}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after()} \code{p\_\allowbreak{}value\_\allowbreak{}by=\textquotedbl{}shuffling\textquotedbl{}}}\par\nopagebreak
+\wordfield{Default}{The p-value from 9999 random swaps of the two values within each row (the sign of each change flipped at random, seed 1), exact when there are fewer arrangements than that; two-sided p twice the smaller side (SciPy \code{permutation\_\allowbreak{}test(permutation\_\allowbreak{}type=\textquotedbl{}samples\textquotedbl{})}).}
+\wordfield{Alternatives}{\code{shuffles=}, \code{with\_\allowbreak{}seed=}; \code{based\_\allowbreak{}on=\textquotedbl{}ranks\textquotedbl{}} for the Wilcoxon signed-rank test.}
+\wordfield{Why (P5)}{Swapping the two values of a row is fair when, with no true change, a change up is as likely as the same change down: the changes are symmetric about 0 (Ernst 2004). The real data count as one of the shuffles, so the p-value is never 0 (Phipson \& Smyth 2010). 9999 swaps and seed 1 are simplydata's starting values. \textit{Basis: starting value.}}
+\wordfield{Checks}{The average change only (\code{based\_\allowbreak{}on=\textquotedbl{}averages\textquotedbl{}}); fewer than 99 shuffles are refused.}
+\wordfield{References}{Ernst 2004; Phipson \& Smyth 2010}
+\wordfield{In the dictionary}{\hyperref[word:table.compare-before-and-after]{page \pageref{word:table.compare-before-and-after}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-before-and-after-same-within-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after()} \code{same\_\allowbreak{}within=}}\par\nopagebreak
+\wordfield{Default}{Two one-sided paired t-tests against the margin, the larger p-value counting, with the 90 \% interval (statsmodels \code{ttost\_\allowbreak{}paired}, as R TOSTER::\code{t\_\allowbreak{}TOST(paired = TRUE)}).}
+\wordfield{Alternatives}{\code{not\_\allowbreak{}lower=} or \code{not\_\allowbreak{}higher=} for non-inferiority.}
+\wordfield{Why (P2)}{'No evidence of a difference' is not evidence of no difference; the TOST procedure tests equivalence directly (Schuirmann 1987; Lakens 2017), and the 90 \% interval inside the margin is the same decision as both 5 \% tests.}
+\wordfield{Checks}{The margin must lie on both sides of 0; not with \code{based\_\allowbreak{}on=} or \code{p\_\allowbreak{}value\_\allowbreak{}by=}.}
+\wordfield{References}{Schuirmann 1987; Lakens 2017}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-before-and-after]{page \pageref{word:table.compare-before-and-after}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-average-to}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}average\_\allowbreak{}to()}}\par\nopagebreak
 \wordfield{Default}{The one-sample t-test with Cohen's d.}
@@ -55289,9 +55508,9 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.add-adjusted-p-value-column}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}add\_\allowbreak{}adjusted\_\allowbreak{}p\_\allowbreak{}value\_\allowbreak{}column()}}\par\nopagebreak
 \wordfield{Default}{Holm's method (as R \code{p.\allowbreak{}adjust(method = \textquotedbl{}holm\textquotedbl{})}).}
 \wordfield{Alternatives}{\code{test\_\allowbreak{}method=\textquotedbl{}bonferroni\textquotedbl{}}, \code{\textquotedbl{}benjamini-hochberg\textquotedbl{}}, \code{\textquotedbl{}benjamini-yekutieli\textquotedbl{}}, \code{\textquotedbl{}hochberg\textquotedbl{}}, \code{\textquotedbl{}hommel\textquotedbl{}}; \code{\textquotedbl{}storey\textquotedbl{}} (q-values) and \code{\textquotedbl{}local fdr\textquotedbl{}} (R qvalue).}
-\wordfield{Why (P2)}{Holm's method controls the chance of any false alarm, like Bonferroni, but is uniformly more powerful (Holm 1979; Aickin \& Gensler 1996); it is R's default. Benjamini-Hochberg controls the share of false alarms instead, for screening many tests (Benjamini \& Hochberg 1995).}
+\wordfield{Why (P2)}{Holm's method controls the chance of any false alarm, like Bonferroni, but is uniformly more powerful (Holm 1979; Aickin \& Gensler 1996); it is R's default. Benjamini-Hochberg controls the share of false alarms instead, for screening many tests (Benjamini \& Hochberg 1995). Benjamini-Yekutieli keeps the false discovery rate under any dependence between the tests, at a cost in power (Benjamini \& Yekutieli 2001). Hochberg's and Hommel's methods make Holm's promise with a little more power when the tests are independent or linked in the same direction (Hochberg 1988; Hommel 1988); Hommel's finds at least as much as Hochberg's (Hommel 1989).}
 \wordfield{Checks}{p-values outside 0 to 1 are refused; empty p-values stay empty and are not counted.}
-\wordfield{References}{Holm 1979; Aickin \& Gensler 1996; Benjamini \& Hochberg 1995; Bender \& Lange 2001}
+\wordfield{References}{Holm 1979; Aickin \& Gensler 1996; Benjamini \& Hochberg 1995; Bender \& Lange 2001; Benjamini \& Yekutieli 2001; Hochberg 1988; Hommel 1988; Hommel 1989}
 \wordfield{In the dictionary}{\hyperref[word:table.add-adjusted-p-value-column]{page \pageref{word:table.add-adjusted-p-value-column}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.add-adjusted-p-value-column-test-method-eq-storey}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}add\_\allowbreak{}adjusted\_\allowbreak{}p\_\allowbreak{}value\_\allowbreak{}column()} \code{test\_\allowbreak{}method=\textquotedbl{}storey\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{Storey's q-values from R qvalue::\code{qvalue()} with its defaults: the share of true nulls (pi0) estimated from the p-values by the smoother over lambda = 0.05 to 0.95.}
@@ -55382,7 +55601,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Default}{the equivalence test of the spreads, the margin given as Wellek's psi and turned into Cohen's f squared (statsmodels \code{equivalence\_\allowbreak{}scale\_\allowbreak{}oneway} with \code{wellek\_\allowbreak{}to\_\allowbreak{}f2}).}
 \wordfield{Alternatives}{Leave out the option for the word's usual method; \code{sdata.\allowbreak{}help(\textquotedbl{}compare\_\allowbreak{}spreads\_\allowbreak{}of\textquotedbl{})} lists the other values and options.}
 \wordfield{Why (P3)}{The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method. \textit{Basis: convention.}}
-\wordfield{References}{Wellek 2010; statsmodels equivalence\_scale\_oneway}
+\wordfield{References}{Wellek 2010; Brown \& Forsythe 1974; statsmodels equivalence\_scale\_oneway}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-spreads-of]{page \pageref{word:table.compare-spreads-of}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-counts-to}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}to()}}\par\nopagebreak
 \wordfield{Default}{The chi-square goodness-of-fit test, against equal shares unless \code{expected=} gives them; Cohen's w.}
@@ -55544,6 +55763,13 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P5)}{These are the standard definitions (Rockhill et al. 1998). The fractions here are crude: adjusting the population fraction for confounders needs a model, and a fraction from a crude risk ratio is biased when confounding is present (Rockhill et al. 1998), so the printout says \code{\textquotedbl{}crude\textquotedbl{}}. \textit{Basis: convention.}}
 \wordfield{Checks}{Two groups only; the printout says that the risks must come from a cohort or cross-sectional study and that the fractions are causal only if the exposure causes the events.}
 \wordfield{References}{Rockhill et al. 1998}
+\wordfield{In the dictionary}{\hyperref[word:table.compare-risks]{page \pageref{word:table.compare-risks}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-risks-same-within-eq-not-higher-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}risks()} \code{same\_\allowbreak{}within=,\allowbreak{} not\_\allowbreak{}higher=}}\par\nopagebreak
+\wordfield{Default}{One one-sided Wald z-test of the risk difference against the margin (statsmodels \code{test\_\allowbreak{}proportions\_\allowbreak{}2indep(method=\textquotedbl{}wald\textquotedbl{})}), with the one-sided 95 \% interval, the end of the 90 \% Wald interval (as R TOSTER::\code{twoprop\_\allowbreak{}test()}).}
+\wordfield{Alternatives}{\code{not\_\allowbreak{}lower=} for the other direction; leave out \code{not\_\allowbreak{}higher=} for the two one-sided tests of equivalence.}
+\wordfield{Why (P3)}{Non-inferiority is one one-sided test against a margin fixed before the data are seen (Walker \& Nowacki 2011; Schuirmann 1987). The Wald form matches TOSTER; it is too narrow for small samples or risks near 0 or 100 \% (Newcombe 1998). Medicine agencies usually ask for a one-sided test at 2.5 \%, the end of the two-sided 95 \% interval (ICH E9 1998); read the p-value against 0.025 then. \textit{Basis: convention.}}
+\wordfield{Checks}{Two groups only; a margin between 0 and 1 gets a note asking whether percentage points were meant.}
+\wordfield{References}{Walker \& Nowacki 2011; Schuirmann 1987; Newcombe 1998; ICH E9 1998}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-risks]{page \pageref{word:table.compare-risks}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-rates}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}rates()}}\par\nopagebreak
 \wordfield{Default}{The rate ratio against the first group in sorted order, with the exact conditional test and the exact interval of R \code{poisson.\allowbreak{}test()}; rates per 1000 (a starting value).}
@@ -57713,6 +57939,13 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P3)}{Fisher's method is the classic way to combine p-values and SciPy's default. It says whether any study shows an effect, not how big it is, which the sentence says. SciPy's own default (scipy.stats), so the numbers agree with SciPy's; no study fixes this choice. \textit{Basis: convention.}}
 \wordfield{Checks}{At least 2 p-values, each above 0 and at most 1; not with the other ways in (\code{events=}, \code{estimates=} ...).}
 \wordfield{In the dictionary}{\hyperref[word:table.combine-studies]{page \pageref{word:table.combine-studies}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.combine-studies-p-values-eq-with-test-method-eq-stouffer}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}combine\_\allowbreak{}studies()} \code{p\_\allowbreak{}values= with test\_\allowbreak{}method=\textquotedbl{}stouffer\textquotedbl{}}}\par\nopagebreak
+\wordfield{Default}{Stouffer's z: each p-value turned into a z of the bell shape, the z's added and divided by the square root of their number (SciPy \code{combine\_\allowbreak{}pvalues(method=\textquotedbl{}stouffer\textquotedbl{})}).}
+\wordfield{Alternatives}{\code{test\_\allowbreak{}method=\textquotedbl{}fisher\textquotedbl{}} (the default); \code{counts=} weighs each study by the square root of its size.}
+\wordfield{Why (P3)}{Each way of combining p-values is the most powerful against its own kind of effect, so the choice should follow the effect expected (Heard \& Rubin-Delanchy 2018). Stouffer's z adds the evidence on the z scale, so one very small p-value counts for less than in Fisher's method.}
+\wordfield{Checks}{At least 2 p-values, each above 0 and at most 1.}
+\wordfield{References}{Heard \& Rubin-Delanchy 2018}
+\wordfield{In the dictionary}{\hyperref[word:table.combine-studies]{page \pageref{word:table.combine-studies}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-forest-plot}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}forest\_\allowbreak{}plot()}}\par\nopagebreak
 \wordfield{Default}{Ratios on a log scale with the line of no effect at 1, other effects on a plain scale with the line at 0; on \code{combine\_\allowbreak{}studies} results, squares sized by weight, diamonds for the combined effects and a line for the prediction interval.}
 \wordfield{Alternatives}{\code{log\_\allowbreak{}scale=}, \code{line\_\allowbreak{}at=}, \code{size=}.}
@@ -59508,8 +59741,9 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Belia S, Fidler F, Williams J et al. (2005). Researchers Misunderstand Confidence Intervals and Standard Error Bars. Psychological Methods 10:389-396. \href{https://doi.org/10.1037/1082-989X.10.4.389}{doi:10.1037/1082-989X.10.4.389}
 \par\noindent\hangindent=1.5em Benavoli A, Corani G, Mangili F (2016). Should We Really Use Post-Hoc Tests Based on Mean-Ranks? Journal of Machine Learning Research 17(5):1-10. \href{https://jmlr.org/papers/v17/benavoli16a.html}{https://jmlr.org/papers/v17/benavoli16a.html}
 \par\noindent\hangindent=1.5em Bender R, Lange S (2001). Adjusting for multiple testing\textemdash{}when and how? Journal of Clinical Epidemiology 54(4):343-349. \href{https://doi.org/10.1016/S0895-4356(00)00314-0}{doi:10.1016/S0895-4356(00)00314-0}
-\par\noindent\hangindent=1.5em Benjamini Y, Hochberg Y (1995). Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. Journal of the Royal Statistical Society Series B: Statistical Methodology 57:289-300. \href{https://doi.org/10.1111/j.2517-6161.1995.tb02031.x}{doi:10.1111/j.2517-6161.1995.tb02031.x}
-\par\noindent\hangindent=1.5em Benjamini Y, Krieger AM, Yekutieli D (2006). Adaptive linear step-up procedures that control the false discovery rate. Biometrika 93:491-507. \href{https://doi.org/10.1093/biomet/93.3.491}{doi:10.1093/biomet/93.3.491}
+\par\noindent\hangindent=1.5em Benjamini Y, Hochberg Y (1995). Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. Journal of the Royal Statistical Society Series B: Statistical Methodology 57(1):289-300. \href{https://doi.org/10.1111/j.2517-6161.1995.tb02031.x}{doi:10.1111/j.2517-6161.1995.tb02031.x}
+\par\noindent\hangindent=1.5em Benjamini Y, Krieger AM, Yekutieli D (2006). Adaptive linear step-up procedures that control the false discovery rate. Biometrika 93(3):491-507. \href{https://doi.org/10.1093/biomet/93.3.491}{doi:10.1093/biomet/93.3.491}
+\par\noindent\hangindent=1.5em Benjamini Y, Yekutieli D (2001). The control of the false discovery rate in multiple testing under dependency. The Annals of Statistics 29(4):1165-1188. \href{https://doi.org/10.1214/aos/1013699998}{doi:10.1214/aos/1013699998}
 \par\noindent\hangindent=1.5em Berk R, Brown L, Buja A et al. (2013). Valid post-selection inference. The Annals of Statistics 41:802-837. \href{https://doi.org/10.1214/12-AOS1077}{doi:10.1214/12-AOS1077}
 \par\noindent\hangindent=1.5em Bernaards CA, Jennrich RI (2005). Gradient Projection Algorithms and Software for Arbitrary Rotation Criteria in Factor Analysis. Educational and Psychological Measurement 65:676-696. \href{https://doi.org/10.1177/0013164404272507}{doi:10.1177/0013164404272507}
 \par\noindent\hangindent=1.5em Best DJ, Roberts DE (1975). Algorithm AS 89: The Upper Tail Probabilities of Spearman's Rho. Applied Statistics 24:377-379. \href{https://doi.org/10.2307/2347111}{doi:10.2307/2347111}
@@ -59601,7 +59835,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Davidson R, MacKinnon JG (1981). Several Tests for Model Specification in the Presence of Alternative Hypotheses. Econometrica 49:781. \href{https://doi.org/10.2307/1911522}{doi:10.2307/1911522}
 \par\noindent\hangindent=1.5em Davies HTO, Crombie IK, Tavakoli M (1998). When can odds ratios mislead? BMJ 316:989-991. \href{https://doi.org/10.1136/bmj.316.7136.989}{doi:10.1136/bmj.316.7136.989}
 \par\noindent\hangindent=1.5em Davies RB (1987). Hypothesis testing when a nuisance parameter is present only under the alternative. Biometrika 74:33-43. \href{https://doi.org/10.1093/biomet/74.1.33}{doi:10.1093/biomet/74.1.33}
-\par\noindent\hangindent=1.5em Davison AC, Hinkley DV (1997). Bootstrap Methods and their Application. Cambridge University Press. \href{https://doi.org/10.1017/CBO9780511802843}{doi:10.1017/CBO9780511802843}
+\par\noindent\hangindent=1.5em Davison AC, Hinkley DV (1997). Bootstrap Methods and their Application. 1st ed. (Cambridge Series in Statistical and Probabilistic Mathematics 1). Cambridge University Press, Cambridge. \href{https://doi.org/10.1017/CBO9780511802843}{doi:10.1017/CBO9780511802843}
 \par\noindent\hangindent=1.5em Davison AC, Smith RL (1990). Models for Exceedances Over High Thresholds. Journal of the Royal Statistical Society Series B 52:393-425. \href{https://doi.org/10.1111/j.2517-6161.1990.tb01796.x}{doi:10.1111/j.2517-6161.1990.tb01796.x}
 \par\noindent\hangindent=1.5em de Boor C (1978). A Practical Guide to Splines. Applied Mathematical Sciences. Springer, New York. \href{https://doi.org/10.1007/978-1-4612-6333-3}{doi:10.1007/978-1-4612-6333-3}
 \par\noindent\hangindent=1.5em de Winter JCF, Dodou D (2012). Factor recovery by principal axis factoring and maximum likelihood factor analysis as a function of factor pattern and sample size. Journal of Applied Statistics 39:695-710. \href{https://doi.org/10.1080/02664763.2011.610445}{doi:10.1080/02664763.2011.610445}
@@ -59616,7 +59850,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Dem\v{s}ar J (2006). Statistical Comparisons of Classifiers over Multiple Data Sets. Journal of Machine Learning Research 7:1-30. \href{https://jmlr.org/papers/v7/demsar06a.html}{https://jmlr.org/papers/v7/demsar06a.html}
 \par\noindent\hangindent=1.5em Denz R, Klaa\ss{}en-Mielke R, Timmesfeld N (2023). A comparison of different methods to adjust survival curves for confounders. Statistics in Medicine 42(10):1461-1479. \href{https://doi.org/10.1002/sim.9681}{doi:10.1002/sim.9681}
 \par\noindent\hangindent=1.5em DerSimonian R, Laird N (1986). Meta-analysis in clinical trials. Controlled Clinical Trials 7:177-188. \href{https://doi.org/10.1016/0197-2456(86)90046-2}{doi:10.1016/0197-2456(86)90046-2}
-\par\noindent\hangindent=1.5em DiCiccio TJ, Efron B (1996). Bootstrap confidence intervals. Statistical Science 11:189-228. \href{https://doi.org/10.1214/ss/1032280214}{doi:10.1214/ss/1032280214}
+\par\noindent\hangindent=1.5em DiCiccio TJ, Efron B (1996). Bootstrap confidence intervals. Statistical Science 11(3):189-228. \href{https://doi.org/10.1214/ss/1032280214}{doi:10.1214/ss/1032280214}
 \par\noindent\hangindent=1.5em Dickey DA, Fuller WA (1979). Distribution of the Estimators for Autoregressive Time Series with a Unit Root. Journal of the American Statistical Association 74:427-431. \href{https://doi.org/10.1080/01621459.1979.10482531}{doi:10.1080/01621459.1979.10482531}
 \par\noindent\hangindent=1.5em Diebold FX, Mariano RS (1995). Comparing Predictive Accuracy. Journal of Business \& Economic Statistics 13:253-263. \href{https://doi.org/10.1080/07350015.1995.10524599}{doi:10.1080/07350015.1995.10524599}
 \par\noindent\hangindent=1.5em Diedenhofen B, Musch J (2015). cocor: A Comprehensive Solution for the Statistical Comparison of Correlations. PLoS ONE 10:e0121945. \href{https://doi.org/10.1371/journal.pone.0121945}{doi:10.1371/journal.pone.0121945}
@@ -59632,8 +59866,8 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Ebrahimi N, Pflughoeft K, Soofi ES (1994). Two measures of sample entropy. Statistics \& Probability Letters 20:225-234. \href{https://doi.org/10.1016/0167-7152(94)90046-9}{doi:10.1016/0167-7152(94)90046-9}
 \par\noindent\hangindent=1.5em Efird J (2011). Blocked Randomization with Randomly Selected Block Sizes. International Journal of Environmental Research and Public Health 8:15-20. \href{https://doi.org/10.3390/ijerph8010015}{doi:10.3390/ijerph8010015}
 \par\noindent\hangindent=1.5em Efron B (1977). The Efficiency of Cox's Likelihood Function for Censored Data. Journal of the American Statistical Association 72(359):557-565. \href{https://doi.org/10.1080/01621459.1977.10480613}{doi:10.1080/01621459.1977.10480613}
-\par\noindent\hangindent=1.5em Efron B (1987). Better Bootstrap Confidence Intervals. Journal of the American Statistical Association 82:171-185. \href{https://doi.org/10.1080/01621459.1987.10478410}{doi:10.1080/01621459.1987.10478410}
-\par\noindent\hangindent=1.5em Efron B, Tibshirani R, Storey JD, Tusher V (2001). Empirical Bayes Analysis of a Microarray Experiment. Journal of the American Statistical Association 96:1151-1160. \href{https://doi.org/10.1198/016214501753382129}{doi:10.1198/016214501753382129}
+\par\noindent\hangindent=1.5em Efron B (1987). Better Bootstrap Confidence Intervals. Journal of the American Statistical Association 82(397):171-185. \href{https://doi.org/10.1080/01621459.1987.10478410}{doi:10.1080/01621459.1987.10478410}
+\par\noindent\hangindent=1.5em Efron B, Tibshirani R, Storey JD, Tusher V (2001). Empirical Bayes Analysis of a Microarray Experiment. Journal of the American Statistical Association 96(456):1151-1160. \href{https://doi.org/10.1198/016214501753382129}{doi:10.1198/016214501753382129}
 \par\noindent\hangindent=1.5em Egger M, Smith GD, Schneider M et al. (1997). Bias in meta-analysis detected by a simple, graphical test. BMJ 315:629-634. \href{https://doi.org/10.1136/bmj.315.7109.629}{doi:10.1136/bmj.315.7109.629}
 \par\noindent\hangindent=1.5em Egozcue JJ, Pawlowsky-Glahn V, Mateu-Figueras G et al. (2003). Isometric Logratio Transformations for Compositional Data Analysis. Mathematical Geology 35:279-300. \href{https://doi.org/10.1023/A:1023818214614}{doi:10.1023/A:1023818214614}
 \par\noindent\hangindent=1.5em Eldridge SM, Ashby D, Kerry S (2006). Sample size for cluster randomized trials: effect of coefficient of variation of cluster size and analysis method. International Journal of Epidemiology 35:1292-1300. \href{https://doi.org/10.1093/ije/dyl129}{doi:10.1093/ije/dyl129}
@@ -59738,6 +59972,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Hayter AJ (1984). A Proof of the Conjecture that the Tukey-Kramer Multiple Comparisons Procedure is Conservative. The Annals of Statistics 12(1):61-75. \href{https://doi.org/10.1214/aos/1176346392}{doi:10.1214/aos/1176346392}
 \par\noindent\hangindent=1.5em Hayter AJ (1986). The Maximum Familywise Error Rate of Fisher's Least Significant Difference Test. Journal of the American Statistical Association 81(396):1000-1004. \href{https://doi.org/10.1080/01621459.1986.10478364}{doi:10.1080/01621459.1986.10478364}
 \par\noindent\hangindent=1.5em Heagerty PJ, Zeger SL (1996). Marginal regression models for clustered ordinal measurements. Journal of the American Statistical Association 91(435):1024-1036. \href{https://doi.org/10.1080/01621459.1996.10476973}{doi:10.1080/01621459.1996.10476973}
+\par\noindent\hangindent=1.5em Heard NA, Rubin-Delanchy P (2018). Choosing between methods of combining p-values. Biometrika 105(1):239-246. \href{https://doi.org/10.1093/biomet/asx076}{doi:10.1093/biomet/asx076}
 \par\noindent\hangindent=1.5em Hedges LV (1981). Distribution Theory for Glass's Estimator of Effect size and Related Estimators. Journal of Educational Statistics 6(2):107-128. \href{https://doi.org/10.3102/10769986006002107}{doi:10.3102/10769986006002107}
 \par\noindent\hangindent=1.5em Hedges LV, Gurevitch J, Curtis PS (1999). The meta-analysis of response ratios in experimental ecology. Ecology 80:1150-1156. \href{https://doi.org/10.1890/0012-9658(1999)080\%5B1150:TMAORR\%5D2.0.CO\%3B2}{doi:10.1890/0012-9658(1999)080[1150:TMAORR]2.0.CO;2}
 \par\noindent\hangindent=1.5em Heiberger RM, Robbins NB (2014). Design of Diverging Stacked Bar Charts for Likert Scales and Other Applications. Journal of Statistical Software 57(5). \href{https://doi.org/10.18637/jss.v057.i05}{doi:10.18637/jss.v057.i05}
@@ -59747,7 +59982,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Helsel DR, Cohn TA (1988). Estimation of descriptive statistics for multiply censored water quality data. Water Resources Research 24(12):1997-2004. \href{https://doi.org/10.1029/wr024i012p01997}{doi:10.1029/wr024i012p01997}
 \par\noindent\hangindent=1.5em Hendricks W, Koenker R (1992). Hierarchical Spline Models for Conditional Quantiles and the Demand for Electricity. Journal of the American Statistical Association 87:58-68. \href{https://doi.org/10.1080/01621459.1992.10475175}{doi:10.1080/01621459.1992.10475175}
 \par\noindent\hangindent=1.5em Hertz-Picciotto I, Rockhill B (1997). Validity and Efficiency of Approximation Methods for Tied Survival Times in Cox Regression. Biometrics 53:1151. \href{https://doi.org/10.2307/2533573}{doi:10.2307/2533573}
-\par\noindent\hangindent=1.5em Hesterberg TC (2015). What Teachers Should Know About the Bootstrap: Resampling in the Undergraduate Statistics Curriculum. The American Statistician 69:371-386. \href{https://doi.org/10.1080/00031305.2015.1089789}{doi:10.1080/00031305.2015.1089789}
+\par\noindent\hangindent=1.5em Hesterberg TC (2015). What Teachers Should Know About the Bootstrap: Resampling in the Undergraduate Statistics Curriculum. The American Statistician 69(4):371-386. \href{https://doi.org/10.1080/00031305.2015.1089789}{doi:10.1080/00031305.2015.1089789}
 \par\noindent\hangindent=1.5em Higgins JPT, Thompson SG, Spiegelhalter DJ (2009). A Re-Evaluation of Random-Effects Meta-Analysis. Journal of the Royal Statistical Society Series A: Statistics in Society 172:137-159. \href{https://doi.org/10.1111/j.1467-985X.2008.00552.x}{doi:10.1111/j.1467-985X.2008.00552.x}
 \par\noindent\hangindent=1.5em Hill MO (1973). Diversity and Evenness: A Unifying Notation and Its Consequences. Ecology 54:427-432. \href{https://doi.org/10.2307/1934352}{doi:10.2307/1934352}
 \par\noindent\hangindent=1.5em Hill MO (1973). Reciprocal Averaging: An Eigenvector Method of Ordination. The Journal of Ecology 61:237. \href{https://doi.org/10.2307/2258931}{doi:10.2307/2258931}
@@ -59757,11 +59992,14 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Hoaglin DC, Iglewicz B (1987). Fine-Tuning Some Resistant Rules for Outlier Labeling. Journal of the American Statistical Association 82:1147-1149. \href{https://doi.org/10.1080/01621459.1987.10478551}{doi:10.1080/01621459.1987.10478551}
 \par\noindent\hangindent=1.5em Hoaglin DC, Iglewicz B, Tukey JW (1986). Performance of Some Resistant Rules for Outlier Labeling. Journal of the American Statistical Association 81:991-999. \href{https://doi.org/10.1080/01621459.1986.10478363}{doi:10.1080/01621459.1986.10478363}
 \par\noindent\hangindent=1.5em Hoaglin DC, Welsch RE (1978). The Hat Matrix in Regression and ANOVA. The American Statistician 32(1):17-22. \href{https://doi.org/10.1080/00031305.1978.10479237}{doi:10.1080/00031305.1978.10479237}
+\par\noindent\hangindent=1.5em Hochberg Y (1988). A sharper Bonferroni procedure for multiple tests of significance. Biometrika 75(4):800-802. \href{https://doi.org/10.1093/biomet/75.4.800}{doi:10.1093/biomet/75.4.800}
 \par\noindent\hangindent=1.5em Hodges JL, Lehmann EL (1963). Estimates of Location Based on Rank Tests. The Annals of Mathematical Statistics 34(2):598-611. \href{https://doi.org/10.1214/aoms/1177704172}{doi:10.1214/aoms/1177704172}
 \par\noindent\hangindent=1.5em Hoenig JM, Heisey DM (2001). The Abuse of Power. The American Statistician 55:19-24. \href{https://doi.org/10.1198/000313001300339897}{doi:10.1198/000313001300339897}
 \par\noindent\hangindent=1.5em Hoerl AE, Kennard RW (1970). Ridge Regression: Biased Estimation for Nonorthogonal Problems. Technometrics 12(1):55-67. \href{https://doi.org/10.1080/00401706.1970.10488634}{doi:10.1080/00401706.1970.10488634}
 \par\noindent\hangindent=1.5em Hollander M, Wolfe DA, Chicken E (2015). Nonparametric Statistical Methods (3rd ed.). Wiley Series in Probability and Statistics. Wiley. \href{https://doi.org/10.1002/9781119196037}{doi:10.1002/9781119196037}
 \par\noindent\hangindent=1.5em Holm S (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics 6(2):65-70. \href{https://www.jstor.org/stable/4615733}{https://www.jstor.org/stable/4615733}
+\par\noindent\hangindent=1.5em Hommel G (1988). A stagewise rejective multiple test procedure based on a modified Bonferroni test. Biometrika 75(2):383-386. \href{https://doi.org/10.1093/biomet/75.2.383}{doi:10.1093/biomet/75.2.383}
+\par\noindent\hangindent=1.5em Hommel G (1989). A comparison of two modified Bonferroni procedures. Biometrika 76(3):624-625. \href{https://doi.org/10.1093/biomet/76.3.624}{doi:10.1093/biomet/76.3.624}
 \par\noindent\hangindent=1.5em Hope ACA (1968). A Simplified Monte Carlo Significance Test Procedure. Journal of the Royal Statistical Society Series B 30(3):582-598. \href{https://doi.org/10.1111/j.2517-6161.1968.tb00759.x}{doi:10.1111/j.2517-6161.1968.tb00759.x}
 \par\noindent\hangindent=1.5em Horn JL (1965). A Rationale and Test for the Number of Factors in Factor Analysis. Psychometrika 30:179-185. \href{https://doi.org/10.1007/BF02289447}{doi:10.1007/BF02289447}
 \par\noindent\hangindent=1.5em Hosking JRM (1990). L-Moments: Analysis and Estimation of Distributions Using Linear Combinations of Order Statistics. Journal of the Royal Statistical Society Series B: Statistical Methodology 52:105-124. \href{https://doi.org/10.1111/j.2517-6161.1990.tb01775.x}{doi:10.1111/j.2517-6161.1990.tb01775.x}
@@ -59799,6 +60037,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em IntHout J, Ioannidis JPA, Rovers MM et al. (2016). Plea for routinely presenting prediction intervals in meta-analysis. BMJ Open 6:e010247. \href{https://doi.org/10.1136/bmjopen-2015-010247}{doi:10.1136/bmjopen-2015-010247}
 \par\noindent\hangindent=1.5em Jamieson S (2004). Likert scales: how to (ab)use them. Medical Education 38:1217-1218. \href{https://doi.org/10.1111/j.1365-2929.2004.02012.x}{doi:10.1111/j.1365-2929.2004.02012.x}
 \par\noindent\hangindent=1.5em Jamil T, Ly A, Morey RD, Love J, Marsman M, Wagenmakers EJ (2017). Default 'Gunel and Dickey' Bayes factors for contingency tables. Behavior Research Methods 49:638-652. \href{https://doi.org/10.3758/s13428-016-0739-8}{doi:10.3758/s13428-016-0739-8}
+\par\noindent\hangindent=1.5em Jan S-L, Shieh G (2019). On the extended Welch test for assessing equivalence of standardized means. Statistics in Biopharmaceutical Research 12(3):344-351 (published online 2019, in print 2020). \href{https://doi.org/10.1080/19466315.2019.1654915}{doi:10.1080/19466315.2019.1654915}
 \par\noindent\hangindent=1.5em Jarque CM, Bera AK (1987). A Test for Normality of Observations and Regression Residuals. International Statistical Review 55:163-172. \href{https://doi.org/10.2307/1403192}{doi:10.2307/1403192}
 \par\noindent\hangindent=1.5em Joanes DN, Gill CA (1998). Comparing measures of sample skewness and kurtosis. Journal of the Royal Statistical Society: Series D (The Statistician) 47:183-189. \href{https://doi.org/10.1111/1467-9884.00122}{doi:10.1111/1467-9884.00122}
 \par\noindent\hangindent=1.5em Joint Committee for Guides in Metrology (2008). JCGM 100:2008. Evaluation of measurement data: guide to the expression of uncertainty in measurement. \href{https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf}{https://www.bipm.org/documents/20126/2071204/JCGM\_100\_2008\_E.pdf}
@@ -59838,7 +60077,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Kwiatkowski D, Phillips PCB, Schmidt P et al. (1992). Testing the null hypothesis of stationarity against the alternative of a unit root. Journal of Econometrics 54:159-178. \href{https://doi.org/10.1016/0304-4076(92)90104-Y}{doi:10.1016/0304-4076(92)90104-Y}
 \par\noindent\hangindent=1.5em Laird NM, Ware JH (1982). Random-Effects Models for Longitudinal Data. Biometrics 38(4):963-974. \href{https://doi.org/10.2307/2529876}{doi:10.2307/2529876}
 \par\noindent\hangindent=1.5em Lakens D (2013). Calculating and reporting effect sizes to facilitate cumulative science: a practical primer for t-tests and ANOVAs. Frontiers in Psychology 4:863. \href{https://doi.org/10.3389/fpsyg.2013.00863}{doi:10.3389/fpsyg.2013.00863}
-\par\noindent\hangindent=1.5em Lakens D (2017). Equivalence Tests. Social Psychological and Personality Science 8:355-362. \href{https://doi.org/10.1177/1948550617697177}{doi:10.1177/1948550617697177}
+\par\noindent\hangindent=1.5em Lakens D (2017). Equivalence Tests. Social Psychological and Personality Science 8(4):355-362. \href{https://doi.org/10.1177/1948550617697177}{doi:10.1177/1948550617697177}
 \par\noindent\hangindent=1.5em Lambert D (1992). Zero-Inflated Poisson Regression, with an Application to Defects in Manufacturing. Technometrics 34(1):1-14. \href{https://doi.org/10.2307/1269547}{doi:10.2307/1269547}
 \par\noindent\hangindent=1.5em Lang TA, Altman DG (2015). Basic statistical reporting for articles published in Biomedical Journals: The `{}`Statistical Analyses and Methods in the Published Literature'{}' or the SAMPL Guidelines. International Journal of Nursing Studies 52:5-9. \href{https://doi.org/10.1016/j.ijnurstu.2014.09.006}{doi:10.1016/j.ijnurstu.2014.09.006}
 \par\noindent\hangindent=1.5em Langan D, Higgins JPT, Jackson D et al. (2019). A comparison of heterogeneity variance estimators in simulated random-effects meta-analyses. Research Synthesis Methods 10:83-98. \href{https://doi.org/10.1002/jrsm.1316}{doi:10.1002/jrsm.1316}
@@ -59959,6 +60198,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Peters JL, Sutton AJ, Jones DR et al. (2006). Comparison of Two Methods to Detect Publication Bias in Meta-analysis. JAMA 295:676-680. \href{https://doi.org/10.1001/jama.295.6.676}{doi:10.1001/jama.295.6.676}
 \par\noindent\hangindent=1.5em Peters JL, Sutton AJ, Jones DR et al. (2007). Performance of the trim and fill method in the presence of publication bias and between-study heterogeneity. Statistics in Medicine 26:4544-4562. \href{https://doi.org/10.1002/sim.2889}{doi:10.1002/sim.2889}
 \par\noindent\hangindent=1.5em Peto R, Peto J (1972). Asymptotically Efficient Rank Invariant Test Procedures. Journal of the Royal Statistical Society. Series A (General) 135(2):185-207. \href{https://doi.org/10.2307/2344317}{doi:10.2307/2344317}
+\par\noindent\hangindent=1.5em Phipson B, Smyth GK (2010). Permutation P-values should never be zero: calculating exact P-values when permutations are randomly drawn. Statistical Applications in Genetics and Molecular Biology 9(1):Article 39. \href{https://doi.org/10.2202/1544-6115.1585}{doi:10.2202/1544-6115.1585}
 \par\noindent\hangindent=1.5em Piepho HP (2004). An Algorithm for a Letter-Based Representation of All-Pairwise Comparisons. Journal of Computational and Graphical Statistics 13(2):456-466. \href{https://doi.org/10.1198/1061860043515}{doi:10.1198/1061860043515}
 \par\noindent\hangindent=1.5em Piessens R, de Doncker-Kapenga E, \"Uberhuber CW, Kahaner DK (1983). QUADPACK: A Subroutine Package for Automatic Integration. Springer Series in Computational Mathematics 1. Springer, Berlin. \href{https://doi.org/10.1007/978-3-642-61786-7}{doi:10.1007/978-3-642-61786-7}
 \par\noindent\hangindent=1.5em Pillai KCS (1955). Some New Test Criteria in Multivariate Analysis. The Annals of Mathematical Statistics 26(1):117-121. \href{https://doi.org/10.1214/aoms/1177728599}{doi:10.1214/aoms/1177728599}
@@ -60002,7 +60242,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Schober P, Boer C, Schwarte LA (2018). Correlation Coefficients: Appropriate Use and Interpretation. Anesthesia \& Analgesia 126:1763-1768. \href{https://doi.org/10.1213/ANE.0000000000002864}{doi:10.1213/ANE.0000000000002864}
 \par\noindent\hangindent=1.5em Schoenfeld DA (1983). Sample-Size Formula for the Proportional-Hazards Regression Model. Biometrics 39:499. \href{https://doi.org/10.2307/2531021}{doi:10.2307/2531021}
 \par\noindent\hangindent=1.5em Scholz FW, Stephens MA (1987). K-Sample Anderson\textendash{}Darling Tests. Journal of the American Statistical Association 82(399):918-924. \href{https://doi.org/10.1080/01621459.1987.10478517}{doi:10.1080/01621459.1987.10478517}
-\par\noindent\hangindent=1.5em Schuirmann DJ (1987). A comparison of the Two One-Sided Tests Procedure and the Power Approach for assessing the equivalence of average bioavailability. Journal of Pharmacokinetics and Biopharmaceutics 15:657-680. \href{https://doi.org/10.1007/BF01068419}{doi:10.1007/BF01068419}
+\par\noindent\hangindent=1.5em Schuirmann DJ (1987). A comparison of the Two One-Sided Tests Procedure and the Power Approach for assessing the equivalence of average bioavailability. Journal of Pharmacokinetics and Biopharmaceutics 15(6):657-680. \href{https://doi.org/10.1007/BF01068419}{doi:10.1007/BF01068419}
 \par\noindent\hangindent=1.5em Schulz KF, Grimes DA (2002). Allocation concealment in randomised trials: defending against deciphering. The Lancet 359:614-618. \href{https://doi.org/10.1016/S0140-6736(02)07750-4}{doi:10.1016/S0140-6736(02)07750-4}
 \par\noindent\hangindent=1.5em Schulz KF, Grimes DA (2002). Generation of allocation sequences in randomised trials: chance, not choice. The Lancet 359:515-519. \href{https://doi.org/10.1016/S0140-6736(02)07683-3}{doi:10.1016/S0140-6736(02)07683-3}
 \par\noindent\hangindent=1.5em Schwarz G (1978). Estimating the Dimension of a Model. The Annals of Statistics 6(2):461-464. \href{https://doi.org/10.1214/aos/1176344136}{doi:10.1214/aos/1176344136}
@@ -60103,8 +60343,8 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Sterne JAC, Egger M (2001). Funnel plots for detecting bias in meta-analysis. Journal of Clinical Epidemiology 54:1046-1055. \href{https://doi.org/10.1016/S0895-4356(01)00377-8}{doi:10.1016/S0895-4356(01)00377-8}
 \par\noindent\hangindent=1.5em Sterne JAC, Sutton AJ, Ioannidis JPA et al. (2011). Recommendations for examining and interpreting funnel plot asymmetry in meta-analyses of randomised controlled trials. BMJ 343:d4002-d4002. \href{https://doi.org/10.1136/bmj.d4002}{doi:10.1136/bmj.d4002}
 \par\noindent\hangindent=1.5em Sterne JAC, White IR, Carlin JB, Spratt M, Royston P, Kenward MG, Wood AM, Carpenter JR (2009). Multiple imputation for missing data in epidemiological and clinical research: potential and pitfalls. BMJ 338:b2393. \href{https://doi.org/10.1136/bmj.b2393}{doi:10.1136/bmj.b2393}
-\par\noindent\hangindent=1.5em Storey JD (2002). A Direct Approach to False Discovery Rates. Journal of the Royal Statistical Society Series B: Statistical Methodology 64:479-498. \href{https://doi.org/10.1111/1467-9868.00346}{doi:10.1111/1467-9868.00346}
-\par\noindent\hangindent=1.5em Storey JD, Tibshirani R (2003). Statistical significance for genomewide studies. Proceedings of the National Academy of Sciences 100:9440-9445. \href{https://doi.org/10.1073/pnas.1530509100}{doi:10.1073/pnas.1530509100}
+\par\noindent\hangindent=1.5em Storey JD (2002). A Direct Approach to False Discovery Rates. Journal of the Royal Statistical Society Series B: Statistical Methodology 64(3):479-498. \href{https://doi.org/10.1111/1467-9868.00346}{doi:10.1111/1467-9868.00346}
+\par\noindent\hangindent=1.5em Storey JD, Tibshirani R (2003). Statistical significance for genomewide studies. Proceedings of the National Academy of Sciences 100(16):9440-9445. \href{https://doi.org/10.1073/pnas.1530509100}{doi:10.1073/pnas.1530509100}
 \par\noindent\hangindent=1.5em Stuart EA (2010). Matching Methods for Causal Inference: A Review and a Look Forward. Statistical Science 25:1-21. \href{https://doi.org/10.1214/09-STS313}{doi:10.1214/09-STS313}
 \par\noindent\hangindent=1.5em Student (1908). The Probable Error of a Mean. Biometrika 6(1):1-25. \href{https://doi.org/10.1093/biomet/6.1.1}{doi:10.1093/biomet/6.1.1}
 \par\noindent\hangindent=1.5em Sturges HA (1926). The Choice of a Class Interval. Journal of the American Statistical Association 21:65-66. \href{https://doi.org/10.1080/01621459.1926.10502161}{doi:10.1080/01621459.1926.10502161}
@@ -60145,6 +60385,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Vogelstein JT, Conroy JM, Lyzinski V et al. (2015). Fast Approximate Quadratic Programming for Graph Matching. PLoS ONE 10:e0121002. \href{https://doi.org/10.1371/journal.pone.0121002}{doi:10.1371/journal.pone.0121002}
 \par\noindent\hangindent=1.5em Wagenmakers EJ, Marsman M, Jamil T, Ly A, Verhagen J, Love J, Selker R, Gronau QF, Smira M, Epskamp S, Matzke D, Rouder JN, Morey RD (2018). Bayesian inference for psychology. Part I: Theoretical advantages and practical ramifications. Psychonomic Bulletin \& Review 25:35-57. \href{https://doi.org/10.3758/s13423-017-1343-3}{doi:10.3758/s13423-017-1343-3}
 \par\noindent\hangindent=1.5em Wald A, Wolfowitz J (1940). On a Test Whether Two Samples are from the Same Population. The Annals of Mathematical Statistics 11(2):147-162. \href{https://doi.org/10.1214/aoms/1177731909}{doi:10.1214/aoms/1177731909}
+\par\noindent\hangindent=1.5em Walker E, Nowacki AS (2011). Understanding equivalence and noninferiority testing. Journal of General Internal Medicine 26(2):192-196. \href{https://doi.org/10.1007/s11606-010-1513-8}{doi:10.1007/s11606-010-1513-8}
 \par\noindent\hangindent=1.5em Ward JH (1963). Hierarchical Grouping to Optimize an Objective Function. Journal of the American Statistical Association 58:236-244. \href{https://doi.org/10.1080/01621459.1963.10500845}{doi:10.1080/01621459.1963.10500845}
 \par\noindent\hangindent=1.5em Warton DI, Duursma RA, Falster DS et al. (2012). smatr 3\textendash{} an R package for estimation and inference about allometric lines. Methods in Ecology and Evolution 3:257-259. \href{https://doi.org/10.1111/j.2041-210X.2011.00153.x}{doi:10.1111/j.2041-210X.2011.00153.x}
 \par\noindent\hangindent=1.5em Warton DI, Wright IJ, Falster DS et al. (2006). Bivariate line-fitting methods for allometry. Biological Reviews 81:259-291. \href{https://doi.org/10.1017/S1464793106007007}{doi:10.1017/S1464793106007007}
@@ -60155,7 +60396,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Welch BL (1947). The generalization of 'Student's' problem when several different population variances are involved. Biometrika 34(1-2):28-35. \href{https://doi.org/10.1093/biomet/34.1-2.28}{doi:10.1093/biomet/34.1-2.28}
 \par\noindent\hangindent=1.5em Welch BL (1951). On the comparison of several mean values: an alternative approach. Biometrika 38(3-4):330-336. \href{https://doi.org/10.1093/biomet/38.3-4.330}{doi:10.1093/biomet/38.3-4.330}
 \par\noindent\hangindent=1.5em Welch P (1967). The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms. IEEE Transactions on Audio and Electroacoustics 15:70-73. \href{https://doi.org/10.1109/TAU.1967.1161901}{doi:10.1109/TAU.1967.1161901}
-\par\noindent\hangindent=1.5em Wellek S (2010). Testing Statistical Hypotheses of Equivalence and Noninferiority. Chapman and Hall/CRC. \href{https://doi.org/10.1201/EBK1439808184}{doi:10.1201/EBK1439808184}
+\par\noindent\hangindent=1.5em Wellek S (2010). Testing Statistical Hypotheses of Equivalence and Noninferiority. 2nd ed. Chapman and Hall/CRC, Boca Raton. \href{https://doi.org/10.1201/EBK1439808184}{doi:10.1201/EBK1439808184}
 \par\noindent\hangindent=1.5em Whistler K (ed.). Unicode Standard Annex \#15: Unicode Normalization Forms. The Unicode Consortium. \href{https://unicode.org/reports/tr15/}{https://unicode.org/reports/tr15/}
 \par\noindent\hangindent=1.5em White H (1980). A Heteroskedasticity-Consistent Covariance Matrix Estimator and a Direct Test for Heteroskedasticity. Econometrica 48(4):817-838. \href{https://doi.org/10.2307/1912934}{doi:10.2307/1912934}
 \par\noindent\hangindent=1.5em White IR, Royston P (2009). Imputing missing covariate values for the Cox model. Statistics in Medicine 28:1982-1998. \href{https://doi.org/10.1002/sim.3618}{doi:10.1002/sim.3618}

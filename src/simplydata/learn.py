@@ -5286,7 +5286,7 @@ LESSONS = [
                 table.save("lesson15_weather.xlsx")"""),
              "Rainbridge is much wetter (109 mm a month on average) than Frostby (42) and Sunnyvale "
              "(26); if the cities truly had the same rain, differences this big would turn up in fewer "
-             "than 1 in 1000 studies (p < 0.0001)."),
+             "than 1 in 10,000 studies (p < 0.0001)."),
             (_sx("""\
                 import simplydata as sdata
                 table = sdata.table(sdata.get_example("weather"))
@@ -5427,7 +5427,7 @@ LESSONS = [
                 table = sdata.table(sdata.get_example("school"))
                 table.explain("passed", using=["hours", "sleep"], outcome="yes or no")"""),
              "Each extra hour of study multiplies the odds of passing by 1.69 and each extra hour of "
-             "sleep by 1.98; with truly no effect, fewer than 1 in 1000 studies (hours) and about 2 "
+             "sleep by 1.98; with truly no effect, fewer than 1 in 10,000 studies (hours) and about 2 "
              "of 1000 (sleep) would show this much."),
             (_sx("""\
                 import simplydata as sdata
@@ -7314,7 +7314,7 @@ LESSONS = [
                  "(1 = all the same, 0 = no average direction). full_turn=360 says the values are degrees."),
                 ('table.compare_shape_to("current_direction", shape="even around the circle", full_turn=360)',
                  "The Rayleigh test: if the currents flowed every way evenly, directions this close together would "
-                 "turn up in fewer than 1 in 1000 studies like this one."),
+                 "turn up in fewer than 1 in 10,000 studies like this one."),
             ]),
             ("Neighbours. Is the zinc in the sediment alike at nearby stations? Moran's I is near 0 when the values "
              "are scattered at random and above 0 when nearby places are alike.", [

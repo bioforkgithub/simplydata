@@ -225,7 +225,7 @@ def test_cox_matches_r_trial(trial, engine, capsys, needs_r):
                                                                                rel=1e-7)
     text = capsys.readouterr().out
     # likelihood-ratio test 21.643, df 2, p = 1.9965e-05
-    assert ("chi-square = 21.6, df = 2): fewer than 1 in 1000 studies would show this much if none of the columns "
+    assert ("chi-square = 21.6, df = 2): fewer than 1 in 10,000 studies would show this much if none of the columns "
             "truly mattered (p < 0.0001)") in text
     assert '"treatment" usual care vs new medicine: hazard ratio 1.33 (95 % CI 0.795 to 2.24)' in text
     assert 'each 1 more "age": hazard ratio 1.05 (95 % CI 1.03 to 1.08)' in text

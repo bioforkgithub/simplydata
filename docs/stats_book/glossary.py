@@ -862,4 +862,52 @@ TERMS: dict[str, Term] = {
                            "the best.", 13),
     "DeLong's test": Term("A test of whether two AUCs from the same people differ, which allows for their being "
                           "linked.", 13),
+    # chapter 14: resampling, many tests at once, and equivalence
+    "family-wise error rate": Term("The chance of even one false alarm among all the tests of a study.", 14),
+    "false discovery rate": Term("The share of false alarms among the findings, on average over many studies.", 14),
+    "Benjamini-Hochberg method": Term("A way of adjusting p-values that keeps the false discovery rate at 5 % or "
+                                      "less. It needs tests that are independent or linked in the same direction.",
+                                      14),
+    "Benjamini-Yekutieli method": Term("A stricter form of the Benjamini-Hochberg method. It keeps its promise "
+                                       "however the tests are linked.", 14),
+    "Hochberg's method": Term("A way of adjusting p-values with the same promise as Holm's method, but only when the "
+                              "tests are independent or linked in the same direction. It finds a little more.", 14),
+    "Hommel's method": Term("A way of adjusting p-values with the same promise as Holm's method, but only when the "
+                            "tests are independent or linked in the same direction. It finds at least as much as "
+                            "Hochberg's method.", 14),
+    "true null": Term("A test with truly nothing to find, where the starting claim is true.", 14),
+    "q-value": Term("The smallest false discovery rate at which this test, and every test with a p-value this "
+                    "small or smaller, counts as a finding.", 14),
+    "local false discovery rate": Term("The chance that one given test, on its own, is a false alarm.", 14),
+    "two-stage method": Term("A way of keeping the false discovery rate that first estimates how many tests are true "
+                             "nulls, then adjusts with that number.", 14),
+    "combined p-value": Term("One p-value from several, for the claim that none of the effects behind them is "
+                             "real.", 14),
+    "Fisher's method of combining p-values": Term("A combined p-value that in effect multiplies the p-values, so "
+                                                  "one very small p-value weighs a lot.", 14),
+    "Stouffer's method": Term("A combined p-value from adding a z for each p-value: the point on the bell shape "
+                              "with that much area beyond it. Many small effects in the same direction weigh a lot.",
+                              14),
+    "percentile interval": Term("A bootstrap interval made of the middle 95 % of the resampled summaries.", 14),
+    "BCa interval": Term("A bootstrap interval whose ends are moved to correct for resampled summaries that lean "
+                         "to one side or sit off-centre. BCa stands for bias-corrected and accelerated.", 14),
+    "case resampling": Term("A bootstrap of a model that draws whole rows, so each row keeps its columns "
+                            "together.", 14),
+    "jackknife": Term("Leaving out one row at a time and working out the summary again, to see how much it "
+                      "moves.", 14),
+    "Monte Carlo p-value": Term("A p-value found by making up many data sets in which the starting claim is true, "
+                                "and counting how often they look as extreme as yours.", 14),
+    "equivalence test": Term("A test of whether a difference lies inside a margin set beforehand, so that two "
+                             "things count as the same.", 14),
+    "equivalence margin": Term("The largest difference that would not matter, fixed from subject knowledge before "
+                               "the data are seen.", 14),
+    "two one-sided tests": Term("An equivalence test made of one one-sided test at each end of the margin. Both "
+                                "must give a small p-value.", 14),
+    "Wellek's test": Term("An equivalence test of three groups or more, with the margin in standard deviations.",
+                          14),
+    "Cohen's f squared": Term("How far group values lie apart: the spread of the group values next to the spread "
+                              "within the groups, squared.", 14),
+    "non-inferiority test": Term("A one-sided test of whether a new treatment is not worse than another by more "
+                                 "than a margin set beforehand.", 14),
+    "Cmax": Term("The highest level of a drug in the blood after one dose.", 14),
 }

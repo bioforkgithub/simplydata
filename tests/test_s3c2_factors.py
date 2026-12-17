@@ -175,7 +175,7 @@ def test_the_published_three_factor_model(tests_table, needs_r, capsys):
     assert terms.loc["visual measured by x1", "estimate"] == pytest.approx(0.772, abs=5e-4)
     assert terms.loc["visual with textual", "estimate"] == pytest.approx(0.459, abs=5e-4)
     assert terms.loc["visual with textual", "row kind"] == "correlation"
-    assert "If the model were exactly right" in out and "fewer than 1 in 1000 studies like this one" in out
+    assert "If the model were exactly right" in out and "fewer than 1 in 10,000 studies like this one" in out
     assert "a small one is expected with many rows (300 or more) even for a useful model" in out
     assert "treat them as guides, not pass marks" in out and "Hu & Bentler 1999" in out
     assert "visual: x1 0.77, x2 0.42 and x3 0.58." in out

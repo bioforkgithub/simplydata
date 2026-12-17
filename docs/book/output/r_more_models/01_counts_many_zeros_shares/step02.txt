@@ -1,6 +1,6 @@
 Explaining "thistle" from "grazed" and "nettle" (30 rows, 6 of them 0). A 0 can come two ways: an extra zero (where it could not happen at all) or a count that happened to be 0, so the model has two parts:
 How many, where it can happen (the count part; each rate ratio holds the other columns fixed):
-  "grazed" "yes" against "no": the expected count is 0.195 times as high (95 % CI 0.105 to 0.363); fewer than 1 in 1000 studies would show this much if it truly made no difference (p < 0.0001).
+  "grazed" "yes" against "no": the expected count is 0.195 times as high (95 % CI 0.105 to 0.363); fewer than 1 in 10,000 studies would show this much if it truly made no difference (p < 0.0001).
   each 1 more "nettle" multiplies the expected count by 1.01 (95 % CI 0.982 to 1.04); about 47 of 100 studies would show this much if it truly made no difference (p = 0.472).
 Extra zeros (the zero part, from "grazed" and "nettle"; odds of being an extra zero):
   "grazed" "yes" against "no": the odds of an extra zero are 4.68 times as high (95 % CI 0.135 to 162); about 39 of 100 studies would show this much if it truly made no difference (p = 0.393).

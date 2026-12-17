@@ -1,10 +1,10 @@
 Explaining "deaths" from "age_band" within 4 matched sets of "county" (24 rows). Each rate ratio below compares rows of the same set and holds the other columns fixed:
-  age_band "20-39" against "0-19": the expected count is 5.28 times as high (95 % CI 3.19 to 8.74); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
-  age_band "40-59" against "0-19": the expected count is 19.3 times as high (95 % CI 12.0 to 31.0); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
-  age_band "60-69" against "0-19": the expected count is 23.6 times as high (95 % CI 14.7 to 37.8); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
-  age_band "70-79" against "0-19": the expected count is 34.6 times as high (95 % CI 21.6 to 55.2); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
-  age_band "80+" against "0-19": the expected count is 65.6 times as high (95 % CI 41.2 to 104); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+  age_band "20-39" against "0-19": the expected count is 5.28 times as high (95 % CI 3.19 to 8.74); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  age_band "40-59" against "0-19": the expected count is 19.3 times as high (95 % CI 12.0 to 31.0); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  age_band "60-69" against "0-19": the expected count is 23.6 times as high (95 % CI 14.7 to 37.8); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  age_band "70-79" against "0-19": the expected count is 34.6 times as high (95 % CI 21.6 to 55.2); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  age_band "80+" against "0-19": the expected count is 65.6 times as high (95 % CI 41.2 to 104); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
 Method: conditional Poisson regression, statsmodels ConditionalPoisson (the counts of each set conditioned on their total); the same effects as R glm(deaths ~ age_band + factor(county), family = poisson), which gives each set its own level. Each set is compared only with itself, so there is no intercept, and a column that does not change within sets cannot be estimated. Wald 95 % intervals and z-tests.
-The model as a whole (likelihood-ratio chi-square = 2063, df = 5): fewer than 1 in 1000 studies would show this much if none of the columns truly mattered (p < 0.0001).
+The model as a whole (likelihood-ratio chi-square = 2063, df = 5): fewer than 1 in 10,000 studies would show this much if none of the columns truly mattered (p < 0.0001).
 How well it fits: AIC 7580 of the conditional likelihood: smaller is better, but only to compare models of the same rows and sets.
 Method: AIC = -2 log-likelihood + 2 x the number of effects, statsmodels eval_measures.aic().
