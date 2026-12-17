@@ -78,7 +78,10 @@ def test_holt_winters_matches_r(engine, needs_r, capsys):
     # hw$alpha, hw$beta, hw$gamma = 0.0579006360951824, 0.0266388719662365, 0.285394236048636
     assert "weight on the newest level 0.0579, on the newest trend 0.0266, on the newest season 0.285" in out
     # Box.test(residuals(hw), lag = 24, type = "Ljung-Box"): 27.5022088230553, p 0.281593672667988
-    assert "look like noise (Ljung-Box up to 24 rows back, p = 0.282)" in out
+    # (chapter 18 of the statistics book: the degrees of freedom are named, as they differ by method)
+    assert ("show no clear pattern (Ljung-Box up to 24 rows back on 24 degrees of freedom, none taken off for the "
+            "fitted values, p = 0.282)") in out
+    assert "look like noise" not in out  # a large p-value is no proof of noise (chapter 18 of the statistics book)
     assert "Next month: 2016 (95 % prediction interval 1887 to 2146); in 3 months: 2024" in out
     assert "as R HoltWinters(x)" in out
     dates = result._frame["month"].to_list()
@@ -126,7 +129,7 @@ def test_arima_matches_r(engine, needs_r, capsys):
     assert col(result, "forecast 95 % prediction high") == pytest.approx([2110.67905093415, 2134.07265953319, 2111.05951690099], rel=1e-7)
     out = capsys.readouterr().out
     assert ("ARIMA(0,1,1)(0,1,1)[12] (1 difference and 1 past error; for the season, 1 difference 12 rows back and "
-            "1 past error 12 rows back)") in out
+            "1 past error, 12 rows back)") in out
     # Box.test(residuals(f), lag = 24, type = "Ljung-Box", fitdf = 2): p 0.0541912249565278
     assert "p = 0.054" in out
 
@@ -181,7 +184,11 @@ def test_compare_forecasts_matches_r_accuracy(engine, needs_r, capsys):
         assert got == pytest.approx(ACCURACY[method], rel=1e-7), method
     out = capsys.readouterr().out
     assert "Best on the last 12 readings of \"visitors\": exponential smoothing (MASE 0.693)" in out
-    assert "Below 1 means better than the same season last time." in out
+    # chapter 18 of the statistics book: MASE is scaled by the in-sample one-step error, so the simple forecast
+    # itself scores 1.38 here; "below 1 means better than the same season last time" was wrong
+    assert ("Below 1 means smaller than the one-step errors of the same season last time within the fitted "
+            "readings, not its errors on the held-back readings.") in out
+    assert "Below 1 means better than" not in out
 
 
 def test_compare_forecasts_without_a_season_matches_r(needs_r, capsys):
@@ -191,7 +198,8 @@ def test_compare_forecasts_without_a_season_matches_r(needs_r, capsys):
     row = frame[frame["method"] == "average"].iloc[0]
     assert [row["MAE"], row["RMSE"], row["MAPE"], row["MASE"]] == pytest.approx(
         [524.484848484848, 589.80056837616, 22.8537670284506, 3.79893371400615], rel=1e-9)
-    assert "better than the last value" in capsys.readouterr().out
+    assert ("Below 1 means smaller than the one-step errors of the last value within the fitted readings, not its "
+            "errors on the held-back readings.") in capsys.readouterr().out
 
 
 def test_forecast_for_each_group(engine, needs_r):
@@ -288,3 +296,60 @@ def test_straight_on_other_spellings(needs_r):
 
     assert _forecast.read_method("drift", "forecast") == "straight on"
     assert _forecast.read_method("line from first to last", "forecast") == "straight on"
+
+
+def test_arima_words_name_an_empty_part_plainly():
+    """Chapter 18 of the statistics book: auto.arima's ARIMA(0,0,0)(2,1,0)[12] was printed as "(nothing; for the
+    season, ...)"; an order with no terms now says what it lacks."""
+    from simplydata._forecast import arima_words
+
+    text = arima_words((0, 0, 0), (2, 1, 0), 12)
+    assert text.startswith("no differences, past values or past errors; for the season, 1 difference 12 rows back")
+    assert "nothing" not in text
+    assert arima_words((1, 1, 0), None, None) == "1 difference and 1 past value"
+
+
+def test_ets_names_the_degrees_of_freedom_of_its_ljung_box_test(needs_r, capsys):
+    """Chapter 18 of the statistics book: ets takes off its 16 fitted values (forecast::checkresiduals) and
+    HoltWinters none, so the two printouts gave opposite verdicts for the same pattern without saying why."""
+    harbour("pandas").forecast("visitors", sorted_by="month", repeats_every="year", trend="automatic",
+                               season="automatic", steps_ahead=6)
+    out = capsys.readouterr().out
+    # R: Box.test(residuals(ets(x, model = "ZZZ")), lag = 24, type = "Ljung-Box", fitdf = 16): p 0.000308
+    assert ("still hold a pattern (Ljung-Box up to 24 rows back on 8 degrees of freedom, 16 taken off for the "
+            "fitted values, p = 0.0003)") in out
+
+
+def test_diebold_mariano_says_its_errors_come_from_one_forecast(needs_r, capsys):
+    """Chapter 18 of the statistics book: the 12 held-back errors are 1 to 12 steps ahead from one origin, but the
+    printout called them "one step ahead"."""
+    harbour("pandas").compare_forecasts_for("visitors", sorted_by="month", repeats_every="year",
+                                            test_method=["exponential smoothing", "same season last time"])
+    out = capsys.readouterr().out
+    assert "the errors treated as one-step errors: h = 1)" in out
+    assert ("The 12 errors come from one forecast made at one time, 1 to 12 steps ahead, so they are linked, and "
+            "this p-value is too small: read it as a rough guide.") in out
+    assert "one step ahead, both directions" not in out and "rarely finds a difference" not in out
+
+
+def test_a_seasonal_order_names_every_row_back_it_uses():
+    """Chapter 18 of the statistics book: a seasonal AR(2) uses the values 12 and 24 rows back, not "2 past values 12
+    rows back"."""
+    from simplydata._forecast import arima_words
+
+    assert arima_words((0, 0, 0), (2, 1, 0), 12) == ("no differences, past values or past errors; for the season, "
+                                                     "1 difference 12 rows back and 2 past values, 12 and 24 rows back")
+    assert arima_words((1, 1, 0), (0, 1, 1), 12) == ("1 difference and 1 past value; for the season, 1 difference "
+                                                     "12 rows back and 1 past error, 12 rows back")
+    assert arima_words((0, 0, 0), (3, 0, 0), 4).endswith("3 past values, 4, 8 and 12 rows back")
+
+
+def test_auto_arima_says_the_differences_come_from_a_test(needs_r, capsys):
+    """Chapter 18 of the statistics book: auto.arima chooses d by KPSS and D by the strength of the season; only the
+    other orders by AICc."""
+    harbour("pandas").forecast("visitors", sorted_by="month", repeats_every="year", test_method="arima",
+                               order="automatic", steps_ahead=1)
+    out = capsys.readouterr().out
+    assert ("ARIMA(0,0,0)(2,1,0)[12] with drift: the differences by a test (KPSS; for the season, the strength of "
+            "the season), then the smallest AICc among the orders it tried") in out
+    assert "2 past values, 12 and 24 rows back" in out

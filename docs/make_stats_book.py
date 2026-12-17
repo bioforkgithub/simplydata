@@ -276,7 +276,9 @@ def _underneath_lines(entry: plan.Entry) -> list[str]:
             out.append(r"\par\noindent\textbf{Underneath.} " + code(key) + ": " + rich(underneath_line(UNDERNEATH[key])))
         if key in BASIS:
             b = BASIS[key]
-            out.append(r"\par\noindent\textbf{Why simplydata chose this.} " + rich(f"{b.default} {b.why}"))
+            first = b.default.split(" ", 1)[0]  # the basis often starts mid-sentence ("the Zivot-Andrews test ...")
+            default = b.default[0].upper() + b.default[1:] if first.isalpha() and first.islower() else b.default
+            out.append(r"\par\noindent\textbf{Why simplydata chose this.} " + rich(f"{default} {b.why}"))
     return out
 
 

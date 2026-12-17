@@ -700,3 +700,36 @@ def test_3_7_weight_of_each_row_and_convolve_row_weights_each_do_their_own_job()
     table, _ = _example("shop")
     with pytest.raises(SimplydataError, match='weight_of_each_row= goes with show="slope"'):
         table.add_rolling_column("b", from_column="sales", window=3, weight_of_each_row="customers")
+
+
+def test_a_table_bound_p_value_is_written_as_a_plain_decimal():
+    """Chapter 18 of the statistics book: the Zivot-Andrews printout read "p below 1e-05"."""
+    from simplydata.table.time_series import _p_bounded
+
+    assert _p_bounded(1e-05, "below") == "p below 0.00001"
+    assert _p_bounded(0.01, "below") == "p below 0.01"
+    assert _p_bounded(0.1, "above") == "p above 0.1"
+    assert _p_bounded(0.99, "above") == "p above 0.99"
+
+
+def test_3_6_rows_back_automatic_says_when_the_choice_is_the_largest_searched(capsys):
+    """Chapter 18 review: on a slow 12.42-hour cycle AIC chose 17 rows back, the top of its search, and the printout
+    did not say so. The table is the old made-up fjord logger (a line, a shared tide and noise), made here."""
+    from statsmodels.tsa.ardl import ardl_select_order
+
+    rng = np.random.default_rng(20261127)
+    hours = np.arange(432) / 6
+    tide = np.sin(2 * np.pi * hours / 12.42)
+    temperature = np.round(8.4 + 0.02 * hours + 0.35 * tide + rng.normal(0, 0.05, 432), 2)
+    oxygen = np.round(9.1 - 0.15 * tide - 0.003 * hours + rng.normal(0, 0.04, 432), 2)
+    table = sdata.table({"t": list(range(432)), "temperature": temperature.tolist(), "oxygen": oxygen.tolist()})
+    capsys.readouterr()
+    table.explain("oxygen", using=["temperature"], sorted_by="t", rows_back="automatic")
+    out = capsys.readouterr().out
+    found = ardl_select_order(pd.Series(oxygen), 17, pd.DataFrame({"temperature": temperature}), 17, ic="aic")
+    assert max(found.dl_lags["temperature"]) == 17  # statsmodels' own choice is the top of the range
+    assert "of \"temperature\" (statsmodels ardl_select_order(ic=\"aic\"), up to 17 rows back)" in out
+    assert ("17 is the most it searched, so the best may lie further back; give rows_back= yourself to check "
+            "more.") in out
+    table.explain("oxygen", using=["temperature"], sorted_by="t", rows_back=2)
+    assert "the most it searched" not in capsys.readouterr().out

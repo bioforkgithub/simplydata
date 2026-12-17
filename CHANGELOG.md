@@ -34,6 +34,51 @@ names the new word; a renamed option keeps working for one release and prints a 
 - Tied values in three rank tests now follow the parent package or say what they do: the Wilcoxon signed-rank test (compare_before_and_after and compare_average_to with based_on="ranks", compare_each_pair_of with matched_by=) below 50 values with ties or zero changes gives R 4.6 wilcox.test()'s exact p-value and V, run in R (Student's sleep data: p = 0.003906, was 0.00909), and without R says it is the normal approximation; compare_spreads_of(test_method="ansari") with ties, or with 50 to 54 values in a group (SciPy exact, R not), runs R ansari.test() (iris sepal widths: p = 0.7385, SciPy 0.6626), and without R names SciPy and no longer says "as R"; the runs tests (compare_shapes_of(test_method="runs"), check_random_order) give a note with advice when values are tied, and check_random_order reads a large p-value as "no clear sign of a pattern".
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 18: Time series and forecasts (2026-12-17)
+
+- `docs/stats_book/ch18_time_series.py`: 23 entries (rolling summaries; lags, changes and totals per month;
+  smoothers; loess and kernel regression; the Mann-Kendall test and Sen's slope; detrending; STL; autocorrelation
+  and the Ljung-Box test; autocorrelation bars and lag dots; cross-correlation; the periodogram; the ADF, KPSS,
+  Zivot-Andrews, range and Leybourne-McCabe tests; change points by PELT; interrupted time series; Holt-Winters,
+  auto.arima, ETS and STL forecasts; forecasts checked on held-back readings with MASE and the Diebold-Mariano
+  test; VAR and Granger tests; ARDL and ARIMA with an outside column; the Engle-Granger test and the long-run
+  effect), with the chapter's opening, 60 glossary terms and a "Further explanation" box for each entry.
+  Pettitt's test (AA15) is now a missing part, said plainly in the text.
+- Examples that suit their method: the help example of table.find_trend_of uses repeats_every="year" (monthly
+  visitors have a season); the "same underneath" examples of explain(sorted_by=, rows_back=), explain(show="long
+  run"), check_steady_over_time with a list of columns and forecast(using=) use the fjord logger (the sensor
+  columns are steady). The made-up fjord_logger table is drawn again (docs/make_fjord_tables.py): a shared, slowly
+  wandering water mass now moves oxygen and temperature, so each column wanders and the two wander together (before,
+  both were a straight line plus the tide, steady around a line). Its seed is one whose three days the checks read
+  as made (with the first seed, Johansen's trace test found both columns steady, and the table.VECM pointer
+  example stopped). The examples show the one-column checks first,
+  forecast(using=) is shown next to the same ARIMA without the outside column, and the Diebold-Mariano example
+  compares exponential smoothing with the same season last time; fit_line and explain with changes_at= use river Station B,
+  where a treatment works opened on 2025-04-01 (the culture flask had no event).
+- Fixed printouts: nums.find_autocorrelation said "The numbers is most like itself" (now "The numbers are most
+  like themselves"); an ARIMA order with no plain part said "nothing" (now "no differences, past values or past
+  errors"); a KPSS or Zivot-Andrews p-value past the end of its table said "p below 1e-05" (now "p below
+  0.00001"); forecast checks said the leftover errors "look like noise" (now "show no clear pattern").
+- Fixed printouts (chapter 18 checks): the Ljung-Box sentence of forecast names its degrees of freedom and how many
+  were taken off for the fitted values (ets takes off all 16, HoltWinters none, as forecast::checkresiduals), so two
+  methods' p-values are no longer read as if on one footing; MASE "below 1 means better than the last value" now
+  says it means smaller errors than the simple forecast's one-step errors within the fitted readings, not its errors
+  on the held-back readings; the Diebold-Mariano sentence says the held-back errors come from one forecast, 1 to 12
+  steps ahead, so its p-value is too small (it said "one step ahead"); a seasonal ARIMA order names every row back it
+  uses ("2 past values, 12 and 24 rows back"); auto.arima's sentences say it chooses the differences by a test and
+  only the other orders by AICc; the Leybourne-McCabe Method line says statsmodels chooses its rows back from the
+  partial autocorrelations (it said "by AIC"), and both it and Zivot-Andrews read statsmodels' own simulated tables;
+  the Engle-Granger Method line names MacKinnon (1994) for the p-value (it said 2010); explain(rows_back="automatic")
+  says when AIC chose the largest order it searched; a window_shape= with zero-weight ends (hann) says that only the
+  middle rows count; a table-end p-value below 0.0000005 no longer reads "p below 0"; the autocovariance sentence of
+  nums.find_autocorrelation says "themselves"; the interrupted time series notes cite Lopez Bernal et al. 2017.
+- "Why simplydata chose this" for table.forecast no longer says simplydata offers neither AICc choice nor damped
+  trends (trend="automatic" and season="automatic" give both through R ets) and lists order="automatic"; the
+  statistics book starts each of these lines with a capital letter. 5 new references (MacKinnon 1994, Said and
+  Dickey 1984, Murray 1994, Li and Racine 2004, Tukey 1977).
+- References cited by the chapter now give issue numbers and full page ranges; 4 new references (Shumway and
+  Stoffer 2017, Lomb 1976, Scargle 1982, Chatfield 1993).
+
 ### Added: the statistics book, chapter 14: Resampling, many tests at once, and equivalence (2026-12-16)
 
 - `docs/stats_book/ch14_resampling_and_many_tests.py`: 11 entries (adjusted p-values: Bonferroni, Holm, Hochberg,

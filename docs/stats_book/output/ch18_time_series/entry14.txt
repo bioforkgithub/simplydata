@@ -1,0 +1,5 @@
+"nitrate" for Station A has no change point: its average stays near 3.29.
+"nitrate" for Station B changes once: the average is 4.13 up to 2025-03-31, then 2.67 from 2025-04-01 on.
+Method: PELT search for changes in the average with the MBIC penalty, as R changepoint::cpt.mean(x / s, method = "PELT", penalty = "MBIC"), where s = mad(diff(x)) / sqrt(2). Dividing by s is simplydata's choice, not part of changepoint: cpt.mean assumes noise with standard deviation 1, and s is the noise size read from the differences between neighbours, so the jumps themselves do not inflate it (run in R).
+"reading" changes once: the average is 1.00 up to reading 9, then 1.40 from reading 10 on.
+Method: PELT search for changes in the average with the MBIC penalty, as R changepoint::cpt.mean(x / s, method = "PELT", penalty = "MBIC"), where s = mad(diff(x)) / sqrt(2). Dividing by s is simplydata's choice, not part of changepoint: cpt.mean assumes noise with standard deviation 1, and s is the noise size read from the differences between neighbours, so the jumps themselves do not inflate it (run in R).

@@ -1,0 +1,5 @@
+Smoothed "days" against "age" by kernel regression (a weighted average of nearby values, nearer counting more: a local straight line, statsmodels reg_type="ll"). Added "days_smoothed".
+Method: statsmodels KernelReg, Gaussian kernel, the bandwidth chosen by least-squares cross-validation (bw="cv_ls", its default): 11.38 (in the units of "age"; R np::npreg() does the same job). A very large bandwidth means the cross-validation preferred one straight line through all the rows; smoothness= sets the bandwidth yourself.
+Kept 25 of 75 rows where flask is "A". The table was changed (table.undo() takes it back).
+Smoothed "density" with loess (R stats::loess: a local curve of degree 2 through the nearest share of the readings (0.75, R's default), no robustness steps; not lowess, which fits local straight lines with 3 robustness steps) in order of "hour". Added "smooth" with its 95 % confidence band ("smooth 95 % CI low", "smooth 95 % CI high").
+Method: as R loess(x ~ t, span = 0.75, degree = 2); the band is predict(m, se = TRUE)$fit +/- t x se.fit, with t from loess's own degrees of freedom (as R's predict.loess intervals).
