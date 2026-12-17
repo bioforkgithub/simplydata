@@ -2637,8 +2637,9 @@ BASIS["nums.smooth"] = _b(
 BASIS["nums.remove_trend"] = _b(
     "Removes a least-squares straight line (SciPy detrend, as residuals(lm(x ~ seq_along(x)))).",
     "test_method=\"average\"; breaks= (separate lines per piece, as SciPy).",
-    "A straight line is the simplest trend; the help says that MATLAB and R pracma join the pieces, SciPy does not.",
-    (), "P3", "Empty values and fewer than 3 numbers are refused.", "convention")
+    "A straight line is the simplest trend; the help says that MATLAB and R pracma join the pieces, SciPy does not. "
+    "Detrending first changes what autocorrelations and spectra show (Shumway & Stoffer 2017).",
+    ("shumway2017",), "P3", "Empty values and fewer than 3 numbers are refused.", "convention")
 BASIS["table.find_trend_of"] = _b(
     "Sen's slope with its 95 % interval and the Mann-Kendall test with continuity correction (R trend); with "
     "repeats_every=, the seasonal Mann-Kendall test and seasonal Sen slope.",
@@ -2701,8 +2702,9 @@ BASIS["table.forecast"] = _b(
     "Holt-Winters is the classic exponential smoothing (Winters 1960). The evidence favours other defaults: modern "
     "practice chooses among exponential smoothing models by AICc (Hyndman et al. 2002; Hyndman & Athanasopoulos "
     "2021), and damped trends usually forecast better than straight ones (Gardner & McKenzie 1985); simplydata "
-    "offers neither yet. The residual check uses the lag rule of Hyndman & Athanasopoulos.",
-    ("winters1960", "hyndman2002", "hyndman2008", "fpp3", "gardner1985", "ljung1978"), "P3",
+    "offers neither yet. The residual check uses the lag rule of Hyndman & Athanasopoulos. Prediction intervals "
+    "take the model as known, so they are usually too narrow (Chatfield 1993).",
+    ("winters1960", "hyndman2002", "hyndman2008", "fpp3", "gardner1985", "ljung1978", "chatfield1993"), "P3",
     "A season needs 2 full cycles; ARIMA orders are chosen only when asked (order=\"automatic\"), and the order "
     "chosen is printed; residuals that still hold a pattern get a note.", "convention")
 BASIS["nums.forecast"] = _b(
@@ -2721,8 +2723,9 @@ BASIS["table.find_spectrum_of"] = _b(
     "choice of scaling); the 3 strongest peaks named.",
     "test_method=\"welch\" (averaged pieces of 256 readings, Hann window), \"lomb-scargle\" (uneven times); show=.",
     "The periodogram shows every frequency the data allow; its values scatter widely and do not settle with more "
-    "data, which Welch's averaged periodogram reduces (Welch 1967), so test_method=\"welch\" is offered.",
-    ("welch1967",), "P3", "Fewer than 4 readings, empty cells and uneven spacing are refused (Lomb-Scargle takes "
+    "data, which Welch's averaged periodogram reduces (Welch 1967), so test_method=\"welch\" is offered. Uneven "
+    "times take the Lomb-Scargle periodogram (Lomb 1976; Scargle 1982).",
+    ("welch1967", "lomb1976", "scargle1982"), "P3", "Fewer than 4 readings, empty cells and uneven spacing are refused (Lomb-Scargle takes "
     "uneven times).", "convention")
 BASIS["nums.find_spectrum"] = _b(
     "As table.find_spectrum_of.", "As table.find_spectrum_of.", "As table.find_spectrum_of.", ("welch1967",), "P3",
@@ -2784,8 +2787,8 @@ BASIS["draw_cross_correlation_bars"] = _b(
     "with the band +-1.96 / sqrt(n).",
     "rows_back=. table.find_correlation_between(rows_back=) uses R's 10 x log10(n) instead.",
     "These are R ccf()'s band and a fixed starting number of lags; the printout says a correlation does not show "
-    "that one thing causes the other.",
-    (), "P5", "Exactly two columns, filled and evenly spaced.", "starting value")
+    "that one thing causes the other. Shared trends give high bars at many shifts (Shumway & Stoffer 2017).",
+    ("shumway2017",), "P5", "Exactly two columns, filled and evenly spaced.", "starting value")
 BASIS["draw_trend_and_season"] = _b(
     "STL as table.add_trend_and_season.", "test_method=, repeats_every=.", "As table.add_trend_and_season (Cleveland "
     "et al. 1990).", ("cleveland1990",), "P5", "As table.add_trend_and_season.", "starting value")
