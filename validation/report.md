@@ -12,7 +12,7 @@ Each case runs a simplydata word on real or published data and compares it with 
 
 | | |
 |---|---|
-| system | Linux 7.0.0-1020-azure (x86_64) |
+| system | Linux 7.0.0-1024-azure (x86_64) |
 | Python | 3.12.16 |
 | simplydata | 0.3.0 (imported from src/simplydata of this copy) |
 | pandas | 3.1.2 |
@@ -2328,15 +2328,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528119864941 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735379008262 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542775170853982 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193146872172 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877608365928 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215766032729 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208609245537 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549248554851 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246262829799 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528237197996 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735402751918 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774490560651 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192994121216 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877450380913 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215962353596 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.5022087133236 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549519270214 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246414751153 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -2468,9 +2468,9 @@ Note: With only the 8 nearest neighbours Moran's I is 0.49 instead of 0.12: the 
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| Moran's I | R | 0.116566169069327 | 0.116566169069327 | relative 1e-09 | pass |
+| Moran's I | R | 0.119126632940198 | 0.119126632940198 | relative 1e-09 | pass |
 
-Note: Over 3 km great-circle and grid distances hardly differ, so Moran's I is close to the grid's 0.1191.
+Note: The R side measures the great-circle distances on its own (sf::st_distance, on the sphere) and takes Moran's I from ape::Moran.I, not from spdep. Over 3 km great-circle and grid distances hardly differ, so Moran's I is close to the grid's 0.1191.
 
 ### `table.find_variogram_of`
 
@@ -64887,6 +64887,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.find_autocorrelation_of x=` (3): a permutation p-value from 999 shuffles after set.seed(1), one-sided (nearby places more alike), spdep's default.
 - `table.find_autocorrelation_of nearest=` (1): each place's k nearest places count alike, the others not at all, each row's weights summing to 1.
 - `table.find_autocorrelation_of on_globe=` (1): longitude and latitude as places on the earth (crs 4326): great-circle distances in km.
+- `table.find_autocorrelation_of on_globe=` (2): longlat = TRUE given to nb2listwdist(), which does not read the crs itself: without it the distances are straight lines on the degrees.
 - `table.find_variogram_of` (1): gstat's own bins: up to a third of the diagonal of the area, in 15 bins.
 - `table.find_variogram_of` (2): the spherical curve, fitted with gstat's own start values (vgm with no numbers) and its default weighted least squares (fit.method = 7).
 - `draw_variogram` (1): the fitted curve at 200 distances up to the largest bin, from gstat::variogramLine.

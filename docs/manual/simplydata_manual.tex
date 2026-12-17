@@ -37050,7 +37050,8 @@ list(i = m$statistic, p = m$p.value)
 pts <- sf::st_as_sf(data.frame(x = lon, y = lat), coords = c("x", "y"),
                     crs = 4326)                                            # (1)
 nb <- spdep::dnearneigh(pts, 0, Inf)
-lw <- spdep::nb2listwdist(nb, pts, type = "idw", alpha = 1, style = "W")
+lw <- spdep::nb2listwdist(nb, pts, type = "idw", alpha = 1, style = "W",
+                          longlat = TRUE)                                  # (2)
 set.seed(1)
 m <- spdep::moran.mc(z, lw, nsim = 999)
 list(i = m$statistic, p = m$p.value)
@@ -37061,6 +37062,7 @@ list(i = m$statistic, p = m$p.value)
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) longitude and latitude as places on the earth (crs 4326): great-circle distances in km.}
+\undertext{(2) longlat = TRUE given to \code{nb2listwdist()}, which does not read the crs itself: without it the distances are straight lines on the degrees.}
 \undertext{\textit{In Python only:} PySAL's esda gives Moran's I in Python, but it is not a simplydata dependency (it brings geopandas, pyproj, shapely and scikit-learn), so the numbers come from R spdep, the reference of Bivand \& Wong (2018).}
 \undertext{simplydata also refuses \code{on\_\allowbreak{}globe=True} on columns beyond -180 to 180 and -90 to 90.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
