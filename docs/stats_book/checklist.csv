@@ -398,7 +398,7 @@ AD01,Causal inference basics,Propensity scores,2,covered,20,,
 AD02,Causal inference basics,"Matching (nearest neighbour, caliper, exact) with balance table",2,covered,20,,
 AD03,Causal inference basics,Inverse probability weighting with robust SEs,2,covered,20,,
 AD04,Causal inference basics,Standardisation / g-computation of average effects,3,gap,20,,R marginaleffects avg_comparisons()
-AD05,Causal inference basics,Difference-in-differences,3,partly,20,difference-in-differences as a method of its own,R did
+AD05,Causal inference basics,Difference-in-differences,3,gap,20,,"R did att_gt(); R fixest feols()"
 AD06,Causal inference basics,Instrumental variables (2SLS),3,gap,20,,R AER ivreg()
 AD07,Causal inference basics,Mediation analysis,2,covered,20,,
 AD08,Causal inference basics,E-values (unmeasured confounding),3,gap,20,,R EValue

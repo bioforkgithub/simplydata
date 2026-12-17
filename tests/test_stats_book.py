@@ -288,6 +288,7 @@ QUOTED_ELSEWHERE = {
         17: {"9.35"}},                      # the ED50 of chemical B, in the chart's legend
     10: {2: {"5.80"}},                      # the odds ratio of ward B in entry 1, beside its risk ratio
     13: {9: {"2.15", "0.375"}},             # the best cut-offs written on the ROC chart
+    20: {3: {"0.09", "0.04"}},              # the effects built into job_search, from its description
 }
 NUMBER = re.compile(r"(?<![\w.])-?\d+\.\d+")
 ABOUT = re.compile(r"about (\d+) (?:studies |such studies )?(?:of|in) (\d+)")

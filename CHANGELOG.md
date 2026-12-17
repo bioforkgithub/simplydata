@@ -5,6 +5,19 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Statistics book chapter 20, "Cause and effect from observational data": 3 entries from tested examples
+  (weighting on the propensity score, matching on it, and mediation), 18 glossary terms and the references
+  Hernán & Robins 2020, Cole & Hernán 2008, Schisterman et al. 2009 and Cole et al. 2010 (cited in the basis of
+  `compare_balanced_groups_of` and `explain(through=)`); issue numbers and page ranges of the chapter's references
+  checked in Crossref. Printouts fixed: the overlap line of `compare_balanced_groups_of` printed a propensity score
+  of 1.2e-10 as "0" (now "below 0.001"), and said rows outside the overlap had "their effect guessed from the
+  model", which neither weighting nor matching does (it now says what those rows do for each method);
+  `explain(through=)` left out two of its assumptions (nothing unmeasured behind both the exposure and the
+  mediator; nothing the exposure changes behind both the mediator and the outcome), and when no simulation crossed
+  0 said "fewer than 1 in 10,000" next to "p < 0.001", which 1000 simulations cannot show (now "fewer than about 2
+  in 1000", p below about 0.002). Difference-in-differences is now listed as not in simplydata yet (no word does
+  it, and no practice table fits it). No new word or option.
+
 - Statistics book chapter 15, "Power, sample size, study designs and surveys": 21 entries from tested examples,
   35 glossary terms and the reference McKay et al. 1979 for Latin hypercube samples. Printouts fixed: the z-test
   power sentence had two commas before "using"; the rates plan now names the follow-up time and the extra spread;

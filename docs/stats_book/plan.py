@@ -410,7 +410,22 @@ CHAPTERS = [
         "table.find_nearest_rows_to", "table.find_fence_around", "table.find_triangles_between_points",
         "table.find_regions_around_points", "draw_variogram", "draw_threshold_check")),
     Chapter(20, "ch20_cause_and_effect", "Cause and effect from observational data", (
-        "table.compare_balanced_groups_of",)),
+        "table.compare_balanced_groups_of",),
+        opening=(
+            "Earlier chapters asked whether two things go together. This chapter asks whether one causes the "
+            "other. That is much harder. People who choose a treatment often differ from those who do not. A "
+            "randomised trial solves this, as chance decides who gets what. Then the groups are alike on average, "
+            "even in things no one measured. Often a trial is not possible. You then have an observational study: "
+            "it records who had a treatment, without choosing who gets it. You must make the groups alike "
+            "yourself. The first entry does this by weighting, the second by matching. Both use only the columns "
+            "you measured. No method can balance a column that was not measured. The third entry asks how a cause "
+            "works: how much of an effect goes through a third column. Some methods are not in simplydata yet. "
+            "Difference-in-differences compares the change over time in a treated group with the change in an "
+            "untreated one. It assumes that both groups would have changed alike without the treatment. This "
+            "is called parallel trends. Five more methods of this field are missing too. The appendix names them all, "
+            "with packages that do them. The examples use the made-up tables \"job_training\" and "
+            "\"job_search\". Chapter 21 turns to Bayesian answers."),
+        built=True),
     Chapter(21, "ch21_bayesian", "Bayesian answers", ()),
 ]
 

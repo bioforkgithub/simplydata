@@ -570,3 +570,44 @@ def test_weighting_still_works_after_r_drc_is_attached(needs_r):
     t = sdata.table(r_table("job_training"))
     r = t.compare_balanced_groups_of("re78", for_each_group_in="treat", allowing_for=COLUMNS)
     assert r.as_pandas()["estimate"][0] == pytest.approx(224.6763, abs=1e-3)
+
+
+# ---------------------------------------------------------------- printouts the statistics book (chapter 20) found wrong
+def test_a_propensity_score_is_never_printed_as_0_or_1():
+    """A score from logistic regression lies strictly between 0 and 1; 1.2e-10 was printed as "0"."""
+    from simplydata.table.causal_words import _score
+
+    assert _score(1.15e-10) == "below 0.001" and _score(0.0009) == "below 0.001"
+    assert _score(1 - 1e-12) == "above 0.999" and _score(0.9995) == "above 0.999"
+    assert _score(0.001) == "0.00100" and _score(0.999) == "0.999" and _score(0.00564) == "0.00564"
+    assert _score(0.5) == "0.500"
+
+
+def test_the_overlap_line_says_what_rows_outside_it_do_for_each_method(needs_r, capsys):
+    """Neither method fits a model of the outcome, so "their effect is guessed from the model" was wrong for both;
+    the made-up job_training table has a score of 1.2e-10, once printed as "from 0"."""
+    t = sdata.get_example("job_training")
+    t.compare_balanced_groups_of("re78", for_each_group_in="treat", allowing_for=COLUMNS)
+    weighting = next(line for line in capsys.readouterr().out.splitlines() if line.startswith("Overlap:"))
+    t.compare_balanced_groups_of("re78", for_each_group_in="treat", allowing_for=COLUMNS, test_method="matching",
+                                 effect_for=1)
+    matching = next(line for line in capsys.readouterr().out.splitlines() if line.startswith("Overlap:"))
+    for line in (weighting, matching):
+        assert "guessed from the model" not in line and "from 0 to" not in line, line
+        assert 'from below 0.001 to 0.862 in "0"' in line, line
+    assert "leans on the propensity model and on a few rows with large weights" in weighting
+    assert 'a row of "1" there is paired with a partner less like it' in matching
+
+
+def test_mediation_names_every_assumption_and_a_simulation_p_value_it_can_give(capsys):
+    """Sequential ignorability needs no unmeasured column behind the exposure and the mediator too; and with 1000
+    simulations of which none crossed 0, the p-value is below about 2 in 1000, not "fewer than 1 in 10,000"."""
+    sdata.get_example("job_search").explain("depress2", using="treat", through="job_seek",
+                                             allowing_for=["econ_hard", "sex", "age"])
+    text = capsys.readouterr().out
+    assert 'affects both "treat" and "job_seek", both "treat" and "depress2", or both "job_seek" and "depress2"' in text
+    assert 'nothing that "treat" changes affects both "job_seek" and "depress2"' in text
+    assert "makes the first two true, never the third" in text
+    assert "10,000" not in text and "p < 0.001" not in text
+    assert ("would turn up in fewer than about 2 in 1000 studies like this one (p below about 0.002: none of the 1000 "
+            "simulations crossed 0).") in text
