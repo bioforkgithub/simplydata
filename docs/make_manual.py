@@ -281,6 +281,7 @@ UNDERNEATH = {
     "draw_qq_dots": "SciPy (stats.probplot, against a fitted scipy.stats distribution for distribution=) for the points "
                "and the line; matplotlib draws them",
     "draw_cumulative_share": "seaborn (ecdfplot)",
+    "draw_share_tiles": "statsmodels (mosaic)",
     "draw_count_bars": "seaborn (countplot)",
     "draw_all_dots": "seaborn (swarmplot; stripplot for groups of more than 100 dots)",
     "draw_side_histograms": "matplotlib (hist), with NumPy choosing the bins",
