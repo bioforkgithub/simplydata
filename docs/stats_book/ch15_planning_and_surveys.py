@@ -18,14 +18,15 @@ ENTRIES = [
         idea=(
             "Say a new diet might lower blood pressure. You plan two groups, one on the diet and one not. How many "
             "people do you need? It depends on four things. The first is the smallest difference that would matter. "
-            "The second is how much the values spread. The difference divided by the standard deviation is the "
-            "effect size, Cohen's d (chapter 3). The third is the chance of a false alarm you accept, usually 5 %. "
+            "The second is how much the values spread. The difference divided by the standard deviation is an "
+            "effect size called Cohen's d (chapter 3). The third is the chance of a false alarm you accept, usually 5 %. "
             "The fourth is the power: the chance of finding the difference if it is real. Most studies ask for 80 %. "
             "find_how_many_needed takes these and gives the number in each group, always rounded up. Take the "
             "difference from subject knowledge or from earlier studies. The answer is very sensitive to it. Halve "
             "the difference, and you need about four times as many people. Some people will also drop out. Divide "
             "the number by the share you expect to stay, and round up again. groups=3 or more plans a one-way "
-            "ANOVA, with Cohen's f as the effect size. for_test=\"compare_before_and_after\" plans paired values. "
+            "ANOVA, with Cohen's f as the effect size. It is the spread of the group averages, in standard "
+            "deviations. for_test=\"compare_before_and_after\" plans paired values. "
             "for_test=\"compare_average_to\" plans one group against a fixed value. "
             "for_test=\"find_correlation_between\" plans a correlation, with r as the effect size."
         ),
@@ -79,7 +80,7 @@ ENTRIES = [
         idea=(
             "Sometimes the number is fixed. A rare disease may give you only 40 patients. Then turn the question "
             "around. find_chance_of_finding takes the number in each group and the effect size. It gives the power: "
-            "the chance of a p-value below 0.05 if the difference is real. A list, such as values_per_group=[20, "
+            "the chance of a p-value below 0.05 if the true difference is the size you give. A list, such as values_per_group=[20, "
             "40], gives the power for each number. That shows how fast power grows with the size of the study. "
             "based_on=\"ranks\" gives the power of a rank test, by simulation. test_method=\"z\" is for a spread "
             "known beforehand, which is rare. Use power only before a study. After a study, some people work out "
@@ -108,9 +109,11 @@ ENTRIES = [
             "to find_how_many_needed, because this is below the usual 80 %. The next lines are for the "
             "Mann-Whitney test, from 10,000 made-up studies with seed 1. With 20 values in each group, the test "
             "found the difference in 32.5 % of them. With 40 in each group, it found it in 57.9 %. Doubling the "
-            "study did not double the power. The interval after each percent is the Monte Carlo error. With other "
-            "seeds, these percents moved by about one percentage point. The last line is the z-test, with the "
-            "spread known beforehand. With 40 values in each group and a one-sided test, the power for 0.4 "
+            "study did not double the power. The interval after each percent shows the Monte Carlo error: the "
+            "wobble from making only 10,000 studies. With other "
+            "seeds, these percents moved by about one percentage point. The last line is the z-test, for a spread "
+            "known beforehand, such as that of a long-used lab instrument. It is one-sided, because the direction "
+            "was fixed before the data (chapter 4). With 40 values in each group and a one-sided test, the power for 0.4 "
             "standard deviations is 55.7 %. In a report, write it like this. \"With 20 participants per group, "
             "the study will have 33.8 % power. That is the chance to detect a difference of 0.5 standard "
             "deviations.\""
@@ -124,7 +127,7 @@ ENTRIES = [
             "it. They will end with a large p-value, and people may wrongly think there is no gap.",
             "Power is a plan, made before the data come in. Once the study is done, power has nothing more to say. "
             "Some programs still print power worked out from the gap you found. That number is only the p-value in "
-            "other clothes. When the p-value is large, it is always low.",
+            "other clothes. When the p-value is large, that power is always low.",
             "After a study, look at the confidence interval instead. It shows which gaps fit the data. A narrow "
             "interval says a lot, even when the p-value is large. A wide one says the study was too small to tell.",
         ),
@@ -174,12 +177,12 @@ ENTRIES = [
         references=("cohen1988",),
         terms=(),
         further=(
-            "Say one in three patients now gets an infection. A new routine might cut that to one in seven. You want "
-            "to know how many patients to follow.",
+            "Say three patients in ten now get an infection. A new routine might cut that to about one in seven. "
+            "You want to know how many patients to follow.",
             "With yes or no answers, each patient gives very little. A count of 3 in 10 could easily be 5 in 10 by "
             "chance. So studies of percents often need hundreds of people.",
-            "The answer depends on where the percents lie, not only on the gap. A gap near the middle, such as from "
-            "one half to one third, is harder to see. A gap near the ends is easier.",
+            "The answer depends on where the percents lie, not only on the gap. The same gap is harder to see near "
+            "the middle, such as from 50 to 35 in 100. Near an end, such as from 30 to 15 in 100, it is easier.",
             "Plan with the smallest drop that would make doctors change what they do. If you plan for a big drop, "
             "and the real drop is small, the study will likely miss it.",
         ),
@@ -199,7 +202,7 @@ ENTRIES = [
             "the Wilson interval, which keeps its promise better than the simple textbook interval. For an "
             "average, give spread= instead of percents=. The width then depends on the spread, so take it from "
             "earlier studies. Two warnings go with the answer. It gives an interval of about that width, but in "
-            "about half of real studies it comes out a little wider. And the plan assumes a simple random sample. A "
+            "many real studies it comes out a little wider. And the plan assumes a simple random sample. A "
             "sample in clusters, such as farms in a few villages, needs more."
         ),
         use_when=(
@@ -244,9 +247,9 @@ ENTRIES = [
         title="How many for a rank test: sample size for the Mann-Whitney test by simulation",
         question="I will compare two groups with the Mann-Whitney test. How many values do I need?",
         idea=(
-            "Chapter 4 compared groups by ranks with the Mann-Whitney test. There is no simple formula for its "
-            "power. It depends on the shape of the values, which you rarely know beforehand. So simplydata "
-            "simulates. based_on=\"ranks\" makes many studies of bell-shaped values that differ by the effect "
+            "Chapter 4 compared groups by ranks with the Mann-Whitney test. Its power has only rough formulas, "
+            "such as Noether's. They need the chance that a value of one group lies above one of the other. You "
+            "rarely know that beforehand. So simplydata simulates. based_on=\"ranks\" makes many studies of bell-shaped values that differ by the effect "
             "size. It runs on each the very test that table.compare_averages_of(based_on=\"ranks\") will run. It "
             "counts how often the p-value is below 0.05. Then it finds the smallest number that reaches the power "
             "wanted. The search starts from the t-test answer. Because the studies are random, the answer moves a "
@@ -275,7 +278,7 @@ ENTRIES = [
             "Monte Carlo interval runs from 80.2 to 81.7 %. The t-test needed 64 values for the same difference, "
             "in the first entry of this chapter. So the rank test needs a few more for bell-shaped values. The "
             "seed was 1 (with_seed=1). With other seeds, the answer moved by one or two values, up or down. So "
-            "treat the last value as rough, and round up a little. More tries would make it firmer. The note says "
+            "treat 68 as rough, and round up a little. More tries would make it firmer. The note says "
             "the same. Cohen's guide calls this effect medium. In a report, write it like this. \"By simulation "
             "(10,000 studies, seed 1), 68 participants per group give 80 % power for a Mann-Whitney test. The "
             "planned shift is 0.5 standard deviations.\""
@@ -283,7 +286,7 @@ ENTRIES = [
         references=("noether1987", "arnold2011"),
         terms=(),
         further=(
-            "Some tests have no neat formula for power. Rank tests are like this. Their power depends on the shape "
+            "Some tests have only rough formulas for power. Rank tests are like this. Their power depends on the shape "
             "of the values, which you seldom know.",
             "So the computer plays the study many times. It makes up two groups that differ by the gap you want. It "
             "runs the test and notes whether the gap was found. It does this ten thousand times.",
@@ -337,13 +340,13 @@ ENTRIES = [
             "4 groups. With 50 values in each group, the chance to show sameness within 0.4 standard deviations is "
             "56.5 %. That is too low for most studies. In a report, write it like this. \"With 70 participants per "
             "group, two one-sided tests at the 5 % level have 80 % power. They can show equivalence within 5 "
-            "points, if the true difference is 0.\""
+            "units (half a standard deviation), if the true difference is 0.\""
         ),
         references=("schuirmann1987", "lakens2017", "wellek2010"),
         terms=(),
         further=(
             "Most studies try to show that two things differ. Some try to show that two things are the same. A "
-            "cheap drug may work as well as a dear one. A new lab test may read the same as the old one.",
+            "cheap drug may work as well as a costly one. A new lab test may read the same as the old one.",
             "You can never show that two things are exactly the same. You can only show that they differ by less "
             "than some amount. That amount is the margin. It is set from what matters in your field, before the "
             "study.",
@@ -359,8 +362,8 @@ ENTRIES = [
         title="How many rows for a model: power of the F test with f-squared",
         question="I will explain the growth of mussels from temperature, salinity and depth. How many rows do I need?",
         idea=(
-            "A model of chapter 8 has an F test for a set of columns. Its effect size is Cohen's f² for "
-            "regression. It compares what the tested columns explain with what the model leaves unexplained. An f² "
+            "A model of chapter 8 has an F test for a set of columns. Its effect size is the regression "
+            "f-squared, written f². It compares what the tested columns explain with what the model leaves unexplained. An f² "
             "of 0.15 means the columns explain 0.15 times as much as is left over. When they are the only columns, "
             "that is an R squared of about 0.13. Cohen called 0.02 small, 0.15 medium and 0.35 large. "
             "for_test=\"explain\" with using= the columns plans this test. Each name counts as one column. A "
@@ -389,7 +392,7 @@ ENTRIES = [
             "calls this medium. The note says each name counts as one column. If depth were a column of three "
             "kinds, it would count as two. Then you would give using=4, and the number would grow a little. The "
             "77 rows must each have a value in every column. If some rows will have empty cells, plan for more. "
-            "With 77 rows and 3 columns, the model is also small enough to check well (chapter 9). In a report, "
+            "In a report, "
             "write it like this. \"For an F test of three predictors, 77 complete rows give 80 % power at the 5 % "
             "level. The planned effect is an f² of 0.15.\""
         ),
@@ -415,11 +418,12 @@ ENTRIES = [
             "Chapter 10 fitted logistic regression for yes or no outcomes. To plan it, give for_test=\"explain\" and "
             "outcome=\"yes or no\". Name the column with using=. Give percents= the percent with the outcome at the "
             "average of the column. effect_size= is the odds ratio for one standard deviation more of the column. "
-            "The plan assumes that the column is bell-shaped. The odds ratio per standard deviation is not the one "
+            "The plan assumes that the column is bell-shaped. Here the dose differs from person to person, roughly "
+            "in a bell shape. The odds ratio per standard deviation is not the one "
             "most papers give. Papers often give it per unit, such as per mg. The printout shows how to turn one "
-            "into the other. simplydata uses Demidenko's formula, with his correction. It gives the same answer as "
-            "G*Power, a common program. An older formula, Hsieh's, gave a smaller number in the G*Power manual's "
-            "example. A plan that is too small leaves the study short of power. This plan is for one column. For "
+            "into the other. simplydata uses Demidenko's formula, with G*Power's variance correction. It gives the "
+            "same answer as G*Power, a common program. An older formula, Hsieh's, is simpler but less accurate. In "
+            "the G*Power manual's example, it gave a smaller number. A plan that is too small leaves the study short of power. This plan is for one column. For "
             "several columns at once, simulate the study with by_running= on find_chance_of_finding."
         ),
         use_when=(
@@ -442,12 +446,12 @@ ENTRIES = [
             "Demidenko's formula, as G*Power uses it. The note says dose is taken to be bell-shaped. It also shows "
             "how to turn an odds ratio per unit into one per standard deviation. An odds ratio of 1.02 per mg, "
             "with a standard deviation of 20 mg, is about 1.49 per standard deviation. So a small odds ratio per "
-            "unit can be a fair one per standard deviation. If dose is lopsided, the formula can be off. Then "
+            "unit can be a sizeable one per standard deviation. If dose is lopsided, the formula can be off. Then "
             "simulate instead. In a report, write it like this. \"An odds ratio of 1.5 per standard deviation of "
             "dose needs 337 participants. This assumes 50 % events at the mean dose. Power is 95 % at the 5 % "
             "level (Demidenko's method).\""
         ),
-        references=("demidenko2007", "hsieh1998", "faul2009"),
+        references=("demidenko2007", "hsieh1998", "faul2009", "gpower_manual"),
         terms=(),
         further=(
             "Logistic regression links a yes or no outcome to a number, such as a dose. The answer is an odds ratio. "
@@ -472,8 +476,9 @@ ENTRIES = [
             "follow-up gives more events, so fewer people are needed. The plan uses the test of the ratio of the two "
             "rates. It assumes Poisson counts, where the spread of the counts matches their average. Real counts "
             "often spread more. Some people have many events, and most have none. This is overdispersion (chapter "
-            "10). Then give outcome=\"counts that vary a lot\" and extra_spread=. The extra spread is the dispersion "
-            "of a negative binomial model, taken from earlier data. More spread needs more people, often many more. "
+            "10). Then give outcome=\"counts that vary a lot\" and extra_spread=. The extra spread is the negative "
+            "binomial's alpha: 1 divided by the theta of chapter 10, and 0 means Poisson. Take it from earlier "
+            "data. More spread needs more people, often many more. "
             "rates=[0.3] with difference=0.1 plans a test of the difference of two rates instead. same_within= "
             "plans their equivalence. statsmodels gives the power at each number. So simplydata tries whole "
             "numbers until the power reaches the target."
@@ -494,9 +499,10 @@ ENTRIES = [
             "The first answer is for Poisson counts. To find a rate ratio of 1.5, from 0.3 against 0.2, you need 199 "
             "patients in each group, 398 in all. The note says each patient is followed for 2 units of time. "
             "Follow each one for 1 unit, and you need about twice as many. The second answer is for counts that "
-            "vary more, with the extra spread named in the sentence. Here each patient is followed for 1 unit of "
-            "time, as its note says. You need 446 patients in each group. The two answers differ in time as well "
-            "as in spread. So they cannot be compared directly. Both are for 80 % power and a two-sided test at "
+            "vary more, with the extra spread named in the sentence. Its patients are also followed for 2 units "
+            "of time. You need 247 patients in each group, against 199 for Poisson counts. So the extra spread of "
+            "0.5 costs 48 patients in each group. The last note says that extra_spread= is alpha, 1 divided by "
+            "theta. Both are for 80 % power and a two-sided test at "
             "0.05. Take the extra spread from earlier data of the same kind. A guess that is too low gives a study "
             "that is too small. In a report, write it like this. \"To detect a fall in the rate from 0.3 to 0.2 "
             "per patient-year, 199 patients per group give 80 % power. Each is followed for two years.\""
@@ -510,8 +516,9 @@ ENTRIES = [
             "More events make the gap easier to see.",
             "Counts of events often vary more than the simplest model expects. Most people have none, and a few "
             "have many. This extra spread hides the gap, so more people are needed.",
-            "Take the extra spread from earlier data like yours. If you leave it out when it is there, the study "
-            "will be too small.",
+            "Take the extra spread from earlier data like yours. Programs give it in two ways, one the inverse of "
+            "the other, so check which one you have. If you leave it out when it is there, the study will be too "
+            "small.",
         ),
     ),
     Entry(
@@ -526,7 +533,7 @@ ENTRIES = [
             "the event happens 0.7 times as often, at any moment, in the first group. simplydata uses Schoenfeld's "
             "formula for the events. Then it turns events into people. Give percents= the percent of each group "
             "you expect to have the event during the study. test_method=\"freedman\" uses Freedman's formula, an "
-            "older classic. It gives people directly, and slightly larger numbers. Both formulas assume that the "
+            "older classic. It also works through the events, and gives slightly larger numbers. Both formulas assume that the "
             "hazard ratio stays the same over time (chapter 11). They also plan no time for recruitment, and "
             "nobody lost to follow-up. Real trials lose people, so add a margin for those who leave early. The "
             "share with the event is the hardest number to guess. It depends on how long people are followed."
@@ -556,7 +563,7 @@ ENTRIES = [
             "of 0.7 with 80 % power, 247 events are needed (two-sided log-rank test at 5 %, Schoenfeld). With 30 % "
             "and 40 % events expected, this means 706 participants.\""
         ),
-        references=("schoenfeld1983", "freedman1982", "hsieh2000"),
+        references=("schoenfeld1983", "freedman1982", "powersurvepi"),
         terms=("Schoenfeld's formula", "Freedman's formula"),
         further=(
             "In a survival study, the facts come from the events. A trial where few people relapse tells you little, "
@@ -573,17 +580,19 @@ ENTRIES = [
         keys=("sdata.find_how_many_needed in_clusters_of=",),
         checklist=("U15",),
         title="How many when rows come in clusters: the design effect",
-        question="Whole classes of 20 pupils will get the new lesson plan or the old one. How many pupils do I need?",
+        question="Whole classes will get the new lesson plan or the old one, and 10 pupils of each class take the "
+                 "test. How many pupils do I need?",
         idea=(
-            "Say a new lesson plan is tried on whole classes. Pupils of one class share a teacher and a room, so "
+            "Say a new lesson plan is tried on whole classes. Such a study is a cluster randomised trial. Pupils "
+            "of one class share a teacher and a room, so "
             "they are alike. Each extra pupil from the same class adds less than a pupil from another class. The "
             "intraclass correlation, or ICC, measures how alike they are (chapter 12). The design effect says how "
-            "much bigger the study must be. It is 1 + (m - 1) x ICC, where m is the size of a cluster. With classes "
-            "of 20 and an ICC of 0.05, it is 1.95. So you need almost twice as many pupils as for independent "
-            "pupils. in_clusters_of=20 and alike_within_clusters=0.05 add this to the plan. simplydata then rounds "
+            "much bigger the study must be. It is 1 + (m - 1) x ICC, where m is the size of a cluster. With 10 "
+            "pupils in each class and an ICC of 0.05, it is 1.45. So you need almost half as many again as for "
+            "independent pupils. in_clusters_of=10 and alike_within_clusters=0.05 add this to the plan. simplydata then rounds "
             "up to whole clusters. Even a small ICC matters when the clusters are large. Take the ICC from earlier "
-            "studies of the same kind. With few clusters, the design effect is too hopeful. The printout says so "
-            "when there are fewer than about 10 in each group. Clusters of unequal size need more people still."
+            "studies of the same kind. With few clusters, the design effect is too hopeful. The printout then "
+            "says so, and advises a simulation. Clusters of unequal size need more people still."
         ),
         use_when=(
             "Whole groups, such as classes, wards or farms, get the treatment.",
@@ -599,14 +608,14 @@ ENTRIES = [
         ),
         code=("underneath:sdata.find_how_many_needed in_clusters_of=",),
         reading=(
-            "Without clusters, you would need 64 values in each group. The ICC is 0.05, so each class of 20 counts "
-            "as about 10.3 independent pupils. The design effect is 1.95. So you need 125 pupils in each group. "
-            "In whole classes, that is 7 classes of 20 in each group, or 140 pupils. The first note warns that 7 "
-            "classes per group is few. With fewer than about 10, the design-effect answer is too small. A common "
-            "rule adds one class to each group. The second note says unequal classes need more. The analysis must "
+            "Without clusters, you would need 64 values in each group. The ICC is 0.05, so each class of 10 counts "
+            "as about 6.9 independent pupils. The design effect is 1.45. So you need 93 pupils in each group. "
+            "In whole classes, that is 10 classes of 10 in each group, or 100 pupils. With 10 classes in each "
+            "group, the printout gives no warning about few clusters. With fewer, it would advise a simulation "
+            "with by_running=. The first note says unequal classes need more. The analysis must "
             "allow for the classes too. Use grouped_by= in table.explain (chapter 12). In a report, write it like "
-            "this. \"Allowing for classes of 20 with an ICC of 0.05, 125 pupils per group are needed. That is 7 "
-            "classes per group, and we add one class to each group for safety.\""
+            "this. \"Allowing for 10 pupils per class with an ICC of 0.05, 93 pupils per group are needed. That "
+            "is 10 classes of 10 per group, 100 pupils.\""
         ),
         references=("donner1981", "campbell2012", "eldridge2006"),
         terms=("cluster", "cluster randomised trial", "design effect"),
@@ -644,7 +653,8 @@ ENTRIES = [
             "You can write the analysis as a function that gives back a p-value.",
         ),
         not_when=(
-            "A formula fits your plan. Use sdata.find_how_many_needed (this chapter); it is faster and exact.",
+            "A formula fits your plan. Use sdata.find_how_many_needed (this chapter); it is faster, and has no Monte "
+            "Carlo error.",
             "You cannot say what shape the values will have. A simulation is only as good as the shapes you give; "
             "try several with sdata.distribution (chapter 2).",
             "The study is over. Simulated power from the effect found adds nothing; report the interval of "
@@ -686,8 +696,8 @@ ENTRIES = [
             "table.keep_random_rows(10, with_seed=1) keeps 10 rows picked at random, and drops the others. The "
             "seed makes the same pick again, so others can check it. Sometimes the list has groups that differ, "
             "such as classes or regions. A simple random sample may then miss a small group, or hold too many of "
-            "one. A stratified random sample picks from each group on its own. for_each_group_in=\"class\" keeps "
-            "the same number from each class. percent= keeps the same share of each group instead. Each group is a "
+            "one. A stratified random sample picks from each group on its own. for_each_group_in=\"ward\" keeps "
+            "the same number from each ward. percent= keeps the same share of each group instead. Each group is a "
             "stratum (chapter 11). When groups are sampled at different rates, each row stands for a different "
             "number of rows in the population. Its weight says how many. Then the survey words at the end of this "
             "chapter give fair answers. keep_random_rows changes the table, and table.undo() takes it back."
@@ -708,13 +718,13 @@ ENTRIES = [
         reading=(
             "The first part keeps 10 of the 54 rows, at random. The table \"marks\" has one row for each child and "
             "subject. So this is a sample of rows, not of children: Kofi turns up three times. To sample children, "
-            "pick from a list with one row per child. The second part starts again from the full table. It keeps 2 "
-            "random rows from each class, 6 rows of 54. Each class is a stratum, and each gets exactly 2 rows. A "
-            "simple random sample of 6 could easily miss one class. The seed was 1 in both parts. Another seed "
-            "picks other rows, by the same fair rule. Here the three classes have the same number of rows, so each "
-            "row has the same chance. With groups of unequal size, the chances differ, and the analysis needs "
+            "pick from a list with one row per child. The second part uses the table \"clinic\", with one row "
+            "per patient. It keeps 5 random patients from each ward, 10 of 200. Each ward is a stratum, and each "
+            "gets exactly 5 patients. A simple random sample of 10 could, by bad luck, hold few from one ward. The "
+            "seed was 1 in both parts. Another seed picks other rows, by the same fair rule. Here the two wards "
+            "have 100 patients each, so each patient has the same chance. With groups of unequal size, the chances differ, and the analysis needs "
             "weights. The printout notes that the table was changed. In a report, write it like this. \"We drew a "
-            "stratified random sample of 2 rows from each class (seed 1, simplydata keep_random_rows).\""
+            "stratified random sample of 5 patients from each ward (seed 1, simplydata keep_random_rows).\""
         ),
         references=("lumley2010",),
         terms=("simple random sample", "stratified random sample"),
@@ -741,9 +751,10 @@ ENTRIES = [
             "small trial. Permuted blocks prevent that. In a block of 4, two places go to A and two to B, in a random "
             "order. So after every block the groups are the same size. But blocks of one fixed size can be guessed. "
             "A recruiter who saw A, A and B in a block of 4 knows the next is B. So simplydata mixes blocks of "
-            "random sizes, such as 4 and 6. for_each_of= makes a separate list for each centre: stratified "
-            "randomisation. Keep the list hidden from the people who recruit, for example with sealed envelopes or "
-            "a central phone line. This is allocation concealment. simplydata makes only block lists, not plain "
+            "random sizes. That makes guessing harder, but not impossible. In an open trial, larger blocks, such "
+            "as 6 and 10, are safer. for_each_of= makes a separate list for each centre: stratified "
+            "randomisation. Keep the list hidden from the people who recruit, for example with numbered, opaque, "
+            "sealed envelopes, or better, a central phone line or website. This is allocation concealment. simplydata makes only block lists, not plain "
             "coin tosses."
         ),
         use_when=(
@@ -752,33 +763,36 @@ ENTRIES = [
             "The trial has several centres, and each needs its own list.",
         ),
         not_when=(
-            "Whole groups, such as classes, get the treatment. Randomise the groups, and plan with in_clusters_of= "
-            "(this chapter).",
+            "Whole groups, such as classes, get the treatment. Make the list for the classes, not the pupils, and "
+            "plan with in_clusters_of= (this chapter).",
             "You want to pick a sample from a list, not give treatments. Use table.keep_random_rows (this "
             "chapter).",
             "You are laying out plots or tanks for an experiment. Use sdata.make_design_table (this chapter).",
         ),
         code=("help:sdata.make_random_assignments",),
         reading=(
-            "The first list has 60 places for A and B, in random blocks of 4 and 6. Each block holds A and B "
-            "equally often. The next line says to keep the list from the people who recruit. with_seed=1 makes the "
-            "same list again, in R 4.6.2 or newer. The second call makes one list for Bergen and one for Oslo. Each "
-            "asked for 40 places. The last block is completed, so each list is 42 places long, 84 in all. Use the "
-            "places in order, from number 1. simplydata chose the block sizes 4 and 6 here, because none were "
-            "given. The book shows only the notes. The word gives back the list as a table. Each place has a "
+            "The first list asked for 60 places for A and B, in random blocks of 6 and 10. The last block is "
+            "completed, so the list is 66 places long. Each block holds A and B equally often. The next line says "
+            "to keep the list from the people who recruit. with_seed=1 makes the same list again, in R 3.6.0 or "
+            "newer. The second call makes one list for Bergen and one for Oslo. Each asked for 40 places. Each "
+            "list is 42 places long, 84 in all. Use the places in order, from number 1. simplydata chose the block "
+            "sizes 4 and 6 here, because none were given. Its note says that larger blocks are safer in an open "
+            "trial. The book shows only the notes. The word gives back the list as a table. Each place has a "
             "number, a block, the block size and a group. Print it or save it, and hand it to someone who does not "
             "recruit. In a report, write it like this. \"Participants were allocated 1:1 in permuted blocks of "
-            "random size 4 and 6. The lists were stratified by centre (seed 1).\""
+            "random size 6 and 10 (seed 1).\""
         ),
         references=("schulz2002gen", "schulz2002conceal", "efird2011"),
         terms=("randomisation list", "permuted block", "stratified randomisation", "allocation concealment"),
         further=(
             "In a fair trial, chance decides who gets the new treatment. Then the two groups start out alike, apart "
-            "from luck. Any gap at the end can be put down to the treatment.",
+            "from luck. Then a gap at the end comes from the treatment or from chance, and the test says how "
+            "likely chance is.",
             "The list must be made before the first person joins. If staff choose, they may give the new drug to "
             "the people they think will do well.",
             "Blocks keep the groups the same size along the way. But if every block has four places, a nurse can "
-            "work out the last one. So the blocks come in sizes that change at random.",
+            "work out the last one. So the blocks come in sizes that change at random. That makes guessing harder, "
+            "though not impossible.",
             "Keep the list away from the staff who sign people up. They must not know what comes next. Otherwise "
             "they could steer who joins when.",
         ),
@@ -790,14 +804,14 @@ ENTRIES = [
         question="I will test two temperatures and two salinities, three times each. In what order should I run the "
                  "tanks?",
         idea=(
-            "An experiment tries treatments on plots, tanks or animals. A full factorial tries every combination of "
-            "the factors. Two temperatures and two salinities give 4 combinations. make_design_table lists them, "
+            "An experiment tries treatments on plots, tanks or animals. A full factorial design tries every "
+            "combination of the factors. Two temperatures and two salinities give 4 combinations. make_design_table lists them, "
             "each repeated as often as repeats= says. Repeats must be true replicates: separate tanks, not readings "
             "from one tank (chapter 12). The order matters too. Tanks near a window, or runs late in the day, may "
             "differ. If all the warm tanks sit by the window, warmth and window are mixed up. So the word puts the "
             "runs in a random order. This is a completely randomised design. Sometimes the plots fall into groups "
-            "that differ, such as days or benches. of_kind=\"randomised blocks\" makes each repeat a block. Each "
-            "block holds every combination once, in its own random order. Then differences between days drop out "
+            "that differ, such as days or benches. of_kind=\"randomised blocks\" makes each repeat a block: a "
+            "randomised block design. Each block holds every combination once, in its own random order. Then differences between days drop out "
             "of the comparison. Analyse a block design with the block in the model (chapter 8). The table also has "
             "a column \"standard order\", which numbers the combinations as design textbooks do."
         ),
@@ -821,7 +835,7 @@ ENTRIES = [
             "Work through them in the order of the column \"plot\". The note says the random order spreads unknown "
             "differences evenly over the treatments. \"standard order\" numbers the combinations the way textbooks "
             "list them, with the first factor changing fastest. The seed was 1. It uses R's Mersenne-Twister "
-            "generator, so an R user gets the same layout. The second table also has 12 plots, but in 3 blocks. "
+            "generator. An R user gets the same layout from agricolae with kinds=\"Mersenne-Twister\". The second table also has 12 plots, but in 3 blocks. "
             "Each block holds each combination once, in its own random order. Use one block per day, or per bench. "
             "The book shows only the notes. The word gives back the design as a table, one row per plot. Save it "
             "before the experiment starts, and record the results beside it. In a report, write it like this. "
@@ -829,12 +843,12 @@ ENTRIES = [
             "agricolae (seed 1).\""
         ),
         references=("casler2015", "hurlbert1984"),
-        terms=("factor", "full factorial design", "replicate", "completely randomised design",
+        terms=("factor (of an experiment)", "full factorial design", "replicate", "completely randomised design",
                "randomised block design"),
         further=(
             "An experiment asks what happens when you change something on purpose. The things you change are the "
             "factors, such as heat and salt.",
-            "A full factorial tries every mix of them. Two kinds of heat and two kinds of salt make four mixes.",
+            "A full factorial tries every mix of them. Two temperatures and two salt levels make four mixes.",
             "Each mix needs its own tanks, more than one. One tank read three times is still one tank.",
             "The order of the tanks should be left to chance. If all warm tanks sit by the window, you cannot tell "
             "heat from sun.",
@@ -866,8 +880,8 @@ ENTRIES = [
         ),
         not_when=(
             "The plots differ in one direction only. Use of_kind=\"randomised blocks\" (this chapter).",
-            "You have two factors or more to put in a Latin square. It takes one factor; use a full factorial with "
-            "sdata.make_design_table (this chapter).",
+            "You have two factors for a Latin square. Make one factor of their combinations, such as 4 mixes for a "
+            "2 x 2, and give it to sdata.make_design_table (this chapter).",
             "Both factors can be changed on small plots. A split plot then only loses power on the whole-plot "
             "factor; use of_kind=\"randomised blocks\" (this chapter).",
         ),
@@ -875,20 +889,20 @@ ENTRIES = [
               'underneath:sdata.make_design_table of_kind="split plot"'),
         reading=(
             "The first table is a 4 x 4 Latin square of 16 plots. Each variety is once in every row and every "
-            "column. Rows and columns were put in random order, with seed 1. The second table is a split plot of 12 "
-            "plots in 2 blocks. Irrigation, dry or wet, goes on whole plots. The three varieties go on the parts of "
+            "column. Rows and columns were put in random order, with seed 1. The second table is a split plot of 18 "
+            "plots in 3 blocks. Irrigation, dry or wet, goes on whole plots. The three varieties go on the parts of "
             "each whole plot. So each block has 2 whole plots, each split into 3. Work through the plots in the "
-            "order of \"whole plot\". Analyse the yields with table.explain, and grouped_by= the whole plot "
-            "(chapter 12). Then irrigation is tested against the whole plots, and variety against their parts. With "
-            "only 2 blocks, the test of irrigation rests on very few whole plots. So it has little power. More "
-            "blocks would help. The book shows only the notes; the word gives back the table. In a report, write "
-            "it like this. \"Irrigation was applied to whole plots in 2 randomised blocks. The three varieties "
+            "order of \"whole plot\". Analyse the yields with table.explain, grouped_by= the whole plot, and the "
+            "block in using= (chapter 12). Then irrigation is tested against the whole plots, and variety against "
+            "their parts. With only 3 blocks, the test of irrigation rests on 6 whole plots. So it has little "
+            "power. More blocks would help. The book shows only the notes; the word gives back the table. In a report, write "
+            "it like this. \"Irrigation was applied to whole plots in 3 randomised blocks. The three varieties "
             "were on split plots (R agricolae, seed 1).\""
         ),
         references=("casler2015",),
         terms=("Latin square", "split plot"),
         further=(
-            "Fields and glasshouses are seldom the same all over. One end may be warm, and one side may get more "
+            "Fields and greenhouses are seldom the same all over. One end may be warm, and one side may get more "
             "light.",
             "A Latin square deals with both at once. Think of a grid of four rows and four columns. Each kind of "
             "plant goes once in each row and once in each column. So no kind gets all the warm spots.",
@@ -912,7 +926,8 @@ ENTRIES = [
             "range, whatever the number of runs. sdata.make_spread_out_points(\"latin hypercube\", ...) makes such "
             "points, from SciPy. how_many= is the number of runs, and dimensions= the number of inputs. The points "
             "lie between 0 and 1, and between= stretches them to the ranges you need. Other kinds, such as "
-            "\"sobol\", spread the points evenly in all directions together. The seed makes the same points again."
+            "\"sobol\", spread the points evenly in all directions together. Sobol points keep their balance "
+            "best for 2, 4, 8, 16 or 32 points. The seed makes the same points again."
         ),
         use_when=(
             "Each run of a model or a costly test can be set to any value of its inputs.",
@@ -947,7 +962,7 @@ ENTRIES = [
             "the values in between are never tried.",
             "A Latin hypercube cuts the range of each dial into twenty slices. It puts one run in each slice of "
             "each dial. So every dial is tried across its whole range.",
-            "The runs are still chosen by chance, so they can be made again from the seed.",
+            "Within each slice, chance places the run. Keep the seed, and the same runs can be made again.",
         ),
     ),
     # ---------------------------------------------------------------- surveys
@@ -966,9 +981,10 @@ ENTRIES = [
             "of the rows would let each type count by its share of the sample, not of the population. Weights fix "
             "the estimate. The plan of the survey also changes the wobble. Strata, drawn on their own, usually make "
             "the wobble smaller. Clusters, such as whole districts, make it larger. Ignore them, and the intervals "
-            "are wrong. table.use_survey_design tells simplydata the plan: weights=, strata=, clusters= and "
-            "population_sizes=. From then on, find_average_of, find_total_of, find_percent_of_rows_where and "
-            "count_rows describe the population. Other statistics words refuse, so you cannot forget the design. "
+            "are wrong. table.use_survey_design tells simplydata the survey design: weights=, strata=, clusters= "
+            "and population_sizes=, the population size of each stratum. From then on, find_average_of, "
+            "find_total_of, find_percent_of_rows_where and count_rows describe the population. So do the words of "
+            "the next three entries. Other statistics words refuse, so you cannot forget the design. "
             "table.use_survey_design() with nothing turns it off. These are design-based estimates. They describe "
             "the population that was sampled."
         ),
@@ -980,18 +996,20 @@ ENTRIES = [
         not_when=(
             "The rows are a simple random sample, and the population is large. The usual words, such as "
             "table.find_interval_of (chapter 3), give nearly the same answers.",
-            "The rows were not drawn by a plan, such as volunteers. Survey weights cannot fix that; say so, and see "
-            "table.compare_balanced_groups_of (chapter 20) for weighting by balance.",
+            "The rows were not drawn by a plan, such as volunteers. Survey weights cannot fix that; say so, and "
+            "describe only the rows, with table.find_interval_of (chapter 3).",
             "You do not know the clusters the plan used. Leaving out clusters= gives intervals that are too narrow; "
             "ask for the design columns first (this chapter).",
         ),
         code=("help:table.use_survey_design", "underneath:table.find_total_of after use_survey_design()",
               "underneath:table.count_rows after use_survey_design()"),
         reading=(
-            "The first lines set up the design. There are 200 rows in 3 strata, with 197 degrees of freedom of the "
-            "design: the rows minus the strata. The column schools_of_type is read as the number of schools in "
+            "The first lines set up the design. There are 200 rows in 3 strata, with 197 design degrees of "
+            "freedom: the rows minus the strata. The column schools_of_type is read as the number of schools in "
             "each stratum of the population. The population average score is 688.41, with a 95 % interval from "
-            "675.89 to 700.92. The interval uses the t distribution on those 197 degrees of freedom. In the "
+            "675.89 to 700.92. The interval uses the t distribution on those 197 degrees of freedom. R survey's "
+            "confint() uses the normal curve unless given df = degf(design), so its interval is a little narrower. "
+            "In the "
             "population, 64.7 % of schools met their target (95 % CI 57.1 % to 71.5 %). That interval is worked "
             "out on the log-odds scale, so it stays between 0 and 100 %. The total number of pupils in all the "
             "schools is 5,100,218. Its 95 % interval runs from 4,723,273 to 5,477,163. The last answer counts "
@@ -1021,7 +1039,7 @@ ENTRIES = [
             "Chapter 1 found medians and percentiles of rows. Under a survey design they use the weights. Each "
             "school counts as many times as its weight says. Then the median is the score with half of the "
             "population's weight below it. find_median_of and find_percentile_of do this after "
-            "table.use_survey_design. Their intervals follow Woodruff's method. It first finds an interval for the "
+            "table.use_survey_design. Their intervals are Woodruff intervals. Woodruff's method first finds an interval for the "
             "share of schools below a score. Then it turns that interval back into scores. So the interval keeps "
             "the survey plan, and need not be even around the median. Medians suit lopsided values, such as "
             "incomes, where a few large values pull the average. Here simplydata takes the median as the lowest "
@@ -1046,10 +1064,10 @@ ENTRIES = [
               "underneath:table.find_percentile_of after use_survey_design()"),
         reading=(
             "The population median score is 687, with a 95 % interval from 673 to 714. The interval is not even "
-            "around 687: it reaches further above than below. That is normal for Woodruff's interval. The median "
-            "is close to the population average of the previous entry. So the scores are not very lopsided. The "
-            "90th percentile is 796, with an interval from 779 to 821. So in the population, about 90 % of schools "
-            "score below 796, and the rest higher. Both answers use the design's 197 degrees of freedom. Both come "
+            "around 687: it reaches further above than below. That is normal for a Woodruff interval. The median "
+            "is close to the population average of the previous entry. That hints that the scores are not very "
+            "lopsided. The 90th percentile is 796, with an interval from 779 to 821. So in the population, about "
+            "90 % of schools score at or below 796, and the rest higher. Both answers use the design's 197 degrees of freedom. Both come "
             "from the same survey design as before, with weights and strata. The printout says the same at the "
             "start. Scores are whole numbers, so the median and its ends are whole numbers too. In a report, write "
             "it like this. \"The median score in the population was 687 (95 % CI 673 to 714). We used Woodruff's "
@@ -1078,7 +1096,7 @@ ENTRIES = [
             "t-test. The difference uses the weights, and its wobble uses the strata, clusters and population "
             "sizes. The degrees of freedom come from the design, not from the number of rows. compare_counts_of "
             "tests whether two columns of kinds are linked, like the chi-square test of chapter 6. On survey data "
-            "the plain chi-square test gives too many false alarms. Rows drawn in clusters are alike, and weights "
+            "the plain chi-square test can give too many false alarms. Rows drawn in clusters are alike, and weights "
             "make some rows count more. The Rao-Scott correction fixes this. It scales the chi-square by the design "
             "effects of the table, and reads the result as an F test. These answers describe the population. They "
             "are not about the 200 schools themselves. For three groups or more, use table.explain with the group "
@@ -1100,16 +1118,17 @@ ENTRIES = [
         code=("underneath:table.compare_averages_of after use_survey_design()",
               "underneath:table.compare_counts_of after use_survey_design()"),
         reading=(
-            "The difference in the population, yes minus no, is -10.14. So schools with an award score a little "
-            "lower on average. The printout words it as \"-10.14 higher\", and a negative number means lower. The "
+            "The estimated difference in the population, yes minus no, is -10.14. In this estimate, schools with "
+            "an award score about 10 points lower. The printout words it as \"-10.14 higher\", and a negative number means lower. The "
             "95 % interval runs from -36.3 to 16.02, so it holds 0. Say the two groups had the same average in the "
             "population. Then a gap this big or bigger would turn up in about 45 studies of 100 (p = 0.446). "
             "So the data cannot tell whether awards go with higher or lower scores. That is not proof of no "
             "difference. The Rao-Scott test of award by school type gives F = 0.02, on 1.9 and 375.2 degrees of "
-            "freedom. Say the shares of awards were the same in every school type. Then shares this far apart would "
+            "freedom. The correction makes the degrees of freedom fractional. Say the shares of awards were the same in every school type. Then shares this far apart would "
             "turn up in about 98 studies of 100 (p = 0.980). Nothing argues against equal shares, but that is not proof "
-            "of them. In a report, write it like this. \"In the population, schools with an award scored -10.14 "
-            "points against those without (95 % CI -36.3 to 16.02). The design-based t-test gave p = 0.446.\""
+            "of them. In a report, write it like this. \"In the population, the difference in score, award minus "
+            "no award, was -10.14 points (95 % CI -36.3 to 16.02; design-based t-test, p = 0.446). The data cannot "
+            "tell whether awards go with higher or lower scores.\""
         ),
         references=("rao1984", "lumley2010"),
         terms=("Rao-Scott correction",),
@@ -1119,7 +1138,7 @@ ENTRIES = [
             "The plain chi-square test treats each row as a fresh, equal draw. Survey rows are not like that. Some "
             "count more, and some come in groups that are alike. Then the plain test finds links that are not "
             "there too often.",
-            "The Rao-Scott test shrinks the chi-square to make up for this. Its answer is about the whole country, "
+            "The Rao-Scott test usually shrinks the chi-square to make up for this. Its answer is about the whole country, "
             "not the schools in the sample.",
         ),
     ),
@@ -1133,7 +1152,7 @@ ENTRIES = [
             "Each row counts by its weight, and the wobble of each effect comes from the design. outcome= takes "
             "\"numbers\", \"yes or no\" or \"counts\". The tests use the model's degrees of freedom from the "
             "design. Weights matter here for two reasons. If the effect differs between strata, the weighted model "
-            "gives the population's average effect. And the intervals stay honest when rows were drawn unequally. "
+            "gives the slope you would get by fitting the model to the whole population. And the intervals stay honest when rows were drawn unequally. "
             "A survey model describes the population that was sampled. It says how score and free meals go "
             "together there. It does not say that free meals cause lower scores. Schools with many pupils on free "
             "meals differ in many other ways too. A design-based estimate is a fair summary of the population, "
@@ -1148,21 +1167,21 @@ ENTRIES = [
             "You want to know what would happen if you changed a column. A survey model gives links, not causes; "
             "see table.compare_balanced_groups_of (chapter 20).",
             "The rows are a simple random sample. Use table.explain without a design (chapter 8).",
-            "You want an effect for each district or school, not for the population. Use grouped_by= in "
+            "You want an effect for each district, not for the population. Use grouped_by= in "
             "table.explain without the design (chapter 12).",
         ),
         code=("underneath:table.explain after use_survey_design()",),
         reading=(
             "The model explains score_2000 from english_learners and free_meals, with 195 degrees of freedom. The "
-            "slope of free_meals is -2.71: for each percentage point more, the score changes by that much, with "
-            "english_learners held fixed. The 95 % interval runs from -3.11 to -2.32. Say free_meals had no link to "
+            "slope of free_meals is -2.71. So a school with one percentage point more pupils on free meals scores "
+            "lower by that amount, on average, with english_learners held fixed. The 95 % interval runs from -3.11 to -2.32. Say free_meals had no link to "
             "the score in the population. Then a slope this steep would turn up in fewer than 1 study in 10,000 "
             "(p < 0.0001). For english_learners the slope is -0.35 (95 % CI -0.95 to 0.25). A slope this far from "
             "0 would turn up in about 25 studies of 100 with no link (p = 0.254). So the data cannot tell whether "
             "english_learners goes with the score, once free_meals is held fixed. The last line says these are "
             "links in the population, not proof of cause and effect. In a report, write it like this. \"In the "
-            "population, the score changed by -2.71 points for each percentage point of free meals. The 95 % CI "
-            "was -3.11 to -2.32.\""
+            "population, each percentage point more pupils on free meals went with a score difference of -2.71 "
+            "points (95 % CI -3.11 to -2.32).\""
         ),
         references=("lumley2010",),
         terms=("survey-weighted model",),

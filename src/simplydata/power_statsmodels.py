@@ -242,7 +242,11 @@ def rate_plan(step, rates, time, outcome, extra_spread, same_within, difference,
     elif time is None:
         notes = ["Note: each value is followed for time=1 unit of time (the unit of the rates); give time= for another."]
     else:
-        notes = [f"Note: each value is followed for time={_num(exposure)} units of time (the unit of the rates)."]
+        notes = [f"Note: each value is followed for time={_num(exposure)} "
+                 f"{'unit' if exposure == 1 else 'units'} of time (the unit of the rates)."]
+    if spread is not None:
+        notes.append("Note: extra_spread= is the negative binomial's alpha (statsmodels' dispersion): 1 divided by the "
+                     "theta that R's MASS::glm.nb() gives. 0 would mean Poisson counts.")
     return {"power": power_of, "words": (what, test_words), "row": row, "notes": notes,
             "method": f"{method}, {function}", "unit": "values", "k": 2}
 

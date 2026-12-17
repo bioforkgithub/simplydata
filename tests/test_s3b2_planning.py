@@ -55,6 +55,28 @@ def test_freedman_people():
         "people per group"] == 361
 
 
+def test_freedman_printout_works_through_events(capsys):
+    """Book chapter 15 fix round (2026-12-17): Freedman's formula finds events first, then people (powerSurvEpi
+    ssizeCT.default computes m events, then nE and nC); the printout said "gives people directly (not events first)"."""
+    find(for_test="compare_survival", effect_size=0.7, percents=[30, 40], test_method="freedman")
+    out = capsys.readouterr().out
+    assert ("Method: Freedman's (1982) formula, which works out the events needed and turns them into people, as R "
+            "powerSurvEpi::ssizeCT.default().") in out
+    assert "people directly" not in out and "not events first" not in out
+
+
+def test_few_clusters_note_points_to_simulation_not_an_unsourced_rule(capsys):
+    """Book chapter 15 fix round (2026-12-17): the note named a "fewer than about 10, add one cluster" rule that the
+    cited sources do not state."""
+    find(effect_size=0.5, in_clusters_of=20, alike_within_clusters=0.05)
+    chance(effect_size=0.5, values_per_group=140, in_clusters_of=20, alike_within_clusters=0.05)
+    out = capsys.readouterr().out
+    assert out.count("check the plan by simulation with by_running= on find_chance_of_finding()") == 2
+    assert "common rule" not in out and "Hayes & Moulton" not in out
+    find(effect_size=0.5, in_clusters_of=10, alike_within_clusters=0.05)  # 10 clusters per group: no note
+    assert "few clusters" not in capsys.readouterr().out
+
+
 def test_survival_power_with_people():
     got = row(chance(for_test="compare_survival", effect_size=0.7, values_per_group=353, percents=[30, 40]))
     assert got["power"] == pytest.approx(0.8004967, abs=1e-6)
@@ -96,7 +118,8 @@ def test_clusters_design_effect(capsys):
     assert got["values per group"] == 125 and got["clusters per group"] == 7
     out = capsys.readouterr().out
     assert "7 clusters of 20 (140 values) per group" in out  # the review's arithmetic fix
-    assert "fewer than about 10 clusters" in out
+    assert ("Note: with few clusters (here fewer than 10 in each group), the design-effect answer can be too small; "
+            "check the plan by simulation with by_running= on find_chance_of_finding().") in out
 
 
 def test_clusters_published_stata_example():
@@ -216,7 +239,7 @@ def test_every_s3b2_option_has_an_entry():
 
 
 @pytest.mark.parametrize("key, setting, replacement", [
-    ("sdata.find_how_many_needed in_clusters_of=", "design = 1 + (20 - 1) * 0.05", "design = 1.0"),
+    ("sdata.find_how_many_needed in_clusters_of=", "design = 1 + (10 - 1) * 0.05", "design = 1.0"),
     ("sdata.find_how_many_needed", "alpha=0.05 / 2", "alpha=0.05"),
     ("sdata.find_chance_of_finding drawing_from=", "equal_var=False", "equal_var=True"),
 ])

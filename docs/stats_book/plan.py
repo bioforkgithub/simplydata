@@ -372,10 +372,10 @@ CHAPTERS = [
             "likely miss a real difference. A study that is too large wastes time and money, and may put people at "
             "risk for nothing. You choose the smallest difference that matters, and simplydata finds the number "
             "needed. There are plans for averages, percents, intervals, ranks, sameness, models, rates, survival, "
-            "clusters and simulation. Then come designs: random samples, randomisation lists, and layouts for field "
-            "and lab experiments. The last entries analyse surveys. A survey that drew its rows by a plan, with "
-            "weights and strata, needs answers that follow the plan. Most examples plan made-up studies. The others "
-            "use the practice tables \"marks\" and \"sampled_schools\". Chapter 16 turns to combining studies."),
+            "clusters and simulation. Then come designs: random samples, randomisation lists, and layouts for field, "
+            "lab and computer experiments. The last entries analyse surveys. A survey that drew its rows by a plan, "
+            "with weights and strata, needs answers that follow the plan. Most examples plan made-up studies. The "
+            "others use the practice tables \"marks\", \"clinic\" and \"sampled_schools\". Chapter 16 turns to combining studies."),
         built=True),
     Chapter(16, "ch16_combining_studies", "Combining studies", (
         "table.combine_studies", "draw_forest_plot", "draw_funnel_plot")),

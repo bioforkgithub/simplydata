@@ -579,6 +579,20 @@ def test_6_3_the_rates_sentence_names_the_time_and_the_extra_spread(capsys):
     assert "time=1 unit of time" in text
 
 
+def test_6_3_rates_note_says_one_unit_and_what_extra_spread_is(capsys):
+    """Book chapter 15 fix round (2026-12-17): time=1 read "1 units"; extra_spread= is alpha = 1/theta, not theta."""
+    sdata.find_how_many_needed(for_test="compare_rates", rates=[0.3, 0.2], time=1)
+    text = capsys.readouterr().out
+    assert "Note: each value is followed for time=1 unit of time (the unit of the rates)." in text
+    assert "units" not in text
+    sdata.find_how_many_needed(for_test="compare_rates", rates=[0.3, 0.2], outcome="counts that vary a lot",
+                               extra_spread=0.5, time=2)
+    text = capsys.readouterr().out
+    assert "time=2 units of time" in text
+    assert ("Note: extra_spread= is the negative binomial's alpha (statsmodels' dispersion): 1 divided by the theta "
+            "that R's MASS::glm.nb() gives. 0 would mean Poisson counts.") in text
+
+
 @pytest.mark.parametrize("extra, said", [
     (dict(for_test="compare_counts", effect_size=0.3, test_method="z"), 'test_method="z" plans a z-test of averages'),
     (dict(effect_size=0.5, test_method="cohen's h"), "plans the comparison of two percents"),

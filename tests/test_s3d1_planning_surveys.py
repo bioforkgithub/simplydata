@@ -196,6 +196,18 @@ def test_the_first_line_says_the_count_is_for_all_the_lists_together(needs_r, ca
     assert "assignments to A and B for Bergen, in random blocks" in capsys.readouterr().out
 
 
+def test_assignments_printout_names_r_3_6_0_and_does_not_promise_unguessable_blocks(needs_r, capsys):
+    """Book chapter 15 fix round (2026-12-17): the note printed the running R as the lower bound ("R 4.6.2 or newer")
+    and said random block sizes make the end of a block impossible to guess."""
+    sdata.make_random_assignments(how_many=40, groups=2, with_seed=1)
+    text = capsys.readouterr().out
+    assert "with_seed=1 makes the same list again in R 3.6.0 or newer, where R's sample() works as here" in text
+    assert "or newer (R's" not in text
+    assert ("of random sizes, so the end of a block is hard to guess; in an open trial larger blocks are safer "
+            "(Schulz & Grimes 2002), such as in_blocks_of=[6, 10].") in text
+    assert "cannot be guessed" not in text
+
+
 def test_assignments_refuse_bad_block_sizes_and_take_a_number_of_groups(needs_r):
     with pytest.raises(SimplydataError, match="multiple of the number of groups"):
         sdata.make_random_assignments(how_many=20, groups=3, in_blocks_of=[4])

@@ -145,8 +145,10 @@ REFERENCES: dict[str, Reference] = {
     "faul2009": _ref("Faul et al. 2009", "Faul F, Erdfelder E, Buchner A et al. (2009). Statistical power analyses using G*Power 3.1: Tests for correlation and regression analyses. Behavior Research Methods 41(4):1149-1160.", doi="10.3758/BRM.41.4.1149"),
     "donner1981": _ref("Donner et al. 1981", "Donner A, Birkett N, Buck C (1981). Randomization by cluster. American Journal of Epidemiology 114(6):906-914.", doi="10.1093/oxfordjournals.aje.a113261"),
     "campbell2012": _ref("Campbell et al. 2012", "Campbell MK, Piaggio G, Elbourne DR et al. (2012). Consort 2010 statement: extension to cluster randomised trials. BMJ 345:e5661.", doi="10.1136/bmj.e5661"),
-    "hoenig2001": _ref("Hoenig & Heisey 2001", "Hoenig JM, Heisey DM (2001). The Abuse of Power. The American Statistician 55(1):19-24.", doi="10.1198/000313001300339897"),
-    "arnold2011": _ref("Arnold et al. 2011", "Arnold BF, Hogan DR, Colford JM et al. (2011). Simulation methods to estimate design power: an overview for applied research. BMC Medical Research Methodology 11:94.", doi="10.1186/1471-2288-11-94"),
+    "hoenig2001": _ref("Hoenig & Heisey 2001", "Hoenig JM, Heisey DM (2001). The Abuse of Power: The Pervasive Fallacy of Power Calculations for Data Analysis. The American Statistician 55(1):19-24.", doi="10.1198/000313001300339897"),
+    "arnold2011": _ref("Arnold et al. 2011", "Arnold BF, Hogan DR, Colford JM et al. (2011). Simulation methods to estimate design power: an overview for applied research. BMC Medical Research Methodology 11(1):94.", doi="10.1186/1471-2288-11-94"),
+    "gpower_manual": _ref("Faul et al. 2023", "Faul F, Erdfelder E, Buchner A, Lang A-G (2023). G*Power 3.1 manual (June 1, 2023), chapter 29: logistic regression. Heinrich-Heine-Universität Düsseldorf.", url="https://www.psychologie.hhu.de/fileadmin/redaktion/Fakultaeten/Mathematisch-Naturwissenschaftliche_Fakultaet/Psychologie/AAP/gpower/GPowerManual.pdf"),
+    "powersurvepi": _ref("Qiu et al. (powerSurvEpi)", "Qiu W, Chavarro J, Lazarus R, Rosner B, Ma J. powerSurvEpi: Power and Sample Size Calculation for Survival Analysis of Epidemiological Studies. R package version 0.1.5.", url="https://CRAN.R-project.org/package=powerSurvEpi"),
     "veroniki2016": _ref("Veroniki et al. 2016", "Veroniki AA, Jackson D, Viechtbauer W et al. (2016). Methods to estimate the between-study variance and its uncertainty in meta-analysis. Research Synthesis Methods 7:55-79.", doi="10.1002/jrsm.1164"),
     "langan2019": _ref("Langan et al. 2019", "Langan D, Higgins JPT, Jackson D et al. (2019). A comparison of heterogeneity variance estimators in simulated random-effects meta-analyses. Research Synthesis Methods 10:83-98.", doi="10.1002/jrsm.1316"),
     "inthout2014": _ref("IntHout et al. 2014", "IntHout J, Ioannidis JP, Borm GF (2014). The Hartung-Knapp-Sidik-Jonkman method for random effects meta-analysis is straightforward and considerably outperforms the standard DerSimonian-Laird method. BMC Medical Research Methodology 14.", doi="10.1186/1471-2288-14-25"),
@@ -2566,7 +2568,7 @@ BASIS["sdata.find_how_many_needed test_method="] = _b(
     "With test_method=\"freedman\": Freedman's (1982) formula, two groups of the same size.",
     "Leave test_method= out for Schoenfeld's formula.",
     "Freedman 1982 is the other classic log-rank formula; it gives slightly larger numbers than Schoenfeld's.",
-    ("freedman1982",), "P3", "Needs percents=.", "convention")
+    ("freedman1982", "powersurvepi"), "P3", "Needs percents=.", "convention")
 BASIS["sdata.find_how_many_needed using="] = _b(
     "Regression power on Cohen's f squared, statsmodels FTestPowerF2 (as R pwr::pwr.f2.test()); the rows are "
     "the denominator degrees of freedom plus the columns plus 1.",
@@ -2580,7 +2582,7 @@ BASIS["sdata.find_how_many_needed outcome="] = _b(
     "by_running= on find_chance_of_finding for several columns.",
     "Demidenko 2007 showed that Hsieh's formula (Hsieh, Bloch & Larsen 1998) is inaccurate; the corrected formula "
     "gives G*Power's answer (337 in the G*Power manual's example).",
-    ("demidenko2007", "hsieh1998", "faul2009"), "P2", "Several columns are refused.")
+    ("demidenko2007", "hsieh1998", "faul2009", "gpower_manual"), "P2", "Several columns are refused.")
 BASIS["sdata.find_how_many_needed in_clusters_of="] = _b(
     "The independent number times the design effect 1 + (m - 1) x ICC, rounded up, then whole clusters.",
     "alike_within_clusters= the ICC.",
