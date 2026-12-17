@@ -208,6 +208,33 @@ def test_an_end_beyond_metafors_search_is_said_as_a_limit(needs_r, capsys):
     assert "tau-squared = 0.162, 95 % CI 0.0644 to 0.540)" in out  # all 13 trials: both ends found
 
 
+def test_an_interval_metafor_finds_empty_is_said_as_empty(needs_r, capsys):
+    """Review of chapter 16: when 8 near-identical studies differ less than chance alone would make them, metafor's
+    confint() finds both ends of tau-squared below 0, sets lb.sign = "<" and calls the interval the null/empty set
+    (ci.null). The words said "tau-squared = 0, 95 % CI below 0 to 0" and "I-squared = 0 % (95 % CI below 0 to 0 %)",
+    which no variance or share can be. They now say the interval is empty, and why."""
+    frame = pd.DataFrame({"study": list("abcdefgh"), "effect": [0.50, 0.51, 0.49, 0.50, 0.505, 0.495, 0.50, 0.502],
+                          "se": [0.3] * 8})
+    sdata.table(frame).combine_studies(names="study", estimates="effect", standard_errors="se")
+    out = capsys.readouterr().out
+    empty = "95 % CI empty, as the studies differ less than chance alone would make them"
+    assert f"tau-squared = 0, {empty})" in out
+    assert f"I-squared = 0 % ({empty})" in out
+    assert "below 0" not in out
+
+
+def test_both_ends_beyond_metafors_search_are_said_as_one_limit():
+    """Review of chapter 16: when both ends of tau-squared lie above metafor's search (lb.sign and ub.sign ">"), the
+    words said "100 to above 100". They now say "above 100" once, and I-squared "above 99 %"."""
+    from simplydata.table.meta_words import _ends
+
+    both = {"low_above": True, "high_beyond": True}
+    assert _ends(both, "100", "100") == "95 % CI above 100"
+    assert _ends(both, "99.9", "99.9 %", 99, 99) == "95 % CI above 99 %"
+    assert _ends({"high_beyond": True}, "0.0293", "100") == "95 % CI 0.0293 to above 100"
+    assert _ends({}, "0.0644", "0.540") == "95 % CI 0.0644 to 0.540"
+
+
 def test_forest_and_funnel_plots_say_no_row_left_out_that_they_draw(needs_r, capsys, tmp_path):
     """Statistics book, chapter 16: on combine_studies' result the forest plot said "Note: 3 rows with empty ...
     were left out of this chart", but it draws the prediction interval (it has no weight) and leaves out the rows of

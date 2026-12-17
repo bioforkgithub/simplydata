@@ -50,6 +50,18 @@ names the new word; a renamed option keeps working for one release and prints a 
 - draw_forest_plot and draw_funnel_plot on combine_studies' result no longer say "Note: 3 rows with empty ... were
   left out of this chart": the forest plot draws the prediction interval (which has no weight), and both leave out
   the rows of the tests by their row kind, not for an empty cell. Only a study with an empty cell is now counted.
+- combine_studies: when the studies differ less than chance alone would make them, metafor's confint() finds both
+  ends of the interval of tau-squared below 0 and calls it the empty set; the lines said "tau-squared = 0, 95 % CI
+  below 0 to 0" and "I-squared = 0 % (95 % CI below 0 to 0 %)", which no variance or share can be. They now say
+  "95 % CI empty, as the studies differ less than chance alone would make them". When both ends lie above
+  metafor's search, the line says "95 % CI above 100" once instead of "100 to above 100".
+- The manual's example of draw_funnel_plot uses the 37 passive_smoking studies (they hardly differ, so a funnel
+  can be read) instead of the BCG trials, whose spread latitude explains.
+- `sdata.get_example()` with no name no longer says that bcg, passive_smoking, ability_tests, sea_levels and
+  sampled_schools are real published data: every practice table has been made up since 2026-11-22
+  (DATA_LICENSES.md).
+- References: the Cochrane Handbook chapter 10 with its version (6.5.1, 2026), editors and current address; issue
+  numbers for Rücker et al. 2008, IntHout et al. 2014, Sweeting et al. 2004 and Hedges et al. 1999.
 
 ### Added: the statistics book, chapter 14: Resampling, many tests at once, and equivalence (2026-12-16)
 

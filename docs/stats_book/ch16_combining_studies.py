@@ -16,19 +16,21 @@ ENTRIES = [
         title="One answer from several studies: random-effects meta-analysis with REML",
         question="Thirteen trials tested the same vaccine. What do they say together, and how much do they differ?",
         idea=(
-            "Say 13 trials each give a risk ratio for a vaccine. Some found a big benefit, some a small one. A "
-            "meta-analysis combines them into one answer. Each study counts by its precision weight from chapter "
-            "8. A big, precise trial counts more than a small one. But how should the trials be seen? A "
+            "Say 13 trials each give a risk ratio for a vaccine. A "
+            "meta-analysis combines them into one answer. A "
             "random-effects model says that each trial has its own true effect. Places, people and doses differ, "
             "so the true effects differ too. The model estimates the average of the true effects. It also "
             "estimates their between-study spread, called tau. simplydata finds tau with REML, which chapter 12 "
-            "met for mixed models. Two numbers say how much the studies differ. The Q test asks whether they "
+            "met for mixed models. Each study's weight is one over the sum of two parts: the square of its "
+            "wobble, and tau-squared. This is the precision weight of chapter 8 with the spread added. So a big "
+            "trial counts more than a small one, but less so when the studies differ a lot. Two numbers say how "
+            "much the studies differ. The Q test asks whether they "
             "differ by more than chance. I-squared is the share of the spread in the results that is beyond "
             "chance. It is a share, not an amount. It grows as the studies grow, even when tau stays the same. The "
             "prediction interval of chapter 8 comes back here. It says where the true effect of a new study like "
             "these may lie. It is usually much wider than the confidence interval, so always show it. The interval "
-            "of the average is a Hartung-Knapp interval. It allows for the spread being estimated, so it is never "
-            "narrower than the usual one."
+            "of the average is a Hartung-Knapp interval. It allows for the spread being estimated. simplydata also "
+            "never lets it be narrower than the older normal interval."
         ),
         use_when=(
             "You have several studies of the same question, each with its own result.",
@@ -41,20 +43,26 @@ ENTRIES = [
             "with table.explain (chapter 10).",
             "You are sure every study measured one and the same effect, and you decided so beforehand. Use "
             "test_method=\"common effect\" (this chapter).",
-            "The studies are small and their events very rare. Use test_method=\"mantel-haenszel\" or "
-            "test_method=\"peto\" (this chapter).",
+            "The studies are small, their events very rare, and you expect beforehand that they share one effect. "
+            "Use test_method=\"mantel-haenszel\" or test_method=\"peto\" (this chapter).",
             "You have only p-values. Use p_values= in table.combine_studies (chapter 14).",
+            "Several results come from the same study, or you compare many treatments at once. These need a "
+            "multilevel or network meta-analysis, which simplydata does not do yet (R metafor's rma.mv(), or "
+            "netmeta). Until then, give table.combine_studies one result per study (this chapter).",
+            "You want to see how much one study moves the answer. simplydata has no leave-one-out yet; take the "
+            "study out with table.remove_rows_where and run table.combine_studies again (this chapter).",
         ),
         code=("help:table.combine_studies",),
         reading=(
-            "The table is made up, in the shape of the famous BCG trials. All 13 trials are combined. The combined "
+            "The table is made up, in the shape of the famous trials of the BCG vaccine against tuberculosis. All 13 trials are combined. The combined "
             "risk ratio is 0.472, with a 95 % interval from 0.358 to 0.623. On average, the vaccine about halves "
             "the risk. Say the vaccine truly did nothing on average. Then a combined effect this far from 1 would "
             "turn up in fewer than 1 in 10,000 sets of studies like these. The prediction interval runs from 0.188 "
             "to 1.19. In a new place, the vaccine might cut the risk by four fifths, or even raise it a little. Tau is 0.403 "
             "on the log scale. So the true risk ratios typically differ from the average by a factor of about "
             "1.50. I-squared is 89 %, with an interval from 76 to 96 %. Most of the spread is real, not chance. "
-            "The Q test agrees: Q = 94.0 with 12 degrees of freedom. The lines on small-study effects are for the "
+            "The Q test agrees: Q = 94.0 with 12 degrees of freedom. If every trial measured the same effect, "
+            "differences this big would turn up in fewer than 1 in 10,000 sets of trials like these. The lines on small-study effects are for the "
             "funnel plot entry. In a report, write it like this. \"Across 13 trials the combined risk ratio was "
             "0.47 (95 % CI 0.36 to 0.62). The 95 % prediction interval was 0.19 to 1.19, and I-squared was 89 %.\""
         ),
@@ -62,8 +70,8 @@ ENTRIES = [
         terms=("meta-analysis", "random-effects model", "between-study spread", "Q test", "I-squared",
                "Hartung-Knapp interval"),
         further=(
-            "Ten bakers each bake the same cake from the same recipe. Each one weighs the rise of their cake. The "
-            "rises are not all the same.",
+            "Ten bakers bake cakes from the same recipe. Each one measures how high their cake rises. The rises "
+            "are not all the same.",
             "Part of that is luck. Two cakes from one oven still differ a little. But part is real. Ovens differ, "
             "and so does flour.",
             "If you want to know what the recipe does, you put the ten results together. A baker who made many "
@@ -88,7 +96,7 @@ ENTRIES = [
             "2 and a ratio of 0.5 lie the same distance from 1. So halving and doubling look alike. Look at three "
             "things. Do most squares sit on one side of the line? Do the intervals overlap, or do some studies "
             "disagree? And how wide is the prediction line next to the diamond? A forest plot also works on other "
-            "result tables with intervals, such as the pairs of groups that compare_each_pair_of gives in chapter 5."
+            "result tables with intervals. One is the pairs of groups that compare_each_pair_of gives in chapter 5."
         ),
         use_when=(
             "You have combined studies with table.combine_studies and want to show the result.",
@@ -106,16 +114,17 @@ ENTRIES = [
             "The code combines the 13 trials, then draws the result. The printout is the one of the first entry. "
             "In the picture, every square lies to the left of 1, on the side of benefit. Ten intervals stay clear "
             "of 1. Three cross it: the trials E, I and J. Trial I has a big square and a short line. It is large "
-            "and precise, and it found little benefit. Trial G found a big benefit, but its square is small. The "
+            "and precise, and it found little benefit. Trial G found the biggest benefit, yet its square is only a little smaller than I's. With this "
+            "much spread, random effects give big and small trials fairly similar weights. The "
             "diamond sits at 0.472, from 0.358 to 0.623. The prediction line below it is much longer. It runs from "
             "0.188 to past 1. The squares are scattered more widely than their lines would suggest. That is the "
-            "spread between trials that I-squared measures. A reader sees at once that the vaccine helps on "
+            "between-study spread, which tau measures. I-squared says that most of this scatter is real. A reader sees at once that the vaccine helps on "
             "average, but by very different amounts. In a report, put the forest plot next to the numbers. Say in "
             "its caption what the squares, the diamond and the thin line show. Say too that the axis is a log "
             "scale."
         ),
         references=("lewis2001", "cochrane10"),
-        terms=("forest plot", "log scale"),
+        terms=("forest plot",),
         further=(
             "Think of a row of thermometers. Each one hangs in a different room of a house. Each shows a reading "
             "and a small band of doubt.",
@@ -138,7 +147,8 @@ ENTRIES = [
             "interval. estimates= takes that column, and finds the interval columns beside it. From the interval "
             "it works out each study's wobble. Ratios are first turned into log ratios, as on the log scale of a "
             "forest plot. There they are close to the bell shape. The answer is turned back into a ratio at the "
-            "end. A column named \"ratio\", \"OR\" or \"HR\" counts as a ratio. Other ways in work out the effect "
+            "end. A column whose name holds the word \"ratio\", or OR, RR or HR, counts as a ratio; "
+            "estimates_are_ratios= overrides it. Other ways in work out the effect "
             "for you. With events= and out_of=, show= gives risk ratios (the default), odds ratios or risk "
             "differences. With averages=, standard_deviations= and counts=, show= gives Hedges' g (the default) "
             "or differences in averages. Hedges' g, from chapter 4, puts studies with different units on one "
@@ -155,7 +165,8 @@ ENTRIES = [
             "You have the counts of events in each group. Give events= and out_of= in table.combine_studies "
             "(this chapter), so the effect is worked out the same way in every study.",
             "Some studies give odds ratios and others risk ratios, and events are common, so the two differ. If "
-            "you have the counts, give events= and out_of= in table.combine_studies instead (this chapter).",
+            "you have the counts, give events= and out_of= in table.combine_studies instead (this chapter). If "
+            "not, combine each kind on its own and report both.",
             "The studies measured different outcomes, or the same outcome in units that cannot be converted. "
             "Report them one by one with chart.draw_forest_plot (this chapter) instead of combining them.",
         ),
@@ -168,19 +179,19 @@ ENTRIES = [
             "The studies hardly differ. Tau is 0.0222 on the log scale, and I-squared is 1 %. The Q test gives "
             "p = 0.220. If every study measured the same effect, differences this big would turn up in about 22 of "
             "100 sets of studies. So there is no clear sign of a spread, though that is no proof that none exists. "
-            "The prediction interval, 1.22 to 1.45, is barely wider than the confidence interval. With 37 studies, "
-            "the small-study lines appear too. The funnel plot entry explains them. In a report, write it like "
+            "The prediction interval, 1.22 to 1.45, is barely wider than the confidence interval. As with the 13 "
+            "trials, the small-study lines appear. The funnel plot entry explains them. In a report, write it like "
             "this. \"The combined odds ratio of 37 studies was 1.33 (95 % CI 1.23 to 1.43; I-squared 1 %).\""
         ),
         references=("cochrane10", "deeks2002", "hedges1981", "viechtbauer2010"),
         terms=(),
         further=(
-            "Two shops sell the same jam. One says the price went up by half. The other says the price went down "
-            "by half. Did they move by the same amount?",
-            "Not quite. Up by half is from 2 to 3. Down by half is from 2 to 1. On the scale of times, the first is "
-            "times one and a half, and the second is times one half.",
-            "For ratios like these, we first take logs. Then up and down by the same factor become steps of the "
-            "same size. We do the sums there, and turn back to ratios at the end.",
+            "Two shops sell jam at 2 pounds. One doubles its price, to 4. The other halves it, to 1. In money, one "
+            "moved 2 and the other 1.",
+            "Yet both moved by the same factor: times two, and divided by two. For ratios, the factor is what "
+            "counts.",
+            "Logs turn each factor into a step. Times two and divided by two become steps of the same size, in "
+            "opposite directions. We do the sums there, and turn back to ratios at the end.",
             "One more rule. You can only add up things that are alike. Studies of lung cancer and studies of all "
             "cancers ask two questions, so they give two answers.",
         ),
@@ -199,8 +210,8 @@ ENTRIES = [
             "what you know of the studies. Do not choose it by the Q test, which has little power with few studies. "
             "When the studies truly differ, a common-effect model gives too narrow an interval. It also gives big "
             "studies too much say. It has no between-study spread and no prediction interval. The Q test and "
-            "I-squared are still printed. The two models work them out differently. So I-squared can differ "
-            "between the two models on the same studies."
+            "I-squared are still printed. Q is the same in both models. I-squared is not: the common-effect model "
+            "works it out from Q, the random-effects model from tau."
         ),
         use_when=(
             "The studies are alike in people, treatment and outcome, and you expect one true effect.",
@@ -217,16 +228,18 @@ ENTRIES = [
         ),
         code=('underneath:table.combine_studies test_method="common effect"',),
         reading=(
-            "The 37 studies of passive smoking are combined again, now with one common effect. The previous entry "
-            "found almost no spread between them, so the model fits the case. The combined odds ratio is 1.33, from "
-            "1.24 to 1.42. With random effects it was 1.33, from 1.23 to 1.43. The two answers are nearly the same, "
-            "because the studies hardly differ. When they do differ, the two answers can be far apart. The printout "
-            "says that there is no prediction interval and no between-study spread. I-squared is 15 % here, and 1 % "
-            "in the previous entry. The common-effect model takes it from Q. The random-effects model takes it from "
-            "tau. Both are small. The Q test gives p = 0.220, about 22 of 100 sets of studies. That is no clear sign "
-            "that the studies differ. It does not prove that they all measured one effect. In a report, write it "
-            "like this. \"A common-effect model, chosen beforehand, gave an odds ratio of 1.33 (95 % CI 1.24 to "
-            "1.42).\""
+            "The 37 studies of passive smoking are combined again, now with one common effect. These studies come "
+            "from several countries and two designs. So by this entry's own advice, random effects stay the main "
+            "analysis. The common-effect model is fitted here only to compare. The combined odds ratio is 1.33, "
+            "from 1.24 to 1.42. With random effects it was 1.33, from 1.23 to 1.43. The two answers are nearly the "
+            "same, because the studies hardly differ. When they do differ, the two answers can be far apart. The "
+            "printout says that there is no prediction interval and no between-study spread. Q is 42.2, as in the "
+            "previous entry. I-squared is 15 % here, and 1 % in the previous entry. The common-effect model takes "
+            "it from Q, the random-effects model from tau. The Q test gives p = 0.220. If every study measured the "
+            "same effect, differences this big would turn up in about 22 of 100 sets of studies. So the data "
+            "cannot tell whether the studies differ. In a report, write it like this. \"As a check, a "
+            "common-effect model gave an odds ratio of 1.33 (95 % CI 1.24 to 1.42); random effects gave 1.33 "
+            "(1.23 to 1.43).\""
         ),
         references=("borenstein2010", "cochrane10"),
         terms=("common-effect model",),
@@ -249,12 +262,13 @@ ENTRIES = [
         question="An older paper used DerSimonian-Laird. Does the way of finding the spread change my answer?",
         idea=(
             "A random-effects model needs the between-study spread before it can weigh the studies. There are "
-            "several ways to find it. The DerSimonian-Laird method is the oldest and quickest. It works the spread "
+            "several ways to find it. The DerSimonian-Laird method is the classic and quickest one. It works the spread "
             "out from the Q test in one step. Many older papers used it. But it tends to give too small a spread, "
             "for example when the studies are small or the events rare. Too small a spread means too narrow an "
             "interval. The Paule-Mandel method finds the spread by trying values until the studies fit. It does "
-            "well for many kinds of data, but it can give too large a spread when study sizes differ a lot. REML, "
-            "the default, is the one most often recommended. test_method=\"dersimonian-laird\" and "
+            "well for many kinds of data, but it can give too large a spread when study sizes differ a lot. Two "
+            "reviews cited here recommend REML or Paule-Mandel over DerSimonian-Laird. REML is the default. "
+            "test_method=\"dersimonian-laird\" and "
             "test_method=\"paule-mandel\" choose the others. With few studies, every method finds the spread "
             "poorly. When the studies hardly differ, all three find a spread near zero, and the answers agree. They "
             "part most when the studies differ a lot. Read the spread with care, and look at its interval. Use these options to repeat an older "
@@ -268,7 +282,7 @@ ENTRIES = [
         ),
         not_when=(
             "You want one common effect, with no spread. Use test_method=\"common effect\" (this chapter).",
-            "You want the usual interval of older papers too. Add interval_by=\"normal\" (this chapter).",
+            "You want to change the interval, not the spread. Use interval_by=\"normal\" (this chapter).",
             "You have counts with rare events. Use test_method=\"mantel-haenszel\" (this chapter).",
         ),
         code=("underneath:table.combine_studies test_method=",),
@@ -277,7 +291,8 @@ ENTRIES = [
             "0.360 to 0.625. With REML it was 0.472, from 0.358 to 0.623. The spread is smaller here: "
             "tau-squared is 0.140, against 0.162 with REML. So the prediction interval is a little narrower, from "
             "0.201 to 1.12. I-squared is 87 %, against 89 % with REML. The interval of tau-squared, 0.0644 to "
-            "0.540, is the same for both methods. It comes from the Q test and not from the method. These "
+            "0.540, is the same for both methods. It is found from a version of Q that does not "
+            "depend on the method. These "
             "differences are small, because 13 trials give a fair amount of information. With few trials they "
             "can be larger. The last line is the combined row of the result table. In a report, name the "
             "method. \"Random effects (DerSimonian-Laird) gave a risk ratio of 0.47 (95 % CI 0.36 to 0.63); REML "
@@ -311,19 +326,20 @@ ENTRIES = [
             "With 13 studies the two differ a little. With very few studies the Hartung-Knapp "
             "interval becomes very wide. With two studies it can run from almost nothing to almost anything. That "
             "is honest, but such an interval can tell you little. interval_by=\"normal\" gives the older interval "
-            "and its p-value. Use it only to compare with an older paper."
+            "and its p-value. Use it mainly to compare with an older paper, or to show "
+            "how much the choice matters."
         ),
         use_when=(
             "You want to repeat an older meta-analysis that used the normal interval.",
             "You want to show how much the choice of interval matters.",
-            "You have many studies, so the two intervals nearly agree anyway.",
             "A reviewer asks whether your conclusion depends on the kind of interval.",
         ),
         not_when=(
             "You want the interval to report. Leave out interval_by= for Hartung-Knapp (this chapter).",
             "You use test_method=\"common effect\". It has the normal interval already; interval_by=\"Hartung-Knapp\" "
             "is refused with it (this chapter).",
-            "You have only two or three studies. No interval is good then; say so, and show each study with "
+            "You have only two or three studies and want random effects. No interval of the average is good "
+            "then; say so, and show each study with "
             "chart.draw_forest_plot (this chapter).",
         ),
         code=("underneath:table.combine_studies interval_by=",),
@@ -355,24 +371,25 @@ ENTRIES = [
         keys=('table.combine_studies test_method="mantel-haenszel"', 'table.combine_studies test_method="peto"'),
         checklist=("T08",),
         title="Combining two-by-two tables directly: the Mantel-Haenszel and Peto methods",
-        question="My studies give counts of rare events in two groups. How do I combine them without losing the "
-                 "small studies?",
+        question="My studies give counts of rare events in two groups. How do I combine them without patching the "
+                 "small studies' zeros?",
         idea=(
             "With counts, simplydata can work from each study's two-by-two table. The default first turns each "
             "table into a log ratio and its wobble. With rare events that works badly. A study with no event in "
             "one group needs a half added to every cell. Its wobble is then poorly known. The Mantel-Haenszel "
-            "method of chapter 6 avoids that step. It pools the tables directly, with weights that suit sparse "
-            "counts. Peto's method is a quick way to pool odds ratios. It compares the events seen in each "
+            "method of chapter 6 avoids that step. It pools the tables directly, with weights that suit counts "
+            "with few events. Peto's method is a quick way to pool odds ratios. It compares the events seen in each "
             "treated group with the events expected. It works best when events are rare, the groups are of like "
             "size, and the effect is not large. It can be biased when the groups differ much in size, or the "
             "effect is large. Both are common-effect methods. They assume one true effect, and give no "
-            "prediction interval. So use them when the studies agree. The example takes the three trials nearest "
+            "prediction interval. So use them when you expect, before seeing the results, "
+            "that the studies share one effect. The example takes the three trials nearest "
             "the equator. Tuberculosis is rare in all of them, the groups are of like size, and the effect is "
             "small."
         ),
         use_when=(
             "Each study gives the events and the people in two groups.",
-            "Events are rare, so some studies have few or no events in a group.",
+            "Events are rare, a few in 100 or fewer.",
             "The studies are alike and you expect one common effect.",
             "For Peto's method also: groups of about the same size, and an odds ratio not far from 1.",
         ),
@@ -391,14 +408,18 @@ ENTRIES = [
             "Both parts first keep the trials below latitude 30: the trials E, I and L. The Mantel-Haenszel risk "
             "ratio is 0.846, from 0.755 to 0.947. So the vaccine cut the risk by about 15 % in these trials. Say "
             "it truly did nothing. Then a combined effect this far from 1 would turn up in about 4 of 1000 sets "
-            "of studies like these. The three trials agree well. I-squared is 0 %, and the Q test gives p = 0.582. "
-            "With only three trials, that test can find little, so it is no proof that they agree. Peto's odds "
+            "of studies like these. I-squared is 0 %, and the Q test gives p = 0.582. If the trials measured the same "
+            "effect, differences this big would turn up in about 58 of 100 sets of studies. With only three "
+            "trials, that test can find little, so the data cannot tell whether they differ. These trials are "
+            "large and have no empty group, so this example does not show the rare-event case. The default way "
+            "would give nearly the same answer here. The gain from these methods shows with small trials and "
+            "zero counts. Peto's odds "
             "ratio is 0.843, from 0.751 to 0.946. It is close to the risk ratio, as it should be with rare events. "
             "Both parts say that there are too few studies to judge small-study effects. In a report, write it "
             "like this. \"Three trials, combined by the Mantel-Haenszel method, gave a risk ratio of 0.85 (95 % CI "
             "0.75 to 0.95).\""
         ),
-        references=("mantel1959", "yusuf1985", "bradburn2007", "cochrane10"),
+        references=("greenland1985", "yusuf1985", "bradburn2007", "cochrane10"),
         terms=("Peto's method",),
         further=(
             "Three schools each count how many pupils caught a cold this winter. Each school has two groups: those "
@@ -407,8 +428,8 @@ ENTRIES = [
             "tells you something.",
             "One way first turns each school into a single ratio. A zero makes that ratio hard to work out, so the "
             "small school gets a patched-up number.",
-            "Another way goes straight to the counts. It adds up what was seen and what was expected across all "
-            "the schools. Zeros then cause no trouble.",
+            "Other ways go straight to the counts. One of them, Peto's, adds up what was seen and what was "
+            "expected across all the schools. Zeros then cause no trouble.",
             "These ways assume the vitamin works the same in every school. If the schools truly differ, you need a "
             "way that allows for it.",
         ),
@@ -420,7 +441,7 @@ ENTRIES = [
         title="Do groups of studies differ: subgroup analysis and the test of subgroup difference",
         question="Do trials that put people into groups at random find a different effect from the others?",
         idea=(
-            "The studies may differ because they differ in some known way. Some used random allocation, others "
+            "The results may differ because the studies differ in some known way. Some used random allocation, others "
             "did not. for_each_group_in= combines the studies of each group on its own. This is a subgroup "
             "analysis. Each group gets its own combined effect and its own between-study spread. Then comes the "
             "test that matters: the test of subgroup difference. Its starting claim is that the groups share one "
@@ -447,13 +468,17 @@ ENTRIES = [
             "The 13 trials fall into three groups by allocation. The test of subgroup difference comes first: Q = "
             "1.30 with 2 degrees of freedom, p = 0.521. Say the groups truly shared one average effect. Then "
             "differences this big would turn up in about 52 of 100 sets of studies like these. So the data cannot "
-            "tell the groups apart. That is not proof that they are the same. The nine random trials give a risk "
-            "ratio of 0.456, from 0.319 to 0.652. The two systematic trials give 0.621, from 0.0250 to 15.4. The "
-            "two alternate trials give 0.390, from 0.000769 to 198. Those intervals are very wide. Two trials "
-            "cannot pin down a spread, and the printout says so. Their tau-squared intervals reach above 100. The "
-            "last part repeats the result for all 13 trials. The last line is the row of the test. In a report, "
-            "write it like this. \"The effect did not differ clearly by allocation (test of subgroup difference, "
-            "p = 0.52).\""
+            "tell the groups apart. That is not proof that they are the same. The nine trials with random "
+            "allocation give a risk ratio of 0.456, from 0.319 to 0.652. Systematic trials chose people by a rule, "
+            "such as their date of birth. The two systematic trials give 0.621, from 0.0250 to 15.4. Alternate "
+            "trials gave the vaccine to every second person. The two alternate trials give 0.390, from 0.000769 to "
+            "198. Two of the groups have only two trials, which breaks this entry's "
+            "own advice, and their intervals show why. Two trials cannot pin down a spread, and the "
+            "printout says so. Their tau-squared intervals reach above 100, the end of metafor's search: the data "
+            "set no upper limit. Borenstein and Higgins advise one shared spread for all groups then; simplydata "
+            "gives each group its own. The last part repeats the result for all 13 trials. "
+            "In a report, write it like this. \"The data could not tell whether the effect "
+            "differed by allocation (test of subgroup difference, p = 0.52; two groups had only two trials).\""
         ),
         references=("borenstein2013", "sun2010", "cochrane10"),
         terms=("subgroup analysis", "test of subgroup difference"),
@@ -476,21 +501,23 @@ ENTRIES = [
             "A subgroup analysis splits the studies into groups. A meta-regression uses a number column instead, "
             "such as latitude. using=[\"latitude\"] fits a line through the studies' log ratios, with each study "
             "weighted. The slope says how the effect changes for each step of the column. For ratios simplydata "
-            "also gives the factor: how much the ratio is multiplied per step. R squared, from chapter 7, says how "
-            "much of the between-study spread the column accounts for. This is a link between studies, not "
+            "also gives the factor: how much the ratio is multiplied per step. A meta-regression R squared says how "
+            "much of the between-study spread the column accounts for. It is not the R squared of chapter 7, which "
+            "is about the differences in one column. With few studies it is a rough guess. This is a link between studies, not "
             "within them. Places further from the equator differ in many ways, not only in latitude. So a slope "
             "does not show what would happen to one person who moved. It is observational, like a subgroup "
             "analysis. With few studies, meta-regression easily finds links that are only chance. A common rule "
-            "asks for at least ten studies for each column. simplydata adds a note when there are fewer."
+            "asks for at least ten studies, and more for each extra column. simplydata adds a note when there are "
+            "fewer than ten for each column."
         ),
         use_when=(
             "A number feature of the studies may change the effect, such as latitude, dose or year.",
-            "You have at least ten studies for each column you put in.",
+            "You have at least ten studies, and more for each extra column you put in.",
             "You chose the columns before you looked at the results.",
         ),
         not_when=(
             "The feature is a set of groups, such as design. Use for_each_group_in= (this chapter).",
-            "You have fewer than ten studies for each column. Report the plain combined effect with "
+            "You have fewer than ten studies. Report the plain combined effect with "
             "table.combine_studies (this chapter), and show the studies with chart.draw_forest_plot (this chapter).",
             "You want the effect of the feature on people. That needs the rows of each study; use table.explain "
             "(chapter 8).",
@@ -499,16 +526,17 @@ ENTRIES = [
         reading=(
             "The table is made up, with a link to latitude built in. The slope of the log risk ratio is -0.0389 for "
             "each degree of latitude, from -0.0502 to -0.0275. For each degree further from the equator, the risk "
-            "ratio is multiplied by 0.962. Ten degrees further, that is about a third less risk ratio. Say latitude "
+            "ratio is multiplied by 0.962. Ten degrees further, the risk ratio is about a third lower. Say latitude "
             "were truly unrelated to the effect. Then a link this strong would turn up in fewer than 1 in 10,000 "
-            "sets of studies like these. Latitude accounts for 100 % of the between-study spread. The spread left "
+            "sets of studies like these. Latitude accounts for almost all of the "
+            "between-study spread; the printout rounds it to 100 %. The spread left "
             "is tiny: tau-squared is 0.000128. With real data that would be rare. Here the made-up link explains "
             "nearly all of it. The printout adds the warning. The link is between trials, not within them. In a "
             "report, write it like this. \"In a meta-regression of 13 trials, the risk ratio was multiplied by "
             "0.962 (95 % CI 0.951 to 0.973) for each degree of latitude.\""
         ),
         references=("knapp2003", "thompson2002", "cochrane10"),
-        terms=("meta-regression",),
+        terms=("meta-regression", "meta-regression R squared"),
         further=(
             "Picture a chart of countries. Across, how much chocolate people eat. Up, how many prizes the country "
             "wins. The dots may rise from left to right.",
@@ -529,11 +557,12 @@ ENTRIES = [
         idea=(
             "Studies that found nothing are less often published. A meta-analysis of the published ones then "
             "finds too big an effect. This is publication bias. A funnel plot looks for a sign of it. It draws "
-            "each study's effect across, and its wobble down, with big studies at the top. Big studies lie close "
+            "each study's effect across, and its wobble on the upright axis. Big studies, with small wobble, are "
+            "at the top. Big studies lie close "
             "to the combined effect. Small ones scatter wider, so the dots form a funnel. If small studies with "
             "small effects are missing, one lower corner is empty. Egger's test checks for this lopsided shape. "
-            "Peters' test does the same for risk and odds ratios from counts. simplydata runs them from ten "
-            "studies only. With fewer, they can find almost nothing. Even with more, a lopsided funnel has many "
+            "Peters' test does the same for odds ratios from counts; simplydata also uses it for risk ratios. "
+            "simplydata runs them only when there are ten studies or more. With fewer, they can find almost nothing. Even with more, a lopsided funnel has many "
             "causes. Small studies may differ in people or care, or chance may do it. These are called "
             "small-study effects. Trim and fill guesses how many studies are missing and adds mirror images of "
             "them. It is a what-if, not a correction. It works poorly when studies differ a lot."
@@ -546,23 +575,24 @@ ENTRIES = [
         not_when=(
             "You have fewer than ten studies. The tests have too little power; show the studies with "
             "chart.draw_forest_plot (this chapter) and say that small-study effects could not be judged.",
-            "You want to fix the combined effect for missing studies. No method can; report trim and fill as a "
+            "You want to fix the combined effect for missing studies. No method can do this reliably; report trim and fill as a "
             "what-if beside the plain table.combine_studies result (this chapter).",
             "The studies differ a lot for known reasons. Look at those first, with for_each_group_in= or using= "
             "(this chapter).",
         ),
         code=("help:draw_funnel_plot",),
         reading=(
-            "The 13 trials are combined as in the first entry, and then drawn. In the picture, several dots lie "
-            "outside the dashed funnel, on both sides. That is the spread between trials again. Two large trials, "
-            "at the top right, found less benefit than the line at 0.472. Peters' test is used, because the effects are risk ratios from counts. It gives "
-            "t = -0.847 with 11 degrees of freedom, and p = 0.415. Say small and large trials truly found the same "
-            "effect. Then a link this strong would turn up in about 42 of 100 sets of studies like these. So there "
-            "is no clear sign of small-study effects. With 13 trials, the test could miss real ones. Trim and fill "
-            "guesses that 3 trials might be missing on the right, on the side of less benefit. With them the risk "
-            "ratio would be 0.548, from 0.418 to 0.718. The printout warns that this is a rough guess, as I-squared "
-            "is above 50 %. The benefit stays clear in this what-if. In a report, write it like this. \"Peters' "
-            "test showed no clear sign of small-study effects (p = 0.42).\""
+            "The 37 studies of passive smoking are combined as in the third entry, and then drawn. They hardly "
+            "differ, so the funnel can be read. In the picture, the dots form a fairly even funnel. Nearly all lie "
+            "inside the dashed lines, and both lower corners hold small studies. Egger's test is used, because "
+            "the estimates come with intervals, not counts. It gives t = -0.783 with 35 degrees of freedom, and "
+            "p = 0.439. Say small and large studies truly found the same effect. Then a link this strong would "
+            "turn up in about 44 of 100 sets of studies like these. So the data cannot tell whether there are "
+            "small-study effects. Trim and fill finds no study missing. With counts of risk or odds ratios, as in "
+            "the vaccine trials, Peters' test would be used instead. Those trials suit no funnel plot: latitude "
+            "explains their spread, as the previous entry showed. In a report, write it like this. \"Egger's test "
+            "could not tell whether there were small-study effects (p = 0.44; 37 studies), and trim and fill found "
+            "no study missing.\""
         ),
         references=("sterne2011", "egger1997", "peters2006", "peters2007"),
         terms=("funnel plot", "publication bias", "small-study effects", "Egger's test", "Peters' test",
@@ -572,7 +602,7 @@ ENTRIES = [
             "it stay quiet.",
             "If the cook reads only the letters, the soup seems better than it is. The quiet friends are missing.",
             "Science can work like this. A small study that found nothing may never be printed. A small study "
-            "that found a big effect is printed.",
+            "that found a big effect is more likely to be printed.",
             "So we look at the small studies on their own. If they all found big effects, while large ones found "
             "small effects, some small studies may be missing.",
             "But there are other reasons too. Small studies may test keener patients, or be run with more care. "

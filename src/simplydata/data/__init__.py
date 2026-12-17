@@ -245,7 +245,7 @@ EXAMPLES = {
             "mcr1": "reads that matched colistin resistance gene mcr-1",
         },
     ),
-    # S3b-1 (combining studies): real, published study results (the only tables that are not made up)
+    # S3b-1 (combining studies): made up in the shape of real, published study results (DATA_LICENSES.md)
     "bcg": (
         "MADE-UP DATA: 13 made-up trials of a vaccine against tuberculosis, one row per trial, with the columns "
         "of the BCG trials of Colditz et al. (1994). Built in: the vaccine lowers the risk more far from the "
@@ -499,9 +499,8 @@ EXAMPLES = {
 
 
 def _list_examples() -> None:
-    print("Example tables you can use (made up for practice, except bcg and passive_smoking, real published "
-          "studies, ability_tests, real published test scores, sea_levels, real published sea levels, and "
-          "sampled_schools, a real survey sample):\n")
+    print("Example tables you can use (all made up for practice; some copy the columns of a real study, whose real "
+          "data simplydata was tested on, see DATA_LICENSES.md):\n")
     for name, (about, columns) in EXAMPLES.items():
         print(f'  sdata.get_example("{name}")')
         print(f"      {about}")

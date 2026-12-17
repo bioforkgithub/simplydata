@@ -1536,9 +1536,8 @@ HELP_EXAMPLES = {
                                         '"tb_unvaccinated"], out_of=["vaccinated", "unvaccinated"])'),
     "draw_funnel_plot": textwrap.dedent("""\
         import simplydata as sdata
-        table = sdata.table(sdata.get_example("bcg"))
-        result = table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"],
-                                       out_of=["vaccinated", "unvaccinated"])
+        table = sdata.table(sdata.get_example("passive_smoking"))
+        result = table.combine_studies(names="study", estimates="odds ratio")
         chart = result.start_chart()
         chart.draw_funnel_plot(x="estimate", y="standard error")
         chart.save("draw_funnel_plot.png")"""),
