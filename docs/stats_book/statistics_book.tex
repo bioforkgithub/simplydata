@@ -8045,7 +8045,7 @@ numbers.remove_trend()
 
 \par\noindent\textbf{Underneath.} \code{nums.\allowbreak{}remove\_\allowbreak{}trend}: SciPy \code{detrend()}
 
-\par\noindent\textbf{Why simplydata chose this.} Removes a least-squares straight line (SciPy detrend, as \code{residuals(lm(x \textasciitilde{} seq\_\allowbreak{}along(x)))}). A straight line is the simplest trend; the help says that MATLAB and R pracma join the pieces, SciPy does not.
+\par\noindent\textbf{Why simplydata chose this.} Removes a least-squares straight line (SciPy detrend, as \code{residuals(lm(x \textasciitilde{} seq\_\allowbreak{}along(x)))}). A straight line is the simplest trend; the help says that MATLAB and R pracma join the pieces, SciPy does not. Detrending first changes what autocorrelations and spectra show (Shumway \& Stoffer 2017).
 
 \par\noindent\textbf{Sources.} Shumway RH, Stoffer DS (2017). Time Series Analysis and Its Applications: With R Examples (4th ed.). Springer Texts in Statistics. Springer, Cham. \url{https://doi.org/10.1007/978-3-319-52452-8}
 
@@ -8197,7 +8197,7 @@ chart.save("draw_cross_correlation_bars.png")
 
 \par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}cross\_\allowbreak{}correlation\_\allowbreak{}bars}: matplotlib \code{ccf()}, \code{arange()}, \code{concatenate()}, \code{full()}, \code{sqrt()}, \code{vlines()}, \code{plot()}, \code{step()}, \code{axhline()}, \code{set\_\allowbreak{}xlabel()}, \code{set\_\allowbreak{}ylabel()}
 
-\par\noindent\textbf{Why simplydata chose this.} The cross-correlation of two columns (as R \code{ccf()}, with the lag sign turned round) for 10 rows back each way, with the band +-1.96 / \code{sqrt(n)}. These are R \code{ccf()}'s band and a fixed starting number of lags; the printout says a correlation does not show that one thing causes the other.
+\par\noindent\textbf{Why simplydata chose this.} The cross-correlation of two columns (as R \code{ccf()}, with the lag sign turned round) for 10 rows back each way, with the band +-1.96 / \code{sqrt(n)}. These are R \code{ccf()}'s band and a fixed starting number of lags; the printout says a correlation does not show that one thing causes the other. Shared trends give high bars at many shifts (Shumway \& Stoffer 2017).
 
 \par\noindent\textbf{Sources.} Shumway RH, Stoffer DS (2017). Time Series Analysis and Its Applications: With R Examples (4th ed.). Springer Texts in Statistics. Springer, Cham. \url{https://doi.org/10.1007/978-3-319-52452-8}
 
@@ -8389,7 +8389,7 @@ numbers.forecast(steps_ahead=12, repeats_every=12)
 
 \par\noindent\textbf{Reading the answer.} Each museum gets its own forecast for the 12 months of 2026. For Harbour Museum the weights are 0.0579 on the level, 0.0266 on the trend and 0.285 on the season. So the level and trend move slowly. January 2026 is forecast at 2016 visitors, with a 95 \% prediction interval from 1887 to 2146. December is forecast at 2109 (1976 to 2241). The intervals widen only a little over the year, because the small weights treat trend and season as nearly fixed. The leftover one-step errors show no clear pattern (Ljung-Box, p = 0.282). That is no proof that the model is right. Hill Gallery is forecast at 947 for January. The second part uses the numbers word on the first 144 values. Those are Harbour Museum, so the numbers are the same. In a report, write it like this. \code{\textquotedbl{}Holt-Winters forecast 2016 visitors to Harbour Museum for January 2026 (95 \% prediction interval 1887 to 2146).\allowbreak{}\textquotedbl{}}
 
-\par\noindent\textbf{Why simplydata chose this.} Holt-Winters exponential smoothing (R \code{HoltWinters()}) with an undamped trend, and a season added when \code{repeats\_\allowbreak{}every=} is given; 12 steps ahead with 95 \% intervals; a Ljung-Box check of the residuals. Holt-Winters is the classic exponential smoothing (Winters 1960). The evidence favours other defaults: modern practice chooses among exponential smoothing models by AICc (Hyndman et al. 2002; Hyndman \& Athanasopoulos 2021), and damped trends usually forecast better than straight ones (Gardner \& McKenzie 1985); simplydata offers neither yet. The residual check uses the lag rule of Hyndman \& Athanasopoulos.
+\par\noindent\textbf{Why simplydata chose this.} Holt-Winters exponential smoothing (R \code{HoltWinters()}) with an undamped trend, and a season added when \code{repeats\_\allowbreak{}every=} is given; 12 steps ahead with 95 \% intervals; a Ljung-Box check of the residuals. Holt-Winters is the classic exponential smoothing (Winters 1960). The evidence favours other defaults: modern practice chooses among exponential smoothing models by AICc (Hyndman et al. 2002; Hyndman \& Athanasopoulos 2021), and damped trends usually forecast better than straight ones (Gardner \& McKenzie 1985); simplydata offers neither yet. The residual check uses the lag rule of Hyndman \& Athanasopoulos. Prediction intervals take the model as known, so they are usually too narrow (Chatfield 1993).
 
 \par\noindent\textbf{Underneath.} \code{nums.\allowbreak{}forecast}: R stats::\code{HoltWinters()}, stats::\code{ts()}, forecast::\code{forecast()} \textperiodcentered{} Python \code{DataFrame()}, \code{arange()}
 
