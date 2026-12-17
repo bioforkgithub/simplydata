@@ -1,12 +1,11 @@
 Richness curves of 24 rows from 14 columns: the expected number of kinds present at each total count (R vegan::rarecurve, the expected values of vegan::rarefy). The dotted line marks the smallest total, 1,285: compare richness at or below it (table.add_diversity_columns(at_total_count=1285)). Curves that still climb at their end would find more kinds with more counts.
 Diversity of 24 rows from 14 columns (blaTEM, blaCTXM, blaOXA48, blaNDM, sul1, sul2 and 8 more):
   Richness (the number of kinds present) averages 12.9 (from 11 to 14).
-  Expected richness in a sample of 2,000 counts averages 12.3 (rarefaction: the expected value, Hurlbert 1971; not a random subsample).
-Note: 2 rows have fewer than 2,000 counts in all (row 20, row 21), so their expected richness at that total is left empty.
-Method: R vegan::specnumber(x), rarefy(x, sample = 2000). simplydata chooses the natural log for Shannon, Simpson as 1 - D (the Gini-Simpson index), Chao1 bias-corrected and rarefaction as an expected value. Added richness and expected richness at 2000.
-Kept 2 columns: richness, expected richness at 2000.
+  Expected richness in a sample of 1,285 counts averages 11.9 (rarefaction: the expected value, Hurlbert 1971; not a random subsample).
+Method: R vegan::specnumber(x), rarefy(x, sample = 1285). simplydata chooses the natural log for Shannon, Simpson as 1 - D (the Gini-Simpson index), Chao1 bias-corrected and rarefaction as an expected value. Added richness and expected richness at 1285.
+Kept 2 columns: richness, expected richness at 1285.
 Diversity of 24 rows from 14 columns (blaTEM, blaCTXM, blaOXA48, blaNDM, sul1, sul2 and 8 more):
-  Chao1 averages 12.9 kinds: the number there would be if sampling went on (bias-corrected; it leans on the kinds seen once or twice), against 12.9 seen.
+  Chao1 averages 12.9 kinds: an estimate of how many kinds there are in all, seen and unseen, and a lower bound, so the true number can be higher (bias-corrected; it leans on the kinds seen once or twice), against 12.9 seen.
 Note: richness depends on how many counts each row has (from 1,285 to 59,389 here); compare richness at the same total count: at_total_count=1285.
 Method: R vegan::estimateR(x). simplydata chooses the natural log for Shannon, Simpson as 1 - D (the Gini-Simpson index), Chao1 bias-corrected and rarefaction as an expected value. Added chao1 and chao1 standard error.
 Kept 2 columns: chao1, chao1 standard error.

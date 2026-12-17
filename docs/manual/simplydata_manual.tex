@@ -23541,10 +23541,10 @@ corr_normal_scores(x)[0, 1]
 \begin{lstlisting}[style=under]
 import pandas as pd
 from statsmodels.multivariate.cancorr import CanCorr
-df = pd.read_csv("school.csv")
-# find_correlation_between(["hours", "sleep"], ["marks", "days_absent"])
-x = df[["hours", "sleep", "marks", "days_absent"]].dropna().to_numpy(float)   # (1)
-s = CanCorr(x[:, :2], x[:, 2:]).corr_test().stats
+df = pd.read_csv("ability_tests.csv")
+# find_correlation_between(["x1", "x2", "x3"], ["x7", "x8", "x9"])
+x = df[["x1", "x2", "x3", "x7", "x8", "x9"]].dropna().to_numpy(float)   # (1)
+s = CanCorr(x[:, :3], x[:, 3:]).corr_test().stats
 {"correlation": float(s["Canonical Correlation"].iloc[0]), "p-value": float(s["Pr > F"].iloc[0])}
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
@@ -34364,7 +34364,7 @@ Do the groups really differ in their make-up across many columns (PERMANOVA)?
 \codeline{table = sdata.get\_example(\textquotedbl{}meadow\textquotedbl{})}\\{}
 \codeline{plants = [\textquotedbl{}clover\textquotedbl{}, \textquotedbl{}daisy\textquotedbl{}, \textquotedbl{}buttercup\textquotedbl{}, \textquotedbl{}dandelion\textquotedbl{}, \textquotedbl{}nettle\textquotedbl{}, \textquotedbl{}thistle\textquotedbl{}, \textquotedbl{}moss\textquotedbl{}, \textquotedbl{}fern\textquotedbl{}, \textquotedbl{}orchid\textquotedbl{}, \textquotedbl{}yarrow\textquotedbl{}]}\\{}
 \codeline{table.compare\_profiles\_of(columns=plants, for\_each\_group\_in=\textquotedbl{}grazed\textquotedbl{})}\\{}
-\code{columns=} is required (the counts of each kind), so that a row number or a temperature is never counted as a species. Compares whole profiles, such as the counts of all plant species in a plot, between the groups in \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}. PERMANOVA, as R vegan::\code{adonis2(distances \textasciitilde{} group)}: R squared is the share of the differences between rows (\code{measure=} distances, Bray-Curtis by default; \code{\textquotedbl{}aitchison\textquotedbl{}} for counts that are parts of a whole) that the groups explain, and pseudo-F compares the differences between groups with those within groups. The p-value comes from shuffling the rows \code{permutations=} times (\code{with\_\allowbreak{}seed=} makes it the same every time). It also checks whether the groups differ in spread (vegan::betadisper and permutest), because PERMANOVA can then mistake a difference in spread for a difference in make-up. Gives back a one-row table. \code{test\_\allowbreak{}method=\textquotedbl{}anosim\textquotedbl{}} gives Clarke's ANOSIM R instead (vegan::anosim: 0 = groups as different as rows within them, 1 = completely apart), with the same spread check. \code{show=\textquotedbl{}contributions\textquotedbl{}} gives SIMPER (vegan::simper): how much each column adds to the Bray-Curtis difference between each pair of groups, one row per pair and column, with the permutation p-value of each column from \code{permutations=} shuffles (as vegan::simper's default): columns with large and variable counts rise to the top even when they do not differ, so read it as a description.
+\code{columns=} is required (the counts of each kind), so that a row number or a temperature is never counted as a species. Compares whole profiles, such as the counts of all plant species in a plot, between the groups in \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}. PERMANOVA, as R vegan::\code{adonis2(distances \textasciitilde{} group)}: R squared is the share of the differences between rows (\code{measure=} distances, Bray-Curtis by default; \code{\textquotedbl{}aitchison\textquotedbl{}} for counts that are parts of a whole) that the groups explain, and pseudo-F compares the differences between groups with those within groups. The p-value comes from shuffling the rows \code{permutations=} times (\code{with\_\allowbreak{}seed=} makes it the same every time). It also checks whether the groups differ in spread (vegan::betadisper and permutest), because PERMANOVA can then mistake a difference in spread for a difference in make-up. Gives back a one-row table. \code{test\_\allowbreak{}method=\textquotedbl{}anosim\textquotedbl{}} gives Clarke's ANOSIM R instead (vegan::anosim: from -1 to 1; 0 = groups as different as rows within them, 1 = completely apart, below 0 = rows less alike within groups than between them), with the same spread check. \code{show=\textquotedbl{}contributions\textquotedbl{}} gives SIMPER (vegan::simper): how much each column adds to the Bray-Curtis difference between each pair of groups, one row per pair and column, with the permutation p-value of each column from \code{permutations=} shuffles (as vegan::simper's default): columns with large and variable counts rise to the top even when they do not differ, so read it as a description.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -34390,10 +34390,10 @@ table.compare_profiles_of(columns=plants, for_each_group_in="grazed")
 \undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}anosim\textquotedbl{}}}: the same job with this option.}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
 \begin{lstlisting}[style=underr]
-# compare_profiles_of(genes, for_each_group_in="site", test_method="anosim")
+# compare_profiles_of(plants, for_each_group_in="grazed", test_method="anosim")
 set.seed(1)
 d <- vegan::vegdist(x, method = "bray")
-a <- vegan::anosim(d, factor(site), permutations = 999)       # (1)
+a <- vegan::anosim(d, factor(grazed), permutations = 999)     # (1)
 list(r = a$statistic, p = a$signif)
 \end{lstlisting}
 \underlib{Python (with what R gives back)}
@@ -34410,9 +34410,9 @@ list(r = a$statistic, p = a$signif)
 \undertext{\textbf{With \code{show=\textquotedbl{}contributions\textquotedbl{}}}: the same job with this option.}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
 \begin{lstlisting}[style=underr]
-# compare_profiles_of(genes, for_each_group_in="site", show="contributions")
+# compare_profiles_of(plants, for_each_group_in="grazed", show="contributions")
 set.seed(1)
-s <- summary(vegan::simper(x, factor(site), permutations = 999))[[1]]  # (1)
+s <- summary(vegan::simper(x, factor(grazed), permutations = 999))[[1]]  # (1)
 list(a = s$average[1], sd = s$sd[1], ratio = s$ratio[1], cum = s$cumsum[1], p = s$p[1])
 \end{lstlisting}
 \underlib{Python (with what R gives back)}
@@ -34453,7 +34453,7 @@ Add diversity columns: how many kinds each row holds, and how evenly (richness, 
 
 \codeline{table = sdata.get\_example(\textquotedbl{}resistome\textquotedbl{})}\\{}
 \codeline{table.add\_diversity\_columns(columns=[\textquotedbl{}blaTEM\textquotedbl{}, \textquotedbl{}blaCTXM\textquotedbl{}, \textquotedbl{}sul1\textquotedbl{}, \textquotedbl{}sul2\textquotedbl{}, \textquotedbl{}tetA\textquotedbl{}, \textquotedbl{}tetM\textquotedbl{}])}\\{}
-Each row is a sample and \code{columns=} the counts of each kind in it (species, genes). \code{show=} chooses: \code{\textquotedbl{}richness\textquotedbl{}} (the number of kinds present), \code{\textquotedbl{}shannon\textquotedbl{}} (Shannon diversity, natural log), \code{\textquotedbl{}simpson\textquotedbl{}} (1 - the sum of squared shares: the chance that two counts drawn at random are of different kinds), \code{\textquotedbl{}inverse simpson\textquotedbl{}}, \code{\textquotedbl{}chao1\textquotedbl{}} (the bias-corrected estimate of how many kinds there would be if sampling went on, with its standard error) and \code{\textquotedbl{}hill numbers\textquotedbl{}} (q = 0, 1, 2: diversity as a number of equally common kinds). The default is richness, Shannon and Simpson. \code{at\_\allowbreak{}total\_\allowbreak{}count=1000} adds the expected richness in a sample of 1000 counts (rarefaction: the expected value, not a random subsample), so rows sequenced to different depths can be compared. \code{columns=} is required, so that temperature or read totals are never counted as kinds. Chao1 and \code{at\_\allowbreak{}total\_\allowbreak{}count=} need raw counts (whole numbers); richness, Shannon and Simpson work on normalised values too. \code{names=} labels the rows in notes. A row with nothing in it gets empty cells. Needs R (vegan). Then compare the new columns between groups with \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of}.
+Each row is a sample and \code{columns=} the counts of each kind in it (species, genes). \code{show=} chooses: \code{\textquotedbl{}richness\textquotedbl{}} (the number of kinds present), \code{\textquotedbl{}shannon\textquotedbl{}} (Shannon diversity, natural log), \code{\textquotedbl{}simpson\textquotedbl{}} (1 - the sum of squared shares: the chance that two counts drawn at random are of different kinds), \code{\textquotedbl{}inverse simpson\textquotedbl{}}, \code{\textquotedbl{}chao1\textquotedbl{}} (the bias-corrected estimate of how many kinds there are in all, seen and unseen: a lower bound, with its standard error) and \code{\textquotedbl{}hill numbers\textquotedbl{}} (q = 0, 1, 2: diversity as a number of equally common kinds). The default is richness, Shannon and Simpson. \code{at\_\allowbreak{}total\_\allowbreak{}count=1000} adds the expected richness in a sample of 1000 counts (rarefaction: the expected value, not a random subsample), so rows sequenced to different depths can be compared. \code{columns=} is required, so that temperature or read totals are never counted as kinds. Chao1 and \code{at\_\allowbreak{}total\_\allowbreak{}count=} need raw counts (whole numbers); richness, Shannon and Simpson work on normalised values too. \code{names=} labels the rows in notes. A row with nothing in it gets empty cells. Needs R (vegan). Then compare the new columns between groups with \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of}.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -34496,15 +34496,15 @@ pd.DataFrame({"richness": richness, "shannon": shannon, "simpson": simpson})
 \undertext{\textbf{With \code{at\_\allowbreak{}total\_\allowbreak{}count=}}: the same job with this option.}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
 \begin{lstlisting}[style=underr]
-# add_diversity_columns(columns=genes, show="richness", at_total_count=2000)
-r <- suppressWarnings(vegan::rarefy(x, sample = 2000))   # (1)
-r[rowSums(x) < 2000] <- NA                               # (2)
+# add_diversity_columns(columns=genes, show="richness", at_total_count=1285)
+r <- suppressWarnings(vegan::rarefy(x, sample = 1285))   # (1)
+r[rowSums(x) < 1285] <- NA                               # (2)
 list(richness = vegan::specnumber(x), rarefied = r)
 \end{lstlisting}
 \underlib{Python (with what R gives back)}
 \begin{lstlisting}[style=under]
 import pandas as pd
-pd.DataFrame({"richness": richness, "expected richness at 2000": rarefied})
+pd.DataFrame({"richness": richness, "expected richness at 1285": rarefied})
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) rarefaction as the expected richness in a sample of that many counts (Hurlbert 1971), not a random subsample, so the answer is the same every time.}
@@ -34864,7 +34864,7 @@ Compares two sets of columns measured on the same rows, such as the resistome an
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:table.find-correlation-between-profiles]{How simplydata chooses methods}, page \pageref{basis:table.find-correlation-between-profiles}: the default, the evidence and the checks.}
-\wordfield{Underneath}{R \code{vegan::vegdist()}, \code{stats::dist()}, \code{vegan::mantel()}}
+\wordfield{Underneath}{R \code{zCompositions::cmultRepl()}, \code{vegan::vegdist()}, \code{stats::dist()}, \code{vegan::mantel()}}
 \wordfield{Example you can run}{(it uses the practice table \code{resistome})}\par\nopagebreak
 \begin{lstlisting}[style=py]
 import simplydata as sdata
@@ -34874,9 +34874,12 @@ table.find_correlation_between_profiles(first=["blaTEM", "blaCTXM", "sul1", "sul
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
 \begin{lstlisting}[style=underr]
-# find_correlation_between_profiles(first=genes, second=["temperature", "salinity"])
+# find_correlation_between_profiles(first=genes, second=["temperature", "salinity"],
+#                                   measure="aitchison")
 set.seed(1)
-d1 <- vegan::vegdist(x, method = "bray")
+r <- zCompositions::cmultRepl(x, method = "GBM", output = "p-counts",  # (3)
+                              z.delete = FALSE, suppress.print = TRUE)
+d1 <- vegan::vegdist(as.matrix(r), method = "aitchison")
 d2 <- stats::dist(scale(cbind(temperature, salinity)))       # (1)
 t <- vegan::mantel(d1, d2, method = "pearson", permutations = 999)  # (2)
 list(r = t$statistic, p = t$signif)
@@ -34888,6 +34891,7 @@ list(r = t$statistic, p = t$signif)
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) measurements (not counts) in \code{second=} get straight-line distances after each column is put on the same scale; counts would get \code{measure=}.}
 \undertext{(2) the Pearson Mantel correlation with 999 permutations after \code{set.\allowbreak{}seed(1)}.}
+\undertext{(3) \code{measure=\textquotedbl{}aitchison\textquotedbl{}} (the read totals differ 46-fold, so not Bray-Curtis on raw reads): zeros replaced by estimated small values (GBM, no column deleted), then the Aitchison distance.}
 \undertext{\textit{In Python only:} scikit-bio has a Mantel test, but it is not a simplydata dependency, so the numbers come from R vegan.}
 \undertext{simplydata also says which distance each set used and Legendre et al.'s caveat: Mantel is about distances, not the columns.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
@@ -34896,9 +34900,11 @@ list(r = t$statistic, p = t$signif)
 \undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}procrustes\textquotedbl{}}}: the same job with this option.}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
 \begin{lstlisting}[style=underr]
-# find_correlation_between_profiles(..., test_method="procrustes")
+# find_correlation_between_profiles(..., measure="aitchison", test_method="procrustes")
 set.seed(1)
-d1 <- vegan::vegdist(x, method = "bray")
+r <- zCompositions::cmultRepl(x, method = "GBM", output = "p-counts",
+                              z.delete = FALSE, suppress.print = TRUE)
+d1 <- vegan::vegdist(as.matrix(r), method = "aitchison")
 d2 <- stats::dist(scale(cbind(temperature, salinity)))
 t <- vegan::protest(stats::cmdscale(d1, k = 2), stats::cmdscale(d2, k = 2),  # (1)
                     permutations = 999)
@@ -60052,7 +60058,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Kalbfleisch JD, Prentice RL (2002). The Statistical Analysis of Failure Time Data (2nd ed.). Wiley Series in Probability and Statistics. Wiley, Hoboken. \href{https://doi.org/10.1002/9781118032985}{doi:10.1002/9781118032985}
 \par\noindent\hangindent=1.5em Kaplan EL, Meier P (1958). Nonparametric Estimation from Incomplete Observations. Journal of the American Statistical Association 53(282):457-481. \href{https://doi.org/10.1080/01621459.1958.10501452}{doi:10.1080/01621459.1958.10501452}
 \par\noindent\hangindent=1.5em Katz D, Baptista J, Azen SP et al. (1978). Obtaining Confidence Intervals for the Risk Ratio in Cohort Studies. Biometrics 34(3):469-474. \href{https://doi.org/10.2307/2530610}{doi:10.2307/2530610}
-\par\noindent\hangindent=1.5em Kaufman L, Rousseeuw PJ (1990). Finding Groups in Data: An Introduction to Cluster Analysis. John Wiley \& Sons, New York. \href{https://doi.org/10.1002/9780470316801}{doi:10.1002/9780470316801}
+\par\noindent\hangindent=1.5em Kaufman L, Rousseeuw PJ (1990). Finding Groups in Data: An Introduction to Cluster Analysis. Wiley Series in Probability and Statistics. John Wiley \& Sons, New York. \href{https://doi.org/10.1002/9780470316801}{doi:10.1002/9780470316801}
 \par\noindent\hangindent=1.5em Kendall MG (1938). A New Measure of Rank Correlation. Biometrika 30(1-2):81-93. \href{https://doi.org/10.1093/biomet/30.1-2.81}{doi:10.1093/biomet/30.1-2.81}
 \par\noindent\hangindent=1.5em Kendall MG, Babington Smith B (1939). The Problem of m Rankings. The Annals of Mathematical Statistics 10(3):275-287. \href{https://doi.org/10.1214/aoms/1177732186}{doi:10.1214/aoms/1177732186}
 \par\noindent\hangindent=1.5em Kenward MG, Roger JH (1997). Small Sample Inference for Fixed Effects from Restricted Maximum Likelihood. Biometrics 53(3):983-997. \href{https://doi.org/10.2307/2533558}{doi:10.2307/2533558}
@@ -60090,7 +60096,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Lee L, Helsel D (2005). Statistical analysis of water-quality data containing multiple detection limits: S-language software for regression on order statistics. Computers \& Geosciences 31:1241-1248. \href{https://doi.org/10.1016/j.cageo.2005.03.012}{doi:10.1016/j.cageo.2005.03.012}
 \par\noindent\hangindent=1.5em Leeflang MMG, Moons KGM, Reitsma JB et al. (2008). Bias in Sensitivity and Specificity Caused by Data-Driven Selection of Optimal Cutoff Values: Mechanisms, Magnitude, and Solutions. Clinical Chemistry 54(4):729-737. \href{https://doi.org/10.1373/clinchem.2007.096032}{doi:10.1373/clinchem.2007.096032}
 \par\noindent\hangindent=1.5em Legendre P, Anderson MJ (1999). Distance-based redundancy analysis: testing multispecies responses in multifactorial ecological experiments. Ecological Monographs 69(1):1-24. \href{https://doi.org/10.1890/0012-9615(1999)069\%5B0001:DBRATM\%5D2.0.CO\%3B2}{doi:10.1890/0012-9615(1999)069[0001:DBRATM]2.0.CO;2}
-\par\noindent\hangindent=1.5em Legendre P, Fortin M, Borcard D (2015). Should the Mantel test be used in spatial analysis?. Methods in Ecology and Evolution 6(11):1239-1247. \href{https://doi.org/10.1111/2041-210X.12425}{doi:10.1111/2041-210X.12425}
+\par\noindent\hangindent=1.5em Legendre P, Fortin M-J, Borcard D (2015). Should the Mantel test be used in spatial analysis?. Methods in Ecology and Evolution 6(11):1239-1247. \href{https://doi.org/10.1111/2041-210X.12425}{doi:10.1111/2041-210X.12425}
 \par\noindent\hangindent=1.5em Legendre P, Gallagher ED (2001). Ecologically meaningful transformations for ordination of species data. Oecologia 129(2):271-280. \href{https://doi.org/10.1007/s004420100716}{doi:10.1007/s004420100716}
 \par\noindent\hangindent=1.5em Lenth RV (2001). Some Practical Guidelines for Effective Sample Size Determination. The American Statistician 55:187-193. \href{https://doi.org/10.1198/000313001317098149}{doi:10.1198/000313001317098149}
 \par\noindent\hangindent=1.5em Lenth RV. emmeans: Estimated Marginal Means, aka Least-Squares Means. R package. \href{https://CRAN.R-project.org/package=emmeans}{https://CRAN.R-project.org/package=emmeans}
