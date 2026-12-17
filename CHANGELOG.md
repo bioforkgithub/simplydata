@@ -21,6 +21,21 @@ names the new word; a renamed option keeps working for one release and prints a 
 - Tied values in three rank tests now follow the parent package or say what they do: the Wilcoxon signed-rank test (compare_before_and_after and compare_average_to with based_on="ranks", compare_each_pair_of with matched_by=) below 50 values with ties or zero changes gives R 4.6 wilcox.test()'s exact p-value and V, run in R (Student's sleep data: p = 0.003906, was 0.00909), and without R says it is the normal approximation; compare_spreads_of(test_method="ansari") with ties, or with 50 to 54 values in a group (SciPy exact, R not), runs R ansari.test() (iris sepal widths: p = 0.7385, SciPy 0.6626), and without R names SciPy and no longer says "as R"; the runs tests (compare_shapes_of(test_method="runs"), check_random_order) give a note with advice when values are tied, and check_random_order reads a large p-value as "no clear sign of a pattern".
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 19: Directions, places and extremes (2026-12-17)
+
+- `docs/stats_book/ch19_directions_places_extremes.py`: 12 entries (the average direction with the resultant length,
+  the circular standard deviation and a rose diagram; the Rayleigh test and the von Mises shape; Moran's I with two
+  kinds of weights; great-circle distances on the globe; the variogram; filling in between points; nearest rows,
+  the convex hull, Delaunay triangles and Voronoi regions; block maxima, the GEV curve and return levels with
+  profile-likelihood intervals; choosing a threshold; peaks over a threshold with the generalised Pareto curve and
+  the extremal index), with the chapter's opening, 36 glossary terms and a "Further explanation" box for each
+  entry. The gaps are said plainly in the text: comparing directions between groups, kriging, point-pattern tests,
+  great-circle distances as a result of their own, declustering and extremes with a trend.
+- Five new references, each cited in the basis of the word it supports: Legendre 1993 (find_autocorrelation_of),
+  Banerjee 2005 (on_globe=), Journel & Huijbregts 1978 (find_variogram_of), Okabe et al. 2000 (Delaunay triangles
+  and Voronoi regions) and Bentley 1975 (find_nearest_rows_to). The references of the chapter give issue numbers,
+  page ranges and the place of the publisher. No new word or option.
+
 ### Added: the statistics book, chapter 14: Resampling, many tests at once, and equivalence (2026-12-16)
 
 - `docs/stats_book/ch14_resampling_and_many_tests.py`: 11 entries (adjusted p-values: Bonferroni, Holm, Hochberg,
