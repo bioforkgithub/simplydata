@@ -356,7 +356,7 @@ def arima_words(order, seasonal_order, period):
             bits.append(_count(p, "past value", "past values") + back)
         if q:
             bits.append(_count(q, "past error", "past errors") + back)
-        return " and ".join(bits) if bits else "nothing"
+        return " and ".join(bits) if bits else "no differences, past values or past errors"
     text = part(order)
     if order[1] == 0 and not (seasonal_order and seasonal_order[1]):
         text += ", with an average"

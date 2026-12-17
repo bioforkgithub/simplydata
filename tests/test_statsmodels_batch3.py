@@ -700,3 +700,13 @@ def test_3_7_weight_of_each_row_and_convolve_row_weights_each_do_their_own_job()
     table, _ = _example("shop")
     with pytest.raises(SimplydataError, match='weight_of_each_row= goes with show="slope"'):
         table.add_rolling_column("b", from_column="sales", window=3, weight_of_each_row="customers")
+
+
+def test_a_table_bound_p_value_is_written_as_a_plain_decimal():
+    """Chapter 18 of the statistics book: the Zivot-Andrews printout read "p below 1e-05"."""
+    from simplydata.table.time_series import _p_bounded
+
+    assert _p_bounded(1e-05, "below") == "p below 0.00001"
+    assert _p_bounded(0.01, "below") == "p below 0.01"
+    assert _p_bounded(0.1, "above") == "p above 0.1"
+    assert _p_bounded(0.99, "above") == "p above 0.99"

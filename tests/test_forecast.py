@@ -78,7 +78,8 @@ def test_holt_winters_matches_r(engine, needs_r, capsys):
     # hw$alpha, hw$beta, hw$gamma = 0.0579006360951824, 0.0266388719662365, 0.285394236048636
     assert "weight on the newest level 0.0579, on the newest trend 0.0266, on the newest season 0.285" in out
     # Box.test(residuals(hw), lag = 24, type = "Ljung-Box"): 27.5022088230553, p 0.281593672667988
-    assert "look like noise (Ljung-Box up to 24 rows back, p = 0.282)" in out
+    assert "show no clear pattern (Ljung-Box up to 24 rows back, p = 0.282)" in out
+    assert "look like noise" not in out  # a large p-value is no proof of noise (chapter 18 of the statistics book)
     assert "Next month: 2016 (95 % prediction interval 1887 to 2146); in 3 months: 2024" in out
     assert "as R HoltWinters(x)" in out
     dates = result._frame["month"].to_list()
@@ -288,3 +289,14 @@ def test_straight_on_other_spellings(needs_r):
 
     assert _forecast.read_method("drift", "forecast") == "straight on"
     assert _forecast.read_method("line from first to last", "forecast") == "straight on"
+
+
+def test_arima_words_name_an_empty_part_plainly():
+    """Chapter 18 of the statistics book: auto.arima's ARIMA(0,0,0)(2,1,0)[12] was printed as "(nothing; for the
+    season, ...)"; an order with no terms now says what it lacks."""
+    from simplydata._forecast import arima_words
+
+    text = arima_words((0, 0, 0), (2, 1, 0), 12)
+    assert text.startswith("no differences, past values or past errors; for the season, 1 difference 12 rows back")
+    assert "nothing" not in text
+    assert arima_words((1, 1, 0), None, None) == "1 difference and 1 past value"

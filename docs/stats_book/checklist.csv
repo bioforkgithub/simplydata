@@ -368,7 +368,7 @@ AA11,Time series,ARIMA / SARIMA with order selection,2,covered,18,,
 AA12,Time series,"Exponential smoothing (ETS, Holt-Winters)",2,covered,18,,
 AA13,Time series,Forecasts with prediction intervals,2,covered,18,,
 AA14,Time series,Sen's slope,2,covered,18,,
-AA15,Time series,"Change-point detection (Pettitt, PELT)",2,covered,18,,
+AA15,Time series,"Change-point detection (Pettitt, PELT)",2,partly,18,Pettitt's test,R trend pettitt.test()
 AA16,Time series,Interrupted time series (segmented regression),2,covered,18,,
 AA17,Time series,"Granger causality, VAR",3,covered,18,,
 AB01,Distributions and extreme values,"Density, cumulative chance, percentiles, random numbers (about 25 families)",1,covered,2,,

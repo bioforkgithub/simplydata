@@ -300,26 +300,30 @@ OPTION_ENTRIES = [
     Entry(
         word="table.fit_line",
         option="changes_at=",
-        data="culture",
+        data="river",
         ours="""
-            table = sdata.get_example("culture")
-            table.keep_rows_where("flask", is_equal_to="A")
-            table.fit_line(x="hour", y="density", changes_at=10)
+            table = sdata.get_example("river")
+            table.keep_rows_where("station", is_equal_to="Station B")
+            table.fit_line(x="date", y="nitrate", changes_at="2025-04-01")
         """,
         code={"statsmodels": """
             import statsmodels.formula.api as smf
             import pandas as pd
-            df = pd.read_csv("culture.csv").query("flask == 'A'")
-            # fit_line(x="hour", y="density", changes_at=10)
-            df = df.assign(after=(df["hour"] >= 10) * 1.0)               # (1)
-            df = df.assign(since=df["after"] * (df["hour"] - 10))
-            fit = smf.ols("density ~ hour + after + since", df).fit()
+            df = pd.read_csv("river.csv", parse_dates=["date"]).query("station == 'Station B'")
+            # fit_line(x="date", y="nitrate", changes_at="2025-04-01")
+            df = df.dropna(subset=["nitrate"])
+            df = df.assign(day=(df["date"] - df["date"].min()).dt.days)  # dates as days since the first
+            at = (pd.Timestamp("2025-04-01") - df["date"].min()).days
+            df = df.assign(after=(df["day"] >= at) * 1.0)                # (1)
+            df = df.assign(since=df["after"] * (df["day"] - at))
+            fit = smf.ols("nitrate ~ day + after + since", df).fit()
             {"level change": {"estimate": fit.params["after"], "p-value": fit.pvalues["after"]},
              "slope change": {"estimate": fit.params["since"]}}
         """},
         compare="result",
         fields=(("level change", "estimate"), ("slope change", "estimate"), ("level change", "p-value")),
-        choices=("the change starts at the point itself: rows at 10 or later count as after.",),
+        choices=("the change starts at the point itself: rows on 2025-04-01 or later count as after; dates count "
+                 "as days since the first date.",),
         also="simplydata also prints the lag-1 autocorrelation of the leftovers (statsmodels acf), which an "
              "interrupted time series must check (Bernal et al. 2017). " + SENTENCE,
     ),
@@ -388,26 +392,30 @@ OPTION_ENTRIES = [
     Entry(
         word="table.explain",
         option="changes_at=",
-        data="culture",
+        data="river",
         ours="""
-            table = sdata.get_example("culture")
-            table.keep_rows_where("flask", is_equal_to="A")
-            table.explain("density", using=["hour"], changes_at={"hour": 10}).keep_rows_where(
-                "term", is_equal_to="after hour 10")
+            table = sdata.get_example("river")
+            table.keep_rows_where("station", is_equal_to="Station B")
+            table.explain("nitrate", using=["date"], changes_at={"date": "2025-04-01"}).keep_rows_where(
+                "term", is_equal_to="after date 2025-04-01")
         """,
         code={"statsmodels": """
             import statsmodels.formula.api as smf
             import pandas as pd
-            df = pd.read_csv("culture.csv").query("flask == 'A'")
-            # explain("density", using=["hour"], changes_at={"hour": 10})
-            df = df.assign(after=(df["hour"] >= 10) * 1.0)               # (1)
-            df = df.assign(since=df["after"] * (df["hour"] - 10))
-            fit = smf.ols("density ~ hour + after + since", df).fit()
+            df = pd.read_csv("river.csv", parse_dates=["date"]).query("station == 'Station B'")
+            # explain("nitrate", using=["date"], changes_at={"date": "2025-04-01"})
+            df = df.dropna(subset=["nitrate"])
+            df = df.assign(day=(df["date"] - df["date"].min()).dt.days)  # dates as days since the first
+            at = (pd.Timestamp("2025-04-01") - df["date"].min()).days
+            df = df.assign(after=(df["day"] >= at) * 1.0)                # (1)
+            df = df.assign(since=df["after"] * (df["day"] - at))
+            fit = smf.ols("nitrate ~ day + after + since", df).fit()
             {"estimate": fit.params["after"], "standard error": fit.bse["after"], "p-value": fit.pvalues["after"]}
         """},
         compare="result",
         fields=("estimate", "standard error", "p-value"),
-        choices=("the change starts at the point itself: rows at 10 or later count as after.",),
+        choices=("the change starts at the point itself: rows on 2025-04-01 or later count as after; dates count "
+                 "as days since the first date.",),
         also="simplydata also works for counts (outcome=\"counts\", time=) and prints the lag-1 autocorrelation "
              "of the leftovers. " + SENTENCE,
     ),

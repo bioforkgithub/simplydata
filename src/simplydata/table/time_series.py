@@ -84,10 +84,11 @@ def _list(names) -> str:
 
 def _p_bounded(p, flag) -> str:
     """The p-value of a table-based test: "p below 0.01" when it lies past the end of the table."""
+    plain = format(p, "f").rstrip("0").rstrip(".")  # 0.00001, not 1e-05 (chapter 18 of the statistics book)
     if flag == "below":
-        return f"p below {p:g}"
+        return f"p below {plain}"
     if flag == "above":
-        return f"p above {p:g}"
+        return f"p above {plain}"
     return _p_shown(p)
 
 
@@ -535,7 +536,7 @@ class TimeSeriesWords:
         """Does a column keep rising or falling over time, and by how much? (Mann-Kendall test, Sen's slope)
 
         table = sdata.get_example("visitors")
-        table.find_trend_of("visitors", sorted_by="month", for_each_group_in="museum")
+        table.find_trend_of("visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum")
         Sen's slope is the middle (median) of the slopes between every pair of readings, so a few odd
         readings do not move it, with its 95 % interval (SciPy theilslopes, as R trend::sens.slope): the
         change per reading in table order, per month (quarter, year) for dates one calendar step apart,

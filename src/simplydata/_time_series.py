@@ -105,7 +105,8 @@ def sentence(result, what, show, band):
                 f"{_p_clause(p, NOISE)}.")
     best = int(np.argmax(values))
     word = "correlation" if show == "correlation" else "partial correlation"
-    text = f"{what} is most like itself {lags[best]} row{'s' if lags[best] != 1 else ''} back ({word} {_num(values[best])})"
+    verb, own = ("are", "themselves") if what == "The numbers" else ("is", "itself")  # nums.find_autocorrelation
+    text = f"{what} {verb} most like {own} {lags[best]} row{'s' if lags[best] != 1 else ''} back ({word} {_num(values[best])})"
     if lags[best] > 1 and values[best] > values[best - 1]:
         text += f": a pattern that repeats about every {lags[best]} rows"
     count = int(result["outside"].sum())

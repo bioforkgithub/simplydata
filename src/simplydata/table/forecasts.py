@@ -67,7 +67,7 @@ def _box_words(box, lag) -> str:
     if p < 0.05:
         return (f" The leftover one-step errors still hold a pattern (Ljung-Box up to {lag} rows back, "
                 f"{_p_shown(p)}): another method may do better.")
-    return f" The leftover one-step errors look like noise (Ljung-Box up to {lag} rows back, {_p_shown(p)})."
+    return f" The leftover one-step errors show no clear pattern (Ljung-Box up to {lag} rows back, {_p_shown(p)})."
 
 
 def _model_words(method, got) -> str:

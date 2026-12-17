@@ -145,6 +145,14 @@ def test_autocorrelation_matches_r_acf(engine, capsys):
     assert "acf(x, lag.max = 19)" in out
 
 
+def test_the_autocorrelation_sentence_of_numbers_says_are(capsys):
+    """Chapter 18 of the statistics book: nums.find_autocorrelation printed "The numbers is most like itself"."""
+    sdata.number_list(SEASONAL.tolist()).find_autocorrelation(rows_back=5)
+    out = capsys.readouterr().out
+    assert "The numbers are most like themselves 1 row back" in out
+    assert "The numbers is" not in out and "like itself" not in out
+
+
 def test_autocorrelation_partial_covariance_and_bartlett():
     nums = sdata.number_list(SEASONAL.tolist())
     partial = acf_rows(nums.find_autocorrelation(rows_back=24, show="partial"))
