@@ -1211,13 +1211,13 @@ ENTRIES = [
             "rows. It used 430 rows, since the first 2 have no rows before them. The table it gives back holds one "
             "row per effect. The next entry turns them into one long-run effect. The second part forecasts oxygen by "
             "ARIMA(1,1,0) alone, and holds back the last 12 readings to check. ar1, the weight on the change one row "
-            "back, is -0.471. The forecast was off by 0.0614 on average. The third part adds temperature as an "
-            "outside column. Its effect is -0.153: in these data, warmer water goes with less oxygen. Now the "
-            "forecast was off by 0.0502 on average. So temperature helped here. But this check used the true "
+            "back, is -0.464. The forecast was off by 0.0444 on average. The third part adds temperature as an "
+            "outside column. Its effect is -0.183: in these data, warmer water goes with less oxygen. Now the "
+            "forecast was off by 0.0353 on average. So temperature helped here. But this check used the true "
             "temperatures of the held-back rows. A real forecast would not know them in advance, so the check is too "
-            "kind. The MASE of 1.04 says these errors were about the size of the one-step errors of the last value "
-            "within the fitted readings. In a report, write it like this. \"ARIMA(1,1,0) with the true temperatures "
-            "forecast oxygen with an MAE of 0.0502 on 12 held-back readings (MASE 1.04).\""
+            "kind. The MASE of 0.745 says these errors were about three quarters of the one-step errors of the last "
+            "value within the fitted readings. In a report, write it like this. \"ARIMA(1,1,0) with the true "
+            "temperatures forecast oxygen with an MAE of 0.0353 on 12 held-back readings (MASE 0.745).\""
         ),
         references=("pesaran1999", "durbin2012", "fpp3"),
         terms=("autoregressive distributed lag model", "outside column"),
@@ -1260,18 +1260,18 @@ ENTRIES = [
         ),
         code=('underneath:table.check_steady_over_time a list of columns', 'underneath:table.explain show="long run"'),
         reading=(
-            "The first two checks look at each column alone. Oxygen wanders: ADF gives p = 0.278 and KPSS p below "
-            "0.01, so both tests agree. Temperature wanders too (ADF p = 0.227, KPSS p below 0.01). The practice "
+            "The first two checks look at each column alone. Oxygen wanders: ADF gives p = 0.785 and KPSS p below "
+            "0.01, so both tests agree. Temperature wanders too (ADF p = 0.686, KPSS p below 0.01). The practice "
             "table was made that way: a slowly wandering water mass moves both. Then the Engle-Granger test asks "
             "whether they wander together. It points that way. Say they truly wandered apart. Then a gap this steady "
             "would turn up in fewer than 1 study in 10,000 (p < 0.0001). The Method line repeats the warning: each "
             "column should wander on its own. The second part gives the long-run link from the ARDL model of the "
-            "previous entry, with 2 rows back. In the long run, oxygen moves by -0.430 mg/L for each 1 °C of "
+            "previous entry, with 2 rows back. In the long run, oxygen moves by -0.448 mg/L for each 1 °C of "
             "temperature. In these data, warmer water goes with less oxygen; that alone does not show a cause. The "
-            "bounds test gives F = 94.7. Both of its p-values are below 0.0001. With no long-run link, an F this "
+            "bounds test gives F = 90.3. Both of its p-values are below 0.0001. With no long-run link, an F this "
             "large would turn up in fewer than 1 study in 10,000. So the data point to a long-run link whether the "
             "columns are steady or wander. In a report, write it like this. \"Oxygen and temperature wandered "
-            "together (Engle-Granger, p < 0.0001). In the long run, oxygen was 0.430 mg/L lower for each 1 °C "
+            "together (Engle-Granger, p < 0.0001). In the long run, oxygen was 0.448 mg/L lower for each 1 °C "
             "warmer.\""
         ),
         references=("engle1987", "pesaran2001", "mackinnon1994", "murray1994"),

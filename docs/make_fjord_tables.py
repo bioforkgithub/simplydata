@@ -116,11 +116,13 @@ def fjord_lab(samples, seed=SEED + 1):
     return frame
 
 
-def fjord_logger(seed=SEED + 2):
+def fjord_logger(seed=SEED + 14):
     """A logger at St.4, 10 m deep, every 10 minutes in UTC over the three cruise days. Slowly changing water masses
     pass the logger: a shared random walk ("water", with a small warming drift) moves both columns, warmer water
     going with less oxygen, so each column wanders and the two wander together (chapter 18 of the statistics book).
-    The 12.42-hour tide and plain noise come on top."""
+    The 12.42-hour tide and plain noise come on top. Three days of a random walk can look steady by chance (with
+    SEED + 2, Johansen's trace test found both columns steady), so the seed is one whose draw the checks of
+    chapter 18 read as made: each column wanders (ADF, KPSS) and the two share one link (Johansen, Engle-Granger)."""
     rng = np.random.default_rng(seed)
     time = pd.date_range("2026-05-12 00:00", "2026-05-14 23:50", freq="10min")
     hours = (time - time[0]).total_seconds().to_numpy() / 3600

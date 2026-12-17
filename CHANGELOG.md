@@ -49,7 +49,9 @@ names the new word; a renamed option keeps working for one release and prints a 
   run"), check_steady_over_time with a list of columns and forecast(using=) use the fjord logger (the sensor
   columns are steady). The made-up fjord_logger table is drawn again (docs/make_fjord_tables.py): a shared, slowly
   wandering water mass now moves oxygen and temperature, so each column wanders and the two wander together (before,
-  both were a straight line plus the tide, steady around a line). The examples show the one-column checks first,
+  both were a straight line plus the tide, steady around a line). Its seed is one whose three days the checks read
+  as made (with the first seed, Johansen's trace test found both columns steady, and the table.VECM pointer
+  example stopped). The examples show the one-column checks first,
   forecast(using=) is shown next to the same ARIMA without the outside column, and the Diebold-Mariano example
   compares exponential smoothing with the same season last time; fit_line and explain with changes_at= use river Station B,
   where a treatment works opened on 2025-04-01 (the culture flask had no event).
