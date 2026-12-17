@@ -1,0 +1,2 @@
+Estimated "height" at 2 places of "east" and "north", joined by a smooth surface over the Delaunay triangles between the points (Clough-Tocher, piecewise cubic, as R interp::interp(linear = FALSE)).
+Estimated "height" at 60 x 60 evenly spaced places across "east" and "north", joined by a smooth surface (a thin-plate spline, passing through every point).

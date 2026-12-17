@@ -170,7 +170,8 @@ ENTRIES = [
                 pts <- sf::st_as_sf(data.frame(x = lon, y = lat), coords = c("x", "y"),
                                     crs = 4326)                                            # (1)
                 nb <- spdep::dnearneigh(pts, 0, Inf)
-                lw <- spdep::nb2listwdist(nb, pts, type = "idw", alpha = 1, style = "W")
+                lw <- spdep::nb2listwdist(nb, pts, type = "idw", alpha = 1, style = "W",
+                                          longlat = TRUE)                                  # (2)
                 set.seed(1)
                 m <- spdep::moran.mc(z, lw, nsim = 999)
                 list(i = m$statistic, p = m$p.value)
@@ -181,7 +182,9 @@ ENTRIES = [
         },
         r_inputs=STATIONS, r_packages=("spdep", "sf"), compare="result", fields=("Moran's I", "p-value"),
         tolerance=1e-9,
-        choices=("longitude and latitude as places on the earth (crs 4326): great-circle distances in km.",),
+        choices=("longitude and latitude as places on the earth (crs 4326): great-circle distances in km.",
+                 "longlat = TRUE given to nb2listwdist(), which does not read the crs itself: without it the "
+                 "distances are straight lines on the degrees."),
         python_note=SPDEP_NOTE,
         also="simplydata also refuses on_globe=True on columns beyond -180 to 180 and -90 to 90.",
     ),

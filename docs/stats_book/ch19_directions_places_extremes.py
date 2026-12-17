@@ -89,7 +89,7 @@ ENTRIES = [
             "first. The usual shape for one clump of directions is the von Mises distribution. It is the circle's "
             "cousin of the bell curve. It has an average direction and a concentration: the higher the "
             "concentration, the tighter the clump. sdata.distribution(\"von mises\", average=0, concentration=2) "
-            "makes one, with angles in radians. The Rayleigh test is the best test against a von Mises clump."
+            "makes one, with angles in radians. Against a von Mises clump, no test finds a preferred way more often than the Rayleigh test."
         ),
         use_when=(
             "The values are directions or times of day, and you want to know whether they favour one way.",
@@ -168,7 +168,7 @@ ENTRIES = [
         code=("underneath:table.find_autocorrelation_of x=", "underneath:table.find_autocorrelation_of nearest="),
         reading=(
             "The first part uses the default weights: every pair counts, nearer pairs more. Moran's I is 0.174. "
-            "With no pattern it would be about 0; here -0.017, since the 60 places set that value. So nearby "
+            "With no pattern it would be about 0: -0.017 for 60 places. So nearby "
             "stations have more alike zinc than distant ones. The p-value is 0.001. That is the smallest p-value "
             "999 shuffles can give. Say the zinc values were scattered over the places at random. Then values "
             "this alike would turn up in at most about 1 study in 1,000. The second part counts only the 6 "
@@ -184,7 +184,7 @@ ENTRIES = [
             "Think of house prices along a street. A big house sits next to other big houses. A run-down corner "
             "has several cheap ones.",
             "So knowing one price tells you something about the next one. Places close together tend to be "
-            "alike. Geographers have said this for a long time.",
+            "alike.",
             "Most tests assume that each row brings new information. Two stations side by side bring less than "
             "two stations far apart. They partly repeat each other.",
             "A test that ignores this thinks it has more information than it has. Its p-values come out too small. "
@@ -226,14 +226,14 @@ ENTRIES = [
         ),
         code=("underneath:table.find_autocorrelation_of on_globe=",),
         reading=(
-            "The code uses the longitude and latitude of the same 60 stations. Moran's I is 0.199, with weights "
+            "The code uses the longitude and latitude of the same 60 stations. Moran's I is 0.174, with weights "
             "1 / distance between all pairs. The distances are great-circle distances in km. In the last entry, "
-            "east and north in metres gave 0.174. The two differ more than you might expect for a small fjord. "
-            "The reason is that degrees east and degrees north are not the same length here. A step of one degree "
-            "east is about half a step of one degree north at 60°. So the flat distances on degrees would squash "
-            "the map. The great-circle distances do not. The p-value is again 0.001, the smallest 999 shuffles "
-            "can give. So nearby stations are alike, whichever way the distance is measured. In a report, name "
-            "the distance as well as the weights. \"Moran's I was 0.199 (inverse great-circle distance weights; "
+            "east and north in metres also gave 0.174. Both ways measure true distances, so they agree. Straight "
+            "lines on the degrees would not. A step of one degree east is only about half a step of one degree "
+            "north at 60°. Such lines would stretch the map from east to west, and give a Moran's I of 0.199. "
+            "Writing this chapter showed that simplydata did just that before, and it was fixed. The p-value is "
+            "again 0.001, the smallest 999 shuffles can give. So nearby stations are alike. In a report, name the "
+            "distance as well as the weights. \"Moran's I was 0.174 (inverse great-circle distance weights; "
             "permutation p = 0.001).\""
         ),
         references=("bivand2018", "banerjee2005"),
@@ -271,7 +271,7 @@ ENTRIES = [
         use_when=(
             "Each row is a place with an x and a y in the same units, such as metres.",
             "You want to know how far apart places must be before their values are unrelated.",
-            "There are at least about 30 places, spread over the area.",
+            "The places are spread over the area. simplydata adds a note below 30 places.",
         ),
         not_when=(
             "You only want to know whether nearby places are alike. Use table.find_autocorrelation_of with x= "
@@ -286,15 +286,14 @@ ENTRIES = [
         code=("help:table.find_variogram_of", "help:draw_variogram"),
         reading=(
             "The first line gives the answer in words. Zinc values become unrelated beyond about 1,894 m, the "
-            "variogram range. The area is 6000 m by 4000 m, so stations closer than about 2 km are alike. The "
-            "nugget is 2,177. Even very close stations differ by that much. The partial sill is 4,154: the curve "
-            "rises by that much above the nugget. So the curve levels off at about 6,300, the nugget and the "
-            "partial sill together. These are in squared units of zinc, so they are hard to read on their own. "
-            "Compare them with each other: about a third of the differences remain even at tiny distances. The "
-            "Method line names R gstat, its 15 bins and the fitting. The chart shows the bins as dots and the "
-            "curve as a line. Look at whether the curve follows the dots well. In a report, write it like this. "
-            "\"The zinc variogram levelled off at about 1,894 m (spherical curve; nugget 2,177, partial sill "
-            "4,154).\""
+            "variogram range. The area is 6000 m by 4000 m, so stations closer than about 2 km are alike. The nugget "
+            "is 2,177. Even very close stations differ by that much. The partial sill is 4,154: the curve rises by "
+            "that much above the nugget. So the curve levels off at about 6,300, the nugget and the partial sill "
+            "together. These are in squared units of zinc, so compare them with each other. About a third of the "
+            "differences remain even at tiny distances. The Method line names R gstat, its 15 bins and the fitting. "
+            "The chart shows the bins as dots and the curve as a line. The dots scatter widely around the curve. With"
+            " 60 stations each bin holds few pairs, so these numbers are rough. In a report, write it like this. \"The"
+            " zinc variogram levelled off at about 1,894 m (spherical curve; nugget 2,177, partial sill 4,154).\""
         ),
         references=("cressie1985", "pebesma2004", "journel1978"),
         terms=("variogram", "semivariance", "nugget", "partial sill", "variogram range", "kriging"),
@@ -344,15 +343,16 @@ ENTRIES = [
         ),
         code=('underneath:table.find_values_at joined_by="smooth triangles"', "help:table.make_map_of"),
         reading=(
-            "The first part uses six points typed in the code, scattered over a square. It asks for the height at "
-            "two places in between, joined by smooth triangles. The table gives one height for each place. Each "
-            "lies between the heights of the corners around it, as it should. The second part uses the practice "
-            "table \"island\". It holds the height of a made-up island at the points of a 15 by 15 grid, 225 "
-            "points in all. table.make_map_of fills in 60 by 60 places with a smooth surface. The contour chart "
+            "The first part uses six points typed in the code, scattered over a square. It asks for the height at two"
+            " places in between, joined by smooth triangles. The line says how: the points are joined into Delaunay "
+            "triangles, and each triangle gets a curved top. The new heights go into a small table. The second part "
+            "uses the practice table \"island\". It holds the height of a made-up island at the points of a 15 by 15 "
+            "grid, 225 points in all. Those points are not scattered: they form a full grid. table.make_map_of fills "
+            "in 60 by 60 places with a smooth surface, a thin-plate spline through every point. The contour chart "
             "shows the two hills and the sea around them. It looks finer than the grid, but it holds no new "
-            "information. Its smooth shape comes from the thin-plate spline. With straight lines the same points "
-            "would give a map with sharper edges. In a report, name the method. \"Heights between the measured "
-            "points were filled in with a thin-plate spline.\""
+            "information. Its smooth shape comes from the method. With straight lines the same points would give a "
+            "map with sharper edges. In a report, name the method. \"Heights between the measured points were filled "
+            "in with a thin-plate spline.\""
         ),
         references=("renka1984",),
         terms=("interpolation", "thin-plate spline"),
@@ -399,13 +399,13 @@ ENTRIES = [
         ),
         code=("help:table.find_nearest_rows_to",),
         reading=(
-            "The answer is a table of the 3 stations nearest to the point 4000 east, 1000 north. They come "
-            "nearest first. Each row keeps all its columns, and a new column gives its distance from the point, "
-            "in metres. The first line says which rows they are and how the distance was measured. The nearest "
-            "station is only a few hundred metres away. These stations are the obvious ones to sample first. "
-            "The answer is a plain table. So you can keep working on it with other words, such as "
-            "table.find_average_of on its zinc. In a report, name the point and the rule. \"The three stations "
-            "nearest to the pipe outlet (straight-line distance) were sampled first.\""
+            "The first line names the 3 stations nearest to the point 4000 east, 1000 north: rows 1, 44 and 57. It "
+            "also says how the distance was measured. The table shows them, nearest first. Each row keeps all its "
+            "columns, and a new column gives its distance from the point, in metres. Station S01 lies about 182 m "
+            "away, S44 about 233 m and S57 about 620 m. So the third station is much further away than the first two."
+            " These stations are the obvious ones to sample first. The answer is a plain table, so other words can "
+            "work on it, such as table.find_average_of on its zinc. In a report, name the point and the rule. \"The "
+            "three stations nearest to the pipe outlet (straight-line distance) were sampled first.\""
         ),
         references=("bentley1975",),
         terms=("nearest neighbours",),
@@ -505,14 +505,15 @@ ENTRIES = [
               "underneath:table.find_regions_around_points longitude="),
         reading=(
             "The first line says that the 60 stations are joined into 108 triangles. The table shows the first 5. "
-            "Each row gives the triangle's number, the rows of its three corners and their east and north. The "
-            "next answer gives the triangle that holds the point 4000 east, 1000 north, with its corners. The "
-            "second part gives the region around each station. 50 regions are closed and 10 are open. The open "
-            "ones belong to stations on the edge, so they have no area. The table shows each region's number of "
-            "corners, its area and whether it is open. The last part uses 8 points spread over the whole earth, "
-            "typed in the code. Each region's area is in square km, on a sphere the size of the earth. Together "
-            "they cover the whole earth. In a report, say what the regions were used for. \"Each station stood for "
-            "its Voronoi region: the part of the fjord closer to it than to any other.\""
+            "Each row gives the triangle's number, the rows of its three corners and their east and north. The next "
+            "line says that the point 4000 east, 1000 north lies inside one of the triangles. The second part gives "
+            "the region around each station. 50 regions are closed and 10 are open. The open ones belong to stations "
+            "on the edge, so they have no area. The table shows each region's number of corners, whether it is open "
+            "and the places of its corners. Its area column is hidden by the dots in the middle. The last part uses 8"
+            " points spread over the whole earth, typed in the code. It gives the area of each region in square km. "
+            "Together the 8 areas add up to about 510 million square km, the area of the whole earth. In a report, "
+            "say what the regions were used for. \"Each station stood for its Voronoi region: the part of the fjord "
+            "closer to it than to any other.\""
         ),
         references=("okabe2000", "barber1996"),
         terms=("Delaunay triangles", "Voronoi region"),
@@ -524,8 +525,8 @@ ENTRIES = [
             "Now give each town the land that is closer to it than to any other town. Each town gets a patch "
             "with straight edges. These patches are the Voronoi regions.",
             "A town at the edge of the map gets a patch that goes on for ever. It has no area.",
-            "The triangles and the patches belong together. Each edge of a patch crosses one side of a triangle "
-            "at a right angle.",
+            "The triangles and the patches belong together. Each edge of a patch lies halfway between two "
+            "neighbouring towns. It runs at a right angle to the side of the triangle that joins them.",
         ),
     ),
     # ---------------------------------------------------------------- extremes
@@ -563,15 +564,15 @@ ENTRIES = [
         ),
         code=('underneath:table.fit_distribution_to distribution="gev"', "help:table.find_return_levels_of"),
         reading=(
-            "The table \"sea_levels\" holds the highest sea level of each year at a made-up town, 1923 to 1987. "
-            "The first part fits the GEV curve to the 65 values. The location is 3.86 m and the scale 0.195 m. "
-            "The shape is -0.136. Its interval, in the second part, runs from -0.279 to 0.006. It includes 0, so "
-            "the upper tail is close to that of a Gumbel curve, the case with shape 0. The second part gives the "
-            "return levels. A level of 4.53 m is reached on average once in 100 years: a 1-in-100 chance in any "
-            "one year. Its 95 % interval runs from 4.41 to 4.84 m. That interval is not centred on 4.53. It "
-            "reaches further up than down, as long return levels do. The 10-year level is lower, with a "
-            "narrower interval. In a report, write it like this. \"The 100-year return level was 4.53 m (95 % "
-            "profile-likelihood CI 4.41 to 4.84 m).\""
+            "The table \"sea_levels\" holds the highest sea level of each year at a made-up town, 1923 to 1987. The "
+            "first part fits the GEV curve to the 65 values. The location is 3.86 m and the scale 0.195 m. The shape "
+            "is -0.136. Its interval, in the second part, runs from -0.279 to 0.006. It includes 0, so the upper tail"
+            " is close to that of a Gumbel curve, the case with shape 0. The second part gives the return levels. The"
+            " 10-year level is 4.24 m, with a 95 % interval from 4.16 to 4.34 m. A level of 4.53 m is reached on "
+            "average once in 100 years: a 1-in-100 chance in any one year. Its interval runs from 4.41 to 4.84 m. "
+            "That interval is more than twice as wide as the 10-year one. It is not centred on 4.53 either: it "
+            "reaches further up than down. In a report, write it like this. \"The 100-year return level was 4.53 m (95"
+            " % profile-likelihood CI 4.41 to 4.84 m).\""
         ),
         references=("coles2001", "gilleland2016"),
         terms=("block maxima", "GEV distribution", "extreme-value shape", "return level", "return period"),
@@ -619,13 +620,15 @@ ENTRIES = [
         ),
         code=("help:draw_threshold_check",),
         reading=(
-            "The table \"rain\" holds 10 years of made-up daily rain. The chart tries thresholds from 10 to 30 "
-            "mm. The line under it says how to read the two panels. In the top panel, the mean excess wobbles at "
-            "first. From about 20 mm on it runs close to a straight line, within its interval. In the bottom "
-            "panel, the shape stays roughly level from about 20 mm on. Its interval widens as the threshold "
-            "rises, since fewer days lie above. So 20 mm is a fair choice. A threshold of 25 mm would leave "
-            "fewer days and wider intervals. The next entry uses 20 mm. In a report, write it like this. \"The "
-            "threshold of 20 mm was chosen from the mean excess and shape plots.\""
+            "The table \"rain\" holds 10 years of made-up daily rain. The chart tries thresholds from 10 to 30 mm. The "
+            "line under the code says how to read the two panels. In the top panel, the mean excess climbs roughly "
+            "along a line up to about 21 mm. Above that it stays about level, and its interval widens fast. In the "
+            "bottom panel, the shape stays roughly level over the whole range, within its intervals. Those intervals "
+            "also widen as the threshold rises, since fewer days lie above it. So the panels do not point to one "
+            "exact threshold. The rule of the idea would allow a threshold as low as about 10 mm. The next entry uses"
+            " 20 mm. That keeps only the very wet days, which guards against bias, but it costs wider intervals. In a"
+            " report, give the range you checked and the threshold you used. \"Thresholds from 10 to 30 mm were "
+            "checked; 20 mm was used.\""
         ),
         references=("coles2001", "gilleland2016"),
         terms=("threshold", "mean excess"),
@@ -660,7 +663,7 @@ ENTRIES = [
         ),
         use_when=(
             "You have evenly spaced readings in time, such as daily rain, with dates.",
-            "You chose a threshold with chart.draw_threshold_check, and at least 30 values lie above it.",
+            "You chose a threshold with chart.draw_threshold_check. simplydata adds a note below 30 values above it.",
             "The very high values come mostly one at a time.",
         ),
         not_when=(
@@ -676,15 +679,15 @@ ENTRIES = [
         code=('underneath:table.find_return_levels_of values_above=',
               'underneath:table.fit_distribution_to distribution="generalised pareto"'),
         reading=(
-            "The first part uses the 10 years of daily rain, with the threshold of 20 mm from the last entry. "
-            "The first line says how many days lie above 20 mm. The next line gives the 10-year return level, "
-            "with its 95 % interval. That is the daily rain with a 1-in-10 chance of being reached in any one "
-            "year. The shape line gives the shape with its interval. The last line reports the extremal index. "
-            "It says whether the very wet days come one at a time or in bursts. The second part fits the curve "
-            "to the 89 amounts above 20 mm on their own. The scale is 7.52 mm and the shape 0.207. A shape above "
-            "0 means a heavy upper tail: very wet days are more likely than a plain falling curve would say. In a "
-            "report, write it like this. \"Daily rain above 20 mm was fitted with a generalised Pareto curve; the "
-            "10-year return level is given with its 95 % profile-likelihood interval.\""
+            "The first part uses the 10 years of daily rain, with the threshold of 20 mm from the last entry. The "
+            "first line says that 89 of the 3,653 days lie above 20 mm. The next line gives the 10-year return level:"
+            " 75.7 mm in a day. That is the daily rain with a 1-in-10 chance of being reached in any one year. Its 95"
+            " % interval runs from 58.9 to 133 mm. It is wide and lopsided, as return levels often are. The shape is "
+            "0.207, but its interval runs from -0.033 to 0.447. It includes 0, so the data cannot tell a heavy tail "
+            "from a plain one. The last line gives the extremal index: 1.00. So the very wet days come one at a time,"
+            " and no declustering is needed. The second part fits the curve to the 89 amounts above 20 mm on their "
+            "own, with the same scale and shape. In a report, write it like this. \"The 10-year daily rain was 75.7 mm"
+            " (95 % CI 58.9 to 133 mm).\""
         ),
         references=("davison1990", "coles2001", "ferro2003"),
         terms=("peaks over threshold", "generalised Pareto distribution", "extremal index", "declustering"),

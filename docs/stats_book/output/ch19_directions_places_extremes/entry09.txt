@@ -1,0 +1,24 @@
+60 points joined into 108 triangles with no point inside any triangle's circle (SciPy spatial.Delaunay); the corners are the table's rows, from 0.
+   triangle  corner 1  corner 2  ...  north 2  east 3  north 3
+0         0        38         5  ...    180.0  5690.0     90.0
+1         1         2        21  ...   2470.0  5800.0   2100.0
+2         2        30         5  ...    180.0  1300.0    230.0
+3         3        14        30  ...    230.0  1300.0    230.0
+4         4        50        42  ...   3340.0  4530.0   2810.0
+
+[5 rows x 10 columns]
+1 of 1 points lie inside a triangle (SciPy Delaunay.find_simplex, the triangulation of 60 points); the corners are the table's rows, from 0.
+The region round each of 60 points (SciPy spatial.Voronoi; each closed region's area from spatial.ConvexHull of its corners): 50 closed, 10 open (reaching out without end, so without an area).
+   row  corners  ... open                                      corner places
+0    0        7  ...   no  (3489.99, 1406.77) (3561.68, 737.684) (3744.36...
+1    1        5  ...  yes  (5735.47, 1536.31) (7574.67, 4478.69) (5332.57...
+2    2        3  ...  yes  (4450.73, 3850) (7574.67, 4478.69) (6352.22, 3...
+3    3        3  ...  yes  (5580.59, 543.583) (5735.47, 1536.31) (5436.73...
+4    4        5  ...   no  (3045.14, 1260.44) (2638.11, 659.593) (2750, 3...
+
+[5 rows x 5 columns]
+The region round each of 8 points (SciPy spatial.SphericalVoronoi on the unit sphere, areas by calculate_areas times the earth's radius squared; the corners are (longitude, latitude)): 8 closed, 0 open (reaching out without end, so without an area). Areas in square kilometres.
+simplydata numbers: 8 numbers
+[70057951.42328624, 70057951.42328626, 76441817.6384915 ,
+ 67937987.34556413, 73485978.61218192, 68641841.79456174,
+ 41431059.02768137, 42011293.70781852]

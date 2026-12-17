@@ -199,6 +199,31 @@ def test_moran_on_the_globe_and_the_lon_lat_note(needs_r, capsys):
     assert "crs = 4326" in out and "look like longitude" not in out
 
 
+def _moran_1_over_distance(z, distances):
+    """Moran's I with 1 / distance weights between all pairs, each row's weights summing to 1."""
+    w = np.zeros_like(distances)
+    np.divide(1.0, distances, out=w, where=distances > 0)
+    w = w / w.sum(axis=1, keepdims=True)
+    dev = z - z.mean()
+    return len(z) / w.sum() * (dev @ w @ dev) / (dev @ dev)
+
+
+def test_moran_on_the_globe_uses_great_circle_distances(needs_r):
+    """Regression (chapter 19 of the statistics book, 2026-12-17): spdep::nb2listwdist() does not read the crs of
+    the points, so on_globe=True gave the straight-line distances on the degrees (0.1995 on stations) instead of the
+    great-circle distances it promises (0.1741). Checked here with the haversine distance worked out in NumPy."""
+    frame = example_frame("stations")
+    lon, lat = np.radians(frame["lon"].to_numpy(float)), np.radians(frame["lat"].to_numpy(float))
+    z = frame["zinc"].to_numpy(float)
+    half = (np.sin((lat[:, None] - lat) / 2) ** 2
+            + np.cos(lat[:, None]) * np.cos(lat) * np.sin((lon[:, None] - lon) / 2) ** 2)
+    great_circle = _moran_1_over_distance(z, 2 * np.arcsin(np.sqrt(half)))
+    on_degrees = _moran_1_over_distance(z, np.hypot(np.degrees(lon[:, None] - lon), np.degrees(lat[:, None] - lat)))
+    assert great_circle == pytest.approx(0.17405, abs=5e-6) and on_degrees == pytest.approx(0.19950, abs=5e-6)
+    found = _table("stations").find_autocorrelation_of("zinc", x="lon", y="lat", on_globe=True).as_pandas()
+    assert found["Moran's I"][0] == pytest.approx(great_circle, rel=1e-9)
+
+
 # ---------------------------------------------------------------- AC09: variogram
 def test_variogram_is_gstats_on_meuse(needs_r, capsys):
     found = _r('e <- new.env(); utils::data("meuse", package = "sp", envir = e); '

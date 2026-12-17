@@ -1,0 +1,11 @@
+date is now dates.
+Generalised Pareto curve fitted to the 89 values of "rain" above 20 (of 3,653 readings, one a day).
+A level of 75.7 is reached on average once in 10 years (a 1-in-10 chance in any one year); 95 % CI 58.9 to 133 (profile likelihood).
+Shape xi = 0.207 (95 % CI -0.033 to 0.447, normal approximation): its interval includes 0, so the upper tail is close to an exponential tail. Scale 7.52 (of the amounts above 20). (xi in the sign of extRemes and Coles 2001; SciPy's genpareto uses the same sign.)
+Method: R extRemes::fevd(x, threshold = 20, type = "GP", time.units = "days", optim.args = list(method = "BFGS", control = list(reltol = 1e-12, maxit = 10000))); extRemes::return.level(); extRemes::ci.fevd(type = "return.level", method = "proflik") for each interval; extRemes::extremalindex(x, 20) for the runs.
+simplydata chooses: maximum likelihood; profile-likelihood intervals (Coles 2001, section 3.3.3: the normal approximation is too narrow and too symmetric for long return periods); no declustering. The levels are in the units of the column.
+The values above 20 come mostly one at a time (extremal index 1.00; 1 = never in runs).
+Kept 89 of 3653 rows where rain is above 20. The table was changed (table.undo() takes it back).
+Added the column "excess"; the table now has 3 columns.
+Fitted a generalised Pareto distribution to "excess" (89 values): scale = 7.52 (standard error 1.21), shape = 0.207 (0.123). Log-likelihood -287.0, AIC 578.1.
+Method: maximum likelihood, as extRemes::fevd(x, threshold = 0, type = "GP", method = "MLE") on the amounts above the threshold. The values were found by a numerical search (Nelder-Mead, then BFGS). To check whether the shape fits, use table.compare_shape_to("excess", "generalised pareto").

@@ -9,7 +9,8 @@ trans, and spdep attaches sf. Each is checked with need_r() and called as pkg::f
 * spdep: the neighbours (all pairs, dnearneigh(0, Inf), or the k nearest, knearneigh), their weights
   (nb2listwdist(type = "idw"): 1 / distance; or nb2listw: each of the k nearest alike), row-standardised
   (style = "W"), and moran.mc() after set.seed(with_seed); moran.test() for the value I takes with no pattern.
-  The places are an sf object, so on_globe=True gives great-circle distances (crs 4326).
+  The places are an sf object (crs 4326 with on_globe=True): knearneigh() then measures on the sphere, and
+  nb2listwdist() is given longlat = TRUE, as it does not read the crs itself, so both give great-circle distances.
 * gstat: variogram() with its own cutoff and bins, fit.variogram() with gstat's own start values (vgm(model) with
   no numbers) and its default fit.method = 7; variogramLine() for the fitted curve.
 * extRemes: fevd() by maximum likelihood (GEV for block maxima, GP for values above a threshold), return.level()
@@ -97,8 +98,11 @@ def moran_code(on_globe, nearest, permutations, seed, places) -> str:
         weights = (f"nb <- spdep::knn2nb(spdep::knearneigh(pts, k = {int(nearest)})); "
                    'lw <- spdep::nb2listw(nb, style = "W"); ')
     else:
+        # nb2listwdist() does not read the crs of pts: without longlat = TRUE it measures straight lines on the
+        # degrees (spdep 1.4), which on_globe=True promises not to do (chapter 19 of the statistics book found this)
+        longlat = ", longlat = TRUE" if on_globe else ""
         weights = ('nb <- spdep::dnearneigh(pts, 0, Inf); '
-                   'lw <- spdep::nb2listwdist(nb, pts, type = "idw", alpha = 1, style = "W"); ')
+                   f'lw <- spdep::nb2listwdist(nb, pts, type = "idw", alpha = 1, style = "W"{longlat}); ')
     return (f'pts <- sf::st_as_sf(data.frame(x = x, y = y), coords = c("x", "y"){crs}); {weights}'
             f"set.seed({int(seed)}); m <- spdep::moran.mc(z, lw, nsim = {int(permutations)}); "
             "t <- spdep::moran.test(z, lw); "
