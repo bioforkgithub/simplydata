@@ -4,7 +4,7 @@ At 2025-04-01 the level jumps by -1.57 (95 % CI -1.67 to -1.47) and the slope ch
 Level change: If there were truly no jump, a jump this big or bigger would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
 Slope change: If the slope truly stayed the same, a change of slope this big would turn up in about 39 of 100 studies like this one (p = 0.389). This does not show that the slope stays the same.
 Method: least squares (statsmodels OLS, as R lm(nitrate ~ date + after + since)) with two more columns: after (0 before 2025-04-01, 1 from it on) and since (how far past 2025-04-01, 0 before); an interrupted time series over 722 rows (453 before, 269 after).
-Lag-1 autocorrelation of the leftovers (statsmodels acf): 0.01. Near 0 is what the intervals assume; if it is well away from 0, neighbouring rows are alike and the intervals are too narrow (look with table.find_autocorrelation_of(...), Bernal et al. 2017).
+Lag-1 autocorrelation of the leftovers (statsmodels acf): 0.01. Near 0 is what the intervals assume; if it is well away from 0, neighbouring rows are alike and the intervals are too narrow (look with table.find_autocorrelation_of(...), Lopez Bernal et al. 2017).
 Kept 722 of 1447 rows where station is "Station B". The table was changed (table.undo() takes it back).
 "date" holds dates, so the time trend before the change is "date in days since 2024-01-01" (the dates as numbers of days).
 Explaining "nitrate" from "date in days since 2024-01-01", "after date 2025-04-01" and "date since 2025-04-01" (722 rows). Each effect below holds the other columns fixed:
@@ -17,5 +17,5 @@ R squared = 0.814 (adjusted 0.813): the model explains about 81 % of the differe
 How well it fits: AIC 490, BIC 513: smaller is better, but only to compare models of the same rows (compare_models).
 Method: AIC and BIC as R AIC(), BIC().
 A large p-value does not show that there is no effect, only that the data cannot tell. A link does not show that one thing causes the other.
-Interrupted time series: "after date 2025-04-01" is the jump in level at 2025-04-01 and "date since 2025-04-01" the change of slope after it (dates as days since 2024-01-01). Lag-1 autocorrelation of the leftovers (observed minus fitted, in "date" order; statsmodels acf): 0.01. Near 0 is what the intervals assume; well away from 0, neighbouring rows are alike and the intervals are too narrow (Bernal et al. 2017).
+Interrupted time series: "after date 2025-04-01" is the jump in level at 2025-04-01 and "date since 2025-04-01" the change of slope after it (dates as days since 2024-01-01). Lag-1 autocorrelation of the leftovers (observed minus fitted, in "date" order; statsmodels acf): 0.01. Near 0 is what the intervals assume; well away from 0, neighbouring rows are alike and the intervals are too narrow (Lopez Bernal et al. 2017).
 Kept 1 of 4 rows where term is "after date 2025-04-01". The table was changed (table.undo() takes it back).
