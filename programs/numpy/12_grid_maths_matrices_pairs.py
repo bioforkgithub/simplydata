@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 6: simplydata and NumPy
+"""Understanding 100 Packages, chapter 6: simplydata and NumPy
 Program 12 of 16: Grid maths: matrices and pairs
 
 What NumPy is for: NumPy works with numbers that are not in a table: a list of numbers, a grid of numbers

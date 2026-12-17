@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 17: simplydata and R: Survival and competing risks
+"""Understanding 100 Packages, chapter 17: simplydata and R: Survival and competing risks
 Program 1 of 2: Survival curves and models
 
 What these R packages are for: These R packages follow people over time until something happens, compare

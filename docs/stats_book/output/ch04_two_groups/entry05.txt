@@ -3,7 +3,7 @@ If there were truly no difference, a difference this big or bigger in how often 
 Test: Brunner-Munzel test (W = 1.82), a rank test that, unlike Mann-Whitney, allows the groups to differ in spread and shape; as R brunnermunzel::brunnermunzel.test().
 The 20 % trimmed average "marks" is 46.5 in no and 49.1 in yes: no is 2.65 lower (95 % CI of the difference -6.47 to 1.16).
 If there were truly no difference, a difference this big or bigger would turn up in about 17 of 100 studies like this one (p = 0.170). This does not show that there is no difference.
-Test: Yuen's test (t = -1.39, df = 71.1), which leaves out the lowest and highest 20 % of each group, so a few extreme values matter less; as R WRS2::yuen(tr = 0.2).
+Test: Yuen's test (t = -1.39, df = 71.1), which leaves out the lowest and highest 20 % of each group, so a few extreme values matter less; SciPy ttest_ind(trim=0.2), as R WRS2::yuen(tr = 0.2).
 Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
 Kept 12 of 18 rows where class is one of "A", "B".
 The median "marks" is 73.5 in A and 67.5 in B.
