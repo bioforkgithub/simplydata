@@ -182,9 +182,9 @@ ENTRIES = [
         },
         r_inputs=STATIONS, r_packages=("spdep", "sf"), compare="result", fields=("Moran's I", "p-value"),
         tolerance=1e-9,
-        choices=("longitude and latitude as places on the earth (crs 4326): great-circle distances in km.",
-                 "longlat = TRUE given to nb2listwdist(), which does not read the crs itself: without it the "
-                 "distances are straight lines on the degrees."),
+        choices=("longitude and latitude as places on the earth (crs 4326): great-circle distances in metres.",
+                 "longlat = TRUE given to nb2listwdist(), which does not read the crs of an sf table: without it "
+                 "the distances are straight lines on the degrees."),
         python_note=SPDEP_NOTE,
         also="simplydata also refuses on_globe=True on columns beyond -180 to 180 and -90 to 90.",
     ),
@@ -312,7 +312,7 @@ ENTRIES = [
                  "the method is the same."),
         python_note=EXTREMES_NOTE,
         also="simplydata also gives the extremal index (extRemes::extremalindex) and, below 0.7, says the values above "
-             "come in runs; it does not decluster without asking.",
+             "come in bursts; it does not decluster without asking.",
     ),
     Entry(
         word="draw_threshold_check",

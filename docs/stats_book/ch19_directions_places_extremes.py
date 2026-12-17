@@ -25,7 +25,8 @@ ENTRIES = [
             "points is the average direction, or circular mean. Its length is the resultant length. It runs from "
             "0 to 1. Near 1, the directions point nearly the same way. Near 0, they have no clear average "
             "direction. full_turn= gives the size of a full turn: 360 for degrees, 24 for hours, 12 for months. "
-            "It has no default, because degrees read as radians give a wrong answer without a word. "
+            "It has no default. Radians are a unit for angles in which a full turn is about 6.28. Degrees read "
+            "as radians would give a wrong answer without any warning. "
             "table.find_summary_of with show=[\"circular average in degrees\"] puts the same mean into a summary "
             "table. A rose diagram, drawn by chart.draw_wind_rose, shows how many directions fall in each slice "
             "of the compass."
@@ -51,7 +52,8 @@ ENTRIES = [
             "would be far off, since many directions lie just below 360 and many just above 0. The resultant "
             "length is 0.93. So the directions lie close together. The circular standard deviation is 22°. It "
             "says how widely the directions spread around the average, in degrees. The next lines name the "
-            "method. They also say that R circular gives the same direction from -180 to 180. The rose diagram "
+            "method. They also say that R circular gives the same direction from -180 to 180: it would print -6° "
+            "for 354°. The rose diagram "
             "shows one clump of bars round north and almost nothing elsewhere. That fits the high resultant "
             "length. In a report, write it like this. \"The average current direction was 354° (resultant "
             "length 0.93, circular standard deviation 22°, 60 stations).\""
@@ -67,7 +69,8 @@ ENTRIES = [
             "The fix is to think of each value as a short arrow. Lay all the arrows end to end. The line from the "
             "start to the end points in the average direction.",
             "If the arrows all point the same way, that line is long. If they point every way, they cancel out, "
-            "and the line is short. Its length, shared out per arrow, is the resultant length.",
+            "and the line is short. Divide its length by the number of arrows. That is the resultant length, from 0 "
+            "to 1.",
             "A short line has two possible stories. The values may be spread all round the circle. Or they may "
             "form two clumps on opposite sides. The numbers cannot tell these apart, so always draw the rose "
             "diagram too.",
@@ -87,9 +90,11 @@ ENTRIES = [
             "Directions gathered on two opposite sides cancel out, like wind that blows up and down a valley. "
             "Then the test sees no preferred way, though there clearly is a pattern. So look at the rose diagram "
             "first. The usual shape for one clump of directions is the von Mises distribution. It is the circle's "
-            "cousin of the bell curve. It has an average direction and a concentration: the higher the "
-            "concentration, the tighter the clump. sdata.distribution(\"von mises\", average=0, concentration=2) "
-            "makes one, with angles in radians. Against a von Mises clump, no test finds a preferred way more often than the Rayleigh test."
+            "cousin of the bell curve. It has an average direction and a von Mises concentration: the higher it "
+            "is, the tighter the clump. sdata.distribution(\"von mises\", average=0, concentration=2) makes one, "
+            "with angles in radians. Say you do not know the favoured direction beforehand. Then no test finds "
+            "one clump more often than the Rayleigh test. A test told the direction in advance, such as the V "
+            "test, can do better. The V test is not in simplydata yet."
         ),
         use_when=(
             "The values are directions or times of day, and you want to know whether they favour one way.",
@@ -97,7 +102,7 @@ ENTRIES = [
             "There are at least 5 directions.",
         ),
         not_when=(
-            "The rose diagram shows two clumps on opposite sides. The Rayleigh test misses them. Describe them with "
+            "The rose diagram shows two clumps on opposite sides. The Rayleigh test usually misses them. Describe them with "
             "chart.draw_wind_rose (this chapter); a test for two clumps is not in simplydata yet.",
             "You want to know whether the values on a line follow a bell curve. Use table.compare_shape_to "
             "without full_turn= (chapter 3).",
@@ -117,7 +122,7 @@ ENTRIES = [
             "current directions were not spread evenly (Rayleigh test, resultant length 0.93, n = 60, p < 0.0001).\""
         ),
         references=("mardia1999", "fisher1993"),
-        terms=("Rayleigh test", "von Mises distribution", "concentration"),
+        terms=("Rayleigh test", "von Mises distribution", "von Mises concentration"),
         further=(
             "Spin a fair arrow 60 times. It stops at a new place each time. The stops are spread all round the "
             "circle, but never quite evenly.",
@@ -144,6 +149,8 @@ ENTRIES = [
             "breaks a promise of ordinary tests. Rows from nearby places are not independent. So ordinary tests "
             "on such rows are too sure of themselves. Moran's I measures how alike nearby values are. It is near "
             "0 when the values are scattered over the places at random, and above 0 when nearby values are alike. "
+            "Below 0, nearby values differ more than chance would give, like the squares of a chessboard. With no "
+            "pattern it is a little below 0: -1 divided by the number of places minus 1. "
             "table.find_autocorrelation_of with x= and y= gives it. You must say which places count as neighbours, "
             "and how much. These are the spatial weights. By default every pair counts, and nearer pairs count "
             "more: the weight is 1 divided by the distance. nearest=6 counts only the 6 nearest places of each "
@@ -153,12 +160,12 @@ ENTRIES = [
         use_when=(
             "Each row is a place with an x and a y, such as metres east and north on a map.",
             "You want to know whether nearby places have more alike values than places far apart.",
-            "You want to check whether rows from places can be treated as independent.",
+            "You want to check whether rows from places are independent. Check what is left after your model (its "
+            "residuals), not only the raw values.",
         ),
         not_when=(
-            "The places are given as longitude and latitude over a large area. Add on_globe=True (next entry, "
-            "this chapter).",
-            "You want to know how alikeness fades with distance, not just whether it is there. Use "
+            "The places are given as longitude and latitude. Add on_globe=True (next entry, this chapter).",
+            "You want to know how fast nearby places stop being alike, not just whether they are alike. Use "
             "table.find_variogram_of (this chapter).",
             "The rows are readings in time, not places. Use table.find_autocorrelation_of with sorted_by= "
             "(chapter 18).",
@@ -202,18 +209,19 @@ ENTRIES = [
             "Say your places are given in degrees: longitude east and latitude north. Near the equator, one degree "
             "east is about 111 km. Near Bergen, at 60° north, it is only about 56 km. At the poles it is 0. So a "
             "flat distance on degrees treats a step east as longer than it is, the further you go from the "
-            "equator. Over a whole country or ocean, that error is large. The right distance follows the curve of "
-            "the earth. It is the great-circle distance, the shortest way over the surface. on_globe=True tells "
-            "table.find_autocorrelation_of that x= is longitude and y= is latitude. It then uses great-circle "
-            "distances in km for the weights. It refuses columns outside -180 to 180 and -90 to 90. Over a small "
-            "area, such as a bay a few km wide, flat distances in metres are fine. That is why the stations table "
-            "also has east and north in metres. simplydata uses great-circle distances inside this word and in "
-            "the regions of a later entry. It has no word yet that gives the distance between two places as a "
-            "result of its own."
+            "equator. That error does not shrink with the area. At 60° north a step east counts double, in a "
+            "small bay as in an ocean. The right distance follows the curve of the earth. It is the great-circle "
+            "distance, the shortest way over the surface. on_globe=True tells table.find_autocorrelation_of that "
+            "x= is longitude and y= is latitude. It then uses great-circle distances in metres for the weights. "
+            "It refuses columns outside -180 to 180 and -90 to 90. Flat distances are fine when the places are "
+            "in metres, such as east and north on a map. That is why the stations table also has east and north "
+            "in metres. simplydata uses great-circle distances inside this word and in the regions of a later "
+            "entry. It has no word yet that gives the distance between two places. Nor can it turn degrees into "
+            "metres yet."
         ),
         use_when=(
             "The places are given as longitude and latitude in degrees.",
-            "The area is large, such as a country, a sea or the whole earth.",
+            "The area can be of any size: a bay, a sea or the whole earth.",
             "You want Moran's I with distances that follow the earth's surface.",
         ),
         not_when=(
@@ -221,17 +229,17 @@ ENTRIES = [
             "chapter).",
             "You want the distance between two places as a number of its own. simplydata cannot give it yet; "
             "table.find_distances_between_rows gives flat distances only (chapter 17).",
-            "The longitude and latitude cover only a few km. Turn them into metres if you can, and use x= and y= "
-            "(previous entry, this chapter).",
+            "You want another word of this chapter on longitude and latitude, such as table.find_variogram_of. Only "
+            "this word has on_globe=, and simplydata cannot turn degrees into metres yet (this chapter).",
         ),
         code=("underneath:table.find_autocorrelation_of on_globe=",),
         reading=(
             "The code uses the longitude and latitude of the same 60 stations. Moran's I is 0.174, with weights "
-            "1 / distance between all pairs. The distances are great-circle distances in km. In the last entry, "
-            "east and north in metres also gave 0.174. Both ways measure true distances, so they agree. Straight "
-            "lines on the degrees would not. A step of one degree east is only about half a step of one degree "
-            "north at 60°. Such lines would stretch the map from east to west, and give a Moran's I of 0.199. "
-            "Writing this chapter showed that simplydata did just that before, and it was fixed. The p-value is "
+            "1 / distance between all pairs. The distances are great-circle distances in metres. In the last entry, "
+            "east and north in metres also gave 0.174. Both ways measure true distances, so they agree. Distances "
+            "worked out on the degrees as if they were metres would not. A step of one degree east is only about "
+            "half a step of one degree north at 60°. Such distances would stretch the map from east to west, and "
+            "give a Moran's I of 0.199. That happens even though the stations lie within about 6 km. The p-value is "
             "again 0.001, the smallest 999 shuffles can give. So nearby stations are alike. In a report, name the "
             "distance as well as the weights. \"Moran's I was 0.174 (inverse great-circle distance weights; "
             "permutation p = 0.001).\""
@@ -243,16 +251,16 @@ ENTRIES = [
             "Lines of longitude run from pole to pole. They are far apart at the equator and meet at the poles. So "
             "a degree east is long at the equator and short in the far north.",
             "A degree north is about the same length everywhere.",
-            "Ships and planes take the shortest way over the round earth. That way is part of a great circle. Its "
+            "Planes often take the shortest way over the round earth. That way is part of a great circle. Its "
             "length is the great-circle distance.",
-            "Over a few km the difference hardly matters, if the map is in metres. Over a whole sea it matters a "
-            "lot.",
+            "On a flat map in metres, a few km of curve hardly matter. But degrees are not metres. Even over a few "
+            "km, a degree east is shorter than a degree north, away from the equator.",
         ),
     ),
     Entry(
         keys=("table.find_variogram_of", "draw_variogram"),
         checklist=("AC09",),
-        title="How alikeness fades with distance: the variogram",
+        title="How fast nearby places stop being alike: the variogram",
         question="Up to what distance are the zinc values at two stations still alike?",
         idea=(
             "Take every pair of stations. Note how far apart they are, and how different their zinc is. Pairs "
@@ -263,10 +271,10 @@ ENTRIES = [
             "nugget is where the curve starts, at distance 0. It comes from measurement error, and from change "
             "over shorter distances than you sampled. The partial sill is how far the curve rises above the "
             "nugget. The variogram range is the distance at which the curve levels off. Beyond it, places are "
-            "unrelated. The default curve is spherical; of_kind= chooses another. The bins go out to a third of "
-            "the diagonal of the area. Pairs far apart are few, so the far end of a variogram is shaky. A common "
-            "rule trusts it only out to about half the largest distance. chart.draw_variogram draws the bins and "
-            "the curve."
+            "unrelated. The default curve is spherical; of_kind= chooses another. The bins stop at a third of the "
+            "diagonal of the box around the places. A common rule trusts a variogram only out to about half the "
+            "largest distance, so the bins stay inside it. Pairs far apart are few, so the far end of a variogram "
+            "is shaky. chart.draw_variogram draws the bins and the curve."
         ),
         use_when=(
             "Each row is a place with an x and a y in the same units, such as metres.",
@@ -277,23 +285,25 @@ ENTRIES = [
             "You only want to know whether nearby places are alike. Use table.find_autocorrelation_of with x= "
             "(this chapter).",
             "You want a map of predicted values with their uncertainty from the variogram (kriging). simplydata "
-            "cannot do that yet; table.make_map_of fills in a map without it (next entry, this chapter).",
-            "The places are longitude and latitude over a large area. Turn them into metres first: "
-            "table.find_variogram_of uses flat distances (this chapter).",
+            "cannot do that yet. table.make_map_of fills in a map without an interval (next entry, this chapter).",
+            "The places are longitude and latitude. table.find_variogram_of uses flat distances, which are wrong "
+            "on degrees. simplydata cannot turn degrees into metres yet (this chapter).",
             "The values drift steadily across the area, such as more zinc further south. The curve then never "
             "levels off. Take the drift out first with table.explain (chapter 8).",
         ),
         code=("help:table.find_variogram_of", "help:draw_variogram"),
         reading=(
             "The first line gives the answer in words. Zinc values become unrelated beyond about 1,894 m, the "
-            "variogram range. The area is 6000 m by 4000 m, so stations closer than about 2 km are alike. The nugget "
-            "is 2,177. Even very close stations differ by that much. The partial sill is 4,154: the curve rises by "
-            "that much above the nugget. So the curve levels off at about 6,300, the nugget and the partial sill "
-            "together. These are in squared units of zinc, so compare them with each other. About a third of the "
-            "differences remain even at tiny distances. The Method line names R gstat, its 15 bins and the fitting. "
-            "The chart shows the bins as dots and the curve as a line. The dots scatter widely around the curve. With"
-            " 60 stations each bin holds few pairs, so these numbers are rough. In a report, write it like this. \"The"
-            " zinc variogram levelled off at about 1,894 m (spherical curve; nugget 2,177, partial sill 4,154).\""
+            "variogram range. So stations closer than about 2 km are alike. The area is 6000 m by 4000 m, so many "
+            "pairs lie further apart than that. The nugget is 2,177, in squared units of zinc. It is not a "
+            "difference in mg/kg: very close stations differ typically by about 66 mg/kg. The partial sill is "
+            "4,154: the curve rises by that much above the nugget. So the curve levels off at about 6,300, the "
+            "nugget and the partial sill together. About a third of the variance between far-apart stations "
+            "(2,177 of about 6,300) is there even at tiny distances. The Method line names R gstat, its 15 bins "
+            "and the fitting. The chart shows the bins as dots and the curve as a line. The dots scatter widely "
+            "around the curve. With 60 stations each bin holds few pairs, so these numbers are rough. The first "
+            "two bins, which set the nugget, hold only 6 and 10 pairs. In a report, write it like this. \"The zinc "
+            "variogram levelled off at about 1,894 m (spherical curve; nugget 2,177, partial sill 4,154).\""
         ),
         references=("cressie1985", "pebesma2004", "journel1978"),
         terms=("variogram", "semivariance", "nugget", "partial sill", "variogram range", "kriging"),
@@ -324,8 +334,8 @@ ENTRIES = [
             "without a kink. \"smooth surface\" lays one bendy sheet through all the points, a thin-plate spline. "
             "\"nearest\" copies the value of the nearest point. Each way gives a different map from the same "
             "points. The smoothness comes from the method you choose, not from the data. Interpolation invents no "
-            "new information. Between two far-apart points, it can only guess. Places outside the points are left "
-            "empty, unless you ask to go beyond them. Kriging, which uses the variogram and gives each guess an "
+            "new information. Between two far-apart points, it can only guess. Places outside the outline of the "
+            "points (their convex hull, two entries on) are left empty, unless you ask to go beyond them. Kriging, which uses the variogram and gives each guess an "
             "interval, is not in simplydata yet. Inverse-distance weighting is not in simplydata either."
         ),
         use_when=(
@@ -334,18 +344,19 @@ ENTRIES = [
             "You want a map for a contour chart or a heat map.",
         ),
         not_when=(
-            "The values are noisy, and you want a smooth trend through them rather than through every point. Use "
-            "table.fit_curve (chapter 7).",
+            "The values are noisy, and you want a smooth trend rather than a surface through every point. Give "
+            "joined_by=\"smooth surface\" a smoothness= number, so that it passes near the points (this chapter).",
             "You need an interval for each filled-in value. simplydata cannot give one yet; describe how alike "
             "places are with table.find_variogram_of (this chapter).",
-            "You want values far outside the points. Any method only guesses there; see extrapolation with "
-            "table.fit_line (chapter 7).",
+            "You want values outside the outline of the points. Any method only guesses there, so simplydata leaves "
+            "them empty unless you set outside= (extrapolation, chapter 7).",
         ),
         code=('underneath:table.find_values_at joined_by="smooth triangles"', "help:table.make_map_of"),
         reading=(
             "The first part uses six points typed in the code, scattered over a square. It asks for the height at two"
             " places in between, joined by smooth triangles. The line says how: the points are joined into Delaunay "
-            "triangles, and each triangle gets a curved top. The new heights go into a small table. The second part "
+            "triangles, and each triangle gets a curved top. The answer is a small table with the two new heights, "
+            "which this code does not show. The second part "
             "uses the practice table \"island\". It holds the height of a made-up island at the points of a 15 by 15 "
             "grid, 225 points in all. Those points are not scattered: they form a full grid. table.make_map_of fills "
             "in 60 by 60 places with a smooth surface, a thin-plate spline through every point. The contour chart "
@@ -354,7 +365,7 @@ ENTRIES = [
             "map with sharper edges. In a report, name the method. \"Heights between the measured points were filled "
             "in with a thin-plate spline.\""
         ),
-        references=("renka1984",),
+        references=("renka1984", "green1994"),
         terms=("interpolation", "thin-plate spline"),
         further=(
             "You know the height of a hill at a few spots. Between them, you have to guess.",
@@ -378,28 +389,30 @@ ENTRIES = [
             "every row up to a distance instead. The answer is the rows themselves, nearest first, with their "
             "distance added. The distance is the straight-line distance in the columns given. So the columns "
             "must be in the same units, such as metres east and north. If one column is in metres and another in "
-            "km, the metres would rule. Rows with an empty cell in those columns are left out, with a note. "
+            "km, the metres column would count a thousand times as much as the km column. Rows with an empty cell in those columns are left out, with a note. "
             "Underneath, SciPy keeps the points in a k-d tree. That is a way of storing points that finds the "
             "nearest ones without measuring every distance. This is a tool for finding places, not a test. It "
-            "says nothing about whether places are spread at random. Tests of that, such as Ripley's K, are not in "
-            "simplydata yet."
+            "says nothing about whether places are spread at random. Tests of that, such as Ripley's K (a count of "
+            "neighbours within each distance), are not in simplydata yet."
         ),
         use_when=(
             "Each row is a place with an x and a y in the same units, such as metres.",
             "You want the few places nearest to one point, or all places within a distance.",
-            "The area is small enough for a flat map.",
+            "The columns are not longitude and latitude, whose degrees are not equal steps.",
         ),
         not_when=(
             "The columns are in different units, such as height and weight. Put them on one scale first, or use "
             "table.find_distances_to_rows_of (chapter 17).",
             "You want to know whether points are clumped or spread out. simplydata cannot test that yet; "
             "table.find_autocorrelation_of tests whether their values are alike (this chapter).",
-            "The places are longitude and latitude over a large area. The straight-line distance on degrees is "
-            "wrong there; see on_globe= (this chapter).",
+            "The places are longitude and latitude. Away from the equator, a degree east is shorter than a degree "
+            "north. So nearest by degrees can be wrong, and table.find_nearest_rows_to cannot measure on the globe "
+            "yet (this chapter).",
         ),
         code=("help:table.find_nearest_rows_to",),
         reading=(
-            "The first line names the 3 stations nearest to the point 4000 east, 1000 north: rows 1, 44 and 57. It "
+            "The first line names the 3 stations nearest to the point 4000 east, 1000 north. They are rows 0, 43 "
+            "and 56, counting from 0 as in Python. It "
             "also says how the distance was measured. The table shows them, nearest first. Each row keeps all its "
             "columns, and a new column gives its distance from the point, in metres. Station S01 lies about 182 m "
             "away, S44 about 233 m and S57 about 620 m. So the third station is much further away than the first two."
@@ -429,11 +442,13 @@ ENTRIES = [
             "and let it go. It snaps tight around the outer pegs. That shape is the convex hull. "
             "table.find_fence_around gives it. The answer is the corner rows, going round anticlockwise. It also "
             "prints the number of corners, the area inside and the length of the fence. The area and length are "
-            "in the units of the x and y columns: square metres and metres for a map in metres. The hull is a "
+            "in the units of the x and y columns. For a map in metres, they are square metres and metres. The hull "
+            "is a "
             "plain outline of where you sampled. It is useful to check that a new point lies inside the sampled "
             "area, before you fill in a value there. It is also a first idea of the area a group of animals uses. "
             "It is geometry, not statistics. It has no p-value and no interval. One far-out point stretches it a "
-            "lot, so look at the corners. Underneath is Qhull, the same routine that SciPy, R and MATLAB use."
+            "lot, so look at the corners. Underneath, SciPy uses Qhull, the same routine as MATLAB and the R "
+            "package geometry."
         ),
         use_when=(
             "Each row is a point with an x and a y in the same units.",
@@ -442,19 +457,20 @@ ENTRIES = [
         ),
         not_when=(
             "You want the area around each point, not around all of them. Use table.find_regions_around_points "
-            "(next entries, this chapter).",
-            "The points are longitude and latitude over a large area. The area would come out in square degrees; "
-            "turn them into metres first, then use x= and y= (this chapter).",
+            "(next entry, this chapter).",
+            "The points are longitude and latitude. The area would come out in square degrees, which are not "
+            "equal in size. simplydata cannot turn degrees into metres for x= and y= yet (this chapter).",
             "One or two far-out points would make the fence much too big. Check the smallest and biggest x and y "
             "first with table.find_smallest_of and table.find_biggest_of (chapter 1).",
         ),
         code=("help:table.find_fence_around",),
         reading=(
             "The first line gives the fence: 10 corners, an area of 1.90548e+07 and a length of 16903.8. The "
-            "units are those of east and north, so the area is about 19 million square metres. That is 19 square "
+            "e+07 means times 10 million, so 1.90548e+07 is about 19 million. The units are those of east and "
+            "north, so the area is about 19 million square metres. That is 19 square "
             "km. The fence is about 17 km long. The whole area of the map is 6000 by 4000 m, or 24 square km. "
             "So the stations cover most of it. The table lists the 10 corner stations, in order round the fence. "
-            "Each keeps all its columns. In a report, write it like this. \"The 60 stations covered about 19 km², "
+            "Each keeps all its columns. In a report, write it like this. \"The 60 stations covered about 19 square km, "
             "the area inside their convex hull.\""
         ),
         references=("barber1996",),
@@ -477,13 +493,14 @@ ENTRIES = [
         question="How do I join my stations into triangles, and which part of the area is closest to each station?",
         idea=(
             "Say you want to join your stations into a net of triangles. Many nets are possible. The Delaunay "
-            "triangles avoid long thin ones. No station lies inside the circle through the corners of any "
+            "triangles avoid long thin ones as far as they can. No station lies inside the circle through the corners of any "
             "triangle. table.find_triangles_between_points gives them, one row per triangle, with the rows of "
             "its corners. Corner rows count from 0, as in Python. containing= gives the triangle that holds each "
             "of some points. These triangles are what interpolation with straight lines uses. Now ask the "
             "opposite question. Which part of the area is closer to one station than to any other? Each such "
             "part is a Voronoi region. table.find_regions_around_points gives one row per station, with its "
-            "corners and its area. Regions at the edge reach out without end. They are open and have no area. "
+            "corners and its area. Regions at the edge reach out without end. They are open, and their area has no "
+            "end, so simplydata gives none. "
             "longitude= and latitude= give regions on the round earth, with areas in square km. The triangles and "
             "the regions are two views of one structure. Both are geometry, not statistics. They have no "
             "p-values. They help to share out an area among stations, or to find the station that stands for a "
@@ -492,7 +509,7 @@ ENTRIES = [
         use_when=(
             "Each row is a point with an x and a y in the same units, or a longitude and latitude.",
             "You want a net of triangles between the points, or the area closest to each point.",
-            "There are at least 3 points, no two at the same place.",
+            "There are at least 3 points, no two at the same place, not all on one line.",
         ),
         not_when=(
             "You want only the outline around all the points. Use table.find_fence_around (previous entry, this "
@@ -507,8 +524,9 @@ ENTRIES = [
             "The first line says that the 60 stations are joined into 108 triangles. The table shows the first 5. "
             "Each row gives the triangle's number, the rows of its three corners and their east and north. The next "
             "line says that the point 4000 east, 1000 north lies inside one of the triangles. The second part gives "
-            "the region around each station. 50 regions are closed and 10 are open. The open ones belong to stations "
-            "on the edge, so they have no area. The table shows each region's number of corners, whether it is open "
+            "the region around each station. 50 regions are closed and 10 are open. The open ones belong to the 10 "
+            "corner stations of the fence in the last entry. Their regions reach out without end, so the table "
+            "gives no area. The table shows each region's number of corners, whether it is open "
             "and the places of its corners. Its area column is hidden by the dots in the middle. The last part uses 8"
             " points spread over the whole earth, typed in the code. It gives the area of each region in square km. "
             "Together the 8 areas add up to about 510 million square km, the area of the whole earth. In a report, "
@@ -524,7 +542,7 @@ ENTRIES = [
             "they can be. These are the Delaunay triangles.",
             "Now give each town the land that is closer to it than to any other town. Each town gets a patch "
             "with straight edges. These patches are the Voronoi regions.",
-            "A town at the edge of the map gets a patch that goes on for ever. It has no area.",
+            "A town at the edge of the map gets a patch that goes on for ever. Its area has no end.",
             "The triangles and the patches belong together. Each edge of a patch lies halfway between two "
             "neighbouring towns. It runs at a right angle to the side of the triangle that joins them.",
         ),
@@ -537,11 +555,12 @@ ENTRIES = [
         question="How high will the sea reach once in 100 years, and how sure can I be?",
         idea=(
             "Say you have the highest sea level of each year for 65 years. You want the level of a flood that "
-            "comes about once in 100 years. The largest values of many blocks, such as years, follow their own "
-            "family of curves. A block here is a stretch of time. It is not the block of an experiment in chapter "
-            "8. The family is the GEV distribution. It has a location, a scale and a shape. The shape says how "
-            "heavy the upper tail is. Above 0, very high values are quite likely. Below 0, the values have an "
-            "upper limit. table.fit_distribution_to with distribution=\"gev\" fits the curve. "
+            "comes about once in 100 years. When each block holds many values, the largest values of the blocks, "
+            "such as years, roughly follow their own family of curves. A block here is a stretch of time. It is "
+            "not the block of an experiment in chapter 8. The family is the GEV distribution. The location says "
+            "where the curve sits, and the scale how widely it spreads. The shape says how heavy the upper tail "
+            "is. At 0 it is the Gumbel curve. Above 0, the upper tail is heavy and has no limit: very high values "
+            "are less rare than at 0. Below 0, the values have an upper limit. table.fit_distribution_to with distribution=\"gev\" fits the curve. "
             "table.find_return_levels_of goes on to the return levels. The 100-year return level is the level "
             "with a 1-in-100 chance of being reached in any one year. It does not come exactly once every 100 "
             "years. It can come twice in a decade, or not in 200 years. Its interval is wide, and it leans "
@@ -552,7 +571,7 @@ ENTRIES = [
         use_when=(
             "Each row is the largest value of one block, such as a year.",
             "There are many blocks: simplydata adds a note below 15.",
-            "The process stays the same over the years, with no trend.",
+            "The sea, or the rain, behaves the same way over the years, with no trend.",
         ),
         not_when=(
             "You have daily readings, not yearly largest values. simplydata refuses them; use values_above= "
@@ -566,8 +585,9 @@ ENTRIES = [
         reading=(
             "The table \"sea_levels\" holds the highest sea level of each year at a made-up town, 1923 to 1987. The "
             "first part fits the GEV curve to the 65 values. The location is 3.86 m and the scale 0.195 m. The shape "
-            "is -0.136. Its interval, in the second part, runs from -0.279 to 0.006. It includes 0, so the upper tail"
-            " is close to that of a Gumbel curve, the case with shape 0. The second part gives the return levels. The"
+            "is -0.136. Its interval, in the second part, runs from -0.279 to 0.006. It includes 0, so the data "
+            "cannot tell this tail from that of a Gumbel curve, the case with shape 0. A tail with an upper limit "
+            "fits too. The second part gives the return levels. The"
             " 10-year level is 4.24 m, with a 95 % interval from 4.16 to 4.34 m. A level of 4.53 m is reached on "
             "average once in 100 years: a 1-in-100 chance in any one year. Its interval runs from 4.41 to 4.84 m. "
             "That interval is more than twice as wide as the 10-year one. It is not centred on 4.53 either: it "
@@ -579,7 +599,7 @@ ENTRIES = [
         further=(
             "Write down the highest sea level of each year. Over 65 years you get 65 numbers. Each one is the top "
             "of its year.",
-            "Such tops do not follow the bell curve. They lean towards high values, with a long tail upwards. "
+            "Such tops do not follow the bell curve. They usually lean towards high values. "
             "They follow a family of their own.",
             "Once that curve fits, you can ask about rare levels. Which level has a 1 in 100 chance each year?",
             "That level is not a promise of one flood per century. It is like a die with 100 sides. Each year you "
@@ -599,9 +619,10 @@ ENTRIES = [
             "Too low, and ordinary days creep in. The curve for extremes then fits badly, and the answer is "
             "biased. Too high, and few values are left. The answer then wobbles a lot. "
             "chart.draw_threshold_check helps to choose. between= gives the lowest and highest threshold to try. "
-            "The top panel shows the mean excess: for each threshold, the average amount by which the values "
-            "above it exceed it. Above a good threshold it runs along a straight line. The bottom panel fits the "
-            "curve for extremes at 10 thresholds and shows its shape, with an interval. Above a good threshold "
+            "The top panel shows the mean excess. For each threshold, it is the average amount by which the values "
+            "above it exceed it. Above a good threshold it runs along a straight line, within its interval band. "
+            "The bottom panel fits the generalised Pareto curve (next entry) at 10 thresholds. It shows its shape, "
+            "with an interval. Above a good threshold "
             "the shape stays about level. Choose the lowest threshold above which both hold. Both panels are "
             "rough, so the choice needs judgement. Say which threshold you chose and why. simplydata refuses a "
             "highest threshold with fewer than 10 values above it."
@@ -622,12 +643,14 @@ ENTRIES = [
         reading=(
             "The table \"rain\" holds 10 years of made-up daily rain. The chart tries thresholds from 10 to 30 mm. The "
             "line under the code says how to read the two panels. In the top panel, the mean excess climbs roughly "
-            "along a line up to about 21 mm. Above that it stays about level, and its interval widens fast. In the "
-            "bottom panel, the shape stays roughly level over the whole range, within its intervals. Those intervals "
-            "also widen as the threshold rises, since fewer days lie above it. So the panels do not point to one "
-            "exact threshold. The rule of the idea would allow a threshold as low as about 10 mm. The next entry uses"
-            " 20 mm. That keeps only the very wet days, which guards against bias, but it costs wider intervals. In a"
-            " report, give the range you checked and the threshold you used. \"Thresholds from 10 to 30 mm were "
+            "along a line up to about 21 mm. Above that it bends to about level, but its interval band widens fast. "
+            "That band is so wide that one straight line from 10 mm still fits inside it. In the bottom panel, the "
+            "shape stays roughly level over the whole range, within its intervals. Those intervals also widen as "
+            "the threshold rises, since fewer days lie above it. So the rule of the idea allows a threshold as low "
+            "as about 10 mm. The panels do not point to one exact threshold. The next entry uses 20 mm, just below "
+            "the bend. That keeps only the very wet days, which guards against bias, but it costs wider intervals. "
+            "It still leaves 89 days above it, well over the 30 below which simplydata adds a note. "
+            "In a report, give the range you checked and the threshold you used. \"Thresholds from 10 to 30 mm were "
             "checked; 20 mm was used.\""
         ),
         references=("coles2001", "gilleland2016"),
@@ -680,14 +703,15 @@ ENTRIES = [
               'underneath:table.fit_distribution_to distribution="generalised pareto"'),
         reading=(
             "The first part uses the 10 years of daily rain, with the threshold of 20 mm from the last entry. The "
-            "first line says that 89 of the 3,653 days lie above 20 mm. The next line gives the 10-year return level:"
+            "line after the one about the dates says that 89 of the 3,653 days lie above 20 mm. The next line gives the 10-year return level:"
             " 75.7 mm in a day. That is the daily rain with a 1-in-10 chance of being reached in any one year. Its 95"
             " % interval runs from 58.9 to 133 mm. It is wide and lopsided, as return levels often are. The shape is "
             "0.207, but its interval runs from -0.033 to 0.447. It includes 0, so the data cannot tell a heavy tail "
-            "from a plain one. The last line gives the extremal index: 1.00. So the very wet days come one at a time,"
-            " and no declustering is needed. The second part fits the curve to the 89 amounts above 20 mm on their "
-            "own, with the same scale and shape. In a report, write it like this. \"The 10-year daily rain was 75.7 mm"
-            " (95 % CI 58.9 to 133 mm).\""
+            "from a plain one. The last line gives the extremal index: 1.00. So the very wet days come mostly one at "
+            "a time, and declustering is not needed here. The second part fits the curve to the 89 amounts above 20 "
+            "mm on their own, and gets the same scale (7.52) and shape (0.207). In a report, write it like this. "
+            "\"The 10-year daily rain was 75.7 mm (generalised Pareto curve above 20 mm; 95 % profile-likelihood CI "
+            "58.9 to 133 mm).\""
         ),
         references=("davison1990", "coles2001", "ferro2003"),
         terms=("peaks over threshold", "generalised Pareto distribution", "extremal index", "declustering"),

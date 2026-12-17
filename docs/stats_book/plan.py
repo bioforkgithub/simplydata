@@ -405,7 +405,7 @@ CHAPTERS = [
             "whether nearby places are alike, and how fast that fades with distance. Then come tools for filling "
             "in between points, and for the geometry of points: nearest places, fences, triangles and regions. "
             "The third is extremes: the rare, very high values, such as floods and storms. They follow their own "
-            "curves, and the entries give the level reached once in 100 years. The examples use the practice "
+            "curves, and the entries give the level reached once in 100 years, on average. The examples use the practice "
             "tables \"stations\", \"sea_levels\", \"rain\" and \"island\", and two small tables made in the code. "
             "Chapter 20 turns to cause and effect."),
         built=True),

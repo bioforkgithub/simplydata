@@ -48,6 +48,20 @@ names the new word; a renamed option keeps working for one release and prints a 
   Banerjee 2005 (on_globe=), Journel & Huijbregts 1978 (find_variogram_of), Okabe et al. 2000 (Delaunay triangles
   and Voronoi regions) and Bentley 1975 (find_nearest_rows_to). The references of the chapter give issue numbers,
   page ranges and the place of the publisher. No new word or option.
+- Fixed: `table.find_autocorrelation_of(on_globe=True)` with every pair as neighbours (the default weights) gave
+  straight-line distances on the degrees, not great-circle distances, because spdep's nb2listwdist() does not read
+  the crs of an sf table; it is now given longlat = TRUE. Moran's I of the practice table "stations" moves from
+  0.1995 to 0.1741 (the value with east and north in metres is 0.1739). Results from 0.3.0 and earlier with
+  `on_globe=True` and no `nearest=` should be worked out again; `nearest=` was right.
+- Printouts fixed after three checks of the chapter: on_globe=True says its great-circle distances are in metres
+  (spdep measures them in metres, not km); `find_nearest_rows_to` counts the rows from 0, as every other word does
+  (it counted from 1); `find_variogram_of` says "the variogram range" and calls the nugget a semivariance;
+  `find_return_levels_of` reads a shape interval that holds 0 as "the data cannot tell this tail from" a Gumbel or
+  exponential tail (it said "close to"), and speaks of bursts, not runs, for the extremal index; the Rayleigh test
+  with a large p-value says the data cannot tell the directions from an even spread (it said "could well be
+  spread evenly"); `find_values_at(joined_by="smooth triangles")` no longer says "as R interp(linear = FALSE)",
+  which uses Akima's splines; `sdata.get_example()` says every practice table is made up (it called four of them
+  real published data). The method basis of the Rayleigh test says "most powerful invariant test".
 
 ### Added: the statistics book, chapter 14: Resampling, many tests at once, and equivalence (2026-12-16)
 

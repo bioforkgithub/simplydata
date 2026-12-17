@@ -3155,7 +3155,8 @@ BASIS['table.compare_shape_to shape="even around the circle"'] = _b(
     "is given.",
     "test_method=\"rayleigh\" says the same; on a line, the bell-shape tests of compare_shape_to.",
     "The Rayleigh test is the standard test of uniformity against one preferred direction, and the most powerful "
-    "against a von Mises alternative (Mardia & Jupp 1999, 6.3; Fisher 1993, 4.3). It cannot see directions gathered at "
+    "invariant test against a von Mises alternative, that is among tests that do not need the direction in advance "
+    "(Mardia & Jupp 1999, 6.3; Fisher 1993, 4.3); when the direction is known beforehand, the V test does better. It cannot see directions gathered at "
     "two opposite sides, so the printout says so when it finds no preferred direction.",
     ("mardia1999", "fisher1993"), "P1",
     "Fewer than 5 directions refused; full_turn= required; a fixed distribution with full_turn= refused.")
@@ -3183,10 +3184,11 @@ BASIS["table.find_autocorrelation_of nearest="] = _b(
     "8 nearest), so the printout names them.",
     ("bivand2018",), "P5", "nearest= must be below the number of places.", "convention")
 BASIS["table.find_autocorrelation_of on_globe="] = _b(
-    "Longitude and latitude read as places on the earth (crs 4326): great-circle distances in km.",
+    "Longitude and latitude read as places on the earth (crs 4326): great-circle distances in metres.",
     "Leave on_globe= out for straight-line distances on x and y.",
     "Straight-line distances on degrees are wrong away from the equator, because a degree east shortens with "
-    "latitude; spdep uses great-circle distances for geographic coordinates (Bivand & Wong 2018), and flat distances "
+    "latitude; spdep measures great-circle distances when it is told that the places are longitude and latitude "
+    "(longlat = TRUE), which simplydata tells it (Bivand & Wong 2018), and flat distances "
     "on longitude and latitude can mislead spatial models (Banerjee 2005). simplydata does not guess: it notes "
     "columns that look like longitude and latitude.",
     ("bivand2018", "banerjee2005"), "P4", "Refused when x= is beyond -180 to 180 or y= beyond -90 to 90.")
@@ -3194,8 +3196,8 @@ BASIS["table.find_variogram_of"] = _b(
     "R gstat's sample variogram (cutoff a third of the diagonal, 15 bins) and a spherical curve fitted by gstat's "
     "weighted least squares (fit.method = 7, weights pairs / distance^2) from gstat's own start values.",
     "of_kind=\"exponential\", \"gaussian\" or \"matern\"; between=[0, cutoff].",
-    "Weighted least squares with weights from the number of pairs and the distance follows Cressie (1985); the "
-    "cutoff and bins are gstat's defaults (Pebesma 2004). The spherical curve is the usual first choice in gstat's "
+    "Fitting by weighted least squares follows Cressie (1985); the weights pairs / distance^2, the cutoff and the "
+    "bins are gstat's defaults (Pebesma 2004). The spherical curve is the usual first choice in gstat's "
     "own examples, not a published rule, so other curves are one option away; the range is said in words, because "
     "for the exponential, Gaussian and Matern curves gstat's range is not where the curve levels off. The cutoff "
     "stays below half the largest distance, beyond which the sample variogram is not trusted (Journel & Huijbregts "
@@ -3223,8 +3225,8 @@ BASIS["table.find_return_levels_of values_above="] = _b(
     "readings per year from the dates, the extremal index with a note below 0.7, and no silent declustering.",
     "Leave values_above= out for yearly maxima; choose the threshold with chart.draw_threshold_check().",
     "The peaks-over-threshold model (Davison & Smith 1990; Coles 2001, ch. 4) uses more of the data than yearly "
-    "maxima. Values above a threshold often come in runs; the extremal index (Ferro & Segers 2003) says how much, and "
-    "declustering is left to the user, because the run length is a choice.",
+    "maxima. Values above a threshold often come in bursts; the extremal index (Ferro & Segers 2003) says how much, and "
+    "declustering is left to the user, because the gap that ends a burst is a choice.",
     ("davison1990", "coles2001", "ferro2003"), "P1",
     "sorted_by= dates required, evenly spaced (daily, hourly, by the minute or monthly); empty readings refused; fewer "
     "than 10 values above refused and fewer than 30 noted.")
@@ -6611,7 +6613,7 @@ REFERENCES.update({
                         "minimum norm network. Mathematics of Computation 40:253-271.",
                         doi="10.1090/S0025-5718-1983-0679444-7"),
     "renka1984": _ref("Renka & Cline 1984", "Renka RL, Cline AK (1984). A triangle-based C1 interpolation method. "
-                      "Rocky Mountain Journal of Mathematics 14:223-238.",
+                      "Rocky Mountain Journal of Mathematics 14(1):223-238.",
                       doi="10.1216/RMJ-1984-14-1-223"),
     "deboor1978": _ref("de Boor 1978", "de Boor C (1978). A Practical Guide to Splines. Applied Mathematical Sciences. "
                        "Springer, New York.", doi="10.1007/978-1-4612-6333-3"),

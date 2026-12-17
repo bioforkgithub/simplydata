@@ -288,8 +288,9 @@ QUOTED_ELSEWHERE = {
         17: {"9.35"}},                      # the ED50 of chemical B, in the chart's legend
     10: {2: {"5.80"}},                      # the odds ratio of ward B in entry 1, beside its risk ratio
     13: {9: {"2.15", "0.375"}},             # the best cut-offs written on the ROC chart
-    19: {4: {"0.174", "0.199"}},            # Moran's I with east and north in metres (entry 3); with straight
-                                            # lines on the degrees, worked out from the data
+    19: {4: {"0.199"}},                     # Moran's I with straight lines on the degrees, worked out from the
+                                            # data (test_s3c3_places.py asserts 0.19950 in
+                                            # test_moran_on_the_globe_uses_great_circle_distances)
 }
 NUMBER = re.compile(r"(?<![\w.])-?\d+\.\d+")
 ABOUT = re.compile(r"about (\d+) (?:studies |such studies )?(?:of|in) (\d+)")

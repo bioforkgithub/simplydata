@@ -997,12 +997,12 @@ TERMS: dict[str, Term] = {
                           "direction is as likely as any other. It misses two clumps on opposite sides.", 19),
     "von Mises distribution": Term("The usual shape of one clump of directions round a circle: the circle's "
                                    "cousin of the bell curve.", 19),
-    "concentration": Term("How tightly a von Mises shape gathers round its average direction. 0 means evenly "
-                          "spread.", 19),
+    "von Mises concentration": Term("How tightly a von Mises shape gathers round its average direction. 0 means "
+                                    "evenly spread.", 19),
     "spatial autocorrelation": Term("Values at nearby places being more alike than values at places far apart.",
                                     19),
     "Moran's I": Term("A measure of spatial autocorrelation: about 0 when values are scattered over the places at "
-                      "random, above 0 when nearby values are alike.", 19),
+                      "random, above 0 when nearby values are alike, and below 0 when they are unlike.", 19),
     "spatial weights": Term("The choice of which places count as neighbours of each place, and how much each "
                             "one counts.", 19),
     "longitude and latitude": Term("A place on the earth given in degrees: longitude east or west, from -180 to "
@@ -1013,8 +1013,8 @@ TERMS: dict[str, Term] = {
                       "are.", 19),
     "semivariance": Term("Half the average squared difference between the values of pairs of places a given "
                          "distance apart.", 19),
-    "nugget": Term("Where a variogram starts, at distance 0: how much two samples from almost the same spot "
-                   "differ.", 19),
+    "nugget": Term("Where a variogram starts, at distance 0: the semivariance left between two samples from almost "
+                   "the same spot.", 19),
     "partial sill": Term("How far a variogram rises above its nugget before it levels off.", 19),
     "variogram range": Term("The distance at which a variogram levels off. Places further apart than this are "
                             "unrelated.", 19),

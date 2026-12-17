@@ -262,7 +262,8 @@ EXAMPLES = {
             "allocation": "how people were put into the groups: random, alternate or systematic",
         },
     ),
-    # S3c-3 (directions, places and extremes): stations and rain made up, sea_levels real (published)
+    # S3c-3 (directions, places and extremes): stations, rain and sea_levels made up (sea_levels like the published
+    # Port Pirie series, which the tests read from R ismev)
     "stations": (
         "MADE-UP DATA: 60 made-up sampling stations in a fjord on a coast: where each one is, how deep, the direction "
         "its current mostly flows to and the zinc in its sediment. Invented for practice; not from any real survey.",
@@ -499,8 +500,8 @@ EXAMPLES = {
 
 
 def _list_examples() -> None:
-    print("Example tables you can use (made up for practice, except bcg and passive_smoking, real published "
-          "studies, ability_tests, real published test scores, and sea_levels, real published sea levels):\n")
+    print("Example tables you can use (all made up for practice; some copy the columns of a real study, and "
+          "simplydata was tested on the real data, DATA_LICENSES.md):\n")
     for name, (about, columns) in EXAMPLES.items():
         print(f'  sdata.get_example("{name}")')
         print(f"      {about}")

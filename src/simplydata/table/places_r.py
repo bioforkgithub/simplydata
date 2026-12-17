@@ -10,12 +10,13 @@ trans, and spdep attaches sf. Each is checked with need_r() and called as pkg::f
   (nb2listwdist(type = "idw"): 1 / distance; or nb2listw: each of the k nearest alike), row-standardised
   (style = "W"), and moran.mc() after set.seed(with_seed); moran.test() for the value I takes with no pattern.
   The places are an sf object (crs 4326 with on_globe=True): knearneigh() then measures on the sphere, and
-  nb2listwdist() is given longlat = TRUE, as it does not read the crs itself, so both give great-circle distances.
+  nb2listwdist() is given longlat = TRUE, as it does not read the crs of an sf table, so both give great-circle
+  distances (in metres: sf::st_distance).
 * gstat: variogram() with its own cutoff and bins, fit.variogram() with gstat's own start values (vgm(model) with
   no numbers) and its default fit.method = 7; variogramLine() for the fitted curve.
 * extRemes: fevd() by maximum likelihood (GEV for block maxima, GP for values above a threshold), return.level()
   with the normal-approximation interval, and ci.fevd(method = "proflik") for the profile-likelihood interval;
-  extremalindex() for the runs of values above a threshold; mrlplot() and threshrange.plot() for the threshold
+  extremalindex() for the bursts of values above a threshold; mrlplot() and threshrange.plot() for the threshold
   check.
 """
 
@@ -35,7 +36,10 @@ MEAN_EXCESS_POINTS = 100  # extRemes::mrlplot's own nint
 SHAPE_POINTS = 10  # extRemes::threshrange.plot's own nint
 # R's working memory for Moran's I with every pair of places as neighbours (spdep dnearneigh(0, Inf), nb2listwdist
 # and moran.mc / moran.test), in bytes per pair of places, measured as community_r.R_BYTES_PER_PAIR (103 per pair
-# between 700 and 1,400 places; 184 at 1,400 places, straight-line and on_globe=True alike)
+# between 700 and 1,400 places; 184 at 1,400 places, straight-line and on_globe=True alike). Measured before
+# on_globe=True gave nb2listwdist() longlat = TRUE (2026-12-17); that changes only which= of its one
+# sf::st_distance(gx[i], gx[neighbours[[i]]]) per place (Euclidean to Great Circle): the same loop keeps the same
+# n - 1 distances a place, and each call's working memory is one row, so the figure per pair still holds
 MORAN_BYTES_PER_PAIR = 256
 
 
