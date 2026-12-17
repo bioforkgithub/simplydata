@@ -26003,7 +26003,7 @@ import pandas as pd
 from statsmodels.stats.proportion import confint_proportions_2indep, test_proportions_2indep
 df = pd.read_csv("trial.csv")
 died = df.groupby("treatment")["died"].apply(lambda s: (s == "yes").sum())
-n = df.groupby("treatment")["died"].size()
+n = df.groupby("treatment")["died"].count()
 counts = (died["new medicine"], n["new medicine"], died["usual care"], n["usual care"])
 # compare_risks("died", ..., same_within=5, not_higher="new medicine")
 res = test_proportions_2indep(*counts, value=0.05, method="wald", alternative="smaller")   # (1)
