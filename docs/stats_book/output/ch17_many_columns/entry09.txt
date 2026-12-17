@@ -1,0 +1,4 @@
+Kept 3 of 60 rows. The table was changed (table.undo() takes it back).
+Kept 2 of 60 rows. The table was changed (table.undo() takes it back).
+Straight-line distances from 3 rows to the 2 rows of the other table, in east and north (SciPy spatial.distance.cdist, metric="euclidean").
+Hausdorff distance 3222.37 between the 3 rows of this table and the 2 rows of the other, in east and north: no row of either table is farther than that from its nearest row in the other. Each way: 2035.78 (this table to the other) and 3222.37 (the other to this one). SciPy spatial.distance.directed_hausdorff, straight-line distances.

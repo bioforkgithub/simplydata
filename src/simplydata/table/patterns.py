@@ -563,6 +563,16 @@ class PatternWords:
             return "weak structure that could be made by the method"
         return "no real structure"
 
+    @classmethod
+    def _silhouette_width_text(cls, width):
+        """The width with 2 decimals, or more when 2 would put it in another band of the guide (0.253 shows as 0.253,
+        not as 0.25, which the guide calls no real structure)."""
+        for digits in (2, 3):
+            text = f"{width:.{digits}f}"
+            if cls._silhouette_reading(float(text)) == cls._silhouette_reading(width):
+                return text
+        return f"{width:.4f}"
+
     @friendly(renamed={"method": "test_method", "seed": "with_seed"})
     def add_clusters(self: _Same, columns=None, how_many=3, test_method="k-means", same_scale=True, with_seed=1, name="cluster",
                      linkage=None, measure=None, show=None) -> _Same:
@@ -694,7 +704,8 @@ class PatternWords:
             how = (f"hierarchical clustering on Euclidean distances with {linkage} linkage (SciPy "
                    f'cluster.hierarchy.linkage), the tree of R hclust(dist(x)^2, method = "{LINKAGES[linkage]}") (R '
                    "takes squared distances, and its heights are the squares of SciPy's), "
-                   + (f'cut into {how_many} by SciPy fcluster(criterion="maxclust")' if inverted
+                   + (f'cut by SciPy fcluster(t={how_many}, criterion="maxclust"), which gives at most '
+                      f"{how_many} clusters" if inverted
                       else f"and cutree(k = {how_many})"))
         elif plain:
             how = (f"hierarchical clustering on Euclidean distances with {linkage} linkage, as R "
@@ -703,7 +714,8 @@ class PatternWords:
             how = (f"hierarchical clustering on {MEASURES[measure]} distances with {linkage} linkage (SciPy "
                    f"cluster.hierarchy.linkage), the tree of R hclust(vegan::{MEASURE_R[measure]}^2, method = "
                    f'"{LINKAGES[linkage]}"), '
-                   + (f'cut into {how_many} by SciPy fcluster(criterion="maxclust")' if inverted
+                   + (f'cut by SciPy fcluster(t={how_many}, criterion="maxclust"), which gives at most '
+                      f"{how_many} clusters" if inverted
                       else f"and cutree(k = {how_many})"))
         else:
             how = (f"hierarchical clustering on {MEASURES[measure]} distances with {linkage} linkage, as R "
@@ -740,7 +752,8 @@ class PatternWords:
         if left_out is not None:  # too big for the memory one word may use: an extra figure, so left out
             print(left_out)
         elif sil is not None:
-            print(f"Average silhouette width {sil['average']:.2f}: {self._silhouette_reading(sil['average'])} "
+            print(f"Average silhouette width {self._silhouette_width_text(sil['average'])}: "
+                  f"{self._silhouette_reading(sil['average'])} "
                   "(Kaufman & Rousseeuw's guide: above 0.70 strong, 0.51 to 0.70 reasonable, 0.26 to 0.50 weak and "
                   "could be made by the method, 0.25 or less no real structure; R cluster::silhouette). Clusters "
                   "always appear, even in random data.")

@@ -441,6 +441,35 @@ def test_an_inverted_tree_is_named_and_not_said_to_be_cut_by_r(capsys):
         assert "tied heights" not in out, out
 
 
+
+def test_a_tree_cut_into_fewer_clusters_is_not_said_to_be_cut_into_the_number_asked(capsys):
+    """Chapter 17 of the statistics book: with median linkage the meadow tree has an inversion and gives 2 clusters
+    when 3 are asked; the Method line said "cut into 3" (fcluster's maxclust gives at most 3)."""
+    plants = ["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"]
+    _table("meadow", "pandas").add_clusters(columns=plants, how_many=3, test_method="hierarchical", linkage="median")
+    out = capsys.readouterr().out
+    assert "Made 2 clusters" in out and "could only be cut into 2 clusters, not 3" in out, out
+    method = next(line for line in out.splitlines() if line.startswith("Method:"))
+    assert "cut into 3" not in method and 'fcluster(t=3, criterion="maxclust"), which gives at most 3 clusters' \
+        in method, method
+
+
+def test_a_silhouette_width_is_printed_in_the_band_its_label_names(monkeypatch, capsys):
+    """Chapter 17 of the statistics book: an average width of 0.253 was printed as 0.25 with the label "weak
+    structure", while the guide on the same line says "0.25 or less no real structure"."""
+    from simplydata import _r
+    from simplydata.table import community_r
+
+    monkeypatch.setattr(_r, "r_ready", lambda *a, **k: True)
+    for width, shown, label in ((0.253, "0.253", "weak structure"), (0.2504, "0.2504", "weak structure"),
+                                (0.248, "0.25", "no real structure"), (0.704, "0.704", "strong structure"),
+                                (0.36, "0.36", "weak structure")):
+        monkeypatch.setattr(community_r, "silhouettes", lambda *a, w=width, **k: {"average": w})
+        _table("meadow", "pandas").add_clusters(columns=["clover", "daisy", "moss"], how_many=3,
+                                                test_method="hierarchical")
+        out = capsys.readouterr().out
+        assert f"Average silhouette width {shown}: {label}" in out, out
+
 def test_mat_files_keep_matlab_sizes(tmp_path):
     from scipy.io import loadmat, savemat
 

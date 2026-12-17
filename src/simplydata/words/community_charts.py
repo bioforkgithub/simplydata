@@ -181,8 +181,8 @@ class CommunityChartWords:
                           colour=None, order_leaves_best=False) -> _Same:
         """The cluster tree (a dendrogram): which rows join first, and at what distance.
 
-        chart = sdata.chart(sdata.get_example("resistome"))
-        chart.draw_cluster_tree(columns=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"], measure="bray-curtis", names="sample")
+        chart = sdata.chart(sdata.get_example("meadow"))
+        chart.draw_cluster_tree(columns=["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"], measure="bray-curtis", names="plot")
         Hierarchical clustering joins the two closest rows (or groups of rows) step by step; the
         tree shows each join at the height of its distance. measure= takes the measures of
         table.find_distances_between_rows ("bray-curtis", "aitchison" ...); without it the

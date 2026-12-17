@@ -21,6 +21,25 @@ names the new word; a renamed option keeps working for one release and prints a 
 - Tied values in three rank tests now follow the parent package or say what they do: the Wilcoxon signed-rank test (compare_before_and_after and compare_average_to with based_on="ranks", compare_each_pair_of with matched_by=) below 50 values with ties or zero changes gives R 4.6 wilcox.test()'s exact p-value and V, run in R (Student's sleep data: p = 0.003906, was 0.00909), and without R says it is the normal approximation; compare_spreads_of(test_method="ansari") with ties, or with 50 to 54 values in a group (SciPy exact, R not), runs R ansari.test() (iris sepal widths: p = 0.7385, SciPy 0.6626), and without R names SciPy and no longer says "as R"; the runs tests (compare_shapes_of(test_method="runs"), check_random_order) give a note with advice when values are tied, and check_random_order reads a large p-value as "no clear sign of a pattern".
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 17: Patterns across many columns (2026-12-17)
+
+- `docs/stats_book/ch17_many_columns.py`: 20 entries (principal components; Bartlett's test of sphericity and
+  other covariance-matrix tests; exploratory and confirmatory factor analysis; canonical correlation; k-means and
+  hierarchical clustering with silhouettes and the cophenetic correlation; distances between rows and between two
+  tables, with the Hausdorff distance; NMDS; principal coordinates with Aitchison distances; correspondence
+  analysis; PERMANOVA with the spread check; ANOSIM and SIMPER; linear discriminant analysis; redundancy and
+  canonical correspondence analysis; Mantel and Procrustes; richness, Shannon, Simpson and Hill numbers;
+  rarefaction and Chao1; log-ratio columns), with the chapter's opening, 70 glossary terms and a "Further
+  explanation" box for each entry. Partial least squares (Y17), tests of multivariate normality (Y18), Gaussian
+  mixture clustering (Y19) and indicator species (Y20) stay missing parts, and the Mahalanobis distance of each row
+  to the centre (Y15) a partly covered one, said plainly in the text.
+- Printouts: an average silhouette width is shown with enough decimals to stay in the band its label names
+  (0.253 printed as "0.25" read as "no real structure" next to "weak structure"); a cluster tree cut with
+  how_many= now says fcluster(t=N) gives at most N clusters, instead of "cut into N" when it made fewer.
+  Regression tests fail on the old code.
+- The help example of chart.draw_cluster_tree uses the meadow plots (Bray-Curtis suits their counts) instead of
+  the resistome, whose read totals differ up to 55-fold.
+
 ### Added: the statistics book, chapter 14: Resampling, many tests at once, and equivalence (2026-12-16)
 
 - `docs/stats_book/ch14_resampling_and_many_tests.py`: 11 entries (adjusted p-values: Bonferroni, Holm, Hochberg,
