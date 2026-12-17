@@ -11,4 +11,4 @@ simplydata table: 10 rows, 6 columns
 7   Noah     C  Science    8.8     71     149
 8  Priya     C  Science    3.5     54     150
 9    Gus     B  Science    4.9     69     151
-Kept 2 random rows from each group of "class" (6 of 54 rows; pandas groupby().sample()). The table was changed (table.undo() takes it back).
+Kept 5 random rows from each group of "ward" (10 of 200 rows; pandas groupby().sample()). The table was changed (table.undo() takes it back).

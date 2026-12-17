@@ -1,4 +1,5 @@
 To find a rate ratio of 1.5 (the rates 0.3 and 0.2) with an 80 % chance, using a two-sided test at 0.05 (Poisson counts), you need 199 values in each group (398 in all). Method: power for the ratio of two rates, statsmodels power_poisson_ratio_2indep(), asked at each whole number until it reaches the power wanted.
 Note: each value is followed for time=2 units of time (the unit of the rates).
-To find a rate ratio of 1.5 (the rates 0.3 and 0.2) with an 80 % chance, using a two-sided test at 0.05 (negative binomial counts, extra spread 0.5), you need 446 values in each group (892 in all). Method: power for the ratio of two rates, statsmodels power_negbin_ratio_2indep(), asked at each whole number until it reaches the power wanted.
-Note: each value is followed for time=1 unit of time (the unit of the rates); give time= for another.
+To find a rate ratio of 1.5 (the rates 0.3 and 0.2) with an 80 % chance, using a two-sided test at 0.05 (negative binomial counts, extra spread 0.5), you need 247 values in each group (494 in all). Method: power for the ratio of two rates, statsmodels power_negbin_ratio_2indep(), asked at each whole number until it reaches the power wanted.
+Note: each value is followed for time=2 units of time (the unit of the rates).
+Note: extra_spread= is the negative binomial's alpha (statsmodels' dispersion): 1 divided by the theta that R's MASS::glm.nb() gives. 0 would mean Poisson counts.
