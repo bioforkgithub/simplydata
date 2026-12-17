@@ -1,0 +1,14 @@
+This table is now a survey (weights "weight", strata "school_type", population sizes "schools_of_type"; 200 rows, 3 strata, 197 degrees of freedom of the design, R survey::svydesign()).
+From now on find_average_of, find_total_of, find_median_of, find_percentile_of, find_percent_of_rows_where, count_rows, explain, compare_averages_of and compare_counts_of describe the population, from the survey design; other statistics words refuse. Turn it off with table.use_survey_design().
+"schools_of_type" is read as the number of rows in the population of each stratum, as survey::svydesign(fpc =) reads it; this makes the standard errors smaller when much of a stratum was sampled.
+As a survey (weights "weight", strata "school_type", population sizes "schools_of_type"): numbers describe the population.
+The population average of "score_2000" is -10.14 higher for yes than for no (95 % CI -36.3 to 16.02; a negative number means lower).
+If no and yes had the same average in the population, a difference this big or bigger would turn up in about 45 of 100 studies like this one (p = 0.446). This does not show that there is no difference.
+Method: R survey::svyttest(): the design-based t test, t = -0.76 on 196 degrees of freedom.
+This table is now a survey (weights "weight", strata "school_type", population sizes "schools_of_type"; 200 rows, 3 strata, 197 degrees of freedom of the design, R survey::svydesign()).
+From now on find_average_of, find_total_of, find_median_of, find_percentile_of, find_percent_of_rows_where, count_rows, explain, compare_averages_of and compare_counts_of describe the population, from the survey design; other statistics words refuse. Turn it off with table.use_survey_design().
+"schools_of_type" is read as the number of rows in the population of each stratum, as survey::svydesign(fpc =) reads it; this makes the standard errors smaller when much of a stratum was sampled.
+As a survey (weights "weight", strata "school_type", population sizes "schools_of_type"): numbers describe the population.
+Do the shares of "award" differ between the groups of "school_type" in the population? F = 0.02 on 1.9 and 375.2 degrees of freedom.
+If the shares of "award" were the same in every group in the population, a difference in shares this big or bigger would turn up in about 98 of 100 studies like this one (p = 0.980). This does not show that there is no difference.
+Method: R survey::svychisq(): Pearson's chi-square with the Rao-Scott correction for the design, as an F test.

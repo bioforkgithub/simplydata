@@ -1,0 +1,2 @@
+In 10000 simulated studies with 20 values in each group, Welch's t-test found a difference in 22.1 % (95 % interval 21.3 to 23 %: the Monte Carlo error, the wobble that comes from simulating 10000 studies and not infinitely many).
+Method: power by simulation, SciPy stats.power() with scipy.stats.ttest_ind(equal_var=False) at 0.05, 10000 tries, with_seed=1; data: values drawn from the lognormal, log average 0, log standard deviation 1 and the lognormal, log average 0.5, log standard deviation 1 distributions.
