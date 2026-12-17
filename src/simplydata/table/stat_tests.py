@@ -73,7 +73,7 @@ Shapiro-Wilk flags even tiny, harmless departures.
 Every p-value is said in one sentence (the same in every word, summaries._p_sentence):
 "If there were truly no difference, a difference this big or bigger would turn up in about 3
 of 100 studies like this one (p = 0.031)." Below p = 0.001 it says "fewer than 1 in 1000
-studies". From p = 0.05 a second sentence says that this does not show there is no difference.
+studies", and below p = 0.0001 "fewer than 1 in 10,000 studies". From p = 0.05 a second sentence says that this does not show there is no difference.
 """
 
 from __future__ import annotations
@@ -199,17 +199,19 @@ ADJUST_ALIASES = {"bh": "benjamini-hochberg", "fdr": "benjamini-hochberg", "by":
 TWO_STAGE = "two-stage"
 # methods that come from R qvalue (Storey & Tibshirani 2003), not from p.adjust()
 STOREY_METHODS = {"storey": "Storey q-value", "local fdr": "local false discovery rate"}
+# the promise of a false discovery rate is a ceiling on the average share of false alarms, not the share itself
+# (Benjamini & Hochberg 1995: at most pi0 x 5 %; Benjamini-Yekutieli far below 5 % with many tests)
+FDR_PROMISE = ("at most 5 % of the findings below 0.05 are expected to be false alarms, on average (the false "
+               "discovery rate)")
 ADJUST_MEANING = {
     "holm": "the chance of even one false alarm among all the tests is at most 5 %",
     "bonferroni": "the chance of even one false alarm among all the tests is at most 5 %",
-    "benjamini-hochberg": "about 5 % of the findings below 0.05 are expected to be false alarms "
-                          "(the false discovery rate)",
-    "benjamini-yekutieli": "about 5 % of the findings below 0.05 are expected to be false alarms "
-                           "(the false discovery rate), however the tests depend on each other",
-    "hochberg": "the chance of even one false alarm among all the tests is at most 5 % (when the tests do not "
-                "depend on each other in an unusual way)",
-    "hommel": "the chance of even one false alarm among all the tests is at most 5 % (when the tests do not depend "
-              "on each other in an unusual way)",
+    "benjamini-hochberg": FDR_PROMISE + ", when the tests are independent or linked in the same direction",
+    "benjamini-yekutieli": FDR_PROMISE + ", however the tests depend on each other",
+    "hochberg": "the chance of even one false alarm among all the tests is at most 5 % (when the tests are "
+                "independent or linked in the same direction)",
+    "hommel": "the chance of even one false alarm among all the tests is at most 5 % (when the tests are independent "
+              "or linked in the same direction)",
 }
 
 
@@ -2416,7 +2418,7 @@ class StatTestWords:
                      _p_sentence(result["p"], f"{up} were truly {worse} than {other} by {amount} or more",
                                  "a difference this far from that", f"that {up} is {worse} by more than {amount}"),
                      f"Method: one one-sided test against the margin (non-inferiority, {method}), as R "
-                     f'TOSTER::t_TOST(hypothesis = "MET"); one-sided, as you asked before seeing the data.']
+                     f'TOSTER::t_TOST(hypothesis = "MET"); one-sided, which must be chosen before seeing the data.']
             row.update({"test": f"non-inferiority test ({method})", "difference": result["difference"],
                         "difference one-sided 95 % CI low": ci_low, "difference one-sided 95 % CI high": ci_high,
                         "p-value": result["p"], "margin": edge, "answer": verdict,
@@ -4062,12 +4064,12 @@ class StatTestWords:
         The more tests you run, the more likely one of them looks real by chance; adjusted
         p-values allow for that. test_method="holm" (the default, as R p.adjust()): the chance
         of even one false alarm among all the tests is at most 5 %. "bonferroni": the same
-        promise, simpler and stricter. "benjamini-hochberg" (also "bh" or "fdr"): about 5 %
-        of the findings below 0.05 are expected to be false alarms (the false discovery
-        rate); it finds more with many tests. "benjamini-yekutieli" ("by"): a false
+        promise, simpler and stricter. "benjamini-hochberg" (also "bh" or "fdr"): at most 5 %
+        of the findings below 0.05 are expected to be false alarms, on average (the false
+        discovery rate); it finds more with many tests. "benjamini-yekutieli" ("by"): a false
         discovery rate that is safe however the tests depend on each other. "hochberg" and
-        "hommel": the same promise as Holm, a little stronger, when the tests do not depend on
-        each other in an unusual way (statsmodels multipletests, as R p.adjust()).
+        "hommel": the same promise as Holm, a little stronger, when the tests are independent or
+        linked in the same direction (statsmodels multipletests, as R p.adjust()).
         test_method="storey" ("q-values" accepted): Storey's q-values, the false discovery rate with the
         share of true nulls (pi0) estimated from the p-values instead of set to 1 as in
         Benjamini-Hochberg (R qvalue::qvalue(), from Bioconductor; Storey & Tibshirani 2003); for
@@ -4126,8 +4128,8 @@ class StatTestWords:
             if chosen == "storey":
                 print(f'Added "{name}": Storey\'s q-values for {m} {tests} from "{from_column}" (R qvalue::qvalue()). '
                       f"About {share} of the tests look like true nulls (pi0 = {_num(pi0)}, estimated from the "
-                      "p-values). A q-value of 0.05 means about 5 % of the results at least this small are false "
-                      f"discoveries. Below 0.05: {after} of {m} q-values ({before} p-values).")
+                      "p-values). A q-value of 0.05 means that, on average, about 5 % of the results at least this small "
+                      f"are expected to be false discoveries. Below 0.05: {after} of {m} q-values ({before} p-values).")
                 print("Storey's q-values estimate pi0 from the data; Benjamini-Hochberg (test_method=\"benjamini-hochberg\")"
                       " is the same idea with pi0 = 1, so its numbers are never smaller (about 1 / pi0 times as large).")
             else:
@@ -4146,10 +4148,9 @@ class StatTestWords:
             adjusted[given] = np.asarray(found, dtype=float)
             after = int((adjusted[given] < 0.05).sum())
             print(f'Added "{name}": {m} {tests} from "{from_column}" adjusted with the two-stage method of Benjamini, '
-                  'Krieger and Yekutieli (statsmodels fdrcorrection_twostage(method="bky")): about 5 % of the findings '
-                  "below 0.05 are expected to be false alarms (the false discovery rate), with the number of true "
-                  f"nulls estimated in a first stage ({int(nulls)} of {m}) instead of set to all {m} as in "
-                  f"Benjamini-Hochberg. Below 0.05: {after} of {m} after adjusting ({before} before).")
+                  f'Krieger and Yekutieli (statsmodels fdrcorrection_twostage(method="bky")): {FDR_PROMISE}, with the '
+                  f"number of true nulls estimated in a first stage ({int(nulls)} of {m}) instead of set to all {m} "
+                  f"as in Benjamini-Hochberg. Below 0.05: {after} of {m} after adjusting ({before} before).")
             print("The first stage works at the 0.05 level, so these adjusted p-values are meant to be read against "
                   "0.05.")
         else:

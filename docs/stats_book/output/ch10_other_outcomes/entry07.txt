@@ -1,11 +1,11 @@
 Explaining "blaTEM" from "site" (24 rows). Each rate ratio below holds the other columns fixed:
   intercept: 25.1, the expected count per 1 of "reads" when every number column is 0 and every group column is at its baseline.
-  site "harbour" against "fjord sediment": the rate (count per time) is 1.75 times as high (95 % CI 1.65 to 1.86); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
-  site "hospital effluent" against "fjord sediment": the rate (count per time) is 18.0 times as high (95 % CI 17.1 to 19.0); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
-  site "treatment plant" against "fjord sediment": the rate (count per time) is 13.3 times as high (95 % CI 12.7 to 14.0); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
-  site, all groups together: likelihood-ratio test (chi-square = 55052, df = 3); fewer than 1 in 1000 studies would show this much if the groups truly did not differ (p < 0.0001).
+  site "harbour" against "fjord sediment": the rate (count per time) is 1.75 times as high (95 % CI 1.65 to 1.86); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  site "hospital effluent" against "fjord sediment": the rate (count per time) is 18.0 times as high (95 % CI 17.1 to 19.0); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  site "treatment plant" against "fjord sediment": the rate (count per time) is 13.3 times as high (95 % CI 12.7 to 14.0); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  site, all groups together: likelihood-ratio test (chi-square = 55052, df = 3); fewer than 1 in 10,000 studies would show this much if the groups truly did not differ (p < 0.0001).
 Method: Poisson regression, as R glm(blaTEM ~ site, family = poisson, offset = log(reads)). Wald 95 % intervals and z-tests, as R confint.default() and summary().
-Residual deviance 17550 on 20 df (with no columns: 72602 on 23 df). The model as a whole (likelihood-ratio chi-square = 55052, df = 3): fewer than 1 in 1000 studies would show this much if none of the columns truly mattered (p < 0.0001).
+Residual deviance 17550 on 20 df (with no columns: 72602 on 23 df). The model as a whole (likelihood-ratio chi-square = 55052, df = 3): fewer than 1 in 10,000 studies would show this much if none of the columns truly mattered (p < 0.0001).
 How well it fits: pseudo R squared 0.756 (0 = no better than no columns). AIC 17768, BIC 17773: smaller is better, but only to compare models of the same rows (compare_models).
 Method: McFadden's pseudo R squared (1 - log-likelihood / log-likelihood with no columns) as R performance::r2_mcfadden(); AIC and BIC as R AIC(), BIC().
 Note: the counts vary more than a Poisson model allows (residual deviance / df = 877, above 1.5), so the intervals are too narrow and the p-values too small. Safer: outcome="counts that vary a lot" (negative binomial) or outcome="counts (overdispersed)" (quasi-Poisson).
@@ -15,7 +15,7 @@ Explaining "blaTEM" from "site" (24 rows). Each rate ratio below holds the other
   site "harbour" against "fjord sediment": the rate (count per time) is 1.75 times as high (95 % CI 0.284 to 10.8); about 55 of 100 studies would show this much if there were truly none (p = 0.552).
   site "hospital effluent" against "fjord sediment": the rate (count per time) is 18.0 times as high (95 % CI 3.91 to 83.3); about 1 of 1000 studies would show this much if there were truly none (p = 0.001).
   site "treatment plant" against "fjord sediment": the rate (count per time) is 13.3 times as high (95 % CI 2.85 to 62.5); about 4 of 1000 studies would show this much if there were truly none (p = 0.004).
-  site, all groups together: drop-one F test, as R drop1(test = "F"), the dispersion taken as deviance / df (F = 20.9, df = 3 and 20); fewer than 1 in 1000 studies would show this much if the groups truly did not differ (p < 0.0001).
+  site, all groups together: drop-one F test, as R drop1(test = "F"), the dispersion taken as deviance / df (F = 20.9, df = 3 and 20); fewer than 1 in 10,000 studies would show this much if the groups truly did not differ (p < 0.0001).
 Method: quasi-Poisson regression, as R glm(blaTEM ~ site, family = quasipoisson, offset = log(reads)): Poisson rate ratios with standard errors widened for counts that vary more than Poisson allows (dispersion 917); t-tests as R summary(), Wald 95 % intervals as R confint.default().
 Residual deviance 17550 on 20 df (with no columns: 72602 on 23 df).
 Quasi-Poisson has no likelihood, so there is no AIC, BIC or pseudo R squared (as R).
@@ -24,11 +24,11 @@ A large p-value does not show that there is no effect, only that the data cannot
 Explaining "blaTEM" from "site" (24 rows). Each rate ratio below holds the other columns fixed:
   intercept: 28.8, the expected count per 1 of "reads" when every number column is 0 and every group column is at its baseline.
   site "harbour" against "fjord sediment": the rate (count per time) is 1.19 times as high (95 % CI 0.604 to 2.34); about 62 of 100 studies would show this much if there were truly none (p = 0.615).
-  site "hospital effluent" against "fjord sediment": the rate (count per time) is 14.2 times as high (95 % CI 7.20 to 27.9); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
-  site "treatment plant" against "fjord sediment": the rate (count per time) is 13.0 times as high (95 % CI 6.59 to 25.5); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
-  site, all groups together: likelihood-ratio test (chi-square = 87.0, df = 3); fewer than 1 in 1000 studies would show this much if the groups truly did not differ (p < 0.0001).
+  site "hospital effluent" against "fjord sediment": the rate (count per time) is 14.2 times as high (95 % CI 7.20 to 27.9); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  site "treatment plant" against "fjord sediment": the rate (count per time) is 13.0 times as high (95 % CI 6.59 to 25.5); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
+  site, all groups together: likelihood-ratio test (chi-square = 87.0, df = 3); fewer than 1 in 10,000 studies would show this much if the groups truly did not differ (p < 0.0001).
 Method: negative binomial regression for counts that vary more than Poisson allows, as R MASS::glm.nb(blaTEM ~ site, offset = log(reads)) (theta = 2.82 by maximum likelihood; statsmodels). Wald 95 % intervals and z-tests, as R confint.default() and summary().
-Residual deviance 25.5 on 20 df (with no columns: 112 on 23 df). The model as a whole (likelihood-ratio chi-square = 87.0, df = 3): fewer than 1 in 1000 studies would show this much if none of the columns truly mattered (p < 0.0001).
+Residual deviance 25.5 on 20 df (with no columns: 112 on 23 df). The model as a whole (likelihood-ratio chi-square = 87.0, df = 3): fewer than 1 in 10,000 studies would show this much if none of the columns truly mattered (p < 0.0001).
 How well it fits: pseudo R squared 0.095 (0 = no better than no columns). AIC 389, BIC 395: smaller is better, but only to compare models of the same rows (compare_models).
 Method: McFadden's pseudo R squared (1 - log-likelihood / log-likelihood with no columns) as R performance::r2_mcfadden(); AIC and BIC as R AIC(), BIC().
 Note: only 24 rows for 3 effects; with fewer than 10 rows per effect the results are unstable. Use fewer columns.

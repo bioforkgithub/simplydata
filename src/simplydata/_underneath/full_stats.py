@@ -455,18 +455,18 @@ ENTRIES = [
     Entry(
         word="table.combine_studies",
         option="p_values=",
-        data="many_tests",
         ours="""
-            table = sdata.get_example("many_tests")
-            table.keep_first_rows(10)
-            result = table.combine_studies(names="gene", p_values="p-value", test_method="fisher")
+            table = sdata.table({"study": ["trial 1", "trial 2", "trial 3", "trial 4", "trial 5", "trial 6"],
+                                 "p-value": [0.08, 0.12, 0.06, 0.30, 0.07, 0.15]})
+            result = table.combine_studies(names="study", p_values="p-value", test_method="fisher")
             result.get_cell_at(row=0, column="p-value")
         """,
         code={"SciPy": """
             import pandas as pd
             from scipy import stats
-            df = pd.read_csv("many_tests.csv").head(10)
-            # combine_studies(names="gene", p_values="p-value", test_method="fisher")
+            df = pd.DataFrame({"study": ["trial 1", "trial 2", "trial 3", "trial 4", "trial 5", "trial 6"],
+                               "p-value": [0.08, 0.12, 0.06, 0.30, 0.07, 0.15]})
+            # combine_studies(names="study", p_values="p-value", test_method="fisher")
             stats.combine_pvalues(df["p-value"], method="fisher").pvalue   # (1)
         """},
         compare="value",

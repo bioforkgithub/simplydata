@@ -4,7 +4,7 @@ Comparing two models of "marks" on the same 161 rows:
   against= marks ~ sleep: AIC = 1229, BIC = 1238 (3 values estimated)
 Lower AIC: the using= model (by 65.9).
 J test: does the against= model add to the using= model? (t = 3.12): about 2 of 1000 studies would show this much if the using= model were enough (p = 0.002).
-J test: does the using= model add to the against= model? (t = 9.72): fewer than 1 in 1000 studies would show this much if the against= model were enough (p < 0.0001).
+J test: does the using= model add to the against= model? (t = 9.72): fewer than 1 in 10,000 studies would show this much if the against= model were enough (p < 0.0001).
 Method: statsmodels compare_j, both ways, as R lmtest::jtest(). If both p-values are small, neither model is enough; if neither is, the data cannot choose between them.
 Method: both models fitted as lm(marks ~ hours) and the other; AIC and BIC as R AIC() and BIC().
 Kept 2 of 4 rows where statistic name is "t". The table was changed (table.undo() takes it back).
@@ -13,8 +13,8 @@ Comparing two models of "marks" on the same 161 rows:
   using= marks ~ hours: AIC = 1163, BIC = 1172 (3 values estimated)
   against= marks ~ sleep: AIC = 1229, BIC = 1238 (3 values estimated)
 Lower AIC: the using= model (by 65.9).
-Cox test: does the against= model add to the using= model? (z = -9.31): fewer than 1 in 1000 studies would show this much if the using= model were enough (p < 0.0001).
-Cox test: does the using= model add to the against= model? (z = -162): fewer than 1 in 1000 studies would show this much if the against= model were enough (p < 0.0001).
+Cox test: does the against= model add to the using= model? (z = -9.31): fewer than 1 in 10,000 studies would show this much if the using= model were enough (p < 0.0001).
+Cox test: does the using= model add to the against= model? (z = -162): fewer than 1 in 10,000 studies would show this much if the against= model were enough (p < 0.0001).
 Method: statsmodels compare_cox, both ways, as R lmtest::coxtest(). If both p-values are small, neither model is enough; if neither is, the data cannot choose between them.
 Method: both models fitted as lm(marks ~ hours) and the other; AIC and BIC as R AIC() and BIC().
 Kept 2 of 4 rows where statistic name is "z". The table was changed (table.undo() takes it back).

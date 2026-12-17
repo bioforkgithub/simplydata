@@ -29,7 +29,7 @@ Correlation strength words (size of r, whichever direction), after Evans (1996):
 
 The p-value sentence (the same in every word, _p_sentence): "If there were truly no link, a
 link this strong or stronger would turn up in about 3 of 100 studies like this one (p = 0.031)."
-Below p = 0.001 it says "fewer than 1 in 1000 studies".
+Below p = 0.001 it says "fewer than 1 in 1000 studies", and below p = 0.0001 "fewer than 1 in 10,000 studies".
 """
 
 from __future__ import annotations
@@ -536,10 +536,13 @@ def _p_shown(p: float) -> str:
 
 def _studies(p: float) -> str:
     """How often a result this big or bigger turns up when there is truly nothing, as a count of
-    studies: "about 3 of 100", "about 3 of 1000", "fewer than 1 in 1000", "almost all of 100".
+    studies: "about 3 of 100", "about 3 of 1000", "fewer than 1 in 1000", "fewer than 1 in 10,000" (p < 0.0001, as
+    the p-value is then shown), "almost all of 100".
     Display only [D]: the p-value written as a count (rounded), not a statistic."""
     if p is None or math.isnan(p):
         return "an unknown number of"
+    if p < 0.0001:
+        return "fewer than 1 in 10,000"
     if p < 0.001:
         return "fewer than 1 in 1000"
     per_100 = int(p * 100 + 0.5)

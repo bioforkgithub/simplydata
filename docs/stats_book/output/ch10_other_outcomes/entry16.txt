@@ -1,6 +1,6 @@
 Explaining "root_length" from "concentration" and "chemical" (48 rows). Each ratio of averages below holds the other columns fixed:
   intercept: 35.1, the expected "root_length" when every number column is 0 and every group column is at its baseline.
-  concentration: each 1 more "concentration" multiplies the expected "root_length" by 0.937 (95 % CI 0.930 to 0.944); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+  concentration: each 1 more "concentration" multiplies the expected "root_length" by 0.937 (95 % CI 0.930 to 0.944); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
   chemical "B" against "A": the expected "root_length" is 1.18 times as high (95 % CI 1.00 to 1.38); about 5 of 100 studies would show this much if there were truly none (p = 0.051).
 Method: Gamma regression with a log link for positive, skewed numbers, as R glm(root_length ~ concentration + chemical, family = Gamma(link = "log")): each effect multiplies the average (dispersion 0.0786); t-tests as R summary(), Wald 95 % intervals as R confint.default().
 Residual deviance 4.20 on 45 df (with no columns: 22.0 on 47 df).

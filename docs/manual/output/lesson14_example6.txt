@@ -15,7 +15,7 @@ Found 1 row with an outlier, of 18 rows.
 4  Emil     A   Maths    3.2     47     141
 The numbers on the left are the rows' places in the whole table, so table.remove_rows_by_position(4) would remove them.
 Correlations between 3 columns (Pearson, 3 pairs; each pair uses the rows where both columns have a number). The strongest:
-  "hours" and "marks": r = 0.88 (18 rows), very strong, going up; fewer than 1 in 1000 studies would show this much if there were truly no link (p < 0.0001).
+  "hours" and "marks": r = 0.88 (18 rows), very strong, going up; fewer than 1 in 10,000 studies would show this much if there were truly no link (p < 0.0001).
   "hours" and "height": r = -0.08 (18 rows), very weak, going down; about 75 of 100 studies would show this much if there were truly no link (p = 0.746).
   "marks" and "height": r = -0.02 (18 rows), very weak, going down; about 93 of 100 studies would show this much if there were truly no link (p = 0.927).
 Note: these p-values are not adjusted for testing 3 pairs. To adjust them: results = table.find_correlation_between("hours", "marks", "height", show="each pair"), then results.add_adjusted_p_value_column(from_column="p-value").

@@ -282,7 +282,10 @@ def test_strength_and_p_words():
     assert _p_sentence(0.031) == ("If there were truly no difference, a difference this big or bigger would turn up "
                                   "in about 3 of 100 studies like this one (p = 0.031).")
     assert _p_sentence(0.0003).endswith("in fewer than 1 in 1000 studies like this one (p = 0.0003).")
-    assert _p_sentence(0.00001).endswith("in fewer than 1 in 1000 studies like this one (p < 0.0001).")
+    # below p = 0.0001 the count says 1 in 10,000, as the printed p (review of chapter 14, 2026-12-16)
+    assert _p_sentence(0.00001).endswith("in fewer than 1 in 10,000 studies like this one (p < 0.0001).")
+    assert _p_sentence(0.0001).endswith("in fewer than 1 in 1000 studies like this one (p = 0.0001).")
+    assert _p_sentence(0.000099).endswith("in fewer than 1 in 10,000 studies like this one (p < 0.0001).")
     assert _p_sentence(0.0026).endswith("in about 3 of 1000 studies like this one (p = 0.003).")
     assert _p_sentence(0.0049).endswith("in about 5 of 1000 studies like this one (p = 0.005).")
     assert _p_sentence(0.005).endswith("in about 1 of 100 studies like this one (p = 0.005).")

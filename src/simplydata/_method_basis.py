@@ -108,7 +108,7 @@ REFERENCES: dict[str, Reference] = {
     "zimmerman2004": _ref("Zimmerman 2004", "Zimmerman DW (2004). A note on preliminary tests of equality of variances. British Journal of Mathematical and Statistical Psychology 57:173-181.", doi="10.1348/000711004849222"),
     "welch1951": _ref("Welch 1951", "Welch BL (1951). On the comparison of several mean values: an alternative approach. Biometrika 38(3-4):330-336.", doi="10.1093/biomet/38.3-4.330"),
     "delacre2019": _ref("Delacre et al. 2019", "Delacre M, Leys C, Mora YL et al. (2019). Taking Parametric Assumptions Seriously: Arguments for the Use of Welch’s F-test instead of the Classical F-test in One-Way ANOVA. International Review of Social Psychology 32(1):13.", doi="10.5334/irsp.198"),
-    "benjamini1995": _ref("Benjamini & Hochberg 1995", "Benjamini Y, Hochberg Y (1995). Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. Journal of the Royal Statistical Society Series B: Statistical Methodology 57:289-300.", doi="10.1111/j.2517-6161.1995.tb02031.x"),
+    "benjamini1995": _ref("Benjamini & Hochberg 1995", "Benjamini Y, Hochberg Y (1995). Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. Journal of the Royal Statistical Society Series B: Statistical Methodology 57(1):289-300.", doi="10.1111/j.2517-6161.1995.tb02031.x"),
     "wilson1927": _ref("Wilson 1927", "Wilson EB (1927). Probable Inference, the Law of Succession, and Statistical Inference. Journal of the American Statistical Association 22:209-212.", doi="10.1080/01621459.1927.10502953"),
     "agresti1998": _ref("Agresti & Coull 1998", "Agresti A, Coull BA (1998). Approximate is Better than “Exact” for Interval Estimation of Binomial Proportions. The American Statistician 52:119-126.", doi="10.1080/00031305.1998.10480550"),
     "brown2001": _ref("Brown et al. 2001", "Brown LD, Cai TT, DasGupta A (2001). Interval Estimation for a Binomial Proportion. Statistical Science 16(2):101-133.", doi="10.1214/ss/1009213286"),
@@ -175,8 +175,8 @@ REFERENCES: dict[str, Reference] = {
     "thompson2002": _ref("Thompson & Higgins 2002", "Thompson SG, Higgins JPT (2002). How should meta-regression analyses be undertaken and interpreted? Statistics in Medicine 21:1559-1573.", doi="10.1002/sim.1187"),
     "burnham2002": _ref("Burnham & Anderson 2002", "Burnham KP, Anderson DR (2002). Model Selection and Multimodel Inference (2nd ed.). Springer.", doi="10.1007/b97636"),
     "hurvich1989": _ref("Hurvich & Tsai 1989", "Hurvich CM, Tsai CL (1989). Regression and time series model selection in small samples. Biometrika 76:297-307.", doi="10.1093/biomet/76.2.297"),
-    "efron1987": _ref("Efron 1987", "Efron B (1987). Better Bootstrap Confidence Intervals. Journal of the American Statistical Association 82:171-185.", doi="10.1080/01621459.1987.10478410"),
-    "diciccio1996": _ref("DiCiccio & Efron 1996", "DiCiccio TJ, Efron B (1996). Bootstrap confidence intervals. Statistical Science 11:189-228.", doi="10.1214/ss/1032280214"),
+    "efron1987": _ref("Efron 1987", "Efron B (1987). Better Bootstrap Confidence Intervals. Journal of the American Statistical Association 82(397):171-185.", doi="10.1080/01621459.1987.10478410"),
+    "diciccio1996": _ref("DiCiccio & Efron 1996", "DiCiccio TJ, Efron B (1996). Bootstrap confidence intervals. Statistical Science 11(3):189-228.", doi="10.1214/ss/1032280214"),
     "venzon1988": _ref("Venzon & Moolgavkar 1988", "Venzon DJ, Moolgavkar SH (1988). A Method for Computing Profile-Likelihood-Based Confidence Intervals. Applied Statistics 37:87.", doi="10.2307/2347496"),
     "huber1964": _ref("Huber 1964", "Huber PJ (1964). Robust Estimation of a Location Parameter. The Annals of Mathematical Statistics 35:73-101.", doi="10.1214/aoms/1177703732"),
     "koenker1978": _ref("Koenker & Bassett 1978", "Koenker R, Bassett G (1978). Regression Quantiles. Econometrica 46(1):33-50.", doi="10.2307/1913643"),
@@ -333,7 +333,7 @@ REFERENCES: dict[str, Reference] = {
     "godfrey1988": _ref("Godfrey 1988", "Godfrey LG (1988). Misspecification Tests in Econometrics: The Lagrange Multiplier Principle and Other Approaches. Cambridge University Press.", doi="10.1017/CCOL0521266165"),
     "mcfadden1974": _ref("McFadden 1974", "McFadden D (1974). Conditional logit analysis of qualitative choice behavior. In Zarembka P (ed.), Frontiers in Econometrics, pp. 105-142. Academic Press, New York.", url="https://eml.berkeley.edu/reprints/mcfadden/zarembka.pdf"),
     "obrien2007": _ref("O'Brien 2007", "O'Brien RM (2007). A Caution Regarding Rules of Thumb for Variance Inflation Factors. Quality & Quantity 41:673-690.", doi="10.1007/s11135-006-9018-6"),
-    "davison1997": _ref("Davison & Hinkley 1997", "Davison AC, Hinkley DV (1997). Bootstrap Methods and their Application. Cambridge University Press.", doi="10.1017/CBO9780511802843"),
+    "davison1997": _ref("Davison & Hinkley 1997", "Davison AC, Hinkley DV (1997). Bootstrap Methods and their Application. 1st ed. (Cambridge Series in Statistical and Probabilistic Mathematics 1). Cambridge University Press, Cambridge.", doi="10.1017/CBO9780511802843"),
     "breiman1992": _ref("Breiman & Spector 1992", "Breiman L, Spector P (1992). Submodel Selection and Evaluation in Regression. The X-Random Case. International Statistical Review / Revue Internationale de Statistique 60:291.", doi="10.2307/1403680"),
     "winters1960": _ref("Winters 1960", "Winters PR (1960). Forecasting Sales by Exponentially Weighted Moving Averages. Management Science 6:324-342.", doi="10.1287/mnsc.6.3.324"),
     "hyndman2008": _ref("Hyndman et al. 2008", "Hyndman R, Koehler A, Ord K et al. (2008). Forecasting with Exponential Smoothing. Springer Series in Statistics.", doi="10.1007/978-3-540-71918-2"),
@@ -402,10 +402,10 @@ REFERENCES: dict[str, Reference] = {
     "mcgraw1996": _ref("McGraw & Wong 1996", "McGraw KO, Wong SP (1996). Forming inferences about some intraclass correlation coefficients. Psychological Methods 1(1):30-46.", doi="10.1037/1082-989X.1.1.30"),
     "sijtsma2009": _ref("Sijtsma 2009", "Sijtsma K (2009). On the Use, the Misuse, and the Very Limited Usefulness of Cronbach’s Alpha. Psychometrika 74(1):107-120.", doi="10.1007/s11336-008-9101-0"),
     "bender2001": _ref("Bender & Lange 2001", "Bender R, Lange S (2001). Adjusting for multiple testing—when and how? Journal of Clinical Epidemiology 54(4):343-349.", doi="10.1016/S0895-4356(00)00314-0"),
-    "hesterberg2015": _ref("Hesterberg 2015", "Hesterberg TC (2015). What Teachers Should Know About the Bootstrap: Resampling in the Undergraduate Statistics Curriculum. The American Statistician 69:371-386.", doi="10.1080/00031305.2015.1089789"),
+    "hesterberg2015": _ref("Hesterberg 2015", "Hesterberg TC (2015). What Teachers Should Know About the Bootstrap: Resampling in the Undergraduate Statistics Curriculum. The American Statistician 69(4):371-386.", doi="10.1080/00031305.2015.1089789"),
     "gelman2006": _ref("Gelman & Stern 2006", "Gelman A, Stern H (2006). The Difference Between “Significant” and “Not Significant” is not Itself Statistically Significant. The American Statistician 60:328-331.", doi="10.1198/000313006X152649"),
-    "schuirmann1987": _ref("Schuirmann 1987", "Schuirmann DJ (1987). A comparison of the Two One-Sided Tests Procedure and the Power Approach for assessing the equivalence of average bioavailability. Journal of Pharmacokinetics and Biopharmaceutics 15:657-680.", doi="10.1007/BF01068419"),
-    "lakens2017": _ref("Lakens 2017", "Lakens D (2017). Equivalence Tests. Social Psychological and Personality Science 8:355-362.", doi="10.1177/1948550617697177"),
+    "schuirmann1987": _ref("Schuirmann 1987", "Schuirmann DJ (1987). A comparison of the Two One-Sided Tests Procedure and the Power Approach for assessing the equivalence of average bioavailability. Journal of Pharmacokinetics and Biopharmaceutics 15(6):657-680.", doi="10.1007/BF01068419"),
+    "lakens2017": _ref("Lakens 2017", "Lakens D (2017). Equivalence Tests. Social Psychological and Personality Science 8(4):355-362.", doi="10.1177/1948550617697177"),
     "altman1998": _ref("Altman 1998", "Altman DG (1998). Confidence intervals for the number needed to treat. BMJ 317(7168):1309-1312.", doi="10.1136/bmj.317.7168.1309"),
     "davies1998": _ref("Davies et al. 1998", "Davies HTO, Crombie IK, Tavakoli M (1998). When can odds ratios mislead? BMJ 316:989-991.", doi="10.1136/bmj.316.7136.989"),
     "lakens2013": _ref("Lakens 2013", "Lakens D (2013). Calculating and reporting effect sizes to facilitate cumulative science: a practical primer for t-tests and ANOVAs. Frontiers in Psychology 4:863.", doi="10.3389/fpsyg.2013.00863"),
@@ -576,9 +576,9 @@ REFERENCES: dict[str, Reference] = {
     "white2009": _ref("White & Royston 2009", "White IR, Royston P (2009). Imputing missing covariate values for the Cox model. Statistics in Medicine 28:1982-1998.", doi="10.1002/sim.3618"),
     "vanbuuren2018": _ref("van Buuren 2018", "van Buuren S (2018). Flexible Imputation of Missing Data, 2nd ed. Chapman & Hall/CRC (section 5.2.3, pooling correlations on Fisher's z).", url="https://stefvanbuuren.name/fimd/"),
     # S3c-4: small additions (each DOI looked up in Crossref on 2026-11-21; the JMLR papers and the OSTI report at their URL)
-    "storey2003": _ref("Storey & Tibshirani 2003", "Storey JD, Tibshirani R (2003). Statistical significance for genomewide studies. Proceedings of the National Academy of Sciences 100:9440-9445.", doi="10.1073/pnas.1530509100"),
-    "storey2002": _ref("Storey 2002", "Storey JD (2002). A Direct Approach to False Discovery Rates. Journal of the Royal Statistical Society Series B: Statistical Methodology 64:479-498.", doi="10.1111/1467-9868.00346"),
-    "efron2001": _ref("Efron et al. 2001", "Efron B, Tibshirani R, Storey JD, Tusher V (2001). Empirical Bayes Analysis of a Microarray Experiment. Journal of the American Statistical Association 96:1151-1160.", doi="10.1198/016214501753382129"),
+    "storey2003": _ref("Storey & Tibshirani 2003", "Storey JD, Tibshirani R (2003). Statistical significance for genomewide studies. Proceedings of the National Academy of Sciences 100(16):9440-9445.", doi="10.1073/pnas.1530509100"),
+    "storey2002": _ref("Storey 2002", "Storey JD (2002). A Direct Approach to False Discovery Rates. Journal of the Royal Statistical Society Series B: Statistical Methodology 64(3):479-498.", doi="10.1111/1467-9868.00346"),
+    "efron2001": _ref("Efron et al. 2001", "Efron B, Tibshirani R, Storey JD, Tusher V (2001). Empirical Bayes Analysis of a Microarray Experiment. Journal of the American Statistical Association 96(456):1151-1160.", doi="10.1198/016214501753382129"),
     "hyndman2008auto": _ref("Hyndman & Khandakar 2008", "Hyndman RJ, Khandakar Y (2008). Automatic Time Series Forecasting: The forecast Package for R. Journal of Statistical Software 27(3).", doi="10.18637/jss.v027.i03"),
     "lumley2004": _ref("Lumley 2004", "Lumley T (2004). Analysis of Complex Survey Samples. Journal of Statistical Software 9(8):1-19.", doi="10.18637/jss.v009.i08"),
     "yates1934": _ref("Yates 1934", "Yates F (1934). Contingency Tables Involving Small Numbers and the χ2 Test. Supplement to the Journal of the Royal Statistical Society 1(2):217-235.", doi="10.2307/2983604"),
@@ -1333,8 +1333,12 @@ BASIS["table.add_adjusted_p_value_column"] = _b(
     "\"storey\" (q-values) and \"local fdr\" (R qvalue).",
     "Holm's method controls the chance of any false alarm, like Bonferroni, but is uniformly more powerful (Holm "
     "1979; Aickin & Gensler 1996); it is R's default. Benjamini-Hochberg controls the share of false alarms "
-    "instead, for screening many tests (Benjamini & Hochberg 1995).",
-    ("holm1979", "aickin1996", "benjamini1995", "bender2001"), "P2",
+    "instead, for screening many tests (Benjamini & Hochberg 1995). Benjamini-Yekutieli keeps the false discovery "
+    "rate under any dependence between the tests, at a cost in power (Benjamini & Yekutieli 2001). Hochberg's and "
+    "Hommel's methods make Holm's promise with a little more power when the tests are independent or linked in the "
+    "same direction (Hochberg 1988; Hommel 1988); Hommel's finds at least as much as Hochberg's (Hommel 1989).",
+    ("holm1979", "aickin1996", "benjamini1995", "bender2001", "benjamini2001", "hochberg1988", "hommel1988",
+     "hommel1989"), "P2",
     "p-values outside 0 to 1 are refused; empty p-values stay empty and are not counted.")
 BASIS["table.compare_spreads_of"] = _b(
     "Levene's test centred on the median (the Brown-Forsythe form), as R car::leveneTest().",
@@ -8446,7 +8450,7 @@ BASIS["table.compare_averages_of same_within= (3 groups)"] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    ("wellek2010", "sm_equivalence_oneway"), "P3", "", "convention")
+    ("wellek2010", "jan2019", "sm_equivalence_oneway"), "P3", "", "convention")
 BASIS["table.compare_spreads_of same_within="] = _b(
     "the equivalence test of the spreads, the margin given as Wellek's psi and turned into Cohen's f squared "
     "(statsmodels equivalence_scale_oneway with wellek_to_f2).",
@@ -8454,7 +8458,7 @@ BASIS["table.compare_spreads_of same_within="] = _b(
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
     "fixes these settings, and the printout names the method.",
-    ("wellek2010", "sm_equivalence_scale_oneway"), "P3", "", "convention")
+    ("wellek2010", "brown1974", "sm_equivalence_scale_oneway"), "P3", "", "convention")
 BASIS['sdata.find_how_many_needed for_test="compare_percent_to"'] = _b(
     "statsmodels has no solver for this power, so the number is the first whole number whose power (statsmodels "
     'power_binom_tost) reaches power=; test_method="z" uses power_ztost_prop.',
@@ -8577,7 +8581,7 @@ BASIS["table.compare_models effects="] = _b(
 # statsmodels batches 1 to 7 (references added 2026-12-04): each DOI looked up in Crossref (pages as Crossref
 # gives them; only the first page where Crossref has no last page), each documentation page fetched
 REFERENCES.update({
-    "benjamini2006": _ref("Benjamini et al. 2006", "Benjamini Y, Krieger AM, Yekutieli D (2006). Adaptive linear step-up procedures that control the false discovery rate. Biometrika 93:491-507.", doi="10.1093/biomet/93.3.491"),
+    "benjamini2006": _ref("Benjamini et al. 2006", "Benjamini Y, Krieger AM, Yekutieli D (2006). Adaptive linear step-up procedures that control the false discovery rate. Biometrika 93(3):491-507.", doi="10.1093/biomet/93.3.491"),
     "boudt2012": _ref("Boudt et al. 2012", "Boudt K, Cornelissen J, Croux C (2012). The Gaussian rank correlation estimator: robustness properties. Statistics and Computing 22:471-483.", doi="10.1007/s11222-011-9237-0"),
     "engle1987": _ref("Engle & Granger 1987", "Engle RF, Granger CWJ (1987). Co-Integration and Error Correction: Representation, Estimation, and Testing. Econometrica 55:251.", doi="10.2307/1913236"),
     "hotelling1936": _ref("Hotelling 1936", "Hotelling H (1936). Relations between two sets of variates. Biometrika 28:321-377.", doi="10.1093/biomet/28.3-4.321"),
@@ -8632,7 +8636,7 @@ REFERENCES.update({
     "mauchly1940": _ref("Mauchly 1940", "Mauchly JW (1940). Significance test for sphericity of a normal n-variate distribution. The Annals of Mathematical Statistics 11(2):204-209.", doi="10.1214/aoms/1177731915"),
     "bartlett1954": _ref("Bartlett 1954", "Bartlett MS (1954). A note on the multiplying factors for various χ2 approximations. Journal of the Royal Statistical Society Series B 16:296-298.", doi="10.1111/j.2517-6161.1954.tb00174.x"),
     "hotelling1931": _ref("Hotelling 1931", "Hotelling H (1931). The generalization of Student's ratio. The Annals of Mathematical Statistics 2:360-378.", doi="10.1214/aoms/1177732979"),
-    "wellek2010": _ref("Wellek 2010", "Wellek S (2010). Testing Statistical Hypotheses of Equivalence and Noninferiority. Chapman and Hall/CRC.", doi="10.1201/EBK1439808184"),
+    "wellek2010": _ref("Wellek 2010", "Wellek S (2010). Testing Statistical Hypotheses of Equivalence and Noninferiority. 2nd ed. Chapman and Hall/CRC, Boca Raton, FL.", doi="10.1201/EBK1439808184"),
     "zhu2017": _ref("Zhu 2017", "Zhu H (2017). Sample size calculation for comparing two Poisson or negative binomial rates in noninferiority or equivalence trials. Statistics in Biopharmaceutical Research 9(1):107-115.", doi="10.1080/19466315.2016.1225594"),
     "zhu2014": _ref("Zhu & Lakkis 2014", "Zhu H, Lakkis H (2014). Sample size calculation for comparing two negative binomial rates. Statistics in Medicine 33(3):376-387.", doi="10.1002/sim.5947"),
     "heagerty1996": _ref("Heagerty & Zeger 1996", "Heagerty PJ, Zeger SL (1996). Marginal regression models for clustered ordinal measurements. Journal of the American Statistical Association 91(435):1024-1036.", doi="10.1080/01621459.1996.10476973"),
@@ -8939,3 +8943,85 @@ REFERENCES.update({
                          "for [0, 1] responses. Journal of the Royal Statistical Society Series C: Applied Statistics "
                          "75(1):139-157.", doi="10.1093/jrsssc/qlaf039"),
 })
+
+# the statistics book, chapter 14: resampling, many tests at once, and equivalence (each DOI looked up in Crossref on
+# 2026-12-16)
+REFERENCES.update({
+    "benjamini2001": _ref("Benjamini & Yekutieli 2001", "Benjamini Y, Yekutieli D (2001). The control of the false "
+                          "discovery rate in multiple testing under dependency. The Annals of Statistics "
+                          "29(4):1165-1188.", doi="10.1214/aos/1013699998"),
+    "hochberg1988": _ref("Hochberg 1988", "Hochberg Y (1988). A sharper Bonferroni procedure for multiple tests of "
+                         "significance. Biometrika 75(4):800-802.", doi="10.1093/biomet/75.4.800"),
+    "hommel1988": _ref("Hommel 1988", "Hommel G (1988). A stagewise rejective multiple test procedure based on a "
+                       "modified Bonferroni test. Biometrika 75(2):383-386.", doi="10.1093/biomet/75.2.383"),
+    "walker2011": _ref("Walker & Nowacki 2011", "Walker E, Nowacki AS (2011). Understanding equivalence and "
+                       "noninferiority testing. Journal of General Internal Medicine 26(2):192-196.",
+                       doi="10.1007/s11606-010-1513-8"),
+    "phipson2010": _ref("Phipson & Smyth 2010", "Phipson B, Smyth GK (2010). Permutation P-values should never be "
+                        "zero: calculating exact P-values when permutations are randomly drawn. Statistical "
+                        "Applications in Genetics and Molecular Biology 9(1):Article 39.",
+                        doi="10.2202/1544-6115.1585"),
+    "heard2018": _ref("Heard & Rubin-Delanchy 2018", "Heard NA, Rubin-Delanchy P (2018). Choosing between methods of "
+                      "combining p-values. Biometrika 105(1):239-246.", doi="10.1093/biomet/asx076"),
+    "hommel1989": _ref("Hommel 1989", "Hommel G (1989). A comparison of two modified Bonferroni procedures. "
+                       "Biometrika 76(3):624-625.", doi="10.1093/biomet/76.3.624"),
+    "jan2019": _ref("Jan & Shieh 2019", "Jan S-L, Shieh G (2019). On the extended Welch test for assessing equivalence "
+                    "of standardized means. Statistics in Biopharmaceutical Research 12(3):344-351 (published online "
+                    "2019, in print 2020).", doi="10.1080/19466315.2019.1654915"),
+})
+BASIS['table.find_interval_of test_method="percentile bootstrap"'] = _b(
+    "The percentile interval: the middle 95 % of the summaries of the 9999 resamples (SciPy "
+    "stats.bootstrap(method=\"percentile\"), as R boot::boot.ci(type = \"perc\")).",
+    "Leave out test_method= for the BCa interval; \"reverse percentile bootstrap\" (R's \"basic\").",
+    "The percentile interval is the simplest bootstrap interval. BCa corrects it for bias and skew and is usually "
+    "more accurate (Efron 1987; DiCiccio & Efron 1996), so BCa stays the default; the percentile interval still "
+    "gives an answer when the resampled summaries take too few different values for BCa.",
+    ("efron1987", "diciccio1996"), "P2", "As the default: below 20 values a note says the interval is often too "
+    "narrow.")
+BASIS['table.compare_before_and_after p_value_by="shuffling"'] = _b(
+    "The p-value from 9999 random swaps of the two values within each row (the sign of each change flipped at "
+    "random, seed 1), exact when there are fewer arrangements than that; two-sided p twice the smaller side (SciPy "
+    "permutation_test(permutation_type=\"samples\")).",
+    "shuffles=, with_seed=; based_on=\"ranks\" for the Wilcoxon signed-rank test.",
+    "Swapping the two values of a row is fair when, with no true change, a change up is as likely as the same "
+    "change down: the changes are symmetric about 0 (Ernst 2004). The real data count as one of the shuffles, so the p-value is never 0 (Phipson & Smyth "
+    "2010). 9999 swaps and seed 1 are simplydata's starting values.",
+    ("ernst2004", "phipson2010"), "P5", "The average change only (based_on=\"averages\"); fewer than 99 shuffles "
+    "are refused.", "starting value")
+BASIS['table.find_correlation_between p_value_by="shuffling"'] = _b(
+    "The p-value from 9999 random shuffles of one column against the other (seed 1), exact when there are fewer "
+    "arrangements than that; two-sided p twice the smaller side (SciPy permutation_test(permutation_type="
+    "\"pairings\")).",
+    "shuffles=, with_seed=; interval_by=\"bootstrap\" for the interval.",
+    "Shuffling the pairing tests that the two columns are unlinked without needing bell-shaped values (Ernst 2004). "
+    "The real data count as one of the shuffles, so the p-value is never 0 (Phipson & Smyth 2010). 9999 shuffles "
+    "and seed 1 are simplydata's starting values.",
+    ("ernst2004", "phipson2010"), "P5", "Two columns only; fewer than 99 shuffles are refused.", "starting value")
+BASIS["table.compare_before_and_after same_within="] = _b(
+    "Two one-sided paired t-tests against the margin, the larger p-value counting, with the 90 % interval "
+    "(statsmodels ttost_paired, as R TOSTER::t_TOST(paired = TRUE)).",
+    "not_lower= or not_higher= for non-inferiority.",
+    "'No evidence of a difference' is not evidence of no difference; the TOST procedure tests equivalence directly "
+    "(Schuirmann 1987; Lakens 2017), and the 90 % interval inside the margin is the same decision as both 5 % tests.",
+    ("schuirmann1987", "lakens2017"), "P2", "The margin must lie on both sides of 0; not with based_on= or "
+    "p_value_by=.")
+BASIS["table.compare_risks same_within=, not_higher="] = _b(
+    "One one-sided Wald z-test of the risk difference against the margin (statsmodels test_proportions_2indep("
+    "method=\"wald\")), with the one-sided 95 % interval, the end of the 90 % Wald interval (as R "
+    "TOSTER::twoprop_test()).",
+    "not_lower= for the other direction; leave out not_higher= for the two one-sided tests of equivalence.",
+    "Non-inferiority is one one-sided test against a margin fixed before the data are seen (Walker & Nowacki 2011; "
+    "Schuirmann 1987). The Wald form matches TOSTER; it is too narrow for small samples or risks near 0 or 100 % "
+    "(Newcombe 1998). Medicine agencies usually ask for a one-sided test at 2.5 %, the end of the two-sided 95 % "
+    "interval (ICH E9 1998); read the p-value against 0.025 then.",
+    ("walker2011", "schuirmann1987", "newcombe1998", "ich_e9"), "P3",
+    "Two groups only; a margin between 0 and 1 gets a note asking whether percentage points were meant.",
+    "convention")
+BASIS['table.combine_studies p_values= with test_method="stouffer"'] = _b(
+    "Stouffer's z: each p-value turned into a z of the bell shape, the z's added and divided by the square root of "
+    "their number (SciPy combine_pvalues(method=\"stouffer\")).",
+    "test_method=\"fisher\" (the default); counts= weighs each study by the square root of its size.",
+    "Each way of combining p-values is the most powerful against its own kind of effect, so the choice should "
+    "follow the effect expected (Heard & Rubin-Delanchy 2018). Stouffer's z adds the evidence on the z scale, so "
+    "one very small p-value counts for less than in Fisher's method.",
+    ("heard2018",), "P3", "At least 2 p-values, each above 0 and at most 1.")

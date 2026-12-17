@@ -1,12 +1,12 @@
 Explaining "marks" from "hours", "breakfast" and "class" (180 rows). Each effect below holds the other columns fixed:
   intercept: 30.9, the expected "marks" when every number column is 0 and every group column is at its baseline.
-  hours: each 1 more "hours" goes with 2.85 more "marks" (95 % CI 2.33 to 3.37); fewer than 1 in 1000 studies would show this much if there were truly none (p < 0.0001).
+  hours: each 1 more "hours" goes with 2.85 more "marks" (95 % CI 2.33 to 3.37); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
   breakfast "yes" against "no": "marks" is 2.85 higher (95 % CI 0.182 to 5.53); about 4 of 100 studies would show this much if there were truly none (p = 0.036).
   class "green" against "blue": "marks" is 3.15 higher (95 % CI 0.0154 to 6.28); about 5 of 100 studies would show this much if there were truly none (p = 0.049).
   class "red" against "blue": "marks" is 1.45 higher (95 % CI -1.65 to 4.56); about 36 of 100 studies would show this much if there were truly none (p = 0.356).
   class, all groups together: F test (F = 1.97, df = 2 and 175); about 14 of 100 studies would show this much if the groups truly did not differ (p = 0.143).
 Method: linear model by least squares, as R lm(marks ~ hours + breakfast + class).
-R squared = 0.417 (adjusted 0.403): the model explains about 42 % of the differences in "marks". The model as a whole (F = 31.2, df = 4 and 175): fewer than 1 in 1000 studies would show this much if none of the columns truly mattered (p < 0.0001).
+R squared = 0.417 (adjusted 0.403): the model explains about 42 % of the differences in "marks". The model as a whole (F = 31.2, df = 4 and 175): fewer than 1 in 10,000 studies would show this much if none of the columns truly mattered (p < 0.0001).
 How well it fits: AIC 1292, BIC 1312: smaller is better, but only to compare models of the same rows (compare_models).
 Method: AIC and BIC as R AIC(), BIC().
 A large p-value does not show that there is no effect, only that the data cannot tell. A link does not show that one thing causes the other.

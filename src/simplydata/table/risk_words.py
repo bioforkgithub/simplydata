@@ -488,7 +488,7 @@ def _risk_equivalence(group, against, counts, level, same_within, up, claim=None
     print(_p_sentence(p, f"the risk in {named} were truly {worse} than in {other} by {amount} points or more",
                       "a difference this far from that", f"that it is {worse} by more than {amount} points"))
     print("Method: one one-sided Wald z-test against the margin (non-inferiority, statsmodels test_proportions_2indep),"
-          " as R TOSTER::twoprop_test(); one-sided, as you asked before seeing the data.")
+          " as R TOSTER::twoprop_test(); one-sided, which must be chosen before seeing the data.")
     return [{"measure": "risk difference (percentage points), non-inferiority", "group": group, "against": against,
              "estimate": diff * 100, "estimate one-sided 95 % CI low": lo if looks_up else -math.inf,
              "estimate one-sided 95 % CI high": math.inf if looks_up else hi, "p-value": p, "margin": edge,
@@ -679,8 +679,8 @@ def _rate_equivalence(group, against, counts, same_within, up, claim=None):
     print(_p_sentence(p, f"the rate ratio were truly {beyond} {_num(edge)}", "a ratio this far from that",
                       f"that it is {beyond} {_num(edge)}"))
     print(f"Method: one one-sided exact conditional test against the margin (non-inferiority, statsmodels "
-          f'test_poisson_2indep), as R poisson.test(r = {_num(edge)}, alternative = "{side}"); one-sided, as you asked '
-          "before seeing the data.")
+          f'test_poisson_2indep), as R poisson.test(r = {_num(edge)}, alternative = "{side}"); one-sided, which must be '
+          "chosen before seeing the data.")
     return [{"measure": "rate ratio, non-inferiority", "group": group, "against": against, "estimate": ratio,
              "estimate one-sided 95 % CI low": ci_low if looks_up else 0.0,
              "estimate one-sided 95 % CI high": math.inf if looks_up else ci_high, "p-value": p, "margin": edge,

@@ -1,5 +1,5 @@
 Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
 The correlation between "hours" and "marks", allowing for "height", is r = 0.88 (Pearson, 18 rows): very strong, going up; without allowing for it, r = 0.88.
-If there were truly no link once "height" is allowed for, a link this strong or stronger would turn up in fewer than 1 in 1000 studies like this one (p < 0.0001).
+If there were truly no link once "height" is allowed for, a link this strong or stronger would turn up in fewer than 1 in 10,000 studies like this one (p < 0.0001).
 Method: partial correlation, as R ppcor::pcor.test(method = "pearson"): the link that is left after taking out what both columns share with "height". A correlation does not show that one thing causes the other.
 Gives back the result as a one-row table (show="result table").
