@@ -1,4 +1,4 @@
-The 3 rows nearest to the point (east 4000, north 1000): rows 1, 44, 57. Straight-line distance in east and north (SciPy spatial.KDTree).
+The 3 rows nearest to the point (east 4000, north 1000): rows 0, 43, 56 (the table's rows, from 0). Straight-line distance in east and north (SciPy spatial.KDTree).
 simplydata table: 3 rows, 9 columns
   station    east   north  ...  current_direction  zinc    distance
 0     S01  3820.0   970.0  ...                345    80  182.482876
