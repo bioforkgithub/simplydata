@@ -37,4 +37,4 @@ Chart types
   draw_histogram                        chart.draw_histogram(x="marks", with_bins=10)
   draw_boxes                            chart.draw_boxes(x="class", y="marks")
 
-... (950 more lines)
+... (954 more lines)

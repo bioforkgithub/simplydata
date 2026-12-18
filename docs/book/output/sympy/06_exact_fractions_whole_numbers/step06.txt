@@ -1,0 +1,2 @@
+The numbers are now in km (they were in miles). For example 1 miles is 1.60934 km.
+Method: SymPy sympy.physics.units.convert_to(mile, kilometer) gives the exact factor 25146/15625.

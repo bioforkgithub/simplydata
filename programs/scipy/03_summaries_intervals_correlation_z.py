@@ -1,4 +1,4 @@
-"""Understanding 100 Packages, chapter 8: simplydata and SciPy
+"""Understanding 101 Packages, chapter 8: simplydata and SciPy
 Program 3 of 21: Summaries with intervals, correlation and z-scores
 
 What SciPy is for: SciPy is a toolbox for science. It has the statistical tests, the named distributions (like
@@ -59,6 +59,13 @@ hours.find_correlation_with(marks, test_method="spearman")
 # SciPy job: z-scores (zscore).
 marks.turn_into_z_scores()
 marks.show_first_numbers(5)
+
+# ---- Step 8: Change the unit of a column
+# The temperatures are in degrees Celsius. This changes them into Fahrenheit, with SciPy's own formula, and
+# undo() would take them back.
+# SciPy job: changing temperatures (convert_temperature).
+weather = sdata.get_example("weather")
+weather.change_unit_of("temperature", from_unit="celsius", to_unit="fahrenheit")
 
 
 # ---- What you learned

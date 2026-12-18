@@ -1,0 +1,2 @@
+The numbers in "temperature" are now in fahrenheit (they were in celsius). For example 8.3 celsius is 46.94 fahrenheit.
+Method: SciPy scipy.constants.convert_temperature(values, "Celsius", "Fahrenheit").

@@ -1,4 +1,4 @@
-"""Understanding 100 Packages, chapter 3: simplydata and DuckDB
+"""Understanding 101 Packages, chapter 3: simplydata and DuckDB
 Program 1 of 1: Asking a table questions in SQL
 
 What DuckDB is for: DuckDB answers questions about tables written in SQL, the language of databases. It works

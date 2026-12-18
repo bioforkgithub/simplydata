@@ -1,4 +1,4 @@
-"""Understanding 100 Packages, chapter 5: simplydata and matplotlib
+"""Understanding 101 Packages, chapter 5: simplydata and matplotlib
 Program 13 of 13: Charts for survival, studies, time and signals
 
 What matplotlib is for: matplotlib draws charts. It gives every chart its canvas, its axes, its titles and its

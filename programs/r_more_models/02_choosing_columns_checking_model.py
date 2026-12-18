@@ -1,4 +1,4 @@
-"""Understanding 100 Packages, chapter 13: simplydata and R: More kinds of models, lines and dose-response
+"""Understanding 101 Packages, chapter 13: simplydata and R: More kinds of models, lines and dose-response
 Program 2 of 3: Choosing columns and checking a model
 
 What these R packages are for: These R packages fit the models Python does not have, or does not fit the way R
