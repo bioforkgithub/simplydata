@@ -1,0 +1,7 @@
+Comparing how often each "infected" turns up in each "ward", the Bayesian way (200 rows).
+The data are 1.76 times as likely if they do not differ as if the shares of "infected" differ between the groups (Bayes factor for a difference: 0.568, with independent multinomial sampling with each group's total fixed (rows of the table), and the Gunel-Dickey prior with concentration 1 (Gunel & Dickey 1974; Jamil et al. 2017)).
+  in ward A: share of "yes" 0.204 (0.134 to 0.291)
+  in ward B: share of "yes" 0.303 (0.220 to 0.398)
+Each share is the posterior median with its 95 % credible interval: given the data and the prior, a 95 % chance that the value lies in it.
+Method: R BayesFactor::contingencyTableBF(sampleType = "indepMulti", fixedMargin = "rows") with the "ward" groups as rows; the shares from 10,000 draws of the posterior (BayesFactor::posterior()), with_seed=1: the same seed gives the same draws again.
+A Bayes factor is not the chance that a hypothesis is true: it says how much the data shift the odds between the two (Wagenmakers et al. 2018). There is no p-value in a Bayesian answer.
