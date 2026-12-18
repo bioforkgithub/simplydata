@@ -3512,7 +3512,7 @@ class SummaryWords:
                                  alternative=None, p_value_by="formula", interval_by=None, shuffles=9999, resamples=9999,
                                  with_seed=1, allowing_for=None, rows_back=None, sorted_by=None,
                                  empty_cells="leave out", prior_width="medium", for_each_group_in=None, interval=95,
-                                 giving_outliers_less_weight=False):
+                                 giving_outliers_less_weight=False, taken_out_of=None):
         """How strongly columns of numbers go up or down together, from -1 to 1.
 
         table = sdata.get_example("marks")
@@ -3550,6 +3550,10 @@ class SummaryWords:
         Spearman or Kendall). With show="result table" it is a one-row table of pcor.test()'s numbers: r,
         its statistic (t, or z for Kendall), the p-value and the rows (no interval: ppcor gives none):
         table.find_correlation_between("hours", "marks", allowing_for="height", show="result table")
+        taken_out_of="marks" (with allowing_for=) gives the semi-partial (part) correlation instead: the third
+        column is taken out of the named column only, so it is the link between "hours" as it is and what is left
+        of "marks" once "height" is taken out; from R ppcor::spcor.test(), with the same one-row result table:
+        table.find_correlation_between("hours", "marks", allowing_for="height", taken_out_of="marks")
         show="covariance" gives the covariance table instead (pandas
         DataFrame.cov(), dividing by n - 1, each pair on the rows where both columns have a number,
         as R cov(use = "pairwise.complete.obs")), also for two columns: covariances are in the units
@@ -3597,6 +3601,11 @@ class SummaryWords:
         from .stat_tests import _interval_level, _no_interval
 
         level = _interval_level(step, interval, 'table.find_correlation_between("hours", "marks", interval=90)')
+        if taken_out_of is not None and allowing_for is None:  # book gaps, batch A (F2): the semi-partial correlation
+            raise SimplydataError("taken_out_of= says which of the two columns the allowing_for= column is taken out "
+                                  "of (the semi-partial correlation), so it goes with allowing_for=:\n"
+                                  '  table.find_correlation_between("hours", "marks", allowing_for="height", '
+                                  'taken_out_of="marks")')
         if len(columns) == 2 and all(isinstance(v, (list, tuple)) for v in columns):
             # statsmodels batch 1 (approved by Manish 2026-12-03, 1.12): two lists, the canonical correlation
             given = [name for name, value, default in (
@@ -3754,10 +3763,14 @@ class SummaryWords:
             if alt != "two-sided" or p_value_by != "formula" or interval_by is not None:
                 raise SimplydataError("allowing_for= gives the two-sided partial correlation; leave out sides=, "
                                       "p_value_by= and interval_by=.")
-            _no_interval(level, "the partial correlation (R ppcor::pcor.test()) gives no interval")
+            if taken_out_of is not None and taken_out_of not in names:
+                raise SimplydataError(f'taken_out_of= names one of the two columns, "{names[0]}" or "{names[1]}": '
+                                      f'the one "{allowing_for}" is taken out of. For example taken_out_of="{names[1]}".')
+            _no_interval(level, "the partial correlation (R ppcor::pcor.test()) gives no interval" if taken_out_of is None
+                         else "the semi-partial correlation (R ppcor::spcor.test()) gives no interval")
             return self._partial_correlation(step, self._number_frame(step, names + [allowing_for]), names[0],
                                              names[1], allowing_for, test_method,
-                                             result_table=shown == "result table")
+                                             result_table=shown == "result table", taken_out_of=taken_out_of)
         frame = self._number_frame(step, names)
         if test_method in STATSMODELS_MEASURES:
             _no_interval(level, f'test_method="{test_method}" gives the measure (statsmodels), without an interval')
@@ -4190,9 +4203,11 @@ class SummaryWords:
         print(f"It is {meaning}. Method: R DescTools::{r_name}.")
         return value
 
-    def _partial_correlation(self, step, frame, column_a, column_b, allowing_for, method, result_table=False):
+    def _partial_correlation(self, step, frame, column_a, column_b, allowing_for, method, result_table=False,
+                             taken_out_of=None):
         """The partial correlation of two columns allowing for a third, from R ppcor::pcor.test() (Python has none).
-        With result_table=True (show="result table") it gives back pcor.test()'s numbers as a one-row table."""
+        With result_table=True (show="result table") it gives back pcor.test()'s numbers as a one-row table.
+        taken_out_of= (one of the two columns): the semi-partial correlation, R ppcor::spcor.test()."""
         from .._r import r_call
 
         names = [column_a, column_b, allowing_for]
@@ -4201,6 +4216,9 @@ class SummaryWords:
         if skipped:
             print(f"Note: {skipped} row{'' if skipped == 1 else 's'} with an empty cell in "
                   + " or ".join(f'"{n}"' for n in names) + f" {'was' if skipped == 1 else 'were'} skipped.")
+        if taken_out_of is not None:
+            return self._semi_partial_correlation(step, rows, column_a, column_b, allowing_for, method, result_table,
+                                                  taken_out_of)
         x, y, z = (rows[c].to_numpy().astype(float) for c in names)
         found = r_call("p <- ppcor::pcor.test(x, y, z, method = m); list(r = p$estimate, p = p$p.value, "
                        "stat = p$statistic, n = p$n)", packages=("ppcor",),
@@ -4223,6 +4241,44 @@ class SummaryWords:
         # Kendall (ppcor's own normal approximation); every number is pcor.test()'s
         data = {"column 1": [column_a], "column 2": [column_b], "allowing for": [allowing_for],
                 "method": [f"partial {METHOD_NAMES[method]}"], "r": [r],
+                "statistic name": ["z" if method == "kendall" else "t"],
+                "statistic": [float(np.asarray(found["stat"])[0])], "p-value": [p], "tested": ["both directions"],
+                "rows": [int(np.asarray(found["n"])[0])], "strength": [_strength(r)]}
+        print('Gives back the result as a one-row table (show="result table").')
+        return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
+
+    def _semi_partial_correlation(self, step, rows, column_a, column_b, allowing_for, method, result_table,
+                                  taken_out_of):
+        """find_correlation_between(allowing_for=, taken_out_of=): the semi-partial (part) correlation, R
+        ppcor::spcor.test(x, y, z), which takes z out of y only (book gaps, batch A, F2)."""
+        from .._r import r_call
+
+        kept = column_a if taken_out_of == column_b else column_b
+        x, y, z = (rows[c].to_numpy().astype(float) for c in (kept, taken_out_of, allowing_for))
+        if len(x) < 4:
+            raise SimplydataError(f"{step}() needs at least 4 rows with a number in each of the three columns for the "
+                                  f"semi-partial correlation; it found {len(x)}.")
+        found = r_call("p <- ppcor::spcor.test(x, y, z, method = m); list(r = p$estimate, p = p$p.value, "
+                       "stat = p$statistic, n = p$n)", packages=("ppcor",),
+                       what="the semi-partial correlation (R ppcor::spcor.test())",
+                       python_note="SciPy and statsmodels have no semi-partial correlation test", x=x, y=y, z=z,
+                       m=method)
+        r, p = float(np.asarray(found["r"])[0]), float(np.asarray(found["p"])[0])
+        whole = float(self._correlate(step, rows.select(column_a, column_b), column_a, column_b, method,
+                                      need_p=False)[0])
+        print(f'The correlation between "{kept}" and "{taken_out_of}" once "{allowing_for}" is taken out of '
+              f'"{taken_out_of}" only is r = {r:.2f} ({METHOD_NAMES[method]}, {len(x)} rows): {_strength(r)}; without '
+              f"taking it out, r = {whole:.2f}.")
+        print(_p_sentence(p, f'there were truly no link once "{allowing_for}" is taken out of "{taken_out_of}"',
+                          "a link this strong or stronger", "that there is no link"))
+        print(f'Method: semi-partial (part) correlation, as R ppcor::spcor.test(method = "{method}"): what "{kept}" '
+              f'shares with the part of "{taken_out_of}" that "{allowing_for}" does not explain.'
+              + (f' Squared, it is the share of "{kept}" that "{taken_out_of}" explains on top of "{allowing_for}".'
+                 if method == "pearson" else "") + " A correlation does not show that one thing causes the other.")
+        if not result_table:
+            return r
+        data = {"column 1": [column_a], "column 2": [column_b], "allowing for": [allowing_for],
+                "taken out of": [taken_out_of], "method": [f"semi-partial {METHOD_NAMES[method]}"], "r": [r],
                 "statistic name": ["z" if method == "kendall" else "t"],
                 "statistic": [float(np.asarray(found["stat"])[0])], "p-value": [p], "tested": ["both directions"],
                 "rows": [int(np.asarray(found["n"])[0])], "strength": [_strength(r)]}

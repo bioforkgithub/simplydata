@@ -1,0 +1,8 @@
+Added "local_fdr": for each of 2000 p-values from "p-value", the chance that this one test is a false discovery (R qvalue::qvalue()$lfdr, with pi0 = 0.805, about 80.5 % of the tests looking like true nulls). Below 0.05: 139 of 2000.
+The local false discovery rate belongs to the one test; it is not an adjusted p-value (a q-value is about all the results at least this small: test_method="storey").
+    gene  difference   p-value   q_value  local_fdr
+0  G0001      -0.652  0.062350  0.252298   0.712648
+1  G0002       0.229  0.512500  0.711696   1.000000
+2  G0003       0.149  0.670600  0.749395   1.000000
+3  G0004       1.513  0.000015  0.000618   0.001986
+4  G0005       0.187  0.592900  0.726805   1.000000

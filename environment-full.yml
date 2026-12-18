@@ -113,6 +113,7 @@ dependencies:
   - r-statmod
   - r-vgam
   - r-goftest
+  - r-wrs2  # trimmed averages (compare_averages_of(based_on="trimmed averages") and its siblings)
   - r-rstanarm  # Bayesian models (explain(bayesian=True)); with Stan, the largest R package here
   - r-rstan
   - r-posterior

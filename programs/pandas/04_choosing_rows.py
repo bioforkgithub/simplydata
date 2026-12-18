@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 1: simplydata and pandas
+"""Understanding 100 Packages, chapter 1: simplydata and pandas
 Program 4 of 16: Choosing rows
 
 What pandas is for: pandas works with tables. A table has rows and columns, like a sheet in Excel. With pandas

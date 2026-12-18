@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 21: simplydata and R: Time series and signals
+"""Understanding 100 Packages, chapter 21: simplydata and R: Time series and signals
 Program 2 of 2: Forecasts
 
 What these R packages are for: These R packages look at readings in time order: is there a trend, is the

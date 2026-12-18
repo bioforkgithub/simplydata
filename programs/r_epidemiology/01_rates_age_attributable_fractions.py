@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 16: simplydata and R: Risks, rates, cause and effect, and combining studies
+"""Understanding 100 Packages, chapter 16: simplydata and R: Risks, rates, cause and effect, and combining studies
 Program 1 of 2: Rates by age, attributable fractions, and groups made alike
 
 What these R packages are for: These R packages work on the numbers of epidemiology: attributable fractions,

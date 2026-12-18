@@ -40,6 +40,7 @@ B11,Tests: one and two groups,Yuen's trimmed-means t-test,3,covered,4,,
 B12,Tests: one and two groups,z-test (known SD),3,covered,3,,
 B13,Tests: one and two groups,"t-test from summary numbers (means, SDs, n)",3,covered,4,,
 B14,Tests: one and two groups,One-sided alternatives (alternative='greater'/'less'),2,covered,4,,
+B15,Tests: one and two groups,Paired test on trimmed means,2,covered,4,,
 C01,"Tests: several groups, spreads, shape, trend, runs",Classic one-way ANOVA,1,covered,5,,
 C02,"Tests: several groups, spreads, shape, trend, runs",Welch one-way ANOVA,1,covered,5,,
 C03,"Tests: several groups, spreads, shape, trend, runs",Kruskal-Wallis,1,covered,5,,
@@ -75,6 +76,7 @@ D12,Categorical data and proportions,Standardised residuals of a contingency tab
 D13,Categorical data and proportions,Pairwise proportion tests with adjustment,2,covered,6,,
 D14,Categorical data and proportions,Multinomial proportions CI,3,covered,6,,
 D15,Categorical data and proportions,Log-linear models for multi-way tables,3,partly,10,log-linear models as a method of their own,R MASS loglm(); R stats loglin()
+D16,Categorical data and proportions,Mosaic plot,2,covered,6,,
 E01,Correlation and association,Pearson correlation with p-value,1,covered,7,,
 E02,Correlation and association,Spearman correlation,1,covered,7,,
 E03,Correlation and association,Kendall's tau,2,covered,7,,
@@ -87,6 +89,7 @@ E09,Correlation and association,"Ordinal association (Goodman-Kruskal gamma, Som
 E10,Correlation and association,Polychoric / tetrachoric correlation,3,gap,7,,R psych polychoric()
 E11,Correlation and association,Chatterjee's xi / distance correlation,3,partly,7,distance correlation,R energy dcor()
 E12,Correlation and association,Cramer's V for tables,1,covered,6,,
+E13,Correlation and association,Semi-partial (part) correlation,2,covered,7,,
 F01,Effect sizes and their confidence intervals,Hedges' g / Cohen's d / d_z,1,covered,4,,
 F02,Effect sizes and their confidence intervals,Omega-squared (one-way),1,covered,5,,
 F03,Effect sizes and their confidence intervals,"Rank-biserial r, rank epsilon-squared",2,covered,4,,
@@ -110,6 +113,7 @@ G10,Multiple comparisons and post hoc tests,"Scheffe, Fisher's LSD",3,covered,5,
 G11,Multiple comparisons and post hoc tests,"Compact letter display (a, ab, b)",2,covered,5,,
 G12,Multiple comparisons and post hoc tests,Post hoc comparisons in factorial / mixed models,1,covered,8,,
 G13,Multiple comparisons and post hoc tests,"Combining p-values (Fisher, Stouffer)",3,covered,14,,
+G14,Multiple comparisons and post hoc tests,Pairwise tests on trimmed means,3,covered,5,,
 H01,"Resampling: bootstrap, permutation, Monte Carlo","Bootstrap CI for any statistic (percentile, BCa)",1,covered,14,,
 H02,"Resampling: bootstrap, permutation, Monte Carlo","Permutation tests (two groups, paired, correlation)",1,covered,14,,
 H03,"Resampling: bootstrap, permutation, Monte Carlo",Monte Carlo goodness-of-fit p-value,2,covered,14,,
@@ -166,7 +170,7 @@ L08,"Robust, quantile, penalised and smooth regression",Smoothing spline through
 L09,"Robust, quantile, penalised and smooth regression",Ridge regression,3,partly,9,pure ridge regression,R glmnet glmnet(alpha = 0)
 L10,"Robust, quantile, penalised and smooth regression",Lasso / elastic net with cross-validated penalty,2,covered,9,,
 L11,"Robust, quantile, penalised and smooth regression",Stepwise selection by AIC,3,gap,9,,"R step(), MASS stepAIC()"
-L12,"Robust, quantile, penalised and smooth regression",Robust ANOVA on trimmed means,3,gap,8,,R WRS2 t1way()
+L12,"Robust, quantile, penalised and smooth regression",Robust ANOVA on trimmed means,3,covered,5,,
 M01,Mixed / multilevel models and GEE,"Linear mixed model, random intercept (REML)",1,covered,12,,
 M02,Mixed / multilevel models and GEE,ICC from a mixed model,2,covered,12,,
 M03,Mixed / multilevel models and GEE,Random slopes,1,covered,12,,
@@ -223,7 +227,8 @@ O25,Model diagnostics and comparison,Leave-one-out and repeated k-fold cross-val
 O26,Model diagnostics and comparison,Bootstrap validation of a model (optimism-corrected),3,gap,9,,R rms validate()
 O27,Model diagnostics and comparison,Vuong test of non-nested models,3,gap,9,,R nonnest2 vuongtest()
 O28,Model diagnostics and comparison,Cross-validated search over tuning settings and learning curves,3,gap,9,,"scikit-learn GridSearchCV, learning_curve"
-O29,Model diagnostics and comparison,"Influence per coefficient: DFBETAS, DFFITS, covariance ratio",1,gap,9,,"R stats dfbetas(), dffits(), covratio(); statsmodels OLSInfluence"
+O29,Model diagnostics and comparison,"Influence per coefficient: DFBETAS, DFFITS, covariance ratio",1,covered,9,,
+O31,Model diagnostics and comparison,Straight log-odds check (Box-Tidwell),2,covered,9,,
 P01,Survival analysis,"Kaplan-Meier with log CI, survival curve chart",1,covered,11,,
 P02,Survival analysis,Median survival with CI,1,covered,11,,
 P03,Survival analysis,Log-rank test,1,covered,11,,

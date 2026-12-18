@@ -434,8 +434,9 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=("table.compare_before_and_after based_on=", 'table.compare_before_and_after test_method="sign"'),
-        checklist=("B06", "B08"),
+        keys=("table.compare_before_and_after based_on=", 'table.compare_before_and_after test_method="sign"',
+              'table.compare_before_and_after based_on="trimmed averages"'),  # book gaps, batch A: entry text follows with the chapter extensions
+        checklist=("B06", "B08", "B15"),
         title="Changes without a bell shape: the Wilcoxon signed-rank test and the sign test",
         question="Did the values change, row by row, when the changes are not close to bell-shaped?",
         idea=(
