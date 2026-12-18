@@ -218,12 +218,56 @@ def test_convergence_warnings_say_what_to_do():
              "ess_tail": np.array([800.0, 90.0]), "divergent": 3, "treedepth": 0, "draws": 4000}
     warnings, summary = bayes_words.convergence(found)
     text = " ".join(warnings)
-    assert "R-hat above 1.01 for 1 of 2" in text and "too few effective draws" in text
+    assert "R-hat not below 1.01 for 1 of 2" in text and "largest 1.050" in text and "too few effective draws" in text
     assert "3 divergent transitions" in text and text.count("What to do") == 3
     good = dict(found, rhat=np.array([1.0, 1.001]), ess_bulk=np.array([900.0, 1000.0]),
                 ess_tail=np.array([800.0, 700.0]), divergent=0)
     assert bayes_words.convergence(good)[0] == []
-    assert "R-hat at most 1.00" in bayes_words.convergence(good)[1]
+    assert "R-hat at most 1.001 (rank-normalised; the guide is below 1.01)" in bayes_words.convergence(good)[1]
+
+
+def test_r_hat_is_printed_to_3_decimals_and_1_01_itself_fails_the_guide():
+    """Fix of the chapter 21 checks (2026-12-18): the guide is R-hat below 1.01 (Vehtari et al. 2021; Stan's warnings
+    page), so 1.01 itself gets the warning; and R-hat has 3 decimals, so 1.006 and 1.012 no longer both print 1.01."""
+    found = {"par": ["a", "b"], "rhat": np.array([1.0, 1.006]), "ess_bulk": np.array([900.0, 1000.0]),
+             "ess_tail": np.array([800.0, 700.0]), "divergent": 0, "treedepth": 0, "draws": 4000}
+    warnings, summary = bayes_words.convergence(found)
+    assert warnings == [] and summary.startswith("Convergence: R-hat at most 1.006 (rank-normalised; the guide is "
+                                                 "below 1.01), ")
+    warnings, summary = bayes_words.convergence(dict(found, rhat=np.array([1.0, 1.01])))
+    assert len(warnings) == 1 and warnings[0].startswith("Warning: the 4 chains do not agree (R-hat not below 1.01 "
+                                                         "for 1 of 2 parameters, largest 1.010)")
+    assert "R-hat at most 1.010" in summary
+
+
+def _fake_t_test(*args, **kwargs):
+    return {"bf": 42175.0, "bf_against": 1 / 42175.0, "error": 1e-6, "width": 2 ** 0.5 / 2,
+            "est": [3.49, 5.61, 7.69], "effect": [0.2, 0.3, 0.4]}
+
+
+def test_the_printouts_credit_the_width_and_say_how_the_number_is_taken_away(monkeypatch, capsys):
+    """Fix of the chapter 21 checks: Rouder et al. 2009 used width 1 (0.707 is BayesFactor's default), and the note of
+    compare_average_to names the number taken away. The R call is replaced by fixed numbers: only the words are
+    checked here (the numbers against R are in the tests above)."""
+    monkeypatch.setattr(bayes_r, "t_test", _fake_t_test)
+    t = sdata.table({"bp": [121.0, 125.0, 130.0, 118.0, 127.0, 133.0]})
+    bayes_words.one_column(t, "bp", 120, np.array([121.0, 125.0, 130.0, 118.0, 127.0, 133.0]), "medium", 1)
+    out = capsys.readouterr().out
+    assert ('width 0.707 ("medium", BayesFactor\'s default; the JZS prior of Rouder et al. 2009, who used width 1))'
+            in out)
+    assert ("(BayesFactor's posterior() has no mu =, so 120 is taken away from each value first, as ttestBF does for "
+            "its Bayes factor.)") in out
+
+
+def test_the_counts_printout_says_each_value_of_the_column(monkeypatch, capsys):
+    share = {(g, v): [0.1, 0.2, 0.3] for g in ("ward A", "ward B") for v in ("no", "yes")}
+    monkeypatch.setattr(bayes_r, "counts", lambda *a, **k: {"bf": 0.568, "bf_against": 1 / 0.568, "error": 1e-6,
+                                                            "share": share})
+    t = sdata.table({"infected": ["no", "yes"] * 4, "ward": ["ward A"] * 4 + ["ward B"] * 4})
+    bayes_words.counts(t, "infected", "ward", ["no", "yes"] * 4, ["ward A"] * 4 + ["ward B"] * 4, ["no", "yes"],
+                       ["ward A", "ward B"], 1)
+    assert capsys.readouterr().out.startswith('Comparing how often each value of "infected" turns up in each "ward", '
+                                              "the Bayesian way (8 rows).")
 
 
 def test_warnings_come_before_the_estimates(needs_rstanarm, monkeypatch, capsys):

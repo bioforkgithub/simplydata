@@ -364,6 +364,14 @@ def test_bayesian_interval_matches_scipy_bayes_mvs(summary, place):
         assert _cell(result, "marks 95 % CI high", row) == pytest.approx(found.minmax[1], rel=1e-12)
 
 
+def test_the_bayesian_interval_says_why_it_needs_no_resampling(capsys):
+    """Fix of the chapter 21 checks (2026-12-18): no resampling is needed because the posterior has a formula, not
+    because the prior is uninformative."""
+    _maths().find_interval_of("marks", "average", test_method="bayesian")
+    assert ("Interval: Bayesian, with the uninformative (Jeffreys) prior; its posterior has a formula, so it needs no "
+            "resampling; the number is the posterior mean") in capsys.readouterr().out
+
+
 @pytest.mark.parametrize("method, scipy_method", [("fisher", "fisher"), ("stouffer", "stouffer"),
                                                   ("pearson", "pearson"), ("tippett", "tippett"),
                                                   ("mudholkar-george", "mudholkar_george")])

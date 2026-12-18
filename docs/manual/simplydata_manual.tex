@@ -5464,7 +5464,7 @@ check.save("predictive_check.png")
 \begin{lineexplain}
   \item[1] Load simplydata.
   \item[2] Made-up pupils in 12 schools.
-  \item[3] R rstanarm draws 4000 values of each effect. Read the prior first, then each effect and its interval, then the convergence line: R-hat at most 1.01 and at least 400 effective draws.
+  \item[3] R rstanarm draws 4000 values of each effect. Read the prior first, then each effect and its interval, then the convergence line: R-hat below 1.01 and at least 400 effective draws.
   \item[4] The posterior predictive check: the data (dark) against 50 sets made up by the model (light).
   \item[5] Save the picture.
 \end{lineexplain}
@@ -5477,13 +5477,13 @@ check.save("predictive_check.png")
 \begin{itemize}
   \item A Bayes factor is not the chance that a hypothesis is true: it says how much the data shift the odds between the two. A Bayes factor of 3 means the data are 3 times as likely if the groups differ; the words \code{\textquotedbl{}moderate\textquotedbl{}} or \code{\textquotedbl{}strong\textquotedbl{}} that some tables add are not used here.
   \item A confidence interval is about the method (95 \% of such intervals hold the true value); a credible interval is about this value, given the data and the prior. With weak priors they are often close.
-  \item If a warning says the chains do not agree (R-hat above 1.01) or there are too few effective draws, do not report the numbers: simplify the model or put the columns on similar scales first.
-  \item More: \code{find\_\allowbreak{}correlation\_\allowbreak{}between(\textquotedbl{}crp\textquotedbl{},\allowbreak{} \textquotedbl{}procalcitonin\textquotedbl{},\allowbreak{} test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{})} and \code{compare\_\allowbreak{}counts\_\allowbreak{}of(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{})} give Bayes factors for a correlation and a table of counts; \code{explain(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} grouped\_\allowbreak{}by=,\allowbreak{} test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{})} fits a Bayesian mixed model; \code{check\_\allowbreak{}model\_\allowbreak{}of(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{},\allowbreak{} show=\textquotedbl{}prior check\textquotedbl{})} shows what the prior allows before seeing the data.
+  \item If a warning says the chains do not agree (R-hat not below 1.01), there are too few effective draws or there are divergent transitions, do not report the numbers: simplify the model or put the columns on similar scales first.
+  \item More: \code{find\_\allowbreak{}correlation\_\allowbreak{}between(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{})} on the logs of crp and procalcitonin (both lopsided) and \code{compare\_\allowbreak{}counts\_\allowbreak{}of(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{})} give Bayes factors for a correlation and a table of counts; \code{explain(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} grouped\_\allowbreak{}by=,\allowbreak{} test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{})} fits a Bayesian mixed model; \code{check\_\allowbreak{}model\_\allowbreak{}of(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{},\allowbreak{} show=\textquotedbl{}prior check\textquotedbl{})} shows what the prior allows before seeing the data.
 \end{itemize}
 \end{goodtoknow}
 \begin{tryit}
 \begin{enumerate}
-  \item Fill in the blank: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of(\textquotedbl{}procalcitonin\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}ward\textquotedbl{},\allowbreak{} \_\allowbreak{}\_\allowbreak{}\_\allowbreak{}\_\allowbreak{}=True)}.
+  \item Fill in the blank: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of(\textquotedbl{}procalcitonin\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}ward\textquotedbl{},\allowbreak{} \_\allowbreak{}\_\allowbreak{}\_\allowbreak{}\_\allowbreak{}=\textquotedbl{}bayesian\textquotedbl{})}.
   \item Change only \code{prior\_\allowbreak{}width=}: run part 1 with \code{prior\_\allowbreak{}width=\textquotedbl{}ultrawide\textquotedbl{}}. Does the Bayes factor go up or down?
   \item Say in words what the credible interval of part 2 means, without the word \code{\textquotedbl{}confidence\textquotedbl{}}.
   \item Try to remember without looking back: which option of \code{check\_\allowbreak{}model\_\allowbreak{}of} shows what the prior allows?
@@ -8608,7 +8608,7 @@ sns.barplot(df, x="class", y="marks", errorbar="sd",        # (1)
 \wordentry{chart.draw\_error\_bars()}{word:draw-error-bars}
 Error bars on dots or lines. \code{chart.\allowbreak{}draw\_\allowbreak{}error\_\allowbreak{}bars(\textquotedbl{}standard error\textquotedbl{})}
 
-For every x value the bar shows the average of y and how sure or spread it is: \code{\textquotedbl{}standard deviation\textquotedbl{}} (n - 1): how spread out the values are around the average; \code{\textquotedbl{}standard error\textquotedbl{}}: how sure we are about the average itself; \code{\textquotedbl{}confidence interval\textquotedbl{}}: the 95 \% range the true average is very likely in (t distribution). A line says which one was drawn. Empty cells are skipped. \code{column=\textquotedbl{}error\textquotedbl{}} uses error sizes from your own column instead; \code{column=[\textquotedbl{}error below\textquotedbl{},\allowbreak{} \textquotedbl{}error above\textquotedbl{}]} takes the size below and the size above from two columns. \code{column\_\allowbreak{}x=\textquotedbl{}age error\textquotedbl{}} draws error bars along x too (or alone, without \code{column=}). \code{every=5} draws an error bar on every 5th point only. \code{with\_\allowbreak{}arrow=\textquotedbl{}down\textquotedbl{}} says each value is only a limit: the true value is at most this, so the bar goes down and ends in an arrow (\code{\textquotedbl{}up\textquotedbl{}}: at least this; or a column holding \code{\textquotedbl{}down\textquotedbl{}}, \code{\textquotedbl{}up\textquotedbl{}} or nothing for each row), for example values under a detection limit. \code{drawn\_\allowbreak{}as=\textquotedbl{}rectangles\textquotedbl{}} (with \code{column=} and \code{column\_\allowbreak{}x=}) draws each error as a see-through rectangle. With colour groups, bars at the same x move a little apart (with their lines and dots) so they do not hide each other; \code{dodge=False} keeps them on the true x. They work on \code{draw\_\allowbreak{}dots}, \code{draw\_\allowbreak{}lines} and \code{draw\_\allowbreak{}polar} (along the distance). \code{column\_\allowbreak{}z=\textquotedbl{}depth error\textquotedbl{}} draws error bars up and down a 3D chart, after \code{draw\_\allowbreak{}dots\_\allowbreak{}3d} (matplotlib Axes3D.errorbar \code{zerr=}; two columns for the size below and above). \code{matched\_\allowbreak{}by=\textquotedbl{}name\textquotedbl{}}: the same subjects are measured at every x (repeated measures), so the bars leave out the differences between subjects: each subject's own average is taken out and the grand average put back (Cousineau 2005), with Morey's (2008) correction, R Rmisc::\code{summarySEwithin()} (needs R). For \code{\textquotedbl{}standard error\textquotedbl{}} and \code{\textquotedbl{}confidence interval\textquotedbl{}} (95 \%); every subject needs one value at each x. Colour groups are a second repeated column, or a between-subjects column when each subject is in one group.
+For every x value the bar shows the average of y and how sure or spread it is: \code{\textquotedbl{}standard deviation\textquotedbl{}} (n - 1): how spread out the values are around the average; \code{\textquotedbl{}standard error\textquotedbl{}}: how sure we are about the average itself; \code{\textquotedbl{}confidence interval\textquotedbl{}}: the 95 \% range the true average is very likely in (t distribution). A line says which one was drawn. Empty cells are skipped. \code{column=\textquotedbl{}error\textquotedbl{}} uses error sizes from your own column instead; \code{column=[\textquotedbl{}error below\textquotedbl{},\allowbreak{} \textquotedbl{}error above\textquotedbl{}]} takes the size below and the size above from two columns. \code{column\_\allowbreak{}x=\textquotedbl{}age error\textquotedbl{}} draws error bars along x too (or alone, without \code{column=}). \code{every=5} draws an error bar on every 5th point only. \code{with\_\allowbreak{}arrow=\textquotedbl{}down\textquotedbl{}} says each value is only a limit: the true value is at most this, so the bar goes down and ends in an arrow (\code{\textquotedbl{}up\textquotedbl{}}: at least this; or a column holding \code{\textquotedbl{}down\textquotedbl{}}, \code{\textquotedbl{}up\textquotedbl{}} or nothing for each row), for example values under a detection limit. \code{drawn\_\allowbreak{}as=\textquotedbl{}rectangles\textquotedbl{}} (with \code{column=} and \code{column\_\allowbreak{}x=}) draws each error as a see-through rectangle. With colour groups, bars at the same x move a little apart (with their lines and dots) so they do not hide each other; \code{dodge=False} keeps them on the true x. They work on \code{draw\_\allowbreak{}dots}, \code{draw\_\allowbreak{}lines} and \code{draw\_\allowbreak{}polar} (along the distance). \code{column\_\allowbreak{}z=\textquotedbl{}depth error\textquotedbl{}} draws error bars up and down a 3D chart, after \code{draw\_\allowbreak{}dots\_\allowbreak{}3d} (matplotlib Axes3D.errorbar \code{zerr=}; two columns for the size below and above).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -8620,7 +8620,6 @@ For every x value the bar shows the average of y and how sure or spread it is: \
 \code{with\_\allowbreak{}arrow=} & \\
 \code{drawn\_\allowbreak{}as=} & normally \code{\textquotedbl{}bars\textquotedbl{}}\\
 \code{column\_\allowbreak{}z=} & \\
-\code{matched\_\allowbreak{}by=} & \\
 \end{optiontable}
 
 \wordfield{Good to know}{Standard deviation or standard error? The standard deviation describes the values (how spread out they are). The standard error describes the average (how sure we are of it). Say in your caption which one you drew.}
@@ -8804,39 +8803,6 @@ ax.set(xlabel="hours", ylabel="height", zlabel="marks")
 \undertext{(1) the size below and above from your column (two columns: below, above), in the dots' colours, with short caps.}
 \undertext{simplydata also gives the chart its paper look (fonts, colours, no top and right lines); that is left out here.}
 \undertext{\textit{Checked:} a test runs both and compares the ends of the 3D lines and the 3D dots, the surface and the z axis (the chart's data, not its pixels).}
-\end{underneathbox}
-\begin{center}\begin{minipage}{\linewidth}\centering
-\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_error_bars_matched_by.pdf}
-\captionof*{figure}{The chart simplydata draws. The code below draws the same short lines drawn as one set, without simplydata's paper look.}
-\end{minipage}\end{center}
-\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{matplotlib}}
-\undertext{\textbf{With \code{matched\_\allowbreak{}by=}}: the same job with this option.}
-\underlib{R (simplydata runs this in R for you, through rpy2)}
-\begin{lstlisting}[style=underr]
-# draw_error_bars("confidence interval", matched_by="name")
-d <- data.frame(marks = marks, subject = factor(subject, levels = unique(subject)),
-                name = factor(name))
-w <- Rmisc::summarySEwithin(d, measurevar = "marks", withinvars = "subject",   # (1)
-                            idvar = "name")
-w <- w[match(levels(d$subject), w$subject), ]
-list(average = w$marks, half = w$ci)
-\end{lstlisting}
-\underlib{matplotlib (with what R gives back)}
-\begin{lstlisting}[style=under]
-import matplotlib.pyplot as plt
-import pandas as pd
-import seaborn as sns
-df = pd.read_csv("marks.csv")
-fig, ax = plt.subplots()
-sns.scatterplot(df, x="subject", y="marks", ax=ax)
-ax.errorbar(pd.unique(df["subject"]), average, yerr=half, fmt="_", markersize=16,
-            markeredgewidth=2, capsize=4, elinewidth=1.5, capthick=1.5, zorder=3)
-\end{lstlisting}
-\undertext{\textbf{simplydata chooses}}
-\undertext{(1) each name's own average taken out and the grand average put back (Cousineau 2005), with Morey's (2008) correction \code{sqrt(k / (k - 1))}; the bars around the averages of the marks themselves.}
-\undertext{\textit{In Python only:} Python has no within-subject error bars of its own, so their sizes come from R Rmisc.}
-\undertext{simplydata also checks that every name has one mark for each subject (and says which is missing), and prints which bars were drawn and why.}
-\undertext{\textit{Checked:} a test runs both and compares the short lines drawn as one set and the lines (the chart's data, not its pixels).}
 \end{underneathbox}
 \wordentry{chart.fit\_line()}{word:fit-line}
 A straight line that fits the dots best (linear regression). \code{chart.\allowbreak{}fit\_\allowbreak{}line()}
@@ -10069,53 +10035,6 @@ mosaic(df, index=["ward", "infected"], ax=ax, gap=0.01, axes_label=False,      #
 \undertext{(1) a gap of 0.01 between the tiles, no words written on them; the groups in the order they first appear in the table.}
 \undertext{simplydata also writes each x group under its column of tiles, names both axes and gives a legend of the colour groups beside the tiles.}
 \undertext{\textit{Checked:} a test runs both and compares the bars (the chart's data, not its pixels).}
-\end{underneathbox}
-\wordentry{chart.draw\_shared\_circles()}{word:draw-shared-circles}
-Circles that show which values two or three groups share (a Venn diagram).\\{}
-\codeline{chart = sdata.chart(sdata.get\_example(\textquotedbl{}fruit\textquotedbl{}))}\\{}
-\codeline{chart.draw\_shared\_circles(\textquotedbl{}fruit\textquotedbl{}, colour=\textquotedbl{}shop\textquotedbl{})}
-
-Each group of \code{colour=} is a circle holding the different values of the column in that group (here the fruits each shop sells); where circles overlap are the values the groups share, and each part has its count written in. The sizes follow the counts (for three groups, as near as circles allow). Drawn by matplotlib-venn (venn2, venn3) on the chart, from the different values pandas or Polars find in each group; rows with an empty cell are left out. 2 or 3 groups; more stop with advice. Needs the extra simplydata[venn] (pip install \code{\textquotedbl{}simplydata[venn]\textquotedbl{}}). \code{transparency=} as the other \code{draw\_\allowbreak{}} words (0.6 by default, matplotlib-venn's own, so the overlaps show). Other names: Venn diagram, venn2, venn3, \code{draw\_\allowbreak{}venn}.
-
-\wordfield{Options}{}\par\nopagebreak
-\begin{optiontable}
-\code{column=} & \\
-\code{colour=} & \\
-\code{transparency=} & \\
-\end{optiontable}
-
-\wordfield{Why this method}{\hyperref[basis:draw-shared-circles]{How simplydata chooses methods}, page \pageref{basis:draw-shared-circles}: the default, the evidence and the checks.}
-\wordfield{Underneath}{matplotlib-venn \code{unique()}, \code{set()}, \code{loc[]}, \code{venn2()}}
-\wordfield{Example you can run}{(it uses the practice table \code{fruit})}\par\nopagebreak
-\begin{lstlisting}[style=py]
-import simplydata as sdata
-fruit = sdata.get_example("fruit")
-fruit.keep_rows_where("day", is_one_of=["Mon", "Tue", "Fri"])
-chart = sdata.chart(fruit)
-chart.draw_shared_circles("fruit", colour="day")
-chart.save("draw_shared_circles.png")
-\end{lstlisting}
-\begin{center}\begin{minipage}{\linewidth}\centering
-\includegraphics[width=0.52\textwidth,height=0.26\textheight,keepaspectratio]{figures/underneath_draw_shared_circles.pdf}
-\captionof*{figure}{The chart simplydata draws. The code below draws the same words written on the chart, without simplydata's paper look.}
-\end{minipage}\end{center}
-\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{matplotlib-venn}}
-\underlib{matplotlib-venn}
-\begin{lstlisting}[style=under]
-import matplotlib.pyplot as plt
-import pandas as pd
-from matplotlib_venn import venn2
-df = pd.read_csv("fruit.csv").dropna(subset=["fruit", "shop"])
-# draw_shared_circles("fruit", colour="shop")
-shops = pd.unique(df["shop"])
-values = [set(df.loc[df["shop"] == shop, "fruit"]) for shop in shops]   # (1)
-fig, ax = plt.subplots()
-venn2(values, set_labels=shops, ax=ax)
-\end{lstlisting}
-\undertext{\textbf{simplydata chooses}}
-\undertext{(1) one circle for each colour group, in the order the groups first appear, holding the different values of the column there; the parts sized by their counts (venn3 for three groups).}
-\undertext{simplydata also writes the counts and the group names, colours the circles in its own colours and stops with advice for 1 group or more than 3.}
-\undertext{\textit{Checked:} a test runs both and compares the words written on the chart (the chart's data, not its pixels).}
 \end{underneathbox}
 \unsection{Lines and shading}{group:Lines-and-shading}
 \wordentry{chart.draw\_line\_at\_x()}{word:draw-line-at-x}
@@ -19515,46 +19434,6 @@ df.with_columns(pl.when(pl.col("marks") >= 45).then(pl.lit("yes"))
 \undertext{\code{replace\_\allowbreak{}values\_\allowbreak{}in} and \code{fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} take \code{in\_\allowbreak{}rows\_\allowbreak{}where=} too. simplydata also says how many cells changed. simplydata also says in a sentence what changed, and keeps the table before the step (undo).}
 \undertext{\textit{Checked:} a test runs both and compares the table (on a pandas and on a Polars table).}
 \end{underneathbox}
-\wordentry{table.change\_unit\_of()}{word:table.change-unit-of}
-Change the numbers of a column into another unit, such as celsius into fahrenheit or km/h into m/s.
-
-\codeline{table = sdata.get\_example(\textquotedbl{}weather\textquotedbl{})}\\{}
-\codeline{table.change\_unit\_of(\textquotedbl{}temperature\textquotedbl{}, from\_unit=\textquotedbl{}celsius\textquotedbl{}, to\_unit=\textquotedbl{}fahrenheit\textquotedbl{})}\\{}
-\codeline{table.change\_unit\_of(\textquotedbl{}wind\_speed\textquotedbl{}, from\_unit=\textquotedbl{}km/h\textquotedbl{}, to\_unit=\textquotedbl{}m/s\textquotedbl{})}\\{}
-The values change in place (\code{table.\allowbreak{}undo()} takes them back), and the sentence shows one value before and after. Temperatures (celsius, fahrenheit, kelvin, rankine) by SciPy scipy.constants.convert\_temperature. Lengths (mm, cm, m, km, inch, foot, yard, mile), masses (mg, g, kg, tonne, pound), times (s, minute, hour, day), volumes (ml, cl, dl, litre, cm\textasciicircum{}3, m\textasciicircum{}3), areas (m\textasciicircum{}2, km\textasciicircum{}2, hectare) and speeds (a length over a time, such as km/h, m/s, mph) by the exact factor of SymPy sympy.physics.units.convert\_to (simplydata[exact]): 1 mile is 1.609344 km, 1 inch 2.54 cm, as NIST gives them. Units of different kinds (kg into m) stop and list the units of the same kind. Empty cells stay empty. \code{numbers.\allowbreak{}change\_\allowbreak{}unit(from\_\allowbreak{}unit=,\allowbreak{} to\_\allowbreak{}unit=)} does the same to numbers. Other names: convert units, \code{set\_\allowbreak{}units}, \code{convert\_\allowbreak{}temperature}.
-
-\wordfield{Options}{}\par\nopagebreak
-\begin{optiontable}
-\code{column=} & \\
-\code{from\_\allowbreak{}unit=} & \\
-\code{to\_\allowbreak{}unit=} & \\
-\end{optiontable}
-
-\wordfield{Why this method}{\hyperref[basis:table.change-unit-of]{How simplydata chooses methods}, page \pageref{basis:table.change-unit-of}: the default, the evidence and the checks.}
-\wordfield{Underneath}{SciPy \code{convert\_\allowbreak{}temperature()}}
-\wordfield{Example you can run}{(it uses the practice table \code{weather})}\par\nopagebreak
-\begin{lstlisting}[style=py]
-import simplydata as sdata
-table = sdata.table(sdata.get_example("weather"))
-table.change_unit_of("temperature", from_unit="celsius", to_unit="fahrenheit")
-table.change_unit_of("wind_speed", from_unit="km/h", to_unit="m/s")
-table.show_first_rows(3)
-\end{lstlisting}
-\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SciPy}}
-\underlib{SciPy}
-\begin{lstlisting}[style=under]
-import pandas as pd
-from scipy.constants import convert_temperature
-df = pd.read_csv("weather.csv")
-# change_unit_of("temperature", from_unit="celsius", to_unit="fahrenheit")
-df["temperature"] = convert_temperature(df["temperature"], "Celsius", "Fahrenheit")   # (1)
-df
-\end{lstlisting}
-\undertext{\textbf{simplydata chooses}}
-\undertext{(1) temperatures by SciPy \code{convert\_\allowbreak{}temperature}; other units (km/h, miles, pounds ...) by the exact factor of SymPy \code{convert\_\allowbreak{}to} (simplydata[exact]).}
-\undertext{simplydata also prints one value before and after, keeps the change for \code{undo()}, and stops with the units of the same kind when the two units do not match.}
-\undertext{\textit{Checked:} a test runs both and compares the table (on a pandas and on a Polars table).}
-\end{underneathbox}
 \wordentry{table.turn\_into\_categories()}{word:table.turn-into-categories}
 Turn a text column into categories: a fixed list of values, in an order you give.
 
@@ -23348,6 +23227,7 @@ pd.DataFrame({"re78": [np.std(x, ddof=1)], "re78 95 % CI low": [ci.low],
 import pandas as pd
 from scipy import stats
 df = pd.read_csv("marks.csv")
+df = df[df["subject"] == "Maths"]                       # one row per child
 # find_interval_of("marks", "average", test_method="bayesian")
 average, variance, spread = stats.bayes_mvs(df["marks"].dropna(), alpha=0.95)
 average.minmax[0]                                       # (1)
@@ -23586,7 +23466,7 @@ r
 \undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}}: the same job with this option.}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
 \begin{lstlisting}[style=underr]
-# find_correlation_between("crp", "procalcitonin", test_method="bayesian")
+# find_correlation_between("log_crp", "log_procalcitonin", test_method="bayesian")
 b <- BayesFactor::correlationBF(y = a, x = b, rscale = "medium")  # (1)
 set.seed(1, kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")
 p <- BayesFactor::posterior(b, iterations = 10000, progress = FALSE)   # (2)
@@ -23972,7 +23852,7 @@ low, high = m.conf_int(alpha=0.10).loc[term]                                    
 \undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}}: the same job with this option.}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
 \begin{lstlisting}[style=underr]
-# compare_averages_of("crp", for_each_group_in="ward", test_method="bayesian")
+# compare_averages_of("device_a", for_each_group_in="ward", test_method="bayesian")
 b <- BayesFactor::ttestBF(x = a, y = b, rscale = "medium")       # (1)
 set.seed(1, kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")
 p <- BayesFactor::posterior(b, iterations = 10000, progress = FALSE)                 # (2)
@@ -24796,8 +24676,8 @@ table.compare_average_to("marks", 60)
 \undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}}: the same job with this option.}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
 \begin{lstlisting}[style=underr]
-# compare_average_to("crp", 5, test_method="bayesian")
-b <- BayesFactor::ttestBF(x = x - 5, rscale = "medium")           # (1)
+# compare_average_to("device_a", 120, test_method="bayesian")
+b <- BayesFactor::ttestBF(x = x - 120, rscale = "medium")         # (1)
 set.seed(1, kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")
 p <- BayesFactor::posterior(b, iterations = 10000, progress = FALSE)   # (2)
 q <- summary(p)$quantiles["mu", c("2.5%", "50%", "97.5%")]
@@ -24808,7 +24688,7 @@ list(bf = BayesFactor::extractBF(b)$bf, low = q[[1]], mid = q[[2]], high = q[[3]
 {"Bayes factor": bf, "difference": mid, "difference 95 % credible interval low": low, "difference 95 % credible interval high": high}
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
-\undertext{(1) x - 5 rather than mu = 5: BayesFactor's \code{posterior()} leaves mu = out (its draws are those of mu = 0), while its Bayes factor takes mu away inside; so the Bayes factor is the same and the posterior is that of the average minus 5.}
+\undertext{(1) x - 120 rather than mu = 120: BayesFactor's \code{posterior()} leaves mu = out (its draws are those of mu = 0), while its Bayes factor takes mu away inside; so the Bayes factor is the same and the posterior is that of the average minus 120.}
 \undertext{(2) \code{with\_\allowbreak{}seed=1}: R's \code{set.\allowbreak{}seed()} before BayesFactor::\code{posterior()} (10,000 draws), so the interval is the same on every run; the Bayes factor itself is worked out without random draws.}
 \undertext{\textit{In Python only:} No Python package gives the JZS Bayes factors with their posterior (pingouin's \code{bayesfactor\_\allowbreak{}ttest} gives the Bayes factor only), so the numbers come from R BayesFactor (Morey \& Rouder).}
 \undertext{simplydata also prints the prior and what a credible interval means, and no p-value.}
@@ -25110,27 +24990,6 @@ list(chi = unname(t$statistic), p = t$p.value)
 \undertext{(1) the groups in the order of \code{in\_\allowbreak{}order=}, scored 1, 2, 3, and the percent of the yes-like value (\code{\textquotedbl{}yes\textquotedbl{}}), as R \code{prop.\allowbreak{}trend.\allowbreak{}test(x,\allowbreak{} n)}.}
 \undertext{\textit{In Python only:} statsmodels \code{test\_\allowbreak{}ordinal\_\allowbreak{}association} is the linear-by-linear test, a different statistic, so the Cochran-Armitage test comes from R.}
 \undertext{simplydata also gives the percent of yes in each group, in order. simplydata also prints the answer in words, with the test it used, and gives back a one-row result table.}
-\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
-\end{underneathbox}
-\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
-\undertext{\textbf{With \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in= with a list of columns}}: the same job with this option.}
-\underlib{R (simplydata runs this in R for you, through rpy2)}
-\begin{lstlisting}[style=underr]
-# compare_counts_of("infected", for_each_group_in=["ward", "age_group"]): the first step
-counts <- xtabs(~ infected + ward + age_group, data.frame(infected, ward, age_group))
-every <- MASS::loglm(~ infected * ward * age_group, data = counts, eps = 1e-10, iter = 1000)  # (1)
-pairs <- MASS::loglm(~ (infected + ward + age_group)^2, data = counts, eps = 1e-10, iter = 1000)
-step <- anova(pairs, every)
-list(chi = step[2, "Delta(Dev)"], df = step[2, "Delta(df)"], p = step[2, "P(> Delta(Dev)"])
-\end{lstlisting}
-\underlib{Python (with what R gives back)}
-\begin{lstlisting}[style=under]
-{"statistic": chi, "degrees of freedom": df, "p-value": p}
-\end{lstlisting}
-\undertext{\textbf{simplydata chooses}}
-\undertext{(1) each fit runs until the margins agree to 1e-10 (MASS's own default stops at 0.1), so the deviances are those of the maximum-likelihood fit, as a Poisson GLM gives them.}
-\undertext{\textit{In Python only:} statsmodels fits the same models as Poisson GLMs (the same deviances), but has no loglinear analysis that takes the interactions out step by step.}
-\undertext{simplydata also goes down a level when no interaction of the highest level matters, tests each interaction of that level against the model with all of them, and says when cells hold fewer than 5 rows.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
 \wordentry{table.compare\_shape\_to()}{word:table.compare-shape-to}
@@ -26230,52 +26089,6 @@ v = stats.contingency.association(observed, method="cramer", correction=False)  
 \undertext{(1) the chi-square test of independence with Yates' continuity correction for a 2 x 2 table, as R \code{chisq.\allowbreak{}test()}.}
 \undertext{(2) Cramer's V from the counts without the continuity correction, so it does not shrink with Yates' correction.}
 \undertext{\code{test\_\allowbreak{}method=} takes \code{\textquotedbl{}fisher\textquotedbl{}}, \code{\textquotedbl{}g\textquotedbl{}}, \code{\textquotedbl{}barnard\textquotedbl{}} and \code{\textquotedbl{}boschloo\textquotedbl{}}, as \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of()}. simplydata also gives Cramer's V its 95 \% interval (R effectsize, when R is there) and a note when an expected count is below 5. simplydata also writes the result as a sentence and names the test.}
-\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table.}
-\end{underneathbox}
-\wordentry{sdata.find\_correlation\_from()}{word:sdata.find-correlation-from}
-The correlation r from a statistic a paper reports: t, z, Cohen's d or an odds ratio.
-
-\codeline{sdata.find\_correlation\_from(t=2.31, degrees\_of\_freedom=28)}\\{}
-\codeline{sdata.find\_correlation\_from(z=2.1, rows=40)}\\{}
-\codeline{sdata.find\_correlation\_from(d=0.5)}\\{}
-\codeline{sdata.find\_correlation\_from(odds\_ratio=2.0)}\\{}
-For when a paper gives only its test statistic and the effect is wanted as r (to compare studies, or to combine them). \code{t=} with \code{degrees\_\allowbreak{}of\_\allowbreak{}freedom=} (the t-test's df): r = t / \code{sqrt(t\textasciicircum{}2 + df)}, with its 95 \% interval from the noncentral t distribution, R effectsize::\code{t\_\allowbreak{}to\_\allowbreak{}r()}. \code{z=} with \code{rows=} (the number of rows behind the z):\\{}
-\codeline{r = z / sqrt(z\textasciicircum{}2 + rows), with its 95 \% interval, R effectsize::z\_to\_r(). d= (Cohen's d of two groups):}\\{}
-\codeline{r = d / sqrt(d\textasciicircum{}2 + 4), which takes the two groups as the same size, R effectsize::d\_to\_r(). odds\_ratio=: the log}\\{}
-odds ratio is turned into d (times \code{sqrt(3)} / pi) and d into r, R effectsize::\code{oddsratio\_\allowbreak{}to\_\allowbreak{}r()}. r keeps the sign of the statistic. Give exactly one of \code{t=}, \code{z=}, \code{d=} and \code{odds\_\allowbreak{}ratio=}; t, z and d are the symbols papers print. Needs R (effectsize). With the rows at hand, \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between(.\allowbreak{}.\allowbreak{}.\allowbreak{})} gives r itself. Gives back a one-row table. Other names: \code{t\_\allowbreak{}to\_\allowbreak{}r}, \code{z\_\allowbreak{}to\_\allowbreak{}r}, \code{d\_\allowbreak{}to\_\allowbreak{}r}, \code{oddsratio\_\allowbreak{}to\_\allowbreak{}r}, effect size conversion.
-
-\wordfield{Options}{}\par\nopagebreak
-\begin{optiontable}
-\code{t=} & \\
-\code{degrees\_\allowbreak{}of\_\allowbreak{}freedom=} & \\
-\code{z=} & \\
-\code{rows=} & \\
-\code{d=} & \\
-\code{odds\_\allowbreak{}ratio=} & \\
-\end{optiontable}
-
-\wordfield{Why this method}{\hyperref[basis:sdata.find-correlation-from]{How simplydata chooses methods}, page \pageref{basis:sdata.find-correlation-from}: the default, the evidence and the checks.}
-\wordfield{Underneath}{R \code{effectsize::t\_\allowbreak{}to\_\allowbreak{}r()}}
-\wordfield{Example you can run}{}\par\nopagebreak
-\begin{lstlisting}[style=py]
-import simplydata as sdata
-sdata.find_correlation_from(t=2.31, degrees_of_freedom=28)
-\end{lstlisting}
-\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
-\underlib{R (simplydata runs this in R for you, through rpy2)}
-\begin{lstlisting}[style=underr]
-# find_correlation_from(t=2.31, degrees_of_freedom=28)
-x <- effectsize::t_to_r(t_value, df_error = df_error)      # (1)
-list(r = x$r, low = x$CI_low, high = x$CI_high)
-\end{lstlisting}
-\underlib{Python (with what R gives back)}
-\begin{lstlisting}[style=under]
-{"r": r, "95 % CI low": low, "95 % CI high": high}
-\end{lstlisting}
-\undertext{\textbf{simplydata chooses}}
-\undertext{(1) r = t / \code{sqrt(t\textasciicircum{}2 + df)}, with the 95 \% interval from the noncentral t distribution, as effectsize's default; \code{z=} with \code{rows=}, \code{d=} and \code{odds\_\allowbreak{}ratio=} use \code{z\_\allowbreak{}to\_\allowbreak{}r}, \code{d\_\allowbreak{}to\_\allowbreak{}r} and \code{oddsratio\_\allowbreak{}to\_\allowbreak{}r}.}
-\undertext{\textit{In Python only:} SciPy and statsmodels have no conversion of a reported statistic to r, so it comes from R effectsize.}
-\undertext{simplydata also says how strong the correlation is and which way it goes, and for d and the odds ratio that the conversion takes two groups of the same size.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table.}
 \end{underneathbox}
 \unsection{Risks and rates}{group:Risks-and-rates}
@@ -32019,7 +31832,7 @@ Explain one column from several others with a model, and say how big each effect
 \codeline{adjust = FALSE)); rows\_back=4 sets how many rows back they may be alike, and without it Newey and West's}\\{}
 rule \code{floor(4 (n / 100) \textasciicircum{} (2 / 9))} is used and printed. Sort the table first (\code{table.\allowbreak{}sort\_\allowbreak{}by(\textquotedbl{}week\textquotedbl{})}) when its rows are not in time order. A list combines two: \code{robust\_\allowbreak{}errors=[\textquotedbl{}firm\textquotedbl{},\allowbreak{} \textquotedbl{}year\textquotedbl{}]} allows rows of the same firm and rows of the same year to be alike (two-way clusters, statsmodels \code{cov\_\allowbreak{}type=\textquotedbl{}cluster\textquotedbl{}} with both columns, as R sandwich::\code{vcovCL(m,\allowbreak{} cluster = \textasciitilde{}firm + year)}); \code{robust\_\allowbreak{}errors=[\textquotedbl{}firm\textquotedbl{},\allowbreak{} \textquotedbl{}in time order\textquotedbl{}]} allows rows of the same firm near each other in table order to be alike (Newey-West within each firm, statsmodels \code{cov\_\allowbreak{}type=\textquotedbl{}hac-panel\textquotedbl{}}); the rows of each firm must then come together in the table. With \code{weights=} every kind of \code{robust\_\allowbreak{}errors=} is the sandwich of the weighted model (statsmodels \code{WLS(weights=)}.fit(\code{cov\_\allowbreak{}type=}) for least squares, R sandwich of \code{glm(weights =)} for the other outcomes). \code{empty\_\allowbreak{}cells=\textquotedbl{}multiple imputation\textquotedbl{}} fills in empty cells 20 times (R \code{mice()}) instead of leaving those rows out; \code{with\_\allowbreak{}seed=} fixes the random filling. Prints each effect with its 95 \% confidence interval (\code{interval=90} sets the level, see below) and p-value in words, and how well the model fits: R squared (numbers), McFadden's pseudo R squared (yes or no, counts, groups; for yes or no also Nagelkerke's and Tjur's) or Nakagawa's R squared (\code{grouped\_\allowbreak{}by=}, R performance, needs R), with AIC and BIC (R \code{AIC()}, \code{BIC()}). Gives back a table with one row per term. A link does not show that one thing causes the other. \code{for\_\allowbreak{}percentile=90} (\code{outcome=\textquotedbl{}numbers\textquotedbl{}}) fits the line under which 90 \% of the values fall instead of the average line (quantile regression, R quantreg::\code{rq(tau = 0.\allowbreak{}9)}, needs R); a list such as [10, 50, 90] gives one block per percentile. \code{changes\_\allowbreak{}at=}\{\code{\textquotedbl{}month\textquotedbl{}}: 37\} adds a jump in level and a change of slope at month 37 (an interrupted time series), with the lag-1 autocorrelation of the leftovers. \code{spread\_\allowbreak{}changes\_\allowbreak{}with=\textquotedbl{}site\textquotedbl{}} lets each site have its own spread (a number column: the spread grows as a power of it), and \code{neighbours\_\allowbreak{}alike\_\allowbreak{}in\_\allowbreak{}order\_\allowbreak{}of=\textquotedbl{}date\textquotedbl{}} lets rows next to each other in date order be alike (\code{AR(1)}): generalised least squares, R nlme::\code{gls()} (needs R). \code{through=\textquotedbl{}job\_\allowbreak{}seeking\textquotedbl{}} with \code{using=\textquotedbl{}treatment\textquotedbl{}} (one column with two values) splits the effect of treatment into the part that goes through \code{job\_\allowbreak{}seeking} (the indirect effect) and the rest (the direct effect): causal mediation analysis (statsmodels Mediation, as R mediation::\code{mediate()}), with \code{allowing\_\allowbreak{}for=} the columns to take into account in both models and \code{against=} the starting value of \code{using=}. The printout says what the answer rests on. Under a survey design (\code{table.\allowbreak{}use\_\allowbreak{}survey\_\allowbreak{}design}) it fits a survey-weighted model, R survey::svyglm (\code{outcome=} \code{\textquotedbl{}numbers\textquotedbl{}}, \code{\textquotedbl{}yes or no\textquotedbl{}} or \code{\textquotedbl{}counts\textquotedbl{}}). \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} fits the model the Bayesian way: R rstanarm::\code{stan\_\allowbreak{}glm()} (\code{outcome=\textquotedbl{}numbers\textquotedbl{}}, \code{\textquotedbl{}yes or no\textquotedbl{}} or \code{\textquotedbl{}counts\textquotedbl{}}), or \code{stan\_\allowbreak{}glmer()} with \code{grouped\_\allowbreak{}by=\textquotedbl{}school\textquotedbl{}}, with 4 chains of 2000 iterations and\\{}
 \codeline{seed = with\_seed. It prints the prior used (rstanarm's default weakly informative priors, scaled to}\\{}
-the data, from \code{prior\_\allowbreak{}summary()}), each effect as the posterior median with its 95 \% credible interval (odds or rate ratios for yes/no and counts), and R-hat and effective draws from the posterior package; it warns, with what to do, before any estimate when the chains do not agree (R-hat above 1.01), when there are too few effective draws (below 400) or divergent transitions. \code{check\_\allowbreak{}model\_\allowbreak{}of(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{})} draws the posterior predictive check. Needs R (rstanarm, a large optional package). \code{show=\textquotedbl{}how well it fits\textquotedbl{}} gives back the fit measures instead, one row each with \code{\textquotedbl{}measure\textquotedbl{}} and \code{\textquotedbl{}value\textquotedbl{}}: R squared, adjusted R squared, the model as a whole with its test, AIC, BIC and the rows used (or the deviance and a pseudo R squared, the variances of a mixed model ...), as R broom::\code{glance()} and statsmodels res.rsquared, res.aic; the effects table itself has one row per term:\\{}
+the data, from \code{prior\_\allowbreak{}summary()}), each effect as the posterior median with its 95 \% credible interval (odds or rate ratios for yes/no and counts), and R-hat and effective draws from the posterior package; it warns, with what to do, before any estimate when the chains do not agree (R-hat not below 1.01), when there are too few effective draws (below 400) or divergent transitions. \code{check\_\allowbreak{}model\_\allowbreak{}of(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{})} draws the posterior predictive check. Needs R (rstanarm, a large optional package). \code{show=\textquotedbl{}how well it fits\textquotedbl{}} gives back the fit measures instead, one row each with \code{\textquotedbl{}measure\textquotedbl{}} and \code{\textquotedbl{}value\textquotedbl{}}: R squared, adjusted R squared, the model as a whole with its test, AIC, BIC and the rows used (or the deviance and a pseudo R squared, the variances of a mixed model ...), as R broom::\code{glance()} and statsmodels res.rsquared, res.aic; the effects table itself has one row per term:\\{}
 \codeline{table = sdata.get\_example(\textquotedbl{}school\textquotedbl{})}\\{}
 \codeline{table.explain(\textquotedbl{}marks\textquotedbl{}, using=[\textquotedbl{}hours\textquotedbl{}, \textquotedbl{}breakfast\textquotedbl{}], show=\textquotedbl{}how well it fits\textquotedbl{})}\\{}
 A list of columns, \code{table.\allowbreak{}explain([\textquotedbl{}marks\textquotedbl{},\allowbreak{} \textquotedbl{}hours\textquotedbl{}],\allowbreak{} using=[\textquotedbl{}sleep\textquotedbl{},\allowbreak{} \textquotedbl{}class\textquotedbl{}])}, explains them together (a multivariate linear model, statsmodels MultivariateLS): one row for each column and term, with \code{\textquotedbl{}column\textquotedbl{}} first, then one row for each term with Pillai's trace from its \code{mv\_\allowbreak{}test()}, which tests the term on all the columns at once (as R car::\code{Manova()} when there is no interaction). It takes \code{using=} and no other option. \code{split\_\allowbreak{}gap\_\allowbreak{}between=\textquotedbl{}sex\textquotedbl{}} splits the gap between the averages of two groups into the explained part (the groups differ in the \code{using=} columns) and the part not explained (the same values bring a different average): the two-fold Oaxaca-Blinder decomposition, statsmodels \code{OaxacaBlinder(.\allowbreak{}.\allowbreak{}.\allowbreak{})}.two\_fold() (the pooled model; the group with the higher average first). It gives back the rows \code{\textquotedbl{}gap\textquotedbl{}}, \code{\textquotedbl{}explained part\textquotedbl{}} and \code{\textquotedbl{}part not explained\textquotedbl{}}, and takes \code{using=} and no other option:\\{}
@@ -32957,16 +32770,16 @@ list(est = unname(coef(m)[2]), low = ci[2, 1], high = ci[2, 2], rhat = s$rhat[2]
 \undertext{(1) rstanarm's defaults written out: 4 chains of 2000 iterations (1000 warm-up), its weakly informative priors scaled to the data (printed from \code{prior\_\allowbreak{}summary()}), seed = \code{with\_\allowbreak{}seed} and cores = 1 (no worker processes).}
 \undertext{(2) the posterior median and the central 95 \% interval (\code{posterior\_\allowbreak{}interval()}); R-hat, bulk and tail effective sample sizes from the posterior package (rank-normalised, Vehtari et al. 2021), not the older Rhat and \code{n\_\allowbreak{}eff} of rstanarm's \code{summary()}.}
 \undertext{\textit{In Python only:} PyMC and Bambi fit the same kind of model in Python, but they compile each model and are not simplydata dependencies, so the numbers come from R rstanarm, whose models are compiled when it is installed.}
-\undertext{simplydata also prints the prior, warns before any estimate when R-hat is above 1.01, there are fewer than 400 effective draws or any divergent transition (with what to do), gives odds or rate ratios for yes/no and counts, and prints no p-value.}
+\undertext{simplydata also prints the prior, warns before any estimate when R-hat is not below 1.01, there are fewer than 400 effective draws or any divergent transition (with what to do), gives odds or rate ratios for yes/no and counts, and prints no p-value.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
 \needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
 \undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{},\allowbreak{} grouped\_\allowbreak{}by=}}: the same job with this option.}
 \underlib{R (simplydata runs this in R for you, through rpy2)}
 \begin{lstlisting}[style=underr]
-# explain("marks", using=["hours"], grouped_by="school", test_method="bayesian")
-d <- data.frame(marks, hours, school = factor(school))
-m <- rstanarm::stan_glmer(marks ~ hours + (1 | school), data = d, chains = 4,
+# explain("marks", using=["hours", "breakfast"], grouped_by="school", test_method="bayesian")
+d <- data.frame(marks, hours, breakfast = factor(breakfast), school = factor(school))
+m <- rstanarm::stan_glmer(marks ~ hours + breakfast + (1 | school), data = d, chains = 4,
                           iter = 2000, seed = 1, refresh = 0, cores = 1)  # (1)
 ci <- rstanarm::posterior_interval(m, prob = 0.95, pars = "hours")
 list(est = unname(rstanarm::fixef(m)[2]), low = ci[1, 1], high = ci[1, 2])
@@ -33458,28 +33271,6 @@ fit = sm.OrdinalGEE(y, X, groups=df["programme"],
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) ordinal GEE with independence (statsmodels OrdinalGEE with \code{OrdinalIndependence()}): the estimates of R MASS::polr with robust standard errors.}
 \undertext{The row compared is the first effect.}
-\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
-\end{underneathbox}
-\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
-\undertext{\textbf{With \code{neighbours\_\allowbreak{}alike\_\allowbreak{}in\_\allowbreak{}order\_\allowbreak{}of= with grouped\_\allowbreak{}by=}}: the same job with this option.}
-\underlib{R (simplydata runs this in R for you, through rpy2)}
-\begin{lstlisting}[style=underr]
-# explain("density", using=["hour"], grouped_by="flask", neighbours_alike_in_order_of="hour")
-d <- data.frame(density = density, hour = hour, flask = factor(flask))
-m <- nlme::lme(density ~ hour, random = ~ 1 | flask, data = d, method = "REML",
-               correlation = nlme::corAR1(form = ~ hour | flask))        # (1)
-list(b = nlme::fixef(m)[["hour"]], p = summary(m)$tTable["hour", "p-value"],
-     phi = coef(m$modelStruct$corStruct, unconstrained = FALSE)[[1]])
-\end{lstlisting}
-\underlib{Python (with what R gives back)}
-\begin{lstlisting}[style=under]
-{"hour": {"estimate": b, "p-value": p},
- 'correlation of neighbours in "hour" order': {"estimate": phi}}
-\end{lstlisting}
-\undertext{\textbf{simplydata chooses}}
-\undertext{(1) evenly spaced hours give corAR1, uneven gaps corCAR1; fitted by REML, as nlme's default.}
-\undertext{\textit{In Python only:} statsmodels MixedLM has no correlation between neighbouring rows inside a group, so the model comes from R nlme.}
-\undertext{simplydata also compares the model with the same mixed model without the correlation (AIC and the likelihood-ratio test of R \code{anova()}) and says when the spread between the groups is about 0.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
 \wordentry{table.add\_predicted\_column()}{word:table.add-predicted-column}
@@ -48607,40 +48398,6 @@ np.unwrap([350, 355, 2, 8, 12], period=360)
 \undertext{simplydata also says in a sentence what it did and which NumPy or SciPy call did it (undo takes a step back).}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
-\wordentry{numbers.change\_unit()}{word:nums.change-unit}
-Change the numbers into another unit, such as miles into km. \code{numbers.\allowbreak{}change\_\allowbreak{}unit(from\_\allowbreak{}unit=\textquotedbl{}miles\textquotedbl{},\allowbreak{} to\_\allowbreak{}unit=\textquotedbl{}km\textquotedbl{})}
-
-The numbers change in place (\code{numbers.\allowbreak{}undo()} takes them back), and the sentence shows one number before and after. Temperatures (celsius, fahrenheit, kelvin, rankine) by SciPy scipy.constants.convert\_temperature; lengths, masses, times, volumes, areas and speeds (km/h, m/s, mph) by the exact factor of SymPy sympy.physics.units.convert\_to (simplydata[exact]). Units of different kinds stop and list the units of the same kind, as \code{table.\allowbreak{}change\_\allowbreak{}unit\_\allowbreak{}of} does for a column. Empty numbers stay empty.
-
-\wordfield{Options}{}\par\nopagebreak
-\begin{optiontable}
-\code{from\_\allowbreak{}unit=} & \\
-\code{to\_\allowbreak{}unit=} & \\
-\end{optiontable}
-
-\wordfield{Why this method}{\hyperref[basis:nums.change-unit]{How simplydata chooses methods}, page \pageref{basis:nums.change-unit}: the default, the evidence and the checks.}
-\wordfield{Underneath}{SymPy \code{convert\_\allowbreak{}to()}}
-\wordfield{Example you can run}{}\par\nopagebreak
-\begin{lstlisting}[style=py]
-import simplydata as sdata
-numbers = sdata.number_list([1, 2.5, 26.2])
-numbers.change_unit(from_unit="miles", to_unit="km")
-numbers.show()
-\end{lstlisting}
-\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
-\underlib{SymPy}
-\begin{lstlisting}[style=under]
-import numpy as np
-from sympy.physics.units import convert_to, kilometer, mile
-# change_unit(from_unit="miles", to_unit="km")
-factor = float(convert_to(mile, kilometer) / kilometer)    # (1)
-np.array([1, 2.5, 26.2]) * factor
-\end{lstlisting}
-\undertext{\textbf{simplydata chooses}}
-\undertext{(1) the exact SymPy factor (1 mile = 1.609344 km, as NIST SP 811 gives it); temperatures by SciPy \code{convert\_\allowbreak{}temperature}.}
-\undertext{simplydata also reads everyday spellings (miles, km/h, m\textasciicircum{}2, litres) and stops with the units of the same kind when the two units do not match.}
-\undertext{\textit{Checked:} a test runs both and compares the number.}
-\end{underneathbox}
 \wordentry{numbers.find\_where\_biggest()}{word:nums.find-where-biggest}
 Where the biggest number is, counting from 0 as in Python (NumPy argmax). \code{numbers.\allowbreak{}find\_\allowbreak{}where\_\allowbreak{}biggest()}
 
@@ -53214,7 +52971,7 @@ table.explain("depress2", using="treat", through="job_seek")
 \solutionanswer{\code{through=}: the column the effect goes through (the mediator).}
 \par\noindent{\small\sffamily\hyperref[lesson:35]{Back to lesson 35}}
 \unsection{Lesson 36: Bayesian answers: how likely, given the data and the prior}{solutions:36}
-\solutiontask{1}{Fill in the blank: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of(\textquotedbl{}procalcitonin\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}ward\textquotedbl{},\allowbreak{} \_\allowbreak{}\_\allowbreak{}\_\allowbreak{}\_\allowbreak{}=True)}.}
+\solutiontask{1}{Fill in the blank: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of(\textquotedbl{}procalcitonin\textquotedbl{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=\textquotedbl{}ward\textquotedbl{},\allowbreak{} \_\allowbreak{}\_\allowbreak{}\_\allowbreak{}\_\allowbreak{}=\textquotedbl{}bayesian\textquotedbl{})}.}
 \begin{lstlisting}[style=py]
 import simplydata as sdata
 table = sdata.table(sdata.get_example("clinic"))
@@ -53285,7 +53042,7 @@ samples.count_each("crew")
 \part{How simplydata chooses methods}\label{part:basis}
 
 \unchapter{How simplydata chooses methods}{basis}
-simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 1090 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 224 defaults rest on published guidelines or method comparisons, 675 follow the convention of the package named so that results match it, and 191 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
+simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 1083 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 217 defaults rest on published guidelines or method comparisons, 675 follow the convention of the package named so that results match it, and 191 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
 \unsection{The five principles}{basis:principles}
 \begin{enumerate}
 \item \textbf{P1.} Follow published guidelines and consensus statements where they exist (for example the Cochrane Handbook, the ASA statement on p-values, the SAMPL guidelines, ICH E9 for clinical trials, the GUM for measurement). (Wasserstein \& Lazar 2016; Lang \& Altman 2015; ICH E9 1998; Deeks et al. (Cochrane Handbook, ch. 10); JCGM 100:2008 (GUM); Bland \& Altman 1994)
@@ -53730,13 +53487,6 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P5)}{Showing results: the sizes you worked out are drawn as they are. \textit{Basis: starting value.}}
 \wordfield{Checks}{After \code{draw\_\allowbreak{}dots\_\allowbreak{}3d}; not with \code{column=}, \code{column\_\allowbreak{}x=}, \code{every=} or \code{with\_\allowbreak{}arrow=}.}
 \wordfield{In the dictionary}{\hyperref[word:draw-error-bars]{page \pageref{word:draw-error-bars}}}
-\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-error-bars-matched-by-eq}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}error\_\allowbreak{}bars()} \code{matched\_\allowbreak{}by=}}\par\nopagebreak
-\wordfield{Default}{Within-subject bars from R Rmisc::\code{summarySEwithin()}: each subject's own average is taken out and the grand average put back (Cousineau 2005), and Morey's (2008) correction \code{sqrt(k / (k - 1))} is applied, for the standard error or the 95 \% confidence interval.}
-\wordfield{Alternatives}{Leave out \code{matched\_\allowbreak{}by=} for the bars of independent rows.}
-\wordfield{Why (P3)}{With the same subjects at every x, ordinary bars include the differences between subjects, which the comparison of the x groups does not depend on; the normalised bars leave them out, and Morey's correction makes their width right (Cousineau 2005; Morey 2008).}
-\wordfield{Checks}{\code{\textquotedbl{}standard deviation\textquotedbl{}} stops with advice; every subject needs one value at each x; not with \code{column=}.}
-\wordfield{References}{Cousineau 2005; Morey 2008}
-\wordfield{In the dictionary}{\hyperref[word:draw-error-bars]{page \pageref{word:draw-error-bars}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:fit-line}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}fit\_\allowbreak{}line()}}\par\nopagebreak
 \wordfield{Default}{A least-squares straight line over the range of the data; no band unless \code{with\_\allowbreak{}confidence\_\allowbreak{}band=True} (then the 95 \% band of the average y, as R \code{predict(lm,\allowbreak{} interval = \textquotedbl{}confidence\textquotedbl{})}).}
 \wordfield{Alternatives}{\code{with\_\allowbreak{}confidence\_\allowbreak{}band=True}, \code{show\_\allowbreak{}equation=True}; \code{table.\allowbreak{}fit\_\allowbreak{}line(test\_\allowbreak{}method=.\allowbreak{}.\allowbreak{}.\allowbreak{})} for other lines.}
@@ -53896,13 +53646,6 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Checks}{Two group columns; a third stops with advice (one chart for each of its groups).}
 \wordfield{References}{Friendly 1994}
 \wordfield{In the dictionary}{\hyperref[word:draw-share-tiles]{page \pageref{word:draw-share-tiles}}}
-\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-shared-circles}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}shared\_\allowbreak{}circles()}}\par\nopagebreak
-\wordfield{Default}{A Venn diagram from matplotlib-venn (venn2, venn3): one circle for each colour group holding the different values of the column there, the parts sized by their counts and the counts written in.}
-\wordfield{Alternatives}{\code{table.\allowbreak{}count\_\allowbreak{}different\_\allowbreak{}values\_\allowbreak{}in(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak{} for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=)} for the counts alone.}
-\wordfield{Why (P3)}{Overlapping circles show at once which values the groups share and which are their own (Venn 1880); sizing the parts by their counts keeps the picture honest about how many.}
-\wordfield{Checks}{2 or 3 groups; more stop with advice; needs the extra simplydata[venn].}
-\wordfield{References}{Venn 1880}
-\wordfield{In the dictionary}{\hyperref[word:draw-shared-circles]{page \pageref{word:draw-shared-circles}}}
 \unsection{Lines and shading}{basis-group:Lines-and-shading}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:draw-line-at-x}\noindent{\sffamily\bfseries\color{brand}\code{chart.\allowbreak{}draw\_\allowbreak{}line\_\allowbreak{}at\_\allowbreak{}x()}}\par\nopagebreak
 \wordfield{Default}{A grey dashed line 1.5 points wide; its label standing up along the line, near the top.}
@@ -54731,13 +54474,6 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P5)}{Data preparation: pandas' chained assignment can fail without a word; one written condition, the same as \code{keep\_\allowbreak{}rows\_\allowbreak{}where}'s, avoids it. \textit{Basis: convention.}}
 \wordfield{Checks}{A new value of another kind than the column is refused; a note says how many rows could not be checked.}
 \wordfield{In the dictionary}{\hyperref[word:table.change-column]{page \pageref{word:table.change-column}}}
-\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.change-unit-of}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}change\_\allowbreak{}unit\_\allowbreak{}of()}}\par\nopagebreak
-\wordfield{Default}{Temperatures by SciPy scipy.constants.convert\_temperature; other units by the exact factor of SymPy sympy.physics.units.convert\_to (1 mile = 1.609344 km, 1 inch = 2.54 cm, as NIST gives them).}
-\wordfield{Alternatives}{\code{numbers.\allowbreak{}change\_\allowbreak{}unit} for numbers outside a table; \code{change\_\allowbreak{}column(\textquotedbl{}x * 1.\allowbreak{}8 + 32\textquotedbl{})} for a formula of your own.}
-\wordfield{Why (P3)}{Exact factors avoid rounding a factor by hand, and SymPy's definitions follow the SI and NIST SP 811 values (Thompson \& Taylor 2008; Meurer et al. 2017). SymPy's nautical mile is not the international one, so nautical miles and knots are left out.}
-\wordfield{Checks}{Units of different kinds stop and list the units of the same kind; lengths, masses and the rest need SymPy (simplydata[exact]).}
-\wordfield{References}{Thompson \& Taylor 2008; Meurer et al. 2017; Virtanen et al. 2020}
-\wordfield{In the dictionary}{\hyperref[word:table.change-unit-of]{page \pageref{word:table.change-unit-of}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.turn-into-categories}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}turn\_\allowbreak{}into\_\allowbreak{}categories()}}\par\nopagebreak
 \wordfield{Default}{The values in the order of \code{in\_\allowbreak{}order=} (pandas \code{Categorical(ordered=True)}, Polars Enum); a value not in the list stops the word with its name; without \code{in\_\allowbreak{}order=} the order in which the values first appear.}
 \wordfield{Alternatives}{\code{in\_\allowbreak{}order=} for your own order.}
@@ -55426,9 +55162,9 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-interval-of-test-method-eq-bayesian}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of()} \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{Jeffreys' uninformative prior, as SciPy \code{bayes\_\allowbreak{}mvs}; the middle is the posterior mean, and \code{\textquotedbl{}variance\textquotedbl{}} and \code{\textquotedbl{}standard deviation\textquotedbl{}} take \code{bayes\_\allowbreak{}mvs}'s other two parts. The level is \code{interval=} (95 \% unless given), not SciPy's 90 \%.}
 \wordfield{Alternatives}{\code{interval=} for the level; leave \code{test\_\allowbreak{}method=} out for the BCa bootstrap interval.}
-\wordfield{Why (P3)}{Oliphant 2006 works out these intervals under the uninformative prior; the average's interval is then the usual t interval. \textit{Basis: convention.}}
+\wordfield{Why (P3)}{Oliphant 2006 works out these intervals under the uninformative prior; the average's interval is then the usual t interval. The numbers agree, but the meanings differ: a credible interval speaks of this value, given the data and the prior, and a confidence interval of the method (Morey et al. 2016). \textit{Basis: convention.}}
 \wordfield{Checks}{The \code{\textquotedbl{}average\textquotedbl{}}, \code{\textquotedbl{}variance\textquotedbl{}} or \code{\textquotedbl{}standard deviation\textquotedbl{}} only; at least 2 different numbers in each group.}
-\wordfield{References}{Oliphant 2006}
+\wordfield{References}{Oliphant 2006; Morey et al. 2016}
 \wordfield{In the dictionary}{\hyperref[word:table.find-interval-of]{page \pageref{word:table.find-interval-of}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-interval-of-test-method-eq-percentile-bootstrap}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of()} \code{test\_\allowbreak{}method=\textquotedbl{}percentile bootstrap\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{The percentile interval: the middle 95 \% of the summaries of the 9999 resamples (SciPy \code{stats.\allowbreak{}bootstrap(method=\textquotedbl{}percentile\textquotedbl{})}, as R boot::\code{boot.\allowbreak{}ci(type = \textquotedbl{}perc\textquotedbl{})}).}
@@ -55692,9 +55428,9 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-averages-of-test-method-eq-bayesian}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of()} \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{The JZS Bayes factor t-test for two groups from R BayesFactor::\code{ttestBF()}, with a Cauchy prior of medium width (r = 0.707) on the effect size, and the 95 \% credible interval of the difference from BayesFactor::\code{posterior()}.}
 \wordfield{Alternatives}{\code{prior\_\allowbreak{}width=\textquotedbl{}wide\textquotedbl{}} (1), \code{\textquotedbl{}ultrawide\textquotedbl{}} (1.414) or a number; leave out \code{test\_\allowbreak{}method=} for Welch's t-test.}
-\wordfield{Why (P3)}{A Bayes factor says how much more likely the data are under one hypothesis than under the other, so it can also speak for no difference, which a p-value cannot (Rouder et al. 2009; Wagenmakers et al. 2018). The default prior widths are BayesFactor's (the field's reference software, also used by JASP for t tests); the Bayesian reporting guidelines ask for the prior to be stated and for its influence to be checked (Kruschke 2021), so the width is printed and \code{prior\_\allowbreak{}width=} changes it. The interval comes from 10,000 posterior draws with a fixed seed, so it is the same on every run. \textit{Basis: convention.}}
+\wordfield{Why (P3)}{A Bayes factor says how much more likely the data are under one hypothesis than under the other, so it can also speak for no difference, which a p-value cannot (Rouder et al. 2009; Wagenmakers et al. 2018). The default prior widths are BayesFactor's (the field's reference software, also used by JASP for t tests); the Bayesian reporting guidelines ask for the prior to be stated and for its influence to be checked (Kruschke 2021), so the width is printed and \code{prior\_\allowbreak{}width=} changes it. The interval comes from 10,000 posterior draws with a fixed seed, so it is the same on every run. A Bayes factor depends on the prior far more than the posterior does (Kass \& Raftery 1995). Words such as \code{\textquotedbl{}moderate\textquotedbl{}} or \code{\textquotedbl{}strong\textquotedbl{}} for sizes of Bayes factor are conventions (the table of Lee \& Wagenmakers 2013, after Jeffreys), so simplydata prints the number and no such word. \textit{Basis: convention.}}
 \wordfield{Checks}{Exactly two groups; The other options of the usual test are refused with \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}; \code{prior\_\allowbreak{}width=} without \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} is refused; no p-value and no verdict words are printed.}
-\wordfield{References}{Rouder et al. 2009; Wagenmakers et al. 2018; Kruschke 2021}
+\wordfield{References}{Rouder et al. 2009; Wagenmakers et al. 2018; Kruschke 2021; Kass \& Raftery 1995; Lee \& Wagenmakers 2013}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-averages-of]{page \pageref{word:table.compare-averages-of}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-averages-of-test-method-eq-wilcoxon-rank-sum}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of()} \code{test\_\allowbreak{}method=\textquotedbl{}wilcoxon rank sum\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{The rank sum of the first group against the normal curve, with no continuity correction and no allowance for ties (SciPy ranksums), as R \code{wilcox.\allowbreak{}test(exact = FALSE,\allowbreak{} correct = FALSE)} without ties.}
@@ -55953,13 +55689,6 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P3)}{When the groups have a natural order, a test of a straight-line trend in the percent asks one focused question and finds a steady rise or fall more easily than the general chi-square test (Cochran 1954; Armitage 1955).}
 \wordfield{Checks}{A yes/no column and \code{in\_\allowbreak{}order=} are required.}
 \wordfield{References}{Cochran 1954; Armitage 1955}
-\wordfield{In the dictionary}{\hyperref[word:table.compare-counts-of]{page \pageref{word:table.compare-counts-of}}}
-\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-counts-of-for-each-group-in-eq-with-a-list-of-columns}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of()} \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in= with a list of columns}}\par\nopagebreak
-\wordfield{Default}{A hierarchical loglinear analysis of the column and the group columns: from the model with every interaction, each interaction of the highest level is taken out and tested by the likelihood-ratio chi-square of R \code{anova()} of the two nested R MASS::\code{loglm()} fits (fitted until the margins agree to 1e-10); the analysis goes down one level at a time and stops at the first level where an interaction has a p-value below 0.05.}
-\wordfield{Alternatives}{Two columns at a time (the chi-square test, \code{show=\textquotedbl{}cells\textquotedbl{}}); \code{explain(outcome=\textquotedbl{}counts\textquotedbl{})} on a table of counts for one chosen model.}
-\wordfield{Why (P3)}{Backward elimination from the saturated model keeps the models hierarchical, so a term stays with every part it is made of, and each step compares nested models by their likelihood-ratio statistic (Bishop, Fienberg \& Holland 2007; loglm in Venables \& Ripley 2002). MASS's own \code{loglm()} stops its fitting at a margin difference of 0.1; a tighter 1e-10 gives the maximum-likelihood fit, the same deviances as a Poisson GLM.}
-\wordfield{Checks}{Not with \code{test\_\allowbreak{}method=}, \code{show=}, \code{in\_\allowbreak{}order=}, \code{p\_\allowbreak{}value\_\allowbreak{}by=}, \code{sides=} or \code{interval=}; each column needs 2 values; cells below 5 rows get a note.}
-\wordfield{References}{Bishop et al. 2007; Venables \& Ripley 2002}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-counts-of]{page \pageref{word:table.compare-counts-of}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-shape-to}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to()}}\par\nopagebreak
 \wordfield{Default}{Against the normal distribution: the Shapiro-Wilk test (as R \code{shapiro.\allowbreak{}test()}). Against another named shape: the Anderson-Darling test with a parametric-bootstrap p-value (9999 samples, seed 1).}
@@ -56225,13 +55954,6 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Checks}{As \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of}.}
 \wordfield{References}{Cochran 1954; Campbell 2007}
 \wordfield{In the dictionary}{\hyperref[word:sdata.compare-counts]{page \pageref{word:sdata.compare-counts}}}
-\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:sdata.find-correlation-from}\noindent{\sffamily\bfseries\color{brand}\code{sdata.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}from()}}\par\nopagebreak
-\wordfield{Default}{r from a reported statistic by R effectsize: \code{t\_\allowbreak{}to\_\allowbreak{}r} (r = t / \code{sqrt(t\textasciicircum{}2 + df)}, 95 \% interval from the noncentral t), \code{z\_\allowbreak{}to\_\allowbreak{}r} (r = z / \code{sqrt(z\textasciicircum{}2 + rows)}, 95 \% interval from the normal z), \code{d\_\allowbreak{}to\_\allowbreak{}r} (r = d / \code{sqrt(d\textasciicircum{}2 + 4)}) and \code{oddsratio\_\allowbreak{}to\_\allowbreak{}r} (the log odds ratio times \code{sqrt(3)} / pi as d, then r).}
-\wordfield{Alternatives}{\code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} when the rows are at hand.}
-\wordfield{Why (P3)}{These are the usual conversions of meta-analysis (Ben-Shachar et al. 2020); d and the odds ratio take two groups of the same size (Chinn 2000 for the odds ratio), which the printout says.}
-\wordfield{Checks}{Exactly one of \code{t=}, \code{z=}, \code{d=}, \code{odds\_\allowbreak{}ratio=}; \code{t=} needs \code{degrees\_\allowbreak{}of\_\allowbreak{}freedom=}, \code{z=} needs \code{rows=}.}
-\wordfield{References}{Ben-Shachar et al. 2020; Chinn 2000}
-\wordfield{In the dictionary}{\hyperref[word:sdata.find-correlation-from]{page \pageref{word:sdata.find-correlation-from}}}
 \unsection{Risks and rates}{basis-group:Risks-and-rates}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-risks}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}risks()}}\par\nopagebreak
 \wordfield{Default}{Against the first group in sorted order: the risk in each group with its exact interval, the risk difference with Newcombe's score interval, the risk ratio and odds ratio with Wald intervals on the log scale, and the chi-square p-value with Yates' correction (as R \code{prop.\allowbreak{}test()}); the number needed to treat.}
@@ -57483,8 +57205,8 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-test-method-eq-bayesian}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{A Bayesian regression from R rstanarm::\code{stan\_\allowbreak{}glm()} (numbers, yes or no, counts) with rstanarm's default weakly informative priors scaled to the data, 4 chains of 2000 iterations and seed = \code{with\_\allowbreak{}seed}; each effect as the posterior median with its central 95 \% credible interval; rank-normalised R-hat and bulk and tail effective draws from the posterior package.}
 \wordfield{Alternatives}{\code{grouped\_\allowbreak{}by=} for a mixed model (\code{stan\_\allowbreak{}glmer}); leave out \code{test\_\allowbreak{}method=} for the usual model.}
-\wordfield{Why (P1)}{Weakly informative priors keep estimates stable without overruling the data (Gelman et al. 2008); the reporting guidelines ask for the priors, the convergence measures and the interval type to be stated (Kruschke 2021). The older R-hat misses some problems; the rank-normalised R-hat with the guide 1.01 and at least 400 effective draws are the current recommendation (Vehtari et al. 2021). 4 chains of 2000 iterations are rstanarm's defaults.}
-\wordfield{Checks}{Warnings come before any estimate when R-hat is above 1.01, there are fewer than 400 effective draws or any divergent transition, each with what to do; options other than \code{outcome=}, \code{grouped\_\allowbreak{}by=} and \code{with\_\allowbreak{}seed=} are refused.}
+\wordfield{Why (P1)}{Weakly informative priors keep estimates stable without overruling the data (Gelman et al. 2008); the reporting guidelines ask for the priors, the convergence measures and the interval type to be stated (Kruschke 2021). The older R-hat misses some problems; the rank-normalised R-hat with the guide below 1.01 and at least 400 effective draws are the current recommendation (Vehtari et al. 2021). 4 chains of 2000 iterations are rstanarm's defaults.}
+\wordfield{Checks}{Warnings come before any estimate when R-hat is not below 1.01, there are fewer than 400 effective draws or any divergent transition, each with what to do; options other than \code{outcome=}, \code{grouped\_\allowbreak{}by=} and \code{with\_\allowbreak{}seed=} are refused.}
 \wordfield{References}{Gelman et al. 2008; Vehtari et al. 2021; Kruschke 2021}
 \wordfield{In the dictionary}{\hyperref[word:table.explain]{page \pageref{word:table.explain}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-test-method-eq-bayesian-grouped-by-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{},\allowbreak{} grouped\_\allowbreak{}by=}}\par\nopagebreak
@@ -57691,13 +57413,6 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Checks}{Fewer than 20 groups get a note.}
 \wordfield{References}{Liang \& Zeger 1986; Pepe \& Anderson 1994}
 \wordfield{In the dictionary}{\hyperref[word:table.explain]{page \pageref{word:table.explain}}}
-\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.explain-neighbours-alike-in-order-of-eq-with-grouped-by-eq}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}explain()} \code{neighbours\_\allowbreak{}alike\_\allowbreak{}in\_\allowbreak{}order\_\allowbreak{}of= with grouped\_\allowbreak{}by=}}\par\nopagebreak
-\wordfield{Default}{A linear mixed model with neighbouring rows alike inside each group: R nlme::\code{lme(random = \textasciitilde{} 1 \textbar{} group,\allowbreak{} correlation = corAR1(form = \textasciitilde{} order \textbar{} group))} by REML, corCAR1 when the gaps are uneven; \code{own\_\allowbreak{}slope\_\allowbreak{}for=} gives random = \textasciitilde{} slope \textbar{} group. It is compared with the same mixed model without the correlation by \code{anova()}.}
-\wordfield{Alternatives}{Leave out \code{grouped\_\allowbreak{}by=} for generalised least squares (nlme::gls); leave out \code{neighbours\_\allowbreak{}alike\_\allowbreak{}in\_\allowbreak{}order\_\allowbreak{}of=} for the usual mixed model.}
-\wordfield{Why (P3)}{Repeated readings of one unit are often more alike when close in time, beyond what the unit's own level explains; an \code{AR(1)} structure inside each group models that (Pinheiro \& Bates 2000, chapter 5).}
-\wordfield{Checks}{One column of groups; order values repeated inside a group are refused; a spread between groups of about 0 gets a note.}
-\wordfield{References}{Pinheiro \& Bates 2000}
-\wordfield{In the dictionary}{\hyperref[word:table.explain]{page \pageref{word:table.explain}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.add-predicted-column}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}add\_\allowbreak{}predicted\_\allowbreak{}column()}}\par\nopagebreak
 \wordfield{Default}{No interval unless asked; \code{for\_\allowbreak{}new\_\allowbreak{}rows=True} gives a 95 \% prediction interval; intervals of GLMs are worked out on the link scale.}
 \wordfield{Alternatives}{\code{interval=}, \code{for\_\allowbreak{}new\_\allowbreak{}rows=}.}
@@ -57753,9 +57468,9 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.check-model-of-test-method-eq-bayesian}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of()} \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{The posterior predictive check: the data against 50 sets made up by the fitted model (rstanarm \code{posterior\_\allowbreak{}predict()}), as densities for numbers (R stats::\code{density()}, as bayesplot::\code{ppc\_\allowbreak{}dens\_\allowbreak{}overlay}) and as bars with the median and 90 \% interval of the made-up counts for yes/no and counts (as bayesplot::\code{ppc\_\allowbreak{}bars}).}
 \wordfield{Alternatives}{\code{show=\textquotedbl{}prior check\textquotedbl{}} for the prior predictive check (\code{prior\_\allowbreak{}PD} = TRUE).}
-\wordfield{Why (P2)}{Pictures of the data against data made up by the model show what a model misses better than one number, and the prior predictive check shows whether a prior allows impossible values (Gabry et al. 2019). 50 sets is what bayesplot's \code{pp\_\allowbreak{}check()} draws by default.}
+\wordfield{Why (P2)}{Pictures of the data against data made up by the model show what a model misses better than one number, and the prior predictive check shows whether a prior allows impossible values (Gabry et al. 2019). 50 sets is what bayesplot's \code{pp\_\allowbreak{}check()} draws by default. Posterior predictive checks are set out in Gelman et al. 2013 (chapter 6).}
 \wordfield{Checks}{The same convergence warnings as \code{explain(test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{})}.}
-\wordfield{References}{Gabry et al. 2019}
+\wordfield{References}{Gabry et al. 2019; Gelman et al. 2013}
 \wordfield{In the dictionary}{\hyperref[word:table.check-model-of]{page \pageref{word:table.check-model-of}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.check-model-of-show-eq-numbers}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of()} \code{show=\textquotedbl{}numbers\textquotedbl{}}}\par\nopagebreak
 \wordfield{Default}{The numbers \code{check\_\allowbreak{}model\_\allowbreak{}of} prints, as a table: variance inflation factors, Koenker's Breusch-Pagan test and White's test (least squares), the Brier score and the Hosmer-Lemeshow test (yes or no), the number of rows with a Cook's distance above 0.5; with \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} R-hat, effective draws and the posterior predictive check.}
@@ -59912,13 +59627,6 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P3)}{Radians keep the printed NumPy line exactly the same as the word (owner decision 2026-11-25); the sentence says which unit was used every time. \textit{Basis: convention.}}
 \wordfield{Checks}{\code{full\_\allowbreak{}turn=} is a number above 0, \code{\textquotedbl{}degrees\textquotedbl{}} or \code{\textquotedbl{}radians\textquotedbl{}}.}
 \wordfield{In the dictionary}{\hyperref[word:nums.take-sin]{page \pageref{word:nums.take-sin}}}
-\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:nums.change-unit}\noindent{\sffamily\bfseries\color{brand}\code{numbers.\allowbreak{}change\_\allowbreak{}unit()}}\par\nopagebreak
-\wordfield{Default}{The same as \code{table.\allowbreak{}change\_\allowbreak{}unit\_\allowbreak{}of}: SciPy \code{convert\_\allowbreak{}temperature} for temperatures, the exact SymPy \code{convert\_\allowbreak{}to} factor for the other units.}
-\wordfield{Alternatives}{\code{table.\allowbreak{}change\_\allowbreak{}unit\_\allowbreak{}of} for a column of a table.}
-\wordfield{Why (P3)}{The same parents and the same NIST factors as \code{table.\allowbreak{}change\_\allowbreak{}unit\_\allowbreak{}of} (Thompson \& Taylor 2008).}
-\wordfield{Checks}{Units of different kinds stop and list the units of the same kind.}
-\wordfield{References}{Thompson \& Taylor 2008; Meurer et al. 2017}
-\wordfield{In the dictionary}{\hyperref[word:nums.change-unit]{page \pageref{word:nums.change-unit}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:nums.find-where-biggest}\noindent{\sffamily\bfseries\color{brand}\code{numbers.\allowbreak{}find\_\allowbreak{}where\_\allowbreak{}biggest()}}\par\nopagebreak
 \wordfield{Default}{The position counted from 0, NumPy's own index; empty values skipped (np.nanargmax); on a tie, the first.}
 \wordfield{Alternatives}{\code{over=} for one position along a direction of a grid or block.}
@@ -60278,7 +59986,6 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Belenky G, Wesensten NJ, Thorne DR, Thomas ML, Sing HC, Redmond DP, Russo MB, Balkin TJ (2003). Patterns of performance degradation and restoration during sleep restriction and subsequent recovery: a sleep dose-response study. Journal of Sleep Research 12(1):1-12. \href{https://doi.org/10.1046/j.1365-2869.2003.00337.x}{doi:10.1046/j.1365-2869.2003.00337.x}
 \par\noindent\hangindent=1.5em Belia S, Fidler F, Williams J et al. (2005). Researchers Misunderstand Confidence Intervals and Standard Error Bars. Psychological Methods 10:389-396. \href{https://doi.org/10.1037/1082-989X.10.4.389}{doi:10.1037/1082-989X.10.4.389}
 \par\noindent\hangindent=1.5em Belsley DA, Kuh E, Welsch RE (1980). Regression Diagnostics: Identifying Influential Data and Sources of Collinearity. Wiley, New York. \href{https://doi.org/10.1002/0471725153}{doi:10.1002/0471725153}
-\par\noindent\hangindent=1.5em Ben-Shachar MS, Ludecke D, Makowski D (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software 5(56):2815. \href{https://doi.org/10.21105/joss.02815}{doi:10.21105/joss.02815}
 \par\noindent\hangindent=1.5em Benavoli A, Corani G, Mangili F (2016). Should We Really Use Post-Hoc Tests Based on Mean-Ranks? Journal of Machine Learning Research 17(5):1-10. \href{https://jmlr.org/papers/v17/benavoli16a.html}{https://jmlr.org/papers/v17/benavoli16a.html}
 \par\noindent\hangindent=1.5em Bender R, Lange S (2001). Adjusting for multiple testing\textemdash{}when and how? Journal of Clinical Epidemiology 54(4):343-349. \href{https://doi.org/10.1016/S0895-4356(00)00314-0}{doi:10.1016/S0895-4356(00)00314-0}
 \par\noindent\hangindent=1.5em Benjamini Y, Hochberg Y (1995). Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. Journal of the Royal Statistical Society Series B: Statistical Methodology 57(1):289-300. \href{https://doi.org/10.1111/j.2517-6161.1995.tb02031.x}{doi:10.1111/j.2517-6161.1995.tb02031.x}
@@ -60288,7 +59995,6 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Berk R, Brown L, Buja A et al. (2013). Valid post-selection inference. The Annals of Statistics 41:802-837. \href{https://doi.org/10.1214/12-AOS1077}{doi:10.1214/12-AOS1077}
 \par\noindent\hangindent=1.5em Bernaards CA, Jennrich RI (2005). Gradient Projection Algorithms and Software for Arbitrary Rotation Criteria in Factor Analysis. Educational and Psychological Measurement 65:676-696. \href{https://doi.org/10.1177/0013164404272507}{doi:10.1177/0013164404272507}
 \par\noindent\hangindent=1.5em Best DJ, Roberts DE (1975). Algorithm AS 89: The Upper Tail Probabilities of Spearman's Rho. Applied Statistics 24:377-379. \href{https://doi.org/10.2307/2347111}{doi:10.2307/2347111}
-\par\noindent\hangindent=1.5em Bishop YMM, Fienberg SE, Holland PW (2007). Discrete Multivariate Analysis: Theory and Practice. Springer, New York (first published 1975). \href{https://doi.org/10.1007/978-0-387-72806-3}{doi:10.1007/978-0-387-72806-3}
 \par\noindent\hangindent=1.5em Bivand RS, Wong DWS (2018). Comparing implementations of global and local indicators of spatial association. TEST 27(3):716-748. \href{https://doi.org/10.1007/s11749-018-0599-x}{doi:10.1007/s11749-018-0599-x}
 \par\noindent\hangindent=1.5em Bland JM, Altman DG (1986). Statistical methods for assessing agreement between two methods of clinical measurement. The Lancet 327(8476):307-310. \href{https://doi.org/10.1016/S0140-6736(86)90837-8}{doi:10.1016/S0140-6736(86)90837-8}
 \par\noindent\hangindent=1.5em Bland JM, Altman DG (1994). Statistics Notes: One and two sided tests of significance. BMJ 309:248. \href{https://doi.org/10.1136/bmj.309.6949.248}{doi:10.1136/bmj.309.6949.248}
@@ -60344,7 +60050,6 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Chatfield C (1993). Calculating Interval Forecasts. Journal of Business \& Economic Statistics 11(2):121-135. \href{https://doi.org/10.1080/07350015.1993.10509938}{doi:10.1080/07350015.1993.10509938}
 \par\noindent\hangindent=1.5em Chatterjee S (2021). A New Coefficient of Correlation. Journal of the American Statistical Association 116:2009-2022. \href{https://doi.org/10.1080/01621459.2020.1758115}{doi:10.1080/01621459.2020.1758115}
 \par\noindent\hangindent=1.5em Chen SX (2000). Probability density function estimation using gamma kernels. Annals of the Institute of Statistical Mathematics 52:471-480. \href{https://doi.org/10.1023/A:1004165218295}{doi:10.1023/A:1004165218295}
-\par\noindent\hangindent=1.5em Chinn S (2000). A simple method for converting an odds ratio to effect size for use in meta-analysis. Statistics in Medicine 19(22):3127-3131. \href{https://doi.org/10.1002/1097-0258(20001130)19:22\%3C3127::AID-SIM784\%3E3.0.CO\%3B2-M}{doi:10.1002/1097-0258(20001130)19:22\textless{}3127::AID-SIM784\textgreater{}3.0.CO;2-M}
 \par\noindent\hangindent=1.5em Clarke KR (1993). Non-parametric multivariate analyses of changes in community structure. Australian Journal of Ecology 18:117-143. \href{https://doi.org/10.1111/j.1442-9993.1993.tb00438.x}{doi:10.1111/j.1442-9993.1993.tb00438.x}
 \par\noindent\hangindent=1.5em Cleveland RB, Cleveland WS, McRae JE, Terpenning I (1990). STL: a seasonal-trend decomposition procedure based on loess. Journal of Official Statistics 6(1):3-73. \href{https://www.scb.se/contentassets/ca21efb41fee47d293bbee5bf7be7fb3/stl-a-seasonal-trend-decomposition-procedure-based-on-loess.pdf}{https://www.scb.se/contentassets/ca21efb41fee47d293bbee5bf7be7fb3/stl-a-seasonal-trend-decomposition-procedure-based-on-loess.pdf}
 \par\noindent\hangindent=1.5em Cleveland WS (1979). Robust Locally Weighted Regression and Smoothing Scatterplots. Journal of the American Statistical Association 74:829-836. \href{https://doi.org/10.1080/01621459.1979.10481038}{doi:10.1080/01621459.1979.10481038}
@@ -60364,7 +60069,6 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Consul PC, Famoye F (1992). Generalized Poisson regression model. Communications in Statistics - Theory and Methods 21(1):89-109. \href{https://doi.org/10.1080/03610929208830766}{doi:10.1080/03610929208830766}
 \par\noindent\hangindent=1.5em Consul PC, Jain GC (1973). A Generalization of the Poisson Distribution. Technometrics 15(4):791-799. \href{https://doi.org/10.1080/00401706.1973.10489112}{doi:10.1080/00401706.1973.10489112}
 \par\noindent\hangindent=1.5em Cook RD (1977). Detection of Influential Observation in Linear Regression. Technometrics 19:15-18. \href{https://doi.org/10.2307/1268249}{doi:10.2307/1268249}
-\par\noindent\hangindent=1.5em Cousineau D (2005). Confidence intervals in within-subject designs: A simpler solution to Loftus and Masson's method. Tutorials in Quantitative Methods for Psychology 1(1):42-45. \href{https://doi.org/10.20982/tqmp.01.1.p042}{doi:10.20982/tqmp.01.1.p042}
 \par\noindent\hangindent=1.5em Cox DR (1972). Regression Models and Life-Tables. Journal of the Royal Statistical Society Series B: Statistical Methodology 34(2):187-202. \href{https://doi.org/10.1111/j.2517-6161.1972.tb00899.x}{doi:10.1111/j.2517-6161.1972.tb00899.x}
 \par\noindent\hangindent=1.5em Crameri F, Shephard GE, Heron PJ (2020). The misuse of colour in science communication. Nature Communications 11. \href{https://doi.org/10.1038/s41467-020-19160-7}{doi:10.1038/s41467-020-19160-7}
 \par\noindent\hangindent=1.5em Cram\'er H (1946). Mathematical Methods of Statistics. Princeton University Press (Princeton Mathematical Series 9). \href{https://doi.org/10.1515/9781400883868}{doi:10.1515/9781400883868}
@@ -60464,13 +60168,14 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Friedman M (1937). The Use of Ranks to Avoid the Assumption of Normality Implicit in the Analysis of Variance. Journal of the American Statistical Association 32(200):675-701. \href{https://doi.org/10.1080/01621459.1937.10503522}{doi:10.1080/01621459.1937.10503522}
 \par\noindent\hangindent=1.5em Friendly M (1994). Mosaic displays for multi-way contingency tables. Journal of the American Statistical Association 89(425):190-200. \href{https://doi.org/10.1080/01621459.1994.10476460}{doi:10.1080/01621459.1994.10476460}
 \par\noindent\hangindent=1.5em Frigge M, Hoaglin DC, Iglewicz B (1989). Some Implementations of the Boxplot. The American Statistician 43:50-54. \href{https://doi.org/10.1080/00031305.1989.10475612}{doi:10.1080/00031305.1989.10475612}
-\par\noindent\hangindent=1.5em Gabry J, Simpson D, Vehtari A, Betancourt M, Gelman A (2019). Visualization in Bayesian Workflow. Journal of the Royal Statistical Society Series A 182:389-402. \href{https://doi.org/10.1111/rssa.12378}{doi:10.1111/rssa.12378}
+\par\noindent\hangindent=1.5em Gabry J, Simpson D, Vehtari A, Betancourt M, Gelman A (2019). Visualization in Bayesian Workflow. Journal of the Royal Statistical Society Series A 182(2):389-402. \href{https://doi.org/10.1111/rssa.12378}{doi:10.1111/rssa.12378}
 \par\noindent\hangindent=1.5em Gail MH, Lubin JH, Rubinstein LV (1981). Likelihood calculations for matched case-control studies and survival studies with tied death times. Biometrika 68(3):703-707. \href{https://doi.org/10.1093/biomet/68.3.703}{doi:10.1093/biomet/68.3.703}
 \par\noindent\hangindent=1.5em Games PA, Howell JF (1976). Pairwise Multiple Comparison Procedures with Unequal N's and/or Variances: A Monte Carlo Study. Journal of Educational Statistics 1(2):113-125. \href{https://doi.org/10.3102/10769986001002113}{doi:10.3102/10769986001002113}
 \par\noindent\hangindent=1.5em Gardner ES, McKenzie E (1985). Forecasting Trends in Time Series. Management Science 31(10):1237-1246. \href{https://doi.org/10.1287/mnsc.31.10.1237}{doi:10.1287/mnsc.31.10.1237}
 \par\noindent\hangindent=1.5em Garwood F (1936). (i) Fiducial Limits for the Poisson Distribution. Biometrika 28(3-4):437-442. \href{https://doi.org/10.1093/biomet/28.3-4.437}{doi:10.1093/biomet/28.3-4.437}
 \par\noindent\hangindent=1.5em Gelman A (2008). Scaling regression inputs by dividing by two standard deviations. Statistics in Medicine 27:2865-2873. \href{https://doi.org/10.1002/sim.3107}{doi:10.1002/sim.3107}
-\par\noindent\hangindent=1.5em Gelman A, Jakulin A, Pittau MG, Su YS (2008). A weakly informative default prior distribution for logistic and other regression models. The Annals of Applied Statistics 2:1360-1383. \href{https://doi.org/10.1214/08-AOAS191}{doi:10.1214/08-AOAS191}
+\par\noindent\hangindent=1.5em Gelman A, Carlin JB, Stern HS, Dunson DB, Vehtari A, Rubin DB (2013). Bayesian Data Analysis. 3rd edition. Boca Raton: Chapman and Hall/CRC. \href{https://doi.org/10.1201/b16018}{doi:10.1201/b16018}
+\par\noindent\hangindent=1.5em Gelman A, Jakulin A, Pittau MG, Su YS (2008). A weakly informative default prior distribution for logistic and other regression models. The Annals of Applied Statistics 2(4):1360-1383. \href{https://doi.org/10.1214/08-AOAS191}{doi:10.1214/08-AOAS191}
 \par\noindent\hangindent=1.5em Gelman A, Stern H (2006). The Difference Between `{}`Significant'{}' and `{}`Not Significant'{}' is not Itself Statistically Significant. The American Statistician 60:328-331. \href{https://doi.org/10.1198/000313006X152649}{doi:10.1198/000313006X152649}
 \par\noindent\hangindent=1.5em Gigerenzer G, Hoffrage U (1995). How to improve Bayesian reasoning without instruction: Frequency formats. Psychological Review 102(4):684-704. \href{https://doi.org/10.1037/0033-295X.102.4.684}{doi:10.1037/0033-295X.102.4.684}
 \par\noindent\hangindent=1.5em Gilleland E, Katz RW (2016). extRemes 2.0: An Extreme Value Analysis Package in R. Journal of Statistical Software 72(8):1-39. \href{https://doi.org/10.18637/jss.v072.i08}{doi:10.18637/jss.v072.i08}
@@ -60491,7 +60196,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Greenland S, Robins JM (1985). Estimation of a Common Effect Parameter from Sparse Follow-Up Data. Biometrics 41(1):55-68. \href{https://doi.org/10.2307/2530643}{doi:10.2307/2530643}
 \par\noindent\hangindent=1.5em Greenland S, Schlesselman JJ, Criqui MH (1986). The fallacy of employing standardized regression coefficients and correlations as measures of effect. American Journal of Epidemiology 123:203-208. \href{https://doi.org/10.1093/oxfordjournals.aje.a114229}{doi:10.1093/oxfordjournals.aje.a114229}
 \par\noindent\hangindent=1.5em Grogger JT, Carson RT (1991). Models for truncated counts. Journal of Applied Econometrics 6(3):225-238. \href{https://doi.org/10.1002/jae.3950060302}{doi:10.1002/jae.3950060302}
-\par\noindent\hangindent=1.5em Gunel E, Dickey J (1974). Bayes factors for independence in contingency tables. Biometrika 61:545-557. \href{https://doi.org/10.1093/biomet/61.3.545}{doi:10.1093/biomet/61.3.545}
+\par\noindent\hangindent=1.5em Gunel E, Dickey J (1974). Bayes factors for independence in contingency tables. Biometrika 61(3):545-557. \href{https://doi.org/10.1093/biomet/61.3.545}{doi:10.1093/biomet/61.3.545}
 \par\noindent\hangindent=1.5em Guo X, Pan W, Connett JE et al. (2005). Small-sample performance of the robust score test and its modifications in generalized estimating equations. Statistics in Medicine 24:3479-3495. \href{https://doi.org/10.1002/sim.2161}{doi:10.1002/sim.2161}
 \par\noindent\hangindent=1.5em Gustafsson F (1996). Determining the initial states in forward-backward filtering. IEEE Transactions on Signal Processing 44:988-992. \href{https://doi.org/10.1109/78.492552}{doi:10.1109/78.492552}
 \par\noindent\hangindent=1.5em Haberman SJ (1973). The Analysis of Residuals in Cross-Classified Tables. Biometrics 29(1):205-220. \href{https://doi.org/10.2307/2529686}{doi:10.2307/2529686}
@@ -60586,7 +60291,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em IntHout J, Ioannidis JP, Borm GF (2014). The Hartung-Knapp-Sidik-Jonkman method for random effects meta-analysis is straightforward and considerably outperforms the standard DerSimonian-Laird method. BMC Medical Research Methodology 14. \href{https://doi.org/10.1186/1471-2288-14-25}{doi:10.1186/1471-2288-14-25}
 \par\noindent\hangindent=1.5em IntHout J, Ioannidis JPA, Rovers MM et al. (2016). Plea for routinely presenting prediction intervals in meta-analysis. BMJ Open 6:e010247. \href{https://doi.org/10.1136/bmjopen-2015-010247}{doi:10.1136/bmjopen-2015-010247}
 \par\noindent\hangindent=1.5em Jamieson S (2004). Likert scales: how to (ab)use them. Medical Education 38:1217-1218. \href{https://doi.org/10.1111/j.1365-2929.2004.02012.x}{doi:10.1111/j.1365-2929.2004.02012.x}
-\par\noindent\hangindent=1.5em Jamil T, Ly A, Morey RD, Love J, Marsman M, Wagenmakers EJ (2017). Default 'Gunel and Dickey' Bayes factors for contingency tables. Behavior Research Methods 49:638-652. \href{https://doi.org/10.3758/s13428-016-0739-8}{doi:10.3758/s13428-016-0739-8}
+\par\noindent\hangindent=1.5em Jamil T, Ly A, Morey RD, Love J, Marsman M, Wagenmakers EJ (2017). Default 'Gunel and Dickey' Bayes factors for contingency tables. Behavior Research Methods 49(2):638-652. \href{https://doi.org/10.3758/s13428-016-0739-8}{doi:10.3758/s13428-016-0739-8}
 \par\noindent\hangindent=1.5em Jan S-L, Shieh G (2019). On the extended Welch test for assessing equivalence of standardized means. Statistics in Biopharmaceutical Research 12(3):344-351 (published online 2019, in print 2020). \href{https://doi.org/10.1080/19466315.2019.1654915}{doi:10.1080/19466315.2019.1654915}
 \par\noindent\hangindent=1.5em Jarque CM, Bera AK (1987). A Test for Normality of Observations and Regression Residuals. International Statistical Review 55:163-172. \href{https://doi.org/10.2307/1403192}{doi:10.2307/1403192}
 \par\noindent\hangindent=1.5em Joanes DN, Gill CA (1998). Comparing measures of sample skewness and kurtosis. Journal of the Royal Statistical Society: Series D (The Statistician) 47:183-189. \href{https://doi.org/10.1111/1467-9884.00122}{doi:10.1111/1467-9884.00122}
@@ -60599,6 +60304,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Kaiser HF (1958). The Varimax Criterion for Analytic Rotation in Factor Analysis. Psychometrika 23:187-200. \href{https://doi.org/10.1007/BF02289233}{doi:10.1007/BF02289233}
 \par\noindent\hangindent=1.5em Kalbfleisch JD, Prentice RL (2002). The Statistical Analysis of Failure Time Data (2nd ed.). Wiley Series in Probability and Statistics. Wiley, Hoboken. \href{https://doi.org/10.1002/9781118032985}{doi:10.1002/9781118032985}
 \par\noindent\hangindent=1.5em Kaplan EL, Meier P (1958). Nonparametric Estimation from Incomplete Observations. Journal of the American Statistical Association 53(282):457-481. \href{https://doi.org/10.1080/01621459.1958.10501452}{doi:10.1080/01621459.1958.10501452}
+\par\noindent\hangindent=1.5em Kass RE, Raftery AE (1995). Bayes Factors. Journal of the American Statistical Association 90(430):773-795. \href{https://doi.org/10.1080/01621459.1995.10476572}{doi:10.1080/01621459.1995.10476572}
 \par\noindent\hangindent=1.5em Katz D, Baptista J, Azen SP et al. (1978). Obtaining Confidence Intervals for the Risk Ratio in Cohort Studies. Biometrics 34(3):469-474. \href{https://doi.org/10.2307/2530610}{doi:10.2307/2530610}
 \par\noindent\hangindent=1.5em Kaufman L, Rousseeuw PJ (1990). Finding Groups in Data. Wiley Series in Probability and Statistics. \href{https://doi.org/10.1002/9780470316801}{doi:10.1002/9780470316801}
 \par\noindent\hangindent=1.5em Kendall MG (1938). A New Measure of Rank Correlation. Biometrika 30(1-2):81-93. \href{https://doi.org/10.1093/biomet/30.1-2.81}{doi:10.1093/biomet/30.1-2.81}
@@ -60622,7 +60328,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Kosmidis I, Zeileis A (2026). Extended-support beta regression for [0, 1] responses. Journal of the Royal Statistical Society Series C: Applied Statistics 75(1):139-157. \href{https://doi.org/10.1093/jrsssc/qlaf039}{doi:10.1093/jrsssc/qlaf039}
 \par\noindent\hangindent=1.5em Kramer CY (1956). Extension of Multiple Range Tests to Group Means with Unequal Numbers of Replications. Biometrics 12(3):307-310. \href{https://doi.org/10.2307/3001469}{doi:10.2307/3001469}
 \par\noindent\hangindent=1.5em Krishnamoorthy K, Thomson J (2004). A more powerful test for comparing two Poisson means. Journal of Statistical Planning and Inference 119(1):23-35. \href{https://doi.org/10.1016/S0378-3758(02)00408-1}{doi:10.1016/S0378-3758(02)00408-1}
-\par\noindent\hangindent=1.5em Kruschke JK (2021). Bayesian Analysis Reporting Guidelines. Nature Human Behaviour 5:1282-1291. \href{https://doi.org/10.1038/s41562-021-01177-7}{doi:10.1038/s41562-021-01177-7}
+\par\noindent\hangindent=1.5em Kruschke JK (2021). Bayesian Analysis Reporting Guidelines. Nature Human Behaviour 5(10):1282-1291. \href{https://doi.org/10.1038/s41562-021-01177-7}{doi:10.1038/s41562-021-01177-7}
 \par\noindent\hangindent=1.5em Kruskal JB (1964). Multidimensional Scaling by Optimizing Goodness of Fit to a Nonmetric Hypothesis. Psychometrika 29:1-27. \href{https://doi.org/10.1007/BF02289565}{doi:10.1007/BF02289565}
 \par\noindent\hangindent=1.5em Kruskal WH, Wallis WA (1952). Use of Ranks in One-Criterion Variance Analysis. Journal of the American Statistical Association 47(260):583-621. \href{https://doi.org/10.1080/01621459.1952.10483441}{doi:10.1080/01621459.1952.10483441}
 \par\noindent\hangindent=1.5em Kwiatkowski D, Phillips PCB, Schmidt P, Shin Y (1992). Testing the null hypothesis of stationarity against the alternative of a unit root. Journal of Econometrics 54(1-3):159-178. \href{https://doi.org/10.1016/0304-4076(92)90104-Y}{doi:10.1016/0304-4076(92)90104-Y}
@@ -60636,6 +60342,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Latouche A, Allignol A, Beyersmann J et al. (2013). A competing risks analysis should report results on all cause-specific hazards and cumulative incidence functions. Journal of Clinical Epidemiology 66(6):648-653. \href{https://doi.org/10.1016/j.jclinepi.2012.09.017}{doi:10.1016/j.jclinepi.2012.09.017}
 \par\noindent\hangindent=1.5em Lawson CL, Hanson RJ (1995). Solving Least Squares Problems. Society for Industrial and Applied Mathematics, Philadelphia (first published 1974). \href{https://doi.org/10.1137/1.9781611971217}{doi:10.1137/1.9781611971217}
 \par\noindent\hangindent=1.5em Lee L, Helsel D (2005). Statistical analysis of water-quality data containing multiple detection limits: S-language software for regression on order statistics. Computers \& Geosciences 31:1241-1248. \href{https://doi.org/10.1016/j.cageo.2005.03.012}{doi:10.1016/j.cageo.2005.03.012}
+\par\noindent\hangindent=1.5em Lee MD, Wagenmakers EJ (2013). Bayesian Cognitive Modeling: A Practical Course. 1st edition. Cambridge: Cambridge University Press. \href{https://doi.org/10.1017/CBO9781139087759}{doi:10.1017/CBO9781139087759}
 \par\noindent\hangindent=1.5em Leeflang MMG, Moons KGM, Reitsma JB et al. (2008). Bias in Sensitivity and Specificity Caused by Data-Driven Selection of Optimal Cutoff Values: Mechanisms, Magnitude, and Solutions. Clinical Chemistry 54(4):729-737. \href{https://doi.org/10.1373/clinchem.2007.096032}{doi:10.1373/clinchem.2007.096032}
 \par\noindent\hangindent=1.5em Legendre P (1993). Spatial Autocorrelation: Trouble or New Paradigm?. Ecology 74(6):1659-1673. \href{https://doi.org/10.2307/1939924}{doi:10.2307/1939924}
 \par\noindent\hangindent=1.5em Legendre P, Anderson MJ (1999). Distance-based redundancy analysis: testing multispecies responses in multifactorial ecological experiments. Ecological Monographs 69:1-24. \href{https://doi.org/10.1890/0012-9615(1999)069\%5B0001:DBRATM\%5D2.0.CO\%3B2}{doi:10.1890/0012-9615(1999)069[0001:DBRATM]2.0.CO;2}
@@ -60702,7 +60409,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Mizon GE, Richard JF (1986). The Encompassing Principle and its Application to Testing Non-Nested Hypotheses. Econometrica 54:657. \href{https://doi.org/10.2307/1911313}{doi:10.2307/1911313}
 \par\noindent\hangindent=1.5em Mood AM (1954). On the Asymptotic Efficiency of Certain Nonparametric Two-Sample Tests. The Annals of Mathematical Statistics 25(3):514-522. \href{https://doi.org/10.1214/aoms/1177728719}{doi:10.1214/aoms/1177728719}
 \par\noindent\hangindent=1.5em Moran PAP (1950). Notes on continuous stochastic phenomena. Biometrika 37(1-2):17-23. \href{https://doi.org/10.1093/biomet/37.1-2.17}{doi:10.1093/biomet/37.1-2.17}
-\par\noindent\hangindent=1.5em Morey RD (2008). Confidence intervals from normalized data: A correction to Cousineau (2005). Tutorials in Quantitative Methods for Psychology 4(2):61-64. \href{https://doi.org/10.20982/tqmp.04.2.p061}{doi:10.20982/tqmp.04.2.p061}
+\par\noindent\hangindent=1.5em Morey RD, Hoekstra R, Rouder JN, Lee MD, Wagenmakers EJ (2016). The fallacy of placing confidence in confidence intervals. Psychonomic Bulletin \& Review 23(1):103-123. \href{https://doi.org/10.3758/s13423-015-0947-8}{doi:10.3758/s13423-015-0947-8}
 \par\noindent\hangindent=1.5em Morris TP, Jarvis CI, Cragg W et al. (2019). Proposals on Kaplan\textendash{}Meier plots in medical research and a survey of stakeholder views: KMunicate. BMJ Open 9(9):e030215. \href{https://doi.org/10.1136/bmjopen-2019-030215}{doi:10.1136/bmjopen-2019-030215}
 \par\noindent\hangindent=1.5em Muggeo VMR (2003). Estimating regression models with unknown break-points. Statistics in Medicine 22:3055-3071. \href{https://doi.org/10.1002/sim.1545}{doi:10.1002/sim.1545}
 \par\noindent\hangindent=1.5em Mullahy J (1986). Specification and testing of some modified count data models. Journal of Econometrics 33(3):341-365. \href{https://doi.org/10.1016/0304-4076(86)90002-3}{doi:10.1016/0304-4076(86)90002-3}
@@ -60781,7 +60488,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Rockhill B, Newman B, Weinberg C (1998). Use and misuse of population attributable fractions. American Journal of Public Health 88(1):15-19. \href{https://doi.org/10.2105/AJPH.88.1.15}{doi:10.2105/AJPH.88.1.15}
 \par\noindent\hangindent=1.5em Rosenbaum PR, Rubin DB (1983). The central role of the propensity score in observational studies for causal effects. Biometrika 70(1):41-55. \href{https://doi.org/10.1093/biomet/70.1.41}{doi:10.1093/biomet/70.1.41}
 \par\noindent\hangindent=1.5em Rosseel Y (2012). lavaan: An R Package for Structural Equation Modeling. Journal of Statistical Software 48. \href{https://doi.org/10.18637/jss.v048.i02}{doi:10.18637/jss.v048.i02}
-\par\noindent\hangindent=1.5em Rouder JN, Speckman PL, Sun D, Morey RD, Iverson G (2009). Bayesian t tests for accepting and rejecting the null hypothesis. Psychonomic Bulletin \& Review 16:225-237. \href{https://doi.org/10.3758/PBR.16.2.225}{doi:10.3758/PBR.16.2.225}
+\par\noindent\hangindent=1.5em Rouder JN, Speckman PL, Sun D, Morey RD, Iverson G (2009). Bayesian t tests for accepting and rejecting the null hypothesis. Psychonomic Bulletin \& Review 16(2):225-237. \href{https://doi.org/10.3758/PBR.16.2.225}{doi:10.3758/PBR.16.2.225}
 \par\noindent\hangindent=1.5em Rousseeuw P, Yohai V (1984). Robust regression by means of S-estimators. In: Robust and Nonlinear Time Series Analysis. Springer, New York, 256-272. \href{https://doi.org/10.1007/978-1-4615-7821-5_15}{doi:10.1007/978-1-4615-7821-5\_15}
 \par\noindent\hangindent=1.5em Rousseeuw PJ (1984). Least median of squares regression. Journal of the American Statistical Association 79:871-880. \href{https://doi.org/10.1080/01621459.1984.10477105}{doi:10.1080/01621459.1984.10477105}
 \par\noindent\hangindent=1.5em Rousseeuw PJ (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. Journal of Computational and Applied Mathematics 20:53-65. \href{https://doi.org/10.1016/0377-0427(87)90125-7}{doi:10.1016/0377-0427(87)90125-7}
@@ -60925,7 +60632,6 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em ter Braak CJF (1986). Canonical Correspondence Analysis: A New Eigenvector Technique for Multivariate Direct Gradient Analysis. Ecology 67:1167-1179. \href{https://doi.org/10.2307/1938672}{doi:10.2307/1938672}
 \par\noindent\hangindent=1.5em Terpstra TJ (1952). The Asymptotic Normality and Consistency of Kendall's Test Against Trend, When Ties Are Present in One Ranking. Indagationes Mathematicae (Proceedings) 55:327-333. \href{https://doi.org/10.1016/S1385-7258(52)50043-X}{doi:10.1016/S1385-7258(52)50043-X}
 \par\noindent\hangindent=1.5em Therneau TM, Grambsch PM (2000). Modeling Survival Data: Extending the Cox Model. Statistics for Biology and Health. Springer, New York. \href{https://doi.org/10.1007/978-1-4757-3294-8}{doi:10.1007/978-1-4757-3294-8}
-\par\noindent\hangindent=1.5em Thompson A, Taylor BN (2008). Guide for the Use of the International System of Units (SI). NIST Special Publication 811. National Institute of Standards and Technology, Gaithersburg. \href{https://doi.org/10.6028/NIST.SP.811e2008}{doi:10.6028/NIST.SP.811e2008}
 \par\noindent\hangindent=1.5em Thompson SG, Higgins JPT (2002). How should meta-regression analyses be undertaken and interpreted? Statistics in Medicine 21:1559-1573. \href{https://doi.org/10.1002/sim.1187}{doi:10.1002/sim.1187}
 \par\noindent\hangindent=1.5em Thompson WR (1936). On Confidence Ranges for the Median and Other Expectation Distributions for Populations of Unknown Distribution Form. The Annals of Mathematical Statistics 7:122-128. \href{https://doi.org/10.1214/aoms/1177732502}{doi:10.1214/aoms/1177732502}
 \par\noindent\hangindent=1.5em Tibshirani R (1996). Regression Shrinkage and Selection Via the Lasso. Journal of the Royal Statistical Society Series B: Statistical Methodology 58:267-288. \href{https://doi.org/10.1111/j.2517-6161.1996.tb02080.x}{doi:10.1111/j.2517-6161.1996.tb02080.x}
@@ -60939,9 +60645,8 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em van Buuren S, Groothuis-Oudshoorn K (2011). mice: Multivariate Imputation by Chained Equations in R. Journal of Statistical Software 45(3):1-67. \href{https://doi.org/10.18637/jss.v045.i03}{doi:10.18637/jss.v045.i03}
 \par\noindent\hangindent=1.5em Van Calster B, McLernon DJ, van Smeden M et al. (2019). Calibration: the Achilles heel of predictive analytics. BMC Medicine 17(1):230. \href{https://doi.org/10.1186/s12916-019-1466-7}{doi:10.1186/s12916-019-1466-7}
 \par\noindent\hangindent=1.5em Vasicek O (1976). A Test for Normality Based on Sample Entropy. Journal of the Royal Statistical Society Series B: Statistical Methodology 38:54-59. \href{https://doi.org/10.1111/j.2517-6161.1976.tb01566.x}{doi:10.1111/j.2517-6161.1976.tb01566.x}
-\par\noindent\hangindent=1.5em Vehtari A, Gelman A, Simpson D, Carpenter B, Buerkner PC (2021). Rank-Normalization, Folding, and Localization: An Improved R-hat for Assessing Convergence of MCMC (with Discussion). Bayesian Analysis 16:667-718. \href{https://doi.org/10.1214/20-BA1221}{doi:10.1214/20-BA1221}
+\par\noindent\hangindent=1.5em Vehtari A, Gelman A, Simpson D, Carpenter B, Buerkner PC (2021). Rank-Normalization, Folding, and Localization: An Improved R-hat for Assessing Convergence of MCMC (with Discussion). Bayesian Analysis 16(2):667-718. \href{https://doi.org/10.1214/20-BA1221}{doi:10.1214/20-BA1221}
 \par\noindent\hangindent=1.5em Venables WN, Ripley BD (2002). Modern Applied Statistics with S (4th ed.). Statistics and Computing. Springer, New York. \href{https://doi.org/10.1007/978-0-387-21706-2}{doi:10.1007/978-0-387-21706-2}
-\par\noindent\hangindent=1.5em Venn J (1880). On the diagrammatic and mechanical representation of propositions and reasonings. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 10(59):1-18. \href{https://doi.org/10.1080/14786448008626877}{doi:10.1080/14786448008626877}
 \par\noindent\hangindent=1.5em Venzon DJ, Moolgavkar SH (1988). A Method for Computing Profile-Likelihood-Based Confidence Intervals. Applied Statistics 37:87. \href{https://doi.org/10.2307/2347496}{doi:10.2307/2347496}
 \par\noindent\hangindent=1.5em Ver Hoef JM, Boveng PL (2007). Quasi-poisson vs. negative binomial regression: how should we model overdispersed count data? Ecology 88(11):2766-2772. \href{https://doi.org/10.1890/07-0043.1}{doi:10.1890/07-0043.1}
 \par\noindent\hangindent=1.5em Veroniki AA, Jackson D, Viechtbauer W et al. (2016). Methods to estimate the between-study variance and its uncertainty in meta-analysis. Research Synthesis Methods 7:55-79. \href{https://doi.org/10.1002/jrsm.1164}{doi:10.1002/jrsm.1164}
@@ -60951,7 +60656,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Vittinghoff E, McCulloch CE (2007). Relaxing the Rule of Ten Events per Variable in Logistic and Cox Regression. American Journal of Epidemiology 165:710-718. \href{https://doi.org/10.1093/aje/kwk052}{doi:10.1093/aje/kwk052}
 \par\noindent\hangindent=1.5em Vogelstein JT, Bridgeford EW, Wang Q et al. (2019). Discovering and deciphering relationships across disparate data modalities. eLife 8:e41690. \href{https://doi.org/10.7554/eLife.41690}{doi:10.7554/eLife.41690}
 \par\noindent\hangindent=1.5em Vogelstein JT, Conroy JM, Lyzinski V et al. (2015). Fast Approximate Quadratic Programming for Graph Matching. PLoS ONE 10:e0121002. \href{https://doi.org/10.1371/journal.pone.0121002}{doi:10.1371/journal.pone.0121002}
-\par\noindent\hangindent=1.5em Wagenmakers EJ, Marsman M, Jamil T, Ly A, Verhagen J, Love J, Selker R, Gronau QF, Smira M, Epskamp S, Matzke D, Rouder JN, Morey RD (2018). Bayesian inference for psychology. Part I: Theoretical advantages and practical ramifications. Psychonomic Bulletin \& Review 25:35-57. \href{https://doi.org/10.3758/s13423-017-1343-3}{doi:10.3758/s13423-017-1343-3}
+\par\noindent\hangindent=1.5em Wagenmakers EJ, Marsman M, Jamil T, Ly A, Verhagen J, Love J, Selker R, Gronau QF, Smira M, Epskamp S, Matzke D, Rouder JN, Morey RD (2018). Bayesian inference for psychology. Part I: Theoretical advantages and practical ramifications. Psychonomic Bulletin \& Review 25(1):35-57. \href{https://doi.org/10.3758/s13423-017-1343-3}{doi:10.3758/s13423-017-1343-3}
 \par\noindent\hangindent=1.5em Wald A, Wolfowitz J (1940). On a Test Whether Two Samples are from the Same Population. The Annals of Mathematical Statistics 11(2):147-162. \href{https://doi.org/10.1214/aoms/1177731909}{doi:10.1214/aoms/1177731909}
 \par\noindent\hangindent=1.5em Walker E, Nowacki AS (2011). Understanding equivalence and noninferiority testing. Journal of General Internal Medicine 26(2):192-196. \href{https://doi.org/10.1007/s11606-010-1513-8}{doi:10.1007/s11606-010-1513-8}
 \par\noindent\hangindent=1.5em Ward JH (1963). Hierarchical Grouping to Optimize an Objective Function. Journal of the American Statistical Association 58:236-244. \href{https://doi.org/10.1080/01621459.1963.10500845}{doi:10.1080/01621459.1963.10500845}
@@ -61084,8 +60789,6 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:grid.change-size-to}{grid.change\_size\_to()}
 \indexline{word:nums.change-time-step}{numbers.change\_time\_step()}
 \indexline{word:table.change-time-zone-in}{table.change\_time\_zone\_in()}
-\indexline{word:nums.change-unit}{numbers.change\_unit()}
-\indexline{word:table.change-unit-of}{table.change\_unit\_of()}
 \indexline{word:sdata.chart}{sdata.chart()}
 \indexline{word:table.check-hidden-factors}{table.check\_hidden\_factors()}
 \indexline{word:nums.check-if-all-numbers}{numbers.check\_if\_all\_numbers()}
@@ -61218,7 +60921,6 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:draw-risk-curves}{chart.draw\_risk\_curves()}
 \indexline{word:draw-rug-lines}{chart.draw\_rug\_lines()}
 \indexline{word:draw-share-tiles}{chart.draw\_share\_tiles()}
-\indexline{word:draw-shared-circles}{chart.draw\_shared\_circles()}
 \indexline{word:draw-side-histograms}{chart.draw\_side\_histograms()}
 \indexline{word:draw-smooth-line}{chart.draw\_smooth\_line()}
 \indexline{word:draw-spectrum}{chart.draw\_spectrum()}
@@ -61275,7 +60977,6 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:grid.find-condition-number}{grid.find\_condition\_number()}
 \indexline{word:table.find-correlation-between}{table.find\_correlation\_between()}
 \indexline{word:table.find-correlation-between-profiles}{table.find\_correlation\_between\_profiles()}
-\indexline{word:sdata.find-correlation-from}{sdata.find\_correlation\_from()}
 \indexline{word:nums.find-correlation-with}{numbers.find\_correlation\_with()}
 \indexline{word:nums.find-cross-product-with}{numbers.find\_cross\_product\_with()}
 \indexline{word:dist.find-cut-off}{distribution.find\_cut\_off()}

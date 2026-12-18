@@ -33,14 +33,17 @@ table.explain("marks", using=["hours", "breakfast"], test_method="bayesian")
 table.explain("marks", using=["hours"], grouped_by="school", test_method="bayesian")
 
 # ---- Step 4: Check a Bayesian model
-# The model makes many new sets of marks. If they look like the real marks, the model fits.
+# The model makes many new sets of marks. If they look like the real marks, the check shows no clear misfit.
 # R (rstanarm, rstan, posterior) job: the posterior predictive check (pp_check).
-table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian")
+check = table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian")
+check.save("predictive_check.png")
 
 # ---- Step 5: Check the priors before the data
 # show="prior check" makes marks from the priors alone. They should be possible marks, not wild ones.
 # R (rstanarm, posterior) job: the prior predictive check (stan_glm with prior_PD).
-table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian", show="prior check")
+prior = table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian",
+                             show="prior check")
+prior.save("prior_check.png")
 
 
 # ---- What you learned

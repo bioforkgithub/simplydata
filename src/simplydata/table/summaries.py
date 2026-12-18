@@ -1759,8 +1759,8 @@ class SummaryWords:
         print(f'The {label} of "{column}"{where}, with its {level:g} % Bayesian credible interval: '
               f"{'; '.join(parts)}{' ...' if len(rows) > GROUPS_IN_SENTENCE else ''}."
               f"{_holds_each(column, groups, label)}")
-        print("Interval: Bayesian, with the uninformative (Jeffreys) prior, so it needs no resampling; the number is "
-              "the posterior mean (SciPy bayes_mvs, Oliphant 2006; the same as SciPy mvsdist). The average's interval "
+        print("Interval: Bayesian, with the uninformative (Jeffreys) prior; its posterior has a formula, so it needs "
+              "no resampling; the number is the posterior mean (SciPy bayes_mvs, Oliphant 2006; the same as SciPy mvsdist). The average's interval "
               "is the usual t interval.")
         del example
         return self._new_table(nw.from_dict(data, backend=self._frame.implementation))

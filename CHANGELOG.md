@@ -42,6 +42,21 @@ names the new word; a renamed option keeps working for one release and prints a 
   groups after leaving out rows with an empty cell. One more reliability-study case (HairEyeColor: the final model
   and its fit).
 
+- Statistics book chapter 21, "Bayesian answers", the last chapter: 8 entries from tested examples (credible intervals, Bayes factors for two averages, before and after, one average, counts and a correlation, Bayesian
+  regression and mixed models, and posterior and prior predictive checks), 23 glossary terms and the references Kass & Raftery 1995,
+  Lee & Wagenmakers 2013, Morey et al. 2016 and Gelman et al. 2013. Examples made to suit their methods: the Bayesian
+  interval of an average now uses the Maths rows of "marks" (one row per child); the Bayes factor examples of two averages and of
+  one average use blood pressure (`device_a`), which is close to bell-shaped, instead of the lopsided CRP; the correlation
+  example takes the log of both blood tests first. The steps that check a Bayesian model now save their pictures. Issue
+  numbers added to the references of the Bayesian methods. A new gap row: Bayes factors for three or more groups.
+  Fixes from the chapter's three checks: the R-hat guide is now "below 1.01" (Vehtari et al. 2021), so an R-hat of
+  1.01 itself gets the warning, and R-hat is printed with 3 decimals; the Bayes factor t-tests say that Rouder et
+  al. 2009 used width 1 (0.707 is BayesFactor's default); `compare_average_to(test_method="bayesian")` says plainly
+  that the number is taken away from each value first; `compare_counts_of(test_method="bayesian")` says "each value
+  of" the column; `find_interval_of(test_method="bayesian")` says that its posterior has a formula, so it needs no
+  resampling. The Bayesian mixed-model example now has breakfast too, like the model without schools. New gap rows:
+  a Bayes factor t-test for unequal spreads, and Bayes factors for counts under other sampling plans.
+
 - Statistics book chapter 20, "Cause and effect from observational data": 3 entries from tested examples
   (weighting on the propensity score, matching on it, and mediation), 19 glossary terms and the references
   Cole & Hernán 2008, Schisterman et al. 2009, Cole et al. 2010 and Abadie & Spiess 2022 (cited in the basis of

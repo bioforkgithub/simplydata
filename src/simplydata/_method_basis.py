@@ -618,15 +618,20 @@ REFERENCES: dict[str, Reference] = {
     "norman2010": _ref("Norman 2010", "Norman G (2010). Likert scales, levels of measurement and the 'laws' of statistics. Advances in Health Sciences Education 15:625-632.", doi="10.1007/s10459-010-9222-y"),
     "heiberger2014": _ref("Heiberger & Robbins 2014", "Heiberger RM, Robbins NB (2014). Design of Diverging Stacked Bar Charts for Likert Scales and Other Applications. Journal of Statistical Software 57(5).", doi="10.18637/jss.v057.i05"),
     # S3d-3: Bayesian methods (each DOI looked up in Crossref on 2026-11-21)
-    "rouder2009": _ref("Rouder et al. 2009", "Rouder JN, Speckman PL, Sun D, Morey RD, Iverson G (2009). Bayesian t tests for accepting and rejecting the null hypothesis. Psychonomic Bulletin & Review 16:225-237.", doi="10.3758/PBR.16.2.225"),
-    "wagenmakers2018": _ref("Wagenmakers et al. 2018", "Wagenmakers EJ, Marsman M, Jamil T, Ly A, Verhagen J, Love J, Selker R, Gronau QF, Smira M, Epskamp S, Matzke D, Rouder JN, Morey RD (2018). Bayesian inference for psychology. Part I: Theoretical advantages and practical ramifications. Psychonomic Bulletin & Review 25:35-57.", doi="10.3758/s13423-017-1343-3"),
+    "rouder2009": _ref("Rouder et al. 2009", "Rouder JN, Speckman PL, Sun D, Morey RD, Iverson G (2009). Bayesian t tests for accepting and rejecting the null hypothesis. Psychonomic Bulletin & Review 16(2):225-237.", doi="10.3758/PBR.16.2.225"),
+    "wagenmakers2018": _ref("Wagenmakers et al. 2018", "Wagenmakers EJ, Marsman M, Jamil T, Ly A, Verhagen J, Love J, Selker R, Gronau QF, Smira M, Epskamp S, Matzke D, Rouder JN, Morey RD (2018). Bayesian inference for psychology. Part I: Theoretical advantages and practical ramifications. Psychonomic Bulletin & Review 25(1):35-57.", doi="10.3758/s13423-017-1343-3"),
     "ly2016": _ref("Ly, Verhagen & Wagenmakers 2016", "Ly A, Verhagen J, Wagenmakers EJ (2016). Harold Jeffreys's default Bayes factor hypothesis tests: Explanation, extension, and application in psychology. Journal of Mathematical Psychology 72:19-32.", doi="10.1016/j.jmp.2015.06.004"),
-    "gunel1974": _ref("Gunel & Dickey 1974", "Gunel E, Dickey J (1974). Bayes factors for independence in contingency tables. Biometrika 61:545-557.", doi="10.1093/biomet/61.3.545"),
-    "jamil2017": _ref("Jamil et al. 2017", "Jamil T, Ly A, Morey RD, Love J, Marsman M, Wagenmakers EJ (2017). Default 'Gunel and Dickey' Bayes factors for contingency tables. Behavior Research Methods 49:638-652.", doi="10.3758/s13428-016-0739-8"),
-    "vehtari2021": _ref("Vehtari et al. 2021", "Vehtari A, Gelman A, Simpson D, Carpenter B, Buerkner PC (2021). Rank-Normalization, Folding, and Localization: An Improved R-hat for Assessing Convergence of MCMC (with Discussion). Bayesian Analysis 16:667-718.", doi="10.1214/20-BA1221"),
-    "gabry2019": _ref("Gabry et al. 2019", "Gabry J, Simpson D, Vehtari A, Betancourt M, Gelman A (2019). Visualization in Bayesian Workflow. Journal of the Royal Statistical Society Series A 182:389-402.", doi="10.1111/rssa.12378"),
-    "gelman2008prior": _ref("Gelman et al. 2008", "Gelman A, Jakulin A, Pittau MG, Su YS (2008). A weakly informative default prior distribution for logistic and other regression models. The Annals of Applied Statistics 2:1360-1383.", doi="10.1214/08-AOAS191"),
-    "kruschke2021": _ref("Kruschke 2021", "Kruschke JK (2021). Bayesian Analysis Reporting Guidelines. Nature Human Behaviour 5:1282-1291.", doi="10.1038/s41562-021-01177-7"),
+    "gunel1974": _ref("Gunel & Dickey 1974", "Gunel E, Dickey J (1974). Bayes factors for independence in contingency tables. Biometrika 61(3):545-557.", doi="10.1093/biomet/61.3.545"),
+    "jamil2017": _ref("Jamil et al. 2017", "Jamil T, Ly A, Morey RD, Love J, Marsman M, Wagenmakers EJ (2017). Default 'Gunel and Dickey' Bayes factors for contingency tables. Behavior Research Methods 49(2):638-652.", doi="10.3758/s13428-016-0739-8"),
+    "vehtari2021": _ref("Vehtari et al. 2021", "Vehtari A, Gelman A, Simpson D, Carpenter B, Buerkner PC (2021). Rank-Normalization, Folding, and Localization: An Improved R-hat for Assessing Convergence of MCMC (with Discussion). Bayesian Analysis 16(2):667-718.", doi="10.1214/20-BA1221"),
+    "gabry2019": _ref("Gabry et al. 2019", "Gabry J, Simpson D, Vehtari A, Betancourt M, Gelman A (2019). Visualization in Bayesian Workflow. Journal of the Royal Statistical Society Series A 182(2):389-402.", doi="10.1111/rssa.12378"),
+    "gelman2008prior": _ref("Gelman et al. 2008", "Gelman A, Jakulin A, Pittau MG, Su YS (2008). A weakly informative default prior distribution for logistic and other regression models. The Annals of Applied Statistics 2(4):1360-1383.", doi="10.1214/08-AOAS191"),
+    "kruschke2021": _ref("Kruschke 2021", "Kruschke JK (2021). Bayesian Analysis Reporting Guidelines. Nature Human Behaviour 5(10):1282-1291.", doi="10.1038/s41562-021-01177-7"),
+    # Chapter 21 of the statistics book (each DOI looked up in Crossref on 2026-12-18)
+    "kass1995": _ref("Kass & Raftery 1995", "Kass RE, Raftery AE (1995). Bayes Factors. Journal of the American Statistical Association 90(430):773-795.", doi="10.1080/01621459.1995.10476572"),
+    "lee2013": _ref("Lee & Wagenmakers 2013", "Lee MD, Wagenmakers EJ (2013). Bayesian Cognitive Modeling: A Practical Course. 1st edition. Cambridge: Cambridge University Press.", doi="10.1017/CBO9781139087759"),
+    "morey2016": _ref("Morey et al. 2016", "Morey RD, Hoekstra R, Rouder JN, Lee MD, Wagenmakers EJ (2016). The fallacy of placing confidence in confidence intervals. Psychonomic Bulletin & Review 23(1):103-123.", doi="10.3758/s13423-015-0947-8"),
+    "gelman2013": _ref("Gelman et al. 2013", "Gelman A, Carlin JB, Stern HS, Dunson DB, Vehtari A, Rubin DB (2013). Bayesian Data Analysis. 3rd edition. Boca Raton: Chapman and Hall/CRC.", doi="10.1201/b16018"),
     # the statistics book, chapter 6: counts and tables, risks and rates (each DOI looked up in Crossref on 2026-12-14)
     "fisher1922": _ref("Fisher 1922", "Fisher RA (1922). On the Interpretation of χ2 from Contingency Tables, and the Calculation of P. Journal of the Royal Statistical Society 85(1):87-94.", doi="10.2307/2340521"),
     "fisher1935": _ref("Fisher 1935", "Fisher RA (1935). The Logic of Inductive Inference. Journal of the Royal Statistical Society 98(1):39-82.", doi="10.2307/2342435"),
@@ -3648,7 +3653,10 @@ BASIS["table.compare_averages_of test_method=\"bayesian\""] = _b(
     "The JZS Bayes factor t-test for two groups from R BayesFactor::ttestBF(), with a Cauchy prior of medium width "
     "(r = 0.707) on the effect size, and the 95 % credible interval of the difference from BayesFactor::posterior().",
     "prior_width=\"wide\" (1), \"ultrawide\" (1.414) or a number; leave out test_method= for Welch's t-test.",
-    _BF_WHY, ("rouder2009", "wagenmakers2018", "kruschke2021"), "P3", "Exactly two groups; " + _BF_CHECKS,
+    _BF_WHY + " A Bayes factor depends on the prior far more than the posterior does (Kass & Raftery 1995). Words "
+    "such as \"moderate\" or \"strong\" for sizes of Bayes factor are conventions (the table of Lee & Wagenmakers "
+    "2013, after Jeffreys), so simplydata prints the number and no such word.",
+    ("rouder2009", "wagenmakers2018", "kruschke2021", "kass1995", "lee2013"), "P3", "Exactly two groups; " + _BF_CHECKS,
     "convention")
 BASIS["table.compare_before_and_after test_method=\"bayesian\""] = _b(
     "The JZS Bayes factor paired t-test (R BayesFactor::ttestBF(after, before, paired = TRUE)), medium width, and the "
@@ -3687,10 +3695,10 @@ BASIS["table.explain test_method=\"bayesian\""] = _b(
     "grouped_by= for a mixed model (stan_glmer); leave out test_method= for the usual model.",
     "Weakly informative priors keep estimates stable without overruling the data (Gelman et al. 2008); the reporting "
     "guidelines ask for the priors, the convergence measures and the interval type to be stated (Kruschke 2021). "
-    "The older R-hat misses some problems; the rank-normalised R-hat with the guide 1.01 and at least 400 effective "
+    "The older R-hat misses some problems; the rank-normalised R-hat with the guide below 1.01 and at least 400 effective "
     "draws are the current recommendation (Vehtari et al. 2021). 4 chains of 2000 iterations are rstanarm's "
     "defaults.", ("gelman2008prior", "vehtari2021", "kruschke2021"), "P1",
-    "Warnings come before any estimate when R-hat is above 1.01, there are fewer than 400 effective draws or any "
+    "Warnings come before any estimate when R-hat is not below 1.01, there are fewer than 400 effective draws or any "
     "divergent transition, each with what to do; options other than outcome=, grouped_by= and with_seed= are refused.")
 BASIS["table.explain test_method=\"bayesian\", grouped_by="] = _b(
     "A Bayesian mixed model from R rstanarm::stan_glmer() with its own starting level for each group, (1 | group), "
@@ -3705,7 +3713,8 @@ BASIS["table.check_model_of test_method=\"bayesian\""] = _b(
     "show=\"prior check\" for the prior predictive check (prior_PD = TRUE).",
     "Pictures of the data against data made up by the model show what a model misses better than one number, and the "
     "prior predictive check shows whether a prior allows impossible values (Gabry et al. 2019). 50 sets is what "
-    "bayesplot's pp_check() draws by default.", ("gabry2019",), "P2",
+    "bayesplot's pp_check() draws by default. Posterior predictive checks are set out in Gelman et al. 2013 "
+    "(chapter 6).", ("gabry2019", "gelman2013"), "P2",
     "The same convergence warnings as explain(test_method=\"bayesian\").")
 
 
@@ -6439,7 +6448,9 @@ BASIS['table.find_interval_of test_method="bayesian"'] = _b(
     "SciPy's 90 %.",
     "interval= for the level; leave test_method= out for the BCa bootstrap interval.",
     "Oliphant 2006 works out these intervals under the uninformative prior; the average's interval is then the "
-    "usual t interval.", ("oliphant2006",), "P3",
+    "usual t interval. The numbers agree, but the meanings differ: a credible interval speaks of this value, given "
+    "the data and the prior, and a confidence interval of the method (Morey et al. 2016).",
+    ("oliphant2006", "morey2016"), "P3",
     "The \"average\", \"variance\" or \"standard deviation\" only; at least 2 different numbers in each group.",
     "convention")
 BASIS["table.combine_studies p_values="] = _b(

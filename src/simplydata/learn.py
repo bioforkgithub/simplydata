@@ -7633,7 +7633,7 @@ LESSONS = [
                 ('table = sdata.table(sdata.get_example("school"))', "Made-up pupils in 12 schools."),
                 ('table.explain("marks", using=["hours", "breakfast"], test_method="bayesian")',
                  "R rstanarm draws 4000 values of each effect. Read the prior first, then each effect and its "
-                 "interval, then the convergence line: R-hat at most 1.01 and at least 400 effective draws."),
+                 "interval, then the convergence line: R-hat below 1.01 and at least 400 effective draws."),
                 ('check = table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian")',
                  "The posterior predictive check: the data (dark) against 50 sets made up by the model (light)."),
                 ('check.save("predictive_check.png")', "Save the picture."),
@@ -7645,15 +7645,17 @@ LESSONS = [
             "words \"moderate\" or \"strong\" that some tables add are not used here.",
             "A confidence interval is about the method (95 % of such intervals hold the true value); a credible "
             "interval is about this value, given the data and the prior. With weak priors they are often close.",
-            "If a warning says the chains do not agree (R-hat above 1.01) or there are too few effective draws, do "
-            "not report the numbers: simplify the model or put the columns on similar scales first.",
-            "More: find_correlation_between(\"crp\", \"procalcitonin\", test_method=\"bayesian\") and compare_counts_of(..., "
+            "If a warning says the chains do not agree (R-hat not below 1.01), there are too few effective draws or "
+            "there are divergent transitions, do not report the numbers: simplify the model or put the columns on "
+            "similar scales first.",
+            "More: find_correlation_between(..., test_method=\"bayesian\") on the logs of crp and procalcitonin (both "
+            "lopsided) and compare_counts_of(..., "
             "test_method=\"bayesian\") give Bayes factors for a correlation and a table of counts; explain(..., grouped_by=, "
             "test_method=\"bayesian\") fits a Bayesian mixed model; check_model_of(..., test_method=\"bayesian\", show=\"prior check\") "
             "shows what the prior allows before seeing the data.",
         ],
         task=[
-            "Fill in the blank: table.compare_averages_of(\"procalcitonin\", for_each_group_in=\"ward\", ____=True).",
+            "Fill in the blank: table.compare_averages_of(\"procalcitonin\", for_each_group_in=\"ward\", ____=\"bayesian\").",
             "Change only prior_width=: run part 1 with prior_width=\"ultrawide\". Does the Bayes factor go up or down?",
             "Say in words what the credible interval of part 2 means, without the word \"confidence\".",
             "Try to remember without looking back: which option of check_model_of shows what the prior allows?",
