@@ -1154,21 +1154,29 @@ TERMS: dict[str, Term] = {
                            "seen.", 20),
     "propensity score": Term("A row's chance of being in the treated group, given the columns you measured.", 20),
     "weighting by the propensity score": Term("Giving each row a weight of 1 divided by its chance of being in its "
-                                              "own group, so that the groups become alike in the measured columns. "
-                                              "Textbooks call it inverse probability weighting.", 20),
+                                              "own group, so that, if the propensity model is right, the groups "
+                                              "become alike on average in the measured columns and the answer is the "
+                                              "effect for everyone. Textbooks call it inverse probability "
+                                              "weighting.", 20),
     "effect for everyone": Term("The average effect of a treatment if everyone in the table had it, against if no "
                                 "one had. Textbooks call it the ATE.", 20),
-    "standardised difference": Term("The gap between two groups' averages of a column, in standard deviations. "
-                                    "Within 0.1 is the usual guide for balance.", 20),
+    "standardised difference": Term("The gap between two groups' averages of a column, in standard deviations, "
+                                    "like Cohen's d (chapter 4). Within 0.1 is the usual guide for balance of the "
+                                    "measured columns.", 20),
+    "balance of the measured columns": Term("Two groups have it when they are alike in each measured column: every "
+                                            "standardised difference within about 0.1. Not the balanced data of "
+                                            "chapter 8, which is about equal numbers of rows.", 20),
     "balance table": Term("A table of the standardised difference of each column, before and after making the "
                           "groups alike.", 20),
     "overlap of the groups": Term("Every kind of person in the table had some chance of each treatment. Textbooks "
                                   "call it positivity.", 20),
     "matching on the propensity score": Term("Pairing each row of one group with the row of the other group whose "
-                                             "propensity score is closest, then comparing the pairs.", 20),
+                                             "propensity score is closest, among those not yet used, then comparing "
+                                             "the pairs.", 20),
     "effect among the treated": Term("The average effect of a treatment among the people who had it. Textbooks "
                                      "call it the ATT.", 20),
-    "caliper": Term("The largest gap allowed between the propensity scores of two partners in matching.", 20),
+    "caliper": Term("The largest gap allowed between the propensity scores of two partners in matching, in "
+                    "standard deviations of the log odds of the score.", 20),
     "mediator": Term("A column through which a treatment works, such as confidence between a workshop and "
                      "depression.", 20),
     "indirect effect": Term("The part of a treatment's effect that goes through a mediator.", 20),

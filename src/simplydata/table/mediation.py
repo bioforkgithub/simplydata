@@ -32,7 +32,7 @@ SIMULATIONS = 1000  # as R mediation::mediate(sims = 1000)
 ASSUMPTIONS = ("These are effects of {x} only if nothing that was not measured affects both {x} and {m}, both {x} and "
                "{y}, or both {m} and {y} (allowing_for= takes the measured ones into account), nothing that {x} "
                "changes affects both {m} and {y}, {x} came before {m}, and {m} came before {y}. A randomised {x} "
-               "makes the first two true, never the third.")
+               "makes the first two true, but not the two about what affects both {m} and {y}.")
 
 
 def _values(table, name, kept):
@@ -165,13 +165,13 @@ def explain_through(table, column, using, through, allowing_for, outcome, with_s
     else:
         print(f"  share through {through}: {_num(share[0])} (95 % interval {_num(share[1])} to {_num(share[2])}).")
     p_indirect = effects[0][1][3]
-    if p_indirect == 0:  # no simulated indirect effect crossed 0: the p-value is below the simulations' resolution
-        # (statsmodels: 2 x the smaller share on one side, so 2 / 1000 at the least), never "1 in 10,000" (the
+    if p_indirect == 0:  # no simulated indirect effect fell on the other side of 0 (statsmodels: 2 x the smaller
+        # share on one side). That does not prove p < 2 / 1000 (by the rule of three a true p up to about 6 / 1000 can
+        # give none in 1000), so no bound is given: the p-value is too small for the simulations to measure (the
         # statistics book, chapter 20)
-        floor = 2 / SIMULATIONS
-        print(f'If nothing went through "{through}", an indirect effect this far from 0 would turn up in fewer than '
-              f"about {floor * 1000:g} in 1000 studies like this one (p below about {floor:g}: none of the "
-              f"{SIMULATIONS} simulations crossed 0).")
+        print(f"None of the {SIMULATIONS} simulations put the indirect effect on the other side of 0, so its "
+              f"p-value is too small for {SIMULATIONS} simulations to measure; the interval above shows how far "
+              "from 0 it is.")
     else:
         print(_p_sentence(p_indirect, if_none=f'nothing went through "{through}"',
                           this="an indirect effect this far from 0", not_shown=f'that nothing goes through "{through}"'))

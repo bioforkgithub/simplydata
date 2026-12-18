@@ -123,7 +123,8 @@ ENTRIES = [
         tolerance=1e-9,
         choices=("1:1 nearest-neighbour matching on the propensity score without replacement, MatchIt's default; "
                  "match_within= adds a caliper in standard deviations of the logit of the score (Austin 2011).",
-                 "standard errors clustered on the matched pairs, as the MatchIt vignette does."),
+                 "standard errors clustered on the matched pairs, as the MatchIt vignette recommends (Abadie & "
+                 "Spiess 2022); the vignette also adjusts for the matched columns, which simplydata does not."),
         python_note="No Python package in simplydata's dependencies matches on the propensity score as MatchIt does, "
                     "so the numbers come from R.",
         also="simplydata also asks which group the effect is for (effect_for=; matching gives the effect among one "

@@ -430,13 +430,15 @@ CHAPTERS = [
             "even in things no one measured. Often a trial is not possible. You then have an observational study: "
             "it records who had a treatment, without choosing who gets it. You must make the groups alike "
             "yourself. The first entry does this by weighting, the second by matching. Both use only the columns "
-            "you measured. No method can balance a column that was not measured. The third entry asks how a cause "
-            "works: how much of an effect goes through a third column. Some methods are not in simplydata yet. "
-            "Difference-in-differences compares the change over time in a treated group with the change in an "
-            "untreated one. It assumes that both groups would have changed alike without the treatment. This "
-            "is called parallel trends. Five more methods of this field are missing too. The appendix names them all, "
-            "with packages that do them. The examples use the made-up tables \"job_training\" and "
-            "\"job_search\". Chapter 21 turns to Bayesian answers."),
+            "you measured. Weighting and matching cannot balance a column that was not measured. The third entry "
+            "asks how a cause works: how much of an effect goes through a third column. Some methods are not in "
+            "simplydata yet. Difference-in-differences compares the change over time in a treated group with the "
+            "change in an untreated one. It assumes that both groups would have changed alike without the "
+            "treatment. This is called parallel trends. Eight more methods of this field are missing too. "
+            "Difference-in-differences and one of them, instrumental variables, can deal with some columns that "
+            "were not measured, under assumptions of their own. The appendix names them all, with packages that do "
+            "them. The examples use the made-up tables \"job_training\" and \"job_search\". Chapter 21 turns to "
+            "Bayesian answers."),
         built=True),
     Chapter(21, "ch21_bayesian", "Bayesian answers", ()),
 ]
