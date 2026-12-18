@@ -12,7 +12,7 @@ Each case runs a simplydata word on real or published data and compares it with 
 
 | | |
 |---|---|
-| system | Linux 7.0.0-1024-azure (x86_64) |
+| system | Linux 7.0.0-1020-azure (x86_64) |
 | Python | 3.12.16 |
 | simplydata | 0.3.0 (imported from src/simplydata of this copy) |
 | pandas | 3.1.2 |
@@ -526,9 +526,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
-| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
+| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
+| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -2328,15 +2328,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.51252831814986 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735078099123 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774276124289 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193159398424 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877593997704 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.30521564639019 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208859051421 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549442097582 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246672491975 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528325005333 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735617844134 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542773969932057 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192875670255 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877539355211 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215686634116 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208351212346 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549677414908 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246710519938 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -61524,9 +61524,9 @@ Note: simplydata fits the nested model with statsmodels MixedLM (a variance comp
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| age | R | -0.176766997246395 | -0.176766997246395 | relative 1e-05 | pass |
-| smoke | R | 0.414784836476877 | 0.414784836476877 | relative 1e-05 | pass |
-| smoke SE | R | 0.287048825827233 | 0.287048825827233 | relative 1e-05 | pass |
+| age | R | -0.176766997228248 | -0.176766997228248 | relative 1e-05 | pass |
+| smoke | R | 0.414784836436041 | 0.414784836436041 | relative 1e-05 | pass |
+| smoke SE | R | 0.287061087135658 | 0.287061087135658 | relative 1e-05 | pass |
 
 Note: simplydata runs lme4 itself (Laplace approximation); this case checks the model R gets from explain() against R's own formula.
 
@@ -65109,7 +65109,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.compare_averages_of test_method="bayesian"` (2): with_seed=1: R's set.seed() before BayesFactor::posterior() (10,000 draws), so the interval is the same on every run; the Bayes factor itself is worked out without random draws.
 - `table.compare_before_and_after test_method="bayesian"` (1): the change is after minus before (x = after, y = before), with the JZS prior of medium width.
 - `table.compare_before_and_after test_method="bayesian"` (2): with_seed=1: R's set.seed() before BayesFactor::posterior() (10,000 draws), so the interval is the same on every run; the Bayes factor itself is worked out without random draws.
-- `table.compare_average_to test_method="bayesian"` (1): x - 5 rather than mu = 5: BayesFactor's posterior() leaves mu = out (its draws are those of mu = 0), while its Bayes factor takes mu away inside; so the Bayes factor is the same and the posterior is that of the average minus 5.
+- `table.compare_average_to test_method="bayesian"` (1): x - 120 rather than mu = 120: BayesFactor's posterior() leaves mu = out (its draws are those of mu = 0), while its Bayes factor takes mu away inside; so the Bayes factor is the same and the posterior is that of the average minus 120.
 - `table.compare_average_to test_method="bayesian"` (2): with_seed=1: R's set.seed() before BayesFactor::posterior() (10,000 draws), so the interval is the same on every run; the Bayes factor itself is worked out without random draws.
 - `table.find_correlation_between test_method="bayesian"` (1): the stretched beta prior of medium width 1/3 (BayesFactor's default; JASP's default of 1 gives other Bayes factors).
 - `table.find_correlation_between test_method="bayesian"` (2): with_seed=1: R's set.seed() before BayesFactor::posterior() (10,000 draws), so the interval is the same on every run; the Bayes factor itself is worked out without random draws.
