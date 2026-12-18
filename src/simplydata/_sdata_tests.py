@@ -178,3 +178,117 @@ def compare_counts(counts=None, test_method=None):
     return _table()._counts_engine(observed.astype(np.int64), "row", "column", test_method,
                                    what=f"the counts in {shape}", unit="counted",
                                    unrelated="the rows and the columns were truly unrelated")
+
+
+# ---------------------------------------------------------------- book gaps, batch B (F17): r from a reported statistic
+def _given_number(option, value, example):
+    if isinstance(value, bool) or not isinstance(value, (int, float, np.integer, np.floating)) or \
+            not math.isfinite(value):
+        raise SimplydataError(f"{option} needs a number, such as {example}; {value!r} is not a number.")
+    return float(value)
+
+
+@friendly(others={"df": "degrees_of_freedom", "df_error": "degrees_of_freedom", "n": "rows", "OR": "odds_ratio"})
+def find_correlation_from(t=None, degrees_of_freedom=None, z=None, rows=None, d=None, odds_ratio=None):
+    """The correlation r from a statistic a paper reports: t, z, Cohen's d or an odds ratio.
+
+    sdata.find_correlation_from(t=2.31, degrees_of_freedom=28)
+    sdata.find_correlation_from(z=2.1, rows=40)
+    sdata.find_correlation_from(d=0.5)
+    sdata.find_correlation_from(odds_ratio=2.0)
+    For when a paper gives only its test statistic and the effect is wanted as r (to compare studies, or to combine
+    them). t= with degrees_of_freedom= (the t-test's df): r = t / sqrt(t^2 + df), with its 95 % interval from the
+    noncentral t distribution, R effectsize::t_to_r(). z= with rows= (the number of rows behind the z):
+    r = z / sqrt(z^2 + rows), with its 95 % interval, R effectsize::z_to_r(). d= (Cohen's d of two groups):
+    r = d / sqrt(d^2 + 4), which takes the two groups as the same size, R effectsize::d_to_r(). odds_ratio=: the log
+    odds ratio is turned into d (times sqrt(3) / pi) and d into r, R effectsize::oddsratio_to_r(). r keeps the sign of
+    the statistic. Give exactly one of t=, z=, d= and odds_ratio=; t, z and d are the symbols papers print. Needs R
+    (effectsize). With the rows at hand, table.find_correlation_between(...) gives r itself. Gives back a one-row
+    table. Other names: t_to_r, z_to_r, d_to_r, oddsratio_to_r, effect size conversion.
+    """
+    step = "find_correlation_from"
+    examples = ("sdata.find_correlation_from(t=2.31, degrees_of_freedom=28)\n"
+                "sdata.find_correlation_from(z=2.1, rows=40)\nsdata.find_correlation_from(d=0.5)\n"
+                "sdata.find_correlation_from(odds_ratio=2.0)")
+    given = [name for name, value in (("t=", t), ("z=", z), ("d=", d), ("odds_ratio=", odds_ratio))
+             if value is not None]
+    if len(given) != 1:
+        what = "none" if not given else " and ".join(given)
+        raise SimplydataError(f"sdata.{step}() needs exactly one of t=, z=, d= and odds_ratio= (it got {what}): "
+                              f"the statistic the paper reports.\nFor example:\n{examples}")
+    if degrees_of_freedom is not None and t is None:
+        raise SimplydataError("degrees_of_freedom= goes with t= (the degrees of freedom of the t-test). Leave it out "
+                              f"for {given[0]}")
+    if rows is not None and z is None:
+        raise SimplydataError(f"rows= goes with z= (the number of rows behind the z). Leave it out for {given[0]}")
+    from ._r import r_call
+    from .table.summaries import _strength
+    from .table.stat_tests import _num
+
+    row = {"method": None, "statistic name": None, "statistic": None}
+    if t is not None:
+        value = _given_number("t=", t, "t=2.31")
+        if degrees_of_freedom is None:
+            raise SimplydataError("t= needs degrees_of_freedom=, the degrees of freedom of the t-test (in papers the "
+                                  "number in brackets: t(28) = 2.31).\nFor example: sdata.find_correlation_from(t=2.31, "
+                                  "degrees_of_freedom=28)")
+        df = _given_number("degrees_of_freedom=", degrees_of_freedom, "degrees_of_freedom=28")
+        if df <= 0:
+            raise SimplydataError(f"degrees_of_freedom= must be above 0 (you gave {degrees_of_freedom!r}).")
+        call, code = "effectsize::t_to_r(t, df_error)", "x <- as.data.frame(effectsize::t_to_r(t, df))"
+        values, formula, said = {"t": value, "df": df}, "r = t / sqrt(t^2 + df)", \
+            f"t = {value:g} with {df:g} degrees of freedom"
+        row.update({"method": "r from t (effectsize::t_to_r)", "statistic name": "t", "statistic": value,
+                    "degrees of freedom": df})
+        interval = "noncentral t distribution"
+    elif z is not None:
+        value = _given_number("z=", z, "z=2.1")
+        if rows is None:
+            raise SimplydataError("z= needs rows=, the number of rows (people, samples) behind the z.\nFor example: "
+                                  "sdata.find_correlation_from(z=2.1, rows=40)")
+        n = _given_number("rows=", rows, "rows=40")
+        if n != int(n) or n < 1:
+            raise SimplydataError(f"rows= is the number of rows behind the z: a whole number of 1 or more (you gave "
+                                  f"{rows!r}).")
+        call, code = "effectsize::z_to_r(z, n)", "x <- as.data.frame(effectsize::z_to_r(z, n))"
+        values, formula, said = {"z": value, "n": n}, "r = z / sqrt(z^2 + rows)", f"z = {value:g} on {int(n)} rows"
+        row.update({"method": "r from z (effectsize::z_to_r)", "statistic name": "z", "statistic": value,
+                    "rows": int(n)})
+        interval = "normal distribution of z"
+    elif d is not None:
+        value = _given_number("d=", d, "d=0.5")
+        call, code = "effectsize::d_to_r(d)", "x <- data.frame(r = effectsize::d_to_r(d))"
+        values, formula, said = {"d": value}, "r = d / sqrt(d^2 + 4)", f"d = {value:g}"
+        row.update({"method": "r from d (effectsize::d_to_r)", "statistic name": "d", "statistic": value})
+        interval = None
+    else:
+        value = _given_number("odds_ratio=", odds_ratio, "odds_ratio=2.0")
+        if value <= 0:
+            raise SimplydataError(f"odds_ratio= must be above 0 (you gave {odds_ratio!r}); an odds ratio of 1 means no "
+                                  "link.")
+        call, code = "effectsize::oddsratio_to_r(OR)", "x <- data.frame(r = effectsize::oddsratio_to_r(OR))"
+        values, formula, said = {"OR": value}, "d = log(odds ratio) * sqrt(3) / pi, then r = d / sqrt(d^2 + 4)", \
+            f"an odds ratio of {value:g}"
+        row.update({"method": "r from an odds ratio (effectsize::oddsratio_to_r)", "statistic name": "odds ratio",
+                    "statistic": value})
+        interval = None
+    found = r_call(code + "; list(r = x$r, low = if (is.null(x$CI_low)) NA_real_ else x$CI_low, "
+                          "high = if (is.null(x$CI_high)) NA_real_ else x$CI_high)",
+                   packages=("effectsize",), what=f"turning a statistic into r (R {call})",
+                   python_note="SciPy and statsmodels have no conversions of reported statistics to r", **values)
+    r_value = float(np.asarray(found["r"]).ravel()[0])
+    row["r"] = r_value
+    if interval is not None:
+        low, high = (float(np.asarray(found[k]).ravel()[0]) for k in ("low", "high"))
+        row.update({"95 % CI low": low, "95 % CI high": high})
+        print(f"r = {_num(r_value)} (95 % CI {_num(low)} to {_num(high)}), from {said}: {_strength(r_value)}.")
+    else:
+        print(f"r = {_num(r_value)}, from {said}: {_strength(r_value)}. effectsize gives no interval here: an "
+              "interval needs the number of rows, which d and the odds ratio do not carry.")
+    row["strength"] = _strength(r_value)
+    where = f"; the 95 % interval from the {interval}" if interval is not None else ""
+    print(f"Conversion: {formula}, as R {call}{where}.")
+    if d is not None or odds_ratio is not None:
+        print("Note: this conversion takes the two groups as the same size; with unequal groups r comes out "
+              "different.")
+    return _table()._result_table(row)

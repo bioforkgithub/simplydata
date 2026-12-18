@@ -63,6 +63,16 @@ TABLES = {
     "spider": (("WRS2",), "d <- WRS2::spider; list(Group = as.character(d$Group), Anxiety = as.integer(d$Anxiety))"),
     "hangover": (("WRS2",), "d <- WRS2::hangover; list(symptoms = d$symptoms, group = as.character(d$group), "
                             "time = as.integer(as.character(d$time)), id = as.integer(d$id))"),
+    # book gaps, batch B: two classic three-way tables of counts (R datasets), one row for each person counted, the
+    # rats' body weights of nlme (GPL >= 2) and Nottingham's monthly air temperatures (R datasets)
+    "hair_eye_color": ((), "d <- as.data.frame(datasets::HairEyeColor); list(hair = rep(as.character(d$Hair), d$Freq), "
+                           "eye = rep(as.character(d$Eye), d$Freq), sex = rep(as.character(d$Sex), d$Freq))"),
+    "ucb_admissions": ((), "d <- as.data.frame(datasets::UCBAdmissions); "
+                           "list(admit = rep(as.character(d$Admit), d$Freq), gender = rep(as.character(d$Gender), d$Freq), "
+                           "dept = rep(as.character(d$Dept), d$Freq))"),
+    "body_weight": (("nlme",), "d <- as.data.frame(nlme::BodyWeight); list(weight = d$weight, time = as.integer(d$Time), "
+                               "rat = as.integer(as.character(d$Rat)), diet = as.integer(as.character(d$Diet)))"),
+    "nottem": ((), "x <- datasets::nottem; list(month = seq_along(x), temperature = as.numeric(x))"),
     # MASS (GPL-2 | GPL-3), which comes with R
     "birthwt": (("MASS",), "d <- MASS::birthwt; lapply(d[c('low', 'age', 'lwt', 'race', 'smoke', 'ptl', 'ht', 'ui', "
                            "'ftv', 'bwt')], as.integer)"),

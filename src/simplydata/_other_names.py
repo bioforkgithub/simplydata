@@ -26,6 +26,9 @@ _SDATA = [
     ('sdata.get_example() lists the practice tables, and sdata.get_example("marks") gives one', "get_dataset_names"),
     ('sdata.compare_averages(averages=[63.2, 68.9], standard_deviations=[8.1, 9.0], counts=[20, 22])',
      "ttest_ind_from_stats tsum_test"),
+    # book gaps, batch B (2026-12-18)
+    ('sdata.find_correlation_from(t=2.31, degrees_of_freedom=28), or z= with rows=, d= or odds_ratio=',
+     "t_to_r z_to_r d_to_r oddsratio_to_r convert_effect_size r_from_t"),
     ('sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day")', "date_range seq.Date datetime_range daterange"),
     ('sdata.make_wave("sine", frequency=5, time_step=0.01, how_many=100)', "chirp square sawtooth gausspulse unit_impulse"),
     ('sdata.make_window_shape("hann", how_many=64)', "hann hanning hamming blackman get_window"),
@@ -414,6 +417,12 @@ _TABLE = [
     ('table.compare_correlations("hours", "marks", for_each_group_in="class"), on one subject (one row per child)', "cocor cocor_indep_groups compare_correlation"),
     ('table.find_correlation_between("hours", "marks", allowing_for="height"), on one subject (one row per child)', "pcor pcor_test partial_corr partial_cor"),
     # book gaps, batch A (2026-12-17)
+    ('table.compare_counts_of("infected", for_each_group_in=["ward", "age_group"]), the loglinear analysis',
+     "loglm loglin loglinear log_linear hiloglin"),
+    ('table.change_unit_of("temperature", from_unit="celsius", to_unit="fahrenheit")',
+     "convert_units set_units change_units"),
+    ('table.explain("density", using=["hour"], grouped_by="flask", neighbours_alike_in_order_of="hour"), AR(1) inside '
+     'a mixed model (R nlme::lme with corAR1)', "lme_corAR1 ar1_mixed_model"),
     ('table.find_correlation_between("hours", "marks", allowing_for="height", taken_out_of="marks"), on one subject '
      '(one row per child)', "spcor spcor_test semi_partial semipartial part_correlation"),
     ('table.show_rows_that_pull_model("marks", using=["hours", "breakfast"], show="all measures")',
@@ -804,6 +813,9 @@ _CHART = [
     ('chart.draw_density(x="marks")', "kdeplot geom_density kde"),
     ('chart.draw_cumulative_share(x="marks")', "ecdfplot ecdf stat_ecdf"),
     ('chart.draw_share_tiles(x="ward", colour="infected")', "mosaicplot mosaic_plot draw_mosaic geom_mosaic"),
+    ('chart.draw_shared_circles("fruit", colour="shop")', "venn venn2 venn3 draw_venn venn_diagram"),
+    ('chart.draw_dots(x="subject", y="marks") then chart.draw_error_bars("confidence interval", matched_by="name")',
+     "summarySEwithin within_subject_error_bars normDataWithin"),
     ("chart.fit_line()", "regplot lmplot geom_smooth"),
     ("chart.fit_curve(of_degree=2)", "polyfit"),
     ('chart.fit_formula("marks = a * hours ** b")', "curve_fit nls"),
@@ -1070,6 +1082,7 @@ _CHART_4 = [
 # nums.<name> (numbers). Older ones (mean, sum, min ...) are in numbers/_base.py HINTS.
 _NUMBERS = [
     ('numbers.fit_distribution("gamma")', "fit fitdistr fitdist"),
+    ('numbers.change_unit(from_unit="miles", to_unit="km")', "convert_unit unit_conversion"),
     # B1 fixes (cause A04): find_variance got "Did you mean .find_median()?"
     ("numbers.find_standard_deviation() ** 2 for the variance (sample, n - 1, as R var())", "find_variance variance"),
     ("numbers.find_spectrum(time_step=0.01)", "fft_power spectral_density"),
@@ -3674,8 +3687,9 @@ _SCIPY_REVIEW = [
      'FortranEOFError FortranFile FortranFormattingError hb_read hb_write mminfo mmread mmwrite '
      'readsav'),
     (_SCIPY_HAND_OVER
-     + ' its physical constants and units work (simplydata has none of its own; a constant goes into a'
-     ' formula with formula.put_in)',
+     + ' its physical constants and units work (simplydata has no constants of its own; a constant goes into a'
+     ' formula with formula.put_in; to change numbers from one unit into another use numbers.change_unit or'
+     ' table.change_unit_of)',
      'Avogadro Boltzmann Btu Btu_IT Btu_th ConstantWarning G Julian_year N_A Planck R Rydberg '
      'Stefan_Boltzmann Wien acre angstrom arcmin arcminute arcsec arcsecond astronomical_unit atm '
      'atmosphere atomic_mass atto au bar barrel bbl blob c calorie calorie_IT calorie_th carat centi '

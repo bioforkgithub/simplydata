@@ -404,6 +404,30 @@ class MoreNumberWords:
         print(f"Angles changed from {other} to {unit}. NumPy: np.{func.__name__}({self._name})")
         return self._change(f"change angles to {unit}", new)
 
+    @friendly(others={"from_units": "from_unit", "to_units": "to_unit", "into_unit": "to_unit"})
+    def change_unit(self: _Same, from_unit=None, to_unit=None) -> _Same:
+        """Change the numbers into another unit, such as miles into km. numbers.change_unit(from_unit="miles", to_unit="km")
+
+        The numbers change in place (numbers.undo() takes them back), and the sentence shows one number before and
+        after. Temperatures (celsius, fahrenheit, kelvin, rankine) by SciPy scipy.constants.convert_temperature;
+        lengths, masses, times, volumes, areas and speeds (km/h, m/s, mph) by the exact factor of SymPy
+        sympy.physics.units.convert_to (simplydata[exact]). Units of different kinds stop and list the units of the
+        same kind, as table.change_unit_of does for a column. Empty numbers stay empty.
+        """
+        from .. import _unit_change
+
+        if from_unit is None or to_unit is None:
+            raise SimplydataError("change_unit() needs from_unit= (the unit the numbers are in now) and to_unit= (the "
+                                  "unit they should be in)." + self._example('change_unit(from_unit="miles", '
+                                                                             'to_unit="km")'))
+        convert, how, words = _unit_change.conversion(from_unit, to_unit)
+        old = self._values.astype(float)
+        new = convert(old)
+        print(f"The numbers are now in {words[1]} (they were in {words[0]})."
+              + _unit_change.example_sentence(old.ravel(), np.asarray(new).ravel(), words))
+        print(f"Method: {how}.")
+        return self._change(f"change unit from {words[0]} to {words[1]}", np.asarray(new, dtype=float))
+
     def _floor_divide(self, number, over=None):
         if hasattr(self, "_lined_up"):
             lined, b, _ = self._lined_up(number, "divide_by", over)

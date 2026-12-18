@@ -319,8 +319,8 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=("sdata.compare_averages",),
-        checklist=("B13",),
+        keys=("sdata.compare_averages", "sdata.find_correlation_from"),  # book gaps, batch B: entry text follows with the chapter extensions
+        checklist=("B13", "F10"),
         title="Two averages from a paper's numbers: Welch's t-test from summary numbers",
         question="I only have the averages, standard deviations and counts of two groups. Can I still compare them?",
         idea=(

@@ -114,10 +114,13 @@ def explain_gls(words, column, using, spread, order, others):
         raise SimplydataError('spread_changes_with= and neighbours_alike_in_order_of= are for outcome="numbers" (a '
                               "linear model whose spread changes or whose neighbouring rows are alike).")
     grouped = dict((n, v) for n, v, _ in others).get("grouped_by=")
-    if grouped is not None:
-        raise SimplydataError("spread_changes_with= and neighbours_alike_in_order_of= cannot be used with grouped_by= "
-                              "yet (that would be a mixed model with these parts, R nlme::lme()). Leave out "
-                              "grouped_by=, or leave out these options for the mixed model.")
+    if grouped is not None and spread is not None:
+        raise SimplydataError("spread_changes_with= cannot be used with grouped_by= yet (that would be a mixed model "
+                              "whose spread changes, R nlme::lme(weights =)). Leave out grouped_by=, or leave out "
+                              "spread_changes_with= for the mixed model; neighbours_alike_in_order_of= works with "
+                              "grouped_by=.")
+    if grouped is not None:  # book gaps, batch B (F12): AR(1) inside a mixed model, R nlme::lme()
+        return _explain_lme(words, column, using, order, grouped, others)
     given = [name for name, value, default in others if name not in ("outcome=", "grouped_by=")
              and not (value is default or value == default)]
     if given:
@@ -266,6 +269,127 @@ def explain_gls(words, column, using, spread, order, others):
                  "degrees of freedom": lr_df, "p-value": lr_p})
     words._closing(coef["p"][1:])
     for m in more:  # text columns get an empty cell, not NaN (a Polars column holds one kind of value)
+        m.setdefault("statistic name", None)
+    return words._term_table(model, coef, [], more_rows=more)
+
+
+def _order_steps(o, groups):
+    """("even", whole steps from 1) when every gap between neighbours inside a group is the same, else ("uneven", o)."""
+    steps = np.concatenate([np.diff(np.sort(o[groups == g])) for g in dict.fromkeys(groups.tolist())])
+    if len(steps) and np.allclose(steps, steps[0], rtol=1e-9, atol=0) and steps[0] > 0:
+        return "even", np.round((o - o.min()) / steps[0]) + 1
+    return "uneven", o
+
+
+def _explain_lme(words, column, using, order, grouped, others):
+    """explain(..., grouped_by=, neighbours_alike_in_order_of=): R nlme::lme() with corAR1 / corCAR1 (form = ~ order |
+    group); own_slope_for= is the random slope (book gaps, batch B, F12)."""
+    from .checking_r import lme_ar1
+
+    step = "explain(grouped_by=, neighbours_alike_in_order_of=)"
+    given_options = dict((n, v) for n, v, _ in others)
+    slopes = given_options.get("own_slope_for=")
+    slopes = [] if slopes is None else [slopes] if isinstance(slopes, str) else list(slopes)
+    if not isinstance(grouped, str):
+        raise SimplydataError("neighbours_alike_in_order_of= with grouped_by= takes one column of groups, such as "
+                              'grouped_by="flask"; groups inside groups are not offered with it yet.')
+    given = [name for name, value, default in others if name not in ("outcome=", "grouped_by=", "own_slope_for=")
+             and not (value is default or value == default)]
+    if given:
+        raise SimplydataError(
+            f"{_list_words(given)} cannot be used with neighbours_alike_in_order_of= and grouped_by= yet: R "
+            "nlme::lme() fits them as one mixed model of numbers by REML, with t-tests of each effect. "
+            f"Leave out {_list_words(given)}.")
+    if not isinstance(order, str):
+        raise SimplydataError('neighbours_alike_in_order_of= is one column name, for example '
+                              'neighbours_alike_in_order_of="hour".')
+    words._need_columns(order, grouped)
+    for name in (order, grouped):
+        if name == column:
+            raise SimplydataError(f'"{name}" cannot be explained and also be grouped_by= or '
+                                  "neighbours_alike_in_order_of=.")
+    terms, pieces, variables, raw, missing, kinds = words._model_parts("explain", column, using, "numbers", None,
+                                                                       "leave out")
+    for slope in slopes:
+        if slope not in variables or kinds.get(slope) != "number":
+            raise SimplydataError(f'own_slope_for="{slope}" needs a column of numbers that is also in using=, so '
+                                  "each group can have its own slope for it.")
+    order_values, missing_order, _ = _order_values(words, order)
+    group_values = np.array([_label(v) if v is not None else None for v in words._frame[grouped].to_list()],
+                            dtype=object)
+    missing_group = np.array([v is None or (isinstance(v, float) and math.isnan(v)) for v in
+                              words._frame[grouped].to_list()])
+    keep = ~np.any([missing[nm] for nm in [column] + variables] + [missing_order, missing_group], axis=0)
+    _skipped_note(int((~keep).sum()), [column] + variables + [order, grouped])
+    model = words._fit_model("explain", column, "numbers", None, terms, variables, raw, kinds, keep)
+    o, g = order_values[keep], group_values[keep]
+    for name in dict.fromkeys(g.tolist()):
+        inside = o[g == name]
+        if len(set(inside.tolist())) < len(inside):
+            raise SimplydataError(f'neighbours_alike_in_order_of="{order}" has repeated values inside the "{grouped}" '
+                                  f'group "{name}", so its rows have no single order (each row needs its own time '
+                                  "within its group).")
+    groups_found = len(set(g.tolist()))
+    if groups_found < 2:
+        raise SimplydataError(f'grouped_by="{grouped}" needs at least 2 groups.')
+    order_kind, o = _order_steps(o, g)
+    safe = {v: f"v{i}" for i, v in enumerate(model["variables"])}
+    out = lme_ar1(model, g, o, order_kind, [safe[s] for s in slopes])
+    coef = dict(beta=out["beta"], se=out["se"], stat=out["t"], p=out["p"], low=out["low"], high=out["high"],
+                name="t", df=np.asarray(out["df"], dtype=float))
+    words._print_terms(model, coef, f'{int(out["n"][0])} rows in {int(out["groups"][0])} "{grouped}" groups, with '
+                                    f'neighbouring rows in "{order}" order alike inside each group')
+    sd_names = [str(n) for n in out["sd_names"]]
+    sds = np.asarray(out["sd"], dtype=float)
+    parts_sd = []
+    for name, value in zip(sd_names, sds):
+        if math.isnan(value):
+            continue
+        what = ("the starting level of each group" if name == "(Intercept)" else "what is left over (residual)"
+                if name == "Residual" else f'each group\'s own slope for "{slopes[[safe[s] for s in slopes].index(name)]}"'
+                if name in [safe[s] for s in slopes] else name)
+        parts_sd.append(f"{what} {_num(value)}")
+    print(f'Spread (standard deviation) between and within the "{grouped}" groups: {"; ".join(parts_sd)}.')
+    residual = next((v for n, v in zip(sd_names, sds) if n == "Residual"), math.nan)
+    if any(v < 1e-4 * residual for n, v in zip(sd_names, sds) if n != "Residual" and not math.isnan(v)):
+        print(f'Note: a spread between the "{grouped}" groups is about 0, so the data cannot tell the groups apart once '
+              "neighbouring rows are alike; the model then gives about the same effects as without grouped_by=.")
+    phi, lo, hi = float(out["phi"][0]), float(out["phi_low"][0]), float(out["phi_high"][0])
+    interval = (f"95 % CI {_num(lo)} to {_num(hi)}" if not (math.isnan(lo) or math.isnan(hi)) else
+                "R intervals() gives no interval here, which happens when a spread of the groups is about 0")
+    if order_kind == "even":
+        print(f'Neighbours: rows next to each other in "{order}" order inside a group have a correlation of '
+              f"{_num(phi)} ({interval}); rows further apart are less alike (AR(1): the correlation to the power of "
+              "the number of steps).")
+    else:
+        unit = "day" if words._frame.schema[order].is_temporal() else f'unit of "{order}"'
+        print(f'Neighbours: rows 1 {unit} apart in "{order}" inside a group have a correlation of {_num(phi)} '
+              f"({interval}); further apart it falls as that number to the power of the distance (continuous-time "
+              "AR(1), for rows that are not evenly spaced).")
+    aic, aic0 = float(out["aic"][0]), float(out["aic0"][0])
+    lr, lr_df, lr_p = float(out["lr"][0]), float(out["lr_df"][0]), float(out["lr_p"][0])
+    print(f"Against the same mixed model without this part: AIC {_num(aic)} against {_num(aic0)} (lower is better; a "
+          f"difference under 2 means little). Likelihood-ratio test (chi-square = {_num(lr)}, df = {_whole(lr_df)}): "
+          f"{_p_clause(lr_p, 'neighbouring rows were truly not alike')}.")
+    if lr_p >= 0.05:
+        print("A large p-value here does not show that neighbouring rows are not alike, only that the data cannot "
+              "tell.")
+    random = (" + ".join(_r_name(s) for s in slopes) if slopes else "1") + f" | {_r_name(grouped)}"
+    structure = ("corAR1" if order_kind == "even" else "corCAR1") + f"(form = ~ {_r_name(order)} | {_r_name(grouped)})"
+    print(f"Method: linear mixed model, as R nlme::lme({_r_name(column)} ~ {' + '.join(pieces)}, random = ~ {random}, "
+          f'correlation = {structure}, method = "REML"); t-tests and 95 % intervals as R summary() and intervals(); '
+          "the comparison as R anova(m0, m) of the two REML fits (they have the same effects).")
+    if order_kind == "even":
+        print(f'"{order}" is evenly spaced inside the groups, so each step is one step of the AR(1) (corAR1); with '
+              "uneven gaps simplydata would use corCAR1, which allows for the size of each gap.")
+    more = [{"term": f'correlation of neighbours in "{order}" order', "estimate": phi, "95 % CI low": lo,
+             "95 % CI high": hi},
+            {"term": "AIC (REML) of this model", "estimate": aic},
+            {"term": "AIC (REML) without this part", "estimate": aic0},
+            {"term": "test: with this part against without", "statistic name": "chi-square", "statistic": lr,
+             "degrees of freedom": lr_df, "p-value": lr_p}]
+    words._closing(coef["p"][1:])
+    for m in more:
         m.setdefault("statistic name", None)
     return words._term_table(model, coef, [], more_rows=more)
 

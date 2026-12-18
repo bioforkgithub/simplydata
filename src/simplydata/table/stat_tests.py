@@ -3148,6 +3148,19 @@ class StatTestWords:
         G and trend tests look either way and stop; compare_risks(..., sides=1, higher=) also asks it.
         """
         self._one_column_at_a_time("compare_counts_of", column, for_each_group_in=for_each_group_in)
+        # book gaps, batch B (F8): a list of two or more group columns is the loglinear analysis (table/loglinear.py)
+        if isinstance(for_each_group_in, (list, tuple)) and len(for_each_group_in) == 1:
+            for_each_group_in = for_each_group_in[0]
+        if isinstance(for_each_group_in, (list, tuple)) and for_each_group_in:
+            from .loglinear import loglinear
+
+            self._need_name("compare_counts_of", "the column", column,
+                            'table.compare_counts_of("infected", for_each_group_in=["ward", "age_group"])')
+            return loglinear(self, column, list(for_each_group_in), [
+                ("test_method=", test_method, None), ("in_order=", in_order, None),
+                ("p_value_by=", p_value_by, "formula"), ("shuffles=", shuffles, 9999), ("with_seed=", with_seed, 1),
+                ("show=", show, None), ("interval=", interval, 95), ("sides=", sides, 2), ("higher=", higher, None),
+                ("lower=", lower, None), ("alternative=", alternative, None)])
         if self._survey_on():
             self._survey_only("compare_counts_of", locals(), ("column", "for_each_group_in"))
             return self._survey_compare_counts(column, for_each_group_in)

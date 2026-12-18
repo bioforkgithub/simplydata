@@ -103,6 +103,66 @@ def group_errors(table, x, y, group=None, kind="sd") -> pd.DataFrame:
     return pd.DataFrame(rows, columns=keys + ["mean", "n", "half"])
 
 
+def within_errors(table, x, y, group, kind, matched_by) -> pd.DataFrame:
+    """Within-subject error bars (book gaps, batch B, F10): R Rmisc::summarySEwithin(), which takes each subject's own
+    average out and puts the grand average back (Cousineau 2005), with Morey's (2008) correction. The colour groups
+    are a second within-subject column when each subject has rows in several of them, and a between-subjects column
+    when each subject is in one. Every subject needs exactly one value at each x (and colour group). Returns the
+    columns of group_errors (x, group, mean, n, half)."""
+    from .._r import r_call
+
+    keys = [x] + ([group] if group else [])
+    part = table[keys + [matched_by, y]].dropna()
+    between = bool(group) and bool((part.groupby(matched_by)[group].nunique() == 1).all())
+    within = [x] + ([group] if group and not between else [])
+    cells = part.groupby([matched_by] + within, sort=False).size()
+    repeated = cells[cells > 1]
+    if len(repeated):
+        who, *where = repeated.index[0]
+        raise SimplydataError(f'"{who}" has {int(repeated.iloc[0])} rows at {_cell_words(within, where)}; '
+                              "within-subject error bars need one value for each subject there. Average them first "
+                              f'(table.find_average_of("{y}", for_each_group_in=["{matched_by}", '
+                              + ", ".join(f'"{w}"' for w in within) + "])), then draw from that table.")
+    combos = part[within].drop_duplicates()
+    for who, rows in part.groupby(matched_by, sort=False):
+        have = {tuple(r) for r in rows[within].itertuples(index=False)}
+        missing = [tuple(c) for c in combos.itertuples(index=False) if tuple(c) not in have]
+        if missing:
+            raise SimplydataError(f'"{who}" has no value at {_cell_words(within, missing[0])}, and within-subject error '
+                                  "bars need every subject at every x (Rmisc::summarySEwithin would compare unlike "
+                                  f'groups). Leave out the subjects with gaps (table.remove_rows_where("{matched_by}", '
+                                  f'is_one_of=[...])), or draw the usual bars without matched_by=.')
+    levels = {k: list(dict.fromkeys(part[k].astype(str))) for k in keys}
+    values = {"y": part[y].to_numpy(dtype=float), "id": part[matched_by].astype(str).to_numpy(dtype=object)}
+    frame = ["y = y", "id = factor(id)"]
+    for i, k in enumerate(keys):
+        values[f"k{i}"] = part[k].astype(str).to_numpy(dtype=object)
+        values[f"k{i}_levels"] = np.array(levels[k], dtype=object)
+        frame.append(f"k{i} = factor(k{i}, levels = k{i}_levels)")
+    names = {k: f"k{i}" for i, k in enumerate(keys)}
+    between_r = f"'{names[group]}'" if between else "NULL"
+    within_r = "c(" + ", ".join(f"'{names[w]}'" for w in within) + ")"
+    found = r_call(f"d <- data.frame({', '.join(frame)}); "
+                   f"w <- Rmisc::summarySEwithin(d, measurevar = 'y', betweenvars = {between_r}, withinvars = "
+                   f"{within_r}, idvar = 'id', conf.interval = 0.95); "
+                   "list(" + ", ".join(f"{names[k]} = as.character(w${names[k]})" for k in keys)
+                   + ", n = w$N, mean = w$y, half = w$" + kind + ")",
+                   packages=("Rmisc",), source="Rmisc::summarySEwithin",
+                   what="Error bars for values matched by subject (R Rmisc::summarySEwithin())",
+                   python_note="SciPy, statsmodels and seaborn have no within-subject error bars", **values)
+    original = {k: dict(zip(part[k].astype(str), part[k])) for k in keys}
+    out = pd.DataFrame({k: [original[k][v] for v in np.atleast_1d(found[names[k]]).astype(str)] for k in keys})
+    out["mean"] = np.atleast_1d(np.asarray(found["mean"], dtype=float))
+    out["n"] = np.atleast_1d(np.asarray(found["n"], dtype=float)).astype(int)
+    out["half"] = np.atleast_1d(np.asarray(found["half"], dtype=float))
+    order = {k: {v: i for i, v in enumerate(dict.fromkeys(part[k]))} for k in keys}
+    return out.sort_values(keys, key=lambda c: c.map(order[c.name])).reset_index(drop=True)
+
+
+def _cell_words(columns, values) -> str:
+    return " and ".join(f'"{v}" of "{c}"' if len(columns) > 1 else f'"{v}"' for c, v in zip(columns, values))
+
+
 def linear_fit(x, y) -> dict:
     """Straight line by least squares (scipy.stats.linregress); with 3 or more points also the
     statsmodels OLS fit that the confidence band needs."""
@@ -333,7 +393,8 @@ def _arrows_of(table, with_arrow):
     return said.eq("down").to_numpy(), said.eq("up").to_numpy()
 
 
-def _draw_error_bars(ctx, kind, column, dodge=True, column_x=None, every=None, with_arrow=None, drawn_as="bars"):
+def _draw_error_bars(ctx, kind, column, dodge=True, column_x=None, every=None, with_arrow=None, drawn_as="bars",
+                     matched_by=None):
     last = _layer(ctx, "error_bars", {"dots", "lines", "polar"})
     table, x, y, group = last["table"], last["x"], last["y"], last["colour"]
     ax = ctx.ax
@@ -380,7 +441,11 @@ def _draw_error_bars(ctx, kind, column, dodge=True, column_x=None, every=None, w
             raise _not_average_error(last["show"])
         if not _is_number_column(table[y]):
             raise SimplydataError(f'.draw_error_bars() needs numbers on y, but "{y}" holds {_kind_of(table[y])}.')
-        summary = group_errors(table, x, y, group, kind)
+        if matched_by is not None:  # book gaps, batch B (F10): within-subject bars, R Rmisc::summarySEwithin()
+            source = table if matched_by in table.columns else ctx.data
+            summary = within_errors(source, x, y, group, kind, matched_by)
+        else:
+            summary = group_errors(table, x, y, group, kind)
         if summary["half"].isna().all():
             raise SimplydataError(
                 f'.draw_error_bars("{ERROR_LONG[kind]}") needs at least 2 values for an x value, but every x has only one.\n'
@@ -931,7 +996,7 @@ class StatsWords:
 
     @friendly(renamed={"kind": "of_kind"})
     def draw_error_bars(self: _Same, of_kind="standard deviation", column=None, dodge=True, column_x=None,
-                        every=None, with_arrow=None, drawn_as="bars", column_z=None) -> _Same:
+                        every=None, with_arrow=None, drawn_as="bars", column_z=None, matched_by=None) -> _Same:
         """Error bars on dots or lines. chart.draw_error_bars("standard error")
 
         For every x value the bar shows the average of y and how sure or spread it is:
@@ -952,10 +1017,31 @@ class StatsWords:
         They work on draw_dots, draw_lines and draw_polar (along the distance).
         column_z="depth error" draws error bars up and down a 3D chart, after draw_dots_3d (matplotlib
         Axes3D.errorbar zerr=; two columns for the size below and above).
+        matched_by="name": the same subjects are measured at every x (repeated measures), so the bars leave out
+        the differences between subjects: each subject's own average is taken out and the grand average put
+        back (Cousineau 2005), with Morey's (2008) correction, R Rmisc::summarySEwithin() (needs R). For "standard
+        error" and "confidence interval" (95 %); every subject needs one value at each x. Colour groups are a
+        second repeated column, or a between-subjects column when each subject is in one group.
         """
         if of_kind is None:
             raise choice_error("draw_error_bars", "of_kind", of_kind, list(ERROR_NAMES))
         of_kind = error_code("draw_error_bars", of_kind, option="kind")
+        if matched_by is not None:  # book gaps, batch B (F10)
+            if column is not None or column_x is not None or column_z is not None or drawn_as != "bars":
+                raise SimplydataError("matched_by= works the error bars out from the values of each subject, so it "
+                                      "takes no column=, column_x=, column_z= or drawn_as=. Leave out matched_by= to "
+                                      "draw your own error sizes.")
+            if not isinstance(matched_by, str):
+                raise SimplydataError('matched_by= is the column that names each subject, for example '
+                                      'matched_by="name".')
+            if len(self._data.columns) and matched_by not in self._data.columns:
+                raise column_error(matched_by, self._data.columns)
+            if of_kind == "sd":
+                raise SimplydataError('Within-subject error bars (matched_by=) are for "standard error" or "confidence '
+                                      'interval": they show how sure the averages are, once the differences between '
+                                      'subjects are taken out, and a standard deviation of the values has no such '
+                                      'form. Use chart.draw_error_bars("confidence interval", matched_by='
+                                      f'"{matched_by}"), or leave out matched_by= for the standard deviation.')
         draws = [s for s in self._steps if s.phase == PHASES["draw"] and s.name in _CHART_KINDS]
         on_3d = bool(draws) and draws[-1].name == "dots_3d"
         if on_3d and column_z is None:
@@ -1003,10 +1089,16 @@ class StatsWords:
             show = step.kwargs.get("show", "average")
             if show not in ("average", "mean"):
                 raise _not_average_error(show)
-        if not own:
+        if matched_by is not None:
+            what = ("95 % confidence interval" if of_kind == "ci" else "standard error")
+            print(f'Error bars: the within-subject {what} of the average: each "{matched_by}"\'s own average is '
+                  "taken out and the grand average put back (Cousineau 2005), with Morey's (2008) correction, as R "
+                  "Rmisc::summarySEwithin(). They show how sure the differences between the x groups are, not how "
+                  "spread out the values are.")
+        elif not own:
             say_error(of_kind)
         extra = {k: v for k, v in (("column_x", column_x), ("every", None if every is None else int(every)),
-                                   ("with_arrow", with_arrow)) if v is not None}
+                                   ("with_arrow", with_arrow), ("matched_by", matched_by)) if v is not None}
         if drawn_as != "bars":
             extra["drawn_as"] = drawn_as
         return self._add("error_bars", "extra", _draw_error_bars, kind=of_kind, column=column,

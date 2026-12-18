@@ -274,11 +274,11 @@ Please tell us with [A chain that didn't work](https://github.com/bioforkgithub/
 
 ## What simplydata handles
 
-**767 words (commands) in 67 groups, with 688 different options, on top of 24 Python packages (10 installed always, 14 with an extra; patsy comes with statsmodels) and
-88 R packages that it runs (plus R's own `stats`, and 24 more used only to check its answers), checked by 51248 reliability checks.** Every word hands the work to
+**767 words (commands) in 67 groups, with 688 different options, on top of 25 Python packages (10 installed always, 15 with an extra; patsy comes with statsmodels) and
+89 R packages that it runs (plus R's own `stats`, and 24 more used only to check its answers), checked by 51248 reliability checks.** Every word hands the work to
 an established package; simplydata chooses the settings, prints the answer in words and names the
 method it used. Words that need an extra say so: `pip install "simplydata[files]"`,
-`[systems]`, `[sql]`, `[web]`, `[xarray]`, `[exact]` or `[r]` (the R words also need R itself; see [Using the words that need R](#using-the-words-that-need-r)).
+`[systems]`, `[sql]`, `[web]`, `[xarray]`, `[exact]`, `[venn]` or `[r]` (the R words also need R itself; see [Using the words that need R](#using-the-words-that-need-r)).
 
 **Simple words for data science in Python.** One small vocabulary: you can start in a day, and the 30-day guide
 takes you further. It is built on matplotlib, seaborn, pandas, Polars, NumPy, SciPy and statsmodels (with narwhals linking
@@ -465,6 +465,7 @@ pip install "simplydata[sql]"     # adds DuckDB: SQL on a table or on files (run
 pip install "simplydata[web]"     # adds plotly: charts as web pages (chart.save("marks.html")), no internet needed
 pip install "simplydata[xarray]"  # adds xarray: blocks of numbers line up by the names of their directions
 pip install "simplydata[exact]"   # adds SymPy: exact maths with sdata.formula(...), solve(exactly=True), fractions
+pip install "simplydata[venn]"    # adds matplotlib-venn: Venn diagrams (chart.draw_shared_circles)
 ```
 
 With pip, the `[r]` extra also needs R (https://cran.r-project.org) and, in R,

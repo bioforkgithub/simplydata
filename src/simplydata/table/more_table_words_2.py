@@ -384,6 +384,45 @@ class MoreTableWords2:
             f" (recorded in {recorded_in})" if recorded_in else "")
         return self._change(what, frame)
 
+    # book gaps, batch B (S3): units
+    @friendly(others={"from_units": "from_unit", "to_units": "to_unit", "into_unit": "to_unit"})
+    def change_unit_of(self: _Same, column=None, from_unit=None, to_unit=None) -> _Same:
+        """Change the numbers of a column into another unit, such as celsius into fahrenheit or km/h into m/s.
+
+        table = sdata.get_example("weather")
+        table.change_unit_of("temperature", from_unit="celsius", to_unit="fahrenheit")
+        table.change_unit_of("wind_speed", from_unit="km/h", to_unit="m/s")
+        The values change in place (table.undo() takes them back), and the sentence shows one value before and after.
+        Temperatures (celsius, fahrenheit, kelvin, rankine) by SciPy scipy.constants.convert_temperature. Lengths (mm,
+        cm, m, km, inch, foot, yard, mile), masses (mg, g, kg, tonne, pound), times (s, minute, hour, day), volumes
+        (ml, cl, dl, litre, cm^3, m^3), areas (m^2, km^2, hectare) and speeds (a length over a time, such as km/h, m/s,
+        mph) by the exact factor of SymPy sympy.physics.units.convert_to (simplydata[exact]): 1 mile is 1.609344 km,
+        1 inch 2.54 cm, as NIST gives them. Units of different kinds (kg into m) stop and list the units of the same
+        kind. Empty cells stay empty. numbers.change_unit(from_unit=, to_unit=) does the same to numbers.
+        Other names: convert units, set_units, convert_temperature.
+        """
+        from .. import _unit_change
+
+        step = "change_unit_of"
+        example = _example(f'table.{step}("temperature", from_unit="celsius", to_unit="fahrenheit")', "weather")
+        if not isinstance(column, str):
+            raise SimplydataError(f".{step}() needs the column name in quotes first." + example)
+        self._need_columns(column)
+        dtype = self._frame.schema[column]
+        if not dtype.is_numeric() or dtype == nw.Boolean:
+            raise SimplydataError(f'.{step}() changes numbers, and "{column}" holds no numbers.' + example)
+        if from_unit is None or to_unit is None:
+            raise SimplydataError(f".{step}() needs from_unit= (the unit the numbers are in now) and to_unit= (the "
+                                  "unit they should be in)." + example)
+        convert, how, words = _unit_change.conversion(from_unit, to_unit)
+        old = self._frame[column].cast(nw.Float64).to_numpy().astype(float)
+        new = convert(old)
+        frame = self._frame.with_columns(nw.new_series(column, new, nw.Float64, backend=self._frame.implementation))
+        print(f'The numbers in "{column}" are now in {words[1]} (they were in {words[0]}).'
+              + _unit_change.example_sentence(old, new, words))
+        print(f"Method: {how}.")
+        return self._change(f'change unit of "{column}" from {words[0]} to {words[1]}', frame)
+
     # ================================================================== yes/no columns
     @friendly(others={"sep": "separator", "prefix_sep": "separator"})
     def spread_into_yes_no_columns(self: _Same, column=None, separator=None) -> _Same:

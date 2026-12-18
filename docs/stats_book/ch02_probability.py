@@ -11,8 +11,9 @@ from stats_book.plan import Entry
 ENTRIES = [
     # ---------------------------------------------------------------- a distribution and what it tells you
     Entry(
-        keys=("sdata.distribution", "dist.find_chance_that_value", "dist.find_density_at", "dist.draw_chart"),
-        checklist=("AB01",),
+        keys=("sdata.distribution", "dist.find_chance_that_value", "dist.find_density_at", "dist.draw_chart",
+              "draw_shared_circles"),  # book gaps, batch B: entry text follows with the chapter extensions
+        checklist=("AB01", "AE02"),
         title="Chances from a distribution: probability distributions",
         question="If values follow a known shape, how likely is a value in a given stretch?",
         idea=(

@@ -321,6 +321,39 @@ def _draw_share_tiles(ctx, x, colour, transparency=None):
     _remember(ctx, "share_tiles", rows, n)
 
 
+# ====================================================================== shared circles (Venn diagram)
+INSTALL_VENN = 'pip install "simplydata[venn]"   (or: conda install -c conda-forge matplotlib-venn)'
+
+
+def _need_venn():
+    try:
+        import matplotlib_venn
+    except ImportError:
+        raise SimplydataError(".draw_shared_circles() draws with the package matplotlib-venn, which is not installed: "
+                              f"{INSTALL_VENN}") from None
+    return matplotlib_venn
+
+
+def _draw_shared_circles(ctx, column, colour, transparency=None):
+    """matplotlib-venn venn2 / venn3 on the chart's own axes (book gaps, batch B, S2): one circle for each colour
+    group, holding the different values of column in that group; the overlaps hold the values the groups share.
+    pandas gives each group's different values (unique); matplotlib-venn counts the regions, sizes the circles by
+    the counts and writes the counts in."""
+    venn = _need_venn()
+    from .charts import _frame, _hue, _remember
+
+    table, n = _frame(ctx, x=column, colour=colour)
+    rows = table.dropna(subset=[n["x"], n["colour"]])
+    order = [v for v in (_hue(rows, n).get("hue_order") or pd.unique(rows[n["colour"]]))]
+    groups = [set(rows.loc[rows[n["colour"]] == g, n["x"]].unique().tolist()) for g in order]
+    shades = list(palette_for(rows, n["colour"], ctx.settings))[:len(order)]
+    draw = venn.venn2 if len(order) == 2 else venn.venn3
+    alpha = opacity(transparency, normal=0.4)  # matplotlib-venn's own alpha when none is given
+    diagram = draw(groups, set_labels=[str(g) for g in order], set_colors=shades, alpha=alpha, ax=ctx.ax)
+    ctx.store["shared_circles"] = diagram
+    _remember(ctx, "shared_circles", rows, n)
+
+
 # ====================================================================== rectangles and circles
 def _shape_colours(ctx, colour, transparency, hollow):
     shade = colour or ("grey" if cues.in_black_and_white(ctx) else default_colour(ctx.settings))
@@ -841,6 +874,48 @@ class ExtraChartWords:
         check(self._data, x=x, colour=group)
         self._need_axes(word)
         return self._add(word, "draw", _draw_share_tiles, x=x, colour=colour, transparency=transparency)
+
+    @friendly
+    def draw_shared_circles(self: _Same, column=None, colour=None, transparency=None) -> _Same:
+        """Circles that show which values two or three groups share (a Venn diagram).
+        chart = sdata.chart(sdata.get_example("fruit"))
+        chart.draw_shared_circles("fruit", colour="shop")
+
+        Each group of colour= is a circle holding the different values of the column in that group (here the
+        fruits each shop sells); where circles overlap are the values the groups share, and each part has its
+        count written in. The sizes follow the counts (for three groups, as near as circles allow). Drawn by
+        matplotlib-venn (venn2, venn3) on the chart, from the different values pandas or Polars find in each
+        group; rows with an empty cell are left out. 2 or 3 groups; more stop with advice. Needs the extra
+        simplydata[venn] (pip install "simplydata[venn]"). transparency= as the other draw_ words (0.6 by default,
+        matplotlib-venn's own, so the overlaps show). Other names: Venn diagram, venn2, venn3, draw_venn.
+        """
+        word = "draw_shared_circles"
+        transparency = check_transparency(word, transparency)
+        example = 'chart.draw_shared_circles("fruit", colour="shop") (with sdata.get_example("fruit"))'
+        if not isinstance(column, str):
+            raise SimplydataError(f".{word}() needs the column of values in quotes first.\nFor example {example}.")
+        if colour is None:
+            raise SimplydataError(f".{word}() needs colour= as a column of groups: each group is one circle.\n"
+                                  f"For example {example}.")
+        group, _ = colour_role(self._data, colour)
+        if not isinstance(group, str):
+            raise SimplydataError(f".{word}() needs colour= as a group column, such as colour=\"shop\", not one "
+                                  f"colour: each circle stands for one of its groups.\nFor example {example}.")
+        if group == column:
+            raise SimplydataError(f".{word}() needs two different columns: the values, and colour= for the groups.\n"
+                                  f"For example {example}.")
+        check(self._data, x=column, colour=group)
+        _need_venn()
+        groups = self._data[group].dropna().unique()
+        if len(groups) not in (2, 3):
+            raise SimplydataError(f'.{word}() draws 2 or 3 groups, and "{group}" has {len(groups)}. Keep two or three '
+                                  f'of them first (table.keep_rows_where("{group}", is_one_of=[...])), or count the '
+                                  f'different values of each group with table.count_different_values_in("{column}", '
+                                  f'for_each_group_in="{group}").')
+        print(f'Circles: the different values of "{column}" in each "{group}" group, the overlaps the values they '
+              "share, with the counts written in (matplotlib-venn venn2 / venn3; sizes follow the counts).")
+        self._need_axes(word)
+        return self._add(word, "draw", _draw_shared_circles, column=column, colour=colour, transparency=transparency)
 
     @friendly
     def draw_residual_dots(self: _Same, x=None, y=None, colour=None, transparency=None) -> _Same:

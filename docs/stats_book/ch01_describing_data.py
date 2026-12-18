@@ -1326,7 +1326,7 @@ ENTRIES = [
     Entry(
         keys=("table.fill_empty_cells_in", 'table.fill_empty_cells_in with_the="value above"',
               "table.fill_empty_cells_from", "table.add_is_empty_column"),
-        checklist=("X03",),
+        checklist=("X03", "AE03"),  # book gaps, batch B: unit conversion (table.change_unit_of, a manual word) text follows with the chapter extensions
         title="Filling empty cells: one value for each gap",
         question="How do I fill an empty cell with a sensible value?",
         idea=(

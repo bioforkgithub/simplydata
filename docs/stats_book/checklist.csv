@@ -75,7 +75,7 @@ D11,Categorical data and proportions,Barnard / Boschloo exact tests,3,covered,6,
 D12,Categorical data and proportions,Standardised residuals of a contingency table (which cells differ),2,covered,6,,
 D13,Categorical data and proportions,Pairwise proportion tests with adjustment,2,covered,6,,
 D14,Categorical data and proportions,Multinomial proportions CI,3,covered,6,,
-D15,Categorical data and proportions,Log-linear models for multi-way tables,3,partly,10,log-linear models as a method of their own,R MASS loglm(); R stats loglin()
+D15,Categorical data and proportions,Log-linear models for multi-way tables,3,covered,10,,
 D16,Categorical data and proportions,Mosaic plot,2,covered,6,,
 E01,Correlation and association,Pearson correlation with p-value,1,covered,7,,
 E02,Correlation and association,Spearman correlation,1,covered,7,,
@@ -99,7 +99,7 @@ F06,Effect sizes and their confidence intervals,"Eta-squared, partial and genera
 F07,Effect sizes and their confidence intervals,Standardised regression coefficients,2,covered,8,,
 F08,Effect sizes and their confidence intervals,Cohen's f-squared for regression,3,gap,4,,R effectsize cohens_f_squared()
 F09,Effect sizes and their confidence intervals,Glass's delta,3,gap,4,,R effectsize glass_delta()
-F10,Effect sizes and their confidence intervals,"Effect size conversions (d, r, log OR)",3,gap,4,,R effectsize d_to_r() and others; R esc
+F10,Effect sizes and their confidence intervals,"Effect size conversions (d, r, log OR)",3,partly,4,"conversions from r into d or the log odds ratio (conversions into r are in simplydata)","R effectsize r_to_d(), r_to_oddsratio()"
 G01,Multiple comparisons and post hoc tests,"Holm, Bonferroni, Benjamini-Hochberg, Benjamini-Yekutieli",1,covered,14,,
 G02,Multiple comparisons and post hoc tests,"Hochberg, Hommel",3,covered,14,,
 G03,Multiple comparisons and post hoc tests,q-values (Storey) / local FDR,2,covered,14,,
@@ -183,8 +183,9 @@ M09,Mixed / multilevel models and GEE,GLMM negative binomial / zero-inflated,3,g
 M10,Mixed / multilevel models and GEE,"GEE (independence, exchangeable, AR-1)",1,covered,12,,
 M11,Mixed / multilevel models and GEE,Ordinal / nominal GEE,3,partly,12,nominal GEE (ordinal GEE is in simplydata),R multgee nomLORgee()
 M12,Mixed / multilevel models and GEE,Group-level predictions (BLUPs),2,covered,12,,
-M13,Mixed / multilevel models and GEE,Residual correlation structures in mixed models (AR-1),3,partly,12,AR(1) residuals inside a mixed model,R nlme lme(correlation =)
+M13,Mixed / multilevel models and GEE,Residual correlation structures in mixed models (AR-1),3,covered,12,,
 M14,Mixed / multilevel models and GEE,Nonlinear mixed models,3,gap,12,,R nlme nlme()
+M16,Mixed / multilevel models and GEE,Error bars for repeated measures,2,covered,12,,
 N02,ANOVA family,"Factorial (two-way +) ANOVA table, type II",1,covered,8,,
 N03,ANOVA family,Type III sums of squares (sum-to-zero contrasts),1,covered,8,,
 N04,ANOVA family,ANCOVA with adjusted means and slopes check,1,covered,8,,
@@ -416,3 +417,5 @@ SM05,statsmodels tasks with no simplydata word,Hamilton filter and X-13 seasonal
 SM06,statsmodels tasks with no simplydata word,Local projections,3,gap,18,,statsmodels LocalProjection
 SM07,statsmodels tasks with no simplydata word,Regime-switching models,3,gap,18,,"statsmodels MarkovRegression, MarkovAutoregression"
 SM08,statsmodels tasks with no simplydata word,State-space models (unobserved components),3,gap,18,,statsmodels UnobservedComponents
+AE02,Probability and maths basics (Saha),Venn diagram of the values groups share,2,covered,2,,
+AE03,Probability and maths basics (Saha),Unit conversion,2,covered,1,,

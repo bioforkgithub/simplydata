@@ -5,6 +5,24 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Book gaps, batch B (the statistics book's topic checklist): `compare_counts_of(column, for_each_group_in=[two or
+  more columns])` does the hierarchical loglinear analysis, taking the interactions out from the highest level down
+  with the likelihood-ratio test of nested R MASS `loglm()` fits (fitted to 1e-10, the same deviances as a Poisson
+  GLM; `show="cells"` with a list stops with advice); `draw_error_bars(matched_by=)` draws within-subject bars
+  (Cousineau 2005 with Morey's 2008 correction, R Rmisc `summarySEwithin`; "standard deviation" stops with advice);
+  `explain(grouped_by=, neighbours_alike_in_order_of=)` fits AR(1) inside a mixed model (R nlme `lme` with `corAR1`,
+  or `corCAR1` for uneven gaps; `own_slope_for=` gives the random slope), compared with the same model without it;
+  the new chart word `draw_shared_circles` draws a Venn diagram of 2 or 3 groups (matplotlib-venn, MIT, in the new
+  optional extra `simplydata[venn]`; the light install is unchanged); the new words `table.change_unit_of` and
+  `numbers.change_unit` change units, temperatures by SciPy `convert_temperature` and the others by SymPy's exact
+  `convert_to` factor (simplydata[exact]), with undo, and units of different kinds stop with the units of the same
+  kind; and the new word `sdata.find_correlation_from(t= | z= | d= | odds_ratio=)` turns a reported statistic into r
+  (R effectsize `t_to_r`, `z_to_r`, `d_to_r`, `oddsratio_to_r`). Rmisc (GPL-3, a separate R program) joins the R
+  packages CI installs and environment-full.yml. Ten new reliability-study cases (validation/cases_book_gaps_b.py),
+  on HairEyeColor, UCBAdmissions, Student's sleep data, nlme's BodyWeight, mtcars, Lake Huron, nottem and the exact
+  factors of NIST SP 811; checklist rows D15, M13 are now covered, F10 partly (conversions into r), with new rows
+  M16, AE02 and AE03.
+
 - Book gaps, batch A (the statistics book's topic checklist): `show_rows_that_pull_model(show="all measures")`
   gives every row with DFBETAS ("pull on <effect>"), DFFITS ("pull on own prediction") and the covariance ratio
   ("pull on errors"), from statsmodels OLSInfluence (R `influence.measures()` for the other outcomes), and counts
