@@ -291,6 +291,7 @@ QUOTED_ELSEWHERE = {
     19: {4: {"0.199"}},                     # Moran's I with straight lines on the degrees, worked out from the
                                             # data (test_s3c3_places.py asserts 0.19950 in
                                             # test_moran_on_the_globe_uses_great_circle_distances)
+    20: {3: {"0.09", "0.04"}},              # the effects built into job_search, from its description
 }
 NUMBER = re.compile(r"(?<![\w.])-?\d+\.\d+")
 ABOUT = re.compile(r"about (\d+) (?:studies |such studies )?(?:of|in) (\d+)")

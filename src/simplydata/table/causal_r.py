@@ -12,7 +12,8 @@ from R.
   neighbour without replacement (MatchIt's default); with match_within= a caliper in standard deviations of the
   logit of the propensity score (link = "linear.logit", Austin 2011). The effect is lm(outcome ~ group, weights =)
   on the matched rows with standard errors clustered on the matched pairs (sandwich::vcovCL(cluster = ~subclass),
-  lmtest::coeftest), as the MatchIt vignette "Estimating Effects After Matching" does.
+  lmtest::coeftest), as the MatchIt vignette "Estimating Effects After Matching" recommends (Abadie & Spiess
+  2022); the vignette also adjusts for the matched columns in that model, which simplydata does not.
 * the balance table: R cobalt::bal.tab(un = TRUE, binary = "std", continuous = "std"): standardised differences
   before and after, for every column (text columns: each value), with cobalt's choice of the standard deviation
   (pooled for everyone, the focal group's for one group).
