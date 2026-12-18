@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 19: simplydata and R: Ecology, communities and resistomes
+"""Understanding 100 Packages, chapter 19: simplydata and R: Ecology, communities and resistomes
 Program 3 of 3: Do the groups differ in make-up?
 
 What these R packages are for: These R packages look at many species or many genes at once: how diverse a

@@ -1,10 +1,10 @@
 # simplydata reliability report
 
-Made by `python validation/make_report.py` on 2026-12-17. Generated: do not edit by hand.
+Made by `python validation/make_report.py` on 2026-12-18. Generated: do not edit by hand.
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**51173 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**51248 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -526,9 +526,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
-| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
+| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
+| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -1654,9 +1654,7 @@ Note: The study's log risk ratios are written out for statsmodels (the parent ch
 
 Note: Paule-Mandel is found by iteration. simplydata runs metafor to 1e-10 (its default, 1e-5, left tau squared 7.9e-5 short) and the reference to 1e-12, so they agree to 1e-8.
 
-### `table.combine_studies test_method="common effect"`
-
-**test_method="common effect": BCG trials, a common effect** (real data; data: BCG trials (metadat))
+**test_method=: BCG trials, a common effect** (real data; data: BCG trials (metadat))
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
@@ -2330,15 +2328,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528068257476 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735534332608 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774238061662 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193018782832 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877517068968 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.30521551893342 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208803321965 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549512816357 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246641592111 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528130956975 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735902451739 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774139844419 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192958658275 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.24287734442053 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215876439248 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.5022084779685 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549412152975 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246595718351 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -61526,9 +61524,9 @@ Note: simplydata fits the nested model with statsmodels MixedLM (a variance comp
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| age | R | -0.176766997228248 | -0.176766997228248 | relative 1e-05 | pass |
-| smoke | R | 0.414784836436041 | 0.414784836436041 | relative 1e-05 | pass |
-| smoke SE | R | 0.287061087135658 | 0.287061087135658 | relative 1e-05 | pass |
+| age | R | -0.176766997246395 | -0.176766997246395 | relative 1e-05 | pass |
+| smoke | R | 0.414784836476877 | 0.414784836476877 | relative 1e-05 | pass |
+| smoke SE | R | 0.287048825827233 | 0.287048825827233 | relative 1e-05 | pass |
 
 Note: simplydata runs lme4 itself (Laplace approximation); this case checks the model R gets from explain() against R's own formula.
 
@@ -61740,6 +61738,147 @@ Note: R chisq.test(simulate.p.value = TRUE) draws other random tables, so the p-
 | standard deviation | SciPy stats.bootstrap(method="percentile") | 6.0269480520891 | 6.0269480520891 | relative 1e-10 | pass |
 | low | SciPy stats.bootstrap(method="percentile") | 4.38134188377656 | 4.38134188377656 | relative 1e-10 | pass |
 | high | SciPy stats.bootstrap(method="percentile") | 7.26753611234015 | 7.26753611234015 | relative 1e-10 | pass |
+
+### `table.show_rows_that_pull_model show="all measures"`
+
+**LifeCycleSavings: the savings ratio on the four economic measures of Belsley, Kuh & Welsch, the DFBETAS, DFFITS and covariance ratio of Libya (row 49)** (real data; data: LifeCycleSavings (R datasets))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| pull on pop15 | statsmodels OLSInfluence | -0.483243933779292 | -0.483243933779273 | relative 1e-10 | pass |
+| pull on ddpi | statsmodels OLSInfluence | -1.0244773077992 | -1.0244773077992 | relative 1e-10 | pass |
+| pull on own prediction | statsmodels OLSInfluence | -1.16013340850558 | -1.1601334085056 | relative 1e-10 | pass |
+| pull on errors | statsmodels OLSInfluence | 2.09057356735767 | 2.09057356735796 | relative 1e-10 | pass |
+| pull on pop15 | R | -0.483243933779292 | -0.483243933779258 | relative 1e-09 | pass |
+| pull on ddpi | R | -1.0244773077992 | -1.0244773077992 | relative 1e-09 | pass |
+| pull on own prediction | R | -1.16013340850558 | -1.16013340850559 | relative 1e-09 | pass |
+| pull on errors | R | 2.09057356735767 | 2.09057356735776 | relative 1e-09 | pass |
+
+Note: Belsley, Kuh & Welsch (1980) use these data to show the measures; Libya is the row they single out.
+
+### `table.show_rows_that_pull_model show="all measures" (yes or no)`
+
+**birthwt: low birth weight on the mother's age and weight (logistic), the pull of the first birth** (real data; data: birthwt)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| pull on age | R | 0.0368783400935263 | 0.0368783400935263 | relative 1e-08 | pass |
+| pull on lwt | R | -0.0803518109674826 | -0.0803518109674826 | relative 1e-08 | pass |
+| pull on own prediction | R | -0.0910002813201474 | -0.0910002813201474 | relative 1e-08 | pass |
+| pull on errors | R | 1.04265281403984 | 1.04265281403984 | relative 1e-08 | pass |
+
+Note: statsmodels has no DFFITS or covariance ratio for a GLM that matches R's, so simplydata takes them from R influence.measures(), here run on R's own glm() fit.
+
+### `table.compare_averages_of based_on="trimmed averages"`
+
+**eurosoccer: goals a game in five European leagues (2008/09), Wilcox's one-way ANOVA on 20 % trimmed averages** (real data; data: eurosoccer (WRS2))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| statistic | Wilcox's heteroscedastic F for trimmed averages, worked out in NumPy, with SciPy trim_mean | 1.11776214726978 | 1.11776214726979 | relative 1e-10 | pass |
+| degrees of freedom 1 | Wilcox's heteroscedastic F for trimmed averages, worked out in NumPy, with SciPy trim_mean | 4 | 4 | relative 1e-10 | pass |
+| degrees of freedom 2 | Wilcox's heteroscedastic F for trimmed averages, worked out in NumPy, with SciPy trim_mean | 26.9473497886098 | 26.9473497886098 | relative 1e-10 | pass |
+| p-value | Wilcox's heteroscedastic F for trimmed averages, worked out in NumPy, with SciPy trim_mean | 0.368750311427377 | 0.368750311427376 | relative 1e-10 | pass |
+| statistic | R | 1.11776214726978 | 1.11776214726978 | relative 1e-09 | pass |
+| degrees of freedom 1 | R | 4 | 4 | relative 1e-09 | pass |
+| degrees of freedom 2 | R | 26.9473497886098 | 26.9473497886098 | relative 1e-09 | pass |
+| p-value | R | 0.368750311427377 | 0.368750311427377 | relative 1e-09 | pass |
+
+Note: Python has no test of 3 or more trimmed averages: the parent check works out Wilcox's heteroscedastic F from its published formula. The effect size and its interval come from random subsamples and bootstrap resamples, so they are checked against R's own t1way with the same seed in tests/test_book_gaps_a.py (test_trimmed_averages_effect_size_interval_matches_wrs2_default_alpha), not here.
+
+**spider: anxiety with a real spider and with a picture, Yuen's test of 20 % trimmed averages (2 groups)** (real data; data: spider (WRS2))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| statistic | SciPy ttest_ind(trim=0.2) | -1.29575716084179 | -1.29575716084179 | relative 1e-12 | pass |
+| p-value | SciPy ttest_ind(trim=0.2) | 0.216143324927692 | 0.216143324927692 | relative 1e-12 | pass |
+| statistic | R | -1.29575716084179 | -1.29575716084179 | relative 1e-09 | pass |
+| p-value | R | 0.216143324927692 | 0.216143324927692 | relative 1e-09 | pass |
+
+Note: With 2 groups the trimmed test is Yuen's, from SciPy without R; WRS2 gives the same (its yuen() prints t without its sign, so R's check gives it the sign of the difference).
+
+### `table.compare_each_pair_of based_on="trimmed averages"`
+
+**eurosoccer: goals a game, England against Italy, Yuen's test of 20 % trimmed averages with Hochberg's adjustment** (real data; data: eurosoccer (WRS2))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| difference | SciPy ttest_ind(trim=0.2) and statsmodels multipletests("simes-hochberg") | -0.111842105263158 | -0.111842105263158 | relative 1e-10 | pass |
+| p-value | SciPy ttest_ind(trim=0.2) and statsmodels multipletests("simes-hochberg") | 0.396351903186011 | 0.39635190318601 | relative 1e-10 | pass |
+| p-value (Hochberg) | SciPy ttest_ind(trim=0.2) and statsmodels multipletests("simes-hochberg") | 0.726066517227888 | 0.726066517227888 | relative 1e-10 | pass |
+| difference | R | -0.111842105263158 | -0.111842105263158 | relative 1e-09 | pass |
+| p-value (Hochberg) | R | 0.726066517227888 | 0.726066517227888 | relative 1e-09 | pass |
+| difference 95 % CI low | R | -0.510605717567578 | -0.510605717567578 | relative 1e-09 | pass |
+| difference 95 % CI high | R | 0.286921507041263 | 0.286921507041263 | relative 1e-09 | pass |
+| p-value | R | 0.396351903186011 | 0.396351903186011 | relative 1e-09 | pass |
+
+Note: The intervals for all pairs at once use the studentized maximum modulus distribution, which only R WRS2 gives, so they are checked against R.
+
+### `table.compare_before_and_after based_on="trimmed averages"`
+
+**hangover: symptoms of the 20 people of the alcoholic group at the first and the second time, Yuen's paired test of 20 % trimmed averages** (real data; data: hangover (WRS2))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| statistic | Yuen's paired formula, worked out in NumPy, with SciPy trim_mean | 1.61643988306507 | 1.61643988306507 | relative 1e-10 | pass |
+| degrees of freedom | Yuen's paired formula, worked out in NumPy, with SciPy trim_mean | 11 | 11 | relative 1e-10 | pass |
+| p-value | Yuen's paired formula, worked out in NumPy, with SciPy trim_mean | 0.134291793764674 | 0.134291793764674 | relative 1e-10 | pass |
+| difference in trimmed averages | Yuen's paired formula, worked out in NumPy, with SciPy trim_mean | 1.83333333333333 | 1.83333333333333 | relative 1e-10 | pass |
+| statistic | R | 1.61643988306507 | 1.61643988306507 | relative 1e-09 | pass |
+| degrees of freedom | R | 11 | 11 | relative 1e-09 | pass |
+| p-value | R | 0.134291793764674 | 0.134291793764674 | relative 1e-09 | pass |
+| difference in trimmed averages | R | 1.83333333333333 | 1.83333333333333 | relative 1e-09 | pass |
+
+### `table.find_correlation_between allowing_for=, taken_out_of=`
+
+**swiss: fertility and education, agriculture taken out of education only (semi-partial)** (real data; data: swiss)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| r | statsmodels OLS residuals and NumPy corrcoef | -0.569722311321593 | -0.569722311321593 | relative 1e-10 | pass |
+| p-value | statsmodels OLS residuals and NumPy corrcoef | 3.58745221984084e-05 | 3.58745221984081e-05 | relative 1e-10 | pass |
+| r | R | -0.569722311321593 | -0.569722311321593 | relative 1e-09 | pass |
+| p-value | R | 3.58745221984084e-05 | 3.58745221984084e-05 | relative 1e-09 | pass |
+
+Note: R checks the semi-partial r as the square root of the R-squared that Education adds to Agriculture in two lm() fits (ppcor::spcor.test gives the same). The semi-partial r is the correlation of Fertility with what is left of Education after Agriculture; its t-test has n - 3 degrees of freedom, as ppcor's.
+
+### `table.check_model_of outcome="yes or no" (Box-Tidwell)`
+
+**birthwt: low birth weight on the mother's age and weight, is the log-odds straight in age? (Box-Tidwell)** (real data; data: birthwt)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| z (age) | statsmodels GLM(family=Binomial) with x log(x) terms | -0.975649882902117 | -0.975649882902075 | relative 1e-08 | pass |
+| p-value (age) | statsmodels GLM(family=Binomial) with x log(x) terms | 0.32923799583608 | 0.329237995836101 | relative 1e-08 | pass |
+| z (lwt) | statsmodels GLM(family=Binomial) with x log(x) terms | 0.814976602630176 | 0.814976602630109 | relative 1e-08 | pass |
+| p-value (lwt) | statsmodels GLM(family=Binomial) with x log(x) terms | 0.415085703044132 | 0.415085703044171 | relative 1e-08 | pass |
+| z (age) | R | -0.975649882902117 | -0.975649882902096 | relative 1e-06 | pass |
+| p-value (age) | R | 0.32923799583608 | 0.329237995836091 | relative 1e-06 | pass |
+| z (lwt) | R | 0.814976602630176 | 0.814976602630118 | relative 1e-06 | pass |
+| p-value (lwt) | R | 0.415085703044132 | 0.415085703044165 | relative 1e-06 | pass |
+
+Note: Box & Tidwell (1962): the x log(x) term of each column, added in one refit, tests a straight log-odds link; R glm() fits the same model (car::boxTidwell is for least squares only).
+
+### `draw_share_tiles`
+
+**mtcars: gears by gearbox, the width of each column of tiles and the share of manual cars in it** (real data; data: mtcars)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| width 4 | statsmodels mosaicplot.mosaic | 0.375 | 0.375 | relative 1e-12 | pass |
+| manual in 4 | statsmodels mosaicplot.mosaic | 0.666666666666667 | 0.666666666666667 | relative 1e-12 | pass |
+| width 3 | statsmodels mosaicplot.mosaic | 0.46875 | 0.46875 | relative 1e-12 | pass |
+| manual in 3 | statsmodels mosaicplot.mosaic | 0 | 0 | relative 1e-12 | pass |
+| width 5 | statsmodels mosaicplot.mosaic | 0.15625 | 0.15625 | relative 1e-12 | pass |
+| manual in 5 | statsmodels mosaicplot.mosaic | 1 | 1 | relative 1e-12 | pass |
+| width 3 | R | 0.46875 | 0.46875 | relative 1e-12 | pass |
+| width 4 | R | 0.375 | 0.375 | relative 1e-12 | pass |
+| width 5 | R | 0.15625 | 0.15625 | relative 1e-12 | pass |
+| manual in 3 | R | 0 | 0 | relative 1e-12 | pass |
+| manual in 4 | R | 0.666666666666667 | 0.666666666666667 | relative 1e-12 | pass |
+| manual in 5 | R | 1 | 1 | relative 1e-12 | pass |
+
+Note: The gaps between the tiles take the same room from each column and each tile, so the shares of the drawn widths and heights equal the shares of the rows.
 
 ## 2. The same underneath (the manual's boxes)
 
@@ -62660,8 +62799,6 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.combine_studies test_method="mantel-haenszel"` | R + Python | polars | result | relative 1e-09 | pass |
 | `table.combine_studies test_method="peto"` | R + Python | pandas | result | relative 1e-09 | pass |
 | `table.combine_studies test_method="peto"` | R + Python | polars | result | relative 1e-09 | pass |
-| `table.combine_studies test_method="common effect"` | R + Python | pandas | result | relative 1e-09 | pass |
-| `table.combine_studies test_method="common effect"` | R + Python | polars | result | relative 1e-09 | pass |
 | `table.combine_studies interval_by=` | R + Python | pandas | result | relative 1e-09 | pass |
 | `table.combine_studies interval_by=` | R + Python | polars | result | relative 1e-09 | pass |
 | `table.combine_studies for_each_group_in=` | R + Python | pandas | result | relative 1e-09 | pass |
@@ -64222,6 +64359,19 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `nums.find_memory_used` | NumPy | pandas | value | relative 0 | pass |
 | `table.find_memory_used` | - | - | none | relative 0 | pass |
 | `nums.find_number_fact name="written in base"` | NumPy | pandas | table | relative 0 | pass |
+| `table.show_rows_that_pull_model show="all measures"` | statsmodels | pandas | table | relative 1e-09 | pass |
+| `table.show_rows_that_pull_model show="all measures"` | statsmodels | polars | table | relative 1e-09 | pass |
+| `table.compare_averages_of based_on="trimmed averages"` | R + Python | pandas | result | relative 1e-09 | pass |
+| `table.compare_averages_of based_on="trimmed averages"` | R + Python | polars | result | relative 1e-09 | pass |
+| `table.compare_each_pair_of based_on="trimmed averages"` | R + Python | pandas | result | relative 1e-09 | pass |
+| `table.compare_each_pair_of based_on="trimmed averages"` | R + Python | polars | result | relative 1e-09 | pass |
+| `table.compare_before_and_after based_on="trimmed averages"` | R + Python | pandas | result | relative 1e-09 | pass |
+| `table.compare_before_and_after based_on="trimmed averages"` | R + Python | polars | result | relative 1e-09 | pass |
+| `table.find_correlation_between allowing_for=, taken_out_of=` | R + Python | pandas | result | relative 1e-09 | pass |
+| `table.find_correlation_between allowing_for=, taken_out_of=` | R + Python | polars | result | relative 1e-09 | pass |
+| `table.check_model_of outcome="yes or no" (Box-Tidwell)` | statsmodels | pandas | result | relative 1e-08 | pass |
+| `table.check_model_of outcome="yes or no" (Box-Tidwell)` | statsmodels | polars | result | relative 1e-08 | pass |
+| `draw_share_tiles` | statsmodels | pandas | chart | relative 1e-09 | pass |
 
 How each kind is compared:
 
@@ -64799,7 +64949,6 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.combine_studies test_method=` (1): DerSimonian-Laird's between-study spread (metafor "DL"); "paule-mandel" is "PM" and "common effect" is "EE" (metafor 4 renamed "FE").
 - `table.combine_studies test_method="mantel-haenszel"` (1): Mantel-Haenszel weights, a common-effect method: there is no between-study spread and no prediction interval (compare_risks(allowing_for=) gives the same from raw rows).
 - `table.combine_studies test_method="peto"` (1): Peto's one-step odds ratio, a common-effect method for rare events; it gives odds ratios only.
-- `table.combine_studies test_method="common effect"` (1): one effect shared by every study (metafor "EE", the equal-effects model, called "FE" before metafor 4): each study weighted by 1 / its variance, with the normal interval; there is no between-study spread and no prediction interval.
 - `table.combine_studies interval_by=` (1): the normal (z) interval and p-value, as in older meta-analyses; the default is Hartung-Knapp (test = "adhoc").
 - `table.combine_studies for_each_group_in=` (1): each subgroup its own random-effects model, with its own between-study spread; for this test each subgroup's estimate with its normal (z) standard error, as RevMan and R meta do (the subgroups' own intervals stay Hartung-Knapp).
 - `table.combine_studies for_each_group_in=` (2): the test of the difference between the subgroup estimates (a common-effect meta-regression on the subgroup), not metafor's rma(mods = ~ group), which assumes one spread for all.
@@ -65672,6 +65821,13 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `block.find_dot_product_with` (1): the directions are matched by name, one letter each in einsum; without over=, every direction both blocks have is totalled (np.tensordot over all of them).
 - `block.find_summary by_running=` (1): one number for each line; a function that gives several numbers or text stops with the advice to use np.apply_along_axis on block.as_numpy() (J3). Empty numbers go to the function as they are.
 - `nums.turn_into_whole_numbers` (1): a part after the point stops with the rounding words (round_to, round_down, round_up, take_whole_part): NumPy astype would cut it off without a word; empty numbers stop too.
+- `table.show_rows_that_pull_model show="all measures"` (1): every row in table order, numbered from 0 in the whole table (empty cells included); DFBETAS scaled by each effect's standard error without the row, as R dfbetas().
+- `table.compare_averages_of based_on="trimmed averages"` (1): 20 % set aside at each end of each group ("trimmed averages 10": 10 %), WRS2's own default; the interval of the effect size from 100 bootstrap resamples with seed 1 (with_seed=).
+- `table.compare_each_pair_of based_on="trimmed averages"` (1): Hochberg's adjustment, WRS2::lincon's own default (the default pair tests of compare_each_pair_of use Holm's; the printout says so), and 95 % intervals that hold for all the pairs at once.
+- `table.compare_before_and_after based_on="trimmed averages"` (1): the second column first, so the difference is the trimmed average after minus before, as for the paired t-test.
+- `table.find_correlation_between allowing_for=, taken_out_of=` (1): the column named in taken_out_of= goes second: ppcor::spcor.test(x, y, z) takes z out of y only.
+- `table.check_model_of outcome="yes or no" (Box-Tidwell)` (1): each number column with every value above 0 gets the column times its log, all in one refit, and its Wald z is the test (as R glm(... + hours:log(hours) + sleep:log(sleep), family = binomial)).
+- `draw_share_tiles` (1): a gap of 0.01 between the tiles, no words written on them; the groups in the order they first appear in the table.
 
 ## Datasets
 
@@ -65789,3 +65945,6 @@ Where simplydata's default differs from the package underneath, it is listed her
 | [ohio (geepack)](https://doi.org/10.18637/jss.v015.i02) | wheeze (yes or no) of 537 children at ages 7, 8, 9 and 10, and whether the mother smoked (2148 rows) | Ware, J. H., Dockery, D. W., Spiro, A., Speizer, F. E. & Ferris, B. G. (1984). Passive smoking, gas cooking and respiratory health of children living in six cities. American Review of Respiratory Disease 129, 366-374. Shipped with the R package geepack (Halekoh, Hojsgaard & Yan 2006, Journal of Statistical Software 15(2)). | GPL (>= 3) (geepack). Not stored here: read from geepack, so it needs R. |
 | [Oats (nlme)](https://cran.r-project.org/package=nlme) | yield of oats in a split-plot trial: 6 blocks, 3 varieties (whole plots) inside each block, 4 levels of nitrogen inside each plot (72 rows) | Yates, F. (1935). Complex experiments. Journal of the Royal Statistical Society Supplement 2, 181-247. Shipped with the R package nlme (Pinheiro & Bates 2000, Mixed-Effects Models in S and S-PLUS, Springer). | GPL (>= 2) (nlme). Not stored here: read from nlme, so it needs R. |
 | [grouseticks (lme4)](https://doi.org/10.1017/S0031182001007740) | the number of ticks on the heads of 403 red grouse chicks in 118 broods, with the height of their site above sea level and the year (403 rows) | Elston, D. A., Moss, R., Boulinier, T., Arrowsmith, C. & Lambin, X. (2001). Analysis of aggregation, a worked example: numbers of ticks on red grouse chicks. Parasitology 122, 563-569. Shipped with the R package lme4. | GPL (>= 2) (lme4). Not stored here: read from lme4, so it needs R. |
+| [eurosoccer (WRS2)](https://cran.r-project.org/package=WRS2) | goals scored a game by the 96 teams of five European football leagues in the 2008/09 season | League tables of the 2008/09 season (facts), as shipped with the R package WRS2 (Mair, P. & Wilcox, R. (2020). Robust statistical methods in R using the WRS2 package. Behavior Research Methods 52, 464-488). | League results (facts). GPL-3 (WRS2's copy). Not stored here: read from the installed R package, so it needs R. |
+| [spider (WRS2)](https://cran.r-project.org/package=WRS2) | the anxiety of 12 people shown a real spider and 12 shown a picture of one | Field, A., Miles, J. & Field, Z. (2012). Discovering Statistics Using R. Sage; shipped with the R package WRS2. | GPL-3 (WRS2's copy). Not stored here: read from the installed R package, so it needs R. |
+| [hangover (WRS2)](https://cran.r-project.org/package=WRS2) | hangover symptoms of 20 sons of alcoholics and 20 controls, each measured three times | Wilcox, R. (2012). Introduction to Robust Estimation and Hypothesis Testing (3rd ed.). Elsevier; shipped with the R package WRS2. | GPL-3 (WRS2's copy). Not stored here: read from the installed R package, so it needs R. |

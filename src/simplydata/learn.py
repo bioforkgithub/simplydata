@@ -54,7 +54,9 @@ GROUPS = [
                     # S3d-1 (planning and surveys): answers on a scale
                     "draw_answer_bars",
                     "draw_density", "draw_count_bars", "draw_all_dots", "draw_side_histograms", "draw_qq_dots",
-                    "draw_cumulative_share", "sdata.draw_all_pairs"]),
+                    "draw_cumulative_share", "sdata.draw_all_pairs",
+                    # book gaps, batch A (2026-12-17): the mosaic plot
+                    "draw_share_tiles"]),
     ("Lines and shading", ["draw_line_at_x", "draw_line_at_y", "draw_line_with_slope", "shade_between_x",
                            "shade_between_y",
                            # matplotlib gallery batch 2 (approved by Manish 2026-11-29)
@@ -711,6 +713,7 @@ HELP_EXAMPLES = {
     "draw_qq_dots": _ex("marks", 'chart.draw_qq_dots("marks")', "draw_qq_dots"),
     "draw_cumulative_share": _ex("marks", 'chart.draw_cumulative_share(x="marks", colour="class")', "draw_cumulative_share"),
     "draw_count_bars": _ex("fruit", 'chart.draw_count_bars(x="fruit", colour="shop")', "draw_count_bars"),
+    "draw_share_tiles": _ex("clinic", 'chart.draw_share_tiles(x="ward", colour="infected")', "draw_share_tiles"),
     "draw_all_dots": _ex("marks", 'chart.draw_boxes(x="class", y="marks")\nchart.draw_all_dots(x="class", y="marks")', "draw_all_dots"),
     "draw_side_histograms": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.draw_side_histograms()', "draw_side_histograms"),
     "sdata.draw_all_pairs": textwrap.dedent("""\

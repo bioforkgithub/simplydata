@@ -9082,3 +9082,84 @@ BASIS['table.combine_studies p_values= with test_method="stouffer"'] = _b(
     "follow the effect expected (Heard & Rubin-Delanchy 2018). Stouffer's z adds the evidence on the z scale, so "
     "one very small p-value counts for less than in Fisher's method.",
     ("heard2018",), "P3", "At least 2 p-values, each above 0 and at most 1.")
+
+# book gaps, batch A (design BOOK_GAPS_DESIGN_2026-12-17, approved by Manish 2026-12-17)
+REFERENCES.update({
+    "belsley1980": _ref("Belsley et al. 1980", "Belsley DA, Kuh E, Welsch RE (1980). Regression Diagnostics: "
+                        "Identifying Influential Data and Sources of Collinearity. Wiley, New York.",
+                        doi="10.1002/0471725153"),
+    "mair2020": _ref("Mair & Wilcox 2020", "Mair P, Wilcox R (2020). Robust statistical methods in R using the WRS2 "
+                     "package. Behavior Research Methods 52:464-488.", doi="10.3758/s13428-019-01246-w"),
+    "wilcox2011": _ref("Wilcox & Tian 2011", "Wilcox RR, Tian TS (2011). Measuring effect size: a robust "
+                       "heteroscedastic approach for two or more groups. Journal of Applied Statistics "
+                       "38(7):1359-1368.", doi="10.1080/02664763.2010.498507"),
+    "box1962": _ref("Box & Tidwell 1962", "Box GEP, Tidwell PW (1962). Transformation of the independent variables. "
+                    "Technometrics 4(4):531-550.", doi="10.1080/00401706.1962.10490038"),
+    "friendly1994": _ref("Friendly 1994", "Friendly M (1994). Mosaic displays for multi-way contingency tables. "
+                         "Journal of the American Statistical Association 89(425):190-200.",
+                         doi="10.1080/01621459.1994.10476460"),
+})
+BASIS['table.show_rows_that_pull_model show="all measures"'] = _b(
+    "Every row in table order with DFBETAS (\"pull on <effect>\"), DFFITS (\"pull on own prediction\") and the "
+    "covariance ratio (\"pull on errors\"): statsmodels OLSInfluence for outcome=\"numbers\", R "
+    "influence.measures() for the other outcomes; the printout counts the rows beyond 2 / sqrt(n), 2 * sqrt(p / n) "
+    "and |ratio - 1| above 3 * p / n.",
+    "Leave out show= for the rows above Cook's 4 / n only.",
+    "Cook's distance sums a row's pull over all effects; DFBETAS shows which effect it moves, DFFITS its own "
+    "prediction and the covariance ratio the precision (Belsley, Kuh & Welsch 1980). Their cut-offs are rules of "
+    "thumb from the same book, given to flag rows to look at, not to remove.",
+    ("belsley1980", "cook1977"), "P5", "Not with grouped_by= (whole groups are checked there); the cut-offs are "
+    "printed, not applied.", "published")
+BASIS['table.compare_averages_of based_on="trimmed averages"'] = _b(
+    "20 % trimmed averages: 2 groups by Yuen's test (SciPy ttest_ind(trim=0.2)), 3 or more by Wilcox's one-way "
+    "ANOVA on trimmed averages (R WRS2::t1way(tr = 0.2)), with the explanatory measure of effect size and its "
+    "bootstrap interval (100 resamples, seed 1).",
+    "\"trimmed averages 10\" (or another percent below 50); based_on=\"ranks\"; the default, Welch's tests on "
+    "averages.",
+    "Trimmed averages keep the test's power when a few values are extreme or the tails are heavy, where the average "
+    "loses it, and 20 % is the amount Wilcox recommends (Wilcox & Keselman 2003; Mair & Wilcox 2020). Yuen 1974 "
+    "extends Welch's test to them; the explanatory effect size is Wilcox & Tian 2011's.",
+    ("yuen1974", "wilcox2003", "mair2020", "wilcox2011"), "P3",
+    "Not with test_method= (other than \"yuen\"), p_value_by=, same_within= or in_order=; 3 or more groups need R; "
+    "a Winsorised spread of 0 stops with advice.", "published")
+BASIS['table.compare_each_pair_of based_on="trimmed averages"'] = _b(
+    "Each pair by Yuen's test of 20 % trimmed averages, R WRS2::lincon(tr = 0.2): intervals that hold for all the "
+    "pairs at once, and p-values adjusted by Hochberg's method, lincon's own default.",
+    "\"trimmed averages 10\"; based_on=\"ranks\"; the default, Welch's t-tests with Holm's adjustment.",
+    "lincon is the follow-up WRS2 gives to the ANOVA on trimmed averages (Mair & Wilcox 2020). Its default, "
+    "Hochberg's step-up method (Hochberg 1988), is kept so the numbers match WRS2; it differs from the Holm "
+    "adjustment of the default pair tests, and the printout says so.",
+    ("mair2020", "hochberg1988", "yuen1974"), "P3",
+    "95 % intervals only; not with test_method=, against=, matched_by=, value=, show= or sides=.", "published")
+BASIS['table.compare_before_and_after based_on="trimmed averages"'] = _b(
+    "Yuen's test for paired values on 20 % trimmed averages, R WRS2::yuend(after, before, tr = 0.2), two-sided, with "
+    "its 95 % interval and the explanatory measure of effect size.",
+    "\"trimmed averages 10\"; based_on=\"ranks\" (Wilcoxon signed-rank); the default, the paired t-test.",
+    "The paired form of Yuen's trimmed test (Wilcox & Keselman 2003; Mair & Wilcox 2020) keeps its power when a few "
+    "changes are extreme; it compares the trimmed averages of the two columns, allowing for the pairing.",
+    ("yuen1974", "wilcox2003", "mair2020"), "P3",
+    "Two-sided and 95 % only (yuend fixes both); columns of numbers only; a Winsorised spread of 0 stops with "
+    "advice.", "published")
+BASIS["table.find_correlation_between allowing_for=, taken_out_of="] = _b(
+    "The semi-partial (part) correlation from R ppcor::spcor.test(): allowing_for= is taken out of the column named "
+    "in taken_out_of= only.",
+    "Leave out taken_out_of= for the partial correlation (taken out of both columns).",
+    "The semi-partial correlation, squared, is what one column adds to explaining the other on top of the third, "
+    "which the partial correlation does not say (Kim 2015).",
+    ("kim2015",), "P3", "taken_out_of= needs allowing_for= and must name one of the two columns.", "published")
+BASIS['table.check_model_of outcome="yes or no" (Box-Tidwell)'] = _b(
+    "The Box-Tidwell check of a straight log-odds link: each number column of using= with every value above 0 gets "
+    "the column times its log, all in one refit (statsmodels GLM Binomial, as R glm()), and its Wald z is the test.",
+    "Draw the column against the log-odds, or fit a curve with curve_for= and with_knots= on explain().",
+    "A logistic model assumes each number column is straight on the log-odds scale; the added x log(x) term tests "
+    "that (Box & Tidwell 1962; Hosmer, Lemeshow & Sturdivant 2013).",
+    ("box1962", "hosmer2013"), "P3", "Columns with 0 or below are left out with a note; only the columns that bend "
+    "are named.", "published")
+BASIS["draw_share_tiles"] = _b(
+    "A mosaic plot from statsmodels graphics.mosaicplot.mosaic: one column of tiles for each x group, as wide as its "
+    "share of the rows, the tiles as tall as each colour group's share in it, a gap of 0.01, no words on the tiles.",
+    "draw_count_bars(stacked=True) for counts; compare_counts_of() for the test.",
+    "Areas proportional to the counts show both the group sizes and the split inside each group, so a link between "
+    "the two columns shows as tiles at different heights (Friendly 1994).",
+    ("friendly1994",), "P3", "Two group columns; a third stops with advice (one chart for each of its groups).",
+    "published")

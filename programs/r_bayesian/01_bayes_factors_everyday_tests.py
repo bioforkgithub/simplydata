@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 14: simplydata and R: Bayesian answers
+"""Understanding 100 Packages, chapter 14: simplydata and R: Bayesian answers
 Program 1 of 2: Bayes factors for the everyday tests
 
 What these R packages are for: These R packages give Bayesian answers: instead of a p-value, how much more the
