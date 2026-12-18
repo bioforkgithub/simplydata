@@ -49,7 +49,7 @@ perfect.find_number_fact("divisors")
 # digit.
 # SymPy job: changing units with the exact factor (convert_to).
 race = sdata.number_list([1, 13.1, 26.2])
-race.change_unit(from_unit="miles", to_unit="km")
+race.change_unit(to="km", recorded_in="miles")
 
 
 # ---- What you learned

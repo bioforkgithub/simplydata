@@ -6245,7 +6245,7 @@ The temperatures are in degrees Celsius. This changes them into Fahrenheit, with
 \par\noindent{\sffamily\small\color{inkgrey}SciPy job: changing temperatures (\code{convert\_\allowbreak{}temperature}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 weather = sdata.get_example("weather")
-weather.change_unit_of("temperature", from_unit="celsius", to_unit="fahrenheit")
+weather.change_unit_in("temperature", to="fahrenheit", recorded_in="celsius")
 \end{lstlisting}
 \printedoutput{output/scipy/03_summaries_intervals_correlation_z/step08.txt}
 
@@ -8563,7 +8563,7 @@ SymPy knows that a mile is exactly 1.609344 km, so a marathon of 26.2 miles come
 \par\noindent{\sffamily\small\color{inkgrey}SymPy job: changing units with the exact factor (\code{convert\_\allowbreak{}to}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 race = sdata.number_list([1, 13.1, 26.2])
-race.change_unit(from_unit="miles", to_unit="km")
+race.change_unit(to="km", recorded_in="miles")
 \end{lstlisting}
 \printedoutput{output/sympy/06_exact_fractions_whole_numbers/step06.txt}
 

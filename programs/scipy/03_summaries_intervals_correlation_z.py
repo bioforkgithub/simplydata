@@ -65,7 +65,7 @@ marks.show_first_numbers(5)
 # undo() would take them back.
 # SciPy job: changing temperatures (convert_temperature).
 weather = sdata.get_example("weather")
-weather.change_unit_of("temperature", from_unit="celsius", to_unit="fahrenheit")
+weather.change_unit_in("temperature", to="fahrenheit", recorded_in="celsius")
 
 
 # ---- What you learned
