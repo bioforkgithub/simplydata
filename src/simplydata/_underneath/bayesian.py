@@ -38,18 +38,18 @@ ENTRIES = [
     _bf("table.compare_averages_of", "test_method=\"bayesian\"",
         """
             table = sdata.get_example("clinic")
-            table.compare_averages_of("crp", for_each_group_in="ward", test_method="bayesian")
+            table.compare_averages_of("device_a", for_each_group_in="ward", test_method="bayesian")
         """,
         f"""
-            # compare_averages_of("crp", for_each_group_in="ward", test_method="bayesian")
+            # compare_averages_of("device_a", for_each_group_in="ward", test_method="bayesian")
             b <- BayesFactor::ttestBF(x = a, y = b, rscale = "medium")       # (1)
             {SEED}
             p <- BayesFactor::posterior(b, iterations = 10000, progress = FALSE)                 # (2)
             q <- summary(p)$quantiles["beta (x - y)", {QUANTILES}]
             list(bf = BayesFactor::extractBF(b)$bf, low = q[[1]], mid = q[[2]], high = q[[3]])
         """,
-        CLINIC + """    a = df.loc[df["ward"] == "ward A", "crp"].to_numpy(dtype=float)
-    b = df.loc[df["ward"] == "ward B", "crp"].to_numpy(dtype=float)
+        CLINIC + """    a = df.loc[df["ward"] == "ward A", "device_a"].to_numpy(dtype=float)
+    b = df.loc[df["ward"] == "ward B", "device_a"].to_numpy(dtype=float)
 """,
         {"Bayes factor": "bf", "difference": "mid", "difference 95 % credible interval low": "low",
          "difference 95 % credible interval high": "high"},
@@ -82,39 +82,42 @@ ENTRIES = [
     _bf("table.compare_average_to", "test_method=\"bayesian\"",
         """
             table = sdata.get_example("clinic")
-            table.compare_average_to("crp", 5, test_method="bayesian")
+            table.compare_average_to("device_a", 120, test_method="bayesian")
         """,
         f"""
-            # compare_average_to("crp", 5, test_method="bayesian")
-            b <- BayesFactor::ttestBF(x = x - 5, rscale = "medium")           # (1)
+            # compare_average_to("device_a", 120, test_method="bayesian")
+            b <- BayesFactor::ttestBF(x = x - 120, rscale = "medium")         # (1)
             {SEED}
             p <- BayesFactor::posterior(b, iterations = 10000, progress = FALSE)   # (2)
             q <- summary(p)$quantiles["mu", {QUANTILES}]
             list(bf = BayesFactor::extractBF(b)$bf, low = q[[1]], mid = q[[2]], high = q[[3]])
         """,
-        CLINIC + """    x = df["crp"].to_numpy(dtype=float)
+        CLINIC + """    x = df["device_a"].to_numpy(dtype=float)
 """,
         {"Bayes factor": "bf", "difference": "mid", "difference 95 % credible interval low": "low",
          "difference 95 % credible interval high": "high"},
-        ("x - 5 rather than mu = 5: BayesFactor's posterior() leaves mu = out (its draws are those of mu = 0), while "
-         "its Bayes factor takes mu away inside; so the Bayes factor is the same and the posterior is that of the "
-         "average minus 5.", SEED_CHOICE),
+        ("x - 120 rather than mu = 120: BayesFactor's posterior() leaves mu = out (its draws are those of mu = 0), "
+         "while its Bayes factor takes mu away inside; so the Bayes factor is the same and the posterior is that of "
+         "the average minus 120.", SEED_CHOICE),
         "simplydata also prints the prior and what a credible interval means, and no p-value."),
     _bf("table.find_correlation_between", "test_method=\"bayesian\"",
         """
             table = sdata.get_example("clinic")
-            table.find_correlation_between("crp", "procalcitonin", test_method="bayesian")
+            table.add_column("log_crp", "log(crp)")
+            table.add_column("log_procalcitonin", "log(procalcitonin)")
+            table.find_correlation_between("log_crp", "log_procalcitonin", test_method="bayesian")
         """,
         f"""
-            # find_correlation_between("crp", "procalcitonin", test_method="bayesian")
+            # find_correlation_between("log_crp", "log_procalcitonin", test_method="bayesian")
             b <- BayesFactor::correlationBF(y = a, x = b, rscale = "medium")  # (1)
             {SEED}
             p <- BayesFactor::posterior(b, iterations = 10000, progress = FALSE)   # (2)
             q <- summary(p)$quantiles["rho", {QUANTILES}]
             list(bf = BayesFactor::extractBF(b)$bf, low = q[[1]], mid = q[[2]], high = q[[3]])
         """,
-        CLINIC + """    a = df["crp"].to_numpy(dtype=float)
-    b = df["procalcitonin"].to_numpy(dtype=float)
+        CLINIC + """    import numpy as np
+    a = np.log(df["crp"].to_numpy(dtype=float))           # both blood tests are lopsided; their logs are not
+    b = np.log(df["procalcitonin"].to_numpy(dtype=float))
 """,
         {"Bayes factor": "bf", "r": "mid", "r 95 % credible interval low": "low", "r 95 % credible interval high": "high"},
         ("the stretched beta prior of medium width 1/3 (BayesFactor's default; JASP's default of 1 gives other Bayes "
@@ -180,7 +183,7 @@ ENTRIES = [
         fields=("estimate", "95 % credible interval low", "95 % credible interval high", "R-hat",
                 "effective draws (middle)", "effective draws (tails)"), tolerance=1e-9,
         choices=STAN_CHOICES, python_note=STAN_NOTE,
-        also="simplydata also prints the prior, warns before any estimate when R-hat is above 1.01, there are fewer "
+        also="simplydata also prints the prior, warns before any estimate when R-hat is not below 1.01, there are fewer "
              "than 400 effective draws or any divergent transition (with what to do), gives odds or rate ratios for "
              "yes/no and counts, and prints no p-value.",
     ),
@@ -189,13 +192,13 @@ ENTRIES = [
         data="school",
         ours="""
             table = sdata.get_example("school")
-            table.explain("marks", using=["hours"], grouped_by="school", test_method="bayesian")
+            table.explain("marks", using=["hours", "breakfast"], grouped_by="school", test_method="bayesian")
         """,
         code={
             "R": """
-                # explain("marks", using=["hours"], grouped_by="school", test_method="bayesian")
-                d <- data.frame(marks, hours, school = factor(school))
-                m <- rstanarm::stan_glmer(marks ~ hours + (1 | school), data = d, chains = 4,
+                # explain("marks", using=["hours", "breakfast"], grouped_by="school", test_method="bayesian")
+                d <- data.frame(marks, hours, breakfast = factor(breakfast), school = factor(school))
+                m <- rstanarm::stan_glmer(marks ~ hours + breakfast + (1 | school), data = d, chains = 4,
                                           iter = 2000, seed = 1, refresh = 0, cores = 1)  # (1)
                 ci <- rstanarm::posterior_interval(m, prob = 0.95, pars = "hours")
                 list(est = unname(rstanarm::fixef(m)[2]), low = ci[1, 1], high = ci[1, 2])
@@ -209,6 +212,7 @@ ENTRIES = [
             df = pd.read_csv("school.csv")
             marks = df["marks"].to_numpy(dtype=float)
             hours = df["hours"].to_numpy(dtype=float)
+            breakfast = df["breakfast"].to_numpy(dtype=str)
             school = df["school"].to_numpy(dtype=str)
         """,
         r_packages=("rstanarm", "rstan", "posterior"), compare="result", row="hours",

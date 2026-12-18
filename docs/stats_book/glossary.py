@@ -140,7 +140,8 @@ TERMS: dict[str, Term] = {
                     textbook="single imputation"),
     # chapter 2: probability and distributions
     "distribution": Term("A rule that says how likely each value, or each stretch of values, is.", 2),
-    "chance": Term("How often something would happen in the long run, from 0 % (never) to 100 % (always).", 2,
+    "chance": Term("How often something would happen in the long run, from 0 % (never) to 100 % (always). In a "
+                   "Bayesian answer (chapter 21), it is how sure you may be, given the data, the model and the prior.", 2,
                    textbook="probability"),
     "density": Term("The height of a distribution's curve at a value. It shows where values crowd; it is not a "
                     "chance, which is an area under the curve.", 2),
@@ -1188,4 +1189,48 @@ TERMS: dict[str, Term] = {
                                       "group.", 20),
     "parallel trends": Term("The assumption of difference-in-differences: without the treatment, both groups would "
                             "have changed alike.", 20),
+    # chapter 21: Bayesian answers
+    "Bayesian": Term("A way of doing statistics that joins what was believed before the data with the data, and "
+                     "gives answers as chances, given the data and the prior.", 21),
+    "prior": Term("What is believed about a value before the data, given as a curve over its possible values.", 21),
+    "likelihood": Term("How likely the data are for each possible value. It is not the likelihood ratio of a "
+                       "diagnostic test.", 21),
+    "posterior": Term("What is believed about a value after the data: the prior and the likelihood joined.", 21),
+    "credible interval": Term("The middle 95 % of the posterior. Given the data, the model and the prior, the value "
+                              "lies in it with a 95 % chance.", 21),
+    "uninformative prior": Term("A prior that adds as little as it can, so that the data decide almost alone. "
+                                "For an average it takes every value as equally likely; for a spread it is vague but "
+                                "not flat (the Jeffreys prior).", 21),
+    "Bayes factor": Term("How many times as likely the data are under one claim as under another. Near 1, the data "
+                         "cannot tell the two apart.", 21),
+    "prior width": Term("How large the effects are that the prior of a Bayes factor expects. A wider prior expects "
+                        "larger effects.", 21),
+    "JZS prior": Term("The usual prior of a Bayes factor t-test: a Cauchy curve on the effect size, of width 0.707 "
+                      "by default. A Cauchy curve is a bell shape with long tails.", 21),
+    "prior odds": Term("How many times as likely one claim is as another, before the data.", 21),
+    "posterior odds": Term("How many times as likely one claim is as another, after the data: the prior odds times "
+                           "the Bayes factor.", 21),
+    "sampling plan": Term("How a table of counts was collected: which totals were fixed before the data came "
+                          "in.", 21),
+    "posterior median": Term("The middle of the posterior: the value with half the posterior on each side.", 21),
+    "stretched beta prior": Term("The usual prior of a Bayes factor for a correlation: a curve over the values from "
+                                 "-1 to 1. Width 1 takes them all as equally likely; smaller widths favour values near "
+                                 "0.", 21),
+    "chain": Term("A run of draws from a posterior, each new draw starting from the last.", 21,
+                  textbook="Markov chain Monte Carlo"),
+    "draws": Term("Values a computer takes at random: rows for the bootstrap (chapter 3), or values from a "
+                  "posterior to learn its shape (chapter 21).", 21),
+    "R-hat": Term("A check of whether several chains agree. Near 1 they do; the guide is below 1.01.", 21),
+    "effective draws": Term("How many independent draws the chains are worth. The guide is 400 or more.", 21,
+                            textbook="effective sample size"),
+    "divergent transition": Term("A step where a chain could not follow the posterior. Even a few may bias the "
+                                 "draws, so they must never be ignored.", 21),
+    "weakly informative prior": Term("A prior that keeps values within a broad range, on the scale of the data, and "
+                                     "leaves the rest to the data. It does not stop every impossible value.", 21),
+    "variance between the groups": Term("How far the groups' own levels spread in a mixed model, in squared units "
+                                        "of the outcome.", 21),
+    "posterior predictive check": Term("A picture of the real data over many sets of data made up by the fitted "
+                                       "model. If the model fits, the real data look like one more set.", 21),
+    "prior predictive check": Term("A picture of data made up from the priors alone, before the data, to see "
+                                   "what the priors allow.", 21),
 }
