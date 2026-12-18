@@ -5,6 +5,25 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Statistics book chapter 20, "Cause and effect from observational data": 3 entries from tested examples
+  (weighting on the propensity score, matching on it, and mediation), 19 glossary terms and the references
+  Cole & Hernán 2008, Schisterman et al. 2009, Cole et al. 2010 and Abadie & Spiess 2022 (cited in the basis of
+  `compare_balanced_groups_of` and `explain(through=)`); issue numbers and page ranges of the chapter's references
+  checked in Crossref. Printouts fixed: the overlap line of `compare_balanced_groups_of` printed a propensity score
+  of 1.2e-10 as "0" (now "below 0.001", also for a score of exactly 0 or 1), and said rows outside the overlap had
+  "their effect guessed from the model", which neither weighting nor matching does; it now says what those rows do
+  for each method, with and without `match_within=` (with it, such a row is left out unless a partner still free
+  lies within the caliper), and no longer says they have "no row like them". The matching method line now says the
+  MatchIt vignette also adjusts for the matched columns, which simplydata does not. `explain(through=)` left out
+  two of its assumptions (nothing unmeasured behind both the exposure and the mediator; nothing the exposure
+  changes behind both the mediator and the outcome), now says plainly that randomising the exposure does not make
+  the two about the mediator and the outcome true, and when no simulation crossed 0 said "fewer than 1 in 10,000"
+  next to "p < 0.001", which 1000 simulations cannot show (now: the p-value is too small for 1000 simulations to
+  measure). The job_training description now says the 1800 dollars built in become about 1630 among the trained
+  men and 1680 for everyone, as earnings cannot go below 0. The "weights above 20" note is now called
+  simplydata's own level, not a published one. Difference-in-differences, exact matching, trimming of weights and
+  sensitivity analysis for mediation are listed as not in simplydata yet. No new word or option.
+
 - Book gaps, batch A (the statistics book's topic checklist): `show_rows_that_pull_model(show="all measures")`
   gives every row with DFBETAS ("pull on <effect>"), DFFITS ("pull on own prediction") and the covariance ratio
   ("pull on errors"), from statsmodels OLSInfluence (R `influence.measures()` for the other outcomes), and counts

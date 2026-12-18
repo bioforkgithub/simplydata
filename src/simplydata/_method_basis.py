@@ -576,15 +576,19 @@ REFERENCES: dict[str, Reference] = {
     "ferro2003": _ref("Ferro & Segers 2003", "Ferro CAT, Segers J (2003). Inference for Clusters of Extreme Values. Journal of the Royal Statistical Society Series B 65(2):545-556.", doi="10.1111/1467-9868.00401"),
     # S3d-2: epidemiology and cause and effect (each DOI looked up in Crossref on 2026-11-21; the EMA guideline and
     # van Buuren's book at their URL)
-    "rosenbaum1983": _ref("Rosenbaum & Rubin 1983", "Rosenbaum PR, Rubin DB (1983). The central role of the propensity score in observational studies for causal effects. Biometrika 70:41-55.", doi="10.1093/biomet/70.1.41"),
-    "austin2009": _ref("Austin 2009", "Austin PC (2009). Balance diagnostics for comparing the distribution of baseline covariates between treatment groups in propensity-score matched samples. Statistics in Medicine 28:3083-3107.", doi="10.1002/sim.3697"),
-    "austin2011": _ref("Austin 2011", "Austin PC (2011). Optimal caliper widths for propensity-score matching when estimating differences in means and differences in proportions in observational studies. Pharmaceutical Statistics 10:150-161.", doi="10.1002/pst.433"),
-    "austin2015iptw": _ref("Austin & Stuart 2015", "Austin PC, Stuart EA (2015). Moving towards best practice when using inverse probability of treatment weighting (IPTW) using the propensity score to estimate causal treatment effects in observational studies. Statistics in Medicine 34:3661-3679.", doi="10.1002/sim.6607"),
-    "lunceford2004": _ref("Lunceford & Davidian 2004", "Lunceford JK, Davidian M (2004). Stratification and weighting via the propensity score in estimation of causal treatment effects: a comparative study. Statistics in Medicine 23:2937-2960.", doi="10.1002/sim.1903"),
-    "stuart2010": _ref("Stuart 2010", "Stuart EA (2010). Matching Methods for Causal Inference: A Review and a Look Forward. Statistical Science 25:1-21.", doi="10.1214/09-STS313"),
-    "ho2011": _ref("Ho et al. 2011", "Ho DE, Imai K, King G, Stuart EA (2011). MatchIt: Nonparametric Preprocessing for Parametric Causal Inference. Journal of Statistical Software 42(8).", doi="10.18637/jss.v042.i08"),
-    "imai2010": _ref("Imai et al. 2010", "Imai K, Keele L, Tingley D (2010). A general approach to causal mediation analysis. Psychological Methods 15:309-334.", doi="10.1037/a0020761"),
-    "tingley2014": _ref("Tingley et al. 2014", "Tingley D, Yamamoto T, Hirose K, Keele L, Imai K (2014). mediation: R Package for Causal Mediation Analysis. Journal of Statistical Software 59(5).", doi="10.18637/jss.v059.i05"),
+    "rosenbaum1983": _ref("Rosenbaum & Rubin 1983", "Rosenbaum PR, Rubin DB (1983). The central role of the propensity score in observational studies for causal effects. Biometrika 70(1):41-55.", doi="10.1093/biomet/70.1.41"),
+    "austin2009": _ref("Austin 2009", "Austin PC (2009). Balance diagnostics for comparing the distribution of baseline covariates between treatment groups in propensity-score matched samples. Statistics in Medicine 28(25):3083-3107.", doi="10.1002/sim.3697"),
+    "austin2011": _ref("Austin 2011", "Austin PC (2011). Optimal caliper widths for propensity-score matching when estimating differences in means and differences in proportions in observational studies. Pharmaceutical Statistics 10(2):150-161.", doi="10.1002/pst.433"),
+    "austin2015iptw": _ref("Austin & Stuart 2015", "Austin PC, Stuart EA (2015). Moving towards best practice when using inverse probability of treatment weighting (IPTW) using the propensity score to estimate causal treatment effects in observational studies. Statistics in Medicine 34(28):3661-3679.", doi="10.1002/sim.6607"),
+    "lunceford2004": _ref("Lunceford & Davidian 2004", "Lunceford JK, Davidian M (2004). Stratification and weighting via the propensity score in estimation of causal treatment effects: a comparative study. Statistics in Medicine 23(19):2937-2960.", doi="10.1002/sim.1903"),
+    "stuart2010": _ref("Stuart 2010", "Stuart EA (2010). Matching Methods for Causal Inference: A Review and a Look Forward. Statistical Science 25(1):1-21.", doi="10.1214/09-STS313"),
+    "ho2011": _ref("Ho et al. 2011", "Ho DE, Imai K, King G, Stuart EA (2011). MatchIt: Nonparametric Preprocessing for Parametric Causal Inference. Journal of Statistical Software 42(8):1-28.", doi="10.18637/jss.v042.i08"),
+    "imai2010": _ref("Imai et al. 2010", "Imai K, Keele L, Tingley D (2010). A general approach to causal mediation analysis. Psychological Methods 15(4):309-334.", doi="10.1037/a0020761"),
+    "tingley2014": _ref("Tingley et al. 2014", "Tingley D, Yamamoto T, Hirose K, Keele L, Imai K (2014). mediation: R Package for Causal Mediation Analysis. Journal of Statistical Software 59(5):1-38.", doi="10.18637/jss.v059.i05"),
+    "abadie2022": _ref("Abadie & Spiess 2022", "Abadie A, Spiess J (2022). Robust Post-Matching Inference. Journal of the American Statistical Association 117(538):983-995.", doi="10.1080/01621459.2020.1840383"),
+    "cole2008": _ref("Cole & Hernán 2008", "Cole SR, Hernán MA (2008). Constructing inverse probability weights for marginal structural models. American Journal of Epidemiology 168(6):656-664.", doi="10.1093/aje/kwn164"),
+    "schisterman2009": _ref("Schisterman et al. 2009", "Schisterman EF, Cole SR, Platt RW (2009). Overadjustment bias and unnecessary adjustment in epidemiologic studies. Epidemiology 20(4):488-495.", doi="10.1097/EDE.0b013e3181a819a1"),
+    "cole2010": _ref("Cole et al. 2010", "Cole SR, Platt RW, Schisterman EF, Chu H, Westreich D, Richardson D, Poole C (2010). Illustrating bias due to conditioning on a collider. International Journal of Epidemiology 39(2):417-420.", doi="10.1093/ije/dyp334"),
     "rockhill1998": _ref("Rockhill et al. 1998", "Rockhill B, Newman B, Weinberg C (1998). Use and misuse of population attributable fractions. American Journal of Public Health 88(1):15-19.", doi="10.2105/AJPH.88.1.15"),
     "fay1997": _ref("Fay & Feuer 1997", "Fay MP, Feuer EJ (1997). Confidence intervals for directly standardized rates: a method based on the gamma distribution. Statistics in Medicine 16(7):791-801.", doi="10.1002/(SICI)1097-0258(19970415)16:7<791::AID-SIM500>3.0.CO;2-#"),
     "ulm1990": _ref("Ulm 1990", "Ulm K (1990). Simple method to calculate the confidence interval of a standardized mortality ratio (SMR). American Journal of Epidemiology 131(2):373-375.", doi="10.1093/oxfordjournals.aje.a115507"),
@@ -3391,21 +3395,27 @@ BASIS["table.compare_balanced_groups_of"] = _b(
     "The propensity score balances the measured columns between the groups (Rosenbaum & Rubin 1983). Weighting keeps "
     "every row and gives the average effect for everyone; standard errors that ignore the estimated weights are "
     "wrong, which M-estimation corrects (Lunceford & Davidian 2004). Balance is judged by standardised differences, "
-    "not by p-values, which depend on the number of rows (Austin 2009; Austin & Stuart 2015).",
-    ("rosenbaum1983", "lunceford2004", "austin2009", "austin2015iptw"), "P2",
+    "not by p-values, which depend on the number of rows (Austin 2009; Austin & Stuart 2015). A few very large weights "
+    "make the effect unstable (Cole & Hernán 2008); simplydata notes weights above 20, a level of its own. The "
+    "assumptions printed are the two the propensity score rests on: no unmeasured confounder, and overlap (Rosenbaum "
+    "& Rubin 1983 call the pair strongly ignorable treatment assignment).",
+    ("rosenbaum1983", "lunceford2004", "austin2009", "austin2015iptw", "cole2008"), "P2",
     "Two groups only; the overlap of the scores is printed with the rows outside it; columns still more than 0.1 "
     "apart after balancing get a note; weights above 20 get a note; the assumptions (no unmeasured column affecting "
     "both, overlap, a right propensity model) are printed every time.")
 BASIS['table.compare_balanced_groups_of test_method="matching"'] = _b(
     "1:1 nearest-neighbour matching on the propensity score without replacement (R MatchIt's default), the effect "
     "among the rows of the effect_for= group (ATT) from lm() on the matched rows with standard errors clustered on "
-    "the pairs (sandwich::vcovCL), as the MatchIt vignette does.",
+    "the pairs (sandwich::vcovCL), as the MatchIt vignette recommends; the vignette also adjusts for the matched "
+    "columns, which simplydata does not.",
     "match_within=0.2 (a caliper of 0.2 standard deviations of the logit of the score; MatchIt's own caliper= is on "
     "the score itself, which a note says); test_method=\"weighting\" for the effect for everyone.",
-    "Nearest-neighbour matching is the most used and best studied matching method (Stuart 2010; Ho et al. 2011). A "
-    "caliper of 0.2 standard deviations of the logit of the score removes most of the bias in simulations (Austin "
-    "2011); it is offered, not the default, because it changes the group the effect is about (unmatched rows leave).",
-    ("stuart2010", "ho2011", "austin2011"), "P3",
+    "Nearest-neighbour matching is one of the most common matching methods, and the easiest to understand (Stuart "
+    "2010). Standard errors clustered on the pairs are recommended after matching without replacement (Abadie & "
+    "Spiess 2022). A caliper of 0.2 standard deviations of the logit of the score "
+    "removes most of the bias in simulations (Austin 2011); it is offered, not the default, because it changes the "
+    "group the effect is about (unmatched rows leave).",
+    ("stuart2010", "ho2011", "abadie2022", "austin2011"), "P3",
     "effect_for= must name a group (matching gives the effect among one group; asked otherwise, it says to use "
     "weighting); rows left without a match are counted and named in a note.", "convention")
 BASIS['table.compare_risks show="attributable fractions"'] = _b(
@@ -3450,8 +3460,10 @@ BASIS["table.explain through="] = _b(
     "columns taken into account in both models.",
     "The counterfactual definition of the indirect effect holds for any model and states its assumption (sequential "
     "ignorability), unlike the Baron-Kenny steps (Imai, Keele & Tingley 2010); the quasi-Bayesian simulation is the "
-    "default of the authors' own package (Tingley et al. 2014).",
-    ("imai2010", "tingley2014"), "P2",
+    "default of the authors' own package (Tingley et al. 2014). The mediator is kept apart from allowing_for=: in an "
+    "ordinary model, allowing for a column the exposure changes takes part of the effect away (Schisterman et al. "
+    "2009), and allowing for a column that both the exposure and the outcome change creates bias (Cole et al. 2010).",
+    ("imai2010", "tingley2014", "schisterman2009", "cole2010"), "P2",
     "using= must be one column with two values; through= cannot be the exposure or a column of allowing_for=; the "
     "assumptions are printed every time; a share is said to mean little when the total effect is not clear.")
 BASIS["table.compare_averages_of period="] = _b(

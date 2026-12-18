@@ -139,9 +139,10 @@ def sampled_schools(seed=20261126):
 
 
 def job_training(seed=20261127):
-    """614 made-up men: 185 took a job training, 429 come from a comparison survey. Built in: the training adds
-    1,800 dollars to the 1978 earnings, but the trained men were younger, had less schooling, were more often black
-    and unmarried, and earned less before (1974, 1975), so a plain comparison of 1978 earnings is misleading."""
+    """614 made-up men: 185 took a job training, 429 come from a comparison survey. Built to add 1,800
+    dollars to the 1978 earnings (as earnings are kept at 0 or above, the effect in the table is about 1,630 among
+    the trained men and 1,680 for everyone), but the trained men were younger, had less schooling, were more often
+    black and unmarried, and earned less before (1974, 1975), so a plain comparison of 1978 earnings is misleading."""
     rng = np.random.default_rng(seed)
     n = 614
     age = rng.normal(28, 9, n).clip(16, 55).round().astype(int)
