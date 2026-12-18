@@ -223,12 +223,10 @@ ENTRIES = [
         r_packages=("effectsize",), compare="result",
         fields=("r", "95 % CI low", "95 % CI high"), tolerance=1e-9,
         choices=("r = t / sqrt(t^2 + df), with the 95 % interval from the noncentral t distribution, as "
-                 "effectsize's default; z= with rows=, d= and odds_ratio= use z_to_r, d_to_r and oddsratio_to_r.",
-                 "for z, effectsize's z / sqrt(z^2 + rows), which keeps r between -1 and 1; Rosenthal's (1991) "
-                 "z / sqrt(rows), used in many textbooks (Field's among them), gives a slightly larger r (z = 2.1 on 40 "
-                 "rows: 0.332 against 0.315).",
-                 "d and the odds ratio take two groups of the same size; the odds ratio also takes a logistic "
-                 "distribution in each group (Chinn 2000).",),
+                 "effectsize's default; z= with rows=, d= and odds_ratio= use z_to_r, d_to_r and oddsratio_to_r "
+                 "(for z, effectsize's z / sqrt(z^2 + rows), which keeps r between -1 and 1; Rosenthal's (1991) "
+                 "z / sqrt(rows), used in many textbooks, Field's among them, gives a slightly larger r: z = 2.1 on "
+                 "40 rows gives 0.332 against 0.315).",),
         python_note="SciPy and statsmodels have no conversion of a reported statistic to r, so it comes from R "
                     "effectsize.",
         also="simplydata also says how strong the correlation is and which way it goes, for z how effectsize's form "
