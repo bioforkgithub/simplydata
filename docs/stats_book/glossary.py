@@ -1148,4 +1148,43 @@ TERMS: dict[str, Term] = {
     "long-run effect": Term("How far one series moves for each 1 of another, once things have settled.", 18),
     "bounds test": Term("A test of a long-run link between series, with one p-value if they are steady and one if "
                         "they wander.", 18),
+    # chapter 21: Bayesian answers
+    "Bayesian": Term("A way of doing statistics that joins what was believed before the data with the data, and "
+                     "gives answers as probabilities.", 21),
+    "prior": Term("What is believed about a value before the data, given as a curve over its possible values.", 21),
+    "likelihood": Term("How likely the data are for each possible value. It is not the likelihood ratio of a "
+                       "diagnostic test.", 21),
+    "posterior": Term("What is believed about a value after the data: the prior and the likelihood joined.", 21),
+    "credible interval": Term("The middle 95 % of the posterior. Given the data, the model and the prior, the value "
+                              "lies in it with a 95 % chance.", 21),
+    "uninformative prior": Term("A prior that takes every value as equally likely, so that the data decide "
+                                "alone.", 21),
+    "Bayes factor": Term("How many times as likely the data are under one claim as under another. Near 1, the data "
+                         "cannot tell the two apart.", 21),
+    "prior width": Term("How large the effects are that the prior of a Bayes factor expects. A wider prior expects "
+                        "larger effects.", 21),
+    "JZS prior": Term("The usual prior of a Bayes factor t-test: a Cauchy curve on the effect size, of width 0.707 "
+                      "by default.", 21),
+    "prior odds": Term("How many times as likely one claim is as another, before the data.", 21),
+    "posterior odds": Term("How many times as likely one claim is as another, after the data: the prior odds times "
+                           "the Bayes factor.", 21),
+    "sampling plan": Term("How a table of counts was collected: which totals were fixed before the data came "
+                          "in.", 21),
+    "posterior median": Term("The middle of the posterior: the value with half the posterior on each side.", 21),
+    "stretched beta prior": Term("The usual prior of a Bayes factor for a correlation: a curve over the values from "
+                                 "-1 to 1.", 21),
+    "chain": Term("A run of draws from a posterior, each new draw starting from the last.", 21,
+                  textbook="Markov chain Monte Carlo"),
+    "draws": Term("Values a computer takes at random from a posterior, to learn its shape.", 21),
+    "R-hat": Term("A check of whether several chains agree. Near 1 they do; the guide is 1.01 or below.", 21),
+    "effective draws": Term("How many independent draws a chain of draws is worth. The guide is 400 or more.", 21,
+                            textbook="effective sample size"),
+    "divergent transition": Term("A step of a chain that went wrong. Even one is a reason to check the model.", 21),
+    "weakly informative prior": Term("A prior that rules out absurd values but leaves the rest to the data.", 21),
+    "variance between the groups": Term("How far the groups' own levels spread in a mixed model, in squared units "
+                                        "of the outcome.", 21),
+    "posterior predictive check": Term("A picture of the real data over many sets of data made up by the fitted "
+                                       "model. If the model fits, the real data look like one more set.", 21),
+    "prior predictive check": Term("A picture of data made up from the priors alone, before the data, to see "
+                                   "what the priors allow.", 21),
 }

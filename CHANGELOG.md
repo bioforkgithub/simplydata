@@ -5,6 +5,14 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Statistics book chapter 21, "Bayesian answers", the last chapter: 8 entries from tested examples (credible intervals, Bayes factors for two averages, before and after, one average, counts and a correlation, Bayesian
+  regression and mixed models, and posterior and prior predictive checks), 23 glossary terms and the references Kass & Raftery 1995,
+  Lee & Wagenmakers 2013, Morey et al. 2016 and Gelman et al. 2013. Examples made to suit their methods: the Bayesian
+  interval of an average now uses the Maths rows of "marks" (one row per child); the Bayes factor examples of two averages and of
+  one average use blood pressure (`device_a`), which is close to bell-shaped, instead of the lopsided CRP; the correlation
+  example takes the log of both blood tests first. The steps that check a Bayesian model now save their pictures. Issue
+  numbers added to the references of the Bayesian methods. A new gap row: Bayes factors for three or more groups.
+
 - Statistics book chapter 15, "Power, sample size, study designs and surveys": 21 entries from tested examples,
   35 glossary terms and the reference McKay et al. 1979 for Latin hypercube samples. Printouts fixed: the z-test
   power sentence had two commas before "using"; the rates plan now names the follow-up time and the extra spread;

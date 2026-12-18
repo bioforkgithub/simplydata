@@ -5071,13 +5071,16 @@ STEPS = {
         "Check a Bayesian model",
         "The model makes many new sets of marks. If they look like the real marks, the model fits.",
         "the posterior predictive check (pp_check).",
-        'table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian")',
+        'check = table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian")\n'
+        'check.save("predictive_check.png")',
         who="R (rstanarm, rstan, posterior)"),
     'doc:check_model_of(test_method="bayesian", show="prior check") - rstanarm, posterior': Step(
         "Check the priors before the data",
         "show=\"prior check\" makes marks from the priors alone. They should be possible marks, not wild ones.",
         "the prior predictive check (stan_glm with prior_PD).",
-        'table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian", show="prior check")',
+        'prior = table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian",\n'
+        '                             show="prior check")\n'
+        'prior.save("prior_check.png")',
         who="R (rstanarm, posterior)"),
     # ---------------------------------------------------------------- 15.1 Is a test right
     "sdata.compare_to_truth": Step(

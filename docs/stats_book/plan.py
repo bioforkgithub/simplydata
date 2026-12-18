@@ -423,7 +423,19 @@ CHAPTERS = [
         built=True),
     Chapter(20, "ch20_cause_and_effect", "Cause and effect from observational data", (
         "table.compare_balanced_groups_of",)),
-    Chapter(21, "ch21_bayesian", "Bayesian answers", ()),
+    Chapter(21, "ch21_bayesian", "Bayesian answers", (),
+            opening=(
+                "Earlier chapters gave p-values and confidence intervals. This chapter gives Bayesian answers to "
+                "the same questions. A Bayesian answer starts from a prior: what you believed before the data. The "
+                "data then update it into a posterior. From the posterior come credible intervals, which say where "
+                "a value lies with a 95 % chance, given the data and the prior. The first entry shows this for "
+                "one average. Then come Bayes factors. A Bayes factor weighs two claims, such as a difference and "
+                "none, and can speak for either. The entries take two averages, before and after, one average, "
+                "counts and a correlation. Then come Bayesian models, fitted with random draws, and the checks they "
+                "need. Every Bayesian answer depends on its prior, so each entry names the prior it uses. The "
+                "examples use the practice tables \"marks\", \"clinic\" and \"school\", all made up. This is the "
+                "last chapter of the book."),
+            built=True),
 ]
 
 # Option entries taught in another chapter than their word's home: key -> chapter. Every other option entry of a

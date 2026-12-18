@@ -30,7 +30,7 @@ def test_each_entry_uses_its_option(entry):
 @pytest.mark.parametrize("key, setting, replacement", [
     ("table.compare_averages_of test_method=\"bayesian\"", 'rscale = "medium"', 'rscale = "wide"'),
     ("table.compare_before_and_after test_method=\"bayesian\"", "set.seed(1,", "set.seed(2,"),
-    ("table.compare_average_to test_method=\"bayesian\"", "x = x - 5", "x = x, mu = 5"),
+    ("table.compare_average_to test_method=\"bayesian\"", "x = x - 120", "x = x, mu = 120"),
     ("table.compare_counts_of test_method=\"bayesian\"", 'fixedMargin = "rows"', 'fixedMargin = "cols"'),
     ("table.explain test_method=\"bayesian\"", "seed = 1,", "seed = 2,"),
 ])

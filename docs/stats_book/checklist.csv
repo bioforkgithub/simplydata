@@ -354,6 +354,7 @@ Z07,Bayesian statistics,Model comparison by LOO / WAIC,3,gap,21,,R loo; ArviZ
 Z08,Bayesian statistics,"Conjugate updates without MCMC (beta-binomial, normal-normal)",3,gap,21,,SciPy distributions by hand
 Z09,Bayesian statistics,HDI and ROPE,3,gap,21,,R bayestestR; ArviZ
 Z10,Bayesian statistics,Bayesian meta-analysis,3,gap,21,,"R bayesmeta, brms"
+Z11,Bayesian statistics,Bayes factors for three or more groups and for regression models (Bayesian ANOVA),3,gap,21,,"R BayesFactor anovaBF(), lmBF()"
 AA01,Time series,Rolling averages and other window summaries,1,covered,18,,
 AA02,Time series,Lags and differences,1,covered,18,,
 AA03,Time series,Summaries per period (resampling dates),1,covered,18,,
