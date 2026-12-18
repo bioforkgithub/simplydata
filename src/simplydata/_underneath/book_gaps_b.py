@@ -202,13 +202,18 @@ ENTRIES = [
         code={
             "R": """
                 # find_correlation_from(t=2.31, degrees_of_freedom=28)
-                x <- effectsize::t_to_r(2.31, df_error = 28)      # (1)
+                x <- effectsize::t_to_r(t_value, df_error = df_error)      # (1)
                 list(r = x$r, low = x$CI_low, high = x$CI_high)
             """,
             "Python": """
                 {"r": r, "95 % CI low": low, "95 % CI high": high}
             """,
         },
+        r_inputs="""
+            import numpy as np
+            t_value = np.array([2.31])    # the t and the degrees of freedom a paper reports
+            df_error = np.array([28.0])
+        """,
         r_packages=("effectsize",), compare="result",
         fields=("r", "95 % CI low", "95 % CI high"), tolerance=1e-9,
         choices=("r = t / sqrt(t^2 + df), with the 95 % interval from the noncentral t distribution, as "
