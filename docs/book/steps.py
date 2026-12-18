@@ -1962,6 +1962,12 @@ STEPS = {
         "drawing a triangle mesh (Delaunay).",
         'mesh = sdata.chart(table)\nmesh.draw_triangles_between_points(x="price", y="count")\nmesh.save("triangles.png")'),
 
+    "draw_shared_circles": Step(
+        "Circles that share their values",
+        "Each shop is a circle holding the kinds of fruit it sold. Where the circles overlap are the kinds both "
+        "shops sold, and each part has its count written in.",
+        "a Venn diagram (venn2 of matplotlib-venn, drawn on matplotlib's axes).",
+        'circles = sdata.chart(table)\ncircles.draw_shared_circles("fruit", colour="shop")\ncircles.save("shared_circles.png")'),
     # ---------------------------------------------------------------- 5.10 Maps of values and the colour bar
     "draw_contour": Step(
         "Draw a map of heights",
@@ -3292,6 +3298,13 @@ STEPS = {
         "above the average.",
         "z-scores (zscore).",
         "marks.turn_into_z_scores()\nmarks.show_first_numbers(5)"),
+    "table.change_unit_of": Step(
+        "Change the unit of a column",
+        "The temperatures are in degrees Celsius. This changes them into Fahrenheit, with SciPy's own formula, and "
+        "undo() would take them back.",
+        "changing temperatures (convert_temperature).",
+        'weather = sdata.get_example("weather")\n'
+        'weather.change_unit_of("temperature", from_unit="celsius", to_unit="fahrenheit")'),
     # ---------------------------------------------------------------- 8.4 Fitting lines and curves
     "table.fit_line": Step(
         "Fit a straight line",
@@ -4508,6 +4521,12 @@ STEPS = {
         "The divisors of 28 add up to 28 without the number itself, so 28 is a perfect number.",
         "number theory (divisors).",
         'perfect = sdata.number_list([12, 28])\nperfect.find_number_fact("divisors")'),
+    "nums.change_unit": Step(
+        "Change miles into kilometres, exactly",
+        "SymPy knows that a mile is exactly 1.609344 km, so a marathon of 26.2 miles comes out right to the last "
+        "digit.",
+        "changing units with the exact factor (convert_to).",
+        'race = sdata.number_list([1, 13.1, 26.2])\nrace.change_unit(from_unit="miles", to_unit="km")'),
     # ---------------------------------------------------------------- 10.7 Exact grids
     "grid.check_if_grid_is": Step(
         "Check what kind of grid it is",
@@ -4698,6 +4717,13 @@ STEPS = {
         "the one-sample z-test (z.test).",
         'table.compare_average_to("crp", 5, test_method="z", standard_deviation=2)',
         who="R (BSDA)"),
+    "table.compare_counts_of for_each_group_in= with a list of columns": Step(
+        "Three columns of kinds at once",
+        "Is infection linked to the ward, to the age group, or to both together? The loglinear analysis takes out "
+        "the links one at a time, from the three-way link down, and tests each.",
+        "the hierarchical loglinear analysis (loglm and anova).",
+        'table.compare_counts_of("infected", for_each_group_in=["ward", "age_group"])',
+        who="R (MASS)"),
     # ---------------------------------------------------------------- 11.3 Correlations and many tests
     "table.compare_correlations": Step(
         "Is the correlation the same in two groups",
@@ -4752,6 +4778,13 @@ STEPS = {
         'genes.add_adjusted_p_value_column("local_fdr", test_method="local fdr")\n'
         "genes.show_first_rows(5)",
         who="R (qvalue)"),
+    "sdata.find_correlation_from": Step(
+        "A correlation from a paper's t-value",
+        "A paper gives only t = 2.31 with 28 degrees of freedom. That is enough for the correlation r and its "
+        "95 % interval, to compare with other studies.",
+        "turning a t-value into r (t_to_r).",
+        "sdata.find_correlation_from(t=2.31, degrees_of_freedom=28)",
+        who="R (effectsize)"),
     # ---------------------------------------------------------------- 12.1 Pupils in schools, patients over time
     "table.explain grouped_by=": Step(
         "A model for pupils in schools",
@@ -4844,6 +4877,14 @@ STEPS = {
         'patients.explain("pain", using=["week"], grouped_by="patient", effects="for the whole population", '
         'within_groups="in time order")',
         who="R (geepack)"),
+    "draw_error_bars matched_by=": Step(
+        "Error bars when the same people are measured again",
+        "Each pupil has a mark in every subject. These bars leave out how much the pupils differ from each other, "
+        "so they show how sure the comparison of the subjects is.",
+        "within-subject intervals (summarySEwithin).",
+        'marks = sdata.get_example("marks")\nbars = sdata.chart(marks)\nbars.draw_dots(x="subject", y="marks")\n'
+        'bars.draw_error_bars("confidence interval", matched_by="name")\nbars.save("within_bars.png")',
+        who="R (Rmisc)"),
     # ---------------------------------------------------------------- 12.2 Model averages
     "table.find_model_averages_of": Step(
         "The average of each class, other columns allowed for",
@@ -4889,6 +4930,14 @@ STEPS = {
         "generalised least squares with neighbours alike (gls with corAR1).",
         'table.add_row_number_column("order")\n'
         'table.explain("marks", using=["hours"], neighbours_alike_in_order_of="order")',
+        who="R (nlme)"),
+    "table.explain neighbours_alike_in_order_of= with grouped_by=": Step(
+        "Neighbours alike inside each group",
+        "Each flask is measured every hour, so readings close in time are alike, and each flask has its own level. "
+        "The mixed model allows for both.",
+        "a mixed model with AR(1) inside each group (lme with corAR1).",
+        'culture = sdata.get_example("culture")\n'
+        'culture.explain("density", using=["hour"], grouped_by="flask", neighbours_alike_in_order_of="hour")',
         who="R (nlme)"),
     # ---------------------------------------------------------------- 13.1 Counts with many zeros, shares
     'table.explain outcome="counts with many zeros that vary a lot"': Step(
