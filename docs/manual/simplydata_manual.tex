@@ -26275,9 +26275,7 @@ list(r = x$r, low = x$CI_low, high = x$CI_high)
 {"r": r, "95 % CI low": low, "95 % CI high": high}
 \end{lstlisting}
 \undertext{\textbf{simplydata chooses}}
-\undertext{(1) r = t / \code{sqrt(t\textasciicircum{}2 + df)}, with the 95 \% interval from the noncentral t distribution, as effectsize's default; \code{z=} with \code{rows=}, \code{d=} and \code{odds\_\allowbreak{}ratio=} use \code{z\_\allowbreak{}to\_\allowbreak{}r}, \code{d\_\allowbreak{}to\_\allowbreak{}r} and \code{oddsratio\_\allowbreak{}to\_\allowbreak{}r}.}
-\undertext{(2) for z, effectsize's z / \code{sqrt(z\textasciicircum{}2 + rows)}, which keeps r between -1 and 1; Rosenthal's (1991) z / \code{sqrt(rows)}, used in many textbooks (Field's among them), gives a slightly larger r (z = 2.1 on 40 rows: 0.332 against 0.315).}
-\undertext{(3) d and the odds ratio take two groups of the same size; the odds ratio also takes a logistic distribution in each group (Chinn 2000).}
+\undertext{(1) r = t / \code{sqrt(t\textasciicircum{}2 + df)}, with the 95 \% interval from the noncentral t distribution, as effectsize's default; \code{z=} with \code{rows=}, \code{d=} and \code{odds\_\allowbreak{}ratio=} use \code{z\_\allowbreak{}to\_\allowbreak{}r}, \code{d\_\allowbreak{}to\_\allowbreak{}r} and \code{oddsratio\_\allowbreak{}to\_\allowbreak{}r} (for z, effectsize's z / \code{sqrt(z\textasciicircum{}2 + rows)}, which keeps r between -1 and 1; Rosenthal's (1991) z / \code{sqrt(rows)}, used in many textbooks, Field's among them, gives a slightly larger r: z = 2.1 on 40 rows gives 0.332 against 0.315).}
 \undertext{\textit{In Python only:} SciPy and statsmodels have no conversion of a reported statistic to r, so it comes from R effectsize.}
 \undertext{simplydata also says how strong the correlation is and which way it goes, for z how effectsize's form differs from Rosenthal's, and for d and the odds ratio what the conversion assumes (two groups of the same size; for the odds ratio a logistic distribution in each group, Chinn 2000).}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table.}
