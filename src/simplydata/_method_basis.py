@@ -9112,7 +9112,7 @@ BASIS['table.compare_each_pair_of based_on="trimmed averages"'] = _b(
     "\"trimmed averages 10\"; based_on=\"ranks\"; the default, Welch's t-tests with Holm's adjustment.",
     "lincon is the follow-up WRS2 gives to the ANOVA on trimmed averages (Mair & Wilcox 2020). Its default, "
     "Hochberg's step-up method (Hochberg 1988), is kept so the numbers match WRS2; it differs from the Holm "
-    "adjustment of the other pair tests, and the printout says so.",
+    "adjustment of the default pair tests, and the printout says so.",
     ("mair2020", "hochberg1988", "yuen1974"), "P3",
     "95 % intervals only; not with test_method=, against=, matched_by=, value=, show= or sides=.", "published")
 BASIS['table.compare_before_and_after based_on="trimmed averages"'] = _b(

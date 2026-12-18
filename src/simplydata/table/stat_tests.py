@@ -818,8 +818,11 @@ class StatTestWords:
         if not isinstance(value, str):
             raise SimplydataError(f"{step}() needs {option} as a column name in quotes.\nFor example, {example}")
 
-    def _check_based_on(self, step, based_on):
-        self._check_choice(step, "based_on", based_on, BASED_ON)
+    def _check_based_on(self, step, based_on, listed=BASED_ON):
+        """based_on= checked; listed= are the values the stop names (with "trimmed averages", handled before this
+        check, where the word has it)."""
+        if based_on not in BASED_ON:
+            raise choice_error(step, "based_on", based_on, list(listed))
 
     @staticmethod
     def _check_bayesian(step, test_method, prior_width="medium"):
@@ -1080,7 +1083,7 @@ class StatTestWords:
                                       "trimmed averages ask whether the groups differ. Leave out "
                                       f"{_list_words(given)}.")
             based_on = "averages"
-        self._check_based_on(step, based_on)
+        self._check_based_on(step, based_on, BASED_ON + ("trimmed averages",))
         self._check_choice(step, "p_value_by", p_value_by, ("formula", "shuffling"))
         if isinstance(test_method, str) and test_method.strip().lower() in AVERAGE_TEST_ALIASES:
             test_method = AVERAGE_TEST_ALIASES[test_method.strip().lower()]
@@ -1550,7 +1553,8 @@ class StatTestWords:
         follow it. Dunn, Conover, Nemenyi, the signed-rank pairs and show="letters" have no interval and stop.
         based_on="trimmed averages" ("trimmed averages 10" for 10 %) compares the trimmed averages of each pair with
         Yuen's test, R WRS2::lincon (needs R): 95 % intervals that hold for all the pairs at once, and p-values
-        adjusted by Hochberg's method, WRS2's own default (the printout says so: the other tests here use Holm's).
+        adjusted by Hochberg's method, WRS2's own default (the printout says so: the default pair tests here use
+        Holm's). WRS2's lincon gives no test statistic or degrees of freedom for each pair, so its table has none.
         sides=1 with higher= or lower= (as on compare_averages_of) asks a one-sided question where the parent has
         one: with against= (Dunnett, SciPy dunnett(alternative=)) name the control group, lower="A" (every other
         group higher than A) or higher="A"; with exactly 2 groups, Welch's t-test or Mann-Whitney U (SciPy
@@ -1925,7 +1929,7 @@ class StatTestWords:
         example = 'with sdata.get_example("marks"): table.compare_each_pair_of("marks", for_each_group_in="class")'
         sides, higher, lower, alternative = side_options
         sided = _side_given(sides, higher, lower, alternative)
-        self._check_based_on(step, based_on)
+        self._check_based_on(step, based_on, BASED_ON + ("percents", "trimmed averages"))
         if isinstance(test, str):
             test = PAIR_ALIASES.get(test.strip().lower(), test.strip().lower())
         if test == "fisher":  # once an alias of "lsd"; now only Fisher's exact test, which compares percents
@@ -2739,7 +2743,7 @@ class StatTestWords:
             if len(a) < 2:
                 raise SimplydataError(f'{step}() needs at least 2 rows with a number in both "{before}" and "{after}".')
             return trimmed_before_and_after(self, before, after, b, a, trim)
-        self._check_based_on(step, based_on)
+        self._check_based_on(step, based_on, BASED_ON + ("trimmed averages",))
         if before == after:
             raise SimplydataError(f"{step}() needs two different columns, for example {example}.")
         if self._check_bayesian(step, test_method, prior_width):

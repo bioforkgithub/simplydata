@@ -103,7 +103,7 @@ ENTRIES = [
         r_packages=("WRS2",), compare="result",
         fields=("difference", "difference 95 % CI low", "difference 95 % CI high", "p-value", "p-value (Hochberg)"),
         tolerance=1e-9,
-        choices=("Hochberg's adjustment, WRS2::lincon's own default (the other pair tests of compare_each_pair_of use "
+        choices=("Hochberg's adjustment, WRS2::lincon's own default (the default pair tests of compare_each_pair_of use "
                  "Holm's; the printout says so), and 95 % intervals that hold for all the pairs at once.",),
         python_note="Python has no pairwise test of trimmed averages with intervals for all pairs at once, so the "
                     "numbers come from R WRS2.",

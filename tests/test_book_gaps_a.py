@@ -311,3 +311,136 @@ def test_share_tiles_need_two_group_columns():
         chart.draw_share_tiles(x=["ward", "age_group"], colour="infected")
     with pytest.raises(SimplydataError, match="group column"):
         chart.draw_share_tiles(x="ward", colour="red")
+
+
+# ------------------------------------------------------------------------------------- fix round after the review
+def eurosoccer():
+    found = r("d <- WRS2::eurosoccer; list(y = d$GoalsGame, g = as.character(d$League))", packages=("WRS2",))
+    return sdata.table({"League": [str(v) for v in found["g"]], "GoalsGame": np.asarray(found["y"], dtype=float)})
+
+
+def test_trimmed_averages_effect_size_interval_matches_wrs2_default_alpha(needs_r, capsys):
+    """WRS2 rounds alpha / 2 * nboot to pick the bootstrap percentile, so alpha must be exactly 0.05 (1 - 95 / 100
+    is 0.050000000000000044 and picks another percentile)."""
+    table = eurosoccer()
+    found = one_row(table.compare_averages_of("GoalsGame", for_each_group_in="League", based_on="trimmed averages"))
+    data = table.as_pandas()
+    want = r("d <- data.frame(y = y, g = factor(g)); set.seed(1); f <- WRS2::t1way(y ~ g, data = d, tr = 0.2); "
+             "list(es = f$effsize, lo = f$effsize_ci[1], hi = f$effsize_ci[2])", packages=("WRS2",),
+             y=data["GoalsGame"].to_numpy(dtype=float), g=data["League"].to_numpy(dtype=str))
+    assert np.isclose(found["effect size"], float(want["es"][0]), rtol=1e-9)
+    assert np.isclose(found["effect size 95 % CI low"], float(want["lo"][0]), rtol=1e-9)
+    assert np.isclose(found["effect size 95 % CI high"], float(want["hi"][0]), rtol=1e-9)
+    out = capsys.readouterr().out
+    # the groups differ in size, so the printout says the effect size moves with the seed
+    assert "with groups of different sizes WRS2 averages it over random subsamples of the bigger groups, so it " \
+           "moves a little with with_seed=." in out
+
+
+def test_trimmed_averages_equal_groups_say_nothing_of_subsamples(needs_r, capsys):
+    table = sdata.table({"g": list("aaaaaabbbbbbcccccc"), "y": [1.0, 2, 3, 4, 5, 9, 2, 3, 5, 6, 7, 8, 4, 5, 6, 7, 8, 12]})
+    table.compare_averages_of("y", for_each_group_in="g", based_on="trimmed averages")
+    assert "subsamples" not in capsys.readouterr().out
+
+
+FLAT_TEXT = ("The values of at least one group are all the same once the lowest and highest 20 % are set aside (a "
+             "Winsorised spread of 0, often from tied values), so WRS2 cannot work out the standard error. Use a "
+             'smaller trim, such as based_on="trimmed averages 10", or based_on="ranks".')
+
+
+def test_trimmed_flat_stop_keeps_its_capitals(needs_r):
+    table = sdata.table({"g": list("aaaaabbbbbccccc"), "y": [1.0, 5, 5, 5, 9, 2, 3, 5, 6, 7, 1, 4, 4, 4, 8]})
+    with pytest.raises(SimplydataError) as pairs_stop:
+        table.compare_each_pair_of("y", for_each_group_in="g", based_on="trimmed averages")
+    with pytest.raises(SimplydataError) as anova_stop:
+        table.compare_averages_of("y", for_each_group_in="g", based_on="trimmed averages")
+    assert FLAT_TEXT in str(pairs_stop.value)
+    assert FLAT_TEXT in str(anova_stop.value)
+
+
+def test_trimmed_pairs_with_a_group_of_two_give_the_true_reason(needs_r):
+    table = sdata.table({"g": list("aaaaabbbbbcc"), "y": [1.0, 2, 3, 4, 9, 2, 3, 5, 6, 7, 1, 5]})
+    with pytest.raises(SimplydataError) as stop:
+        table.compare_each_pair_of("y", for_each_group_in="g", based_on="trimmed averages")
+    assert ("R WRS2::lincon stopped: its intervals that hold for all the pairs at once (the studentized maximum "
+            "modulus) need at least 2 degrees of freedom for each pair, and these come from the values left once the "
+            'lowest and highest 20 % of each group are set aside. Group "c" keeps only 2 values, too few. Use '
+            'based_on="ranks" or leave out the small group.') in str(stop.value)
+    assert "tied" not in str(stop.value)
+
+
+def test_semi_partial_squared_share_only_for_pearson(needs_r, capsys):
+    table = maths()
+    table.find_correlation_between("hours", "marks", allowing_for="height", taken_out_of="hours")
+    assert ('Squared, it is the share of "marks" that "hours" explains on top of "height". A correlation'
+            in capsys.readouterr().out)
+    for method in ("spearman", "kendall"):
+        table.find_correlation_between("hours", "marks", allowing_for="height", taken_out_of="hours",
+                                       test_method=method)
+        assert "Squared" not in capsys.readouterr().out
+
+
+def test_trimmed_pairs_name_the_default_pair_tests_and_the_interval_method(needs_r, capsys):
+    meadow().compare_each_pair_of("clover", for_each_group_in="field", based_on="trimmed averages")
+    out = capsys.readouterr().out
+    assert "(the default pair tests of compare_each_pair_of use Holm's method, which is a little more cautious)" in out
+    assert ("they come from another method (the studentized maximum modulus), so an interval can leave out 0 while "
+            "the adjusted p-value is 0.05 or above.") in out
+
+
+def test_trimmed_share_below_one_percent_stops_with_advice():
+    table = meadow()
+    for word, args in (("compare_averages_of", ("clover",)), ("compare_each_pair_of", ("clover",))):
+        with pytest.raises(SimplydataError) as stop:
+            getattr(table, word)(*args, for_each_group_in="field", based_on="trimmed averages 0.1")
+        assert 'Did you mean based_on="trimmed averages 10" (10 %)?' in str(stop.value)
+    with pytest.raises(SimplydataError, match='trimmed averages 10'):
+        sdata.get_example("clinic").compare_before_and_after("pain_week_0", "pain_week_4",
+                                                             based_on="trimmed averages 0.1")
+
+
+def test_misspelled_based_on_lists_trimmed_averages():
+    table = meadow()
+    with pytest.raises(SimplydataError) as averages:
+        table.compare_averages_of("clover", for_each_group_in="field", based_on="trimmed means")
+    with pytest.raises(SimplydataError) as pairs:
+        table.compare_each_pair_of("clover", for_each_group_in="field", based_on="trimmed means")
+    with pytest.raises(SimplydataError) as before_after:
+        sdata.get_example("clinic").compare_before_and_after("pain_week_0", "pain_week_4", based_on="trimmed means")
+    assert 'You can use: "averages", "ranks", "trimmed averages"' in str(averages.value)
+    assert 'You can use: "averages", "ranks", "percents", "trimmed averages"' in str(pairs.value)
+    assert 'You can use: "averages", "ranks", "trimmed averages"' in str(before_after.value)
+
+
+def test_box_tidwell_under_separation_gives_no_answer(capsys):
+    x = np.random.default_rng(3).uniform(0.5, 5, 80)
+    table = sdata.table({"y": np.where(x > 2.5, "yes", "no"), "x": x})
+    found = table.check_model_of("y", using=["x"], outcome="yes or no", show="numbers").as_pandas()
+    out = capsys.readouterr().out
+    assert "Note: the Box-Tidwell check cannot be worked out here: once each column times its log is added" in out
+    assert "no column bends" not in out
+    assert "Box-Tidwell test of a straight log-odds link" not in set(found["check"])
+
+
+def test_share_tiles_match_each_group_by_its_label_and_legend_colour():
+    """First-seen order that is not alphabetical, and an empty cell (c has no "no"): each column found by its tick
+    label, each tile by its legend colour."""
+    data = pd.DataFrame({"x": ["b", "b", "a", "a", "a", "c"], "k": ["no", "yes", "yes", "yes", "no", "yes"]})
+    chart = sdata.chart(sdata.table(data))
+    chart.draw_share_tiles(x="x", colour="k")
+    ax = chart.as_matplotlib().axes[0]
+    keys = {t.get_text(): tuple(h.get_facecolor()) for t, h in zip(ax.get_legend().get_texts(),
+                                                                    ax.get_legend().legend_handles)}
+    names = {round(p, 9): t.get_text() for p, t in zip(ax.get_xticks(), ax.get_xticklabels())}
+    columns = {}
+    for tile in tiles_of(chart):
+        columns.setdefault(names[round(tile.get_x() + tile.get_width() / 2, 9)], []).append(tile)
+    counts = pd.crosstab(data["x"], data["k"])
+    total = sum(tiles[0].get_width() for tiles in columns.values())
+    for group, row in counts.iterrows():
+        tiles = columns[group]
+        assert np.isclose(tiles[0].get_width() / total, row.sum() / counts.to_numpy().sum(), rtol=1e-9)
+        height = sum(t.get_height() for t in tiles)
+        for kind, n in row.items():
+            mine = [t.get_height() for t in tiles if tuple(t.get_facecolor()) == keys[kind]]
+            assert np.isclose((mine[0] if mine else 0.0) / height, n / row.sum(), rtol=1e-9)

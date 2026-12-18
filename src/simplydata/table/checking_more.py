@@ -579,8 +579,9 @@ def box_tidwell(model):
     using= whose values are all above 0 gets the term column * log(column) added, all in one refit of the same model
     (statsmodels GLM Binomial, as R glm(y ~ x + x:log(x), family = binomial)); the Wald z of each added term asks
     whether the column is straight on the log-odds scale. Columns with 0 or below are left out, with a note.
-    Gives back [(column, z, p)]."""
+    Gives back [(column, z, p)]; [] with a note when the refit has no reliable answer (separation, no convergence)."""
     import statsmodels.api as sm
+    from statsmodels.tools.sm_exceptions import ConvergenceWarning, PerfectSeparationWarning
 
     single = {term[0] for term in model["terms"] if len(term) == 1}
     numbers = [name for name in model["variables"] if model["kinds"].get(name) == "number" and name in single]
@@ -605,14 +606,21 @@ def box_tidwell(model):
         print("Note: the Box-Tidwell check cannot be worked out here: a column times its log is the same as a mix of "
               "the model's own columns (too few different values).")
         return []
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
         try:
             fit = sm.GLM(np.asarray(model["y"], dtype=float), X, family=sm.families.Binomial()).fit()
-        except Exception as error:  # noqa: BLE001 statsmodels stops on perfect separation
+        except Exception as error:  # noqa: BLE001 older statsmodels stops on perfect separation
             print(f"Note: the Box-Tidwell check cannot be worked out here: statsmodels stopped with: {error}")
             return []
     k = model["X"].shape[1]
+    trouble = [str(w.message) for w in caught if issubclass(w.category, (PerfectSeparationWarning, ConvergenceWarning))]
+    if trouble or not fit.converged or not np.all(np.isfinite(np.asarray(fit.bse, dtype=float)[k:])):
+        why = trouble[0].strip() if trouble else "the refit did not settle on an answer"
+        print("Note: the Box-Tidwell check cannot be worked out here: once each column times its log is added, the "
+              f"refit of the model has no reliable answer (statsmodels: {why}). This often means the added columns "
+              "tell the two outcomes apart completely (separation).")
+        return []
     found = [(n, float(fit.tvalues[k + i]), float(fit.pvalues[k + i])) for i, n in enumerate(usable)]
     bent = [(n, z, p) for n, z, p in found if p < 0.05]
     terms = " + ".join(f"{n}:log({n})" for n in usable)

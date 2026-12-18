@@ -113,8 +113,10 @@ def _cases(Case):
                       `p-value` = f$p.value)
              """, r_packages=("WRS2",), r_tolerance=1e-9,
              note="Python has no test of 3 or more trimmed averages: the parent check works out Wilcox's "
-                  "heteroscedastic F from its published formula. The effect size's interval comes from bootstrap "
-                  "resamples, so it is checked in the tests with R's own seed, not here."),
+                  "heteroscedastic F from its published formula. The effect size and its interval come from random "
+                  "subsamples and bootstrap resamples, so they are checked against R's own t1way with the same seed in "
+                  "tests/test_book_gaps_a.py (test_trimmed_averages_effect_size_interval_matches_wrs2_default_alpha), "
+                  "not here."),
         Case("table.compare_averages_of", "spider: anxiety with a real spider and with a picture, Yuen's test of 20 % "
              "trimmed averages (2 groups)", "spider (WRS2)", "real data", option='based_on="trimmed averages"',
              ours="""

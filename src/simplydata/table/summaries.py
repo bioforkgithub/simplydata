@@ -4272,10 +4272,9 @@ class SummaryWords:
         print(_p_sentence(p, f'there were truly no link once "{allowing_for}" is taken out of "{taken_out_of}"',
                           "a link this strong or stronger", "that there is no link"))
         print(f'Method: semi-partial (part) correlation, as R ppcor::spcor.test(method = "{method}"): what "{kept}" '
-              f'shares with the part of "{taken_out_of}" that "{allowing_for}" does not explain. Squared, it is the '
-              f'share of "{kept}" that "{taken_out_of}" explains on top of "{allowing_for}"'
-              + (" (for Pearson's r)" if method == "pearson" else "") + ". A correlation does not show that one "
-              "thing causes the other.")
+              f'shares with the part of "{taken_out_of}" that "{allowing_for}" does not explain.'
+              + (f' Squared, it is the share of "{kept}" that "{taken_out_of}" explains on top of "{allowing_for}".'
+                 if method == "pearson" else "") + " A correlation does not show that one thing causes the other.")
         if not result_table:
             return r
         data = {"column 1": [column_a], "column 2": [column_b], "allowing for": [allowing_for],
