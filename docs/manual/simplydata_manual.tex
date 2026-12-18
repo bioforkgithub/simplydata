@@ -26265,7 +26265,7 @@ sdata.find_correlation_from(t=2.31, degrees_of_freedom=28)
 \underlib{R (simplydata runs this in R for you, through rpy2)}
 \begin{lstlisting}[style=underr]
 # find_correlation_from(t=2.31, degrees_of_freedom=28)
-x <- effectsize::t_to_r(2.31, df_error = 28)      # (1)
+x <- effectsize::t_to_r(t_value, df_error = df_error)      # (1)
 list(r = x$r, low = x$CI_low, high = x$CI_high)
 \end{lstlisting}
 \underlib{Python (with what R gives back)}
