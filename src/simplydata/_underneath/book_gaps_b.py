@@ -1,7 +1,7 @@
 """Book gaps, batch B (design BOOK_GAPS_DESIGN_2026-12-17, approved by Manish 2026-12-17): the loglinear analysis of
 compare_counts_of(for_each_group_in=[...]) (R MASS::loglm), within-subject error bars draw_error_bars(matched_by=)
 (R Rmisc::summarySEwithin), AR(1) inside a mixed model explain(grouped_by=, neighbours_alike_in_order_of=) (R
-nlme::lme), the new chart word draw_shared_circles (matplotlib-venn), the new words table.change_unit_of and
+nlme::lme), the new chart word draw_shared_circles (matplotlib-venn), the new words table.change_unit_in and
 nums.change_unit (SciPy convert_temperature, SymPy convert_to) and sdata.find_correlation_from (R effectsize).
 """
 
@@ -42,8 +42,11 @@ ENTRIES = [
                  "deviances are those of the maximum-likelihood fit, as a Poisson GLM gives them.",),
         python_note="statsmodels fits the same models as Poisson GLMs (the same deviances), but has no loglinear "
                     "analysis that takes the interactions out step by step.",
-        also="simplydata also goes down a level when no interaction of the highest level matters, tests each "
-             "interaction of that level against the model with all of them, and says when cells hold fewer than 5 rows.",
+        also="simplydata also gives the joint tests of all interactions of 3 and of 2 columns or more, goes on step "
+             "by step (each time the interaction with the largest p-value of 0.05 or more is taken out and the "
+             "model fitted again, keeping the hierarchy), names the final model with every column, gives its "
+             "likelihood-ratio and Pearson chi-square against the saturated model, and says when cells hold fewer "
+             "than 5 rows.",
     ),
     Entry(
         word="draw_error_bars",
@@ -153,37 +156,39 @@ ENTRIES = [
              "stops with advice for 1 group or more than 3.",
     ),
     Entry(
-        word="table.change_unit_of",
+        word="table.change_unit_in",
         data="weather",
         ours="""
             table = sdata.get_example("weather")
-            table.change_unit_of("temperature", from_unit="celsius", to_unit="fahrenheit")
+            table.change_unit_in("temperature", to="fahrenheit", recorded_in="celsius")
         """,
         code={"SciPy": """
             import pandas as pd
             from scipy.constants import convert_temperature
             df = pd.read_csv("weather.csv")
-            # change_unit_of("temperature", from_unit="celsius", to_unit="fahrenheit")
+            # change_unit_in("temperature", to="fahrenheit", recorded_in="celsius")
             df["temperature"] = convert_temperature(df["temperature"], "Celsius", "Fahrenheit")   # (1)
             df
         """},
         compare="table",
         tolerance=1e-12,
-        choices=("temperatures by SciPy convert_temperature; other units (km/h, miles, pounds ...) by the exact "
-                 "factor of SymPy convert_to (simplydata[exact]).",),
-        also="simplydata also prints one value before and after, keeps the change for undo(), and stops with the "
-             "units of the same kind when the two units do not match.",
+        choices=("temperatures by SciPy convert_temperature, as readings (the zero point moves too); other units "
+                 "(km/h, miles, pounds ...) by the exact factor of SymPy convert_to (simplydata[exact]).",),
+        also="simplydata also prints one value before and after, says how to change a column of temperature "
+             "differences instead (multiplied by 1.8, without the offset), keeps the change for undo(), keeps the "
+             "letter case of unit symbols (\"Mm\" is not \"mm\") and stops with the units of the same kind when the "
+             "two units do not match.",
     ),
     Entry(
         word="nums.change_unit",
         ours="""
             numbers = sdata.number_list([1, 2.5, 26.2])
-            numbers.change_unit(from_unit="miles", to_unit="km")
+            numbers.change_unit(to="km", recorded_in="miles")
         """,
         code={"SymPy": """
             import numpy as np
             from sympy.physics.units import convert_to, kilometer, mile
-            # change_unit(from_unit="miles", to_unit="km")
+            # change_unit(to="km", recorded_in="miles")
             factor = float(convert_to(mile, kilometer) / kilometer)    # (1)
             np.array([1, 2.5, 26.2]) * factor
         """},
@@ -191,8 +196,9 @@ ENTRIES = [
         tolerance=1e-12,
         choices=("the exact SymPy factor (1 mile = 1.609344 km, as NIST SP 811 gives it); temperatures by SciPy "
                  "convert_temperature.",),
-        also="simplydata also reads everyday spellings (miles, km/h, m^2, litres) and stops with the units of the "
-             "same kind when the two units do not match.",
+        also="simplydata also reads everyday spellings (miles, km/h, m^2, litres; unit words in any letter case, "
+             "symbols only in their own), prints the exact factor as a fraction and a decimal, and stops with the "
+             "units of the same kind when the two units do not match.",
     ),
     Entry(
         word="sdata.find_correlation_from",
@@ -217,10 +223,16 @@ ENTRIES = [
         r_packages=("effectsize",), compare="result",
         fields=("r", "95 % CI low", "95 % CI high"), tolerance=1e-9,
         choices=("r = t / sqrt(t^2 + df), with the 95 % interval from the noncentral t distribution, as "
-                 "effectsize's default; z= with rows=, d= and odds_ratio= use z_to_r, d_to_r and oddsratio_to_r.",),
+                 "effectsize's default; z= with rows=, d= and odds_ratio= use z_to_r, d_to_r and oddsratio_to_r.",
+                 "for z, effectsize's z / sqrt(z^2 + rows), which keeps r between -1 and 1; Rosenthal's (1991) "
+                 "z / sqrt(rows), used in many textbooks (Field's among them), gives a slightly larger r (z = 2.1 on 40 "
+                 "rows: 0.332 against 0.315).",
+                 "d and the odds ratio take two groups of the same size; the odds ratio also takes a logistic "
+                 "distribution in each group (Chinn 2000).",),
         python_note="SciPy and statsmodels have no conversion of a reported statistic to r, so it comes from R "
                     "effectsize.",
-        also="simplydata also says how strong the correlation is and which way it goes, and for d and the odds ratio "
-             "that the conversion takes two groups of the same size.",
+        also="simplydata also says how strong the correlation is and which way it goes, for z how effectsize's form "
+             "differs from Rosenthal's, and for d and the odds ratio what the conversion assumes (two groups of the "
+             "same size; for the odds ratio a logistic distribution in each group, Chinn 2000).",
     ),
 ]

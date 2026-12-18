@@ -906,7 +906,7 @@ class ExtraChartWords:
                                   f"For example {example}.")
         check(self._data, x=column, colour=group)
         _need_venn()
-        groups = self._data[group].dropna().unique()
+        groups = self._data[[column, group]].dropna()[group].unique()  # as drawn: rows with an empty cell left out
         if len(groups) not in (2, 3):
             raise SimplydataError(f'.{word}() draws 2 or 3 groups, and "{group}" has {len(groups)}. Keep two or three '
                                   f'of them first (table.keep_rows_where("{group}", is_one_of=[...])), or count the '

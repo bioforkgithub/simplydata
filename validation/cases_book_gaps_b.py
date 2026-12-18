@@ -41,11 +41,17 @@ def _cases(Case):
              "the three-way and each two-way interaction", "HairEyeColor", "real data",
              option="for_each_group_in= with a list of columns",
              ours="""
-                 r = sdata.table(data).compare_counts_of("hair", for_each_group_in=["eye", "sex"]).as_pandas()
-                 r = r.set_index("term")
-                 {"hair:eye:sex": r.loc["hair:eye:sex", "statistic"], "hair:eye": r.loc["hair:eye", "statistic"],
-                  "hair:sex": r.loc["hair:sex", "statistic"], "eye:sex": r.loc["eye:sex", "statistic"],
-                  "p of hair:eye:sex": r.loc["hair:eye:sex", "p-value"], "p of eye:sex": r.loc["eye:sex", "p-value"]}
+                 r = sdata.table(data).compare_counts_of("hair", for_each_group_in=["eye", "sex"])
+                 # rows 0-1 the joint tests, row 2 step 1 (the three-way term), rows 3-5 step 2 (each two-way term)
+                 assert [r.get_cell_at(row=i, column="term") for i in (2, 3, 4, 5)] == \
+                     ["hair:eye:sex", "hair:eye", "hair:sex", "eye:sex"]
+                 assert r.get_cell_at(row=3, column="step") == "step 2"
+                 {"hair:eye:sex": r.get_cell_at(row=2, column="statistic"),
+                  "hair:eye": r.get_cell_at(row=3, column="statistic"),
+                  "hair:sex": r.get_cell_at(row=4, column="statistic"),
+                  "eye:sex": r.get_cell_at(row=5, column="statistic"),
+                  "p of hair:eye:sex": r.get_cell_at(row=2, column="p-value"),
+                  "p of eye:sex": r.get_cell_at(row=5, column="p-value")}
              """, ours_r=("MASS",),
              parent=_join(LOGLINEAR_PARENT, """
                  from scipy import stats
@@ -69,17 +75,52 @@ def _cases(Case):
                       `hair:sex` = step(~ (hair + eye + sex)^2 - hair:sex)[["Delta(Dev)"]], `eye:sex` = es[["Delta(Dev)"]],
                       `p of hair:eye:sex` = three[["P(> Delta(Dev)"]], `p of eye:sex` = es[["P(> Delta(Dev)"]])
              """, r_packages=("MASS",), r_tolerance=1e-6,
-             note="The three-way interaction does not matter here, so each two-way interaction is tested against the "
-                  "model with all of them, the hierarchical analysis of Bishop, Fienberg & Holland. The parent check "
+             note="The three-way interaction does not matter here, so it is taken out first and step 2 tests each "
+                  "two-way interaction against the model with all of them (backward elimination, Bishop, Fienberg & "
+                  "Holland). The parent check "
                   "fits the same models as Poisson GLMs, whose deviances equal loglm's at the maximum-likelihood fit."),
+        Case("table.compare_counts_of", "HairEyeColor: step 3 and the final model of the backward elimination "
+             "(hair:eye + hair:sex) and its fit against the saturated model", "HairEyeColor", "real data",
+             option="for_each_group_in= with a list of columns",
+             ours="""
+                 r = sdata.table(data).compare_counts_of("hair", for_each_group_in=["eye", "sex"])
+                 # row 5: eye:sex taken out at step 2; rows 6-7 step 3; rows 8-9 the final model
+                 assert r.get_cell_at(row=5, column="what happened") == "taken out"
+                 assert r.get_cell_at(row=8, column="term") == "hair:eye + hair:sex"
+                 {"step 3, hair:sex": r.get_cell_at(row=7, column="statistic"),
+                  "final model, likelihood-ratio chi-square": r.get_cell_at(row=8, column="statistic"),
+                  "final model, Pearson chi-square": r.get_cell_at(row=9, column="statistic"),
+                  "final model, degrees of freedom": r.get_cell_at(row=8, column="degrees of freedom")}
+             """, ours_r=("MASS",),
+             parent=_join(LOGLINEAR_PARENT, """
+                 final = smf.glm("n ~ hair * eye + hair * sex", data=cells, family=sm.families.Poisson()).fit()
+                 {"step 3, hair:sex": deviance("hair * eye + sex") - final.deviance,
+                  "final model, likelihood-ratio chi-square": final.deviance,
+                  "final model, Pearson chi-square": final.pearson_chi2,
+                  "final model, degrees of freedom": final.df_resid}
+             """), parent_label="statsmodels GLM (Poisson): deviance and Pearson chi-square of the final model",
+             parent_tolerance=1e-6,
+             r="""
+                 t <- xtabs(~ hair + eye + sex)
+                 fit <- function(f) MASS::loglm(f, data = t, eps = 1e-10, iter = 1000)
+                 final <- fit(~ hair * eye + hair * sex)
+                 list(`step 3, hair:sex` = anova(fit(~ hair * eye + sex), final)[2, "Delta(Dev)"],
+                      `final model, likelihood-ratio chi-square` = final$lrt,
+                      `final model, Pearson chi-square` = final$pearson, `final model, degrees of freedom` = final$df)
+             """, r_packages=("MASS",), r_tolerance=1e-6,
+             note="Backward elimination takes out the three-way term (p = 0.66), then eye:sex (p = 0.17), and stops "
+                  "at step 3 with hair:eye and hair:sex kept; the final model fits the counts about as well as the "
+                  "saturated one. Field's own example (cats and dogs dancing) is not in a public R dataset, so the "
+                  "check is against loglm and a Poisson GLM."),
         Case("table.compare_counts_of", "UCBAdmissions: admission, gender and department of 4526 applicants to "
              "Berkeley (Bickel et al. 1975), the three-way interaction", "UCBAdmissions", "real data",
              option="for_each_group_in= with a list of columns",
              ours="""
                  r = sdata.table(data).compare_counts_of("admit", for_each_group_in=["gender", "dept"])
-                 {"statistic": r.get_cell_at(row=0, column="statistic"),
-                  "degrees of freedom": r.get_cell_at(row=0, column="degrees of freedom"),
-                  "p-value": r.get_cell_at(row=0, column="p-value")}
+                 assert r.get_cell_at(row=2, column="step") == "step 1"   # rows 0-1: the joint tests
+                 {"statistic": r.get_cell_at(row=2, column="statistic"),
+                  "degrees of freedom": r.get_cell_at(row=2, column="degrees of freedom"),
+                  "p-value": r.get_cell_at(row=2, column="p-value")}
              """, ours_r=("MASS",),
              parent=_join(LOGLINEAR_PARENT, """
                  from scipy import stats
@@ -95,7 +136,7 @@ def _cases(Case):
                       `p-value` = x[2, "P(> Delta(Dev)"])
              """, r_packages=("MASS",), r_tolerance=1e-6,
              note="The link of admission to gender differs between the departments (Simpson's paradox in these data), "
-                  "so the three-way interaction matters and the analysis stops at the first level."),
+                  "so the three-way interaction matters and the elimination stops at its first step."),
         # ---------------------------------------------------------------- F10: within-subject error bars
         Case("draw_error_bars", "Student's sleep data: the same 10 patients with each drug, within-subject 95 % "
              "intervals (Cousineau 2005, Morey 2008)", "Student's sleep data", "real data", option="matched_by=",
@@ -180,10 +221,10 @@ def _cases(Case):
              note="The counts are read back from the drawn chart, from left to right; the first group is the one that "
                   "comes first in the table (manual, the Mazda RX4)."),
         # ---------------------------------------------------------------- S3: changing units
-        Case("table.change_unit_of", "Lake Huron: the yearly levels 1875-1972, from feet into metres", "Lake Huron",
+        Case("table.change_unit_in", "Lake Huron: the yearly levels 1875-1972, from feet into metres", "Lake Huron",
              "real data",
              ours="""
-                 t = sdata.table(data).change_unit_of("level", from_unit="feet", to_unit="m")
+                 t = sdata.table(data).change_unit_in("level", to="m", recorded_in="feet")
                  {"first level": t.get_cell_at(row=0, column="level"), "last level": t.get_cell_at(row=97, column="level")}
              """,
              published={"first level": (580.38 * 0.3048, 1e-9, NIST_811 + ": 1 ft = 0.3048 m")},
@@ -199,7 +240,7 @@ def _cases(Case):
         Case("nums.change_unit", "Nottingham: 20 years of monthly air temperatures (1920-1939), from Fahrenheit into "
              "Celsius", "nottem", "real data",
              ours="""
-                 n = sdata.number_list(data["temperature"].tolist()).change_unit(from_unit="fahrenheit", to_unit="celsius")
+                 n = sdata.number_list(data["temperature"].tolist()).change_unit(to="celsius", recorded_in="fahrenheit")
                  v = n.as_numpy()
                  {"first month": v[0], "average": v.mean(), "warmest": v.max()}
              """,
@@ -218,7 +259,7 @@ def _cases(Case):
              "closed form (no data)", "published",
              ours="""
                  def one(a, b):
-                     return float(sdata.number_list([1.0]).change_unit(from_unit=a, to_unit=b).as_numpy()[0])
+                     return float(sdata.number_list([1.0]).change_unit(to=b, recorded_in=a).as_numpy()[0])
                  {"mile in km": one("miles", "km"), "inch in cm": one("inch", "cm"), "foot in m": one("feet", "m"),
                   "pound in kg": one("pounds", "kg"), "mph in km/h": one("mph", "km/h"),
                   "hectare in m^2": one("hectares", "m^2")}

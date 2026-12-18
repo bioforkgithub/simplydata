@@ -178,7 +178,7 @@ DECISIONS = [
      'hb_read hb_write mminfo mmread mmwrite'),
     ('LEAVE', 'scipy',
      'already plain in SciPy: scipy.constants.Avogadro is the number itself; to change the unit of numbers or a '
-     'column, numbers.change_unit and table.change_unit_of call convert_temperature (and SymPy convert_to)',
+     'column, numbers.change_unit and table.change_unit_in call convert_temperature (and SymPy convert_to)',
      'Avogadro Boltzmann Btu Btu_IT Btu_th ConstantWarning G Julian_year N_A Planck R Rydberg Stefan_Boltzmann '
      'Wien acre angstrom arcmin arcminute arcsec arcsecond astronomical_unit atm atmosphere atomic_mass atto au '
      'bar barrel bbl blob c calorie calorie_IT calorie_th carat centi convert_temperature day deci degree '

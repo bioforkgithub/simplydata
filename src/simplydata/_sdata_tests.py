@@ -199,9 +199,12 @@ def find_correlation_from(t=None, degrees_of_freedom=None, z=None, rows=None, d=
     For when a paper gives only its test statistic and the effect is wanted as r (to compare studies, or to combine
     them). t= with degrees_of_freedom= (the t-test's df): r = t / sqrt(t^2 + df), with its 95 % interval from the
     noncentral t distribution, R effectsize::t_to_r(). z= with rows= (the number of rows behind the z):
-    r = z / sqrt(z^2 + rows), with its 95 % interval, R effectsize::z_to_r(). d= (Cohen's d of two groups):
-    r = d / sqrt(d^2 + 4), which takes the two groups as the same size, R effectsize::d_to_r(). odds_ratio=: the log
-    odds ratio is turned into d (times sqrt(3) / pi) and d into r, R effectsize::oddsratio_to_r(). r keeps the sign of
+    r = z / sqrt(z^2 + rows), with its 95 % interval, R effectsize::z_to_r(); Rosenthal's (1991) z / sqrt(rows), in
+    many textbooks (Field's among them), gives a slightly larger r (z = 2.1 on 40 rows: 0.332 against effectsize's
+    0.315), and effectsize's form keeps r between -1 and 1. d= (Cohen's d of two groups): r = d / sqrt(d^2 + 4), which
+    takes the two groups as the same size, R effectsize::d_to_r(). odds_ratio=: the log odds ratio is turned into d
+    (times sqrt(3) / pi, which takes a logistic distribution in each group, Chinn 2000) and d into r, with the two
+    groups as the same size, R effectsize::oddsratio_to_r(). r keeps the sign of
     the statistic. Give exactly one of t=, z=, d= and odds_ratio=; t, z and d are the symbols papers print. Needs R
     (effectsize). With the rows at hand, table.find_correlation_between(...) gives r itself. Gives back a one-row
     table. Other names: t_to_r, z_to_r, d_to_r, oddsratio_to_r, effect size conversion.
@@ -288,7 +291,16 @@ def find_correlation_from(t=None, degrees_of_freedom=None, z=None, rows=None, d=
     row["strength"] = _strength(r_value)
     where = f"; the 95 % interval from the {interval}" if interval is not None else ""
     print(f"Conversion: {formula}, as R {call}{where}.")
-    if d is not None or odds_ratio is not None:
-        print("Note: this conversion takes the two groups as the same size; with unequal groups r comes out "
-              "different.")
+    if z is not None:
+        print("Note: this is effectsize's form, z / sqrt(z^2 + rows), which keeps r between -1 and 1. Rosenthal's "
+              "(1991) z / sqrt(rows), used in many textbooks (Field's among them), gives a slightly larger r from "
+              "the same z (for z = 2.1 on 40 rows, 0.332 against 0.315 here); the two agree closely when z is small "
+              "beside the number of rows.")
+    if d is not None:
+        print("Note: this conversion takes the two groups as the same size (effectsize's default); with unequal "
+              "groups r comes out different.")
+    if odds_ratio is not None:
+        print("Note: this conversion takes the outcome under each group as following a logistic distribution, so "
+              "that the log odds ratio times sqrt(3) / pi is d (Chinn 2000), and the two groups as the same size; "
+              "when either is far from true, r comes out different.")
     return _table()._result_table(row)

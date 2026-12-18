@@ -373,9 +373,9 @@ UNDERNEATH = {
     "sdata.compare_counts": "SciPy (stats.chi2_contingency, fisher_exact; contingency.association), as "
                             "table.compare_counts_of",
     "sdata.find_correlation_from": "R effectsize (t_to_r, z_to_r, d_to_r, oddsratio_to_r) (simplydata[r])",
-    "table.change_unit_of": "SciPy (constants.convert_temperature) for temperatures; SymPy (physics.units.convert_to, "
+    "table.change_unit_in": "SciPy (constants.convert_temperature) for temperatures; SymPy (physics.units.convert_to, "
                             "simplydata[exact]) for the exact factor of the other units",
-    "nums.change_unit": "as table.change_unit_of",
+    "nums.change_unit": "as table.change_unit_in",
     # risks, rates and diagnostic tests
     "table.compare_risks": "statsmodels (proportion_confint, confint_proportions_2indep with Newcombe's interval, "
                            "Table2x2, StratifiedTable for allowing_for=, tost_proportions_2indep for same_within=); "

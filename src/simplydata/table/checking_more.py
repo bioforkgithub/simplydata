@@ -274,10 +274,17 @@ def explain_gls(words, column, using, spread, order, others):
 
 
 def _order_steps(o, groups):
-    """("even", whole steps from 1) when every gap between neighbours inside a group is the same, else ("uneven", o)."""
-    steps = np.concatenate([np.diff(np.sort(o[groups == g])) for g in dict.fromkeys(groups.tolist())])
+    """("even", whole steps from 1) when every gap between neighbours inside a group is the same, else ("uneven", o).
+    The steps count from each group's own first value: corAR1 uses only the differences inside a group, and a group
+    that starts part of a step later would otherwise get repeated positions."""
+    names = list(dict.fromkeys(groups.tolist()))
+    steps = np.concatenate([np.diff(np.sort(o[groups == g])) for g in names])
     if len(steps) and np.allclose(steps, steps[0], rtol=1e-9, atol=0) and steps[0] > 0:
-        return "even", np.round((o - o.min()) / steps[0]) + 1
+        position = np.empty(len(o), dtype=float)
+        for g in names:
+            inside = groups == g
+            position[inside] = np.round((o[inside] - o[inside].min()) / steps[0]) + 1
+        return "even", position
     return "uneven", o
 
 
@@ -356,7 +363,8 @@ def _explain_lme(words, column, using, order, grouped, others):
               "neighbouring rows are alike; the model then gives about the same effects as without grouped_by=.")
     phi, lo, hi = float(out["phi"][0]), float(out["phi_low"][0]), float(out["phi_high"][0])
     interval = (f"95 % CI {_num(lo)} to {_num(hi)}" if not (math.isnan(lo) or math.isnan(hi)) else
-                "R intervals() gives no interval here, which happens when a spread of the groups is about 0")
+                "R intervals() could not give one: its approximate covariance matrix is not usable, often when a "
+                "spread of the groups is about 0 or the correlation is near 1 or -1")
     if order_kind == "even":
         print(f'Neighbours: rows next to each other in "{order}" order inside a group have a correlation of '
               f"{_num(phi)} ({interval}); rows further apart are less alike (AR(1): the correlation to the power of "
@@ -382,6 +390,10 @@ def _explain_lme(words, column, using, order, grouped, others):
     if order_kind == "even":
         print(f'"{order}" is evenly spaced inside the groups, so each step is one step of the AR(1) (corAR1); with '
               "uneven gaps simplydata would use corCAR1, which allows for the size of each gap.")
+    else:
+        print(f'The gaps between neighbouring rows in "{order}" are not all the same inside the groups (one missing '
+              "visit in one group is enough), so simplydata uses corCAR1, which allows for the size of each gap, for "
+              "every group.")
     more = [{"term": f'correlation of neighbours in "{order}" order', "estimate": phi, "95 % CI low": lo,
              "95 % CI high": hi},
             {"term": "AIC (REML) of this model", "estimate": aic},

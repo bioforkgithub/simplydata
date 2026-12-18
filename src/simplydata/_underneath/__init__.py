@@ -93,7 +93,7 @@ needs_at_least= and across= of the running and rolling words, every= on add_colu
 add_missing_dates, run_on_each_group, and the value above inside each group).
 book_gaps.py (book gaps, batch A, 2026-12-17: show="all measures", based_on="trimmed averages", taken_out_of=, the
 Box-Tidwell check and draw_share_tiles) and book_gaps_b.py (book gaps, batch B, 2026-12-18: the loglinear analysis of
-compare_counts_of, matched_by= on draw_error_bars, AR(1) inside a mixed model, draw_shared_circles, change_unit_of,
+compare_counts_of, matched_by= on draw_error_bars, AR(1) inside a mixed model, draw_shared_circles, change_unit_in,
 nums.change_unit and sdata.find_correlation_from).
 From phase U1 on, the words that were still without an entry join the file of their area (tables.py, numbers.py,
 statistics.py, charts.py ...); starting.py holds the starting words (a table, a chart, numbers, a grid, a distribution,

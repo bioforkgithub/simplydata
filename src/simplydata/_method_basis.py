@@ -9180,24 +9180,35 @@ REFERENCES.update({
     "benshachar2020": _ref("Ben-Shachar et al. 2020", "Ben-Shachar MS, Ludecke D, Makowski D (2020). effectsize: "
                            "Estimation of effect size indices and standardized parameters. Journal of Open Source "
                            "Software 5(56):2815.", doi="10.21105/joss.02815"),
+    "rosenthal1991": _ref("Rosenthal 1991", "Rosenthal R (1991). Meta-Analytic Procedures for Social Research, "
+                          "revised edition. Sage, Newbury Park.", doi="10.4135/9781412984997"),
     "chinn2000": _ref("Chinn 2000", "Chinn S (2000). A simple method for converting an odds ratio to effect size for use "
                       "in meta-analysis. Statistics in Medicine 19(22):3127-3131.",
                       doi="10.1002/1097-0258(20001130)19:22<3127::AID-SIM784>3.0.CO;2-M"),
 })
 BASIS["table.compare_counts_of for_each_group_in= with a list of columns"] = _b(
-    "A hierarchical loglinear analysis of the column and the group columns: from the model with every interaction, "
-    "each interaction of the highest level is taken out and tested by the likelihood-ratio chi-square of R anova() "
-    "of the two nested R MASS::loglm() fits (fitted until the margins agree to 1e-10); the analysis goes down one "
-    "level at a time and stops at the first level where an interaction has a p-value below 0.05.",
+    "A hierarchical loglinear analysis of the column and the group columns by backward elimination: from the model "
+    "with every interaction (the saturated model), each interaction that is not part of a larger one still in the "
+    "model is tested by the likelihood-ratio chi-square of R anova() of two nested R MASS::loglm() fits (fitted "
+    "until the margins agree to 1e-10); the one with the largest p-value is taken out when that p-value is 0.05 or "
+    "more, the model is fitted again, and the steps repeat until every interaction that could go has a p-value "
+    "below 0.05. Before the steps, the joint tests of all interactions of K columns and more (K-way and higher); "
+    "after them, the final model, every column named, with its likelihood-ratio and Pearson chi-square against the "
+    "saturated model. The single columns stay in every model.",
     "Two columns at a time (the chi-square test, show=\"cells\"); explain(outcome=\"counts\") on a table of counts "
     "for one chosen model.",
-    "Backward elimination from the saturated model keeps the models hierarchical, so a term stays with every part it "
-    "is made of, and each step compares nested models by their likelihood-ratio statistic (Bishop, Fienberg & "
-    "Holland 2007; loglm in Venables & Ripley 2002). MASS's own loglm() stops its fitting at a margin difference of 0.1; a tighter "
-    "1e-10 gives the maximum-likelihood fit, the same deviances as a Poisson GLM.",
+    "Backward elimination one interaction at a time keeps the models hierarchical, so a term stays with every part "
+    "it is made of, and an interaction is tested again once its neighbour is gone (Bishop, Fienberg & Holland 2007; "
+    "loglm in Venables & Ripley 2002). Each step compares nested models by the likelihood-ratio chi-square, because "
+    "differences of it between nested models follow the chi-square distribution and differences of Pearson's do "
+    "not; Pearson's is given only for the fit of the final model. The single columns are kept because their counts "
+    "are set by how the rows were collected, not by a link between columns. MASS's own loglm() stops its fitting at "
+    "a margin difference of 0.1; a tighter 1e-10 gives the maximum-likelihood fit, the same deviances as a Poisson "
+    "GLM.",
     ("bishop2007", "venables2002"), "P3",
     "Not with test_method=, show=, in_order=, p_value_by=, sides= or interval=; each column needs 2 values; cells "
-    "below 5 rows get a note.", "published")
+    "below 5 rows get a note, and so does an empty combination of two columns (loglm does not lower the degrees of "
+    "freedom for it).", "published")
 BASIS["draw_error_bars matched_by="] = _b(
     "Within-subject bars from R Rmisc::summarySEwithin(): each subject's own average is taken out and the grand "
     "average put back (Cousineau 2005), and Morey's (2008) correction sqrt(k / (k - 1)) is applied, for the standard "
@@ -9227,7 +9238,7 @@ BASIS["draw_shared_circles"] = _b(
     "Overlapping circles show at once which values the groups share and which are their own (Venn 1880); sizing the "
     "parts by their counts keeps the picture honest about how many.",
     ("venn1880",), "P3", "2 or 3 groups; more stop with advice; needs the extra simplydata[venn].", "published")
-BASIS["table.change_unit_of"] = _b(
+BASIS["table.change_unit_in"] = _b(
     "Temperatures by SciPy scipy.constants.convert_temperature; other units by the exact factor of SymPy "
     "sympy.physics.units.convert_to (1 mile = 1.609344 km, 1 inch = 2.54 cm, as NIST gives them).",
     "numbers.change_unit for numbers outside a table; change_column(\"x * 1.8 + 32\") for a formula of your own.",
@@ -9238,10 +9249,10 @@ BASIS["table.change_unit_of"] = _b(
     "Units of different kinds stop and list the units of the same kind; lengths, masses and the rest need SymPy "
     "(simplydata[exact]).", "published")
 BASIS["nums.change_unit"] = _b(
-    "The same as table.change_unit_of: SciPy convert_temperature for temperatures, the exact SymPy convert_to factor "
+    "The same as table.change_unit_in: SciPy convert_temperature for temperatures, the exact SymPy convert_to factor "
     "for the other units.",
-    "table.change_unit_of for a column of a table.",
-    "The same parents and the same NIST factors as table.change_unit_of (Thompson & Taylor 2008).",
+    "table.change_unit_in for a column of a table.",
+    "The same parents and the same NIST factors as table.change_unit_in (Thompson & Taylor 2008).",
     ("thompson2008si", "meurer2017"), "P3", "Units of different kinds stop and list the units of the same kind.",
     "published")
 BASIS["sdata.find_correlation_from"] = _b(
@@ -9250,6 +9261,9 @@ BASIS["sdata.find_correlation_from"] = _b(
     "oddsratio_to_r (the log odds ratio times sqrt(3) / pi as d, then r).",
     "table.find_correlation_between when the rows are at hand.",
     "These are the usual conversions of meta-analysis (Ben-Shachar et al. 2020); d and the odds ratio take two "
-    "groups of the same size (Chinn 2000 for the odds ratio), which the printout says.",
-    ("benshachar2020", "chinn2000"), "P3", "Exactly one of t=, z=, d=, odds_ratio=; t= needs degrees_of_freedom=, "
+    "groups of the same size, and the odds ratio also a logistic distribution in each group (Chinn 2000), which the "
+    "printout says. effectsize's z / sqrt(z^2 + rows) keeps r between -1 and 1; Rosenthal's (1991) z / sqrt(rows), "
+    "used in many textbooks, gives a slightly larger r (z = 2.1 on 40 rows: 0.332 against 0.315), which the "
+    "printout also says.",
+    ("benshachar2020", "chinn2000", "rosenthal1991"), "P3", "Exactly one of t=, z=, d=, odds_ratio=; t= needs degrees_of_freedom=, "
     "z= needs rows=.", "published")

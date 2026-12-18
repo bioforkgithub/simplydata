@@ -34,6 +34,7 @@ from __future__ import annotations
 from .._typing import _Same
 
 import datetime as _dt
+import itertools
 import math
 
 import numpy as np
@@ -124,6 +125,16 @@ def within_errors(table, x, y, group, kind, matched_by) -> pd.DataFrame:
                               f'(table.find_average_of("{y}", for_each_group_in=["{matched_by}", '
                               + ", ".join(f'"{w}"' for w in within) + "])), then draw from that table.")
     combos = part[within].drop_duplicates()
+    if len(within) > 1:  # review fix: Morey's k is the product of the levels, so every combination needs values
+        levels_of = [list(dict.fromkeys(part[w])) for w in within]
+        seen = {tuple(c) for c in combos.itertuples(index=False)}
+        absent = [c for c in itertools.product(*levels_of) if c not in seen]
+        if absent:
+            raise SimplydataError(f"No subject has a value at {_cell_words(within, absent[0])}. Within-subject error "
+                                  "bars correct their width by the number of combinations of the repeated columns "
+                                  "(Morey 2008, Rmisc::summarySEwithin), so every combination needs values. Leave out "
+                                  f'that "{within[1]}" group (table.remove_rows_where("{within[1]}", is_one_of=[...])), '
+                                  "or draw one chart for each group.")
     for who, rows in part.groupby(matched_by, sort=False):
         have = {tuple(r) for r in rows[within].itertuples(index=False)}
         missing = [tuple(c) for c in combos.itertuples(index=False) if tuple(c) not in have]
@@ -443,6 +454,11 @@ def _draw_error_bars(ctx, kind, column, dodge=True, column_x=None, every=None, w
             raise SimplydataError(f'.draw_error_bars() needs numbers on y, but "{y}" holds {_kind_of(table[y])}.')
         if matched_by is not None:  # book gaps, batch B (F10): within-subject bars, R Rmisc::summarySEwithin()
             source = table if matched_by in table.columns else ctx.data
+            lost = [c for c in (x, y, group) if c is not None and c not in source.columns]
+            if lost:  # review fix: the bars come from the chart's own table, which must hold the dots' columns
+                raise SimplydataError(f'matched_by="{matched_by}" works the bars out from the chart\'s own table, '
+                                      "and it has no " + " or ".join(f'"{c}"' for c in lost) + ". Draw the dots "
+                                      "from columns of that table, or leave out matched_by=.")
             summary = within_errors(source, x, y, group, kind, matched_by)
         else:
             summary = group_errors(table, x, y, group, kind)
@@ -1021,7 +1037,9 @@ class StatsWords:
         the differences between subjects: each subject's own average is taken out and the grand average put
         back (Cousineau 2005), with Morey's (2008) correction, R Rmisc::summarySEwithin() (needs R). For "standard
         error" and "confidence interval" (95 %); every subject needs one value at each x. Colour groups are a
-        second repeated column, or a between-subjects column when each subject is in one group.
+        second repeated column (every combination of x and colour group needs values), or a between-subjects column
+        when each subject is in one group; then the bars compare the x groups within a colour group, not the colour
+        groups with each other. The bars come from the chart's own table.
         """
         if of_kind is None:
             raise choice_error("draw_error_bars", "of_kind", of_kind, list(ERROR_NAMES))
@@ -1094,7 +1112,16 @@ class StatsWords:
             print(f'Error bars: the within-subject {what} of the average: each "{matched_by}"\'s own average is '
                   "taken out and the grand average put back (Cousineau 2005), with Morey's (2008) correction, as R "
                   "Rmisc::summarySEwithin(). They show how sure the differences between the x groups are, not how "
-                  "spread out the values are.")
+                  "spread out the values are. They come from the chart's own table.")
+            colour = step.kwargs.get("colour") if step is not None else None
+            data = self._data
+            if (isinstance(colour, str) and colour in data.columns and matched_by in data.columns
+                    and bool((data[[matched_by, colour]].dropna().groupby(matched_by)[colour].nunique() == 1).all())):
+                print(f'Note: each "{matched_by}" is in one "{colour}" group, so "{colour}" is a between-subjects '
+                      f'column: the bars are for comparing the x groups within one "{colour}" group, not for '
+                      f'comparing the "{colour}" groups with each other (those hold different subjects; compare them '
+                      f'with table.compare_averages_of("<your y>", for_each_group_in="{colour}", '
+                      f'matched_by="{matched_by}") instead).')
         elif not own:
             say_error(of_kind)
         extra = {k: v for k, v in (("column_x", column_x), ("every", None if every is None else int(every)),

@@ -419,7 +419,7 @@ _TABLE = [
     # book gaps, batch A (2026-12-17)
     ('table.compare_counts_of("infected", for_each_group_in=["ward", "age_group"]), the loglinear analysis',
      "loglm loglin loglinear log_linear hiloglin"),
-    ('table.change_unit_of("temperature", from_unit="celsius", to_unit="fahrenheit")',
+    ('table.change_unit_in("temperature", to="fahrenheit", recorded_in="celsius")',
      "convert_units set_units change_units"),
     ('table.explain("density", using=["hour"], grouped_by="flask", neighbours_alike_in_order_of="hour"), AR(1) inside '
      'a mixed model (R nlme::lme with corAR1)', "lme_corAR1 ar1_mixed_model"),
@@ -1082,7 +1082,7 @@ _CHART_4 = [
 # nums.<name> (numbers). Older ones (mean, sum, min ...) are in numbers/_base.py HINTS.
 _NUMBERS = [
     ('numbers.fit_distribution("gamma")', "fit fitdistr fitdist"),
-    ('numbers.change_unit(from_unit="miles", to_unit="km")', "convert_unit unit_conversion"),
+    ('numbers.change_unit(to="km", recorded_in="miles")', "convert_unit unit_conversion"),
     # B1 fixes (cause A04): find_variance got "Did you mean .find_median()?"
     ("numbers.find_standard_deviation() ** 2 for the variance (sample, n - 1, as R var())", "find_variance variance"),
     ("numbers.find_spectrum(time_step=0.01)", "fft_power spectral_density"),
@@ -3689,7 +3689,7 @@ _SCIPY_REVIEW = [
     (_SCIPY_HAND_OVER
      + ' its physical constants and units work (simplydata has no constants of its own; a constant goes into a'
      ' formula with formula.put_in; to change numbers from one unit into another use numbers.change_unit or'
-     ' table.change_unit_of)',
+     ' table.change_unit_in)',
      'Avogadro Boltzmann Btu Btu_IT Btu_th ConstantWarning G Julian_year N_A Planck R Rydberg '
      'Stefan_Boltzmann Wien acre angstrom arcmin arcminute arcsec arcsecond astronomical_unit atm '
      'atmosphere atomic_mass atto au bar barrel bbl blob c calorie calorie_IT calorie_th carat centi '

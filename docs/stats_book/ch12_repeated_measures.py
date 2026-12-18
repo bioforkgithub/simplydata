@@ -81,7 +81,7 @@ ENTRIES = [
     # ---------------------------------------------------------------- comparing matched columns
     Entry(
         keys=("table.compare_averages_of matched_by=", "draw_error_bars matched_by="),  # book gaps, batch B: entry text follows with the chapter extensions
-        checklist=("N05", "N06", "M16"),
+        checklist=("N05", "N06", "M16"),  # M16 (within-subject error bars): entry text follows with the chapter extensions (marked covered as batch A left its rows)
         title="The same people at several times: repeated-measures ANOVA and mixed ANOVA",
         question="I scored the pain of 200 patients at weeks 0, 4 and 8. Does the average pain change, and does it "
                  "change in the same way in two wards?",

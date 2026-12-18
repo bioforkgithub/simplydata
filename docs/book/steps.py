@@ -3298,13 +3298,13 @@ STEPS = {
         "above the average.",
         "z-scores (zscore).",
         "marks.turn_into_z_scores()\nmarks.show_first_numbers(5)"),
-    "table.change_unit_of": Step(
+    "table.change_unit_in": Step(
         "Change the unit of a column",
         "The temperatures are in degrees Celsius. This changes them into Fahrenheit, with SciPy's own formula, and "
         "undo() would take them back.",
         "changing temperatures (convert_temperature).",
         'weather = sdata.get_example("weather")\n'
-        'weather.change_unit_of("temperature", from_unit="celsius", to_unit="fahrenheit")'),
+        'weather.change_unit_in("temperature", to="fahrenheit", recorded_in="celsius")'),
     # ---------------------------------------------------------------- 8.4 Fitting lines and curves
     "table.fit_line": Step(
         "Fit a straight line",
@@ -4526,7 +4526,7 @@ STEPS = {
         "SymPy knows that a mile is exactly 1.609344 km, so a marathon of 26.2 miles comes out right to the last "
         "digit.",
         "changing units with the exact factor (convert_to).",
-        'race = sdata.number_list([1, 13.1, 26.2])\nrace.change_unit(from_unit="miles", to_unit="km")'),
+        'race = sdata.number_list([1, 13.1, 26.2])\nrace.change_unit(to="km", recorded_in="miles")'),
     # ---------------------------------------------------------------- 10.7 Exact grids
     "grid.check_if_grid_is": Step(
         "Check what kind of grid it is",

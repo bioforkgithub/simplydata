@@ -806,7 +806,10 @@ ENTRIES = [
     # ---------------------------------------------------------------- single values: z-scores and outliers
     Entry(
         keys=(),
-        checklist=("A24",),
+        # AE03 (unit conversion, table.change_unit_in, a manual word) sits here, the entry on putting columns in
+        # different units on one scale (review of batch B: it was on "Filling empty cells"). Book gaps, batch B:
+        # entry text for AE03 follows with the chapter extensions (marked covered as batch A left its rows).
+        checklist=("A24", "AE03"),
         title="Distance from the average in standard deviations: z-scores",
         question="How far is each value from the average, measured in standard deviations?",
         idea=(
@@ -1326,7 +1329,7 @@ ENTRIES = [
     Entry(
         keys=("table.fill_empty_cells_in", 'table.fill_empty_cells_in with_the="value above"',
               "table.fill_empty_cells_from", "table.add_is_empty_column"),
-        checklist=("X03", "AE03"),  # book gaps, batch B: unit conversion (table.change_unit_of, a manual word) text follows with the chapter extensions
+        checklist=("X03",),
         title="Filling empty cells: one value for each gap",
         question="How do I fill an empty cell with a sensible value?",
         idea=(

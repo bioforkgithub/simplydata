@@ -154,7 +154,7 @@ GROUPS = [
                      "table.turn_into_yes_or_no", "table.turn_into_lengths_of_time",
                      "table.turn_into_lowercase", "table.turn_into_uppercase", "table.remove_extra_spaces_in",
                      "table.replace_values_in", "table.round_numbers_in", "table.change_column",
-                     "table.change_unit_of",  # book gaps, batch B (2026-12-18)
+                     "table.change_unit_in",  # book gaps, batch B (2026-12-18)
                      "table.turn_into_categories", "table.turn_into_title_case",
                      # families for 100 %, batch 31 (approved by Manish 2026-11-28)
                      "table.turn_into_sentence_case", "table.turn_into_standard_characters",
@@ -951,8 +951,8 @@ HELP_EXAMPLES = {
                                          'table.replace_values_in("marks", is_above=90, with_value=90)\n'
                                          'table.find_biggest_of("marks")'),
     "table.round_numbers_in": _tx("marks", 'table.round_numbers_in("hours", 0)\ntable.show_first_rows()'),
-    "table.change_unit_of": _tx("weather", 'table.change_unit_of("temperature", from_unit="celsius", to_unit="fahrenheit")\n'
-                                           'table.change_unit_of("wind_speed", from_unit="km/h", to_unit="m/s")\n'
+    "table.change_unit_in": _tx("weather", 'table.change_unit_in("temperature", to="fahrenheit", recorded_in="celsius")\n'
+                                           'table.change_unit_in("wind_speed", to="m/s", recorded_in="km/h")\n'
                                            'table.show_first_rows(3)'),
     "table.change_column": _tx("marks", 'table.change_column("marks", "marks / 10")\ntable.show_first_rows()\n'
                                          'table.change_column("class", value="A or B", in_rows_where="class != \'C\'")\n'
@@ -1712,7 +1712,7 @@ HELP_EXAMPLES = {
     "nums.take_cos": _nx("numbers.take_cos(full_turn=360)\nnumbers.show()", "[0, 60, 90]"),
     "nums.take_tan": _nx("numbers.take_tan(full_turn=360)\nnumbers.show()", "[0, 45, 60]"),
     "nums.change_angles_to": _nx('numbers.change_angles_to("degrees")\nnumbers.show()', "[0, 1.5708, 3.14159]"),
-    "nums.change_unit": _nx('numbers.change_unit(from_unit="miles", to_unit="km")\nnumbers.show()', "[1, 2.5, 26.2]"),
+    "nums.change_unit": _nx('numbers.change_unit(to="km", recorded_in="miles")\nnumbers.show()', "[1, 2.5, 26.2]"),
     "nums.find_where_biggest": _nx("print(numbers.find_where_biggest())"),
     "nums.find_where_smallest": _nx("print(numbers.find_where_smallest())"),
     "nums.make_pair_table_with": _nx("depths = sdata.number_list([0, 10, 50])\n"
