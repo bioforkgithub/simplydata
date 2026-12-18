@@ -151,7 +151,7 @@ ENTRIES = [
             "studies of 1000 (p = 0.007). The true effect among the trained men is about 1630. The interval holds "
             "it, but the estimate is about 600 below it. The trained men still earned less before and had less "
             "schooling than their partners, which likely pulls the answer down. A small p-value does not make up "
-            "for poor balance. So do not report this effect either. Nine in ten men gain the full 1800, so the "
+            "for poor balance. So do not report this effect either. Nine in ten men gain the full 1800. So the "
             "effect for everyone and among the treated differ by only about 50 dollars. The gap between 1347 and "
             "1006 comes from poor balance in both. In a report, write it like this. \"Nearest-neighbour matching "
             "left eight of nine balance rows more than 0.1 apart (largest standardised difference 0.521), so no "
