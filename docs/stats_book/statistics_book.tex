@@ -224,7 +224,7 @@
 \vspace{3.6cm}
 {\sffamily\Large\bfseries\color{brand} Easy to do, and you know why you're doing it.\par}
 \vspace{0.6cm}
-{\sffamily\large Chapters 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19 and 20 of 21 are written. New chapters are added one at a time.\par}
+{\sffamily\large Chapters 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20 and 21 of 21 are written. New chapters are added one at a time.\par}
 \vfill
 {\sffamily
 \textbf{simplydata version 0.3.0}\\[0.3em]
@@ -236,7 +236,7 @@ Made from the code by \code{docs/make\_stats\_book.py}; every example in it was 
 
 \unchapter{How to read this book}{start:how}
 
-Chapters 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19 and 20 of 21 are written. New chapters are added one at a time.
+Chapters 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20 and 21 of 21 are written. New chapters are added one at a time.
 
 This book is for students and researchers who use statistics. It explains each statistics method that simplydata has. For each one, it says what the method does, when to use it, and how to read the answer. You need no maths beyond adding, multiplying and dividing. You need a little Python: enough to type a line and run it.
 
@@ -254,7 +254,7 @@ Statistics is large, and simplydata does not do all of it yet. The appendix `{}`
 
 \unsection{What is in this edition}{start:edition}
 
-The book has 21 chapters, in the order of a statistics course. Together they explain 351 methods (119 taught in standard courses and used in most papers, 172 common in some fields, 60 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival), chapter 12 (Repeated measures and mixed models), chapter 13 (Agreement, reliability and diagnostic accuracy), chapter 14 (Resampling, many tests at once, and equivalence), chapter 15 (Power, sample size, study designs and surveys), chapter 16 (Combining studies), chapter 18 (Time series and forecasts), chapter 19 (Directions, places and extremes) and chapter 20 (Cause and effect from observational data). The chapters come one at a time, in this order:
+The book has 21 chapters, in the order of a statistics course. Together they explain 351 methods (119 taught in standard courses and used in most papers, 172 common in some fields, 60 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival), chapter 12 (Repeated measures and mixed models), chapter 13 (Agreement, reliability and diagnostic accuracy), chapter 14 (Resampling, many tests at once, and equivalence), chapter 15 (Power, sample size, study designs and surveys), chapter 18 (Time series and forecasts), chapter 19 (Directions, places and extremes), chapter 20 (Cause and effect from observational data) and chapter 21 (Bayesian answers). The chapters come one at a time, in this order:
 
 \begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
 \toprule
@@ -275,16 +275,16 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 13 & Agreement, reliability and diagnostic accuracy & 15 & written \\
 14 & Resampling, many tests at once, and equivalence & 14 & written \\
 15 & Power, sample size, study designs and surveys & 23 & written \\
-16 & Combining studies & 8 & written \\
+16 & Combining studies & 8 & coming \\
 17 & Patterns across many columns & 21 & coming \\
 18 & Time series and forecasts & 18 & written \\
 19 & Directions, places and extremes & 10 & written \\
 20 & Cause and effect from observational data & 4 & written \\
-21 & Bayesian answers & 6 & coming \\
+21 & Bayesian answers & 6 & written \\
 \bottomrule
 \end{tabular}\end{center}
 
-The appendix `{}`Not in simplydata yet'{}' lists 85 more topics. Each line names a package that does it today.
+The appendix `{}`Not in simplydata yet'{}' lists 88 more topics. Each line names a package that does it today.
 
 \tableofcontents
 
@@ -517,16 +517,6 @@ Do you know your question, but not the name of the method? Find the question her
 \item Below what score do half of all the schools lie, and below what score do 90 \% lie? \textbf{Medians and percentiles of a population from a survey: Woodruff's interval}: \code{table.\allowbreak{}find\_\allowbreak{}median\_\allowbreak{}of}, \code{table.\allowbreak{}find\_\allowbreak{}percentile\_\allowbreak{}of} (chapter 15, page \pageref{entry:ch15_planning_and_surveys:19})
 \item In the whole population, do schools with an award score higher? Do school types differ in how often they got an award? \textbf{Tests on survey data: the design-based t-test and the Rao-Scott chi-square test}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of}, \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 15, page \pageref{entry:ch15_planning_and_surveys:20})
 \item In the whole population of schools, how does the score go with the share of pupils on free meals? \textbf{A model of a population from a survey: survey-weighted regression}: \code{table.\allowbreak{}explain} (chapter 15, page \pageref{entry:ch15_planning_and_surveys:21})
-\item Thirteen trials tested the same vaccine. What do they say together, and how much do they differ? \textbf{One answer from several studies: random-effects meta-analysis with REML}: \code{table.\allowbreak{}combine\_\allowbreak{}studies} (chapter 16, page \pageref{entry:ch16_combining_studies:1})
-\item How can I show every study, its interval and the combined effect in one picture? \textbf{Each study and the combined effect in one picture: the forest plot}: \code{draw\_\allowbreak{}forest\_\allowbreak{}plot} (chapter 16, page \pageref{entry:ch16_combining_studies:2})
-\item Each paper gives only an odds ratio with its 95 \% interval. Can I still combine them? \textbf{Studies that report only an estimate and its interval: effect sizes from study summaries}: \code{table.\allowbreak{}combine\_\allowbreak{}studies} (chapter 16, page \pageref{entry:ch16_combining_studies:3})
-\item If all the studies measured one and the same effect, what is it? \textbf{One effect shared by every study: the common-effect (fixed-effect) model}: \code{table.\allowbreak{}combine\_\allowbreak{}studies} (chapter 16, page \pageref{entry:ch16_combining_studies:4})
-\item An older paper used DerSimonian-Laird. Does the way of finding the spread change my answer? \textbf{Other ways to find the spread between studies: DerSimonian-Laird and Paule-Mandel}: \code{table.\allowbreak{}combine\_\allowbreak{}studies} (chapter 16, page \pageref{entry:ch16_combining_studies:5})
-\item Why is my interval wider than in an older meta-analysis of the same studies? \textbf{A cautious interval or the older one: Hartung-Knapp against the normal interval}: \code{table.\allowbreak{}combine\_\allowbreak{}studies} (chapter 16, page \pageref{entry:ch16_combining_studies:6})
-\item My studies give counts of rare events in two groups. How do I combine them without patching the small studies' zeros? \textbf{Combining two-by-two tables directly: the Mantel-Haenszel and Peto methods}: \code{table.\allowbreak{}combine\_\allowbreak{}studies} (chapter 16, page \pageref{entry:ch16_combining_studies:7})
-\item Do trials that put people into groups at random find a different effect from the others? \textbf{Do groups of studies differ: subgroup analysis and the test of subgroup difference}: \code{table.\allowbreak{}combine\_\allowbreak{}studies} (chapter 16, page \pageref{entry:ch16_combining_studies:8})
-\item Does the vaccine work better in trials further from the equator? \textbf{Does the effect change with a feature of the studies: meta-regression}: \code{table.\allowbreak{}combine\_\allowbreak{}studies} (chapter 16, page \pageref{entry:ch16_combining_studies:9})
-\item Are small studies that found nothing missing from my meta-analysis? \textbf{Do small studies find bigger effects: the funnel plot, Egger's and Peters' tests, and trim and fill}: \code{draw\_\allowbreak{}funnel\_\allowbreak{}plot} (chapter 16, page \pageref{entry:ch16_combining_studies:10})
 \item I have the rain of each month. How do I get the total of each month and the two months before it? \textbf{A summary of the last few rows: rolling totals, ranks and spreads}: see the entry (chapter 18, page \pageref{entry:ch18_time_series:1})
 \item How do I put last month's value next to this month's, work out the change, and sum days up into months? \textbf{Last month, the change since, and totals per month: lags, differences and periods}: see the entry (chapter 18, page \pageref{entry:ch18_time_series:2})
 \item My sensor readings jump about. How do I get a smoother line that still shows the real ups and downs? \textbf{Smoothing a noisy series: moving averages, running medians and the Savitzky-Golay filter}: \code{nums.\allowbreak{}smooth}, \code{table.\allowbreak{}add\_\allowbreak{}smoothed\_\allowbreak{}column} (chapter 18, page \pageref{entry:ch18_time_series:3})
@@ -565,6 +555,14 @@ Do you know your question, but not the name of the method? Find the question her
 \item Men chose for themselves whether to take the job training. Did it raise their earnings, or were they different to start with? \textbf{Making two groups alike by weighting: propensity scores and inverse probability weighting}: \code{table.\allowbreak{}compare\_\allowbreak{}balanced\_\allowbreak{}groups\_\allowbreak{}of} (chapter 20, page \pageref{entry:ch20_cause_and_effect:1})
 \item Can I pair each trained man with an untrained man who looked just as likely to be trained, and compare the pairs? \textbf{Pairs that look alike: matching on the propensity score}: \code{table.\allowbreak{}compare\_\allowbreak{}balanced\_\allowbreak{}groups\_\allowbreak{}of} (chapter 20, page \pageref{entry:ch20_cause_and_effect:2})
 \item A job-search workshop lowered depression. How much of that came through the workers' confidence in searching for a job? \textbf{How a cause works: direct and indirect effects (mediation)}: \code{table.\allowbreak{}explain} (chapter 20, page \pageref{entry:ch20_cause_and_effect:3})
+\item Given my data, where does the true average probably lie? \textbf{Where an average probably lies: the posterior and the credible interval}: \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of} (chapter 21, page \pageref{entry:ch21_bayesian:1})
+\item Do two groups differ on average? Can the data speak for no difference too? \textbf{Two averages, weighed both ways: the Bayes factor t-test}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 21, page \pageref{entry:ch21_bayesian:2})
+\item Did the values change from before to after? Does my average differ from a number I chose beforehand? \textbf{Before and after, and one average against a number: the paired and one-sample Bayes factor}: \code{table.\allowbreak{}compare\_\allowbreak{}average\_\allowbreak{}to}, \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 21, page \pageref{entry:ch21_bayesian:3})
+\item Do the groups differ in how often something happens, or do the data say they are alike? \textbf{Shares in groups: the Bayes factor for a table of counts}: \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 21, page \pageref{entry:ch21_bayesian:4})
+\item Do two columns go up and down together, and how strong is the evidence? \textbf{A link between two columns: the Bayes factor for a correlation}: \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} (chapter 21, page \pageref{entry:ch21_bayesian:5})
+\item How do several columns go with an outcome, with a credible interval for each effect? \textbf{A model the Bayesian way: Bayesian regression with draws from the posterior}: \code{table.\allowbreak{}explain} (chapter 21, page \pageref{entry:ch21_bayesian:6})
+\item My rows come in groups, such as pupils in schools. How do I fit a Bayesian model that allows for that? \textbf{Rows in groups, the Bayesian way: the Bayesian mixed model}: \code{table.\allowbreak{}explain} (chapter 21, page \pageref{entry:ch21_bayesian:7})
+\item Does my Bayesian model make data that look like the real data, and do its priors make sense? \textbf{Does the model make data like mine: posterior and prior predictive checks}: \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} (chapter 21, page \pageref{entry:ch21_bayesian:8})
 \end{itemize}
 
 \mainmatter
@@ -8617,330 +8615,6 @@ table.explain("score_2000", using=["english_learners", "free_meals"])
 
 \par\noindent\textbf{Sources.} Lumley T (2010). Complex Surveys: A Guide to Analysis Using R. Wiley Series in Survey Methodology. Hoboken, NJ: Wiley. \url{https://doi.org/10.1002/9780470580066}
 
-\setcounter{chapter}{15}
-
-\chapter{Combining studies}\label{chapter:ch16_combining_studies}
-
-\begin{goodtoknow}Earlier chapters looked at one study at a time. This chapter puts several finished studies together. This is a meta-analysis. One study rarely settles a question. Ten studies of the same question will each give a somewhat different answer. Part of that is chance, and part is real. The first entry combines the studies with random effects. It gives the average effect, how much the studies differ, and the range for a new study. A forest plot shows it all in one picture. Then come the ways in: counts, or estimates with their intervals. Later entries cover one common effect, other ways to find the spread, and the choice of interval. Mantel-Haenszel and Peto combine counts of rare events. Subgroups and meta-regression ask why studies differ. The funnel plot asks whether small studies are missing. Chapter 14 combined bare p-values; this chapter combines effects. The examples use the practice tables \code{\textquotedbl{}bcg\textquotedbl{}} and \code{\textquotedbl{}passive\_\allowbreak{}smoking\textquotedbl{}}. Both are made up, in the shape of real, published sets of studies. Chapter 17 turns to patterns across many columns.\end{goodtoknow}
-
-\needspace{16\baselineskip}\section{One answer from several studies: random-effects meta-analysis with REML}\label{entry:ch16_combining_studies:1}
-
-\noindent\textbf{Your question.} Thirteen trials tested the same vaccine. What do they say together, and how much do they differ?
-
-\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Ten bakers bake cakes from the same recipe. Each one measures how high their cake rises. The rises are not all the same.\par\smallskip\noindent Part of that is luck. Two cakes from one oven still differ a little. But part is real. Ovens differ, and so does flour.\par\smallskip\noindent If you want to know what the recipe does, you put the ten results together. A baker who made many cakes tells you more than one who made a single cake. So that baker counts more.\par\smallskip\noindent You also want to know how much the kitchens truly differ. That is the spread between kitchens. If it is large, the average says little about your own kitchen.\par\smallskip\noindent So a good answer has two parts. One part is the typical result. The other part is the range a new kitchen could get. The second part is often the more useful one.\end{furtherbox}
-
-\par\noindent\textbf{The idea.} Say 13 trials each give a risk ratio for a vaccine. A meta-analysis combines them into one answer. A random-effects model says that each trial has its own true effect. Places, people and doses differ, so the true effects differ too. The model estimates the average of the true effects. It also estimates their between-study spread, called tau. simplydata finds tau with REML, which chapter 12 met for mixed models. Each study's weight is one over the sum of two parts: the square of its wobble, and tau-squared. This is the precision weight of chapter 8 with the spread added. So a big trial counts more than a small one, but less so when the studies differ a lot. Two numbers say how much the studies differ. The Q test asks whether they differ by more than chance. I-squared is the share of the spread in the results that is beyond chance. It is a share, not an amount. It grows as the studies grow, even when tau stays the same. The prediction interval of chapter 8 comes back here. It says where the true effect of a new study like these may lie. It is usually much wider than the confidence interval, so always show it. The interval of the average is a Hartung-Knapp interval. It allows for the spread being estimated. simplydata also never lets it be narrower than the older normal interval.
-
-\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You have several studies of the same question, each with its own result.\item The studies measured the same thing on the same scale, such as the risk of tuberculosis.\item You expect the true effects to differ from study to study, as they nearly always do.\item You want the average effect, how much the studies differ, and the range for a new study.\end{itemize}
-
-\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The rows are people, not studies. Compare the groups with \code{table.\allowbreak{}compare\_\allowbreak{}risks} (chapter 6) or a model with \code{table.\allowbreak{}explain} (chapter 10).\item You are sure every study measured one and the same effect, and you decided so beforehand. Use \code{test\_\allowbreak{}method=\textquotedbl{}common effect\textquotedbl{}} (this chapter).\item The studies are small, their events very rare, and you expect beforehand that they share one effect. Use \code{test\_\allowbreak{}method=\textquotedbl{}mantel-haenszel\textquotedbl{}} or \code{test\_\allowbreak{}method=\textquotedbl{}peto\textquotedbl{}} (this chapter).\item You have only p-values. Use \code{p\_\allowbreak{}values=} in \code{table.\allowbreak{}combine\_\allowbreak{}studies} (chapter 14).\item Several results come from the same study, or you compare many treatments at once. These need a multilevel or network meta-analysis, which simplydata does not do yet (R metafor's \code{rma.\allowbreak{}mv()}, or netmeta). Until then, give \code{table.\allowbreak{}combine\_\allowbreak{}studies} one result per study (this chapter).\item You want to see how much one study moves the answer. simplydata has no leave-one-out yet; take the study out with \code{table.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}where} and run \code{table.\allowbreak{}combine\_\allowbreak{}studies} again (this chapter).\end{itemize}
-
-\par\noindent\textbf{In simplydata}
-
-\begin{lstlisting}[style=py]
-table = sdata.table(sdata.get_example("bcg"))
-table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"], out_of=["vaccinated", "unvaccinated"])
-\end{lstlisting}
-
-\printedoutput{output/ch16_combining_studies/entry01.txt}
-
-\par\noindent\textbf{Reading the answer.} The table is made up, in the shape of the famous trials of the BCG vaccine against tuberculosis. All 13 trials are combined. The combined risk ratio is 0.472, with a 95 \% interval from 0.358 to 0.623. On average, the vaccine about halves the risk. Say the vaccine truly did nothing on average. Then a combined effect this far from 1 would turn up in fewer than 1 in 10,000 sets of studies like these. The prediction interval runs from 0.188 to 1.19. In a new place, the vaccine might cut the risk by four fifths, or even raise it a little. Tau is 0.403 on the log scale. So the true risk ratios typically differ from the average by a factor of about 1.50. I-squared is 89 \%, with an interval from 76 to 96 \%. Most of the spread is real, not chance. The Q test agrees: Q = 94.0 with 12 degrees of freedom. If every trial measured the same effect, differences this big would turn up in fewer than 1 in 10,000 sets of trials like these. The lines on small-study effects are for the funnel plot entry. In a report, write it like this. \code{\textquotedbl{}Across 13 trials the combined risk ratio was 0.\allowbreak{}47 (95 \% CI 0.\allowbreak{}36 to 0.\allowbreak{}62).\allowbreak{} The 95 \% prediction interval was 0.\allowbreak{}19 to 1.\allowbreak{}19,\allowbreak{} and I-squared was 89 \%.\allowbreak{}\textquotedbl{}}
-
-\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}combine\_\allowbreak{}studies}: R metafor::\code{escalc()}, metafor::\code{rma()}
-
-\par\noindent\textbf{Why simplydata chose this.} Risk ratios for counts (studies with no events in either group left out), Hedges' g for averages; random effects with REML; Hartung-Knapp intervals with the ad hoc rule (never narrower than the normal interval); the prediction interval from 3 studies; from 10 studies, a small-study test (Peters' test for counts, else Egger's classic weighted regression, metafor::\code{regtest(model = \textquotedbl{}lm\textquotedbl{})}, named in the sentence because metafor's own default is the mixed-effects version) and trim-and-fill as a what-if. The method is chosen before the data, never by the heterogeneity test (Borenstein et al. 2010). REML and Paule-Mandel estimate the between-study spread better than DerSimonian-Laird; Veroniki et al. 2016 favour Paule-Mandel for counts and Langan et al. 2019 favour REML, the default of metafor and RevMan (Cochrane Handbook). Hartung-Knapp intervals keep their coverage (IntHout, Ioannidis \& Borm 2014) once made never narrower than the normal ones (R\"over, Knapp \& Friede 2015). Prediction intervals say how much true effects differ (Riley, Higgins \& Deeks 2011; IntHout et al. 2016); I-squared is the share of the spread that is beyond chance, not its size, and grows with the size of the studies (R\"ucker et al. 2008). Funnel tests need 10 studies (Sterne et al. 2011); Peters' test was developed for odds ratios (Peters et al. 2006), and trim-and-fill performs poorly under heterogeneity (Peters et al. 2007), so it is printed as a what-if only. With rare events, inverse-variance methods with a 0.5 correction are biased and Mantel-Haenszel or Peto do better (Bradburn et al. 2007), which \code{test\_\allowbreak{}method=} gives.
-
-\par\noindent\textbf{Sources.} Borenstein M, Hedges LV, Higgins JPT et al. (2010). A basic introduction to fixed-effect and random-effects models for meta-analysis. Research Synthesis Methods 1(2):97-111. \url{https://doi.org/10.1002/jrsm.12}; Riley RD, Higgins JPT, Deeks JJ (2011). Interpretation of random effects meta-analyses. BMJ 342:d549. \url{https://doi.org/10.1136/bmj.d549}; R\"ucker G, Schwarzer G, Carpenter JR, Schumacher M (2008). Undue reliance on I2 in assessing heterogeneity may mislead. BMC Medical Research Methodology 8(1):79. \url{https://doi.org/10.1186/1471-2288-8-79}; Langan D, Higgins JPT, Jackson D et al. (2019). A comparison of heterogeneity variance estimators in simulated random-effects meta-analyses. Research Synthesis Methods 10(1):83-98. \url{https://doi.org/10.1002/jrsm.1316}
-
-\needspace{16\baselineskip}\section{Each study and the combined effect in one picture: the forest plot}\label{entry:ch16_combining_studies:2}
-
-\noindent\textbf{Your question.} How can I show every study, its interval and the combined effect in one picture?
-
-\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of a row of thermometers. Each one hangs in a different room of a house. Each shows a reading and a small band of doubt.\par\smallskip\noindent If you list the numbers, the eye gets lost. If you draw them one under the other, you see at once which rooms are warm. You also see which ones agree.\par\smallskip\noindent A forest plot does this for studies. Each study is one thermometer. A trusted study gets a bigger mark, so the eye goes to it first.\par\smallskip\noindent At the bottom sits the summary of the whole house. Below it is the range you might find in a room you have not yet checked.\end{furtherbox}
-
-\par\noindent\textbf{The idea.} A table of 13 risk ratios is hard to read. A forest plot draws them. Each study gets one row. Its result is a square, and its 95 \% interval a line. The size of the square shows the study's weight. Big squares are the studies that count most. The combined effect is a diamond at the bottom. Its width is its confidence interval. Below it, a thin line shows the prediction interval. A dashed line marks no effect. For ratios that is 1, and the axis is a log scale. On a log scale, a ratio of 2 and a ratio of 0.5 lie the same distance from 1. So halving and doubling look alike. Look at three things. Do most squares sit on one side of the line? Do the intervals overlap, or do some studies disagree? And how wide is the prediction line next to the diamond? A forest plot also works on other result tables with intervals. One is the pairs of groups that \code{compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of} gives in chapter 5.
-
-\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You have combined studies with \code{table.\allowbreak{}combine\_\allowbreak{}studies} and want to show the result.\item You want readers to see each study, not only the combined number.\item You have any result table with an estimate and its interval in each row.\end{itemize}
-
-\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want to judge whether small studies differ from large ones. Use \code{chart.\allowbreak{}draw\_\allowbreak{}funnel\_\allowbreak{}plot} (this chapter).\item Your rows are people, not results with intervals. Use \code{chart.\allowbreak{}draw\_\allowbreak{}all\_\allowbreak{}dots} (chapter 1).\item You want to show a trend across a number column, such as latitude. Use \code{using=} in \code{table.\allowbreak{}combine\_\allowbreak{}studies} (this chapter), then \code{chart.\allowbreak{}draw\_\allowbreak{}dots} (chapter 7).\end{itemize}
-
-\par\noindent\textbf{In simplydata}
-
-\begin{lstlisting}[style=py]
-table = sdata.table(sdata.get_example("bcg"))
-result = table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"],
-                               out_of=["vaccinated", "unvaccinated"])
-chart = result.start_chart()
-chart.draw_forest_plot(x="estimate", y="study", size="weight %")
-chart.save("forest_plot.png")
-\end{lstlisting}
-
-\printedoutput{output/ch16_combining_studies/entry02.txt}
-
-\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch16_combining_studies_entry02_forest_plot.pdf}\end{center}
-
-\par\noindent\textbf{Reading the answer.} The code combines the 13 trials, then draws the result. The printout is the one of the first entry. In the picture, every square lies to the left of 1, on the side of benefit. Ten intervals stay clear of 1. Three cross it: the trials E, I and J. Trial I has a big square and a short line. It is large and precise, and it found little benefit. Trial G found the biggest benefit, yet its square is only a little smaller than I's. With this much spread, random effects give big and small trials fairly similar weights. The diamond sits at 0.472, from 0.358 to 0.623. The prediction line below it is much longer. It runs from 0.188 to past 1. The squares are scattered more widely than their lines would suggest. That is the between-study spread, which tau measures. I-squared says that most of this scatter is real. A reader sees at once that the vaccine helps on average, but by very different amounts. In a report, put the forest plot next to the numbers. Say in its caption what the squares, the diamond and the thin line show. Say too that the axis is a log scale.
-
-\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}forest\_\allowbreak{}plot}: matplotlib \code{arange()}, \code{errorbar()}, \code{axvline()}, \code{set\_\allowbreak{}yticks()}, \code{set\_\allowbreak{}xscale()}, \code{set\_\allowbreak{}xlabel()}
-
-\par\noindent\textbf{Why simplydata chose this.} Ratios on a log scale with the line of no effect at 1, other effects on a plain scale with the line at 0; on \code{combine\_\allowbreak{}studies} results, squares sized by weight, diamonds for the combined effects and a line for the prediction interval. A log scale makes a ratio of 2 and of 0.5 the same distance from 1 (Lewis \& Clarke 2001; Cochrane Handbook).
-
-\par\noindent\textbf{Sources.} Lewis S, Clarke M (2001). Forest plots: trying to see the wood and the trees. BMJ 322(7300):1479-1480. \url{https://doi.org/10.1136/bmj.322.7300.1479}; Deeks JJ, Higgins JPT, Altman DG et al. Chapter 10: Analysing data and undertaking meta-analyses. In: Higgins JPT, Thomas J, Chandler J, Cumpston M, Li T, Page MJ, Welch VA (eds). Cochrane Handbook for Systematic Reviews of Interventions, version 6.5.1. Cochrane, 2026. \url{https://www.cochrane.org/handbook/current/chapter-10}
-
-\needspace{16\baselineskip}\section{Studies that report only an estimate and its interval: effect sizes from study summaries}\label{entry:ch16_combining_studies:3}
-
-\noindent\textbf{Your question.} Each paper gives only an odds ratio with its 95 \% interval. Can I still combine them?
-
-\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Two shops sell jam at 2 pounds. One doubles its price, to 4. The other halves it, to 1. In money, one moved 2 and the other 1.\par\smallskip\noindent Yet both moved by the same factor: times two, and divided by two. For ratios, the factor is what counts.\par\smallskip\noindent Logs turn each factor into a step. Times two and divided by two become steps of the same size, in opposite directions. We do the sums there, and turn back to ratios at the end.\par\smallskip\noindent One more rule. You can only add up things that are alike. Studies of lung cancer and studies of all cancers ask two questions, so they give two answers.\end{furtherbox}
-
-\par\noindent\textbf{The idea.} Most papers do not give their raw data. They give a summary, such as an odds ratio and its 95 \% interval. \code{estimates=} takes that column, and finds the interval columns beside it. From the interval it works out each study's wobble. Ratios are first turned into log ratios, as on the log scale of a forest plot. There they are close to the bell shape. The answer is turned back into a ratio at the end. A column whose name holds the word \code{\textquotedbl{}ratio\textquotedbl{}}, or OR, RR or HR, counts as a ratio; \code{estimates\_\allowbreak{}are\_\allowbreak{}ratios=} overrides it. Other ways in work out the effect for you. With \code{events=} and \code{out\_\allowbreak{}of=}, \code{show=} gives risk ratios (the default), odds ratios or risk differences. With \code{averages=}, \code{standard\_\allowbreak{}deviations=} and \code{counts=}, \code{show=} gives Hedges' g (the default) or differences in averages. Hedges' g, from chapter 4, puts studies with different units on one scale. A difference in averages keeps the units, so every study must use the same units. Whatever the way in, the studies must measure the same thing. Lung cancer in one paper and all cancers in another do not combine.
-
-\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Each study reports an estimate with its 95 \% interval, or with its wobble (\code{standard\_\allowbreak{}errors=}).\item The estimates are of the same kind, such as all odds ratios for the same outcome.\item You have only published summaries, not the rows of each study.\end{itemize}
-
-\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You have the counts of events in each group. Give \code{events=} and \code{out\_\allowbreak{}of=} in \code{table.\allowbreak{}combine\_\allowbreak{}studies} (this chapter), so the effect is worked out the same way in every study.\item Some studies give odds ratios and others risk ratios, and events are common, so the two differ. If you have the counts, give \code{events=} and \code{out\_\allowbreak{}of=} in \code{table.\allowbreak{}combine\_\allowbreak{}studies} instead (this chapter). If not, combine each kind on its own and report both.\item The studies measured different outcomes, or the same outcome in units that cannot be converted. Report them one by one with \code{chart.\allowbreak{}draw\_\allowbreak{}forest\_\allowbreak{}plot} (this chapter) instead of combining them.\end{itemize}
-
-\par\noindent\textbf{In simplydata}
-
-\begin{lstlisting}[style=py]
-table = sdata.get_example("passive_smoking")
-result = table.combine_studies(names="study", estimates="odds ratio")
-result.keep_rows_where("row kind", is_equal_to="combined")
-\end{lstlisting}
-
-\printedoutput{output/ch16_combining_studies/entry03.txt}
-
-\par\noindent\textbf{Reading the answer.} The table is made up, in the shape of 37 real studies of lung cancer in non-smoking wives of smokers. Each gives an odds ratio with its interval. The combined odds ratio is 1.33, from 1.23 to 1.43. So the odds of lung cancer were about a third higher. Say there were truly no effect on average. Then a combined effect this far from 1 would turn up in fewer than 1 in 10,000 sets of studies like these. The studies hardly differ. Tau is 0.0222 on the log scale, and I-squared is 1 \%. The Q test gives p = 0.220. If every study measured the same effect, differences this big would turn up in about 22 of 100 sets of studies. So there is no clear sign of a spread, though that is no proof that none exists. The prediction interval, 1.22 to 1.45, is barely wider than the confidence interval. As with the 13 trials, the small-study lines appear. The funnel plot entry explains them. In a report, write it like this. \code{\textquotedbl{}The combined odds ratio of 37 studies was 1.\allowbreak{}33 (95 \% CI 1.\allowbreak{}23 to 1.\allowbreak{}43; I-squared 1 \%).\allowbreak{}\textquotedbl{}}
-
-\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}combine\_\allowbreak{}studies estimates=}: R metafor::\code{conv.\allowbreak{}wald()}, metafor::\code{rma()}
-
-\par\noindent\textbf{Why simplydata chose this.} A column with 'ratio' (or OR, HR, RR ...) in its name is combined on the log scale; each estimate and its interval become a log ratio and its variance (metafor \code{conv.\allowbreak{}wald()}), and the result is shown back as a ratio. Ratios are combined on the log scale, where their sampling distribution is close to normal (Cochrane Handbook, chapter 10).
-
-\par\noindent\textbf{Sources.} Deeks JJ, Higgins JPT, Altman DG et al. Chapter 10: Analysing data and undertaking meta-analyses. In: Higgins JPT, Thomas J, Chandler J, Cumpston M, Li T, Page MJ, Welch VA (eds). Cochrane Handbook for Systematic Reviews of Interventions, version 6.5.1. Cochrane, 2026. \url{https://www.cochrane.org/handbook/current/chapter-10}; Deeks JJ (2002). Issues in the selection of a summary statistic for meta-analysis of clinical trials with binary outcomes. Statistics in Medicine 21(11):1575-1600. \url{https://doi.org/10.1002/sim.1188}; Hedges LV (1981). Distribution Theory for Glass's Estimator of Effect size and Related Estimators. Journal of Educational Statistics 6(2):107-128. \url{https://doi.org/10.3102/10769986006002107}; Viechtbauer W (2010). Conducting Meta-Analyses in R with the metafor Package. Journal of Statistical Software 36(3):1-48. \url{https://doi.org/10.18637/jss.v036.i03}
-
-\needspace{16\baselineskip}\section{One effect shared by every study: the common-effect (fixed-effect) model}\label{entry:ch16_combining_studies:4}
-
-\noindent\textbf{Your question.} If all the studies measured one and the same effect, what is it?
-
-\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of one coin, tossed by ten people. Each one counts heads in their own tosses. Their shares of heads differ, but only by luck. There is one true chance of heads behind all of them.\par\smallskip\noindent Now think of ten coins, each a little bent in its own way. Each one has its own true chance of heads. The shares differ by luck and also because the coins differ.\par\smallskip\noindent In the first case, you want the one true chance. In the second case, you want the typical chance, and how much the coins differ.\par\smallskip\noindent These are two different questions. Which one you ask depends on what you know about the coins before you toss them.\end{furtherbox}
-
-\par\noindent\textbf{The idea.} The first entry let each study have its own true effect. The common-effect model assumes one true effect behind every study. Studies differ only by chance. Each study counts by its precision weight, one over the square of its wobble. The two models answer different questions. The common-effect model asks: what is the one effect these studies share? The random-effects model asks: what is the average of effects that differ, and how much do they differ? Choose the model before you see the data, from what you know of the studies. Do not choose it by the Q test, which has little power with few studies. When the studies truly differ, a common-effect model gives too narrow an interval. It also gives big studies too much say. It has no between-study spread and no prediction interval. The Q test and I-squared are still printed. Q is the same in both models. I-squared is not: the common-effect model works it out from Q, the random-effects model from tau.
-
-\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item The studies are alike in people, treatment and outcome, and you expect one true effect.\item You decided on this model before you looked at the results.\item You want the effect in these studies, not in a wider set of possible studies.\end{itemize}
-
-\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The studies differ in place, people or dose, so their true effects likely differ. Leave out \code{test\_\allowbreak{}method=} for random effects (this chapter).\item You want the range for a new study. Only random effects give a prediction interval; leave out \code{test\_\allowbreak{}method=} (this chapter).\item You have counts with rare events. Use \code{test\_\allowbreak{}method=\textquotedbl{}mantel-haenszel\textquotedbl{}} or \code{test\_\allowbreak{}method=\textquotedbl{}peto\textquotedbl{}}, which are common-effect methods for counts (this chapter).\end{itemize}
-
-\par\noindent\textbf{In simplydata}
-
-\begin{lstlisting}[style=py]
-table = sdata.get_example("passive_smoking")
-result = table.combine_studies(names="study", estimates="odds ratio", test_method="common effect")
-result.keep_rows_where("row kind", is_equal_to="combined")
-\end{lstlisting}
-
-\printedoutput{output/ch16_combining_studies/entry04.txt}
-
-\par\noindent\textbf{Reading the answer.} The 37 studies of passive smoking are combined again, now with one common effect. These studies come from several countries and two designs. So by this entry's own advice, random effects stay the main analysis. The common-effect model is fitted here only to compare. The combined odds ratio is 1.33, from 1.24 to 1.42. With random effects it was 1.33, from 1.23 to 1.43. The two answers are nearly the same, because the studies hardly differ. When they do differ, the two answers can be far apart. The printout says that there is no prediction interval and no between-study spread. Q is 42.2, as in the previous entry. I-squared is 15 \% here, and 1 \% in the previous entry. The common-effect model takes it from Q, the random-effects model from tau. The Q test gives p = 0.220. If every study measured the same effect, differences this big would turn up in about 22 of 100 sets of studies. So the data cannot tell whether the studies differ. In a report, write it like this. \code{\textquotedbl{}As a check,\allowbreak{} a common-effect model gave an odds ratio of 1.\allowbreak{}33 (95 \% CI 1.\allowbreak{}24 to 1.\allowbreak{}42); random effects gave 1.\allowbreak{}33 (1.\allowbreak{}23 to 1.\allowbreak{}43).\allowbreak{}\textquotedbl{}}
-
-\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}combine\_\allowbreak{}studies test\_\allowbreak{}method=\textquotedbl{}common effect\textquotedbl{}}: R metafor::\code{conv.\allowbreak{}wald()}, metafor::\code{rma()}
-
-\par\noindent\textbf{Why simplydata chose this.} With \code{test\_\allowbreak{}method=\textquotedbl{}common effect\textquotedbl{}}: one effect shared by every study (metafor \code{\textquotedbl{}EE\textquotedbl{}}), each study weighted by 1 / its variance, with the normal interval; no between-study spread and no prediction interval. A common-effect (fixed-effect) model assumes one true effect behind every study, so its answer is that shared effect; a random-effects model assumes the true effects differ and estimates their average (Borenstein et al. 2010). The model is chosen before the data, never by the heterogeneity test (Borenstein et al. 2010; Cochrane Handbook, chapter 10).
-
-\par\noindent\textbf{Sources.} Borenstein M, Hedges LV, Higgins JPT et al. (2010). A basic introduction to fixed-effect and random-effects models for meta-analysis. Research Synthesis Methods 1(2):97-111. \url{https://doi.org/10.1002/jrsm.12}; Deeks JJ, Higgins JPT, Altman DG et al. Chapter 10: Analysing data and undertaking meta-analyses. In: Higgins JPT, Thomas J, Chandler J, Cumpston M, Li T, Page MJ, Welch VA (eds). Cochrane Handbook for Systematic Reviews of Interventions, version 6.5.1. Cochrane, 2026. \url{https://www.cochrane.org/handbook/current/chapter-10}
-
-\needspace{16\baselineskip}\section{Other ways to find the spread between studies: DerSimonian-Laird and Paule-Mandel}\label{entry:ch16_combining_studies:5}
-
-\noindent\textbf{Your question.} An older paper used DerSimonian-Laird. Does the way of finding the spread change my answer?
-
-\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture a teacher who wants to know how much classes truly differ in a test. Pupils within a class already differ by luck.\par\smallskip\noindent One quick way is to look once at how far the class marks lie apart, and take off what luck would give. That is fast, but it often guesses too little.\par\smallskip\noindent A slower way tries one answer, checks how well it fits all the classes, and tries again. It stops when the fit is right.\par\smallskip\noindent With many classes, the ways agree. With few classes, none of them can tell much. Then the guess of how much the classes differ is shaky, whatever the way.\end{furtherbox}
-
-\par\noindent\textbf{The idea.} A random-effects model needs the between-study spread before it can weigh the studies. There are several ways to find it. The DerSimonian-Laird method is the classic and quickest one. It works the spread out from the Q test in one step. Many older papers used it. But it tends to give too small a spread, for example when the studies are small or the events rare. Too small a spread means too narrow an interval. The Paule-Mandel method finds the spread by trying values until the studies fit. It does well for many kinds of data, but it can give too large a spread when study sizes differ a lot. Two reviews cited here recommend REML or Paule-Mandel over DerSimonian-Laird. REML is the default. \code{test\_\allowbreak{}method=\textquotedbl{}dersimonian-laird\textquotedbl{}} and \code{test\_\allowbreak{}method=\textquotedbl{}paule-mandel\textquotedbl{}} choose the others. With few studies, every method finds the spread poorly. When the studies hardly differ, all three find a spread near zero, and the answers agree. They part most when the studies differ a lot. Read the spread with care, and look at its interval. Use these options to repeat an older analysis, or to check how much the choice matters.
-
-\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want to repeat a published analysis that used DerSimonian-Laird.\item You want to see whether the answer depends on how the spread is found.\item REML does not settle on a spread; the error message then suggests these two.\item You report a sensitivity check: the main answer with REML, and the others beside it.\end{itemize}
-
-\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want one common effect, with no spread. Use \code{test\_\allowbreak{}method=\textquotedbl{}common effect\textquotedbl{}} (this chapter).\item You want to change the interval, not the spread. Use \code{interval\_\allowbreak{}by=\textquotedbl{}normal\textquotedbl{}} (this chapter).\item You have counts with rare events. Use \code{test\_\allowbreak{}method=\textquotedbl{}mantel-haenszel\textquotedbl{}} (this chapter).\end{itemize}
-
-\par\noindent\textbf{In simplydata}
-
-\begin{lstlisting}[style=py]
-table = sdata.get_example("bcg")
-result = table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"], out_of=["vaccinated", "unvaccinated"], test_method="dersimonian-laird")
-result.keep_rows_where("row kind", is_equal_to="combined")
-\end{lstlisting}
-
-\printedoutput{output/ch16_combining_studies/entry05.txt}
-
-\par\noindent\textbf{Reading the answer.} The 13 vaccine trials are combined with DerSimonian-Laird. The combined risk ratio is 0.474, from 0.360 to 0.625. With REML it was 0.472, from 0.358 to 0.623. The spread is smaller here: tau-squared is 0.140, against 0.162 with REML. So the prediction interval is a little narrower, from 0.201 to 1.12. I-squared is 87 \%, against 89 \% with REML. The interval of tau-squared, 0.0644 to 0.540, is the same for both methods. It is found from a version of Q that does not depend on the method. These differences are small, because 13 trials give a fair amount of information. With few trials they can be larger. The last line is the combined row of the result table. In a report, name the method. \code{\textquotedbl{}Random effects (DerSimonian-Laird) gave a risk ratio of 0.\allowbreak{}47 (95 \% CI 0.\allowbreak{}36 to 0.\allowbreak{}63); REML gave 0.\allowbreak{}47 (0.\allowbreak{}36 to 0.\allowbreak{}62).\allowbreak{}\textquotedbl{}}
-
-\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}combine\_\allowbreak{}studies test\_\allowbreak{}method=}: R metafor::\code{escalc()}, metafor::\code{rma()}
-
-\par\noindent\textbf{Why simplydata chose this.} With \code{test\_\allowbreak{}method=\textquotedbl{}dersimonian-laird\textquotedbl{}}: the moment estimator of the between-study spread (metafor \code{\textquotedbl{}DL\textquotedbl{}}); \code{\textquotedbl{}paule-mandel\textquotedbl{}} is \code{\textquotedbl{}PM\textquotedbl{}}; \code{\textquotedbl{}common effect\textquotedbl{}} is \code{\textquotedbl{}EE\textquotedbl{}}. DerSimonian-Laird is the classic estimator of older meta-analyses (DerSimonian \& Laird 1986) but underestimates the spread (Veroniki et al. 2016). Paule-Mandel (Paule \& Mandel 1982) is recommended for binary and continuous data by Veroniki et al. 2016; Langan et al. 2019 prefer REML and found Paule-Mandel biased upward when study sizes differ widely.
-
-\par\noindent\textbf{Sources.} DerSimonian R, Laird N (1986). Meta-analysis in clinical trials. Controlled Clinical Trials 7(3):177-188. \url{https://doi.org/10.1016/0197-2456(86)90046-2}; Paule RC, Mandel J (1982). Consensus Values and Weighting Factors. Journal of Research of the National Bureau of Standards 87(5):377-385. \url{https://doi.org/10.6028/jres.087.022}; Veroniki AA, Jackson D, Viechtbauer W et al. (2016). Methods to estimate the between-study variance and its uncertainty in meta-analysis. Research Synthesis Methods 7(1):55-79. \url{https://doi.org/10.1002/jrsm.1164}; Langan D, Higgins JPT, Jackson D et al. (2019). A comparison of heterogeneity variance estimators in simulated random-effects meta-analyses. Research Synthesis Methods 10(1):83-98. \url{https://doi.org/10.1002/jrsm.1316}
-
-\needspace{16\baselineskip}\section{A cautious interval or the older one: Hartung-Knapp against the normal interval}\label{entry:ch16_combining_studies:6}
-
-\noindent\textbf{Your question.} Why is my interval wider than in an older meta-analysis of the same studies?
-
-\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Suppose you guess how tall the people of a town are from a few you meet. You also need to guess how much they differ.\par\smallskip\noindent If you meet many people, both guesses are good. If you meet only three, your guess of how much they differ is shaky too.\par\smallskip\noindent An honest range has to allow for both doubts. So it must be wider when you met only a few people.\par\smallskip\noindent The older way forgot the second doubt. The newer way keeps it. With very few people, the honest range can be so wide that it tells you almost nothing. That is a true answer: you do not know.\end{furtherbox}
-
-\par\noindent\textbf{The idea.} The usual interval of older papers treats the between-study spread as known. It is not known. It is estimated, often from a handful of studies. So that interval is too narrow, most of all when there are few studies. The Hartung-Knapp interval, the default with random effects, allows for this. It uses a t distribution with one degree of freedom fewer than the number of studies. It also uses how far the studies lie from the combined effect. simplydata never lets it be narrower than the normal interval. Sidik and Jonkman found the same interval on their own, so papers also call it HKSJ. With 13 studies the two differ a little. With very few studies the Hartung-Knapp interval becomes very wide. With two studies it can run from almost nothing to almost anything. That is honest, but such an interval can tell you little. \code{interval\_\allowbreak{}by=\textquotedbl{}normal\textquotedbl{}} gives the older interval and its p-value. Use it mainly to compare with an older paper, or to show how much the choice matters.
-
-\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want to repeat an older meta-analysis that used the normal interval.\item You want to show how much the choice of interval matters.\item A reviewer asks whether your conclusion depends on the kind of interval.\end{itemize}
-
-\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want the interval to report. Leave out \code{interval\_\allowbreak{}by=} for Hartung-Knapp (this chapter).\item You use \code{test\_\allowbreak{}method=\textquotedbl{}common effect\textquotedbl{}}. It has the normal interval already; \code{interval\_\allowbreak{}by=\textquotedbl{}Hartung-Knapp\textquotedbl{}} is refused with it (this chapter).\item You have only two or three studies and want random effects. No interval of the average is good then; say so, and show each study with \code{chart.\allowbreak{}draw\_\allowbreak{}forest\_\allowbreak{}plot} (this chapter).\end{itemize}
-
-\par\noindent\textbf{In simplydata}
-
-\begin{lstlisting}[style=py]
-table = sdata.get_example("bcg")
-result = table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"], out_of=["vaccinated", "unvaccinated"], interval_by="normal")
-result.keep_rows_where("row kind", is_equal_to="combined")
-\end{lstlisting}
-
-\printedoutput{output/ch16_combining_studies/entry06.txt}
-
-\par\noindent\textbf{Reading the answer.} The 13 vaccine trials are combined again, with the normal interval. The combined risk ratio is still 0.472. The interval now runs from 0.369 to 0.604. With Hartung-Knapp it ran from 0.358 to 0.623. So the default interval is a little wider. The prediction interval changes too. It runs from 0.206 to 1.08 here, against 0.188 to 1.19 with Hartung-Knapp. The between-study spread and I-squared do not change: tau-squared is still 0.162 and I-squared 89 \%. Only the intervals and the p-value change. With either interval, the p-value stays below 1 in 10,000, so the conclusion stands. With 13 trials the gap is small. The subgroup entry of this chapter shows groups of two trials, where Hartung-Knapp intervals become very wide. In a report, name the interval. \code{\textquotedbl{}The combined risk ratio was 0.\allowbreak{}47 (95 \% CI 0.\allowbreak{}36 to 0.\allowbreak{}62,\allowbreak{} Hartung-Knapp).\allowbreak{}\textquotedbl{}}
-
-\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}combine\_\allowbreak{}studies interval\_\allowbreak{}by=}: R metafor::\code{escalc()}, metafor::\code{rma()}
-
-\par\noindent\textbf{Why simplydata chose this.} With \code{interval\_\allowbreak{}by=\textquotedbl{}normal\textquotedbl{}}: the normal (z) interval and p-value of older meta-analyses. The normal interval is too narrow with few studies (IntHout, Ioannidis \& Borm 2014; Partlett \& Riley 2017), so it is offered for comparison with older papers only. With very few studies (2 to 4) the Hartung-Knapp interval is honest but very wide, so the test has very low power (Bender et al. 2018).
-
-\par\noindent\textbf{Sources.} Hartung J, Knapp G (2001). A refined method for the meta-analysis of controlled clinical trials with binary outcome. Statistics in Medicine 20(24):3875-3889. \url{https://doi.org/10.1002/sim.1009}; IntHout J, Ioannidis JP, Borm GF (2014). The Hartung-Knapp-Sidik-Jonkman method for random effects meta-analysis is straightforward and considerably outperforms the standard DerSimonian-Laird method. BMC Medical Research Methodology 14(1):25. \url{https://doi.org/10.1186/1471-2288-14-25}; R\"over C, Knapp G, Friede T (2015). Hartung-Knapp-Sidik-Jonkman approach and its modification for random-effects meta-analysis with few studies. BMC Medical Research Methodology 15(1):99. \url{https://doi.org/10.1186/s12874-015-0091-1}; Bender R, Friede T, Koch A et al. (2018). Methods for evidence synthesis in the case of very few studies. Research Synthesis Methods 9(3):382-392. \url{https://doi.org/10.1002/jrsm.1297}
-
-\needspace{16\baselineskip}\section{Combining two-by-two tables directly: the Mantel-Haenszel and Peto methods}\label{entry:ch16_combining_studies:7}
-
-\noindent\textbf{Your question.} My studies give counts of rare events in two groups. How do I combine them without patching the small studies' zeros?
-
-\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Three schools each count how many pupils caught a cold this winter. Each school has two groups: those who took a vitamin and those who did not.\par\smallskip\noindent Colds were rare. In one small school, no one in one group caught a cold at all. That school still tells you something.\par\smallskip\noindent One way first turns each school into a single ratio. A zero makes that ratio hard to work out, so the small school gets a patched-up number.\par\smallskip\noindent Other ways go straight to the counts. One of them, Peto's, adds up what was seen and what was expected across all the schools. Zeros then cause no trouble.\par\smallskip\noindent These ways assume the vitamin works the same in every school. If the schools truly differ, you need a way that allows for it.\end{furtherbox}
-
-\par\noindent\textbf{The idea.} With counts, simplydata can work from each study's two-by-two table. The default first turns each table into a log ratio and its wobble. With rare events that works badly. A study with no event in one group needs a half added to every cell. Its wobble is then poorly known. The Mantel-Haenszel method of chapter 6 avoids that step. It pools the tables directly, with weights that suit counts with few events. Peto's method is a quick way to pool odds ratios. It compares the events seen in each treated group with the events expected. It works best when events are rare, the groups are of like size, and the effect is not large. It can be biased when the groups differ much in size, or the effect is large. Both are common-effect methods. They assume one true effect, and give no prediction interval. So use them when you expect, before seeing the results, that the studies share one effect. The example takes the three trials nearest the equator. Tuberculosis is rare in all of them, the groups are of like size, and the effect is small.
-
-\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Each study gives the events and the people in two groups.\item Events are rare, a few in 100 or fewer.\item The studies are alike and you expect one common effect.\item For Peto's method also: groups of about the same size, and an odds ratio not far from 1.\end{itemize}
-
-\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The true effects likely differ between studies. Leave out \code{test\_\allowbreak{}method=} for random effects (this chapter).\item The groups differ a lot in size, or the effect is large. Peto's method is biased then; use \code{test\_\allowbreak{}method=\textquotedbl{}mantel-haenszel\textquotedbl{}} (this chapter).\item You have only estimates with intervals, not counts. Use \code{estimates=} (this chapter).\item The counts come from groups of one study, not from separate studies. Use \code{allowing\_\allowbreak{}for=} in \code{table.\allowbreak{}compare\_\allowbreak{}risks} (chapter 6).\end{itemize}
-
-\par\noindent\textbf{In simplydata}
-
-\begin{lstlisting}[style=py]
-table = sdata.get_example("bcg")
-table.keep_rows_where("latitude", is_below=30)
-result = table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"], out_of=["vaccinated", "unvaccinated"], test_method="mantel-haenszel")
-result.keep_rows_where("row kind", is_equal_to="combined")
-table = sdata.get_example("bcg")
-table.keep_rows_where("latitude", is_below=30)
-result = table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"], out_of=["vaccinated", "unvaccinated"], test_method="peto")
-result.keep_rows_where("row kind", is_equal_to="combined")
-\end{lstlisting}
-
-\printedoutput{output/ch16_combining_studies/entry07.txt}
-
-\par\noindent\textbf{Reading the answer.} Both parts first keep the trials below latitude 30: the trials E, I and L. The Mantel-Haenszel risk ratio is 0.846, from 0.755 to 0.947. So the vaccine cut the risk by about 15 \% in these trials. Say it truly did nothing. Then a combined effect this far from 1 would turn up in about 4 of 1000 sets of studies like these. I-squared is 0 \%, and the Q test gives p = 0.582. If the trials measured the same effect, differences this big would turn up in about 58 of 100 sets of studies. With only three trials, that test can find little, so the data cannot tell whether they differ. These trials are large and have no empty group, so this example does not show the rare-event case. The default way would give nearly the same answer here. The gain from these methods shows with small trials and zero counts. Peto's odds ratio is 0.843, from 0.751 to 0.946. It is close to the risk ratio, as it should be with rare events. Both parts say that there are too few studies to judge small-study effects. In a report, write it like this. \code{\textquotedbl{}Three trials,\allowbreak{} combined by the Mantel-Haenszel method,\allowbreak{} gave a risk ratio of 0.\allowbreak{}85 (95 \% CI 0.\allowbreak{}75 to 0.\allowbreak{}95).\allowbreak{}\textquotedbl{}}
-
-\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}combine\_\allowbreak{}studies test\_\allowbreak{}method=\textquotedbl{}mantel-haenszel\textquotedbl{}}: R metafor::\code{rma.\allowbreak{}mh()}
-
-\par\noindent\textbf{Why simplydata chose this.} Mantel-Haenszel weights, a common-effect method: no between-study spread and no prediction interval. Mantel \& Haenszel 1959; a common-effect method assumes every study measures the same effect, which the printout says.
-
-\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}combine\_\allowbreak{}studies test\_\allowbreak{}method=\textquotedbl{}peto\textquotedbl{}}: R metafor::\code{rma.\allowbreak{}peto()}
-
-\par\noindent\textbf{Why simplydata chose this.} Peto's one-step odds ratio, a common-effect method; it gives odds ratios only. Peto's method is the least biased for rare events with balanced groups (Bradburn et al. 2007; the Cochrane Handbook), but biased when effects are large (Yusuf et al. 1985 for the method).
-
-\par\noindent\textbf{Sources.} Greenland S, Robins JM (1985). Estimation of a Common Effect Parameter from Sparse Follow-Up Data. Biometrics 41(1):55-68. \url{https://doi.org/10.2307/2530643}; Yusuf S, Peto R, Lewis J et al. (1985). Beta blockade during and after myocardial infarction: An overview of the randomized trials. Progress in Cardiovascular Diseases 27(5):335-371. \url{https://doi.org/10.1016/S0033-0620(85)80003-7}; Bradburn MJ, Deeks JJ, Berlin JA et al. (2007). Much ado about nothing: a comparison of the performance of meta-analytical methods with rare events. Statistics in Medicine 26(1):53-77. \url{https://doi.org/10.1002/sim.2528}; Deeks JJ, Higgins JPT, Altman DG et al. Chapter 10: Analysing data and undertaking meta-analyses. In: Higgins JPT, Thomas J, Chandler J, Cumpston M, Li T, Page MJ, Welch VA (eds). Cochrane Handbook for Systematic Reviews of Interventions, version 6.5.1. Cochrane, 2026. \url{https://www.cochrane.org/handbook/current/chapter-10}
-
-\needspace{16\baselineskip}\section{Do groups of studies differ: subgroup analysis and the test of subgroup difference}\label{entry:ch16_combining_studies:8}
-
-\noindent\textbf{Your question.} Do trials that put people into groups at random find a different effect from the others?
-
-\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A gardener tries a new plant food in twelve gardens. Some gardens are by the sea, some are inland.\par\smallskip\noindent The food seems to help more inland. Is that real? The inland gardens may differ in many ways. They may have better soil, more sun, or keener gardeners.\par\smallskip\noindent So a gap between the two kinds of garden does not prove that the sea is the cause. It is a clue, not a proof.\par\smallskip\noindent There is a second trap. If you split the gardens in many ways, one split will look odd by chance. So decide on the splits before you look, and use as few as you can.\end{furtherbox}
-
-\par\noindent\textbf{The idea.} The results may differ because the studies differ in some known way. Some used random allocation, others did not. \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} combines the studies of each group on its own. This is a subgroup analysis. Each group gets its own combined effect and its own between-study spread. Then comes the test that matters: the test of subgroup difference. Its starting claim is that the groups share one average effect. Do not compare the groups by which interval crosses 1. One group can cross 1 and another not, by chance alone. A subgroup difference is an observational finding, even when each study was a randomised trial. The groups may differ in many other ways too. So plan the subgroups before you see the results, and keep them few. A group with few studies gives a poor guess of its spread. With two studies, its Hartung-Knapp interval is very wide.
-
-\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item A feature of the studies may change the effect, such as the design or the kind of patient.\item You named the subgroups before you saw the results.\item Each subgroup has several studies.\end{itemize}
-
-\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The feature is a number, such as latitude or dose. Use \code{using=} for a meta-regression (this chapter).\item You picked the groups after looking at the results. Any difference is then likely chance; report it only as an idea for a new study, and use the plain \code{table.\allowbreak{}combine\_\allowbreak{}studies} (this chapter).\item You want the effect in groups of people inside each study. That needs the rows of each study; use \code{table.\allowbreak{}explain} with an interaction (chapter 8).\end{itemize}
-
-\par\noindent\textbf{In simplydata}
-
-\begin{lstlisting}[style=py]
-table = sdata.get_example("bcg")
-result = table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"], out_of=["vaccinated", "unvaccinated"], for_each_group_in="allocation")
-result.keep_rows_where("row kind", is_equal_to="subgroup difference")
-\end{lstlisting}
-
-\printedoutput{output/ch16_combining_studies/entry08.txt}
-
-\par\noindent\textbf{Reading the answer.} The 13 trials fall into three groups by allocation. The test of subgroup difference comes first: Q = 1.30 with 2 degrees of freedom, p = 0.521. Say the groups truly shared one average effect. Then differences this big would turn up in about 52 of 100 sets of studies like these. So the data cannot tell the groups apart. That is not proof that they are the same. The nine trials with random allocation give a risk ratio of 0.456, from 0.319 to 0.652. Systematic trials chose people by a rule, such as their date of birth. The two systematic trials give 0.621, from 0.0250 to 15.4. Alternate trials gave the vaccine to every second person. The two alternate trials give 0.390, from 0.000769 to 198. Two of the groups have only two trials, which breaks this entry's own advice, and their intervals show why. Two trials cannot pin down a spread, and the printout says so. Their tau-squared intervals reach above 100, the end of metafor's search: the data set no upper limit. Borenstein and Higgins advise one shared spread for all groups then; simplydata gives each group its own. The last part repeats the result for all 13 trials. In a report, write it like this. \code{\textquotedbl{}The data could not tell whether the effect differed by allocation (test of subgroup difference,\allowbreak{} p = 0.\allowbreak{}52; two groups had only two trials).\allowbreak{}\textquotedbl{}}
-
-\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}combine\_\allowbreak{}studies for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}: R metafor::\code{escalc()}, metafor::\code{rma()}
-
-\par\noindent\textbf{Why simplydata chose this.} Each subgroup its own random-effects model with its own between-study spread; the test of subgroup difference compares the subgroup estimates (a common-effect meta-regression), as RevMan and R meta do. Separate spreads per subgroup follow RevMan and R meta (tau.common = FALSE); Borenstein \& Higgins 2013 discuss both and advise one pooled spread when subgroups have few studies. Subgroups must be compared with the test of difference, not by which subgroup's interval leaves out no effect (Sun et al. 2010).
-
-\par\noindent\textbf{Sources.} Borenstein M, Higgins JPT (2013). Meta-Analysis and Subgroups. Prevention Science 14(2):134-143. \url{https://doi.org/10.1007/s11121-013-0377-7}; Sun X, Briel M, Walter SD et al. (2010). Is a subgroup effect believable? Updating criteria to evaluate the credibility of subgroup analyses. BMJ 340:c117. \url{https://doi.org/10.1136/bmj.c117}; Deeks JJ, Higgins JPT, Altman DG et al. Chapter 10: Analysing data and undertaking meta-analyses. In: Higgins JPT, Thomas J, Chandler J, Cumpston M, Li T, Page MJ, Welch VA (eds). Cochrane Handbook for Systematic Reviews of Interventions, version 6.5.1. Cochrane, 2026. \url{https://www.cochrane.org/handbook/current/chapter-10}
-
-\needspace{16\baselineskip}\section{Does the effect change with a feature of the studies: meta-regression}\label{entry:ch16_combining_studies:9}
-
-\noindent\textbf{Your question.} Does the vaccine work better in trials further from the equator?
-
-\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture a chart of countries. Across, how much chocolate people eat. Up, how many prizes the country wins. The dots may rise from left to right.\par\smallskip\noindent Does chocolate win prizes? Almost surely not. Rich countries eat more chocolate, and they also fund more science. The link is between countries, not between people.\par\smallskip\noindent A meta-regression is a chart like this, with studies instead of countries. It can show that studies in one kind of place found more benefit.\par\smallskip\noindent It cannot show why. Nor can it show what would happen to one person. And with few dots, a line can slope by chance alone.\end{furtherbox}
-
-\par\noindent\textbf{The idea.} A subgroup analysis splits the studies into groups. A meta-regression uses a number column instead, such as latitude. \code{using=[\textquotedbl{}latitude\textquotedbl{}]} fits a line through the studies' log ratios, with each study weighted. The slope says how the effect changes for each step of the column. For ratios simplydata also gives the factor: how much the ratio is multiplied per step. A meta-regression R squared says how much of the between-study spread the column accounts for. It is not the R squared of chapter 7, which is about the differences in one column. With few studies it is a rough guess. This is a link between studies, not within them. Places further from the equator differ in many ways, not only in latitude. So a slope does not show what would happen to one person who moved. It is observational, like a subgroup analysis. With few studies, meta-regression easily finds links that are only chance. A common rule asks for at least ten studies, and more for each extra column. simplydata adds a note when there are fewer than ten for each column.
-
-\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item A number feature of the studies may change the effect, such as latitude, dose or year.\item You have at least ten studies, and more for each extra column you put in.\item You chose the columns before you looked at the results.\end{itemize}
-
-\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The feature is a set of groups, such as design. Use \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} (this chapter).\item You have fewer than ten studies. Report the plain combined effect with \code{table.\allowbreak{}combine\_\allowbreak{}studies} (this chapter), and show the studies with \code{chart.\allowbreak{}draw\_\allowbreak{}forest\_\allowbreak{}plot} (this chapter).\item You want the effect of the feature on people. That needs the rows of each study; use \code{table.\allowbreak{}explain} (chapter 8).\end{itemize}
-
-\par\noindent\textbf{In simplydata}
-
-\begin{lstlisting}[style=py]
-table = sdata.get_example("bcg")
-result = table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"], out_of=["vaccinated", "unvaccinated"], using=["latitude"])
-result.keep_rows_where("row kind", is_equal_to="meta-regression")
-result.remove_rows_where("study", is_equal_to="intercept")
-\end{lstlisting}
-
-\printedoutput{output/ch16_combining_studies/entry09.txt}
-
-\par\noindent\textbf{Reading the answer.} The table is made up, with a link to latitude built in. The slope of the log risk ratio is -0.0389 for each degree of latitude, from -0.0502 to -0.0275. For each degree further from the equator, the risk ratio is multiplied by 0.962. Ten degrees further, the risk ratio is about a third lower. Say latitude were truly unrelated to the effect. Then a link this strong would turn up in fewer than 1 in 10,000 sets of studies like these. Latitude accounts for almost all of the between-study spread; the printout rounds it to 100 \%. The spread left is tiny: tau-squared is 0.000128. With real data that would be rare. Here the made-up link explains nearly all of it. The printout adds the warning. The link is between trials, not within them. In a report, write it like this. \code{\textquotedbl{}In a meta-regression of 13 trials,\allowbreak{} the risk ratio was multiplied by 0.\allowbreak{}962 (95 \% CI 0.\allowbreak{}951 to 0.\allowbreak{}973) for each degree of latitude.\allowbreak{}\textquotedbl{}}
-
-\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}combine\_\allowbreak{}studies using=}: R metafor::\code{escalc()}, metafor::\code{rma()}
-
-\par\noindent\textbf{Why simplydata chose this.} A meta-regression with the default estimator and Hartung-Knapp intervals; R squared says how much of the between-study spread the columns account for. Knapp \& Hartung 2003 give the test for meta-regression; Thompson \& Higgins 2002 warn that few studies make chance links likely and that the link is between studies, not within them.
-
-\par\noindent\textbf{Sources.} Knapp G, Hartung J (2003). Improved tests for a random effects meta-regression with a single covariate. Statistics in Medicine 22(17):2693-2710. \url{https://doi.org/10.1002/sim.1482}; Thompson SG, Higgins JPT (2002). How should meta-regression analyses be undertaken and interpreted? Statistics in Medicine 21(11):1559-1573. \url{https://doi.org/10.1002/sim.1187}; Deeks JJ, Higgins JPT, Altman DG et al. Chapter 10: Analysing data and undertaking meta-analyses. In: Higgins JPT, Thomas J, Chandler J, Cumpston M, Li T, Page MJ, Welch VA (eds). Cochrane Handbook for Systematic Reviews of Interventions, version 6.5.1. Cochrane, 2026. \url{https://www.cochrane.org/handbook/current/chapter-10}
-
-\needspace{16\baselineskip}\section{Do small studies find bigger effects: the funnel plot, Egger's and Peters' tests, and trim and fill}\label{entry:ch16_combining_studies:10}
-
-\noindent\textbf{Your question.} Are small studies that found nothing missing from my meta-analysis?
-
-\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A cook asks friends to taste a new soup. The ones who loved it write back. The ones who did not like it stay quiet.\par\smallskip\noindent If the cook reads only the letters, the soup seems better than it is. The quiet friends are missing.\par\smallskip\noindent Science can work like this. A small study that found nothing may never be printed. A small study that found a big effect is more likely to be printed.\par\smallskip\noindent So we look at the small studies on their own. If they all found big effects, while large ones found small effects, some small studies may be missing.\par\smallskip\noindent But there are other reasons too. Small studies may test keener patients, or be run with more care. So a lopsided picture is a warning, not a proof.\end{furtherbox}
-
-\par\noindent\textbf{The idea.} Studies that found nothing are less often published. A meta-analysis of the published ones then finds too big an effect. This is publication bias. A funnel plot looks for a sign of it. It draws each study's effect across, and its wobble on the upright axis. Big studies, with small wobble, are at the top. Big studies lie close to the combined effect. Small ones scatter wider, so the dots form a funnel. If small studies with small effects are missing, one lower corner is empty. Egger's test checks for this lopsided shape. Peters' test does the same for odds ratios from counts; simplydata also uses it for risk ratios. simplydata runs them only when there are ten studies or more. With fewer, they can find almost nothing. Even with more, a lopsided funnel has many causes. Small studies may differ in people or care, or chance may do it. These are called small-study effects. Trim and fill guesses how many studies are missing and adds mirror images of them. It is a what-if, not a correction. It works poorly when studies differ a lot.
-
-\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You have combined ten or more studies with \code{table.\allowbreak{}combine\_\allowbreak{}studies}.\item You want to see whether small studies found different effects from large ones.\item You want to show readers the evidence on publication bias, with its limits.\end{itemize}
-
-\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You have fewer than ten studies. The tests have too little power; show the studies with \code{chart.\allowbreak{}draw\_\allowbreak{}forest\_\allowbreak{}plot} (this chapter) and say that small-study effects could not be judged.\item You want to fix the combined effect for missing studies. No method can do this reliably; report trim and fill as a what-if beside the plain \code{table.\allowbreak{}combine\_\allowbreak{}studies} result (this chapter).\item The studies differ a lot for known reasons. Look at those first, with \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} or \code{using=} (this chapter).\end{itemize}
-
-\par\noindent\textbf{In simplydata}
-
-\begin{lstlisting}[style=py]
-table = sdata.table(sdata.get_example("passive_smoking"))
-result = table.combine_studies(names="study", estimates="odds ratio")
-chart = result.start_chart()
-chart.draw_funnel_plot(x="estimate", y="standard error")
-chart.save("draw_funnel_plot.png")
-\end{lstlisting}
-
-\printedoutput{output/ch16_combining_studies/entry10.txt}
-
-\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch16_combining_studies_entry10_draw_funnel_plot.pdf}\end{center}
-
-\par\noindent\textbf{Reading the answer.} The 37 studies of passive smoking are combined as in the third entry, and then drawn. They hardly differ, so the funnel can be read. In the picture, the dots form a fairly even funnel. Nearly all lie inside the dashed lines, and both lower corners hold small studies. Egger's test is used, because the estimates come with intervals, not counts. It gives t = -0.783 with 35 degrees of freedom, and p = 0.439. Say small and large studies truly found the same effect. Then a link this strong would turn up in about 44 of 100 sets of studies like these. So the data cannot tell whether there are small-study effects. Trim and fill finds no study missing. With counts of risk or odds ratios, as in the vaccine trials, Peters' test would be used instead. Those trials suit no funnel plot: latitude explains their spread, as the previous entry showed. In a report, write it like this. \code{\textquotedbl{}Egger's test could not tell whether there were small-study effects (p = 0.\allowbreak{}44; 37 studies),\allowbreak{} and trim and fill found no study missing.\allowbreak{}\textquotedbl{}}
-
-\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}funnel\_\allowbreak{}plot}: R metafor::\code{escalc()}, metafor::\code{rma()} \textperiodcentered{} matplotlib \code{scatter()}, \code{max()}, \code{lognorm.\allowbreak{}interval()}, \code{plot()}, \code{axvline()}, \code{set\_\allowbreak{}ylim()}, \code{set\_\allowbreak{}xscale()}
-
-\par\noindent\textbf{Why simplydata chose this.} Each study against its standard error (0 at the top), the combined effect of \code{combine\_\allowbreak{}studies} as the line, and pseudo 95 \% limits; ratios on a log scale. Sterne \& Egger 2001 recommend the standard error on the vertical axis; the printout says asymmetry is not proof of publication bias (Sterne et al. 2011).
-
-\par\noindent\textbf{Sources.} Sterne JAC, Sutton AJ, Ioannidis JPA et al. (2011). Recommendations for examining and interpreting funnel plot asymmetry in meta-analyses of randomised controlled trials. BMJ 343:d4002. \url{https://doi.org/10.1136/bmj.d4002}; Egger M, Smith GD, Schneider M et al. (1997). Bias in meta-analysis detected by a simple, graphical test. BMJ 315(7109):629-634. \url{https://doi.org/10.1136/bmj.315.7109.629}; Peters JL, Sutton AJ, Jones DR et al. (2006). Comparison of Two Methods to Detect Publication Bias in Meta-analysis. JAMA 295(6):676-680. \url{https://doi.org/10.1001/jama.295.6.676}; Peters JL, Sutton AJ, Jones DR et al. (2007). Performance of the trim and fill method in the presence of publication bias and between-study heterogeneity. Statistics in Medicine 26(25):4544-4562. \url{https://doi.org/10.1002/sim.2889}
-
 \setcounter{chapter}{17}
 
 \chapter{Time series and forecasts}\label{chapter:ch18_time_series}
@@ -10257,6 +9931,262 @@ table.explain("depress2", using="treat", through="job_seek", allowing_for=["econ
 
 \par\noindent\textbf{Sources.} Imai K, Keele L, Tingley D (2010). A general approach to causal mediation analysis. Psychological Methods 15(4):309-334. \url{https://doi.org/10.1037/a0020761}; Tingley D, Yamamoto T, Hirose K, Keele L, Imai K (2014). mediation: R Package for Causal Mediation Analysis. Journal of Statistical Software 59(5):1-38. \url{https://doi.org/10.18637/jss.v059.i05}; Schisterman EF, Cole SR, Platt RW (2009). Overadjustment bias and unnecessary adjustment in epidemiologic studies. Epidemiology 20(4):488-495. \url{https://doi.org/10.1097/EDE.0b013e3181a819a1}; Cole SR, Platt RW, Schisterman EF, Chu H, Westreich D, Richardson D, Poole C (2010). Illustrating bias due to conditioning on a collider. International Journal of Epidemiology 39(2):417-420. \url{https://doi.org/10.1093/ije/dyp334}
 
+\setcounter{chapter}{20}
+
+\chapter{Bayesian answers}\label{chapter:ch21_bayesian}
+
+\begin{goodtoknow}Earlier chapters gave p-values and confidence intervals. This chapter gives Bayesian answers to the same questions. A Bayesian answer starts from a prior: what you believed before the data. The data then update it into a posterior. From the posterior come credible intervals, which say where a value lies with a 95 \% chance, given the data, the model and the prior. Here a chance is how sure you may be, not how often something happens in the long run, as in chapter 2. The first entry shows this for one average. Then come Bayes factors. A Bayes factor weighs two claims, such as a difference and none, and can speak for either. The entries take two averages, before and after, one average, counts and a correlation. Then come Bayesian models, fitted with random draws, and the checks they need. Every Bayesian answer depends on its prior, so each entry names the prior it uses. The examples use the practice tables \code{\textquotedbl{}marks\textquotedbl{}}, \code{\textquotedbl{}clinic\textquotedbl{}} and \code{\textquotedbl{}school\textquotedbl{}}, all made up. This is the last chapter of the book.\end{goodtoknow}
+
+\needspace{16\baselineskip}\section{Where an average probably lies: the posterior and the credible interval}\label{entry:ch21_bayesian:1}
+
+\noindent\textbf{Your question.} Given my data, where does the true average probably lie?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Say a friend tosses a coin 10 times and gets 7 heads. Is the coin fair? Before the tosses, you were fairly sure it was. That belief is your prior.\par\smallskip\noindent The tosses are your data. Some coins would give 7 heads in 10 more often than others. How well each kind of coin explains the tosses is the likelihood.\par\smallskip\noindent Put the two together, and you get the posterior. It is your belief after the data. A firm prior moves little. A vague prior lets the data lead.\par\smallskip\noindent With many tosses, the data win, whatever the prior. With few tosses, the prior matters more. So always say which prior you used.\par\smallskip\noindent The posterior is a curve over all the possible values. The credible interval holds its middle 95 \%. You may say the value lies in it with a 95 \% chance. That holds only if the model and the prior are right.\par\smallskip\noindent Methods that work this way are called Bayesian, after Thomas Bayes. His essay on the idea was read out in 1763, after his death, and printed in 1764.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say 18 children sat a Maths test, and their average mark was 62.78. Where does the average of all such children lie? Chapter 3 answered with a confidence interval. This chapter answers the Bayesian way. You start with a prior: what you believed about the value before the data. The data then speak through the likelihood. It says how likely these marks are for each possible average. Combine the two, and you get the posterior. It says how likely each value is after the data. Its middle 95 \% is the credible interval. Note that the likelihood here is not the likelihood ratio of a diagnostic test in chapter 13. \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of} with \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} uses an uninformative prior. It treats every average as equally likely beforehand, so the data decide alone. With this prior, the credible interval of an average has the same ends as the t interval of chapter 3. Only the meaning differs. In this chapter, a chance is how sure you may be, given the data, the model and the prior. It is not how often something happens in the long run, as in chapter 2. A credible interval says that the average lies in it with a 95 \% chance. A confidence interval speaks about the method. Of many such intervals from new samples, 95 \% would hold the true value. \code{\textquotedbl{}variance\textquotedbl{}} and \code{\textquotedbl{}standard deviation\textquotedbl{}} give their credible intervals in the same way.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want a range for an average, a variance or a standard deviation, read as a chance.\item The values are roughly bell-shaped, and each row is a separate person or thing.\item You want the data to speak alone, with no knowledge from earlier studies built in.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want to build in what earlier studies found, as a prior of your own. simplydata cannot take your own prior yet; R brms can. \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of} (this chapter) gives the answer with the uninformative prior only.\item The values are lopsided, and the median describes them better. Use \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of} with \code{\textquotedbl{}median\textquotedbl{}} (chapter 3).\item The rows are not independent, such as three marks of the same child. Use \code{table.\allowbreak{}explain} with \code{grouped\_\allowbreak{}by=} and \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} (this chapter).\item You want to weigh one claim against another, such as an average of 60 or not. Use \code{table.\allowbreak{}compare\_\allowbreak{}average\_\allowbreak{}to} with \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("marks")
+table.keep_rows_where("subject", is_equal_to="Maths")
+interval = table.find_interval_of("marks", "average", test_method="bayesian")
+interval.get_cell_at(row=0, column="marks 95 % CI low")
+\end{lstlisting}
+
+\printedoutput{output/ch21_bayesian/entry01.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line says that the 18 Maths rows were kept, one per child. The full table has three marks for each child, so its rows are not independent. The next line gives the average, 62.78, with its 95 \% credible interval: 54.69 to 70.87. Read it like this. Given these 18 marks and the uninformative prior, the average Maths mark lies between 54.69 and 70.87 with a 95 \% chance. That holds only if the model is right: independent children and roughly bell-shaped marks. The method line calls it the Jeffreys prior, after Harold Jeffreys, who proposed it. For this simple model the posterior has a formula, so no random draws are needed. The SciPy routine \code{bayes\_\allowbreak{}mvs} does the work. The line also says that this is the usual t interval. Chapter 3 gave the same ends for the same marks. With this prior the numbers agree, and only the reading changes. The last line prints the lower end alone. The marks are made up. In a report, write it like this. \code{\textquotedbl{}The average Maths mark was 62.\allowbreak{}78 (95 \% credible interval 54.\allowbreak{}69 to 70.\allowbreak{}87,\allowbreak{} uninformative prior,\allowbreak{} 18 children).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}: SciPy boolean indexing, \code{bayes\_\allowbreak{}mvs()}, \code{dropna()}
+
+\par\noindent\textbf{Why simplydata chose this.} Jeffreys' uninformative prior, as SciPy \code{bayes\_\allowbreak{}mvs}; the middle is the posterior mean, and \code{\textquotedbl{}variance\textquotedbl{}} and \code{\textquotedbl{}standard deviation\textquotedbl{}} take \code{bayes\_\allowbreak{}mvs}'s other two parts. The level is \code{interval=} (95 \% unless given), not SciPy's 90 \%. Oliphant 2006 works out these intervals under the uninformative prior; the average's interval is then the usual t interval. The numbers agree, but the meanings differ: a credible interval speaks of this value, given the data and the prior, and a confidence interval of the method (Morey et al. 2016).
+
+\par\noindent\textbf{Sources.} Oliphant TE (2006). A Bayesian perspective on estimating mean, variance, and standard-deviation from data. Brigham Young University, Faculty Publications 278. \url{https://scholarsarchive.byu.edu/facpub/278}; Morey RD, Hoekstra R, Rouder JN, Lee MD, Wagenmakers EJ (2016). The fallacy of placing confidence in confidence intervals. Psychonomic Bulletin \& Review 23(1):103-123. \url{https://doi.org/10.3758/s13423-015-0947-8}; Gelman A, Carlin JB, Stern HS, Dunson DB, Vehtari A, Rubin DB (2013). Bayesian Data Analysis. 3rd edition. Boca Raton: Chapman and Hall/CRC. \url{https://doi.org/10.1201/b16018}
+
+\needspace{16\baselineskip}\section{Two averages, weighed both ways: the Bayes factor t-test}\label{entry:ch21_bayesian:2}
+
+\noindent\textbf{Your question.} Do two groups differ on average? Can the data speak for no difference too?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Take a coin that will be tossed 20 times. One claim says it is fair. Another says it lands on heads more often. After the tosses, ask which claim made the result less of a surprise. A Bayes factor puts a number on that.\par\smallskip\noindent Each claim says which data it expects. One says the groups have the same average. The other says they differ, and roughly by how much. Then the data come in. The claim that expected these data more gets the higher score.\par\smallskip\noindent The Bayes factor is the ratio of the two scores. It is not the chance that a claim is true. For that you need your odds before the data, the prior odds. Multiply them by the Bayes factor. You get the odds after the data, the posterior odds. Chapter 13 used the same rule for a diagnostic test, with its likelihood ratio.\par\smallskip\noindent Say you thought both claims equally likely before. Then a Bayes factor of 6 gives odds of 6 to 1 after the data.\par\smallskip\noindent A vague claim spreads its bets over many sizes of gap. So it expects any one gap less. That is why the width of the prior changes the Bayes factor.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say two wards measure the blood pressure of their patients. Do the wards differ on average? A t-test gives a p-value. A large p-value only says the data cannot tell. It never speaks for no difference. A Bayes factor can. It compares two claims: the averages differ, or they do not. It asks how well each claim predicted the data you got. A Bayes factor of 5 means the data are 5 times as likely if the averages differ. A Bayes factor of 0.2 means they are 5 times as likely if they do not. Near 1, the data cannot tell. To predict anything, the claim that they differ must say by how much. That is its prior. Here it is a Cauchy curve on the effect size: a bell shape with long tails. Rouder and colleagues used this JZS prior with width 1. R BayesFactor takes width 0.707 by default, and so does simplydata. It puts half its weight on effects smaller in size than 0.707 standard deviations. \code{prior\_\allowbreak{}width=} makes it \code{\textquotedbl{}wide\textquotedbl{}} (1) or \code{\textquotedbl{}ultrawide\textquotedbl{}} (1.41). A wider prior expects bigger gaps, so a small gap speaks more for no difference. A Bayes factor depends on its prior far more than a posterior does. So always report the width. The test assumes independent rows and roughly bell-shaped values in each group. Like Student's t-test, it also assumes about the same spread in both groups.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want to know whether two groups differ on average, and the data should be able to speak for no difference.\item Each row is a separate person or thing, in one of two groups.\item The values are roughly bell-shaped in each group, or each group has many rows and is not strongly lopsided.\item The two groups have about the same spread.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You have three groups or more. simplydata has no Bayes factor for them yet; use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} without \code{test\_\allowbreak{}method=} (chapter 5).\item The spreads differ a lot between the groups. simplydata has no Bayes factor for that yet; use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} without \code{test\_\allowbreak{}method=} (Welch's t-test, chapter 4).\item Each row is measured twice, before and after. Use \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} with \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} (this chapter).\item The values are strongly lopsided, and the groups are small. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} with \code{test\_\allowbreak{}method=\textquotedbl{}mann-whitney\textquotedbl{}} (chapter 4); it has no Bayes factor.\item You must report a p-value, as some journals ask. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} without \code{test\_\allowbreak{}method=} (chapter 4).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.compare_averages_of("device_a", for_each_group_in="ward", test_method="bayesian")
+\end{lstlisting}
+
+\printedoutput{output/ch21_bayesian/entry02.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line says what is compared: blood pressure from device A, with 100 patients in each ward. The next line gives the answer. The data are 6.32 times as likely if the wards do not differ as if they do. The Bayes factor for a difference is 0.158, which is 1 divided by 6.32. So the data speak for no difference. The same line names the prior: a Cauchy curve of width 0.707. The next line gives the credible interval of the gap, ward A minus ward B: -3.63 to 4.56 mmHg. It supposes there is some gap, and shows how big it could be. Its middle is 0.501 mmHg. The effect size lies between -0.241 and 0.302 standard deviations. So any real gap is probably less than a third of a standard deviation. Welch's t-test of chapter 4 gives a large p-value here. That says only that the data cannot tell. The method line names R BayesFactor and the seed of the 10,000 random draws behind the interval. The Bayes factor itself uses no random draws. With \code{prior\_\allowbreak{}width=\textquotedbl{}wide\textquotedbl{}}, it leans further towards no difference. In a report, write it like this. \code{\textquotedbl{}The data favoured no difference in blood pressure between the wards (Bayes factor 6.\allowbreak{}3 for no difference; JZS prior of width 0.\allowbreak{}707).\allowbreak{} The difference was 0.\allowbreak{}5 mmHg (95 \% credible interval -3.\allowbreak{}6 to 4.\allowbreak{}6).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}: R BayesFactor::\code{ttestBF()}, BayesFactor::\code{posterior()}, BayesFactor::\code{extractBF()}
+
+\par\noindent\textbf{Why simplydata chose this.} The JZS Bayes factor t-test for two groups from R BayesFactor::\code{ttestBF()}, with a Cauchy prior of medium width (r = 0.707) on the effect size, and the 95 \% credible interval of the difference from BayesFactor::\code{posterior()}. A Bayes factor says how much more likely the data are under one hypothesis than under the other, so it can also speak for no difference, which a p-value cannot (Rouder et al. 2009; Wagenmakers et al. 2018). The default prior widths are BayesFactor's (the field's reference software, also used by JASP for t tests); the Bayesian reporting guidelines ask for the prior to be stated and for its influence to be checked (Kruschke 2021), so the width is printed and \code{prior\_\allowbreak{}width=} changes it. The interval comes from 10,000 posterior draws with a fixed seed, so it is the same on every run. A Bayes factor depends on the prior far more than the posterior does (Kass \& Raftery 1995). Words such as \code{\textquotedbl{}moderate\textquotedbl{}} or \code{\textquotedbl{}strong\textquotedbl{}} for sizes of Bayes factor are conventions (the table of Lee \& Wagenmakers 2013, after Jeffreys), so simplydata prints the number and no such word.
+
+\par\noindent\textbf{Sources.} Rouder JN, Speckman PL, Sun D, Morey RD, Iverson G (2009). Bayesian t tests for accepting and rejecting the null hypothesis. Psychonomic Bulletin \& Review 16(2):225-237. \url{https://doi.org/10.3758/PBR.16.2.225}; Wagenmakers EJ, Marsman M, Jamil T, Ly A, Verhagen J, Love J, Selker R, Gronau QF, Smira M, Epskamp S, Matzke D, Rouder JN, Morey RD (2018). Bayesian inference for psychology. Part I: Theoretical advantages and practical ramifications. Psychonomic Bulletin \& Review 25(1):35-57. \url{https://doi.org/10.3758/s13423-017-1343-3}; Kass RE, Raftery AE (1995). Bayes Factors. Journal of the American Statistical Association 90(430):773-795. \url{https://doi.org/10.1080/01621459.1995.10476572}
+
+\needspace{16\baselineskip}\section{Before and after, and one average against a number: the paired and one-sample Bayes factor}\label{entry:ch21_bayesian:3}
+
+\noindent\textbf{Your question.} Did the values change from before to after? Does my average differ from a number I chose beforehand?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent When the same people are measured twice, look at the change in each person. Some go up, some go down. The question is whether the changes average out at 0.\par\smallskip\noindent This turns two columns into one column of changes. The test then works like a test of one average against 0.\par\smallskip\noindent A test of one average against a number works the same way. Take the number away from each value. Then ask whether what is left averages 0.\par\smallskip\noindent A Bayes factor can grow without end as the data pile up. A number like 8.92e+24 is about a 9 followed by 24 zeros. It says only that the data are clear.\par\smallskip\noindent The Bayes factor says nothing about how big the change is. A tiny change, measured on many people, can give a huge Bayes factor. So read the credible interval as well.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say 200 patients rate their pain at the start and again 4 weeks later. Did the pain change? \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} with \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} takes the change in each row. Then it weighs two claims: the average change is 0, or it is not. The prior is the same JZS prior as in the last entry, now on the effect size of the change. \code{table.\allowbreak{}compare\_\allowbreak{}average\_\allowbreak{}to} with \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} asks a similar question of one column. Does the average differ from a number known beforehand, such as 120 mmHg? It takes the number away from each value. Then it asks whether what is left averages 0. Some Bayes factors come out huge. Some books put names on sizes of Bayes factor. One common table, from Lee and Wagenmakers after Jeffreys, calls 1 to 3 anecdotal and 3 to 10 moderate. It calls 10 to 30 strong, 30 to 100 very strong and over 100 extreme. Below 1, the data favour the other claim: read 1 divided by the Bayes factor on the same table. These words are conventions, not rules. simplydata prints the number and no such word. Both tests need what their t-tests need. The rows must be independent of each other. The changes, or the values, must be roughly bell-shaped, unless there are many rows.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Each row is measured twice, such as before and after, and you want to weigh a change against none.\item You want to weigh one average against a number chosen before you saw the data.\item The changes, or the values, are roughly bell-shaped, or there are many rows.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The two columns hold different people. Use \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} with \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} (this chapter).\item The values are yes or no, such as in pain or not. Use \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} without \code{test\_\allowbreak{}method=} for McNemar's test (chapter 4); it has no Bayes factor.\item There is no comparison group, and you want to say a treatment caused the change. No test can show that. Compare a treated and an untreated group with \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4).\item You chose the number after looking at the data. Report the credible interval of \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of} with \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} (this chapter) instead.\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.compare_before_and_after("pain_week_0", "pain_week_4", test_method="bayesian")
+table = sdata.get_example("clinic")
+table.compare_average_to("device_a", 120, test_method="bayesian")
+\end{lstlisting}
+
+\printedoutput{output/ch21_bayesian/entry03.txt}
+
+\par\noindent\textbf{Reading the answer.} The first part compares the pain of 200 patients at the start and 4 weeks later. The data are more than a million times as likely if the pain changed. The Bayes factor is 8.92e+24. That is far above 100, where the table of the idea says extreme. The exact size adds little. The average change is -1.17 points. Its credible interval runs from -1.35 to -0.984. So the pain went down by about 1 point on a 0 to 10 scale. These patients had no comparison group, though. Pain often eases on its own, so the change does not show that a treatment worked. The second part compares blood pressure from device A with 120 mmHg. The data are 42,175 times as likely if the average is not 120. The average minus 120 lies between 3.49 and 7.69 mmHg, with its middle at 5.61. The data are made up. In a report, write it like this. \code{\textquotedbl{}The average change in pain was -1.\allowbreak{}17 points (95 \% credible interval -1.\allowbreak{}35 to -0.\allowbreak{}98).\allowbreak{} The Bayes factor for a change was 8.\allowbreak{}9e+24 (JZS prior of width 0.\allowbreak{}707; 200 patients).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}: R BayesFactor::\code{ttestBF()}, BayesFactor::\code{posterior()}, BayesFactor::\code{extractBF()}
+
+\par\noindent\textbf{Why simplydata chose this.} The JZS Bayes factor paired t-test (R BayesFactor::\code{ttestBF(after,\allowbreak{} before,\allowbreak{} paired = TRUE)}), medium width, and the 95 \% credible interval of the average change. A Bayes factor says how much more likely the data are under one hypothesis than under the other, so it can also speak for no difference, which a p-value cannot (Rouder et al. 2009; Wagenmakers et al. 2018). The default prior widths are BayesFactor's (the field's reference software, also used by JASP for t tests); the Bayesian reporting guidelines ask for the prior to be stated and for its influence to be checked (Kruschke 2021), so the width is printed and \code{prior\_\allowbreak{}width=} changes it. The interval comes from 10,000 posterior draws with a fixed seed, so it is the same on every run.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}average\_\allowbreak{}to test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}: R BayesFactor::\code{ttestBF()}, BayesFactor::\code{posterior()}, BayesFactor::\code{extractBF()}
+
+\par\noindent\textbf{Why simplydata chose this.} The JZS Bayes factor one-sample t-test (R BayesFactor::\code{ttestBF()} on the values minus the number), medium width, and the 95 \% credible interval of the average minus the number. A Bayes factor says how much more likely the data are under one hypothesis than under the other, so it can also speak for no difference, which a p-value cannot (Rouder et al. 2009; Wagenmakers et al. 2018). The default prior widths are BayesFactor's (the field's reference software, also used by JASP for t tests); the Bayesian reporting guidelines ask for the prior to be stated and for its influence to be checked (Kruschke 2021), so the width is printed and \code{prior\_\allowbreak{}width=} changes it. The interval comes from 10,000 posterior draws with a fixed seed, so it is the same on every run. BayesFactor's \code{posterior()} leaves its mu = argument out, so the number is taken away first; the Bayes factor is the same either way.
+
+\par\noindent\textbf{Sources.} Rouder JN, Speckman PL, Sun D, Morey RD, Iverson G (2009). Bayesian t tests for accepting and rejecting the null hypothesis. Psychonomic Bulletin \& Review 16(2):225-237. \url{https://doi.org/10.3758/PBR.16.2.225}; Lee MD, Wagenmakers EJ (2013). Bayesian Cognitive Modeling: A Practical Course. 1st edition. Cambridge: Cambridge University Press. \url{https://doi.org/10.1017/CBO9781139087759}; Wagenmakers EJ, Marsman M, Jamil T, Ly A, Verhagen J, Love J, Selker R, Gronau QF, Smira M, Epskamp S, Matzke D, Rouder JN, Morey RD (2018). Bayesian inference for psychology. Part I: Theoretical advantages and practical ramifications. Psychonomic Bulletin \& Review 25(1):35-57. \url{https://doi.org/10.3758/s13423-017-1343-3}
+
+\needspace{16\baselineskip}\section{Shares in groups: the Bayes factor for a table of counts}\label{entry:ch21_bayesian:4}
+
+\noindent\textbf{Your question.} Do the groups differ in how often something happens, or do the data say they are alike?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Imagine three ways to collect the same table. In the first, you take 100 patients from each ward. In the second, you take 200 patients and only then see which ward each was in. In the third, you count everyone who comes in for a month.\par\smallskip\noindent The tables may look alike. But in each plan, different things could have come out differently. In the first, the ward totals could not change. In the third, even the grand total could.\par\smallskip\noindent A Bayes factor asks how well each claim predicted the data. What could have happened differs between the plans, so the predictions differ too. That is why the plan must be named.\par\smallskip\noindent A Bayes factor near 1 is an honest answer. It says these data cannot choose. More rows would help.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say two wards each have 100 patients, and some caught an infection. Does the share infected differ between the wards? Chapter 6 used a chi-square test. \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} with \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} gives a Bayes factor instead. It weighs two claims: the shares differ between the groups, or they are the same. A Bayes factor for counts depends on how the data were collected: the sampling plan. simplydata uses one plan. The number of rows in each group is fixed beforehand, as when each ward takes 100 patients. Textbooks call this independent multinomial sampling. Other plans fix only the grand total, or nothing at all. The hypergeometric plan fixes both the group totals and the value totals. They give other Bayes factors. R BayesFactor offers them, but simplydata does not yet. The prior is the Gunel-Dickey prior with concentration 1. Before the data, it takes every share, or every mix of shares, as equally likely. For each group, simplydata also gives the share of each value, with its credible interval. Like the chi-square test, it needs independent rows: each patient counted once.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You have a column of groups and a column of values, such as wards and infected yes or no.\item The number of rows in each group was fixed before the data came in.\item Each row is a separate person or thing, counted once.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Only the grand total was fixed, both sets of totals were, or nothing was. simplydata has only the plan with fixed group totals; use \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} without \code{test\_\allowbreak{}method=} (chapter 6), or R BayesFactor.\item The same people are counted twice, such as before and after. Use \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} for McNemar's test (chapter 4).\item You want how much higher the risk is in one group. Use \code{table.\allowbreak{}compare\_\allowbreak{}risks} (chapter 6).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.compare_counts_of("infected", for_each_group_in="ward", test_method="bayesian")
+\end{lstlisting}
+
+\printedoutput{output/ch21_bayesian/entry04.txt}
+
+\par\noindent\textbf{Reading the answer.} The second line gives the answer. The data are 1.76 times as likely if the wards do not differ as if they do. The Bayes factor for a difference is 0.568. That is close to 1. So the data can hardly tell the two claims apart. They lean a little towards no difference, but not enough to say so. The line also names the sampling plan: each ward's total fixed. Here each ward had 100 patients. We take these totals as fixed by the design, so that plan fits. The next lines give the share infected in each ward. In ward A it is 0.204, with a credible interval from 0.134 to 0.291. In ward B it is 0.303, from 0.220 to 0.398. Each share is the posterior median, the middle of the posterior. The data are made up. In a report, write it like this. \code{\textquotedbl{}The share infected was 0.\allowbreak{}20 in ward A and 0.\allowbreak{}30 in ward B.\allowbreak{} The Bayes factor was 1.\allowbreak{}76 for no difference (independent multinomial sampling; Gunel-Dickey prior of concentration 1).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}: R BayesFactor::\code{contingencyTableBF()}, BayesFactor::\code{posterior()}, BayesFactor::\code{extractBF()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Gunel-Dickey Bayes factor for a table of counts from R BayesFactor::\code{contingencyTableBF()}, with independent multinomial sampling and each group's total fixed (the groups are the rows), prior concentration 1, and each group's shares with 95 \% credible intervals. A Bayes factor for a table depends on how the data were collected; with groups chosen first (such as wards or exposure groups) each group's total is fixed, which is independent multinomial sampling (Gunel \& Dickey 1974; Jamil et al. 2017). The printout names the sampling plan. Concentration 1 is BayesFactor's default.
+
+\par\noindent\textbf{Sources.} Gunel E, Dickey J (1974). Bayes factors for independence in contingency tables. Biometrika 61(3):545-557. \url{https://doi.org/10.1093/biomet/61.3.545}; Jamil T, Ly A, Morey RD, Love J, Marsman M, Wagenmakers EJ (2017). Default 'Gunel and Dickey' Bayes factors for contingency tables. Behavior Research Methods 49(2):638-652. \url{https://doi.org/10.3758/s13428-016-0739-8}; Wagenmakers EJ, Marsman M, Jamil T, Ly A, Verhagen J, Love J, Selker R, Gronau QF, Smira M, Epskamp S, Matzke D, Rouder JN, Morey RD (2018). Bayesian inference for psychology. Part I: Theoretical advantages and practical ramifications. Psychonomic Bulletin \& Review 25(1):35-57. \url{https://doi.org/10.3758/s13423-017-1343-3}
+
+\needspace{16\baselineskip}\section{A link between two columns: the Bayes factor for a correlation}\label{entry:ch21_bayesian:5}
+
+\noindent\textbf{Your question.} Do two columns go up and down together, and how strong is the evidence?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A link between two columns can be strong or weak. The correlation runs from minus 1 to 1, with 0 for no straight-line link.\par\smallskip\noindent The claim that a link exists must say how strong it might be. That is its prior. A narrow prior expects weak links. A wide prior also allows strong ones.\par\smallskip\noindent Very high values pull a correlation around. A log shrinks them. On the log scale, a link means this. When one test is several times higher, the other tends to be several times higher too.\par\smallskip\noindent A p-value asks only whether the data fit no link badly. The Bayes factor also asks how well they fit a link. A small p-value can come with a Bayes factor near 1. Then neither claim predicted the data well.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say each patient has two blood tests, CRP and procalcitonin. Do they go up and down together? \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} with \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} weighs two claims. The correlation is 0, or it is not. It also gives the credible interval of Pearson's r in the population. The prior is a stretched beta curve on the correlation, of width 1/3. Width 1 takes every correlation from -1 to 1 as equally likely. Width 1/3 favours values nearer 0. It is the default of R BayesFactor. JASP, a free program for Bayesian tests, uses width 1 by default. So its Bayes factors differ, and the printout says so. \code{prior\_\allowbreak{}width=\textquotedbl{}ultrawide\textquotedbl{}} gives width 1. Pearson's r assumes a straight-line link, and values without long tails. Both blood tests are lopsided, with a few very high values. So the example first takes the log of each. The logs are close to bell-shaped. The Bayes factor and a p-value can tell different stories. A p-value just under 5 in 100 often goes with a Bayes factor near 1. Such a p-value is weaker evidence than it looks.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want to weigh a link between two number columns against no link.\item The dots lie roughly along a straight line, with no long tails, perhaps after taking logs.\item Each row is a separate person or thing.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The link is curved, or ranks suit the data better. Use \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} with \code{test\_\allowbreak{}method=\textquotedbl{}spearman\textquotedbl{}} (chapter 7); it has no Bayes factor.\item You want to know how one column changes with another. Use \code{table.\allowbreak{}explain} with \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} (this chapter).\item You have more than two columns. The Bayesian way takes exactly two; use \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} without \code{test\_\allowbreak{}method=} for a correlation table (chapter 7).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("clinic")
+table.add_column("log_crp", "log(crp)")
+table.add_column("log_procalcitonin", "log(procalcitonin)")
+table.find_correlation_between("log_crp", "log_procalcitonin", test_method="bayesian")
+\end{lstlisting}
+
+\printedoutput{output/ch21_bayesian/entry05.txt}
+
+\par\noindent\textbf{Reading the answer.} The first lines add the log of each blood test as a new column. The answer says the data are 3.04 times as likely if the logs are correlated as if they are not. So the data lean towards a link, but not strongly. The same line names the prior, a stretched beta of width 0.333. It also warns that JASP's default width gives other Bayes factors. The next line gives the correlation. Its middle value is 0.168, and its credible interval runs from 0.0339 to 0.300. So the link could be weak or moderate; the data cannot pin it down. Pearson's test of chapter 7 gives p = 0.014 for the same columns. If there were truly no link, a link this strong or stronger would turn up in about 14 studies of 1000. Yet the Bayes factor is only about 3. A small p-value is not always strong evidence. With \code{prior\_\allowbreak{}width=\textquotedbl{}ultrawide\textquotedbl{}}, the Bayes factor here falls closer to 1. The data are made up. In a report, write it like this. \code{\textquotedbl{}The logs of CRP and procalcitonin were correlated (r = 0.\allowbreak{}17,\allowbreak{} 95 \% credible interval 0.\allowbreak{}03 to 0.\allowbreak{}30).\allowbreak{} The Bayes factor was 3.\allowbreak{}0 (stretched beta prior of width 1/3).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}: R BayesFactor::\code{correlationBF()}, BayesFactor::\code{posterior()}, BayesFactor::\code{extractBF()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Bayes factor for a correlation from R BayesFactor::\code{correlationBF()}, with a stretched beta prior of medium width (1/3), and the 95 \% credible interval of the correlation. A Bayes factor says how much more likely the data are under one hypothesis than under the other, so it can also speak for no difference, which a p-value cannot (Rouder et al. 2009; Wagenmakers et al. 2018). The default prior widths are BayesFactor's (the field's reference software, also used by JASP for t tests); the Bayesian reporting guidelines ask for the prior to be stated and for its influence to be checked (Kruschke 2021), so the width is printed and \code{prior\_\allowbreak{}width=} changes it. The interval comes from 10,000 posterior draws with a fixed seed, so it is the same on every run. JASP's default width for correlations is 1, so its Bayes factors differ; the printout says so (Ly, Verhagen \& Wagenmakers 2016).
+
+\par\noindent\textbf{Sources.} Ly A, Verhagen J, Wagenmakers EJ (2016). Harold Jeffreys's default Bayes factor hypothesis tests: Explanation, extension, and application in psychology. Journal of Mathematical Psychology 72:19-32. \url{https://doi.org/10.1016/j.jmp.2015.06.004}; Wagenmakers EJ, Marsman M, Jamil T, Ly A, Verhagen J, Love J, Selker R, Gronau QF, Smira M, Epskamp S, Matzke D, Rouder JN, Morey RD (2018). Bayesian inference for psychology. Part I: Theoretical advantages and practical ramifications. Psychonomic Bulletin \& Review 25(1):35-57. \url{https://doi.org/10.3758/s13423-017-1343-3}
+
+\needspace{16\baselineskip}\section{A model the Bayesian way: Bayesian regression with draws from the posterior}\label{entry:ch21_bayesian:6}
+
+\noindent\textbf{Your question.} How do several columns go with an outcome, with a credible interval for each effect?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent For most models, no formula gives the posterior. But a computer can draw values from it, one after another. Each new draw starts from the last. Over time, the draws visit each value as often as the posterior says they should.\par\smallskip\noindent Think of a walker in hilly country at night. She steps more often onto high ground than low. After many steps, her path shows the shape of the hills. The first steps still depend on where she started. So they are thrown away as a warm-up.\par\smallskip\noindent Send out four walkers from different places. If their paths cover the same hills, they agree. R-hat measures that. If one walker is stuck on a hill of her own, R-hat rises above 1.\par\smallskip\noindent Steps close together are alike. So 1000 steps hold less news than 1000 separate draws. The number of effective draws says how many separate draws they are worth.\par\smallskip\noindent A prior that is weakly informative keeps values within a broad range, on the scale of the data. It makes a mark of a million very unlikely. But it may still allow some impossible values, such as marks below 0. It leaves the rest to the data.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say marks go up with hours of study, and with eating breakfast. \code{table.\allowbreak{}explain} with \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} fits the model of chapter 8 the Bayesian way. With these priors, no formula gives the posterior. So R rstanarm draws values from it, one after another. Each run of such draws is a chain. Textbooks call the method Markov chain Monte Carlo (MCMC). rstanarm runs 4 chains of 2000 steps. The first 1000 steps of each are a warm-up and are thrown away. That leaves 4,000 draws. Each effect is the median of its draws, with the middle 95 \% as its credible interval. The draws are random, so the seed is printed. \code{with\_\allowbreak{}seed=} sets it. Then come three checks. R-hat compares the chains. Near 1, they agree; the guide is below 1.01. The number of effective draws says how many independent draws the chains are worth; textbooks call this the effective sample size. The guide is 400 or more. A divergent transition is a step where the chain could not follow the posterior. Even a few may bias the draws, so never ignore them. simplydata warns before any number if a check fails. The priors are weakly informative. They are scaled to the data, and keep values within a broad range. They do not stop every impossible value, as entry 8 shows. The outcome may be numbers, yes or no, or counts. The model needs what chapter 8 needs, such as independent rows.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want each effect of a model with a credible interval, read as a chance.\item You want the priors and the convergence checks printed with the answer.\item The outcome is numbers, yes or no, or counts, and the rows are independent.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Rows come in groups, such as pupils in schools. Use \code{table.\allowbreak{}explain} with \code{grouped\_\allowbreak{}by=} and \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} (this chapter).\item You want priors of your own. simplydata uses rstanarm's defaults only; R rstanarm and brms take your own. Use \code{table.\allowbreak{}explain} with \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} (this chapter) only when its default priors suit you.\item The outcome is groups, ordered groups or shares. Use \code{table.\allowbreak{}explain} with \code{outcome=} (chapter 10); there is no Bayesian version yet.\item Counts vary more than a Poisson model allows. Use \code{table.\allowbreak{}explain} with \code{outcome=\textquotedbl{}counts that vary a lot\textquotedbl{}} (chapter 10); the Bayesian way fits a Poisson model only.\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.explain("marks", using=["hours", "breakfast"], test_method="bayesian")
+\end{lstlisting}
+
+\printedoutput{output/ch21_bayesian/entry06.txt}
+
+\par\noindent\textbf{Reading the answer.} A caution first, which the printout does not give: the 180 pupils come from 12 schools. Pupils in one school are alike, so these rows are not independent. This model ignores that, and its intervals cannot be fully trusted. The next entry allows for the schools. Each line gives the median and the credible interval. Each 1 more hour goes with 2.82 more marks, from 2.31 to 3.35. Pupils who ate breakfast score 3.21 marks higher, from 0.507 to 5.88. The spread around the model, sigma, is 8.67. Then come the priors. The specified ones are rstanarm's defaults. The adjusted ones are scaled to the data, and they are the ones used. For example, the prior of hours is a normal curve of scale 11.39 around 0. The convergence line comes next. R-hat is at most 1.002, below the guide. The chains have at least 4868 effective draws in the middle, for the median, and 2199 in the tails, for the interval's ends. Effective draws can exceed the 4,000 real draws, as here. There are 0 divergent transitions. So nothing argues against the draws. The method line names the seed. The data are made up. For rows that are truly independent, a report would say this. \code{\textquotedbl{}Each hour of study went with 2.\allowbreak{}82 more marks (95 \% credible interval 2.\allowbreak{}31 to 3.\allowbreak{}35; rstanarm default priors; R-hat 1.\allowbreak{}002).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}: R rstanarm::\code{stan\_\allowbreak{}glm()}, rstanarm::\code{posterior\_\allowbreak{}interval()}, posterior::\code{summarise\_\allowbreak{}draws()}, posterior::\code{as\_\allowbreak{}draws\_\allowbreak{}array()}
+
+\par\noindent\textbf{Why simplydata chose this.} A Bayesian regression from R rstanarm::\code{stan\_\allowbreak{}glm()} (numbers, yes or no, counts) with rstanarm's default weakly informative priors scaled to the data, 4 chains of 2000 iterations and seed = \code{with\_\allowbreak{}seed}; each effect as the posterior median with its central 95 \% credible interval; rank-normalised R-hat and bulk and tail effective draws from the posterior package. Weakly informative priors keep estimates stable without overruling the data (Gelman et al. 2008); the reporting guidelines ask for the priors, the convergence measures and the interval type to be stated (Kruschke 2021). The older R-hat misses some problems; the rank-normalised R-hat with the guide below 1.01 and at least 400 effective draws are the current recommendation (Vehtari et al. 2021). 4 chains of 2000 iterations are rstanarm's defaults.
+
+\par\noindent\textbf{Sources.} Gelman A, Jakulin A, Pittau MG, Su YS (2008). A weakly informative default prior distribution for logistic and other regression models. The Annals of Applied Statistics 2(4):1360-1383. \url{https://doi.org/10.1214/08-AOAS191}; Vehtari A, Gelman A, Simpson D, Carpenter B, Buerkner PC (2021). Rank-Normalization, Folding, and Localization: An Improved R-hat for Assessing Convergence of MCMC (with Discussion). Bayesian Analysis 16(2):667-718. \url{https://doi.org/10.1214/20-BA1221}; Kruschke JK (2021). Bayesian Analysis Reporting Guidelines. Nature Human Behaviour 5(10):1282-1291. \url{https://doi.org/10.1038/s41562-021-01177-7}
+
+\needspace{16\baselineskip}\section{Rows in groups, the Bayesian way: the Bayesian mixed model}\label{entry:ch21_bayesian:7}
+
+\noindent\textbf{Your question.} My rows come in groups, such as pupils in schools. How do I fit a Bayesian model that allows for that?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Pupils in one school share teachers, buildings and neighbours. So their marks are more alike than the marks of pupils from different schools.\par\smallskip\noindent A model that ignores this counts each pupil as fresh news. For things shared by a whole school, it then feels surer than it should. For things that vary within each school, it can be less sure than it could be.\par\smallskip\noindent A mixed model gives each school its own level, around an overall level. It also learns how far the school levels spread.\par\smallskip\noindent Small schools borrow strength from the others. Their own levels are pulled towards the overall level, more so when they have few pupils.\par\smallskip\noindent The Bayesian way gives every one of these numbers a posterior, with a credible interval.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say pupils in the same school tend to have similar marks. A model that ignores the schools treats every pupil as new information. That is wrong. Chapter 12 gave each school its own starting level, in a mixed model. \code{table.\allowbreak{}explain} with \code{grouped\_\allowbreak{}by=} and \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} does the same the Bayesian way, with R rstanarm. Each school gets its own random intercept. The model also estimates how far apart the schools' levels are: the variance between the groups. Its prior is rstanarm's decov prior, a default for such spreads. Everything else is as in the last entry: 4 chains, 4,000 draws, a seed and the same checks. The checks now cover every school's own level too. Only one \code{grouped\_\allowbreak{}by=} column is taken. Each group gets its own starting level, but not its own slope. Variances are in squared units. Take the square root to get a spread in the units of the outcome.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Rows come in groups, such as pupils in schools or patients in clinics.\item You want the effects with credible intervals, and the spread between the groups.\item There is one grouping column, and each group needs only its own starting level.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Each group needs its own slope too. Use \code{table.\allowbreak{}explain} with \code{own\_\allowbreak{}slope\_\allowbreak{}for=} (chapter 12); it has no Bayesian version yet.\item There are two grouping columns. Use \code{table.\allowbreak{}explain} with \code{grouped\_\allowbreak{}by=} a list (chapter 12).\item You want the average effect over the whole population, not within groups, for a yes-or-no or count outcome. Use \code{table.\allowbreak{}explain} with \code{effects=} (chapter 12).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+table.explain("marks", using=["hours", "breakfast"], grouped_by="school", test_method="bayesian")
+\end{lstlisting}
+
+\printedoutput{output/ch21_bayesian/entry07.txt}
+
+\par\noindent\textbf{Reading the answer.} The model has hours and breakfast, as in the last entry. It also gives each of the 12 schools its own starting level. Each 1 more hour goes with 2.80 more marks, from 2.37 to 3.23. The middle is almost the same as in the last entry. The interval is narrower, though. Hours vary within each school, so taking out the school differences makes this effect sharper. For a column that is the same for a whole school, the interval would usually get wider. The spread around the model, sigma, is now 6.85, not 8.67. Part of what looked like noise was the difference between schools. The variance between the schools is 31.8, from 13.4 to 90.9. That is in squared marks. Its square root, about 6 marks, is the spread of the school levels. The interval is wide, because 12 schools tell little about a spread. The convergence line covers all 17 parameters. R-hat is at most 1.003, below the guide of 1.01. There are at least 794 effective draws in the middle and 1582 in the tails, and 0 divergent transitions. These numbers come from the Linux computer that builds this book. In a report, write it like this. \code{\textquotedbl{}Allowing for schools,\allowbreak{} each hour went with 2.\allowbreak{}80 more marks (95 \% credible interval 2.\allowbreak{}37 to 3.\allowbreak{}23).\allowbreak{} The model was fitted with rstanarm (4 chains; R-hat at most 1.\allowbreak{}003).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{},\allowbreak{} grouped\_\allowbreak{}by=}: R rstanarm::\code{stan\_\allowbreak{}glmer()}, rstanarm::\code{posterior\_\allowbreak{}interval()}, rstanarm::\code{fixef()}
+
+\par\noindent\textbf{Why simplydata chose this.} A Bayesian mixed model from R rstanarm::\code{stan\_\allowbreak{}glmer()} with its own starting level for each group, (1 \textbar{} group), and rstanarm's decov prior for the group spread; otherwise as \code{explain(test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{})}. As \code{explain(test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{})}; every group's own level is checked for convergence too (Vehtari et al. 2021).
+
+\par\noindent\textbf{Sources.} Vehtari A, Gelman A, Simpson D, Carpenter B, Buerkner PC (2021). Rank-Normalization, Folding, and Localization: An Improved R-hat for Assessing Convergence of MCMC (with Discussion). Bayesian Analysis 16(2):667-718. \url{https://doi.org/10.1214/20-BA1221}; Kruschke JK (2021). Bayesian Analysis Reporting Guidelines. Nature Human Behaviour 5(10):1282-1291. \url{https://doi.org/10.1038/s41562-021-01177-7}; Gelman A, Carlin JB, Stern HS, Dunson DB, Vehtari A, Rubin DB (2013). Bayesian Data Analysis. 3rd edition. Boca Raton: Chapman and Hall/CRC. \url{https://doi.org/10.1201/b16018}
+
+\needspace{16\baselineskip}\section{Does the model make data like mine: posterior and prior predictive checks}\label{entry:ch21_bayesian:8}
+
+\noindent\textbf{Your question.} Does my Bayesian model make data that look like the real data, and do its priors make sense?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A model is a machine for making data. Feed it values drawn from the posterior, and it makes new outcomes. If the model is good, its made-up data look like the real data.\par\smallskip\noindent So make many sets of made-up data, and draw them all. Then draw the real data on top. Does the real line hide among the made-up lines? Or does it stand out?\par\smallskip\noindent If every made-up set misses a second hump that the real data have, the model misses something. Perhaps a group column is left out.\par\smallskip\noindent The same trick works before the data. Make data from the prior alone. If the made-up values are absurd, such as marks of minus 200, the prior allows too much.\par\smallskip\noindent A check of this kind looks at one picture of the data. Problems it does not draw stay hidden. Pupils who share a school are one such problem.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say a model has been fitted, and its chains agree. Does it describe the data well? \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} with \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} asks the model to make up new data. It takes 50 draws from the posterior, and makes one set of outcomes from each. The chart lays the 50 sets over the real data. If the model fits, the real data look like one more set. A gap that every set shows, such as a second hump or a longer tail, is what the model misses. This is the posterior predictive check. \code{show=\textquotedbl{}prior check\textquotedbl{}} does the same from the prior alone, before the data. That is the prior predictive check. It shows what the priors allow. The sets should cover every possible value, and not go far beyond. Such a check looks only at the shape of the outcome. It cannot see that rows in a group are alike. So a good-looking check does not show that the model is right. Choosing priors of your own is not in simplydata yet.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You have fitted a model with \code{table.\allowbreak{}explain} and \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}, and want to see how well it fits.\item You want to see what the default priors allow before the data.\item You want a picture rather than one number for the fit.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item The model is not Bayesian. Use \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of} without \code{test\_\allowbreak{}method=} (chapter 9).\item You want to compare two Bayesian models. simplydata has no LOO or WAIC yet (scores of how well a model would predict new data); compare usual models with \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9).\item The chains do not agree. Fix them first, as the warnings of \code{table.\allowbreak{}explain} with \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} (this chapter) say.\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("school")
+check = table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian")
+check.save("predictive_check.png")
+prior = table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian",
+                             show="prior check")
+prior.save("prior_check.png")
+\end{lstlisting}
+
+\printedoutput{output/ch21_bayesian/entry08.txt}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch21_bayesian_entry08_predictive_check.pdf}\end{center}
+
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch21_bayesian_entry08_prior_check.pdf}\end{center}
+
+\par\noindent\textbf{Reading the answer.} The first line reads the school table. The second part fits the model of entry 6 again, with the same seed, and checks it. In the first chart, the dark line is the real marks. The 50 light lines are sets made up by the model. The dark line lies among the light ones, with its peak a little to the left of most. So the shape of the marks shows no clear sign of misfit. Recall, though, that this model ignores the schools. The check cannot see that, so it does not show the model is right. The printout repeats the priors and the convergence line of entry 6. The third part makes marks from the priors alone. In the second chart, many made-up sets reach below 0, and some far above 100. No mark can be below 0. So rstanarm's default priors are wider than marks need. With 180 rows the data outweigh them, as the narrow intervals of entry 6 show. With few rows, priors of your own would matter more. In a report, write it like this. \code{\textquotedbl{}Posterior predictive checks showed no clear misfit of the distribution of marks (the check cannot see the clustering by school).\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}}: R rstanarm::\code{stan\_\allowbreak{}glm()}, rstanarm::\code{posterior\_\allowbreak{}predict()}, stats::\code{density()}
+
+\par\noindent\textbf{Why simplydata chose this.} The posterior predictive check: the data against 50 sets made up by the fitted model (rstanarm \code{posterior\_\allowbreak{}predict()}), as densities for numbers (R stats::\code{density()}, as bayesplot::\code{ppc\_\allowbreak{}dens\_\allowbreak{}overlay}) and as bars with the median and 90 \% interval of the made-up counts for yes/no and counts (as bayesplot::\code{ppc\_\allowbreak{}bars}). Pictures of the data against data made up by the model show what a model misses better than one number, and the prior predictive check shows whether a prior allows impossible values (Gabry et al. 2019). 50 sets is what bayesplot's \code{pp\_\allowbreak{}check()} draws by default. Posterior predictive checks are set out in Gelman et al. 2013 (chapter 6).
+
+\par\noindent\textbf{Sources.} Gabry J, Simpson D, Vehtari A, Betancourt M, Gelman A (2019). Visualization in Bayesian Workflow. Journal of the Royal Statistical Society Series A 182(2):389-402. \url{https://doi.org/10.1111/rssa.12378}; Gelman A, Carlin JB, Stern HS, Dunson DB, Vehtari A, Rubin DB (2013). Bayesian Data Analysis. 3rd edition. Boca Raton: Chapman and Hall/CRC. \url{https://doi.org/10.1201/b16018}; Vehtari A, Gelman A, Simpson D, Carpenter B, Buerkner PC (2021). Rank-Normalization, Folding, and Localization: An Improved R-hat for Assessing Convergence of MCMC (with Discussion). Bayesian Analysis 16(2):667-718. \url{https://doi.org/10.1214/20-BA1221}
+
 \backmatter
 
 \unchapter{Not in simplydata yet}{start:appendix}
@@ -10529,15 +10459,21 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item Z05. Prior choice and prior predictive checks: choosing the priors of a Bayesian regression (the rest is in chapter 21). Importance 2. \textit{Who does it today:} R rstanarm (prior =); R brms \code{set\_\allowbreak{}prior()}.
+\item Z05. Prior choice and prior predictive checks: choosing your own priors for an average and for a Bayesian regression, and prior shapes other than the default for Bayes factors (only their width can be chosen) (the rest is in chapter 21). Importance 2. \textit{Who does it today:} R rstanarm (prior =); R brms \code{set\_\allowbreak{}prior()}.
 
-\item Z07. Model comparison by LOO / WAIC. Importance 3. \textit{Who does it today:} R loo; ArviZ.
+\item Z07. Model comparison by how well each model would predict new data (LOO / WAIC). Importance 3. \textit{Who does it today:} R loo; ArviZ.
 
-\item Z08. Conjugate updates without MCMC (beta-binomial, normal-normal). Importance 3. \textit{Who does it today:} SciPy distributions by hand.
+\item Z08. Posteriors from a formula, without draws, for simple models (conjugate updates: beta-binomial, normal-normal). Importance 3. \textit{Who does it today:} SciPy distributions by hand.
 
-\item Z09. HDI and ROPE. Importance 3. \textit{Who does it today:} R bayestestR; ArviZ.
+\item Z09. The narrowest interval holding 95 \% of the posterior (HDI), and a range of values too small to matter (ROPE). Importance 3. \textit{Who does it today:} R bayestestR; ArviZ.
 
 \item Z10. Bayesian meta-analysis. Importance 3. \textit{Who does it today:} R bayesmeta, brms.
+
+\item Z11. Bayes factors for three or more groups and for regression models (Bayesian ANOVA). Importance 3. \textit{Who does it today:} R BayesFactor \code{anovaBF()}, \code{lmBF()}.
+
+\item Z12. Bayes factor t-test for two groups with unequal spreads (a Bayesian Welch test). Importance 3. \textit{Who does it today:} R bain \code{t\_\allowbreak{}test()}.
+
+\item Z13. Bayes factors for a table of counts under other sampling plans (grand total fixed, both sets of totals fixed, nothing fixed). Importance 3. \textit{Who does it today:} R BayesFactor \code{contingencyTableBF(sampleType = \textquotedbl{}jointMulti\textquotedbl{},\allowbreak{} \textquotedbl{}hypergeom\textquotedbl{},\allowbreak{} \textquotedbl{}poisson\textquotedbl{})}.
 
 \end{itemize}
 
@@ -10562,6 +10498,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Barnard's test] An unconditional exact test of two groups' shares of yes, which measures how uneven a table is with a z-score. Chapter 6.
 \item[Bartlett's test] A test of whether groups differ in variance. It is badly misled by values that are not bell-shaped. Chapter 5.
 \item[Baumgartner-Weiss-Schindler test] A rank test of two groups that looks closely at the ends of the groups. Chapter 4.
+\item[Bayes factor] How many times as likely the data are under one claim as under another. Near 1, the data cannot tell the two apart. Chapter 21.
+\item[Bayesian] A way of doing statistics that joins what was believed before the data with the data, and gives answers as chances, given the data and the prior. Chapter 21.
 \item[Benjamini-Hochberg method] A way of adjusting p-values that keeps the false discovery rate at 5 \% or less. It needs tests that are independent or linked in the same direction. Chapter 14.
 \item[Benjamini-Yekutieli method] A stricter form of the Benjamini-Hochberg method. It keeps its promise however the tests are linked. Chapter 14.
 \item[Bland-Altman plot] A chart of the difference between two readings against their average, one dot per row, with the limits of agreement as lines. Chapter 13.
@@ -10598,7 +10536,6 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[DeLong's test] A test of whether two AUCs from the same people differ, which allows for their being linked. Chapter 13.
 \item[Delaunay triangles] A way of joining points into triangles that avoids long thin ones: no point lies inside the circle through any triangle's corners. Chapter 19.
 \item[Deming regression] A line for comparing two ways to measure the same thing, when both carry error. Chapter 7.
-\item[DerSimonian-Laird method] The classic way to estimate the between-study spread, in one step from the Q test. It tends to give too small a spread. Chapter 16.
 \item[Diebold-Mariano test] A test of whether two forecast methods made errors of different size on the same readings. Chapter 18.
 \item[Dunn's test] A rank test of each pair of groups, from the mean ranks of all the groups together. Chapter 5.
 \item[Dunnett's test] A test of each group against one control group, with intervals that hold for all the comparisons at once. Chapter 5.
@@ -10607,7 +10544,6 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[ED50] The dose that gives half of the full effect. Chapter 7.
 \item[ETS form] The kind of exponential smoothing: added or multiplied errors, the kind of trend and the kind of season. Chapter 18.
 \item[Efron's method] A way to handle events on the same day in a Cox model. It is R's default. Chapter 11.
-\item[Egger's test] A test of whether a funnel plot is lopsided: whether small studies find different effects. Chapter 16.
 \item[Engle-Granger test] A test of whether series wander together. It asks whether the gap between them wanders. Chapter 18.
 \item[Epps-Singleton test] A test of whether two groups share a shape, built from waves; it copes with tied values. Chapter 4.
 \item[F] The number an ANOVA works out: how far apart the group averages lie, compared with the spread inside the groups. Chapter 5.
@@ -10632,7 +10568,6 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Gray's test] A test of whether the cumulative incidence of an event differs between groups. Chapter 11.
 \item[Greenhouse-Geisser correction] A correction of a repeated-measures ANOVA for a lack of sphericity. It shrinks the degrees of freedom by a factor called epsilon. Chapter 12.
 \item[Harrell's C] The share of comparable pairs of people (the earlier time is an event) in which the model gives the higher risk to the one who had the event first. It depends on how much is censored, and 0.5 is a coin toss. Chapter 11.
-\item[Hartung-Knapp interval] A confidence interval of a combined effect that allows for the between-study spread being estimated. simplydata never lets it be narrower than the older interval. Chapter 16.
 \item[Harvey-Collier test] A test of a straight-line model that guesses each row from the rows before it, in table order. Chapter 9.
 \item[Hedges' g] Cohen's d for two groups, with a small correction for small groups; 0.2 counts as small and 0.5 as medium. Chapter 4.
 \item[Hochberg's method] A way of adjusting p-values with the same promise as Holm's method, but only when the tests are independent or linked in the same direction. It finds a little more. Chapter 14.
@@ -10642,9 +10577,9 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Hommel's method] A way of adjusting p-values with the same promise as Holm's method, but only when the tests are independent or linked in the same direction. It finds at least as much as Hochberg's method. Chapter 14.
 \item[Hosmer-Lemeshow test] A test of calibration that sorts the rows into ten groups by predicted chance and compares the yes counted with the yes expected. A large p-value is no proof of a good fit. Chapter 9.
 \item[Hotelling's T-squared test] The t-test for several columns at once. It asks whether their averages, together, are the numbers given. Chapter 3.
-\item[I-squared] The share of the spread in the study results that is beyond chance. It says how much of the spread is real, not how big the spread is. Chapter 16.
 \item[ICC form] Which kind of intraclass correlation is meant: which raters, absolute agreement or consistency, and one rater or their average. Each form gives another value. Chapter 13.
 \item[J test] A test of two non-nested models that adds one model's guesses to the other and asks if they help. Chapter 9.
+\item[JZS prior] The usual prior of a Bayes factor t-test: a Cauchy curve on the effect size, of width 0.707 by default. A Cauchy curve is a bell shape with long tails. Chapter 21.
 \item[Jarque-Bera test] A test of the bell shape from the skewness and the kurtosis together. Chapter 3.
 \item[Jonckheere-Terpstra test] A rank test of whether values rise or fall along groups in a natural order. Chapter 5.
 \item[KPSS test] A test that starts from the claim that a series is steady, so a small p-value says it wanders. Chapter 18.
@@ -10686,17 +10621,14 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[PELT] A fast search that finds the best set of change points for a given penalty. Chapter 18.
 \item[Page's test] A rank test of matched columns that only asks whether values rise from the first column to the last, in a given order. Chapter 12.
 \item[Passing-Bablok regression] A line from ranks for comparing two measuring methods. Outliers pull it little. Chapter 7.
-\item[Paule-Mandel method] A way to estimate the between-study spread by trying values until the studies fit. Chapter 16.
 \item[Pearson's r] The usual correlation. It measures how close the dots lie to a straight line. Chapter 7.
-\item[Peters' test] A test like Egger's, made for odds ratios from counts, with study size in place of the wobble. simplydata also uses it for risk ratios. Chapter 16.
-\item[Peto's method] A quick way to combine odds ratios from counts, from the events seen and expected in each study. It suits rare events, groups of like size and small effects. Chapter 16.
 \item[Pillai's trace] The number a MANOVA usually reports. It is the safest of four choices when groups differ in size or spread. Chapter 5.
 \item[Poisson distribution] A family for counts of events, such as days absent, with one parameter: the average count. Chapter 3.
 \item[Poisson regression] A model for counts. It fits a straight line to the log of the expected count, so each effect is a rate ratio. Chapter 10.
-\item[Q test] A test of whether the studies of a meta-analysis differ by more than chance. Its starting claim is that they all measured the same effect. Chapter 16.
 \item[Q-Q plot] A chart of the sorted values against where they would lie if they were bell-shaped. Bell-shaped values lie close to a straight line. Chapter 1.
 \item[Quade test] A rank test of matched columns like the Friedman test, in which rows that vary more count for more. Chapter 12.
 \item[R squared] The share of the differences in one column that a line or curve explains, from 0 to 1. Chapter 7.
+\item[R-hat] A check of whether several chains agree. Near 1 they do; the guide is below 1.01. Chapter 21.
 \item[REML] The usual way to fit a mixed model. It allows for the effects being estimated when it estimates the variances. Chapter 12.
 \item[RESET test] A test of a straight-line model that adds the squares and cubes of its guesses and asks if they help. Chapter 9.
 \item[ROC curve] A curve of a score's sensitivity against 1 minus its specificity, one point for each possible test cut-off. Chapter 13.
@@ -10759,7 +10691,6 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[bell-shaped] Values are bell-shaped when most lie near the middle and fewer further out, the same on both sides. Chapter 1.
 \item[bend] A point where a line changes its slope. (textbook name: breakpoint) Chapter 7.
 \item[beta regression] A model for shares strictly between 0 and 1. Each effect is an odds ratio of the share. Chapter 10.
-\item[between-study spread] How much the true effects of the studies differ, beyond chance. Its usual names are tau and, for its square, tau-squared. Chapter 16.
 \item[bin] A stretch of a scale, such as 2 to 4 hours, that values are sorted into for counting. Chapter 1.
 \item[binomial distribution] The chances of each number of successes in a fixed number of tries, each with the same chance of success. Chapter 2.
 \item[binomial model] Logistic regression for counts of yes out of a known number of tries. Chapter 10.
@@ -10780,7 +10711,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[censored value] A value you only know to lie above (or below) a limit, such as the time of a patient still alive at the end of a study. Chapter 2.
 \item[censoring] Losing sight of a person before the event, so you only know it had not happened by then. The methods assume it has nothing to do with the chance of the event. Chapter 11.
 \item[central limit theorem] Averages of many values are close to bell-shaped, even when the values are not. So methods for averages work well with many values. Chapter 3.
-\item[chance] How often something would happen in the long run, from 0 \% (never) to 100 \% (always). (textbook name: probability) Chapter 2.
+\item[chain] A run of draws from a posterior, each new draw starting from the last. (textbook name: Markov chain Monte Carlo) Chapter 21.
+\item[chance] How often something would happen in the long run, from 0 \% (never) to 100 \% (always). In a Bayesian answer (chapter 21), it is how sure you may be, given the data, the model and the prior. (textbook name: probability) Chapter 2.
 \item[chance agreement] The share of rows on which raters would agree if each guessed, using each answer as often as they really do. Chapter 13.
 \item[change point] A place in a series where the level jumps to a new value. Chapter 18.
 \item[change-point penalty] The price each extra change point must pay. A larger penalty finds fewer points. Chapter 18.
@@ -10796,7 +10728,6 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[cohort study] A study that follows people with and without an exposure, and counts the events that follow. Chapter 6.
 \item[collider] A column that two other columns both change. Allowing for it can create a link between them that is not there. Chapter 20.
 \item[combined p-value] One p-value from several, for the claim that none of the effects behind them is real. Chapter 14.
-\item[common-effect model] A meta-analysis that assumes every study measured one and the same true effect. It is also called a fixed-effect model. Chapter 16.
 \item[comparison series] A series like the one studied, but without the event, used to rule out other causes. Chapter 18.
 \item[competing event] An event that stops the event studied from ever happening, such as going home before a hospital infection. Chapter 11.
 \item[complementary log-log link] A link whose S-shaped curve rises slowly at first and then fast towards 1. Chapter 10.
@@ -10817,6 +10748,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[count part] The part of a zero-inflated or hurdle model that explains how many. Chapter 10.
 \item[counterfactual] What would have happened to the same person under the other treatment. It can never be seen. Chapter 20.
 \item[covariance] A number for how two values move together: above 0 when they tend to rise together. Chapter 2.
+\item[credible interval] The middle 95 \% of the posterior. Given the data, the model and the prior, the value lies in it with a 95 \% chance. Chapter 21.
 \item[cross table] A table that counts the rows of each pair of groups of two columns, such as each shop with each kind of fruit. Chapter 1.
 \item[cross-correlation] The correlation of one series with another shifted by some rows, for each shift. Chapter 18.
 \item[cross-validation] Checking a model on rows left out of its fit, each part of the rows in turn. Chapter 9.
@@ -10848,13 +10780,16 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[discrepancy] A measure of how far a set of points is from being perfectly even. Smaller is more even. Chapter 15.
 \item[dispersion] How much the data spread around the model. For counts and yes counts, 1 means as the model expects; in gamma and similar models, it sets the size of the spread. Chapter 10.
 \item[distribution] A rule that says how likely each value, or each stretch of values, is. Chapter 2.
+\item[divergent transition] A step where a chain could not follow the posterior. Even a few may bias the draws, so they must never be ignored. Chapter 21.
 \item[dose-response curve] A curve of how a response changes as the dose of something rises. Chapter 7.
+\item[draws] Values a computer takes at random: rows for the bootstrap (chapter 3), or values from a posterior to learn its shape (chapter 21). Chapter 21.
 \item[drift] A slow rise or fall over time. In an ARIMA model, the rise per step that the forecast carries on. Chapter 18.
 \item[drop-out] A person who leaves a study before the end, so that their outcome is not measured. Chapter 15.
 \item[effect among the treated] The average effect of a treatment among the people who had it. Textbooks call it the ATT. Chapter 20.
 \item[effect for everyone] The average effect of a treatment if everyone in the table had it, against if no one had. Textbooks call it the ATE. Chapter 20.
 \item[effect size] A number for how big a gap or link is, whatever the units of the values. Chapter 4.
 \item[effective degrees of freedom] How bendy a smooth curve is. A value of 1 is a straight line. Chapter 8.
+\item[effective draws] How many independent draws the chains are worth. The guide is 400 or more. (textbook name: effective sample size) Chapter 21.
 \item[elastic net] A mix of the lasso and ridge regression. Chapter 9.
 \item[empty cell] A cell with no value: missing, not a number, or only spaces. (textbook name: missing value) Chapter 1.
 \item[energy distance] A distance between two groups' values from the gaps between values within and across the groups. 0 means the same values. Chapter 2.
@@ -10885,11 +10820,9 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[follow-up] The time a person is watched in a study, from the start until the event or the end of watching. Chapter 11.
 \item[follow-up test] A test of which groups differ, run after an overall test found a difference. (textbook name: post hoc test) Chapter 5.
 \item[forecast] A best guess of future readings, worked out from the past of the series. Chapter 18.
-\item[forest plot] A picture of each study's result and interval, one row each, with the combined effect as a diamond. Chapter 16.
 \item[frequency of a cycle] How often a cycle repeats in one unit of time, such as 5 times a second. Chapter 18.
 \item[frequency table] A list of each value of a column with how many rows have it. Chapter 1.
 \item[full factorial design] An experiment that tries every combination of the levels of its factors. Chapter 15.
-\item[funnel plot] A picture of each study's result against its wobble, with the big studies at the top. When small and large studies agree, it looks like an upside-down funnel. Chapter 16.
 \item[gamma distribution] A family of values above 0 with a long tail to the right, such as waiting times. Chapter 2.
 \item[gamma regression] A model for positive amounts whose typical distance from the average grows in step with the average. Its spread, the variance, grows with the square of the average. Chapter 10.
 \item[generalised Pareto distribution] The family of curves that the amounts above a high threshold follow. Chapter 19.
@@ -10944,13 +10877,13 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[level change] In an interrupted time series, the jump of the line at the event. Chapter 18.
 \item[leverage] How unusual a row's values are in the columns a model uses. It runs from 0 to 1. Chapter 9.
 \item[life table] A table of survival by intervals of time, such as years. It counts who started, who had the event and who was lost in each. Chapter 11.
+\item[likelihood] How likely the data are for each possible value. It is not the likelihood ratio of a diagnostic test. Chapter 21.
 \item[likelihood ratio] How many times as common a test result is in people with the condition as in people without. Far from 1 means the result tells a lot. Chapter 13.
 \item[likelihood-ratio test] A test of two nested models that compares how likely the data are under each. Chapter 9.
 \item[limits of agreement] The range in which about 95 \% of the differences between two ways of measuring lie: the average difference plus and minus 1.96 standard deviations. Chapter 13.
 \item[link] The scale on which a generalised linear model draws its straight line, such as the log of the odds. Chapter 10.
 \item[linked columns] Columns of a model that move together, so the model cannot tell their effects apart. (textbook name: collinearity) Chapter 9.
 \item[local false discovery rate] The chance that one given test, on its own, is a false alarm. Chapter 14.
-\item[log scale] An axis on which each step multiplies by the same amount, so that a ratio of 2 and of 0.5 lie the same distance from 1. Chapter 7.
 \item[log-binomial model] A binomial model with a log link. It gives risk ratios, but often fails to fit. Chapter 10.
 \item[log-likelihood] The log of how likely the data are under a fitted distribution. It is only compared between fits to the same values. Chapter 2.
 \item[log-linear model] A Poisson model of the counts in a cross table, to see which columns are linked. Chapter 10.
@@ -10973,9 +10906,6 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[median absolute deviation] The median distance of the values from their median, a spread that extreme values hardly move. simplydata scales it to match the standard deviation of bell-shaped values. Chapter 1.
 \item[median survival time] The time by which half the people have had the event: where the survival curve crosses one half. Chapter 11.
 \item[mediator] A column through which a treatment works, such as confidence between a workshop and depression. Chapter 20.
-\item[meta-analysis] Combining the results of several studies of the same question into one answer. Chapter 16.
-\item[meta-regression] A line through the results of the studies against a number that describes each study, such as its latitude. Chapter 16.
-\item[meta-regression R squared] The share of the between-study spread that the columns of a meta-regression account for. It is not the R squared of a line through rows. Chapter 16.
 \item[mid-p test] A version of an exact test that counts only half the chance of the result seen, so it is less cautious. Chapter 4.
 \item[middle half] The values between the two quartiles. Its width is a spread that ignores the extreme quarter at each end. (textbook name: interquartile range) Chapter 1.
 \item[middle range] The values between two cut-offs that leave the same small chance at each end, such as the middle 95 \%. Chapter 2.
@@ -11050,14 +10980,22 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[population-average effect] The effect of a column averaged over all groups, as GEE gives it. Chapter 12.
 \item[positive predictive value] The share of positive test results that are right. It depends on how common the condition is. Chapter 13.
 \item[post hoc power] Power worked out after a study from the effect it found. It follows from the p-value and adds nothing to it. Chapter 15.
+\item[posterior] What is believed about a value after the data: the prior and the likelihood joined. Chapter 21.
+\item[posterior median] The middle of the posterior: the value with half the posterior on each side. Chapter 21.
+\item[posterior odds] How many times as likely one claim is as another, after the data: the prior odds times the Bayes factor. Chapter 21.
+\item[posterior predictive check] A picture of the real data over many sets of data made up by the fitted model. If the model fits, the real data look like one more set. Chapter 21.
 \item[power] The chance that a test finds a real difference. A test with more power misses fewer real differences. Chapter 6.
 \item[precision] In beta regression, how tightly the shares gather around their average. Bigger is tighter. Chapter 10.
 \item[precision weight] A weight that says how precise a row is: a row with weight 2 counts like the average of 2 rows, so its variance is half as large. Chapter 8.
 \item[predicted value] The value a model expects for given values of the other columns. Chapter 8.
-\item[prediction interval] A range where one new row with given values would fall, 95 times in 100; in a meta-analysis, where the true effect of a new study like these would lie. It is wider than the confidence interval of the average. Chapter 8.
+\item[prediction interval] A range where one new row with given values would fall, 95 times in 100. It is wider than the confidence interval of the average. Chapter 8.
 \item[predictive mean matching] Filling an empty cell with the value of a similar row, chosen at random from a few close ones. Chapter 8.
 \item[prevalence] The share of people who have a condition at one time. Chapter 6.
 \item[prevalence paradox] When one answer is very common, chance agreement is high, so kappa can be low even though the raters agree on nearly every row. Chapter 13.
+\item[prior] What is believed about a value before the data, given as a curve over its possible values. Chapter 21.
+\item[prior odds] How many times as likely one claim is as another, before the data. Chapter 21.
+\item[prior predictive check] A picture of data made up from the priors alone, before the data, to see what the priors allow. Chapter 21.
+\item[prior width] How large the effects are that the prior of a Bayes factor expects. A wider prior expects larger effects. Chapter 21.
 \item[probit link] A link that uses the bell curve. Its S-shaped curve is almost the same as the logistic one. Chapter 10.
 \item[profile-likelihood interval] An interval made from the values of an effect where the fit becomes clearly worse. It follows the real shape of the likelihood. Chapter 9.
 \item[propensity score] A row's chance of being in the treated group, given the columns you measured. Chapter 20.
@@ -11066,7 +11004,6 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[proportional-odds model] A model for ordered groups. Each column gets one odds ratio for a higher group, the same at every step. Chapter 10.
 \item[pseudo R squared] A number from 0 up that says how much better a yes-or-no or count model fits than no columns. It is not a share of the variance explained. Chapter 9.
 \item[pseudoreplication] Counting repeated samples from one unit as if they were separate units. It makes p-values far too small. Chapter 12.
-\item[publication bias] Studies that found nothing being less often published, so that a combined effect of the published ones is too big. Chapter 16.
 \item[q-value] The smallest false discovery rate at which this test, and every test with a p-value this small or smaller, counts as a finding. Chapter 14.
 \item[quantile regression] A model of a percentile of the outcome, such as the median or the 90th percentile, instead of its average. Chapter 8.
 \item[quartile] The 25th or the 75th percentile: they cut off the lowest and the highest quarter of the values. Chapter 1.
@@ -11077,7 +11014,6 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[random numbers] Numbers drawn by the computer so that they follow a chosen distribution. Chapter 2.
 \item[random slope] A slope of its own for each group in a mixed model. Chapter 12.
 \item[random tables] Tables made by dealing the rows out again at random, keeping every row and column total. Chapter 6.
-\item[random-effects model] A meta-analysis that lets each study have its own true effect. It estimates the average of the true effects and how much they differ. Chapter 16.
 \item[randomisation list] A list, made before a trial starts, that says which treatment each new person will get. Chapter 15.
 \item[randomised block design] An experiment in which each block holds every treatment once, in its own random order. Chapter 15.
 \item[randomised trial] A study where chance alone, such as a coin, decides who goes in which group. Chapter 4.
@@ -11117,6 +11053,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[runs test] A test of whether values above and below the median follow each other at random, from the number of runs. Chapter 3.
 \item[sample] The rows you measured: a few of the people or things you want to learn about. Chapter 3.
 \item[sample size] The number of people, rows or things a study measures. Chapter 15.
+\item[sampling plan] How a table of counts was collected: which totals were fixed before the data came in. Chapter 21.
 \item[scale-location picture] A chart of the size of each residual against the model's guess. A flat line means the spread is the same everywhere. Chapter 9.
 \item[season] A pattern that repeats every cycle, such as more visitors each summer. Chapter 18.
 \item[seasonal ARIMA] An ARIMA model with extra parts one season back, such as 12 months. Chapter 18.
@@ -11139,7 +11076,6 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[skewness test] A test of whether values lean to one side more than a bell shape allows (D'Agostino's test). Chapter 3.
 \item[slope] How much the line goes up when the column across goes up by one. Chapter 7.
 \item[slope change] In an interrupted time series, how much steeper or flatter the line is after the event. Chapter 18.
-\item[small-study effects] Small studies finding different effects from large ones. Publication bias is one cause among several. Chapter 16.
 \item[smallest difference that matters] The smallest effect that would change what people do, chosen from subject knowledge or earlier studies before a study. The study is planned to find it. Chapter 15.
 \item[smoother] A method that replaces each reading by a summary of its neighbours, so that noise shrinks. Chapter 18.
 \item[smoothing spline] A smooth curve that balances staying close to the dots against bending too much. Chapter 7.
@@ -11166,9 +11102,9 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[stratified random sample] A sample picked by chance within each group of the list, so that every group is in it. Chapter 15.
 \item[stratified randomisation] A separate randomisation list for each group of people, such as each centre, so the treatments stay balanced within each group. Chapter 15.
 \item[stratum] A group of similar rows, such as an age group, that is sampled or analysed on its own before the results are added up. The plural is strata. Chapter 11.
+\item[stretched beta prior] The usual prior of a Bayes factor for a correlation: a curve over the values from -1 to 1. Width 1 takes them all as equally likely; smaller widths favour values near 0. Chapter 21.
 \item[studentised residual] A row's residual in wobbles of that residual, from a model fitted without the row. Chapter 9.
 \item[subdistribution hazard ratio] The effect of a column in a Fine-Gray model. Above 1 means a higher chance of the event, but its size is not a ratio of chances. Chapter 11.
-\item[subgroup analysis] Combining the studies of each group on its own, such as trials of each design. Chapter 16.
 \item[subject-specific effect] The effect of a column within one group, as a mixed model gives it. Chapter 12.
 \item[sum-to-zero coding] A way to put a group column in a model in which each group is compared with the average of all groups, not with a baseline group. Chapter 8.
 \item[summary numbers] The average, standard deviation and count of each group, as papers often give them. Chapter 4.
@@ -11182,7 +11118,6 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[tails] The far ends of a set of values, where the rare low and high values lie. Chapter 1.
 \item[test] A method that supposes there is nothing to find, and asks how surprising the data would then be. Chapter 3.
 \item[test cut-off] The value of a score at or above which a test counts as positive. It is chosen for the test, unlike the cut-off of a distribution in chapter 2. Chapter 13.
-\item[test of subgroup difference] A test of whether groups of studies differ in their combined effect. Chapter 16.
 \item[theta] The extra-spread number of a negative binomial model. The smaller it is, the more the counts vary. Chapter 10.
 \item[thin-plate spline] A smooth, bendy surface laid through all the known points, used to fill in values between them. Chapter 19.
 \item[threshold] A level chosen so that only the values above it count as extremes. Chapter 19.
@@ -11193,7 +11128,6 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[total effect] The whole effect of a treatment: its direct and indirect effects together. Chapter 20.
 \item[transformed distribution] The distribution of a function of a value, such as its log, worked out from the distribution of the value. Chapter 2.
 \item[trend] A rise or fall along an order, such as time or dose. Chapter 5.
-\item[trim and fill] A what-if that guesses how many studies are missing from a lopsided funnel and adds mirror images of them. Chapter 16.
 \item[trimmed average] The average after cutting a share of the lowest and the highest values. Chapter 1.
 \item[true negative] A negative test result in someone who does not have the condition. Chapter 13.
 \item[true null] A test with truly nothing to find, where the starting claim is true. Chapter 14.
@@ -11207,9 +11141,11 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[type 2 test] A test of a column after the other columns, but not after its own interactions. Chapter 8.
 \item[type 3 test] A test of a column after all the other columns and interactions, with sum-to-zero coding. Chapter 8.
 \item[unconditional exact test] An exact test that keeps only the group sizes fixed, so it is less cautious than Fisher's exact test. Chapter 6.
+\item[uninformative prior] A prior that adds as little as it can, so that the data decide almost alone. For an average it takes every value as equally likely; for a spread it is vague but not flat (the Jeffreys prior). Chapter 21.
 \item[unit root] The way a series wanders when each reading is the one before plus a new random step. Chapter 18.
 \item[unstructured] A working correlation in which every pair of positions in a group gets its own correlation. Chapter 12.
 \item[variance] The standard deviation times itself. Its unit is squared. Chapter 1.
+\item[variance between the groups] How far the groups' own levels spread in a mixed model, in squared units of the outcome. Chapter 21.
 \item[variance inflation factor] How much the wobble of an effect, squared, grows because its column is linked with the others. 1 means no link. Chapter 9.
 \item[variogram] A curve of how much the values of two places differ, against how far apart the places are. Chapter 19.
 \item[variogram range] The distance at which a variogram levels off. Places further apart than this are unrelated. Chapter 19.
@@ -11218,6 +11154,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[von Mises distribution] The usual shape of one clump of directions round a circle: the circle's cousin of the bell curve. Chapter 19.
 \item[wander together] Two series wander together when each one wanders but the gap between them stays steady. (textbook name: cointegrated) Chapter 18.
 \item[washout] A break between the periods of a crossover trial, long enough for the first treatment to leave the body. Chapter 12.
+\item[weakly informative prior] A prior that keeps values within a broad range, on the scale of the data, and leaves the rest to the data. It does not stop every impossible value. Chapter 21.
 \item[weight] How much a row counts in a summary, such as how many pieces one sale stands for. In a survey, it is how many rows of the population one row stands for. Chapter 1.
 \item[weighted kappa] Cohen's kappa for ordered groups, in which a near miss counts as partly right. Chapter 13.
 \item[weighted least squares] Least squares in which some rows count more than others, by their weights. Chapter 8.

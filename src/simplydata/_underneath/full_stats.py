@@ -435,6 +435,7 @@ ENTRIES = [
         data="marks",
         ours="""
             table = sdata.get_example("marks")
+            table.keep_rows_where("subject", is_equal_to="Maths")
             interval = table.find_interval_of("marks", "average", test_method="bayesian")
             interval.get_cell_at(row=0, column="marks 95 % CI low")
         """,
@@ -442,6 +443,7 @@ ENTRIES = [
             import pandas as pd
             from scipy import stats
             df = pd.read_csv("marks.csv")
+            df = df[df["subject"] == "Maths"]                       # one row per child
             # find_interval_of("marks", "average", test_method="bayesian")
             average, variance, spread = stats.bayes_mvs(df["marks"].dropna(), alpha=0.95)
             average.minmax[0]                                       # (1)

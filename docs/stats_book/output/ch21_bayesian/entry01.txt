@@ -1,0 +1,4 @@
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+The average of "marks", with its 95 % Bayesian credible interval: 62.78 (54.69 to 70.87).
+Interval: Bayesian, with the uninformative (Jeffreys) prior; its posterior has a formula, so it needs no resampling; the number is the posterior mean (SciPy bayes_mvs, Oliphant 2006; the same as SciPy mvsdist). The average's interval is the usual t interval.
+54.689601827482676
