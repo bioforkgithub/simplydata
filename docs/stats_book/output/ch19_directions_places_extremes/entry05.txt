@@ -1,0 +1,5 @@
+Values of "zinc" become unrelated beyond about 1,894 (the variogram range, in the units of "east" and "north").
+Nugget 2,177 (the semivariance left even between very close places: measurement error or variation at shorter distances than were sampled), partial sill 4,154 (the further rise from the nugget up to the plateau).
+Method: R gstat::variogram(z ~ 1, locations = ~ x + y, data) (15 distance bins, up to a third of the diagonal), then gstat::fit.variogram(v, gstat::vgm("Sph")) with gstat's own start values and fit.method = 7 (weighted least squares, the weights the number of pairs / distance^2).
+simplydata chooses: the spherical curve (the default), gstat's own start values, and the range said in words, because for the exponential, Gaussian and Matern curves gstat's range parameter is not the practical range.
+Variogram of "zinc" (60 places): each dot is a bin of pairs of places, their distance apart and half the average squared difference of their values (R gstat::variogram); the line is the fitted spherical curve (gstat::fit.variogram). Where the curve levels off, the values are unrelated. The numbers: table.find_variogram_of("zinc", x="east", y="north").
