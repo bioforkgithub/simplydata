@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 20: simplydata and R: Places, directions and extremes
+"""Understanding 100 Packages, chapter 20: simplydata and R: Places, directions and extremes
 Program 1 of 2: The 100-year sea level
 
 What these R packages are for: These R packages answer questions about where and how extreme: is there a

@@ -4104,6 +4104,12 @@ STEPS = {
         "chances, here the chance of more than 8 hours.",
         "fitting a distribution by maximum likelihood.",
         'fit = table.fit_distribution_to("hours", "gamma")\nfit.find_chance_that_value(is_above=8)'),
+    "draw_share_tiles": Step(
+        "Tiles that show two columns of kinds",
+        "Each class is a column of tiles, as wide as its share of the pupils. Inside it, the tiles are as tall as "
+        "the shares of pupils who passed and failed.",
+        "a mosaic plot (mosaic).",
+        'tiles = table.start_chart()\ntiles.draw_share_tiles(x="class", colour="passed")\ntiles.save("share_tiles.png")'),
     "table.find_likely_values_below_limit_of": Step(
         "Values reported only as below a limit",
         "A lab writes the detection limit when a reading is too small to measure. This small table of readings "
@@ -4607,6 +4613,27 @@ STEPS = {
         "Conover's pair test after Friedman's test (frdAllPairsConoverTest).",
         'table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="conover")',
         who="R (PMCMRplus)"),
+    'table.compare_averages_of based_on="trimmed averages"': Step(
+        "Compare groups on trimmed averages",
+        "A few very high values can hide a difference. This sets aside the lowest and highest 20 % of each age "
+        "group and compares the averages of the rest.",
+        "Wilcox's ANOVA on trimmed averages (t1way).",
+        'table.compare_averages_of("crp", for_each_group_in="age_group", based_on="trimmed averages")',
+        who="R (WRS2)"),
+    'table.compare_each_pair_of based_on="trimmed averages"': Step(
+        "Every pair on trimmed averages",
+        "The same trimmed averages, two age groups at a time, with intervals that hold for all the pairs at once. "
+        "The p-values are adjusted by Hochberg's method, and the answer says so.",
+        "pair tests of trimmed averages (lincon).",
+        'table.compare_each_pair_of("crp", for_each_group_in="age_group", based_on="trimmed averages")',
+        who="R (WRS2)"),
+    'table.compare_before_and_after based_on="trimmed averages"': Step(
+        "Before and after on trimmed averages",
+        "Pain is measured twice in the same patients. Yuen's paired test compares the trimmed averages of the two "
+        "weeks, row by row.",
+        "Yuen's paired test (yuend).",
+        'table.compare_before_and_after("pain_week_0", "pain_week_4", based_on="trimmed averages")',
+        who="R (WRS2)"),
     # ---------------------------------------------------------------- 11.2 Exact tests, shapes and outliers
     "sdata.compare_averages": Step(
         "Compare two averages when you only have the summary",
@@ -4684,6 +4711,14 @@ STEPS = {
         "hospital out first.",
         "the partial correlation (pcor.test).",
         'table.find_correlation_between("crp", "procalcitonin", allowing_for="patient_days", show="result table")',
+        who="R (ppcor)"),
+    "table.find_correlation_between allowing_for=, taken_out_of=": Step(
+        "Set the third column aside from one column only",
+        "Here the days in hospital are taken out of procalcitonin only. Squared, it is the share of CRP that "
+        "procalcitonin explains on top of the days.",
+        "the semi-partial correlation (spcor.test).",
+        'table.find_correlation_between("crp", "procalcitonin", allowing_for="patient_days", '
+        'taken_out_of="procalcitonin")',
         who="R (ppcor)"),
     'table.find_correlation_between test_method="somers"': Step(
         "Ordered scores, and the interval of a median",

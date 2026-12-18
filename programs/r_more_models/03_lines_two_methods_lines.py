@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 13: simplydata and R: More kinds of models, lines and dose-response
+"""Understanding 100 Packages, chapter 13: simplydata and R: More kinds of models, lines and dose-response
 Program 3 of 3: Lines for two methods, lines that bend, and dose-response
 
 What these R packages are for: These R packages fit the models Python does not have, or does not fit the way R

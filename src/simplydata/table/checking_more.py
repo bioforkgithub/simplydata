@@ -22,6 +22,7 @@ New options of known words (each word calls the function here when the option is
 from __future__ import annotations
 
 import math
+import warnings
 
 import narwhals as nw
 import numpy as np
@@ -568,6 +569,72 @@ def calibration(model):
     print("Calibration numbers: the groups are the tenths of the predicted chances (pandas qcut, as R "
           "performance::performance_hosmer() cuts them); Brier score as R DescTools::BrierScore().")
     return chart, found
+
+
+BOX_TIDWELL = "Box-Tidwell test of a straight log-odds link"
+
+
+def box_tidwell(model):
+    """check_model_of(outcome="yes or no"): the Box-Tidwell check (book gaps, batch A, F9). Each number column of
+    using= whose values are all above 0 gets the term column * log(column) added, all in one refit of the same model
+    (statsmodels GLM Binomial, as R glm(y ~ x + x:log(x), family = binomial)); the Wald z of each added term asks
+    whether the column is straight on the log-odds scale. Columns with 0 or below are left out, with a note.
+    Gives back [(column, z, p)]; [] with a note when the refit has no reliable answer (separation, no convergence)."""
+    import statsmodels.api as sm
+    from statsmodels.tools.sm_exceptions import ConvergenceWarning, PerfectSeparationWarning
+
+    single = {term[0] for term in model["terms"] if len(term) == 1}
+    numbers = [name for name in model["variables"] if model["kinds"].get(name) == "number" and name in single]
+    if not numbers:
+        return []
+    usable, skipped = [], []
+    for name in numbers:
+        values = np.asarray(model["data"][name], dtype=float)
+        (usable if np.all(values > 0) else skipped).append(name)
+    if skipped:
+        listed = ", ".join(f'"{n}"' for n in skipped)
+        print(f"Note: the Box-Tidwell check takes the log of each number column, so {listed} (with values of 0 or "
+              "below) {} left out of it. To check {}, add a constant that makes every value positive in a new column "
+              "first (table.add_column(...)).".format("is" if len(skipped) == 1 else "are",
+                                                      "it" if len(skipped) == 1 else "them"))
+    if not usable:
+        return []
+    added = [np.asarray(model["data"][n], dtype=float) * np.log(np.asarray(model["data"][n], dtype=float))
+             for n in usable]
+    X = np.column_stack([np.asarray(model["X"], dtype=float)] + added)
+    if np.linalg.matrix_rank(X) < X.shape[1]:
+        print("Note: the Box-Tidwell check cannot be worked out here: a column times its log is the same as a mix of "
+              "the model's own columns (too few different values).")
+        return []
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        try:
+            fit = sm.GLM(np.asarray(model["y"], dtype=float), X, family=sm.families.Binomial()).fit()
+        except Exception as error:  # noqa: BLE001 older statsmodels stops on perfect separation
+            print(f"Note: the Box-Tidwell check cannot be worked out here: statsmodels stopped with: {error}")
+            return []
+    k = model["X"].shape[1]
+    trouble = [str(w.message) for w in caught if issubclass(w.category, (PerfectSeparationWarning, ConvergenceWarning))]
+    if trouble or not fit.converged or not np.all(np.isfinite(np.asarray(fit.bse, dtype=float)[k:])):
+        why = trouble[0].strip() if trouble else "the refit did not settle on an answer"
+        print("Note: the Box-Tidwell check cannot be worked out here: once each column times its log is added, the "
+              f"refit of the model has no reliable answer (statsmodels: {why}). This often means the added columns "
+              "tell the two outcomes apart completely (separation).")
+        return []
+    found = [(n, float(fit.tvalues[k + i]), float(fit.pvalues[k + i])) for i, n in enumerate(usable)]
+    bent = [(n, z, p) for n, z, p in found if p < 0.05]
+    terms = " + ".join(f"{n}:log({n})" for n in usable)
+    print(f"Box-Tidwell check of a straight log-odds link (statsmodels GLM Binomial with column x log(column) added, "
+          f"as R glm(... + {terms}, family = binomial)):")
+    if bent:
+        for n, z, p in bent:
+            print(f'  "{n}" bends on the log-odds scale (z = {_num(z)}): '
+                  f"{_p_clause(p, 'the link were truly straight')}. A curve may fit better: "
+                  f'explain(..., curve_for="{n}", with_knots=3).')
+    else:
+        print(f"  no column bends on the log-odds scale (each p-value is 0.05 or above; {len(found)} "
+              f"column{'s' if len(found) != 1 else ''} checked).")
+    return found
 
 
 # ---------------------------------------------------------------- find_model_averages_of(comparing=, ...)

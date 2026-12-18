@@ -255,7 +255,9 @@ R_PACKAGES = ("survival", "vegan", "mice", "lme4", "betareg", "pscl", "car", "ef
               "fitdistrplus", "statmod", "VGAM",
               # statistics book chapter 3: reliability study only: goftest (the Anderson-Darling statistic of a
               # fitted lognormal)
-              "goftest")
+              "goftest",
+              # book gaps, batch A: robust tests on trimmed averages (WRS2::t1way, lincon, yuend)
+              "WRS2")
 # S3d-3: the large optional packages of the Bayesian models (rstanarm with Stan). CI installs them in a step of their
 # own; the needs_r fixture does not ask for them, so without rstanarm only its own tests skip (test_s3d3_bayesian.py)
 R_PACKAGES_HEAVY = ("rstanarm", "rstan", "posterior")
@@ -391,6 +393,9 @@ R_ENTRY_POINTS = {
     ("table/models_r.py", "repeated_anova"), ("table/models_r.py", "group_influence"), ("table/models_r.py", "robust_cov"),
     ("table/models_r.py", "vif_r"), ("table/models_r.py", "gam_r"), ("table/models_r.py", "nakagawa_r"),
     ("table/models_r.py", "profile_intervals"),
+    # book gaps, batch A: trimmed averages (WRS2) and the influence measures of a GLM
+    ("table/trimmed.py", "several_groups"), ("table/trimmed.py", "pairs"), ("table/trimmed.py", "before_and_after"),
+    ("table/models_r.py", "influence_measures"), ("table/summaries.py", "_semi_partial_correlation"),
     ("table/time_series.py", "check_steady_over_time"), ("_signals.py", "_lomb_scargle"),
     ("_trend_season.py", "_r_stl_periodic"), ("_trend_season.py", "_r_mann_kendall"),
     ("_forecast.py", "r_forecast"), ("_forecast.py", "r_change_points"), ("_smoothing.py", "smooth"),

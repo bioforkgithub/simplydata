@@ -84,6 +84,8 @@ ALLOWED = {
     "table/models.py::ModelWords._whole_column_tests": "Wald chi-square b' V^-1 b from the fitted covariance",
     "table/models.py::ModelWords._model_notes": "variance inflation factors from the correlation matrix",
     # S3a-3
+    "table/checking_more.py::box_tidwell": "matrix_rank: the same column check before the statsmodels GLM refit with "
+                                           "the x log(x) columns (book gaps, batch A)",
     "table/checking_more.py::manova": "matrix_rank: refuses columns that repeat others before statsmodels MANOVA",
     # reflex sweep (approved by Manish 2026-12-02): the same check before Box's M and Hotelling's T-squared
     "table/checking_more.py::box_m": "matrix_rank: refuses columns that repeat others before statsmodels "

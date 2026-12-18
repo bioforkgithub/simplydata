@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 11: simplydata and R: Tests, pairs and effect sizes
+"""Understanding 100 Packages, chapter 11: simplydata and R: Tests, pairs and effect sizes
 Program 1 of 3: Comparing groups in pairs, and effect sizes
 
 What these R packages are for: These R packages give the tests and measures that Python lacks: exact tests of
@@ -68,20 +68,38 @@ table.compare_spreads_of("crp", for_each_group_in="ward", test_method="f")
 # R (stats) job: the Ansari-Bradley test with tied values (ansari.test).
 table.compare_spreads_of("crp", for_each_group_in="ward", test_method="ansari")
 
-# ---- Step 10: Compare three columns of the same patients
+# ---- Step 10: Compare groups on trimmed averages
+# A few very high values can hide a difference. This sets aside the lowest and highest 20 % of each age group
+# and compares the averages of the rest.
+# R (WRS2) job: Wilcox's ANOVA on trimmed averages (t1way).
+table.compare_averages_of("crp", for_each_group_in="age_group", based_on="trimmed averages")
+
+# ---- Step 11: Every pair on trimmed averages
+# The same trimmed averages, two age groups at a time, with intervals that hold for all the pairs at once. The
+# p-values are adjusted by Hochberg's method, and the answer says so.
+# R (WRS2) job: pair tests of trimmed averages (lincon).
+table.compare_each_pair_of("crp", for_each_group_in="age_group", based_on="trimmed averages")
+
+# ---- Step 12: Before and after on trimmed averages
+# Pain is measured twice in the same patients. Yuen's paired test compares the trimmed averages of the two
+# weeks, row by row.
+# R (WRS2) job: Yuen's paired test (yuend).
+table.compare_before_and_after("pain_week_0", "pain_week_4", based_on="trimmed averages")
+
+# ---- Step 13: Compare three columns of the same patients
 # Each patient gave a pain score in week 0, week 4 and week 8. Friedman's test compares the three weeks
 # patient by patient, and Kendall's W says how alike the patients rank the weeks.
 # R (effectsize) job: Friedman's test with Kendall's W and its interval (friedman.test, kendalls_w).
 table.compare_matched_columns("pain_week_0", "pain_week_4", "pain_week_8")
 
-# ---- Step 11: Which weeks differ, patient by patient
+# ---- Step 14: Which weeks differ, patient by patient
 # First the three week columns go into one column, one row per patient and week. Then Nemenyi's test compares
 # each pair of weeks, matched by patient.
 # R (PMCMRplus) job: Nemenyi's pair test after Friedman's test (frdAllPairsNemenyiTest).
 table.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
 table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="nemenyi")
 
-# ---- Step 12: The same pairs with Conover's test
+# ---- Step 15: The same pairs with Conover's test
 # Conover's test asks the same question as Nemenyi's and often finds a difference more easily.
 # R (PMCMRplus) job: Conover's pair test after Friedman's test (frdAllPairsConoverTest).
 table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="conover")

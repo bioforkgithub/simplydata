@@ -254,7 +254,7 @@ Statistics is large, and simplydata does not do all of it yet. The appendix `{}`
 
 \unsection{What is in this edition}{start:edition}
 
-The book has 21 chapters, in the order of a statistics course. Together they explain 345 methods (118 taught in standard courses and used in most papers, 168 common in some fields, 59 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival), chapter 12 (Repeated measures and mixed models), chapter 13 (Agreement, reliability and diagnostic accuracy), chapter 14 (Resampling, many tests at once, and equivalence), chapter 15 (Power, sample size, study designs and surveys), chapter 18 (Time series and forecasts) and chapter 19 (Directions, places and extremes). The chapters come one at a time, in this order:
+The book has 21 chapters, in the order of a statistics course. Together they explain 352 methods (119 taught in standard courses and used in most papers, 172 common in some fields, 61 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival), chapter 12 (Repeated measures and mixed models), chapter 13 (Agreement, reliability and diagnostic accuracy), chapter 14 (Resampling, many tests at once, and equivalence), chapter 15 (Power, sample size, study designs and surveys), chapter 18 (Time series and forecasts) and chapter 19 (Directions, places and extremes). The chapters come one at a time, in this order:
 
 \begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
 \toprule
@@ -263,12 +263,12 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 1 & Describing data & 25 & written \\
 2 & Probability and distributions & 7 & written \\
 3 & Samples, confidence intervals and the idea of a test & 15 & written \\
-4 & One and two groups & 17 & written \\
-5 & Several groups & 20 & written \\
-6 & Counts and tables, risks and rates & 18 & written \\
-7 & Correlation, lines and curves & 24 & written \\
+4 & One and two groups & 18 & written \\
+5 & Several groups & 22 & written \\
+6 & Counts and tables, risks and rates & 19 & written \\
+7 & Correlation, lines and curves & 25 & written \\
 8 & Multiple regression, ANOVA tables and multiple imputation & 26 & written \\
-9 & Checking, comparing and choosing models & 16 & written \\
+9 & Checking, comparing and choosing models & 18 & written \\
 10 & Other outcomes: yes or no, counts, shares and ordered groups & 19 & written \\
 11 & Survival & 17 & written \\
 12 & Repeated measures and mixed models & 21 & written \\
@@ -284,7 +284,7 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 \bottomrule
 \end{tabular}\end{center}
 
-The appendix `{}`Not in simplydata yet'{}' lists 84 more topics. Each line names a package that does it today.
+The appendix `{}`Not in simplydata yet'{}' lists 82 more topics. Each line names a package that does it today.
 
 \tableofcontents
 
@@ -364,7 +364,7 @@ Do you know your question, but not the name of the method? Find the question her
 \item Do some groups vary more than others? \textbf{Do the spreads differ: Levene's test and O'Brien's test}: \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:13})
 \item Which other tests compare the spreads of several groups, and how do they differ from Levene's? \textbf{Spreads, two more ways: Bartlett's test and the Fligner-Killeen test}: \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:14})
 \item Does one of two groups vary more than the other, and by how much? \textbf{The spreads of two groups: the F test, the Ansari-Bradley test and Mood's test}: \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of} (chapter 5, page \pageref{entry:ch05_several_groups:15})
-\item Is one column of kinds linked to another, such as infection to age group? \textbf{Two columns of kinds: the chi-square test of independence and Cram\'er's V}: \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:1})
+\item Is one column of kinds linked to another, such as infection to age group? \textbf{Two columns of kinds: the chi-square test of independence and Cram\'er's V}: \code{draw\_\allowbreak{}share\_\allowbreak{}tiles}, \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:1})
 \item I only have the counts of a table, not the rows. Can I still test for a link? \textbf{A table of counts from a paper: the chi-square test from counts}: \code{sdata.\allowbreak{}compare\_\allowbreak{}counts} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:2})
 \item My table has small counts. Which test gives a p-value I can trust? \textbf{Small counts: Fisher's exact test}: \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:3})
 \item I compare a yes or no answer in two small groups. Is there an exact test that misses fewer real differences than Fisher's? \textbf{Two groups, small counts, more power: Barnard's test and Boschloo's test}: \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of} (chapter 6, page \pageref{entry:ch06_counts_risks_rates:4})
@@ -2737,6 +2737,10 @@ table.compare_before_and_after("pain_week_0", "pain_week_8", test_method="sign")
 
 \par\noindent\textbf{Why simplydata chose this.} The sign test: rows with no change left out, the exact binomial p-value on the ups and downs (as R DescTools::\code{SignTest()}). The sign test assumes only that the changes are independent; it ignores their size, so it is safe for lopsided changes but finds less (Dixon \& Mood 1946).
 
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after based\_\allowbreak{}on=\textquotedbl{}trimmed averages\textquotedbl{}}: R WRS2::\code{yuend()}
+
+\par\noindent\textbf{Why simplydata chose this.} Yuen's test for paired values on 20 \% trimmed averages, R WRS2::\code{yuend(after,\allowbreak{} before,\allowbreak{} tr = 0.\allowbreak{}2)}, two-sided, with its 95 \% interval and the explanatory measure of effect size. The paired form of Yuen's trimmed test (Wilcox \& Keselman 2003; Mair \& Wilcox 2020) keeps its power when a few changes are extreme; it compares the trimmed averages of the two columns, allowing for the pairing.
+
 \par\noindent\textbf{Sources.} Wilcoxon F (1945). Individual Comparisons by Ranking Methods. Biometrics Bulletin 1(6):80-83. \url{https://doi.org/10.2307/3001968}; Dixon WJ, Mood AM (1946). The Statistical Sign Test. Journal of the American Statistical Association 41(236):557-566. \url{https://doi.org/10.1080/01621459.1946.10501898}; Hollander M, Wolfe DA, Chicken E (2015). Nonparametric Statistical Methods (3rd ed.). Wiley Series in Probability and Statistics. Wiley. \url{https://doi.org/10.1002/9781119196037}
 
 \needspace{16\baselineskip}\section{Yes or no, asked twice: McNemar's test}\label{entry:ch04_two_groups:9}
@@ -2950,6 +2954,10 @@ table.compare_averages_of("buttercup", for_each_group_in="field", test_method="m
 
 \par\noindent\textbf{Why simplydata chose this.} Mood's median test: the chi-square test of the counts above and not above the overall median (SciPy \code{median\_\allowbreak{}test} with its defaults, as R \code{chisq.\allowbreak{}test(table(group,\allowbreak{} x \textgreater{} median(x)))}). The median test uses only which side of the overall median each value lies on, so in most settings it finds less than other rank tests (Freidlin \& Gastwirth 2000); it is an option for readers who want medians only.
 
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of based\_\allowbreak{}on=\textquotedbl{}trimmed averages\textquotedbl{}}: R WRS2::\code{t1way()}
+
+\par\noindent\textbf{Why simplydata chose this.} 20 \% trimmed averages: 2 groups by Yuen's test (SciPy \code{ttest\_\allowbreak{}ind(trim=0.\allowbreak{}2)}), 3 or more by Wilcox's one-way ANOVA on trimmed averages (R WRS2::\code{t1way(tr = 0.\allowbreak{}2)}), with the explanatory measure of effect size and its bootstrap interval (100 resamples, seed 1). Trimmed averages keep the test's power when a few values are extreme or the tails are heavy, where the average loses it, and 20 \% is the amount Wilcox recommends (Wilcox \& Keselman 2003; Mair \& Wilcox 2020). Yuen 1974 extends Welch's test to them; the explanatory effect size is Wilcox \& Tian 2011's.
+
 \par\noindent\textbf{Sources.} Kruskal WH, Wallis WA (1952). Use of Ranks in One-Criterion Variance Analysis. Journal of the American Statistical Association 47(260):583-621. \url{https://doi.org/10.1080/01621459.1952.10483441}; Freidlin B, Gastwirth JL (2000). Should the Median Test be Retired from General Use? The American Statistician 54(3):161-164. \url{https://doi.org/10.1080/00031305.2000.10474539}
 
 \needspace{16\baselineskip}\section{Groups in a natural order: the Jonckheere-Terpstra test}\label{entry:ch05_several_groups:4}
@@ -3075,6 +3083,10 @@ table.compare_each_pair_of("buttercup", for_each_group_in="field", test_method="
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}games-howell\textquotedbl{}}: R rstatix::\code{games\_\allowbreak{}howell\_\allowbreak{}test()}
 
 \par\noindent\textbf{Why simplydata chose this.} The Games-Howell test (R rstatix::\code{games\_\allowbreak{}howell\_\allowbreak{}test()}), with intervals that hold for all the pairs at once. Games \& Howell 1976 use Tukey's studentized range with each pair's own spread and Welch's degrees of freedom, so the intervals allow for unequal spreads and group sizes.
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}each\_\allowbreak{}pair\_\allowbreak{}of based\_\allowbreak{}on=\textquotedbl{}trimmed averages\textquotedbl{}}: R WRS2::\code{lincon()}
+
+\par\noindent\textbf{Why simplydata chose this.} Each pair by Yuen's test of 20 \% trimmed averages, R WRS2::\code{lincon(tr = 0.\allowbreak{}2)}: intervals that hold for all the pairs at once, and p-values adjusted by Hochberg's method, lincon's own default. lincon is the follow-up WRS2 gives to the ANOVA on trimmed averages (Mair \& Wilcox 2020). Its default, Hochberg's step-up method (Hochberg 1988), is kept so the numbers match WRS2; it differs from the Holm adjustment of the default pair tests, and the printout says so.
 
 \par\noindent\textbf{Sources.} Kramer CY (1956). Extension of Multiple Range Tests to Group Means with Unequal Numbers of Replications. Biometrics 12(3):307-310. \url{https://doi.org/10.2307/3001469}; Hayter AJ (1984). A Proof of the Conjecture that the Tukey-Kramer Multiple Comparisons Procedure is Conservative. The Annals of Statistics 12(1):61-75. \url{https://doi.org/10.1214/aos/1176346392}; Games PA, Howell JF (1976). Pairwise Multiple Comparison Procedures with Unequal N's and/or Variances: A Monte Carlo Study. Journal of Educational Statistics 1(2):113-125. \url{https://doi.org/10.3102/10769986001002113}
 
@@ -3389,6 +3401,10 @@ table.compare_counts_of("infected", for_each_group_in="age_group")
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}counts\_\allowbreak{}of}: SciPy \code{crosstab()}.to\_numpy(), \code{chi2\_\allowbreak{}contingency()}, \code{contingency.\allowbreak{}association()}
 
 \par\noindent\textbf{Why simplydata chose this.} The chi-square test of independence, with Yates' continuity correction for 2 x 2 tables only (as R \code{chisq.\allowbreak{}test()}); Cram\'er's V, unadjusted (R effectsize::\code{cramers\_\allowbreak{}v(adjust = FALSE)}, said in the sentence; effectsize's own default corrects it for bias). Barnard's and Boschloo's tests take the \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} groups as the two samples (R Exact::\code{exact.\allowbreak{}test()} fixes the row totals). simplydata matches R \code{chisq.\allowbreak{}test()} so that results agree with R. The evidence on small tables favours other choices: Campbell 2007 recommends the 'N - 1' chi-square without Yates' correction (and Fisher's test when an expected count is below 1), and Yates' correction is conservative (Haviland 1990). Cochran 1954's rule is no expected count below 1 and at most 20 \% below 5; simplydata's note is stricter. The test is Pearson's (Pearson 1900), with the degrees of freedom of Fisher 1922; V is Cram\'er's measure of the strength of the link (Cram\'er 1946).
+
+\par\noindent\textbf{Underneath.} \code{draw\_\allowbreak{}share\_\allowbreak{}tiles}: statsmodels \code{mosaic()}
+
+\par\noindent\textbf{Why simplydata chose this.} A mosaic plot from statsmodels graphics.mosaicplot.mosaic: one column of tiles for each x group, as wide as its share of the rows, the tiles as tall as each colour group's share in it, a gap of 0.01, no words on the tiles. Areas proportional to the counts show both the group sizes and the split inside each group, so a link between the two columns shows as tiles at different heights (Friendly 1994).
 
 \par\noindent\textbf{Sources.} Pearson K (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 50:157-175. \url{https://doi.org/10.1080/14786440009463897}; Fisher RA (1922). On the Interpretation of $\chi$2 from Contingency Tables, and the Calculation of P. Journal of the Royal Statistical Society 85(1):87-94. \url{https://doi.org/10.2307/2340521}; Cram\'er H (1946). Mathematical Methods of Statistics. Princeton University Press (Princeton Mathematical Series 9). \url{https://doi.org/10.1515/9781400883868}; Cohen J (1988; reprinted 2013). Statistical Power Analysis for the Behavioral Sciences. 2nd ed. Hillsdale, NJ: Lawrence Erlbaum Associates; reprinted New York: Routledge. \url{https://doi.org/10.4324/9780203771587}
 
@@ -4092,6 +4108,10 @@ table.find_correlation_between("hours", "marks", allowing_for="height", show="re
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between allowing\_\allowbreak{}for=,\allowbreak{} show=\textquotedbl{}result table\textquotedbl{}}: R ppcor::\code{pcor.\allowbreak{}test()}
 
 \par\noindent\textbf{Why simplydata chose this.} With \code{allowing\_\allowbreak{}for=} one row of R ppcor::\code{pcor.\allowbreak{}test()}'s numbers: the partial r, its statistic (t on n - 3 degrees of freedom for Pearson and Spearman, z for Kendall), the two-sided p-value and the rows; no interval, as ppcor gives none. The same call as the printed sentence, so the table and the sentence agree; every number is ppcor's own, nothing is worked out again. The partial correlation is the correlation of what is left of the two columns after the third is taken out (Fisher 1915 for the distribution of r); ppcor computes it and its test (Kim 2015).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between allowing\_\allowbreak{}for=,\allowbreak{} taken\_\allowbreak{}out\_\allowbreak{}of=}: R ppcor::\code{spcor.\allowbreak{}test()}
+
+\par\noindent\textbf{Why simplydata chose this.} The semi-partial (part) correlation from R ppcor::\code{spcor.\allowbreak{}test()}: \code{allowing\_\allowbreak{}for=} is taken out of the column named in \code{taken\_\allowbreak{}out\_\allowbreak{}of=} only. The semi-partial correlation, squared, is what one column adds to explaining the other on top of the third, which the partial correlation does not say (Kim 2015).
 
 \par\noindent\textbf{Sources.} Kim S (2015). ppcor: An R Package for a Fast Calculation to Semi-partial Correlation Coefficients. Communications for Statistical Applications and Methods 22(6):665-674. \url{https://doi.org/10.5351/CSAM.2015.22.6.665}
 
@@ -5284,6 +5304,10 @@ numbers.keep_rows_where("check", is_equal_to="Breusch-Pagan test (chi-square)")
 
 \par\noindent\textbf{Why simplydata chose this.} The numbers \code{check\_\allowbreak{}model\_\allowbreak{}of} prints, as a table: variance inflation factors, Koenker's Breusch-Pagan test and White's test (least squares), the Brier score and the Hosmer-Lemeshow test (yes or no), the number of rows with a Cook's distance above 0.5; with \code{test\_\allowbreak{}method=\textquotedbl{}bayesian\textquotedbl{}} R-hat, effective draws and the posterior predictive check. The same calls as the printout (statsmodels \code{het\_\allowbreak{}breuschpagan(robust=True)}, \code{het\_\allowbreak{}white}, \code{variance\_\allowbreak{}inflation\_\allowbreak{}factor}; R car::vif, performance::\code{performance\_\allowbreak{}hosmer}, posterior::\code{summarise\_\allowbreak{}draws}), so the table and the printed numbers agree. Koenker's form does not assume bell-shaped errors (Koenker 1981); the pictures stay the way to judge a model (Hosmer et al. 1997). For a group column with 3 groups or more, car::vif gives the generalised VIF (Fox \& Monette 1992). The further checks include the Durbin-Watson statistic (Durbin \& Watson 1950) and the RESET test (Ramsey 1969), and the Lagrange multiplier test of a straight line (Godfrey 1988).
 
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}check\_\allowbreak{}model\_\allowbreak{}of outcome=\textquotedbl{}yes or no\textquotedbl{} (Box-Tidwell)}: statsmodels \code{add\_\allowbreak{}constant()}, \code{DataFrame()}, \code{log()}, \code{GLM()}.fit(), \code{astype()}, \code{families.\allowbreak{}Binomial()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Box-Tidwell check of a straight log-odds link: each number column of \code{using=} with every value above 0 gets the column times its log, all in one refit (statsmodels GLM Binomial, as R \code{glm()}), and its Wald z is the test. A logistic model assumes each number column is straight on the log-odds scale; the added x \code{log(x)} term tests that (Box \& Tidwell 1962; Hosmer, Lemeshow \& Sturdivant 2013).
+
 \par\noindent\textbf{Sources.} Breusch TS, Pagan AR (1979). A Simple Test for Heteroscedasticity and Random Coefficient Variation. Econometrica 47:1287. \url{https://doi.org/10.2307/1911963}; Koenker R (1981). A note on studentizing a test for heteroscedasticity. Journal of Econometrics 17:107-112. \url{https://doi.org/10.1016/0304-4076(81)90062-2}; White H (1980). A Heteroskedasticity-Consistent Covariance Matrix Estimator and a Direct Test for Heteroskedasticity. Econometrica 48(4):817-838. \url{https://doi.org/10.2307/1912934}; O'Brien RM (2007). A Caution Regarding Rules of Thumb for Variance Inflation Factors. Quality \& Quantity 41:673-690. \url{https://doi.org/10.1007/s11135-006-9018-6}
 
 \needspace{16\baselineskip}\section{Tests for a missed bend: the RESET, Harvey-Collier and Rainbow tests}\label{entry:ch09_checking_models:3}
@@ -5373,6 +5397,10 @@ table.show_rows_that_pull_model("marks", using=["hours", "breakfast"])
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}that\_\allowbreak{}pull\_\allowbreak{}model}: statsmodels \code{OLS()}.fit(), \code{add\_\allowbreak{}constant()}, \code{OLSInfluence()}, \code{argsort()}, \code{DataFrame()}, \code{index.\allowbreak{}to\_\allowbreak{}numpy()}
 
 \par\noindent\textbf{Why simplydata chose this.} Rows with Cook's distance above 4/n, biggest first (at most 10), with leverage and residuals; for mixed models groups above 4/k. Cook's distance measures how much a row moves the fit (Cook 1977); 4/n is a rule of thumb (Bollen \& Jackman 1990; see also Bollen \& Jackman 1985), not a test, and the printout says to remove a row only for a reason. Leverage is the diagonal of the hat matrix (Hoaglin \& Welsch 1978).
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}show\_\allowbreak{}rows\_\allowbreak{}that\_\allowbreak{}pull\_\allowbreak{}model show=\textquotedbl{}all measures\textquotedbl{}}: statsmodels \code{OLS()}.fit(), \code{add\_\allowbreak{}constant()}, \code{OLSInfluence()}, \code{DataFrame()}, \code{index.\allowbreak{}to\_\allowbreak{}numpy()}
+
+\par\noindent\textbf{Why simplydata chose this.} Every row in table order with DFBETAS (\code{\textquotedbl{}pull on \textless{}effect\textgreater{}\textquotedbl{}}), DFFITS (\code{\textquotedbl{}pull on own prediction\textquotedbl{}}) and the covariance ratio (\code{\textquotedbl{}pull on errors\textquotedbl{}}): statsmodels OLSInfluence for \code{outcome=\textquotedbl{}numbers\textquotedbl{}}, R \code{influence.\allowbreak{}measures()} for the other outcomes; the printout counts the rows beyond 2 / \code{sqrt(n)}, 2 * \code{sqrt(p / n)} and \textbar{}ratio - 1\textbar{} above 3 * p / n. Cook's distance sums a row's pull over all effects; DFBETAS shows which effect it moves, DFFITS its own prediction and the covariance ratio the precision (Belsley, Kuh \& Welsch 1980). Their cut-offs are rules of thumb from the same book, given to flag rows to look at, not to remove.
 
 \par\noindent\textbf{Sources.} Cook RD (1977). Detection of Influential Observation in Linear Regression. Technometrics 19:15-18. \url{https://doi.org/10.2307/1268249}; Hoaglin DC, Welsch RE (1978). The Hat Matrix in Regression and ANOVA. The American Statistician 32(1):17-22. \url{https://doi.org/10.1080/00031305.1978.10479237}; Bollen KA, Jackman RW (1990). Regression diagnostics: an expository treatment of outliers and influential cases. In Fox J, Long JS (eds.), Modern Methods of Data Analysis, pp. 257-291. Sage, Newbury Park, CA (ISBN 0-8039-3366-5). \url{https://ci.nii.ac.jp/ncid/BA10580603}
 
@@ -9852,8 +9880,6 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
-\item L12. Robust ANOVA on trimmed means. Importance 3. \textit{Who does it today:} R WRS2 \code{t1way()}.
-
 \item N15. Aligned rank transform / Scheirer-Ray-Hare. Importance 3. \textit{Who does it today:} R ARTool \code{art()}, rcompanion \code{scheirerRayHare()}.
 
 \item O18. Predicted values / marginal effects plots: a chart of predictions and marginal effects (the rest is in chapter 8). Importance 2. \textit{Who does it today:} R ggeffects; R marginaleffects.
@@ -9889,8 +9915,6 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item O27. Vuong test of non-nested models. Importance 3. \textit{Who does it today:} R nonnest2 \code{vuongtest()}.
 
 \item O28. Cross-validated search over tuning settings and learning curves. Importance 3. \textit{Who does it today:} scikit-learn GridSearchCV, \code{learning\_\allowbreak{}curve}.
-
-\item O29. Influence per coefficient: DFBETAS, DFFITS, covariance ratio. Importance 1. \textit{Who does it today:} R stats \code{dfbetas()}, \code{dffits()}, \code{covratio()}; statsmodels OLSInfluence.
 
 \end{itemize}
 

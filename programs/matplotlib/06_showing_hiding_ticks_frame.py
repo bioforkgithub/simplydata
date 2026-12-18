@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 5: simplydata and matplotlib
+"""Understanding 100 Packages, chapter 5: simplydata and matplotlib
 Program 6 of 13: Showing and hiding ticks and the frame
 
 What matplotlib is for: matplotlib draws charts. It gives every chart its canvas, its axes, its titles and its
