@@ -415,6 +415,31 @@ def robust_cov(model, kind="HC3", groups=None):
     return np.asarray(out, dtype=float).reshape(k, k)
 
 
+def influence_measures(model):
+    """R influence.measures() of the GLM show_rows_that_pull_model fitted (refitted in R on the same model matrix):
+    DFBETAS (one column per model column), DFFITS and the covariance ratio of each row, for
+    show_rows_that_pull_model(show="all measures"); statsmodels' GLMInfluence has no covariance ratio."""
+    from .._r import r_call
+
+    fit, kind = model["fit"], model["kind"]
+    values = {"y": np.asarray(model["y"], dtype=float), "X": np.asarray(model["X"], dtype=float)}
+    link = fit.get("link")
+    family = {"binomial": f"binomial(link = '{link or 'logit'}')", "poisson": f"poisson(link = '{link or 'log'}')",
+              "quasipoisson": "quasipoisson", "gamma": f"Gamma(link = '{link or 'log'}')"}
+    packages = ()
+    if kind == "negbin":
+        code, packages = "m <- MASS::glm.nb(y ~ 0 + X); ", ("MASS",)
+    else:
+        code = f"m <- stats::glm(y ~ 0 + X, family = {family[kind]}); "
+    k = model["X"].shape[1]
+    code += (f"i <- stats::influence.measures(m)$infmat; list(betas = unname(as.vector(t(i[, 1:{k}, drop = FALSE]))), "
+             f"fits = unname(i[, {k + 1}]), ratio = unname(i[, {k + 2}]))")
+    return r_call(code, packages=packages, source="stats::influence.measures",
+                  what="DFBETAS, DFFITS and the covariance ratio of a GLM (R influence.measures())",
+                  python_note="statsmodels' GLMInfluence has no covariance ratio; for outcome=\"numbers\" "
+                              "show=\"all measures\" works without R (statsmodels OLSInfluence)", **values)
+
+
 def profile_intervals(model):
     """R stats::confint() of the GLM explain() fitted (refitted in R on the same model matrix, offset and tries):
     95 % profile-likelihood intervals of each effect, on the log scale (R 4.4 moved them from MASS into stats)."""

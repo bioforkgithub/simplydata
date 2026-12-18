@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 8: simplydata and SciPy
+"""Understanding 100 Packages, chapter 8: simplydata and SciPy
 Program 14 of 21: Filters and envelopes
 
 What SciPy is for: SciPy is a toolbox for science. It has the statistical tests, the named distributions (like

@@ -199,7 +199,7 @@
 \renewcommand{\sectionmark}[1]{}
 \fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\sffamily\small\thepage}\renewcommand{\headrulewidth}{0pt}}
 
-\hypersetup{pdftitle={Understanding 99 Packages},pdfsubject={One program for every library underneath simplydata}}
+\hypersetup{pdftitle={Understanding 100 Packages},pdfsubject={One program for every library underneath simplydata}}
 
 \newtcolorbox{learnedbox}{boxbase,colback=brandlight,colframe=brand,title={What you learned\par}}
 
@@ -216,7 +216,7 @@
 \end{tikzpicture}
 \vspace*{1.2cm}
 {\color{white}\sffamily
-{\fontsize{40}{46}\selectfont\bfseries Understanding 99 Packages\par}
+{\fontsize{40}{46}\selectfont\bfseries Understanding 100 Packages\par}
 \vspace{0.6cm}
 {\LARGE One program for every library underneath simplydata\par}}
 \vspace{3.6cm}
@@ -255,9 +255,9 @@ table.keep_rows_where("marks", is_above=50)
 
 Most simplydata words print their own answer in a sentence, such as \code{\textquotedbl{}Kept 43 of 54 rows where marks is above 50.\allowbreak{}\textquotedbl{}} A word that only gives back a value, such as a list of column names, has \code{print(.\allowbreak{}.\allowbreak{}.\allowbreak{})} around it, so you see the value. Under each step, the book shows what the step printed when the book was made.
 
-\unsection{Why 99 packages}{start:n}
+\unsection{Why 100 packages}{start:n}
 
-This book teaches 99 packages: 11 Python packages (pandas, Polars, DuckDB, seaborn, matplotlib, NumPy, xarray, SciPy, statsmodels, patsy and SymPy) and 88 R packages. A package counts when it has a chapter, a program or a step of its own. The number is counted from the plan of the book each time the book is made, so it always matches what is inside. Small helper packages that only read or write a kind of file are not counted. The R packages are named in the chapters about R.
+This book teaches 100 packages: 11 Python packages (pandas, Polars, DuckDB, seaborn, matplotlib, NumPy, xarray, SciPy, statsmodels, patsy and SymPy) and 89 R packages. A package counts when it has a chapter, a program or a step of its own. The number is counted from the plan of the book each time the book is made, so it always matches what is inside. Small helper packages that only read or write a kind of file are not counted. The R packages are named in the chapters about R.
 
 \unsection{What is in this edition}{start:edition}
 
@@ -7791,6 +7791,16 @@ likely.show()
 \end{lstlisting}
 \printedoutput{output/statsmodels/02_pairs_groups_spreads_percents/step06.txt}
 
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Tiles that show two columns of kinds}\par\nopagebreak
+Each class is a column of tiles, as wide as its share of the pupils. Inside it, the tiles are as tall as the shares of pupils who passed and failed.
+\par\noindent{\sffamily\small\color{inkgrey}statsmodels job: a mosaic plot (mosaic).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+tiles = table.start_chart()
+tiles.draw_share_tiles(x="class", colour="passed")
+tiles.save("share_tiles.png")
+\end{lstlisting}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/statsmodels_02_pairs_groups_spreads_percents_step07_share_tiles.pdf}\end{center}
+
 \begin{learnedbox}You can compare every pair of groups, compare spreads, compare a percent with a number, fit a distribution to a column, and find likely values for readings below a detection limit.\end{learnedbox}
 
 \section{Risks, rates, agreement and many p-values}
@@ -8669,30 +8679,54 @@ table.compare_spreads_of("crp", for_each_group_in="ward", test_method="ansari")
 \end{lstlisting}
 \printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step09.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Compare three columns of the same patients}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 10: Compare groups on trimmed averages}\par\nopagebreak
+A few very high values can hide a difference. This sets aside the lowest and highest 20 \% of each age group and compares the averages of the rest.
+\par\noindent{\sffamily\small\color{inkgrey}R (WRS2) job: Wilcox's ANOVA on trimmed averages (t1way).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_averages_of("crp", for_each_group_in="age_group", based_on="trimmed averages")
+\end{lstlisting}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step10.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Every pair on trimmed averages}\par\nopagebreak
+The same trimmed averages, two age groups at a time, with intervals that hold for all the pairs at once. The p-values are adjusted by Hochberg's method, and the answer says so.
+\par\noindent{\sffamily\small\color{inkgrey}R (WRS2) job: pair tests of trimmed averages (lincon).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_each_pair_of("crp", for_each_group_in="age_group", based_on="trimmed averages")
+\end{lstlisting}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step11.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: Before and after on trimmed averages}\par\nopagebreak
+Pain is measured twice in the same patients. Yuen's paired test compares the trimmed averages of the two weeks, row by row.
+\par\noindent{\sffamily\small\color{inkgrey}R (WRS2) job: Yuen's paired test (yuend).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_before_and_after("pain_week_0", "pain_week_4", based_on="trimmed averages")
+\end{lstlisting}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step12.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 13: Compare three columns of the same patients}\par\nopagebreak
 Each patient gave a pain score in week 0, week 4 and week 8. Friedman's test compares the three weeks patient by patient, and Kendall's W says how alike the patients rank the weeks.
 \par\noindent{\sffamily\small\color{inkgrey}R (effectsize) job: Friedman's test with Kendall's W and its interval (friedman.test, \code{kendalls\_\allowbreak{}w}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_matched_columns("pain_week_0", "pain_week_4", "pain_week_8")
 \end{lstlisting}
-\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step10.txt}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step13.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Which weeks differ, patient by patient}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 14: Which weeks differ, patient by patient}\par\nopagebreak
 First the three week columns go into one column, one row per patient and week. Then Nemenyi's test compares each pair of weeks, matched by patient.
 \par\noindent{\sffamily\small\color{inkgrey}R (PMCMRplus) job: Nemenyi's pair test after Friedman's test (frdAllPairsNemenyiTest).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.gather_into_rows(["pain_week_0", "pain_week_4", "pain_week_8"], names_to="week", values_to="pain")
 table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="nemenyi")
 \end{lstlisting}
-\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step11.txt}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step14.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 12: The same pairs with Conover's test}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 15: The same pairs with Conover's test}\par\nopagebreak
 Conover's test asks the same question as Nemenyi's and often finds a difference more easily.
 \par\noindent{\sffamily\small\color{inkgrey}R (PMCMRplus) job: Conover's pair test after Friedman's test (frdAllPairsConoverTest).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="conover")
 \end{lstlisting}
-\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step12.txt}
+\printedoutput{output/r_tests/01_comparing_groups_pairs_effect/step15.txt}
 
 \begin{learnedbox}You can see how big a difference is, compare every pair of groups with the test that suits them, show the result as letters, and compare columns of the same patients, with the pairs after Friedman's test.\end{learnedbox}
 
@@ -8817,24 +8851,32 @@ table.find_correlation_between("crp", "procalcitonin", allowing_for="patient_day
 \end{lstlisting}
 \printedoutput{output/r_tests/03_correlations_many_tests_at/step03.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Ordered scores, and the interval of a median}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Set the third column aside from one column only}\par\nopagebreak
+Here the days in hospital are taken out of procalcitonin only. Squared, it is the share of CRP that procalcitonin explains on top of the days.
+\par\noindent{\sffamily\small\color{inkgrey}R (ppcor) job: the semi-partial correlation (spcor.test).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.find_correlation_between("crp", "procalcitonin", allowing_for="patient_days", taken_out_of="procalcitonin")
+\end{lstlisting}
+\printedoutput{output/r_tests/03_correlations_many_tests_at/step04.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Ordered scores, and the interval of a median}\par\nopagebreak
 Pain scores are in order but are not true measurements, so Somers' d measures how they go together. The median CRP of each ward then gets its exact interval.
 \par\noindent{\sffamily\small\color{inkgrey}R (DescTools) job: measures for ordered values and exact intervals of medians (SomersDelta, MedianCI).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.find_correlation_between("pain_week_0", "pain_week_4", test_method="somers")
 table.find_median_of("crp", for_each_group_in="ward", interval=95)
 \end{lstlisting}
-\printedoutput{output/r_tests/03_correlations_many_tests_at/step04.txt}
+\printedoutput{output/r_tests/03_correlations_many_tests_at/step05.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 5: Pairs in the same order, ties left out}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Pairs in the same order, ties left out}\par\nopagebreak
 Goodman and Kruskal's gamma counts the pairs of patients in the same order and in the opposite order at both weeks, and leaves the tied pairs out.
 \par\noindent{\sffamily\small\color{inkgrey}R (DescTools) job: Goodman and Kruskal's gamma (GoodmanKruskalGamma).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 table.find_correlation_between("pain_week_0", "pain_week_4", test_method="gamma")
 \end{lstlisting}
-\printedoutput{output/r_tests/03_correlations_many_tests_at/step05.txt}
+\printedoutput{output/r_tests/03_correlations_many_tests_at/step06.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Q-values for many tests}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: Q-values for many tests}\par\nopagebreak
 A second practice table holds one p-value for each of 2000 genes. Storey's q-value of a gene is the share of false finds you accept if you call that gene and all lower ones real.
 \par\noindent{\sffamily\small\color{inkgrey}R (qvalue) job: Storey's q-values (qvalue).}\par\nopagebreak
 \begin{lstlisting}[style=py]
@@ -8842,16 +8884,16 @@ genes = sdata.get_example("many_tests")
 genes.add_adjusted_p_value_column("q_value", test_method="storey")
 genes.show_first_rows(5)
 \end{lstlisting}
-\printedoutput{output/r_tests/03_correlations_many_tests_at/step06.txt}
+\printedoutput{output/r_tests/03_correlations_many_tests_at/step07.txt}
 
-\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 7: The chance that one gene is a false find}\par\nopagebreak
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: The chance that one gene is a false find}\par\nopagebreak
 The local false discovery rate looks at each gene on its own: how likely is it that this gene has no real difference.
 \par\noindent{\sffamily\small\color{inkgrey}R (qvalue) job: the local false discovery rate (lfdr of qvalue).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 genes.add_adjusted_p_value_column("local_fdr", test_method="local fdr")
 genes.show_first_rows(5)
 \end{lstlisting}
-\printedoutput{output/r_tests/03_correlations_many_tests_at/step07.txt}
+\printedoutput{output/r_tests/03_correlations_many_tests_at/step08.txt}
 
 \begin{learnedbox}You can compare two correlations, find a partial correlation, measure how ordered scores go together, find the interval of a median, and turn many p-values into q-values and local false discovery rates.\end{learnedbox}
 

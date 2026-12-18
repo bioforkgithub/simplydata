@@ -37,7 +37,7 @@ with Python 3.11 to 3.13 for every change.
    that agree. A word must match at least 9 digits; for the nonlinear (curve) problems, at least 6, the
    level at which statistical software is judged on them (McCullough 1999).
    In these cases, made-up data are used only for edge cases that no real dataset tests (empty cells, no
-   rows left, an exact line): 3 of the 1785 cases, each labelled *made-up* in the report.
+   rows left, an exact line): 3 of the 1794 cases, each labelled *made-up* in the report.
    Words that take no data at all (a system, a wave, a window shape) are checked against the answer
    worked out by hand from their formula; the report labels them *closed form*.
 
@@ -49,25 +49,25 @@ with Python 3.11 to 3.13 for every change.
    a limit of precision (for example the NIST Wampler polynomials, below) is listed as an *explained
    difference*, with its reason, and counted apart from the passes and the failures.
 
-2. **The same underneath** (`src/simplydata/_underneath/`). For 736 of simplydata's 766 words (1585
+2. **The same underneath** (`src/simplydata/_underneath/`). For 737 of simplydata's 767 words (1592
    entries, counting the options that change what a word calls), the manual shows the same job written in
    the package underneath. Each of those boxes is run next to the word and compared: numbers to a stated
    tolerance, tables by values and column order (on a pandas and on a Polars table), and charts by their
    data (bars, dots, lines, labels, limits), never by pixels. These checks show that a word makes the call
-   it says it makes; they are not checks against an independent answer, and 879 of the 1585 run on made-up
+   it says it makes; they are not checks against an independent answer, and 886 of the 1592 run on made-up
    practice tables (all practice tables are made up; 706 need no table). The report counts them together with the cases of
    part 1, so its total number of checks mixes both kinds.
 
 3. **Choices simplydata makes.** Where simplydata's default differs from the package underneath (for
    example Welch's t-test where SciPy's `ttest_ind` assumes equal spreads, or 10 histogram bins), the report lists it, so a difference is never hidden.
 
-The study now has 1785 cases on 111 datasets (108 with a published or certified answer, 1518 compared with the
+The study now has 1794 cases on 114 datasets (108 with a published or certified answer, 1527 compared with the
 parent package and R, 3 made-up edge cases). The other 156 are closed-form checks: the exact answer is known from
 mathematics itself (a table of Laplace transforms, an OEIS sequence, the definition of a function).
 The "datasets" include published sources that hold no data (power
-manuals, design tables, worked examples): 29 of the 1518 are simulation and formula checks against R that use no data at
-all; the other 1489 run on real data. A word passes when it agrees with the reference to the stated, justified
-tolerance. They cover 711 words, or 1562 words and options. Words are added with each release; a word counts as done only
+manuals, design tables, worked examples): 29 of the 1527 are simulation and formula checks against R that use no data at
+all; the other 1498 run on real data. A word passes when it agrees with the reference to the stated, justified
+tolerance. They cover 712 words, or 1570 words and options. Words are added with each release; a word counts as done only
 when its checks pass.
 
 ### Which words are compared, and where
@@ -206,6 +206,7 @@ which table is in [DATA_LICENSES.md](../DATA_LICENSES.md).
 | Standard normal table | not stored | NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.6.7.1. https://www.itl.nist.gov/div898/handbook/eda/section3/eda3671.htm | Public domain in the US; one number quoted |
 | ohio, koch; Oats (statsmodels batch 7) | not stored | Ware, J. H. et al. (1984). American Review of Respiratory Disease 129, 366-374 (ohio) and Koch et al. (koch), both shipped with R geepack (Halekoh, U., Hojsgaard, S. & Yan, J. (2006). Journal of Statistical Software 15(2)); Yates, F. (1935). Journal of the Royal Statistical Society Supplement 2, 181-247, shipped with R nlme (Oats) | GPL (>= 3) (geepack), GPL (>= 2) (nlme); read from the installed packages, so they need R |
 | EPA manganese (statsmodels finishing) | not stored | USEPA (2009). Statistical Analysis of Groundwater Monitoring Data at RCRA Facilities, Unified Guidance, EPA 530/R-09-007, Example 15-1, shipped with R EnvStats (Millard, S. P. (2013). EnvStats: An R Package for Environmental Statistics. Springer) | US government work; EnvStats' copy GPL (>= 3); read from the installed package, so it needs R |
+| eurosoccer, spider, hangover (book gaps, batch A) | not stored | WRS2's own data: the 2008/09 league tables of five European football leagues (eurosoccer); Field, A., Miles, J. & Field, Z. (2012). Discovering Statistics Using R. Sage (spider); Wilcox, R. (2012). Introduction to Robust Estimation and Hypothesis Testing, 3rd ed. Elsevier (hangover); shipped with R WRS2 (Mair, P. & Wilcox, R. (2020). Behavior Research Methods 52, 464-488) | Facts and published data; WRS2's copies GPL-3; read from the installed package, so they need R |
 
 The same list, with what each dataset holds, is at the end of the report.
 

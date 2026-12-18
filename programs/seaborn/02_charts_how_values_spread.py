@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 4: simplydata and seaborn
+"""Understanding 100 Packages, chapter 4: simplydata and seaborn
 Program 2 of 5: Charts of how values spread: histograms, boxes, violins and heatmaps
 
 What seaborn is for: seaborn draws the everyday charts of statistics: bars, lines, dots, histograms, boxes,
