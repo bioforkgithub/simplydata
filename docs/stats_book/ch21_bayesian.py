@@ -91,8 +91,8 @@ ENTRIES = [
             "likely if the averages differ. A Bayes factor of 0.2 means they are 5 times as likely if they do not. "
             "Near 1, the data cannot tell. To predict anything, the claim that they differ must say by how much. "
             "That is its prior. Here it is a Cauchy curve on the effect size, of width 0.707. This JZS prior is "
-            "the default of R BayesFactor. It puts half its weight on effects smaller than 0.707 standard "
-            "deviations, and allows larger ones too. prior_width= makes it \"wide\" or \"ultrawide\". A wider "
+            "the default of R BayesFactor. It puts half its weight on effects smaller in size than 0.707 "
+            "standard deviations, and allows larger ones too. prior_width= makes it \"wide\" or \"ultrawide\". A wider "
             "prior expects bigger gaps, so a small gap speaks more for no difference. A Bayes factor depends on "
             "its prior far more than a posterior does. So always report the width. The test assumes what the "
             "t-test assumes: independent rows, and values roughly bell-shaped in each group."
@@ -126,7 +126,7 @@ ENTRIES = [
             "says only that the data cannot tell. The method line names R BayesFactor and the seed of the 10,000 "
             "random draws behind the interval. The Bayes factor itself uses no random draws. With "
             "prior_width=\"wide\", it leans further towards no difference. In a report, write it like this. "
-            "\"Blood pressure did not differ between the wards (Bayes factor 6.3 for no difference; JZS prior of "
+            "\"The data favoured no difference in blood pressure between the wards (Bayes factor 6.3; JZS prior of "
             "width 0.707). The difference was 0.5 mmHg (95 % credible interval -3.6 to 4.6).\""
         ),
         references=("rouder2009", "wagenmakers2018", "kass1995"),
@@ -160,8 +160,9 @@ ENTRIES = [
             "last entry, now on the effect size of the change. table.compare_average_to with "
             "test_method=\"bayesian\" asks a like question of one column. Does the average differ from a number "
             "known beforehand, such as 120 mmHg? It takes the number away from each value. Then it asks whether "
-            "what is left averages 0. Some Bayes factors come out huge. Some books give sizes of Bayes factor "
-            "names. One common table calls 3 to 10 moderate, 10 to 30 strong, and over 100 extreme. These words "
+            "what is left averages 0. Some Bayes factors come out huge. Some books put names on sizes of Bayes "
+            "factor. One common table, from Lee and Wagenmakers after Jeffreys, calls 3 to 10 moderate, 10 to 30 "
+            "strong, and over 100 extreme. These words "
             "are conventions, not rules. simplydata prints the number and no such word. Both tests need what "
             "their t-tests need. The rows must be independent of each other. The changes, or the values, must be "
             "roughly bell-shaped, unless there are many rows."
@@ -185,8 +186,8 @@ ENTRIES = [
               'underneath:table.compare_average_to test_method="bayesian"'),
         reading=(
             "The first part compares the pain of 200 patients at the start and 4 weeks later. The data are more "
-            "than a million times as likely if the pain changed. The Bayes factor is 8.92e+24. Beyond about 100, "
-            "the exact size adds little: the data settle the question. The average change is -1.17 points. Its "
+            "than a million times as likely if the pain changed. The Bayes factor is 8.92e+24. That is far above 100, "
+            "where the table of the idea says extreme. The exact size adds little. The average change is -1.17 points. Its "
             "credible interval runs from -1.35 to -0.984. So the pain went down by about 1 point on a 0 to 10 "
             "scale. These patients had no comparison group, though. Pain often eases on its own, so the change "
             "does not show that a treatment worked. The second part compares blood pressure from device A with "
@@ -204,8 +205,8 @@ ENTRIES = [
             "against 0.",
             "A test of one average against a number works the same way. Take the number away from each value. "
             "Then ask whether what is left averages 0.",
-            "A Bayes factor can grow without end as the data pile up. A number like 8.92e+24 means a 9 followed by "
-            "24 more digits. It says only that the data are clear.",
+            "A Bayes factor can grow without end as the data pile up. A number like 8.92e+24 is about a 9 followed by "
+            "24 zeros. It says only that the data are clear.",
             "The Bayes factor says nothing about how big the change is. A tiny change, measured on many people, "
             "can give a huge Bayes factor. So read the credible interval as well.",
         ),
@@ -245,8 +246,8 @@ ENTRIES = [
             "The second line gives the answer. The data are 1.76 times as likely if the wards do not differ as if "
             "they do. The Bayes factor for a difference is 0.568. That is close to 1. So the data can hardly tell "
             "the two claims apart. They lean a little towards no difference, but not enough to say so. The line "
-            "also names the sampling plan: each ward's total fixed. Here each ward had 100 patients, so that plan "
-            "fits. The next lines give the share infected in each ward. In ward A it is 0.204, with a credible "
+            "also names the sampling plan: each ward's total fixed. Here each ward had 100 patients. We take these "
+            "totals as fixed by the design, so that plan fits. The next lines give the share infected in each ward. In ward A it is 0.204, with a credible "
             "interval from 0.134 to 0.291. In ward B it is 0.303, from 0.220 to 0.398. Each share is the "
             "posterior median, the middle of the posterior. The data are made up. In a report, write it like "
             "this. \"The share infected was 0.20 in ward A and 0.30 in ward B. The Bayes factor was 1.76 for no "
@@ -420,17 +421,18 @@ ENTRIES = [
         ),
         code=('underneath:table.explain test_method="bayesian", grouped_by=',),
         reading=(
-            "The model gives each of the 12 schools its own starting level. Each 1 more hour goes with 2.82 more "
-            "marks, from 2.39 to 3.26. The middle is the same as in the last entry. The interval is narrower, "
-            "though. The spread around the model, sigma, is now 6.99, not 8.67. Part of what looked like noise "
-            "was the difference between schools. The variance between the schools is 32.5, from 13.9 to 91.6. "
-            "That is in squared marks. Its square root, about 6 marks, is the spread of the school levels. The "
-            "interval is wide, because 12 schools tell little about a spread. The priors follow, with the decov "
-            "prior last. The convergence line covers all 16 parameters. R-hat is at most 1.00. There are at least "
-            "839 effective draws in the middle and 1167 in the tails. Both are above 400, and there are 0 "
-            "divergent transitions. The data are made up. In a report, write it like this. \"Allowing for "
-            "schools, each hour went with 2.82 more marks (95 % credible interval 2.39 to 3.26). The "
-            "model was fitted with rstanarm (4 chains; R-hat 1.00).\""
+            "The model gives each of the 12 schools its own starting level. Each 1 more hour goes with 2.83 more "
+            "marks, from 2.40 to 3.27. The middle is almost the same as in the last entry. The interval is "
+            "narrower, though. The spread around the model, sigma, is now 6.99, not 8.67. Part of what looked "
+            "like noise was the difference between schools. The variance between the schools is 32.3, from 13.7 "
+            "to 89.5. That is in squared marks. Its square root, about 6 marks, is the spread of the school "
+            "levels. The interval is wide, because 12 schools tell little about a spread. The priors follow, with "
+            "the decov prior last. The convergence line covers all 16 parameters. R-hat is at most 1.01, just "
+            "within the guide. There are at least 932 effective draws in the middle and 1404 in the tails, and 0 "
+            "divergent transitions. These numbers come from the Linux computer that builds this book. The same "
+            "seed can give slightly different draws on another computer. The data are made up. In a report, "
+            "write it like this. \"Allowing for schools, each hour went with 2.83 more marks (95 % credible "
+            "interval 2.40 to 3.27). The model was fitted with rstanarm (4 chains; R-hat at most 1.01).\""
         ),
         references=("vehtari2021", "kruschke2021", "gelman2013"),
         terms=("variance between the groups",),
