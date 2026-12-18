@@ -295,6 +295,7 @@ QUOTED_ELSEWHERE = {
     19: {4: {"0.199"}},                     # Moran's I with straight lines on the degrees, worked out from the
                                             # data (test_s3c3_places.py asserts 0.19950 in
                                             # test_moran_on_the_globe_uses_great_circle_distances)
+    20: {3: {"0.09", "0.04"}},              # the effects built into job_search, from its description
     21: {5: {"0.014"},                      # Pearson's p for the same two log columns (find_correlation_between
                                             # without test_method=, run 2026-12-18)
          7: {"8.67"}},                      # sigma of the model without the schools (entry 6)

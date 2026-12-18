@@ -224,7 +224,7 @@
 \vspace{3.6cm}
 {\sffamily\Large\bfseries\color{brand} Easy to do, and you know why you're doing it.\par}
 \vspace{0.6cm}
-{\sffamily\large Chapters 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19 and 21 of 21 are written. New chapters are added one at a time.\par}
+{\sffamily\large Chapters 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20 and 21 of 21 are written. New chapters are added one at a time.\par}
 \vfill
 {\sffamily
 \textbf{simplydata version 0.3.0}\\[0.3em]
@@ -236,7 +236,7 @@ Made from the code by \code{docs/make\_stats\_book.py}; every example in it was 
 
 \unchapter{How to read this book}{start:how}
 
-Chapters 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19 and 21 of 21 are written. New chapters are added one at a time.
+Chapters 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20 and 21 of 21 are written. New chapters are added one at a time.
 
 This book is for students and researchers who use statistics. It explains each statistics method that simplydata has. For each one, it says what the method does, when to use it, and how to read the answer. You need no maths beyond adding, multiplying and dividing. You need a little Python: enough to type a line and run it.
 
@@ -254,7 +254,7 @@ Statistics is large, and simplydata does not do all of it yet. The appendix `{}`
 
 \unsection{What is in this edition}{start:edition}
 
-The book has 21 chapters, in the order of a statistics course. Together they explain 352 methods (119 taught in standard courses and used in most papers, 172 common in some fields, 61 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival), chapter 12 (Repeated measures and mixed models), chapter 13 (Agreement, reliability and diagnostic accuracy), chapter 14 (Resampling, many tests at once, and equivalence), chapter 15 (Power, sample size, study designs and surveys), chapter 18 (Time series and forecasts), chapter 19 (Directions, places and extremes) and chapter 21 (Bayesian answers). The chapters come one at a time, in this order:
+The book has 21 chapters, in the order of a statistics course. Together they explain 351 methods (119 taught in standard courses and used in most papers, 172 common in some fields, 60 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival), chapter 12 (Repeated measures and mixed models), chapter 13 (Agreement, reliability and diagnostic accuracy), chapter 14 (Resampling, many tests at once, and equivalence), chapter 15 (Power, sample size, study designs and surveys), chapter 18 (Time series and forecasts), chapter 19 (Directions, places and extremes), chapter 20 (Cause and effect from observational data) and chapter 21 (Bayesian answers). The chapters come one at a time, in this order:
 
 \begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
 \toprule
@@ -279,12 +279,12 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 17 & Patterns across many columns & 21 & coming \\
 18 & Time series and forecasts & 18 & written \\
 19 & Directions, places and extremes & 10 & written \\
-20 & Cause and effect from observational data & 5 & coming \\
+20 & Cause and effect from observational data & 4 & written \\
 21 & Bayesian answers & 6 & written \\
 \bottomrule
 \end{tabular}\end{center}
 
-The appendix `{}`Not in simplydata yet'{}' lists 85 more topics. Each line names a package that does it today.
+The appendix `{}`Not in simplydata yet'{}' lists 88 more topics. Each line names a package that does it today.
 
 \tableofcontents
 
@@ -552,6 +552,9 @@ Do you know your question, but not the name of the method? Find the question her
 \item How high will the sea reach once in 100 years, and how sure can I be? \textbf{The largest value of each year: block maxima, the GEV curve and return levels}: \code{table.\allowbreak{}find\_\allowbreak{}return\_\allowbreak{}levels\_\allowbreak{}of}, \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (chapter 19, page \pageref{entry:ch19_directions_places_extremes:10})
 \item I want to use every very wet day. Above how many mm does a day count as very wet? \textbf{Choosing the threshold: the mean excess and the shape at many thresholds}: \code{draw\_\allowbreak{}threshold\_\allowbreak{}check} (chapter 19, page \pageref{entry:ch19_directions_places_extremes:11})
 \item Using every day above 20 mm, how much rain falls in a day once in 10 years? \textbf{Peaks over a threshold: the generalised Pareto curve}: \code{table.\allowbreak{}find\_\allowbreak{}return\_\allowbreak{}levels\_\allowbreak{}of}, \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (chapter 19, page \pageref{entry:ch19_directions_places_extremes:12})
+\item Men chose for themselves whether to take the job training. Did it raise their earnings, or were they different to start with? \textbf{Making two groups alike by weighting: propensity scores and inverse probability weighting}: \code{table.\allowbreak{}compare\_\allowbreak{}balanced\_\allowbreak{}groups\_\allowbreak{}of} (chapter 20, page \pageref{entry:ch20_cause_and_effect:1})
+\item Can I pair each trained man with an untrained man who looked just as likely to be trained, and compare the pairs? \textbf{Pairs that look alike: matching on the propensity score}: \code{table.\allowbreak{}compare\_\allowbreak{}balanced\_\allowbreak{}groups\_\allowbreak{}of} (chapter 20, page \pageref{entry:ch20_cause_and_effect:2})
+\item A job-search workshop lowered depression. How much of that came through the workers' confidence in searching for a job? \textbf{How a cause works: direct and indirect effects (mediation)}: \code{table.\allowbreak{}explain} (chapter 20, page \pageref{entry:ch20_cause_and_effect:3})
 \item Given my data, where does the true average probably lie? \textbf{Where an average probably lies: the posterior and the credible interval}: \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of} (chapter 21, page \pageref{entry:ch21_bayesian:1})
 \item Do two groups differ on average? Can the data speak for no difference too? \textbf{Two averages, weighed both ways: the Bayes factor t-test}: \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 21, page \pageref{entry:ch21_bayesian:2})
 \item Did the values change from before to after? Does my average differ from a number I chose beforehand? \textbf{Before and after, and one average against a number: the paired and one-sample Bayes factor}: \code{table.\allowbreak{}compare\_\allowbreak{}average\_\allowbreak{}to}, \code{table.\allowbreak{}compare\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after} (chapter 21, page \pageref{entry:ch21_bayesian:3})
@@ -9834,6 +9837,100 @@ table.fit_distribution_to("excess", distribution="generalised pareto").turn_into
 
 \par\noindent\textbf{Sources.} Davison AC, Smith RL (1990). Models for Exceedances Over High Thresholds. Journal of the Royal Statistical Society Series B 52(3):393-425. \url{https://doi.org/10.1111/j.2517-6161.1990.tb01796.x}; Coles S (2001). An Introduction to Statistical Modeling of Extreme Values. 1st ed. (Springer Series in Statistics). Springer, London. \url{https://doi.org/10.1007/978-1-4471-3675-0}; Ferro CAT, Segers J (2003). Inference for Clusters of Extreme Values. Journal of the Royal Statistical Society Series B 65(2):545-556. \url{https://doi.org/10.1111/1467-9868.00401}
 
+\setcounter{chapter}{19}
+
+\chapter{Cause and effect from observational data}\label{chapter:ch20_cause_and_effect}
+
+\begin{goodtoknow}Earlier chapters asked whether two things go together. This chapter asks whether one causes the other. That is much harder. People who choose a treatment often differ from those who do not. A randomised trial solves this, as chance decides who gets what. Then the groups are alike on average, even in things no one measured. Often a trial is not possible. You then have an observational study: it records who had a treatment, without choosing who gets it. You must make the groups alike yourself. The first entry does this by weighting, the second by matching. Both use only the columns you measured. Weighting and matching cannot balance a column that was not measured. The third entry asks how a cause works: how much of an effect goes through a third column. Some methods are not in simplydata yet. Difference-in-differences compares the change over time in a treated group with the change in an untreated one. It assumes that both groups would have changed alike without the treatment. This is called parallel trends. Eight more methods of this field are missing too. Difference-in-differences and one of them, instrumental variables, can deal with some columns that were not measured, under assumptions of their own. The appendix names them all, with packages that do them. The examples use the made-up tables \code{\textquotedbl{}job\_\allowbreak{}training\textquotedbl{}} and \code{\textquotedbl{}job\_\allowbreak{}search\textquotedbl{}}. Chapter 21 turns to Bayesian answers.\end{goodtoknow}
+
+\needspace{16\baselineskip}\section{Making two groups alike by weighting: propensity scores and inverse probability weighting}\label{entry:ch20_cause_and_effect:1}
+
+\noindent\textbf{Your question.} Men chose for themselves whether to take the job training. Did it raise their earnings, or were they different to start with?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent On hot days people buy more ice cream. On hot days more people swim, and so more people drown. So ice cream sales and drownings rise together. Yet ice cream does not cause drowning. The heat drives both.\par\smallskip\noindent Something that drives both sides is a confounder (chapter 6). It makes two things go together when one does not cause the other. So a link alone is no proof of a cause.\par\smallskip\noindent Think of one man who took the job training. To see what it did for him, you would need two lives. In one he takes it, and in the other he does not. We only ever see one of them. The life we do not see is the counterfactual.\par\smallskip\noindent A randomised trial gets round this. A coin says who is trained. Then the two groups are alike on the whole, even in things no one wrote down. A gap in pay must then come from the training or from chance.\par\smallskip\noindent Without a coin, people choose. Weighting makes the groups alike, but only in the columns you have. Weighting cannot balance a column you do not have.\par\smallskip\noindent A trained man who looked unlikely to be trained stands in for many like him who were not trained. So he counts for more. In the same way, an untrained man who looked likely to be trained counts for more too.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} The men who took the job training were younger, had less schooling and earned less before. Each of these columns goes with both the training and later earnings. Such a column is a confounder (chapter 6). A plain comparison mixes the training with who took it. \code{table.\allowbreak{}compare\_\allowbreak{}balanced\_\allowbreak{}groups\_\allowbreak{}of} tries to make the groups alike in the columns you name in \code{allowing\_\allowbreak{}for=}. First it works out each man's propensity score: his chance of being trained, given those columns. Then each man gets a weight: 1 divided by his chance of being in the group he is in. A trained man who looked unlikely to be trained counts for more. This is weighting by the propensity score. If the propensity model is right, the weighted groups both look like the whole table in those columns. So the answer is the effect for everyone, the ATE (average treatment effect). It needs overlap of the groups: every kind of man could have been in either group. The balance table shows how far apart each column is, before and after weighting. Each gap is a standardised difference: the gap between the averages, in standard deviations. Groups with every gap within 0.1, the usual guide, have balance of the measured columns, not the balanced data of chapter 8. If a column stays further apart, do not report the effect yet. The wobble comes from robust errors (chapter 8) that also allow for the weights being estimated.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item Chance did not decide the groups, as in an observational study.\item You measured the columns that drive both who got the treatment and the outcome, before the treatment began.\item There is overlap of the groups: every kind of person had some chance of getting each treatment.\item You want the effect for everyone. With \code{effect\_\allowbreak{}for=} naming a group, you get the effect among that group.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item Chance decided the groups, as in a randomised trial. Compare them directly with \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4).\item A column that matters was not measured. No weighting or matching with \code{allowing\_\allowbreak{}for=} can balance it. The E-value says how strong it would need to be. Difference-in-differences or instrumental variables may get round it. None of them is in simplydata yet (appendix, this chapter's part).\item A column in \code{allowing\_\allowbreak{}for=} was changed by the treatment, such as earnings after the training began. Leave it out: it can bias the effect (this chapter, third entry).\item The balance table still shows columns more than 0.1 apart. Do not report the effect yet. First add squares or groups of those columns to \code{allowing\_\allowbreak{}for=}, and look again. Matching (this chapter) answers another question: the effect among the treated. A model with \code{table.\allowbreak{}explain} (chapter 8) does not fix poor balance either.\item A few rows get very large weights. Look at the overlap line first. simplydata cannot trim the weights yet; R WeightIt::\code{trim()} can (appendix, this chapter's part). \code{match\_\allowbreak{}within=} in matching leaves out rows with no close partner, but then the answer is about the matched rows only (this chapter).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.table(sdata.get_example("job_training"))
+table.compare_balanced_groups_of("re78", for_each_group_in="treat", allowing_for=["age", "educ", "race", "married", "nodegree", "re74", "re75"])
+\end{lstlisting}
+
+\printedoutput{output/ch20_cause_and_effect/entry01.txt}
+
+\par\noindent\textbf{Reading the answer.} The table is made up. 185 men took the job training and 429 did not. It was built so that the training adds 1800 dollars to the 1978 earnings. But earnings cannot go below 0. So the effect actually in this table is about 1630 among the trained men, and about 1680 for everyone. The overlap line says that 33 trained men and 70 others have scores beyond the other group's range. The balance table matters most. Earnings in 1974 had a standardised difference of -0.890 before weighting, and 0.027 after. But age went from -0.232 to 0.228. It changed sides and stayed apart. Seven of the nine rows are still more than 0.1 apart; race gives three rows. Four men have weights above 20, the largest 177. So the answer rests on a few men. The effect is 1347 dollars, with a 95 \% interval from -937 to 3631. Say the training truly made no difference. Then a gap this big or bigger would turn up in about 25 studies of 100 (p = 0.248). The data cannot tell. The interval holds the true 1680, but it is far too wide. The groups are not yet alike, so do not report this effect. In a report, write it like this. \code{\textquotedbl{}After weighting on the propensity score,\allowbreak{} seven of nine balance rows stayed over 0.\allowbreak{}1 apart (largest standardised difference 0.\allowbreak{}252),\allowbreak{} so no effect is reported.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}balanced\_\allowbreak{}groups\_\allowbreak{}of}: R WeightIt::\code{weightit()}, WeightIt::\code{glm\_\allowbreak{}weightit()}, stats::\code{gaussian()}, stats::\code{confint()}, cobalt::\code{bal.\allowbreak{}tab()}
+
+\par\noindent\textbf{Why simplydata chose this.} Weighting by the inverse of the propensity score (R WeightIt, method = \code{\textquotedbl{}glm\textquotedbl{}}), for everyone (ATE); the effect from WeightIt::\code{lm\_\allowbreak{}weightit()} with M-estimation standard errors that allow for the estimated weights; a balance table of standardised differences before and after (R cobalt, every column, the guide 0.1; yes/no columns standardised too, binary = \code{\textquotedbl{}std\textquotedbl{}}, where cobalt's own default gives them raw, which the method line says). The propensity score balances the measured columns between the groups (Rosenbaum \& Rubin 1983). Weighting keeps every row and gives the average effect for everyone; standard errors that ignore the estimated weights are wrong, which M-estimation corrects (Lunceford \& Davidian 2004). Balance is judged by standardised differences, not by p-values, which depend on the number of rows (Austin 2009; Austin \& Stuart 2015). A few very large weights make the effect unstable (Cole \& Hern\'an 2008); simplydata notes weights above 20, a level of its own. The assumptions printed are the two the propensity score rests on: no unmeasured confounder, and overlap (Rosenbaum \& Rubin 1983 call the pair strongly ignorable treatment assignment).
+
+\par\noindent\textbf{Sources.} Rosenbaum PR, Rubin DB (1983). The central role of the propensity score in observational studies for causal effects. Biometrika 70(1):41-55. \url{https://doi.org/10.1093/biomet/70.1.41}; Lunceford JK, Davidian M (2004). Stratification and weighting via the propensity score in estimation of causal treatment effects: a comparative study. Statistics in Medicine 23(19):2937-2960. \url{https://doi.org/10.1002/sim.1903}; Austin PC, Stuart EA (2015). Moving towards best practice when using inverse probability of treatment weighting (IPTW) using the propensity score to estimate causal treatment effects in observational studies. Statistics in Medicine 34(28):3661-3679. \url{https://doi.org/10.1002/sim.6607}; Cole SR, Hern\'an MA (2008). Constructing inverse probability weights for marginal structural models. American Journal of Epidemiology 168(6):656-664. \url{https://doi.org/10.1093/aje/kwn164}
+
+\needspace{16\baselineskip}\section{Pairs that look alike: matching on the propensity score}\label{entry:ch20_cause_and_effect:2}
+
+\noindent\textbf{Your question.} Can I pair each trained man with an untrained man who looked just as likely to be trained, and compare the pairs?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of a test of a new running shoe. Ten runners chose it, and many more did not. You could compare them all. But the ten may be younger and fitter.\par\smallskip\noindent So find for each of the ten a runner who did not choose it but looks the same. Same age, same speed last year. Then compare each pair.\par\smallskip\noindent The propensity score makes this easy. It boils many columns down to one number: how likely a person was to choose the shoe. People with the same score are, as a group, alike in those columns. Two of them need not match on each one.\par\smallskip\noindent With a caliper, runners who find no close partner are left out. So the answer is about the runners who chose the shoe, and only those with a partner. Say this when you write it up.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Weighting keeps every row and changes how much each one counts. Matching does something else. For each trained man, it finds the untrained man whose propensity score is closest, among those not yet used. The two form a pair. Each untrained man is used once at most. Men left without a pair are not used. This is matching on the propensity score. \code{test\_\allowbreak{}method=\textquotedbl{}matching\textquotedbl{}} gives one partner each, as R MatchIt does by default. The pairs are built around one group, so the answer is about that group only. \code{effect\_\allowbreak{}for=} names it. With \code{effect\_\allowbreak{}for=1}, the answer is the effect among the treated: here, the trained men. Textbooks call it the ATT (average treatment effect among the treated). It can differ from the effect for everyone, when the training helps some kinds of men more than others. The balance table then shows how alike the pairs are, column by column. Matching only helps if this table is good. The two men of a pair are alike, so the wobble treats each pair as a cluster. These are cluster-robust errors (chapter 8). \code{match\_\allowbreak{}within=} sets a caliper: the largest gap allowed between partners, in standard deviations of the log odds of the score. \code{match\_\allowbreak{}within=0.\allowbreak{}2} is a common choice. Men with no partner that close are left out. Then the answer is about the matched men only, and the printout says how many were left out.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want the effect among one group, such as the people who were treated.\item The other group has many more rows than the group you match, say three times as many. Then each row is more likely to find a close partner.\item You measured the columns that drive both who got the treatment and the outcome.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want the effect for everyone. Use the default, \code{test\_\allowbreak{}method=\textquotedbl{}weighting\textquotedbl{}} (this chapter).\item The other group is smaller than the group you match. Rows are then left without a partner. Use weighting with \code{effect\_\allowbreak{}for=} instead (this chapter).\item The balance table still shows columns more than 0.1 apart. Do not report the effect yet. Try \code{match\_\allowbreak{}within=0.\allowbreak{}2} (this chapter); the answer is then about the matched rows only, so say how many were left out.\item You need partners that agree exactly in a column, such as the same sex. Exact matching is not in simplydata yet; R MatchIt::\code{matchit(exact = .\allowbreak{}.\allowbreak{}.\allowbreak{})} does it (appendix, this chapter's part).\item A column that matters was not measured. Matching cannot pair on it, since \code{allowing\_\allowbreak{}for=} holds only measured columns (this chapter).\item Chance decided the groups. Compare them directly with \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("job_training")
+table.compare_balanced_groups_of("re78", for_each_group_in="treat", allowing_for=["age", "educ", "race", "married", "nodegree", "re74", "re75"],
+                                 test_method="matching", effect_for=1)
+\end{lstlisting}
+
+\printedoutput{output/ch20_cause_and_effect/entry02.txt}
+
+\par\noindent\textbf{Reading the answer.} Each of the 185 trained men got one partner, so most of the 429 untrained men were not used. There are fewer than three untrained men for each trained man. The differences before matching now use the trained men's standard deviation, as is usual for their effect. After matching, married is within 0.1. But eight of the nine rows are still more than 0.1 apart. Race black is 0.521 apart, and earnings in 1974 -0.282. The effect among the trained men is 1006 dollars, with a 95 \% interval from 283 to 1728. Say the pairs truly did not differ. Then a gap this big or bigger would turn up in about 7 studies of 1000 (p = 0.007). The true effect among the trained men is about 1630. The interval holds it, but the estimate is about 600 below it. The trained men still earned less before and had less schooling than their partners, which likely pulls the answer down. A small p-value does not make up for poor balance. So do not report this effect either. Nine in ten men gain the full 1800. So the effect for everyone and among the treated differ by only about 50 dollars. The gap between 1347 and 1006 comes from poor balance in both. In a report, write it like this. \code{\textquotedbl{}Nearest-neighbour matching left eight of nine balance rows more than 0.\allowbreak{}1 apart (largest standardised difference 0.\allowbreak{}521),\allowbreak{} so no effect is reported.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}balanced\_\allowbreak{}groups\_\allowbreak{}of test\_\allowbreak{}method=\textquotedbl{}matching\textquotedbl{}}: R MatchIt::\code{matchit()}, MatchIt::\code{match.\allowbreak{}data()}, stats::\code{lm()}, sandwich::\code{vcovCL()}, lmtest::\code{coeftest()}, lmtest::\code{coefci()}
+
+\par\noindent\textbf{Why simplydata chose this.} 1:1 nearest-neighbour matching on the propensity score without replacement (R MatchIt's default), the effect among the rows of the \code{effect\_\allowbreak{}for=} group (ATT) from \code{lm()} on the matched rows with standard errors clustered on the pairs (sandwich::vcovCL), as the MatchIt vignette recommends; the vignette also adjusts for the matched columns, which simplydata does not. Nearest-neighbour matching is one of the most common matching methods, and the easiest to understand (Stuart 2010). Standard errors clustered on the pairs are recommended after matching without replacement (Abadie \& Spiess 2022). A caliper of 0.2 standard deviations of the logit of the score removes most of the bias in simulations (Austin 2011); it is offered, not the default, because it changes the group the effect is about (unmatched rows leave).
+
+\par\noindent\textbf{Sources.} Stuart EA (2010). Matching Methods for Causal Inference: A Review and a Look Forward. Statistical Science 25(1):1-21. \url{https://doi.org/10.1214/09-STS313}; Austin PC (2009). Balance diagnostics for comparing the distribution of baseline covariates between treatment groups in propensity-score matched samples. Statistics in Medicine 28(25):3083-3107. \url{https://doi.org/10.1002/sim.3697}; Austin PC (2011). Optimal caliper widths for propensity-score matching when estimating differences in means and differences in proportions in observational studies. Pharmaceutical Statistics 10(2):150-161. \url{https://doi.org/10.1002/pst.433}; Abadie A, Spiess J (2022). Robust Post-Matching Inference. Journal of the American Statistical Association 117(538):983-995. \url{https://doi.org/10.1080/01621459.2020.1840383}
+
+\needspace{16\baselineskip}\section{How a cause works: direct and indirect effects (mediation)}\label{entry:ch20_cause_and_effect:3}
+
+\noindent\textbf{Your question.} A job-search workshop lowered depression. How much of that came through the workers' confidence in searching for a job?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A painkiller can help you sleep in two ways. It eases the pain, and less pain lets you sleep. It may also make you drowsy, whatever your pain.\par\smallskip\noindent The first way goes through the pain. That is the indirect path. The second way skips the pain. That is the direct path. The two add up to the whole effect.\par\smallskip\noindent To split them, you must know what drives both the pain and the sleep. Say stress keeps people awake and also makes their pain worse. Then pain and sleep go together partly because of stress. If no one wrote down the stress, the split will be wrong.\par\smallskip\noindent Giving the pill by chance does not fix this. Chance says who gets the pill. It does not say how much pain each person has.\par\smallskip\noindent Do not just put the pain into an ordinary model of sleep next to the pill (chapter 8). The part of the pill's effect that goes through the pain is then taken away and hidden.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Say a workshop lowers depression. It might work by raising the workers' confidence in searching for a job. A column that carries an effect like this is a mediator. The indirect effect is the part that goes through the mediator. The direct effect is the rest. Together they make the total effect. \code{table.\allowbreak{}explain} with \code{using=} naming the treatment and \code{through=} naming the mediator splits them. It fits two models: the mediator from the treatment, and the outcome from both. For the intervals, it simulates from both models 1000 times, as R mediation does. The share through the mediator is the indirect effect divided by the total. It is the middle value of the 1000 simulated shares. So it can differ a little from dividing the two printed effects. \code{allowing\_\allowbreak{}for=} names columns, measured before the treatment, that may drive the mediator or the outcome. The answer rests on strong assumptions. Nothing unmeasured may drive both the treatment and the mediator, the treatment and the outcome, or the mediator and the outcome. Nor may the treatment change something that drives both the mediator and the outcome. A randomised treatment guards against the first two. It does not guard against the others. Say something unmeasured drives both the mediator and the outcome. Then the mediator is a collider: a column that two others change, here the treatment and that unmeasured thing. Allowing for the mediator then creates a false link between those two. \code{through=} has this same weakness.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You have a treatment with two values, an outcome, and a column the treatment may change on the way.\item The treatment came first, then the mediator, then the outcome.\item The treatment was randomised, or you measured what drives it.\item You measured what drives both the mediator and the outcome, and the treatment does not change it.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You only want to know whether the treatment works, and chance decided the treatment. Compare the groups with \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 4).\item The treatment has more than two values. \code{through=} needs two in \code{using=}, so simplydata cannot split such an effect yet (this chapter).\item Something unmeasured may drive both the mediator and the outcome. \code{through=} cannot fix that, even after randomising the treatment. A sensitivity analysis, R mediation::\code{medsens()}, shows how strong it would need to be. It is not in simplydata yet (appendix, this chapter's part).\item The mediator was measured at the same time as the outcome, so it may not come first. Describe the link with \code{table.\allowbreak{}explain} and \code{using=} instead (chapter 8).\item The rows come in groups, such as workers from the same office. \code{through=} treats rows as independent; use \code{table.\allowbreak{}explain} with \code{grouped\_\allowbreak{}by=} for the total effect (chapter 12).\end{itemize}
+
+\par\noindent\textbf{In simplydata}
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("job_search")
+table.explain("depress2", using="treat", through="job_seek", allowing_for=["econ_hard", "sex", "age"])
+\end{lstlisting}
+
+\printedoutput{output/ch20_cause_and_effect/entry03.txt}
+
+\par\noindent\textbf{Reading the answer.} The table is made up, with 899 workers. Chance decided who was offered the workshop. Its description gives the effects built in: about 0.09 through confidence, and 0.04 directly. In these data \code{econ\_\allowbreak{}hard} drives both confidence and depression, so it is allowed for. Depression before the study drives only the later depression, so it can be left out. The indirect effect is -0.0942, with a 95 \% interval from -0.131 to -0.0600. So part of the effect seems to go through confidence. The direct effect is -0.0215, from -0.101 to 0.0460. That interval holds 0, so the data cannot tell whether the workshop also worked another way. The total effect is -0.116. The share through confidence is 0.826, up to 1.99. A share above 1 can happen when the direct effect points the other way, or when the total effect is close to 0. None of the 1000 simulations put the indirect effect on the other side of 0. So its p-value is too small for them to measure. The last lines list the assumptions. A clear indirect effect shows the path only if they hold. Chance decided the workshop, not the confidence. In a report, write it like this. \code{\textquotedbl{}The workshop's total effect on depression was -0.\allowbreak{}116 (95 \% interval -0.\allowbreak{}199 to -0.\allowbreak{}0393).\allowbreak{} If nothing unmeasured drives both confidence and depression,\allowbreak{} -0.\allowbreak{}0942 (-0.\allowbreak{}131 to -0.\allowbreak{}0600) went through job-search confidence.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}explain through=}: statsmodels \code{ols()}, \code{Mediation()}.fit(), \code{summary()}, loc[]
+
+\par\noindent\textbf{Why simplydata chose this.} Causal mediation analysis with statsmodels Mediation (Imai, Keele \& Tingley's quasi-Bayesian algorithm, 1000 simulations, \code{with\_\allowbreak{}seed=1}, as R mediation::\code{mediate()}): the indirect effect, the direct effect, the total effect and the share that goes through, averaged over the two exposure levels. The counterfactual definition of the indirect effect holds for any model and states its assumption (sequential ignorability), unlike the Baron-Kenny steps (Imai, Keele \& Tingley 2010); the quasi-Bayesian simulation is the default of the authors' own package (Tingley et al. 2014). The mediator is kept apart from \code{allowing\_\allowbreak{}for=}: in an ordinary model, allowing for a column the exposure changes takes part of the effect away (Schisterman et al. 2009), and allowing for a column that both the exposure and the outcome change creates bias (Cole et al. 2010).
+
+\par\noindent\textbf{Sources.} Imai K, Keele L, Tingley D (2010). A general approach to causal mediation analysis. Psychological Methods 15(4):309-334. \url{https://doi.org/10.1037/a0020761}; Tingley D, Yamamoto T, Hirose K, Keele L, Imai K (2014). mediation: R Package for Causal Mediation Analysis. Journal of Statistical Software 59(5):1-38. \url{https://doi.org/10.18637/jss.v059.i05}; Schisterman EF, Cole SR, Platt RW (2009). Overadjustment bias and unnecessary adjustment in epidemiologic studies. Epidemiology 20(4):488-495. \url{https://doi.org/10.1097/EDE.0b013e3181a819a1}; Cole SR, Platt RW, Schisterman EF, Chu H, Westreich D, Richardson D, Poole C (2010). Illustrating bias due to conditioning on a collider. International Journal of Epidemiology 39(2):417-420. \url{https://doi.org/10.1093/ije/dyp334}
+
 \setcounter{chapter}{20}
 
 \chapter{Bayesian answers}\label{chapter:ch21_bayesian}
@@ -10340,15 +10437,21 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \begin{itemize}
 
+\item AD02. Matching (nearest neighbour, caliper, exact) with balance table: exact matching (the rest is in chapter 20). Importance 2. \textit{Who does it today:} R MatchIt \code{matchit(exact = .\allowbreak{}.\allowbreak{}.\allowbreak{})}.
+
 \item AD04. Standardisation / g-computation of average effects. Importance 3. \textit{Who does it today:} R marginaleffects \code{avg\_\allowbreak{}comparisons()}.
 
-\item AD05. Difference-in-differences: difference-in-differences as a method of its own (the rest is in chapter 20). Importance 3. \textit{Who does it today:} R did.
+\item AD05. Difference-in-differences. Importance 3. \textit{Who does it today:} R did \code{att\_\allowbreak{}gt()}; R fixest \code{feols()}.
 
 \item AD06. Instrumental variables (2SLS). Importance 3. \textit{Who does it today:} R AER \code{ivreg()}.
 
 \item AD08. E-values (unmeasured confounding). Importance 3. \textit{Who does it today:} R EValue.
 
 \item AD09. Regression discontinuity, DAG adjustment sets. Importance 3. \textit{Who does it today:} R rdrobust, dagitty.
+
+\item AD10. Trimming extreme weights. Importance 3. \textit{Who does it today:} R WeightIt \code{trim()}.
+
+\item AD11. Sensitivity analysis for mediation (an unmeasured mediator-outcome confounder). Importance 3. \textit{Who does it today:} R mediation \code{medsens()}.
 
 \end{itemize}
 
@@ -10579,6 +10682,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[autoregressive distributed lag model] A model that explains a series by its own past and by another series now and in the past. Chapter 18.
 \item[average] The sum of the values divided by how many there are. One very large value pulls it. Chapter 1.
 \item[average direction] The way the average of the directions points, when each direction is taken as an arrow of length 1. Textbooks call it the circular mean. Chapter 19.
+\item[balance of the measured columns] Two groups have it when they are alike in each measured column: every standardised difference within about 0.1. Not the balanced data of chapter 8, which is about equal numbers of rows. Chapter 20.
+\item[balance table] A table of the standardised difference of each column, before and after making the groups alike. Chapter 20.
 \item[balanced] Data are balanced when every combination of groups has the same number of rows. Chapter 8.
 \item[bandwidth] The width of the bumps that make a density curve: small shows every wiggle, large smooths them away. Chapter 1.
 \item[baseline group] The group that the other groups of a column are compared with in a model. simplydata takes the first group in sorted order. Chapter 8.
@@ -10596,6 +10701,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[bounds test] A test of a long-run link between series, with one p-value if they are steady and one if they wander. Chapter 18.
 \item[box plot] A chart of the median, the middle half as a box, whiskers to the last values inside the fences, and dots for the values beyond. Chapter 1.
 \item[calibration] How well a model's predicted chances match what happens: of rows given a 30 \% chance, about 30 \% should be yes. Chapter 9.
+\item[caliper] The largest gap allowed between the propensity scores of two partners in matching, in standard deviations of the log odds of the score. Chapter 20.
 \item[carry-over] An effect of the first period of a crossover trial that lasts into the second. Chapter 12.
 \item[case resampling] A bootstrap of a model that draws whole rows, so each row keeps its columns together. Chapter 14.
 \item[case-control study] A study that starts from people with a disease (cases) and people without it (controls), and looks back at what they were exposed to. Chapter 10.
@@ -10620,6 +10726,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[cluster-robust errors] Robust errors that also allow rows of the same group to be alike. They need many groups, 20 to 50 or more. Chapter 8.
 \item[coefficient of variation] The standard deviation divided by the average: a spread without units. Chapter 1.
 \item[cohort study] A study that follows people with and without an exposure, and counts the events that follow. Chapter 6.
+\item[collider] A column that two other columns both change. Allowing for it can create a link between them that is not there. Chapter 20.
 \item[combined p-value] One p-value from several, for the claim that none of the effects behind them is real. Chapter 14.
 \item[comparison series] A series like the one studied, but without the event, used to rule out other causes. Chapter 18.
 \item[competing event] An event that stops the event studied from ever happening, such as going home before a hospital infection. Chapter 11.
@@ -10639,6 +10746,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[correlation] A number from -1 to 1 for how closely two columns go up or down together. 0 means no link of that kind. Chapter 7.
 \item[correlation table] A square table with the correlation of every pair of columns. Chapter 7.
 \item[count part] The part of a zero-inflated or hurdle model that explains how many. Chapter 10.
+\item[counterfactual] What would have happened to the same person under the other treatment. It can never be seen. Chapter 20.
 \item[covariance] A number for how two values move together: above 0 when they tend to rise together. Chapter 2.
 \item[credible interval] The middle 95 \% of the posterior. Given the data, the model and the prior, the value lies in it with a 95 \% chance. Chapter 21.
 \item[cross table] A table that counts the rows of each pair of groups of two columns, such as each shop with each kind of fruit. Chapter 1.
@@ -10664,8 +10772,10 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[detection limit] The smallest amount a lab method can measure. Below it, the lab reports only \code{\textquotedbl{}below the limit\textquotedbl{}}. Chapter 2.
 \item[detrending] Taking a fitted straight line away from a series, so that only the ups and downs around it are left. Chapter 18.
 \item[diagnostic odds ratio] The odds of a positive result in people with the condition, divided by those odds in people without: one number for the whole test. It equals the positive likelihood ratio divided by the negative one. Chapter 13.
+\item[difference-in-differences] The change over time in a treated group minus the change in an untreated group. Chapter 20.
 \item[differencing] Replacing each reading by its change from the reading before. The changes often stay around one level even when the readings climb. Chapter 18.
 \item[direct adjustment] Predicting each person's curve in every group and averaging over all people, so the groups share one mix. Chapter 11.
+\item[direct effect] The part of a treatment's effect that does not go through the mediator. Chapter 20.
 \item[direct standardisation] The rate each group would have with one standard age mix. Chapter 6.
 \item[discrepancy] A measure of how far a set of points is from being perfectly even. Smaller is more even. Chapter 15.
 \item[dispersion] How much the data spread around the model. For counts and yes counts, 1 means as the model expects; in gamma and similar models, it sets the size of the spread. Chapter 10.
@@ -10675,6 +10785,8 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[draws] Values a computer takes at random: rows for the bootstrap (chapter 3), or values from a posterior to learn its shape (chapter 21). Chapter 21.
 \item[drift] A slow rise or fall over time. In an ARIMA model, the rise per step that the forecast carries on. Chapter 18.
 \item[drop-out] A person who leaves a study before the end, so that their outcome is not measured. Chapter 15.
+\item[effect among the treated] The average effect of a treatment among the people who had it. Textbooks call it the ATT. Chapter 20.
+\item[effect for everyone] The average effect of a treatment if everyone in the table had it, against if no one had. Textbooks call it the ATE. Chapter 20.
 \item[effect size] A number for how big a gap or link is, whatever the units of the values. Chapter 4.
 \item[effective degrees of freedom] How bendy a smooth curve is. A value of 1 is a straight line. Chapter 8.
 \item[effective draws] How many independent draws the chains are worth. The guide is 400 or more. (textbook name: effective sample size) Chapter 21.
@@ -10736,6 +10848,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[immortal time] Time counted in someone's follow-up in which the event could not have been seen. It makes survival look too good. Chapter 11.
 \item[independent] Two columns are independent when knowing one tells you nothing about the other. Chapter 6.
 \item[independent groups] Groups with different people or things in each, so that no value in one group is linked to a value in the other. Chapter 4.
+\item[indirect effect] The part of a treatment's effect that goes through a mediator. Chapter 20.
 \item[indirect standardisation] The events a group would have with standard rates for each age band, compared with the events it had. Chapter 6.
 \item[interaction] When the effect of one column depends on the value of another column. Chapter 8.
 \item[interaction lines] A chart of the average of each group of one column, with one line for each group of another. Lines that are not parallel hint at an interaction. Chapter 8.
@@ -10785,12 +10898,14 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[marginal R squared] In a mixed model, the share explained by the columns alone. Chapter 12.
 \item[matched set] A case and the controls chosen to be like it, such as in age and sex. Chapter 10.
 \item[matched-pairs rank-biserial correlation] An effect size for paired changes, from -1 to 1: the rank total of the rises minus that of the falls, as a share of all the ranks. Chapter 4.
+\item[matching on the propensity score] Pairing each row of one group with the row of the other group whose propensity score is closest, among those not yet used, then comparing the pairs. Chapter 20.
 \item[maximum likelihood] The usual way of fitting: the parameters under which the data seen are most likely. Chapter 2.
 \item[mean excess] The average amount by which the values above a threshold exceed it. Chapter 19.
 \item[mean rank] The average of the ranks of a group's values, when all the groups are ranked together. Chapter 5.
 \item[median] The middle value when the values are sorted: half lie below it and half above. Chapter 1.
 \item[median absolute deviation] The median distance of the values from their median, a spread that extreme values hardly move. simplydata scales it to match the standard deviation of bell-shaped values. Chapter 1.
 \item[median survival time] The time by which half the people have had the event: where the survival curve crosses one half. Chapter 11.
+\item[mediator] A column through which a treatment works, such as confidence between a workshop and depression. Chapter 20.
 \item[mid-p test] A version of an exact test that counts only half the chance of the result seen, so it is less cautious. Chapter 4.
 \item[middle half] The values between the two quartiles. Its width is a spread that ignores the extreme quarter at each end. (textbook name: interquartile range) Chapter 1.
 \item[middle range] The values between two cut-offs that leave the same small chance at each end, such as the middle 95 \%. Chapter 2.
@@ -10823,6 +10938,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[nugget] Where a variogram starts, at distance 0: the semivariance left between two samples from almost the same spot. Chapter 19.
 \item[number at risk] The number of people still followed, and free of the event, just before a given time. Chapter 11.
 \item[number needed to treat] How many people must have a treatment for one event fewer: 1 divided by the size of the risk difference, rounded up. Chapter 6.
+\item[observational study] A study that records who had a treatment, without choosing who gets it. Chapter 20.
 \item[odds] The chance of an event divided by the chance of no event: 25 deaths and 35 survivors give odds of 25 to 35. Chapter 6.
 \item[odds ratio] One group's odds divided by another's. For rare events it is close to the risk ratio. Chapter 6.
 \item[offset] A column, such as person-time, that a count model divides by, so it compares rates instead of counts. Chapter 10.
@@ -10835,10 +10951,12 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[outside column] A column that helps a forecast of another column. Its future values must be known. Chapter 18.
 \item[overdispersion] Counts that spread more than the model expects, which makes its intervals too narrow. Chapter 10.
 \item[overfitting] A model fitting the chance ups and downs of its own rows, so it predicts new rows worse than it seems. Chapter 9.
+\item[overlap of the groups] Every kind of person in the table had some chance of each treatment. Textbooks call it positivity. Chapter 20.
 \item[p-value] How often data this far from the starting claim (the null hypothesis), or further, would turn up by chance alone if the claim were true. It is not the chance that the claim is true. Chapter 3.
 \item[paired data] Two values that belong together, such as the same person measured twice. Chapter 4.
 \item[paired t-test] A test of whether the average change within pairs is 0. Chapter 4.
 \item[pairs chart] A grid of dot charts, one for each pair of columns, with each column's own shape on the diagonal. Chapter 1.
+\item[parallel trends] The assumption of difference-in-differences: without the treatment, both groups would have changed alike. Chapter 20.
 \item[parameter] One of the few numbers that pick one member of a family, such as the average and the standard deviation of a normal distribution. Chapter 2.
 \item[partial autocorrelation] The autocorrelation some rows back once the links over fewer rows are taken into account. Chapter 18.
 \item[partial correlation] The correlation of two columns that is left after taking out what both share with a third column. Chapter 7.
@@ -10880,6 +10998,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[prior width] How large the effects are that the prior of a Bayes factor expects. A wider prior expects larger effects. Chapter 21.
 \item[probit link] A link that uses the bell curve. Its S-shaped curve is almost the same as the logistic one. Chapter 10.
 \item[profile-likelihood interval] An interval made from the values of an effect where the fit becomes clearly worse. It follows the real shape of the likelihood. Chapter 9.
+\item[propensity score] A row's chance of being in the treated group, given the columns you measured. Chapter 20.
 \item[proportional hazards] The promise of a Cox model that each hazard ratio stays the same over the whole follow-up. Chapter 11.
 \item[proportional-odds assumption] The assumption that a column's odds ratio is the same at every cut-point of an ordered outcome. Chapter 10.
 \item[proportional-odds model] A model for ordered groups. Each column gets one odds ratio for a higher group, the same at every step. Chapter 10.
@@ -10969,6 +11088,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[spread] How far the values lie from each other and from their middle. Chapter 1.
 \item[spread power] How fast the spread, the variance, grows with the average: 1 as in Poisson, 2 as in gamma. It is set in a Tweedie model, and in some negative binomial ones. Chapter 10.
 \item[standard deviation] Roughly, the typical distance of a value from the average. simplydata divides by the number of values minus one. Chapter 1.
+\item[standardised difference] The gap between two groups' averages of a column, in standard deviations, like Cohen's d (chapter 4). Within 0.1 is the usual guide for balance of the measured columns. Chapter 20.
 \item[standardised effect] An effect counted in standard deviations of the outcome, for one standard deviation more of the column. Chapter 8.
 \item[standardised major axis] A line for two columns that both carry error, when neither predicts the other. Chapter 7.
 \item[standardised mortality ratio] The deaths a group had divided by the deaths standard rates would give it. Chapter 6.
@@ -11005,6 +11125,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[time ratio] How many times as long the time until the event is, for one more unit of a column. Chapter 11.
 \item[time scale] The clock of a survival study, such as the time since joining, or age. Chapter 11.
 \item[time series] Readings of one thing taken one after another in time, usually at even steps. Chapter 18.
+\item[total effect] The whole effect of a treatment: its direct and indirect effects together. Chapter 20.
 \item[transformed distribution] The distribution of a function of a value, such as its log, worked out from the distribution of the value. Chapter 2.
 \item[trend] A rise or fall along an order, such as time or dose. Chapter 5.
 \item[trimmed average] The average after cutting a share of the lowest and the highest values. Chapter 1.
@@ -11037,6 +11158,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[weight] How much a row counts in a summary, such as how many pieces one sale stands for. In a survey, it is how many rows of the population one row stands for. Chapter 1.
 \item[weighted kappa] Cohen's kappa for ordered groups, in which a near miss counts as partly right. Chapter 13.
 \item[weighted least squares] Least squares in which some rows count more than others, by their weights. Chapter 8.
+\item[weighting by the propensity score] Giving each row a weight of 1 divided by its chance of being in its own group, so that, if the propensity model is right, the groups become alike on average in the measured columns and the answer is the effect for everyone. Textbooks call it inverse probability weighting. Chapter 20.
 \item[window] The few neighbouring rows that a rolling summary or a smoother uses at each row. Chapter 18.
 \item[winsorised average] The average after the lowest and highest values are set to the nearest value kept. Chapter 1.
 \item[within-subject CV] How much one person's value varies from one period to the next, as a percentage. Chapter 12.

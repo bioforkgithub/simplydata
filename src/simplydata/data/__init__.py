@@ -387,8 +387,9 @@ EXAMPLES = {
         "MADE-UP DATA: 614 made-up men, 185 who took a job training and 429 from a comparison survey, with the "
         "columns of the study of LaLonde (1986). The trained men differ from the others before the training "
         "(younger, less schooling, more often black and unmarried, lower earnings), so a plain comparison mixes "
-        "the training with who took it. Built in: the training adds 1800 dollars to the 1978 earnings. simplydata "
-        "was tested on the real data (R MatchIt's lalonde); see DATA_LICENSES.md.",
+        "the training with who took it. Built to add 1800 dollars to the 1978 earnings; because earnings cannot "
+        "go below 0, the effect actually in this table is about 1630 among the trained men and about 1680 for "
+        "everyone. simplydata was tested on the real data (R MatchIt's lalonde); see DATA_LICENSES.md.",
         {
             "treat": "1 = took part in the job training, 0 = from the comparison survey",
             "age": "age in years",
