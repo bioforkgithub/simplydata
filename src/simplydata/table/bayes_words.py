@@ -22,7 +22,7 @@ BF_NOTE = ("A Bayes factor is not the chance that a hypothesis is true: it says 
            "between the two (Wagenmakers et al. 2018). It depends on the prior width; prior_width=\"wide\" shows how "
            "much. There is no p-value in a Bayesian answer.")
 T_PRIOR = ("the JZS prior: a Cauchy prior on the effect size (the difference in standard deviations) with width "
-           "{width} ({name}; Rouder et al. 2009)")
+           "{width} ({name}; the JZS prior of Rouder et al. 2009, who used width 1)")
 R_PRIOR = ("a stretched beta prior on the correlation with width {width} ({name}; Ly, Verhagen & Wagenmakers 2016); "
            "JASP's default width is 1, so its Bayes factors differ")
 COUNT_PRIOR = ("independent multinomial sampling with each group's total fixed (rows of the table), and the "
@@ -160,8 +160,8 @@ def one_column(table, column, value, values, width, seed):
     print(bf_sentence(found, f"the average differs from {shown_value}", f"it is {shown_value}", "a difference",
                       prior))
     print(_interval_sentence(f"the average minus {shown_value}", found["est"]))
-    print(_method("ttestBF(x - value)", width, seed) + " (BayesFactor's posterior() leaves out mu =, so the values "
-          "are compared with the value by taking it away first, as ttestBF does for its Bayes factor.)")
+    print(_method("ttestBF(x - value)", width, seed) + f" (BayesFactor's posterior() has no mu =, so {shown_value} "
+          "is taken away from each value first, as ttestBF does for its Bayes factor.)")
     print(BF_NOTE)
     row = {"test": "Bayes factor one-sample t-test (JZS prior)",
            "what it compares": f'the average of "{column}" against {shown_value}: differs against does not differ',
@@ -197,7 +197,8 @@ def correlation(table, a_name, b_name, a, b, width, seed):
 def counts(table, column, for_each, values, groups, value_order, group_order, seed):
     """compare_counts_of(..., test_method="bayesian"): R BayesFactor::contingencyTableBF(indepMulti, rows fixed)."""
     found = bayes_r.counts(values, groups, value_order, group_order, seed=seed)
-    print(f'Comparing how often each "{column}" turns up in each "{for_each}", the Bayesian way ({len(values)} rows).')
+    print(f'Comparing how often each value of "{column}" turns up in each "{for_each}", the Bayesian way '
+          f'({len(values)} rows).')
     print(bf_sentence(found, f'the shares of "{column}" differ between the groups', "they do not differ",
                       "a difference", COUNT_PRIOR))
     shown_values = value_order if len(value_order) > 2 else value_order[-1:]
@@ -254,16 +255,21 @@ def _prior_lines(found):
     return ["    " + line.rstrip() for line in found["prior"] if line.strip() and not line.startswith(skip)]
 
 
+def _rhat(value):
+    """R-hat with 3 decimals, so that a value just under or over the guide of 1.01 can be told apart."""
+    return f"{value:.3f}"
+
+
 def convergence(found):
     """The warnings (printed before any estimate) and the one-line summary of R-hat, effective draws and divergences."""
     rhat, bulk, tail = found["rhat"], found["ess_bulk"], found["ess_tail"]
     total = len(found["par"])
     warnings = []
     finite = rhat[np.isfinite(rhat)]
-    high = int(np.sum(finite > RHAT_GUIDE))
+    high = int(np.sum(finite >= RHAT_GUIDE))  # the guide: below 1.01 (Vehtari et al. 2021)
     if high or len(finite) < total:
-        worst = _num(float(np.nanmax(rhat))) if len(finite) else "not available"
-        warnings.append(f"Warning: the {bayes_r.CHAINS} chains do not agree (R-hat above {RHAT_GUIDE} for {high} of "
+        worst = _rhat(float(np.nanmax(rhat))) if len(finite) else "not available"
+        warnings.append(f"Warning: the {bayes_r.CHAINS} chains do not agree (R-hat not below {RHAT_GUIDE} for {high} of "
                         f"{total} parameters, largest {worst}), so the draws do not yet describe the posterior. "
                         + WHAT_TO_DO)
     low = int(np.sum(~((bulk >= ESS_GUIDE) & (tail >= ESS_GUIDE))))
@@ -280,9 +286,9 @@ def convergence(found):
         warnings.append(f"Note: {found['treedepth']} draws reached the largest tree depth "
                         f"({found['max_treedepth']}): sampling was slow "
                         "there; this is about speed, not bias (Stan's guide).")
-    largest = _num(float(np.nanmax(rhat))) if len(finite) else "not available"
+    largest = _rhat(float(np.nanmax(rhat))) if len(finite) else "not available"
     summary = (f"Convergence: R-hat at most {largest} (rank-normalised; the guide is "
-               f"{RHAT_GUIDE} or below), at least {_num(float(np.nanmin(bulk)))} effective draws in the middle and "
+               f"below {RHAT_GUIDE}), at least {_num(float(np.nanmin(bulk)))} effective draws in the middle and "
                f"{_num(float(np.nanmin(tail)))} in the tails (the guide: {ESS_GUIDE} or more), "
                f"{found['divergent']} divergent transitions; over all {total} parameters and {found['draws']:,} "
                "draws, the posterior package's rhat(), ess_bulk() and ess_tail() (Vehtari et al. 2021).")

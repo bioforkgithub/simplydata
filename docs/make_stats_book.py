@@ -53,8 +53,10 @@ IMPORTANCE = {1: "taught in standard courses and used in most papers", 2: "commo
 
 # ---------------------------------------------------------------- the code of an entry, taken by key
 def source_code(source: str) -> str:
-    """The code of one source of Entry.code: "help:<learn key>", "underneath:<key>", "steps:<key>" or
-    "case:<word>|<title>". The line that imports simplydata is left out: every entry starts with it."""
+    """The code of one source of Entry.code: "help:<learn key>", "underneath:<key>", "steps:<key>",
+    "case:<word>|<title>" or "example:<practice table>" (only the line that reads it into table, for an entry whose
+    other code is steps of the book that start from a table read before). The line that imports simplydata is left
+    out: every entry starts with it."""
     kind, _, key = source.partition(":")
     if kind == "help":
         from simplydata import learn
@@ -69,8 +71,10 @@ def source_code(source: str) -> str:
     elif kind == "case":
         word, _, title = key.partition("|")
         text = next(c.ours for c in validation_cases() if c.word == word and c.title == title)
+    elif kind == "example":
+        text = f'table = sdata.get_example("{key}")'
     else:
-        raise ValueError(f"{source!r}: an entry's code comes from help:, underneath:, steps: or case:")
+        raise ValueError(f"{source!r}: an entry's code comes from help:, underneath:, steps:, case: or example:")
     lines = textwrap.dedent(text).strip("\n").splitlines()
     return "\n".join(line for line in lines if line.strip() != "import simplydata as sdata").strip("\n")
 

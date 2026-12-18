@@ -2352,7 +2352,7 @@ class ModelWords:
         the data, from prior_summary()), each effect as the posterior median with its 95 % credible
         interval (odds or rate ratios for yes/no and counts), and R-hat and effective draws from the
         posterior package; it warns, with what to do, before any estimate when the chains do not agree
-        (R-hat above 1.01), when there are too few effective draws (below 400) or divergent transitions.
+        (R-hat not below 1.01), when there are too few effective draws (below 400) or divergent transitions.
         check_model_of(..., test_method="bayesian") draws the posterior predictive check. Needs R (rstanarm, a large
         optional package).
         show="how well it fits" gives back the fit measures instead, one row each with "measure" and "value": R

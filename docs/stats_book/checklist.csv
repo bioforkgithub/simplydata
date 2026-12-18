@@ -353,13 +353,15 @@ Z01,Bayesian statistics,"Bayesian estimation of averages and differences (poster
 Z02,Bayesian statistics,"Bayes factors for t-test, correlation, contingency (JZS)",2,covered,21,,
 Z03,Bayesian statistics,Bayesian regression and GLM,2,covered,21,,
 Z04,Bayesian statistics,Bayesian mixed models,2,covered,21,,
-Z05,Bayesian statistics,Prior choice and prior predictive checks,2,partly,21,choosing the priors of a Bayesian regression,R rstanarm (prior =); R brms set_prior()
+Z05,Bayesian statistics,Prior choice and prior predictive checks,2,partly,21,"choosing your own priors for an average and for a Bayesian regression, and prior shapes other than the default for Bayes factors (only their width can be chosen)",R rstanarm (prior =); R brms set_prior()
 Z06,Bayesian statistics,"Convergence diagnostics (R-hat, ESS) and posterior predictive checks",2,covered,21,,
-Z07,Bayesian statistics,Model comparison by LOO / WAIC,3,gap,21,,R loo; ArviZ
-Z08,Bayesian statistics,"Conjugate updates without MCMC (beta-binomial, normal-normal)",3,gap,21,,SciPy distributions by hand
-Z09,Bayesian statistics,HDI and ROPE,3,gap,21,,R bayestestR; ArviZ
+Z07,Bayesian statistics,Model comparison by how well each model would predict new data (LOO / WAIC),3,gap,21,,R loo; ArviZ
+Z08,Bayesian statistics,"Posteriors from a formula, without draws, for simple models (conjugate updates: beta-binomial, normal-normal)",3,gap,21,,SciPy distributions by hand
+Z09,Bayesian statistics,"The narrowest interval holding 95 % of the posterior (HDI), and a range of values too small to matter (ROPE)",3,gap,21,,R bayestestR; ArviZ
 Z10,Bayesian statistics,Bayesian meta-analysis,3,gap,21,,"R bayesmeta, brms"
 Z11,Bayesian statistics,Bayes factors for three or more groups and for regression models (Bayesian ANOVA),3,gap,21,,"R BayesFactor anovaBF(), lmBF()"
+Z12,Bayesian statistics,Bayes factor t-test for two groups with unequal spreads (a Bayesian Welch test),3,gap,21,,R bain t_test()
+Z13,Bayesian statistics,"Bayes factors for a table of counts under other sampling plans (grand total fixed, both sets of totals fixed, nothing fixed)",3,gap,21,,"R BayesFactor contingencyTableBF(sampleType = ""jointMulti"", ""hypergeom"", ""poisson"")"
 AA01,Time series,Rolling averages and other window summaries,1,covered,18,,
 AA02,Time series,Lags and differences,1,covered,18,,
 AA03,Time series,Summaries per period (resampling dates),1,covered,18,,

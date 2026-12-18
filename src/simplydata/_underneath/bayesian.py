@@ -183,7 +183,7 @@ ENTRIES = [
         fields=("estimate", "95 % credible interval low", "95 % credible interval high", "R-hat",
                 "effective draws (middle)", "effective draws (tails)"), tolerance=1e-9,
         choices=STAN_CHOICES, python_note=STAN_NOTE,
-        also="simplydata also prints the prior, warns before any estimate when R-hat is above 1.01, there are fewer "
+        also="simplydata also prints the prior, warns before any estimate when R-hat is not below 1.01, there are fewer "
              "than 400 effective draws or any divergent transition (with what to do), gives odds or rate ratios for "
              "yes/no and counts, and prints no p-value.",
     ),
@@ -192,13 +192,13 @@ ENTRIES = [
         data="school",
         ours="""
             table = sdata.get_example("school")
-            table.explain("marks", using=["hours"], grouped_by="school", test_method="bayesian")
+            table.explain("marks", using=["hours", "breakfast"], grouped_by="school", test_method="bayesian")
         """,
         code={
             "R": """
-                # explain("marks", using=["hours"], grouped_by="school", test_method="bayesian")
-                d <- data.frame(marks, hours, school = factor(school))
-                m <- rstanarm::stan_glmer(marks ~ hours + (1 | school), data = d, chains = 4,
+                # explain("marks", using=["hours", "breakfast"], grouped_by="school", test_method="bayesian")
+                d <- data.frame(marks, hours, breakfast = factor(breakfast), school = factor(school))
+                m <- rstanarm::stan_glmer(marks ~ hours + breakfast + (1 | school), data = d, chains = 4,
                                           iter = 2000, seed = 1, refresh = 0, cores = 1)  # (1)
                 ci <- rstanarm::posterior_interval(m, prob = 0.95, pars = "hours")
                 list(est = unname(rstanarm::fixef(m)[2]), low = ci[1, 1], high = ci[1, 2])
@@ -212,6 +212,7 @@ ENTRIES = [
             df = pd.read_csv("school.csv")
             marks = df["marks"].to_numpy(dtype=float)
             hours = df["hours"].to_numpy(dtype=float)
+            breakfast = df["breakfast"].to_numpy(dtype=str)
             school = df["school"].to_numpy(dtype=str)
         """,
         r_packages=("rstanarm", "rstan", "posterior"), compare="result", row="hours",

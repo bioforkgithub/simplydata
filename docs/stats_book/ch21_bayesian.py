@@ -25,8 +25,9 @@ ENTRIES = [
             "test in chapter 13. table.find_interval_of with test_method=\"bayesian\" uses an uninformative prior. "
             "It treats every average as equally likely beforehand, so the data decide alone. With this prior, "
             "the credible interval of an average has the same ends as the t interval of chapter 3. Only the "
-            "meaning differs. A credible interval says that, given the data and the prior, the average lies in "
-            "it with a 95 % chance. A confidence interval speaks about the method. Of many such intervals from "
+            "meaning differs. In this chapter, a chance is how sure you may be, given the data, the model and the "
+            "prior. It is not how often something happens in the long run, as in chapter 2. A credible interval "
+            "says that the average lies in it with a 95 % chance. A confidence interval speaks about the method. Of many such intervals from "
             "new samples, 95 % would hold the true value. \"variance\" and \"standard deviation\" give their "
             "credible intervals in the same way."
         ),
@@ -48,12 +49,13 @@ ENTRIES = [
         ),
         code=('underneath:table.find_interval_of test_method="bayesian"',),
         reading=(
-            "The first line keeps the 18 Maths rows, one per child. The full table has three marks for each "
+            "The first line says that the 18 Maths rows were kept, one per child. The full table has three marks for each "
             "child, so its rows are not independent. The next line gives the average, 62.78, with its 95 % "
             "credible interval: 54.69 to 70.87. Read it like this. Given these 18 marks and the uninformative "
             "prior, the average Maths mark lies between 54.69 and 70.87 with a 95 % chance. That holds only if "
-            "the model is right: independent children and roughly bell-shaped marks. The method line names the "
-            "prior and the SciPy routine that does the work, bayes_mvs. It also says that this is the usual t "
+            "the model is right: independent children and roughly bell-shaped marks. The method line calls it "
+            "the Jeffreys prior, after Harold Jeffreys, who proposed it. For this simple model the posterior has a formula, so "
+            "no random draws are needed. The SciPy routine bayes_mvs does the work. The line also says that this is the usual t "
             "interval. Chapter 3 gave the same ends for the same marks. With this prior the numbers agree, and "
             "only the reading changes. The last line prints the lower end alone. The marks are made up. In a "
             "report, write it like this. \"The average Maths mark was 62.78 (95 % credible interval 54.69 to "
@@ -73,8 +75,8 @@ ENTRIES = [
             "The posterior is a curve over all the possible values. The credible interval holds its middle 95 %. "
             "You may say the value lies in it with a 95 % chance. That holds only if the model and the prior "
             "are right.",
-            "Methods that work this way are called Bayesian, after Thomas Bayes. His rule for joining a prior "
-            "with data was printed in 1763.",
+            "Methods that work this way are called Bayesian, after Thomas Bayes. His essay on the idea was read "
+            "out in 1763, after his death, and printed in 1764.",
         ),
     ),
     # ---------------------------------------------------------------- Bayes factors for tests
@@ -90,12 +92,14 @@ ENTRIES = [
             "how well each claim predicted the data you got. A Bayes factor of 5 means the data are 5 times as "
             "likely if the averages differ. A Bayes factor of 0.2 means they are 5 times as likely if they do not. "
             "Near 1, the data cannot tell. To predict anything, the claim that they differ must say by how much. "
-            "That is its prior. Here it is a Cauchy curve on the effect size, of width 0.707. This JZS prior is "
-            "the default of R BayesFactor. It puts half its weight on effects smaller in size than 0.707 "
-            "standard deviations, and allows larger ones too. prior_width= makes it \"wide\" or \"ultrawide\". A wider "
+            "That is its prior. Here it is a Cauchy curve on the effect size: a bell shape with long tails. "
+            "Rouder and colleagues used this JZS prior with width 1. R BayesFactor takes width 0.707 by default, "
+            "and so does simplydata. It puts half its weight on effects smaller in size than 0.707 "
+            "standard deviations. prior_width= makes it \"wide\" (1) or \"ultrawide\" (1.41). A wider "
             "prior expects bigger gaps, so a small gap speaks more for no difference. A Bayes factor depends on "
-            "its prior far more than a posterior does. So always report the width. The test assumes what the "
-            "t-test assumes: independent rows, and values roughly bell-shaped in each group."
+            "its prior far more than a posterior does. So always report the width. The test assumes independent "
+            "rows and roughly bell-shaped values in each group. Like Student's t-test, it also assumes about the "
+            "same spread in both groups."
         ),
         use_when=(
             "You want to know whether two groups differ on average, and the data should be able to speak for no "
@@ -103,10 +107,13 @@ ENTRIES = [
             "Each row is a separate person or thing, in one of two groups.",
             "The values are roughly bell-shaped in each group, or each group has many rows and is not strongly "
             "lopsided.",
+            "The two groups have about the same spread.",
         ),
         not_when=(
             "You have three groups or more. simplydata has no Bayes factor for them yet; use "
             "table.compare_averages_of without test_method= (chapter 5).",
+            "The spreads differ a lot between the groups. simplydata has no Bayes factor for that yet; use "
+            "table.compare_averages_of without test_method= (Welch's t-test, chapter 4).",
             "Each row is measured twice, before and after. Use table.compare_before_and_after with "
             "test_method=\"bayesian\" (this chapter).",
             "The values are strongly lopsided, and the groups are small. Use table.compare_averages_of with "
@@ -120,26 +127,29 @@ ENTRIES = [
             "The next line gives the answer. The data are 6.32 times as likely if the wards do not differ as if "
             "they do. The Bayes factor for a difference is 0.158, which is 1 divided by 6.32. So the data speak "
             "for no difference. The same line names the prior: a Cauchy curve of width 0.707. The next line gives "
-            "the credible interval of the gap, ward A minus ward B: -3.63 to 4.56 mmHg. Its middle is 0.501 mmHg. "
+            "the credible interval of the gap, ward A minus ward B: -3.63 to 4.56 mmHg. It supposes there is some "
+            "gap, and shows how big it could be. Its middle is 0.501 mmHg. "
             "The effect size lies between -0.241 and 0.302 standard deviations. So any real gap is probably less "
             "than a third of a standard deviation. Welch's t-test of chapter 4 gives a large p-value here. That "
             "says only that the data cannot tell. The method line names R BayesFactor and the seed of the 10,000 "
             "random draws behind the interval. The Bayes factor itself uses no random draws. With "
             "prior_width=\"wide\", it leans further towards no difference. In a report, write it like this. "
-            "\"The data favoured no difference in blood pressure between the wards (Bayes factor 6.3; JZS prior of "
+            "\"The data favoured no difference in blood pressure between the wards (Bayes factor 6.3 for no difference; JZS prior of "
             "width 0.707). The difference was 0.5 mmHg (95 % credible interval -3.6 to 4.6).\""
         ),
         references=("rouder2009", "wagenmakers2018", "kass1995"),
         terms=("Bayes factor", "prior width", "JZS prior", "prior odds", "posterior odds"),
         further=(
-            "Two friends make forecasts for tomorrow. One says rain, the other says sun. Then the day comes. "
-            "Whose forecast did better? A Bayes factor is a score of that kind for two claims.",
+            "Take a coin that will be tossed 20 times. One claim says it is fair. Another says it lands on heads "
+            "more often. After the tosses, ask which claim made the result less of a surprise. A Bayes factor "
+            "puts a number on that.",
             "Each claim says which data it expects. One says the groups have the same average. The other says "
             "they differ, and roughly by how much. Then the data come in. The claim that expected these data more "
             "gets the higher score.",
             "The Bayes factor is the ratio of the two scores. It is not the chance that a claim is true. For that "
             "you need your odds before the data, the prior odds. Multiply them by the Bayes factor. You get the "
-            "odds after the data, the posterior odds.",
+            "odds after the data, the posterior odds. Chapter 13 used the same rule for a diagnostic test, with "
+            "its likelihood ratio.",
             "Say you thought both claims equally likely before. Then a Bayes factor of 6 gives odds of 6 to 1 "
             "after the data.",
             "A vague claim spreads its bets over many sizes of gap. So it expects any one gap less. That is why "
@@ -158,11 +168,12 @@ ENTRIES = [
             "table.compare_before_and_after with test_method=\"bayesian\" takes the change in each row. Then it "
             "weighs two claims: the average change is 0, or it is not. The prior is the same JZS prior as in the "
             "last entry, now on the effect size of the change. table.compare_average_to with "
-            "test_method=\"bayesian\" asks a like question of one column. Does the average differ from a number "
+            "test_method=\"bayesian\" asks a similar question of one column. Does the average differ from a number "
             "known beforehand, such as 120 mmHg? It takes the number away from each value. Then it asks whether "
             "what is left averages 0. Some Bayes factors come out huge. Some books put names on sizes of Bayes "
-            "factor. One common table, from Lee and Wagenmakers after Jeffreys, calls 3 to 10 moderate, 10 to 30 "
-            "strong, and over 100 extreme. These words "
+            "factor. One common table, from Lee and Wagenmakers after Jeffreys, calls 1 to 3 anecdotal and 3 to "
+            "10 moderate. It calls 10 to 30 strong, 30 to 100 very strong and over 100 extreme. Below 1, the "
+            "data favour the other claim: read 1 divided by the Bayes factor on the same table. These words "
             "are conventions, not rules. simplydata prints the number and no such word. Both tests need what "
             "their t-tests need. The rows must be independent of each other. The changes, or the values, must be "
             "roughly bell-shaped, unless there are many rows."
@@ -194,7 +205,7 @@ ENTRIES = [
             "120 mmHg. The data are 42,175 times as likely if the average is not 120. The average minus 120 lies "
             "between 3.49 and 7.69 mmHg, with its middle at 5.61. The data are made up. In a report, write it "
             "like this. \"The average change in pain was -1.17 points (95 % credible interval -1.35 to -0.98). "
-            "The Bayes factor was above a million (JZS prior of width 0.707; 200 patients).\""
+            "The Bayes factor for a change was 8.9e+24 (JZS prior of width 0.707; 200 patients).\""
         ),
         references=("rouder2009", "lee2013", "wagenmakers2018"),
         terms=(),
@@ -223,9 +234,10 @@ ENTRIES = [
             "between the groups, or they are the same. A Bayes factor for counts depends on how the data were "
             "collected: the sampling plan. simplydata uses one plan. The number of rows in each group is fixed "
             "beforehand, as when each ward takes 100 patients. Textbooks call this independent multinomial "
-            "sampling. Other plans fix only the grand total, or nothing at all. They give other Bayes factors. "
+            "sampling. Other plans fix only the grand total, or nothing at all. The hypergeometric plan fixes both "
+            "the group totals and the value totals. They give other Bayes factors. "
             "R BayesFactor offers them, but simplydata does not yet. The prior is the Gunel-Dickey prior with "
-            "concentration 1. Before the data, it takes every share from 0 to 1 as equally likely. For each "
+            "concentration 1. Before the data, it takes every share, or every mix of shares, as equally likely. For each "
             "group, simplydata also gives the share of each value, with its credible interval. Like the "
             "chi-square test, it needs independent rows: each patient counted once."
         ),
@@ -235,8 +247,9 @@ ENTRIES = [
             "Each row is a separate person or thing, counted once.",
         ),
         not_when=(
-            "Only the grand total was fixed, or nothing was. simplydata has only the plan with fixed group totals; "
-            "use table.compare_counts_of without test_method= (chapter 6), or R BayesFactor.",
+            "Only the grand total was fixed, both sets of totals were, or nothing was. simplydata has only the plan "
+            "with fixed group totals; use table.compare_counts_of without test_method= (chapter 6), or R "
+            "BayesFactor.",
             "The same people are counted twice, such as before and after. Use table.compare_before_and_after "
             "for McNemar's test (chapter 4).",
             "You want how much higher the risk is in one group. Use table.compare_risks (chapter 6).",
@@ -275,9 +288,10 @@ ENTRIES = [
             "Say each patient has two blood tests, CRP and procalcitonin. Do they go up and down together? "
             "table.find_correlation_between with test_method=\"bayesian\" weighs two claims. The correlation is "
             "0, or it is not. It also gives the credible interval of Pearson's r in the population. The prior is "
-            "a stretched beta curve on the correlation, of width 1/3. That is the default of R BayesFactor. JASP, "
+            "a stretched beta curve on the correlation, of width 1/3. Width 1 takes every correlation from -1 to 1 "
+            "as equally likely. Width 1/3 favours values nearer 0. It is the default of R BayesFactor. JASP, "
             "a free program for Bayesian tests, uses width 1 by default. So its Bayes factors differ, and the "
-            "printout says so. Pearson's r assumes a straight-line link, and values without long tails. Both "
+            "printout says so. prior_width=\"ultrawide\" gives width 1. Pearson's r assumes a straight-line link, and values without long tails. Both "
             "blood tests are lopsided, with a few very high values. So the example first takes the log of each. "
             "The logs are close to bell-shaped. The Bayes factor and a p-value can tell different stories. A "
             "p-value just under 5 in 100 often goes with a Bayes factor near 1. Such a p-value is weaker evidence "
@@ -302,8 +316,10 @@ ENTRIES = [
             "times as likely if the logs are correlated as if they are not. So the data lean towards a link, but "
             "not strongly. The same line names the prior, a stretched beta of width 0.333. It also warns that "
             "JASP's default width gives other Bayes factors. The next line gives the correlation. Its middle "
-            "value is 0.168, and its credible interval runs from 0.0339 to 0.300. So any link is weak at most. Pearson's "
-            "test of chapter 7 gives p = 0.014 for the same columns. Yet the Bayes factor is only about 3. A "
+            "value is 0.168, and its credible interval runs from 0.0339 to 0.300. So the link could be weak or "
+            "moderate; the data cannot pin it down. Pearson's test of chapter 7 gives p = 0.014 for the same "
+            "columns. If there were truly no link, a link this strong or stronger would turn up in about 14 "
+            "studies of 1000. Yet the Bayes factor is only about 3. A "
             "small p-value is not always strong evidence. With prior_width=\"ultrawide\", the Bayes factor here "
             "falls closer to 1. The data are made up. In a report, write it like this. \"The logs of CRP and "
             "procalcitonin were correlated (r = 0.17, 95 % credible interval 0.03 to 0.30). The Bayes factor was "
@@ -316,8 +332,8 @@ ENTRIES = [
             "no straight-line link.",
             "The claim that a link exists must say how strong it might be. That is its prior. A narrow prior "
             "expects weak links. A wide prior also allows strong ones.",
-            "Very high values pull a correlation around. A log shrinks them. On the log scale, a link means that "
-            "both tests rise by the same factor together.",
+            "Very high values pull a correlation around. A log shrinks them. On the log scale, a link means this. "
+            "When one test is several times higher, the other tends to be several times higher too.",
             "A p-value asks only whether the data fit no link badly. The Bayes factor also asks how well they fit "
             "a link. A small p-value can come with a Bayes factor near 1. Then neither claim predicted the data "
             "well.",
@@ -331,16 +347,19 @@ ENTRIES = [
         question="How do several columns go with an outcome, with a credible interval for each effect?",
         idea=(
             "Say marks go up with hours of study, and with eating breakfast. table.explain with "
-            "test_method=\"bayesian\" fits the model of chapter 8 the Bayesian way. No formula gives the posterior "
-            "of such a model. So R rstanarm draws values from it, one after another. Each run of such draws is a "
+            "test_method=\"bayesian\" fits the model of chapter 8 the Bayesian way. With these priors, no formula "
+            "gives the posterior. So R rstanarm draws values from it, one after another. Each run of such draws is a "
             "chain. Textbooks call the method Markov chain Monte Carlo (MCMC). rstanarm runs 4 chains of 2000 steps. "
             "The first 1000 steps of each are a warm-up and are thrown away. That leaves 4,000 draws. Each effect "
             "is the median of its draws, with the middle 95 % as its credible interval. The draws are random, so "
             "the seed is printed. with_seed= sets it. Then come three checks. R-hat compares the chains. Near 1, "
-            "they agree; the guide is 1.01 or below. The number of effective draws says how many independent "
-            "draws the chains are worth; textbooks call this the effective sample size. The guide is 400 or more. A divergent transition is a step that went wrong. simplydata warns "
+            "they agree; the guide is below 1.01. The number of effective draws says how many independent "
+            "draws the chains are worth; textbooks call this the effective sample size. The guide is 400 or more. "
+            "A divergent transition is a step where the chain could not follow the posterior. Even a few may bias "
+            "the draws, so never ignore them. simplydata warns "
             "before any number if a check fails. The priors are weakly informative. They are scaled to the data, "
-            "and rule out absurd values while letting the data lead. The outcome may be numbers, yes or no, or "
+            "and keep values within a broad range. They do not stop every impossible value, as entry 8 shows. "
+            "The outcome may be numbers, yes or no, or "
             "counts. The model needs what chapter 8 needs, such as independent rows."
         ),
         use_when=(
@@ -361,17 +380,20 @@ ENTRIES = [
         ),
         code=('underneath:table.explain test_method="bayesian"',),
         reading=(
-            "Warning first: the 180 pupils come from 12 schools. Pupils in one school are alike, so these rows are "
+            "A caution first, which the printout does not give: the 180 pupils come from 12 schools. Pupils in one school are alike, so these rows are "
             "not independent. This model ignores that, and its intervals cannot be fully trusted. The next entry "
             "allows for the schools. Each line gives the median and the credible interval. Each 1 more hour goes "
             "with 2.82 more marks, from 2.31 to 3.35. Pupils who ate breakfast score 3.21 marks higher, from 0.507 "
             "to 5.88. The spread around the model, sigma, is 8.67. Then come the priors. The specified ones are "
-            "scaled to the data. For example, the prior of hours is a normal curve of scale 11.39 around 0. The "
-            "convergence line comes next. R-hat is at most 1.00. The chains have at least 4868 effective draws in "
-            "the middle and 2199 in the tails. Effective draws can exceed the 4,000 real draws, as here. There "
+            "rstanarm's defaults. The adjusted ones are scaled to the data, and they are the ones used. For "
+            "example, the prior of hours is a normal curve of scale 11.39 around 0. The "
+            "convergence line comes next. R-hat is at most 1.00, below the guide. The chains have at least 4868 "
+            "effective draws in the middle, for the median, and 2199 in the tails, for the interval's ends. "
+            "Effective draws can exceed the 4,000 real draws, as here. There "
             "are 0 divergent transitions. So nothing argues against the draws. The method line names the seed. The "
-            "data are made up. In a report, write it like this. \"Each hour of study went with 2.82 more marks "
-            "(95 % credible interval 2.31 to 3.35; rstanarm default priors; R-hat 1.00).\""
+            "data are made up. For rows that are truly independent, a report would say this. \"Each hour of "
+            "study went with 2.82 more marks (95 % credible interval 2.31 to 3.35; rstanarm default priors; R-hat "
+            "1.00).\""
         ),
         references=("gelman2008prior", "vehtari2021", "kruschke2021"),
         terms=("chain", "draws", "R-hat", "effective draws", "divergent transition", "weakly informative prior"),
@@ -383,11 +405,12 @@ ENTRIES = [
             "many steps, her path shows the shape of the hills. The first steps still depend on where she "
             "started. So they are thrown away as a warm-up.",
             "Send out four walkers from different places. If their paths cover the same hills, they agree. R-hat "
-            "measures that. If one walker is stuck in a valley, R-hat rises above 1.",
+            "measures that. If one walker is stuck on a hill of her own, R-hat rises above 1.",
             "Steps close together are alike. So 1000 steps hold less news than 1000 separate draws. The number of "
             "effective draws says how many separate draws they are worth.",
-            "A prior that is weakly informative rules out the absurd, such as a mark of a million. It leaves the "
-            "rest to the data.",
+            "A prior that is weakly informative keeps values within a broad range, on the scale of the data. It "
+            "makes a mark of a million very unlikely. But it may still allow some impossible values, such as "
+            "marks below 0. It leaves the rest to the data.",
         ),
     ),
     Entry(
@@ -416,8 +439,8 @@ ENTRIES = [
             "Each group needs its own slope too. Use table.explain with own_slope_for= (chapter 12); it has no "
             "Bayesian version yet.",
             "There are two grouping columns. Use table.explain with grouped_by= a list (chapter 12).",
-            "You want the average effect over the whole population, not within groups. Use table.explain with "
-            "effects= (chapter 12).",
+            "You want the average effect over the whole population, not within groups, for a yes-or-no or count "
+            "outcome. Use table.explain with effects= (chapter 12).",
         ),
         code=('underneath:table.explain test_method="bayesian", grouped_by=',),
         reading=(
@@ -439,8 +462,9 @@ ENTRIES = [
         further=(
             "Pupils in one school share teachers, buildings and neighbours. So their marks are more alike than "
             "the marks of pupils from different schools.",
-            "A model that ignores this counts each pupil as fresh news. It then feels surer than it should about "
-            "some effects.",
+            "A model that ignores this counts each pupil as fresh news. For things shared by a whole school, it "
+            "then feels surer than it should. For things that vary within each school, it can be less sure than "
+            "it could be.",
             "A mixed model gives each school its own level, around an overall level. It also learns how far the "
             "school levels spread.",
             "Small schools borrow strength from the others. Their own levels are pulled towards the overall "
@@ -474,30 +498,32 @@ ENTRIES = [
         ),
         not_when=(
             "The model is not Bayesian. Use table.check_model_of without test_method= (chapter 9).",
-            "You want to compare two Bayesian models. simplydata has no LOO or WAIC yet; compare usual models with "
+            "You want to compare two Bayesian models. simplydata has no LOO or WAIC yet (scores of how well a model "
+            "would predict new data); compare usual models with "
             "table.compare_models (chapter 9).",
             "The chains do not agree. Fix them first, as the warnings of table.explain with "
             "test_method=\"bayesian\" (this chapter) say.",
         ),
-        code=('underneath:table.explain test_method="bayesian"', 'steps:table.check_model_of test_method="bayesian"',
+        code=("example:school", 'steps:table.check_model_of test_method="bayesian"',
               'steps:doc:check_model_of(test_method="bayesian", show="prior check") - rstanarm, posterior'),
         reading=(
-            "The first part fits the model of entry 6 again, with the same seed. So the same numbers come out. "
-            "The second part checks it. In the first chart, the dark line is the real marks. The 50 light lines "
+            "The first line reads the school table. The second part fits the model of entry 6 again, with the "
+            "same seed, and checks it. In the first chart, the dark line is the real marks. The 50 light lines "
             "are sets made up by the model. The dark line lies among the light ones, with its peak a little to "
             "the left of most. So the shape of the marks shows no clear sign of misfit. Recall, though, that this "
             "model ignores the schools. The check cannot see that, so it does not show the model is right. The "
-            "printout repeats the priors and the convergence line. The third part makes marks from the priors "
+            "printout repeats the priors and the convergence line of entry 6. The third part makes marks from the priors "
             "alone. In the second chart, many made-up sets reach below 0, and some far above 100. No mark can be "
             "below 0. So rstanarm's default priors are wider than marks need. With 180 rows the data outweigh "
             "them, as the narrow intervals of entry 6 show. With few rows, priors of your own would matter more. "
             "In a report, write it like this. \"Posterior predictive checks showed no clear misfit of the "
-            "distribution of marks.\""
+            "distribution of marks (the check cannot see the clustering by school).\""
         ),
         references=("gabry2019", "gelman2013", "vehtari2021"),
         terms=("posterior predictive check", "prior predictive check"),
         further=(
-            "A model is a machine for making data. Feed it the fitted values, and it makes new outcomes. If the "
+            "A model is a machine for making data. Feed it values drawn from the posterior, and it makes new "
+            "outcomes. If the "
             "model is good, its made-up data look like the real data.",
             "So make many sets of made-up data, and draw them all. Then draw the real data on top. Does the real "
             "line hide among the made-up lines? Or does it stand out?",

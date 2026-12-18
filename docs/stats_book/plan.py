@@ -92,8 +92,10 @@ class Entry(NamedTuple):
     code:       where the code comes from, taken by key from an example that is already tested, in order:
                 "help:<learn key>" (the manual's example of the word, simplydata.learn.HELP_EXAMPLES),
                 "underneath:<key>" (the simplydata side of a "The same underneath" box, UNDERNEATH),
-                "steps:<key>" (a step of the book "Understanding N Packages", docs/book/steps.py) or
-                "case:<word>|<title>" (a case of the reliability study, validation/cases*.py)
+                "steps:<key>" (a step of the book "Understanding N Packages", docs/book/steps.py),
+                "case:<word>|<title>" (a case of the reliability study, validation/cases*.py) or
+                "example:<practice table>" (only table = sdata.get_example("<practice table>"), for steps that
+                start from a table read before)
     reading:    how to read the printed answer, line by line, and what to write in a report
     references: keys of simplydata._method_basis.REFERENCES
     terms:      the terms of glossary.py this entry explains for the first time in its chapter
@@ -430,7 +432,9 @@ CHAPTERS = [
                 "Earlier chapters gave p-values and confidence intervals. This chapter gives Bayesian answers to "
                 "the same questions. A Bayesian answer starts from a prior: what you believed before the data. The "
                 "data then update it into a posterior. From the posterior come credible intervals, which say where "
-                "a value lies with a 95 % chance, given the data and the prior. The first entry shows this for "
+                "a value lies with a 95 % chance, given the data, the model and the prior. Here a chance is how "
+                "sure you may be, not how often something happens in the long run, as in chapter 2. The first "
+                "entry shows this for "
                 "one average. Then come Bayes factors. A Bayes factor weighs two claims, such as a difference and "
                 "none, and can speak for either. The entries take two averages, before and after, one average, "
                 "counts and a correlation. Then come Bayesian models, fitted with random draws, and the checks they "

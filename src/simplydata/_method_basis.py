@@ -3683,10 +3683,10 @@ BASIS["table.explain test_method=\"bayesian\""] = _b(
     "grouped_by= for a mixed model (stan_glmer); leave out test_method= for the usual model.",
     "Weakly informative priors keep estimates stable without overruling the data (Gelman et al. 2008); the reporting "
     "guidelines ask for the priors, the convergence measures and the interval type to be stated (Kruschke 2021). "
-    "The older R-hat misses some problems; the rank-normalised R-hat with the guide 1.01 and at least 400 effective "
+    "The older R-hat misses some problems; the rank-normalised R-hat with the guide below 1.01 and at least 400 effective "
     "draws are the current recommendation (Vehtari et al. 2021). 4 chains of 2000 iterations are rstanarm's "
     "defaults.", ("gelman2008prior", "vehtari2021", "kruschke2021"), "P1",
-    "Warnings come before any estimate when R-hat is above 1.01, there are fewer than 400 effective draws or any "
+    "Warnings come before any estimate when R-hat is not below 1.01, there are fewer than 400 effective draws or any "
     "divergent transition, each with what to do; options other than outcome=, grouped_by= and with_seed= are refused.")
 BASIS["table.explain test_method=\"bayesian\", grouped_by="] = _b(
     "A Bayesian mixed model from R rstanarm::stan_glmer() with its own starting level for each group, (1 | group), "

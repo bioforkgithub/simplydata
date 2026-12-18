@@ -5104,7 +5104,7 @@ STEPS = {
         who="R (rstanarm, rstan, posterior)"),
     'table.check_model_of test_method="bayesian"': Step(
         "Check a Bayesian model",
-        "The model makes many new sets of marks. If they look like the real marks, the model fits.",
+        "The model makes many new sets of marks. If they look like the real marks, the check shows no clear misfit.",
         "the posterior predictive check (pp_check).",
         'check = table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian")\n'
         'check.save("predictive_check.png")',
