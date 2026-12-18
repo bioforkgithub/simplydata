@@ -9449,7 +9449,7 @@ table.explain("marks", using=["hours"], grouped_by="school", test_method="bayesi
 \printedoutput{output/r_bayesian/02_bayesian_models/step03.txt}
 
 \par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 4: Check a Bayesian model}\par\nopagebreak
-The model makes many new sets of marks. If they look like the real marks, the model fits.
+The model makes many new sets of marks. If they look like the real marks, the check shows no clear misfit.
 \par\noindent{\sffamily\small\color{inkgrey}R (rstanarm, rstan, posterior) job: the posterior predictive check (\code{pp\_\allowbreak{}check}).}\par\nopagebreak
 \begin{lstlisting}[style=py]
 check = table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian")
