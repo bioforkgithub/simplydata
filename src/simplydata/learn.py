@@ -7531,7 +7531,8 @@ LESSONS = [
                  "match_within=0.2)",
                  "Pairs further apart than 0.2 standard deviations of the logit of the score are left out (51 "
                  "trained men had no match). Race is now balanced; the effect among the matched trained men: 1010 "
-                 "dollars more (95 % CI 10.7 to 2008). The table was made with an effect of 1800 dollars."),
+                 "dollars more (95 % CI 10.7 to 2008). The table was built to add 1800 dollars; as earnings "
+                 "cannot go below 0, the effect among the trained men is about 1630."),
             ]),
             ("Mediation. In a made-up version of the JOBS II study a job-search workshop was randomised. Did it "
              "lower depression by raising the workers' confidence in searching for a job?", [

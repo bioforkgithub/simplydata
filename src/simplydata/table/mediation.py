@@ -26,9 +26,13 @@ EXAMPLE = ('table.explain("depression", using="treatment", through="job_seeking"
            '(with sdata.get_example("job_search"): explain("depress2", using="treat", through="job_seek", '
            'allowing_for=["econ_hard", "sex", "age"]))')
 SIMULATIONS = 1000  # as R mediation::mediate(sims = 1000)
-ASSUMPTIONS = ("These are effects of {x} only if nothing that was not measured affects both {x} and {y}, nor both "
-               "{m} and {y} (allowing_for= takes the measured ones into account), {x} came before {m}, and {m} came "
-               "before {y}. A randomised {x} makes the first true for {x}, never for {m}.")
+# sequential ignorability (Imai, Keele & Tingley 2010): nothing unmeasured affects both the exposure and the mediator,
+# both the exposure and the outcome, or both the mediator and the outcome, and nothing the exposure changes affects
+# both the mediator and the outcome (the statistics book, chapter 20, found the first and the last left out)
+ASSUMPTIONS = ("These are effects of {x} only if nothing that was not measured affects both {x} and {m}, both {x} and "
+               "{y}, or both {m} and {y} (allowing_for= takes the measured ones into account), nothing that {x} "
+               "changes affects both {m} and {y}, {x} came before {m}, and {m} came before {y}. A randomised {x} "
+               "makes the first two true, but not the two about what affects both {m} and {y}.")
 
 
 def _values(table, name, kept):
@@ -161,9 +165,16 @@ def explain_through(table, column, using, through, allowing_for, outcome, with_s
     else:
         print(f"  share through {through}: {_num(share[0])} (95 % interval {_num(share[1])} to {_num(share[2])}).")
     p_indirect = effects[0][1][3]
-    print(_p_sentence(p_indirect, if_none=f'nothing went through "{through}"',
-                      this="an indirect effect this far from 0", not_shown=f'that nothing goes through "{through}"',
-                      shown=f"p < {1 / SIMULATIONS:g}, from {SIMULATIONS} simulations" if p_indirect == 0 else None))
+    if p_indirect == 0:  # no simulated indirect effect fell on the other side of 0 (statsmodels: 2 x the smaller
+        # share on one side). That does not prove p < 2 / 1000 (by the rule of three a true p up to about 6 / 1000 can
+        # give none in 1000), so no bound is given: the p-value is too small for the simulations to measure (the
+        # statistics book, chapter 20)
+        print(f"None of the {SIMULATIONS} simulations put the indirect effect on the other side of 0, so its "
+              f"p-value is too small for {SIMULATIONS} simulations to measure; the interval above shows how far "
+              "from 0 it is.")
+    else:
+        print(_p_sentence(p_indirect, if_none=f'nothing went through "{through}"',
+                          this="an indirect effect this far from 0", not_shown=f'that nothing goes through "{through}"'))
     for words, name in ((m_words, through), (y_words, column)):
         if words:
             print(f'"{name}" is yes or no: {words} counts as yes (1).')

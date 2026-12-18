@@ -401,14 +401,16 @@ AC11,"Circular, compositional and spatial basics","Interpolation between scatter
 AC12,"Circular, compositional and spatial basics","Point patterns (Ripley's K, nearest-neighbour index)",3,gap,19,,R spatstat Kest()
 AC13,"Circular, compositional and spatial basics",Great-circle distances between coordinates,3,partly,19,great-circle distances as a result of their own (simplydata uses them inside Moran's I),R geosphere distHaversine()
 AD01,Causal inference basics,Propensity scores,2,covered,20,,
-AD02,Causal inference basics,"Matching (nearest neighbour, caliper, exact) with balance table",2,covered,20,,
+AD02,Causal inference basics,"Matching (nearest neighbour, caliper, exact) with balance table",2,partly,20,exact matching,R MatchIt matchit(exact = ...)
 AD03,Causal inference basics,Inverse probability weighting with robust SEs,2,covered,20,,
 AD04,Causal inference basics,Standardisation / g-computation of average effects,3,gap,20,,R marginaleffects avg_comparisons()
-AD05,Causal inference basics,Difference-in-differences,3,partly,20,difference-in-differences as a method of its own,R did
+AD05,Causal inference basics,Difference-in-differences,3,gap,20,,"R did att_gt(); R fixest feols()"
 AD06,Causal inference basics,Instrumental variables (2SLS),3,gap,20,,R AER ivreg()
 AD07,Causal inference basics,Mediation analysis,2,covered,20,,
 AD08,Causal inference basics,E-values (unmeasured confounding),3,gap,20,,R EValue
 AD09,Causal inference basics,"Regression discontinuity, DAG adjustment sets",3,gap,20,,"R rdrobust, dagitty"
+AD10,Causal inference basics,Trimming extreme weights,3,gap,20,,R WeightIt trim()
+AD11,Causal inference basics,Sensitivity analysis for mediation (an unmeasured mediator-outcome confounder),3,gap,20,,R mediation medsens()
 SM01,statsmodels tasks with no simplydata word,Simulating an ARMA process,3,gap,18,,"statsmodels arma_generate_sample(), ArmaProcess"
 SM02,statsmodels tasks with no simplydata word,Pesaran-Timmermann test of predicted directions,3,gap,18,,statsmodels pesaran_timmermann()
 SM03,statsmodels tasks with no simplydata word,Quadratic inference functions (QIF),3,gap,12,,statsmodels QIF
