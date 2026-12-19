@@ -21,7 +21,17 @@ SMOKING = """
     lo = smoking["odds ratio 95 % CI low"].to_numpy(dtype=float)
     hi = smoking["odds ratio 95 % CI high"].to_numpy(dtype=float)
 """
+# the 3 trials nearest the equator, for Mantel-Haenszel and Peto: tuberculosis is rare, the two groups are of like
+# size, the effect is small and the trials agree, as these common-effect methods need (statistics book, chapter 16)
+BCG_NEAR = BCG.replace('bcg = pd.read_csv("bcg.csv")\n',
+                       'bcg = pd.read_csv("bcg.csv")\n    bcg = bcg[bcg["latitude"] < 30]\n')
 CALL = 'names="trial", events=["tb_vaccinated", "tb_unvaccinated"], out_of=["vaccinated", "unvaccinated"]'
+NEAR = """
+    table = sdata.get_example("bcg")
+    table.keep_rows_where("latitude", is_below=30)
+    result = table.combine_studies({call}{more})
+    result.keep_rows_where("row kind", is_equal_to="combined")
+"""
 OURS = """
     table = sdata.get_example("bcg")
     result = table.combine_studies({call}{more})
@@ -171,13 +181,31 @@ OPTION_ENTRIES = [
         p <- predict(f, transf = exp)
         list(b = p$pred, low = p$ci.lb, high = p$ci.ub, p = f$pval)
     """, choices=("Mantel-Haenszel weights, a common-effect method: there is no between-study spread and no "
-                  "prediction interval (compare_risks(allowing_for=) gives the same from raw rows).",)),
+                  "prediction interval (compare_risks(allowing_for=) gives the same from raw rows).",),
+        r_inputs=BCG_NEAR, ours=NEAR.format(call=CALL, more=', test_method="mantel-haenszel"')),
     _option('test_method="peto"', ', test_method="peto"', """
         # combine_studies(..., test_method="peto")
         f <- metafor::rma.peto(ai = e1, n1i = n1, ci = e2, n2i = n2)       # (1)
         p <- predict(f, transf = exp)
         list(b = p$pred, low = p$ci.lb, high = p$ci.ub, p = f$pval)
-    """, choices=("Peto's one-step odds ratio, a common-effect method for rare events; it gives odds ratios only.",)),
+    """, choices=("Peto's one-step odds ratio, a common-effect method for rare events; it gives odds ratios only.",),
+        r_inputs=BCG_NEAR, ours=NEAR.format(call=CALL, more=', test_method="peto"')),
+    _option('test_method="common effect"', "", """
+        # combine_studies(..., test_method="common effect")
+        e <- metafor::conv.wald(out = est, ci.lb = lo, ci.ub = hi,
+                                level = 95, transf = log)
+        f <- metafor::rma(yi, vi, data = e, method = "EE")                # (1)
+        p <- predict(f, transf = exp)
+        list(b = p$pred, low = p$ci.lb, high = p$ci.ub, p = f$pval)
+    """, choices=("one effect shared by every study (metafor \"EE\", the equal-effects model, called \"FE\" before "
+                  "metafor 4): each study weighted by 1 / its variance, with the normal interval; there is no "
+                  "between-study spread and no prediction interval.",),
+        r_inputs=SMOKING, data="passive_smoking",
+        ours="""
+            table = sdata.get_example("passive_smoking")
+            result = table.combine_studies(names="study", estimates="odds ratio", test_method="common effect")
+            result.keep_rows_where("row kind", is_equal_to="combined")
+        """),
     _option("interval_by=", ', interval_by="normal"', """
         # combine_studies(..., interval_by="normal")
         e <- metafor::escalc(measure = "RR", ai = e1, n1i = n1, ci = e2, n2i = n2)

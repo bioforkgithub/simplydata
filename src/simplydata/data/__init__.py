@@ -245,7 +245,7 @@ EXAMPLES = {
             "mcr1": "reads that matched colistin resistance gene mcr-1",
         },
     ),
-    # S3b-1 (combining studies): real, published study results (the only tables that are not made up)
+    # S3b-1 (combining studies): made up in the shape of real, published study results (DATA_LICENSES.md)
     "bcg": (
         "MADE-UP DATA: 13 made-up trials of a vaccine against tuberculosis, one row per trial, with the columns "
         "of the BCG trials of Colditz et al. (1994). Built in: the vaccine lowers the risk more far from the "

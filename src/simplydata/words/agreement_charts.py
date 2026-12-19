@@ -373,7 +373,8 @@ class AgreementChartWords:
     def draw_forest_plot(self: _Same, x="estimate", y=None, line_at=None, log_scale=None, colour=None, thickness=None, size=None,
                          transparency=None) -> _Same:
         """Many results with their intervals, one line each (a forest plot).
-        chart.draw_forest_plot(x="difference", y="group 1")   (on a result table, such as compare_each_pair_of's)
+        chart.draw_forest_plot(x="estimate", y="study", size="weight %")   (on the result of table.combine_studies;
+        any result table with intervals works too, such as compare_each_pair_of's: x="difference", y="group 1")
 
         Draws each row's x as a dot and its interval as a line, from a result table with the
         columns "<x> 95 % CI low" and "<x> 95 % CI high" (any level). y names the rows. Ratios

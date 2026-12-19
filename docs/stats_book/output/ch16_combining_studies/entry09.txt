@@ -1,0 +1,10 @@
+Combining 13 studies (random effects, REML, Hartung-Knapp): risk ratio of "tb_vaccinated" out of "vaccinated" against "tb_unvaccinated" out of "unvaccinated".
+Meta-regression of the log risk ratio on "latitude" (13 studies):
+  per 1 more "latitude", the log risk ratio changes by -0.0389 (95 % CI -0.0502 to -0.0275): the risk ratio is multiplied by 0.962 (95 % CI 0.951 to 0.973).
+  If "latitude" were truly unrelated to the effect, a link this strong or stronger would turn up in fewer than 1 in 10,000 sets of studies like these (p < 0.0001).
+  "latitude" accounts for 100 % of the between-study spread (R-squared); the spread left: tau-squared = 0.000128.
+  Note: a link between studies, not within them (ecological): studies at a higher value differ in many ways, so this does not show what happens to one person or place when the value changes.
+Method: R metafor::escalc(measure = "RR", ai, n1i, ci, n2i, drop00 = TRUE), then metafor::rma(yi, vi, mods = ~ latitude, method = "REML", test = "adhoc", control = list(tol = 1e-10, threshold = 1e-10, maxiter = 1000)); the slopes, their intervals and R-squared from the fit; Hartung-Knapp (for the interval and the p-value) with the ad hoc rule, so it is never narrower than the normal interval.
+simplydata chooses: random effects with REML, Hartung-Knapp intervals for random effects (never narrower than the normal interval), the prediction interval from 3 studies, and the notes on small-study effects from 10 studies (Peters' test for risk and odds ratios from counts, Egger's test for the rest); test_method= and interval_by= change them.
+Kept 2 of 15 rows where row kind is "meta-regression". The table was changed (table.undo() takes it back).
+Removed 1 of 2 rows where study is "intercept". 1 row left. The table was changed (table.undo() takes it back).

@@ -629,7 +629,7 @@ class MetaWords:
         tau, tau2 = _value(a["tau"]), _value(a["tau2"])
         if info["random"] and k >= 2:
             t2l, t2h = _value(a["tau2_low"]), _value(a["tau2_high"])
-            t2ci = "" if math.isnan(t2l) else f", 95 % CI {_num(t2l)} to {_num(t2h)}"
+            t2ci = "" if math.isnan(t2l) else f", {_ends(a, _num(t2l), _num(t2h))}"
             if ratio:
                 factor = _value(a["tau_factor"])
                 print(f"{indent}The true {_plural(words)} typically differ from the average by a factor of about {_num(factor)} up "
@@ -642,7 +642,7 @@ class MetaWords:
                 print(f"{indent}The true effects typically differ from the average by tau = {_num(tau)} ({unit}: "
                       f"the typical spread of the true effects; tau-squared = {_num(tau2)}{t2ci}).")
         i2, il, ih = _value(a["I2"]), _value(a["I2_low"]), _value(a["I2_high"])
-        i2ci = "" if math.isnan(il) else f" (95 % CI {_pct(il)[:-2]} to {_pct(ih)})"
+        i2ci = "" if math.isnan(il) else f" ({_ends(a, _pct(il)[:-2], _pct(ih), math.floor(il), math.floor(ih))})"
         if not math.isnan(i2):
             print(f"{indent}I-squared = {_pct(i2)}{i2ci}: the share of the spread in the study results that is beyond "
                   "chance; it says how much of the spread is real, not how big it is.")
@@ -812,6 +812,22 @@ class MetaWords:
 def _a(words: str) -> str:
     """ "a risk ratio", "an odds ratio"."""
     return ("an " if words[:1].lower() in "aeiou" else "a ") + words
+
+
+def _ends(a, low: str, high: str, low_floor=None, high_floor=None) -> str:
+    """The 95 % CI of tau-squared or I-squared, "95 % CI 0.0644 to 0.540". An end that metafor's confint() could not
+    reach within its search range (it prints ">100.0000") is a limit only: "95 % CI 0.0293 to above 100", and
+    "95 % CI above 100" when both ends lie above it. When the studies differ less than chance alone would make them,
+    metafor finds both ends below 0 and calls the interval the empty set (ci.null): it is said as empty."""
+    if _value(a.get("ci_null")) > 0:
+        return "95 % CI empty, as the studies differ less than chance alone would make them"
+    if _value(a.get("high_beyond")) > 0:
+        high = f"above {high}" if high_floor is None else f"above {high_floor} %"
+    if _value(a.get("low_above")) > 0:
+        return f"95 % CI {high}" if low_floor is None else f"95 % CI above {low_floor} %"
+    if _value(a.get("low_beyond")) > 0:
+        low = f"below {low}"
+    return f"95 % CI {low} to {high}"
 
 
 def _df(df) -> str:
