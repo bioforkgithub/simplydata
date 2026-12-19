@@ -9033,6 +9033,8 @@ REFERENCES.update({
     "benjamini2001": _ref("Benjamini & Yekutieli 2001", "Benjamini Y, Yekutieli D (2001). The control of the false "
                           "discovery rate in multiple testing under dependency. The Annals of Statistics "
                           "29(4):1165-1188.", doi="10.1214/aos/1013699998"),
+    "rom1990": _ref("Rom 1990", "Rom DM (1990). A sequentially rejective test procedure based on a modified "
+                    "Bonferroni inequality. Biometrika 77(3):663-665.", doi="10.1093/biomet/77.3.663"),
     "hochberg1988": _ref("Hochberg 1988", "Hochberg Y (1988). A sharper Bonferroni procedure for multiple tests of "
                          "significance. Biometrika 75(4):800-802.", doi="10.1093/biomet/75.4.800"),
     "hommel1988": _ref("Hommel 1988", "Hommel G (1988). A stagewise rejective multiple test procedure based on a "
@@ -9297,3 +9299,97 @@ BASIS["sdata.find_correlation_from"] = _b(
     "printout also says.",
     ("benshachar2020", "chinn2000", "rosenthal1991"), "P3", "Exactly one of t=, z=, d=, odds_ratio=; t= needs degrees_of_freedom=, "
     "z= needs rows=.", "published")
+
+# book gaps, batch C (design BOOK_GAPS_DESIGN_2026-12-17, approved by Manish 2026-12-17)
+REFERENCES.update({
+    "olsson1979": _ref("Olsson 1979", "Olsson U (1979). Maximum likelihood estimation of the polychoric correlation "
+                       "coefficient. Psychometrika 44(4):443-460.", doi="10.1007/BF02296207"),
+    "olsson1982": _ref("Olsson et al. 1982", "Olsson U, Drasgow F, Dorans NJ (1982). The polyserial correlation "
+                       "coefficient. Psychometrika 47(3):337-347.", doi="10.1007/BF02294164"),
+    "hartley1950": _ref("Hartley 1950", "Hartley HO (1950). The maximum F-ratio as a short-cut test for heterogeneity "
+                        "of variance. Biometrika 37(3/4):308-312.", doi="10.1093/biomet/37.3-4.308"),
+})
+BASIS['table.compare_averages_of based_on="trimmed averages", for_each_group_in= a list'] = _b(
+    "2 group columns: Wilcox's two-way ANOVA on 20 % trimmed averages, R WRS2::t2way(tr = 0.2); 3: the three-way "
+    "form, WRS2::t3way; each effect and each interaction gets its Q statistic and WRS2's p-value.",
+    "\"trimmed averages 10\"; the default, the ANOVA table of explain(..., table_of_tests=\"type 2\") on averages.",
+    "The factorial tests on trimmed averages keep their power when a few values are extreme or the spreads differ, "
+    "and are the ones WRS2 gives for these designs (Mair & Wilcox 2020). WRS2 works their p-values out in steps of "
+    "0.001, so 0.001 stands for 0.001 or less, and the printout says so.",
+    ("mair2020", "wilcox2003"), "P3",
+    "2 or 3 group columns, every combination with at least 2 values; 95 % and two-sided only; the pairs stop with "
+    "advice (one group column at a time, or find_model_averages_of(..., within_each_group_in=)).", "published")
+BASIS['table.compare_averages_of based_on="trimmed averages", matched_by='] = _b(
+    "Wilcox's repeated-measures ANOVA on 20 % trimmed averages, R WRS2::rmanova(tr = 0.2), its degrees of freedom "
+    "corrected by WRS2's own estimate from the Winsorised values; names that are not in every group are left out "
+    "first, with a note.",
+    "\"trimmed averages 10\"; the default, the repeated-measures ANOVA on averages with the Greenhouse-Geisser "
+    "correction; compare_matched_columns for ranks.",
+    "The test compares the trimmed averages of the same people in every group, and corrects its degrees of freedom "
+    "for unequal links between the groups, so it needs no separate check of sphericity (Mair & Wilcox 2020).",
+    ("mair2020", "wilcox2003"), "P3",
+    "One matched column; a second group column must be a between column (two matched columns stop with advice); "
+    "one row for each name in each group.", "published")
+BASIS['table.compare_each_pair_of based_on="trimmed averages", matched_by='] = _b(
+    "Each pair by the 20 % trimmed average of each person's differences, R WRS2::rmmcp(tr = 0.2): intervals with "
+    "Bonferroni's adjustment, as rmmcp, and p-values adjusted by Hochberg's method (R p.adjust).",
+    "\"trimmed averages 10\"; the default, paired t-tests with Holm's adjustment.",
+    "rmmcp is the follow-up WRS2 gives to the repeated-measures test on trimmed averages (Mair & Wilcox 2020). Its "
+    "own significance column intends Rom's step-up method (Rom 1990), but in WRS2 1.1.7 its critical values are "
+    "worked out from the wrong column, so simplydata does not use them and adjusts the p-values with Hochberg's "
+    "method (Hochberg 1988; R p.adjust), which holds under the same conditions and is a little more careful. The "
+    "printout says so, and that it differs from the Holm adjustment of the other pair tests.",
+    ("mair2020", "rom1990", "hochberg1988"), "P3", "95 % intervals only; one group column (a mixed design stops with advice).",
+    "published")
+BASIS['table.compare_averages_of based_on="trimmed averages", matched_by=, for_each_group_in= a list'] = _b(
+    "A mixed design on 20 % trimmed averages, R WRS2::bwtrim(tr = 0.2): the between column, the matched column and "
+    "their interaction, each with its Q statistic; rows are sorted first so each person sits at the same place in "
+    "every group.",
+    "\"trimmed averages 10\"; the default, the mixed ANOVA on averages.",
+    "bwtrim is WRS2's test for one column between people and one within them (Mair & Wilcox 2020).",
+    ("mair2020",), "P3",
+    "One between and one matched column; two matched columns stop with advice, and so do the pairs (WRS2's "
+    "follow-ups for this design use M-estimators, not trimmed averages); between groups with different numbers of "
+    "people stop with advice, because WRS2 1.1.7 bwtrim takes every group's size from the first group then.",
+    "published")
+BASIS["table.compare_averages_of allowing_for="] = _b(
+    "Two groups compared on 20 % trimmed averages at up to 5 points of the other column, R WRS2::ancova(tr = 0.2): "
+    "taken from the larger group, the lowest and highest where both groups have at least 12 rows close by (within "
+    "one R mad(), the median absolute deviation times 1.4826) and 3 spread by rank between them, a point that comes "
+    "twice kept once; intervals that hold for all the points at once, and p-values not adjusted.",
+    "p_value_by=\"bootstrap\" (WRS2::ancboot); explain(\"marks\", using=[\"breakfast\", \"hours\"], "
+    "table_of_tests=\"type 2\") for the ANCOVA on averages.",
+    "The robust ANCOVA makes no assumption that the line of the other column is straight or the same in both "
+    "groups: it compares the groups only where both have rows close by (Mair & Wilcox 2020).",
+    ("mair2020",), "P3",
+    "Only with based_on=\"trimmed averages\" (on averages it stops with the explain advice); 2 groups and one other "
+    "column; 95 % and two-sided only; too few rows close by stops with the reason.", "published")
+BASIS['table.compare_averages_of p_value_by="bootstrap"'] = _b(
+    "A bootstrap test of 20 % trimmed averages, 599 resamples (resamples=) with R seed 1 (with_seed=): 2 groups R "
+    "WRS2::yuenbt, 3 or more WRS2::t1waybt; with allowing_for= WRS2::ancboot, which always uses its own fixed seed "
+    "(set.seed(2) inside WRS2's linconb), so with_seed= stops there with advice.",
+    "p_value_by=\"formula\" (the default); another seed or number of resamples.",
+    "The bootstrap-t keeps the error rate closer to the one asked for than the formula when groups are small and "
+    "skewed (Mair & Wilcox 2020); 599 is WRS2's own number. The result is random, so the seed is fixed and printed.",
+    ("mair2020", "wilcox2003"), "P3",
+    "Only with based_on=\"trimmed averages\"; one group column; resamples= a whole number above 0; 95 % only.",
+    "published")
+BASIS['table.find_correlation_between test_method="hidden bell curves"'] = _b(
+    "The correlation of the bell-shaped scales taken to lie behind ordered groups, by maximum likelihood with its "
+    "standard error: two groups columns R polycor::polychor (tetrachoric for two values each), a number column and "
+    "a groups column polycor::polyserial (biserial for two values).",
+    "test_method=\"spearman\" or \"kendall\", which need no hidden scale.",
+    "When ordered answers are cut from a hidden bell-shaped scale, the polychoric and polyserial correlations "
+    "estimate the correlation of the scales themselves (Olsson 1979; Olsson, Drasgow & Dorans 1982); polycor's "
+    "chi-square checks that the scales are bell-shaped together.",
+    ("olsson1979", "olsson1982"), "P3",
+    "Ordered categories (turn_into_categories(..., in_order=)) or two values; unordered text and two number columns "
+    "stop with advice; no sides=, interval= or allowing_for=.", "published")
+BASIS['table.compare_spreads_of test_method="biggest over smallest spread"'] = _b(
+    "Hartley's Fmax, the biggest variance over the smallest, with its p-value from Hartley's distribution, R "
+    "PMCMRplus::hartleyTest.",
+    "Leave out test_method= for Levene's test (no R, any group sizes).",
+    "Hartley's ratio is the classic quick check of equal spreads in groups of the same size (Hartley 1950); like "
+    "Bartlett's it assumes bell-shaped values, so Levene's test stays the default.",
+    ("hartley1950", "brown1974"), "P3", "Groups of the same size only; groups with no spread stop with advice.",
+    "published")

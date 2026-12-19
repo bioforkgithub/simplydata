@@ -4785,6 +4785,73 @@ STEPS = {
         "turning a t-value into r (t_to_r).",
         "sdata.find_correlation_from(t=2.31, degrees_of_freedom=28)",
         who="R (effectsize)"),
+    # ---------------------------------------------------------------- 11.4 Trimmed averages in more designs
+    'table.compare_averages_of based_on="trimmed averages", for_each_group_in= a list': Step(
+        "Two group columns on trimmed averages",
+        "Do breakfast and class both matter for the marks, and does the effect of breakfast differ by class? The "
+        "two-way ANOVA on trimmed averages answers all three, with a few extreme marks counting less.",
+        "the two-way ANOVA on trimmed averages (t2way).",
+        'table.compare_averages_of("marks", for_each_group_in=["breakfast", "class"], based_on="trimmed averages")',
+        who="R (WRS2)"),
+    "table.compare_averages_of allowing_for=": Step(
+        "Compare two groups at several hours of homework",
+        "Pupils who eat breakfast may also do more homework. This compares the two groups at up to 5 values of the "
+        "hours, each time only among pupils with about that many hours, so the groups need not follow straight "
+        "lines.",
+        "the ANCOVA on trimmed averages (ancova).",
+        'table.compare_averages_of("marks", for_each_group_in="breakfast", allowing_for="hours", '
+        'based_on="trimmed averages")',
+        who="R (WRS2)"),
+    'table.compare_averages_of p_value_by="bootstrap"': Step(
+        "A p-value from resampling",
+        "With small or skewed groups the formula can mislead. The bootstrap draws the pupils again many times and "
+        "takes the p-value from those draws; the seed makes the answer repeat.",
+        "Yuen's bootstrap test of trimmed averages (yuenbt).",
+        'table.compare_averages_of("marks", for_each_group_in="breakfast", based_on="trimmed averages", '
+        'p_value_by="bootstrap")',
+        who="R (WRS2)"),
+    'table.compare_averages_of based_on="trimmed averages", matched_by=': Step(
+        "The same pupils in every subject",
+        "A second practice table has each pupil's marks in three subjects. matched_by= compares the subjects pupil "
+        "by pupil, on trimmed averages.",
+        "the repeated-measures ANOVA on trimmed averages (rmanova).",
+        'marks = sdata.get_example("marks")\n'
+        'marks.compare_averages_of("marks", for_each_group_in="subject", matched_by="name", '
+        'based_on="trimmed averages")',
+        who="R (WRS2)"),
+    'table.compare_each_pair_of based_on="trimmed averages", matched_by=': Step(
+        "Which subjects differ",
+        "Each pair of subjects is compared on the trimmed average of each pupil's differences.",
+        "the pairs of matched trimmed averages (rmmcp).",
+        'marks.compare_each_pair_of("marks", for_each_group_in="subject", matched_by="name", '
+        'based_on="trimmed averages")',
+        who="R (WRS2)"),
+    'table.compare_averages_of based_on="trimmed averages", matched_by=, for_each_group_in= a list': Step(
+        "Subjects within pupils, classes between them",
+        "Each pupil sits every subject but is in one class. The mixed design tests the class, the subject, and "
+        "whether the subjects differ by class. Each class has the same number of pupils, as this test needs.",
+        "the mixed ANOVA on trimmed averages (bwtrim).",
+        'marks.compare_averages_of("marks", for_each_group_in=["subject", "class"], matched_by="name", '
+        'based_on="trimmed averages")',
+        who="R (WRS2)"),
+    'table.find_correlation_between test_method="hidden bell curves"': Step(
+        "A correlation of answers in order",
+        "Answers from strongly disagree to strongly agree are taken as cuts of a hidden bell-shaped scale. The "
+        "correlation is that of the two hidden scales.",
+        "the polychoric correlation (polychor).",
+        'feedback = sdata.get_example("course_feedback")\n'
+        'feedback.turn_into_categories(["teaching", "materials"], in_order=["strongly disagree", "disagree", '
+        '"neutral", "agree", "strongly agree"])\n'
+        'feedback.find_correlation_between("teaching", "materials", test_method="hidden bell curves")',
+        who="R (polycor)"),
+    'table.compare_spreads_of test_method="biggest over smallest spread"': Step(
+        "The biggest spread over the smallest",
+        "Hartley's test divides the biggest variance by the smallest. It needs groups of the same size, so it "
+        "looks at the Maths marks of each class.",
+        "Hartley's Fmax test (hartleyTest).",
+        'marks.keep_rows_where("subject", is_equal_to="Maths")\n'
+        'marks.compare_spreads_of("marks", for_each_group_in="class", test_method="biggest over smallest spread")',
+        who="R (PMCMRplus)"),
     # ---------------------------------------------------------------- 12.1 Pupils in schools, patients over time
     "table.explain grouped_by=": Step(
         "A model for pupils in schools",
@@ -6546,6 +6613,13 @@ PROGRAMS = {
                           "infections."),
         "You can compare two correlations, find a partial correlation, measure how ordered scores go together, "
         "find the interval of a median, and turn many p-values into q-values and local false discovery rates."),
+    "r_tests/04_trimmed_averages_more_designs": ProgramText(
+        "It compares trimmed averages with two group columns, with another column allowed for, with a bootstrap "
+        "p-value and with the same pupils measured again, finds a correlation of answers in order, and divides the "
+        "biggest spread by the smallest.",
+        _read_r("school", "180 pupils in 12 schools, with their homework, sleep, marks and days away from school."),
+        "You can compare trimmed averages in two-way, ANCOVA, bootstrap, repeated and mixed designs, find the "
+        "correlation of two hidden scales behind ordered answers, and run Hartley's test of spreads."),
     "r_mixed_models/01_groups_pupils_schools_patients": ProgramText(
         "It fits models for pupils in schools, with own slopes, groups inside groups, safer tests and yes/no and "
         "count outcomes, finds each school's level and the schools that pull the model, then compares the same "

@@ -1,0 +1,7 @@
+Comparing the 20 % trimmed average "marks" across "breakfast" and "class" (180 rows in 6 groups), with a two-way ANOVA on trimmed averages, run in R as WRS2::t2way(tr = 0.2).
+  trimmed average in each group: no and blue 44.9, yes and blue 49.3, no and green 45.1, yes and green 49.9, no and red 48.0, yes and red 48.2
+  "breakfast": Q = 2.81; about 10 of 100 studies would show this much if the trimmed averages truly did not differ (p = 0.098).
+  "class": Q = 0.171; about 92 of 100 studies would show this much if the trimmed averages truly did not differ (p = 0.919).
+  the interaction breakfast : class: Q = 1.52; about 48 of 100 studies would show this much if the differences were truly the same in every group (p = 0.477).
+Method: Johansen's test of each term (Q), which sets aside the lowest and highest 20 % of each group, so a few extreme values matter less, and does not assume the groups have the same spread. WRS2 finds each p-value in steps of 0.001 (it tries 0.001, 0.002 ... until the test passes its critical value), so 0.001 stands for 0.001 or less.
+A large p-value does not show that there is no difference, only that the data cannot tell.

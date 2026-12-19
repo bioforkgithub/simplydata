@@ -61,6 +61,7 @@ C17,"Tests: several groups, spreads, shape, trend, runs","Lilliefors, D'Agostino
 C18,"Tests: several groups, spreads, shape, trend, runs",Runs test (randomness),2,covered,3,,
 C19,"Tests: several groups, spreads, shape, trend, runs",Mann-Kendall trend test (and seasonal),2,covered,18,,
 C20,"Tests: several groups, spreads, shape, trend, runs",Cochran-Armitage trend in proportions,2,covered,6,,
+C21,"Tests: several groups, spreads, shape, trend, runs",Hartley's Fmax,3,covered,5,,
 D01,Categorical data and proportions,Chi-square test of independence (Yates on 2 x 2),1,covered,6,,
 D02,Categorical data and proportions,Fisher's exact test 2 x 2,1,covered,6,,
 D03,Categorical data and proportions,Fisher's exact / Monte Carlo test for r x c tables,2,covered,6,,
@@ -86,10 +87,11 @@ E06,Correlation and association,Point-biserial / phi,3,partly,7,point-biserial a
 E07,Correlation and association,Partial correlation,2,covered,7,,
 E08,Correlation and association,Comparing two correlations,3,covered,7,,
 E09,Correlation and association,"Ordinal association (Goodman-Kruskal gamma, Somers' d)",3,covered,7,,
-E10,Correlation and association,Polychoric / tetrachoric correlation,3,gap,7,,R psych polychoric()
+E10,Correlation and association,Polychoric / tetrachoric correlation,3,covered,7,,
 E11,Correlation and association,Chatterjee's xi / distance correlation,3,partly,7,distance correlation,R energy dcor()
 E12,Correlation and association,Cramer's V for tables,1,covered,6,,
 E13,Correlation and association,Semi-partial (part) correlation,2,covered,7,,
+E14,Correlation and association,Biserial and polyserial correlation,3,covered,7,,
 F01,Effect sizes and their confidence intervals,Hedges' g / Cohen's d / d_z,1,covered,4,,
 F02,Effect sizes and their confidence intervals,Omega-squared (one-way),1,covered,5,,
 F03,Effect sizes and their confidence intervals,"Rank-biserial r, rank epsilon-squared",2,covered,4,,
@@ -121,6 +123,7 @@ H04,"Resampling: bootstrap, permutation, Monte Carlo",Permutation p-value for mu
 H05,"Resampling: bootstrap, permutation, Monte Carlo",Simulated p-value for contingency tables,3,covered,14,,
 H06,"Resampling: bootstrap, permutation, Monte Carlo",Jackknife estimates,3,gap,14,,R bootstrap jackknife()
 H07,"Resampling: bootstrap, permutation, Monte Carlo",Bootstrap of regression coefficients,2,covered,14,,
+H08,"Resampling: bootstrap, permutation, Monte Carlo",Bootstrap tests on trimmed means,3,covered,14,,
 I01,Equivalence and non-inferiority,"TOST equivalence, two groups",1,covered,14,,
 I02,Equivalence and non-inferiority,TOST paired / one-sample,2,covered,14,,
 I03,Equivalence and non-inferiority,Equivalence of proportions / rates,3,covered,14,,
@@ -184,8 +187,10 @@ M10,Mixed / multilevel models and GEE,"GEE (independence, exchangeable, AR-1)",1
 M11,Mixed / multilevel models and GEE,Ordinal / nominal GEE,3,partly,12,nominal GEE (ordinal GEE is in simplydata),R multgee nomLORgee()
 M12,Mixed / multilevel models and GEE,Group-level predictions (BLUPs),2,covered,12,,
 M13,Mixed / multilevel models and GEE,Residual correlation structures in mixed models (AR-1),3,covered,12,,
+M15,Mixed / multilevel models and GEE,Repeated measures on trimmed means,3,covered,12,,
 M14,Mixed / multilevel models and GEE,Nonlinear mixed models,3,gap,12,,R nlme nlme()
 M16,Mixed / multilevel models and GEE,Error bars for repeated measures,2,covered,12,,
+M18,Mixed / multilevel models and GEE,Mixed design on trimmed means,3,covered,12,,
 N02,ANOVA family,"Factorial (two-way +) ANOVA table, type II",1,covered,8,,
 N03,ANOVA family,Type III sums of squares (sum-to-zero contrasts),1,covered,8,,
 N04,ANOVA family,ANCOVA with adjusted means and slopes check,1,covered,8,,
@@ -200,6 +205,8 @@ N12,ANOVA family,Simple effects / interaction follow-up,2,covered,8,,
 N13,ANOVA family,Interaction plot,2,covered,8,,
 N14,ANOVA family,Heteroscedastic two-way ANOVA (White-adjusted),3,covered,8,,
 N15,ANOVA family,Aligned rank transform / Scheirer-Ray-Hare,3,gap,8,,"R ARTool art(), rcompanion scheirerRayHare()"
+N16,ANOVA family,Factorial ANOVA on trimmed means,3,covered,8,,
+N17,ANOVA family,ANCOVA on trimmed means,3,covered,8,,
 O01,Model diagnostics and comparison,Residual normality check (note),1,covered,9,,
 O02,Model diagnostics and comparison,Variance inflation factor,1,covered,9,,
 O03,Model diagnostics and comparison,"Residual plots (vs fitted, Q-Q, scale-location, leverage)",1,covered,9,,

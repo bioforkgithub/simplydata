@@ -1,0 +1,4 @@
+Kept 18 of 54 rows where subject is "Maths". The table was changed (table.undo() takes it back).
+The standard deviation of "marks" is 12.3 in A, 20.4 in B and 14.1 in C.
+If the groups truly had the same spread, differences in spread this big or bigger would turn up in about 53 of 100 studies like this one (p = 0.532). This does not show that the groups have the same spread.
+Test: Hartley's Fmax, the biggest variance over the smallest (Fmax = 2.76, df = 5, 3 groups of 6), as R PMCMRplus::hartleyTest(); it needs groups of the same size and assumes bell-shaped values, and is easily fooled when they are not.

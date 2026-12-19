@@ -357,8 +357,10 @@ class ModelToolWords:
             print("A large p-value does not show that there is no difference, only that the data cannot tell.")
 
     # ------------------------------------------------------------------ compare_averages_of(matched_by=)
-    def _repeated_averages(self, column, for_each, matched_by):
-        """compare_averages(..., matched_by=): a repeated-measures or mixed ANOVA, R afex::aov_ez()."""
+    def _matched_rows(self, column, for_each, matched_by):
+        """The rows of compare_averages_of(..., matched_by=): the values, the matched names and the groups of each
+        for_each_group_in= column (empty cells skipped with a note), and which columns change within a "matched_by"
+        (within) and which do not (between). Shared by afex (repeated_anova) and WRS2 (book gaps, batch C)."""
         step = "compare_averages_of"
         example = ('with sdata.get_example("marks"): table.compare_averages_of("marks", for_each_group_in="subject", '
                    'matched_by="name")')
@@ -397,6 +399,11 @@ class ModelToolWords:
         if not within:
             raise SimplydataError(f'Each "{matched_by}" is in only one group of {_list_words(_quoted(c) for c in columns)}, '
                                   "so nothing is matched. Leave out matched_by= to compare independent groups.")
+        return y, ids, groups, within, between, columns
+
+    def _repeated_averages(self, column, for_each, matched_by):
+        """compare_averages(..., matched_by=): a repeated-measures or mixed ANOVA, R afex::aov_ez()."""
+        y, ids, groups, within, between, columns = self._matched_rows(column, for_each, matched_by)
         safe = {c: f"f{i}" for i, c in enumerate(columns)}
         from .models_r import repeated_anova
 

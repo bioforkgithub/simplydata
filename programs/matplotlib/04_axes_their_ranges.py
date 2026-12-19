@@ -1,4 +1,4 @@
-"""Understanding 101 Packages, chapter 5: simplydata and matplotlib
+"""Understanding 102 Packages, chapter 5: simplydata and matplotlib
 Program 4 of 13: Axes and their ranges
 
 What matplotlib is for: matplotlib draws charts. It gives every chart its canvas, its axes, its titles and its
