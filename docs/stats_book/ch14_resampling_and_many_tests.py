@@ -346,32 +346,36 @@ ENTRIES = [
             "set against them. This is the bootstrap-t. Two groups use WRS2's yuenbt, and three or more use "
             "t1waybt. With allowing_for=, the bootstrap ANCOVA comes from WRS2's ancboot. It always uses its "
             "own fixed seed, 2, so its numbers repeat whatever seed you give. So with_seed= stops there with "
-            "advice; change resamples= instead. Otherwise the seed is 1, and the printout names it."
+            "advice. To check how much its numbers depend on luck, change resamples= instead. Otherwise the seed "
+            "is 1, and the printout names it."
         ),
         use_when=(
             "You compare trimmed averages, and the groups are small or lopsided.",
+            "You trim only a little, such as \"trimmed averages 10\". Yuen's formula is then less safe.",
             "You want a p-value and an interval that do not lean on the t distribution.",
             "Each row comes from a different person or thing, and the rows are independent.",
         ),
         not_when=(
-            "The groups are large and roughly even. The formula of based_on=\"trimmed averages\" is then enough "
-            "(chapter 4).",
+            "The groups are large and roughly even, or you trim 20 %. The formula of based_on=\"trimmed "
+            "averages\" is then usually enough (chapter 4).",
             "You compare plain averages. Use p_value_by=\"shuffling\" in table.compare_averages_of (chapter 4).",
             "The rows come in groups, such as pupils of one school. Resampling single rows ignores the groups; use "
             "grouped_by= in table.explain (chapter 12).",
             "You want an interval for any summary of one column. Use interval_by=\"bootstrap\" (this chapter).",
         ),
-        code=('underneath:table.compare_averages_of p_value_by="bootstrap"',),
+        code=("case:table.compare_averages_of|meadow: clover in the 10 plots of North field and the 10 of River "
+              "field, the bootstrap test of 10 % trimmed averages (599 resamples, R seed 1)",),
         reading=(
-            "The code compares the marks of the 180 pupils of the made-up table \"school\", with and without "
-            "breakfast. The 20 % trimmed averages are 46.5 without breakfast and 49.1 with it. So no is 2.65 "
-            "lower. The 95 % bootstrap interval runs from -6.32 to 1.01, which holds 0. The p-value is 0.179. If "
-            "there were truly no difference, a gap this big or bigger would turn up in about 18 studies of 100. "
-            "So the data cannot tell. The line gives t = -1.39, and names R WRS2::yuenbt with 599 resamples and "
-            "seed 1. Another seed gives slightly different numbers. Yuen's test of chapter 4 gave much the same "
-            "answer from the formula. These pupils come from 12 schools, so the test is only an example. In a "
-            "report, write: \"The 20 % trimmed average of marks was 2.65 lower without breakfast. The 95 % "
-            "bootstrap-t CI ran from -6.32 to 1.01 (599 resamples, seed 1).\""
+            "The code compares clover counts in two fields of the made-up table \"meadow\". Each field has "
+            "only 10 plots, 20 rows in all. Both are lopsided: most counts are small, but North field has plots "
+            "of 42 and 51. The code trims 10 % from each end, so one plot goes from each side. The trimmed "
+            "averages are 15.2 in North field and 19.0 in River field. So North field is 3.75 lower. The 95 % "
+            "bootstrap interval runs from -19.2 to 11.7, which holds 0. The p-value is 0.646. If there were truly "
+            "no difference, a gap this big or bigger would turn up in about 65 studies of 100. So the data cannot "
+            "tell. The line gives t = -0.490, and names R WRS2::yuenbt with 599 resamples and seed 1. Another "
+            "seed gives slightly different numbers. The last line repeats the numbers with all their digits. In a "
+            "report: \"The 10 % trimmed average of clover was 3.75 lower in North field (95 % "
+            "bootstrap-t CI -19.2 to 11.7).\""
         ),
         references=("mair2020", "wilcox2003"),
         terms=("bootstrap-t",),

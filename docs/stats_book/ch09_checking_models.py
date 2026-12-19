@@ -71,8 +71,8 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=('table.check_model_of show="numbers"', 'table.check_model_of outcome="yes or no" (Box-Tidwell)'),
-        checklist=("O02", "O05", "O31"),
+        keys=('table.check_model_of show="numbers"',),
+        checklist=("O02", "O05"),
         title="The check as numbers: tests of equal spread and variance inflation factors",
         question="Is the spread of the residuals the same everywhere, and are my columns too much alike?",
         idea=(
@@ -88,14 +88,12 @@ ENTRIES = [
             "A factor of 1 means no link with the other columns. A factor of 4 means the wobble of the effect is "
             "twice what it would be with no link. Many books take a factor above 5 or 10 as a warning. That is only a "
             "rule of thumb: with many rows, an effect can still be pinned down well. The model as a whole can still "
-            "predict well. For a model of yes or no, the check adds the Box-Tidwell test. It asks if each number "
-            "column is straight on the log-odds scale (chapter 10)."
+            "predict well."
         ),
         use_when=(
             "You want the numbers of the check in a table, to keep or to report.",
             "You want to know if columns of the model are linked with each other.",
             "The model is fitted by least squares, or is a model for yes or no.",
-            "A model for yes or no should be straight on the log-odds scale, and you want a test of that.",
         ),
         not_when=(
             "The model has grouped_by=. Its check is pictures only: use table.check_model_of without show= "
@@ -105,8 +103,7 @@ ENTRIES = [
             "Two columns are linked because one is made from the other, such as hours and hours squared. A high "
             "factor is expected then; use with_knots= on table.explain for curves (chapter 8).",
         ),
-        code=('underneath:table.check_model_of show="numbers"',
-              'underneath:table.check_model_of outcome="yes or no" (Box-Tidwell)'),
+        code=('underneath:table.check_model_of show="numbers"',),
         reading=(
             "This model has hours and sleep. 19 rows have an empty cell, so 161 rows are used. The Breusch-Pagan "
             "test gives chi-square = 2.11 with 2 degrees of freedom. If the spread were truly even, a "
@@ -115,14 +112,11 @@ ENTRIES = [
             "A large p-value does not show that the spread is even, as the printout says. Hours and sleep each "
             "have a variance inflation factor of 1.01. So they are hardly linked at all. The Harvey-Collier flag "
             "is the subject of the next entry. The last line says the table holds 12 numbers. The code then keeps "
-            "only the row of the Breusch-Pagan test. In a report, write it like this. \"There was no sign of uneven spread "
-            "(Breusch-Pagan test: chi-square = 2.11, df = 2, p = 0.348).\" The second code models passed from "
-            "hours and sleep, on the same 161 rows. The Box-Tidwell test adds each column times its log. The line "
-            "says that no column bends: each p-value is 0.05 or above, for 2 columns. The code keeps the row for hours."
+            "only the row of the Breusch-Pagan test. In a report, write it like this. \"There was no clear sign of uneven "
+            "spread (Breusch-Pagan test: chi-square = 2.11, df = 2, p = 0.348).\""
         ),
-        references=("koenker1981", "white1980", "obrien2007", "box1962"),
-        terms=("Breusch-Pagan test", "White's test", "linked columns", "variance inflation factor",
-               "Box-Tidwell test"),
+        references=("breusch1979", "koenker1981", "white1980", "obrien2007"),
+        terms=("Breusch-Pagan test", "White's test", "linked columns", "variance inflation factor"),
         further=(
             "The spread of the residuals is how far the dots lie from the model's line. In a good model, that "
             "distance is about the same at every part of the line.",
@@ -132,8 +126,6 @@ ENTRIES = [
             "Columns can also get in each other's way. Say two columns almost always move together, like height "
             "in centimetres and height in inches. Then the model cannot tell which one does the work. It can split "
             "the effect between them in many ways that fit almost equally well. So each effect wobbles a lot.",
-            "A model for yes or no turns its line into chances. It still assumes a straight line, on a hidden "
-            "scale. One more check asks whether a column bends on that scale.",
         ),
     ),
     Entry(
@@ -191,6 +183,60 @@ ENTRIES = [
             "Some of the tests look at the rows in the order they sit in the table. That order may have nothing "
             "to do with the model. If the table lists all pupils of one school, then the next school, the tests "
             "may notice the schools instead. So always ask how the table is sorted before you read them.",
+        ),
+    ),
+    # ---------------------------------------------------------------- book gaps: F9 (Box-Tidwell)
+    Entry(
+        keys=('table.check_model_of outcome="yes or no" (Box-Tidwell)',),
+        checklist=("O31",),
+        title="A straight line on the log-odds scale: the Box-Tidwell test",
+        question="In a model for yes or no, does each number column act in a straight line, or does it bend?",
+        idea=(
+            "A model for yes or no, such as passing a test, works on the log of the odds (chapter 10). It "
+            "assumes that each number column moves the log-odds in a straight line. One more hour of study adds "
+            "the same amount, whether it is the first hour or the tenth. If the true effect bends, the model gets "
+            "the chances wrong at some hours. check_model_of with outcome=\"yes or no\" adds the Box-Tidwell "
+            "test. For each number column it adds one more term: the column times its own log. Then it fits the "
+            "model again and asks if that term matters. A small p-value means the column bends. A large one means "
+            "the data give no clear sign of a bend. That does not show that the line is straight. The test takes "
+            "a log, so it needs values above 0. Columns with 0 or below are left out with a note. The same check "
+            "also gives the calibration picture, the Brier score and the Hosmer-Lemeshow test of the model."
+        ),
+        use_when=(
+            "You fit a model for yes or no with one or more number columns.",
+            "You want to know if a number column acts in a straight line on the log-odds scale.",
+            "Every value of the column is above 0.",
+        ),
+        not_when=(
+            "The column has values of 0 or below. The test is left out; fit a curve with with_knots= in "
+            "table.explain (chapter 8) and compare the models.",
+            "The outcome is a number. Use the tests for a missed bend, show=\"numbers\" in "
+            "table.check_model_of (this chapter).",
+            "You already know the effect bends. Fit the curve directly with with_knots= in table.explain "
+            "(chapter 8).",
+        ),
+        code=('underneath:table.check_model_of outcome="yes or no" (Box-Tidwell)',),
+        reading=(
+            "The code models \"passed\", a yes-or-no column of the made-up table \"school\", from hours and "
+            "sleep. 19 rows have an empty cell, so 161 rows are used. The printout first names the five pictures "
+            "of the check. The Brier score is 0.177. Always guessing the share of passes would give 0.247, so the "
+            "model does better. The Hosmer-Lemeshow test gives p = 0.830, so it finds no clear misfit. Then comes "
+            "the Box-Tidwell line. It finds no clear sign that either column bends: each of the 2 p-values is "
+            "0.05 or above. As the printout says, the data cannot tell. Hours and sleep each have a variance "
+            "inflation factor of 1.05, so they are hardly linked. The last lines keep the Box-Tidwell row of "
+            "hours from the table of numbers. The pupils come from 12 schools, so with real data like these, "
+            "use grouped_by= (chapter 12). In a report, write: \"The Box-Tidwell test gave no clear sign of a "
+            "bend (each p-value 0.05 or above).\""
+        ),
+        references=("box1962", "hosmer2013"),
+        terms=("Box-Tidwell test",),
+        further=(
+            "A model for yes or no turns a straight line into chances. The line lives on the log-odds scale, "
+            "where each hour of study adds the same amount.",
+            "Real effects can bend. The first hours of study may help a lot, and later hours less. Then a straight "
+            "line gets some chances wrong.",
+            "The Box-Tidwell test adds a small bend to each column and checks if the bend helps. If it clearly "
+            "helps, fit a curve instead. If it does not, the straight line may do, but the test cannot prove it.",
         ),
     ),
     Entry(
@@ -292,7 +338,7 @@ ENTRIES = [
             "is 0.0167. No row has a Cook's distance near 1, so no row pulls very strongly. The row numbers count "
             "from 0, as in Python. The method line names the statsmodels call and the R functions that agree. "
             "In a report, write it like this. \"No row had a large influence on the model (largest Cook's distance 0.046, row "
-            "47).\" The second code models marks from hours and sleep, on 161 rows with 3 effects. 17 rows move "
+            "47).\" The second code models marks from hours and sleep, on 161 rows with 3 effects, counting the intercept. 17 rows move "
             "at least one effect by more than 2 divided by the square root of 161, or 0.158. 9 rows move their "
             "own prediction by more than 0.273. 16 rows have a covariance ratio further from 1 than 0.0559. These "
             "cut-offs come from Belsley, Kuh and Welsch, and they flag rows to look at."
@@ -498,7 +544,7 @@ ENTRIES = [
             "You want to know how well the model predicts new rows. Use check_on_left_out_rows=True on "
             "table.compare_models (this chapter).",
             "You want Stein's shrunken R squared, a guess of the R squared in new rows. simplydata does not give "
-            "it; check_on_left_out_rows=True on table.compare_models measures that directly (this chapter).",
+            "it; check_on_left_out_rows=True on table.compare_models measures how well the model predicts new rows directly (this chapter).",
             "You want to know if the model keeps its promises. A good fit does not show that; use "
             "table.check_model_of (this chapter).",
         ),

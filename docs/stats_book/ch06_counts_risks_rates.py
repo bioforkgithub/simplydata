@@ -78,14 +78,17 @@ ENTRIES = [
         title="Three columns of kinds, and a picture of two: log-linear analysis and the mosaic plot",
         question="Which links do three columns of kinds need, such as infection, ward and age group?",
         idea=(
-            "The last entry linked two columns of kinds. Often there are three, such as infection, ward and age "
+            "The entry before linked two columns of kinds. Often there are three, such as infection, ward and age "
             "group. A cross table of all three has 2 times 2 times 3, or 12 cells. A log-linear analysis asks "
             "which links between the columns the counts need. It starts from the saturated model. That model has "
-            "every link, including the three-way one, so it fits the counts exactly. Then it takes links out one "
+            "every link, including the three-way one: a link of two columns that changes with the third. So it "
+            "fits the counts exactly. Then it takes links out one "
             "at a time. This is backward elimination. At each step it tests every link that is not part of a "
             "bigger link still in the model. The weakest goes, if its p-value is 0.05 or more. Each test is a "
-            "likelihood-ratio chi-square of the model with and without the link. The steps stop when every link "
-            "left is needed. The links that are kept are the answer. A mosaic plot draws a cross table of two "
+            "likelihood-ratio chi-square, the G-test of chapter 3, of the model with and without the link. The "
+            "printout, like textbooks, calls a link between columns an interaction. The steps stop when every "
+            "link left is needed. Like any step-by-step choice, the steps can mislead (chapter 9), so report the "
+            "joint tests too. A mosaic plot draws a cross table of two "
             "columns as tiles. The width of each column of tiles shows a group's share of the rows. The heights "
             "show the share of each kind inside it."
         ),

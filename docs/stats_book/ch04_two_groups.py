@@ -328,15 +328,16 @@ ENTRIES = [
             "a standard deviation of 8.1, from 20 people. Group 2 averaged 68.9, with a standard deviation of 9.0, "
             "from 22 people. That is all Welch's t-test needs. It uses each group's average, its spread and its "
             "size to find the wobble of the gap. So sdata.compare_averages gives the same t, degrees of freedom "
-            "and p-value as the test on the rows would. It is a quick way to check a test reported in a paper. The "
+            "and p-value as the test on the rows would. The "
             "summary numbers must be the standard deviations of the values, not the wobbles of the averages. Some "
             "papers give the wobble instead, so read their table with care. Without the rows, simplydata cannot "
             "check the shape of each group, or give Hedges' g with its interval. test_method=\"student\" gives "
             "Student's t-test instead. With three groups or more, the word gives Welch's analysis of variance "
             "(chapter 5). Some papers give only t and its degrees of freedom. sdata.find_correlation_from turns "
             "that into r, a correlation used as an effect size (chapter 7). From t, r is t divided by the square "
-            "root of t squared plus the degrees of freedom. From z, Rosenthal's rule divides z by the square root "
-            "of the number of rows. The two rules can give different r for one study, so say which you used."
+            "root of the sum of t squared and the degrees of freedom. From z, it divides z by the square root of "
+            "the sum of z squared and the number of rows, as R effectsize does. Rosenthal's older rule leaves out "
+            "z squared, so it gives a slightly larger r. Say which rule you used."
         ),
         use_when=(
             "You have each group's average, standard deviation and count, but not the rows.",
@@ -368,7 +369,7 @@ ENTRIES = [
             "0.3 is medium and 0.5 large, so the line calls it medium. The last line names the rule and the same "
             "call in R, effectsize::t_to_r."
         ),
-        references=("welch1947", "delacre2017", "rosenthal1991", "cohen1988"),
+        references=("welch1947", "benshachar2020", "rosenthal1991", "cohen1988"),
         terms=("summary numbers", "effect size conversion"),
         further=(
             "A test of two averages does not need every single value. It needs three numbers from each group: the "
@@ -387,7 +388,7 @@ ENTRIES = [
     Entry(
         keys=("table.compare_before_and_after", 'table.compare_before_and_after based_on="trimmed averages"'),
         checklist=("B04", "B15"),
-        title="The same rows measured twice: the paired t-test",
+        title="The same rows measured twice: the paired t-test and Yuen's paired test",
         question="Did the values change from one column to the other, row by row?",
         idea=(
             "Each of 18 children took a Maths test and a Science test. You want to know whether they did better in "
@@ -426,17 +427,18 @@ ENTRIES = [
               'underneath:table.compare_before_and_after based_on="trimmed averages"'),
         reading=(
             "The code keeps the name, subject and marks. Then spread_into_columns puts each subject in its own "
-            "column, one row for each child. Line 3 says that on average Science is 6.89 marks higher than Maths. "
-            "The 95 % interval of the average change runs from -3.09 to 16.9. It holds 0, so no change at all is "
-            "in line with these marks. Cohen's d_z is 0.343, with an interval from -0.138 to 0.814. That interval "
-            "is wide, because there are only 18 children. Line 4 gives p = 0.164. If there were truly no change, a "
-            "change this big or bigger would turn up in about 16 studies of 100. The last line gives t = 1.46 with "
-            "17 degrees of freedom: 18 children minus 1. So these marks give no clear sign that the children do "
-            "better in one subject. In a report, write: \"In the same children, Science marks averaged 6.9 more "
-            "than Maths marks (95 % CI -3.1 to 16.9). A paired t-test gave t = 1.46, df = 17, p = 0.164.\" The "
-            "second code takes pain at weeks 0 and 4 of the 200 made-up patients of \"clinic\". The 20 % trimmed "
-            "average fell from 6.03 to 4.93, or 1.10 lower (95 % CI -1.31 to -0.892). With no true change, fewer "
-            "than 1 study in 10,000 would show this. The effect size is 0.425, between medium and large."
+            "column. Line 3 says that on average Science is 6.89 marks higher than Maths "
+            "(95 % CI -3.09 to 16.9). The interval holds 0, so the data cannot tell. Cohen's d_z is 0.343. "
+            "Line 4 gives p = 0.164. If there were truly no change, a change this big or "
+            "bigger would turn up in about 16 studies of 100. The last line gives t = 1.46 with 17 degrees of "
+            "freedom: 18 children minus 1. In a report, write: \"In the "
+            "same children, Science marks averaged 6.9 more than Maths marks (95 % CI -3.1 to 16.9). A paired "
+            "t-test gave t = 1.46, df = 17, p = 0.164.\" The second code takes pain, from 0 to 10, at weeks 0 "
+            "and 4 of the 200 made-up patients of \"clinic\". Its many steps let it count as a number. "
+            "At week 4 the 20 % trimmed average is 1.10 lower (95 % CI -1.31 to -0.892). Yuen's t is -10.5, "
+            "with 119 degrees of freedom. If there were truly no change, a change this big would turn up in fewer than 1 study in "
+            "10,000. The effect size is 0.425, Wilcox and Tian's explanatory measure: 0 means no difference. By "
+            "the marks of Mair and Wilcox, 0.10 is small, 0.30 medium and 0.50 large."
         ),
         references=("student1908", "lakens2013", "mair2020", "wilcox2011"),
         terms=("paired data", "paired t-test", "Cohen's d_z", "explanatory measure of effect size"),
@@ -450,7 +452,7 @@ ENTRIES = [
             "Since people differ less in how much they change than in where they start, the test sees a real "
             "change more easily. But it only works if you keep each pair together. Mixing up whose value is whose "
             "breaks it.",
-            "Sometimes a few people give wild values, perhaps from a mistake or a rare reaction. A trimmed average "
+            "Sometimes a few people give wild values, perhaps from a rare reaction. A trimmed average "
             "sets aside the most extreme values at each end before it averages. Then those few people cannot drag "
             "the answer far.",
         ),

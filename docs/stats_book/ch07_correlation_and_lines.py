@@ -110,8 +110,8 @@ ENTRIES = [
         reading=(
             "The first part is Spearman's rho for the same 18 children. Rho is 0.82, very strong and going up. The "
             "95 % interval runs from 0.566 to 0.929. It comes from Fisher's z, as for Pearson's r. Fisher's z "
-            "stretches r onto a scale where its interval is easy to find, then turns the ends back. Entry 7 says "
-            "more. The numbers come from R's DescTools. The p-value is "
+            "stretches r onto a scale where its interval is easy to find, then turns the ends back. The entry on "
+            "comparing two correlations says more. The numbers come from R's DescTools. The p-value is "
             "below 0.0001. If there were truly no link, a link this strong or stronger would turn up in fewer than 1 "
             "in 1000 studies like this one. The second part is Kendall's tau. Tau is 0.67, with an interval from "
             "0.429 to 0.918. Its p-value is 0.0001. The words call tau strong, not very strong. That is only because "
@@ -201,11 +201,13 @@ ENTRIES = [
             "test_method=\"hidden bell curves\" assumes that the two hidden scales are bell-shaped together. Then "
             "it finds the correlation of the two hidden scales. For two columns of ordered groups, this is the "
             "polychoric correlation. For two yes-or-no columns it is called tetrachoric. For a number column with "
-            "ordered groups it is polyserial, and with a yes-or-no column biserial. The kinds of the two columns "
+            "ordered groups it is polyserial, and with a yes-or-no column biserial. The biserial is not the "
+            "point-biserial of entry 1, which is Pearson's r on 0 and 1. For these two, the number column must "
+            "be bell-shaped together with the hidden scale. The kinds of the two columns "
             "choose the measure. Text groups need an order, given with turn_into_categories(in_order=). The answer "
             "comes with its wobble and a test of the bell-curve assumption. A large p-value there does not prove "
             "the assumption. Sometimes the groups split each other almost perfectly. Then the search runs off "
-            "towards 1, and simplydata stops and suggests Spearman's rho. The numbers come from R's package "
+            "towards 1 or -1, and simplydata stops and suggests Spearman's rho. The numbers come from R's package "
             "polycor, which gives no p-value for r."
         ),
         use_when=(

@@ -359,7 +359,7 @@ Y17,Multivariate statistics,Partial least squares regression,3,gap,17,,R pls pls
 Y18,Multivariate statistics,Multivariate normality tests,3,gap,17,,R MVN
 Y19,Multivariate statistics,Gaussian mixture / model-based clustering,3,gap,17,,R mclust; scikit-learn GaussianMixture
 Y20,Multivariate statistics,Indicator species analysis,3,gap,17,,R indicspecies multipatt()
-Y21,Multivariate statistics,Robust MANOVA (left out: no CRAN parent; PERMANOVA instead),3,gap,5,,"R WRS cmanova(), mulrank() (not on CRAN); simplydata: table.compare_profiles_of (PERMANOVA)"
+Y21,Multivariate statistics,Robust MANOVA (not in simplydata yet; PERMANOVA is a distance-based alternative),3,gap,5,,"R rrcov Wilks.test(method = ""mcd""); R WRS cmanova(), mulrank() (not on CRAN)"
 Z01,Bayesian statistics,"Bayesian estimation of averages and differences (posterior, credible interval)",2,covered,21,,
 Z02,Bayesian statistics,"Bayes factors for t-test, correlation, contingency (JZS)",2,covered,21,,
 Z03,Bayesian statistics,Bayesian regression and GLM,2,covered,21,,

@@ -328,8 +328,8 @@ TERMS: dict[str, Term] = {
     "percentage point": Term("One step on the percent scale: from 50 % to 40 % is a fall of 10 percentage points.",
                              4),
     "k-sample": Term("Of any number of groups; k stands for the number of groups.", 4),
-    "effect size conversion": Term("Turning one effect size into another, such as t into a correlation r, so studies can be set side by side.", 4),
-    "explanatory measure of effect size": Term("Wilcox and Tian's effect size for trimmed averages. 0 means no difference, and about 0.10, 0.30 and 0.50 are small, medium and large.", 4),
+    "effect size conversion": Term("Turning a test result or an effect size into another effect size, such as t or d into a correlation r, so studies can be set side by side.", 4),
+    "explanatory measure of effect size": Term("Wilcox and Tian's effect size for trimmed averages, where 0 means no difference. By the marks of Mair and Wilcox (2020), about 0.10, 0.30 and 0.50 are small, medium and large.", 4),
     # chapter 5: several groups
     "one-way ANOVA": Term("The analysis of variance with one column that sorts the rows into groups. The classic "
                           "form pools one spread for all the groups.", 5),
@@ -461,7 +461,7 @@ TERMS: dict[str, Term] = {
                                          "it.", 6),
     "simultaneous intervals": Term("Intervals made to hold the truth all together, not each on its own, 95 times "
                                    "in 100.", 6),
-    "saturated model": Term("A model with every possible link, so it fits the counts exactly.", 6),
+    "saturated model": Term("A model with every possible link (interaction) between the columns, so it fits the counts exactly.", 6),
     "backward elimination": Term("Starting from a full model and taking out the weakest part, one step at a time, while the fit stays good enough.", 6),
     "mosaic plot": Term("A chart of a cross table as tiles. Widths show the size of each group, and heights the share of each kind in it.", 6),
     # chapter 8: multiple regression, ANOVA tables and multiple imputation
@@ -525,7 +525,7 @@ TERMS: dict[str, Term] = {
     "missing at random": Term("Cells are missing at random when, once you know the other columns, whether a cell is "
                               "empty has nothing more to do with what would have been in it. It cannot be checked "
                               "from the data.", 8),
-    "Johansen's test": Term("A test of a term on trimmed averages that lets each group keep its own spread.", 8),
+    "Johansen's test": Term("A test of a term, here on trimmed averages, that lets each group keep its own spread.", 8),
     "ANCOVA on trimmed averages": Term("A comparison of two groups at a few chosen values of a number column, on the rows close to each value, with no straight lines.", 8),
     # chapter 9: checking, comparing and choosing models
     "scale-location picture": Term("A chart of the size of each residual against the model's guess. A flat line "
@@ -939,7 +939,7 @@ TERMS: dict[str, Term] = {
     "non-inferiority test": Term("A one-sided test of whether a new treatment is not worse than another by more "
                                  "than a margin set beforehand.", 14),
     "Cmax": Term("The highest level of a drug in the blood after one dose.", 14),
-    "bootstrap-t": Term("A bootstrap that resamples the test number t itself, from groups shifted to have no difference.", 14),
+    "bootstrap-t": Term("A bootstrap that redraws the rows many times, from groups shifted to have no difference, and works out t each time.", 14),
     # chapter 15: power, sample size, study designs and surveys
     "sample size": Term("The number of people, rows or things a study measures.", 15),
     "smallest difference that matters": Term("The smallest effect that would change what people do, chosen from "

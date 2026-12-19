@@ -234,7 +234,7 @@ ENTRIES = [
             "truly alike, differences this big or bigger would turn up in about 52 studies of 100. So the data "
             "cannot tell whether the middles differ. Line 3 gives F = 0.696, with 2 and 9.26 degrees of freedom. "
             "The second number is small: trimming leaves 6 plots in each field, and the test allows for unequal "
-            "spreads. The effect size is 0.249, between small and medium by Wilcox and Tian's marks. Its bootstrap "
+            "spreads. The effect size is 0.249, between small and medium by the marks of Mair and Wilcox. Its bootstrap "
             "interval runs from 0.0574 to 0.804, so 30 plots say little about it. The second code compares each "
             "pair. North field's trimmed average is 4.17 lower than River field's (95 % CI -20.5 to 12.2). Every "
             "Hochberg-adjusted p-value is 0.769 or more. In a report, write: \"Clover counts did not clearly differ "
@@ -338,8 +338,10 @@ ENTRIES = [
             "The columns are the same measure at different times. Use matched_by= (chapter 12).",
             "You want to know which mix of columns separates the groups. Use table.add_axes_that_separate_groups "
             "(chapter 17).",
-            "The columns have far-out values, and you want a robust MANOVA. simplydata has none, as its R "
-            "functions are not on CRAN. Use PERMANOVA, table.compare_profiles_of (chapter 17).",
+            "The columns have far-out values, and you want a robust MANOVA. simplydata has none yet. PERMANOVA, "
+            "table.compare_profiles_of (chapter 17), needs no bell shape. It compares distances, Bray-Curtis by "
+            "default, so choose a measure= that suits the columns. It is not robust to far-out values as such, "
+            "and groups that differ only in spread can also make it flag.",
         ),
         code=("underneath:table.compare_averages_of for_each_group_in= with a list of columns",),
         reading=(

@@ -541,7 +541,7 @@ REFERENCES: dict[str, Reference] = {
     "hoaglin1987": _ref("Hoaglin & Iglewicz 1987", "Hoaglin DC, Iglewicz B (1987). Fine-Tuning Some Resistant Rules for Outlier Labeling. Journal of the American Statistical Association 82:1147-1149.", doi="10.1080/01621459.1987.10478551"),
     "yap2011": _ref("Yap & Sim 2011", "Yap BW, Sim CH (2011). Comparisons of various types of normality tests. Journal of Statistical Computation and Simulation 81:2141-2155.", doi="10.1080/00949655.2010.520163"),
     "stute1993": _ref("Stute et al. 1993", "Stute W, González Manteiga W, Presedo Quindimil M (1993). Bootstrap based goodness-of-fit-tests. Metrika 40:243-256.", doi="10.1007/BF02613687"),
-    "wilcox2003": _ref("Wilcox & Keselman 2003", "Wilcox RR, Keselman HJ (2003). Modern Robust Data Analysis Methods: Measures of Central Tendency. Psychological Methods 8:254-274.", doi="10.1037/1082-989X.8.3.254"),
+    "wilcox2003": _ref("Wilcox & Keselman 2003", "Wilcox RR, Keselman HJ (2003). Modern Robust Data Analysis Methods: Measures of Central Tendency. Psychological Methods 8(3):254-274.", doi="10.1037/1082-989X.8.3.254"),
     "przyborowski1940": _ref("Przyborowski & Wilenski 1940", "Przyborowski J, Wilenski H (1940). Homogeneity of results in testing samples from poisson series. Biometrika 31(3-4):313-323.", doi="10.1093/biomet/31.3-4.313"),
     "fay2010b": _ref("Fay 2010", "Fay M (2010). Two-sided Exact Tests and Matching Confidence Intervals for Discrete Data. The R Journal 2(1):53-58.", doi="10.32614/RJ-2010-008"),
     "greenland1985": _ref("Greenland & Robins 1985", "Greenland S, Robins JM (1985). Estimation of a Common Effect Parameter from Sparse Follow-Up Data. Biometrics 41(1):55-68.", doi="10.2307/2530643"),
@@ -9116,10 +9116,10 @@ BASIS['table.combine_studies p_values= with test_method="stouffer"'] = _b(
 # book gaps, batch A (design BOOK_GAPS_DESIGN_2026-12-17, approved by Manish 2026-12-17)
 REFERENCES.update({
     "belsley1980": _ref("Belsley et al. 1980", "Belsley DA, Kuh E, Welsch RE (1980). Regression Diagnostics: "
-                        "Identifying Influential Data and Sources of Collinearity. Wiley, New York.",
+                        "Identifying Influential Data and Sources of Collinearity (1st ed.). Wiley, New York.",
                         doi="10.1002/0471725153"),
     "mair2020": _ref("Mair & Wilcox 2020", "Mair P, Wilcox R (2020). Robust statistical methods in R using the WRS2 "
-                     "package. Behavior Research Methods 52:464-488.", doi="10.3758/s13428-019-01246-w"),
+                     "package. Behavior Research Methods 52(2):464-488.", doi="10.3758/s13428-019-01246-w"),
     "wilcox2011": _ref("Wilcox & Tian 2011", "Wilcox RR, Tian TS (2011). Measuring effect size: a robust "
                        "heteroscedastic approach for two or more groups. Journal of Applied Statistics "
                        "38(7):1359-1368.", doi="10.1080/02664763.2010.498507"),

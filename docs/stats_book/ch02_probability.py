@@ -16,15 +16,17 @@ ENTRIES = [
         title="Chances from a list of every outcome: sample spaces and Venn diagrams",
         question="How likely is a result, when you can list every outcome and each is equally likely?",
         idea=(
-            "Throw two dice. What is the chance that they add up to 7? Start by listing every way the dice can "
-            "land. The first die shows 1 to 6, and so does the second. Each face of the first goes with each face "
-            "of the second. That makes 6 times 6, or 36 outcomes. sdata.list_ways_to_choose(one_from_each=) makes such a list, with SymPy underneath. Textbooks call such a list of every outcome the "
-            "sample space. With fair dice, the 36 outcomes are equally likely. So the chance of a result is the "
-            "share of the outcomes that give it. Six outcomes add up to 7, so the chance is 6 in 36. Results can "
-            "be joined. \"7 or 11\" counts the outcomes that give either total. The two totals cannot both happen "
-            "in one throw, so their chances simply add. \"A and B\" counts only the outcomes that give both. A "
-            "Venn diagram draws such sets as circles. The overlap of two circles holds what both share. "
-            "Everything inside either circle is \"A or B\"."
+            "A chance says how likely something is. It runs from 0 % (practically never) to 100 % (practically "
+            "always). Throw two dice. What is the chance that they add up to 7? Start by listing every way the "
+            "dice can land. The first die shows 1 to 6, and so does the second. Each face of the first goes with "
+            "each face of the second. That makes 6 times 6, or 36 outcomes. sdata.list_ways_to_choose("
+            "one_from_each=) makes such a list, with SymPy underneath. Textbooks call such a list of every outcome "
+            "the sample space. With fair dice, the 36 outcomes are equally likely. So the chance of a result is "
+            "the share of the outcomes that give it. Six outcomes add up to 7, so the chance is 6 in 36. Results "
+            "can be joined. \"7 or 11\" counts the outcomes that give either total. They cannot both happen in "
+            "one throw, so their chances simply add. Call two results A and B. \"A and B\" counts only the "
+            "outcomes that give both. A Venn diagram draws such sets as circles. The overlap holds what both "
+            "share. draw_shared_circles draws the same idea for your data: the values that groups share."
         ),
         use_when=(
             "You can list every outcome, and each is equally likely, as with fair dice, coins or cards.",
@@ -32,12 +34,12 @@ ENTRIES = [
             "You want to see which values two or three groups share, as circles that overlap.",
         ),
         not_when=(
-            "The outcomes are not equally likely, such as the number of heads in 10 throws. Use "
+            "You want a count whose values are not equally likely, such as the number of heads in 10 throws. Use "
             "sdata.distribution (this chapter).",
             "The list would be too long: simplydata lists up to 100,000 outcomes. Simulate the throws with "
             "dist.make_random_numbers instead (this chapter).",
-            "You want the share of your own rows, not a chance worked out from outcomes. Use "
-            "table.find_percent_of_rows_where (chapter 1).",
+            "Your rows are a sample, not every outcome. Their percent is then an estimate; read it with the "
+            "interval of table.find_percent_of_rows_where (chapter 1).",
             "You have more than three groups. draw_shared_circles takes two or three; count each group's values "
             "with table.count_different_values_in (chapter 1).",
         ),
@@ -48,7 +50,7 @@ ENTRIES = [
             "\"total\". The third line gives 16.7 % for a total of 7: 6 of the 36 rows. That is the chance, one in "
             "six. The line also gives a 95 % interval. Ignore it here. It treats the rows as a sample, but these "
             "36 rows are every outcome. The fourth line gives 22.2 % for 7 or 11: 8 of 36. A total of 11 comes "
-            "from 5 and 6, or from 6 and 5. So 6 rows and 2 rows make 8. The next line shows both chances with "
+            "from 5 and 6, or from 6 and 5. So 6 rows and 2 rows make 8. The next line shows both percents with "
             "all their digits. The second code keeps Monday, Tuesday and Friday of the made-up table \"fruit\". "
             "It draws one circle for each day, holding the kinds of fruit sold that day. The 2 in the middle are "
             "apple and banana: all three days sold them. The 1 in Monday's circle alone is pear. The circles need "
@@ -58,13 +60,14 @@ ENTRIES = [
         references=("meurer2017", "venn1880"),
         terms=("list of every outcome", "Venn diagram"),
         further=(
-            "Some chances can be worked out by counting. Think of a fair coin. It has two sides, and neither is "
+            "A chance is a number for how likely something is, from 0 % to 100 %. Some chances can be worked out "
+            "by counting. Think of a fair coin. It has two sides, and neither is "
             "more likely. So heads has a chance of 1 in 2.",
             "Two dice work the same way, with more outcomes. Write down every pair of faces: 1 and 1, 1 and 2, up "
             "to 6 and 6. There are 36 pairs, and with fair dice each is as likely as any other. To find a chance, "
             "count the pairs that give the result, and divide by 36.",
-            "This only works when every outcome is equally likely. A total of 7 is not as likely as a total of 2. "
-            "Many pairs give 7, but only one pair gives 2. That is why you count pairs, not totals.",
+            "This only works when every outcome is equally likely. A total of 7 is far more likely than a total of "
+            "2. Six pairs give 7, but only one pair gives 2. That is why you count pairs, not totals.",
             "Sets of outcomes can overlap. Picture two circles on paper. One holds the throws whose total is even. "
             "The other holds the throws with a 6 on the first die. Throws in both circles are even and have a 6. "
             "Throws in either circle are even, or have a 6, or both.",
@@ -77,7 +80,7 @@ ENTRIES = [
         title="Chances from a distribution: probability distributions",
         question="If values follow a known shape, how likely is a value in a given stretch?",
         idea=(
-            "Throw a fair dice. Each side comes up about one time in six. Now think of the heights of adults, or "
+            "Throw a fair die. Each side comes up about one time in six. Now think of the heights of adults, or "
             "the marks in a large test. Most values sit near the middle, and fewer lie further out. A distribution "
             "is a rule that says how likely each value is. A chance runs from 0 % (practically never) to 100 % "
             "(practically always). A "
@@ -291,7 +294,7 @@ ENTRIES = [
             "The excess kurtosis is 3. So the tails are heavier than those of a bell shape, which would give 0. "
             "The values run from 0 to infinity, so a gamma value is never below 0. A table follows with the same "
             "numbers. It has 11 columns, so only the first and the last ones are shown; the table keeps all of "
-            "them. The last line comes from the normal distribution of the first entry. Its parameters come back "
+            "them. The last line comes from the normal distribution of entry 2. Its parameters come back "
             "with plain names: average 50 and standard deviation 10. In a report, name the family and its "
             "parameters, such as \"gamma, shape 2, rate 0.5\"."
         ),

@@ -384,17 +384,16 @@ ENTRIES = [
                  "a number column?",
         idea=(
             "The ANOVA tables earlier in this chapter compare averages. based_on=\"trimmed averages\" asks the "
-            "same questions of 20 % trimmed averages. With two group columns, such as breakfast and class, it "
-            "runs Wilcox's two-way ANOVA on trimmed averages. It tests each column and their interaction with "
-            "Johansen's test, which lets each group keep its own spread. Three group columns give the three-way "
-            "form. WRS2 finds each p-value in steps of 0.001. allowing_for=\"hours\" gives an ANCOVA on trimmed "
-            "averages of two groups. It fits no straight lines. Instead, WRS2 picks up to 5 values of hours. At "
-            "each value, it compares the two groups on the rows close by, with Yuen's test. A row is close by "
-            "when its hours lie within one median absolute deviation of the value, scaled by 1.4826. So the "
-            "groups need not follow straight or parallel lines. Each p-value is for its own value of hours. Both "
-            "words need R and its package WRS2. These tests assume that the rows are independent. The pupils of "
-            "the made-up table \"school\" come from 12 schools, and pupils of one school are alike. So the "
-            "examples only show how to read the printouts."
+            "same questions of 20 % trimmed averages. With two group columns, it runs Wilcox's two-way ANOVA on "
+            "trimmed averages. It tests each column and their interaction with Johansen's test, which lets each "
+            "group keep its own spread. Its test number is called Q. Three group columns give the three-way form. "
+            "WRS2 finds each p-value in steps of 0.001, so a p-value of 0.001 means 0.001 or less. "
+            "allowing_for= gives an ANCOVA on trimmed averages of two groups. It fits no straight lines. Instead, "
+            "WRS2 picks up to 5 values of the number column. At each value, it compares the two groups on the "
+            "rows close by, with Yuen's test. A row is close by when its value lies within one median absolute "
+            "deviation, scaled by 1.4826. WRS2 only picks values with at least 12 rows close by in each group. "
+            "So the groups need not follow straight or parallel lines. Each p-value is for its own value. Both "
+            "words need R and its package WRS2."
         ),
         use_when=(
             "You compare groups formed by two or three group columns, and a few values lie far out.",
@@ -404,36 +403,39 @@ ENTRIES = [
         ),
         not_when=(
             "The values are close to bell-shaped. Use table_of_tests=\"type 2\" in table.explain (this chapter).",
-            "You want the classic ANCOVA of averages. Use table.explain with the group and the number column "
-            "(this chapter).",
             "There are more than two groups with allowing_for=. WRS2's ANCOVA takes two; use table.explain "
             "(this chapter).",
+            "Fewer than about 12 rows of a group lie close to the values of the number column. WRS2 then stops; "
+            "use table.explain (this chapter).",
             "The rows come in groups, such as pupils of one school. Use grouped_by= in table.explain (chapter 12).",
         ),
-        code=('underneath:table.compare_averages_of based_on="trimmed averages", for_each_group_in= a list',
-              "underneath:table.compare_averages_of allowing_for="),
+        code=("case:table.compare_averages_of|warpbreaks, as the book reads it from R: breaks of warp yarn by wool "
+              "and by tension, Wilcox's two-way ANOVA on 20 % trimmed averages",
+              "case:table.compare_averages_of|birthwt, as the book reads it from R: birth weights of babies of "
+              "mothers who did and did not smoke, allowing for the mother's weight, Wilcox's ANCOVA on 20 % "
+              "trimmed averages"),
         reading=(
-            "The first code compares the marks of 180 pupils in 6 groups: breakfast by class. The 20 % trimmed "
-            "averages run from 44.9, without breakfast in blue, to 49.9, with breakfast in green. Breakfast gives "
-            "Q = 2.81 and p = 0.098. Class gives p = 0.919, and the interaction p = 0.477. So the data cannot tell "
-            "whether breakfast, class or their mix changes the trimmed averages. The second code compares the "
-            "two breakfast groups at 5 values of hours. At 0.700 hours, pupils with breakfast score 5.33 higher "
-            "(95 % CI -2.46 to 13.1; p = 0.067). At 9.00 hours, they score 3.07 higher (p = 0.372). No p-value is "
-            "below 0.05, and every interval holds 0. The intervals hold for all 5 values at once. Each line also "
-            "gives the rows close by, such as 35 and 13 at 0.700 hours. The pupils come from 12 schools, so these "
-            "p-values may be too small. In a report, write: \"On 20 % trimmed averages, marks did not clearly "
-            "differ by breakfast (two-way ANOVA, Q = 2.81, p = 0.098).\""
+            "The first code reads \"warpbreaks\" from R: the breaks in 54 pieces of yarn, by wool and by tension. "
+            "Each of the 6 groups holds 9 pieces. The trimmed averages run from 18.3 breaks, wool B at high "
+            "tension, to 43.7, wool A at low tension. Tension gives Q = 10.8 and p = 0.015. If tension truly made "
+            "no difference, a gap this big or bigger would turn up in about 2 studies of 100. For wool, p = 0.130, "
+            "and for the interaction p = 0.112. So the data cannot tell whether wool matters. The second code "
+            "reads the 189 births of \"birthwt\". In smoke, 1 means the mother smoked and 0 that she did not. "
+            "WRS2 compares the two groups at 5 weights of the mother. At 120 pounds, babies of non-smokers weigh "
+            "407 grams more (95 % CI 44.2 to 770; p = 0.004). At 85 pounds the gap is unclear (p = 0.252). The "
+            "p-values are not adjusted for the 5 values. In a report, write: \"Tension changed the 20 % trimmed "
+            "average of breaks (two-way ANOVA on trimmed averages, Q = 10.8, p = 0.015).\""
         ),
         references=("mair2020", "wilcox2003"),
         terms=("Johansen's test", "ANCOVA on trimmed averages"),
         further=(
-            "Earlier entries asked whether breakfast and class change the average mark. Here the same question "
-            "is asked of trimmed averages, which far-out marks pull less.",
-            "An ANCOVA compares groups while a number column, such as hours of study, is held in view. The usual "
-            "ANCOVA fits a straight line for each group. This one does not. It looks at a few chosen values of "
-            "hours. At each, it compares the pupils whose hours lie close to it.",
-            "So the groups may differ in a curved way, or differ more at some hours than at others. The price is "
-            "that each comparison uses fewer pupils, so each says less.",
+            "Earlier entries asked whether two group columns change the average. Here the same question is asked "
+            "of trimmed averages, which far-out values pull less.",
+            "An ANCOVA compares groups while a number column, such as the mother's weight, is held in view. The "
+            "usual ANCOVA fits a straight line for each group. This one does not. It looks at a few chosen "
+            "weights. At each, it compares the mothers whose weight lies close to it.",
+            "So the groups may differ in a curved way, or differ more at some weights than at others. The price "
+            "is that each comparison uses fewer rows, so each says less.",
         ),
     ),
     Entry(

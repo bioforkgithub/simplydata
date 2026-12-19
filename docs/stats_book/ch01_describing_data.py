@@ -821,7 +821,8 @@ ENTRIES = [
             "are rare. z-scores are also used before methods that need columns on the same scale. They change the "
             "scale of a column, not its shape: lopsided values stay lopsided. Sometimes you need the same unit "
             "instead, such as degrees Fahrenheit for every temperature. table.change_unit_in turns a column into "
-            "another unit. A temperature reading moves its zero point too. A difference of temperatures does not. "
+            "another unit. A temperature reading moves its zero point "
+            "too: 0 degrees Celsius is 32 degrees Fahrenheit. A difference of temperatures does not. "
             "Unit symbols keep their capitals: \"mm\" is a millimetre, but \"Mm\" is a megametre."
         ),
         use_when=(
@@ -830,7 +831,7 @@ ENTRIES = [
             "You put columns in different units on one scale.",
             "You prepare columns for a method that needs a common scale, such as principal components (a few new columns that sum up many).",
             "You want a first, rough look at how unusual a value is.",
-            "You need a column in another unit, such as km/h in m/s: use table.change_unit_in.",
+            "You need a column in another unit, such as km/h into m/s: use table.change_unit_in.",
         ),
         not_when=(
             "You want to find unusual values. Use table.show_rows_with_outliers (this chapter): extreme values "

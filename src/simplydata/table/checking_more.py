@@ -768,8 +768,9 @@ def box_tidwell(model):
                   f"{_p_clause(p, 'the link were truly straight')}. A curve may fit better: "
                   f'explain(..., curve_for="{n}", with_knots=3).')
     else:
-        print(f"  no column bends on the log-odds scale (each p-value is 0.05 or above; {len(found)} "
-              f"column{'s' if len(found) != 1 else ''} checked).")
+        print(f"  no clear sign that any column bends on the log-odds scale (each p-value is 0.05 or above; "
+              f"{len(found)} column{'s' if len(found) != 1 else ''} checked). This does not show that the links "
+              f"are straight, only that the data cannot tell.")
     return found
 
 
