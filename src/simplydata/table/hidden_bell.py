@@ -22,6 +22,13 @@ import numpy as np
 
 from .._errors import SimplydataError
 
+# polycor's warnings (read from the polychor and polyserial source, polycor 0.8): these mean the answer is not usable
+# (the estimate was pushed past 1 and cut back to maxcor, or there is no table to work from), so they stop; the others
+# ("... with zero marginals removed", "... levels of y have no cases", "initial correlation inadmissible ..." about
+# the starting value only, or a note from R's optimiser on the way) leave a usable answer and are passed on as a note
+UNUSABLE = ("inadmissible correlation set to", "fewer than 2")
+CAP = 0.9999  # polycor's maxcor: an answer at it was cut back, so it is not an estimate
+
 ALIASES = ("polychoric", "tetrachoric", "polyserial", "biserial", "polychor")
 KINDS = {"groups": "ordered groups", "two": "two values", "numbers": "numbers"}
 
@@ -122,10 +129,18 @@ def hidden_bell_curves(table, step, a, b, shown, level):
         together = "the hidden scales"
         order_line = ("The groups are taken from low to high: " + "; ".join(
             f'"{n}" ' + ", ".join(f'"{v}"' for v in o) for n, o in ((a, oa), (b, ob))) + ".")
+    from .models import category_order
+
+    alphabetical = [n for n in (a, b) if kinds[n][0] != "numbers" and category_order(table, n) is None
+                    and not kept.schema[n].is_numeric()]
+    if alphabetical:
+        order_line += (" Another order: " + ", ".join(f'table.turn_into_categories("{n}", in_order=[...])'
+                                                      for n in alphabetical) + ".")
     warned = [str(v) for v in np.atleast_1d(found.get("w", []))] if isinstance(found, dict) else []
     stopped = found.get("stopped") if isinstance(found, dict) else None
-    if stopped is not None or warned:
-        said = str(np.atleast_1d(stopped)[0]) if stopped is not None else "; ".join(warned)
+    bad = [v for v in warned if any(word in v for word in UNUSABLE)]
+    if stopped is not None or bad:
+        said = str(np.atleast_1d(stopped)[0]) if stopped is not None else "; ".join(bad)
         raise SimplydataError(
             f"The {measure} correlation of \"{a}\" and \"{b}\" cannot be worked out here: R polycor "
             f"{'stopped' if stopped is not None else 'warned'} ({said.strip()}). This often comes from groups with very "
@@ -138,6 +153,13 @@ def hidden_bell_curves(table, step, a, b, shown, level):
     if not math.isfinite(r):
         raise SimplydataError(f"The {measure} correlation of \"{a}\" and \"{b}\" cannot be worked out here (R polycor "
                               "gave no value).")
+    if abs(r) >= CAP:
+        raise SimplydataError(
+            f"The {measure} correlation of \"{a}\" and \"{b}\" cannot be worked out here: R polycor stopped at its "
+            f"limit of {CAP} (the groups split the other column almost perfectly, so the search runs off towards 1). "
+            f'A rank correlation needs no hidden scale: table.{step}("{a}", "{b}", test_method="spearman").')
+    for v in warned:
+        print(f"Note: R polycor warned: {v.strip()} (the answer is still usable).")
     se_words = f"standard error {_num(se)}" if math.isfinite(se) else "its standard error cannot be worked out here"
     print(f'The {measure} correlation between "{a}" and "{b}" is r = {r:.2f} ({se_words}; {n} rows): {_strength(r)}.')
     print(f"It is the correlation between {what}. {order_line}")

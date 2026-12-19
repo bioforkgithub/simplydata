@@ -115,8 +115,9 @@ ENTRIES = [
         fields=("trimmed average of the differences", "difference 95 % CI low", "difference 95 % CI high", "p-value",
                 "p-value (Hochberg)"), tolerance=1e-9,
         choices=("the 20 % trimmed average of each person's differences, with rmmcp's Bonferroni intervals and "
-                 "Hochberg-adjusted p-values (R p.adjust(method = \"hochberg\"), the adjustment rmmcp's own "
-                 "significance column uses); the groups sorted first (by value when every name is a number, else "
+                 "Hochberg-adjusted p-values (R p.adjust(method = \"hochberg\"); rmmcp's own significance column "
+                 "intends Rom's step-up method (Rom 1990), but in WRS2 1.1.7 its critical values are worked out from "
+                 "the wrong column, so they are not used); the groups sorted first (by value when every name is a number, else "
                  "alphabetically), so the pairs and the signs of their differences do not depend on the order of "
                  "the rows.",),
         python_note="Python has no pairwise test of matched trimmed averages, so the numbers come from R WRS2.",
@@ -160,7 +161,8 @@ ENTRIES = [
         tolerance=1e-9,
         choices=("the column with more than one row for each name is the matched one, the other the between "
                  "column; rows are sorted first (bwtrim reads each person at the same place in every group); 20 % "
-                 "trimmed.",),
+                 "trimmed; between groups with different numbers of people stop with advice (WRS2 1.1.7 bwtrim "
+                 "takes every group's size from the first group then).",),
         python_note="Python has no mixed design on trimmed averages, so the numbers come from R WRS2.",
         also=TESTS_ALSO + " Two matched columns stop with advice, and so do the pairs of a mixed design.",
     ),
@@ -197,8 +199,10 @@ ENTRIES = [
         r_packages=("WRS2",), compare="result",
         fields=("hours", "difference", "difference 95 % CI low", "difference 95 % CI high", "statistic", "p-value"),
         tolerance=1e-9,
-        choices=("WRS2 ancova's own 5 points of the other column (where both groups have at least 12 rows close "
-                 "by), 20 % trimmed, intervals that hold for the 5 points at once, p-values not adjusted; the "
+        choices=("WRS2 ancova's own points of the other column (up to 5, from the larger group: the lowest and "
+                 "highest where both groups have at least 12 rows close by, within one R mad() (the median absolute "
+                 "deviation times 1.4826), and 3 spread by rank between them), 20 % trimmed, intervals that hold for "
+                 "all the points at once, p-values not adjusted; the "
                  "groups in WRS2's order.",),
         python_note="Python has no ANCOVA on trimmed averages, so the numbers come from R WRS2.",
         also="simplydata also says how many rows are close by in each group at each point, and stops with the "
@@ -235,7 +239,8 @@ ENTRIES = [
         r_packages=("WRS2",), compare="result",
         fields=("statistic", "p-value", "difference 95 % CI low", "difference 95 % CI high"), tolerance=1e-12,
         choices=("599 resamples (resamples=) with R seed 1 (with_seed=), WRS2's own default number; 2 groups yuenbt, "
-                 "3 or more t1waybt, with allowing_for= ancboot.",),
+                 "3 or more t1waybt, with allowing_for= ancboot (which always uses its own fixed seed, set.seed(2) "
+                 "inside WRS2's linconb, so with_seed= stops there).",),
         python_note="Python has no bootstrap test of trimmed averages, so the numbers come from R WRS2.",
         also=TESTS_ALSO + " The printout says the result is random and which seed gives it again.",
     ),

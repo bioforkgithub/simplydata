@@ -109,7 +109,12 @@ def check_options(table, column, for_each, trim, based_on, *, test_method, sided
         if level != 95:
             raise SimplydataError(f"interval={level:g} cannot be used here: R WRS2::ancova and ancboot fix their "
                                   "intervals at 95 %. Leave out interval=.")
-        return ancova(table, column, for_each, allowing_for, trim, bootstrap, int(resamples), int(with_seed))
+        if bootstrap and with_seed != 1:
+            raise SimplydataError(
+                f"with_seed={with_seed} has no effect here: WRS2::ancboot always uses its own fixed seed (R "
+                "set.seed(2), inside WRS2's linconb), so its numbers repeat exactly whatever seed is given. Leave out "
+                "with_seed=. To see how much the numbers move, change resamples= instead.")
+        return ancova(table, column, for_each, allowing_for, trim, bootstrap, int(resamples))
     if bootstrap and (matched_by is not None or not isinstance(for_each, str)):
         raise SimplydataError('p_value_by="bootstrap" works with one group column (R WRS2::yuenbt for 2 groups, '
                               "t1waybt for 3 or more) or with allowing_for= (WRS2::ancboot); WRS2's other bootstrap "
@@ -193,13 +198,15 @@ def factorial(table, column, columns, trim):
     q_code = "c(" + ", ".join(f"f${k}" for k in keys[0]) + ")"
     p_code = "c(" + ", ".join(f"f${k}" for k in keys[1]) + ")"
     function = FACTORIAL[len(columns)]
+    # t2way and t3way turn the data into a text matrix (as.matrix), which rounds each number to R's digits option (7
+    # by default), so it is set to 15 for the call and set back after
     found = r_call(
-        frame_code + "tryCatch({ "
+        frame_code + "old_digits <- options(digits = 15); tryCatch({ "
         f"f <- WRS2::{function}({formula}, data = d, tr = tr); "
         f"m <- stats::aggregate(y ~ {' + '.join(names)}, data = d, FUN = mean, trim = tr); "
         f"list(q = {q_code}, p = {p_code}, m = m$y, "
         + ", ".join(f"m{n} = as.character(m${n})" for n in names) + ") }, "
-        "error = function(e) list(stopped = conditionMessage(e)))",
+        "error = function(e) list(stopped = conditionMessage(e)), finally = options(old_digits))",
         packages=("WRS2",), source=f"WRS2::{function}",
         what=f"The {len(columns)}-way ANOVA on trimmed averages (R WRS2::{function})",
         python_note="SciPy and statsmodels have no ANOVA of two or more group columns on trimmed averages",
@@ -361,6 +368,18 @@ def _bwtrim(table, column, w, b, matched_by, levels, rows, people, trim):
         raise SimplydataError(f'R WRS2::bwtrim needs at least 2 "{matched_by}" in each group of "{b}" to work out the '
                               f"spread of its trimmed averages; {_list_words(_quoted(g) for g in small)} "
                               f"{'has' if len(small) == 1 else 'have'} fewer.")
+    if len(set(sizes.values())) > 1:
+        counts = ", ".join(f'{n} in "{g}"' for g, n in sizes.items())
+        raise SimplydataError(
+            f'The groups of "{b}" have different numbers of "{matched_by}" ({counts}). R WRS2::bwtrim (version 1.1.7) '
+            "gives wrong numbers then: it takes the size of every group from the first group, so even the order of "
+            "the group names changes its answer. simplydata does not change WRS2's maths, so it stops here. "
+            f'With the same number of "{matched_by}" in each group of "{b}", bwtrim is right. Otherwise:\n'
+            f'  the mixed ANOVA on averages (R afex): table.compare_averages_of("{column}", for_each_group_in=["{w}", '
+            f'"{b}"], matched_by="{matched_by}")\n'
+            f'  or the test on trimmed averages inside each group of "{b}": table.keep_rows_where("{b}", '
+            f'is_equal_to=...), then table.compare_averages_of("{column}", for_each_group_in="{w}", '
+            f'matched_by="{matched_by}", based_on="{_trim_words(trim)}")')
     # WRS2::bwtrim splits the values by group and then by time, so each person must come in the same place in every
     # group of the within column: the rows go in sorted by group, person and time
     rows = sorted(rows, key=lambda r: (b_levels.index(r[3]), people.index(r[0]), levels.index(r[1])))
@@ -470,7 +489,8 @@ def matched_pairs(table, column, for_each, matched_by, trim):
     print(f'Each pair of "{w}" groups compared on the {pct} trimmed average of the differences in "{column}", '
           f'"{matched_by}" by "{matched_by}" ({len(people)} measured in every group), run in R as WRS2::rmmcp(tr = '
           f"{trim:g}): {pairs} pair{'s' if pairs != 1 else ''}. The p-values are adjusted with Hochberg's method (R "
-          "p.adjust(method = \"hochberg\"), as the pairs of independent groups on trimmed averages are); it keeps the "
+          "p.adjust(method = \"hochberg\"), as the pairs of independent groups on trimmed averages are; rmmcp's own "
+          "critical values are not used, as in this WRS2 version they are worked out wrongly); it keeps the "
           "chance of any false alarm at most 5 % when the tests are independent or go up and down together. Each 95 % "
           f"interval is WRS2's, worked out at 1 - 0.05 / {pairs} (Bonferroni), so together they hold for all the "
           "pairs at once.")
@@ -485,7 +505,7 @@ def matched_pairs(table, column, for_each, matched_by, trim):
 
 
 # ---------------------------------------------------------------------------------------------- F7: ANCOVA
-def ancova(table, column, for_each, allowing_for, trim, bootstrap, resamples, seed):
+def ancova(table, column, for_each, allowing_for, trim, bootstrap, resamples):
     """compare_averages_of(allowing_for=, based_on="trimmed averages"): R WRS2::ancova, or WRS2::ancboot with
     p_value_by="bootstrap"."""
     from .._r import r_call
@@ -518,7 +538,7 @@ def ancova(table, column, for_each, allowing_for, trim, bootstrap, resamples, se
     found = r_call(
         "d <- data.frame(y = y, g = factor(g, levels = lv), x = x); w <- character(0); "
         "tryCatch({ "
-        + ("set.seed(seed); f <- withCallingHandlers(WRS2::ancboot(y ~ g + x, data = d, tr = tr, nboot = nb), "
+        + ("f <- withCallingHandlers(WRS2::ancboot(y ~ g + x, data = d, tr = tr, nboot = nb), "
            if bootstrap else "f <- withCallingHandlers(WRS2::ancova(y ~ g + x, data = d, tr = tr), ")
         + "warning = function(v) { w <<- c(w, conditionMessage(v)); invokeRestart('muffleWarning') }); "
         "list(pt = f$evalpts, n1 = f$n1, n2 = f$n2, d = f$trDiff, lo = f$ci.low, hi = f$ci.hi, t = f$test, "
@@ -529,13 +549,14 @@ def ancova(table, column, for_each, allowing_for, trim, bootstrap, resamples, se
         python_note="SciPy and statsmodels have no ANCOVA on trimmed averages",
         y=kept[column].to_numpy().astype(float), g=np.array(labels, dtype=str),
         x=kept[allowing_for].to_numpy().astype(float), lv=np.array(order, dtype=str), tr=float(trim),
-        nb=int(resamples), seed=int(seed))
+        nb=int(resamples))
     warned = [str(v) for v in np.atleast_1d(found.get("w", []))] if isinstance(found, dict) else []
     message = _stopped_message(found)
-    if message is not None or any("min" in v or "max" in v for v in warned):
+    if message is not None or any("no non-missing arguments to m" in v for v in warned):
         raise SimplydataError(
-            f'R WRS2::{function} chooses 5 values of "{allowing_for}" where both groups have at least 12 rows close by '
-            f'(within about one median absolute deviation); here no value of "{allowing_for}" has that many rows of '
+            f'R WRS2::{function} chooses up to 5 values of "{allowing_for}" where both groups have at least 12 rows '
+            f'close by (within one R mad() of the value: the median absolute deviation of the group\'s own '
+            f'"{allowing_for}", times 1.4826); here no value of "{allowing_for}" has that many rows of '
             f'both "{order[0]}" and "{order[1]}" close by, so it cannot compare them. It needs more rows, or groups '
             f'whose "{allowing_for}" values overlap more; the classic ANCOVA on averages is '
             f'table.explain("{column}", using=["{for_each}", "{allowing_for}"], table_of_tests="type 2").')
@@ -553,13 +574,18 @@ def ancova(table, column, for_each, allowing_for, trim, bootstrap, resamples, se
                "statistic": tv, "p-value": pv, f"rows close by in {first}": int(a),
                f"rows close by in {second}": int(b)}
         if bootstrap:
-            row["p-value by"] = f"bootstrap, {resamples} resamples, R seed {seed}"
+            row["p-value by"] = f"bootstrap, {resamples} resamples, WRS2's own seed 2"
         rows.append(row)
     print(f'Comparing the {pct} trimmed average "{column}" of {first} and {second} at {len(points)} values of '
           f'"{allowing_for}" chosen by WRS2 (an ANCOVA on trimmed averages, R WRS2::{function}(tr = {trim:g}'
           + (f", nboot = {resamples}" if bootstrap else "") + ")). At each value, the rows whose "
           f'"{allowing_for}" lies close by are compared with Yuen\'s test, so the two groups need not follow straight '
           "or parallel lines.")
+    print(f'WRS2 takes the values from the larger group\'s "{allowing_for}": the lowest and the highest at which both '
+          "groups have at least 12 rows close by, and 3 more spread evenly by rank between them (fewer than 5 when a "
+          f'value comes twice, as it is kept once). A row is close by when its "{allowing_for}" is within one R mad() '
+          f'of the value: the median absolute deviation of its own group\'s "{allowing_for}", times 1.4826, so that '
+          "for bell-shaped data it matches the standard deviation.")
     for row in rows:
         diff = row["difference"]
         print(f'  {allowing_for} = {_num(row[allowing_for])}: {first} is {_num(abs(diff))} '
@@ -567,17 +593,14 @@ def ancova(table, column, for_each, allowing_for, trim, bootstrap, resamples, se
               f"{_p_shown(row['p-value'])} ({row[f'rows close by in {first}']} and "
               f"{row[f'rows close by in {second}']} rows close by).")
     if bootstrap:
-        print(f"The p-values and intervals come from {resamples} bootstrap resamples (R set.seed({seed}), with_seed=), "
-              "so they are random: another seed gives slightly different numbers. The intervals hold for all the "
+        print(f"The p-values and intervals come from {resamples} bootstrap resamples. WRS2 always uses its own fixed "
+              "seed here (R set.seed(2), inside WRS2's linconb), so the numbers repeat exactly and with_seed= has no "
+              "effect; another number of resamples gives slightly different numbers. The intervals hold for all the "
               f"values at once; each p-value is for its own value of \"{allowing_for}\", not adjusted for the others.")
     else:
         print(f"Each p-value is for its own value of \"{allowing_for}\", not adjusted for the {len(points)} "
               "comparisons; the 95 % intervals hold for all of them at once (the studentized maximum modulus), so an "
               "interval can include 0 while its p-value is below 0.05.")
-    few = [v for v in warned if "points corresponding" in v or "only" in v]
-    if few:
-        print(f"Note: at some values of \"{allowing_for}\" a group has 5 rows or fewer close by, so those comparisons "
-              "rest on very few values (WRS2's warning).")
     frame = nw.from_dict({key: [r[key] for r in rows] for key in rows[0]}, backend=table._frame.implementation)
     return table._new_table(frame)
 

@@ -90,6 +90,19 @@ def test_three_group_columns_match_wrs2_t3way(needs_r, capsys):
     assert "0.001 or less" in out  # "passed" splits the marks so clearly that WRS2 gives its smallest step
 
 
+@pytest.mark.parametrize("columns", [["breakfast", "class"], ["breakfast", "class", "passed"]])
+def test_factorial_q_does_not_change_when_the_values_are_shifted(needs_r, columns):
+    # Q does not change when every value is divided by 1000 and moved by 50000; R rounds numbers to 7 digits when
+    # t2way/t3way turn the data into text, so without options(digits = 15) Q of the shifted copy is wrong
+    table = sdata.get_example("school")
+    plain = table.compare_averages_of("marks", for_each_group_in=columns, based_on="trimmed averages").as_pandas()
+    data = table.as_pandas()
+    shifted = sdata.table(data.assign(marks=data["marks"] / 1000 + 50000))
+    moved = shifted.compare_averages_of("marks", for_each_group_in=columns, based_on="trimmed averages").as_pandas()
+    assert len(moved) == len(plain) == (3 if len(columns) == 2 else 7)
+    assert np.allclose(moved["statistic"], plain["statistic"], rtol=1e-6)
+
+
 def test_group_columns_need_every_combination():
     table2 = sdata.table({"a": ["x", "x", "y", "y", "x", "x"], "b": ["p", "p", "p", "p", "q", "q"],
                           "v": [1.0, 2, 3, 4, 5, 6]})
@@ -239,10 +252,8 @@ def test_mixed_trimmed_matches_wrs2_bwtrim(needs_r, capsys):
     assert "WRS2::bwtrim" in out and "M-estimators" in out
 
 
-def test_mixed_trimmed_shuffled_rows_and_unequal_groups(needs_r):
+def test_mixed_trimmed_shuffled_rows(needs_r):
     data = sdata.get_example("marks").as_pandas()
-    first_b = data.loc[data["class"] == "B", "name"].iloc[0]
-    data = data[data["name"] != first_b]  # class B has one name fewer than A and C
     shuffled = data.sample(frac=1, random_state=7).reset_index(drop=True)
     found = sdata.table(shuffled).compare_averages_of("marks", for_each_group_in=["subject", "class"],
                                                       matched_by="name", based_on="trimmed averages").as_pandas()
@@ -250,6 +261,21 @@ def test_mixed_trimmed_shuffled_rows_and_unequal_groups(needs_r):
     assert len(found) == 3
     assert np.allclose(found["statistic"], floats(want["q"]), rtol=1e-9)
     assert np.allclose(found["p-value"], floats(want["p"]), rtol=1e-9)
+    assert np.allclose(found["degrees of freedom 2"], floats(want["df2"]), rtol=1e-9)
+
+
+def test_mixed_trimmed_unequal_groups_stop_with_advice():
+    # WRS2 1.1.7 bwtrim takes every between group's size from the first group, so with unequal groups its answer
+    # depends on the order of the group names (the review's probes.R); simplydata stops instead of giving it
+    data = sdata.get_example("marks").as_pandas()
+    first_b = data.loc[data["class"] == "B", "name"].iloc[0]
+    data = data[data["name"] != first_b]  # class B has one name fewer than A and C
+    with pytest.raises(SimplydataError, match="different numbers of") as stop:
+        sdata.table(data).compare_averages_of("marks", for_each_group_in=["subject", "class"], matched_by="name",
+                                              based_on="trimmed averages")
+    message = str(stop.value)
+    assert "bwtrim" in message and "afex" in message and 'keep_rows_where("class"' in message
+    assert 'based_on="trimmed averages"' in message
 
 
 def test_mixed_pairs_stop_with_advice():
@@ -285,6 +311,7 @@ def test_trimmed_ancova_matches_wrs2(needs_r, capsys):
     assert np.array_equal(found[f"rows close by in {first}"], floats(want["n1"]))
     out = capsys.readouterr().out
     assert "WRS2::ancova" in out and "not adjusted" in out and "at once" in out
+    assert "larger group" in out and "at least 12 rows close by" in out and "R mad()" in out and "1.4826" in out
 
 
 def test_trimmed_ancova_group_order_does_not_change_the_answer(needs_r):
@@ -365,12 +392,26 @@ def test_bootstrap_ancova_matches_wrs2_ancboot(needs_r, capsys):
     table = sdata.get_example("school")
     found = table.compare_averages_of("marks", for_each_group_in="breakfast", allowing_for="hours",
                                       based_on="trimmed averages", p_value_by="bootstrap").as_pandas()
-    want = ancova_check(table.as_pandas(), "ancboot")
+    # ancboot runs set.seed(2) inside linconb, so two different seeds before it give the same numbers
+    want = ancova_check(table.as_pandas(), "ancboot", seed=1)
+    other = ancova_check(table.as_pandas(), "ancboot", seed=12345)
     assert len(found) == 5
     for name, key in (("difference", "d"), ("difference 95 % CI low", "lo"), ("difference 95 % CI high", "hi"),
                       ("p-value", "p")):
+        assert np.array_equal(floats(want[key]), floats(other[key]))
         assert np.allclose(found[name], floats(want[key]), rtol=1e-9)
-    assert "random" in capsys.readouterr().out
+    assert list(found["p-value by"]) == ["bootstrap, 599 resamples, WRS2's own seed 2"] * 5
+    out = capsys.readouterr().out
+    assert "set.seed(2)" in out and "with_seed= has no effect" in out
+    assert "R seed 1" not in out and "set.seed(1)" not in out and "another seed gives" not in out
+
+
+def test_bootstrap_ancova_with_seed_stops_as_it_has_no_effect():
+    table = sdata.get_example("school")
+    with pytest.raises(SimplydataError, match="with_seed=5 has no effect") as stop:
+        table.compare_averages_of("marks", for_each_group_in="breakfast", allowing_for="hours",
+                                  based_on="trimmed averages", p_value_by="bootstrap", with_seed=5)
+    assert "set.seed(2)" in str(stop.value) and "resamples=" in str(stop.value)
 
 
 def test_bootstrap_needs_trimmed_averages():
@@ -453,6 +494,34 @@ def test_tetrachoric_has_no_bell_curve_check(needs_r, capsys):
     assert found["method"].startswith("tetrachoric")
     assert np.isnan(found["bell shape check p-value"]) and np.isnan(found["bell shape check chi-square"])
     assert "0 degrees of freedom" in capsys.readouterr().out
+
+
+BISERIAL_X = [0.476, -0.125, 1.096, -1.444, 1.148, -0.468, -1.006, 0.064, 1.025, 0.573, 1.847, 0.112, -0.746, 1.658,
+              0.722, -1.663, 0.576, 0.473, -0.543, 1.128, -1.648, -0.314, -0.183, 1.47, -0.866, 1.527, 1.054, 1.03,
+              0.84, 0.217]
+BISERIAL_Y = [2, 1, 2, 1, 2, 1, 1, 1, 2, 2, 2, 2, 1, 2, 2, 1, 2, 2, 1, 2, 1, 1, 1, 2, 1, 2, 2, 2, 2, 1]
+
+
+def test_hidden_bell_curves_harmless_warning_is_a_note(needs_r, capsys):
+    # polyserial warns that its starting value was above 1, then finds r = 0.989 inside the limits: a usable answer
+    table = sdata.table({"x": BISERIAL_X, "g": ["no" if v == 1 else "yes" for v in BISERIAL_Y]})
+    found = table.find_correlation_between("x", "g", test_method="biserial")
+    want = r("w <- character(0); f <- withCallingHandlers(polycor::polyserial(x, y, ML = TRUE, std.err = TRUE), "
+             "warning = function(v) { w <<- c(w, conditionMessage(v)); invokeRestart('muffleWarning') }); "
+             "list(r = f$rho, w = w)", packages=("polycor",), x=np.array(BISERIAL_X), y=np.array(BISERIAL_Y, float))
+    assert "initial correlation inadmissible" in str(np.atleast_1d(want["w"])[0])
+    assert np.isclose(found, floats(want["r"])[0], rtol=1e-6) and abs(found) < 0.999
+    out = capsys.readouterr().out
+    assert "Note: R polycor warned: initial correlation inadmissible" in out
+    assert 'turn_into_categories("g", in_order=[...])' in out  # the order of two text values is alphabetical
+
+
+def test_hidden_bell_curves_at_polycor_limit_stop(needs_r):
+    # the groups split x perfectly, so polycor's search runs off past 1 and is cut back to its limit 0.9999
+    table = sdata.table({"x": [float(v) for v in range(1, 21)], "g": ["low"] * 10 + ["top"] * 10})
+    with pytest.raises(SimplydataError, match="limit of 0.9999") as stop:
+        table.find_correlation_between("x", "g", test_method="biserial")
+    assert "spearman" in str(stop.value)
 
 
 def test_hidden_bell_curves_need_ordered_groups():

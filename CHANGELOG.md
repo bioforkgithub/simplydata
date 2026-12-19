@@ -9,15 +9,20 @@ names the new word; a renamed option keeps working for one release and prints a 
   `compare_averages_of(based_on="trimmed averages")`, all from R WRS2: two or three group columns
   (`for_each_group_in=[...]`, `t2way` and `t3way`, whose p-values come in WRS2's steps of 0.001, said in the
   printout), the same people in every group (`matched_by=`, `rmanova`; names not in every group are left out with a
-  note), a mixed design of one matched and one between column (`bwtrim`, rows sorted first), another column allowed
-  for (`allowing_for=`, `ancova` at WRS2's own 5 points, with the rows close by in each group) and bootstrap tests
-  (`p_value_by="bootstrap"`, `resamples=599`, `with_seed=1`: `yuenbt`, `t1waybt`, `ancboot`; the printout says the
-  result is random and gives the seed). `compare_each_pair_of(matched_by=, based_on="trimmed averages")` gives
-  `rmmcp`'s pairs on the trimmed average of each person's differences, Hochberg-adjusted with R `p.adjust`. Two
+  note), a mixed design of one matched and one between column (`bwtrim`, rows sorted first; between groups of different
+  sizes stop with advice, as WRS2 1.1.7 bwtrim takes every group's size from the first group then), another column
+  allowed for (`allowing_for=`, `ancova` at up to 5 of WRS2's own points, with the rows close by in each group and
+  how WRS2 picks the points) and bootstrap tests (`p_value_by="bootstrap"`, `resamples=599`, `with_seed=1`:
+  `yuenbt`, `t1waybt`, `ancboot`; the printout says the result is random and gives the seed; `ancboot` always uses
+  WRS2's own seed 2, so `with_seed=` stops there). `t2way` and `t3way` run with R `options(digits = 15)`, as they
+  otherwise round each value to 7 digits. `compare_each_pair_of(matched_by=, based_on="trimmed averages")` gives
+  `rmmcp`'s pairs on the trimmed average of each person's differences, Hochberg-adjusted with R `p.adjust` (rmmcp's own critical values, meant
+  as Rom's method, are worked out from the wrong column in WRS2 1.1.7, so they are not used). Two
   matched columns, the pairs of two group columns and the pairs of a mixed design stop with advice, and so do
   `allowing_for=` and `p_value_by="bootstrap"` without trimmed averages. `find_correlation_between(test_method="hidden
   bell curves")` gives the polychoric, tetrachoric, polyserial or biserial correlation, by the kinds of the two
-  columns, with its standard error and polycor's check that the hidden scales are bell-shaped together (R polycor,
+  columns (polycor warnings that leave a usable answer print as a note; an answer at polycor's limit 0.9999 stops),
+  with its standard error and polycor's check that the hidden scales are bell-shaped together (R polycor,
   GPL >= 2, a separate R program, joins the R packages CI installs and environment-full.yml);
   `compare_spreads_of(test_method="biggest over smallest spread")` gives Hartley's Fmax (R PMCMRplus `hartleyTest`;
   groups of different sizes stop with advice to use Levene's test). Ten new reliability-study cases

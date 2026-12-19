@@ -9014,6 +9014,8 @@ REFERENCES.update({
     "benjamini2001": _ref("Benjamini & Yekutieli 2001", "Benjamini Y, Yekutieli D (2001). The control of the false "
                           "discovery rate in multiple testing under dependency. The Annals of Statistics "
                           "29(4):1165-1188.", doi="10.1214/aos/1013699998"),
+    "rom1990": _ref("Rom 1990", "Rom DM (1990). A sequentially rejective test procedure based on a modified "
+                    "Bonferroni inequality. Biometrika 77(3):663-665.", doi="10.1093/biomet/77.3.663"),
     "hochberg1988": _ref("Hochberg 1988", "Hochberg Y (1988). A sharper Bonferroni procedure for multiple tests of "
                          "significance. Biometrika 75(4):800-802.", doi="10.1093/biomet/75.4.800"),
     "hommel1988": _ref("Hommel 1988", "Hommel G (1988). A stagewise rejective multiple test procedure based on a "
@@ -9314,10 +9316,11 @@ BASIS['table.compare_each_pair_of based_on="trimmed averages", matched_by='] = _
     "Bonferroni's adjustment, as rmmcp, and p-values adjusted by Hochberg's method (R p.adjust).",
     "\"trimmed averages 10\"; the default, paired t-tests with Holm's adjustment.",
     "rmmcp is the follow-up WRS2 gives to the repeated-measures test on trimmed averages (Mair & Wilcox 2020). Its "
-    "own significance column uses Hochberg's step-up method (Hochberg 1988); simplydata adjusts the p-values with R "
-    "p.adjust so the column is the adjusted p-value itself, and the printout says it differs from the Holm "
-    "adjustment of the other pair tests.",
-    ("mair2020", "hochberg1988"), "P3", "95 % intervals only; one group column (a mixed design stops with advice).",
+    "own significance column intends Rom's step-up method (Rom 1990), but in WRS2 1.1.7 its critical values are "
+    "worked out from the wrong column, so simplydata does not use them and adjusts the p-values with Hochberg's "
+    "method (Hochberg 1988; R p.adjust), which holds under the same conditions and is a little more careful. The "
+    "printout says so, and that it differs from the Holm adjustment of the other pair tests.",
+    ("mair2020", "rom1990", "hochberg1988"), "P3", "95 % intervals only; one group column (a mixed design stops with advice).",
     "published")
 BASIS['table.compare_averages_of based_on="trimmed averages", matched_by=, for_each_group_in= a list'] = _b(
     "A mixed design on 20 % trimmed averages, R WRS2::bwtrim(tr = 0.2): the between column, the matched column and "
@@ -9327,11 +9330,14 @@ BASIS['table.compare_averages_of based_on="trimmed averages", matched_by=, for_e
     "bwtrim is WRS2's test for one column between people and one within them (Mair & Wilcox 2020).",
     ("mair2020",), "P3",
     "One between and one matched column; two matched columns stop with advice, and so do the pairs (WRS2's "
-    "follow-ups for this design use M-estimators, not trimmed averages).", "published")
+    "follow-ups for this design use M-estimators, not trimmed averages); between groups with different numbers of "
+    "people stop with advice, because WRS2 1.1.7 bwtrim takes every group's size from the first group then.",
+    "published")
 BASIS["table.compare_averages_of allowing_for="] = _b(
-    "Two groups compared on 20 % trimmed averages at 5 points of the other column, R WRS2::ancova(tr = 0.2): the "
-    "points where both groups have at least 12 rows close by, intervals that hold for the 5 points at once, and "
-    "p-values not adjusted.",
+    "Two groups compared on 20 % trimmed averages at up to 5 points of the other column, R WRS2::ancova(tr = 0.2): "
+    "taken from the larger group, the lowest and highest where both groups have at least 12 rows close by (within "
+    "one R mad(), the median absolute deviation times 1.4826) and 3 spread by rank between them, a point that comes "
+    "twice kept once; intervals that hold for all the points at once, and p-values not adjusted.",
     "p_value_by=\"bootstrap\" (WRS2::ancboot); explain(\"marks\", using=[\"breakfast\", \"hours\"], "
     "table_of_tests=\"type 2\") for the ANCOVA on averages.",
     "The robust ANCOVA makes no assumption that the line of the other column is straight or the same in both "
@@ -9341,7 +9347,8 @@ BASIS["table.compare_averages_of allowing_for="] = _b(
     "column; 95 % and two-sided only; too few rows close by stops with the reason.", "published")
 BASIS['table.compare_averages_of p_value_by="bootstrap"'] = _b(
     "A bootstrap test of 20 % trimmed averages, 599 resamples (resamples=) with R seed 1 (with_seed=): 2 groups R "
-    "WRS2::yuenbt, 3 or more WRS2::t1waybt, with allowing_for= WRS2::ancboot.",
+    "WRS2::yuenbt, 3 or more WRS2::t1waybt; with allowing_for= WRS2::ancboot, which always uses its own fixed seed "
+    "(set.seed(2) inside WRS2's linconb), so with_seed= stops there with advice.",
     "p_value_by=\"formula\" (the default); another seed or number of resamples.",
     "The bootstrap-t keeps the error rate closer to the one asked for than the formula when groups are small and "
     "skewed (Mair & Wilcox 2020); 599 is WRS2's own number. The result is random, so the seed is fixed and printed.",

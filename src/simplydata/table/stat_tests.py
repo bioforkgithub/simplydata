@@ -943,11 +943,12 @@ class StatTestWords:
         within each name gives the repeated-measures ANOVA on trimmed averages, R WRS2::rmanova, and with one column that
         changes and one that does not the mixed design, R WRS2::bwtrim (two columns that both change stop: WRS2 has no
         test for them); allowing_for="hours" (two groups) gives the ANCOVA on trimmed averages, R WRS2::ancova: the
-        groups compared at 5 values of hours chosen by WRS2, each from the rows close by, so the groups need not follow
+        groups compared at up to 5 values of hours chosen by WRS2, each from the rows close by, so the groups need not follow
         straight or parallel lines (with the default based_on="averages" allowing_for= stops and points to
         explain(table_of_tests="type 2"), the classic ANCOVA). p_value_by="bootstrap" (with trimmed averages) takes the
         p-value from resamples=599 bootstrap resamples (with_seed=1, R set.seed): R WRS2::yuenbt for 2 groups,
-        WRS2::t1waybt for 3 or more and WRS2::ancboot with allowing_for=; the printout says that it is random.
+        WRS2::t1waybt for 3 or more and WRS2::ancboot with allowing_for= (ancboot always uses its own fixed seed,
+        so with_seed= has no effect there and stops); the printout says that it is random.
           table.compare_averages_of("marks", for_each_group_in="breakfast", allowing_for="hours", based_on="trimmed averages")
         sides=1, higher="B" (or lower="A") tests in one direction only (2 groups): that B is
         higher, as decided before seeing the data (R t.test(alternative = ...), wilcox.test(
