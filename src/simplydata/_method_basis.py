@@ -138,41 +138,45 @@ REFERENCES: dict[str, Reference] = {
     "nieto1996": _ref("Nieto & Coresh 1996", "Nieto FJ, Coresh J (1996). Adjusting Survival Curves for Confounders: A Review and a New Method. American Journal of Epidemiology 143(10):1059-1068.", doi="10.1093/oxfordjournals.aje.a008670"),
     "denz2023": _ref("Denz et al. 2023", "Denz R, Klaaßen-Mielke R, Timmesfeld N (2023). A comparison of different methods to adjust survival curves for confounders. Statistics in Medicine 42(10):1461-1479.", doi="10.1002/sim.9681"),
     "cole2004": _ref("Cole & Hernán 2004", "Cole SR, Hernán MA (2004). Adjusted survival curves with inverse probability weights. Computer Methods and Programs in Biomedicine 75(1):45-49.", doi="10.1016/j.cmpb.2003.10.004"),
-    "schoenfeld1983": _ref("Schoenfeld 1983", "Schoenfeld DA (1983). Sample-Size Formula for the Proportional-Hazards Regression Model. Biometrics 39:499.", doi="10.2307/2531021"),
-    "freedman1982": _ref("Freedman 1982", "Freedman LS (1982). Tables of the number of patients required in clinical trials using the logrank test. Statistics in Medicine 1:121-129.", doi="10.1002/sim.4780010204"),
-    "demidenko2007": _ref("Demidenko 2007", "Demidenko E (2007). Sample size determination for logistic regression revisited. Statistics in Medicine 26:3385-3397.", doi="10.1002/sim.2771"),
-    "hsieh1998": _ref("Hsieh et al. 1998", "Hsieh FY, Bloch DA, Larsen MD (1998). A simple method of sample size calculation for linear and logistic regression. Statistics in Medicine 17:1623-1634.", doi="10.1002/(SICI)1097-0258(19980730)17:14<1623::AID-SIM871>3.0.CO;2-S"),
-    "faul2009": _ref("Faul et al. 2009", "Faul F, Erdfelder E, Buchner A et al. (2009). Statistical power analyses using G*Power 3.1: Tests for correlation and regression analyses. Behavior Research Methods 41:1149-1160.", doi="10.3758/BRM.41.4.1149"),
-    "donner1981": _ref("Donner et al. 1981", "Donner A, Birkett N, Buck C (1981). Randomization by cluster. American Journal of Epidemiology 114:906-914.", doi="10.1093/oxfordjournals.aje.a113261"),
-    "campbell2012": _ref("Campbell et al. 2012", "Campbell MK, Piaggio G, Elbourne DR et al. (2012). Consort 2010 statement: extension to cluster randomised trials. BMJ 345:e5661-e5661.", doi="10.1136/bmj.e5661"),
-    "hoenig2001": _ref("Hoenig & Heisey 2001", "Hoenig JM, Heisey DM (2001). The Abuse of Power. The American Statistician 55:19-24.", doi="10.1198/000313001300339897"),
-    "arnold2011": _ref("Arnold et al. 2011", "Arnold BF, Hogan DR, Colford JM et al. (2011). Simulation methods to estimate design power: an overview for applied research. BMC Medical Research Methodology 11.", doi="10.1186/1471-2288-11-94"),
-    "veroniki2016": _ref("Veroniki et al. 2016", "Veroniki AA, Jackson D, Viechtbauer W et al. (2016). Methods to estimate the between-study variance and its uncertainty in meta-analysis. Research Synthesis Methods 7:55-79.", doi="10.1002/jrsm.1164"),
-    "langan2019": _ref("Langan et al. 2019", "Langan D, Higgins JPT, Jackson D et al. (2019). A comparison of heterogeneity variance estimators in simulated random-effects meta-analyses. Research Synthesis Methods 10:83-98.", doi="10.1002/jrsm.1316"),
-    "inthout2014": _ref("IntHout et al. 2014", "IntHout J, Ioannidis JP, Borm GF (2014). The Hartung-Knapp-Sidik-Jonkman method for random effects meta-analysis is straightforward and considerably outperforms the standard DerSimonian-Laird method. BMC Medical Research Methodology 14.", doi="10.1186/1471-2288-14-25"),
-    "hartung2001": _ref("Hartung & Knapp 2001", "Hartung J, Knapp G (2001). A refined method for the meta-analysis of controlled clinical trials with binary outcome. Statistics in Medicine 20:3875-3889.", doi="10.1002/sim.1009"),
-    "knapp2003": _ref("Knapp & Hartung 2003", "Knapp G, Hartung J (2003). Improved tests for a random effects meta-regression with a single covariate. Statistics in Medicine 22:2693-2710.", doi="10.1002/sim.1482"),
-    "rover2015": _ref("Röver et al. 2015", "Röver C, Knapp G, Friede T (2015). Hartung-Knapp-Sidik-Jonkman approach and its modification for random-effects meta-analysis with few studies. BMC Medical Research Methodology 15.", doi="10.1186/s12874-015-0091-1"),
-    "inthout2016": _ref("IntHout et al. 2016", "IntHout J, Ioannidis JPA, Rovers MM et al. (2016). Plea for routinely presenting prediction intervals in meta-analysis. BMJ Open 6:e010247.", doi="10.1136/bmjopen-2015-010247"),
-    "riley2011": _ref("Riley et al. 2011", "Riley RD, Higgins JPT, Deeks JJ (2011). Interpretation of random effects meta-analyses. BMJ 342:d549-d549.", doi="10.1136/bmj.d549"),
-    "higgins2009": _ref("Higgins et al. 2009", "Higgins JPT, Thompson SG, Spiegelhalter DJ (2009). A Re-Evaluation of Random-Effects Meta-Analysis. Journal of the Royal Statistical Society Series A: Statistics in Society 172:137-159.", doi="10.1111/j.1467-985X.2008.00552.x"),
-    "borenstein2010": _ref("Borenstein et al. 2010", "Borenstein M, Hedges LV, Higgins JPT et al. (2010). A basic introduction to fixed-effect and random-effects models for meta-analysis. Research Synthesis Methods 1:97-111.", doi="10.1002/jrsm.12"),
-    "sterne2011": _ref("Sterne et al. 2011", "Sterne JAC, Sutton AJ, Ioannidis JPA et al. (2011). Recommendations for examining and interpreting funnel plot asymmetry in meta-analyses of randomised controlled trials. BMJ 343:d4002-d4002.", doi="10.1136/bmj.d4002"),
-    "egger1997": _ref("Egger et al. 1997", "Egger M, Smith GD, Schneider M et al. (1997). Bias in meta-analysis detected by a simple, graphical test. BMJ 315:629-634.", doi="10.1136/bmj.315.7109.629"),
-    "peters2006": _ref("Peters et al. 2006", "Peters JL, Sutton AJ, Jones DR et al. (2006). Comparison of Two Methods to Detect Publication Bias in Meta-analysis. JAMA 295:676-680.", doi="10.1001/jama.295.6.676"),
-    "duval2000": _ref("Duval & Tweedie 2000", "Duval S, Tweedie R (2000). Trim and Fill: A Simple Funnel-Plot–Based Method of Testing and Adjusting for Publication Bias in Meta-Analysis. Biometrics 56:455-463.", doi="10.1111/j.0006-341X.2000.00455.x"),
-    "dersimonian1986": _ref("DerSimonian & Laird 1986", "DerSimonian R, Laird N (1986). Meta-analysis in clinical trials. Controlled Clinical Trials 7:177-188.", doi="10.1016/0197-2456(86)90046-2"),
-    "paule1982": _ref("Paule & Mandel 1982", "Paule RC, Mandel J (1982). Consensus Values and Weighting Factors. Journal of Research of the National Bureau of Standards 87:377.", doi="10.6028/jres.087.022"),
-    "viechtbauer2010": _ref("Viechtbauer 2010", "Viechtbauer W (2010). Conducting Meta-Analyses in R with the metafor Package. Journal of Statistical Software 36.", doi="10.18637/jss.v036.i03"),
+    "schoenfeld1983": _ref("Schoenfeld 1983", "Schoenfeld DA (1983). Sample-Size Formula for the Proportional-Hazards Regression Model. Biometrics 39(2):499-503.", doi="10.2307/2531021"),
+    "freedman1982": _ref("Freedman 1982", "Freedman LS (1982). Tables of the number of patients required in clinical trials using the logrank test. Statistics in Medicine 1(2):121-129.", doi="10.1002/sim.4780010204"),
+    "demidenko2007": _ref("Demidenko 2007", "Demidenko E (2007). Sample size determination for logistic regression revisited. Statistics in Medicine 26(18):3385-3397.", doi="10.1002/sim.2771"),
+    "hsieh1998": _ref("Hsieh et al. 1998", "Hsieh FY, Bloch DA, Larsen MD (1998). A simple method of sample size calculation for linear and logistic regression. Statistics in Medicine 17(14):1623-1634.", doi="10.1002/(SICI)1097-0258(19980730)17:14<1623::AID-SIM871>3.0.CO;2-S"),
+    "faul2009": _ref("Faul et al. 2009", "Faul F, Erdfelder E, Buchner A et al. (2009). Statistical power analyses using G*Power 3.1: Tests for correlation and regression analyses. Behavior Research Methods 41(4):1149-1160.", doi="10.3758/BRM.41.4.1149"),
+    "donner1981": _ref("Donner et al. 1981", "Donner A, Birkett N, Buck C (1981). Randomization by cluster. American Journal of Epidemiology 114(6):906-914.", doi="10.1093/oxfordjournals.aje.a113261"),
+    "campbell2012": _ref("Campbell et al. 2012", "Campbell MK, Piaggio G, Elbourne DR et al. (2012). Consort 2010 statement: extension to cluster randomised trials. BMJ 345:e5661.", doi="10.1136/bmj.e5661"),
+    "hoenig2001": _ref("Hoenig & Heisey 2001", "Hoenig JM, Heisey DM (2001). The Abuse of Power: The Pervasive Fallacy of Power Calculations for Data Analysis. The American Statistician 55(1):19-24.", doi="10.1198/000313001300339897"),
+    "arnold2011": _ref("Arnold et al. 2011", "Arnold BF, Hogan DR, Colford JM et al. (2011). Simulation methods to estimate design power: an overview for applied research. BMC Medical Research Methodology 11(1):94.", doi="10.1186/1471-2288-11-94"),
+    "gpower_manual": _ref("Faul et al. 2023", "Faul F, Erdfelder E, Buchner A, Lang A-G (2023). G*Power 3.1 manual (June 1, 2023), chapter 29: logistic regression. Heinrich-Heine-Universität Düsseldorf.", url="https://www.psychologie.hhu.de/fileadmin/redaktion/Fakultaeten/Mathematisch-Naturwissenschaftliche_Fakultaet/Psychologie/AAP/gpower/GPowerManual.pdf"),
+    "powersurvepi": _ref("Qiu et al. (powerSurvEpi)", "Qiu W, Chavarro J, Lazarus R, Rosner B, Ma J. powerSurvEpi: Power and Sample Size Calculation for Survival Analysis of Epidemiological Studies. R package version 0.1.5.", url="https://CRAN.R-project.org/package=powerSurvEpi"),
+    "veroniki2016": _ref("Veroniki et al. 2016", "Veroniki AA, Jackson D, Viechtbauer W et al. (2016). Methods to estimate the between-study variance and its uncertainty in meta-analysis. Research Synthesis Methods 7(1):55-79.", doi="10.1002/jrsm.1164"),
+    "langan2019": _ref("Langan et al. 2019", "Langan D, Higgins JPT, Jackson D et al. (2019). A comparison of heterogeneity variance estimators in simulated random-effects meta-analyses. Research Synthesis Methods 10(1):83-98.", doi="10.1002/jrsm.1316"),
+    "inthout2014": _ref("IntHout et al. 2014", "IntHout J, Ioannidis JP, Borm GF (2014). The Hartung-Knapp-Sidik-Jonkman method for random effects meta-analysis is straightforward and considerably outperforms the standard DerSimonian-Laird method. BMC Medical Research Methodology 14(1):25.", doi="10.1186/1471-2288-14-25"),
+    "hartung2001": _ref("Hartung & Knapp 2001", "Hartung J, Knapp G (2001). A refined method for the meta-analysis of controlled clinical trials with binary outcome. Statistics in Medicine 20(24):3875-3889.", doi="10.1002/sim.1009"),
+    "knapp2003": _ref("Knapp & Hartung 2003", "Knapp G, Hartung J (2003). Improved tests for a random effects meta-regression with a single covariate. Statistics in Medicine 22(17):2693-2710.", doi="10.1002/sim.1482"),
+    "rover2015": _ref("Röver et al. 2015", "Röver C, Knapp G, Friede T (2015). Hartung-Knapp-Sidik-Jonkman approach and its modification for random-effects meta-analysis with few studies. BMC Medical Research Methodology 15(1):99.", doi="10.1186/s12874-015-0091-1"),
+    "inthout2016": _ref("IntHout et al. 2016", "IntHout J, Ioannidis JPA, Rovers MM et al. (2016). Plea for routinely presenting prediction intervals in meta-analysis. BMJ Open 6(7):e010247.", doi="10.1136/bmjopen-2015-010247"),
+    "riley2011": _ref("Riley et al. 2011", "Riley RD, Higgins JPT, Deeks JJ (2011). Interpretation of random effects meta-analyses. BMJ 342:d549.", doi="10.1136/bmj.d549"),
+    "higgins2009": _ref("Higgins et al. 2009", "Higgins JPT, Thompson SG, Spiegelhalter DJ (2009). A Re-Evaluation of Random-Effects Meta-Analysis. Journal of the Royal Statistical Society Series A: Statistics in Society 172(1):137-159.", doi="10.1111/j.1467-985X.2008.00552.x"),
+    "rucker2008": _ref("Rücker et al. 2008", "Rücker G, Schwarzer G, Carpenter JR, Schumacher M (2008). Undue reliance on I2 in assessing heterogeneity may mislead. BMC Medical Research Methodology 8(1):79.", doi="10.1186/1471-2288-8-79"),
+    "bender2018": _ref("Bender et al. 2018", "Bender R, Friede T, Koch A et al. (2018). Methods for evidence synthesis in the case of very few studies. Research Synthesis Methods 9(3):382-392.", doi="10.1002/jrsm.1297"),
+    "borenstein2010": _ref("Borenstein et al. 2010", "Borenstein M, Hedges LV, Higgins JPT et al. (2010). A basic introduction to fixed-effect and random-effects models for meta-analysis. Research Synthesis Methods 1(2):97-111.", doi="10.1002/jrsm.12"),
+    "sterne2011": _ref("Sterne et al. 2011", "Sterne JAC, Sutton AJ, Ioannidis JPA et al. (2011). Recommendations for examining and interpreting funnel plot asymmetry in meta-analyses of randomised controlled trials. BMJ 343:d4002.", doi="10.1136/bmj.d4002"),
+    "egger1997": _ref("Egger et al. 1997", "Egger M, Smith GD, Schneider M et al. (1997). Bias in meta-analysis detected by a simple, graphical test. BMJ 315(7109):629-634.", doi="10.1136/bmj.315.7109.629"),
+    "peters2006": _ref("Peters et al. 2006", "Peters JL, Sutton AJ, Jones DR et al. (2006). Comparison of Two Methods to Detect Publication Bias in Meta-analysis. JAMA 295(6):676-680.", doi="10.1001/jama.295.6.676"),
+    "duval2000": _ref("Duval & Tweedie 2000", "Duval S, Tweedie R (2000). Trim and Fill: A Simple Funnel-Plot–Based Method of Testing and Adjusting for Publication Bias in Meta-Analysis. Biometrics 56(2):455-463.", doi="10.1111/j.0006-341X.2000.00455.x"),
+    "dersimonian1986": _ref("DerSimonian & Laird 1986", "DerSimonian R, Laird N (1986). Meta-analysis in clinical trials. Controlled Clinical Trials 7(3):177-188.", doi="10.1016/0197-2456(86)90046-2"),
+    "paule1982": _ref("Paule & Mandel 1982", "Paule RC, Mandel J (1982). Consensus Values and Weighting Factors. Journal of Research of the National Bureau of Standards 87(5):377-385.", doi="10.6028/jres.087.022"),
+    "viechtbauer2010": _ref("Viechtbauer 2010", "Viechtbauer W (2010). Conducting Meta-Analyses in R with the metafor Package. Journal of Statistical Software 36(3):1-48.", doi="10.18637/jss.v036.i03"),
     "mantel1959": _ref("Mantel & Haenszel 1959", "Mantel N, Haenszel W (1959). Statistical Aspects of the Analysis of Data From Retrospective Studies of Disease. Journal of the National Cancer Institute 22(4):719-748.", doi="10.1093/jnci/22.4.719"),
-    "yusuf1985": _ref("Yusuf et al. 1985", "Yusuf S, Peto R, Lewis J et al. (1985). Beta blockade during and after myocardial infarction: An overview of the randomized trials. Progress in Cardiovascular Diseases 27:335-371.", doi="10.1016/S0033-0620(85)80003-7"),
-    "bradburn2007": _ref("Bradburn et al. 2007", "Bradburn MJ, Deeks JJ, Berlin JA et al. (2007). Much ado about nothing: a comparison of the performance of meta-analytical methods with rare events. Statistics in Medicine 26:53-77.", doi="10.1002/sim.2528"),
-    "sweeting2004": _ref("Sweeting et al. 2004", "Sweeting MJ, Sutton AJ, Lambert PC (2004). What to add to nothing? Use and avoidance of continuity corrections in meta-analysis of sparse data. Statistics in Medicine 23:1351-1375.", doi="10.1002/sim.1761"),
+    "yusuf1985": _ref("Yusuf et al. 1985", "Yusuf S, Peto R, Lewis J et al. (1985). Beta blockade during and after myocardial infarction: An overview of the randomized trials. Progress in Cardiovascular Diseases 27(5):335-371.", doi="10.1016/S0033-0620(85)80003-7"),
+    "bradburn2007": _ref("Bradburn et al. 2007", "Bradburn MJ, Deeks JJ, Berlin JA et al. (2007). Much ado about nothing: a comparison of the performance of meta-analytical methods with rare events. Statistics in Medicine 26(1):53-77.", doi="10.1002/sim.2528"),
+    "sweeting2004": _ref("Sweeting et al. 2004", "Sweeting MJ, Sutton AJ, Lambert PC (2004). What to add to nothing? Use and avoidance of continuity corrections in meta-analysis of sparse data. Statistics in Medicine 23(9):1351-1375.", doi="10.1002/sim.1761"),
     "hedges1981": _ref("Hedges 1981", "Hedges LV (1981). Distribution Theory for Glass's Estimator of Effect size and Related Estimators. Journal of Educational Statistics 6(2):107-128.", doi="10.3102/10769986006002107"),
-    "hedges1999": _ref("Hedges et al. 1999", "Hedges LV, Gurevitch J, Curtis PS (1999). The meta-analysis of response ratios in experimental ecology. Ecology 80:1150-1156.", doi="10.1890/0012-9658(1999)080[1150:TMAORR]2.0.CO;2"),
-    "deeks2002": _ref("Deeks 2002", "Deeks JJ (2002). Issues in the selection of a summary statistic for meta-analysis of clinical trials with binary outcomes. Statistics in Medicine 21:1575-1600.", doi="10.1002/sim.1188"),
-    "sun2010": _ref("Sun et al. 2010", "Sun X, Briel M, Walter SD et al. (2010). Is a subgroup effect believable? Updating criteria to evaluate the credibility of subgroup analyses. BMJ 340:c117-c117.", doi="10.1136/bmj.c117"),
-    "thompson2002": _ref("Thompson & Higgins 2002", "Thompson SG, Higgins JPT (2002). How should meta-regression analyses be undertaken and interpreted? Statistics in Medicine 21:1559-1573.", doi="10.1002/sim.1187"),
+    "hedges1999": _ref("Hedges et al. 1999", "Hedges LV, Gurevitch J, Curtis PS (1999). The meta-analysis of response ratios in experimental ecology. Ecology 80(4):1150-1156.", doi="10.1890/0012-9658(1999)080[1150:TMAORR]2.0.CO;2"),
+    "deeks2002": _ref("Deeks 2002", "Deeks JJ (2002). Issues in the selection of a summary statistic for meta-analysis of clinical trials with binary outcomes. Statistics in Medicine 21(11):1575-1600.", doi="10.1002/sim.1188"),
+    "sun2010": _ref("Sun et al. 2010", "Sun X, Briel M, Walter SD et al. (2010). Is a subgroup effect believable? Updating criteria to evaluate the credibility of subgroup analyses. BMJ 340:c117.", doi="10.1136/bmj.c117"),
+    "thompson2002": _ref("Thompson & Higgins 2002", "Thompson SG, Higgins JPT (2002). How should meta-regression analyses be undertaken and interpreted? Statistics in Medicine 21(11):1559-1573.", doi="10.1002/sim.1187"),
     "burnham2002": _ref("Burnham & Anderson 2002", "Burnham KP, Anderson DR (2002). Model Selection and Multimodel Inference (2nd ed.). Springer.", doi="10.1007/b97636"),
     "hurvich1989": _ref("Hurvich & Tsai 1989", "Hurvich CM, Tsai CL (1989). Regression and time series model selection in small samples. Biometrika 76:297-307.", doi="10.1093/biomet/76.2.297"),
     "efron1987": _ref("Efron 1987", "Efron B (1987). Better Bootstrap Confidence Intervals. Journal of the American Statistical Association 82(397):171-185.", doi="10.1080/01621459.1987.10478410"),
@@ -188,12 +192,12 @@ REFERENCES: dict[str, Reference] = {
     "warton2006": _ref("Warton et al. 2006", "Warton DI, Wright IJ, Falster DS et al. (2006). Bivariate line-fitting methods for allometry. Biological Reviews 81:259-291.", doi="10.1017/S1464793106007007"),
     "warton2012smatr": _ref("Warton et al. 2012 (smatr)", "Warton DI, Duursma RA, Falster DS et al. (2012). smatr 3– an R package for estimation and inference about allometric lines. Methods in Ecology and Evolution 3:257-259.", doi="10.1111/j.2041-210X.2011.00153.x"),
     "passing1983": _ref("Passing & Bablok 1983", "Passing H, Bablok W (1983). A New Biometrical Procedure for Testing the Equality of Measurements from Two Different Analytical Methods. Application of linear regression procedures for method comparison studies in Clinical Chemistry, Part I. Journal of Clinical Chemistry and Clinical Biochemistry 21(11):709-720.", doi="10.1515/cclm.1983.21.11.709"),
-    "sen1968": _ref("Sen 1968", "Sen PK (1968). Estimates of the Regression Coefficient Based on Kendall's Tau. Journal of the American Statistical Association 63:1379-1389.", doi="10.1080/01621459.1968.10480934"),
+    "sen1968": _ref("Sen 1968", "Sen PK (1968). Estimates of the Regression Coefficient Based on Kendall's Tau. Journal of the American Statistical Association 63(324):1379-1389.", doi="10.1080/01621459.1968.10480934"),
     "siegel1982": _ref("Siegel 1982", "Siegel AF (1982). Robust regression using repeated medians. Biometrika 69:242-244.", doi="10.1093/biomet/69.1.242"),
     "ritz2015": _ref("Ritz et al. 2015", "Ritz C, Baty F, Streibig JC et al. (2015). Dose-Response Analysis Using R. PLoS ONE 10:e0146021.", doi="10.1371/journal.pone.0146021"),
     "oecd2006": _ref("OECD 2006", "OECD (2006). Current Approaches in the Statistical Analysis of Ecotoxicity Data. OECD Series on Testing and Assessment.", doi="10.1787/9789264085275-en"),
     "cleveland1979": _ref("Cleveland 1979", "Cleveland WS (1979). Robust Locally Weighted Regression and Smoothing Scatterplots. Journal of the American Statistical Association 74:829-836.", doi="10.1080/01621459.1979.10481038"),
-    "cleveland1988": _ref("Cleveland & Devlin 1988", "Cleveland WS, Devlin SJ (1988). Locally Weighted Regression: An Approach to Regression Analysis by Local Fitting. Journal of the American Statistical Association 83:596-610.", doi="10.1080/01621459.1988.10478639"),
+    "cleveland1988": _ref("Cleveland & Devlin 1988", "Cleveland WS, Devlin SJ (1988). Locally Weighted Regression: An Approach to Regression Analysis by Local Fitting. Journal of the American Statistical Association 83(403):596-610.", doi="10.1080/01621459.1988.10478639"),
     "pinheiro2000": _ref("Pinheiro & Bates 2000", "Pinheiro JC, Bates DM (2000). Mixed-Effects Models in S and S-PLUS. 1st ed. Springer, New York.", doi="10.1007/b98882"),
     "bates2015": _ref("Bates et al. 2015", "Bates D, Mächler M, Bolker B, Walker S (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1):1-48.", doi="10.18637/jss.v067.i01"),
     # chapter 12 of the statistics book, fix round (each DOI looked up in Crossref on 2026-12-16; the ISBN of Sokal &
@@ -220,7 +224,7 @@ REFERENCES: dict[str, Reference] = {
     "greenland1986": _ref("Greenland et al. 1986", "Greenland S, Schlesselman JJ, Criqui MH (1986). The fallacy of employing standardized regression coefficients and correlations as measures of effect. American Journal of Epidemiology 123:203-208.", doi="10.1093/oxfordjournals.aje.a114229"),
     "gelman2008": _ref("Gelman 2008", "Gelman A (2008). Scaling regression inputs by dividing by two standard deviations. Statistics in Medicine 27:2865-2873.", doi="10.1002/sim.3107"),
     "box1964": _ref("Box & Cox 1964", "Box GEP, Cox DR (1964). An Analysis of Transformations. Journal of the Royal Statistical Society Series B: Statistical Methodology 26:211-243.", doi="10.1111/j.2517-6161.1964.tb00553.x"),
-    "bernal2017": _ref("Lopez Bernal et al. 2017", "Lopez Bernal J, Cummins S, Gasparrini A (2017). Interrupted time series regression for the evaluation of public health interventions: a tutorial. International Journal of Epidemiology 46:348-355.", doi="10.1093/ije/dyw098"),
+    "bernal2017": _ref("Lopez Bernal et al. 2017", "Lopez Bernal J, Cummins S, Gasparrini A (2017). Interrupted time series regression for the evaluation of public health interventions: a tutorial. International Journal of Epidemiology 46(1):348-355.", doi="10.1093/ije/dyw098"),
     "white1980": _ref("White 1980", "White H (1980). A Heteroskedasticity-Consistent Covariance Matrix Estimator and a Direct Test for Heteroskedasticity. Econometrica 48(4):817-838.", doi="10.2307/1912934"),
     "long2000": _ref("Long & Ervin 2000", "Long JS, Ervin LH (2000). Using Heteroscedasticity Consistent Standard Errors in the Linear Regression Model. The American Statistician 54:217-224.", doi="10.1080/00031305.2000.10474549"),
     "breusch1979": _ref("Breusch & Pagan 1979", "Breusch TS, Pagan AR (1979). A Simple Test for Heteroscedasticity and Random Coefficient Variation. Econometrica 47:1287.", doi="10.2307/1911963"),
@@ -251,18 +255,23 @@ REFERENCES: dict[str, Reference] = {
     "woolf1955": _ref("Woolf 1955", "Woolf B (1955). On estimating the relation between blood group and disease. Annals of Human Genetics 19(4):251-253.", doi="10.1111/j.1469-1809.1955.tb01348.x"),
     "newcombe1998": _ref("Newcombe 1998", "Newcombe RG (1998). Interval estimation for the difference between independent proportions: comparison of eleven methods. Statistics in Medicine 17(8):873-890.", doi="10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I"),
     "wald1940": _ref("Wald & Wolfowitz 1940", "Wald A, Wolfowitz J (1940). On a Test Whether Two Samples are from the Same Population. The Annals of Mathematical Statistics 11(2):147-162.", doi="10.1214/aoms/1177731909"),
-    "mann1945": _ref("Mann 1945", "Mann HB (1945). Nonparametric Tests Against Trend. Econometrica 13:245.", doi="10.2307/1907187"),
-    "hamed1998": _ref("Hamed & Ramachandra Rao 1998", "Hamed KH, Ramachandra Rao A (1998). A modified Mann-Kendall trend test for autocorrelated data. Journal of Hydrology 204:182-196.", doi="10.1016/S0022-1694(97)00125-X"),
-    "dickey1979": _ref("Dickey & Fuller 1979", "Dickey DA, Fuller WA (1979). Distribution of the Estimators for Autoregressive Time Series with a Unit Root. Journal of the American Statistical Association 74:427-431.", doi="10.1080/01621459.1979.10482531"),
-    "mackinnon1996": _ref("MacKinnon 1996", "MacKinnon JG (1996). Numerical distribution functions for unit root and cointegration tests. Journal of Applied Econometrics 11:601-618.", doi="10.1002/(SICI)1099-1255(199611)11:6<601::AID-JAE417>3.0.CO;2-T"),
-    "kwiatkowski1992": _ref("Kwiatkowski et al. 1992", "Kwiatkowski D, Phillips PCB, Schmidt P et al. (1992). Testing the null hypothesis of stationarity against the alternative of a unit root. Journal of Econometrics 54:159-178.", doi="10.1016/0304-4076(92)90104-Y"),
-    "killick2012": _ref("Killick et al. 2012", "Killick R, Fearnhead P, Eckley IA (2012). Optimal Detection of Changepoints With a Linear Computational Cost. Journal of the American Statistical Association 107:1590-1598.", doi="10.1080/01621459.2012.737745"),
-    "welch1967": _ref("Welch 1967", "Welch P (1967). The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms. IEEE Transactions on Audio and Electroacoustics 15:70-73.", doi="10.1109/TAU.1967.1161901"),
+    "mann1945": _ref("Mann 1945", "Mann HB (1945). Nonparametric Tests Against Trend. Econometrica 13(3):245-259.", doi="10.2307/1907187"),
+    "hamed1998": _ref("Hamed & Ramachandra Rao 1998", "Hamed KH, Ramachandra Rao A (1998). A modified Mann-Kendall trend test for autocorrelated data. Journal of Hydrology 204(1-4):182-196.", doi="10.1016/S0022-1694(97)00125-X"),
+    "dickey1979": _ref("Dickey & Fuller 1979", "Dickey DA, Fuller WA (1979). Distribution of the Estimators for Autoregressive Time Series with a Unit Root. Journal of the American Statistical Association 74(366):427-431.", doi="10.1080/01621459.1979.10482531"),
+    "mackinnon1994": _ref("MacKinnon 1994", "MacKinnon JG (1994). Approximate asymptotic distribution functions for unit-root and cointegration tests. Journal of Business & Economic Statistics 12(2):167-176.", doi="10.1080/07350015.1994.10510005"),
+    "said1984": _ref("Said & Dickey 1984", "Said SE, Dickey DA (1984). Testing for unit roots in autoregressive-moving average models of unknown order. Biometrika 71(3):599-607.", doi="10.1093/biomet/71.3.599"),
+    "murray1994": _ref("Murray 1994", "Murray MP (1994). A Drunk and Her Dog: An Illustration of Cointegration and Error Correction. The American Statistician 48(1):37-39.", doi="10.1080/00031305.1994.10476017"),
+    "li2004": _ref("Li & Racine 2004", "Li Q, Racine J (2004). Cross-validated local linear nonparametric regression. Statistica Sinica 14(2):485-512.", url="https://www3.stat.sinica.edu.tw/statistica/j14n2/j14n29/j14n29.html"),
+    "tukey1977": _ref("Tukey 1977", "Tukey JW (1977). Exploratory Data Analysis. Addison-Wesley, Reading, MA.", url="https://openlibrary.org/isbn/0201076160"),
+    "mackinnon1996": _ref("MacKinnon 1996", "MacKinnon JG (1996). Numerical distribution functions for unit root and cointegration tests. Journal of Applied Econometrics 11(6):601-618.", doi="10.1002/(SICI)1099-1255(199611)11:6<601::AID-JAE417>3.0.CO;2-T"),
+    "kwiatkowski1992": _ref("Kwiatkowski et al. 1992", "Kwiatkowski D, Phillips PCB, Schmidt P, Shin Y (1992). Testing the null hypothesis of stationarity against the alternative of a unit root. Journal of Econometrics 54(1-3):159-178.", doi="10.1016/0304-4076(92)90104-Y"),
+    "killick2012": _ref("Killick et al. 2012", "Killick R, Fearnhead P, Eckley IA (2012). Optimal Detection of Changepoints With a Linear Computational Cost. Journal of the American Statistical Association 107(500):1590-1598.", doi="10.1080/01621459.2012.737745"),
+    "welch1967": _ref("Welch 1967", "Welch P (1967). The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms. IEEE Transactions on Audio and Electroacoustics 15(2):70-73.", doi="10.1109/TAU.1967.1161901"),
     "gustafsson1996": _ref("Gustafsson 1996", "Gustafsson F (1996). Determining the initial states in forward-backward filtering. IEEE Transactions on Signal Processing 44:988-992.", doi="10.1109/78.492552"),
-    "savitzky1964": _ref("Savitzky & Golay 1964", "Savitzky A, Golay MJE (1964). Smoothing and Differentiation of Data by Simplified Least Squares Procedures. Analytical Chemistry 36:1627-1639.", doi="10.1021/ac60214a047"),
-    "hyndman2006": _ref("Hyndman & Koehler 2006", "Hyndman RJ, Koehler AB (2006). Another look at measures of forecast accuracy. International Journal of Forecasting 22:679-688.", doi="10.1016/j.ijforecast.2006.03.001"),
-    "ljung1978": _ref("Ljung & Box 1978", "Ljung GM, Box GEP (1978). On a measure of lack of fit in time series models. Biometrika 65:297-303.", doi="10.1093/biomet/65.2.297"),
-    "bartlett1946": _ref("Bartlett 1946", "Bartlett MS (1946). On the Theoretical Specification and Sampling Properties of Autocorrelated Time-Series. Journal of the Royal Statistical Society Series B: Statistical Methodology 8:27-41.", doi="10.2307/2983611"),
+    "savitzky1964": _ref("Savitzky & Golay 1964", "Savitzky A, Golay MJE (1964). Smoothing and Differentiation of Data by Simplified Least Squares Procedures. Analytical Chemistry 36(8):1627-1639.", doi="10.1021/ac60214a047"),
+    "hyndman2006": _ref("Hyndman & Koehler 2006", "Hyndman RJ, Koehler AB (2006). Another look at measures of forecast accuracy. International Journal of Forecasting 22(4):679-688.", doi="10.1016/j.ijforecast.2006.03.001"),
+    "ljung1978": _ref("Ljung & Box 1978", "Ljung GM, Box GEP (1978). On a measure of lack of fit in time series models. Biometrika 65(2):297-303.", doi="10.1093/biomet/65.2.297"),
+    "bartlett1946": _ref("Bartlett 1946", "Bartlett MS (1946). On the Theoretical Specification and Sampling Properties of Autocorrelated Time-Series. Journal of the Royal Statistical Society Series B: Statistical Methodology 8(1):27-41.", doi="10.2307/2983611"),
     "crameri2020": _ref("Crameri et al. 2020", "Crameri F, Shephard GE, Heron PJ (2020). The misuse of colour in science communication. Nature Communications 11.", doi="10.1038/s41467-020-19160-7"),
     "nunez2018": _ref("Nuñez et al. 2018", "Nuñez JR, Anderton CR, Renslow RS (2018). Optimizing colormaps with consideration for color vision deficiency to enable accurate interpretation of scientific data. PLoS ONE 13:e0199239.", doi="10.1371/journal.pone.0199239"),
     "cumming2007": _ref("Cumming et al. 2007", "Cumming G, Fidler F, Vaux DL (2007). Error bars in experimental biology. The Journal of Cell Biology 177:7-11.", doi="10.1083/jcb.200611141"),
@@ -315,8 +324,8 @@ REFERENCES: dict[str, Reference] = {
     "hodges1963": _ref("Hodges & Lehmann 1963", "Hodges JL, Lehmann EL (1963). Estimates of Location Based on Rank Tests. The Annals of Mathematical Statistics 34(2):598-611.", doi="10.1214/aoms/1177704172"),
     "fagerland2009": _ref("Fagerland & Sandvik 2009", "Fagerland MW, Sandvik L (2009). The Wilcoxon–Mann–Whitney test under scrutiny. Statistics in Medicine 28:1487-1497.", doi="10.1002/sim.3561"),
     "fay2010": _ref("Fay & Proschan 2010", "Fay MP, Proschan MA (2010). Wilcoxon-Mann-Whitney or t-test? On assumptions for hypothesis tests and multiple interpretations of decision rules. Statistics Surveys 4:1-39.", doi="10.1214/09-SS051"),
-    "eldridge2006": _ref("Eldridge et al. 2006", "Eldridge SM, Ashby D, Kerry S (2006). Sample size for cluster randomized trials: effect of coefficient of variation of cluster size and analysis method. International Journal of Epidemiology 35:1292-1300.", doi="10.1093/ije/dyl129"),
-    "hsieh2000": _ref("Hsieh & Lavori 2000", "Hsieh FY, Lavori PW (2000). Sample-Size Calculations for the Cox Proportional Hazards Regression Model with Nonbinary Covariates. Controlled Clinical Trials 21:552-560.", doi="10.1016/S0197-2456(00)00104-5"),
+    "eldridge2006": _ref("Eldridge et al. 2006", "Eldridge SM, Ashby D, Kerry S (2006). Sample size for cluster randomized trials: effect of coefficient of variation of cluster size and analysis method. International Journal of Epidemiology 35(5):1292-1300.", doi="10.1093/ije/dyl129"),
+    "hsieh2000": _ref("Hsieh & Lavori 2000", "Hsieh FY, Lavori PW (2000). Sample-Size Calculations for the Cox Proportional Hazards Regression Model with Nonbinary Covariates. Controlled Clinical Trials 21(6):552-560.", doi="10.1016/S0197-2456(00)00104-5"),
     "rubin1987": _ref("Rubin 1987", "Rubin DB (1987). Multiple Imputation for Nonresponse in Surveys. Wiley Series in Probability and Statistics.", doi="10.1002/9780470316696"),
     "barnard1999": _ref("Barnard & Rubin 1999", "Barnard J, Rubin DB (1999). Small-sample degrees of freedom with multiple imputation. Biometrika 86:948-955.", doi="10.1093/biomet/86.4.948"),
     "vanbuuren2011": _ref("van Buuren & Groothuis-Oudshoorn 2011", "van Buuren S, Groothuis-Oudshoorn K (2011). mice: Multivariate Imputation by Chained Equations in R. Journal of Statistical Software 45(3):1-67.", doi="10.18637/jss.v045.i03"),
@@ -337,12 +346,12 @@ REFERENCES: dict[str, Reference] = {
     "obrien2007": _ref("O'Brien 2007", "O'Brien RM (2007). A Caution Regarding Rules of Thumb for Variance Inflation Factors. Quality & Quantity 41:673-690.", doi="10.1007/s11135-006-9018-6"),
     "davison1997": _ref("Davison & Hinkley 1997", "Davison AC, Hinkley DV (1997). Bootstrap Methods and their Application. 1st ed. (Cambridge Series in Statistical and Probabilistic Mathematics 1). Cambridge University Press, Cambridge.", doi="10.1017/CBO9780511802843"),
     "breiman1992": _ref("Breiman & Spector 1992", "Breiman L, Spector P (1992). Submodel Selection and Evaluation in Regression. The X-Random Case. International Statistical Review / Revue Internationale de Statistique 60:291.", doi="10.2307/1403680"),
-    "winters1960": _ref("Winters 1960", "Winters PR (1960). Forecasting Sales by Exponentially Weighted Moving Averages. Management Science 6:324-342.", doi="10.1287/mnsc.6.3.324"),
-    "hyndman2008": _ref("Hyndman et al. 2008", "Hyndman R, Koehler A, Ord K et al. (2008). Forecasting with Exponential Smoothing. Springer Series in Statistics.", doi="10.1007/978-3-540-71918-2"),
-    "hirsch1982": _ref("Hirsch et al. 1982", "Hirsch RM, Slack JR, Smith RA (1982). Techniques of trend analysis for monthly water quality data. Water Resources Research 18:107-121.", doi="10.1029/WR018i001p00107"),
+    "winters1960": _ref("Winters 1960", "Winters PR (1960). Forecasting Sales by Exponentially Weighted Moving Averages. Management Science 6(3):324-342.", doi="10.1287/mnsc.6.3.324"),
+    "hyndman2008": _ref("Hyndman et al. 2008", "Hyndman RJ, Koehler AB, Ord JK, Snyder RD (2008). Forecasting with Exponential Smoothing: The State Space Approach. Springer Series in Statistics. Springer, Berlin, Heidelberg.", doi="10.1007/978-3-540-71918-2"),
+    "hirsch1982": _ref("Hirsch et al. 1982", "Hirsch RM, Slack JR, Smith RA (1982). Techniques of trend analysis for monthly water quality data. Water Resources Research 18(1):107-121.", doi="10.1029/WR018i001p00107"),
     "yue2002": _ref("Yue et al. 2002", "Yue S, Pilon P, Phinney B et al. (2002). The influence of autocorrelation on the ability to detect trend in hydrological series. Hydrological Processes 16:1807-1829.", doi="10.1002/hyp.1095"),
-    "zhang2007": _ref("Zhang & Siegmund 2007", "Zhang NR, Siegmund DO (2007). A Modified Bayes Information Criterion with Applications to the Analysis of Comparative Genomic Hybridization Data. Biometrics 63:22-32.", doi="10.1111/j.1541-0420.2006.00662.x"),
-    "killick2014": _ref("Killick & Eckley 2014", "Killick R, Eckley IA (2014). changepoint : An R Package for Changepoint Analysis. Journal of Statistical Software 58.", doi="10.18637/jss.v058.i03"),
+    "zhang2007": _ref("Zhang & Siegmund 2007", "Zhang NR, Siegmund DO (2007). A Modified Bayes Information Criterion with Applications to the Analysis of Comparative Genomic Hybridization Data. Biometrics 63(1):22-32.", doi="10.1111/j.1541-0420.2006.00662.x"),
+    "killick2014": _ref("Killick & Eckley 2014", "Killick R, Eckley IA (2014). changepoint: An R Package for Changepoint Analysis. Journal of Statistical Software 58(3):1-19.", doi="10.18637/jss.v058.i03"),
     "wong2011": _ref("Wong 2011", "Wong B (2011). Points of view: Color blindness. Nature Methods 8:441-441.", doi="10.1038/nmeth.1618"),
     "liu2018": _ref("Liu & Heer 2018", "Liu Y, Heer J (2018). Somewhere Over the Rainbow. Proceedings of the 2018 CHI Conference on Human Factors in Computing Systems:1-12.", doi="10.1145/3173574.3174172"),
     "harrower2003": _ref("Harrower & Brewer 2003", "Harrower M, Brewer CA (2003). ColorBrewer.org: An Online Tool for Selecting Colour Schemes for Maps. The Cartographic Journal 40:27-37.", doi="10.1179/000870403235002042"),
@@ -350,15 +359,15 @@ REFERENCES: dict[str, Reference] = {
     "hintze1998": _ref("Hintze & Nelson 1998", "Hintze JL, Nelson RD (1998). Violin Plots: A Box Plot-Density Trace Synergism. The American Statistician 52:181-184.", doi="10.1080/00031305.1998.10480559"),
     "filliben1975": _ref("Filliben 1975", "Filliben JJ (1975). The Probability Plot Correlation Coefficient Test for Normality. Technometrics 17:111-117.", doi="10.1080/00401706.1975.10489279"),
     "newman2012": _ref("Newman & Scholl 2012", "Newman GE, Scholl BJ (2012). Bar graphs depicting averages are perceptually misinterpreted: The within-the-bar bias. Psychonomic Bulletin & Review 19:601-607.", doi="10.3758/s13423-012-0247-5"),
-    "lewis2001": _ref("Lewis & Clarke 2001", "Lewis S, Clarke M (2001). Forest plots: trying to see the wood and the trees. BMJ 322:1479-1480.", doi="10.1136/bmj.322.7300.1479"),
-    "sterne2001": _ref("Sterne & Egger 2001", "Sterne JAC, Egger M (2001). Funnel plots for detecting bias in meta-analysis. Journal of Clinical Epidemiology 54:1046-1055.", doi="10.1016/S0895-4356(01)00377-8"),
+    "lewis2001": _ref("Lewis & Clarke 2001", "Lewis S, Clarke M (2001). Forest plots: trying to see the wood and the trees. BMJ 322(7300):1479-1480.", doi="10.1136/bmj.322.7300.1479"),
+    "sterne2001": _ref("Sterne & Egger 2001", "Sterne JAC, Egger M (2001). Funnel plots for detecting bias in meta-analysis. Journal of Clinical Epidemiology 54(10):1046-1055.", doi="10.1016/S0895-4356(01)00377-8"),
     "klein2003": _ref("Klein & Moeschberger 2003", "Klein JP, Moeschberger ML (2003). Survival Analysis: Techniques for Censored and Truncated Data (2nd ed.). Statistics for Biology and Health. Springer, New York.", doi="10.1007/b97377"),
     "cutler1958": _ref("Cutler & Ederer 1958", "Cutler SJ, Ederer F (1958). Maximum utilization of the life table method in analyzing survival. Journal of Chronic Diseases 8(6):699-712.", doi="10.1016/0021-9681(58)90126-7"),
-    "partlett2017": _ref("Partlett & Riley 2017", "Partlett C, Riley RD (2017). Random effects meta-analysis: Coverage performance of 95 % confidence and prediction intervals following REML estimation. Statistics in Medicine 36:301-317.", doi="10.1002/sim.7140"),
-    "borenstein2013": _ref("Borenstein & Higgins 2013", "Borenstein M, Higgins JPT (2013). Meta-Analysis and Subgroups. Prevention Science 14:134-143.", doi="10.1007/s11121-013-0377-7"),
-    "cohen1988": _ref("Cohen 1988", "Cohen J (1988; reprinted 2013). Statistical Power Analysis for the Behavioral Sciences (2nd ed.). Routledge.", doi="10.4324/9780203771587"),
-    "haynes2021": _ref("Haynes et al. 2021", "Haynes A, Lenz A, Stalder O et al. (2021). presize: An R-package for precision-based sample size calculation in clinical research. Journal of Open Source Software 6:3118.", doi="10.21105/joss.03118"),
-    "noether1987": _ref("Noether 1987", "Noether GE (1987). Sample Size Determination for Some Common Nonparametric Tests. Journal of the American Statistical Association 82:645-647.", doi="10.1080/01621459.1987.10478478"),
+    "partlett2017": _ref("Partlett & Riley 2017", "Partlett C, Riley RD (2017). Random effects meta-analysis: Coverage performance of 95 % confidence and prediction intervals following REML estimation. Statistics in Medicine 36(2):301-317.", doi="10.1002/sim.7140"),
+    "borenstein2013": _ref("Borenstein & Higgins 2013", "Borenstein M, Higgins JPT (2013). Meta-Analysis and Subgroups. Prevention Science 14(2):134-143.", doi="10.1007/s11121-013-0377-7"),
+    "cohen1988": _ref("Cohen 1988", "Cohen J (1988; reprinted 2013). Statistical Power Analysis for the Behavioral Sciences. 2nd ed. Hillsdale, NJ: Lawrence Erlbaum Associates; reprinted New York: Routledge.", doi="10.4324/9780203771587"),
+    "haynes2021": _ref("Haynes et al. 2021", "Haynes A, Lenz A, Stalder O et al. (2021). presize: An R-package for precision-based sample size calculation in clinical research. Journal of Open Source Software 6(60):3118.", doi="10.21105/joss.03118"),
+    "noether1987": _ref("Noether 1987", "Noether GE (1987). Sample Size Determination for Some Common Nonparametric Tests. Journal of the American Statistical Association 82(398):645-647.", doi="10.1080/01621459.1987.10478478"),
     "aickin1996": _ref("Aickin & Gensler 1996", "Aickin M, Gensler H (1996). Adjusting for multiple testing when reporting research results: the Bonferroni vs Holm methods. American Journal of Public Health 86(5):726-728.", doi="10.2105/AJPH.86.5.726"),
     "linnet1993": _ref("Linnet 1993", "Linnet K (1993). Evaluation of regression procedures for methods comparison studies. Clinical Chemistry 39:424-432.", doi="10.1093/clinchem/39.3.424"),
     "nist_strd_lls": _ref("NIST StRD linear", "National Institute of Standards and Technology. Statistical Reference Datasets: Linear Least Squares Regression (11 problems with certified values, among them the polynomials Pontius, Filip and Wampler 1-5).", url="https://www.itl.nist.gov/div898/strd/lls/lls.shtml"),
@@ -374,7 +383,7 @@ REFERENCES: dict[str, Reference] = {
     "stephens1974": _ref("Stephens 1974", "Stephens MA (1974). EDF Statistics for Goodness of Fit and Some Comparisons. Journal of the American Statistical Association 69:730-737.", doi="10.1080/01621459.1974.10480196"),
     "nelder1965": _ref("Nelder & Mead 1965", "Nelder JA, Mead R (1965). A Simplex Method for Function Minimization. The Computer Journal 7:308-313.", doi="10.1093/comjnl/7.4.308"),
     "hall1990": _ref("Hall et al. 1990", "Hall P, Kay JW, Titterington DM (1990). Asymptotically optimal difference-based estimation of variance in nonparametric regression. Biometrika 77:521-528.", doi="10.1093/biomet/77.3.521"),
-    "hyndman2002": _ref("Hyndman et al. 2002", "Hyndman RJ, Koehler AB, Snyder RD et al. (2002). A state space framework for automatic forecasting using exponential smoothing methods. International Journal of Forecasting 18:439-454.", doi="10.1016/S0169-2070(01)00110-8"),
+    "hyndman2002": _ref("Hyndman et al. 2002", "Hyndman RJ, Koehler AB, Snyder RD, Grose S (2002). A state space framework for automatic forecasting using exponential smoothing methods. International Journal of Forecasting 18(3):439-454.", doi="10.1016/S0169-2070(01)00110-8"),
     "perkins2006": _ref("Perkins & Schisterman 2006", "Perkins NJ, Schisterman EF (2006). The Inconsistency of “Optimal” Cutpoints Obtained using Two Criteria based on the Receiver Operating Characteristic Curve. American Journal of Epidemiology 163(7):670-675.", doi="10.1093/aje/kwj063"),
     "pocock2002": _ref("Pocock et al. 2002", "Pocock SJ, Clayton TC, Altman DG (2002). Survival plots of time-to-event outcomes in clinical trials: good practice and pitfalls. The Lancet 359(9318):1686-1689.", doi="10.1016/S0140-6736(02)08594-X"),
     "morris2019": _ref("Morris et al. 2019", "Morris TP, Jarvis CI, Cragg W et al. (2019). Proposals on Kaplan–Meier plots in medical research and a survey of stakeholder views: KMunicate. BMJ Open 9(9):e030215.", doi="10.1136/bmjopen-2019-030215"),
@@ -415,9 +424,9 @@ REFERENCES: dict[str, Reference] = {
     "gigerenzer1995": _ref("Gigerenzer & Hoffrage 1995", "Gigerenzer G, Hoffrage U (1995). How to improve Bayesian reasoning without instruction: Frequency formats. Psychological Review 102(4):684-704.", doi="10.1037/0033-295X.102.4.684"),
     "holm1979": _ref("Holm 1979", "Holm S (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics 6(2):65-70.", url="https://www.jstor.org/stable/4615733"),
     "mantel1966": _ref("Mantel 1966", "Mantel N (1966). Evaluation of survival data and two new rank order statistics arising in its consideration. Cancer Chemotherapy Reports 50(3):163-170.", url="https://pubmed.ncbi.nlm.nih.gov/5910392/"),
-    "cochrane10": _ref("Deeks et al. (Cochrane Handbook, ch. 10)", "Deeks JJ, Higgins JPT, Altman DG et al. Chapter 10: Analysing data and undertaking meta-analyses. In: Cochrane Handbook for Systematic Reviews of Interventions (current version).", url="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-10"),
+    "cochrane10": _ref("Deeks et al. (Cochrane Handbook, ch. 10)", "Deeks JJ, Higgins JPT, Altman DG et al. Chapter 10: Analysing data and undertaking meta-analyses. In: Higgins JPT, Thomas J, Chandler J, Cumpston M, Li T, Page MJ, Welch VA (eds). Cochrane Handbook for Systematic Reviews of Interventions, version 6.5.1. Cochrane, 2026.", url="https://www.cochrane.org/handbook/current/chapter-10"),
     "okabe2008": _ref("Okabe & Ito 2008", "Okabe M, Ito K (2008). Color Universal Design (CUD): how to make figures and presentations that are friendly to colorblind people.", url="https://jfly.uni-koeln.de/color/"),
-    "cleveland1990": _ref("Cleveland et al. 1990", "Cleveland RB, Cleveland WS, McRae JE, Terpenning I (1990). STL: a seasonal-trend decomposition procedure based on loess. Journal of Official Statistics 6:3-73.", url="https://www.scb.se/contentassets/ca21efb41fee47d293bbee5bf7be7fb3/stl-a-seasonal-trend-decomposition-procedure-based-on-loess.pdf"),
+    "cleveland1990": _ref("Cleveland et al. 1990", "Cleveland RB, Cleveland WS, McRae JE, Terpenning I (1990). STL: a seasonal-trend decomposition procedure based on loess. Journal of Official Statistics 6(1):3-73.", url="https://www.scb.se/contentassets/ca21efb41fee47d293bbee5bf7be7fb3/stl-a-seasonal-trend-decomposition-procedure-based-on-loess.pdf"),
     "ich_e9": _ref("ICH E9 1998", "International Council for Harmonisation (1998). E9: Statistical principles for clinical trials.", url="https://database.ich.org/sites/default/files/E9_Guideline.pdf"),
     "gum2008": _ref("JCGM 100:2008 (GUM)", "Joint Committee for Guides in Metrology (2008). JCGM 100:2008. Evaluation of measurement data: guide to the expression of uncertainty in measurement.", url="https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf"),
     "limpert2001": _ref("Limpert et al. 2001", "Limpert E, Stahel WA, Abbt M (2001). Log-normal distributions across the sciences: keys and clues. BioScience 51:341-352.", doi="10.1641/0006-3568(2001)051[0341:LNDATS]2.0.CO;2"),
@@ -463,7 +472,11 @@ REFERENCES: dict[str, Reference] = {
     "helsel1988": _ref("Helsel & Cohn 1988", "Helsel DR, Cohn TA (1988). Estimation of descriptive statistics for multiply censored water quality data. Water Resources Research 24(12):1997-2004.", doi="10.1029/wr024i012p01997"),
     "lee2005": _ref("Lee & Helsel 2005", "Lee L, Helsel D (2005). Statistical analysis of water-quality data containing multiple detection limits: S-language software for regression on order statistics. Computers & Geosciences 31:1241-1248.", doi="10.1016/j.cageo.2005.03.012"),
     "ferger1931": _ref("Ferger 1931", "Ferger WF (1931). The nature and use of the harmonic mean. Journal of the American Statistical Association 26:36-40.", doi="10.1080/01621459.1931.10503148"),
-    "fpp3": _ref("Hyndman & Athanasopoulos 2021", "Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and Practice (3rd ed.). OTexts.", url="https://otexts.com/fpp3/"),
+    "fpp3": _ref("Hyndman & Athanasopoulos 2021", "Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and Practice (3rd ed.). OTexts, Melbourne.", url="https://otexts.com/fpp3/"),
+    "shumway2017": _ref("Shumway & Stoffer 2017", "Shumway RH, Stoffer DS (2017). Time Series Analysis and Its Applications: With R Examples (4th ed.). Springer Texts in Statistics. Springer, Cham.", doi="10.1007/978-3-319-52452-8"),
+    "lomb1976": _ref("Lomb 1976", "Lomb NR (1976). Least-squares frequency analysis of unequally spaced data. Astrophysics and Space Science 39(2):447-462.", doi="10.1007/BF00648343"),
+    "scargle1982": _ref("Scargle 1982", "Scargle JD (1982). Studies in astronomical time series analysis. II. Statistical aspects of spectral analysis of unevenly spaced data. The Astrophysical Journal 263:835-853.", doi="10.1086/160554"),
+    "chatfield1993": _ref("Chatfield 1993", "Chatfield C (1993). Calculating Interval Forecasts. Journal of Business & Economic Statistics 11(2):121-135.", doi="10.1080/07350015.1993.10509938"),
     "emmeans": _ref("Lenth (emmeans)", "Lenth RV. emmeans: Estimated Marginal Means, aka Least-Squares Means. R package.", url="https://CRAN.R-project.org/package=emmeans"),
     "humphreys1969": _ref("Humphreys & Ilgen 1969", "Humphreys LG, Ilgen DR (1969). Note On a Criterion for the Number of Common Factors. Educational and Psychological Measurement 29:571-578.", doi="10.1177/001316446902900303"),
     "crawford2010": _ref("Crawford et al. 2010", "Crawford AV, Green SB, Levy R et al. (2010). Evaluation of Parallel Analysis Methods for Determining the Number of Factors. Educational and Psychological Measurement 70:885-901.", doi="10.1177/0013164410379332"),
@@ -516,10 +529,10 @@ REFERENCES: dict[str, Reference] = {
     "anderson2013": _ref("Anderson & Walsh 2013", "Anderson MJ, Walsh DCI (2013). PERMANOVA, ANOSIM, and the Mantel test in the face of heterogeneous dispersions: What null hypothesis are you testing?. Ecological Monographs 83(4):557-574.", doi="10.1890/12-2010.1"),
     "cain2011": _ref("Cain et al. 2011", "Cain KC, Harlow SD, Little RJ et al. (2011). Bias Due to Left Truncation and Left Censoring in Longitudinal Studies of Developmental and Disease Processes. American Journal of Epidemiology 173(9):1078-1084.", doi="10.1093/aje/kwq481"),
     "kocherginsky2005": _ref("Kocherginsky et al. 2005", "Kocherginsky M, He X, Mu Y (2005). Practical Confidence Intervals for Regression Quantiles. Journal of Computational and Graphical Statistics 14:41-55.", doi="10.1198/106186005X27563"),
-    "gardner1985": _ref("Gardner & McKenzie 1985", "Gardner ES, McKenzie E (1985). Forecasting Trends in Time Series. Management Science 31:1237-1246.", doi="10.1287/mnsc.31.10.1237"),
-    "lenth2001": _ref("Lenth 2001", "Lenth RV (2001). Some Practical Guidelines for Effective Sample Size Determination. The American Statistician 55:187-193.", doi="10.1198/000313001317098149"),
+    "gardner1985": _ref("Gardner & McKenzie 1985", "Gardner ES, McKenzie E (1985). Forecasting Trends in Time Series. Management Science 31(10):1237-1246.", doi="10.1287/mnsc.31.10.1237"),
+    "lenth2001": _ref("Lenth 2001", "Lenth RV (2001). Some Practical Guidelines for Effective Sample Size Determination. The American Statistician 55(3):187-193.", doi="10.1198/000313001317098149"),
     "austin2015": _ref("Austin & Steyerberg 2015", "Austin PC, Steyerberg EW (2015). The number of subjects per variable required in linear regression analyses. Journal of Clinical Epidemiology 68:627-636.", doi="10.1016/j.jclinepi.2014.12.014"),
-    "peters2007": _ref("Peters et al. 2007", "Peters JL, Sutton AJ, Jones DR et al. (2007). Performance of the trim and fill method in the presence of publication bias and between-study heterogeneity. Statistics in Medicine 26:4544-4562.", doi="10.1002/sim.2889"),
+    "peters2007": _ref("Peters et al. 2007", "Peters JL, Sutton AJ, Jones DR et al. (2007). Performance of the trim and fill method in the presence of publication bias and between-study heterogeneity. Statistics in Medicine 26(25):4544-4562.", doi="10.1002/sim.2889"),
     "huynh1976": _ref("Huynh & Feldt 1976", "Huynh H, Feldt LS (1976). Estimation of the Box Correction for Degrees of Freedom from Sample Data in Randomized Block and Split-Plot Designs. Journal of Educational Statistics 1(1):69-82.", doi="10.3102/10769986001001069"),
     "rochon2012": _ref("Rochon et al. 2012", "Rochon J, Gondan M, Kieser M (2012). To test or not to test: Preliminary assessment of normality when comparing two independent samples. BMC Medical Research Methodology 12.", doi="10.1186/1471-2288-12-81"),
     "albers2018": _ref("Albers & Lakens 2018", "Albers C, Lakens D (2018). When power analyses based on pilot data are biased: Inaccurate effect size estimators and follow-up bias. Journal of Experimental Social Psychology 74:187-195.", doi="10.1016/j.jesp.2017.09.004"),
@@ -548,27 +561,36 @@ REFERENCES: dict[str, Reference] = {
     "berk2013": _ref("Berk et al. 2013", "Berk R, Brown L, Buja A et al. (2013). Valid post-selection inference. The Annals of Statistics 41:802-837.", doi="10.1214/12-AOS1077"),
     "whittingham2006": _ref("Whittingham et al. 2006", "Whittingham MJ, Stephens PA, Bradbury RB et al. (2006). Why do we still use stepwise modelling in ecology and behaviour? Journal of Animal Ecology 75:1182-1189.", doi="10.1111/j.1365-2656.2006.01141.x"),
     # S3c-3: directions, places and extremes (each DOI looked up in Crossref on 2026-11-21)
-    "fisher1993": _ref("Fisher 1993", "Fisher NI (1993). Statistical Analysis of Circular Data. Cambridge University Press.", doi="10.1017/CBO9780511564345"),
-    "mardia1999": _ref("Mardia & Jupp 1999", "Mardia KV, Jupp PE (1999). Directional Statistics. Wiley Series in Probability and Statistics. Wiley.", doi="10.1002/9780470316979"),
-    "moran1950": _ref("Moran 1950", "Moran PAP (1950). Notes on continuous stochastic phenomena. Biometrika 37:17-23.", doi="10.1093/biomet/37.1-2.17"),
-    "bivand2018": _ref("Bivand & Wong 2018", "Bivand RS, Wong DWS (2018). Comparing implementations of global and local indicators of spatial association. TEST 27:716-748.", doi="10.1007/s11749-018-0599-x"),
-    "cressie1985": _ref("Cressie 1985", "Cressie N (1985). Fitting variogram models by weighted least squares. Journal of the International Association for Mathematical Geology 17:563-586.", doi="10.1007/BF01032109"),
-    "pebesma2004": _ref("Pebesma 2004", "Pebesma EJ (2004). Multivariable geostatistics in S: the gstat package. Computers & Geosciences 30:683-691.", doi="10.1016/j.cageo.2004.03.012"),
-    "coles2001": _ref("Coles 2001", "Coles S (2001). An Introduction to Statistical Modeling of Extreme Values. Springer Series in Statistics. Springer.", doi="10.1007/978-1-4471-3675-0"),
-    "gilleland2016": _ref("Gilleland & Katz 2016", "Gilleland E, Katz RW (2016). extRemes 2.0: An Extreme Value Analysis Package in R. Journal of Statistical Software 72(8).", doi="10.18637/jss.v072.i08"),
-    "davison1990": _ref("Davison & Smith 1990", "Davison AC, Smith RL (1990). Models for Exceedances Over High Thresholds. Journal of the Royal Statistical Society Series B 52:393-425.", doi="10.1111/j.2517-6161.1990.tb01796.x"),
-    "ferro2003": _ref("Ferro & Segers 2003", "Ferro CAT, Segers J (2003). Inference for Clusters of Extreme Values. Journal of the Royal Statistical Society Series B 65:545-556.", doi="10.1111/1467-9868.00401"),
+    "fisher1993": _ref("Fisher 1993", "Fisher NI (1993). Statistical Analysis of Circular Data. 1st ed. Cambridge University Press, Cambridge.", doi="10.1017/CBO9780511564345"),
+    "mardia1999": _ref("Mardia & Jupp 1999", "Mardia KV, Jupp PE (1999). Directional Statistics. 1st ed. (Wiley Series in Probability and Statistics). Wiley, Chichester.", doi="10.1002/9780470316979"),
+    "moran1950": _ref("Moran 1950", "Moran PAP (1950). Notes on continuous stochastic phenomena. Biometrika 37(1-2):17-23.", doi="10.1093/biomet/37.1-2.17"),
+    "bivand2018": _ref("Bivand & Wong 2018", "Bivand RS, Wong DWS (2018). Comparing implementations of global and local indicators of spatial association. TEST 27(3):716-748.", doi="10.1007/s11749-018-0599-x"),
+    "cressie1985": _ref("Cressie 1985", "Cressie N (1985). Fitting variogram models by weighted least squares. Journal of the International Association for Mathematical Geology 17(5):563-586.", doi="10.1007/BF01032109"),
+    "pebesma2004": _ref("Pebesma 2004", "Pebesma EJ (2004). Multivariable geostatistics in S: the gstat package. Computers & Geosciences 30(7):683-691.", doi="10.1016/j.cageo.2004.03.012"),
+    "coles2001": _ref("Coles 2001", "Coles S (2001). An Introduction to Statistical Modeling of Extreme Values. 1st ed. (Springer Series in Statistics). Springer, London.", doi="10.1007/978-1-4471-3675-0"),
+    "gilleland2016": _ref("Gilleland & Katz 2016", "Gilleland E, Katz RW (2016). extRemes 2.0: An Extreme Value Analysis Package in R. Journal of Statistical Software 72(8):1-39.", doi="10.18637/jss.v072.i08"),
+    "davison1990": _ref("Davison & Smith 1990", "Davison AC, Smith RL (1990). Models for Exceedances Over High Thresholds. Journal of the Royal Statistical Society Series B 52(3):393-425.", doi="10.1111/j.2517-6161.1990.tb01796.x"),
+    "legendre1993": _ref("Legendre 1993", "Legendre P (1993). Spatial Autocorrelation: Trouble or New Paradigm?. Ecology 74(6):1659-1673.", doi="10.2307/1939924"),
+    "banerjee2005": _ref("Banerjee 2005", "Banerjee S (2005). On Geodetic Distance Computations in Spatial Modeling. Biometrics 61(2):617-625.", doi="10.1111/j.1541-0420.2005.00320.x"),
+    "journel1978": _ref("Journel & Huijbregts 1978", "Journel AG, Huijbregts CJ (1978). Mining Geostatistics. 1st ed. Academic Press, London.", url="https://archive.org/details/mininggeostatist0000jour"),
+    "okabe2000": _ref("Okabe et al. 2000", "Okabe A, Boots B, Sugihara K, Chiu SN (2000). Spatial Tessellations: Concepts and Applications of Voronoi Diagrams. 2nd ed. (Wiley Series in Probability and Statistics). Wiley, Chichester.", doi="10.1002/9780470317013"),
+    "bentley1975": _ref("Bentley 1975", "Bentley JL (1975). Multidimensional binary search trees used for associative searching. Communications of the ACM 18(9):509-517.", doi="10.1145/361002.361007"),
+    "ferro2003": _ref("Ferro & Segers 2003", "Ferro CAT, Segers J (2003). Inference for Clusters of Extreme Values. Journal of the Royal Statistical Society Series B 65(2):545-556.", doi="10.1111/1467-9868.00401"),
     # S3d-2: epidemiology and cause and effect (each DOI looked up in Crossref on 2026-11-21; the EMA guideline and
     # van Buuren's book at their URL)
-    "rosenbaum1983": _ref("Rosenbaum & Rubin 1983", "Rosenbaum PR, Rubin DB (1983). The central role of the propensity score in observational studies for causal effects. Biometrika 70:41-55.", doi="10.1093/biomet/70.1.41"),
-    "austin2009": _ref("Austin 2009", "Austin PC (2009). Balance diagnostics for comparing the distribution of baseline covariates between treatment groups in propensity-score matched samples. Statistics in Medicine 28:3083-3107.", doi="10.1002/sim.3697"),
-    "austin2011": _ref("Austin 2011", "Austin PC (2011). Optimal caliper widths for propensity-score matching when estimating differences in means and differences in proportions in observational studies. Pharmaceutical Statistics 10:150-161.", doi="10.1002/pst.433"),
-    "austin2015iptw": _ref("Austin & Stuart 2015", "Austin PC, Stuart EA (2015). Moving towards best practice when using inverse probability of treatment weighting (IPTW) using the propensity score to estimate causal treatment effects in observational studies. Statistics in Medicine 34:3661-3679.", doi="10.1002/sim.6607"),
-    "lunceford2004": _ref("Lunceford & Davidian 2004", "Lunceford JK, Davidian M (2004). Stratification and weighting via the propensity score in estimation of causal treatment effects: a comparative study. Statistics in Medicine 23:2937-2960.", doi="10.1002/sim.1903"),
-    "stuart2010": _ref("Stuart 2010", "Stuart EA (2010). Matching Methods for Causal Inference: A Review and a Look Forward. Statistical Science 25:1-21.", doi="10.1214/09-STS313"),
-    "ho2011": _ref("Ho et al. 2011", "Ho DE, Imai K, King G, Stuart EA (2011). MatchIt: Nonparametric Preprocessing for Parametric Causal Inference. Journal of Statistical Software 42(8).", doi="10.18637/jss.v042.i08"),
-    "imai2010": _ref("Imai et al. 2010", "Imai K, Keele L, Tingley D (2010). A general approach to causal mediation analysis. Psychological Methods 15:309-334.", doi="10.1037/a0020761"),
-    "tingley2014": _ref("Tingley et al. 2014", "Tingley D, Yamamoto T, Hirose K, Keele L, Imai K (2014). mediation: R Package for Causal Mediation Analysis. Journal of Statistical Software 59(5).", doi="10.18637/jss.v059.i05"),
+    "rosenbaum1983": _ref("Rosenbaum & Rubin 1983", "Rosenbaum PR, Rubin DB (1983). The central role of the propensity score in observational studies for causal effects. Biometrika 70(1):41-55.", doi="10.1093/biomet/70.1.41"),
+    "austin2009": _ref("Austin 2009", "Austin PC (2009). Balance diagnostics for comparing the distribution of baseline covariates between treatment groups in propensity-score matched samples. Statistics in Medicine 28(25):3083-3107.", doi="10.1002/sim.3697"),
+    "austin2011": _ref("Austin 2011", "Austin PC (2011). Optimal caliper widths for propensity-score matching when estimating differences in means and differences in proportions in observational studies. Pharmaceutical Statistics 10(2):150-161.", doi="10.1002/pst.433"),
+    "austin2015iptw": _ref("Austin & Stuart 2015", "Austin PC, Stuart EA (2015). Moving towards best practice when using inverse probability of treatment weighting (IPTW) using the propensity score to estimate causal treatment effects in observational studies. Statistics in Medicine 34(28):3661-3679.", doi="10.1002/sim.6607"),
+    "lunceford2004": _ref("Lunceford & Davidian 2004", "Lunceford JK, Davidian M (2004). Stratification and weighting via the propensity score in estimation of causal treatment effects: a comparative study. Statistics in Medicine 23(19):2937-2960.", doi="10.1002/sim.1903"),
+    "stuart2010": _ref("Stuart 2010", "Stuart EA (2010). Matching Methods for Causal Inference: A Review and a Look Forward. Statistical Science 25(1):1-21.", doi="10.1214/09-STS313"),
+    "ho2011": _ref("Ho et al. 2011", "Ho DE, Imai K, King G, Stuart EA (2011). MatchIt: Nonparametric Preprocessing for Parametric Causal Inference. Journal of Statistical Software 42(8):1-28.", doi="10.18637/jss.v042.i08"),
+    "imai2010": _ref("Imai et al. 2010", "Imai K, Keele L, Tingley D (2010). A general approach to causal mediation analysis. Psychological Methods 15(4):309-334.", doi="10.1037/a0020761"),
+    "tingley2014": _ref("Tingley et al. 2014", "Tingley D, Yamamoto T, Hirose K, Keele L, Imai K (2014). mediation: R Package for Causal Mediation Analysis. Journal of Statistical Software 59(5):1-38.", doi="10.18637/jss.v059.i05"),
+    "abadie2022": _ref("Abadie & Spiess 2022", "Abadie A, Spiess J (2022). Robust Post-Matching Inference. Journal of the American Statistical Association 117(538):983-995.", doi="10.1080/01621459.2020.1840383"),
+    "cole2008": _ref("Cole & Hernán 2008", "Cole SR, Hernán MA (2008). Constructing inverse probability weights for marginal structural models. American Journal of Epidemiology 168(6):656-664.", doi="10.1093/aje/kwn164"),
+    "schisterman2009": _ref("Schisterman et al. 2009", "Schisterman EF, Cole SR, Platt RW (2009). Overadjustment bias and unnecessary adjustment in epidemiologic studies. Epidemiology 20(4):488-495.", doi="10.1097/EDE.0b013e3181a819a1"),
+    "cole2010": _ref("Cole et al. 2010", "Cole SR, Platt RW, Schisterman EF, Chu H, Westreich D, Richardson D, Poole C (2010). Illustrating bias due to conditioning on a collider. International Journal of Epidemiology 39(2):417-420.", doi="10.1093/ije/dyp334"),
     "rockhill1998": _ref("Rockhill et al. 1998", "Rockhill B, Newman B, Weinberg C (1998). Use and misuse of population attributable fractions. American Journal of Public Health 88(1):15-19.", doi="10.2105/AJPH.88.1.15"),
     "fay1997": _ref("Fay & Feuer 1997", "Fay MP, Feuer EJ (1997). Confidence intervals for directly standardized rates: a method based on the gamma distribution. Statistics in Medicine 16(7):791-801.", doi="10.1002/(SICI)1097-0258(19970415)16:7<791::AID-SIM500>3.0.CO;2-#"),
     "ulm1990": _ref("Ulm 1990", "Ulm K (1990). Simple method to calculate the confidence interval of a standardized mortality ratio (SMR). American Journal of Epidemiology 131(2):373-375.", doi="10.1093/oxfordjournals.aje.a115507"),
@@ -581,34 +603,39 @@ REFERENCES: dict[str, Reference] = {
     "storey2003": _ref("Storey & Tibshirani 2003", "Storey JD, Tibshirani R (2003). Statistical significance for genomewide studies. Proceedings of the National Academy of Sciences 100(16):9440-9445.", doi="10.1073/pnas.1530509100"),
     "storey2002": _ref("Storey 2002", "Storey JD (2002). A Direct Approach to False Discovery Rates. Journal of the Royal Statistical Society Series B: Statistical Methodology 64(3):479-498.", doi="10.1111/1467-9868.00346"),
     "efron2001": _ref("Efron et al. 2001", "Efron B, Tibshirani R, Storey JD, Tusher V (2001). Empirical Bayes Analysis of a Microarray Experiment. Journal of the American Statistical Association 96(456):1151-1160.", doi="10.1198/016214501753382129"),
-    "hyndman2008auto": _ref("Hyndman & Khandakar 2008", "Hyndman RJ, Khandakar Y (2008). Automatic Time Series Forecasting: The forecast Package for R. Journal of Statistical Software 27(3).", doi="10.18637/jss.v027.i03"),
-    "lumley2004": _ref("Lumley 2004", "Lumley T (2004). Analysis of Complex Survey Samples. Journal of Statistical Software 9(8).", doi="10.18637/jss.v009.i08"),
+    "hyndman2008auto": _ref("Hyndman & Khandakar 2008", "Hyndman RJ, Khandakar Y (2008). Automatic Time Series Forecasting: The forecast Package for R. Journal of Statistical Software 27(3):1-22.", doi="10.18637/jss.v027.i03"),
+    "lumley2004": _ref("Lumley 2004", "Lumley T (2004). Analysis of Complex Survey Samples. Journal of Statistical Software 9(8):1-19.", doi="10.18637/jss.v009.i08"),
     "yates1934": _ref("Yates 1934", "Yates F (1934). Contingency Tables Involving Small Numbers and the χ2 Test. Supplement to the Journal of the Royal Statistical Society 1(2):217-235.", doi="10.2307/2983604"),
     "demsar2006": _ref("Demšar 2006", "Demšar J (2006). Statistical Comparisons of Classifiers over Multiple Data Sets. Journal of Machine Learning Research 7:1-30.", url="https://jmlr.org/papers/v7/demsar06a.html"),
     "benavoli2016": _ref("Benavoli et al. 2016", "Benavoli A, Corani G, Mangili F (2016). Should We Really Use Post-Hoc Tests Based on Mean-Ranks? Journal of Machine Learning Research 17(5):1-10.", url="https://jmlr.org/papers/v17/benavoli16a.html"),
     "conover1979": _ref("Conover & Iman 1979", "Conover WJ, Iman RL (1979). On multiple-comparisons procedures. Technical Report LA-7677-MS, Los Alamos Scientific Laboratory.", url="https://www.osti.gov/biblio/6057803"),
     # S3d-1: planning and surveys (each DOI looked up in Crossref on 2026-11-21)
-    "schulz2002gen": _ref("Schulz & Grimes 2002a", "Schulz KF, Grimes DA (2002). Generation of allocation sequences in randomised trials: chance, not choice. The Lancet 359:515-519.", doi="10.1016/S0140-6736(02)07683-3"),
-    "schulz2002conceal": _ref("Schulz & Grimes 2002b", "Schulz KF, Grimes DA (2002). Allocation concealment in randomised trials: defending against deciphering. The Lancet 359:614-618.", doi="10.1016/S0140-6736(02)07750-4"),
-    "efird2011": _ref("Efird 2011", "Efird J (2011). Blocked Randomization with Randomly Selected Block Sizes. International Journal of Environmental Research and Public Health 8:15-20.", doi="10.3390/ijerph8010015"),
-    "casler2015": _ref("Casler 2015", "Casler MD (2015). Fundamentals of Experimental Design: Guidelines for Designing Successful Experiments. Agronomy Journal 107:692-705.", doi="10.2134/agronj2013.0114"),
-    "lumley2010": _ref("Lumley 2010", "Lumley T (2010). Complex Surveys: A Guide to Analysis Using R. Wiley Series in Survey Methodology. Wiley.", doi="10.1002/9780470580066"),
-    "korn1999": _ref("Korn & Graubard 1999", "Korn EL, Graubard BI (1999). Analysis of Health Surveys. Wiley Series in Probability and Statistics. Wiley.", doi="10.1002/9781118032619"),
-    "woodruff1952": _ref("Woodruff 1952", "Woodruff RS (1952). Confidence Intervals for Medians and Other Position Measures. Journal of the American Statistical Association 47:635-646.", doi="10.1080/01621459.1952.10483443"),
-    "rao1984": _ref("Rao & Scott 1984", "Rao JNK, Scott AJ (1984). On Chi-Squared Tests for Multiway Contingency Tables with Cell Proportions Estimated from Survey Data. The Annals of Statistics 12:46-60.", doi="10.1214/aos/1176346391"),
+    "schulz2002gen": _ref("Schulz & Grimes 2002a", "Schulz KF, Grimes DA (2002). Generation of allocation sequences in randomised trials: chance, not choice. The Lancet 359(9305):515-519.", doi="10.1016/S0140-6736(02)07683-3"),
+    "schulz2002conceal": _ref("Schulz & Grimes 2002b", "Schulz KF, Grimes DA (2002). Allocation concealment in randomised trials: defending against deciphering. The Lancet 359(9306):614-618.", doi="10.1016/S0140-6736(02)07750-4"),
+    "efird2011": _ref("Efird 2011", "Efird J (2011). Blocked Randomization with Randomly Selected Block Sizes. International Journal of Environmental Research and Public Health 8(1):15-20.", doi="10.3390/ijerph8010015"),
+    "casler2015": _ref("Casler 2015", "Casler MD (2015). Fundamentals of Experimental Design: Guidelines for Designing Successful Experiments. Agronomy Journal 107(2):692-705.", doi="10.2134/agronj2013.0114"),
+    "lumley2010": _ref("Lumley 2010", "Lumley T (2010). Complex Surveys: A Guide to Analysis Using R. Wiley Series in Survey Methodology. Hoboken, NJ: Wiley.", doi="10.1002/9780470580066"),
+    "korn1999": _ref("Korn & Graubard 1999", "Korn EL, Graubard BI (1999). Analysis of Health Surveys. Wiley Series in Probability and Statistics. New York: Wiley.", doi="10.1002/9781118032619"),
+    "woodruff1952": _ref("Woodruff 1952", "Woodruff RS (1952). Confidence Intervals for Medians and Other Position Measures. Journal of the American Statistical Association 47(260):635-646.", doi="10.1080/01621459.1952.10483443"),
+    "rao1984": _ref("Rao & Scott 1984", "Rao JNK, Scott AJ (1984). On Chi-Squared Tests for Multiway Contingency Tables with Cell Proportions Estimated from Survey Data. The Annals of Statistics 12(1):46-60.", doi="10.1214/aos/1176346391"),
     "jamieson2004": _ref("Jamieson 2004", "Jamieson S (2004). Likert scales: how to (ab)use them. Medical Education 38:1217-1218.", doi="10.1111/j.1365-2929.2004.02012.x"),
     "norman2010": _ref("Norman 2010", "Norman G (2010). Likert scales, levels of measurement and the 'laws' of statistics. Advances in Health Sciences Education 15:625-632.", doi="10.1007/s10459-010-9222-y"),
     "heiberger2014": _ref("Heiberger & Robbins 2014", "Heiberger RM, Robbins NB (2014). Design of Diverging Stacked Bar Charts for Likert Scales and Other Applications. Journal of Statistical Software 57(5).", doi="10.18637/jss.v057.i05"),
     # S3d-3: Bayesian methods (each DOI looked up in Crossref on 2026-11-21)
-    "rouder2009": _ref("Rouder et al. 2009", "Rouder JN, Speckman PL, Sun D, Morey RD, Iverson G (2009). Bayesian t tests for accepting and rejecting the null hypothesis. Psychonomic Bulletin & Review 16:225-237.", doi="10.3758/PBR.16.2.225"),
-    "wagenmakers2018": _ref("Wagenmakers et al. 2018", "Wagenmakers EJ, Marsman M, Jamil T, Ly A, Verhagen J, Love J, Selker R, Gronau QF, Smira M, Epskamp S, Matzke D, Rouder JN, Morey RD (2018). Bayesian inference for psychology. Part I: Theoretical advantages and practical ramifications. Psychonomic Bulletin & Review 25:35-57.", doi="10.3758/s13423-017-1343-3"),
+    "rouder2009": _ref("Rouder et al. 2009", "Rouder JN, Speckman PL, Sun D, Morey RD, Iverson G (2009). Bayesian t tests for accepting and rejecting the null hypothesis. Psychonomic Bulletin & Review 16(2):225-237.", doi="10.3758/PBR.16.2.225"),
+    "wagenmakers2018": _ref("Wagenmakers et al. 2018", "Wagenmakers EJ, Marsman M, Jamil T, Ly A, Verhagen J, Love J, Selker R, Gronau QF, Smira M, Epskamp S, Matzke D, Rouder JN, Morey RD (2018). Bayesian inference for psychology. Part I: Theoretical advantages and practical ramifications. Psychonomic Bulletin & Review 25(1):35-57.", doi="10.3758/s13423-017-1343-3"),
     "ly2016": _ref("Ly, Verhagen & Wagenmakers 2016", "Ly A, Verhagen J, Wagenmakers EJ (2016). Harold Jeffreys's default Bayes factor hypothesis tests: Explanation, extension, and application in psychology. Journal of Mathematical Psychology 72:19-32.", doi="10.1016/j.jmp.2015.06.004"),
-    "gunel1974": _ref("Gunel & Dickey 1974", "Gunel E, Dickey J (1974). Bayes factors for independence in contingency tables. Biometrika 61:545-557.", doi="10.1093/biomet/61.3.545"),
-    "jamil2017": _ref("Jamil et al. 2017", "Jamil T, Ly A, Morey RD, Love J, Marsman M, Wagenmakers EJ (2017). Default 'Gunel and Dickey' Bayes factors for contingency tables. Behavior Research Methods 49:638-652.", doi="10.3758/s13428-016-0739-8"),
-    "vehtari2021": _ref("Vehtari et al. 2021", "Vehtari A, Gelman A, Simpson D, Carpenter B, Buerkner PC (2021). Rank-Normalization, Folding, and Localization: An Improved R-hat for Assessing Convergence of MCMC (with Discussion). Bayesian Analysis 16:667-718.", doi="10.1214/20-BA1221"),
-    "gabry2019": _ref("Gabry et al. 2019", "Gabry J, Simpson D, Vehtari A, Betancourt M, Gelman A (2019). Visualization in Bayesian Workflow. Journal of the Royal Statistical Society Series A 182:389-402.", doi="10.1111/rssa.12378"),
-    "gelman2008prior": _ref("Gelman et al. 2008", "Gelman A, Jakulin A, Pittau MG, Su YS (2008). A weakly informative default prior distribution for logistic and other regression models. The Annals of Applied Statistics 2:1360-1383.", doi="10.1214/08-AOAS191"),
-    "kruschke2021": _ref("Kruschke 2021", "Kruschke JK (2021). Bayesian Analysis Reporting Guidelines. Nature Human Behaviour 5:1282-1291.", doi="10.1038/s41562-021-01177-7"),
+    "gunel1974": _ref("Gunel & Dickey 1974", "Gunel E, Dickey J (1974). Bayes factors for independence in contingency tables. Biometrika 61(3):545-557.", doi="10.1093/biomet/61.3.545"),
+    "jamil2017": _ref("Jamil et al. 2017", "Jamil T, Ly A, Morey RD, Love J, Marsman M, Wagenmakers EJ (2017). Default 'Gunel and Dickey' Bayes factors for contingency tables. Behavior Research Methods 49(2):638-652.", doi="10.3758/s13428-016-0739-8"),
+    "vehtari2021": _ref("Vehtari et al. 2021", "Vehtari A, Gelman A, Simpson D, Carpenter B, Buerkner PC (2021). Rank-Normalization, Folding, and Localization: An Improved R-hat for Assessing Convergence of MCMC (with Discussion). Bayesian Analysis 16(2):667-718.", doi="10.1214/20-BA1221"),
+    "gabry2019": _ref("Gabry et al. 2019", "Gabry J, Simpson D, Vehtari A, Betancourt M, Gelman A (2019). Visualization in Bayesian Workflow. Journal of the Royal Statistical Society Series A 182(2):389-402.", doi="10.1111/rssa.12378"),
+    "gelman2008prior": _ref("Gelman et al. 2008", "Gelman A, Jakulin A, Pittau MG, Su YS (2008). A weakly informative default prior distribution for logistic and other regression models. The Annals of Applied Statistics 2(4):1360-1383.", doi="10.1214/08-AOAS191"),
+    "kruschke2021": _ref("Kruschke 2021", "Kruschke JK (2021). Bayesian Analysis Reporting Guidelines. Nature Human Behaviour 5(10):1282-1291.", doi="10.1038/s41562-021-01177-7"),
+    # Chapter 21 of the statistics book (each DOI looked up in Crossref on 2026-12-18)
+    "kass1995": _ref("Kass & Raftery 1995", "Kass RE, Raftery AE (1995). Bayes Factors. Journal of the American Statistical Association 90(430):773-795.", doi="10.1080/01621459.1995.10476572"),
+    "lee2013": _ref("Lee & Wagenmakers 2013", "Lee MD, Wagenmakers EJ (2013). Bayesian Cognitive Modeling: A Practical Course. 1st edition. Cambridge: Cambridge University Press.", doi="10.1017/CBO9781139087759"),
+    "morey2016": _ref("Morey et al. 2016", "Morey RD, Hoekstra R, Rouder JN, Lee MD, Wagenmakers EJ (2016). The fallacy of placing confidence in confidence intervals. Psychonomic Bulletin & Review 23(1):103-123.", doi="10.3758/s13423-015-0947-8"),
+    "gelman2013": _ref("Gelman et al. 2013", "Gelman A, Carlin JB, Stern HS, Dunson DB, Vehtari A, Rubin DB (2013). Bayesian Data Analysis. 3rd edition. Boca Raton: Chapman and Hall/CRC.", doi="10.1201/b16018"),
     # the statistics book, chapter 6: counts and tables, risks and rates (each DOI looked up in Crossref on 2026-12-14)
     "fisher1922": _ref("Fisher 1922", "Fisher RA (1922). On the Interpretation of χ2 from Contingency Tables, and the Calculation of P. Journal of the Royal Statistical Society 85(1):87-94.", doi="10.2307/2340521"),
     "fisher1935": _ref("Fisher 1935", "Fisher RA (1935). The Logic of Inductive Inference. Journal of the Royal Statistical Society 98(1):39-82.", doi="10.2307/2342435"),
@@ -2446,14 +2473,16 @@ BASIS["table.combine_studies"] = _b(
     "Paule-Mandel for counts and Langan et al. 2019 favour REML, the default of metafor and RevMan (Cochrane "
     "Handbook). Hartung-Knapp intervals keep their coverage (IntHout, Ioannidis & Borm 2014) once made never "
     "narrower than the normal ones (Röver, Knapp & Friede 2015). Prediction intervals say how much true effects "
-    "differ (Riley, Higgins & Deeks 2011; IntHout et al. 2016). Funnel tests need 10 studies (Sterne et al. "
-    "2011); Peters' test was developed for odds ratios (Peters et al. 2006), and trim-and-fill performs poorly "
+    "differ (Riley, Higgins & Deeks 2011; IntHout et al. 2016); I-squared is the share of the spread that is "
+    "beyond chance, not its size, and grows with the size of the studies (Rücker et al. 2008). "
+    "Funnel tests need 10 studies (Sterne et al. 2011); Peters' test was developed for odds ratios (Peters et al. 2006), and trim-and-fill performs poorly "
     "under heterogeneity (Peters et al. 2007), so it is printed as a what-if only. With rare events, inverse-variance "
     "methods with a 0.5 correction are biased and Mantel-Haenszel or Peto do better (Bradburn et al. 2007), which "
     "test_method= gives.",
     ("cochrane10", "borenstein2010", "veroniki2016", "langan2019", "inthout2014", "rover2015", "riley2011",
      "inthout2016", "higgins2009", "sterne2011", "peters2006", "peters2007", "egger1997", "duval2000", "deeks2002",
-     "hedges1981", "viechtbauer2010", "hartung2001", "hedges1999", "sweeting2004", "bradburn2007"), "P1",
+     "hedges1981", "viechtbauer2010", "hartung2001", "hedges1999", "sweeting2004", "bradburn2007", "rucker2008"),
+    "P1",
     "Fewer than 2 studies, impossible values (events above the count, an estimate outside its interval ...) and "
     "mixed input routes are refused; notes below 5 studies (the spread is hard to estimate), without a prediction "
     "interval below 3, and 'too few studies (under 10)' for small-study effects, which are 'not proof of "
@@ -2477,6 +2506,17 @@ BASIS["table.combine_studies test_method="] = _b(
     "biased upward when study sizes differ widely.",
     ("dersimonian1986", "paule1982", "veroniki2016", "langan2019"), "P2",
     "When REML does not converge, the refusal names Paule-Mandel and DerSimonian-Laird.")
+BASIS["table.combine_studies test_method=\"common effect\""] = _b(
+    "With test_method=\"common effect\": one effect shared by every study (metafor \"EE\"), each study weighted by 1 / "
+    "its variance, with the normal interval; no between-study spread and no prediction interval.",
+    "Leave test_method= out for random effects (REML).",
+    "A common-effect (fixed-effect) model assumes one true effect behind every study, so its answer is that shared "
+    "effect; a random-effects model assumes the true effects differ and estimates their average (Borenstein et al. "
+    "2010). The model is chosen before the data, never by the heterogeneity test (Borenstein et al. 2010; Cochrane "
+    "Handbook, chapter 10).",
+    ("borenstein2010", "cochrane10"), "P2",
+    "The printout says that it gives no prediction interval and no between-study spread; interval_by=\"Hartung-Knapp\" "
+    "with it is refused.")
 BASIS["table.combine_studies test_method=\"mantel-haenszel\""] = _b(
     "Mantel-Haenszel weights, a common-effect method: no between-study spread and no prediction interval.",
     "Leave test_method= out for random effects.",
@@ -2493,8 +2533,9 @@ BASIS["table.combine_studies interval_by="] = _b(
     "With interval_by=\"normal\": the normal (z) interval and p-value of older meta-analyses.",
     "Leave it out for Hartung-Knapp.",
     "The normal interval is too narrow with few studies (IntHout, Ioannidis & Borm 2014; Partlett & Riley 2017), "
-    "so it is offered for comparison with older papers only.",
-    ("inthout2014", "partlett2017"), "P2", "Hartung-Knapp with a common-effect method is refused.")
+    "so it is offered for comparison with older papers only. With very few studies (2 to 4) the Hartung-Knapp "
+    "interval is honest but very wide, so the test has very low power (Bender et al. 2018).",
+    ("inthout2014", "partlett2017", "bender2018"), "P2", "Hartung-Knapp with a common-effect method is refused.")
 BASIS["table.combine_studies for_each_group_in="] = _b(
     "Each subgroup its own random-effects model with its own between-study spread; the test of subgroup "
     "difference compares the subgroup estimates (a common-effect meta-regression), as RevMan and R meta do.",
@@ -2568,7 +2609,7 @@ BASIS["sdata.find_how_many_needed test_method="] = _b(
     "With test_method=\"freedman\": Freedman's (1982) formula, two groups of the same size.",
     "Leave test_method= out for Schoenfeld's formula.",
     "Freedman 1982 is the other classic log-rank formula; it gives slightly larger numbers than Schoenfeld's.",
-    ("freedman1982",), "P3", "Needs percents=.", "convention")
+    ("freedman1982", "powersurvepi"), "P3", "Needs percents=.", "convention")
 BASIS["sdata.find_how_many_needed using="] = _b(
     "Regression power on Cohen's f squared, statsmodels FTestPowerF2 (as R pwr::pwr.f2.test()); the rows are "
     "the denominator degrees of freedom plus the columns plus 1.",
@@ -2582,7 +2623,7 @@ BASIS["sdata.find_how_many_needed outcome="] = _b(
     "by_running= on find_chance_of_finding for several columns.",
     "Demidenko 2007 showed that Hsieh's formula (Hsieh, Bloch & Larsen 1998) is inaccurate; the corrected formula "
     "gives G*Power's answer (337 in the G*Power manual's example).",
-    ("demidenko2007", "hsieh1998", "faul2009"), "P2", "Several columns are refused.")
+    ("demidenko2007", "hsieh1998", "faul2009", "gpower_manual"), "P2", "Several columns are refused.")
 BASIS["sdata.find_how_many_needed in_clusters_of="] = _b(
     "The independent number times the design effect 1 + (m - 1) x ICC, rounded up, then whole clusters.",
     "alike_within_clusters= the ICC.",
@@ -2625,8 +2666,9 @@ BASIS["table.add_smoothed_column"] = _b(
     "test_method=\"median\", \"savitzky-golay\", \"exponential\", \"gaussian\", \"lowess\", \"loess\", \"spline\", "
     "\"whittaker\", \"wiener\"; window=, ends=.",
     "The moving average is the simplest smoother and repeats R exactly; the window of 5 is a starting value, not a "
-    "published rule. The other methods keep their packages' defaults (Savitzky & Golay 1964; Cleveland 1979).",
-    ("savitzky1964", "cleveland1979"), "P5",
+    "published rule. The other methods keep their packages' defaults (Savitzky & Golay 1964; Cleveland 1979); the "
+    "running median and its end rule are Tukey's (1977), as R runmed().",
+    ("savitzky1964", "cleveland1979", "tukey1977"), "P5",
     "Even or too large windows are refused; empty cells and uneven spacing are refused for window methods.",
     "starting value")
 BASIS["nums.smooth"] = _b(
@@ -2635,8 +2677,9 @@ BASIS["nums.smooth"] = _b(
 BASIS["nums.remove_trend"] = _b(
     "Removes a least-squares straight line (SciPy detrend, as residuals(lm(x ~ seq_along(x)))).",
     "test_method=\"average\"; breaks= (separate lines per piece, as SciPy).",
-    "A straight line is the simplest trend; the help says that MATLAB and R pracma join the pieces, SciPy does not.",
-    (), "P3", "Empty values and fewer than 3 numbers are refused.", "convention")
+    "A straight line is the simplest trend; the help says that MATLAB and R pracma join the pieces, SciPy does not. "
+    "Detrending first changes what autocorrelations and spectra show (Shumway & Stoffer 2017).",
+    ("shumway2017",), "P3", "Empty values and fewer than 3 numbers are refused.", "convention")
 BASIS["table.find_trend_of"] = _b(
     "Sen's slope with its 95 % interval and the Mann-Kendall test with continuity correction (R trend); with "
     "repeats_every=, the seasonal Mann-Kendall test and seasonal Sen slope.",
@@ -2676,8 +2719,9 @@ BASIS["table.check_steady_over_time"] = _b(
     "'cannot tell' (Dickey & Fuller 1979; Kwiatkowski et al. 1992); that only works when both ask the same "
     "question, so the ADF regression follows around= (tseries::adf.test always includes a trend, which would pass a "
     "steadily rising series as steady around a level). tseries has no constant-only ADF test, so that one is "
-    "urca's, with MacKinnon's (1996) response-surface p-value.",
-    ("dickey1979", "kwiatkowski1992", "mackinnon1996"), "P3",
+    "urca's, with MacKinnon's (1996) response-surface p-value. The rows back make it the augmented test of Said & "
+    "Dickey (1984).",
+    ("dickey1979", "said1984", "kwiatkowski1992", "mackinnon1996"), "P3",
     "Fewer than 10 readings are refused; needs R; the printout says which question both tests ask.", "convention")
 BASIS["table.find_change_points_in"] = _b(
     "Changes in the average by PELT with the MBIC penalty (R changepoint::cpt.mean(method = \"PELT\")), after "
@@ -2695,12 +2739,17 @@ BASIS["table.forecast"] = _b(
     "Holt-Winters exponential smoothing (R HoltWinters()) with an undamped trend, and a season added when "
     "repeats_every= is given; 12 steps ahead with 95 % intervals; a Ljung-Box check of the residuals.",
     "test_method=\"last value\", \"same season last time\", \"average\", \"straight on\", \"arima\" (order= "
-    "required); steps_ahead=, interval=, trend=False, season=\"multiplied\".",
+    "three numbers, or \"automatic\": R auto.arima), \"season removed first\" (R stlf); trend=\"automatic\", "
+    "season=\"automatic\" (R ets chooses the form); steps_ahead=, interval=, trend=False, season=\"multiplied\".",
     "Holt-Winters is the classic exponential smoothing (Winters 1960). The evidence favours other defaults: modern "
     "practice chooses among exponential smoothing models by AICc (Hyndman et al. 2002; Hyndman & Athanasopoulos "
     "2021), and damped trends usually forecast better than straight ones (Gardner & McKenzie 1985); simplydata "
-    "offers neither yet. The residual check uses the lag rule of Hyndman & Athanasopoulos.",
-    ("winters1960", "hyndman2002", "hyndman2008", "fpp3", "gardner1985", "ljung1978"), "P3",
+    "offers both through trend=\"automatic\" and season=\"automatic\" (R ets, by AICc, damped trends tried), but "
+    "keeps Holt-Winters as the default. The residual check uses the lag rule of Hyndman & Athanasopoulos, with the "
+    "degrees of freedom forecast::checkresiduals takes off (every ets value, the ARIMA estimates, none for "
+    "HoltWinters), named in the printout, so the p-values of two methods are not on one footing. Prediction "
+    "intervals take the model as known, so they are usually too narrow (Chatfield 1993).",
+    ("winters1960", "hyndman2002", "hyndman2008", "fpp3", "gardner1985", "ljung1978", "chatfield1993"), "P3",
     "A season needs 2 full cycles; ARIMA orders are chosen only when asked (order=\"automatic\"), and the order "
     "chosen is printed; residuals that still hold a pattern get a note.", "convention")
 BASIS["nums.forecast"] = _b(
@@ -2710,7 +2759,9 @@ BASIS["table.compare_forecasts_for"] = _b(
     "The last 12 readings held back; last value, same season last time (or the average), straight on and "
     "exponential smoothing compared by MASE.",
     "test_method=, check_on_last=.",
-    "MASE compares forecasts across series and is defined even with zeros (Hyndman & Koehler 2006).",
+    "MASE compares forecasts across series and is defined even with zeros (Hyndman & Koehler 2006). It divides by "
+    "the one-step error of the simple forecast within the fitted readings, so below 1 is not the same as beating "
+    "the simple forecast on the held-back readings; the printout says so.",
     ("hyndman2006", "fpp3"), "P2", "At least 2 methods; ARIMA needs order= (three numbers, or \"automatic\").")
 
 # ---- Cycles and filters
@@ -2719,8 +2770,9 @@ BASIS["table.find_spectrum_of"] = _b(
     "choice of scaling); the 3 strongest peaks named.",
     "test_method=\"welch\" (averaged pieces of 256 readings, Hann window), \"lomb-scargle\" (uneven times); show=.",
     "The periodogram shows every frequency the data allow; its values scatter widely and do not settle with more "
-    "data, which Welch's averaged periodogram reduces (Welch 1967), so test_method=\"welch\" is offered.",
-    ("welch1967",), "P3", "Fewer than 4 readings, empty cells and uneven spacing are refused (Lomb-Scargle takes "
+    "data, which Welch's averaged periodogram reduces (Welch 1967), so test_method=\"welch\" is offered. Uneven "
+    "times take the Lomb-Scargle periodogram (Lomb 1976; Scargle 1982).",
+    ("welch1967", "lomb1976", "scargle1982"), "P3", "Fewer than 4 readings, empty cells and uneven spacing are refused (Lomb-Scargle takes "
     "uneven times).", "convention")
 BASIS["nums.find_spectrum"] = _b(
     "As table.find_spectrum_of.", "As table.find_spectrum_of.", "As table.find_spectrum_of.", ("welch1967",), "P3",
@@ -2782,8 +2834,8 @@ BASIS["draw_cross_correlation_bars"] = _b(
     "with the band +-1.96 / sqrt(n).",
     "rows_back=. table.find_correlation_between(rows_back=) uses R's 10 x log10(n) instead.",
     "These are R ccf()'s band and a fixed starting number of lags; the printout says a correlation does not show "
-    "that one thing causes the other.",
-    (), "P5", "Exactly two columns, filled and evenly spaced.", "starting value")
+    "that one thing causes the other. Shared trends give high bars at many shifts (Shumway & Stoffer 2017).",
+    ("shumway2017",), "P5", "Exactly two columns, filled and evenly spaced.", "starting value")
 BASIS["draw_trend_and_season"] = _b(
     "STL as table.add_trend_and_season.", "test_method=, repeats_every=.", "As table.add_trend_and_season (Cleveland "
     "et al. 1990).", ("cleveland1990",), "P5", "As table.add_trend_and_season.", "starting value")
@@ -3150,7 +3202,8 @@ BASIS['table.compare_shape_to shape="even around the circle"'] = _b(
     "is given.",
     "test_method=\"rayleigh\" says the same; on a line, the bell-shape tests of compare_shape_to.",
     "The Rayleigh test is the standard test of uniformity against one preferred direction, and the most powerful "
-    "against a von Mises alternative (Mardia & Jupp 1999, 6.3; Fisher 1993, 4.3). It cannot see directions gathered at "
+    "invariant test against a von Mises alternative, that is among tests that do not need the direction in advance "
+    "(Mardia & Jupp 1999, 6.3; Fisher 1993, 4.3); when the direction is known beforehand, the V test does better. It cannot see directions gathered at "
     "two opposite sides, so the printout says so when it finds no preferred direction.",
     ("mardia1999", "fisher1993"), "P1",
     "Fewer than 5 directions refused; full_turn= required; a fixed distribution with full_turn= refused.")
@@ -3161,8 +3214,9 @@ BASIS["table.find_autocorrelation_of x="] = _b(
     "Moran's I (Moran 1950) depends on the weights, which must be reported (Bivand & Wong 2018). Inverse-distance "
     "weights between all pairs need no distance band chosen by hand; row-standardising and the one-sided permutation "
     "test are spdep's defaults (Bivand & Wong 2018). No study fixes the weights for every field, so this is a "
-    "starting value, printed every time.",
-    ("moran1950", "bivand2018"), "P5",
+    "starting value, printed every time. Nearby places that are alike break the independence that ordinary tests "
+    "assume (Legendre 1993), which is why the test exists.",
+    ("moran1950", "bivand2018", "legendre1993"), "P5",
     "Two rows at one place refused, with the line that averages them; fewer than 10 places noted; longitude and "
     "latitude without on_globe=True noted; sorted_by= or rows_back= with x= refused. With every pair as neighbours "
     "R keeps a neighbour, a distance and a weight for each pair (256 bytes a pair of places): above about 3,900 "
@@ -3177,21 +3231,25 @@ BASIS["table.find_autocorrelation_of nearest="] = _b(
     "8 nearest), so the printout names them.",
     ("bivand2018",), "P5", "nearest= must be below the number of places.", "convention")
 BASIS["table.find_autocorrelation_of on_globe="] = _b(
-    "Longitude and latitude read as places on the earth (crs 4326): great-circle distances in km.",
+    "Longitude and latitude read as places on the earth (crs 4326): great-circle distances in metres.",
     "Leave on_globe= out for straight-line distances on x and y.",
     "Straight-line distances on degrees are wrong away from the equator, because a degree east shortens with "
-    "latitude; spdep uses great-circle distances for geographic coordinates (Bivand & Wong 2018). simplydata does "
-    "not guess: it notes columns that look like longitude and latitude.",
-    ("bivand2018",), "P4", "Refused when x= is beyond -180 to 180 or y= beyond -90 to 90.")
+    "latitude; spdep measures great-circle distances when it is told that the places are longitude and latitude "
+    "(longlat = TRUE), which simplydata tells it (Bivand & Wong 2018), and flat distances "
+    "on longitude and latitude can mislead spatial models (Banerjee 2005). simplydata does not guess: it notes "
+    "columns that look like longitude and latitude.",
+    ("bivand2018", "banerjee2005"), "P4", "Refused when x= is beyond -180 to 180 or y= beyond -90 to 90.")
 BASIS["table.find_variogram_of"] = _b(
     "R gstat's sample variogram (cutoff a third of the diagonal, 15 bins) and a spherical curve fitted by gstat's "
     "weighted least squares (fit.method = 7, weights pairs / distance^2) from gstat's own start values.",
     "of_kind=\"exponential\", \"gaussian\" or \"matern\"; between=[0, cutoff].",
-    "Weighted least squares with weights from the number of pairs and the distance follows Cressie (1985); the "
-    "cutoff and bins are gstat's defaults (Pebesma 2004). The spherical curve is the usual first choice in gstat's "
+    "Fitting by weighted least squares follows Cressie (1985); the weights pairs / distance^2, the cutoff and the "
+    "bins are gstat's defaults (Pebesma 2004). The spherical curve is the usual first choice in gstat's "
     "own examples, not a published rule, so other curves are one option away; the range is said in words, because "
-    "for the exponential, Gaussian and Matern curves gstat's range is not where the curve levels off.",
-    ("cressie1985", "pebesma2004"), "P3",
+    "for the exponential, Gaussian and Matern curves gstat's range is not where the curve levels off. The cutoff "
+    "stays below half the largest distance, beyond which the sample variogram is not trusted (Journel & Huijbregts "
+    "1978).",
+    ("cressie1985", "pebesma2004", "journel1978"), "P3",
     "Refused when gstat does not converge or the fit is singular; fewer than 30 places noted; shared places noted.",
     "convention")
 BASIS["draw_variogram"] = _b(
@@ -3214,8 +3272,8 @@ BASIS["table.find_return_levels_of values_above="] = _b(
     "readings per year from the dates, the extremal index with a note below 0.7, and no silent declustering.",
     "Leave values_above= out for yearly maxima; choose the threshold with chart.draw_threshold_check().",
     "The peaks-over-threshold model (Davison & Smith 1990; Coles 2001, ch. 4) uses more of the data than yearly "
-    "maxima. Values above a threshold often come in runs; the extremal index (Ferro & Segers 2003) says how much, and "
-    "declustering is left to the user, because the run length is a choice.",
+    "maxima. Values above a threshold often come in bursts; the extremal index (Ferro & Segers 2003) says how much, and "
+    "declustering is left to the user, because the gap that ends a burst is a choice.",
     ("davison1990", "coles2001", "ferro2003"), "P1",
     "sorted_by= dates required, evenly spaced (daily, hourly, by the minute or monthly); empty readings refused; fewer "
     "than 10 values above refused and fewer than 30 noted.")
@@ -3344,21 +3402,27 @@ BASIS["table.compare_balanced_groups_of"] = _b(
     "The propensity score balances the measured columns between the groups (Rosenbaum & Rubin 1983). Weighting keeps "
     "every row and gives the average effect for everyone; standard errors that ignore the estimated weights are "
     "wrong, which M-estimation corrects (Lunceford & Davidian 2004). Balance is judged by standardised differences, "
-    "not by p-values, which depend on the number of rows (Austin 2009; Austin & Stuart 2015).",
-    ("rosenbaum1983", "lunceford2004", "austin2009", "austin2015iptw"), "P2",
+    "not by p-values, which depend on the number of rows (Austin 2009; Austin & Stuart 2015). A few very large weights "
+    "make the effect unstable (Cole & Hernán 2008); simplydata notes weights above 20, a level of its own. The "
+    "assumptions printed are the two the propensity score rests on: no unmeasured confounder, and overlap (Rosenbaum "
+    "& Rubin 1983 call the pair strongly ignorable treatment assignment).",
+    ("rosenbaum1983", "lunceford2004", "austin2009", "austin2015iptw", "cole2008"), "P2",
     "Two groups only; the overlap of the scores is printed with the rows outside it; columns still more than 0.1 "
     "apart after balancing get a note; weights above 20 get a note; the assumptions (no unmeasured column affecting "
     "both, overlap, a right propensity model) are printed every time.")
 BASIS['table.compare_balanced_groups_of test_method="matching"'] = _b(
     "1:1 nearest-neighbour matching on the propensity score without replacement (R MatchIt's default), the effect "
     "among the rows of the effect_for= group (ATT) from lm() on the matched rows with standard errors clustered on "
-    "the pairs (sandwich::vcovCL), as the MatchIt vignette does.",
+    "the pairs (sandwich::vcovCL), as the MatchIt vignette recommends; the vignette also adjusts for the matched "
+    "columns, which simplydata does not.",
     "match_within=0.2 (a caliper of 0.2 standard deviations of the logit of the score; MatchIt's own caliper= is on "
     "the score itself, which a note says); test_method=\"weighting\" for the effect for everyone.",
-    "Nearest-neighbour matching is the most used and best studied matching method (Stuart 2010; Ho et al. 2011). A "
-    "caliper of 0.2 standard deviations of the logit of the score removes most of the bias in simulations (Austin "
-    "2011); it is offered, not the default, because it changes the group the effect is about (unmatched rows leave).",
-    ("stuart2010", "ho2011", "austin2011"), "P3",
+    "Nearest-neighbour matching is one of the most common matching methods, and the easiest to understand (Stuart "
+    "2010). Standard errors clustered on the pairs are recommended after matching without replacement (Abadie & "
+    "Spiess 2022). A caliper of 0.2 standard deviations of the logit of the score "
+    "removes most of the bias in simulations (Austin 2011); it is offered, not the default, because it changes the "
+    "group the effect is about (unmatched rows leave).",
+    ("stuart2010", "ho2011", "abadie2022", "austin2011"), "P3",
     "effect_for= must name a group (matching gives the effect among one group; asked otherwise, it says to use "
     "weighting); rows left without a match are counted and named in a note.", "convention")
 BASIS['table.compare_risks show="attributable fractions"'] = _b(
@@ -3403,8 +3467,10 @@ BASIS["table.explain through="] = _b(
     "columns taken into account in both models.",
     "The counterfactual definition of the indirect effect holds for any model and states its assumption (sequential "
     "ignorability), unlike the Baron-Kenny steps (Imai, Keele & Tingley 2010); the quasi-Bayesian simulation is the "
-    "default of the authors' own package (Tingley et al. 2014).",
-    ("imai2010", "tingley2014"), "P2",
+    "default of the authors' own package (Tingley et al. 2014). The mediator is kept apart from allowing_for=: in an "
+    "ordinary model, allowing for a column the exposure changes takes part of the effect away (Schisterman et al. "
+    "2009), and allowing for a column that both the exposure and the outcome change creates bias (Cole et al. 2010).",
+    ("imai2010", "tingley2014", "schisterman2009", "cole2010"), "P2",
     "using= must be one column with two values; through= cannot be the exposure or a column of allowing_for=; the "
     "assumptions are printed every time; a share is said to mean little when the total effect is not clear.")
 BASIS["table.compare_averages_of period="] = _b(
@@ -3605,7 +3671,10 @@ BASIS["table.compare_averages_of test_method=\"bayesian\""] = _b(
     "The JZS Bayes factor t-test for two groups from R BayesFactor::ttestBF(), with a Cauchy prior of medium width "
     "(r = 0.707) on the effect size, and the 95 % credible interval of the difference from BayesFactor::posterior().",
     "prior_width=\"wide\" (1), \"ultrawide\" (1.414) or a number; leave out test_method= for Welch's t-test.",
-    _BF_WHY, ("rouder2009", "wagenmakers2018", "kruschke2021"), "P3", "Exactly two groups; " + _BF_CHECKS,
+    _BF_WHY + " A Bayes factor depends on the prior far more than the posterior does (Kass & Raftery 1995). Words "
+    "such as \"moderate\" or \"strong\" for sizes of Bayes factor are conventions (the table of Lee & Wagenmakers "
+    "2013, after Jeffreys), so simplydata prints the number and no such word.",
+    ("rouder2009", "wagenmakers2018", "kruschke2021", "kass1995", "lee2013"), "P3", "Exactly two groups; " + _BF_CHECKS,
     "convention")
 BASIS["table.compare_before_and_after test_method=\"bayesian\""] = _b(
     "The JZS Bayes factor paired t-test (R BayesFactor::ttestBF(after, before, paired = TRUE)), medium width, and the "
@@ -3644,10 +3713,10 @@ BASIS["table.explain test_method=\"bayesian\""] = _b(
     "grouped_by= for a mixed model (stan_glmer); leave out test_method= for the usual model.",
     "Weakly informative priors keep estimates stable without overruling the data (Gelman et al. 2008); the reporting "
     "guidelines ask for the priors, the convergence measures and the interval type to be stated (Kruschke 2021). "
-    "The older R-hat misses some problems; the rank-normalised R-hat with the guide 1.01 and at least 400 effective "
+    "The older R-hat misses some problems; the rank-normalised R-hat with the guide below 1.01 and at least 400 effective "
     "draws are the current recommendation (Vehtari et al. 2021). 4 chains of 2000 iterations are rstanarm's "
     "defaults.", ("gelman2008prior", "vehtari2021", "kruschke2021"), "P1",
-    "Warnings come before any estimate when R-hat is above 1.01, there are fewer than 400 effective draws or any "
+    "Warnings come before any estimate when R-hat is not below 1.01, there are fewer than 400 effective draws or any "
     "divergent transition, each with what to do; options other than outcome=, grouped_by= and with_seed= are refused.")
 BASIS["table.explain test_method=\"bayesian\", grouped_by="] = _b(
     "A Bayesian mixed model from R rstanarm::stan_glmer() with its own starting level for each group, (1 | group), "
@@ -3662,7 +3731,8 @@ BASIS["table.check_model_of test_method=\"bayesian\""] = _b(
     "show=\"prior check\" for the prior predictive check (prior_PD = TRUE).",
     "Pictures of the data against data made up by the model show what a model misses better than one number, and the "
     "prior predictive check shows whether a prior allows impossible values (Gabry et al. 2019). 50 sets is what "
-    "bayesplot's pp_check() draws by default.", ("gabry2019",), "P2",
+    "bayesplot's pp_check() draws by default. Posterior predictive checks are set out in Gelman et al. 2013 "
+    "(chapter 6).", ("gabry2019", "gelman2013"), "P2",
     "The same convergence warnings as explain(test_method=\"bayesian\").")
 
 
@@ -3803,6 +3873,13 @@ BASIS['sdata.make_spread_out_points kind="poisson disk"'] = _b(
     "\"sobol\" or \"halton\" when every point asked for is needed.",
     "SciPy's own default radius; no published rule fixes it. When the space is full SciPy gives fewer points, and "
     "simplydata says so.", (), "P5", "A note when fewer points fit than how_many= asked for.", "convention")
+BASIS['sdata.make_spread_out_points kind="latin hypercube"'] = _b(
+    "SciPy stats.qmc.LatinHypercube with the seed given: each direction is cut into how_many= equal slices, and each "
+    "slice holds exactly one point.",
+    "\"sobol\" or \"halton\" for points that are even in every direction together, not only one at a time.",
+    "Latin hypercube sampling (McKay, Beckman & Conover 1979) spreads a few runs over the whole range of every "
+    "input, which a plain random sample does not promise; SciPy's own settings are kept.", ("mckay1979",), "P3",
+    "", "published")
 BASIS["sdata.make_run_of_dates"] = _b(
     "Month, quarter and year steps are counted from the first date, staying on its day or on the month's last "
     "day when the month is shorter.",
@@ -5480,7 +5557,7 @@ REFERENCES.update({
     "dormand1980": _ref("Dormand & Prince 1980", "Dormand JR, Prince PJ (1980). A family of embedded Runge-Kutta formulae. Journal of Computational and Applied Mathematics 6:19-26.", doi="10.1016/0771-050X(80)90013-3"),
     "soetaert2010": _ref("Soetaert et al. 2010", "Soetaert K, Petzoldt T, Setzer RW (2010). Solving Differential Equations in R: Package deSolve. Journal of Statistical Software 33(9).", doi="10.18637/jss.v033.i09"),
     "almohy2009": _ref("Al-Mohy & Higham 2009", "Al-Mohy AH, Higham NJ (2009). A New Scaling and Squaring Algorithm for the Matrix Exponential. SIAM Journal on Matrix Analysis and Applications 31:970-989.", doi="10.1137/09074721X"),
-    "barber1996": _ref("Barber et al. 1996", "Barber CB, Dobkin DP, Huhdanpaa H (1996). The quickhull algorithm for convex hulls. ACM Transactions on Mathematical Software 22:469-483.", doi="10.1145/235815.235821"),
+    "barber1996": _ref("Barber et al. 1996", "Barber CB, Dobkin DP, Huhdanpaa H (1996). The quickhull algorithm for convex hulls. ACM Transactions on Mathematical Software 22(4):469-483.", doi="10.1145/235815.235821"),
     "ahmed1974": _ref("Ahmed et al. 1974", "Ahmed N, Natarajan T, Rao KR (1974). Discrete Cosine Transform. IEEE Transactions on Computers C-23:90-93.", doi="10.1109/T-C.1974.223784"),
     "meurer2017": _ref("Meurer et al. 2017", "Meurer A, Smith CP, Paprocki M et al. (2017). SymPy: symbolic computing in Python. PeerJ Computer Science 3:e103.", doi="10.7717/peerj-cs.103"),
 })
@@ -5605,7 +5682,8 @@ BASIS["table.find_nearest_rows_to"] = _b(
     "The straight-line (Euclidean) distance in the columns given, nearest first (SciPy spatial.KDTree).",
     "within= for every row up to a distance; how_many= for more rows.",
     "Straight-line distance is what \"nearest\" means on a map in metres; columns in other units should be put on "
-    "one scale first.", (), "P5", "Rows with an empty cell in the columns used are left out, with a note.",
+    "one scale first. The k-d tree (Bentley 1975) finds the nearest rows without measuring every distance.",
+    ("bentley1975",), "P5", "Rows with an empty cell in the columns used are left out, with a note.",
     "convention")
 BASIS["table.find_distances_to_rows_of"] = _b(
     "The straight-line (Euclidean) distance (SciPy spatial.distance.cdist, metric=\"euclidean\").",
@@ -5892,7 +5970,9 @@ BASIS["grid.move_and_stretch_by test_method=\"fourier\""] = _b(
     "shift= alone.", "starting value")
 BASIS["table.find_triangles_between_points"] = _b(
     "The Delaunay triangles of SciPy spatial.Delaunay (Qhull); the corners are the table's rows, counted from 0.",
-    "containing= gives the triangle that holds each of some points.", _SCIPY_OWN, (), "P3",
+    "containing= gives the triangle that holds each of some points.",
+    _SCIPY_OWN + " Delaunay triangles and Voronoi regions are the standard geometry of points (Okabe et al. 2000).",
+    ("okabe2000",), "P3",
     "At least 3 points not on one straight line; rows with an empty cell are left out.", "convention")
 BASIS["table.find_triangles_between_points containing="] = _b(
     "The triangle numbers count from 0, as SciPy's find_simplex; a point outside every triangle is empty.",
@@ -5901,7 +5981,9 @@ BASIS["table.find_triangles_between_points containing="] = _b(
 BASIS["table.find_regions_around_points"] = _b(
     "A region that reaches out without end is open and has no area; a closed region is convex, so SciPy ConvexHull "
     "gives its area.",
-    "longitude= and latitude= for regions on the earth.", _SCIPY_OWN, (), "P3",
+    "longitude= and latitude= for regions on the earth.",
+    _SCIPY_OWN + " Delaunay triangles and Voronoi regions are the standard geometry of points (Okabe et al. 2000).",
+    ("okabe2000",), "P3",
     "At least 3 points, no two at the same place.", "convention")
 BASIS["table.find_regions_around_points longitude="] = _b(
     "Areas in square kilometres on a sphere of the earth's mean radius, 6371.0088 km (SciPy SphericalVoronoi's areas "
@@ -6385,7 +6467,9 @@ BASIS['table.find_interval_of test_method="bayesian"'] = _b(
     "SciPy's 90 %.",
     "interval= for the level; leave test_method= out for the BCa bootstrap interval.",
     "Oliphant 2006 works out these intervals under the uninformative prior; the average's interval is then the "
-    "usual t interval.", ("oliphant2006",), "P3",
+    "usual t interval. The numbers agree, but the meanings differ: a credible interval speaks of this value, given "
+    "the data and the prior, and a confidence interval of the method (Morey et al. 2016).",
+    ("oliphant2006", "morey2016"), "P3",
     "The \"average\", \"variance\" or \"standard deviation\" only; at least 2 different numbers in each group.",
     "convention")
 BASIS["table.combine_studies p_values="] = _b(
@@ -6575,6 +6659,9 @@ REFERENCES.update({
     "halton1960": _ref("Halton 1960", "Halton JH (1960). On the efficiency of certain quasi-random sequences of points "
                        "in evaluating multi-dimensional integrals. Numerische Mathematik 2:84-90.",
                        doi="10.1007/BF01386213"),
+    "mckay1979": _ref("McKay et al. 1979", "McKay MD, Beckman RJ, Conover WJ (1979). A Comparison of Three Methods for "
+                      "Selecting Values of Input Variables in the Analysis of Output from a Computer Code. "
+                      "Technometrics 21(2):239-245.", doi="10.1080/00401706.1979.10489755"),
     "kierzenka2001": _ref("Kierzenka & Shampine 2001", "Kierzenka J, Shampine LF (2001). A BVP solver based on "
                           "residual control and the Matlab PSE. ACM Transactions on Mathematical Software 27:299-316.",
                           doi="10.1145/502800.502801"),
@@ -6588,7 +6675,7 @@ REFERENCES.update({
                         "minimum norm network. Mathematics of Computation 40:253-271.",
                         doi="10.1090/S0025-5718-1983-0679444-7"),
     "renka1984": _ref("Renka & Cline 1984", "Renka RL, Cline AK (1984). A triangle-based C1 interpolation method. "
-                      "Rocky Mountain Journal of Mathematics 14:223-238.",
+                      "Rocky Mountain Journal of Mathematics 14(1):223-238.",
                       doi="10.1216/RMJ-1984-14-1-223"),
     "deboor1978": _ref("de Boor 1978", "de Boor C (1978). A Practical Guide to Splines. Applied Mathematical Sciences. "
                        "Springer, New York.", doi="10.1007/978-1-4612-6333-3"),
@@ -8047,8 +8134,9 @@ BASIS["table.check_steady_over_time a list of columns"] = _b(
     'Leave out the option for the word\'s usual method; sdata.help("check_steady_over_time") lists the other values '
     "and options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("engle1987", "mackinnon1996", "sm_coint"), "P3", "", "convention")
+    "fixes these settings, and the printout names the method. The p-value is MacKinnon's (1994), as coint reads it; "
+    "the picture of a drunk and her dog (Murray 1994) explains wandering together.",
+    ("engle1987", "mackinnon1994", "murray1994", "sm_coint"), "P3", "", "convention")
 BASIS["table.find_correlation_between two lists"] = _b(
     "rows with an empty cell in any of the columns are left out; the tests are Wilks' lambda F tests of statsmodels "
     "CanCorr.corr_test() (as R cancor() for the correlations).",
@@ -8072,8 +8160,9 @@ BASIS["table.explain split_gap_between="] = _b(
     "fixes these settings, and the printout names the method.",
     ("oaxaca1973", "blinder1973", "sm_oaxaca"), "P3", "", "convention")
 BASIS["table.compare_forecasts_for two methods"] = _b(
-    "the Diebold-Mariano test of the two methods' errors on the last 12 rows, squared errors, one step ahead (R "
-    "forecast::dm.test() defaults).",
+    "the Diebold-Mariano test of the two methods' errors on the last 12 rows, squared errors, treated as one-step "
+    "errors (R forecast::dm.test() defaults, h = 1); the 12 errors come from one forecast, 1 to 12 steps ahead, so "
+    "they are linked and the p-value is too small.",
     'Leave out the option for the word\'s usual method; sdata.help("compare_forecasts_for") lists the other values and '
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
@@ -8377,8 +8466,9 @@ BASIS['table.add_smoothed_column test_method="kernel"'] = _b(
     'Leave out the option for the word\'s usual method; sdata.help("add_smoothed_column") lists the other values and '
     "options.",
     "The parent's own method and settings (the package named), so the numbers agree with it; no published comparison "
-    "fixes these settings, and the printout names the method.",
-    ("racine2004", "sm_kernel_reg"), "P3", "", "convention")
+    "fixes these settings, and the printout names the method. Local linear regression with the width chosen by "
+    "cross-validation is Li & Racine (2004).",
+    ("racine2004", "li2004", "sm_kernel_reg"), "P3", "", "convention")
 BASIS['table.compare_spreads_of against="no links"'] = _b(
     "the likelihood-ratio test of a diagonal covariance matrix (statsmodels test_cov_diagonal, as R "
     "psych::cortest.bartlett()).",
@@ -8576,13 +8666,13 @@ BASIS["table.compare_models effects="] = _b(
 REFERENCES.update({
     "benjamini2006": _ref("Benjamini et al. 2006", "Benjamini Y, Krieger AM, Yekutieli D (2006). Adaptive linear step-up procedures that control the false discovery rate. Biometrika 93(3):491-507.", doi="10.1093/biomet/93.3.491"),
     "boudt2012": _ref("Boudt et al. 2012", "Boudt K, Cornelissen J, Croux C (2012). The Gaussian rank correlation estimator: robustness properties. Statistics and Computing 22:471-483.", doi="10.1007/s11222-011-9237-0"),
-    "engle1987": _ref("Engle & Granger 1987", "Engle RF, Granger CWJ (1987). Co-Integration and Error Correction: Representation, Estimation, and Testing. Econometrica 55:251.", doi="10.2307/1913236"),
+    "engle1987": _ref("Engle & Granger 1987", "Engle RF, Granger CWJ (1987). Co-Integration and Error Correction: Representation, Estimation, and Testing. Econometrica 55(2):251-276.", doi="10.2307/1913236"),
     "hotelling1936": _ref("Hotelling 1936", "Hotelling H (1936). Relations between two sets of variates. Biometrika 28(3-4):321-377.", doi="10.1093/biomet/28.3-4.321"),
     "pillai1955": _ref("Pillai 1955", "Pillai KCS (1955). Some New Test Criteria in Multivariate Analysis. The Annals of Mathematical Statistics 26(1):117-121.", doi="10.1214/aoms/1177728599"),
     "oaxaca1973": _ref("Oaxaca 1973", "Oaxaca R (1973). Male-Female Wage Differentials in Urban Labor Markets. International Economic Review 14(3):693-709.", doi="10.2307/2525981"),
     "blinder1973": _ref("Blinder 1973", "Blinder AS (1973). Wage Discrimination: Reduced Form and Structural Estimates. The Journal of Human Resources 8(4):436-455.", doi="10.2307/144855"),
-    "diebold1995": _ref("Diebold & Mariano 1995", "Diebold FX, Mariano RS (1995). Comparing Predictive Accuracy. Journal of Business & Economic Statistics 13:253-263.", doi="10.1080/07350015.1995.10524599"),
-    "harvey1997": _ref("Harvey et al. 1997", "Harvey D, Leybourne S, Newbold P (1997). Testing the equality of prediction mean squared errors. International Journal of Forecasting 13:281-291.", doi="10.1016/S0169-2070(96)00719-4"),
+    "diebold1995": _ref("Diebold & Mariano 1995", "Diebold FX, Mariano RS (1995). Comparing Predictive Accuracy. Journal of Business & Economic Statistics 13(3):253-263.", doi="10.1080/07350015.1995.10524599"),
+    "harvey1997": _ref("Harvey et al. 1997", "Harvey D, Leybourne S, Newbold P (1997). Testing the equality of prediction mean squared errors. International Journal of Forecasting 13(2):281-291.", doi="10.1016/S0169-2070(96)00719-4"),
     "breusch1978": _ref("Breusch 1978", "Breusch TS (1978). Testing for autocorrelation in dynamic linear models. Australian Economic Papers 17:334-355.", doi="10.1111/j.1467-8454.1978.tb00635.x"),
     "godfrey1978": _ref("Godfrey 1978", "Godfrey LG (1978). Testing Against General Autoregressive and Moving Average Error Models when the Regressors Include Lagged Dependent Variables. Econometrica 46:1293.", doi="10.2307/1913829"),
     "engle1982": _ref("Engle 1982", "Engle RF (1982). Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of United Kingdom Inflation. Econometrica 50:987.", doi="10.2307/1912773"),
@@ -8598,14 +8688,14 @@ REFERENCES.update({
     "davidson1981": _ref("Davidson & MacKinnon 1981", "Davidson R, MacKinnon JG (1981). Several Tests for Model Specification in the Presence of Alternative Hypotheses. Econometrica 49:781.", doi="10.2307/1911522"),
     "pesaran1974": _ref("Pesaran 1974", "Pesaran MH (1974). On the General Problem of Model Selection. The Review of Economic Studies 41:153.", doi="10.2307/2296710"),
     "mizon1986": _ref("Mizon & Richard 1986", "Mizon GE, Richard JF (1986). The Encompassing Principle and its Application to Testing Non-Nested Hypotheses. Econometrica 54:657.", doi="10.2307/1911313"),
-    "durbin2012": _ref("Durbin & Koopman 2012", "Durbin J, Koopman SJ (2012). Time Series Analysis by State Space Methods, 2nd edition. Oxford University Press.", doi="10.1093/acprof:oso/9780199641178.001.0001"),
-    "lutkepohl2005": _ref("Lütkepohl 2005", "Lütkepohl H (2005). New Introduction to Multiple Time Series Analysis. Springer.", doi="10.1007/978-3-540-27752-1"),
-    "granger1969": _ref("Granger 1969", "Granger CWJ (1969). Investigating Causal Relations by Econometric Models and Cross-spectral Methods. Econometrica 37:424.", doi="10.2307/1912791"),
-    "zivot1992": _ref("Zivot & Andrews 1992", "Zivot E, Andrews DWK (1992). Further Evidence on the Great Crash, the Oil-Price Shock, and the Unit-Root Hypothesis. Journal of Business & Economic Statistics 10:251-270.", doi="10.1080/07350015.1992.10509904"),
-    "leybourne1994": _ref("Leybourne & McCabe 1994", "Leybourne SJ, McCabe BPM (1994). A Consistent Test for a Unit Root. Journal of Business & Economic Statistics 12:157-166.", doi="10.1080/07350015.1994.10510004"),
-    "aparicio2006": _ref("Aparicio et al. 2006", "Aparicio F, Escribano A, Sipols AE (2006). Range Unit-Root (RUR) Tests: Robust against Nonlinearities, Error Distributions, Structural Breaks and Outliers. Journal of Time Series Analysis 27:545-576.", doi="10.1111/j.1467-9892.2006.00474.x"),
-    "pesaran1999": _ref("Pesaran & Shin 1999", "Pesaran MH, Shin Y (1999). An Autoregressive Distributed-Lag Modelling Approach to Cointegration Analysis. In: Strøm S (ed.), Econometrics and Economic Theory in the 20th Century. Cambridge University Press, 371-413.", doi="10.1017/CCOL521633230.011"),
-    "pesaran2001": _ref("Pesaran et al. 2001", "Pesaran MH, Shin Y, Smith RJ (2001). Bounds testing approaches to the analysis of level relationships. Journal of Applied Econometrics 16:289-326.", doi="10.1002/jae.616"),
+    "durbin2012": _ref("Durbin & Koopman 2012", "Durbin J, Koopman SJ (2012). Time Series Analysis by State Space Methods (2nd ed.). Oxford University Press, Oxford.", doi="10.1093/acprof:oso/9780199641178.001.0001"),
+    "lutkepohl2005": _ref("Lütkepohl 2005", "Lütkepohl H (2005). New Introduction to Multiple Time Series Analysis. Springer, Berlin, Heidelberg.", doi="10.1007/978-3-540-27752-1"),
+    "granger1969": _ref("Granger 1969", "Granger CWJ (1969). Investigating Causal Relations by Econometric Models and Cross-spectral Methods. Econometrica 37(3):424-438.", doi="10.2307/1912791"),
+    "zivot1992": _ref("Zivot & Andrews 1992", "Zivot E, Andrews DWK (1992). Further Evidence on the Great Crash, the Oil-Price Shock, and the Unit-Root Hypothesis. Journal of Business & Economic Statistics 10(3):251-270.", doi="10.1080/07350015.1992.10509904"),
+    "leybourne1994": _ref("Leybourne & McCabe 1994", "Leybourne SJ, McCabe BPM (1994). A Consistent Test for a Unit Root. Journal of Business & Economic Statistics 12(2):157-166.", doi="10.1080/07350015.1994.10510004"),
+    "aparicio2006": _ref("Aparicio et al. 2006", "Aparicio F, Escribano A, Sipols AE (2006). Range Unit-Root (RUR) Tests: Robust against Nonlinearities, Error Distributions, Structural Breaks and Outliers. Journal of Time Series Analysis 27(4):545-576.", doi="10.1111/j.1467-9892.2006.00474.x"),
+    "pesaran1999": _ref("Pesaran & Shin 1999", "Pesaran MH, Shin Y (1999). An Autoregressive Distributed-Lag Modelling Approach to Cointegration Analysis. In: Strøm S (ed.), Econometrics and Economic Theory in the 20th Century: The Ragnar Frisch Centennial Symposium. Cambridge University Press, Cambridge, 371-413.", doi="10.1017/CCOL521633230.011"),
+    "pesaran2001": _ref("Pesaran et al. 2001", "Pesaran MH, Shin Y, Smith RJ (2001). Bounds testing approaches to the analysis of level relationships. Journal of Applied Econometrics 16(3):289-326.", doi="10.1002/jae.616"),
     "jorgensen1987": _ref("Jørgensen 1987", "Jørgensen B (1987). Exponential Dispersion Models. Journal of the Royal Statistical Society Series B: Statistical Methodology 49(2):127-145.", doi="10.1111/j.2517-6161.1987.tb01685.x"),
     "dunn2005": _ref("Dunn & Smyth 2005", "Dunn PK, Smyth GK (2005). Series evaluation of Tweedie exponential dispersion model densities. Statistics and Computing 15(4):267-280.", doi="10.1007/s11222-005-4070-y"),
     "consul1973": _ref("Consul & Jain 1973", "Consul PC, Jain GC (1973). A Generalization of the Poisson Distribution. Technometrics 15(4):791-799.", doi="10.1080/00401706.1973.10489112"),
@@ -8624,14 +8714,14 @@ REFERENCES.update({
     "salibian2006": _ref("Salibian-Barrera & Yohai 2006", "Salibian-Barrera M, Yohai VJ (2006). A fast algorithm for S-regression estimates. Journal of Computational and Graphical Statistics 15:414-427.", doi="10.1198/106186006x113629"),
     "hall2004": _ref("Hall et al. 2004", "Hall P, Racine J, Li Q (2004). Cross-validation and the estimation of conditional probability densities. Journal of the American Statistical Association 99:1015-1026.", doi="10.1198/016214504000000548"),
     "chen2000": _ref("Chen 2000", "Chen SX (2000). Probability density function estimation using gamma kernels. Annals of the Institute of Statistical Mathematics 52:471-480.", doi="10.1023/A:1004165218295"),
-    "racine2004": _ref("Racine & Li 2004", "Racine J, Li Q (2004). Nonparametric estimation of regression functions with both categorical and continuous data. Journal of Econometrics 119:99-130.", doi="10.1016/S0304-4076(03)00157-X"),
+    "racine2004": _ref("Racine & Li 2004", "Racine J, Li Q (2004). Nonparametric estimation of regression functions with both categorical and continuous data. Journal of Econometrics 119(1):99-130.", doi="10.1016/S0304-4076(03)00157-X"),
     "rencher2012": _ref("Rencher & Christensen 2012", "Rencher AC, Christensen WF (2012). Methods of Multivariate Analysis (3rd ed.). Wiley, Hoboken, NJ.", doi="10.1002/9781118391686"),
     "mauchly1940": _ref("Mauchly 1940", "Mauchly JW (1940). Significance test for sphericity of a normal n-variate distribution. The Annals of Mathematical Statistics 11(2):204-209.", doi="10.1214/aoms/1177731915"),
     "bartlett1954": _ref("Bartlett 1954", "Bartlett MS (1954). A note on the multiplying factors for various χ2 approximations. Journal of the Royal Statistical Society Series B 16(2):296-298.", doi="10.1111/j.2517-6161.1954.tb00174.x"),
     "hotelling1931": _ref("Hotelling 1931", "Hotelling H (1931). The generalization of Student's ratio. The Annals of Mathematical Statistics 2(3):360-378.", doi="10.1214/aoms/1177732979"),
-    "wellek2010": _ref("Wellek 2010", "Wellek S (2010). Testing Statistical Hypotheses of Equivalence and Noninferiority. 2nd ed. Chapman and Hall/CRC, Boca Raton.", doi="10.1201/EBK1439808184"),
-    "zhu2017": _ref("Zhu 2017", "Zhu H (2017). Sample size calculation for comparing two Poisson or negative binomial rates in noninferiority or equivalence trials. Statistics in Biopharmaceutical Research 9:107-115.", doi="10.1080/19466315.2016.1225594"),
-    "zhu2014": _ref("Zhu & Lakkis 2014", "Zhu H, Lakkis H (2014). Sample size calculation for comparing two negative binomial rates. Statistics in Medicine 33:376-387.", doi="10.1002/sim.5947"),
+    "wellek2010": _ref("Wellek 2010", "Wellek S (2010). Testing Statistical Hypotheses of Equivalence and Noninferiority. 2nd ed. Chapman and Hall/CRC, Boca Raton, FL.", doi="10.1201/EBK1439808184"),
+    "zhu2017": _ref("Zhu 2017", "Zhu H (2017). Sample size calculation for comparing two Poisson or negative binomial rates in noninferiority or equivalence trials. Statistics in Biopharmaceutical Research 9(1):107-115.", doi="10.1080/19466315.2016.1225594"),
+    "zhu2014": _ref("Zhu & Lakkis 2014", "Zhu H, Lakkis H (2014). Sample size calculation for comparing two negative binomial rates. Statistics in Medicine 33(3):376-387.", doi="10.1002/sim.5947"),
     "heagerty1996": _ref("Heagerty & Zeger 1996", "Heagerty PJ, Zeger SL (1996). Marginal regression models for clustered ordinal measurements. Journal of the American Statistical Association 91(435):1024-1036.", doi="10.1080/01621459.1996.10476973"),
     "helsel2011": _ref("Helsel 2011", "Helsel DR (2011). Statistics for Censored Environmental Data Using Minitab and R, 2nd edition. Wiley.", doi="10.1002/9781118162729"),
     "boos1992": _ref("Boos 1992", "Boos DD (1992). On generalized score tests. The American Statistician 46:327-333.", doi="10.1080/00031305.1992.10475921"),
@@ -9018,3 +9108,192 @@ BASIS['table.combine_studies p_values= with test_method="stouffer"'] = _b(
     "follow the effect expected (Heard & Rubin-Delanchy 2018). Stouffer's z adds the evidence on the z scale, so "
     "one very small p-value counts for less than in Fisher's method.",
     ("heard2018",), "P3", "At least 2 p-values, each above 0 and at most 1.")
+
+# book gaps, batch A (design BOOK_GAPS_DESIGN_2026-12-17, approved by Manish 2026-12-17)
+REFERENCES.update({
+    "belsley1980": _ref("Belsley et al. 1980", "Belsley DA, Kuh E, Welsch RE (1980). Regression Diagnostics: "
+                        "Identifying Influential Data and Sources of Collinearity. Wiley, New York.",
+                        doi="10.1002/0471725153"),
+    "mair2020": _ref("Mair & Wilcox 2020", "Mair P, Wilcox R (2020). Robust statistical methods in R using the WRS2 "
+                     "package. Behavior Research Methods 52:464-488.", doi="10.3758/s13428-019-01246-w"),
+    "wilcox2011": _ref("Wilcox & Tian 2011", "Wilcox RR, Tian TS (2011). Measuring effect size: a robust "
+                       "heteroscedastic approach for two or more groups. Journal of Applied Statistics "
+                       "38(7):1359-1368.", doi="10.1080/02664763.2010.498507"),
+    "box1962": _ref("Box & Tidwell 1962", "Box GEP, Tidwell PW (1962). Transformation of the independent variables. "
+                    "Technometrics 4(4):531-550.", doi="10.1080/00401706.1962.10490038"),
+    "friendly1994": _ref("Friendly 1994", "Friendly M (1994). Mosaic displays for multi-way contingency tables. "
+                         "Journal of the American Statistical Association 89(425):190-200.",
+                         doi="10.1080/01621459.1994.10476460"),
+})
+BASIS['table.show_rows_that_pull_model show="all measures"'] = _b(
+    "Every row in table order with DFBETAS (\"pull on <effect>\"), DFFITS (\"pull on own prediction\") and the "
+    "covariance ratio (\"pull on errors\"): statsmodels OLSInfluence for outcome=\"numbers\", R "
+    "influence.measures() for the other outcomes; the printout counts the rows beyond 2 / sqrt(n), 2 * sqrt(p / n) "
+    "and |ratio - 1| above 3 * p / n.",
+    "Leave out show= for the rows above Cook's 4 / n only.",
+    "Cook's distance sums a row's pull over all effects; DFBETAS shows which effect it moves, DFFITS its own "
+    "prediction and the covariance ratio the precision (Belsley, Kuh & Welsch 1980). Their cut-offs are rules of "
+    "thumb from the same book, given to flag rows to look at, not to remove.",
+    ("belsley1980", "cook1977"), "P5", "Not with grouped_by= (whole groups are checked there); the cut-offs are "
+    "printed, not applied.", "published")
+BASIS['table.compare_averages_of based_on="trimmed averages"'] = _b(
+    "20 % trimmed averages: 2 groups by Yuen's test (SciPy ttest_ind(trim=0.2)), 3 or more by Wilcox's one-way "
+    "ANOVA on trimmed averages (R WRS2::t1way(tr = 0.2)), with the explanatory measure of effect size and its "
+    "bootstrap interval (100 resamples, seed 1).",
+    "\"trimmed averages 10\" (or another percent below 50); based_on=\"ranks\"; the default, Welch's tests on "
+    "averages.",
+    "Trimmed averages keep the test's power when a few values are extreme or the tails are heavy, where the average "
+    "loses it, and 20 % is the amount Wilcox recommends (Wilcox & Keselman 2003; Mair & Wilcox 2020). Yuen 1974 "
+    "extends Welch's test to them; the explanatory effect size is Wilcox & Tian 2011's.",
+    ("yuen1974", "wilcox2003", "mair2020", "wilcox2011"), "P3",
+    "Not with test_method= (other than \"yuen\"), p_value_by=, same_within= or in_order=; 3 or more groups need R; "
+    "a Winsorised spread of 0 stops with advice.", "published")
+BASIS['table.compare_each_pair_of based_on="trimmed averages"'] = _b(
+    "Each pair by Yuen's test of 20 % trimmed averages, R WRS2::lincon(tr = 0.2): intervals that hold for all the "
+    "pairs at once, and p-values adjusted by Hochberg's method, lincon's own default.",
+    "\"trimmed averages 10\"; based_on=\"ranks\"; the default, Welch's t-tests with Holm's adjustment.",
+    "lincon is the follow-up WRS2 gives to the ANOVA on trimmed averages (Mair & Wilcox 2020). Its default, "
+    "Hochberg's step-up method (Hochberg 1988), is kept so the numbers match WRS2; it differs from the Holm "
+    "adjustment of the default pair tests, and the printout says so.",
+    ("mair2020", "hochberg1988", "yuen1974"), "P3",
+    "95 % intervals only; not with test_method=, against=, matched_by=, value=, show= or sides=.", "published")
+BASIS['table.compare_before_and_after based_on="trimmed averages"'] = _b(
+    "Yuen's test for paired values on 20 % trimmed averages, R WRS2::yuend(after, before, tr = 0.2), two-sided, with "
+    "its 95 % interval and the explanatory measure of effect size.",
+    "\"trimmed averages 10\"; based_on=\"ranks\" (Wilcoxon signed-rank); the default, the paired t-test.",
+    "The paired form of Yuen's trimmed test (Wilcox & Keselman 2003; Mair & Wilcox 2020) keeps its power when a few "
+    "changes are extreme; it compares the trimmed averages of the two columns, allowing for the pairing.",
+    ("yuen1974", "wilcox2003", "mair2020"), "P3",
+    "Two-sided and 95 % only (yuend fixes both); columns of numbers only; a Winsorised spread of 0 stops with "
+    "advice.", "published")
+BASIS["table.find_correlation_between allowing_for=, taken_out_of="] = _b(
+    "The semi-partial (part) correlation from R ppcor::spcor.test(): allowing_for= is taken out of the column named "
+    "in taken_out_of= only.",
+    "Leave out taken_out_of= for the partial correlation (taken out of both columns).",
+    "The semi-partial correlation, squared, is what one column adds to explaining the other on top of the third, "
+    "which the partial correlation does not say (Kim 2015).",
+    ("kim2015",), "P3", "taken_out_of= needs allowing_for= and must name one of the two columns.", "published")
+BASIS['table.check_model_of outcome="yes or no" (Box-Tidwell)'] = _b(
+    "The Box-Tidwell check of a straight log-odds link: each number column of using= with every value above 0 gets "
+    "the column times its log, all in one refit (statsmodels GLM Binomial, as R glm()), and its Wald z is the test.",
+    "Draw the column against the log-odds, or fit a curve with curve_for= and with_knots= on explain().",
+    "A logistic model assumes each number column is straight on the log-odds scale; the added x log(x) term tests "
+    "that (Box & Tidwell 1962; Hosmer, Lemeshow & Sturdivant 2013).",
+    ("box1962", "hosmer2013"), "P3", "Columns with 0 or below are left out with a note; only the columns that bend "
+    "are named.", "published")
+BASIS["draw_share_tiles"] = _b(
+    "A mosaic plot from statsmodels graphics.mosaicplot.mosaic: one column of tiles for each x group, as wide as its "
+    "share of the rows, the tiles as tall as each colour group's share in it, a gap of 0.01, no words on the tiles.",
+    "draw_count_bars(stacked=True) for counts; compare_counts_of() for the test.",
+    "Areas proportional to the counts show both the group sizes and the split inside each group, so a link between "
+    "the two columns shows as tiles at different heights (Friendly 1994).",
+    ("friendly1994",), "P3", "Two group columns; a third stops with advice (one chart for each of its groups).",
+    "published")
+
+# book gaps, batch B (design BOOK_GAPS_DESIGN_2026-12-17, approved by Manish 2026-12-17)
+REFERENCES.update({
+    "bishop2007": _ref("Bishop et al. 2007", "Bishop YMM, Fienberg SE, Holland PW (2007). Discrete Multivariate "
+                       "Analysis: Theory and Practice. Springer, New York (first published 1975).",
+                       doi="10.1007/978-0-387-72806-3"),
+    "cousineau2005": _ref("Cousineau 2005", "Cousineau D (2005). Confidence intervals in within-subject designs: A "
+                          "simpler solution to Loftus and Masson's method. Tutorials in Quantitative Methods for "
+                          "Psychology 1(1):42-45.", doi="10.20982/tqmp.01.1.p042"),
+    "morey2008": _ref("Morey 2008", "Morey RD (2008). Confidence intervals from normalized data: A correction to "
+                      "Cousineau (2005). Tutorials in Quantitative Methods for Psychology 4(2):61-64.",
+                      doi="10.20982/tqmp.04.2.p061"),
+    "venn1880": _ref("Venn 1880", "Venn J (1880). On the diagrammatic and mechanical representation of propositions and "
+                     "reasonings. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science "
+                     "10(59):1-18.", doi="10.1080/14786448008626877"),
+    "thompson2008si": _ref("Thompson & Taylor 2008", "Thompson A, Taylor BN (2008). Guide for the Use of the "
+                           "International System of Units (SI). NIST Special Publication 811. National Institute of "
+                           "Standards and Technology, Gaithersburg.", doi="10.6028/NIST.SP.811e2008"),
+    "benshachar2020": _ref("Ben-Shachar et al. 2020", "Ben-Shachar MS, Ludecke D, Makowski D (2020). effectsize: "
+                           "Estimation of effect size indices and standardized parameters. Journal of Open Source "
+                           "Software 5(56):2815.", doi="10.21105/joss.02815"),
+    "rosenthal1991": _ref("Rosenthal 1991", "Rosenthal R (1991). Meta-Analytic Procedures for Social Research, "
+                          "revised edition. Sage, Newbury Park.", doi="10.4135/9781412984997"),
+    "chinn2000": _ref("Chinn 2000", "Chinn S (2000). A simple method for converting an odds ratio to effect size for use "
+                      "in meta-analysis. Statistics in Medicine 19(22):3127-3131.",
+                      doi="10.1002/1097-0258(20001130)19:22<3127::AID-SIM784>3.0.CO;2-M"),
+})
+BASIS["table.compare_counts_of for_each_group_in= with a list of columns"] = _b(
+    "A hierarchical loglinear analysis of the column and the group columns by backward elimination: from the model "
+    "with every interaction (the saturated model), each interaction that is not part of a larger one still in the "
+    "model is tested by the likelihood-ratio chi-square of R anova() of two nested R MASS::loglm() fits (fitted "
+    "until the margins agree to 1e-10); the one with the largest p-value is taken out when that p-value is 0.05 or "
+    "more, the model is fitted again, and the steps repeat until every interaction that could go has a p-value "
+    "below 0.05. Before the steps, the joint tests of all interactions of K columns and more (K-way and higher); "
+    "after them, the final model, every column named, with its likelihood-ratio and Pearson chi-square against the "
+    "saturated model. The single columns stay in every model.",
+    "Two columns at a time (the chi-square test, show=\"cells\"); explain(outcome=\"counts\") on a table of counts "
+    "for one chosen model.",
+    "Backward elimination one interaction at a time keeps the models hierarchical, so a term stays with every part "
+    "it is made of, and an interaction is tested again once its neighbour is gone (Bishop, Fienberg & Holland 2007; "
+    "loglm in Venables & Ripley 2002). Each step compares nested models by the likelihood-ratio chi-square, because "
+    "differences of it between nested models follow the chi-square distribution and differences of Pearson's do "
+    "not; Pearson's is given only for the fit of the final model. The single columns are kept because their counts "
+    "are set by how the rows were collected, not by a link between columns. MASS's own loglm() stops its fitting at "
+    "a margin difference of 0.1; a tighter 1e-10 gives the maximum-likelihood fit, the same deviances as a Poisson "
+    "GLM.",
+    ("bishop2007", "venables2002"), "P3",
+    "Not with test_method=, show=, in_order=, p_value_by=, sides= or interval=; each column needs 2 values; cells "
+    "below 5 rows get a note, and so does an empty combination of two columns (loglm does not lower the degrees of "
+    "freedom for it).", "published")
+BASIS["draw_error_bars matched_by="] = _b(
+    "Within-subject bars from R Rmisc::summarySEwithin(): each subject's own average is taken out and the grand "
+    "average put back (Cousineau 2005), and Morey's (2008) correction sqrt(k / (k - 1)) is applied, for the standard "
+    "error or the 95 % confidence interval.",
+    "Leave out matched_by= for the bars of independent rows.",
+    "With the same subjects at every x, ordinary bars include the differences between subjects, which the comparison "
+    "of the x groups does not depend on; the normalised bars leave them out, and Morey's correction makes their "
+    "width right (Cousineau 2005; Morey 2008).",
+    ("cousineau2005", "morey2008"), "P3",
+    "\"standard deviation\" stops with advice; every subject needs one value at each x; not with column=.",
+    "published")
+BASIS["table.explain neighbours_alike_in_order_of= with grouped_by="] = _b(
+    "A linear mixed model with neighbouring rows alike inside each group: R nlme::lme(random = ~ 1 | group, "
+    "correlation = corAR1(form = ~ order | group)) by REML, corCAR1 when the gaps are uneven; own_slope_for= "
+    "gives random = ~ slope | group. It is compared with the same mixed model without the correlation by anova().",
+    "Leave out grouped_by= for generalised least squares (nlme::gls); leave out neighbours_alike_in_order_of= for "
+    "the usual mixed model.",
+    "Repeated readings of one unit are often more alike when close in time, beyond what the unit's own level "
+    "explains; an AR(1) structure inside each group models that (Pinheiro & Bates 2000, chapter 5).",
+    ("pinheiro2000",), "P3",
+    "One column of groups; order values repeated inside a group are refused; a spread between groups of about 0 "
+    "gets a note.", "published")
+BASIS["draw_shared_circles"] = _b(
+    "A Venn diagram from matplotlib-venn (venn2, venn3): one circle for each colour group holding the different "
+    "values of the column there, the parts sized by their counts and the counts written in.",
+    "table.count_different_values_in(..., for_each_group_in=) for the counts alone.",
+    "Overlapping circles show at once which values the groups share and which are their own (Venn 1880); sizing the "
+    "parts by their counts keeps the picture honest about how many.",
+    ("venn1880",), "P3", "2 or 3 groups; more stop with advice; needs the extra simplydata[venn].", "published")
+BASIS["table.change_unit_in"] = _b(
+    "Temperatures by SciPy scipy.constants.convert_temperature; other units by the exact factor of SymPy "
+    "sympy.physics.units.convert_to (1 mile = 1.609344 km, 1 inch = 2.54 cm, as NIST gives them).",
+    "numbers.change_unit for numbers outside a table; change_column(\"x * 1.8 + 32\") for a formula of your own.",
+    "Exact factors avoid rounding a factor by hand, and SymPy's definitions follow the SI and NIST SP 811 values "
+    "(Thompson & Taylor 2008; Meurer et al. 2017). SymPy's nautical mile is not the international one, so nautical "
+    "miles and knots are left out.",
+    ("thompson2008si", "meurer2017", "virtanen2020"), "P3",
+    "Units of different kinds stop and list the units of the same kind; lengths, masses and the rest need SymPy "
+    "(simplydata[exact]).", "published")
+BASIS["nums.change_unit"] = _b(
+    "The same as table.change_unit_in: SciPy convert_temperature for temperatures, the exact SymPy convert_to factor "
+    "for the other units.",
+    "table.change_unit_in for a column of a table.",
+    "The same parents and the same NIST factors as table.change_unit_in (Thompson & Taylor 2008).",
+    ("thompson2008si", "meurer2017"), "P3", "Units of different kinds stop and list the units of the same kind.",
+    "published")
+BASIS["sdata.find_correlation_from"] = _b(
+    "r from a reported statistic by R effectsize: t_to_r (r = t / sqrt(t^2 + df), 95 % interval from the noncentral "
+    "t), z_to_r (r = z / sqrt(z^2 + rows), 95 % interval from the normal z), d_to_r (r = d / sqrt(d^2 + 4)) and "
+    "oddsratio_to_r (the log odds ratio times sqrt(3) / pi as d, then r).",
+    "table.find_correlation_between when the rows are at hand.",
+    "These are the usual conversions of meta-analysis (Ben-Shachar et al. 2020); d and the odds ratio take two "
+    "groups of the same size, and the odds ratio also a logistic distribution in each group (Chinn 2000), which the "
+    "printout says. effectsize's z / sqrt(z^2 + rows) keeps r between -1 and 1; Rosenthal's (1991) z / sqrt(rows), "
+    "used in many textbooks, gives a slightly larger r (z = 2.1 on 40 rows: 0.332 against 0.315), which the "
+    "printout also says.",
+    ("benshachar2020", "chinn2000", "rosenthal1991"), "P3", "Exactly one of t=, z=, d=, odds_ratio=; t= needs degrees_of_freedom=, "
+    "z= needs rows=.", "published")

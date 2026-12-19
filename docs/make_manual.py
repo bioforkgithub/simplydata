@@ -281,6 +281,9 @@ UNDERNEATH = {
     "draw_qq_dots": "SciPy (stats.probplot, against a fitted scipy.stats distribution for distribution=) for the points "
                "and the line; matplotlib draws them",
     "draw_cumulative_share": "seaborn (ecdfplot)",
+    "draw_share_tiles": "statsmodels (mosaic)",
+    "draw_shared_circles": "matplotlib-venn (venn2, venn3; simplydata[venn]), from the different values pandas or "
+                           "Polars find in each group",
     "draw_count_bars": "seaborn (countplot)",
     "draw_all_dots": "seaborn (swarmplot; stripplot for groups of more than 100 dots)",
     "draw_side_histograms": "matplotlib (hist), with NumPy choosing the bins",
@@ -369,6 +372,10 @@ UNDERNEATH = {
                               "BSDA::tsum.test for the interval of the difference (simplydata[r])",
     "sdata.compare_counts": "SciPy (stats.chi2_contingency, fisher_exact; contingency.association), as "
                             "table.compare_counts_of",
+    "sdata.find_correlation_from": "R effectsize (t_to_r, z_to_r, d_to_r, oddsratio_to_r) (simplydata[r])",
+    "table.change_unit_in": "SciPy (constants.convert_temperature) for temperatures; SymPy (physics.units.convert_to, "
+                            "simplydata[exact]) for the exact factor of the other units",
+    "nums.change_unit": "as table.change_unit_in",
     # risks, rates and diagnostic tests
     "table.compare_risks": "statsmodels (proportion_confint, confint_proportions_2indep with Newcombe's interval, "
                            "Table2x2, StratifiedTable for allowing_for=, tost_proportions_2indep for same_within=); "

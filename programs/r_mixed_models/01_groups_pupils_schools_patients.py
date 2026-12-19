@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 12: simplydata and R: Mixed models and model averages
+"""Understanding 101 Packages, chapter 12: simplydata and R: Mixed models and model averages
 Program 1 of 2: Groups: pupils in schools, patients over time
 
 What these R packages are for: These R packages fit models for data in groups, such as pupils in classes in
@@ -99,6 +99,16 @@ patients.compare_averages_of("pain", for_each_group_in="ward", grouped_by="patie
 # R (geepack) job: generalised estimating equations with neighbours in time (geeglm).
 patients.sort_by("patient", "week")
 patients.explain("pain", using=["week"], grouped_by="patient", effects="for the whole population", within_groups="in time order")
+
+# ---- Step 15: Error bars when the same people are measured again
+# Each pupil has a mark in every subject. These bars leave out how much the pupils differ from each other, so
+# they show how sure the comparison of the subjects is.
+# R (Rmisc) job: within-subject intervals (summarySEwithin).
+marks = sdata.get_example("marks")
+bars = sdata.chart(marks)
+bars.draw_dots(x="subject", y="marks")
+bars.draw_error_bars("confidence interval", matched_by="name")
+bars.save("within_bars.png")
 
 
 # ---- What you learned

@@ -42,6 +42,18 @@ def _num(x) -> str:
     return num(x)
 
 
+def _score(x) -> str:
+    """A propensity score for the overlap line. A score from logistic regression lies strictly between 0 and 1, so
+    one that would round to 0 or 1 is said as "below 0.001" or "above 0.999", never as 0 or 1 (the statistics book,
+    chapter 20, found a score of 1.2e-10 printed as 0)."""
+    x = float(x)
+    if 0 <= x < 0.001:
+        return "below 0.001"
+    if 0.999 < x <= 1:
+        return "above 0.999"
+    return _num(x)
+
+
 def _read_choice(step, option, value, choices, spellings=None):
     text = value.strip().lower() if isinstance(value, str) else value
     text = (spellings or {}).get(text, text)
@@ -66,7 +78,8 @@ class CausalWords:
         In observational data the groups often differ before anything happens (older, sicker ...). This word
         first models each row's chance of being in a group from the columns of allowing_for= (the propensity
         score, R glm), then makes the groups alike in those columns and compares the column:
-        test_method="weighting" (the default) weights each row by its score (R WeightIt::weightit() and
+        test_method="weighting" (the default) weights each row by 1 divided by its chance of being in its own
+        group (R WeightIt::weightit() and
         lm_weightit(), whose standard errors allow for the estimated weights); test_method="matching" pairs each row
         of one group with the row of the other group with the nearest score (R MatchIt::matchit(), 1:1
         nearest neighbour), with match_within=0.2 leaving out pairs further apart than 0.2 standard deviations
@@ -185,11 +198,24 @@ class CausalWords:
         in_f, in_r = ps[t == 1], ps[t == 0]
         outside_f = int(((in_f < in_r.min()) | (in_f > in_r.max())).sum())
         outside_r = int(((in_r < in_f.min()) | (in_r > in_f.max())).sum())
-        print(f"Overlap: the scores run from {_num(in_f.min())} to {_num(in_f.max())} in \"{_label(focal)}\" and from "
-              f"{_num(in_r.min())} to {_num(in_r.max())} in \"{_label(ref)}\"; {outside_f} row"
+        # what the rows outside the overlap do to the answer depends on the method (the statistics book, chapter 20:
+        # "their effect is guessed from the model" was wrong for both, as neither fits a model of the outcome; "no row
+        # like them" overstated it, as a row just past the edge can have a close neighbour; and with match_within=,
+        # MatchIt's caliper=, a row there is left out unless a partner still free lies within the caliper)
+        edge = " (the other group has no score that high or that low"
+        if test_method == "weighting":
+            outside_why = (edge + ", so for those rows the answer leans on the propensity model and on the other "
+                           "group's nearest rows, which can get large weights).")
+        elif match_within is None:
+            outside_why = (edge + f': a row of "{_label(focal)}" above that range is paired with a partner of lower '
+                           "score, and one below it with a partner of higher score).")
+        else:
+            outside_why = (edge + f': a row of "{_label(focal)}" there is paired only if a partner still free lies '
+                           "within the caliper of match_within=, and is left out otherwise).")
+        print(f"Overlap: the scores run from {_score(in_f.min())} to {_score(in_f.max())} in \"{_label(focal)}\" and "
+              f"from {_score(in_r.min())} to {_score(in_r.max())} in \"{_label(ref)}\"; {outside_f} row"
               f"{'' if outside_f == 1 else 's'} of \"{_label(focal)}\" and {outside_r} of \"{_label(ref)}\" lie "
-              "outside the other group's range" + (" (no row like them in the other group: their effect is guessed "
-                                                   "from the model)." if outside_f + outside_r else "."))
+              "outside the other group's range" + (outside_why if outside_f + outside_r else "."))
         # ---- 3. the balance table
         rows_b = [self._balance_name(r, shown_names) for r in found["rows"]]
         width = max(len(r) for r in rows_b)
@@ -252,7 +278,8 @@ class CausalWords:
             print(f"Method: 1:1 nearest-neighbour matching on the propensity score without replacement (R "
                   f"MatchIt::matchit(method = \"nearest\", distance = \"glm\"{caliper})), the effect from lm() on the "
                   "matched rows with standard errors clustered on the pairs (sandwich::vcovCL, t test), as the "
-                  f"MatchIt vignette does; {BALANCE_FROM}.")
+                  "MatchIt vignette recommends; the vignette also adjusts for the matched columns in that model, "
+                  f"which simplydata does not; {BALANCE_FROM}.")
             if match_within is not None:  # fix batch "silent wrong answers 2": MatchIt's caliper= is on the score
                 print(f"Note: match_within= (caliper= in MatchIt) is on the logit of the score. MatchIt's own caliper = "
                       f"{_num(match_within)} without link = \"linear.logit\" is in standard deviations of the score "

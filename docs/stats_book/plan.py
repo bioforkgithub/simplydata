@@ -92,8 +92,10 @@ class Entry(NamedTuple):
     code:       where the code comes from, taken by key from an example that is already tested, in order:
                 "help:<learn key>" (the manual's example of the word, simplydata.learn.HELP_EXAMPLES),
                 "underneath:<key>" (the simplydata side of a "The same underneath" box, UNDERNEATH),
-                "steps:<key>" (a step of the book "Understanding N Packages", docs/book/steps.py) or
-                "case:<word>|<title>" (a case of the reliability study, validation/cases*.py)
+                "steps:<key>" (a step of the book "Understanding N Packages", docs/book/steps.py),
+                "case:<word>|<title>" (a case of the reliability study, validation/cases*.py) or
+                "example:<practice table>" (only table = sdata.get_example("<practice table>"), for steps that
+                start from a table read before)
     reading:    how to read the printed answer, line by line, and what to write in a report
     references: keys of simplydata._method_basis.REFERENCES
     terms:      the terms of glossary.py this entry explains for the first time in its chapter
@@ -168,7 +170,9 @@ CHAPTERS = [
         "dist.find_average", "dist.find_median", "dist.find_standard_deviation", "dist.find_variance",
         "dist.show_summary", "dist.make_random_numbers", "dist.draw_chart", "dist.turn_into_table",
         "dist.show_parameters", "dist.take_function", "sdata.find_parameter_that_gives", "fit_distribution",
-        "draw_qq_dots"),
+        "draw_qq_dots",
+        # book gaps, batch B: the Venn diagram ("A and B", "A or B")
+        "draw_shared_circles"),
         opening=(
             "Chapter 1 described the rows you have. This chapter is about the shapes that values can follow. A "
             "shape, such as the bell shape, is called a distribution. It says how likely each value is. Once you "
@@ -198,7 +202,9 @@ CHAPTERS = [
         built=True),
     Chapter(4, "ch04_two_groups", "One and two groups", (
         "table.compare_averages_of", "table.compare_before_and_after", "sdata.compare_averages",
-        "table.compare_shapes_of"),
+        "table.compare_shapes_of",
+        # book gaps, batch B: r from a reported t, z, d or odds ratio (effect size conversions)
+        "sdata.find_correlation_from"),
         opening=(
             "Chapter 3 tested one column against a value chosen beforehand. This chapter compares two sets of "
             "values. There are two kinds of comparison. In the first, the groups hold different people, such as "
@@ -227,7 +233,9 @@ CHAPTERS = [
         built=True),
     Chapter(6, "ch06_counts_risks_rates", "Counts and tables, risks and rates", (
         "table.compare_counts_of", "sdata.compare_counts", "table.compare_risks", "table.compare_rates",
-        "table.find_rate_of", "sdata.compare_risks", "sdata.compare_rates"),
+        "table.find_rate_of", "sdata.compare_risks", "sdata.compare_rates",
+        # book gaps, batch A: the mosaic plot of two columns of kinds
+        "draw_share_tiles"),
         opening=(
             "Chapters 3 to 5 compared numbers, such as marks and waiting times. This chapter is about counts. "
             "Many questions ask how often something happens: who caught an infection, who died, who passed. The "
@@ -364,9 +372,34 @@ CHAPTERS = [
         built=True),
     Chapter(15, "ch15_planning_and_surveys", "Power, sample size, study designs and surveys", (
         "sdata.find_how_many_needed", "sdata.find_chance_of_finding", "sdata.make_design_table",
-        "sdata.make_random_assignments", "table.use_survey_design")),
+        "sdata.make_random_assignments", "table.use_survey_design"),
+        opening=(
+            "Chapters 3 to 14 analysed data that were already collected. This chapter is about the time before "
+            "that. How many people does a study need? In what order should the tanks get their treatments? Who "
+            "gets which treatment? The first entries plan the size of a study. A study that is too small will "
+            "likely miss a real difference. A study that is too large wastes time and money, and may put people at "
+            "risk for nothing. You choose the smallest difference that matters, and simplydata finds the number "
+            "needed. There are plans for averages, percents, intervals, ranks, sameness, models, rates, survival, "
+            "clusters and simulation. Then come designs: random samples, randomisation lists, and layouts for field, "
+            "lab and computer experiments. The last entries analyse surveys. A survey that drew its rows by a plan, "
+            "with weights and strata, needs answers that follow the plan. Most examples plan made-up studies. The "
+            "others use the practice tables \"marks\", \"clinic\" and \"sampled_schools\". Chapter 16 turns to combining studies."),
+        built=True),
     Chapter(16, "ch16_combining_studies", "Combining studies", (
-        "table.combine_studies", "draw_forest_plot", "draw_funnel_plot")),
+        "table.combine_studies", "draw_forest_plot", "draw_funnel_plot"),
+        opening=(
+            "Earlier chapters looked at one study at a time. This chapter puts several finished studies together. This is a "
+            "meta-analysis. One study rarely settles a question. Ten studies of the same question will each give "
+            "a somewhat different answer. Part of that is chance, and part is real. The first entry combines the "
+            "studies with random effects. It gives the average effect, how much the studies differ, and the range "
+            "for a new study. A forest plot shows it all in one picture. Then come the ways in: counts, or "
+            "estimates with their intervals. Later entries cover one common effect, other ways to find the spread, "
+            "and the choice of interval. Mantel-Haenszel and Peto combine counts of rare events. Subgroups and "
+            "meta-regression ask why studies differ. The funnel plot asks whether small studies are missing. "
+            "Chapter 14 combined bare p-values; this chapter combines effects. The examples use the practice "
+            "tables \"bcg\" and \"passive_smoking\". Both are made up, in the shape of real, published sets of "
+            "studies. Chapter 17 turns to patterns across many columns."),
+        built=True),
     Chapter(17, "ch17_many_columns", "Patterns across many columns", (
         "table.add_principal_components", "table.find_principal_components_of", "table.add_clusters",
         "table.find_distances_between_rows", "table.find_distances_to_rows_of", "table.add_nmds",
@@ -393,14 +426,69 @@ CHAPTERS = [
         "table.add_trend_and_season", "table.find_autocorrelation_of", "nums.find_autocorrelation",
         "table.check_steady_over_time", "table.find_change_points_in", "draw_trend_and_season",
         "draw_autocorrelation_bars", "draw_cross_correlation_bars", "draw_lag_dots", "table.forecast",
-        "nums.forecast", "draw_forecast", "table.compare_forecasts_for")),
+        "nums.forecast", "draw_forecast", "table.compare_forecasts_for"),
+        opening=(
+            "A time series is a run of readings taken one after another, such as visitors each month. Earlier "
+            "chapters treated each row as new information. In a time series, each reading is often like the one "
+            "before. So ordinary tests feel surer than they should. This chapter starts with simple steps: sums of "
+            "the last few rows, earlier values and changes, and smooth lines. Then it asks whether a series rises "
+            "or falls, and splits off a season that repeats. Next it asks how far back a series remembers its "
+            "past. Then it asks whether a series stays steady, or jumped at some point. After that come "
+            "forecasts, with intervals, and fair checks of them on held-back readings. The last entries take two "
+            "series together. The examples use the practice tables \"weather\", \"visitors\", \"sensor\", "
+            "\"river\" and \"fjord_logger\", and a few more. Chapter 19 turns to directions, places and "
+            "extremes."),
+        built=True),
     Chapter(19, "ch19_directions_places_extremes", "Directions, places and extremes", (
         "table.find_average_direction_of", "table.find_return_levels_of", "table.find_variogram_of",
         "table.find_nearest_rows_to", "table.find_fence_around", "table.find_triangles_between_points",
-        "table.find_regions_around_points", "draw_variogram", "draw_threshold_check")),
+        "table.find_regions_around_points", "draw_variogram", "draw_threshold_check"),
+        opening=(
+            "Chapter 18 was about readings in time. This chapter takes three kinds of data that ordinary methods "
+            "handle badly. The first is directions: compass bearings, times of day and months. They go round in a "
+            "circle, so 359° lies next to 1°. Their average and spread need their own methods. The second is "
+            "places on a map. Near places tend to be alike, so their rows are not independent. The entries ask "
+            "whether nearby places are alike, and how fast that fades with distance. Then come tools for filling "
+            "in between points, and for the geometry of points: nearest places, fences, triangles and regions. "
+            "The third is extremes: the rare, very high values, such as floods and storms. They follow their own "
+            "curves, and the entries give the level reached once in 100 years, on average. The examples use the practice "
+            "tables \"stations\", \"sea_levels\", \"rain\" and \"island\", and two small tables made in the code. "
+            "Chapter 20 turns to cause and effect."),
+        built=True),
     Chapter(20, "ch20_cause_and_effect", "Cause and effect from observational data", (
-        "table.compare_balanced_groups_of",)),
-    Chapter(21, "ch21_bayesian", "Bayesian answers", ()),
+        "table.compare_balanced_groups_of",),
+        opening=(
+            "Earlier chapters asked whether two things go together. This chapter asks whether one causes the "
+            "other. That is much harder. People who choose a treatment often differ from those who do not. A "
+            "randomised trial solves this, as chance decides who gets what. Then the groups are alike on average, "
+            "even in things no one measured. Often a trial is not possible. You then have an observational study: "
+            "it records who had a treatment, without choosing who gets it. You must make the groups alike "
+            "yourself. The first entry does this by weighting, the second by matching. Both use only the columns "
+            "you measured. Weighting and matching cannot balance a column that was not measured. The third entry "
+            "asks how a cause works: how much of an effect goes through a third column. Some methods are not in "
+            "simplydata yet. Difference-in-differences compares the change over time in a treated group with the "
+            "change in an untreated one. It assumes that both groups would have changed alike without the "
+            "treatment. This is called parallel trends. Eight more methods of this field are missing too. "
+            "Difference-in-differences and one of them, instrumental variables, can deal with some columns that "
+            "were not measured, under assumptions of their own. The appendix names them all, with packages that do "
+            "them. The examples use the made-up tables \"job_training\" and \"job_search\". Chapter 21 turns to "
+            "Bayesian answers."),
+        built=True),
+    Chapter(21, "ch21_bayesian", "Bayesian answers", (),
+            opening=(
+                "Earlier chapters gave p-values and confidence intervals. This chapter gives Bayesian answers to "
+                "the same questions. A Bayesian answer starts from a prior: what you believed before the data. The "
+                "data then update it into a posterior. From the posterior come credible intervals, which say where "
+                "a value lies with a 95 % chance, given the data, the model and the prior. Here a chance is how "
+                "sure you may be, not how often something happens in the long run, as in chapter 2. The first "
+                "entry shows this for "
+                "one average. Then come Bayes factors. A Bayes factor weighs two claims, such as a difference and "
+                "none, and can speak for either. The entries take two averages, before and after, one average, "
+                "counts and a correlation. Then come Bayesian models, fitted with random draws, and the checks they "
+                "need. Every Bayesian answer depends on its prior, so each entry names the prior it uses. The "
+                "examples use the practice tables \"marks\", \"clinic\" and \"school\", all made up. This is the "
+                "last chapter of the book."),
+            built=True),
 ]
 
 # Option entries taught in another chapter than their word's home: key -> chapter. Every other option entry of a
@@ -416,6 +504,9 @@ OPTION_CHAPTERS = {
     'table.compare_averages_of test_method="anova"': 5,
     'table.compare_averages_of test_method="jonckheere"': 5,
     'table.compare_averages_of test_method="median"': 5,
+    # book gaps, batch A: trimmed averages of 3 or more groups (Wilcox's ANOVA), beside the other tests of several
+    # groups; with 2 groups it is Yuen's test of chapter 4
+    'table.compare_averages_of based_on="trimmed averages"': 5,
     # chapter 6: counts (the share of each value with intervals that hold for all of them at once)
     "table.count_each interval=": 6,
     # chapter 6: counts (each pair of percents, beside the other tests of percents)
@@ -460,6 +551,9 @@ OPTION_CHAPTERS = {
     'table.explain effects=': 12,
     'table.compare_averages_of grouped_by=': 12,
     'table.compare_averages_of matched_by=': 12,
+    # book gaps, batch B: within-subject error bars (repeated measures) and AR(1) inside a mixed model
+    'draw_error_bars matched_by=': 12,
+    'table.explain neighbours_alike_in_order_of= with grouped_by=': 12,
     'table.compare_models grouped_by=': 12,
     'table.explain crossed_with=': 12,
     'table.explain grouped_by=': 12,

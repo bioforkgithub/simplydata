@@ -1,0 +1,3 @@
+To find Cohen's f² = 0.15 for 3 columns (temperature, salinity and depth) (the tested columns would explain 0.15 times as much of the spread as the model leaves unexplained) with an 80 % chance, using the F test at 0.05, you need 77 rows (each with a value in every column). Method: regression power (Cohen's f², statsmodels FTestPowerF2), as R pwr::pwr.f2.test().
+Note: each name counts as one column (one degree of freedom). A column of groups with k kinds counts as k - 1, and an interaction more; then give using= (and against=) as the number of columns.
+Cohen's rough guide calls this a medium effect (Cohen's f²: 0.02 small, 0.15 medium, 0.35 large); it is only a hint, sizes from your own field are better.

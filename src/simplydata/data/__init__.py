@@ -245,7 +245,7 @@ EXAMPLES = {
             "mcr1": "reads that matched colistin resistance gene mcr-1",
         },
     ),
-    # S3b-1 (combining studies): real, published study results (the only tables that are not made up)
+    # S3b-1 (combining studies): made up in the shape of real, published study results (DATA_LICENSES.md)
     "bcg": (
         "MADE-UP DATA: 13 made-up trials of a vaccine against tuberculosis, one row per trial, with the columns "
         "of the BCG trials of Colditz et al. (1994). Built in: the vaccine lowers the risk more far from the "
@@ -262,7 +262,8 @@ EXAMPLES = {
             "allocation": "how people were put into the groups: random, alternate or systematic",
         },
     ),
-    # S3c-3 (directions, places and extremes): stations and rain made up, sea_levels real (published)
+    # S3c-3 (directions, places and extremes): stations, rain and sea_levels made up (sea_levels like the published
+    # Port Pirie series, which the tests read from R ismev)
     "stations": (
         "MADE-UP DATA: 60 made-up sampling stations in a fjord on a coast: where each one is, how deep, the direction "
         "its current mostly flows to and the zinc in its sediment. Invented for practice; not from any real survey.",
@@ -345,7 +346,7 @@ EXAMPLES = {
             "p-value": "the p-value of the test of that gene",
         },
     ),
-    # S3d-1 (planning and surveys): a real stratified survey sample, and made-up answers on a scale
+    # S3d-1 (planning and surveys): a made-up stratified survey sample, and made-up answers on a scale
     "sampled_schools": (
         "MADE-UP DATA: 200 made-up schools sampled at random within school type (100 elementary of 4400, 50 "
         "middle of 1000, 50 high of 750), with their weights, for survey-weighted answers "
@@ -386,8 +387,9 @@ EXAMPLES = {
         "MADE-UP DATA: 614 made-up men, 185 who took a job training and 429 from a comparison survey, with the "
         "columns of the study of LaLonde (1986). The trained men differ from the others before the training "
         "(younger, less schooling, more often black and unmarried, lower earnings), so a plain comparison mixes "
-        "the training with who took it. Built in: the training adds 1800 dollars to the 1978 earnings. simplydata "
-        "was tested on the real data (R MatchIt's lalonde); see DATA_LICENSES.md.",
+        "the training with who took it. Built to add 1800 dollars to the 1978 earnings; because earnings cannot "
+        "go below 0, the effect actually in this table is about 1630 among the trained men and about 1680 for "
+        "everyone. simplydata was tested on the real data (R MatchIt's lalonde); see DATA_LICENSES.md.",
         {
             "treat": "1 = took part in the job training, 0 = from the comparison survey",
             "age": "age in years",
@@ -477,7 +479,8 @@ EXAMPLES = {
     ),
     "fjord_logger": (
         "MADE-UP DATA: a logger 10 m deep at St.4 during the fjord cruise: temperature and oxygen every 10 minutes, "
-        "in UTC (the samples are in local time).",
+        "in UTC (the samples are in local time). A slowly wandering water mass moves both columns, so they wander "
+        "together.",
         {
             "time_utc": "date and time in UTC, every 10 minutes from 2026-05-12 00:00 to 2026-05-14 23:50",
             "temperature": "water temperature in °C",
@@ -499,9 +502,8 @@ EXAMPLES = {
 
 
 def _list_examples() -> None:
-    print("Example tables you can use (made up for practice, except bcg and passive_smoking, real published "
-          "studies, ability_tests, real published test scores, sea_levels, real published sea levels, and "
-          "sampled_schools, a real survey sample):\n")
+    print("Example tables you can use (all made up for practice; some copy the columns of a real study, and "
+          "simplydata was tested on the real data, DATA_LICENSES.md):\n")
     for name, (about, columns) in EXAMPLES.items():
         print(f'  sdata.get_example("{name}")')
         print(f"      {about}")

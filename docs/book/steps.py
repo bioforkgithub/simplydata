@@ -1962,6 +1962,12 @@ STEPS = {
         "drawing a triangle mesh (Delaunay).",
         'mesh = sdata.chart(table)\nmesh.draw_triangles_between_points(x="price", y="count")\nmesh.save("triangles.png")'),
 
+    "draw_shared_circles": Step(
+        "Circles that share their values",
+        "Each shop is a circle holding the kinds of fruit it sold. Where the circles overlap are the kinds both "
+        "shops sold, and each part has its count written in.",
+        "a Venn diagram (venn2 of matplotlib-venn, drawn on matplotlib's axes).",
+        'circles = sdata.chart(table)\ncircles.draw_shared_circles("fruit", colour="shop")\ncircles.save("shared_circles.png")'),
     # ---------------------------------------------------------------- 5.10 Maps of values and the colour bar
     "draw_contour": Step(
         "Draw a map of heights",
@@ -3292,6 +3298,13 @@ STEPS = {
         "above the average.",
         "z-scores (zscore).",
         "marks.turn_into_z_scores()\nmarks.show_first_numbers(5)"),
+    "table.change_unit_in": Step(
+        "Change the unit of a column",
+        "The temperatures are in degrees Celsius. This changes them into Fahrenheit, with SciPy's own formula, and "
+        "undo() would take them back.",
+        "changing temperatures (convert_temperature).",
+        'weather = sdata.get_example("weather")\n'
+        'weather.change_unit_in("temperature", to="fahrenheit", recorded_in="celsius")'),
     # ---------------------------------------------------------------- 8.4 Fitting lines and curves
     "table.fit_line": Step(
         "Fit a straight line",
@@ -4104,6 +4117,12 @@ STEPS = {
         "chances, here the chance of more than 8 hours.",
         "fitting a distribution by maximum likelihood.",
         'fit = table.fit_distribution_to("hours", "gamma")\nfit.find_chance_that_value(is_above=8)'),
+    "draw_share_tiles": Step(
+        "Tiles that show two columns of kinds",
+        "Each class is a column of tiles, as wide as its share of the pupils. Inside it, the tiles are as tall as "
+        "the shares of pupils who passed and failed.",
+        "a mosaic plot (mosaic).",
+        'tiles = table.start_chart()\ntiles.draw_share_tiles(x="class", colour="passed")\ntiles.save("share_tiles.png")'),
     "table.find_likely_values_below_limit_of": Step(
         "Values reported only as below a limit",
         "A lab writes the detection limit when a reading is too small to measure. This small table of readings "
@@ -4502,6 +4521,12 @@ STEPS = {
         "The divisors of 28 add up to 28 without the number itself, so 28 is a perfect number.",
         "number theory (divisors).",
         'perfect = sdata.number_list([12, 28])\nperfect.find_number_fact("divisors")'),
+    "nums.change_unit": Step(
+        "Change miles into kilometres, exactly",
+        "SymPy knows that a mile is exactly 1.609344 km, so a marathon of 26.2 miles comes out right to the last "
+        "digit.",
+        "changing units with the exact factor (convert_to).",
+        'race = sdata.number_list([1, 13.1, 26.2])\nrace.change_unit(to="km", recorded_in="miles")'),
     # ---------------------------------------------------------------- 10.7 Exact grids
     "grid.check_if_grid_is": Step(
         "Check what kind of grid it is",
@@ -4607,6 +4632,27 @@ STEPS = {
         "Conover's pair test after Friedman's test (frdAllPairsConoverTest).",
         'table.compare_each_pair_of("pain", for_each_group_in="week", matched_by="patient", test_method="conover")',
         who="R (PMCMRplus)"),
+    'table.compare_averages_of based_on="trimmed averages"': Step(
+        "Compare groups on trimmed averages",
+        "A few very high values can hide a difference. This sets aside the lowest and highest 20 % of each age "
+        "group and compares the averages of the rest.",
+        "Wilcox's ANOVA on trimmed averages (t1way).",
+        'table.compare_averages_of("crp", for_each_group_in="age_group", based_on="trimmed averages")',
+        who="R (WRS2)"),
+    'table.compare_each_pair_of based_on="trimmed averages"': Step(
+        "Every pair on trimmed averages",
+        "The same trimmed averages, two age groups at a time, with intervals that hold for all the pairs at once. "
+        "The p-values are adjusted by Hochberg's method, and the answer says so.",
+        "pair tests of trimmed averages (lincon).",
+        'table.compare_each_pair_of("crp", for_each_group_in="age_group", based_on="trimmed averages")',
+        who="R (WRS2)"),
+    'table.compare_before_and_after based_on="trimmed averages"': Step(
+        "Before and after on trimmed averages",
+        "Pain is measured twice in the same patients. Yuen's paired test compares the trimmed averages of the two "
+        "weeks, row by row.",
+        "Yuen's paired test (yuend).",
+        'table.compare_before_and_after("pain_week_0", "pain_week_4", based_on="trimmed averages")',
+        who="R (WRS2)"),
     # ---------------------------------------------------------------- 11.2 Exact tests, shapes and outliers
     "sdata.compare_averages": Step(
         "Compare two averages when you only have the summary",
@@ -4671,6 +4717,13 @@ STEPS = {
         "the one-sample z-test (z.test).",
         'table.compare_average_to("crp", 5, test_method="z", standard_deviation=2)',
         who="R (BSDA)"),
+    "table.compare_counts_of for_each_group_in= with a list of columns": Step(
+        "Three columns of kinds at once",
+        "Is infection linked to the ward, to the age group, or to both together? The loglinear analysis takes out "
+        "the links one at a time, from the three-way link down, and tests each.",
+        "the hierarchical loglinear analysis (loglm and anova).",
+        'table.compare_counts_of("infected", for_each_group_in=["ward", "age_group"])',
+        who="R (MASS)"),
     # ---------------------------------------------------------------- 11.3 Correlations and many tests
     "table.compare_correlations": Step(
         "Is the correlation the same in two groups",
@@ -4684,6 +4737,14 @@ STEPS = {
         "hospital out first.",
         "the partial correlation (pcor.test).",
         'table.find_correlation_between("crp", "procalcitonin", allowing_for="patient_days", show="result table")',
+        who="R (ppcor)"),
+    "table.find_correlation_between allowing_for=, taken_out_of=": Step(
+        "Set the third column aside from one column only",
+        "Here the days in hospital are taken out of procalcitonin only. Squared, it is the share of CRP that "
+        "procalcitonin explains on top of the days.",
+        "the semi-partial correlation (spcor.test).",
+        'table.find_correlation_between("crp", "procalcitonin", allowing_for="patient_days", '
+        'taken_out_of="procalcitonin")',
         who="R (ppcor)"),
     'table.find_correlation_between test_method="somers"': Step(
         "Ordered scores, and the interval of a median",
@@ -4717,6 +4778,13 @@ STEPS = {
         'genes.add_adjusted_p_value_column("local_fdr", test_method="local fdr")\n'
         "genes.show_first_rows(5)",
         who="R (qvalue)"),
+    "sdata.find_correlation_from": Step(
+        "A correlation from a paper's t-value",
+        "A paper gives only t = 2.31 with 28 degrees of freedom. That is enough for the correlation r and its "
+        "95 % interval, to compare with other studies.",
+        "turning a t-value into r (t_to_r).",
+        "sdata.find_correlation_from(t=2.31, degrees_of_freedom=28)",
+        who="R (effectsize)"),
     # ---------------------------------------------------------------- 12.1 Pupils in schools, patients over time
     "table.explain grouped_by=": Step(
         "A model for pupils in schools",
@@ -4809,6 +4877,14 @@ STEPS = {
         'patients.explain("pain", using=["week"], grouped_by="patient", effects="for the whole population", '
         'within_groups="in time order")',
         who="R (geepack)"),
+    "draw_error_bars matched_by=": Step(
+        "Error bars when the same people are measured again",
+        "Each pupil has a mark in every subject. These bars leave out how much the pupils differ from each other, "
+        "so they show how sure the comparison of the subjects is.",
+        "within-subject intervals (summarySEwithin).",
+        'marks = sdata.get_example("marks")\nbars = sdata.chart(marks)\nbars.draw_dots(x="subject", y="marks")\n'
+        'bars.draw_error_bars("confidence interval", matched_by="name")\nbars.save("within_bars.png")',
+        who="R (Rmisc)"),
     # ---------------------------------------------------------------- 12.2 Model averages
     "table.find_model_averages_of": Step(
         "The average of each class, other columns allowed for",
@@ -4854,6 +4930,14 @@ STEPS = {
         "generalised least squares with neighbours alike (gls with corAR1).",
         'table.add_row_number_column("order")\n'
         'table.explain("marks", using=["hours"], neighbours_alike_in_order_of="order")',
+        who="R (nlme)"),
+    "table.explain neighbours_alike_in_order_of= with grouped_by=": Step(
+        "Neighbours alike inside each group",
+        "Each flask is measured every hour, so readings close in time are alike, and each flask has its own level. "
+        "The mixed model allows for both.",
+        "a mixed model with AR(1) inside each group (lme with corAR1).",
+        'culture = sdata.get_example("culture")\n'
+        'culture.explain("density", using=["hour"], grouped_by="flask", neighbours_alike_in_order_of="hour")',
         who="R (nlme)"),
     # ---------------------------------------------------------------- 13.1 Counts with many zeros, shares
     'table.explain outcome="counts with many zeros that vary a lot"': Step(
@@ -5069,15 +5153,18 @@ STEPS = {
         who="R (rstanarm, rstan, posterior)"),
     'table.check_model_of test_method="bayesian"': Step(
         "Check a Bayesian model",
-        "The model makes many new sets of marks. If they look like the real marks, the model fits.",
+        "The model makes many new sets of marks. If they look like the real marks, the check shows no clear misfit.",
         "the posterior predictive check (pp_check).",
-        'table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian")',
+        'check = table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian")\n'
+        'check.save("predictive_check.png")',
         who="R (rstanarm, rstan, posterior)"),
     'doc:check_model_of(test_method="bayesian", show="prior check") - rstanarm, posterior': Step(
         "Check the priors before the data",
         "show=\"prior check\" makes marks from the priors alone. They should be possible marks, not wild ones.",
         "the prior predictive check (stan_glm with prior_PD).",
-        'table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian", show="prior check")',
+        'prior = table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian",\n'
+        '                             show="prior check")\n'
+        'prior.save("prior_check.png")',
         who="R (rstanarm, posterior)"),
     # ---------------------------------------------------------------- 15.1 Is a test right
     "sdata.compare_to_truth": Step(

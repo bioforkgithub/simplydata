@@ -95,6 +95,44 @@ def gls(model, spread=None, spread_kind=None, order=None, order_kind=None):
                                    "the model comes from R nlme", **values))
 
 
+def lme_ar1(model, groups, order, order_kind, slopes=()):
+    """R nlme::lme(method = "REML") with random = ~ 1 | g (or ~ slope | g) and correlation = corAR1(form = ~ t | g)
+    (order_kind "even") or corCAR1(form = ~ t | g) ("uneven"), next to the same lme() without the correlation,
+    compared by anova(m0, m) (book gaps, batch B, F12: explain(grouped_by=, neighbours_alike_in_order_of=)).
+    slopes: the safe names (v0, v1 ...) of own_slope_for= columns."""
+    safe = {}
+    values, code = r_data(model, safe)
+    rhs = " + ".join(":".join(safe[v] for v in term) for term in model["terms"])
+    values["t"] = np.asarray(order, dtype=float)
+    values["g"] = np.array([str(v) for v in groups], dtype=object)
+    code += "d$t <- t; d$g <- factor(g); "
+    random = "~ " + (" + ".join(slopes) if slopes else "1") + " | g"
+    structure = ("corAR1" if order_kind == "even" else "corCAR1") + "(form = ~ t | g)"
+    code += (f"m0 <- nlme::lme(y ~ {rhs}, random = {random}, data = d, method = 'REML'); "
+             f"m <- nlme::lme(y ~ {rhs}, random = {random}, data = d, method = 'REML', "
+             f"correlation = nlme::{structure}); "
+             "tt <- summary(m)$tTable; "
+             "ci <- tryCatch(nlme::intervals(m, which = 'fixed')$fixed, error = function(e) NULL); "
+             "vc <- tryCatch(nlme::intervals(m, which = 'var-cov'), error = function(e) NULL); "
+             "a <- stats::anova(m0, m); sds <- nlme::VarCorr(m); "
+             "ci2 <- if (is.null(vc) || is.null(vc$corStruct)) NULL else vc$corStruct; "
+             "list(beta = unname(tt[, 1]), se = unname(tt[, 2]), df = unname(tt[, 3]), t = unname(tt[, 4]), "
+             "p = unname(tt[, 5]), "
+             "low = if (is.null(ci)) rep(NA_real_, nrow(tt)) else unname(ci[, 1]), "
+             "high = if (is.null(ci)) rep(NA_real_, nrow(tt)) else unname(ci[, 3]), "
+             "aic = stats::AIC(m), aic0 = stats::AIC(m0), "
+             "lr = a$L.Ratio[2], lr_df = a$df[2] - a$df[1], lr_p = a$`p-value`[2], "
+             "phi = unname(stats::coef(m$modelStruct$corStruct, unconstrained = FALSE)), "
+             "phi_low = if (is.null(ci2)) NA_real_ else unname(ci2[1, 1]), "
+             "phi_high = if (is.null(ci2)) NA_real_ else unname(ci2[1, 3]), "
+             "sd_names = rownames(sds), sd = suppressWarnings(as.numeric(sds[, 'StdDev'])), "
+             "n = m$dims$N, groups = unname(m$dims$ngrps[1]))")
+    return _flat(_call(code, ("nlme",), source="nlme::lme",
+                       what="A mixed model whose neighbouring rows are alike (R nlme::lme() with corAR1)",
+                       python_note="statsmodels MixedLM has no correlation between the rows of a group, so the model "
+                                   "comes from R nlme", **values))
+
+
 # ---------------------------------------------------------------- find_columns_that_predict
 def lasso(X, y, family, alpha, seed):
     """R glmnet::cv.glmnet(x, y, family =, alpha =, nfolds = 10) after set.seed(seed); the effects at

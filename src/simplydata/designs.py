@@ -35,8 +35,6 @@ KINDS = {"completely random": "completely random", "completely randomised": "com
          "latin square": "latin square", "lsd": "latin square",
          "split plot": "split plot", "split-plot": "split plot"}
 SEED_RULE = 'set.seed(seed, kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")'
-R36_NOTE = ("R's sample() changed in R 3.6.0, so a list made with an older R differs for the same seed; the printout "
-            "names the R version that made this one.")
 
 
 def _seed(step, with_seed, example, smallest=0):
@@ -104,7 +102,7 @@ def make_random_assignments(how_many=None, groups=2, in_blocks_of=None, for_each
     how_many=60          how many places the list needs (for each list; the last block is completed)
     groups=["A", "B"]    the names of the groups, or how many: groups=3 gives A, B and C
     in_blocks_of=[4, 6]  block sizes, each a multiple of the number of groups; with two or more sizes each
-                         block's size is chosen at random, so nobody can guess the end of a block. The default
+                         block's size is chosen at random, so the end of a block is hard to guess. The default
                          is 2 and 3 times the number of groups (4 and 6 for two groups).
     for_each_of=["Bergen", "Oslo"]  a separate list for each centre (stratified randomisation)
     with_seed=1          the same list again (with the same version of R)
@@ -169,8 +167,9 @@ def make_random_assignments(how_many=None, groups=2, in_blocks_of=None, for_each
 
     used = sorted(set(frame["block size"]))
     say_sizes = " and ".join(str(s) for s in used) if len(used) <= 4 else ", ".join(str(s) for s in used)
-    where = f" for each of {', '.join(lists[:-1]) + ' and ' + lists[-1] if len(lists) > 1 else lists[0]}" \
-        if for_each_of is not None else ""
+    where = (f" in {len(lists)} lists, one for each of "
+             f"{', '.join(lists[:-1]) + ' and ' + lists[-1] if len(lists) > 1 else lists[0]}" if len(lists) > 1
+             else f" for {lists[0]}") if for_each_of is not None else ""
     counts = frame.groupby("list" if for_each_of is not None else np.zeros(len(frame)), sort=False).size()
     extra = [int(c) for c in counts if int(c) != n]
     print(f"{len(frame)} assignments to {', '.join(names[:-1])} and {names[-1]}{where}, in random blocks of "
@@ -182,12 +181,14 @@ def make_random_assignments(how_many=None, groups=2, in_blocks_of=None, for_each
           "concealment).")
     if chose:
         print(f"simplydata chooses blocks of {2 * k} and {3 * k} places (2 and 3 times the number of groups), of random "
-              "sizes, so the end of a block cannot be guessed; in_blocks_of= sets other sizes.")
+              "sizes, so the end of a block is hard to guess; in an open trial larger blocks are safer (Schulz & "
+              f"Grimes 2002), such as in_blocks_of=[{3 * k}, {5 * k}].")
     if seed is None:
         print("Note: with_seed= was not given, so the next call makes another list. Give with_seed=1 (any whole "
               "number) to make the same list again, and keep a copy of the list itself.")
     else:
-        print(f"with_seed={seed} makes the same list again with R {_r_version()} or newer ({R36_NOTE.split(', so')[0]}).")
+        print(f"with_seed={seed} makes the same list again in R 3.6.0 or newer, where R's sample() works as here (this "
+              f"list was made with R {_r_version()}).")
     return Table(frame)
 
 

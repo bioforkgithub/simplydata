@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 9: simplydata and statsmodels (with patsy)
+"""Understanding 101 Packages, chapter 9: simplydata and statsmodels (with patsy)
 Program 5 of 6: Time series: trend, season and forecasts
 
 What statsmodels is for: statsmodels fits statistical models: it explains one column by others and says how

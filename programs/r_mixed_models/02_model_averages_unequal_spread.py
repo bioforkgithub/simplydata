@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 12: simplydata and R: Mixed models and model averages
+"""Understanding 101 Packages, chapter 12: simplydata and R: Mixed models and model averages
 Program 2 of 2: Model averages, unequal spread and rows in time order
 
 What these R packages are for: These R packages fit models for data in groups, such as pupils in classes in
@@ -60,6 +60,13 @@ table.explain("marks", using=["hours"], spread_changes_with="school")
 # R (nlme) job: generalised least squares with neighbours alike (gls with corAR1).
 table.add_row_number_column("order")
 table.explain("marks", using=["hours"], neighbours_alike_in_order_of="order")
+
+# ---- Step 8: Neighbours alike inside each group
+# Each flask is measured every hour, so readings close in time are alike, and each flask has its own level.
+# The mixed model allows for both.
+# R (nlme) job: a mixed model with AR(1) inside each group (lme with corAR1).
+culture = sdata.get_example("culture")
+culture.explain("density", using=["hour"], grouped_by="flask", neighbours_alike_in_order_of="hour")
 
 
 # ---- What you learned

@@ -1,0 +1,8 @@
+This table is now a survey (weights "weight", strata "school_type", population sizes "schools_of_type"; 200 rows, 3 strata, 197 degrees of freedom of the design, R survey::svydesign()).
+From now on find_average_of, find_total_of, find_median_of, find_percentile_of, find_percent_of_rows_where, count_rows, explain, compare_averages_of and compare_counts_of describe the population, from the survey design; other statistics words refuse. Turn it off with table.use_survey_design().
+"schools_of_type" is read as the number of rows in the population of each stratum, as survey::svydesign(fpc =) reads it; this makes the standard errors smaller when much of a stratum was sampled.
+As a survey (weights "weight", strata "school_type", population sizes "schools_of_type"): numbers describe the population.
+A survey-weighted linear model of "score_2000" from english_learners, free_meals (200 rows; R survey::svyglm(family = gaussian()), t tests on 195 degrees of freedom).
+  english_learners: -0.35 change in score_2000 per unit (95 % CI -0.95 to 0.25); about 25 of 100 studies would show this much if english_learners had no link to score_2000 in the population (p = 0.254)
+  free_meals: -2.71 change in score_2000 per unit (95 % CI -3.11 to -2.32); fewer than 1 in 10,000 studies would show this much if free_meals had no link to score_2000 in the population (p < 0.0001)
+These are links in the population the survey describes, not proof of cause and effect.

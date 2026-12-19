@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 9: simplydata and statsmodels (with patsy)
+"""Understanding 101 Packages, chapter 9: simplydata and statsmodels (with patsy)
 Program 2 of 6: Pairs of groups, spreads, percents and distributions
 
 What statsmodels is for: statsmodels fits statistical models: it explains one column by others and says how
@@ -53,6 +53,14 @@ lab = sdata.table({"arsenic": [1.0, 1.0, 2.0, 3.1, 2.0, 5.2, 7.4, 1.0, 9.9, 4.3]
                    "below_limit": [True, True, True, False, True, False, False, True, False, False]})
 likely = lab.find_likely_values_below_limit_of("arsenic", flagged_in="below_limit")
 likely.show()
+
+# ---- Step 7: Tiles that show two columns of kinds
+# Each class is a column of tiles, as wide as its share of the pupils. Inside it, the tiles are as tall as the
+# shares of pupils who passed and failed.
+# statsmodels job: a mosaic plot (mosaic).
+tiles = table.start_chart()
+tiles.draw_share_tiles(x="class", colour="passed")
+tiles.save("share_tiles.png")
 
 
 # ---- What you learned

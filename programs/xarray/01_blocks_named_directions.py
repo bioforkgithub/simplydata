@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 7: simplydata and xarray
+"""Understanding 101 Packages, chapter 7: simplydata and xarray
 Program 1 of 1: Blocks with named directions
 
 What xarray is for: xarray works with blocks of numbers whose directions have names, such as time, depth and

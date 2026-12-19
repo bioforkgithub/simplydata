@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 4: simplydata and seaborn
+"""Understanding 101 Packages, chapter 4: simplydata and seaborn
 Program 1 of 5: Your first charts: bars, lines and dots
 
 What seaborn is for: seaborn draws the everyday charts of statistics: bars, lines, dots, histograms, boxes,

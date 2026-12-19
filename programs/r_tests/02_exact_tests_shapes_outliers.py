@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 11: simplydata and R: Tests, pairs and effect sizes
+"""Understanding 101 Packages, chapter 11: simplydata and R: Tests, pairs and effect sizes
 Program 2 of 3: Exact tests, shapes and outliers
 
 What these R packages are for: These R packages give the tests and measures that Python lacks: exact tests of
@@ -74,6 +74,12 @@ table.compare_shapes_of("crp", for_each_group_in="ward")
 # instead of the spread of these 200 patients.
 # R (BSDA) job: the one-sample z-test (z.test).
 table.compare_average_to("crp", 5, test_method="z", standard_deviation=2)
+
+# ---- Step 11: Three columns of kinds at once
+# Is infection linked to the ward, to the age group, or to both together? The loglinear analysis takes out the
+# links one at a time, from the three-way link down, and tests each.
+# R (MASS) job: the hierarchical loglinear analysis (loglm and anova).
+table.compare_counts_of("infected", for_each_group_in=["ward", "age_group"])
 
 
 # ---- What you learned

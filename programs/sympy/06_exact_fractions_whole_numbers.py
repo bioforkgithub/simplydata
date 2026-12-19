@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 10: simplydata and SymPy
+"""Understanding 101 Packages, chapter 10: simplydata and SymPy
 Program 6 of 7: Exact fractions and whole numbers
 
 What SymPy is for: SymPy does exact maths with letters, the way you do it on paper. It keeps 1/3 as 1/3, not
@@ -43,6 +43,13 @@ whole.find_prime_factors(show="different primes")
 # SymPy job: number theory (divisors).
 perfect = sdata.number_list([12, 28])
 perfect.find_number_fact("divisors")
+
+# ---- Step 6: Change miles into kilometres, exactly
+# SymPy knows that a mile is exactly 1.609344 km, so a marathon of 26.2 miles comes out right to the last
+# digit.
+# SymPy job: changing units with the exact factor (convert_to).
+race = sdata.number_list([1, 13.1, 26.2])
+race.change_unit(to="km", recorded_in="miles")
 
 
 # ---- What you learned

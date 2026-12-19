@@ -1,0 +1,1 @@
+To find 30 % against 15 % with the outcome (Cohen's h = 0.364, the difference on the arcsine scale) with an 80 % chance, using a two-sided z-test at 0.05, you need 119 values in each group (238 in all). Method: normal (z) power, statsmodels NormalIndPower(), as R pwr::pwr.2p.test(); both tails count, as in R pwr.

@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 1: simplydata and pandas
+"""Understanding 101 Packages, chapter 1: simplydata and pandas
 Program 7 of 16: Changing the kind of values in a column
 
 What pandas is for: pandas works with tables. A table has rows and columns, like a sheet in Excel. With pandas

@@ -101,11 +101,13 @@ def sentence(result, what, show, band):
     values, lags, k = result["values"], result["rows_back"], result["k"]
     stat, p = result["ljung_box"]
     if show == "covariance":
-        return (f"{what}: covariance with itself 1 to {k} rows back; Ljung-Box test up to {k} rows back: "
+        own = "themselves" if what == "The numbers" else "itself"  # nums.find_autocorrelation
+        return (f"{what}: covariance with {own} 1 to {k} rows back; Ljung-Box test up to {k} rows back: "
                 f"{_p_clause(p, NOISE)}.")
     best = int(np.argmax(values))
     word = "correlation" if show == "correlation" else "partial correlation"
-    text = f"{what} is most like itself {lags[best]} row{'s' if lags[best] != 1 else ''} back ({word} {_num(values[best])})"
+    verb, own = ("are", "themselves") if what == "The numbers" else ("is", "itself")  # nums.find_autocorrelation
+    text = f"{what} {verb} most like {own} {lags[best]} row{'s' if lags[best] != 1 else ''} back ({word} {_num(values[best])})"
     if lags[best] > 1 and values[best] > values[best - 1]:
         text += f": a pattern that repeats about every {lags[best]} rows"
     count = int(result["outside"].sum())

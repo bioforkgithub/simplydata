@@ -153,7 +153,8 @@ def _cases(Case):
              """, r_packages=("metafor",), r_tolerance=1e-8,
              note="Paule-Mandel is found by iteration. simplydata runs metafor to 1e-10 (its default, 1e-5, left "
                   "tau squared 7.9e-5 short) and the reference to 1e-12, so they agree to 1e-8."),
-        Case("table.combine_studies", "test_method=: BCG trials, a common effect", "BCG trials (metadat)", "real data",
+        Case("table.combine_studies", 'test_method="common effect": BCG trials, a common effect', "BCG trials (metadat)",
+             "real data",
              ours=combined.format(call=BCG + ', test_method="common effect"', more=""),
              r=RR + """
                  f <- metafor::rma(yi, vi, data = e, method = "EE")

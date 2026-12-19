@@ -284,6 +284,76 @@ def _draw_time_bars(ctx, start, end, y, colour, transparency=None):
     _remember(ctx, "time_bars", rows, n, start=n["start"], end=n["end"])
 
 
+# ====================================================================== share tiles (mosaic plot)
+SHARE_TILE_GAP = 0.01  # the white space between the tiles, as a share of the chart (statsmodels mosaic gap=)
+
+
+def _draw_share_tiles(ctx, x, colour, transparency=None):
+    """statsmodels graphics.mosaicplot.mosaic on the chart's own axes (book gaps, batch A, F11): one column of tiles
+    for each x group, its width that group's share of the rows, the tiles inside it as tall as the share of each
+    colour group there. statsmodels counts and places the tiles; simplydata gives the colours and the legend."""
+    from matplotlib.patches import Patch
+    from statsmodels.graphics.mosaicplot import mosaic
+
+    from .charts import _frame, _hue, _remember
+
+    table, n = _frame(ctx, x=x, colour=colour)
+    rows = table.dropna(subset=[n["x"], n["colour"]])
+    if not len(rows):
+        raise SimplydataError(f'.draw_share_tiles() found no rows with a value in both "{n["x"]}" and '
+                              f'"{n["colour"]}".')
+    data = pd.DataFrame({n["x"]: rows[n["x"]].astype(str).to_numpy(), n["colour"]: rows[n["colour"]].astype(str)
+                        .to_numpy()})
+    order = [str(v) for v in (_hue(rows, n).get("hue_order") or pd.unique(rows[n["colour"]]))]
+    shades = dict(zip(order, palette_for(rows, n["colour"], ctx.settings)))
+    alpha = opacity(transparency)
+    mosaic(data, index=[n["x"], n["colour"]], ax=ctx.ax, gap=SHARE_TILE_GAP, axes_label=False,
+           labelizer=lambda key: "", properties=lambda key: {"color": shades[key[1]], "alpha": alpha})
+    centres = {}  # each x group's name under its column of tiles (statsmodels' own labels need two more axes)
+    for patch in ctx.ax.patches:
+        centres.setdefault(round(patch.get_x(), 12), patch.get_x() + patch.get_width() / 2)
+    ctx.ax.set_xticks(sorted(centres.values()), labels=list(pd.unique(data[n["x"]])))
+    ctx.ax.set_yticks([])
+    ctx.ax.set_xlabel(f"{n['x']} (width: share of the rows)")
+    ctx.ax.set_ylabel(f"share of each {n['colour']} group")
+    ctx.ax.legend(handles=[Patch(color=shades[v], alpha=alpha, label=v) for v in order], title=n["colour"],
+                  loc="upper left", bbox_to_anchor=(1.01, 1))  # beside the tiles: on them a tile's colour hides its key
+    _remember(ctx, "share_tiles", rows, n)
+
+
+# ====================================================================== shared circles (Venn diagram)
+INSTALL_VENN = 'pip install "simplydata[venn]"   (or: conda install -c conda-forge matplotlib-venn)'
+
+
+def _need_venn():
+    try:
+        import matplotlib_venn
+    except ImportError:
+        raise SimplydataError(".draw_shared_circles() draws with the package matplotlib-venn, which is not installed: "
+                              f"{INSTALL_VENN}") from None
+    return matplotlib_venn
+
+
+def _draw_shared_circles(ctx, column, colour, transparency=None):
+    """matplotlib-venn venn2 / venn3 on the chart's own axes (book gaps, batch B, S2): one circle for each colour
+    group, holding the different values of column in that group; the overlaps hold the values the groups share.
+    pandas gives each group's different values (unique); matplotlib-venn counts the regions, sizes the circles by
+    the counts and writes the counts in."""
+    venn = _need_venn()
+    from .charts import _frame, _hue, _remember
+
+    table, n = _frame(ctx, x=column, colour=colour)
+    rows = table.dropna(subset=[n["x"], n["colour"]])
+    order = [v for v in (_hue(rows, n).get("hue_order") or pd.unique(rows[n["colour"]]))]
+    groups = [set(rows.loc[rows[n["colour"]] == g, n["x"]].unique().tolist()) for g in order]
+    shades = list(palette_for(rows, n["colour"], ctx.settings))[:len(order)]
+    draw = venn.venn2 if len(order) == 2 else venn.venn3
+    alpha = opacity(transparency, normal=0.4)  # matplotlib-venn's own alpha when none is given
+    diagram = draw(groups, set_labels=[str(g) for g in order], set_colors=shades, alpha=alpha, ax=ctx.ax)
+    ctx.store["shared_circles"] = diagram
+    _remember(ctx, "shared_circles", rows, n)
+
+
 # ====================================================================== rectangles and circles
 def _shape_colours(ctx, colour, transparency, hollow):
     shade = colour or ("grey" if cues.in_black_and_white(ctx) else default_colour(ctx.settings))
@@ -766,6 +836,86 @@ class ExtraChartWords:
         cues.check_switch("draw_polygon", "hollow", hollow)
         return self._add("draw_polygon", "extra", _draw_polygon, corners=corners, sides=sides, centre=centre,
                          radius=radius, colour=colour, transparency=transparency, hollow=hollow)
+
+    @friendly
+    def draw_share_tiles(self: _Same, x=None, colour=None, transparency=None) -> _Same:
+        """Tiles that show how the groups of one column split into the groups of another (a mosaic plot).
+        chart = sdata.chart(sdata.get_example("clinic"))
+        chart.draw_share_tiles(x="ward", colour="infected")
+
+        Each group of x= is a column of tiles: its width is that group's share of the rows, and the
+        tiles inside it are as tall as the share of each colour= group there. So a wide column is a big
+        group, and tiles at different heights from column to column mean the two columns are linked
+        (compare_counts_of tests it). Drawn by statsmodels graphics.mosaicplot.mosaic on the chart (as R
+        mosaicplot()); rows with an empty cell in either column are left out. colour= is a column of
+        groups. For a third column, draw one chart for each of its groups:
+        chart.draw_one_chart_for_each_group_in("age_group").
+        Other names: mosaic plot, draw_mosaic, mosaicplot.
+        """
+        word = "draw_share_tiles"
+        transparency = check_transparency(word, transparency)
+        example = 'chart.draw_share_tiles(x="ward", colour="infected") (with sdata.get_example("clinic"))'
+        if is_listlike(x) and not isinstance(x, str):
+            raise SimplydataError(f".{word}() takes one column in x= and one in colour=. For a third column, draw "
+                                  "one chart for each of its groups, for example "
+                                  f'chart.{word}(x="ward", colour="infected").draw_one_chart_for_each_group_in('
+                                  '"age_group").')
+        if not isinstance(x, str):
+            raise SimplydataError(f".{word}() needs x= as a column of groups in quotes.\nFor example {example}.")
+        if colour is None:
+            raise SimplydataError(f".{word}() needs colour= as a second column of groups: the tiles show how each x "
+                                  f"group splits into them.\nFor example {example}.")
+        group, _ = colour_role(self._data, colour)
+        if not isinstance(group, str):
+            raise SimplydataError(f".{word}() needs colour= as a group column, such as colour=\"infected\", not one "
+                                  f"colour: each colour stands for one of its groups.\nFor example {example}.")
+        if group == x:
+            raise SimplydataError(f".{word}() needs two different columns in x= and colour=.\nFor example {example}.")
+        check(self._data, x=x, colour=group)
+        self._need_axes(word)
+        return self._add(word, "draw", _draw_share_tiles, x=x, colour=colour, transparency=transparency)
+
+    @friendly
+    def draw_shared_circles(self: _Same, column=None, colour=None, transparency=None) -> _Same:
+        """Circles that show which values two or three groups share (a Venn diagram).
+        chart = sdata.chart(sdata.get_example("fruit"))
+        chart.draw_shared_circles("fruit", colour="shop")
+
+        Each group of colour= is a circle holding the different values of the column in that group (here the
+        fruits each shop sells); where circles overlap are the values the groups share, and each part has its
+        count written in. The sizes follow the counts (for three groups, as near as circles allow). Drawn by
+        matplotlib-venn (venn2, venn3) on the chart, from the different values pandas or Polars find in each
+        group; rows with an empty cell are left out. 2 or 3 groups; more stop with advice. Needs the extra
+        simplydata[venn] (pip install "simplydata[venn]"). transparency= as the other draw_ words (0.6 by default,
+        matplotlib-venn's own, so the overlaps show). Other names: Venn diagram, venn2, venn3, draw_venn.
+        """
+        word = "draw_shared_circles"
+        transparency = check_transparency(word, transparency)
+        example = 'chart.draw_shared_circles("fruit", colour="shop") (with sdata.get_example("fruit"))'
+        if not isinstance(column, str):
+            raise SimplydataError(f".{word}() needs the column of values in quotes first.\nFor example {example}.")
+        if colour is None:
+            raise SimplydataError(f".{word}() needs colour= as a column of groups: each group is one circle.\n"
+                                  f"For example {example}.")
+        group, _ = colour_role(self._data, colour)
+        if not isinstance(group, str):
+            raise SimplydataError(f".{word}() needs colour= as a group column, such as colour=\"shop\", not one "
+                                  f"colour: each circle stands for one of its groups.\nFor example {example}.")
+        if group == column:
+            raise SimplydataError(f".{word}() needs two different columns: the values, and colour= for the groups.\n"
+                                  f"For example {example}.")
+        check(self._data, x=column, colour=group)
+        _need_venn()
+        groups = self._data[[column, group]].dropna()[group].unique()  # as drawn: rows with an empty cell left out
+        if len(groups) not in (2, 3):
+            raise SimplydataError(f'.{word}() draws 2 or 3 groups, and "{group}" has {len(groups)}. Keep two or three '
+                                  f'of them first (table.keep_rows_where("{group}", is_one_of=[...])), or count the '
+                                  f'different values of each group with table.count_different_values_in("{column}", '
+                                  f'for_each_group_in="{group}").')
+        print(f'Circles: the different values of "{column}" in each "{group}" group, the overlaps the values they '
+              "share, with the counts written in (matplotlib-venn venn2 / venn3; sizes follow the counts).")
+        self._need_axes(word)
+        return self._add(word, "draw", _draw_shared_circles, column=column, colour=colour, transparency=transparency)
 
     @friendly
     def draw_residual_dots(self: _Same, x=None, y=None, colour=None, transparency=None) -> _Same:

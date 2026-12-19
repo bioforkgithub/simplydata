@@ -577,9 +577,13 @@ class ModelToolWords:
         rstanarm::posterior_predict(), as bayesplot::pp_check). show="prior check" draws the prior
         predictive check instead: 50 sets made up from the prior alone (prior_PD = TRUE), to see whether
         the prior allows only possible values. Gives back the chart.
+        For outcome="yes or no" it also runs the Box-Tidwell check of a straight log-odds link: each number column
+        of using= (with every value above 0) gets the column times its log added in one refit (statsmodels GLM
+        Binomial, as R glm(y ~ x + x:log(x), family = binomial)); a small p-value for that term says the column
+        bends on the log-odds scale. Columns with 0 or below are left out, with a note.
         show="numbers" gives back the numbers it prints as a table instead of the pictures: the variance
-        inflation factors, the Breusch-Pagan and White tests, the Brier score and Hosmer-Lemeshow test (yes
-        or no) and the rows with a Cook's distance above 0.5; with test_method="bayesian", R-hat and the
+        inflation factors, the Breusch-Pagan and White tests, the Brier score, Hosmer-Lemeshow test and Box-Tidwell
+        test (z, one row per column; yes or no) and the rows with a Cook's distance above 0.5; with test_method="bayesian", R-hat and the
         effective draws of each parameter, the divergent transitions and the posterior predictive check
         (the data against the median and 90 % range of the made-up sets, from R).
         For outcome="numbers" it also runs further tests of the model (statsmodels.stats.diagnostic, as R lmtest):
@@ -718,6 +722,10 @@ class ModelToolWords:
                 add(words, "", statistic, df, p)
         if "brier" in found:
             add("Brier score", "", found["brier"])
+        from .checking_more import BOX_TIDWELL
+
+        for name, z, p in found.get("box_tidwell") or []:
+            add(BOX_TIDWELL, name, z, p=p)
         add("rows with a Cook's distance above 0.5", "", int(np.sum(np.asarray(found["cooks"]) > 0.5)))
         # statsmodels batch 2 (approved 2026-12-03, 2.0 to 2.7): the further tests of a least-squares model
         further = (found.get("further") or {}).get("rows", [])
@@ -815,6 +823,9 @@ class ModelToolWords:
         elif model["kind"] == "binomial":
             picture, more = calibration(model)
             charts.append(picture)
+            from .checking_more import box_tidwell
+
+            more["box_tidwell"] = box_tidwell(model)  # book gaps, batch A (F9)
         vif = self._vif_table(model)
         page = put_in_rows_and_columns(*charts, per_row=2)
         page._check_numbers = dict(numbers, theoretical=qq["theoretical"], ordered=qq["ordered"], slope=qq["slope"],
@@ -957,7 +968,8 @@ class ModelToolWords:
 
     # ------------------------------------------------------------------ show_rows_that_pull_model
     @friendly
-    def show_rows_that_pull_model(self: _Same, column=None, using=None, outcome="numbers", grouped_by=None) -> _Same:
+    def show_rows_that_pull_model(self: _Same, column=None, using=None, outcome="numbers", grouped_by=None,
+                                  show=None) -> _Same:
         """Show the rows that change a model from explain() the most (the table does not change).
 
         table = sdata.get_example("school")
@@ -976,13 +988,31 @@ class ModelToolWords:
         Gives back a table of the rows found (row, Cook's distance, leverage, residual), or with
         grouped_by= of the groups found (group, rows, Cook's distance), the biggest first, so
         found = table.show_rows_that_pull_model(...) can be kept, saved or sorted.
+        show="all measures" gives every row (not only those found), in table order, with three more
+        measures of pull: "pull on <effect>" for each effect (DFBETAS: how far that effect would move
+        without the row, in its standard errors), "pull on own prediction" (DFFITS: how far the row's own
+        predicted value would move) and "pull on errors" (the covariance ratio: above 1 the row makes the
+        standard errors smaller, below 1 bigger). The printout counts the rows beyond the usual cut-offs
+        (|DFBETAS| above 2 / sqrt(n), |DFFITS| above 2 * sqrt(p / n), |covariance ratio - 1| above 3 * p / n,
+        with p the number of effects). Numbers from statsmodels OLSInfluence (dfbetas, dffits, cov_ratio) for
+        outcome="numbers", as R dfbetas(), dffits() and covratio(); for the other outcomes from R
+        influence.measures() of the same glm (statsmodels' GLMInfluence has no covariance ratio; needs R).
         """
         step = "show_rows_that_pull_model"
+        if show is not None:
+            self._check_choice(step, "show", show, ("all measures",))
         self._check_kind(step, outcome)
         grouped_by, inner = self._groups_inside(step, grouped_by)
+        if show is not None and grouped_by is not None:
+            raise SimplydataError('show="all measures" gives DFBETAS, DFFITS and the covariance ratio, which are '
+                                  "measures of one row at a time; with grouped_by= whole groups are checked. Leave "
+                                  f'out show= to see the groups that pull the model:\n  table.{step}("{column}", '
+                                  f'using={using!r}, grouped_by={grouped_by!r})'.replace("'", '"'))
         model, pieces = self._one_model(step, column, using, outcome, grouped_by, inner=inner)
         if grouped_by is not None:
             return self._groups_that_pull(model, pieces, grouped_by)
+        if show == "all measures":
+            return self._all_pull_measures(model, column)
         numbers = self._pull_numbers(model)
         positions = np.flatnonzero(model["keep"])
         n, cooks = model["n"], numbers["cooks"]
@@ -1019,6 +1049,57 @@ class ModelToolWords:
                 "Cook's distance": [float(cooks[i]) for i in order],
                 "leverage": [float(numbers["hat"][i]) for i in order],
                 residual_name: [float(residuals[i]) for i in order]}
+        return self._pull_table(data, {"row": nw.Int64})
+
+    def _all_pull_measures(self, model, column):
+        """show_rows_that_pull_model(show="all measures"): every row with DFBETAS, DFFITS and the covariance ratio,
+        from statsmodels OLSInfluence (least squares) or R influence.measures() of the same glm (the others)."""
+        numbers = self._pull_numbers(model)
+        positions = np.flatnonzero(model["keep"])
+        n, p = model["n"], model["X"].shape[1]
+        lm = numbers["studentised"] is not None
+        residual_name = "studentised residual" if lm else "standardised residual"
+        residuals = numbers["studentised"] if lm else numbers["pearson"]
+        if lm:
+            influence = self._statsmodels_fit(model).get_influence()
+            betas = np.asarray(influence.dfbetas, dtype=float)
+            fits = np.asarray(influence.dffits[0], dtype=float)
+            ratio = np.asarray(influence.cov_ratio, dtype=float)
+            how = "statsmodels OLSInfluence (dfbetas, dffits, cov_ratio), as R dfbetas(), dffits() and covratio()"
+        else:
+            from .models_r import influence_measures
+
+            found = influence_measures(model)
+            betas = np.asarray(found["betas"], dtype=float).reshape(n, p)
+            fits = np.asarray(found["fits"], dtype=float)
+            ratio = np.asarray(found["ratio"], dtype=float)
+            how = ("R influence.measures() of the same glm, refitted in R on the same model columns (statsmodels' "
+                   "GLMInfluence has no covariance ratio)")
+        beta_cut, fit_cut, ratio_cut = 2 / math.sqrt(n), 2 * math.sqrt(p / n), 3 * p / n
+        over_beta = int(np.sum(np.any(np.abs(betas) > beta_cut, axis=1)))
+        over_fit = int(np.sum(np.abs(fits) > fit_cut))
+        over_ratio = int(np.sum(np.abs(ratio - 1) > ratio_cut))
+        print(f'Every row of the model of "{column}" ({n} rows, {p} effects) with three more measures of how much it '
+              "pulls the model:")
+        print(f"  pull on <effect> (DFBETAS): how far each effect would move without the row, in its standard errors; "
+              f"{over_beta} row{'s are' if over_beta != 1 else ' is'} above the usual cut-off 2 / sqrt({n}) = "
+              f"{_num(beta_cut)} for at least one effect;")
+        print(f"  pull on own prediction (DFFITS): how far the row's own predicted value would move without it; "
+              f"{over_fit} row{'s are' if over_fit != 1 else ' is'} above 2 * sqrt({p} / {n}) = {_num(fit_cut)};")
+        print(f"  pull on errors (covariance ratio): above 1 the row makes the standard errors smaller, below 1 "
+              f"bigger; {over_ratio} row{'s are' if over_ratio != 1 else ' is'} further from 1 than 3 * {p} / {n} = "
+              f"{_num(ratio_cut)}.")
+        print("Cut-offs are rules of thumb (Belsley, Kuh and Welsch 1980) that flag rows to look at, not rows to "
+              "remove: remove a row only for a reason (a mistake in the data), and say so.")
+        print(f"Method: {how}; Cook's distance, leverage and the {residual_name} as without show=. The row numbers "
+              "count from 0 in the whole table.")
+        print(f"Gives back a table of all {n} rows, in table order.")
+        data = {"row": [int(i) for i in positions], "Cook's distance": [float(v) for v in numbers["cooks"]],
+                "leverage": [float(v) for v in numbers["hat"]], residual_name: [float(v) for v in residuals]}
+        for j, label in enumerate(model["labels"]):
+            data[f"pull on {label}"] = [float(v) for v in betas[:, j]]
+        data["pull on own prediction"] = [float(v) for v in fits]
+        data["pull on errors"] = [float(v) for v in ratio]
         return self._pull_table(data, {"row": nw.Int64})
 
     def _groups_that_pull(self, model, pieces, grouped_by):

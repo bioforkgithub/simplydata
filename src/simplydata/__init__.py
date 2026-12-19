@@ -37,7 +37,7 @@ from .power import find_chance_of_finding, find_how_many_needed
 from .designs import make_design_table, make_random_assignments
 from .finding import find_where_biggest, find_where_smallest, solve
 from .distributions import distribution
-from ._sdata_tests import compare_averages, compare_counts
+from ._sdata_tests import compare_averages, compare_counts, find_correlation_from  # find_correlation_from: book gaps, batch B
 from .risks import compare_rates, compare_risks, compare_to_truth
 from ._dates import make_run_of_dates
 from ._waves import find_inverse_fourier_transform, make_wave, make_window_shape
@@ -128,7 +128,7 @@ __all__ = [
     "check_solution", "compare_averages",
     "compare_counts", "compare_rates", "compare_risks", "compare_to_truth", "count_ways_to_choose",
     "count_ways_to_order", "distribution", "draw_all_pairs", "find_area_points", "find_area_under",
-    "find_chance_of_finding",
+    "find_chance_of_finding", "find_correlation_from",
     "find_how_many_needed", "find_inverse_fourier_transform", "find_parameter_that_gives", "find_path_over_time",
     "find_product_of_series",  # families for 100 %, batches 24-26
     "find_sensitivity_of", "find_sum_of_series", "make_coordinate_grids", "polynomial", "find_volume_under",

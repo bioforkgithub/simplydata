@@ -54,7 +54,11 @@ GROUPS = [
                     # S3d-1 (planning and surveys): answers on a scale
                     "draw_answer_bars",
                     "draw_density", "draw_count_bars", "draw_all_dots", "draw_side_histograms", "draw_qq_dots",
-                    "draw_cumulative_share", "sdata.draw_all_pairs"]),
+                    "draw_cumulative_share", "sdata.draw_all_pairs",
+                    # book gaps, batch A (2026-12-17): the mosaic plot
+                    "draw_share_tiles",
+                    # book gaps, batch B (2026-12-18): the Venn diagram
+                    "draw_shared_circles"]),
     ("Lines and shading", ["draw_line_at_x", "draw_line_at_y", "draw_line_with_slope", "shade_between_x",
                            "shade_between_y",
                            # matplotlib gallery batch 2 (approved by Manish 2026-11-29)
@@ -150,6 +154,7 @@ GROUPS = [
                      "table.turn_into_yes_or_no", "table.turn_into_lengths_of_time",
                      "table.turn_into_lowercase", "table.turn_into_uppercase", "table.remove_extra_spaces_in",
                      "table.replace_values_in", "table.round_numbers_in", "table.change_column",
+                     "table.change_unit_in",  # book gaps, batch B (2026-12-18)
                      "table.turn_into_categories", "table.turn_into_title_case",
                      # families for 100 %, batch 31 (approved by Manish 2026-11-28)
                      "table.turn_into_sentence_case", "table.turn_into_standard_characters",
@@ -176,7 +181,9 @@ GROUPS = [
                            "table.add_adjusted_p_value_column", "table.compare_spreads_of", "table.compare_counts_to",
                            "table.compare_percent_to", "table.compare_matched_columns", "table.compare_shapes_of",
                            "table.check_random_order", "table.compare_correlations", "sdata.compare_averages",
-                           "sdata.compare_counts"]),
+                           "sdata.compare_counts",
+                           # book gaps, batch B (2026-12-18): r from a reported t, z, d or odds ratio
+                           "sdata.find_correlation_from"]),
     ("Risks and rates", ["table.compare_risks", "table.compare_rates", "table.find_rate_of", "sdata.compare_risks",
                          "sdata.compare_rates",
                          # S3d-2 (epidemiology and cause and effect): "more"
@@ -394,7 +401,8 @@ GROUPS = [
                                                  "nums.turn_into_decimal_numbers", "nums.find_memory_used",
                                                  "table.find_memory_used",
                                                  "nums.take_sin", "nums.take_cos", "nums.take_tan",
-                                                 "nums.change_angles_to", "nums.find_where_biggest",
+                                                 "nums.change_angles_to", "nums.change_unit",
+                                                 "nums.find_where_biggest",
                                                  "nums.find_where_smallest", "nums.make_pair_table_with"]),
     ("Blocks of numbers", ["sdata.number_block", "block.find_shape", "block.count_directions",
                            "block.find_direction_names", "block.get_number_at", "block.find_average",
@@ -711,6 +719,14 @@ HELP_EXAMPLES = {
     "draw_qq_dots": _ex("marks", 'chart.draw_qq_dots("marks")', "draw_qq_dots"),
     "draw_cumulative_share": _ex("marks", 'chart.draw_cumulative_share(x="marks", colour="class")', "draw_cumulative_share"),
     "draw_count_bars": _ex("fruit", 'chart.draw_count_bars(x="fruit", colour="shop")', "draw_count_bars"),
+    "draw_share_tiles": _ex("clinic", 'chart.draw_share_tiles(x="ward", colour="infected")', "draw_share_tiles"),
+    "draw_shared_circles": textwrap.dedent("""\
+        import simplydata as sdata
+        fruit = sdata.get_example("fruit")
+        fruit.keep_rows_where("day", is_one_of=["Mon", "Tue", "Fri"])
+        chart = sdata.chart(fruit)
+        chart.draw_shared_circles("fruit", colour="day")
+        chart.save("draw_shared_circles.png")"""),
     "draw_all_dots": _ex("marks", 'chart.draw_boxes(x="class", y="marks")\nchart.draw_all_dots(x="class", y="marks")', "draw_all_dots"),
     "draw_side_histograms": _ex("marks", 'chart.draw_dots(x="hours", y="marks")\nchart.draw_side_histograms()', "draw_side_histograms"),
     "sdata.draw_all_pairs": textwrap.dedent("""\
@@ -935,6 +951,9 @@ HELP_EXAMPLES = {
                                          'table.replace_values_in("marks", is_above=90, with_value=90)\n'
                                          'table.find_biggest_of("marks")'),
     "table.round_numbers_in": _tx("marks", 'table.round_numbers_in("hours", 0)\ntable.show_first_rows()'),
+    "table.change_unit_in": _tx("weather", 'table.change_unit_in("temperature", to="fahrenheit", recorded_in="celsius")\n'
+                                           'table.change_unit_in("wind_speed", to="m/s", recorded_in="km/h")\n'
+                                           'table.show_first_rows(3)'),
     "table.change_column": _tx("marks", 'table.change_column("marks", "marks / 10")\ntable.show_first_rows()\n'
                                          'table.change_column("class", value="A or B", in_rows_where="class != \'C\'")\n'
                                          'table.count_each("class")'),
@@ -1185,6 +1204,9 @@ HELP_EXAMPLES = {
     "sdata.compare_counts": textwrap.dedent("""\
         import simplydata as sdata
         sdata.compare_counts([[20, 40], [30, 30]])"""),
+    "sdata.find_correlation_from": textwrap.dedent("""\
+        import simplydata as sdata
+        sdata.find_correlation_from(t=2.31, degrees_of_freedom=28)"""),
     "table.compare_correlations": _tx("marks", 'table.keep_rows_where("subject", is_equal_to="Maths")\n'
                                                'table.keep_rows_where("class", is_one_of=["A", "B"])\n'
                                                'table.compare_correlations("hours", "marks", for_each_group_in="class")'),
@@ -1401,7 +1423,7 @@ HELP_EXAMPLES = {
     "table.add_trend_and_season": _tx("visitors", """\
         table.add_trend_and_season("visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum")
         table.show_first_rows(3)"""),
-    "table.find_trend_of": _tx("visitors", 'table.find_trend_of("visitors", sorted_by="month", for_each_group_in="museum")'),
+    "table.find_trend_of": _tx("visitors", 'table.find_trend_of("visitors", sorted_by="month", repeats_every="year", for_each_group_in="museum")'),
     "sdata.make_run_of_dates": "\n".join([
         "import simplydata as sdata", 'table = sdata.make_run_of_dates("2026-01-01", to="2026-12-31", every="day")',
         'working = sdata.make_run_of_dates("2026-12-01", to="2026-12-31", every="working day", '
@@ -1528,19 +1550,19 @@ HELP_EXAMPLES = {
     "draw_difference_dots": _ex("clinic", 'chart.draw_difference_dots(first="device_a", second="device_b")', "draw_difference_dots"),
     "draw_forest_plot": textwrap.dedent("""\
         import simplydata as sdata
-        table = sdata.table(sdata.get_example("marks"))
-        pairs = table.compare_each_pair_of("marks", for_each_group_in="class", test_method="tukey")
-        chart = pairs.start_chart()
-        chart.draw_forest_plot(x="difference", y="group 1")
+        table = sdata.table(sdata.get_example("bcg"))
+        result = table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"],
+                                       out_of=["vaccinated", "unvaccinated"])
+        chart = result.start_chart()
+        chart.draw_forest_plot(x="estimate", y="study", size="weight %")
         chart.save("forest_plot.png")"""),
     # combining studies (S3b-1)
     "table.combine_studies": _tx("bcg", 'table.combine_studies(names="trial", events=["tb_vaccinated", '
                                         '"tb_unvaccinated"], out_of=["vaccinated", "unvaccinated"])'),
     "draw_funnel_plot": textwrap.dedent("""\
         import simplydata as sdata
-        table = sdata.table(sdata.get_example("bcg"))
-        result = table.combine_studies(names="trial", events=["tb_vaccinated", "tb_unvaccinated"],
-                                       out_of=["vaccinated", "unvaccinated"])
+        table = sdata.table(sdata.get_example("passive_smoking"))
+        result = table.combine_studies(names="study", estimates="odds ratio")
         chart = result.start_chart()
         chart.draw_funnel_plot(x="estimate", y="standard error")
         chart.save("draw_funnel_plot.png")"""),
@@ -1552,7 +1574,7 @@ HELP_EXAMPLES = {
         sdata.make_design_table({"variety": ["A", "B", "C", "D"]}, of_kind="latin square", with_seed=1)"""),
     "sdata.make_random_assignments": textwrap.dedent("""\
         import simplydata as sdata
-        sdata.make_random_assignments(how_many=60, groups=["A", "B"], in_blocks_of=[4, 6], with_seed=1)
+        sdata.make_random_assignments(how_many=60, groups=["A", "B"], in_blocks_of=[6, 10], with_seed=1)
         sdata.make_random_assignments(how_many=40, groups=2, for_each_of=["Bergen", "Oslo"], with_seed=1)"""),
     "table.use_survey_design": _tx("sampled_schools", """\
         table.use_survey_design(weights="weight", strata="school_type", population_sizes="schools_of_type")
@@ -1693,6 +1715,7 @@ HELP_EXAMPLES = {
     "nums.take_cos": _nx("numbers.take_cos(full_turn=360)\nnumbers.show()", "[0, 60, 90]"),
     "nums.take_tan": _nx("numbers.take_tan(full_turn=360)\nnumbers.show()", "[0, 45, 60]"),
     "nums.change_angles_to": _nx('numbers.change_angles_to("degrees")\nnumbers.show()', "[0, 1.5708, 3.14159]"),
+    "nums.change_unit": _nx('numbers.change_unit(to="km", recorded_in="miles")\nnumbers.show()', "[1, 2.5, 26.2]"),
     "nums.find_where_biggest": _nx("print(numbers.find_where_biggest())"),
     "nums.find_where_smallest": _nx("print(numbers.find_where_smallest())"),
     "nums.make_pair_table_with": _nx("depths = sdata.number_list([0, 10, 50])\n"
@@ -7511,7 +7534,8 @@ LESSONS = [
                  "match_within=0.2)",
                  "Pairs further apart than 0.2 standard deviations of the logit of the score are left out (51 "
                  "trained men had no match). Race is now balanced; the effect among the matched trained men: 1010 "
-                 "dollars more (95 % CI 10.7 to 2008). The table was made with an effect of 1800 dollars."),
+                 "dollars more (95 % CI 10.7 to 2008). The table was built to add 1800 dollars; as earnings "
+                 "cannot go below 0, the effect among the trained men is about 1630."),
             ]),
             ("Mediation. In a made-up version of the JOBS II study a job-search workshop was randomised. Did it "
              "lower depression by raising the workers' confidence in searching for a job?", [
@@ -7612,7 +7636,7 @@ LESSONS = [
                 ('table = sdata.table(sdata.get_example("school"))', "Made-up pupils in 12 schools."),
                 ('table.explain("marks", using=["hours", "breakfast"], test_method="bayesian")',
                  "R rstanarm draws 4000 values of each effect. Read the prior first, then each effect and its "
-                 "interval, then the convergence line: R-hat at most 1.01 and at least 400 effective draws."),
+                 "interval, then the convergence line: R-hat below 1.01 and at least 400 effective draws."),
                 ('check = table.check_model_of("marks", using=["hours", "breakfast"], test_method="bayesian")',
                  "The posterior predictive check: the data (dark) against 50 sets made up by the model (light)."),
                 ('check.save("predictive_check.png")', "Save the picture."),
@@ -7624,15 +7648,17 @@ LESSONS = [
             "words \"moderate\" or \"strong\" that some tables add are not used here.",
             "A confidence interval is about the method (95 % of such intervals hold the true value); a credible "
             "interval is about this value, given the data and the prior. With weak priors they are often close.",
-            "If a warning says the chains do not agree (R-hat above 1.01) or there are too few effective draws, do "
-            "not report the numbers: simplify the model or put the columns on similar scales first.",
-            "More: find_correlation_between(\"crp\", \"procalcitonin\", test_method=\"bayesian\") and compare_counts_of(..., "
+            "If a warning says the chains do not agree (R-hat not below 1.01), there are too few effective draws or "
+            "there are divergent transitions, do not report the numbers: simplify the model or put the columns on "
+            "similar scales first.",
+            "More: find_correlation_between(..., test_method=\"bayesian\") on the logs of crp and procalcitonin (both "
+            "lopsided) and compare_counts_of(..., "
             "test_method=\"bayesian\") give Bayes factors for a correlation and a table of counts; explain(..., grouped_by=, "
             "test_method=\"bayesian\") fits a Bayesian mixed model; check_model_of(..., test_method=\"bayesian\", show=\"prior check\") "
             "shows what the prior allows before seeing the data.",
         ],
         task=[
-            "Fill in the blank: table.compare_averages_of(\"procalcitonin\", for_each_group_in=\"ward\", ____=True).",
+            "Fill in the blank: table.compare_averages_of(\"procalcitonin\", for_each_group_in=\"ward\", ____=\"bayesian\").",
             "Change only prior_width=: run part 1 with prior_width=\"ultrawide\". Does the Bayes factor go up or down?",
             "Say in words what the credible interval of part 2 means, without the word \"confidence\".",
             "Try to remember without looking back: which option of check_model_of shows what the prior allows?",

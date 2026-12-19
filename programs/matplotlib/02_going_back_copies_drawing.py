@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 5: simplydata and matplotlib
+"""Understanding 101 Packages, chapter 5: simplydata and matplotlib
 Program 2 of 13: Going back, copies and drawing onto a chart
 
 What matplotlib is for: matplotlib draws charts. It gives every chart its canvas, its axes, its titles and its

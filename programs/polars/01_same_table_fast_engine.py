@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 2: simplydata and Polars
+"""Understanding 101 Packages, chapter 2: simplydata and Polars
 Program 1 of 1: The same table on a fast engine
 
 What Polars is for: Polars also works with tables, like pandas, but it is built for speed and for very big

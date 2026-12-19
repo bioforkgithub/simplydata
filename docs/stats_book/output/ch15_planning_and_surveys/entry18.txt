@@ -1,0 +1,21 @@
+This table is now a survey (weights "weight", strata "school_type", population sizes "schools_of_type"; 200 rows, 3 strata, 197 degrees of freedom of the design, R survey::svydesign()).
+From now on find_average_of, find_total_of, find_median_of, find_percentile_of, find_percent_of_rows_where, count_rows, explain, compare_averages_of and compare_counts_of describe the population, from the survey design; other statistics words refuse. Turn it off with table.use_survey_design().
+"schools_of_type" is read as the number of rows in the population of each stratum, as survey::svydesign(fpc =) reads it; this makes the standard errors smaller when much of a stratum was sampled.
+As a survey (weights "weight", strata "school_type", population sizes "schools_of_type"): numbers describe the population.
+The population average of "score_2000": 688.41 (95 % CI 675.89 to 700.92).
+Method: R survey::svymean; t interval on the design's 197 degrees of freedom (survey's own confint() uses the normal curve).
+As a survey (weights "weight", strata "school_type", population sizes "schools_of_type"): numbers describe the population.
+"met_target" is "yes" in this percent of the population: 64.7 % (95 % CI 57.1 % to 71.5 %).
+Method: R survey::svyciprop(method = "logit"): the interval is worked out on the log-odds scale, so it stays between 0 and 100 %, on the design's 197 degrees of freedom.
+This table is now a survey (weights "weight", strata "school_type", population sizes "schools_of_type"; 200 rows, 3 strata, 197 degrees of freedom of the design, R survey::svydesign()).
+From now on find_average_of, find_total_of, find_median_of, find_percentile_of, find_percent_of_rows_where, count_rows, explain, compare_averages_of and compare_counts_of describe the population, from the survey design; other statistics words refuse. Turn it off with table.use_survey_design().
+"schools_of_type" is read as the number of rows in the population of each stratum, as survey::svydesign(fpc =) reads it; this makes the standard errors smaller when much of a stratum was sampled.
+As a survey (weights "weight", strata "school_type", population sizes "schools_of_type"): numbers describe the population.
+The population total of "pupils": 5,100,218 (95 % CI 4,723,273 to 5,477,163).
+Method: R survey::svytotal; t interval on the design's 197 degrees of freedom (survey's own confint() uses the normal curve).
+This table is now a survey (weights "weight", strata "school_type", population sizes "schools_of_type"; 200 rows, 3 strata, 197 degrees of freedom of the design, R survey::svydesign()).
+From now on find_average_of, find_total_of, find_median_of, find_percentile_of, find_percent_of_rows_where, count_rows, explain, compare_averages_of and compare_counts_of describe the population, from the survey design; other statistics words refuse. Turn it off with table.use_survey_design().
+"schools_of_type" is read as the number of rows in the population of each stratum, as survey::svydesign(fpc =) reads it; this makes the standard errors smaller when much of a stratum was sampled.
+As a survey (weights "weight", strata "school_type", population sizes "schools_of_type"): numbers describe the population.
+The estimated number in the population in each group of "award" (200 rows sampled): no: 2519 (95 % CI 2062.89 to 2975.11); yes: 3631 (95 % CI 3174.89 to 4087.11).
+Method: R survey::svytotal of a column of ones with svyby() (the sum of the weights); an interval of width 0 means the design fixes that number (population sizes given).

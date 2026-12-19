@@ -384,6 +384,54 @@ class MoreTableWords2:
             f" (recorded in {recorded_in})" if recorded_in else "")
         return self._change(what, frame)
 
+    # book gaps, batch B (S3): units
+    @friendly(others={"from_unit": "recorded_in", "from_units": "recorded_in", "to_unit": "to", "to_units": "to",
+                      "into_unit": "to", "into": "to"})
+    def change_unit_in(self: _Same, column=None, to=None, recorded_in=None) -> _Same:
+        """Change the numbers of a column into another unit, such as celsius into fahrenheit or km/h into m/s.
+
+        table = sdata.get_example("weather")
+        table.change_unit_in("temperature", to="fahrenheit", recorded_in="celsius")
+        table.change_unit_in("wind_speed", to="m/s", recorded_in="km/h")
+        The values change in place (table.undo() takes them back), and the sentence shows one value before and after.
+        Temperatures (celsius, fahrenheit, kelvin, rankine; also C, F, K, degC, degF, in any letter case) by SciPy
+        scipy.constants.convert_temperature: these are readings, so the zero point moves too (x 1.8 + 32); a column
+        of temperature differences, such as a rise of 2 celsius, is multiplied by 1.8 instead
+        (table.change_column("rise", by_multiplying=1.8)). Lengths (mm, cm, m, km, inch, foot, yard, mile), masses
+        (mg, g, kg, tonne, pound), times (s, minute, hour, day), volumes (ml, cl, dl, litre, cm^3, m^3), areas (m^2,
+        km^2, hectare) and speeds (a length over a time, such as km/h, m/s, mph) by the exact factor of SymPy
+        sympy.physics.units.convert_to (simplydata[exact]): 1 mile is 1.609344 km, 1 inch 2.54 cm, as NIST gives them.
+        Nautical miles and knots are left out (SymPy's nautical mile is not the international one). Unit symbols keep
+        their letter case, as in the SI ("Mm" would be a megametre, "mm" is a millimetre); unit words (Miles, Hours)
+        may be in any case. Units of different kinds (kg into m) stop and list the units of the same kind. Empty
+        cells stay empty. numbers.change_unit(to=, recorded_in=) does the same to numbers, as
+        table.change_time_zone_in(column, to=, recorded_in=) does for time zones.
+        Other names: convert units, set_units, convert_temperature.
+        """
+        from .. import _unit_change
+
+        step = "change_unit_in"
+        example = _example(f'table.{step}("temperature", to="fahrenheit", recorded_in="celsius")', "weather")
+        if not isinstance(column, str):
+            raise SimplydataError(f".{step}() needs the column name in quotes first." + example)
+        self._need_columns(column)
+        dtype = self._frame.schema[column]
+        if not dtype.is_numeric() or dtype == nw.Boolean:
+            raise SimplydataError(f'.{step}() changes numbers, and "{column}" holds no numbers.' + example)
+        if to is None or recorded_in is None:
+            raise SimplydataError(f".{step}() needs to= (the unit the numbers should be in) and recorded_in= (the "
+                                  "unit they are in now)." + example)
+        convert, how, said, note = _unit_change.conversion(recorded_in, to)
+        old = self._frame[column].cast(nw.Float64).to_numpy().astype(float)
+        new = convert(old)
+        frame = self._frame.with_columns(nw.new_series(column, new, nw.Float64, backend=self._frame.implementation))
+        print(f'The numbers in "{column}" are now in {said[1][1]} (they were in {said[0][1]}).'
+              + _unit_change.example_sentence(old, new, said))
+        if note:
+            print(note)
+        print(f"Method: {how}.")
+        return self._change(f'change unit in "{column}" to {said[1][1]} (recorded in {said[0][1]})', frame)
+
     # ================================================================== yes/no columns
     @friendly(others={"sep": "separator", "prefix_sep": "separator"})
     def spread_into_yes_no_columns(self: _Same, column=None, separator=None) -> _Same:

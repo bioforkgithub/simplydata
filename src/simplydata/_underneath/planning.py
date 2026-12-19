@@ -184,26 +184,26 @@ ENTRIES = [
     Entry(
         word=NEEDED, option="in_clusters_of=",
         ours="""
-            result = sdata.find_how_many_needed(effect_size=0.5, in_clusters_of=20, alike_within_clusters=0.05)
+            result = sdata.find_how_many_needed(effect_size=0.5, in_clusters_of=10, alike_within_clusters=0.05)
             result
         """,
         code={"statsmodels": """
             import math
             from statsmodels.stats.power import TTestIndPower
-            # find_how_many_needed(effect_size=0.5, in_clusters_of=20, alike_within_clusters=0.05)
+            # find_how_many_needed(effect_size=0.5, in_clusters_of=10, alike_within_clusters=0.05)
             n = TTestIndPower().solve_power(effect_size=0.5, power=0.8,
                                             alpha=0.05 / 2, alternative="larger")
-            design = 1 + (20 - 1) * 0.05                                  # (1)
+            design = 1 + (10 - 1) * 0.05                                  # (1)
             values = math.ceil(n * design)                                # (2)
             {"design effect": design, "values per group": values,
-             "clusters per group": math.ceil(values / 20)}
+             "clusters per group": math.ceil(values / 10)}
         """},
         compare="result", fields=("design effect", "values per group", "clusters per group"), tolerance=1e-9,
         choices=("the design effect 1 + (m - 1) x ICC (Donner & Klar 2000): simplydata's own arithmetic, the one "
                  "line it adds to the package's answer.",
                  "the independent number times the design effect, rounded up; then whole clusters."),
-        also="simplydata also says what one cluster counts as, adds a note when there are fewer than about 10 "
-             "clusters in each group, and works the same way on compare_counts and find_chance_of_finding (the "
+        also="simplydata also says what one cluster counts as, adds a note to check by simulation when there are fewer "
+             "than 10 clusters in each group, and works the same way on compare_counts and find_chance_of_finding (the "
              "values divided by the design effect).",
     ),
     Entry(

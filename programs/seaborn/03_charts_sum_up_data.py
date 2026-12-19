@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 4: simplydata and seaborn
+"""Understanding 101 Packages, chapter 4: simplydata and seaborn
 Program 3 of 5: Charts that sum up the data
 
 What seaborn is for: seaborn draws the everyday charts of statistics: bars, lines, dots, histograms, boxes,

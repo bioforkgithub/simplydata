@@ -72,6 +72,8 @@ LAYER_KINDS.update({"answer_bars": "draw_answer_bars", "cluster_tree": "draw_clu
 # more drawing steps that always leave one kind (chains 100, 2026-12-04)
 LAYER_KINDS.update({"draw_bars_3d": "bars_3d", "draw_sticks": "draw_sticks", "draw_flow_arrows": "flow_arrows",
                     "draw_spectrum_over_time": "draw_spectrum_over_time"})
+LAYER_KINDS["draw_share_tiles"] = "share_tiles"  # book gaps, batch A (F11): the mosaic plot
+LAYER_KINDS["draw_shared_circles"] = "shared_circles"  # book gaps, batch B (S2): the Venn diagram
 NEEDS_LAYER = {"fit_line": {"dots"}, "fit_curve": {"dots"}, "fit_formula": {"dots"}, "fit_dose_response": {"dots"},
                "side_histograms": {"dots"}, "smooth_line": {"dots", "lines"},
                "error_bars": {"dots", "lines", "polar", "dots_3d"}, "fit_distribution": {"histogram", "density"}}
@@ -183,6 +185,8 @@ COLUMN_OPTIONS = ("x", "y", "z", "colour", "size", "shape", "value", "labels", "
 COLUMN_LIST_OPTIONS = ("allowing",)
 # Chart types that show empty cells on purpose, so they leave nothing out.
 SHOWS_EMPTY_CELLS = {"empty_cells"}
+# draw words that choose their rows of a combine_studies result by its "row kind" column (_left_out_rows)
+KIND_DRAWN = {"draw_forest_plot", "draw_funnel_plot"}
 # Chart types whose value= is a value of the event column (value="first_esbl"), not a column: a column of the same
 # name, with its own empty cells, leaves no row out of them.
 VALUE_IS_NOT_A_COLUMN = {"survival_curves", "risk_curves"}
@@ -694,7 +698,13 @@ class BaseChart:
             used = list(dict.fromkeys(c for c in used + splitting if c in data.columns))
             if not used:
                 continue
-            empty = data[used].isna()
+            rows_of = data
+            if step.name in KIND_DRAWN and "row kind" in data.columns:
+                # on combine_studies' result these words choose their rows by "row kind" (the combined rows and the
+                # prediction interval are drawn without a weight or a standard error; the rows of the tests are
+                # not results to draw): only a study with an empty cell is left out because of it
+                rows_of = data[data["row kind"] == "study"]
+            empty = rows_of[used].isna()
             broken = step.kwargs.get("empty_cells") == "break the line" and step.kwargs.get("y") in used
             if broken:  # draw_lines(empty_cells="break the line"): an empty y breaks the line there, not left out
                 y = step.kwargs["y"]
@@ -707,7 +717,7 @@ class BaseChart:
                 used = others
                 if not used:
                     continue
-                empty = data[used].isna()
+                empty = rows_of[used].isna()
             n = int(empty.any(axis=1).sum())
             if not n:
                 continue

@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 11: simplydata and R: Tests, pairs and effect sizes
+"""Understanding 101 Packages, chapter 11: simplydata and R: Tests, pairs and effect sizes
 Program 3 of 3: Correlations and many tests at once
 
 What these R packages are for: These R packages give the tests and measures that Python lacks: exact tests of
@@ -32,20 +32,26 @@ table.compare_correlations("crp", "procalcitonin", for_each_group_in="ward")
 # R (ppcor) job: the partial correlation (pcor.test).
 table.find_correlation_between("crp", "procalcitonin", allowing_for="patient_days", show="result table")
 
-# ---- Step 4: Ordered scores, and the interval of a median
+# ---- Step 4: Set the third column aside from one column only
+# Here the days in hospital are taken out of procalcitonin only. Squared, it is the share of CRP that
+# procalcitonin explains on top of the days.
+# R (ppcor) job: the semi-partial correlation (spcor.test).
+table.find_correlation_between("crp", "procalcitonin", allowing_for="patient_days", taken_out_of="procalcitonin")
+
+# ---- Step 5: Ordered scores, and the interval of a median
 # Pain scores are in order but are not true measurements, so Somers' d measures how they go together. The
 # median CRP of each ward then gets its exact interval.
 # R (DescTools) job: measures for ordered values and exact intervals of medians (SomersDelta, MedianCI).
 table.find_correlation_between("pain_week_0", "pain_week_4", test_method="somers")
 table.find_median_of("crp", for_each_group_in="ward", interval=95)
 
-# ---- Step 5: Pairs in the same order, ties left out
+# ---- Step 6: Pairs in the same order, ties left out
 # Goodman and Kruskal's gamma counts the pairs of patients in the same order and in the opposite order at both
 # weeks, and leaves the tied pairs out.
 # R (DescTools) job: Goodman and Kruskal's gamma (GoodmanKruskalGamma).
 table.find_correlation_between("pain_week_0", "pain_week_4", test_method="gamma")
 
-# ---- Step 6: Q-values for many tests
+# ---- Step 7: Q-values for many tests
 # A second practice table holds one p-value for each of 2000 genes. Storey's q-value of a gene is the share of
 # false finds you accept if you call that gene and all lower ones real.
 # R (qvalue) job: Storey's q-values (qvalue).
@@ -53,12 +59,18 @@ genes = sdata.get_example("many_tests")
 genes.add_adjusted_p_value_column("q_value", test_method="storey")
 genes.show_first_rows(5)
 
-# ---- Step 7: The chance that one gene is a false find
+# ---- Step 8: The chance that one gene is a false find
 # The local false discovery rate looks at each gene on its own: how likely is it that this gene has no real
 # difference.
 # R (qvalue) job: the local false discovery rate (lfdr of qvalue).
 genes.add_adjusted_p_value_column("local_fdr", test_method="local fdr")
 genes.show_first_rows(5)
+
+# ---- Step 9: A correlation from a paper's t-value
+# A paper gives only t = 2.31 with 28 degrees of freedom. That is enough for the correlation r and its 95 %
+# interval, to compare with other studies.
+# R (effectsize) job: turning a t-value into r (t_to_r).
+sdata.find_correlation_from(t=2.31, degrees_of_freedom=28)
 
 
 # ---- What you learned

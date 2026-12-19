@@ -1,4 +1,4 @@
-"""Understanding 99 Packages, chapter 0: Before you start: simplydata's own words
+"""Understanding 101 Packages, chapter 0: Before you start: simplydata's own words
 Program 2 of 2: The 30-day guide
 
 What simplydata is for: These words belong to simplydata itself. They do not hand work to another package.

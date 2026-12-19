@@ -149,6 +149,10 @@ def _tested_source(source: str) -> bool:
     if kind == "case":  # validation/make_report.py runs every case
         word, _, title = key.partition("|")
         return any(c.word == word and c.title == title for c in make_stats_book.validation_cases())
+    if kind == "example":  # only the line that reads a practice table (tests/test_learn.py runs get_example)
+        from simplydata.data import EXAMPLES
+
+        return key in EXAMPLES and make_stats_book.source_code(source) == f'table = sdata.get_example("{key}")'
     return False
 
 
@@ -298,7 +302,17 @@ QUOTED_ELSEWHERE = {
         17: {"9.35"}},                      # the ED50 of chemical B, in the chart's legend
     10: {2: {"5.80"}},                      # the odds ratio of ward B in entry 1, beside its risk ratio
     13: {9: {"2.15", "0.375"}},             # the best cut-offs written on the ROC chart
+    16: {4: {"1.23", "1.43"},               # the random-effects interval of entry 3, beside the common effect
+         5: {"0.472", "0.358", "0.623", "0.162"},  # REML (entry 1), beside DerSimonian-Laird
+         6: {"0.358", "0.623", "0.188", "1.19", "0.36", "0.62"}},  # Hartung-Knapp (entry 1), beside the normal
     17: {17: {"0.68"}},                     # the Mantel p-value with shuffles only within sites, run in R
+    19: {4: {"0.199"}},                     # Moran's I with straight lines on the degrees, worked out from the
+                                            # data (test_s3c3_places.py asserts 0.19950 in
+                                            # test_moran_on_the_globe_uses_great_circle_distances)
+    20: {3: {"0.09", "0.04"}},              # the effects built into job_search, from its description
+    21: {5: {"0.014"},                      # Pearson's p for the same two log columns (find_correlation_between
+                                            # without test_method=, run 2026-12-18)
+         7: {"8.67"}},                      # sigma of the model without the schools (entry 6)
 }
 NUMBER = re.compile(r"(?<![\w.])-?\d+\.\d+")
 ABOUT = re.compile(r"about (\d+) (?:studies |such studies )?(?:of|in) (\d+)")
@@ -323,6 +337,8 @@ def test_the_numbers_a_reading_quotes_are_the_printed_ones(chapter):
             assert any(abs(p - value) <= 0.5 * 10 ** -digits + 0.5 * 10 ** -d + 1e-12 for p, d in printed), \
                 f"entry {n} ({e.title}) quotes {quoted}, which its output does not print"
         p_values = [float(x) for x in re.findall(r"p = (\d*\.\d+)", text)]
+        # a p-value the reading quotes from elsewhere (listed in QUOTED_ELSEWHERE) is the one its "about N of M" fits
+        p_values += [float(x) for x in re.findall(r"p = (\d*\.\d+)", e.reading) if x in allowed]
         for times, out_of in ABOUT.findall(e.reading):
             assert any(round(p * int(out_of)) == int(times) for p in p_values), \
                 f"entry {n} ({e.title}): \"about {times} of {out_of}\" fits none of the p-values {p_values}"

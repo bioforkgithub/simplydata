@@ -5,6 +5,111 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Book gaps, batch B (the statistics book's topic checklist): `compare_counts_of(column, for_each_group_in=[two or
+  more columns])` does the hierarchical loglinear analysis by backward elimination, one interaction at a time
+  with the likelihood-ratio test of nested R MASS `loglm()` fits (fitted to 1e-10, the same deviances as a Poisson
+  GLM; `show="cells"` with a list stops with advice); `draw_error_bars(matched_by=)` draws within-subject bars
+  (Cousineau 2005 with Morey's 2008 correction, R Rmisc `summarySEwithin`; "standard deviation" stops with advice);
+  `explain(grouped_by=, neighbours_alike_in_order_of=)` fits AR(1) inside a mixed model (R nlme `lme` with `corAR1`,
+  or `corCAR1` for uneven gaps; `own_slope_for=` gives the random slope), compared with the same model without it;
+  the new chart word `draw_shared_circles` draws a Venn diagram of 2 or 3 groups (matplotlib-venn, MIT, in the new
+  optional extra `simplydata[venn]`; the light install is unchanged); the new words `table.change_unit_in` and
+  `numbers.change_unit` change units, temperatures by SciPy `convert_temperature` and the others by SymPy's exact
+  `convert_to` factor (simplydata[exact]), with undo, and units of different kinds stop with the units of the same
+  kind; and the new word `sdata.find_correlation_from(t= | z= | d= | odds_ratio=)` turns a reported statistic into r
+  (R effectsize `t_to_r`, `z_to_r`, `d_to_r`, `oddsratio_to_r`). Rmisc (GPL-3, a separate R program) joins the R
+  packages CI installs and environment-full.yml. Eleven new reliability-study cases (validation/cases_book_gaps_b.py),
+  on HairEyeColor, UCBAdmissions, Student's sleep data, nlme's BodyWeight, mtcars, Lake Huron, nottem and the exact
+  factors of NIST SP 811; checklist rows D15, M13 are now covered, F10 partly (conversions into r), with new rows
+  M16, AE02 and AE03.
+  Review fixes: the loglinear analysis is now true backward elimination (from the saturated model, the interaction
+  with the largest p-value of 0.05 or more taken out one at a time, the model fitted again, the hierarchy kept),
+  with the joint tests of all interactions of K columns and more, every step's tests, and the final model, every
+  column named, with its likelihood-ratio and Pearson chi-square against the saturated model; a note when a whole
+  combination of two columns is empty; the result table has the columns step, term, statistic name, statistic,
+  degrees of freedom, p-value and "what happened" ("all at once", "step 1" ... "model left"; "taken out", "kept"). The AR(1) inside a mixed model counts its steps from each group's own
+  start (groups evenly spaced but starting part of a step later made R stop), says why R `intervals()` gave no
+  interval, and says when uneven gaps switch every group to `corCAR1`. The units words are now
+  `table.change_unit_in(column, to=, recorded_in=)` and `numbers.change_unit(to=, recorded_in=)`, as
+  `change_time_zone_in` (renamed before release by the naming method; `from_unit=` and `to_unit=` are other
+  names); unit symbols keep their letter case ("Mm" stops instead of becoming "mm"), the sentences say "1 mile",
+  "degrees Celsius", the exact factor is printed as a decimal too, and temperatures say how to change a column of
+  differences (multiplied, without the offset). `find_correlation_from(z=)` says that Rosenthal's z / sqrt(N) of many
+  textbooks gives a slightly larger r than effectsize's z / sqrt(z^2 + N); the odds-ratio note names the logistic
+  distribution it assumes (Chinn 2000). `draw_error_bars(matched_by=)` says when colour= is a between-subjects column
+  (the bars are not for comparing those groups), stops when a whole x-by-colour combination is missing (Morey's
+  correction would be wrong), and says the bars come from the chart's own table. `draw_shared_circles` counts the
+  groups after leaving out rows with an empty cell. One more reliability-study case (HairEyeColor: the final model
+  and its fit).
+
+- Statistics book chapter 21, "Bayesian answers", the last chapter: 8 entries from tested examples (credible intervals, Bayes factors for two averages, before and after, one average, counts and a correlation, Bayesian
+  regression and mixed models, and posterior and prior predictive checks), 23 glossary terms and the references Kass & Raftery 1995,
+  Lee & Wagenmakers 2013, Morey et al. 2016 and Gelman et al. 2013. Examples made to suit their methods: the Bayesian
+  interval of an average now uses the Maths rows of "marks" (one row per child); the Bayes factor examples of two averages and of
+  one average use blood pressure (`device_a`), which is close to bell-shaped, instead of the lopsided CRP; the correlation
+  example takes the log of both blood tests first. The steps that check a Bayesian model now save their pictures. Issue
+  numbers added to the references of the Bayesian methods. A new gap row: Bayes factors for three or more groups.
+  Fixes from the chapter's three checks: the R-hat guide is now "below 1.01" (Vehtari et al. 2021), so an R-hat of
+  1.01 itself gets the warning, and R-hat is printed with 3 decimals; the Bayes factor t-tests say that Rouder et
+  al. 2009 used width 1 (0.707 is BayesFactor's default); `compare_average_to(test_method="bayesian")` says plainly
+  that the number is taken away from each value first; `compare_counts_of(test_method="bayesian")` says "each value
+  of" the column; `find_interval_of(test_method="bayesian")` says that its posterior has a formula, so it needs no
+  resampling. The Bayesian mixed-model example now has breakfast too, like the model without schools. New gap rows:
+  a Bayes factor t-test for unequal spreads, and Bayes factors for counts under other sampling plans.
+
+- Statistics book chapter 20, "Cause and effect from observational data": 3 entries from tested examples
+  (weighting on the propensity score, matching on it, and mediation), 19 glossary terms and the references
+  Cole & Hernán 2008, Schisterman et al. 2009, Cole et al. 2010 and Abadie & Spiess 2022 (cited in the basis of
+  `compare_balanced_groups_of` and `explain(through=)`); issue numbers and page ranges of the chapter's references
+  checked in Crossref. Printouts fixed: the overlap line of `compare_balanced_groups_of` printed a propensity score
+  of 1.2e-10 as "0" (now "below 0.001", also for a score of exactly 0 or 1), and said rows outside the overlap had
+  "their effect guessed from the model", which neither weighting nor matching does; it now says what those rows do
+  for each method, with and without `match_within=` (with it, such a row is left out unless a partner still free
+  lies within the caliper), and no longer says they have "no row like them". The matching method line now says the
+  MatchIt vignette also adjusts for the matched columns, which simplydata does not. `explain(through=)` left out
+  two of its assumptions (nothing unmeasured behind both the exposure and the mediator; nothing the exposure
+  changes behind both the mediator and the outcome), now says plainly that randomising the exposure does not make
+  the two about the mediator and the outcome true, and when no simulation crossed 0 said "fewer than 1 in 10,000"
+  next to "p < 0.001", which 1000 simulations cannot show (now: the p-value is too small for 1000 simulations to
+  measure). The job_training description now says the 1800 dollars built in become about 1630 among the trained
+  men and 1680 for everyone, as earnings cannot go below 0. The "weights above 20" note is now called
+  simplydata's own level, not a published one. Difference-in-differences, exact matching, trimming of weights and
+  sensitivity analysis for mediation are listed as not in simplydata yet. No new word or option.
+
+- Book gaps, batch A (the statistics book's topic checklist): `show_rows_that_pull_model(show="all measures")`
+  gives every row with DFBETAS ("pull on <effect>"), DFFITS ("pull on own prediction") and the covariance ratio
+  ("pull on errors"), from statsmodels OLSInfluence (R `influence.measures()` for the other outcomes), and counts
+  the rows beyond the usual cut-offs; `based_on="trimmed averages"` (20 %, or "trimmed averages 10") on
+  `compare_averages_of` (2 groups: Yuen's test, SciPy; 3 or more: Wilcox's one-way ANOVA, R WRS2 `t1way`),
+  `compare_each_pair_of` (R WRS2 `lincon`, with Hochberg's adjustment, which the printout says differs from the
+  Holm adjustment of the default pair tests) and `compare_before_and_after` (Yuen's paired test, R WRS2 `yuend`);
+  `find_correlation_between(allowing_for=, taken_out_of=)` gives the semi-partial correlation (R ppcor
+  `spcor.test`); `check_model_of(outcome="yes or no")` adds the Box-Tidwell check of a straight log-odds link for
+  each number column (statsmodels GLM, checked against R `glm()`); and the new chart word `draw_share_tiles` draws
+  a mosaic plot (statsmodels `mosaic`). WRS2 (GPL-3, a separate R program) joins the R packages CI installs and
+  environment-full.yml. Nine new reliability-study cases (validation/cases_book_gaps.py), on LifeCycleSavings,
+  WRS2's eurosoccer, spider and hangover, swiss, birthwt and mtcars; checklist rows O29 and L12 are now covered,
+  with new rows O31, E13, G14, B15 and D16.
+  Fixes from the independent review: the effect size's bootstrap interval of `t1way` now uses exactly WRS2's
+  alpha (1 - 95 / 100 picked another percentile), the "values all the same" stop keeps its capitals, a group too
+  small for lincon's intervals gets the true reason, the semi-partial "Squared, ..." sentence is said only for
+  Pearson's r, `based_on="trimmed averages 0.1"` stops and asks whether 10 % was meant, a misspelled `based_on=`
+  lists "trimmed averages", and the Box-Tidwell check says it cannot be worked out when the refit separates the
+  outcomes instead of reporting no bend.
+
+- Statistics book chapter 15, "Power, sample size, study designs and surveys": 21 entries from tested examples,
+  35 glossary terms and the reference McKay et al. 1979 for Latin hypercube samples. Printouts fixed: the z-test
+  power sentence had two commas before "using"; the rates plan now names the follow-up time and the extra spread;
+  `sdata.make_random_assignments(for_each_of=)` now says the count is for all the lists together. Reference texts
+  of chapter 15 checked in Crossref (issue numbers and places added). After three checks of the chapter, more
+  printouts were fixed: Freedman's formula is said to work out the events first, then people (as R powerSurvEpi
+  does); the few-clusters note no longer quotes an unsourced "add one cluster" rule and advises a simulation
+  instead; `make_random_assignments` says random block sizes make the end of a block hard (not impossible) to
+  guess, advises larger blocks in an open trial, and names R 3.6.0 (not the running R) as the oldest R that gives
+  the same list; the rates plan says "1 unit" and that `extra_spread=` is the negative binomial's alpha, 1 divided
+  by R's theta. The book's examples now have 10 clusters per group, the same follow-up time in both rate plans,
+  a one-row-per-patient table for stratified rows, larger random blocks, and a split plot in 3 blocks.
+
 - Reading R's .rds files: `sdata.table("results.rds")` opens an R data frame saved with saveRDS. R's own readRDS
   reads it (through rpy2, so it needs `pip install "simplydata[r]"` and R), compressed with gzip, bzip2 or xz or
   not at all. Factors become categories in the order of R's levels, NA becomes an empty cell and dates stay dates,
@@ -54,6 +159,118 @@ names the new word; a renamed option keeps working for one release and prints a 
   title's own "." or "?". Reliability study: two cases on the published Holzinger and Swineford scores
   (compare_spreads_of against="no links" against R psych::cortest.bartlett, and find_correlation_between with two
   lists against R cancor and the Wilks test).
+### Added: the statistics book, chapter 16: Combining studies (2026-12-17)
+
+- `docs/stats_book/ch16_combining_studies.py`: 10 entries (random-effects meta-analysis with REML, Hartung-Knapp
+  intervals, the prediction interval, tau, I-squared and the Q test; the forest plot; effect sizes from published
+  estimates and the show= measures; the common-effect model; DerSimonian-Laird and Paule-Mandel; Hartung-Knapp
+  against the normal interval; Mantel-Haenszel and Peto pooling of 2 x 2 tables; subgroups and the test of subgroup
+  difference; meta-regression; the funnel plot with Egger's and Peters' tests and trim and fill), with the
+  chapter's opening, 21 glossary terms and a "Further explanation" box for each entry. Leave-one-out and influence
+  (T09) and multilevel and network meta-analysis (T10) stay gaps, said plainly. Every pooled number was checked
+  against R metafor (rma, rma.mh, rma.peto, regtest, trimfill, confint) and R meta (metabias).
+- A new "same underneath" entry, combine_studies(test_method="common effect") (metafor rma(method = "EE")), on the
+  homogeneous passive_smoking studies, with its entry in "How simplydata chooses methods" (1077 in all after chapter 15); its
+  real-data case is the BCG common-effect case of the reliability study, now labelled with this option. Examples
+  that suit their method: the Mantel-Haenszel and Peto entries keep the three trials nearest the equator (rare
+  events, groups of like size, a small effect, trials that agree) instead of all 13 heterogeneous trials. The
+  manual's example of draw_forest_plot is now a forest plot of combine_studies' result (squares by weight, the
+  diamond and the prediction interval) instead of Tukey's differences. Two new references (Rücker et al. 2008 on
+  I-squared, Bender et al. 2018 on very few studies); issue numbers and full page ranges added to 27 references of
+  combining studies.
+
+### Fixed: printouts read in chapter 16 (2026-12-17)
+
+- combine_studies: when metafor's confint() cannot reach an end of the interval of tau-squared and I-squared
+  within its search (tau-squared up to 100, as with two studies in a subgroup), the line says "0.0293 to above 100"
+  and "31 to above 99 %", as metafor prints ">100"; it said "0.0293 to 100" and "31 to 100 %", as if those were the
+  ends.
+- draw_forest_plot and draw_funnel_plot on combine_studies' result no longer say "Note: 3 rows with empty ... were
+  left out of this chart": the forest plot draws the prediction interval (which has no weight), and both leave out
+  the rows of the tests by their row kind, not for an empty cell. Only a study with an empty cell is now counted.
+- combine_studies: when the studies differ less than chance alone would make them, metafor's confint() finds both
+  ends of the interval of tau-squared below 0 and calls it the empty set; the lines said "tau-squared = 0, 95 % CI
+  below 0 to 0" and "I-squared = 0 % (95 % CI below 0 to 0 %)", which no variance or share can be. They now say
+  "95 % CI empty, as the studies differ less than chance alone would make them". When both ends lie above
+  metafor's search, the line says "95 % CI above 100" once instead of "100 to above 100".
+- The manual's example of draw_funnel_plot uses the 37 passive_smoking studies (they hardly differ, so a funnel
+  can be read) instead of the BCG trials, whose spread latitude explains.
+- References: the Cochrane Handbook chapter 10 with its version (6.5.1, 2026), editors and current address; issue
+  numbers for Rücker et al. 2008, IntHout et al. 2014, Sweeting et al. 2004 and Hedges et al. 1999.
+
+### Added: the statistics book, chapter 19: Directions, places and extremes (2026-12-17)
+
+- `docs/stats_book/ch19_directions_places_extremes.py`: 12 entries (the average direction with the resultant length,
+  the circular standard deviation and a rose diagram; the Rayleigh test and the von Mises shape; Moran's I with two
+  kinds of weights; great-circle distances on the globe; the variogram; filling in between points; nearest rows,
+  the convex hull, Delaunay triangles and Voronoi regions; block maxima, the GEV curve and return levels with
+  profile-likelihood intervals; choosing a threshold; peaks over a threshold with the generalised Pareto curve and
+  the extremal index), with the chapter's opening, 36 glossary terms and a "Further explanation" box for each
+  entry. The gaps are said plainly in the text: comparing directions between groups, kriging, point-pattern tests,
+  great-circle distances as a result of their own, declustering and extremes with a trend.
+- Five new references, each cited in the basis of the word it supports: Legendre 1993 (find_autocorrelation_of),
+  Banerjee 2005 (on_globe=), Journel & Huijbregts 1978 (find_variogram_of), Okabe et al. 2000 (Delaunay triangles
+  and Voronoi regions) and Bentley 1975 (find_nearest_rows_to). The references of the chapter give issue numbers,
+  page ranges and the place of the publisher. No new word or option.
+- Fixed: `table.find_autocorrelation_of(on_globe=True)` with every pair as neighbours (the default weights) gave
+  straight-line distances on the degrees, not great-circle distances, because spdep's nb2listwdist() does not read
+  the crs of an sf table; it is now given longlat = TRUE. Moran's I of the practice table "stations" moves from
+  0.1995 to 0.1741 (the value with east and north in metres is 0.1739). Results from 0.3.0 and earlier with
+  `on_globe=True` and no `nearest=` should be worked out again; `nearest=` was right.
+- Printouts fixed after three checks of the chapter: on_globe=True says its great-circle distances are in metres
+  (spdep measures them in metres, not km); `find_nearest_rows_to` counts the rows from 0, as every other word does
+  (it counted from 1); `find_variogram_of` says "the variogram range" and calls the nugget a semivariance;
+  `find_return_levels_of` reads a shape interval that holds 0 as "the data cannot tell this tail from" a Gumbel or
+  exponential tail (it said "close to"), and speaks of bursts, not runs, for the extremal index; the Rayleigh test
+  with a large p-value says the data cannot tell the directions from an even spread (it said "could well be
+  spread evenly"); `find_values_at(joined_by="smooth triangles")` no longer says "as R interp(linear = FALSE)",
+  which uses Akima's splines; `sdata.get_example()` says every practice table is made up (it called four of them
+  real published data). The method basis of the Rayleigh test says "most powerful invariant test".
+
+### Added: the statistics book, chapter 18: Time series and forecasts (2026-12-17)
+
+- `docs/stats_book/ch18_time_series.py`: 23 entries (rolling summaries; lags, changes and totals per month;
+  smoothers; loess and kernel regression; the Mann-Kendall test and Sen's slope; detrending; STL; autocorrelation
+  and the Ljung-Box test; autocorrelation bars and lag dots; cross-correlation; the periodogram; the ADF, KPSS,
+  Zivot-Andrews, range and Leybourne-McCabe tests; change points by PELT; interrupted time series; Holt-Winters,
+  auto.arima, ETS and STL forecasts; forecasts checked on held-back readings with MASE and the Diebold-Mariano
+  test; VAR and Granger tests; ARDL and ARIMA with an outside column; the Engle-Granger test and the long-run
+  effect), with the chapter's opening, 60 glossary terms and a "Further explanation" box for each entry.
+  Pettitt's test (AA15) is now a missing part, said plainly in the text.
+- Examples that suit their method: the help example of table.find_trend_of uses repeats_every="year" (monthly
+  visitors have a season); the "same underneath" examples of explain(sorted_by=, rows_back=), explain(show="long
+  run"), check_steady_over_time with a list of columns and forecast(using=) use the fjord logger (the sensor
+  columns are steady). The made-up fjord_logger table is drawn again (docs/make_fjord_tables.py): a shared, slowly
+  wandering water mass now moves oxygen and temperature, so each column wanders and the two wander together (before,
+  both were a straight line plus the tide, steady around a line). Its seed is one whose three days the checks read
+  as made (with the first seed, Johansen's trace test found both columns steady, and the table.VECM pointer
+  example stopped). The examples show the one-column checks first,
+  forecast(using=) is shown next to the same ARIMA without the outside column, and the Diebold-Mariano example
+  compares exponential smoothing with the same season last time; fit_line and explain with changes_at= use river Station B,
+  where a treatment works opened on 2025-04-01 (the culture flask had no event).
+- Fixed printouts: nums.find_autocorrelation said "The numbers is most like itself" (now "The numbers are most
+  like themselves"); an ARIMA order with no plain part said "nothing" (now "no differences, past values or past
+  errors"); a KPSS or Zivot-Andrews p-value past the end of its table said "p below 1e-05" (now "p below
+  0.00001"); forecast checks said the leftover errors "look like noise" (now "show no clear pattern").
+- Fixed printouts (chapter 18 checks): the Ljung-Box sentence of forecast names its degrees of freedom and how many
+  were taken off for the fitted values (ets takes off all 16, HoltWinters none, as forecast::checkresiduals), so two
+  methods' p-values are no longer read as if on one footing; MASE "below 1 means better than the last value" now
+  says it means smaller errors than the simple forecast's one-step errors within the fitted readings, not its errors
+  on the held-back readings; the Diebold-Mariano sentence says the held-back errors come from one forecast, 1 to 12
+  steps ahead, so its p-value is too small (it said "one step ahead"); a seasonal ARIMA order names every row back it
+  uses ("2 past values, 12 and 24 rows back"); auto.arima's sentences say it chooses the differences by a test and
+  only the other orders by AICc; the Leybourne-McCabe Method line says statsmodels chooses its rows back from the
+  partial autocorrelations (it said "by AIC"), and both it and Zivot-Andrews read statsmodels' own simulated tables;
+  the Engle-Granger Method line names MacKinnon (1994) for the p-value (it said 2010); explain(rows_back="automatic")
+  says when AIC chose the largest order it searched; a window_shape= with zero-weight ends (hann) says that only the
+  middle rows count; a table-end p-value below 0.0000005 no longer reads "p below 0"; the autocovariance sentence of
+  nums.find_autocorrelation says "themselves"; the interrupted time series notes cite Lopez Bernal et al. 2017.
+- "Why simplydata chose this" for table.forecast no longer says simplydata offers neither AICc choice nor damped
+  trends (trend="automatic" and season="automatic" give both through R ets) and lists order="automatic"; the
+  statistics book starts each of these lines with a capital letter. 5 new references (MacKinnon 1994, Said and
+  Dickey 1984, Murray 1994, Li and Racine 2004, Tukey 1977).
+- References cited by the chapter now give issue numbers and full page ranges; 4 new references (Shumway and
+  Stoffer 2017, Lomb 1976, Scargle 1982, Chatfield 1993).
 
 ### Added: the statistics book, chapter 14: Resampling, many tests at once, and equivalence (2026-12-16)
 

@@ -9,13 +9,16 @@ simplydata._r.r_call:
   uses R's predict(fit, prediction.interval = TRUE);
 * "arima": R stats::arima(method = "ML") (statsmodels SARIMAX matches the estimates only to about
   2e-5), forecast by forecast::forecast() (the forecast +/- the normal quantile times predict()'s
-  standard error); with order="automatic", R forecast::auto.arima() chooses the order and the seasonal
-  order by AICc (Hyndman & Khandakar 2008), searching every order (stepwise = FALSE, approximation =
+  standard error); with order="automatic", R forecast::auto.arima() chooses the differences by a test
+  (KPSS; the seasonal one by the strength of the season) and the other orders by AICc (Hyndman &
+  Khandakar 2008), searching every order (stepwise = FALSE, approximation =
   FALSE) for series of up to FULL_SEARCH_LIMIT readings and with its own quicker defaults above that;
 * check_on_last= / compare_forecasts_for: R forecast::accuracy() on the held-back readings (MASE scaled
   by the in-sample error of the seasonal naive forecast);
-* the leftover errors: R Box.test(residuals, lag, type = "Ljung-Box", fitdf = number of ARIMA
-  estimates), lag as forecast::checkresiduals (2 cycles, or 10, at most a fifth of the readings);
+* the leftover errors: R Box.test(residuals, lag, type = "Ljung-Box", fitdf = the fitted values as
+  forecast::checkresiduals counts them: the ARIMA estimates, every ets value, none for HoltWinters),
+  lag as forecast::checkresiduals (2 cycles, or 10, at most a fifth of the readings); the printout
+  names the degrees of freedom;
 * find_change_points_in: R changepoint::cpt.mean (PELT) on the readings divided by
   mad(diff(x)) / sqrt(2) (cpt.mean assumes noise with standard deviation 1), or cpt.meanvar. The
   scaling is simplydata's own choice of preprocessing (listed in tests/test_no_own_methods.py): the
@@ -82,7 +85,7 @@ if (auto) fitdf <- sum(fit$arma[1:4])
 if (method %in% c("ets", "stlf")) fitdf <- length(fit$par)  # forecast::checkresiduals' modeldf()
 b <- stats::Box.test(stats::residuals(f), lag = box_lag, type = "Ljung-Box", fitdf = fitdf)
 out <- list(mean = as.numeric(f$mean), low = as.numeric(f$lower), high = as.numeric(f$upper),
-            box = c(unname(b$statistic), b$p.value))
+            box = c(unname(b$statistic), b$p.value, unname(b$parameter)))
 if (auto) out$arma <- fit$arma
 if (method %in% c("ets", "stlf")) {
   out$form <- fit$method
@@ -308,7 +311,8 @@ def method_words(method, period, trend, season, order, seasonal_order):
                 (" and " if len(parts) > 1 else "") + parts[-1],
                 f"{call} and forecast::forecast(fit, h), which uses predict(fit, h, prediction.interval = TRUE)")
     if order == "automatic":
-        return ("ARIMA with the order chosen by auto.arima", "the order and the seasonal order chosen by AICc",
+        return ("ARIMA with the order chosen by auto.arima", "the differences chosen by a test, the other orders "
+                "by AICc",
                 "forecast::auto.arima(x, stepwise = FALSE, approximation = FALSE) and forecast::forecast(fit, h)")
     p, d, q = order
     seasonal = f", seasonal = list(order = c({', '.join(map(str, seasonal_order))}), period = {period})"         if seasonal_order else ""
@@ -326,7 +330,8 @@ def chosen_words(got, period, terms=()):
               else "its quicker stepwise search, as the series is long")
     call = (f"forecast::auto.arima(x{', stepwise = FALSE, approximation = FALSE' if got['full search'] else ''}) "
             "and forecast::forecast(fit, h)")
-    sentence = (f"auto.arima chose ARIMA{label}{extra}: the smallest AICc among the orders it tried ({search}). "
+    sentence = (f"auto.arima chose ARIMA{label}{extra}: the differences by a test (KPSS; for the season, the "
+                f"strength of the season), then the smallest AICc among the orders it tried ({search}). "
                 "The order was chosen from the data, so the intervals are a little too narrow.")
     if not got["full search"]:
         sentence += (f" With more than {FULL_SEARCH_LIMIT} readings auto.arima does not try every order; give order= "
@@ -346,22 +351,25 @@ def _count(n, one, many):
 
 
 def arima_words(order, seasonal_order, period):
-    """ARIMA(0,1,1)(0,1,1)[12] in words."""
-    def part(o, back=""):
+    """ARIMA(0,1,1)(0,1,1)[12] in words. A seasonal order of 2 past values uses the values 12 and 24 rows back."""
+    def part(o, period=None):
         p, d, q = o
         bits = []
         if d:
-            bits.append(_count(d, "difference", "differences") + back)
-        if p:
-            bits.append(_count(p, "past value", "past values") + back)
-        if q:
-            bits.append(_count(q, "past error", "past errors") + back)
-        return " and ".join(bits) if bits else "nothing"
+            bits.append(_count(d, "difference", "differences") + (f" {period} rows back" if period else ""))
+        for k, one, many in ((p, "past value", "past values"), (q, "past error", "past errors")):
+            if k and period:
+                backs = [str(period * j) for j in range(1, k + 1)]
+                rows = backs[0] if k == 1 else ", ".join(backs[:-1]) + " and " + backs[-1]
+                bits.append(f"{_count(k, one, many)}, {rows} rows back")
+            elif k:
+                bits.append(_count(k, one, many))
+        return " and ".join(bits) if bits else "no differences, past values or past errors"
     text = part(order)
     if order[1] == 0 and not (seasonal_order and seasonal_order[1]):
         text += ", with an average"
     if seasonal_order:
-        text += f"; for the season, {part(seasonal_order, f' {period} rows back')}"
+        text += f"; for the season, {part(seasonal_order, period)}"
     return text
 
 

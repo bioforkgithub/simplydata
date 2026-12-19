@@ -1,1 +1,1 @@
-The 3 rows nearest to the point (east 4000, north 1000): rows 1, 44, 57. Straight-line distance in east and north (SciPy spatial.KDTree).
+The 3 rows nearest to the point (east 4000, north 1000): rows 0, 43, 56 (the table's rows, from 0). Straight-line distance in east and north (SciPy spatial.KDTree).

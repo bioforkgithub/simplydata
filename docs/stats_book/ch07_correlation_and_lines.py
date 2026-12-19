@@ -306,8 +306,9 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=('table.find_correlation_between allowing_for=, show="result table"',),
-        checklist=("E07",),
+        keys=('table.find_correlation_between allowing_for=, show="result table"',
+              "table.find_correlation_between allowing_for=, taken_out_of="),  # book gaps, batch A: entry text follows with the chapter extensions
+        checklist=("E07", "E13"),
         title="Taking out a third column: the partial correlation",
         question="Are two columns still linked after taking out what both share with a third?",
         idea=(
@@ -969,7 +970,7 @@ ENTRIES = [
             "ED50 of chemical A was 3.92 (95 % CI 3.11 to 4.73; four-parameter log-logistic model, R drc).\""
         ),
         references=("ritz2015", "oecd2006"),
-        terms=("dose-response curve", "ED50"),
+        terms=("dose-response curve", "ED50", "log scale"),
         further=(
             "Give plants a little of a weed killer, and they barely notice. Give a lot, and they die. In between, "
             "the effect grows with the dose.",

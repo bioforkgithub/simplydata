@@ -66,6 +66,8 @@ TERMS: dict[str, Term] = {
     "logistic growth curve": Term("An S-shaped curve that rises slowly, then fast, then levels off.", 7),
     "dose-response curve": Term("A curve of how a response changes as the dose of something rises.", 7),
     "ED50": Term("The dose that gives half of the full effect.", 7),
+    "log scale": Term("An axis on which each step multiplies by the same amount, so that a ratio of 2 and of 0.5 "
+                      "lie the same distance from 1.", 7),
     "LOWESS": Term("A smooth line made of many small straight lines, each fitted to the nearest dots.", 7),
     "LOESS": Term("A smooth line made of small curves fitted to the nearest dots. It can show a band.", 7),
     "smoothing spline": Term("A smooth curve that balances staying close to the dots against bending too much.",
@@ -112,7 +114,8 @@ TERMS: dict[str, Term] = {
     "kurtosis": Term("A number for how heavy the tails are. simplydata gives the excess kurtosis, 0 for a bell "
                      "shape.", 1),
     "tails": Term("The far ends of a set of values, where the rare low and high values lie.", 1),
-    "weight": Term("How much a row counts in a summary, such as how many pieces one sale stands for.", 1),
+    "weight": Term("How much a row counts in a summary, such as how many pieces one sale stands for. In a survey, "
+                   "it is how many rows of the population one row stands for.", 1),
     "z-score": Term("How many standard deviations a value lies above (or, below 0, under) the average.", 1),
     "outlier": Term("A value far from the others. It may be an error or a real, unusual value.", 1),
     "Likert scale": Term("Answers in ordered steps, such as from strongly disagree to strongly agree.", 1),
@@ -139,7 +142,8 @@ TERMS: dict[str, Term] = {
                     textbook="single imputation"),
     # chapter 2: probability and distributions
     "distribution": Term("A rule that says how likely each value, or each stretch of values, is.", 2),
-    "chance": Term("How often something would happen in the long run, from 0 % (never) to 100 % (always).", 2,
+    "chance": Term("How often something would happen in the long run, from 0 % (never) to 100 % (always). In a "
+                   "Bayesian answer (chapter 21), it is how sure you may be, given the data, the model and the prior.", 2,
                    textbook="probability"),
     "density": Term("The height of a distribution's curve at a value. It shows where values crowd; it is not a "
                     "chance, which is an area under the curve.", 2),
@@ -333,7 +337,7 @@ TERMS: dict[str, Term] = {
                             "that the groups explain.", 5),
     "Mood's median test": Term("A test that counts, in each group, the values above the median of all the values "
                                "together.", 5),
-    "trend": Term("A steady rise or fall along an order, such as time or dose.", 5),
+    "trend": Term("A rise or fall along an order, such as time or dose.", 5),
     "Jonckheere-Terpstra test": Term("A rank test of whether values rise or fall along groups in a natural "
                                      "order.", 5),
     "MANOVA": Term("A test of whether groups differ in several columns taken together.", 5),
@@ -473,7 +477,8 @@ TERMS: dict[str, Term] = {
     "ANCOVA": Term("A comparison of group averages with a number column held fixed in a model.", 8),
     "contrast": Term("A planned comparison of group averages, such as each group against a control.", 8),
     "predicted value": Term("The value a model expects for given values of the other columns.", 8),
-    "prediction interval": Term("A range where one new row with given values would fall, 95 times in 100. It is "
+    "prediction interval": Term("A range where one new row with given values would fall, 95 times in 100; in a "
+                                "meta-analysis, where the true effect of a new study like these would lie. It is "
                                 "wider than the confidence interval of the average.", 8),
     "weighted least squares": Term("Least squares in which some rows count more than others, by their weights.", 8),
     "precision weight": Term("A weight that says how precise a row is: a row with weight 2 counts like the average "
@@ -675,8 +680,8 @@ TERMS: dict[str, Term] = {
     "log-rank test": Term("A test of whether survival curves differ. It compares the events seen in each group with "
                           "those expected if the groups were alike.", 11),
     "expected events": Term("The events a group would have if every group had the same risk at each moment.", 11),
-    "stratum": Term("A group of similar rows, such as an age group, analysed on its own before the results are "
-                    "added up. The plural is strata.", 11),
+    "stratum": Term("A group of similar rows, such as an age group, that is sampled or analysed on its own before "
+                    "the results are added up. The plural is strata.", 11),
     "stratified log-rank test": Term("A log-rank test done within each stratum and added up, so that groups are "
                                      "compared only like with like.", 11),
     "hazard": Term("The risk of the event at a given moment for someone still free of it. It is like the speed at "
@@ -910,6 +915,368 @@ TERMS: dict[str, Term] = {
     "non-inferiority test": Term("A one-sided test of whether a new treatment is not worse than another by more "
                                  "than a margin set beforehand.", 14),
     "Cmax": Term("The highest level of a drug in the blood after one dose.", 14),
+    # chapter 15: power, sample size, study designs and surveys
+    "sample size": Term("The number of people, rows or things a study measures.", 15),
+    "smallest difference that matters": Term("The smallest effect that would change what people do, chosen from "
+                                             "subject knowledge or earlier studies before a study. The study is "
+                                             "planned to find it.", 15),
+    "drop-out": Term("A person who leaves a study before the end, so that their outcome is not measured.", 15),
+    "Cohen's f": Term("An effect size for several group averages: how far they spread, in standard deviations. "
+                      "Cohen called 0.1 small, 0.25 medium and 0.4 large.", 15),
+    "post hoc power": Term("Power worked out after a study from the effect it found. It follows from the p-value "
+                           "and adds nothing to it.", 15),
+    "Monte Carlo error": Term("The wobble of an answer found by simulation, which comes from making only so many "
+                              "made-up studies. More tries make it smaller.", 15),
+    "Wilson interval": Term("An interval for a percent that keeps its 95 % promise better than the simple textbook "
+                            "interval, also near 0 or 100 %.", 15),
+    "regression f-squared": Term("An effect size for a set of columns in a model: what they explain, next to what "
+                                 "the model leaves unexplained. Cohen called 0.15 medium.", 15),
+    "Schoenfeld's formula": Term("A formula for the number of events a log-rank test needs to find a given hazard "
+                                 "ratio.", 15),
+    "Freedman's formula": Term("Another formula for the number of events a log-rank test needs, which are then "
+                               "turned into people. It gives slightly larger numbers than Schoenfeld's.", 15),
+    "cluster": Term("A group of rows that were picked or treated together, such as the pupils of one class. Rows of "
+                    "a cluster tend to be alike.", 15),
+    "cluster randomised trial": Term("A trial in which whole clusters, such as classes or wards, get the treatment, "
+                                     "not single people.", 15),
+    "design effect": Term("How many times larger the squared wobble of an estimate is under a survey or cluster "
+                          "design than under a simple random sample of the same size, so how many times as many rows "
+                          "the design needs. For clusters of one size it is 1 plus the cluster size minus 1, times "
+                          "the intraclass correlation.", 15),
+    "simple random sample": Term("A sample picked by chance alone, so that every row of the list has the same "
+                                 "chance to be in it.", 15),
+    "stratified random sample": Term("A sample picked by chance within each group of the list, so that every "
+                                     "group is in it.", 15),
+    "randomisation list": Term("A list, made before a trial starts, that says which treatment each new person "
+                               "will get.", 15),
+    "permuted block": Term("A short run of places in a randomisation list that holds each treatment equally "
+                           "often, in a random order.", 15),
+    "stratified randomisation": Term("A separate randomisation list for each group of people, such as each "
+                                     "centre, so the treatments stay balanced within each group.", 15),
+    "allocation concealment": Term("Keeping the randomisation list hidden from the people who recruit, so that "
+                                   "nobody knows the next treatment in advance.", 15),
+    "factor (of an experiment)": Term("Something an experiment sets on purpose, such as temperature. Its settings "
+                                      "are its levels.", 15),
+    "full factorial design": Term("An experiment that tries every combination of the levels of its factors.", 15),
+    "replicate": Term("A separate plot, tank or animal that gets the same treatment. Readings from one tank are not "
+                      "replicates.", 15),
+    "completely randomised design": Term("An experiment in which all runs are put in one random order.", 15),
+    "randomised block design": Term("An experiment in which each block holds every treatment once, in its own "
+                                    "random order.", 15),
+    "Latin square": Term("A layout in a grid in which each treatment is once in every row and once in every "
+                         "column.", 15),
+    "split plot": Term("A layout in which a factor that is hard to change goes on whole plots, and another factor "
+                       "on the parts of each whole plot.", 15),
+    "Latin hypercube sample": Term("A set of runs in which the range of each input is cut into as many slices as "
+                                   "there are runs, with one run in each slice.", 15),
+    "discrepancy": Term("A measure of how far a set of points is from being perfectly even. Smaller is more even.",
+                        15),
+    "survey design": Term("The plan by which a survey picked its rows: its weights, strata, clusters and "
+                          "population sizes.", 15),
+    "population size": Term("The number of rows in the population, or in one stratum of it. When much of it was "
+                            "sampled, it makes the wobble smaller.", 15),
+    "design-based estimate": Term("A number for the population worked out from the survey design. It describes "
+                                  "the population that was sampled, not cause and effect.", 15),
+    "design degrees of freedom": Term("The degrees of freedom of a survey design: the number of clusters, or of "
+                                      "rows when there are none, minus the number of strata.", 15),
+    "Woodruff interval": Term("An interval for a median or percentile from a survey, found by turning an interval "
+                              "for a share back into values.", 15),
+    "Rao-Scott correction": Term("A change to the chi-square test for survey data, so that its false alarms keep "
+                                 "to the stated rate.", 15),
+    "survey-weighted model": Term("A model in which each row counts by its weight, with the wobble of each effect "
+                                  "taken from the survey design.", 15),
+    # chapter 16: combining studies
+    "meta-analysis": Term("Combining the results of several studies of the same question into one answer.", 16),
+    "random-effects model": Term("A meta-analysis that lets each study have its own true effect. It estimates the "
+                                 "average of the true effects and how much they differ.", 16),
+    "between-study spread": Term("How much the true effects of the studies differ, beyond chance. Its usual names "
+                                 "are tau and, for its square, tau-squared.", 16),
+    "Q test": Term("A test of whether the studies of a meta-analysis differ by more than chance. Its starting claim "
+                   "is that they all measured the same effect.", 16),
+    "I-squared": Term("The share of the spread in the study results that is beyond chance. It says how much of the "
+                      "spread is real, not how big the spread is.", 16),
+    "Hartung-Knapp interval": Term("A confidence interval of a combined effect that allows for the between-study "
+                                   "spread being estimated. simplydata never lets it be narrower than the older "
+                                   "interval.", 16),
+    "forest plot": Term("A picture of each study's result and interval, one row each, with the combined effect as a "
+                        "diamond.", 16),
+    "common-effect model": Term("A meta-analysis that assumes every study measured one and the same true effect. "
+                                "It is also called a fixed-effect model.", 16),
+    "DerSimonian-Laird method": Term("The classic way to estimate the between-study spread, in one step from the Q "
+                                     "test. It tends to give too small a spread.", 16),
+    "Paule-Mandel method": Term("A way to estimate the between-study spread by trying values until the studies "
+                                "fit.", 16),
+    "Peto's method": Term("A quick way to combine odds ratios from counts, from the events seen and expected in each "
+                          "study. It suits rare events, groups of like size and small effects.", 16),
+    "subgroup analysis": Term("Combining the studies of each group on its own, such as trials of each design.", 16),
+    "test of subgroup difference": Term("A test of whether groups of studies differ in their combined effect.", 16),
+    "meta-regression": Term("A line through the results of the studies against a number that describes each study, "
+                            "such as its latitude.", 16),
+    "meta-regression R squared": Term("The share of the between-study spread that the columns of a meta-regression "
+                                      "account for. It is not the R squared of a line through rows.", 16),
+    "funnel plot": Term("A picture of each study's result against its wobble, with the big studies at the top. "
+                        "When small and large studies agree, it looks like an upside-down funnel.", 16),
+    "publication bias": Term("Studies that found nothing being less often published, so that a combined effect of "
+                             "the published ones is too big.", 16),
+    "small-study effects": Term("Small studies finding different effects from large ones. Publication bias is one "
+                                "cause among several.", 16),
+    "Egger's test": Term("A test of whether a funnel plot is lopsided: whether small studies find different "
+                         "effects.", 16),
+    "Peters' test": Term("A test like Egger's, made for odds ratios from counts, with study size in place of the "
+                         "wobble. simplydata also uses it for risk ratios.", 16),
+    "trim and fill": Term("A what-if that guesses how many studies are missing from a lopsided funnel and adds "
+                          "mirror images of them.", 16),
+    # chapter 19: directions, places and extremes
+    "circular data": Term("Values that go round in a circle, such as compass directions, times of day or months, "
+                          "so that the largest value lies next to the smallest.", 19),
+    "average direction": Term("The way the average of the directions points, when each direction is taken as an "
+                              "arrow of length 1. Textbooks call it the circular mean.", 19),
+    "resultant length": Term("The length of the average arrow of a set of directions, from 0 to 1. Near 1 the "
+                             "directions point nearly the same way; near 0 they have no clear average direction.",
+                             19),
+    "circular standard deviation": Term("How widely directions spread around their average direction, in degrees "
+                                        "or hours. It grows as the resultant length shrinks.", 19),
+    "rose diagram": Term("A chart of directions with a bar round a compass for each slice of directions, as long "
+                         "as the number of values in it.", 19),
+    "Rayleigh test": Term("A test of whether directions favour one way, against the starting claim that every "
+                          "direction is as likely as any other. It misses two clumps on opposite sides.", 19),
+    "von Mises distribution": Term("The usual shape of one clump of directions round a circle: the circle's "
+                                   "cousin of the bell curve.", 19),
+    "von Mises concentration": Term("How tightly a von Mises shape gathers round its average direction. 0 means "
+                                    "evenly spread.", 19),
+    "spatial autocorrelation": Term("Values at nearby places being more alike than values at places far apart.",
+                                    19),
+    "Moran's I": Term("A measure of spatial autocorrelation: about 0 when values are scattered over the places at "
+                      "random, above 0 when nearby values are alike, and below 0 when they are unlike.", 19),
+    "spatial weights": Term("The choice of which places count as neighbours of each place, and how much each "
+                            "one counts.", 19),
+    "longitude and latitude": Term("A place on the earth given in degrees: longitude east or west, from -180 to "
+                                   "180, and latitude north or south, from -90 to 90.", 19),
+    "great-circle distance": Term("The shortest distance between two places over the round surface of the earth.",
+                                  19),
+    "variogram": Term("A curve of how much the values of two places differ, against how far apart the places "
+                      "are.", 19),
+    "semivariance": Term("Half the average squared difference between the values of pairs of places a given "
+                         "distance apart.", 19),
+    "nugget": Term("Where a variogram starts, at distance 0: the semivariance left between two samples from almost "
+                   "the same spot.", 19),
+    "partial sill": Term("How far a variogram rises above its nugget before it levels off.", 19),
+    "variogram range": Term("The distance at which a variogram levels off. Places further apart than this are "
+                            "unrelated.", 19),
+    "kriging": Term("Filling in values between places from a fitted variogram, with an interval for each "
+                    "filled-in value.", 19),
+    "interpolation": Term("Filling in values between known points, such as the height between measured spots.",
+                          19),
+    "thin-plate spline": Term("A smooth, bendy surface laid through all the known points, used to fill in values "
+                              "between them.", 19),
+    "nearest neighbours": Term("The rows whose places lie closest to a given point.", 19),
+    "convex hull": Term("The shortest fence around a set of points: the shape a rubber band takes when stretched "
+                        "around them.", 19),
+    "Delaunay triangles": Term("A way of joining points into triangles that avoids long thin ones: no point lies "
+                               "inside the circle through any triangle's corners.", 19),
+    "Voronoi region": Term("The part of an area that is closer to one point than to any other point.", 19),
+    "block maxima": Term("The largest value of each block of time, such as the highest sea level of each year.",
+                         19),
+    "GEV distribution": Term("The family of curves that the largest values of many blocks follow. GEV stands for "
+                             "generalised extreme value.", 19),
+    "extreme-value shape": Term("The number that says how heavy the upper tail of a curve for extremes is: above 0 "
+                                "a heavy tail, below 0 an upper limit.", 19),
+    "return level": Term("A level with a chance of 1 in N of being reached in any one year, for an N-year return "
+                         "period.", 19),
+    "return period": Term("The N of an N-year return level: the average time between years that reach it.", 19),
+    "threshold": Term("A level chosen so that only the values above it count as extremes.", 19),
+    "mean excess": Term("The average amount by which the values above a threshold exceed it.", 19),
+    "peaks over threshold": Term("Studying extremes from every value above a threshold, instead of only the "
+                                 "largest value of each year.", 19),
+    "generalised Pareto distribution": Term("The family of curves that the amounts above a high threshold follow.",
+                                            19),
+    "extremal index": Term("A number from 0 to 1 for how far extremes come in bursts. 1 means they come one at a "
+                           "time.", 19),
+    "declustering": Term("Keeping one peak from each burst of extremes, so that one storm counts once.", 19),
+    # chapter 18: time series and forecasts
+    "time series": Term("Readings of one thing taken one after another in time, usually at even steps.", 18),
+    "window": Term("The few neighbouring rows that a rolling summary or a smoother uses at each row.", 18),
+    "rolling summary": Term("A summary, such as a total, of the last few rows, worked out again at each row as the "
+                            "window moves on.", 18),
+    "lag": Term("An earlier reading put next to the current one, such as last month's value next to this "
+                "month's.", 18),
+    "differencing": Term("Replacing each reading by its change from the reading before. The changes often stay "
+                         "around one level even when the readings climb.", 18),
+    "smoother": Term("A method that replaces each reading by a summary of its neighbours, so that noise shrinks.",
+                     18),
+    "moving average": Term("The average of a few neighbouring readings, worked out again at each row.", 18),
+    "running median": Term("The median of a few neighbouring readings at each row. It removes single spikes.", 18),
+    "Savitzky-Golay filter": Term("A smoother that fits a small curve to each window, so that the height of peaks "
+                                  "is kept.", 18),
+    "exponential smoothing": Term("A weighted average of past readings in which the weights shrink the further "
+                                  "back you go.", 18),
+    "kernel regression": Term("A smooth curve in which each value is a weighted average of nearby values, nearer "
+                              "ones counting more.", 18),
+    "Mann-Kendall test": Term("A test of a rise or fall over time that compares every earlier reading with every "
+                              "later one.", 18),
+    "Sen's slope": Term("The median of the slopes between every pair of readings. A few odd readings hardly move "
+                        "it.", 18),
+    "seasonal Mann-Kendall test": Term("The Mann-Kendall test done within each season, such as each month compared "
+                                       "only with the same month in other years.", 18),
+    "season": Term("A pattern that repeats every cycle, such as more visitors each summer.", 18),
+    "detrending": Term("Taking a fitted straight line away from a series, so that only the ups and downs around it "
+                       "are left.", 18),
+    "decomposition": Term("Splitting a series into a trend, a season and the rest, which add up to the series.",
+                          18),
+    "STL": Term("A decomposition that finds the season and the trend by loess. The name stands for season and "
+                "trend by loess.", 18),
+    "autocorrelation": Term("The correlation of a series with itself some rows back.", 18),
+    "noise band": Term("The range that autocorrelations of pure noise stay within about 19 times in 20.", 18),
+    "partial autocorrelation": Term("The autocorrelation some rows back once the links over fewer rows are taken "
+                                    "into account.", 18),
+    "Ljung-Box test": Term("A test of whether the first few autocorrelations, taken together, could come from pure "
+                           "noise.", 18),
+    "lag-dot chart": Term("A chart of each reading against the reading some rows earlier.", 18),
+    "cross-correlation": Term("The correlation of one series with another shifted by some rows, for each "
+                              "shift.", 18),
+    "frequency of a cycle": Term("How often a cycle repeats in one unit of time, such as 5 times a second.", 18),
+    "periodogram": Term("A chart or table of how much of the spread of a series each frequency carries.", 18),
+    "Lomb-Scargle periodogram": Term("A periodogram for readings taken at uneven times.", 18),
+    "steady series": Term("A series that keeps the same average and spread over time, and comes back to its level "
+                          "after each swing.", 18, textbook="stationary"),
+    "unit root": Term("The way a series wanders when each reading is the one before plus a new random step.", 18),
+    "ADF test": Term("The augmented Dickey-Fuller test. It starts from the claim that a series wanders, so a small "
+                     "p-value says steady.", 18),
+    "KPSS test": Term("A test that starts from the claim that a series is steady, so a small p-value says it "
+                      "wanders.", 18),
+    "Zivot-Andrews test": Term("An ADF test that allows one jump in the level, placed by the test itself.", 18),
+    "range unit-root test": Term("A test of wandering that counts how often a series sets new highs and lows.",
+                                 18),
+    "Leybourne-McCabe test": Term("A test like KPSS that starts from a steady series, and lets each reading depend "
+                                  "on the ones before.", 18),
+    "change point": Term("A place in a series where the level jumps to a new value.", 18),
+    "PELT": Term("A fast search that finds the best set of change points for a given penalty.", 18),
+    "change-point penalty": Term("The price each extra change point must pay. A larger penalty finds fewer "
+                                 "points.", 18),
+    "interrupted time series": Term("A study of a series before and after an event of known date, asking whether "
+                                    "the level or the trend changed.", 18),
+    "level change": Term("In an interrupted time series, the jump of the line at the event.", 18),
+    "slope change": Term("In an interrupted time series, how much steeper or flatter the line is after the "
+                         "event.", 18),
+    "comparison series": Term("A series like the one studied, but without the event, used to rule out other "
+                              "causes.", 18),
+    "forecast": Term("A best guess of future readings, worked out from the past of the series.", 18),
+    "Holt-Winters exponential smoothing": Term("Exponential smoothing with a running level, trend and season, "
+                                               "each nudged towards every new reading.", 18),
+    "smoothing weight": Term("A number from 0 to 1 that says how far an estimate moves towards each new reading. "
+                             "Near 0, it hardly moves.", 18),
+    "ARIMA model": Term("A forecast model built from past readings, differences and past forecast errors.", 18),
+    "seasonal ARIMA": Term("An ARIMA model with extra parts one season back, such as 12 months.", 18),
+    "drift": Term("A slow rise or fall over time. In an ARIMA model, the rise per step that the forecast carries "
+                  "on.", 18),
+    "ETS form": Term("The kind of exponential smoothing: added or multiplied errors, the kind of trend and the kind "
+                     "of season.", 18),
+    "damped trend": Term("A trend that flattens out the further ahead the forecast looks.", 18),
+    "held-back readings": Term("The last readings of a series, hidden from a forecast method so that its forecasts "
+                               "can be checked on them.", 18),
+    "MASE": Term("The average forecast error divided by the average one-step error of a simple forecast within the "
+                 "fitted readings. Below 1 means smaller errors than that yardstick.", 18),
+    "Diebold-Mariano test": Term("A test of whether two forecast methods made errors of different size on the same "
+                                 "readings.", 18),
+    "vector autoregression": Term("A model in which each of several series is explained by the past of all of "
+                                  "them.", 18),
+    "Granger test": Term("A test of whether the past of one series helps predict another, beyond that series' own "
+                         "past. It is about prediction, not cause.", 18),
+    "autoregressive distributed lag model": Term("A model that explains a series by its own past and by another "
+                                                 "series now and in the past.", 18),
+    "outside column": Term("A column that helps a forecast of another column. Its future values must be "
+                           "known.", 18),
+    "wander together": Term("Two series wander together when each one wanders but the gap between them stays "
+                            "steady.", 18, textbook="cointegrated"),
+    "Engle-Granger test": Term("A test of whether series wander together. It asks whether the gap between them "
+                               "wanders.", 18),
+    "long-run effect": Term("How far one series moves for each 1 of another, once things have settled.", 18),
+    "bounds test": Term("A test of a long-run link between series, with one p-value if they are steady and one if "
+                        "they wander.", 18),
+    # chapter 20: cause and effect from observational data
+    "observational study": Term("A study that records who had a treatment, without choosing who gets it.", 20),
+    "counterfactual": Term("What would have happened to the same person under the other treatment. It can never be "
+                           "seen.", 20),
+    "propensity score": Term("A row's chance of being in the treated group, given the columns you measured.", 20),
+    "weighting by the propensity score": Term("Giving each row a weight of 1 divided by its chance of being in its "
+                                              "own group, so that, if the propensity model is right, the groups "
+                                              "become alike on average in the measured columns and the answer is the "
+                                              "effect for everyone. Textbooks call it inverse probability "
+                                              "weighting.", 20),
+    "effect for everyone": Term("The average effect of a treatment if everyone in the table had it, against if no "
+                                "one had. Textbooks call it the ATE.", 20),
+    "standardised difference": Term("The gap between two groups' averages of a column, in standard deviations, "
+                                    "like Cohen's d (chapter 4). Within 0.1 is the usual guide for balance of the "
+                                    "measured columns.", 20),
+    "balance of the measured columns": Term("Two groups have it when they are alike in each measured column: every "
+                                            "standardised difference within about 0.1. Not the balanced data of "
+                                            "chapter 8, which is about equal numbers of rows.", 20),
+    "balance table": Term("A table of the standardised difference of each column, before and after making the "
+                          "groups alike.", 20),
+    "overlap of the groups": Term("Every kind of person in the table had some chance of each treatment. Textbooks "
+                                  "call it positivity.", 20),
+    "matching on the propensity score": Term("Pairing each row of one group with the row of the other group whose "
+                                             "propensity score is closest, among those not yet used, then comparing "
+                                             "the pairs.", 20),
+    "effect among the treated": Term("The average effect of a treatment among the people who had it. Textbooks "
+                                     "call it the ATT.", 20),
+    "caliper": Term("The largest gap allowed between the propensity scores of two partners in matching, in "
+                    "standard deviations of the log odds of the score.", 20),
+    "mediator": Term("A column through which a treatment works, such as confidence between a workshop and "
+                     "depression.", 20),
+    "indirect effect": Term("The part of a treatment's effect that goes through a mediator.", 20),
+    "direct effect": Term("The part of a treatment's effect that does not go through the mediator.", 20),
+    "total effect": Term("The whole effect of a treatment: its direct and indirect effects together.", 20),
+    "collider": Term("A column that two other columns both change. Allowing for it can create a link between them "
+                     "that is not there.", 20),
+    "difference-in-differences": Term("The change over time in a treated group minus the change in an untreated "
+                                      "group.", 20),
+    "parallel trends": Term("The assumption of difference-in-differences: without the treatment, both groups would "
+                            "have changed alike.", 20),
+    # chapter 21: Bayesian answers
+    "Bayesian": Term("A way of doing statistics that joins what was believed before the data with the data, and "
+                     "gives answers as chances, given the data and the prior.", 21),
+    "prior": Term("What is believed about a value before the data, given as a curve over its possible values.", 21),
+    "likelihood": Term("How likely the data are for each possible value. It is not the likelihood ratio of a "
+                       "diagnostic test.", 21),
+    "posterior": Term("What is believed about a value after the data: the prior and the likelihood joined.", 21),
+    "credible interval": Term("The middle 95 % of the posterior. Given the data, the model and the prior, the value "
+                              "lies in it with a 95 % chance.", 21),
+    "uninformative prior": Term("A prior that adds as little as it can, so that the data decide almost alone. "
+                                "For an average it takes every value as equally likely; for a spread it is vague but "
+                                "not flat (the Jeffreys prior).", 21),
+    "Bayes factor": Term("How many times as likely the data are under one claim as under another. Near 1, the data "
+                         "cannot tell the two apart.", 21),
+    "prior width": Term("How large the effects are that the prior of a Bayes factor expects. A wider prior expects "
+                        "larger effects.", 21),
+    "JZS prior": Term("The usual prior of a Bayes factor t-test: a Cauchy curve on the effect size, of width 0.707 "
+                      "by default. A Cauchy curve is a bell shape with long tails.", 21),
+    "prior odds": Term("How many times as likely one claim is as another, before the data.", 21),
+    "posterior odds": Term("How many times as likely one claim is as another, after the data: the prior odds times "
+                           "the Bayes factor.", 21),
+    "sampling plan": Term("How a table of counts was collected: which totals were fixed before the data came "
+                          "in.", 21),
+    "posterior median": Term("The middle of the posterior: the value with half the posterior on each side.", 21),
+    "stretched beta prior": Term("The usual prior of a Bayes factor for a correlation: a curve over the values from "
+                                 "-1 to 1. Width 1 takes them all as equally likely; smaller widths favour values near "
+                                 "0.", 21),
+    "chain": Term("A run of draws from a posterior, each new draw starting from the last.", 21,
+                  textbook="Markov chain Monte Carlo"),
+    "draws": Term("Values a computer takes at random: rows for the bootstrap (chapter 3), or values from a "
+                  "posterior to learn its shape (chapter 21).", 21),
+    "R-hat": Term("A check of whether several chains agree. Near 1 they do; the guide is below 1.01.", 21),
+    "effective draws": Term("How many independent draws the chains are worth. The guide is 400 or more.", 21,
+                            textbook="effective sample size"),
+    "divergent transition": Term("A step where a chain could not follow the posterior. Even a few may bias the "
+                                 "draws, so they must never be ignored.", 21),
+    "weakly informative prior": Term("A prior that keeps values within a broad range, on the scale of the data, and "
+                                     "leaves the rest to the data. It does not stop every impossible value.", 21),
+    "variance between the groups": Term("How far the groups' own levels spread in a mixed model, in squared units "
+                                        "of the outcome.", 21),
+    "posterior predictive check": Term("A picture of the real data over many sets of data made up by the fitted "
+                                       "model. If the model fits, the real data look like one more set.", 21),
+    "prior predictive check": Term("A picture of data made up from the priors alone, before the data, to see "
+                                   "what the priors allow.", 21),
     # chapter 17: patterns across many columns
     "principal component analysis": Term("A method that turns many linked number columns into a few new columns "
                                          "that hold most of their spread.", 17),
