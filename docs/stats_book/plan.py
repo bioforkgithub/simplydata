@@ -627,6 +627,9 @@ OPTION_CHAPTERS = {
     'table.explain sorted_by=, rows_back=': 18,
     # chapter 19: directions, places and extremes
     'table.compare_shape_to shape="even around the circle"': 19,
+    # book gaps, batch D: several columns bell-shaped together (multivariate normality), beside MANOVA and the other
+    # tests of several columns at once
+    'table.compare_shape_to a list of columns': 17,
     'table.find_autocorrelation_of nearest=': 19,
     'table.find_autocorrelation_of on_globe=': 19,
     'table.find_autocorrelation_of x=': 19,

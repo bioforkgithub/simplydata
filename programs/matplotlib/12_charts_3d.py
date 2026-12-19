@@ -1,4 +1,4 @@
-"""Understanding 102 Packages, chapter 5: simplydata and matplotlib
+"""Understanding 103 Packages, chapter 5: simplydata and matplotlib
 Program 12 of 13: Charts in 3D
 
 What matplotlib is for: matplotlib draws charts. It gives every chart its canvas, its axes, its titles and its

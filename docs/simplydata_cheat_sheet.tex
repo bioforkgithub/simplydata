@@ -63,7 +63,7 @@
 {\fontsize{24}{28}\selectfont\sffamily\bfseries\color{brand} simplydata cheat sheet\par}
 \vspace{0.2em}
 {\sffamily Every command on one set of cards: type the command, read what it does, and see which package does the
-work. 773 commands in 67 cards, version 0.3.0.\par}
+work. 774 commands in 67 cards, version 0.3.0.\par}
 \vspace{0.2em}
 {\sffamily\small\color{inkgrey} Start with \code{import simplydata as sdata}. A command that begins with
 \code{table.} works on a table from \code{sdata.table(...)}; \code{chart.} on a chart from
@@ -1021,6 +1021,8 @@ made from simplydata's own code by \code{docs/make\_cheat\_sheet.py}, so they al
 \cmd{\code{formula.\allowbreak{}show\_\allowbreak{}as\_\allowbreak{}code(\textquotedbl{}r\textquotedbl{})}\opts{\code{language=}}}{The formula written as code of another language; also gives the text back.}{SymPy \code{Symbol()}, \code{rcode()}, \code{sin()}, \code{exp()}}
 
 \cmd{\code{formula.\allowbreak{}show\_\allowbreak{}as\_\allowbreak{}tree()}\opts{\code{as\_\allowbreak{}graphviz=}}}{The parts of the formula as a tree, one part on each line; also gives the text back.}{SymPy \code{Symbol()}, \code{tree().\allowbreak{}rstrip()}}
+
+\cmd{\code{formula.\allowbreak{}find\_\allowbreak{}length\_\allowbreak{}of\_\allowbreak{}curve(between=[0,\allowbreak{} 1])}\opts{\code{between=}}}{The length of the curve y = formula between two values of its letter (the arc length).}{SymPy \code{symbols()}, \code{Curve()}, \code{line\_\allowbreak{}integrate()}}
 
 \end{cardtable}
 

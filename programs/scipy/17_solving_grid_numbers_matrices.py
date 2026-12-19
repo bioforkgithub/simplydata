@@ -1,4 +1,4 @@
-"""Understanding 102 Packages, chapter 8: simplydata and SciPy
+"""Understanding 103 Packages, chapter 8: simplydata and SciPy
 Program 17 of 21: Solving with a grid of numbers (matrices, part 1)
 
 What SciPy is for: SciPy is a toolbox for science. It has the statistical tests, the named distributions (like

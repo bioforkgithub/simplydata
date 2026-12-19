@@ -28,6 +28,7 @@ import narwhals as nw
 import numpy as np
 
 from .._errors import SimplydataError, friendly
+from .rows import _NOT_GIVEN  # with_seed= of find_columns_that_predict: given or not
 from .models import _design, _exp, _label, _list_words, _quoted, _r_name, _sort_key
 from .stat_tests import _num, _skipped_note, _whole
 from .summaries import _p_clause, _p_shown
@@ -41,6 +42,13 @@ GELMAN_STERN = ("Compare the groups with the interaction test, not by which of t
 LASSO_METHODS = {"lasso": 1.0, "elastic net": 0.5}
 LASSO_SPELLINGS = {"elastic-net": "elastic net", "elasticnet": "elastic net", "elastic_net": "elastic net"}
 LASSO_OUTCOMES = {"numbers": "gaussian", "yes or no": "binomial", "counts": "poisson"}
+# book gaps, batch D (F22): find_columns_that_predict(test_method="step by step"), R stats::step()
+STEP_BY_STEP = "step by step"
+STEP_SPELLINGS = {"stepwise": STEP_BY_STEP, "step": STEP_BY_STEP, "stepaic": STEP_BY_STEP,
+                  "step-by-step": STEP_BY_STEP, "step_by_step": STEP_BY_STEP}
+STEP_WARNING = ("The p-values of the final model are too small, and its effects too far from 0, because the same data "
+                "chose the columns (Whittingham et al. 2006; Harrell 2015). The lasso, the default (leave out "
+                "test_method=), is the steadier choice.")
 CV_OUTCOMES = ("numbers", "yes or no", "counts")
 COMPARING = ("each pair", "each with the first", "each with the next", "each with the average of the ones before",
              "each with the average", "trend")
@@ -1660,7 +1668,8 @@ def explain_gap(words, column, using, split_by):
 # ---------------------------------------------------------------- the two new words
 class CheckingMoreWords:
     @friendly(renamed={"method": "test_method"})
-    def find_columns_that_predict(self, column=None, using=None, test_method="lasso", outcome="numbers", with_seed=1):
+    def find_columns_that_predict(self, column=None, using=None, test_method="lasso", outcome="numbers",
+                                  with_seed=_NOT_GIVEN):
         """Choose the columns that predict a column, with the lasso and a penalty checked on left-out rows.
 
         table = sdata.get_example("school")
@@ -1675,6 +1684,15 @@ class CheckingMoreWords:
         columns were chosen by the data. Done by R glmnet::cv.glmnet() (needs R: pip install
         "simplydata[r]"). Gives back a table with one row per column: its shrunk effect, and whether
         it was kept. Other names: lasso, glmnet, elastic net.
+
+        test_method="step by step" is stepwise selection by AIC instead: starting from the model with every column of
+        using=, each step takes out the column (or puts back one taken out before) that lowers the AIC most, until no
+        step lowers it (R stats::step(direction = "both"), the same as MASS::stepAIC()). A text column goes in or out
+        as one term, and so does an interaction (using=["hours*breakfast", "sleep"]). Each step is printed, and the
+        table gives the start ("all columns") and each step with its AIC, then the effects of the model left at the
+        end with their p-values (rows "model left"). Those p-values are too small, because the same data chose the columns; the lasso (the
+        default) is the steadier choice. It has no random part, so it takes no with_seed=. Other names: stepwise,
+        step, stepAIC.
         """
         from .checking_r import lasso
 
@@ -1687,10 +1705,17 @@ class CheckingMoreWords:
         if method_text == "ridge":
             raise SimplydataError('test_method="ridge" keeps every column (it shrinks effects but never sets one to 0), so it '
                                   'does not find columns. Use test_method="lasso" (the default) or test_method="elastic net".')
-        if method_text not in LASSO_METHODS:
-            self._check_choice(step, "test_method", test_method, tuple(LASSO_METHODS))
+        method_text = STEP_SPELLINGS.get(method_text, method_text)
+        if method_text not in LASSO_METHODS and method_text != STEP_BY_STEP:
+            self._check_choice(step, "test_method", test_method, tuple(LASSO_METHODS) + (STEP_BY_STEP,))
         if outcome not in LASSO_OUTCOMES:
             self._check_choice(step, "outcome", outcome, tuple(LASSO_OUTCOMES))
+        if method_text == STEP_BY_STEP:  # book gaps, batch D (F22): stepwise selection by AIC, R stats::step()
+            if with_seed is not _NOT_GIVEN:
+                raise SimplydataError('with_seed= fixes the random split of the lasso; test_method="step by step" has '
+                                      "no random part (every run gives the same steps), so leave with_seed= out.")
+            return self._step_by_step(step, column, using, outcome, example)
+        with_seed = 1 if with_seed is _NOT_GIVEN else with_seed
         if isinstance(with_seed, bool) or not isinstance(with_seed, int):
             raise SimplydataError("with_seed= is a whole number that fixes the random split, for example with_seed=1.")
         terms, pieces, variables, raw, missing, kinds = self._model_parts(step, column, using, outcome, None,
@@ -1764,6 +1789,97 @@ class CheckingMoreWords:
             rows.append(row)
         rows.append({"term": "penalty chosen (lambda.1se)", "penalty": lam,
                      "error on left-out rows": float(out["cvm"][0])})
+        return _new_rows_table(self, rows)
+
+    def _step_by_step(self, step, column, using, outcome, example):
+        """find_columns_that_predict(test_method="step by step"): R stats::step(direction = "both") from the model
+        with every using= column (book gaps, batch D, F22). Each step and the final model's effects come from R."""
+        from .checking_r import stepwise
+        from .model_tools import model_call
+
+        model, pieces = self._one_model(step, column, using, outcome)
+        variables = model["variables"]
+        if len(variables) < 2:
+            raise SimplydataError(f"{step}() chooses among several columns: give using= at least two.\n"
+                                  f"For example, {example}")
+        out = stepwise(model)
+        labels = list(model["labels"])
+        full_names = [str(v) for v in np.atleast_1d(out["full_names"])]
+        if len(full_names) != len(labels):
+            raise SimplydataError("R and simplydata made different columns for this model, so the steps cannot be "
+                                  "named; fit it with table.explain() first to see its terms.")
+        label_of = dict(zip(full_names, labels))
+        # an interaction is named as in the model's own rows ("hours : breakfast"), and said in words in the printout
+        term_names = [" : ".join(term) for term in model["terms"]]
+        said_as = {" : ".join(term): (f"the interaction of {_list_words(_quoted(v) for v in term)}" if len(term) > 1
+                                     else f'"{term[0]}"') for term in model["terms"]}
+        interactions = sum(len(term) > 1 for term in model["terms"])
+        safe_terms = [str(v) for v in np.atleast_1d(out["start_terms"])]
+        name_of = dict(zip(safe_terms, term_names))
+        kept_terms = {str(v) for v in np.atleast_1d(out["kept"])} if out.get("kept") is not None else set()
+        kept_terms &= set(safe_terms)
+        steps = [str(v) for v in np.atleast_1d(out["steps"])]
+        aics = [float(v) for v in np.atleast_1d(out["aic"])]
+        ratio = {"yes or no": "odds ratio", "counts": "rate ratio"}.get(outcome)
+        call = model_call(model, pieces)
+        choose_from = (f"{len(variables)} columns to choose from" if not interactions else
+                       f"{len(model['terms'])} terms to choose from ({len(variables)} columns and {interactions} "
+                       f"interaction{'' if interactions == 1 else 's'})")
+        print(f'Choosing the columns that predict "{column}" step by step, R stats::step(); {model["n"]} rows, '
+              f"{choose_from}:")
+        rows = []
+        for i, (change, aic) in enumerate(zip(steps, aics)):
+            if i == 0:
+                print(f"  start: all columns, AIC = {aic:.2f}")
+                rows.append({"step": "start", "term": "all columns", "what happened": None, "AIC": aic})
+                continue
+            sign, safe = change.strip()[0], change.strip()[1:].strip()
+            name = name_of.get(safe, safe)
+            happened = "taken out" if sign == "-" else "put back"
+            said = said_as.get(name, '"' + name + '"')
+            print(f"  step {i}: {'took out' if sign == '-' else 'put back'} {said}, AIC = {aic:.2f}")
+            rows.append({"step": f"step {i}", "term": name, "what happened": happened, "AIC": aic})
+        print("  no other step lowers the AIC, so the search stops here."
+              if len(steps) > 1 else "  no step lowers the AIC, so the search stops at the start.")
+        final_names = [str(v) for v in np.atleast_1d(out["names"])]
+        estimate = dict(zip(final_names, (float(v) for v in np.atleast_1d(out["coef"]))))
+        error = dict(zip(final_names, (float(v) for v in np.atleast_1d(out["se"]))))
+        p_value = dict(zip(final_names, (float(v) for v in np.atleast_1d(out["p"]))))
+        owner = list(model["owner"])
+        kept_labels, dropped_labels = [], []
+        for j, label in enumerate(labels):
+            if j == 0:
+                continue
+            (kept_labels if safe_terms[owner[j]] in kept_terms else dropped_labels).append(label)
+        kept_columns = [t for t, name in zip(safe_terms, term_names) if t in kept_terms]
+        if dropped_labels:
+            kept_words = _list_words(said_as[name_of[t]] for t in kept_columns) if kept_columns else "none"
+            print(f"  kept {len(kept_columns)} of {len(safe_terms)}{' terms' if interactions else ''}: {kept_words}; "
+                  "left out: " + _list_words(said_as[name_of[t]] for t in safe_terms if t not in kept_terms))
+        else:
+            print(f"  kept every {'term' if interactions else 'column'} ({len(safe_terms)}).")
+        grouped = [v for v in variables if model["kinds"][v] == "group"]
+        if grouped:
+            print(f"  a text column goes in or out as one term, with all its groups: "
+                  f"{_list_words(_quoted(v) for v in grouped)}")
+        counted = ("AIC as R step() counts it for a straight-line model (extractAIC: n log(RSS / n) + 2 k, which "
+                   "differs from AIC() by the same amount for every model of these rows, so the steps are the same)"
+                   if model["kind"] == "lm" else "the usual AIC of the model (extractAIC, the same as AIC())")
+        print("How: starting from the model with every column, each step takes out the column (or puts back one taken "
+              f"out before) that lowers the AIC most, and the search stops when no step lowers it; {counted}.")
+        print("Warning: " + STEP_WARNING)
+        print(f'Method: R stats::step({call}, direction = "both") (k = 2, AIC), the same steps as MASS::stepAIC(); '
+              "the effects and p-values are those of the final model (summary())"
+              + (f"; {model['yes_words']}." if model.get("yes_words") else "."))
+        for j, label in enumerate(labels):
+            name = full_names[j]
+            kept = None if j == 0 else label in kept_labels
+            row = {"step": "model left", "term": label, "estimate": estimate.get(name, math.nan),
+                   "standard error": error.get(name, math.nan), "p-value": p_value.get(name, math.nan)}
+            if ratio:
+                row[ratio] = _exp(row["estimate"]) if name in estimate else math.nan
+            row["kept"] = kept
+            rows.append(row)
         return _new_rows_table(self, rows)
 
     @friendly

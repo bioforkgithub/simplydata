@@ -29,7 +29,7 @@ runs:
       run: >-
         sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev libuv1-dev libssl-dev libxml2-dev
         libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev
-        libudunits2-dev libgdal-dev libgeos-dev libproj-dev libgmp-dev libmpfr-dev libglpk-dev cmake
+        libudunits2-dev libgdal-dev libgeos-dev libproj-dev libgmp-dev libmpfr-dev libglpk-dev libgsl-dev cmake
     # The package list is read from tests/conftest.py, so it never drifts from the tests' list
     - if: inputs.r == 'true'
       id: rlist

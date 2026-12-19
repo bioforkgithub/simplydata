@@ -261,7 +261,9 @@ R_PACKAGES = ("survival", "vegan", "mice", "lme4", "betareg", "pscl", "car", "ef
               # book gaps, batch B: within-subject error bars (Rmisc::summarySEwithin)
               "Rmisc",
               # book gaps, batch C: polychoric and polyserial correlations (polycor::polychor, polyserial)
-              "polycor")
+              "polycor",
+              # book gaps, batch D: several columns bell-shaped together (MVN::hz, mardia, royston)
+              "MVN")
 # S3d-3: the large optional packages of the Bayesian models (rstanarm with Stan). CI installs them in a step of their
 # own; the needs_r fixture does not ask for them, so without rstanarm only its own tests skip (test_s3d3_bayesian.py)
 R_PACKAGES_HEAVY = ("rstanarm", "rstan", "posterior")
@@ -419,6 +421,8 @@ R_ENTRY_POINTS = {
     ("table/trimmed_more.py", "matched_pairs"), ("table/trimmed_more.py", "ancova"),
     ("table/trimmed_more.py", "bootstrap_groups"), ("table/hidden_bell.py", "hidden_bell_curves"),
     ("table/stat_tests.py", "_hartley"),
+    # book gaps, batch D: several columns bell-shaped together (MVN) and stepwise selection by AIC (stats::step)
+    ("table/joint_shape.py", "joint_shape"), ("table/checking_r.py", "stepwise"),
     # book gaps, batch A: trimmed averages (WRS2) and the influence measures of a GLM
     ("table/trimmed.py", "several_groups"), ("table/trimmed.py", "pairs"), ("table/trimmed.py", "before_and_after"),
     ("table/models_r.py", "influence_measures"), ("table/summaries.py", "_semi_partial_correlation"),

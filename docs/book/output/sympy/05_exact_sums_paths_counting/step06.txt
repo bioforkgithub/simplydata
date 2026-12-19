@@ -1,0 +1,10 @@
+8 ways to choose some of 3, every size from none to all 3 (order does not matter: the power set)   (SymPy subsets for each size; 2**n ways, SymPy Pow)
+    1st   2nd   3rd
+0   NaN   NaN   NaN
+1   Ana   NaN   NaN
+2   Ben   NaN   NaN
+3  Chen   NaN   NaN
+4   Ana   Ben   NaN
+5   Ana  Chen   NaN
+6   Ben  Chen   NaN
+7   Ana   Ben  Chen
