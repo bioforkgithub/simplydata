@@ -1,9 +1,10 @@
-Bray-Curtis distances between 30 rows from 10 columns (clover, daisy, buttercup, dandelion, nettle, thistle and 4 more), as R vegan::vegdist(x, "bray"). 0 means the same; the bigger, the more different.
+Cluster tree of 30 rows from 10 columns: Bray-Curtis distances, average linkage. Cophenetic correlation 0.74: how well the heights of the tree keep the distances (1 = exactly).
+simplydata chooses linkage="average" for Bray-Curtis distances (the same as table.add_clusters).
 Note: the rows have very different totals (from 60 to 136). If the totals come from the effort of sampling (such as sequencing depth), Bray-Curtis on raw counts mixes them with the make-up: turn the counts into shares first, or use measure="aitchison". If they are real amounts (such as plants in a plot), raw counts are right.
-  plot       NG1       NG2  ...       RU3       RU4       RU5
-0  NG1  0.000000  0.336493  ...  0.328947  0.474286  0.351351
-1  NG2  0.336493  0.000000  ...  0.502347  0.601695  0.479675
-2  NG3  0.280576  0.400000  ...  0.460993  0.597561  0.436782
-
-[3 rows x 31 columns]
-Mahalanobis (straight-line, allowing for the covariance of the columns) distances between 30 rows from 10 columns (clover, daisy, buttercup, dandelion, nettle, thistle and 4 more) (SciPy spatial.distance.pdist, metric "mahalanobis"). 0 means the same; the bigger, the more different.
+Note: the rows have very different totals (from 60 to 136). If the totals come from the effort of sampling (such as sequencing depth), Bray-Curtis on raw counts mixes them with the make-up: turn the counts into shares first, or use measure="aitchison". If they are real amounts (such as plants in a plot), raw counts are right.
+Made 3 clusters of 30 rows from 10 columns (clover, daisy, buttercup, dandelion, nettle, thistle and 4 more): sizes 12, 4 and 14 (clusters 1, 2 and 3, numbered in the order they first appear).
+Average silhouette width 0.253: weak structure that could be made by the method (Kaufman & Rousseeuw's guide: above 0.70 strong, above 0.50 to 0.70 reasonable, above 0.25 to 0.50 weak and could be made by the method, 0.25 or less no real structure; R cluster::silhouette). Clusters always appear, even in random data.
+simplydata chooses linkage="average" for Bray-Curtis distances (the same as chart.draw_cluster_tree).
+Method: hierarchical clustering on Bray-Curtis distances with average linkage, as R hclust(vegan::vegdist(x, "bray"), method = "average") and cutree(k = 3).
+Cophenetic correlation 0.742 between the Bray-Curtis distances and the heights at which the tree (average linkage) joins each pair of rows: how well the tree keeps the distances (1 = exactly). SciPy cluster.hierarchy.cophenet, as R cor(cophenetic(hclust(d)), d).
+Gave back each pair of rows with its distance and its height in the tree (show="tree fit"); the table itself does not change.

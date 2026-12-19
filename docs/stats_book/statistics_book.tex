@@ -315,20 +315,22 @@ Do you know your question, but not the name of the method? Find the question her
 \item Can I just leave out the rows with empty cells? \textbf{Leaving out rows with empty cells: complete cases}: \code{table.\allowbreak{}remove\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}are\_\allowbreak{}all\_\allowbreak{}empty}, \code{table.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}that\_\allowbreak{}are\_\allowbreak{}all\_\allowbreak{}empty}, \code{table.\allowbreak{}remove\_\allowbreak{}rows\_\allowbreak{}with\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} (chapter 1, page \pageref{entry:ch01_describing_data:22})
 \item How do I fill an empty cell with a sensible value? \textbf{Filling empty cells: one value for each gap}: \code{table.\allowbreak{}add\_\allowbreak{}is\_\allowbreak{}empty\_\allowbreak{}column}, \code{table.\allowbreak{}fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}from}, \code{table.\allowbreak{}fill\_\allowbreak{}empty\_\allowbreak{}cells\_\allowbreak{}in} (chapter 1, page \pageref{entry:ch01_describing_data:23})
 \item How likely is a result, when you can list every outcome and each is equally likely? \textbf{Chances from a list of every outcome: sample spaces and Venn diagrams}: \code{draw\_\allowbreak{}shared\_\allowbreak{}circles} (chapter 2, page \pageref{entry:ch02_probability:1})
-\item If values follow a known shape, how likely is a value in a given stretch? \textbf{Chances from a distribution: probability distributions}: dist.draw\_chart, dist.find\_chance\_that\_value, dist.find\_density\_at, \code{sdata.\allowbreak{}distribution} (chapter 2, page \pageref{entry:ch02_probability:2})
-\item Which value has a given chance below it, or above it? \textbf{Values with a given chance: percentiles, cut-offs and middle ranges}: dist.find\_cut\_off, dist.find\_middle\_range, dist.find\_percentile, \code{sdata.\allowbreak{}distribution} (chapter 2, page \pageref{entry:ch02_probability:3})
-\item Which value of a parameter makes a given chance come true? \textbf{The parameter that gives a chance: solving for a parameter}: \code{sdata.\allowbreak{}find\_\allowbreak{}parameter\_\allowbreak{}that\_\allowbreak{}gives} (chapter 2, page \pageref{entry:ch02_probability:4})
-\item What are the average, the median and the spread of a distribution? \textbf{The middle and spread of a distribution: mean, variance and other properties}: dist.find\_average, dist.find\_median, dist.find\_standard\_deviation, dist.find\_variance, dist.show\_parameters, dist.show\_summary (chapter 2, page \pageref{entry:ch02_probability:5})
-\item What would values drawn from this distribution look like? \textbf{Random numbers from a distribution: simulation}: dist.make\_random\_numbers (chapter 2, page \pageref{entry:ch02_probability:6})
-\item How likely is a set of values that come together, such as height and weight? \textbf{Several values at once: multivariate normal, multinomial and Wishart distributions}: \code{sdata.\allowbreak{}distribution} (chapter 2, page \pageref{entry:ch02_probability:7})
-\item How do I make a distribution that no single family gives? \textbf{Building your own distribution: mixtures, truncated and hand-made distributions}: \code{sdata.\allowbreak{}distribution} (chapter 2, page \pageref{entry:ch02_probability:8})
-\item If values follow one shape, what shape do their logs, or their smallest, follow? \textbf{The distribution of changed values: transformed distributions and order statistics}: dist.take\_function (chapter 2, page \pageref{entry:ch02_probability:9})
-\item Which member of a family matches my values best? \textbf{Fitting a distribution to data: maximum likelihood}: dist.turn\_into\_table, \code{fit\_\allowbreak{}distribution}, \code{nums.\allowbreak{}fit\_\allowbreak{}distribution}, \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (chapter 2, page \pageref{entry:ch02_probability:10})
-\item How do I use values that I only know to be above or below a limit? \textbf{Values you know only in part: censored fits and values below a detection limit}: \code{table.\allowbreak{}find\_\allowbreak{}likely\_\allowbreak{}values\_\allowbreak{}below\_\allowbreak{}limit\_\allowbreak{}of}, \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (chapter 2, page \pageref{entry:ch02_probability:11})
-\item Which of several families describes my values best? \textbf{Which family fits best: comparing fitted distributions}: \code{table.\allowbreak{}compare\_\allowbreak{}distributions\_\allowbreak{}for} (chapter 2, page \pageref{entry:ch02_probability:12})
-\item Do my values follow the bell shape, and where do they depart from it? \textbf{Checking a shape by eye: the Q-Q plot}: \code{draw\_\allowbreak{}qq\_\allowbreak{}dots} (chapter 2, page \pageref{entry:ch02_probability:13})
-\item What is the shape of my values, without choosing a family first? \textbf{A smooth shape from the data: kernel density estimates as numbers}: \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (chapter 2, page \pageref{entry:ch02_probability:14})
-\item How different are the whole sets of values of two groups, not just their averages? \textbf{How far apart two groups' values are: Wasserstein and energy distances}: \code{table.\allowbreak{}compare\_\allowbreak{}distributions\_\allowbreak{}for} (chapter 2, page \pageref{entry:ch02_probability:15})
+\item How many different groups can I make from a few things, counting none of them and all of them? \textbf{Every group you could pick: the power set}: see the entry (chapter 2, page \pageref{entry:ch02_probability:2})
+\item How long is the curve that a formula draws between two points? \textbf{How long a curved line is: the length of a curve}: see the entry (chapter 2, page \pageref{entry:ch02_probability:3})
+\item If values follow a known shape, how likely is a value in a given stretch? \textbf{Chances from a distribution: probability distributions}: dist.draw\_chart, dist.find\_chance\_that\_value, dist.find\_density\_at, \code{sdata.\allowbreak{}distribution} (chapter 2, page \pageref{entry:ch02_probability:4})
+\item Which value has a given chance below it, or above it? \textbf{Values with a given chance: percentiles, cut-offs and middle ranges}: dist.find\_cut\_off, dist.find\_middle\_range, dist.find\_percentile, \code{sdata.\allowbreak{}distribution} (chapter 2, page \pageref{entry:ch02_probability:5})
+\item Which value of a parameter makes a given chance come true? \textbf{The parameter that gives a chance: solving for a parameter}: \code{sdata.\allowbreak{}find\_\allowbreak{}parameter\_\allowbreak{}that\_\allowbreak{}gives} (chapter 2, page \pageref{entry:ch02_probability:6})
+\item What are the average, the median and the spread of a distribution? \textbf{The middle and spread of a distribution: mean, variance and other properties}: dist.find\_average, dist.find\_median, dist.find\_standard\_deviation, dist.find\_variance, dist.show\_parameters, dist.show\_summary (chapter 2, page \pageref{entry:ch02_probability:7})
+\item What would values drawn from this distribution look like? \textbf{Random numbers from a distribution: simulation}: dist.make\_random\_numbers (chapter 2, page \pageref{entry:ch02_probability:8})
+\item How likely is a set of values that come together, such as height and weight? \textbf{Several values at once: multivariate normal, multinomial and Wishart distributions}: \code{sdata.\allowbreak{}distribution} (chapter 2, page \pageref{entry:ch02_probability:9})
+\item How do I make a distribution that no single family gives? \textbf{Building your own distribution: mixtures, truncated and hand-made distributions}: \code{sdata.\allowbreak{}distribution} (chapter 2, page \pageref{entry:ch02_probability:10})
+\item If values follow one shape, what shape do their logs, or their smallest, follow? \textbf{The distribution of changed values: transformed distributions and order statistics}: dist.take\_function (chapter 2, page \pageref{entry:ch02_probability:11})
+\item Which member of a family matches my values best? \textbf{Fitting a distribution to data: maximum likelihood}: dist.turn\_into\_table, \code{fit\_\allowbreak{}distribution}, \code{nums.\allowbreak{}fit\_\allowbreak{}distribution}, \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (chapter 2, page \pageref{entry:ch02_probability:12})
+\item How do I use values that I only know to be above or below a limit? \textbf{Values you know only in part: censored fits and values below a detection limit}: \code{table.\allowbreak{}find\_\allowbreak{}likely\_\allowbreak{}values\_\allowbreak{}below\_\allowbreak{}limit\_\allowbreak{}of}, \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (chapter 2, page \pageref{entry:ch02_probability:13})
+\item Which of several families describes my values best? \textbf{Which family fits best: comparing fitted distributions}: \code{table.\allowbreak{}compare\_\allowbreak{}distributions\_\allowbreak{}for} (chapter 2, page \pageref{entry:ch02_probability:14})
+\item Do my values follow the bell shape, and where do they depart from it? \textbf{Checking a shape by eye: the Q-Q plot}: \code{draw\_\allowbreak{}qq\_\allowbreak{}dots} (chapter 2, page \pageref{entry:ch02_probability:15})
+\item What is the shape of my values, without choosing a family first? \textbf{A smooth shape from the data: kernel density estimates as numbers}: \code{table.\allowbreak{}fit\_\allowbreak{}distribution\_\allowbreak{}to} (chapter 2, page \pageref{entry:ch02_probability:16})
+\item How different are the whole sets of values of two groups, not just their averages? \textbf{How far apart two groups' values are: Wasserstein and energy distances}: \code{table.\allowbreak{}compare\_\allowbreak{}distributions\_\allowbreak{}for} (chapter 2, page \pageref{entry:ch02_probability:17})
 \item How far could the average of my rows be from the average of everyone? \textbf{How much an average wobbles: the standard error and the t interval of an average}: \code{table.\allowbreak{}find\_\allowbreak{}summary\_\allowbreak{}of} (chapter 3, page \pageref{entry:ch03_samples_and_tests:1})
 \item How sure can I be of a median, a standard deviation or another summary? \textbf{A range of likely values for any summary: the bootstrap confidence interval}: \code{table.\allowbreak{}find\_\allowbreak{}interval\_\allowbreak{}of} (chapter 3, page \pageref{entry:ch03_samples_and_tests:2})
 \item Is the average really different from a number I chose, or could the gap be chance? \textbf{One average against a number: the one-sample t-test and the z-test}: \code{table.\allowbreak{}compare\_\allowbreak{}average\_\allowbreak{}to} (chapter 3, page \pageref{entry:ch03_samples_and_tests:3})
@@ -436,6 +438,7 @@ Do you know your question, but not the name of the method? Find the question her
 \item Can I trust the intervals and p-values of a model for a yes-or-no outcome? \textbf{Better intervals and tests for yes-or-no models: profile likelihood and likelihood-ratio tests}: \code{table.\allowbreak{}explain} (chapter 9, page \pageref{entry:ch09_checking_models:12})
 \item How well does my model predict rows it was not fitted to? \textbf{Checking a model on rows it did not see: k-fold cross-validation}: \code{table.\allowbreak{}compare\_\allowbreak{}models} (chapter 9, page \pageref{entry:ch09_checking_models:13})
 \item Which of many columns help to predict the outcome? \textbf{Letting the data choose columns, with care: the lasso and the elastic net}: \code{table.\allowbreak{}find\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}predict} (chapter 9, page \pageref{entry:ch09_checking_models:14})
+\item Which columns would a search keep, if it took out or put back one column at a time? \textbf{Choosing columns one step at a time: stepwise selection by AIC}: \code{table.\allowbreak{}find\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}predict} (chapter 9, page \pageref{entry:ch09_checking_models:15})
 \item How do several columns change the chance of a yes, such as catching an infection? \textbf{Yes or no from several columns: logistic regression}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:1})
 \item How many times as likely is a yes in one group, with other columns held fixed? \textbf{How many times as likely: risk ratios from modified Poisson and log-binomial models}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:2})
 \item Does another curve from 0 to 1 fit my yes or no outcome better than the logistic one? \textbf{Other scales for a yes or no: probit, complementary log-log, cauchit and log-log links}: \code{table.\allowbreak{}explain} (chapter 10, page \pageref{entry:ch10_other_outcomes:3})
@@ -539,25 +542,26 @@ Do you know your question, but not the name of the method? Find the question her
 \item Does the vaccine work better in trials further from the equator? \textbf{Does the effect change with a feature of the studies: meta-regression}: \code{table.\allowbreak{}combine\_\allowbreak{}studies} (chapter 16, page \pageref{entry:ch16_combining_studies:9})
 \item Are small studies that found nothing missing from my meta-analysis? \textbf{Do small studies find bigger effects: the funnel plot, Egger's and Peters' tests, and trim and fill}: \code{draw\_\allowbreak{}funnel\_\allowbreak{}plot} (chapter 16, page \pageref{entry:ch16_combining_studies:10})
 \item I counted ten plants in each plot. Can a few new columns sum up most of what the ten show? \textbf{A few columns that hold most of the spread: principal component analysis (PCA)}: \code{table.\allowbreak{}add\_\allowbreak{}principal\_\allowbreak{}components}, \code{table.\allowbreak{}find\_\allowbreak{}principal\_\allowbreak{}components\_\allowbreak{}of} (chapter 17, page \pageref{entry:ch17_many_columns:1})
-\item Before I look for hidden factors, are my test scores linked at all? \textbf{Are the columns linked at all: Bartlett's test of sphericity and other tests of a covariance matrix}: \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to}, \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of} (chapter 17, page \pageref{entry:ch17_many_columns:2})
-\item Nine tests were given to 301 pupils. Do a few hidden abilities lie behind the nine scores? \textbf{Hidden factors behind many columns: exploratory factor analysis}: \code{table.\allowbreak{}find\_\allowbreak{}hidden\_\allowbreak{}factors\_\allowbreak{}behind} (chapter 17, page \pageref{entry:ch17_many_columns:3})
-\item I think x1 to x3 measure one ability, x4 to x6 another and x7 to x9 a third. Do the data agree? \textbf{Checking a model of hidden factors: confirmatory factor analysis and structural equation models}: \code{table.\allowbreak{}check\_\allowbreak{}hidden\_\allowbreak{}factors} (chapter 17, page \pageref{entry:ch17_many_columns:4})
-\item Are three visual tests, taken together, linked to three speed tests of the same pupils? \textbf{How two sets of columns are linked: canonical correlation}: \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} (chapter 17, page \pageref{entry:ch17_many_columns:5})
-\item Do my 30 plots fall into a few groups of plots with similar plants? \textbf{Groups of similar rows: k-means clustering and the silhouette width}: \code{table.\allowbreak{}add\_\allowbreak{}clusters} (chapter 17, page \pageref{entry:ch17_many_columns:6})
-\item How do my plots join into groups, step by step, and where should I cut? \textbf{A tree of rows that join step by step: hierarchical clustering and the cluster tree}: \code{draw\_\allowbreak{}cluster\_\allowbreak{}tree}, \code{table.\allowbreak{}add\_\allowbreak{}clusters} (chapter 17, page \pageref{entry:ch17_many_columns:7})
-\item How different is each plot from every other plot, in its plants? \textbf{How different two rows are: Bray-Curtis, Jaccard, Euclidean and other distances}: \code{table.\allowbreak{}find\_\allowbreak{}distances\_\allowbreak{}between\_\allowbreak{}rows} (chapter 17, page \pageref{entry:ch17_many_columns:8})
-\item How far is each of my sampling stations from each of a few other stations? \textbf{Distances from the rows of one table to the rows of another: cross distances and the Hausdorff distance}: \code{table.\allowbreak{}find\_\allowbreak{}distances\_\allowbreak{}to\_\allowbreak{}rows\_\allowbreak{}of} (chapter 17, page \pageref{entry:ch17_many_columns:9})
-\item Can I draw my 30 plots on a map, so that plots with similar plants lie close together? \textbf{A map in which close rows are similar rows: non-metric multidimensional scaling (NMDS)}: \code{table.\allowbreak{}add\_\allowbreak{}nmds} (chapter 17, page \pageref{entry:ch17_many_columns:10})
-\item How do my 24 water samples differ in their resistance genes, drawn on two axes? \textbf{A map that keeps the distances: principal coordinate analysis (PCoA) and Aitchison distances}: \code{table.\allowbreak{}add\_\allowbreak{}principal\_\allowbreak{}coordinates}, \code{table.\allowbreak{}find\_\allowbreak{}distances\_\allowbreak{}between\_\allowbreak{}rows} (chapter 17, page \pageref{entry:ch17_many_columns:11})
-\item Which samples have similar mixes of genes, judged by the shares of each gene? \textbf{A map of the rows of a table of counts: correspondence analysis (CA and MCA)}: \code{table.\allowbreak{}add\_\allowbreak{}correspondence\_\allowbreak{}axes} (chapter 17, page \pageref{entry:ch17_many_columns:12})
-\item Do grazed and ungrazed plots differ in their mix of plants, across all ten plants at once? \textbf{Do groups differ in their make-up: PERMANOVA, with a check of the spread}: \code{table.\allowbreak{}compare\_\allowbreak{}profiles\_\allowbreak{}of} (chapter 17, page \pageref{entry:ch17_many_columns:13})
-\item Do grazed and ungrazed plots differ by ANOSIM too, and which plants add most to the difference? \textbf{Ranks of distances, and which columns add most: ANOSIM and SIMPER}: \code{table.\allowbreak{}compare\_\allowbreak{}profiles\_\allowbreak{}of} (chapter 17, page \pageref{entry:ch17_many_columns:14})
-\item Which mix of temperature and salinity best tells the four sites apart? \textbf{Axes that separate known groups: linear discriminant analysis (LDA)}: \code{table.\allowbreak{}add\_\allowbreak{}axes\_\allowbreak{}that\_\allowbreak{}separate\_\allowbreak{}groups} (chapter 17, page \pageref{entry:ch17_many_columns:15})
-\item How much of the differences in genes between samples go with temperature and salinity? \textbf{How much number columns explain of the make-up: redundancy analysis (RDA, db-RDA, CCA)}: \code{table.\allowbreak{}explain\_\allowbreak{}profiles\_\allowbreak{}of} (chapter 17, page \pageref{entry:ch17_many_columns:16})
-\item Are samples with very different genes also samples with very different water? \textbf{Do two sets of differences go together: the Mantel test and Procrustes analysis}: \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between\_\allowbreak{}profiles} (chapter 17, page \pageref{entry:ch17_many_columns:17})
-\item How many different genes does each sample hold, and how evenly are its reads spread over them? \textbf{How many kinds, and how even: richness, Shannon and Simpson diversity, and Hill numbers}: \code{table.\allowbreak{}add\_\allowbreak{}diversity\_\allowbreak{}columns} (chapter 17, page \pageref{entry:ch17_many_columns:18})
-\item One sample got many more reads than another. How do I compare their numbers of genes fairly? \textbf{Richness at the same sampling effort: rarefaction, richness curves and Chao1}: \code{draw\_\allowbreak{}richness\_\allowbreak{}curves}, \code{table.\allowbreak{}add\_\allowbreak{}diversity\_\allowbreak{}columns} (chapter 17, page \pageref{entry:ch17_many_columns:19})
-\item My gene reads depend on how deeply each sample was read. How do I compare the genes fairly? \textbf{Parts of a whole: log-ratio columns (clr, alr, ilr) and replacing zeros}: \code{table.\allowbreak{}add\_\allowbreak{}log\_\allowbreak{}ratio\_\allowbreak{}columns} (chapter 17, page \pageref{entry:ch17_many_columns:20})
+\item Before I look for hidden factors, are my test scores linked at all? \textbf{Are the columns linked at all: Bartlett's test of sphericity and other tests of a covariance matrix}: \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of} (chapter 17, page \pageref{entry:ch17_many_columns:2})
+\item Do my test scores, taken together, follow the bell shape for several columns? \textbf{Several columns bell-shaped together: tests of multivariate normality}: \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to} (chapter 17, page \pageref{entry:ch17_many_columns:3})
+\item Nine tests were given to 301 pupils. Do a few hidden abilities lie behind the nine scores? \textbf{Hidden factors behind many columns: exploratory factor analysis}: \code{table.\allowbreak{}find\_\allowbreak{}hidden\_\allowbreak{}factors\_\allowbreak{}behind} (chapter 17, page \pageref{entry:ch17_many_columns:4})
+\item I think x1 to x3 measure one ability, x4 to x6 another and x7 to x9 a third. Do the data agree? \textbf{Checking a model of hidden factors: confirmatory factor analysis and structural equation models}: \code{table.\allowbreak{}check\_\allowbreak{}hidden\_\allowbreak{}factors} (chapter 17, page \pageref{entry:ch17_many_columns:5})
+\item Are three visual tests, taken together, linked to three speed tests of the same pupils? \textbf{How two sets of columns are linked: canonical correlation}: \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} (chapter 17, page \pageref{entry:ch17_many_columns:6})
+\item Do my 30 plots fall into a few groups of plots with similar plants? \textbf{Groups of similar rows: k-means clustering and the silhouette width}: \code{table.\allowbreak{}add\_\allowbreak{}clusters} (chapter 17, page \pageref{entry:ch17_many_columns:7})
+\item How do my plots join into groups, step by step, and where should I cut? \textbf{A tree of rows that join step by step: hierarchical clustering and the cluster tree}: \code{draw\_\allowbreak{}cluster\_\allowbreak{}tree}, \code{table.\allowbreak{}add\_\allowbreak{}clusters} (chapter 17, page \pageref{entry:ch17_many_columns:8})
+\item How different is each plot from every other plot, in its plants? \textbf{How different two rows are: Bray-Curtis, Jaccard, Euclidean and other distances}: \code{table.\allowbreak{}find\_\allowbreak{}distances\_\allowbreak{}between\_\allowbreak{}rows} (chapter 17, page \pageref{entry:ch17_many_columns:9})
+\item How far is each of my sampling stations from each of a few other stations? \textbf{Distances from the rows of one table to the rows of another: cross distances and the Hausdorff distance}: \code{table.\allowbreak{}find\_\allowbreak{}distances\_\allowbreak{}to\_\allowbreak{}rows\_\allowbreak{}of} (chapter 17, page \pageref{entry:ch17_many_columns:10})
+\item Can I draw my 30 plots on a map, so that plots with similar plants lie close together? \textbf{A map in which close rows are similar rows: non-metric multidimensional scaling (NMDS)}: \code{table.\allowbreak{}add\_\allowbreak{}nmds} (chapter 17, page \pageref{entry:ch17_many_columns:11})
+\item How do my 24 water samples differ in their resistance genes, drawn on two axes? \textbf{A map that keeps the distances: principal coordinate analysis (PCoA) and Aitchison distances}: \code{table.\allowbreak{}add\_\allowbreak{}principal\_\allowbreak{}coordinates}, \code{table.\allowbreak{}find\_\allowbreak{}distances\_\allowbreak{}between\_\allowbreak{}rows} (chapter 17, page \pageref{entry:ch17_many_columns:12})
+\item Which samples have similar mixes of genes, judged by the shares of each gene? \textbf{A map of the rows of a table of counts: correspondence analysis (CA and MCA)}: \code{table.\allowbreak{}add\_\allowbreak{}correspondence\_\allowbreak{}axes} (chapter 17, page \pageref{entry:ch17_many_columns:13})
+\item Do grazed and ungrazed plots differ in their mix of plants, across all ten plants at once? \textbf{Do groups differ in their make-up: PERMANOVA, with a check of the spread}: \code{table.\allowbreak{}compare\_\allowbreak{}profiles\_\allowbreak{}of} (chapter 17, page \pageref{entry:ch17_many_columns:14})
+\item Do grazed and ungrazed plots differ by ANOSIM too, and which plants add most to the difference? \textbf{Ranks of distances, and which columns add most: ANOSIM and SIMPER}: \code{table.\allowbreak{}compare\_\allowbreak{}profiles\_\allowbreak{}of} (chapter 17, page \pageref{entry:ch17_many_columns:15})
+\item Which mix of temperature and salinity best tells the four sites apart? \textbf{Axes that separate known groups: linear discriminant analysis (LDA)}: \code{table.\allowbreak{}add\_\allowbreak{}axes\_\allowbreak{}that\_\allowbreak{}separate\_\allowbreak{}groups} (chapter 17, page \pageref{entry:ch17_many_columns:16})
+\item How much of the differences in genes between samples go with temperature and salinity? \textbf{How much number columns explain of the make-up: redundancy analysis (RDA, db-RDA, CCA)}: \code{table.\allowbreak{}explain\_\allowbreak{}profiles\_\allowbreak{}of} (chapter 17, page \pageref{entry:ch17_many_columns:17})
+\item Are samples with very different genes also samples with very different water? \textbf{Do two sets of differences go together: the Mantel test and Procrustes analysis}: \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between\_\allowbreak{}profiles} (chapter 17, page \pageref{entry:ch17_many_columns:18})
+\item How many different genes does each sample hold, and how evenly are its reads spread over them? \textbf{How many kinds, and how even: richness, Shannon and Simpson diversity, and Hill numbers}: \code{table.\allowbreak{}add\_\allowbreak{}diversity\_\allowbreak{}columns} (chapter 17, page \pageref{entry:ch17_many_columns:19})
+\item One sample got many more reads than another. How do I compare their numbers of genes fairly? \textbf{Richness at the same sampling effort: rarefaction, richness curves and Chao1}: \code{draw\_\allowbreak{}richness\_\allowbreak{}curves}, \code{table.\allowbreak{}add\_\allowbreak{}diversity\_\allowbreak{}columns} (chapter 17, page \pageref{entry:ch17_many_columns:20})
+\item My gene reads depend on how deeply each sample was read. How do I compare the genes fairly? \textbf{Parts of a whole: log-ratio columns (clr, alr, ilr) and replacing zeros}: \code{table.\allowbreak{}add\_\allowbreak{}log\_\allowbreak{}ratio\_\allowbreak{}columns} (chapter 17, page \pageref{entry:ch17_many_columns:21})
 \item I have the rain of each month. How do I get the total of each month and the two months before it? \textbf{A summary of the last few rows: rolling totals, ranks and spreads}: see the entry (chapter 18, page \pageref{entry:ch18_time_series:1})
 \item How do I put last month's value next to this month's, work out the change, and sum days up into months? \textbf{Last month, the change since, and totals per month: lags, differences and periods}: see the entry (chapter 18, page \pageref{entry:ch18_time_series:2})
 \item My sensor readings jump about. How do I get a smoother line that still shows the real ups and downs? \textbf{Smoothing a noisy series: moving averages, running medians and the Savitzky-Golay filter}: \code{nums.\allowbreak{}smooth}, \code{table.\allowbreak{}add\_\allowbreak{}smoothed\_\allowbreak{}column} (chapter 18, page \pageref{entry:ch18_time_series:3})
@@ -1634,7 +1638,59 @@ chart.save("draw_shared_circles.png")
 
 \par\noindent\textbf{Sources.} Meurer A, Smith CP, Paprocki M et al. (2017). SymPy: symbolic computing in Python. PeerJ Computer Science 3:e103. \url{https://doi.org/10.7717/peerj-cs.103}; Venn J (1880). On the diagrammatic and mechanical representation of propositions and reasonings. The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science 10(59):1-18. \url{https://doi.org/10.1080/14786448008626877}
 
-\needspace{16\baselineskip}\section{Chances from a distribution: probability distributions}\label{entry:ch02_probability:2}
+\needspace{16\baselineskip}\section{Every group you could pick: the power set}\label{entry:ch02_probability:2}
+
+\noindent\textbf{Your question.} How many different groups can I make from a few things, counting none of them and all of them?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent A set is a collection of things, such as the toppings on a menu. A subset is some of them. It may hold none of them, one of them, or all of them.\par\smallskip\noindent To count the subsets, go through the things one by one. Each one is either in or out. That gives two choices for the first, two for the second, and so on. Three things give two times two times two. That is eight.\par\smallskip\noindent Each new thing doubles the count. Ten things give over a thousand subsets. Twenty give over a million. So a list of every subset soon becomes too long to print.\par\smallskip\noindent Two subsets are easy to forget. One is the empty one, with nothing in it. The other is the whole set. Both of them count.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} A pizza place offers three toppings: cheese, ham and olives. You may take any of them, or none. How many different pizzas can you order? Each topping is either on or off. That makes 2 choices for cheese, times 2 for ham, times 2 for olives. So there are 8 pizzas. With 10 toppings there are 2 multiplied by itself 10 times: 1,024. A group taken from a set of things is a subset. It can hold none of them, some of them or all of them. The list of every subset is what textbooks call the power set. \code{sdata.\allowbreak{}list\_\allowbreak{}ways\_\allowbreak{}to\_\allowbreak{}choose(\textquotedbl{}all sizes\textquotedbl{},\allowbreak{} out\_\allowbreak{}of=[.\allowbreak{}.\allowbreak{}.\allowbreak{}])} makes this list, with SymPy underneath. The rows come in order of size. The empty group comes first, then each single thing, then the pairs, and so on. \code{sdata.\allowbreak{}count\_\allowbreak{}ways\_\allowbreak{}to\_\allowbreak{}choose(\textquotedbl{}all sizes\textquotedbl{},\allowbreak{} out\_\allowbreak{}of=n)} only counts them. The count doubles with each new thing, so it grows fast. simplydata lists at most 100,000 ways: all the groups of 16 things, but not of 17. A count with more than 4,000 digits is given as its number of digits. Chances come in too. In the list of every outcome (entry 1), each result is a subset of the outcomes.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want every group that can be made from a few things, from none of them to all of them.\item You want to count such groups, for any number of things.\item You want every result you could ask about in a small chance experiment, as sets of its outcomes.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want groups of one size only, such as every pair. Give \code{how\_\allowbreak{}many=} a number in \code{sdata.\allowbreak{}list\_\allowbreak{}ways\_\allowbreak{}to\_\allowbreak{}choose} (this chapter).\item You want one thing from each of several lists, such as a size and a colour. Use \code{one\_\allowbreak{}from\_\allowbreak{}each=} in \code{sdata.\allowbreak{}list\_\allowbreak{}ways\_\allowbreak{}to\_\allowbreak{}choose} (this chapter).\item The order matters, as with first, second and third place. Use \code{sdata.\allowbreak{}count\_\allowbreak{}ways\_\allowbreak{}to\_\allowbreak{}order} (this chapter).\item There are more than 16 things. The list would be too long; count the groups with \code{sdata.\allowbreak{}count\_\allowbreak{}ways\_\allowbreak{}to\_\allowbreak{}choose} instead (this chapter).\end{itemize}
+
+\par\needspace{5\baselineskip}\noindent\textbf{In simplydata}\nopagebreak
+
+\begin{lstlisting}[style=py]
+toppings = sdata.list_ways_to_choose("all sizes", out_of=["cheese", "ham", "olives"])
+toppings.show()
+ten = sdata.count_ways_to_choose("all sizes", out_of=10)
+{"ways for 3": toppings.count_rows(), "ways for 10": ten}
+\end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry02.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line says there are 8 ways to choose some of the 3 toppings. It counts every size, from none to all 3. The order of the toppings does not matter. It also names the SymPy functions underneath. The table lists the 8 ways, one in each row. Row 0 is empty: the plain pizza. Rows 1 to 3 hold one topping each. Rows 4 to 6 hold the pairs, and row 7 holds all three. An empty cell, shown as NaN, means no further topping. Within each size, the rows keep the order of the list you gave. The next line counts the ways for 10 toppings: 1,024. The last line repeats both counts. Say you toss a fair coin for each topping, to put it on or leave it off. Then every pizza is equally likely, and each has a chance of 1 in 8. In a report, write: \code{\textquotedbl{}Three toppings give 8 possible pizzas,\allowbreak{} the plain one included.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Sources.} Kirk D (2023). Contemporary Mathematics (1st ed.), section 1.2, Subsets. OpenStax, Houston, TX. \url{https://openstax.org/books/contemporary-mathematics/pages/1-2-subsets}; Meurer A, Smith CP, Paprocki M et al. (2017). SymPy: symbolic computing in Python. PeerJ Computer Science 3:e103. \url{https://doi.org/10.7717/peerj-cs.103}
+
+\needspace{16\baselineskip}\section{How long a curved line is: the length of a curve}\label{entry:ch02_probability:3}
+
+\noindent\textbf{Your question.} How long is the curve that a formula draws between two points?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Lay a piece of string along a curved road on a map. Then pull the string straight and measure it. That is the length of the road.\par\smallskip\noindent A computer cannot lay string. So it cuts the curve into many short pieces. Each short piece is almost a straight line. Its length is easy to find from how far it goes across and how far it goes up.\par\smallskip\noindent Add up the lengths of all the pieces. Then cut the curve into still shorter pieces, and add them up again. The total settles down to one number. That number is the length of the curve.\par\smallskip\noindent A straight line is the shortest way between two points. So a curve between the same two points is always at least as long as the straight line.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Draw the curve y = x**2 from x = 0 to x = 1. How long is it, if you laid a string along it? A straight line between the two ends is about 1.414 long. The curve bends, so it is longer. To measure it, cut the curve into many tiny pieces. Each piece is almost straight. Its length comes from its step across and its step up, as for the long side of a right-angled triangle. Add up all the pieces, and let them get ever smaller. The sum is the length of the curve, which textbooks call the arc length. \code{formula.\allowbreak{}find\_\allowbreak{}length\_\allowbreak{}of\_\allowbreak{}curve(between=[a,\allowbreak{} b])} works it out for a formula of one letter. SymPy does the adding up. It gives the exact answer, and the same answer as a decimal. When SymPy finds no exact answer, simplydata stops. It then gives the \code{sdata.\allowbreak{}find\_\allowbreak{}area\_\allowbreak{}under} call that adds up the same pieces as a decimal. The curve must be one smooth piece between the two ends. A break, a sharp corner, or a stretch where the formula gives no real number stops it, with advice. A length is not a chance. It sits here with the other maths basics of this chapter.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You have a formula y = \code{f(x)}, and want the length of its curve between two values of x.\item You want the exact length, with square roots and logs, when there is one.\item The curve is one smooth piece between the two ends, with no breaks or sharp corners.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want the area under a curve, such as a chance from a density curve. Use dist.find\_chance\_that\_value (this chapter).\item The curve has a sharp corner between the ends. simplydata stops and names the smooth pieces; measure each with its own \code{between=} and add the lengths (this chapter).\item You want how far apart the values of two groups are. Use \code{table.\allowbreak{}compare\_\allowbreak{}distributions\_\allowbreak{}for} with \code{show=\textquotedbl{}wasserstein distance\textquotedbl{}} (this chapter).\end{itemize}
+
+\par\needspace{5\baselineskip}\noindent\textbf{In simplydata}\nopagebreak
+
+\begin{lstlisting}[style=py]
+formula = sdata.formula("x**2")
+formula.find_length_of_curve(between=[0, 1])
+\end{lstlisting}
+
+\printedoutput{output/ch02_probability/entry03.txt}
+
+\par\noindent\textbf{Reading the answer.} The first line names the formula, x**2, and its one letter, x. The second line gives the length of the curve from x = 0 to x = 1. The exact answer is \code{asinh(2)}/4 + \code{sqrt(5)}/2. Like sqrt, asinh is a function on a scientific calculator. As a decimal, the length is about 1.47894. So the curve is about 1.479 long. The straight line between the same ends is about 1.414 long. So the bend adds about 0.065. The line also names the SymPy call underneath: \code{line\_\allowbreak{}integrate} of 1 along the curve. The length is in the units of x and y, so both must be in the same unit. If x is in metres and y in seconds, a length has no meaning. In a report, write: \code{\textquotedbl{}The curve y = x**2 from 0 to 1 is 1.\allowbreak{}479 long.\allowbreak{}\textquotedbl{}}
+
+\par\noindent\textbf{Sources.} Strang G, Herman E (2016). Calculus Volume 2 (1st ed.), section 2.4, Arc Length of a Curve and Surface Area. OpenStax, Houston, TX. \url{https://openstax.org/books/calculus-volume-2/pages/2-4-arc-length-of-a-curve-and-surface-area}; Meurer A, Smith CP, Paprocki M et al. (2017). SymPy: symbolic computing in Python. PeerJ Computer Science 3:e103. \url{https://doi.org/10.7717/peerj-cs.103}
+
+\needspace{16\baselineskip}\section{Chances from a distribution: probability distributions}\label{entry:ch02_probability:4}
 
 \noindent\textbf{Your question.} If values follow a known shape, how likely is a value in a given stretch?
 
@@ -1664,9 +1720,9 @@ chart.write_title_on_top("Normal, average 50, standard deviation 10")
 chart.save("distribution.png")
 \end{lstlisting}
 
-\printedoutput{output/ch02_probability/entry02.txt}
+\printedoutput{output/ch02_probability/entry04.txt}
 
-\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch02_probability_entry02_distribution.pdf}\end{center}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch02_probability_entry04_distribution.pdf}\end{center}
 
 \par\noindent\textbf{Reading the answer.} The first distribution is normal, with average 50 and standard deviation 10. The first line gives the chance of a value above 80: 0.135 \%. That is about 1 value in 740. 80 is three standard deviations above the average, so it lies far out in the tail. The tail is the far end of a distribution, where rare values lie. The second line gives the chance of a value between 40 and 60: 68.3 \%. That stretch is one standard deviation on each side of the average. So about two values in three lie within one standard deviation, as chapter 1 said. The dice line gives 16.7 \% for a 6: one in six. The coin line gives 17.2 \% for 3 heads or fewer in 10 throws. Each line ends with the same call in R, so you can check it there. The next line gives the height of the curve at 60: 0.0242. The line itself warns that this is not a chance. The chart shows the bell shape of the normal distribution, with the average in the middle.
 
@@ -1688,7 +1744,7 @@ chart.save("distribution.png")
 
 \par\noindent\textbf{Sources.} Venables WN, Ripley BD (2002). Modern Applied Statistics with S (4th ed.). Statistics and Computing. Springer, New York. \url{https://doi.org/10.1007/978-0-387-21706-2}; Forbes C, Evans M, Hastings N, Peacock B (2010). Statistical Distributions (4th ed.). Wiley. \url{https://doi.org/10.1002/9780470627242}
 
-\needspace{16\baselineskip}\section{Values with a given chance: percentiles, cut-offs and middle ranges}\label{entry:ch02_probability:3}
+\needspace{16\baselineskip}\section{Values with a given chance: percentiles, cut-offs and middle ranges}\label{entry:ch02_probability:5}
 
 \noindent\textbf{Your question.} Which value has a given chance below it, or above it?
 
@@ -1715,7 +1771,7 @@ distribution = sdata.distribution("studentized range", groups=3, degrees_of_free
 distribution.find_percentile(95)
 \end{lstlisting}
 
-\printedoutput{output/ch02_probability/entry03.txt}
+\printedoutput{output/ch02_probability/entry05.txt}
 
 \par\noindent\textbf{Reading the answer.} All but the last line use the normal distribution with average 50 and standard deviation 10. The first line says 95 \% of the distribution lies below 66.4. The second line gives three percentiles at once: 33.6, 50 and 66.4. The 50th percentile is the median. Here it is the same as the average, because the bell is the same on both sides. The 5th and 95th percentiles lie 16.4 from the middle, one on each side. The next line gives the cut-off with a 2.5 \% chance above it: 69.6. The line after gives the cut-off with a 5 \% chance below it: 33.6, the same as the 5th percentile. The middle 95 \% runs from 30.4 to 69.6. So 69.6 is both the top of the middle 95 \% and the cut-off with 2.5 \% above it. Each line names the R call that gives the same number. The last line is for the studentized range with 3 groups and 20 degrees of freedom. Degrees of freedom are a parameter of many test distributions; later chapters explain them. Its 95th percentile is 3.58.
 
@@ -1737,7 +1793,7 @@ distribution.find_percentile(95)
 
 \par\noindent\textbf{Sources.} Venables WN, Ripley BD (2002). Modern Applied Statistics with S (4th ed.). Statistics and Computing. Springer, New York. \url{https://doi.org/10.1007/978-0-387-21706-2}; Forbes C, Evans M, Hastings N, Peacock B (2010). Statistical Distributions (4th ed.). Wiley. \url{https://doi.org/10.1002/9780470627242}
 
-\needspace{16\baselineskip}\section{The parameter that gives a chance: solving for a parameter}\label{entry:ch02_probability:4}
+\needspace{16\baselineskip}\section{The parameter that gives a chance: solving for a parameter}\label{entry:ch02_probability:6}
 
 \noindent\textbf{Your question.} Which value of a parameter makes a given chance come true?
 
@@ -1757,7 +1813,7 @@ sdata.find_parameter_that_gives("binomial", chance_at_most=0.3, at_value=3, trie
 sdata.find_parameter_that_gives("normal", chance_below=0.9, at_value=60, average=50)
 \end{lstlisting}
 
-\printedoutput{output/ch02_probability/entry04.txt}
+\printedoutput{output/ch02_probability/entry06.txt}
 
 \par\noindent\textbf{Reading the answer.} Each line names the parameter it found, the distribution and the chance. The first line works with the t distribution. The t distribution is a bell shape with heavier tails. Its parameter is the degrees of freedom. The line says 18.1 degrees of freedom put a chance of 0.975 below 2.1. The answer has decimals, because this parameter can take any value, not only whole numbers. The second line works with the binomial distribution: 10 tries, each a success or not. It gives the chance of success per try: 0.434. With that chance, 3 successes or fewer happen 30 \% of the time. So a sprouting rate of about 43 \% per seed does that. The third line answers the teacher. With an average of 50, a standard deviation of 7.80 puts 90 \% of values below 60. Each line also says which SciPy function solved it. It says that the answer, put back in, gives the chance again. That is the check you would make by hand.
 
@@ -1767,7 +1823,7 @@ sdata.find_parameter_that_gives("normal", chance_below=0.9, at_value=60, average
 
 \par\noindent\textbf{Sources.} Virtanen P, Gommers R, Oliphant TE et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods 17:261-272. \url{https://doi.org/10.1038/s41592-019-0686-2}
 
-\needspace{16\baselineskip}\section{The middle and spread of a distribution: mean, variance and other properties}\label{entry:ch02_probability:5}
+\needspace{16\baselineskip}\section{The middle and spread of a distribution: mean, variance and other properties}\label{entry:ch02_probability:7}
 
 \noindent\textbf{Your question.} What are the average, the median and the spread of a distribution?
 
@@ -1796,7 +1852,7 @@ distribution = sdata.distribution("normal", average=50, standard_deviation=10)
 print(distribution.show_parameters())
 \end{lstlisting}
 
-\printedoutput{output/ch02_probability/entry05.txt}
+\printedoutput{output/ch02_probability/entry07.txt}
 
 \par\noindent\textbf{Reading the answer.} The first lines use a gamma distribution with shape 2 and rate 0.5. Its average is 4. Its median is 3.36. The median lies below the average, because the long tail to the right pulls the average up. The standard deviation is 2.83. The variance is the standard deviation times itself: 8. The summary line repeats these and adds more. The skewness is 1.41: above 0, so the long side is on the right. The excess kurtosis is 3. So the tails are heavier than those of a bell shape, which would give 0. The values run from 0 to infinity, so a gamma value is never below 0. A table follows with the same numbers. It has 11 columns, so only the first and the last ones are shown; the table keeps all of them. The last line comes from the normal distribution of entry 2. Its parameters come back with plain names: average 50 and standard deviation 10. In a report, name the family and its parameters, such as \code{\textquotedbl{}gamma,\allowbreak{} shape 2,\allowbreak{} rate 0.\allowbreak{}5\textquotedbl{}}.
 
@@ -1824,7 +1880,7 @@ print(distribution.show_parameters())
 
 \par\noindent\textbf{Sources.} Forbes C, Evans M, Hastings N, Peacock B (2010). Statistical Distributions (4th ed.). Wiley. \url{https://doi.org/10.1002/9780470627242}; Virtanen P, Gommers R, Oliphant TE et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods 17:261-272. \url{https://doi.org/10.1038/s41592-019-0686-2}
 
-\needspace{16\baselineskip}\section{Random numbers from a distribution: simulation}\label{entry:ch02_probability:6}
+\needspace{16\baselineskip}\section{Random numbers from a distribution: simulation}\label{entry:ch02_probability:8}
 
 \noindent\textbf{Your question.} What would values drawn from this distribution look like?
 
@@ -1844,7 +1900,7 @@ numbers = distribution.make_random_numbers(how_many=100, with_seed=1)
 numbers.find_average()
 \end{lstlisting}
 
-\printedoutput{output/ch02_probability/entry06.txt}
+\printedoutput{output/ch02_probability/entry08.txt}
 
 \par\noindent\textbf{Reading the answer.} The code draws 100 numbers from the normal distribution with average 50 and standard deviation 10. The first line says what was drawn, and that the seed was 1. It also names the R call that draws such numbers. It warns that R's numbers will differ. R makes random numbers in another way, so the same seed does not give the same numbers there. The second line gives the average of the 100 numbers: 49.26. It is close to 50, but not exactly 50. That gap is the wobble of an average of 100 random values. Draw again with another seed, and you get another average near 50. With 10,000 numbers, the average would usually lie closer to 50. Run the code again with \code{with\_\allowbreak{}seed=1} and you get 49.26 again. In a report of a simulation, give the seed, the number of draws and the distribution with its parameters. Then a reader can repeat it.
 
@@ -1854,7 +1910,7 @@ numbers.find_average()
 
 \par\noindent\textbf{Sources.} Metropolis N, Ulam S (1949). The Monte Carlo Method. Journal of the American Statistical Association 44:335-341. \url{https://doi.org/10.1080/01621459.1949.10483310}; Harris CR, Millman KJ, van der Walt SJ et al. (2020). Array programming with NumPy. Nature 585:357-362. \url{https://doi.org/10.1038/s41586-020-2649-2}
 
-\needspace{16\baselineskip}\section{Several values at once: multivariate normal, multinomial and Wishart distributions}\label{entry:ch02_probability:7}
+\needspace{16\baselineskip}\section{Several values at once: multivariate normal, multinomial and Wishart distributions}\label{entry:ch02_probability:9}
 
 \noindent\textbf{Your question.} How likely is a set of values that come together, such as height and weight?
 
@@ -1877,7 +1933,7 @@ spread = sdata.distribution("wishart", degrees_of_freedom=5, scale=[[1, 0], [0, 
 spread.find_density_at([[4, 1], [1, 5]])
 \end{lstlisting}
 
-\printedoutput{output/ch02_probability/entry07.txt}
+\printedoutput{output/ch02_probability/entry09.txt}
 
 \par\noindent\textbf{Reading the answer.} The first line is for two values with averages 0 and 0. Their covariance grid has variances 1 and 2, and a covariance of 0.5 between them. So the two values tend to rise together. The height of the joint density at the point 1 and 2 is 0.0384. As for one value, this height is not a chance. A chance is the volume under the surface over an area. The second line gives the chance of exactly 15, 12 and 5 in three groups, out of 32 tries, when each group has a chance of one third. The chance is 0.00189, about 2 in 1,000. With 32 tries there are 561 possible sets of counts. So each set alone has a small chance, and a small chance like this does not mean the shares are wrong. A chi-square test (chapter 3) asks how far the counts are from the expected ones. The last line is the height of a Wishart density at one grid of numbers: 0.00280. It is used inside tests, not read on its own. Each line names the SciPy function that gives it.
 
@@ -1895,7 +1951,7 @@ spread.find_density_at([[4, 1], [1, 5]])
 
 \par\noindent\textbf{Sources.} Wishart J (1928). The generalised product moment distribution in samples from a normal multivariate population. Biometrika 20A:32-52. \url{https://doi.org/10.1093/biomet/20A.1-2.32}; Virtanen P, Gommers R, Oliphant TE et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods 17:261-272. \url{https://doi.org/10.1038/s41592-019-0686-2}
 
-\needspace{16\baselineskip}\section{Building your own distribution: mixtures, truncated and hand-made distributions}\label{entry:ch02_probability:8}
+\needspace{16\baselineskip}\section{Building your own distribution: mixtures, truncated and hand-made distributions}\label{entry:ch02_probability:10}
 
 \noindent\textbf{Your question.} How do I make a distribution that no single family gives?
 
@@ -1920,7 +1976,7 @@ bins = sdata.distribution("histogram", counts=[3, 9, 4], bin_edges=[0, 1, 2, 3])
 bins.find_percentile(50)
 \end{lstlisting}
 
-\printedoutput{output/ch02_probability/entry08.txt}
+\printedoutput{output/ch02_probability/entry10.txt}
 
 \par\noindent\textbf{Reading the answer.} The first line is for a mixture. 30 \% of values come from a bell with average 0, and 70 \% from a bell with average 3. Both have standard deviation 1. The chance of a value below 1 is 26.8 \%. Most of it comes from the first bell. Most of that bell lies below 1, but little of the second does. The line repeats the parts and their shares, so a reader sees what was mixed. The second line is for a hand-made distribution of gears. Half the cars have 3 gears, 30 \% have 4 and 20 \% have 5. The average is 3.70 gears. The line lists each value with its chance, as a check. The third line uses three bins, from 0 to 1, 1 to 2 and 2 to 3. They hold 3, 9 and 4 values. Half the values lie below 1.56. That is inside the middle bin, which holds the most values. A histogram distribution is only as fine as its bins. Narrow bins follow the data closely, wide bins only roughly. The truncated families have no example here: give \code{lower\_\allowbreak{}end=} and \code{upper\_\allowbreak{}end=} to \code{sdata.\allowbreak{}distribution}.
 
@@ -1938,7 +1994,7 @@ bins.find_percentile(50)
 
 \par\noindent\textbf{Sources.} McLachlan G, Peel D (2000). Finite Mixture Models. Wiley Series in Probability and Statistics. Wiley. \url{https://doi.org/10.1002/0471721182}; Virtanen P, Gommers R, Oliphant TE et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods 17:261-272. \url{https://doi.org/10.1038/s41592-019-0686-2}
 
-\needspace{16\baselineskip}\section{The distribution of changed values: transformed distributions and order statistics}\label{entry:ch02_probability:9}
+\needspace{16\baselineskip}\section{The distribution of changed values: transformed distributions and order statistics}\label{entry:ch02_probability:11}
 
 \noindent\textbf{Your question.} If values follow one shape, what shape do their logs, or their smallest, follow?
 
@@ -1966,7 +2022,7 @@ second = distribution.take_function("order statistic", rank=2, out_of=5)
 second.find_chance_that_value(is_below=1)
 \end{lstlisting}
 
-\printedoutput{output/ch02_probability/entry09.txt}
+\printedoutput{output/ch02_probability/entry11.txt}
 
 \par\noindent\textbf{Reading the answer.} The first line makes the distribution of the size of a normal value. It says it can answer chances, percentiles and random numbers like any distribution. The second line does the same for the log of a lognormal value with log average 2. The third line asks that new distribution for its median: 2. That is the log average, as it should be. The log of a lognormal value is bell-shaped, with its median at the log average. The next two lines take the exp of a bell-shaped value with average 1 and standard deviation 0.5. The chance of a result below 2 is 27 \%. The last two lines are for the second smallest of 5 values from that same bell. The chance that it lies below 1 is 81.2 \%. A single value lies below 1 half the time, because 1 is the average. The second smallest of 5 is lower than most, so it lies below 1 far more often. Each line names the SciPy function that does the change.
 
@@ -1980,7 +2036,7 @@ second.find_chance_that_value(is_below=1)
 
 \par\noindent\textbf{Sources.} David HA, Nagaraja HN (2003). Order Statistics (3rd ed.). Wiley Series in Probability and Statistics. Wiley. \url{https://doi.org/10.1002/0471722162}; Virtanen P, Gommers R, Oliphant TE et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods 17:261-272. \url{https://doi.org/10.1038/s41592-019-0686-2}
 
-\needspace{16\baselineskip}\section{Fitting a distribution to data: maximum likelihood}\label{entry:ch02_probability:10}
+\needspace{16\baselineskip}\section{Fitting a distribution to data: maximum likelihood}\label{entry:ch02_probability:12}
 
 \noindent\textbf{Your question.} Which member of a family matches my values best?
 
@@ -2006,9 +2062,9 @@ chart.fit_distribution("normal")
 chart.save("fit_distribution.png")
 \end{lstlisting}
 
-\printedoutput{output/ch02_probability/entry10.txt}
+\printedoutput{output/ch02_probability/entry12.txt}
 
-\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch02_probability_entry10_fit_distribution.pdf}\end{center}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch02_probability_entry12_fit_distribution.pdf}\end{center}
 
 \par\noindent\textbf{Reading the answer.} The first line says 10 rows of \code{\textquotedbl{}sales\textquotedbl{}} were empty and were skipped. The next line gives the fit: a lognormal on 170 values. Its parameters are on the log scale: log average 6.08 and log standard deviation 0.273. The numbers in brackets, 0.0209 and 0.0148, are their wobble. The log-likelihood is -1053.6 and the AIC is 2111.1; the entry after next uses the AIC. The method line names the R call that gives the same fit. It also points to a test of the shape. The fitted distribution says a day above 600 sales has a chance of 12.1 \%. The table that follows comes from \code{turn\_\allowbreak{}into\_\allowbreak{}table()}. It holds the fit, in 13 columns. The chart code fits a normal distribution to all 54 marks. The average is 64.9 and the standard deviation 14.9. A note warns that maximum likelihood divides by n, not n - 1. So this standard deviation is a little smaller than R \code{sd()} gives. The chart draws the fitted curve over the histogram. In a report, give the family, the parameters with their wobble, and the method.
 
@@ -2028,7 +2084,7 @@ chart.save("fit_distribution.png")
 
 \par\noindent\textbf{Sources.} Venables WN, Ripley BD (2002). Modern Applied Statistics with S (4th ed.). Statistics and Computing. Springer, New York. \url{https://doi.org/10.1007/978-0-387-21706-2}; Delignette-Muller ML, Dutang C (2015). fitdistrplus : An R Package for Fitting Distributions. Journal of Statistical Software 64(4):1-34. \url{https://doi.org/10.18637/jss.v064.i04}; Limpert E, Stahel WA, Abbt M (2001). Log-normal distributions across the sciences: keys and clues. BioScience 51:341-352. \url{https://doi.org/10.1641/0006-3568(2001)051[0341:LNDATS]2.0.CO;2}
 
-\needspace{16\baselineskip}\section{Values you know only in part: censored fits and values below a detection limit}\label{entry:ch02_probability:11}
+\needspace{16\baselineskip}\section{Values you know only in part: censored fits and values below a detection limit}\label{entry:ch02_probability:13}
 
 \noindent\textbf{Your question.} How do I use values that I only know to be above or below a limit?
 
@@ -2053,7 +2109,7 @@ likely = table.find_likely_values_below_limit_of("arsenic", flagged_in="below_li
 likely.find_average_of("arsenic")
 \end{lstlisting}
 
-\printedoutput{output/ch02_probability/entry11.txt}
+\printedoutput{output/ch02_probability/entry13.txt}
 
 \par\noindent\textbf{Reading the answer.} The table \code{\textquotedbl{}trial\textquotedbl{}} has a column \code{\textquotedbl{}died\textquotedbl{}}. The code makes the column \code{\textquotedbl{}still\_\allowbreak{}alive\textquotedbl{}}: 61 rows say yes and 59 say no. The next line says the rows with yes are censored. The fit is a Weibull, a family for times until an event. It used 120 values, 61 of them censored. The shape is 1.13 and the scale 916 days. No wobble is given for these two numbers, and the line after says why. The method line says how the fit works. It also names the R calls that give the same fit. The fitted Weibull puts half its values below 661 days. That is the median time, with the censored patients counted fairly. The second part uses 10 arsenic values typed in the code. 5 of them are flagged as below the limit. The method line names regression on order statistics. The next line warns that the filled values do not go back into their rows. The average of all 10 values is 3.69. In a report, say how many values were censored or below the limit, and the method.
 
@@ -2067,7 +2123,7 @@ likely.find_average_of("arsenic")
 
 \par\noindent\textbf{Sources.} Kalbfleisch JD, Prentice RL (2002). The Statistical Analysis of Failure Time Data (2nd ed.). Wiley Series in Probability and Statistics. Wiley, Hoboken. \url{https://doi.org/10.1002/9781118032985}; Helsel DR, Cohn TA (1988). Estimation of descriptive statistics for multiply censored water quality data. Water Resources Research 24(12):1997-2004. \url{https://doi.org/10.1029/wr024i012p01997}; Helsel DR (2005). Nondetects and Data Analysis: Statistics for Censored Environmental Data. Wiley (Statistics in Practice). ISBN 978-0-471-67173-2. \url{https://openlibrary.org/isbn/9780471671732}; Delignette-Muller ML, Dutang C (2015). fitdistrplus : An R Package for Fitting Distributions. Journal of Statistical Software 64(4):1-34. \url{https://doi.org/10.18637/jss.v064.i04}
 
-\needspace{16\baselineskip}\section{Which family fits best: comparing fitted distributions}\label{entry:ch02_probability:12}
+\needspace{16\baselineskip}\section{Which family fits best: comparing fitted distributions}\label{entry:ch02_probability:14}
 
 \noindent\textbf{Your question.} Which of several families describes my values best?
 
@@ -2086,7 +2142,7 @@ table = sdata.table(sdata.get_example("shop"))
 table.compare_distributions_for("sales")
 \end{lstlisting}
 
-\printedoutput{output/ch02_probability/entry12.txt}
+\printedoutput{output/ch02_probability/entry14.txt}
 
 \par\noindent\textbf{Reading the answer.} The first line says 10 empty rows of \code{\textquotedbl{}sales\textquotedbl{}} were skipped, as in the fitting entry. The second line is the answer. The lognormal has the lowest AIC, 2111.1, the same as in the fitting entry. Then come the gamma, 3.1 higher, the normal, 21.0 higher, and the Weibull, 28.0 higher. So the lognormal is best. The gap to the gamma is a little more than 2, so the lognormal is the better choice, but not by much. The normal and the Weibull are clearly worse. The last line repeats the rule that a difference below 2 is too small to choose. It names the R function that makes the same comparison. Check the winner with a picture as well. A Q-Q plot against the lognormal is the next step. In a report, give the families compared, the AIC differences and the family chosen. Say also that the choice was made on the same data that you then describe.
 
@@ -2096,7 +2152,7 @@ table.compare_distributions_for("sales")
 
 \par\noindent\textbf{Sources.} Akaike H (1974). A new look at the statistical model identification. IEEE Transactions on Automatic Control 19:716-723. \url{https://doi.org/10.1109/TAC.1974.1100705}; Burnham KP, Anderson DR (2002). Model Selection and Multimodel Inference (2nd ed.). Springer. \url{https://doi.org/10.1007/b97636}; Delignette-Muller ML, Dutang C (2015). fitdistrplus : An R Package for Fitting Distributions. Journal of Statistical Software 64(4):1-34. \url{https://doi.org/10.18637/jss.v064.i04}
 
-\needspace{16\baselineskip}\section{Checking a shape by eye: the Q-Q plot}\label{entry:ch02_probability:13}
+\needspace{16\baselineskip}\section{Checking a shape by eye: the Q-Q plot}\label{entry:ch02_probability:15}
 
 \noindent\textbf{Your question.} Do my values follow the bell shape, and where do they depart from it?
 
@@ -2117,7 +2173,7 @@ chart.draw_qq_dots("marks")
 chart.save("draw_qq_dots.png")
 \end{lstlisting}
 
-\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch02_probability_entry13_draw_qq_dots.pdf}\end{center}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch02_probability_entry15_draw_qq_dots.pdf}\end{center}
 
 \par\noindent\textbf{Reading the answer.} The chart shows all 54 marks of the table \code{\textquotedbl{}marks\textquotedbl{}}. Most dots lie close to the straight line. So the marks are near a bell shape. At the left end, the lowest few marks lie below the line. They are lower than a bell shape would give. At the right end, the highest marks also lie a little below the line. They are not as high as a bell shape would give. Both ends point the same way: the low tail is longer than the high tail. Chapter 1 saw the same from another side: in two classes the median was above the average. In the middle, a run of dots sits a little above the line. With 54 values, gaps this small are common, so do not read too much into them. The marks also hold 3 rows for each child, so they are not 54 separate children. In a report, a Q-Q plot goes in the supplement. Say what it showed in one sentence.
 
@@ -2127,7 +2183,7 @@ chart.save("draw_qq_dots.png")
 
 \par\noindent\textbf{Sources.} Wilk MB, Gnanadesikan R (1968). Probability plotting methods for the analysis of data. Biometrika 55:1-17. \url{https://doi.org/10.1093/biomet/55.1.1}; Filliben JJ (1975). The Probability Plot Correlation Coefficient Test for Normality. Technometrics 17:111-117. \url{https://doi.org/10.1080/00401706.1975.10489279}
 
-\needspace{16\baselineskip}\section{A smooth shape from the data: kernel density estimates as numbers}\label{entry:ch02_probability:14}
+\needspace{16\baselineskip}\section{A smooth shape from the data: kernel density estimates as numbers}\label{entry:ch02_probability:16}
 
 \noindent\textbf{Your question.} What is the shape of my values, without choosing a family first?
 
@@ -2153,7 +2209,7 @@ density = table.fit_distribution_to("marks", "kernel density", given="hours")
 density.find_density_at({"marks": 60, "hours": 5})
 \end{lstlisting}
 
-\printedoutput{output/ch02_probability/entry14.txt}
+\printedoutput{output/ch02_probability/entry16.txt}
 
 \par\noindent\textbf{Reading the answer.} The first part uses the 120 days of the table \code{\textquotedbl{}trial\textquotedbl{}}. The first line says the curve is made of small gamma curves, one on each value, so it never falls below 0. The bandwidth is 20 days, chosen in the code. The method line names the statsmodels functions underneath. The heights of the curve at 10 and 300 days are 0.000726 and 0.00144. So the curve is about twice as high at 300 days. The second part covers two columns of the table \code{\textquotedbl{}island\textquotedbl{}} together, 225 rows. Each column has the bandwidth 1.86. This comes from a rule of thumb, named in the method line. The heights of the surface are 0.00441 at east 4, north 7, and 0.00419 at east 10, north 2.5. The third part gives the shape of \code{\textquotedbl{}marks\textquotedbl{}} for a given value of \code{\textquotedbl{}hours\textquotedbl{}}, from 180 rows of the table \code{\textquotedbl{}school\textquotedbl{}}. The height at 60 marks, for 5 hours, is 0.0199. The line warns again that a height is not a chance. In a report, give the bandwidth and how it was chosen.
 
@@ -2171,7 +2227,7 @@ density.find_density_at({"marks": 60, "hours": 5})
 
 \par\noindent\textbf{Sources.} Silverman BW (1986; reprinted 2018). Density Estimation for Statistics and Data Analysis. Chapman and Hall. \url{https://doi.org/10.1201/9781315140919}; Chen SX (2000). Probability density function estimation using gamma kernels. Annals of the Institute of Statistical Mathematics 52:471-480. \url{https://doi.org/10.1023/A:1004165218295}; Hall P, Racine J, Li Q (2004). Cross-validation and the estimation of conditional probability densities. Journal of the American Statistical Association 99:1015-1026. \url{https://doi.org/10.1198/016214504000000548}
 
-\needspace{16\baselineskip}\section{How far apart two groups' values are: Wasserstein and energy distances}\label{entry:ch02_probability:15}
+\needspace{16\baselineskip}\section{How far apart two groups' values are: Wasserstein and energy distances}\label{entry:ch02_probability:17}
 
 \noindent\textbf{Your question.} How different are the whole sets of values of two groups, not just their averages?
 
@@ -2194,7 +2250,7 @@ result = table.compare_distributions_for("marks", for_each_group_in="class", sho
 result.get_cell_at(row=2, column="energy distance")
 \end{lstlisting}
 
-\printedoutput{output/ch02_probability/entry15.txt}
+\printedoutput{output/ch02_probability/entry17.txt}
 
 \par\noindent\textbf{Reading the answer.} The first lines give the Wasserstein distance of the marks for each pair of classes. A and B are 7.556 marks apart, A and C 13.22, and B and C 6.111. Chapter 1 gave the averages: 71.83, 64.28 and 58.61. A and B differ by 7.55 in average, and A and C by 13.22. Both match their distances. So class A is at least as high as B and C at every place in the sorted order. B and C differ by only 5.67 in average, but their distance is 6.111. So their values also differ in another way. A note warns that each child has 3 rows, so the rows may not be independent. The number after the note is the distance of A and B again, read from the result table. The energy distances follow: 1.606, 2.764 and 1.47. They rank the pairs in the same order. Their unit is the square root of a mark, so compare them only with each other. The last number is the energy distance of B and C, read from its table.
 
@@ -4877,7 +4933,7 @@ table.explain("marks", using=["hours", "breakfast", "class"])
 
 \par\noindent\textbf{Why simplydata chose this.} Every column in \code{using=} enters one least-squares model (multiple regression, as R \code{lm(y \textasciitilde{} a + b + c)}); each effect holds the other columns fixed; a group column is compared with its first group in sorted order (treatment contrasts, R's default). Holding the other columns fixed is how a regression allows for measured confounders; the columns are chosen from the question, not from the data (Harrell 2015).
 
-\par\noindent\textbf{Sources.} Harrell FE (2015). Regression Modeling Strategies (2nd ed.). Springer. \url{https://doi.org/10.1007/978-3-319-19425-7}
+\par\noindent\textbf{Sources.} Harrell FE (2015). Regression Modeling Strategies (2nd ed.). Springer Series in Statistics. Springer, Cham. \url{https://doi.org/10.1007/978-3-319-19425-7}
 
 \needspace{16\baselineskip}\section{Effects on one scale: standardised effects}\label{entry:ch08_regression:2}
 
@@ -5390,7 +5446,7 @@ table.explain("marks", using=["hours", "breakfast"], curve_for="hours", with_kno
 
 \par\noindent\textbf{Why simplydata chose this.} A natural cubic spline with its inner knots at the quantiles of all the values, as R splines::\code{ns()} places them, without its constant; the whole-curve test asks 'is it flat?'. Natural splines are the standard way to let a number column bend inside a model (Perperoglou et al. 2019). simplydata places the knots as R \code{ns()} does; Harrell 2015 places restricted cubic spline knots at fixed quantiles instead (for example 5, 35, 65 and 95 \%).
 
-\par\noindent\textbf{Sources.} Perperoglou A, Sauerbrei W, Abrahamowicz M et al. (2019). A review of spline function procedures in R. BMC Medical Research Methodology 19. \url{https://doi.org/10.1186/s12874-019-0666-3}; Harrell FE (2015). Regression Modeling Strategies (2nd ed.). Springer. \url{https://doi.org/10.1007/978-3-319-19425-7}
+\par\noindent\textbf{Sources.} Perperoglou A, Sauerbrei W, Abrahamowicz M et al. (2019). A review of spline function procedures in R. BMC Medical Research Methodology 19. \url{https://doi.org/10.1186/s12874-019-0666-3}; Harrell FE (2015). Regression Modeling Strategies (2nd ed.). Springer Series in Statistics. Springer, Cham. \url{https://doi.org/10.1007/978-3-319-19425-7}
 
 \needspace{16\baselineskip}\section{Several outcomes at once: the multivariate linear model}\label{entry:ch08_regression:17}
 
@@ -5913,7 +5969,7 @@ result
 
 \par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You want to predict, and you have many columns.\item You have no strong prior idea which columns matter.\item You will check the chosen columns in new data.\item There are 20 rows or more.\end{itemize}
 
-\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want to test whether a column you chose beforehand matters. Use \code{table.\allowbreak{}compare\_\allowbreak{}models} (this chapter).\item You want effects with p-values and intervals for a report. Fit the model you planned with \code{table.\allowbreak{}explain} (chapter 8).\item You want stepwise selection by p-values or AIC. simplydata does not offer it, on purpose; use \code{table.\allowbreak{}compare\_\allowbreak{}models} with \code{using=} a short list of models (this chapter).\end{itemize}
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want to test whether a column you chose beforehand matters. Use \code{table.\allowbreak{}compare\_\allowbreak{}models} (this chapter).\item You want effects with p-values and intervals for a report. Fit the model you planned with \code{table.\allowbreak{}explain} (chapter 8).\item You must repeat a stepwise selection by AIC. Use \code{test\_\allowbreak{}method=\textquotedbl{}step by step\textquotedbl{}} (this chapter), and read its warning.\end{itemize}
 
 \par\needspace{5\baselineskip}\noindent\textbf{In simplydata}\nopagebreak
 
@@ -5931,11 +5987,41 @@ table.find_columns_that_predict("passed", using=["hours", "sleep", "breakfast", 
 
 \par\noindent\textbf{Why simplydata chose this.} The lasso (R glmnet, alpha = 1), its penalty by 10-fold cross-validation (seed 1), the largest penalty within one standard error of the best (lambda.1se); columns standardised; no p-values. The one-standard-error rule, which its authors call a rule of thumb, picks a simpler model that predicts about as well (Hastie, Tibshirani \& Friedman 2009; Friedman, Hastie \& Tibshirani 2010). Ordinary p-values are not valid after selection, so none are printed (Whittingham et al. 2006; Berk et al. 2013). The elastic net mixes the lasso with ridge regression (Zou \& Hastie 2005; Hoerl \& Kennard 1970).
 
+\par\noindent\textbf{Sources.} Tibshirani R (1996). Regression Shrinkage and Selection Via the Lasso. Journal of the Royal Statistical Society Series B: Statistical Methodology 58:267-288. \url{https://doi.org/10.1111/j.2517-6161.1996.tb02080.x}; Hoerl AE, Kennard RW (1970). Ridge Regression: Biased Estimation for Nonorthogonal Problems. Technometrics 12(1):55-67. \url{https://doi.org/10.1080/00401706.1970.10488634}; Whittingham MJ, Stephens PA, Bradbury RB et al. (2006). Why do we still use stepwise modelling in ecology and behaviour? Journal of Animal Ecology 75(5):1182-1189. \url{https://doi.org/10.1111/j.1365-2656.2006.01141.x}; Hastie T, Tibshirani R, Friedman J (2009). The Elements of Statistical Learning. Springer Series in Statistics. \url{https://doi.org/10.1007/978-0-387-84858-7}
+
+\needspace{16\baselineskip}\section{Choosing columns one step at a time: stepwise selection by AIC}\label{entry:ch09_checking_models:15}
+
+\noindent\textbf{Your question.} Which columns would a search keep, if it took out or put back one column at a time?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Picture a coach who picks a team from a squad of ten. The coach tries the team with one player left out, then another. Whoever helps least is dropped. The coach stops when every change makes the team worse.\par\smallskip\noindent That is how a step-by-step search picks columns. It is easy to follow. But it has a catch.\par\smallskip\noindent The coach watched only one season. Some players looked good that season by luck. Another season might give a different team.\par\smallskip\noindent Columns are the same. The search keeps those that did well in these rows, partly by luck. So the kept columns look stronger than they are, and their p-values come out too small.\par\smallskip\noindent The fair test is new data. Check the kept columns there before you believe them.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Stepwise selection is the old way of choosing columns, named in the entry above. \code{test\_\allowbreak{}method=\textquotedbl{}step by step\textquotedbl{}} runs it as R's \code{step()} does. It starts from the model with every \code{using=} column. At each step it tries taking out each column in turn. It also tries putting back each column taken out before. It makes the one change that lowers the AIC most. AIC is a score for a fit, with a cost for each value estimated, and lower is better (chapter 2). The search stops when no change lowers the AIC. Rows with an empty cell in any of the columns are left out before the search. So every model is fitted on the same rows. A text column goes in or out as one term, with all its groups. The printout shows each step, and then the model that is left. Its effects and p-values look like those of any model, but they are not. The same data chose the columns. So the p-values come out too small, the intervals too narrow, and the effects too far from 0. The columns kept can also change a lot with a small change in the data. The lasso, the default, is the steadier choice.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You must repeat a published analysis that used stepwise selection, and say how it was done.\item You want a first look at which columns a search keeps, to test later in new data.\item There are many more rows than columns, and the rows are independent.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want a steadier choice of columns for prediction. Use the lasso: \code{table.\allowbreak{}find\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}predict} without \code{test\_\allowbreak{}method=} (this chapter).\item You want to compare a few models you chose beforehand. Use \code{table.\allowbreak{}compare\_\allowbreak{}models} with \code{using=} a short list of models (this chapter).\item You want effects with p-values and intervals for a report. Fit the model you planned with \code{table.\allowbreak{}explain} (chapter 8).\end{itemize}
+
+\par\needspace{5\baselineskip}\noindent\textbf{In simplydata}\nopagebreak
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("swiss", from_r_package="datasets")
+chosen = table.find_columns_that_predict("Fertility", using=["Agriculture", "Examination", "Education", "Catholic", "Infant.Mortality"], test_method="step by step")
+chosen.show()
+{"AIC at the start": chosen.get_cell_at(row=0, column="AIC"),
+ "AIC at the end": chosen.get_cell_at(row=1, column="AIC"),
+ "Education": chosen.get_cell_at(row=5, column="estimate"),
+ "Infant.Mortality": chosen.get_cell_at(row=7, column="estimate")}
+\end{lstlisting}
+
+\printedoutput{output/ch09_checking_models/entry15.txt}
+
+\par\noindent\textbf{Reading the answer.} The code reads \code{\textquotedbl{}swiss\textquotedbl{}} from R: 47 French-speaking provinces of Switzerland in about 1888. It predicts a measure of fertility from five social measures. No cell is empty, so all 47 rows are used. The search starts from all five columns, with an AIC of 190.69. Step 1 takes out Examination, and the AIC falls to 189.86. No other step lowers it, so the search stops. Four columns are kept. The table shows the start, the step and then the model left. Examination has no effect there, and its \code{\textquotedbl{}kept\textquotedbl{}} cell is False. Education has an effect of -0.980. So fertility was lower where more young men had schooling beyond primary school. Infant.Mortality has an effect of 1.08. The table prints their p-values. As the warning says, they are too small, because the same data chose the columns. The last line repeats four numbers with all their digits. In a report, write: \code{\textquotedbl{}Stepwise selection by AIC kept four of the five columns.\allowbreak{} Its p-values are not given,\allowbreak{} because the data chose the columns.\allowbreak{}\textquotedbl{}}
+
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}predict test\_\allowbreak{}method=\textquotedbl{}step by step\textquotedbl{}}: R stats::\code{step()}
 
-\par\noindent\textbf{Why simplydata chose this.} Stepwise selection by AIC: R stats::\code{step(direction = \textquotedbl{}both\textquotedbl{},\allowbreak{} k = 2)} from the model with every \code{using=} column (lm, or glm for \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} and \code{\textquotedbl{}counts\textquotedbl{}}), the same steps as MASS::\code{stepAIC()}; each step and the final model's effects with their p-values (\code{summary()}). Stepwise selection by AIC is the textbook procedure (Akaike 1974; Venables \& Ripley 2002), and direction = \code{\textquotedbl{}both\textquotedbl{}} lets a column taken out come back. Its p-values and effects are biased after the search, because the same data chose the columns (Whittingham et al. 2006; Harrell 2015), which the printout says, pointing to the lasso.
+\par\noindent\textbf{Why simplydata chose this.} Stepwise selection by AIC: R stats::\code{step(direction = \textquotedbl{}both\textquotedbl{},\allowbreak{} k = 2)} from the model with every \code{using=} column (lm, or glm for \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} and \code{\textquotedbl{}counts\textquotedbl{}}), the same steps as MASS::\code{stepAIC()}; each step and the final model's effects with their p-values (\code{summary()}). Stepwise selection by AIC is the textbook procedure (Akaike 1974; Venables \& Ripley 2002), and direction = \code{\textquotedbl{}both\textquotedbl{}} lets a column taken out come back. Its p-values and effects are biased after the search, because the same data chose the columns (Whittingham et al. 2006; Harrell 2015), which the printout says, pointing to the lasso; and the columns it keeps can change a lot from sample to sample (Austin \& Tu 2004).
 
-\par\noindent\textbf{Sources.} Tibshirani R (1996). Regression Shrinkage and Selection Via the Lasso. Journal of the Royal Statistical Society Series B: Statistical Methodology 58:267-288. \url{https://doi.org/10.1111/j.2517-6161.1996.tb02080.x}; Hoerl AE, Kennard RW (1970). Ridge Regression: Biased Estimation for Nonorthogonal Problems. Technometrics 12(1):55-67. \url{https://doi.org/10.1080/00401706.1970.10488634}; Whittingham MJ, Stephens PA, Bradbury RB et al. (2006). Why do we still use stepwise modelling in ecology and behaviour? Journal of Animal Ecology 75:1182-1189. \url{https://doi.org/10.1111/j.1365-2656.2006.01141.x}; Hastie T, Tibshirani R, Friedman J (2009). The Elements of Statistical Learning. Springer Series in Statistics. \url{https://doi.org/10.1007/978-0-387-84858-7}
+\par\noindent\textbf{Sources.} Venables WN, Ripley BD (2002). Modern Applied Statistics with S (4th ed.). Statistics and Computing. Springer, New York. \url{https://doi.org/10.1007/978-0-387-21706-2}; Whittingham MJ, Stephens PA, Bradbury RB et al. (2006). Why do we still use stepwise modelling in ecology and behaviour? Journal of Animal Ecology 75(5):1182-1189. \url{https://doi.org/10.1111/j.1365-2656.2006.01141.x}; Harrell FE (2015). Regression Modeling Strategies (2nd ed.). Springer Series in Statistics. Springer, Cham. \url{https://doi.org/10.1007/978-3-319-19425-7}; Austin PC, Tu JV (2004). Automated variable selection methods for logistic regression produced unstable models for predicting acute myocardial infarction mortality. Journal of Clinical Epidemiology 57(11):1138-1146. \url{https://doi.org/10.1016/j.jclinepi.2004.04.003}
 
 \setcounter{chapter}{9}
 
@@ -9478,13 +9564,44 @@ table.compare_spreads_of(["x1", "x2", "x3", "x4"], against=[["x1", "x3"], ["x2",
 
 \par\noindent\textbf{Why simplydata chose this.} The columns put in the order of the blocks, then the test of a block-diagonal covariance matrix (statsmodels \code{test\_\allowbreak{}cov\_\allowbreak{}blockdiagonal}); a grid is \code{test\_\allowbreak{}cov}. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
 
+\par\noindent\textbf{Sources.} Bartlett MS (1954). A note on the multiplying factors for various $\chi$2 approximations. Journal of the Royal Statistical Society Series B 16(2):296-298. \url{https://doi.org/10.1111/j.2517-6161.1954.tb00174.x}; Mauchly JW (1940). Significance test for sphericity of a normal n-variate distribution. The Annals of Mathematical Statistics 11(2):204-209. \url{https://doi.org/10.1214/aoms/1177731915}; Rencher AC, Christensen WF (2012). Methods of Multivariate Analysis (3rd ed.). Wiley, Hoboken, NJ. \url{https://doi.org/10.1002/9781118391686}
+
+\needspace{16\baselineskip}\section{Several columns bell-shaped together: tests of multivariate normality}\label{entry:ch17_many_columns:3}
+
+\noindent\textbf{Your question.} Do my test scores, taken together, follow the bell shape for several columns?
+
+\needspace{9\baselineskip}\begin{furtherbox}\noindent\textit{New to this? Read on. If you know it, skip to `{}`The idea'{}'.}\par\smallskip\noindent Think of the heights and weights of many adults. Each column alone may be bell-shaped. Now plot one against the other. The dots make an oval cloud. It is thickest in the middle and thins out evenly towards the edges. That cloud is the bell shape for two columns at once.\par\smallskip\noindent Now picture a different cloud. Each column alone is still bell-shaped. But the dots form a cross, like the letter X. The columns are bell-shaped one by one, but not together. A test of one column at a time cannot see this.\par\smallskip\noindent A test of the joint shape looks at all the columns at once. A small p-value says that the cloud is not the right shape. A large p-value says only that the data show no clear sign of a wrong shape.\par\smallskip\noindent With many rows, these tests notice even tiny bends in the cloud. Those may not matter for the method you plan. So look at pictures of the columns too.\end{furtherbox}
+
+\par\noindent\textbf{The idea.} Some methods for several columns assume one shape for all of them at once. Bartlett's test above is one. MANOVA, with a list of columns in \code{compare\_\allowbreak{}averages\_\allowbreak{}of} (chapter 5), is another. The shape is the bell shape for several values, met in chapter 2 as the multivariate normal. Each column must be bell-shaped, but that is not enough. Each pair of columns must also make an oval cloud of dots. Being bell-shaped together is what textbooks call multivariate normality. So it asks more than each column alone. Give \code{compare\_\allowbreak{}shape\_\allowbreak{}to} a list of columns and \code{\textquotedbl{}normal\textquotedbl{}}, and it tests them together. The default is the Henze-Zirkler test. It compares the distances between the rows with those the bell shape gives. \code{test\_\allowbreak{}method=\textquotedbl{}mardia\textquotedbl{}} runs Mardia's two tests. One looks at how lopsided the columns are together, the other at their tails. With fewer than 20 rows, it uses a small-sample form. \code{test\_\allowbreak{}method=\textquotedbl{}royston\textquotedbl{}} joins the Shapiro-Wilk test of each column into one. simplydata runs it, as R MVN does, for 4 to 2000 rows. Rows with an empty cell are left out, with a note. A column with one value, or one that is a straight-line mix of the others, stops it. To check one column, name it alone.
+
+\par\needspace{4\baselineskip}\noindent\textbf{Use it when}\nopagebreak\begin{itemize}\item You plan a method that assumes several columns are bell-shaped together, such as MANOVA.\item You have number columns measured on the same rows, and the rows are independent.\item You want one test for the columns together, not one test for each column.\item There are more rows than columns.\end{itemize}
+
+\par\needspace{4\baselineskip}\noindent\textbf{Do not use it when, and what to use instead}\nopagebreak\begin{itemize}\item You want to check one column. Name it alone, as in \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to(\textquotedbl{}x1\textquotedbl{},\allowbreak{} \textquotedbl{}normal\textquotedbl{})} (chapter 3).\item You have hundreds of rows. Tiny, harmless departures then give small p-values; look at each column with \code{chart.\allowbreak{}draw\_\allowbreak{}qq\_\allowbreak{}dots} too (chapter 2).\item You want to test each group of rows. \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=} stops with advice: keep one group's rows and test it alone (this chapter).\item The columns are shares of a whole, which cannot be bell-shaped. Use \code{table.\allowbreak{}add\_\allowbreak{}log\_\allowbreak{}ratio\_\allowbreak{}columns} first (this chapter).\end{itemize}
+
+\par\needspace{5\baselineskip}\noindent\textbf{In simplydata}\nopagebreak
+
+\begin{lstlisting}[style=py]
+table = sdata.get_example("ability_tests")
+table.compare_shape_to(["x1", "x2", "x3"], "normal")
+table = sdata.get_example("HolzingerSwineford1939", from_r_package="lavaan")
+shape = table.compare_shape_to(["x1", "x2", "x3"], "normal", test_method="mardia")
+{"skewness": shape.get_cell_at(row=0, column="statistic"),
+ "p of skewness": shape.get_cell_at(row=0, column="p-value"),
+ "kurtosis": shape.get_cell_at(row=1, column="statistic"),
+ "p of kurtosis": shape.get_cell_at(row=1, column="p-value")}
+\end{lstlisting}
+
+\printedoutput{output/ch17_many_columns/entry03.txt}
+
+\par\noindent\textbf{Reading the answer.} The first code tests x1, x2 and x3 of the made-up table \code{\textquotedbl{}ability\_\allowbreak{}tests\textquotedbl{}} together. These scores were made from bell shapes, so they should pass. All 301 rows are used. The Henze-Zirkler test gives HZ = 0.7734 and p = 0.550. Say the scores truly were bell-shaped together. Then a shape this far from it would turn up in about 55 studies of 100. So there is no clear sign of a departure. That is not proof of a bell shape. The second code reads the real scores of Holzinger and Swineford from R. These pupils took the tests in 1939. The code runs Mardia's two tests. The skewness test gives a chi-square of 39.34. That would turn up in fewer than 1 study in 10,000 if the bell shape held (p \textless{} 0.0001). So the real scores lean to one side together. The kurtosis test gives z = 0.3851 and p = 0.700. So there is no clear sign that their tails differ. One small p-value is enough, as the printout says. The last line repeats the four numbers with all their digits. In a report, write: \code{\textquotedbl{}By Mardia's test,\allowbreak{} x1 to x3 were not bell-shaped together (skewness p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
+
 \par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to a list of columns}: R MVN::\code{hz()}
 
 \par\noindent\textbf{Why simplydata chose this.} The Henze-Zirkler test of the columns together (R MVN::\code{hz()}, MVN's own default, the test MVN::\code{mvn(mvn\_\allowbreak{}test = \textquotedbl{}hz\textquotedbl{})} runs), on the rows with every cell given. Henze-Zirkler's test is consistent against every alternative and does not change with the units of the columns (Henze \& Zirkler 1990), and it is MVN's default (Korkmaz et al. 2014). Mardia's test looks at skewness and kurtosis separately (Mardia 1970); Royston's extends Shapiro-Wilk to several columns (Royston 1983, with the approximation of Royston 1992). The MVN functions are called directly because MVN::\code{mvn()} with tidy = TRUE rounds its results to 3 digits.
 
-\par\noindent\textbf{Sources.} Bartlett MS (1954). A note on the multiplying factors for various $\chi$2 approximations. Journal of the Royal Statistical Society Series B 16(2):296-298. \url{https://doi.org/10.1111/j.2517-6161.1954.tb00174.x}; Mauchly JW (1940). Significance test for sphericity of a normal n-variate distribution. The Annals of Mathematical Statistics 11(2):204-209. \url{https://doi.org/10.1214/aoms/1177731915}; Rencher AC, Christensen WF (2012). Methods of Multivariate Analysis (3rd ed.). Wiley, Hoboken, NJ. \url{https://doi.org/10.1002/9781118391686}
+\par\noindent\textbf{Sources.} Henze N, Zirkler B (1990). A class of invariant consistent tests for multivariate normality. Communications in Statistics - Theory and Methods 19(10):3595-3617. \url{https://doi.org/10.1080/03610929008830400}; Mardia KV (1970). Measures of multivariate skewness and kurtosis with applications. Biometrika 57(3):519-530. \url{https://doi.org/10.1093/biomet/57.3.519}; Royston JP (1983). Some techniques for assessing multivariate normality based on the Shapiro-Wilk W. Applied Statistics 32(2):121-133. \url{https://doi.org/10.2307/2347291}; Korkmaz S, Goksuluk D, Zararsiz G (2014). MVN: An R package for assessing multivariate normality. The R Journal 6(2):151-162. \url{https://doi.org/10.32614/RJ-2014-031}
 
-\needspace{16\baselineskip}\section{Hidden factors behind many columns: exploratory factor analysis}\label{entry:ch17_many_columns:3}
+\needspace{16\baselineskip}\section{Hidden factors behind many columns: exploratory factor analysis}\label{entry:ch17_many_columns:4}
 
 \noindent\textbf{Your question.} Nine tests were given to 301 pupils. Do a few hidden abilities lie behind the nine scores?
 
@@ -9505,7 +9622,7 @@ table = sdata.get_example("ability_tests")
 table.find_hidden_factors_behind(["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9"], how_many=3, rotation="varimax")
 \end{lstlisting}
 
-\printedoutput{output/ch17_many_columns/entry03.txt}
+\printedoutput{output/ch17_many_columns/entry04.txt}
 
 \par\noindent\textbf{Reading the answer.} Parallel analysis suggests 3 factors, and simplydata fits 3. Factor 1 goes with x4, x5 and x6, with loadings from 0.78 to 0.86. Factor 2 goes with x7, x8 and x9. Factor 3 goes with x1, x2 and x3. Blank cells are loadings below 0.3. The shared part of x2 is 0.36. So the factors explain about a third of its spread, and the rest is its own. Together the factors hold 55 \% of the spread. They correlate from 0.32 to 0.38, so oblimin was a fair choice. The second run uses varimax. Its loadings differ a little, and x9 now loads on two factors (0.64 and 0.38). Yet the shared parts are the same, and the factors still hold 55 \%. A rotation moves the loadings, not the fit. The data are made up after a famous study of word, visual and speed tests. You would name the factors that way. The names are yours, not the method's. In a report, write it like this. \code{\textquotedbl{}Parallel analysis suggested three factors.\allowbreak{} A minres factor analysis with oblimin rotation gave three correlated factors.\allowbreak{}\textquotedbl{}}
 
@@ -9527,7 +9644,7 @@ table.find_hidden_factors_behind(["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8"
 
 \par\noindent\textbf{Sources.} Fabrigar LR, Wegener DT, MacCallum RC et al. (1999). Evaluating the use of exploratory factor analysis in psychological research. Psychological Methods 4(3):272-299. \url{https://doi.org/10.1037/1082-989X.4.3.272}; Horn JL (1965). A Rationale and Test for the Number of Factors in Factor Analysis. Psychometrika 30(2):179-185. \url{https://doi.org/10.1007/BF02289447}; MacCallum RC, Widaman KF, Zhang S et al. (1999). Sample size in factor analysis. Psychological Methods 4(1):84-99. \url{https://doi.org/10.1037/1082-989X.4.1.84}
 
-\needspace{16\baselineskip}\section{Checking a model of hidden factors: confirmatory factor analysis and structural equation models}\label{entry:ch17_many_columns:4}
+\needspace{16\baselineskip}\section{Checking a model of hidden factors: confirmatory factor analysis and structural equation models}\label{entry:ch17_many_columns:5}
 
 \noindent\textbf{Your question.} I think x1 to x3 measure one ability, x4 to x6 another and x7 to x9 a third. Do the data agree?
 
@@ -9546,7 +9663,7 @@ table = sdata.table(sdata.get_example("ability_tests"))
 table.check_hidden_factors(measured_by={"visual": ["x1", "x2", "x3"], "textual": ["x4", "x5", "x6"], "speed": ["x7", "x8", "x9"]})
 \end{lstlisting}
 
-\printedoutput{output/ch17_many_columns/entry04.txt}
+\printedoutput{output/ch17_many_columns/entry05.txt}
 
 \par\noindent\textbf{Reading the answer.} The model has three factors: visual, textual and speed. The chi-square is 44.6 with 24 degrees of freedom. Say the model were exactly right. Then a gap this big would turn up in about 7 studies of 1000 (p = 0.007). So the model is not exactly right. With 301 rows that is expected. CFI is 0.977 and TLI 0.965, both above the 0.95 of Hu and Bentler. RMSEA is 0.053, with a 90 \% interval from 0.028 to 0.077. Its upper end is above their 0.06. SRMR is 0.042, below their 0.08. So the fit is good by most guides, but not perfect. The loadings run from 0.57 to 0.84. The factors correlate from 0.36 to 0.46. The note gives the largest misfit: visual may also be measured by x9. The data were made up with that built in. Add it only if you can defend it, and test the change on new data. In a report, write it like this. \code{\textquotedbl{}The three-factor model fitted acceptably by most guides (chi-square = 44.\allowbreak{}6,\allowbreak{} df = 24,\allowbreak{} p = 0.\allowbreak{}007; CFI = 0.\allowbreak{}977; RMSEA = 0.\allowbreak{}053,\allowbreak{} 90 \% CI 0.\allowbreak{}028 to 0.\allowbreak{}077; SRMR = 0.\allowbreak{}042).\allowbreak{}\textquotedbl{}}
 
@@ -9560,7 +9677,7 @@ table.check_hidden_factors(measured_by={"visual": ["x1", "x2", "x3"], "textual":
 
 \par\noindent\textbf{Sources.} Hu L, Bentler PM (1999). Cutoff criteria for fit indexes in covariance structure analysis: Conventional criteria versus new alternatives. Structural Equation Modeling: A Multidisciplinary Journal 6(1):1-55. \url{https://doi.org/10.1080/10705519909540118}; Marsh HW, Hau KT, Wen Z (2004). In Search of Golden Rules: Comment on Hypothesis-Testing Approaches to Setting Cutoff Values for Fit Indexes and Dangers in Overgeneralizing Hu and Bentler's (1999) Findings. Structural Equation Modeling: A Multidisciplinary Journal 11(3):320-341. \url{https://doi.org/10.1207/s15328007sem1103_2}; Rosseel Y (2012). lavaan: An R Package for Structural Equation Modeling. Journal of Statistical Software 48(2):1-36. \url{https://doi.org/10.18637/jss.v048.i02}
 
-\needspace{16\baselineskip}\section{How two sets of columns are linked: canonical correlation}\label{entry:ch17_many_columns:5}
+\needspace{16\baselineskip}\section{How two sets of columns are linked: canonical correlation}\label{entry:ch17_many_columns:6}
 
 \noindent\textbf{Your question.} Are three visual tests, taken together, linked to three speed tests of the same pupils?
 
@@ -9579,7 +9696,7 @@ table = sdata.get_example("ability_tests")
 table.find_correlation_between(["x1", "x2", "x3"], ["x7", "x8", "x9"])
 \end{lstlisting}
 
-\printedoutput{output/ch17_many_columns/entry05.txt}
+\printedoutput{output/ch17_many_columns/entry06.txt}
 
 \par\noindent\textbf{Reading the answer.} The table \code{\textquotedbl{}ability\_\allowbreak{}tests\textquotedbl{}} holds nine test scores of 301 made-up pupils, one row each. The first set is the three visual tests, x1 to x3. The second is the three speed tests, x7 to x9. That gives about 50 rows for each column. Pair 1 has a canonical correlation of 0.430. Say the two sets were truly unlinked. Then a link this strong would turn up in fewer than 1 study in 10,000 (p \textless{} 0.0001). Pair 2 has a correlation of 0.0699, and pair 3 of 0.0175. Say these two were truly zero. Then pairs this strong would turn up in about 82 of 100 studies (p = 0.819). So the data show one link between the sets. They cannot tell whether there is a second. simplydata does not give the weights of the columns yet, so it cannot say which columns carry pair 1. R \code{cancor()} gives them. In a report, write it like this. \code{\textquotedbl{}The first canonical correlation between the visual and the speed tests was 0.\allowbreak{}430 (301 pupils,\allowbreak{} p \textless{} 0.\allowbreak{}0001).\allowbreak{}\textquotedbl{}}
 
@@ -9589,7 +9706,7 @@ table.find_correlation_between(["x1", "x2", "x3"], ["x7", "x8", "x9"])
 
 \par\noindent\textbf{Sources.} Hotelling H (1936). Relations between two sets of variates. Biometrika 28(3-4):321-377. \url{https://doi.org/10.1093/biomet/28.3-4.321}; Rencher AC, Christensen WF (2012). Methods of Multivariate Analysis (3rd ed.). Wiley, Hoboken, NJ. \url{https://doi.org/10.1002/9781118391686}
 
-\needspace{16\baselineskip}\section{Groups of similar rows: k-means clustering and the silhouette width}\label{entry:ch17_many_columns:6}
+\needspace{16\baselineskip}\section{Groups of similar rows: k-means clustering and the silhouette width}\label{entry:ch17_many_columns:7}
 
 \noindent\textbf{Your question.} Do my 30 plots fall into a few groups of plots with similar plants?
 
@@ -9610,7 +9727,7 @@ table.count_rows(for_each_group_in="cluster", across="grazed")
 fit = table.add_clusters(how_many=2, test_method="hierarchical", linkage="weighted", show="tree fit")
 \end{lstlisting}
 
-\printedoutput{output/ch17_many_columns/entry06.txt}
+\printedoutput{output/ch17_many_columns/entry07.txt}
 
 \par\noindent\textbf{Reading the answer.} The code asks for 2 clusters, because two kinds of plot may exist. With your own data, try a few numbers and compare their silhouette widths. The meadow counts have few zeros (19 of 300 cells), so straight-line distances are fair here. k-means made 2 clusters of 14 and 16 plots. 24.4 \% of the spread lies between them. The count table shows that cluster 1 holds 14 grazed plots and no ungrazed one. Cluster 2 holds 15 ungrazed plots and 1 grazed one. So the plants alone almost find the grazing. Yet the average silhouette width is 0.20. Kaufman and Rousseeuw's guide calls that no real structure. These two facts do not clash. The clusters overlap a lot, so many plots sit near the border. The width says the groups are not well apart. It does not say grazing has no effect. The seed was 1, with 25 starts. In R, seeds 2 to 6 gave the same two clusters, only with their numbers swapped. The last line makes 2 clusters by a tree instead, of 15 plots each. The next entry explains trees. In a report, write it like this. \code{\textquotedbl{}k-means clustering (two clusters,\allowbreak{} 25 random starts,\allowbreak{} seed 1) of the standardised plant counts gave clusters that almost matched grazing.\allowbreak{} The average silhouette width was 0.\allowbreak{}20.\allowbreak{}\textquotedbl{}}
 
@@ -9618,7 +9735,7 @@ fit = table.add_clusters(how_many=2, test_method="hierarchical", linkage="weight
 
 \par\noindent\textbf{Sources.} Hartigan JA, Wong MA (1979). Algorithm AS 136: A K-Means Clustering Algorithm. Applied Statistics 28(1):100-108. \url{https://doi.org/10.2307/2346830}; Jain AK (2010). Data clustering: 50 years beyond K-means. Pattern Recognition Letters 31(8):651-666. \url{https://doi.org/10.1016/j.patrec.2009.09.011}; Rousseeuw PJ (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. Journal of Computational and Applied Mathematics 20:53-65. \url{https://doi.org/10.1016/0377-0427(87)90125-7}; Kaufman L, Rousseeuw PJ (1990). Finding Groups in Data: An Introduction to Cluster Analysis. Wiley Series in Probability and Statistics. John Wiley \& Sons, New York. \url{https://doi.org/10.1002/9780470316801}
 
-\needspace{16\baselineskip}\section{A tree of rows that join step by step: hierarchical clustering and the cluster tree}\label{entry:ch17_many_columns:7}
+\needspace{16\baselineskip}\section{A tree of rows that join step by step: hierarchical clustering and the cluster tree}\label{entry:ch17_many_columns:8}
 
 \noindent\textbf{Your question.} How do my plots join into groups, step by step, and where should I cut?
 
@@ -9641,9 +9758,9 @@ table = sdata.get_example("meadow")
 table.add_clusters(columns=["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", "yarrow"], test_method="hierarchical", measure="bray-curtis", show="tree fit")
 \end{lstlisting}
 
-\printedoutput{output/ch17_many_columns/entry07.txt}
+\printedoutput{output/ch17_many_columns/entry08.txt}
 
-\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch17_many_columns_entry07_meadow_tree.pdf}\end{center}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch17_many_columns_entry08_meadow_tree.pdf}\end{center}
 
 \par\noindent\textbf{Reading the answer.} The tree uses Bray-Curtis distances and average linkage. The second letter of each plot name is G for grazed or U for ungrazed. The top split cuts off four plots. Below it, ungrazed plots join on one side, and grazed plots on the other. The cophenetic correlation is 0.74, so the tree keeps the distances fairly well. The note says the plots have different totals, and comes once for each line of code. For plants, a total is a real amount. So keep raw counts if the amounts matter, and use shares if only the mix of plants does. The second code cuts the same tree into 3 clusters, of 12, 4 and 14 plots. The silhouette width is 0.253, on the border of Kaufman and Rousseeuw's 0.25. So it is at best a weak structure, which the method could have made. The tree fit gives the cophenetic correlation with three decimals: 0.742. In a report, write it like this. \code{\textquotedbl{}Hierarchical clustering (Bray-Curtis distances,\allowbreak{} average linkage) gave a tree that largely separated grazed from ungrazed plots (cophenetic correlation 0.\allowbreak{}742).\allowbreak{}\textquotedbl{}}
 
@@ -9671,7 +9788,7 @@ table.add_clusters(columns=["clover", "daisy", "buttercup", "dandelion", "nettle
 
 \par\noindent\textbf{Sources.} Borcard D, Gillet F, Legendre P (2018). Numerical Ecology with R (2nd ed.). Use R! Springer, Cham. \url{https://doi.org/10.1007/978-3-319-71404-2}; Murtagh F, Legendre P (2014). Ward's Hierarchical Agglomerative Clustering Method: Which Algorithms Implement Ward's Criterion? Journal of Classification 31(3):274-295. \url{https://doi.org/10.1007/s00357-014-9161-z}; Kaufman L, Rousseeuw PJ (1990). Finding Groups in Data: An Introduction to Cluster Analysis. Wiley Series in Probability and Statistics. John Wiley \& Sons, New York. \url{https://doi.org/10.1002/9780470316801}
 
-\needspace{16\baselineskip}\section{How different two rows are: Bray-Curtis, Jaccard, Euclidean and other distances}\label{entry:ch17_many_columns:8}
+\needspace{16\baselineskip}\section{How different two rows are: Bray-Curtis, Jaccard, Euclidean and other distances}\label{entry:ch17_many_columns:9}
 
 \noindent\textbf{Your question.} How different is each plot from every other plot, in its plants?
 
@@ -9693,7 +9810,7 @@ distances.show_first_rows(3)
 allowing = table.find_distances_between_rows(columns=plants, measure="mahalanobis", names="plot")
 \end{lstlisting}
 
-\printedoutput{output/ch17_many_columns/entry08.txt}
+\printedoutput{output/ch17_many_columns/entry09.txt}
 
 \par\noindent\textbf{Reading the answer.} The first table holds the Bray-Curtis distances between the 30 plots. The code shows its first 3 rows. NG1 and NG2 are 0.336 apart. NG1 and NG3 are 0.281 apart, so NG3 is closer to NG1 than NG2 is. NG2 and RU4 are 0.602 apart, so they share much less. The note says the plots have totals from 60 to 136. For plants a total is a real amount, so raw counts can stay, as the note says. For reads of genes a total is the depth of sequencing. Then shares or Aitchison distances are better. The last line makes the Mahalanobis distances and keeps them in a table called allowing. It prints only what it did. Mahalanobis needs more rows than columns, and here there are 30 rows for 10 columns. With counts that have many zeros it suits badly, as Euclidean does. In a report, write it like this. \code{\textquotedbl{}Distances between plots were Bray-Curtis distances on raw counts.\allowbreak{}\textquotedbl{}}
 
@@ -9735,7 +9852,7 @@ allowing = table.find_distances_between_rows(columns=plants, measure="mahalanobi
 
 \par\noindent\textbf{Sources.} Borcard D, Gillet F, Legendre P (2018). Numerical Ecology with R (2nd ed.). Use R! Springer, Cham. \url{https://doi.org/10.1007/978-3-319-71404-2}; Faith DP, Minchin PR, Belbin L (1987). Compositional dissimilarity as a robust measure of ecological distance. Vegetatio 69(1-3):57-68. \url{https://doi.org/10.1007/BF00038687}; Legendre P, Gallagher ED (2001). Ecologically meaningful transformations for ordination of species data. Oecologia 129(2):271-280. \url{https://doi.org/10.1007/s004420100716}
 
-\needspace{16\baselineskip}\section{Distances from the rows of one table to the rows of another: cross distances and the Hausdorff distance}\label{entry:ch17_many_columns:9}
+\needspace{16\baselineskip}\section{Distances from the rows of one table to the rows of another: cross distances and the Hausdorff distance}\label{entry:ch17_many_columns:10}
 
 \noindent\textbf{Your question.} How far is each of my sampling stations from each of a few other stations?
 
@@ -9758,7 +9875,7 @@ table.find_distances_to_rows_of(other, using=["east", "north"], names="station")
 table.find_distances_to_rows_of(other, using=["east", "north"], test_method="hausdorff", names="station")
 \end{lstlisting}
 
-\printedoutput{output/ch17_many_columns/entry09.txt}
+\printedoutput{output/ch17_many_columns/entry10.txt}
 
 \par\noindent\textbf{Reading the answer.} The code keeps the first 3 stations in one table and the last 2 in the other. east and north are in metres. The first call gives back a table of 3 rows and 2 columns: each distance in metres. The printout says only what was done. The second call gives the Hausdorff distance, 3222.37 metres. Each of the 3 stations lies within 2035.78 metres of one of the other 2. But one of the 2 stations lies 3222.37 metres from its nearest station among the 3. The larger of these is the Hausdorff distance. So the two sets are not equally close each way. The table given back names the stations that are that far apart. In a report, write it like this. \code{\textquotedbl{}Every station of the first set lay within about 2,\allowbreak{}036 metres of the second set.\allowbreak{} The Hausdorff distance between the two sets was about 3,\allowbreak{}222 metres.\allowbreak{}\textquotedbl{}}
 
@@ -9770,7 +9887,7 @@ table.find_distances_to_rows_of(other, using=["east", "north"], test_method="hau
 
 \par\noindent\textbf{Sources.} Huttenlocher DP, Klanderman GA, Rucklidge WJ (1993). Comparing images using the Hausdorff distance. IEEE Transactions on Pattern Analysis and Machine Intelligence 15(9):850-863. \url{https://doi.org/10.1109/34.232073}
 
-\needspace{16\baselineskip}\section{A map in which close rows are similar rows: non-metric multidimensional scaling (NMDS)}\label{entry:ch17_many_columns:10}
+\needspace{16\baselineskip}\section{A map in which close rows are similar rows: non-metric multidimensional scaling (NMDS)}\label{entry:ch17_many_columns:11}
 
 \noindent\textbf{Your question.} Can I draw my 30 plots on a map, so that plots with similar plants lie close together?
 
@@ -9793,9 +9910,9 @@ chart.draw_dots(x="NMDS1", y="NMDS2", colour="grazed")
 chart.save("meadow_nmds.png")
 \end{lstlisting}
 
-\printedoutput{output/ch17_many_columns/entry10.txt}
+\printedoutput{output/ch17_many_columns/entry11.txt}
 
-\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch17_many_columns_entry10_meadow_nmds.pdf}\end{center}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/ch17_many_columns_entry11_meadow_nmds.pdf}\end{center}
 
 \par\noindent\textbf{Reading the answer.} The map has a stress of 0.195. By Clarke's guide that is usable, but close to hard to trust. Do not read much into small details. In the picture, grazed plots lie mostly on the left, and ungrazed ones on the right. A few grazed plots sit high up, near some ungrazed ones. The seed was 1. In R, seeds 2 to 5 gave the same stress, so this map is not a lucky start. The first note says simplydata does not transform the counts. Here the largest count is above 50. So R's metaMDS would by default take square roots and then rescale them (Wisconsin standardisation), and its map would differ. The second note is the one of the last entries about totals. In a report, write it like this. \code{\textquotedbl{}An NMDS of Bray-Curtis distances (two dimensions,\allowbreak{} at least 20 random starts,\allowbreak{} seed 1) had a stress of 0.\allowbreak{}195.\allowbreak{} Grazed and ungrazed plots lay largely apart.\allowbreak{}\textquotedbl{}}
 
@@ -9805,7 +9922,7 @@ chart.save("meadow_nmds.png")
 
 \par\noindent\textbf{Sources.} Kruskal JB (1964). Multidimensional Scaling by Optimizing Goodness of Fit to a Nonmetric Hypothesis. Psychometrika 29(1):1-27. \url{https://doi.org/10.1007/BF02289565}; Clarke KR (1993). Non-parametric multivariate analyses of changes in community structure. Australian Journal of Ecology 18(1):117-143. \url{https://doi.org/10.1111/j.1442-9993.1993.tb00438.x}
 
-\needspace{16\baselineskip}\section{A map that keeps the distances: principal coordinate analysis (PCoA) and Aitchison distances}\label{entry:ch17_many_columns:11}
+\needspace{16\baselineskip}\section{A map that keeps the distances: principal coordinate analysis (PCoA) and Aitchison distances}\label{entry:ch17_many_columns:12}
 
 \noindent\textbf{Your question.} How do my 24 water samples differ in their resistance genes, drawn on two axes?
 
@@ -9826,7 +9943,7 @@ table.add_principal_coordinates(columns=genes, measure="aitchison")
 table.keep_columns(*["PCo1", "PCo2"])
 \end{lstlisting}
 
-\printedoutput{output/ch17_many_columns/entry11.txt}
+\printedoutput{output/ch17_many_columns/entry12.txt}
 
 \par\noindent\textbf{Reading the answer.} The table \code{\textquotedbl{}resistome\textquotedbl{}} holds reads of 14 genes in 24 made-up water samples. 27 of the 336 cells are zero. They were replaced by estimated small values first, with R's zCompositions. PCo1 shows 43.6 \% of the differences between samples. PCo1 and PCo2 together show 66.1 \%. So the map shows about two thirds of the differences. No eigenvalue is negative, because Aitchison distances are straight lines. So the map is the PCA of the log ratios. The code keeps only PCo1 and PCo2. A picture of the two, coloured by site, shows how the samples group. Another way of replacing zeros would move the map a little. In a report, write it like this. \code{\textquotedbl{}A principal coordinate analysis of Aitchison distances showed 43.\allowbreak{}6 \% of the differences on the first axis,\allowbreak{} and 66.\allowbreak{}1 \% on the first two.\allowbreak{} Zeros were first replaced by the geometric Bayesian multiplicative (GBM) method.\allowbreak{}\textquotedbl{}}
 
@@ -9844,7 +9961,7 @@ table.keep_columns(*["PCo1", "PCo2"])
 
 \par\noindent\textbf{Sources.} Gower JC (1966). Some distance properties of latent root and vector methods used in multivariate analysis. Biometrika 53(3-4):325-338. \url{https://doi.org/10.1093/biomet/53.3-4.325}; Aitchison J (1982). The Statistical Analysis of Compositional Data. Journal of the Royal Statistical Society Series B: Statistical Methodology 44(2):139-160. \url{https://doi.org/10.1111/j.2517-6161.1982.tb01195.x}; Gloor GB, Macklaim JM, Pawlowsky-Glahn V et al. (2017). Microbiome Datasets Are Compositional: And This Is Not Optional. Frontiers in Microbiology 8:2224. \url{https://doi.org/10.3389/fmicb.2017.02224}
 
-\needspace{16\baselineskip}\section{A map of the rows of a table of counts: correspondence analysis (CA and MCA)}\label{entry:ch17_many_columns:12}
+\needspace{16\baselineskip}\section{A map of the rows of a table of counts: correspondence analysis (CA and MCA)}\label{entry:ch17_many_columns:13}
 
 \noindent\textbf{Your question.} Which samples have similar mixes of genes, judged by the shares of each gene?
 
@@ -9863,7 +9980,7 @@ table = sdata.table(sdata.get_example("resistome"))
 table.add_correspondence_axes(columns=["blaTEM", "blaCTXM", "sul1", "sul2", "tetA", "tetM"])
 \end{lstlisting}
 
-\printedoutput{output/ch17_many_columns/entry12.txt}
+\printedoutput{output/ch17_many_columns/entry13.txt}
 
 \par\noindent\textbf{Reading the answer.} This code uses six genes of the 24 samples. The total inertia is 0.406. CA1 holds 41.4 \% of it, with an eigenvalue of 0.168. CA2 holds 27.1 \%, with an eigenvalue of 0.110. So the two axes show about two thirds of the differences in the profiles. The code adds CA1 and CA2 to the table. A picture of them, coloured by site, would show how the profiles group. The signs of the axes are arbitrary. CA compares shares, so a sample's read total does not change its profile. But samples with more reads weigh more in finding the axes, and here some have many times the reads of others. In a report, write it like this. \code{\textquotedbl{}A correspondence analysis of the six genes showed 41.\allowbreak{}4 \% of the total inertia on the first axis and 27.\allowbreak{}1 \% on the second.\allowbreak{}\textquotedbl{}}
 
@@ -9877,7 +9994,7 @@ table.add_correspondence_axes(columns=["blaTEM", "blaCTXM", "sul1", "sul2", "tet
 
 \par\noindent\textbf{Sources.} Hill MO (1973). Reciprocal Averaging: An Eigenvector Method of Ordination. The Journal of Ecology 61(1):237-249. \url{https://doi.org/10.2307/2258931}; ter Braak CJF (1985). Correspondence Analysis of Incidence and Abundance Data: Properties in Terms of a Unimodal Response Model. Biometrics 41(4):859-873. \url{https://doi.org/10.2307/2530959}
 
-\needspace{16\baselineskip}\section{Do groups differ in their make-up: PERMANOVA, with a check of the spread}\label{entry:ch17_many_columns:13}
+\needspace{16\baselineskip}\section{Do groups differ in their make-up: PERMANOVA, with a check of the spread}\label{entry:ch17_many_columns:14}
 
 \noindent\textbf{Your question.} Do grazed and ungrazed plots differ in their mix of plants, across all ten plants at once?
 
@@ -9900,7 +10017,7 @@ table = sdata.get_example("resistome")
 table.compare_profiles_of(genes, for_each_group_in="site", measure="aitchison")
 \end{lstlisting}
 
-\printedoutput{output/ch17_many_columns/entry13.txt}
+\printedoutput{output/ch17_many_columns/entry14.txt}
 
 \par\noindent\textbf{Reading the answer.} Grazing explains 24.6 \% of the differences between the plots (R squared = 0.246, pseudo-F = 9.14). Say grazed and ungrazed plots truly had the same make-up. Then a difference this big would turn up in at most about 1 of 1000 studies (p = 0.001). That is the smallest p-value 999 shuffles can give. The spread check gives 0.240 for ungrazed and 0.278 for grazed plots. Its p-value is 0.124, so the data cannot tell whether the spreads differ. Seeds 2 to 4 moved that p-value by about one hundredth. The groups have 15 plots each, so a difference in spread would mislead PERMANOVA little. The plots lie in three fields. In R, shuffling only within fields gave the same smallest p-value. The second code compares the 4 sites of the \code{\textquotedbl{}resistome\textquotedbl{}} table on Aitchison distances. Site explains 53.6 \% of the differences (p = 0.001). The spread check gives p = 0.753, so the data cannot tell whether the sites differ in spread. In a report, write it like this. \code{\textquotedbl{}Grazing explained 24.\allowbreak{}6 \% of the differences in plant make-up (PERMANOVA on Bray-Curtis distances,\allowbreak{} pseudo-F = 9.\allowbreak{}14,\allowbreak{} p = 0.\allowbreak{}001,\allowbreak{} 999 shuffles).\allowbreak{} The spread did not clearly differ (p = 0.\allowbreak{}124).\allowbreak{}\textquotedbl{}}
 
@@ -9912,7 +10029,7 @@ table.compare_profiles_of(genes, for_each_group_in="site", measure="aitchison")
 
 \par\noindent\textbf{Sources.} Anderson MJ (2001). A new method for non-parametric multivariate analysis of variance. Austral Ecology 26(1):32-46. \url{https://doi.org/10.1111/j.1442-9993.2001.01070.pp.x}; Anderson MJ (2006). Distance-Based Tests for Homogeneity of Multivariate Dispersions. Biometrics 62(1):245-253. \url{https://doi.org/10.1111/j.1541-0420.2005.00440.x}; Anderson MJ, Walsh DCI (2013). PERMANOVA, ANOSIM, and the Mantel test in the face of heterogeneous dispersions: What null hypothesis are you testing? Ecological Monographs 83(4):557-574. \url{https://doi.org/10.1890/12-2010.1}; Hotelling H (1931). The generalization of Student's ratio. The Annals of Mathematical Statistics 2(3):360-378. \url{https://doi.org/10.1214/aoms/1177732979}
 
-\needspace{16\baselineskip}\section{Ranks of distances, and which columns add most: ANOSIM and SIMPER}\label{entry:ch17_many_columns:14}
+\needspace{16\baselineskip}\section{Ranks of distances, and which columns add most: ANOSIM and SIMPER}\label{entry:ch17_many_columns:15}
 
 \noindent\textbf{Your question.} Do grazed and ungrazed plots differ by ANOSIM too, and which plants add most to the difference?
 
@@ -9935,7 +10052,7 @@ table = sdata.get_example("meadow")
 table.compare_profiles_of(plants, for_each_group_in="grazed", show="contributions")
 \end{lstlisting}
 
-\printedoutput{output/ch17_many_columns/entry14.txt}
+\printedoutput{output/ch17_many_columns/entry15.txt}
 
 \par\noindent\textbf{Reading the answer.} This code uses the meadow plots again. Plants are real amounts, so Bray-Curtis on raw counts suits them. ANOSIM R is 0.555 for grazed against ungrazed plots. Say the two kinds of plot did not differ. Then an R this big would turn up in at most about 1 of 1000 studies (p = 0.001). The spread check is the one of the last entry, with p = 0.124. So the data cannot tell whether the spreads differ. PERMANOVA gave the same answer in the last entry. The note about totals comes once for each line of code; for plants, raw counts are right. SIMPER then lists the plants that add most to the Bray-Curtis difference. Clover adds most (0.085), then thistle (0.062) and daisy (0.059). Each has a p-value from shuffles. But SIMPER mixes a difference with how variable a plant is. So read the list as a description, and test single plants with \code{table.\allowbreak{}compare\_\allowbreak{}averages\_\allowbreak{}of}. In a report, write it like this. \code{\textquotedbl{}ANOSIM separated grazed from ungrazed plots (R = 0.\allowbreak{}555,\allowbreak{} p = 0.\allowbreak{}001,\allowbreak{} 999 shuffles).\allowbreak{} By SIMPER,\allowbreak{} clover,\allowbreak{} thistle and daisy added most to the Bray-Curtis difference.\allowbreak{}\textquotedbl{}}
 
@@ -9949,7 +10066,7 @@ table.compare_profiles_of(plants, for_each_group_in="grazed", show="contribution
 
 \par\noindent\textbf{Sources.} Clarke KR (1993). Non-parametric multivariate analyses of changes in community structure. Australian Journal of Ecology 18(1):117-143. \url{https://doi.org/10.1111/j.1442-9993.1993.tb00438.x}; Anderson MJ, Walsh DCI (2013). PERMANOVA, ANOSIM, and the Mantel test in the face of heterogeneous dispersions: What null hypothesis are you testing? Ecological Monographs 83(4):557-574. \url{https://doi.org/10.1890/12-2010.1}; Warton DI, Wright ST, Wang Y (2012). Distance-based multivariate analyses confound location and dispersion effects. Methods in Ecology and Evolution 3(1):89-101. \url{https://doi.org/10.1111/j.2041-210X.2011.00127.x}
 
-\needspace{16\baselineskip}\section{Axes that separate known groups: linear discriminant analysis (LDA)}\label{entry:ch17_many_columns:15}
+\needspace{16\baselineskip}\section{Axes that separate known groups: linear discriminant analysis (LDA)}\label{entry:ch17_many_columns:16}
 
 \noindent\textbf{Your question.} Which mix of temperature and salinity best tells the four sites apart?
 
@@ -9968,7 +10085,7 @@ table = sdata.table(sdata.get_example("resistome"))
 table.add_axes_that_separate_groups(columns=["temperature", "salinity"], for_each_group_in="site")
 \end{lstlisting}
 
-\printedoutput{output/ch17_many_columns/entry15.txt}
+\printedoutput{output/ch17_many_columns/entry16.txt}
 
 \par\noindent\textbf{Reading the answer.} LD1 does 99.6 \% of the separation, and LD2 only 0.4 \%. So one mix of temperature and salinity does nearly all the work. Leave-one-out put 100.0 \% of the 24 samples in the right site. Always guessing the largest group would get 25.0 \%. The table shows no mistakes at all. This is a very easy case. Hospital effluent is warm and fresh, and the fjord is cold and salty. Any rule would find that. But the sites differ in spread too. Salinity varies about 25 times more at sea than in the treatment plant. That breaks the assumption of equal spread badly. With such clear groups it changes little, but the axes should not be read too finely. The prior chances are the group shares, 0.25 each. In a report, write it like this. \code{\textquotedbl{}Linear discriminant analysis of temperature and salinity placed all 24 samples in their site under leave-one-out.\allowbreak{}\textquotedbl{}}
 
@@ -9978,7 +10095,7 @@ table.add_axes_that_separate_groups(columns=["temperature", "salinity"], for_eac
 
 \par\noindent\textbf{Sources.} Fisher RA (1936). The use of multiple measurements in taxonomic problems. Annals of Eugenics 7(2):179-188. \url{https://doi.org/10.1111/j.1469-1809.1936.tb02137.x}; Venables WN, Ripley BD (2002). Modern Applied Statistics with S (4th ed.). Statistics and Computing. Springer, New York. \url{https://doi.org/10.1007/978-0-387-21706-2}; Rencher AC, Christensen WF (2012). Methods of Multivariate Analysis (3rd ed.). Wiley, Hoboken, NJ. \url{https://doi.org/10.1002/9781118391686}
 
-\needspace{16\baselineskip}\section{How much number columns explain of the make-up: redundancy analysis (RDA, db-RDA, CCA)}\label{entry:ch17_many_columns:16}
+\needspace{16\baselineskip}\section{How much number columns explain of the make-up: redundancy analysis (RDA, db-RDA, CCA)}\label{entry:ch17_many_columns:17}
 
 \noindent\textbf{Your question.} How much of the differences in genes between samples go with temperature and salinity?
 
@@ -9999,7 +10116,7 @@ result = table.explain_profiles_of(genes, using=["temperature", "salinity"], mea
 result
 \end{lstlisting}
 
-\printedoutput{output/ch17_many_columns/entry16.txt}
+\printedoutput{output/ch17_many_columns/entry17.txt}
 
 \par\noindent\textbf{Reading the answer.} Temperature and salinity together explain 33.7 \% of the differences in make-up, after adjusting. Before adjusting it is 39.5 \%. Say these columns had no link with the make-up. Then a link this strong would turn up in at most about 1 of 1000 studies (p = 0.001). Each column is then tested after the other. Temperature has pseudo-F = 2.59. Say it had no link once salinity is allowed for. Then a link this strong would turn up in about 5 of 100 studies (p = 0.046). Salinity has pseudo-F = 1.51 and p = 0.189. So the data cannot tell whether salinity has a link of its own. In these sites, temperature and salinity go together. So most of what they explain, they explain together. Neither can claim it alone. The Hellinger shares make the read totals of the samples matter much less. The 24 samples come from four sites, six each. Temperature and salinity differ mostly between sites. The shuffles treat the 24 samples as independent, so these p-values are too small. simplydata cannot yet shuffle within sites. So read the 33.7 \% as a description: it largely says that the sites differ. In a report, write it like this. \code{\textquotedbl{}Temperature and salinity explained 33.\allowbreak{}7 \% of the variation in gene make-up (RDA on Hellinger-transformed counts,\allowbreak{} adjusted R squared; p = 0.\allowbreak{}001,\allowbreak{} 999 shuffles).\allowbreak{}\textquotedbl{}}
 
@@ -10021,7 +10138,7 @@ result
 
 \par\noindent\textbf{Sources.} Legendre P, Anderson MJ (1999). Distance-based redundancy analysis: testing multispecies responses in multifactorial ecological experiments. Ecological Monographs 69(1):1-24. \url{https://doi.org/10.1890/0012-9615(1999)069[0001:DBRATM]2.0.CO;2}; Legendre P, Gallagher ED (2001). Ecologically meaningful transformations for ordination of species data. Oecologia 129(2):271-280. \url{https://doi.org/10.1007/s004420100716}; ter Braak CJF (1986). Canonical Correspondence Analysis: A New Eigenvector Technique for Multivariate Direct Gradient Analysis. Ecology 67(5):1167-1179. \url{https://doi.org/10.2307/1938672}; Peres-Neto PR, Legendre P, Dray S et al. (2006). Variation partitioning of species data matrices: estimation and comparison of fractions. Ecology 87(10):2614-2625. \url{https://doi.org/10.1890/0012-9658(2006)87[2614:VPOSDM]2.0.CO;2}
 
-\needspace{16\baselineskip}\section{Do two sets of differences go together: the Mantel test and Procrustes analysis}\label{entry:ch17_many_columns:17}
+\needspace{16\baselineskip}\section{Do two sets of differences go together: the Mantel test and Procrustes analysis}\label{entry:ch17_many_columns:18}
 
 \noindent\textbf{Your question.} Are samples with very different genes also samples with very different water?
 
@@ -10048,7 +10165,7 @@ result = table.find_correlation_between_profiles(first=genes, second=["temperatu
 result
 \end{lstlisting}
 
-\printedoutput{output/ch17_many_columns/entry17.txt}
+\printedoutput{output/ch17_many_columns/entry18.txt}
 
 \par\noindent\textbf{Reading the answer.} The genes get Aitchison distances (\code{measure=\textquotedbl{}aitchison\textquotedbl{}}), because their read totals differ a lot. Their zeros are replaced first, as in the PCoA entry. The line about \code{second=} says that temperature and salinity get straight-line distances, after each is put on the same scale. The Mantel r is 0.483. Say the two sets of differences were unrelated. Then a correlation this big would turn up in at most about 1 of 1000 studies (p = 0.001). So samples that differ in genes also tend to differ in water. The note says this is about distances, not single genes. The Procrustes correlation is 0.713, also with p = 0.001. The two maps match fairly well. But the 24 samples come from four sites, and the shuffles treat them as independent. In R, shuffling only within sites gave the Mantel test a p-value of 0.68. So these numbers mostly say that the four sites differ. In a report, write it like this. \code{\textquotedbl{}Differences in genes (Aitchison distances) went with differences in temperature and salinity (Mantel r = 0.\allowbreak{}483,\allowbreak{} Procrustes correlation 0.\allowbreak{}713; p = 0.\allowbreak{}001 with 999 free shuffles).\allowbreak{} Most of both sets of differences lay between the four sites.\allowbreak{}\textquotedbl{}}
 
@@ -10062,7 +10179,7 @@ result
 
 \par\noindent\textbf{Sources.} Legendre P, Fortin M-J, Borcard D (2015). Should the Mantel test be used in spatial analysis? Methods in Ecology and Evolution 6(11):1239-1247. \url{https://doi.org/10.1111/2041-210X.12425}; Peres-Neto PR, Jackson DA (2001). How well do multivariate data sets match? The advantages of a Procrustean superimposition approach over the Mantel test. Oecologia 129(2):169-178. \url{https://doi.org/10.1007/s004420100720}
 
-\needspace{16\baselineskip}\section{How many kinds, and how even: richness, Shannon and Simpson diversity, and Hill numbers}\label{entry:ch17_many_columns:18}
+\needspace{16\baselineskip}\section{How many kinds, and how even: richness, Shannon and Simpson diversity, and Hill numbers}\label{entry:ch17_many_columns:19}
 
 \noindent\textbf{Your question.} How many different genes does each sample hold, and how evenly are its reads spread over them?
 
@@ -10087,7 +10204,7 @@ table.add_diversity_columns(columns=genes, show="hill numbers")
 table.keep_columns(*["hill number 0", "hill number 1", "hill number 2"])
 \end{lstlisting}
 
-\printedoutput{output/ch17_many_columns/entry18.txt}
+\printedoutput{output/ch17_many_columns/entry19.txt}
 
 \par\noindent\textbf{Reading the answer.} The samples hold on average 12.9 of the 14 genes, from 11 to 14. Shannon diversity averages 1.99. On average, each sample is as diverse as 7.4 equally common genes. Simpson's index averages 0.83. Two reads drawn at random are of different genes 83 times in 100. On average, each sample is as diverse as 6.1 equally common genes. The second code gives the three Hill numbers: 12.9, 7.4 and 6.1. They fall from left to right. Hill numbers never rise with the order, and stay equal only when all kinds are equally common. The gap says the reads are spread unevenly: a few genes hold many of them. The note warns that the samples have from 1,285 to 59,389 reads. So each sample's richness should not be compared with another's as it is. In a report, write it like this. \code{\textquotedbl{}On average the samples held 12.\allowbreak{}9 genes,\allowbreak{} with a Shannon diversity of 1.\allowbreak{}99 (on average 7.\allowbreak{}4 effective genes) and a Simpson index of 0.\allowbreak{}83.\allowbreak{}\textquotedbl{}}
 
@@ -10101,7 +10218,7 @@ table.keep_columns(*["hill number 0", "hill number 1", "hill number 2"])
 
 \par\noindent\textbf{Sources.} Hill MO (1973). Diversity and Evenness: A Unifying Notation and Its Consequences. Ecology 54(2):427-432. \url{https://doi.org/10.2307/1934352}; Jost L (2006). Entropy and diversity. Oikos 113(2):363-375. \url{https://doi.org/10.1111/j.2006.0030-1299.14714.x}; Shannon CE (1948). A Mathematical Theory of Communication. Bell System Technical Journal 27(3):379-423. \url{https://doi.org/10.1002/j.1538-7305.1948.tb01338.x}; Simpson EH (1949). Measurement of Diversity. Nature 163(4148):688. \url{https://doi.org/10.1038/163688a0}
 
-\needspace{16\baselineskip}\section{Richness at the same sampling effort: rarefaction, richness curves and Chao1}\label{entry:ch17_many_columns:19}
+\needspace{16\baselineskip}\section{Richness at the same sampling effort: rarefaction, richness curves and Chao1}\label{entry:ch17_many_columns:20}
 
 \noindent\textbf{Your question.} One sample got many more reads than another. How do I compare their numbers of genes fairly?
 
@@ -10130,7 +10247,7 @@ table.add_diversity_columns(columns=genes, show="chao1")
 table.keep_columns(*["chao1", "chao1 standard error"])
 \end{lstlisting}
 
-\printedoutput{output/ch17_many_columns/entry19.txt}
+\printedoutput{output/ch17_many_columns/entry20.txt}
 
 \par\noindent\textbf{Reading the answer.} The first line describes the richness curves of the 24 samples. The smallest total is 1,285 reads. It suggests comparing richness at that total or below. The code draws the curves but does not save them. The second code asks for the expected richness at 1,285 reads, so every sample is kept. It averages 11.9, against 12.9 seen in the same 24 samples. So part of the richness seen comes from deeper reading. The third code gives Chao1. It averages 12.9 genes, almost the same as seen. A few samples have a gene seen only once, so Chao1 adds a little there. It is a lower bound, so the true number can be higher. With 14 genes and thousands of reads, nearly every gene is found. With rare species in small samples, Chao1 would add more. In a report, write it like this. \code{\textquotedbl{}At 1,\allowbreak{}285 reads,\allowbreak{} the expected richness averaged 11.\allowbreak{}9 genes (rarefaction).\allowbreak{} Chao1 suggested few or no unseen genes.\allowbreak{}\textquotedbl{}}
 
@@ -10148,7 +10265,7 @@ table.keep_columns(*["chao1", "chao1 standard error"])
 
 \par\noindent\textbf{Sources.} Hurlbert SH (1971). The Nonconcept of Species Diversity: A Critique and Alternative Parameters. Ecology 52(4):577-586. \url{https://doi.org/10.2307/1934145}; Chao A (1987). Estimating the Population Size for Capture-Recapture Data with Unequal Catchability. Biometrics 43(4):783-791. \url{https://doi.org/10.2307/2531532}; Chao A, Gotelli NJ, Hsieh TC et al. (2014). Rarefaction and extrapolation with Hill numbers: a framework for sampling and estimation in species diversity studies. Ecological Monographs 84(1):45-67. \url{https://doi.org/10.1890/13-0133.1}; McMurdie PJ, Holmes S (2014). Waste Not, Want Not: Why Rarefying Microbiome Data Is Inadmissible. PLoS Computational Biology 10(4):e1003531. \url{https://doi.org/10.1371/journal.pcbi.1003531}
 
-\needspace{16\baselineskip}\section{Parts of a whole: log-ratio columns (clr, alr, ilr) and replacing zeros}\label{entry:ch17_many_columns:20}
+\needspace{16\baselineskip}\section{Parts of a whole: log-ratio columns (clr, alr, ilr) and replacing zeros}\label{entry:ch17_many_columns:21}
 
 \noindent\textbf{Your question.} My gene reads depend on how deeply each sample was read. How do I compare the genes fairly?
 
@@ -10173,7 +10290,7 @@ table.add_log_ratio_columns(columns=genes, zeros_replaced_by="adding 1")
 table.keep_columns(*["clr_" + g for g in genes])
 \end{lstlisting}
 
-\printedoutput{output/ch17_many_columns/entry20.txt}
+\printedoutput{output/ch17_many_columns/entry21.txt}
 
 \par\noindent\textbf{Reading the answer.} 27 of the 336 cells are zero. The first code replaces them with estimated small values, by the GBM method of R's zCompositions. Then it adds 14 clr columns, one per gene. The counts stay in the table. The code keeps the clr columns only. The second code adds 1 to every count instead. The note says the answer depends on that 1. Compare the two tables cell by cell. The choice moves the cells that were zero most. A gene with a zero gets a very low clr either way. How low depends on the method. The next line points to \code{measure=\textquotedbl{}aitchison\textquotedbl{}}. It does the log ratios inside the other words. In a report, write it like this. \code{\textquotedbl{}Zero counts (27 of 336) were replaced by the geometric Bayesian multiplicative method,\allowbreak{} and the counts were turned into centred log ratios.\allowbreak{}\textquotedbl{}}
 
@@ -12170,6 +12287,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Hausdorff distance] How far apart two sets of points are: the longest way from a point of one set to its nearest point of the other. Chapter 17.
 \item[Hedges' g] Cohen's d for two groups, with a small correction for small groups; 0.2 counts as small and 0.5 as medium. Chapter 4.
 \item[Hellinger transformation] Turning each row's counts into the square roots of their shares, so that straight-line methods suit species counts. Chapter 17.
+\item[Henze-Zirkler test] A test of whether several columns are bell-shaped together, from the distances between the rows. Chapter 17.
 \item[Hill number] A diversity number given as a number of equally common kinds. Order 0 is the richness, order 1 comes from Shannon and order 2 from Simpson. Chapter 17.
 \item[Hochberg's method] A way of adjusting p-values with the same promise as Holm's method, but only when the tests are independent or linked in the same direction. It finds a little more. Chapter 14.
 \item[Hodges-Lehmann shift] The median of the gaps between every value of one group and every value of the other. Chapter 4.
@@ -12212,6 +12330,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Mann-Whitney U test] A rank test of whether values of one group tend to lie higher than values of another. Chapter 4.
 \item[Mantel test] A test of whether two tables of distances between the same rows are correlated. Chapter 17.
 \item[Mantel-Haenszel method] A way to compare two groups inside each group of a third column, then pool the comparisons into one. Chapter 6.
+\item[Mardia's test] Two tests of whether several columns are bell-shaped together: one of how lopsided they are together, one of their tails. Chapter 17.
 \item[Mauchly's test] A test of sphericity. With few people it misses real problems. Chapter 12.
 \item[McDonald's omega] An estimate of reliability that lets each item be tied to the trait with its own strength. simplydata does not give it yet. Chapter 13.
 \item[McNemar's test] A test of whether a share of yes changed, from the people whose answer changed. Chapter 4.
@@ -12250,6 +12369,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[Rainbow test] A test of a straight-line model that compares the fit of the middle half of the rows with the fit of all of them. Chapter 9.
 \item[Rao-Scott correction] A change to the chi-square test for survey data, so that its false alarms keep to the stated rate. Chapter 15.
 \item[Rayleigh test] A test of whether directions favour one way, against the starting claim that every direction is as likely as any other. It misses two clumps on opposite sides. Chapter 19.
+\item[Royston's test] A test of whether several columns are bell-shaped together that joins the Shapiro-Wilk test of each column into one. Chapter 17.
 \item[Rubin's rules] The rules that pool the answers of the filled-in tables. The wobble adds the spread between the tables to the wobble within them. Chapter 8.
 \item[SIMPER] A list of how much each column adds to the Bray-Curtis difference between two groups. A description, not a test. Chapter 17.
 \item[SRMR] The standardised root mean square residual: the average gap between the correlations a model implies and those in the data. Chapter 17.
@@ -12311,6 +12431,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[baseline group] The group that the other groups of a column are compared with in a model. simplydata takes the first group in sorted order. Chapter 8.
 \item[baseline hazard] The hazard over time of a reference patient: one in the first group of each group column, with each number column at 0. The other columns multiply it. Chapter 11.
 \item[bell-shaped] Values are bell-shaped when most lie near the middle and fewer further out, the same on both sides. Chapter 1.
+\item[bell-shaped together] Several columns are bell-shaped together when they follow the bell shape for several values at once: each column, and every straight-line mix of them, is bell-shaped. (textbook name: multivariate normality) Chapter 17.
 \item[bend] A point where a line changes its slope. (textbook name: breakpoint) Chapter 7.
 \item[beta regression] A model for shares strictly between 0 and 1. Each effect is an odds ratio of the share. Chapter 10.
 \item[between-study spread] How much the true effects of the studies differ, beyond chance. Its usual names are tau and, for its square, tau-squared. Chapter 16.
@@ -12530,6 +12651,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[lasso] A model fit with a penalty that pushes weak effects to exactly 0, which drops their columns. Chapter 9.
 \item[least-squares line] The straight line that makes the squared up-and-down distances of the dots from it as small as possible. Chapter 7.
 \item[leave-one-out] Checking a rule by making it without one row, testing it on that row, and doing this for every row. Chapter 17.
+\item[length of a curve] How long a curve is between two points, as a string laid along it would measure. (textbook name: arc length) Chapter 2.
 \item[level change] In an interrupted time series, the jump of the line at the event. Chapter 18.
 \item[leverage] How unusual a row's values are in the columns a model uses. It runs from 0 to 1. Chapter 9.
 \item[life table] A table of survival by intervals of time, such as years. It counts who started, who had the event and who was lost in each. Chapter 11.
@@ -12542,6 +12664,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[linkage] How hierarchical clustering measures the distance between two groups of rows, such as the average distance between their rows. Chapter 17.
 \item[linked columns] Columns of a model that move together, so the model cannot tell their effects apart. (textbook name: collinearity) Chapter 9.
 \item[list of every outcome] Every way a chance event can turn out, such as the 36 ways two dice can land. (textbook name: sample space) Chapter 2.
+\item[list of every subset] Every group that can be taken from a set of things, from the empty group to the whole set. A set of n things has 2 to the power n of them. (textbook name: power set) Chapter 2.
 \item[loading] How strongly one column goes with one hidden factor, usually between -1 and 1. Chapter 17.
 \item[local false discovery rate] The chance that one given test, on its own, is a false alarm. Chapter 14.
 \item[log ratio] The log of one part over another, or over the typical part of the row. Chapter 17.
@@ -12801,6 +12924,7 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item[subdistribution hazard ratio] The effect of a column in a Fine-Gray model. Above 1 means a higher chance of the event, but its size is not a ratio of chances. Chapter 11.
 \item[subgroup analysis] Combining the studies of each group on its own, such as trials of each design. Chapter 16.
 \item[subject-specific effect] The effect of a column within one group, as a mixed model gives it. Chapter 12.
+\item[subset] Some of the things of a set: none of them, some of them or all of them. Chapter 2.
 \item[sum-to-zero coding] A way to put a group column in a model in which each group is compared with the average of all groups, not with a baseline group. Chapter 8.
 \item[summary numbers] The average, standard deviation and count of each group, as papers often give them. Chapter 4.
 \item[summary table] A table of several summaries, such as the count, average and standard deviation, with one line for each group. Chapter 1.

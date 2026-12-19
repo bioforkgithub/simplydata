@@ -1,7 +1,9 @@
-"temperature" and "salinity" together explain 33.7 % of the differences in make-up between the rows (adjusted R squared; 39.5 % before adjustment).
-If these columns had no link with the make-up, a link at least this strong would turn up in at most about 1 of 1000 studies like this one (p = 0.001, the smallest p that 999 shuffles can give).
-Each column tested after all the others (so the order of using= does not matter):
-  "temperature": pseudo-F = 2.59. If "temperature" had no link with the make-up once the other columns are allowed for, a link at least this strong would turn up in about 5 of 100 studies like this one (p = 0.046).
-  "salinity": pseudo-F = 1.51. If "salinity" had no link with the make-up once the other columns are allowed for, a link at least this strong would turn up in about 19 of 100 studies like this one (p = 0.189). This does not show that "salinity" has no link with the make-up.
-Test: redundancy analysis (RDA), run in R: y <- vegan::decostand(x, "hellinger"); m <- vegan::rda(y ~ `temperature` + `salinity`, data = env); vegan::RsquareAdj(m); set.seed(1); anova(m, permutations = 999); set.seed(1); anova(m, by = "margin", permutations = 999).
-A link is not proof that a column changes the make-up: the data are observational.
+Axes that separate the 4 groups of "site" from 2 columns (temperature, salinity): LD1 99.6 % and LD2 0.4 % of the separation (the proportion of trace, as R MASS prints it).
+Each row was classified by a rule made without it (leave-one-out): 100.0 % classified correctly; by always guessing the largest group: 25.0 %.
+  classified as      fjord sediment  harbour  hospital effluent  treatment plant
+  group
+  fjord sediment                  6        0                  0                0
+  harbour                         0        6                  0                0
+  hospital effluent               0        0                  6                0
+  treatment plant                 0        0                  0                6
+Method: R MASS::lda(x, site), predict()$x, and lda(CV = TRUE) for the leave-one-out classes. The prior chances are the group shares in the data (MASS's default): fjord sediment 0.25, harbour 0.25, hospital effluent 0.25, treatment plant 0.25. Added LD1 and LD2, the axes that separate the groups most; their signs are arbitrary.

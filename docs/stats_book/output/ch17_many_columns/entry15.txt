@@ -1,9 +1,12 @@
-Axes that separate the 4 groups of "site" from 2 columns (temperature, salinity): LD1 99.6 % and LD2 0.4 % of the separation (the proportion of trace, as R MASS prints it).
-Each row was classified by a rule made without it (leave-one-out): 100.0 % classified correctly; by always guessing the largest group: 25.0 %.
-  classified as      fjord sediment  harbour  hospital effluent  treatment plant
-  group
-  fjord sediment                  6        0                  0                0
-  harbour                         0        6                  0                0
-  hospital effluent               0        0                  6                0
-  treatment plant                 0        0                  0                6
-Method: R MASS::lda(x, site), predict()$x, and lda(CV = TRUE) for the leave-one-out classes. The prior chances are the group shares in the data (MASS's default): fjord sediment 0.25, harbour 0.25, hospital effluent 0.25, treatment plant 0.25. Added LD1 and LD2, the axes that separate the groups most; their signs are arbitrary.
+ANOSIM R = 0.555 (the ANOSIM statistic, not R squared) for the groups of "grazed" (no, yes): R runs from -1 to 1 and is usually between 0 and 1; 0 means the groups are as different as the rows within them, 1 that they are completely apart, and below 0 that rows are less alike within groups than between them (Bray-Curtis distances over 10 columns (clover, daisy, buttercup, dandelion, nettle, thistle and 4 more), ranked; 999 permutations).
+If the groups did not differ in make-up (rows no more alike within groups than between them), an ANOSIM R this big or bigger would turn up in at most about 1 of 1000 studies like this one (p = 0.001, the smallest p that 999 shuffles can give).
+Test: ANOSIM (analysis of similarities, Clarke 1993), run in R: set.seed(1); vegan::anosim(distances, grazed, permutations = 999) with distances = vegan::vegdist(x, "bray").
+This does not show which columns differ, or whether the groups differ in spread rather than centre (see the spread check).
+Spread check: the average distance to the group centre is 0.240 in no and 0.278 in yes (as vegan::betadisper and permutest: F = 2.53, p = 0.124).
+Note: the rows have very different totals (from 60 to 136). If the totals come from the effort of sampling (such as sequencing depth), Bray-Curtis on raw counts mixes them with the make-up: turn the counts into shares first, or use measure="aitchison". If they are real amounts (such as plants in a plot), raw counts are right.
+Note: the rows have very different totals (from 60 to 136). If the totals come from the effort of sampling (such as sequencing depth), Bray-Curtis on raw counts mixes them with the make-up: turn the counts into shares first, or use measure="aitchison". If they are real amounts (such as plants in a plot), raw counts are right.
+SIMPER: how much each column adds to the average Bray-Curtis difference between each pair of groups of "grazed" (R set.seed(1); vegan::simper(x, grazed, permutations = 999)); the columns that add most, with what each adds to the average difference (out of 1) and its permutation p-value:
+  yes and no: "clover" (0.085, p = 0.011), "thistle" (0.062, p = 0.001), "daisy" (0.059, p = 0.068)
+The p-value of a column is the share of 999 shuffles of the groups in which its average contribution was as big or bigger (vegan::simper's p).
+Note: SIMPER mixes a difference between groups with how variable a column is: columns with large and variable counts rise to the top even when they do not differ, and its p-values can mislead for the same reason (Warton, Wright & Wang 2012). Check them one by one (compare_averages_of), and use compare_profiles_of without show= for the test.
+The table given back also has each column's "ratio": the average contribution over its standard deviation; a column that adds steadily has a ratio above 1.

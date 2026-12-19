@@ -1,16 +1,37 @@
-Confirmatory factor analysis of 3 hidden factors measured by 9 columns (301 rows): visual by x1, x2 and x3; textual by x4, x5 and x6; speed by x7, x8 and x9.
-If the model were exactly right, a gap between the model and the data this big or bigger would turn up in about 1 of 100 studies like this one (chi-square 44.6 with 24 degrees of freedom, p = 0.007).
-A large p-value does not show the model is right; a small one is expected with many rows (300 or more) even for a useful model. Read the guides below.
-  CFI 0.977: how much better the model matches the data than a model in which the columns are unrelated (1 = as well as possible).
-  TLI 0.965: the same idea, with a penalty for each extra value the model estimates.
-  RMSEA 0.053 (90 % CI 0.028 to 0.077): the misfit for each degree of freedom (0 = none).
-  SRMR 0.042: the average gap between the correlations the model implies and those in the data.
-  Commonly used guides: CFI and TLI 0.95 or more, RMSEA 0.06 or less, SRMR 0.08 or less (Hu & Bentler 1999); treat them as guides, not pass marks.
-Standardised loadings (how strongly each column goes with its hidden factor, usually -1 to 1):
-  visual: x1 0.74, x2 0.62 and x3 0.57.
-  textual: x4 0.84, x5 0.80 and x6 0.81.
-  speed: x7 0.70, x8 0.75 and x9 0.74.
-Correlations between the hidden factors: visual with textual 0.42, visual with speed 0.46 and textual with speed 0.36.
-Note: where the model and the data disagree most (modification indices above 10, each about how much the chi-square would drop if that were added): visual may also be measured by x9 (25.4), x7 and x8 may share something the model leaves out (16.8) and visual may also be measured by x7 (12.1). Change the model only for a reason you can defend: a change fitted to these data makes the fit look better than it will be in new data.
-Method: R lavaan::cfa(model, data, estimator = "ML"), then lavaan::fitMeasures(), lavaan::standardizedSolution() and lavaan::modindices(); the model in lavaan's syntax: visual =~ x1 + x2 + x3; textual =~ x4 + x5 + x6; speed =~ x7 + x8 + x9.
-simplydata chooses: maximum likelihood, and with empty cells missing = "ml" (lavaan alone would leave those rows out without a word).
+Factor analysis of 9 columns (301 rows): 3 hidden factors, minimum residual (minres), oblimin rotation (the factors may correlate).
+Parallel analysis suggests 3 factors: 3 stand out more than they would in random data of the same size (Horn 1965; with_seed=1).
+Factor analysis looks for a few hidden factors that the columns share; principal components (add_principal_components) only sum the columns up.
+Loadings (how strongly each column goes with each factor, usually -1 to 1; below 0.3 left blank here, all of them in the table given back), and each column's shared part (communality):
+      factor 1  factor 2  factor 3  shared part
+  x1                          0.74         0.56
+  x2                          0.59         0.36
+  x3                          0.56         0.33
+  x4      0.86                             0.72
+  x5      0.78                             0.64
+  x6      0.81                             0.66
+  x7                0.78                   0.57
+  x8                0.74                   0.56
+  x9                0.62                   0.57
+Together the factors hold 55 % of the columns' spread (factor 1 23 %, factor 2 18 % and factor 3 15 %).
+Correlations between the factors: factor 1 with factor 2 0.32, factor 1 with factor 3 0.38 and factor 2 with factor 3 0.36.
+Method: R set.seed(1), psych::fa.parallel(x, fm = "minres", fa = "fa") chose 3, then psych::fa(x, nfactors = 3, fm = "minres", rotate = "oblimin") (the rotation by GPArotation::oblimin); psych::KMO(x) for the KMO.
+simplydata chooses: minres (psych's default; it gives an answer where maximum likelihood can fail), oblimin (factors in real data usually correlate) and parallel analysis to choose how many (the 'eigenvalue above 1' rule finds too many).
+The signs of a factor are arbitrary: flipping one changes nothing.
+Factor analysis of 9 columns (301 rows): 3 hidden factors, minimum residual (minres), varimax rotation (the factors kept uncorrelated).
+Factor analysis looks for a few hidden factors that the columns share; principal components (add_principal_components) only sum the columns up.
+Loadings (how strongly each column goes with each factor, usually -1 to 1; below 0.3 left blank here, all of them in the table given back), and each column's shared part (communality):
+      factor 1  factor 2  factor 3  shared part
+  x1                          0.72         0.56
+  x2                          0.58         0.36
+  x3                          0.55         0.33
+  x4      0.83                             0.72
+  x5      0.77                             0.64
+  x6      0.79                             0.66
+  x7                0.75                   0.57
+  x8                0.72                   0.56
+  x9                0.64      0.38         0.57
+Together the factors hold 55 % of the columns' spread (factor 1 22 %, factor 2 18 % and factor 3 16 %).
+Method: R set.seed(1), then psych::fa(x, nfactors = 3, fm = "minres", rotate = "varimax") (the rotation by stats::varimax); psych::KMO(x) for the KMO.
+simplydata chooses: minres (psych's default; it gives an answer where maximum likelihood can fail). You chose rotation='varimax' and how_many=3.
+The signs of a factor are arbitrary: flipping one changes nothing.
+Note: "x9" goes with more than one factor (loadings of 0.3 or more on two): such a column does not measure one thing only.
