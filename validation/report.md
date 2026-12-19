@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-19. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**51323 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**51337 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -526,9 +526,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
-| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
+| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
+| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -2330,15 +2330,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512527887983084 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736151910423 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774149898457 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193229597092 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877268309585 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215641365227 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208385388915 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549483722089 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246919155363 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528381580993 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748734962947552 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774304076854 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193023827385 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877447870259 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215564070953 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.50220878223458 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549768003081 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246432438396 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -2400,6 +2400,59 @@ Note: Real data with 30 cells emptied on purpose (the first 30 rows of x1): ever
 | its standard error | R | 0.0741697800420569 | 0.0741697800420569 | relative 1e-08 | pass |
 | chi-square | R | 47.4133581632695 | 47.4133581632695 | relative 1e-08 | pass |
 | CFI | R | 0.879367051234157 | 0.879367051234157 | relative 1e-08 | pass |
+
+### `table.compare_spreads_of against="no links"`
+
+**against="no links": are the three visual tests (x1 to x3) unlinked? (Bartlett's test of sphericity)** (real data; data: Holzinger & Swineford 1939 (lavaan))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| chi-square | statsmodels test_cov_diagonal | 110.223707297319 | 110.223707297319 | relative 1e-09 | pass |
+| df | statsmodels test_cov_diagonal | 3 | 3 | relative 1e-09 | pass |
+| p-value | statsmodels test_cov_diagonal | 9.82180914256197e-24 | 9.82180914256168e-24 | relative 1e-09 | pass |
+| chi-square | R | 110.223707297319 | 110.223707297319 | relative 1e-09 | pass |
+| df | R | 3 | 3 | relative 1e-09 | pass |
+| p-value | R | 9.82180914256197e-24 | 9.8218091425617e-24 | relative 1e-09 | pass |
+
+Note: Bartlett's test of sphericity of the correlation matrix (psych::cortest.bartlett) is the same test as statsmodels' test of a diagonal covariance matrix.
+
+**against="no links": are the sepal and petal measurements of the irises unlinked?** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| chi-square | statsmodels test_cov_diagonal | 299.704407098829 | 299.70440709883 | relative 1e-09 | pass |
+| df | statsmodels test_cov_diagonal | 3 | 3 | relative 1e-09 | pass |
+| chi-square | R | 299.704407098829 | 299.70440709883 | relative 1e-09 | pass |
+| df | R | 3 | 3 | relative 1e-09 | pass |
+
+Note: Bartlett's test of sphericity of the correlation matrix: the same test.
+
+### `table.find_correlation_between two lists`
+
+**two lists: canonical correlation of the visual tests (x1 to x3) and the speed tests (x7 to x9)** (real data; data: Holzinger & Swineford 1939 (lavaan))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| first | statsmodels CanCorr | 0.451315515477141 | 0.451315515477141 | relative 1e-09 | pass |
+| second | statsmodels CanCorr | 0.131567558059664 | 0.131567558059664 | relative 1e-09 | pass |
+| third | statsmodels CanCorr | 0.00703082018007508 | 0.00703082018007509 | relative 1e-09 | pass |
+| first p-value | statsmodels CanCorr | 4.44897672669152e-12 | 4.44897672669131e-12 | relative 1e-09 | pass |
+| first | R | 0.451315515477141 | 0.451315515477142 | relative 1e-09 | pass |
+| second | R | 0.131567558059664 | 0.131567558059664 | relative 1e-09 | pass |
+| third | R | 0.00703082018007508 | 0.00703082018007504 | relative 1e-09 | pass |
+| first p-value | R | 4.44897672669152e-12 | 4.44897672669115e-12 | relative 1e-09 | pass |
+
+Note: The first p-value tests that all three pairs are 0: Wilks' lambda with Rao's F, which R gives as the test of the multivariate regression of one set on the other (anova.mlm, test = "Wilks").
+
+**two lists: canonical correlation of the population and the economic columns of LifeCycleSavings (R's cancor() example)** (real data; data: LifeCycleSavings (R datasets))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| first | statsmodels CanCorr | 0.824796611247416 | 0.824796611247416 | relative 1e-09 | pass |
+| second | statsmodels CanCorr | 0.365276151485138 | 0.365276151485138 | relative 1e-09 | pass |
+| first p-value | statsmodels CanCorr | 4.00555570560692e-11 | 4.00555570560689e-11 | relative 1e-09 | pass |
+| first | R | 0.824796611247416 | 0.824796611247417 | relative 1e-09 | pass |
+| second | R | 0.365276151485138 | 0.365276151485138 | relative 1e-09 | pass |
 
 ### `table.find_average_direction_of`
 
@@ -60538,18 +60591,6 @@ Note: mpg has tied values, which statsmodels breaks both ways (keeping the large
 
 Note: R has the Engle-Granger test only in packages simplydata does not use; statsmodels is the parent (owner's judgement J4).
 
-### `table.find_correlation_between two lists`
-
-**two lists: canonical correlation of the population and the economic columns of LifeCycleSavings (R's cancor() example)** (real data; data: LifeCycleSavings (R datasets))
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| first | statsmodels CanCorr | 0.824796611247416 | 0.824796611247416 | relative 1e-09 | pass |
-| second | statsmodels CanCorr | 0.365276151485138 | 0.365276151485138 | relative 1e-09 | pass |
-| first p-value | statsmodels CanCorr | 4.00555570560692e-11 | 4.00555570560689e-11 | relative 1e-09 | pass |
-| first | R | 0.824796611247416 | 0.824796611247417 | relative 1e-09 | pass |
-| second | R | 0.365276151485138 | 0.365276151485138 | relative 1e-09 | pass |
-
 ### `table.explain a list of columns`
 
 **sepal and petal length explained together by sepal width and species (Pillai's trace)** (real data; data: iris)
@@ -61193,19 +61234,6 @@ Note: Chen's gamma kernel has no R function in an R package simplydata uses.
 
 Note: Local linear with the bandwidth by least-squares cross-validation (statsmodels' defaults); the cross-validation search stops at its own tolerance. R np::npreg is not an R package simplydata uses.
 
-### `table.compare_spreads_of against="no links"`
-
-**against="no links": are the sepal and petal measurements of the irises unlinked?** (real data; data: iris)
-
-| number | compared with | simplydata | reference | tolerance | result |
-|---|---|---|---|---|---|
-| chi-square | statsmodels test_cov_diagonal | 299.704407098829 | 299.70440709883 | relative 1e-09 | pass |
-| df | statsmodels test_cov_diagonal | 3 | 3 | relative 1e-09 | pass |
-| chi-square | R | 299.704407098829 | 299.70440709883 | relative 1e-09 | pass |
-| df | R | 3 | 3 | relative 1e-09 | pass |
-
-Note: Bartlett's test of sphericity of the correlation matrix: the same test.
-
 ### `table.compare_spreads_of against="same spread and no links"`
 
 **against="same spread and no links": a spherical covariance matrix of the sepal and petal measurements** (real data; data: iris)
@@ -61526,9 +61554,9 @@ Note: simplydata fits the nested model with statsmodels MixedLM (a variance comp
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| age | R | -0.176766997228248 | -0.176766997228248 | relative 1e-05 | pass |
-| smoke | R | 0.414784836436041 | 0.414784836436041 | relative 1e-05 | pass |
-| smoke SE | R | 0.287061087135658 | 0.287061087135658 | relative 1e-05 | pass |
+| age | R | -0.176766997246395 | -0.176766997246395 | relative 1e-05 | pass |
+| smoke | R | 0.414784836476877 | 0.414784836476877 | relative 1e-05 | pass |
+| smoke SE | R | 0.287048825827233 | 0.287048825827233 | relative 1e-05 | pass |
 
 Note: simplydata runs lme4 itself (Laplace approximation); this case checks the model R gets from explain() against R's own formula.
 
@@ -65165,6 +65193,7 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.explain_profiles_of allowing_for=` (1): a partial analysis: site is taken into account first (vegan Condition()) and not tested, the same meaning allowing_for= has on the other words.
 - `table.find_correlation_between_profiles` (1): measurements (not counts) in second= get straight-line distances after each column is put on the same scale; counts would get measure=.
 - `table.find_correlation_between_profiles` (2): the Pearson Mantel correlation with 999 permutations after set.seed(1).
+- `table.find_correlation_between_profiles` (3): measure="aitchison" (the read totals differ 46-fold, so not Bray-Curtis on raw reads): zeros replaced by estimated small values (GBM, no column deleted), then the Aitchison distance.
 - `table.find_correlation_between_profiles test_method="procrustes"` (1): PROTEST on the first two principal coordinates of each set: the Procrustes correlation and its permutation p-value.
 - `table.compare_profiles_of test_method="anosim"` (1): Clarke's ANOSIM R from ranked distances, 999 permutations after set.seed(1).
 - `table.compare_profiles_of show="contributions"` (1): permutations= (999, vegan's own default) shuffles after set.seed(1) give each column its p-value, as vegan::simper does; Warton et al. 2012 show that SIMPER and its p-values can mislead, so the table is a description, which the printout says.
