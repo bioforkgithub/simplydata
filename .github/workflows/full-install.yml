@@ -71,7 +71,7 @@ jobs:
           extras=$(sed -n 's/^      - simplydata\[\(.*\)\]$/\1/p' environment-full.yml)
           test -n "$extras"
           echo "EXTRAS=$extras" >> "$GITHUB_ENV"
-      - uses: mamba-org/setup-micromamba@v2
+      - uses: mamba-org/setup-micromamba@v3
         with:
           environment-file: ${{ runner.temp }}/environment-full.yml
           cache-downloads: false
