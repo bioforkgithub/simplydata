@@ -4063,16 +4063,35 @@ class StatTestWords:
         big a full turn is (360 degrees, 24 hours, "radians"); with it, shape="uniform" means
         even around the circle too.
 
+        Several columns together: table.compare_shape_to(["x1", "x2", "x3"], "normal") (with
+        sdata.get_example("ability_tests")) asks whether the columns together look bell-shaped (multivariate normal),
+        on the rows with every cell given (the others are left out, with a note). The default is the Henze-Zirkler
+        test, which compares the distances between the rows with those a multivariate bell shape gives (R
+        MVN::hz()). test_method="mardia" gives Mardia's tests of the skewness and the kurtosis of the columns
+        together (two rows, MVN::mardia()); test_method="royston" joins the Shapiro-Wilk test of each column into one
+        test that allows for their correlations (MVN::royston(), 4 to 2000 rows). These are the tests R
+        MVN::mvn(mvn_test=) runs (needs R and MVN 6.0 or newer). Each column can look bell-shaped on its own while
+        the columns together do not. Other names: mvn, multivariate normality, hz, mardia, royston.
+
         samples= and with_seed= belong to the simulated p-value of the Anderson-Darling test of another shape
         (samples=9999 and with_seed=1 when left out). The other tests take their p-value from a formula or a table,
         so with them these two options stop with a plain message instead of being ignored.
         """
-        from ..distributions import SHAPE_TEST_SAMPLES, Distribution
+        from ..distributions import _LOOKUP, SHAPE_TEST_SAMPLES, Distribution
+        from ..distributions import _key as _shape_key
 
         step = "compare_shape_to"
+        if isinstance(shape, str) and _LOOKUP.get(_shape_key(shape)) == "normal":
+            shape = "normal"  # its other names ("gaussian", "bell", "norm") do exactly what "normal" does
+        simulated = {k: v for k, v in (("samples", samples), ("with_seed", with_seed)) if v is not _NOT_GIVEN}
+        if (isinstance(column, (list, tuple)) and all(isinstance(c, str) for c in column) and isinstance(shape, str)
+                and shape.strip().lower() == "normal" and full_turn is None):
+            # book gaps, batch D (F21): several columns tested together, R MVN (table/joint_shape.py)
+            from .joint_shape import joint_shape
+
+            return joint_shape(self, column, for_each_group_in, test_method, simulated)
         self._one_column_at_a_time(step, column, shape if isinstance(shape, str) else "",
                                    for_each_group_in=for_each_group_in)
-        simulated = {k: v for k, v in (("samples", samples), ("with_seed", with_seed)) if v is not _NOT_GIVEN}
         samples = SHAPE_TEST_SAMPLES if samples is _NOT_GIVEN else samples
         with_seed = 1 if with_seed is _NOT_GIVEN else with_seed
         example = 'with sdata.get_example("marks"): table.compare_shape_to("marks", "normal", for_each_group_in="class")'

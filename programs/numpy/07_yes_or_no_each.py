@@ -1,4 +1,4 @@
-"""Understanding 102 Packages, chapter 6: simplydata and NumPy
+"""Understanding 103 Packages, chapter 6: simplydata and NumPy
 Program 7 of 16: Yes or no for each number
 
 What NumPy is for: NumPy works with numbers that are not in a table: a list of numbers, a grid of numbers

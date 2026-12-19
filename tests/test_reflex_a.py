@@ -495,11 +495,13 @@ def test_most_common_of_a_list_of_mixed_kinds_stops_kindly():
 
 # ---------------------------------------------------------------- rank 16: a list to a one-column compare_ word
 # owner's decision 2026-12-02 (rank 16): stop kindly with one call per column, ready to copy (compare_spreads_of with
-# a list runs Box's M since the re-asked decision of the same day; its test is below)
+# a list runs Box's M since the re-asked decision of the same day; its test is below). compare_shape_to with a list
+# and "normal" runs a test of the columns together (book gaps, batch D, F21: tests/test_book_gaps_d.py); with any
+# other shape it still stops with one call per column, which this test checks with "gamma".
 @pytest.mark.parametrize("word, args, groups", [
     ("compare_each_pair_of", (["marks", "hours"],), "class"),
     ("compare_counts_of", (["subject", "class"],), "name"),
-    ("compare_shape_to", (["marks", "hours"], "normal"), None),
+    ("compare_shape_to", (["marks", "hours"], "gamma"), None),
 ])
 def test_a_list_to_a_one_column_compare_word_shows_one_call_per_column(word, args, groups):
     options = {"for_each_group_in": groups} if groups else {}
@@ -507,7 +509,7 @@ def test_a_list_to_a_one_column_compare_word_shows_one_call_per_column(word, arg
         getattr(_marks(), word)(*args, **options)
     said = str(stop.value)
     assert f"{word}() compares one column at a time" in said
-    rest = (', "normal"' if word == "compare_shape_to" else "") + (f', for_each_group_in="{groups}"' if groups else "")
+    rest = (', "gamma"' if word == "compare_shape_to" else "") + (f', for_each_group_in="{groups}"' if groups else "")
     for column in args[0]:
         assert f'table.{word}("{column}"{rest})' in said
 

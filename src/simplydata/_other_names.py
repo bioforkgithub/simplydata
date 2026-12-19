@@ -138,6 +138,9 @@ _SDATA = [
     ('sdata.show_whats_inside("sst.nc")', "ncdump ncinfo ncdisp"),
     ('sdata.number_list("readings.txt", empty_values=[-999])', "genfromtxt loadtxt"),
     ("sdata.count_ways_to_choose(3, out_of=10)", "comb binom nchoosek choose"),
+    # book gaps, batch D (2026-12-19): the power set
+    ('sdata.list_ways_to_choose("all sizes", out_of=["A", "B", "C"]), or sdata.count_ways_to_choose("all sizes", '
+     'out_of=3) to count them', "powerset power_set all_subsets"),
     ("sdata.count_ways_to_order(3, out_of=10)", "perm perms"),
     # NumPy + SciPy phase, batch 1 (approved by Manish 2026-11-25)
     ("sdata.number_block(of_shape=(24, 8, 12), filled_with=0)",
@@ -416,6 +419,11 @@ _TABLE = [
     ('table.fit_distribution_to("marks", "kernel density")', "gaussian_kde KDEUnivariate"),
     ('table.compare_correlations("hours", "marks", for_each_group_in="class"), on one subject (one row per child)', "cocor cocor_indep_groups compare_correlation"),
     ('table.find_correlation_between("hours", "marks", allowing_for="height"), on one subject (one row per child)', "pcor pcor_test partial_corr partial_cor"),
+    # book gaps, batch D (2026-12-19)
+    ('table.compare_shape_to(["x1", "x2", "x3"], "normal") (with sdata.get_example("ability_tests")), the columns '
+     'together', "mvn mvn_test multivariate_normality mardia royston henze_zirkler hz_test"),
+    ('table.find_columns_that_predict("marks", using=["hours", "sleep", "days_absent"], test_method="step by step")',
+     "stepAIC stepwise step_aic stepwise_selection"),
     # book gaps, batch A (2026-12-17)
     ('table.compare_counts_of("infected", for_each_group_in=["ward", "age_group"]), the loglinear analysis',
      "loglm loglin loglinear log_linear hiloglin"),
@@ -2831,6 +2839,8 @@ _SYMPY_CALCULUS = [
      "transform", "laplace_correspondence laplace_initial_conds"),
     ('sdata.formula("x**2 + y**2"), then formula.find_area_along_path(path="x = cos(t), y = sin(t)", '
      'between=[0, "2*pi"])', "line_integrate"),
+    # book gaps, batch D (2026-12-19)
+    ('sdata.formula("x**2"), then formula.find_length_of_curve(between=[0, 1])', "arclength arc_length curve_length"),
     (_HAND_OVER + " singularityintegrate works (simplydata's formulas have no singularity functions; "
      "formula.find_area_formula() integrates the others)", "singularityintegrate"),
     # calculus checks (F45)

@@ -1,4 +1,4 @@
-"""Understanding 102 Packages, chapter 11: simplydata and R: Tests, pairs and effect sizes
+"""Understanding 103 Packages, chapter 11: simplydata and R: Tests, pairs and effect sizes
 Program 1 of 4: Comparing groups in pairs, and effect sizes
 
 What these R packages are for: These R packages give the tests and measures that Python lacks: exact tests of

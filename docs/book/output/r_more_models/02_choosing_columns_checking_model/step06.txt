@@ -1,16 +1,15 @@
-Note: 19 rows with an empty cell in "marks" or "hours" or "sleep" or "days_absent" were skipped.
-Checking the model of "marks" (161 rows) in four pictures, as R plot(lm(marks ~ hours + sleep + days_absent)):
-  1. residuals against fitted values: an even band around 0, with no curve, means the form fits;
-  2. normal Q-Q: dots on the line mean the residuals follow a bell curve;
-  3. scale-location: a flat line means the spread is the same everywhere;
-  4. residuals against leverage: rows beyond the dashed lines (Cook's distance 0.5 and 1) pull the model strongly.
-Numbers from statsmodels (OLSInfluence or GLMInfluence); the smooth lines are LOWESS, as R panel.smooth. Pictures help judge a model better than tests of the residuals.
-Under picture 3, two tests of equal spread (notes only: with many rows they flag even small, harmless differences, so judge by the picture):
-  Breusch-Pagan test (Koenker's studentised form, as R lmtest::bptest()): chi-square = 3.07, df = 3; about 38 of 100 studies would show this much if the spread were truly the same everywhere (p = 0.380).
-  White's test (the columns, their squares and products, as R lmtest::bptest(m, ~ the same)): chi-square = 4.25, df = 9; about 89 of 100 studies would show this much if the spread were truly the same everywhere (p = 0.894).
-  A large p-value does not show that the spread is the same everywhere, only that the test cannot tell.
-Further checks (rows in table order; sorted_by= adds the tests of time order) that flag a problem (p below 0.05); show="numbers" gives all 7:
-  Harvey-Collier test (t): does a straight line fit? (the recursive residuals should average 0) about 1 of 1000 studies would show this much if all were fine (p = 0.001).
-Note: the Harvey-Collier test reads the rows in table order, so its answer can change when the table is sorted another way. If the table is sorted by group or by time, a flag may come from that order, not from the model's form. If the table is sorted by group, a flag can mean the rows of a group are alike: use grouped_by= (or robust_errors=). The RESET test, White's tests and the Lagrange multiplier test of linearity do not depend on the order of the rows.
-Further checks: statsmodels.stats.diagnostic (durbin_watson, het_goldfeldquandt, spec_white, linear_reset, linear_rainbow, linear_lm); R lmtest gives the same numbers for most of them. The Harvey-Collier test: R lmtest::harvtest() (statsmodels' own linear_harvey_collier() takes its t-test from the wrong row unless the model has 3 values).
-How strongly each column is linked with the others (variance inflation factor, statsmodels variance_inflation_factor, as R car::vif()): "hours" 1.25, "sleep" 1.04 and "days_absent" 1.29. Above 5 a column's effect is hard to tell apart from the others'.
+Explaining "marks" from "class" and "breakfast" (180 rows). Each effect below holds the other columns fixed:
+  intercept: 45.6, the expected "marks" when every number column is 0 and every group column is at its baseline.
+  class "green" against "blue": "marks" is 2.01 higher (95 % CI -2.01 to 6.04); about 33 of 100 studies would show this much if there were truly none (p = 0.325).
+  class "red" against "blue": "marks" is 0.571 higher (95 % CI -3.42 to 4.56); about 78 of 100 studies would show this much if there were truly none (p = 0.778).
+  breakfast "yes" against "no": "marks" is 3.14 higher (95 % CI -0.300 to 6.58); about 7 of 100 studies would show this much if there were truly none (p = 0.073).
+  class, all groups together: F test (F = 0.514, df = 2 and 176); about 60 of 100 studies would show this much if the groups truly did not differ (p = 0.599).
+Method: linear model by least squares, as R lm(marks ~ class + breakfast).
+R squared = 0.027 (adjusted 0.011): the model explains about 3 % of the differences in "marks". The model as a whole (F = 1.65, df = 3 and 176): about 18 of 100 studies would show this much if none of the columns truly mattered (p = 0.180).
+How well it fits: AIC 1382, BIC 1398: smaller is better, but only to compare models of the same rows (compare_models).
+Method: AIC and BIC as R AIC(), BIC().
+A large p-value does not show that there is no effect, only that the data cannot tell. A link does not show that one thing causes the other.
+Tests for each column (type 2: each column after the others it does not belong with, as R car::Anova(type = 2)):
+  class: F = 0.514, df = 2 and 176, partial eta-squared 0.00581; about 60 of 100 studies would show this much if this column truly did not matter (p = 0.599).
+  breakfast: F = 3.25, df = 1 and 176, partial eta-squared 0.0181; about 7 of 100 studies would show this much if this column truly did not matter (p = 0.073).
+Partial eta-squared: the share of the variation in the outcome that a column explains once the other columns are set aside (R effectsize::eta_squared(partial = TRUE)).

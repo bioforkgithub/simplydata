@@ -1,4 +1,4 @@
-"""Understanding 102 Packages, chapter 14: simplydata and R: Bayesian answers
+"""Understanding 103 Packages, chapter 14: simplydata and R: Bayesian answers
 Program 2 of 2: Bayesian models
 
 What these R packages are for: These R packages give Bayesian answers: instead of a p-value, how much more the

@@ -9402,3 +9402,46 @@ BASIS['table.compare_spreads_of test_method="biggest over smallest spread"'] = _
     "Bartlett's it assumes bell-shaped values, so Levene's test stays the default.",
     ("hartley1950", "brown1974"), "P3", "Groups of the same size only; groups with no spread stop with advice.",
     "published")
+
+# book gaps, batch D (design BOOK_GAPS_DESIGN_2026-12-17, approved by Manish 2026-12-17)
+REFERENCES.update({
+    "henze1990": _ref("Henze & Zirkler 1990", "Henze N, Zirkler B (1990). A class of invariant consistent tests for "
+                      "multivariate normality. Communications in Statistics - Theory and Methods 19(10):3595-3617.",
+                      doi="10.1080/03610929008830400"),
+    "mardia1970": _ref("Mardia 1970", "Mardia KV (1970). Measures of multivariate skewness and kurtosis with "
+                       "applications. Biometrika 57(3):519-530.", doi="10.1093/biomet/57.3.519"),
+    "royston1983": _ref("Royston 1983", "Royston JP (1983). Some techniques for assessing multivariate normality based "
+                        "on the Shapiro-Wilk W. Applied Statistics 32(2):121-133.", doi="10.2307/2347291"),
+    "royston1992": _ref("Royston 1992", "Royston P (1992). Approximating the Shapiro-Wilk W-test for non-normality. "
+                        "Statistics and Computing 2:117-119.", doi="10.1007/BF01891203"),
+    "korkmaz2014": _ref("Korkmaz et al. 2014", "Korkmaz S, Goksuluk D, Zararsiz G (2014). MVN: An R package for "
+                        "assessing multivariate normality. The R Journal 6(2):151-162.", doi="10.32614/RJ-2014-031"),
+})
+BASIS["table.compare_shape_to a list of columns"] = _b(
+    "The Henze-Zirkler test of the columns together (R MVN::hz(), MVN's own default, the test MVN::mvn(mvn_test = "
+    "\"hz\") runs), on the rows with every cell given.",
+    "test_method=\"mardia\" (Mardia's multivariate skewness and kurtosis, two tests, MVN::mardia()) or \"royston\" "
+    "(the Shapiro-Wilk test of each column joined into one, MVN::royston(), 4 to 2000 rows); one column at a time "
+    "with the one-column tests.",
+    "Henze-Zirkler's test is consistent against every alternative and does not change with the units of the columns "
+    "(Henze & Zirkler 1990), and it is MVN's default (Korkmaz et al. 2014). Mardia's test looks at skewness and "
+    "kurtosis separately (Mardia 1970); Royston's extends Shapiro-Wilk to several columns (Royston 1983, with the "
+    "approximation of Royston 1992). The MVN functions are called directly because MVN::mvn() with tidy = TRUE "
+    "rounds its results to 3 digits.",
+    ("henze1990", "korkmaz2014", "mardia1970", "royston1983", "royston1992"), "P2",
+    "Two or more number columns, each once; more rows than columns; a column with the same value in every row stops; a "
+    "column that is a straight-line mix of the others (checked on the columns put on one scale) stops (MVN's "
+    "solve(tol = 1e-25) would let it through with meaningless numbers); Royston outside 4 to 2000 rows stops; for_each_group_in=, samples= and with_seed= stop with advice; needs MVN 6.0 or newer.",
+    "published")
+BASIS['table.find_columns_that_predict test_method="step by step"'] = _b(
+    "Stepwise selection by AIC: R stats::step(direction = \"both\", k = 2) from the model with every using= column "
+    "(lm, or glm for outcome=\"yes or no\" and \"counts\"), the same steps as MASS::stepAIC(); each step and the "
+    "final model's effects with their p-values (summary()).",
+    "The lasso (the default), which shrinks instead of choosing in steps; the elastic net.",
+    "Stepwise selection by AIC is the textbook procedure (Akaike 1974; Venables & Ripley 2002), and direction = "
+    "\"both\" lets a column taken out come back. Its p-values and effects are biased after the search, because the "
+    "same data chose the columns (Whittingham et al. 2006; Harrell 2015), which the printout says, pointing to the "
+    "lasso.",
+    ("akaike1974", "venables2002", "whittingham2006", "harrell2015"), "P3",
+    "At least two columns in using=; with_seed= stops (there is no random part); a text column goes in or out as "
+    "one term.", "published")

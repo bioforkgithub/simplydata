@@ -1,4 +1,4 @@
-"""Understanding 102 Packages, chapter 11: simplydata and R: Tests, pairs and effect sizes
+"""Understanding 103 Packages, chapter 11: simplydata and R: Tests, pairs and effect sizes
 Program 4 of 4: Trimmed averages in more designs, hidden scales and the spread ratio
 
 What these R packages are for: These R packages give the tests and measures that Python lacks: exact tests of

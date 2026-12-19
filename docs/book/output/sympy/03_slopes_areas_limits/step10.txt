@@ -1,0 +1,2 @@
+The formula x**2, with the letter x.
+The length of the curve y = x**2 from x = 0 to x = 1: asinh(2)/4 + sqrt(5)/2 (about 1.47894)   (SymPy line_integrate of 1 along Curve([x, x**2]))

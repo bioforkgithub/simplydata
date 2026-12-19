@@ -12,7 +12,10 @@ ENTRIES = [
     # ---------------------------------------------------------------- book gaps: S1, S4 (one from each) and S2
     Entry(
         keys=("draw_shared_circles",),
-        checklist=("AE01", "AE02"),
+        # book gaps, batch D: AE04 (the power set, sdata.list_ways_to_choose("all sizes")) and AE07 (the length of a
+        # curve, formula.find_length_of_curve) are manual words that sit here with the other Saha basics; their entry
+        # text follows with the chapter extensions
+        checklist=("AE01", "AE02", "AE04", "AE07"),
         title="Chances from a list of every outcome: sample spaces and Venn diagrams",
         question="How likely is a result, when you can list every outcome and each is equally likely?",
         idea=(
