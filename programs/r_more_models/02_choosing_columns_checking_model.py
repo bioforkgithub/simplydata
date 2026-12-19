@@ -1,4 +1,4 @@
-"""Understanding 102 Packages, chapter 13: simplydata and R: More kinds of models, lines and dose-response
+"""Understanding 103 Packages, chapter 13: simplydata and R: More kinds of models, lines and dose-response
 Program 2 of 3: Choosing columns and checking a model
 
 What these R packages are for: These R packages fit the models Python does not have, or does not fit the way R
@@ -27,34 +27,40 @@ table.show_first_rows(3)
 # R (glmnet) job: the lasso with cross-validation (cv.glmnet).
 table.find_columns_that_predict("marks", using=["hours", "sleep", "days_absent"])
 
-# ---- Step 3: Check a model on rows it did not see
+# ---- Step 3: Choose columns step by step
+# Starting from every column, each step takes out the column that lowers the AIC most, until no step lowers
+# it. The printout warns that the p-values after such a search are too small.
+# R (stats) job: stepwise selection by AIC (step).
+table.find_columns_that_predict("marks", using=["hours", "sleep", "days_absent"], test_method="step by step")
+
+# ---- Step 4: Check a model on rows it did not see
 # The rows are split into 10 parts. Each part is predicted by a model fitted to the other nine.
 # R (boot) job: 10-fold cross-validation (cv.glm).
 table.compare_models("marks", using=["hours"], check_on_left_out_rows=True)
 
-# ---- Step 4: Better intervals for a yes-or-no model
+# ---- Step 5: Better intervals for a yes-or-no model
 # interval_by="profile" works out the interval of each odds ratio from the shape of the likelihood, which
 # suits small samples better.
 # R job: profile likelihood intervals (confint of glm).
 table.explain("passed", using=["hours"], outcome="yes or no", interval_by="profile")
 
-# ---- Step 5: One test for each column
+# ---- Step 6: One test for each column
 # table_of_tests="type 2" adds an ANOVA table: one test for each column, with the other column allowed for.
 # R (car) job: type 2 ANOVA tables (Anova).
 table.explain("marks", using=["class", "breakfast"], table_of_tests="type 2")
 
-# ---- Step 6: Are the columns too much alike
+# ---- Step 7: Are the columns too much alike
 # The pictures check the model, and each column gets a variance inflation factor. A big one means the column
 # is closely linked with the others.
 # R (car) job: variance inflation factors (vif).
 table.check_model_of("marks", using=["hours", "sleep", "days_absent"])
 
-# ---- Step 7: The best power for a model
+# ---- Step 8: The best power for a model
 # using= finds the power of the marks that makes the leftovers of the model closest to a bell shape.
 # R (car) job: the Box-Cox power of a model (powerTransform).
 table.find_best_power_of("marks", using=["breakfast"])
 
-# ---- Step 8: A model when some cells are empty
+# ---- Step 9: A model when some cells are empty
 # Some pupils have no sleep value. Multiple imputation fills them in many times and puts the models together.
 # R (mice) job: multiple imputation and pooling (mice, pool).
 # +-------------------------------------------------------------------------------------------------------+
@@ -65,7 +71,7 @@ table.find_best_power_of("marks", using=["breakfast"])
 # +-------------------------------------------------------------------------------------------------------+
 table.explain("marks", using=["hours", "sleep"], empty_cells="multiple imputation")
 
-# ---- Step 9: A correlation when some cells are empty
+# ---- Step 10: A correlation when some cells are empty
 # The same idea for a correlation: the empty sleep values are filled in many times and the answers pooled.
 # R (mice, miceadds) job: pooled correlations after imputation (micombine.cor).
 table.find_correlation_between("sleep", "marks", empty_cells="multiple imputation")

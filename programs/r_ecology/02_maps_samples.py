@@ -1,4 +1,4 @@
-"""Understanding 102 Packages, chapter 19: simplydata and R: Ecology, communities and resistomes
+"""Understanding 103 Packages, chapter 19: simplydata and R: Ecology, communities and resistomes
 Program 2 of 3: Maps of samples
 
 What these R packages are for: These R packages look at many species or many genes at once: how diverse a

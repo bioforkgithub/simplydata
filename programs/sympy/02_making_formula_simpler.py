@@ -1,4 +1,4 @@
-"""Understanding 102 Packages, chapter 10: simplydata and SymPy
+"""Understanding 103 Packages, chapter 10: simplydata and SymPy
 Program 2 of 7: Making a formula simpler
 
 What SymPy is for: SymPy does exact maths with letters, the way you do it on paper. It keeps 1/3 as 1/3, not

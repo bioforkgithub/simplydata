@@ -1,7 +1,8 @@
-Explaining "marks" from "hours" and "sleep" (180 rows, 19 of them with empty cells filled in). Each effect below holds the other columns fixed:
-  intercept: 17.4, the expected "marks" when every number column is 0.
-  hours: each 1 more "hours" goes with 2.75 more "marks" (95 % CI 2.23 to 3.27); fewer than 1 in 10,000 studies would show this much if there were truly none (p < 0.0001).
-  sleep: each 1 more "sleep" goes with 2.18 more "marks" (95 % CI 0.786 to 3.57); about 2 of 1000 studies would show this much if there were truly none (p = 0.002).
-Method: multiple imputation by chained equations (predictive mean matching with 5 donors, with_seed=1): the empty cells were filled in 20 times, the model was fitted to each of the 20 filled-in tables, and the results were pooled with Rubin's rules (t-based intervals with Barnard-Rubin degrees of freedom), as R pool(with(mice(...), lm(marks ~ hours + sleep))).
-The filling-in adds uncertainty: up to 6 % of the variance of an effect comes from the differences between the filled-in tables. Tests for whole group columns, R squared, AIC and BIC are not pooled here.
-A link does not show that one thing causes the other.
+Best power (Box-Cox): 0.893 (95 % CI 0.398 to 1.39): the power that brings the leftovers of the model explain("marks", using=['breakfast']) closest to a normal shape.
+A nearby simple choice: no change (power 1).
+  Log (power 0) is outside the interval.
+  No change (power 1) is inside the interval.
+Log: If the log (power 0) were truly right, a best power this far from 0 would turn up in fewer than 1 in 1000 studies like this one (p = 0.0002).
+No change: If no change (power 1) were truly right, a best power this far from 1 would turn up in about 67 of 100 studies like this one (p = 0.673). This does not show that no change is needed.
+Method: R car::powerTransform(lm(marks ~ breakfast), family = "bcPower"): the power by maximum likelihood with its Wald 95 % interval, the rounded power car suggests, and likelihood-ratio tests of power 0 and 1 (car::testTransform).
+Note: for counts or shares, a model made for them (explain(..., outcome="counts" or "shares")) is usually better than a power.

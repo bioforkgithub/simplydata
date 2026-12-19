@@ -25297,6 +25297,10 @@ Any other smooth shape works too: \code{table.\allowbreak{}compare\_\allowbreak{
 
 Directions (or times of day) on a circle: \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to(\textquotedbl{}current\_\allowbreak{}direction\textquotedbl{},\allowbreak{} shape=\textquotedbl{}even around the circle\textquotedbl{},\allowbreak{} full\_\allowbreak{}turn=360)} gives the Rayleigh test (\code{test\_\allowbreak{}method=\textquotedbl{}rayleigh\textquotedbl{}}, R circular::\code{rayleigh.\allowbreak{}test()}, with the units always given): could the directions be spread evenly around the circle, or is there a preferred direction? \code{full\_\allowbreak{}turn=} says how big a full turn is (360 degrees, 24 hours, \code{\textquotedbl{}radians\textquotedbl{}}); with it, \code{shape=\textquotedbl{}uniform\textquotedbl{}} means even around the circle too.
 
+Several columns together: \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to([\textquotedbl{}x1\textquotedbl{},\allowbreak{} \textquotedbl{}x2\textquotedbl{},\allowbreak{} \textquotedbl{}x3\textquotedbl{}],\allowbreak{} \textquotedbl{}normal\textquotedbl{})} (with\\{}
+\codeline{sdata.get\_example(\textquotedbl{}ability\_tests\textquotedbl{})) asks whether the columns together look bell-shaped (multivariate normal),}\\{}
+on the rows with every cell given (the others are left out, with a note). The default is the Henze-Zirkler test, which compares the distances between the rows with those a multivariate bell shape gives (R MVN::\code{hz()}). \code{test\_\allowbreak{}method=\textquotedbl{}mardia\textquotedbl{}} gives Mardia's tests of the skewness and the kurtosis of the columns together (two rows, MVN::\code{mardia()}); \code{test\_\allowbreak{}method=\textquotedbl{}royston\textquotedbl{}} joins the Shapiro-Wilk test of each column into one test that allows for their correlations (MVN::\code{royston()}, 4 to 2000 rows). These are the tests R MVN::\code{mvn(mvn\_\allowbreak{}test=)} runs (needs R and MVN 6.0 or newer). Each column can look bell-shaped on its own while the columns together do not. Other names: mvn, multivariate normality, hz, mardia, royston.
+
 \code{samples=} and \code{with\_\allowbreak{}seed=} belong to the simulated p-value of the Anderson-Darling test of another shape (\code{samples=9999} and \code{with\_\allowbreak{}seed=1} when left out). The other tests take their p-value from a formula or a table, so with them these two options stop with a plain message instead of being ignored.
 
 \wordfield{Options}{}\par\nopagebreak
@@ -25437,6 +25441,24 @@ a2, p = normal_ad(df["marks"].dropna().to_numpy(float))   # (1)
 \undertext{\textbf{simplydata chooses}}
 \undertext{(1) the Anderson-Darling test with the average and standard deviation estimated from the values, and its p-value from Stephens' formulas (statsmodels \code{normal\_\allowbreak{}ad}, as R nortest::\code{ad.\allowbreak{}test()}).}
 \undertext{simplydata needs at least 8 values, as R ad.test does, and says what the p-value means in words.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
+\undertext{\textbf{With \code{a list of columns}}: the same job with this option.}
+\underlib{R (simplydata runs this in R for you, through rpy2)}
+\begin{lstlisting}[style=underr]
+# compare_shape_to(["x1", "x2", "x3"], "normal"): the three columns together
+found <- MVN::hz(data.frame(x1, x2, x3))                          # (1)
+list(statistic = found$Statistic, p = found$p.value)
+\end{lstlisting}
+\underlib{Python (with what R gives back)}
+\begin{lstlisting}[style=under]
+{"statistic": statistic, "p-value": p}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) the Henze-Zirkler test, MVN's own default (MVN::\code{mvn(mvn\_\allowbreak{}test = \textquotedbl{}hz\textquotedbl{})} runs MVN::\code{hz()}); \code{test\_\allowbreak{}method=\textquotedbl{}mardia\textquotedbl{}} and \code{\textquotedbl{}royston\textquotedbl{}} run MVN::\code{mardia()} and MVN::\code{royston()}. simplydata calls them directly, because MVN::\code{mvn()} with its default tidy = TRUE rounds to 3 digits.}
+\undertext{\textit{In Python only:} SciPy and statsmodels have no multivariate normality test, so it comes from R MVN (6.0 or newer).}
+\undertext{simplydata also leaves out the rows with an empty cell (with a note), stops when one column is a straight-line mix of the others (MVN would give numbers with no meaning), and says the answer in words with the p-value sentence.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
 \wordentry{table.add\_adjusted\_p\_value\_column()}{word:table.add-adjusted-p-value-column}
@@ -30062,6 +30084,39 @@ sp.dotprint(x + 1)
 \end{lstlisting}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
+\wordentry{formula.find\_length\_of\_curve()}{word:f.find-length-of-curve}
+The length of the curve y = formula between two values of its letter (the arc length).\\{}
+\codeline{length = formula.find\_length\_of\_curve(between=[0, 1])}
+
+\codeline{formula = sdata.formula(\textquotedbl{}x**2\textquotedbl{}), then formula.find\_length\_of\_curve(between=[0, 1]) gives 1.4789, exactly}\\{}
+\code{asinh(2)}/4 + \code{sqrt(5)}/2: the length of the curve y = x**2 from x = 0 to x = 1, as a piece of string laid along it would measure (SymPy \code{line\_\allowbreak{}integrate} of 1 along the Curve (x, x**2), which builds the length element \code{sqrt(1 + slope**2)} and adds it up). The formula has one letter; \code{between=} is where that letter starts and ends (numbers, or formulas of numbers such as \code{\textquotedbl{}pi\textquotedbl{}}). When SymPy finds no exact length, it stops and gives the\\{}
+\codeline{sdata.find\_area\_under(...) call that adds up the same length element as a decimal (SciPy quad). Gives a}\\{}
+number. Sibling: \code{find\_\allowbreak{}area\_\allowbreak{}along\_\allowbreak{}path}. Other names: arc length, arclength, curve length.
+
+\wordfield{Options}{}\par\nopagebreak
+\begin{optiontable}
+\code{between=} & \\
+\end{optiontable}
+
+\wordfield{Underneath}{SymPy \code{symbols()}, \code{Curve()}, \code{line\_\allowbreak{}integrate()}}
+\wordfield{Example you can run}{}\par\nopagebreak
+\begin{lstlisting}[style=py]
+import simplydata as sdata
+formula = sdata.formula("x**2")
+formula.find_length_of_curve(between=[0, 1])
+\end{lstlisting}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+x, a, b = sp.symbols("x a b")
+# formula.find_length_of_curve(between=[0, 1])
+curve = sp.Curve([x, x**2], (x, 0, 1))
+float(sp.line_integrate(1, curve, [a, b]))
+\end{lstlisting}
+\undertext{simplydata also prints the exact length, and when SymPy finds none it gives the \code{find\_\allowbreak{}area\_\allowbreak{}under} call that adds up the same length element as a decimal.}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
 \unsection{Areas and paths over time}{group:Areas-and-paths-over-time}
 \wordentry{sdata.find\_area\_under()}{word:sdata.find-area-under}
 The area under a formula's curve between two values (the definite integral). \code{sdata.\allowbreak{}find\_\allowbreak{}area\_\allowbreak{}under(\textquotedbl{}x**2\textquotedbl{},\allowbreak{} between=[0,\allowbreak{} 3])}
@@ -34215,13 +34270,15 @@ Choose the columns that predict a column, with the lasso and a penalty checked o
 \codeline{table.find\_columns\_that\_predict(\textquotedbl{}marks\textquotedbl{}, using=[\textquotedbl{}hours\textquotedbl{}, \textquotedbl{}sleep\textquotedbl{}, \textquotedbl{}breakfast\textquotedbl{}, \textquotedbl{}class\textquotedbl{}])}\\{}
 The lasso shrinks every effect towards 0 and sets the weakest to exactly 0, so only some columns are kept. How strongly it shrinks (the penalty) is chosen by cross-validation: the rows are split into 10 parts at random (\code{with\_\allowbreak{}seed=1} fixes the split), each part is left out once and predicted by models fitted to the other nine, and simplydata takes the largest penalty within one standard error of the best (fewer columns, steadier). \code{test\_\allowbreak{}method=\textquotedbl{}elastic net\textquotedbl{}} is half lasso, half ridge (it keeps groups of linked columns together). \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} and \code{\textquotedbl{}counts\textquotedbl{}} work too. Text columns are turned into 0/1 columns. No p-values: the columns were chosen by the data. Done by R glmnet::\code{cv.\allowbreak{}glmnet()} (needs R: pip install \code{\textquotedbl{}simplydata[r]\textquotedbl{}}). Gives back a table with one row per column: its shrunk effect, and whether it was kept. Other names: lasso, glmnet, elastic net.
 
+\code{test\_\allowbreak{}method=\textquotedbl{}step by step\textquotedbl{}} is stepwise selection by AIC instead: starting from the model with every column of \code{using=}, each step takes out the column (or puts back one taken out before) that lowers the AIC most, until no step lowers it (R stats::\code{step(direction = \textquotedbl{}both\textquotedbl{})}, the same as MASS::\code{stepAIC()}). A text column goes in or out as one term. Each step is printed, and the table gives each step's AIC and the final model's effects with their p-values. Those p-values are too small, because the same data chose the columns; the lasso (the default) is the steadier choice. It has no random part, so it takes no \code{with\_\allowbreak{}seed=}. Other names: stepwise, step, stepAIC.
+
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
 \code{column=} & \\
 \code{using=} & \\
 \code{test\_\allowbreak{}method=} & normally \code{\textquotedbl{}lasso\textquotedbl{}}\\
 \code{outcome=} & normally \code{\textquotedbl{}numbers\textquotedbl{}}\\
-\code{with\_\allowbreak{}seed=} & normally \code{1}\\
+\code{with\_\allowbreak{}seed=} & \\
 \end{optiontable}
 
 \wordfield{Why this method}{\hyperref[basis:table.find-columns-that-predict]{How simplydata chooses methods}, page \pageref{basis:table.find-columns-that-predict}: the default, the evidence and the checks.}
@@ -34253,6 +34310,26 @@ list(hours = b[2])
 \undertext{(3) the penalty is lambda.1se, the largest within one standard error of the best (fewer columns, steadier); simplydata names it, so a change of glmnet's default cannot change the answer.}
 \undertext{\textit{In Python only:} Python has no cross-validated lasso for these models outside scikit-learn, which simplydata leaves out, so the numbers come from R glmnet.}
 \undertext{simplydata also turns text columns into 0/1 columns, prints the cross-validated error and says why there are no p-values.}
+\undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{R}\libbadge{Python}}
+\undertext{\textbf{With \code{test\_\allowbreak{}method=\textquotedbl{}step by step\textquotedbl{}}}: the same job with this option.}
+\underlib{R (simplydata runs this in R for you, through rpy2)}
+\begin{lstlisting}[style=underr]
+# find_columns_that_predict("marks", using=["hours", "sleep", "breakfast"], test_method="step by step")
+full <- lm(marks ~ hours + sleep + breakfast)
+chosen <- stats::step(full, direction = "both", trace = 0)              # (1)
+b <- summary(chosen)$coefficients
+list(estimate = b["hours", 1], se = b["hours", 2], p = b["hours", 4])
+\end{lstlisting}
+\underlib{Python (with what R gives back)}
+\begin{lstlisting}[style=under]
+{"estimate": estimate, "standard error": se, "p-value": p}
+\end{lstlisting}
+\undertext{\textbf{simplydata chooses}}
+\undertext{(1) direction = \code{\textquotedbl{}both\textquotedbl{}} from the model with every column, by AIC (k = 2), as R \code{step()} and MASS::\code{stepAIC()} do by default.}
+\undertext{\textit{In Python only:} statsmodels has no stepwise selection, so the steps come from R's own stats::\code{step()}.}
+\undertext{simplydata also prints every step with its AIC, keeps a text column as one term, and warns that the p-values after the search are too small, pointing to the lasso.}
 \undertext{\textit{Checked:} a test runs both and compares the numbers of the result table (on a pandas and on a Polars table).}
 \end{underneathbox}
 \wordentry{table.find\_group\_levels\_of()}{word:table.find-group-levels-of}
@@ -50773,7 +50850,9 @@ special.expit(np.array([-2.2, 0.0, 1.386]))
 \wordentry{sdata.count\_ways\_to\_choose()}{word:sdata.count-ways-to-choose}
 How many ways there are to choose some things out of more, when the order does not matter. \code{sdata.\allowbreak{}count\_\allowbreak{}ways\_\allowbreak{}to\_\allowbreak{}choose(3,\allowbreak{} out\_\allowbreak{}of=10)}
 
-\code{\textquotedbl{}10 choose 3\textquotedbl{}} = 120: the groups of 3 that can be made from 10. Exact whole numbers, however big. SciPy \code{special.\allowbreak{}comb(10,\allowbreak{} 3,\allowbreak{} exact=True)}; R \code{choose(10,\allowbreak{} 3)}. Two numbers by position in SciPy's order, \code{count\_\allowbreak{}ways\_\allowbreak{}to\_\allowbreak{}choose(10,\allowbreak{} 3)}, are read as 3 out of 10, with a note saying so; with \code{out\_\allowbreak{}of=} by name a number bigger than \code{out\_\allowbreak{}of} gives 0 ways, with a note.
+\code{\textquotedbl{}10 choose 3\textquotedbl{}} = 120: the groups of 3 that can be made from 10. Exact whole numbers, however big. SciPy \code{special.\allowbreak{}comb(10,\allowbreak{} 3,\allowbreak{} exact=True)}; R \code{choose(10,\allowbreak{} 3)}. Two numbers by position in SciPy's order, \code{count\_\allowbreak{}ways\_\allowbreak{}to\_\allowbreak{}choose(10,\allowbreak{} 3)}, are read as 3 out of 10, with a note saying so; with \code{out\_\allowbreak{}of=} by name a number bigger than \code{out\_\allowbreak{}of} gives 0 ways, with a note.\\{}
+\codeline{sdata.count\_ways\_to\_choose(\textquotedbl{}all sizes\textquotedbl{}, out\_of=10) counts the ways of every size from none to all: 2**10 =}\\{}
+1024 (the power set; SymPy Pow, simplydata[exact]; R 2\textasciicircum{}10).
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -50796,6 +50875,17 @@ from scipy import special
 special.comb(10, 3, exact=True)
 \end{lstlisting}
 \undertext{Exact whole numbers however big (Python integers).}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{how\_\allowbreak{}many=\textquotedbl{}all sizes\textquotedbl{}}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+# count_ways_to_choose("all sizes", out_of=10)
+int(sp.Pow(2, 10))
+\end{lstlisting}
+\undertext{Exact whole numbers however big (SymPy integers).}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \wordentry{sdata.count\_ways\_to\_order()}{word:sdata.count-ways-to-order}
@@ -50831,7 +50921,9 @@ Every way to choose some things out of more, when the order does not matter.\\{}
 \codeline{ways = sdata.list\_ways\_to\_choose(2, out\_of=[\textquotedbl{}A\textquotedbl{}, \textquotedbl{}B\textquotedbl{}, \textquotedbl{}C\textquotedbl{}, \textquotedbl{}D\textquotedbl{}])}
 
 \codeline{sdata.list\_ways\_to\_choose(2, out\_of=[\textquotedbl{}A\textquotedbl{}, \textquotedbl{}B\textquotedbl{}, \textquotedbl{}C\textquotedbl{}, \textquotedbl{}D\textquotedbl{}]) gives the 6 pairs AB, AC, AD, BC, BD, CD, one row}\\{}
-each (SymPy subsets). \code{with\_\allowbreak{}repeats=True} lets a thing be chosen again (AA ...). \code{one\_\allowbreak{}from\_\allowbreak{}each=[[\textquotedbl{}red\textquotedbl{},\allowbreak{} \textquotedbl{}blue\textquotedbl{}],\allowbreak{} [\textquotedbl{}S\textquotedbl{},\allowbreak{} \textquotedbl{}M\textquotedbl{},\allowbreak{} \textquotedbl{}L\textquotedbl{}]]} gives one from each list instead, every combination (SymPy cartes, the Cartesian product). \code{out\_\allowbreak{}of=} may be a whole number n for 1 to n. Up to 100,000 ways; \code{sdata.\allowbreak{}count\_\allowbreak{}ways\_\allowbreak{}to\_\allowbreak{}choose} counts them. Gives a table: 1st, 2nd ... As SymPy subsets; R combn; Python itertools.combinations.
+each (SymPy subsets). \code{with\_\allowbreak{}repeats=True} lets a thing be chosen again (AA ...). \code{one\_\allowbreak{}from\_\allowbreak{}each=[[\textquotedbl{}red\textquotedbl{},\allowbreak{} \textquotedbl{}blue\textquotedbl{}],\allowbreak{} [\textquotedbl{}S\textquotedbl{},\allowbreak{} \textquotedbl{}M\textquotedbl{},\allowbreak{} \textquotedbl{}L\textquotedbl{}]]} gives one from each list instead, every combination (SymPy cartes, the Cartesian product). \code{out\_\allowbreak{}of=} may be a whole number n for 1 to n. Up to 100,000 ways; \code{sdata.\allowbreak{}count\_\allowbreak{}ways\_\allowbreak{}to\_\allowbreak{}choose} counts them. Gives a table: 1st, 2nd ... As SymPy subsets; R combn; Python itertools.combinations.\\{}
+\codeline{sdata.list\_ways\_to\_choose(\textquotedbl{}all sizes\textquotedbl{}, out\_of=[\textquotedbl{}A\textquotedbl{}, \textquotedbl{}B\textquotedbl{}, \textquotedbl{}C\textquotedbl{}]) gives every size at once, from none to all: the}\\{}
+8 ways (none), A, B, C, AB, AC, BC, ABC, smallest first, in SymPy's order (SymPy subsets for each size; the power set). A way of fewer things has empty cells after its last thing. Other names: power set, powerset.
 
 \wordfield{Options}{}\par\nopagebreak
 \begin{optiontable}
@@ -50878,6 +50970,17 @@ import sympy as sp
 # list_ways_to_choose(2, out_of=["A", "B", "C"], with_repeats=True)
 [list(way) for way in sp.subsets(["A", "B", "C"], 2, repetition=True)]
 \end{lstlisting}
+\undertext{\textit{Checked:} a test runs both and compares the number.}
+\end{underneathbox}
+\needspace{10\baselineskip}\begin{underneathbox}{\libbadge{SymPy}}
+\undertext{\textbf{With \code{how\_\allowbreak{}many=\textquotedbl{}all sizes\textquotedbl{}}}: the same job with this option.}
+\underlib{SymPy}
+\begin{lstlisting}[style=under]
+import sympy as sp
+# list_ways_to_choose("all sizes", out_of=["A", "B", "C"])
+[list(way) for size in range(4) for way in sp.subsets(["A", "B", "C"], size)]
+\end{lstlisting}
+\undertext{simplydata also counts the ways first (SymPy Pow, 2**n) and refuses more than 100,000.}
 \undertext{\textit{Checked:} a test runs both and compares the number.}
 \end{underneathbox}
 \wordentry{sdata.list\_ways\_to\_order()}{word:sdata.list-ways-to-order}
@@ -53478,7 +53581,7 @@ samples.count_each("crew")
 \part{How simplydata chooses methods}\label{part:basis}
 
 \unchapter{How simplydata chooses methods}{basis}
-simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 1099 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 233 defaults rest on published guidelines or method comparisons, 675 follow the convention of the package named so that results match it, and 191 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
+simplydata often chooses a method, an option value or a setting for you. This appendix gives, for each of the 1101 choices, what simplydata chooses, what else you can ask for, why (the principle and the published evidence), and what simplydata checks in your data before it uses the method. 235 defaults rest on published guidelines or method comparisons, 675 follow the convention of the package named so that results match it, and 191 are simplydata's own starting values, each changed with the option named. Every DOI was looked up in Crossref; references without a DOI were checked at their URL. The defaults of the later batches were read by an automated review pass when they were designed, and in November 2026 every entry, with its references, was read again by automated review passes told to act as hostile statistical referees (AI review, not named human reviewers); their findings were applied. The same text is in \code{docs/how\_\allowbreak{}simplydata\_\allowbreak{}chooses.\allowbreak{}md}.
 \unsection{The five principles}{basis:principles}
 \begin{enumerate}
 \item \textbf{P1.} Follow published guidelines and consensus statements where they exist (for example the Cochrane Handbook, the ASA statement on p-values, the SAMPL guidelines, ICH E9 for clinical trials, the GUM for measurement). (Wasserstein \& Lazar 2016; Lang \& Altman 2015; ICH E9 1998; Deeks et al. (Cochrane Handbook, ch. 10); JCGM 100:2008 (GUM); Bland \& Altman 1994)
@@ -56237,6 +56340,13 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P3)}{The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method. \textit{Basis: convention.}}
 \wordfield{References}{Stephens 1974; statsmodels normal\_ad}
 \wordfield{In the dictionary}{\hyperref[word:table.compare-shape-to]{page \pageref{word:table.compare-shape-to}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.compare-shape-to-a-list-of-columns}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to()} \code{a list of columns}}\par\nopagebreak
+\wordfield{Default}{The Henze-Zirkler test of the columns together (R MVN::\code{hz()}, MVN's own default, the test MVN::\code{mvn(mvn\_\allowbreak{}test = \textquotedbl{}hz\textquotedbl{})} runs), on the rows with every cell given.}
+\wordfield{Alternatives}{\code{test\_\allowbreak{}method=\textquotedbl{}mardia\textquotedbl{}} (Mardia's multivariate skewness and kurtosis, two tests, MVN::\code{mardia()}) or \code{\textquotedbl{}royston\textquotedbl{}} (the Shapiro-Wilk test of each column joined into one, MVN::\code{royston()}, 4 to 2000 rows); one column at a time with the one-column tests.}
+\wordfield{Why (P2)}{Henze-Zirkler's test is consistent against every alternative and does not change with the units of the columns (Henze \& Zirkler 1990), and it is MVN's default (Korkmaz et al. 2014). Mardia's test looks at skewness and kurtosis separately (Mardia 1970); Royston's extends Shapiro-Wilk to several columns (Royston 1983, with the approximation of Royston 1992). The MVN functions are called directly because MVN::\code{mvn()} with tidy = TRUE rounds its results to 3 digits.}
+\wordfield{Checks}{Two or more number columns, each once; more rows than columns; a column that is a straight-line mix of the others stops (MVN's \code{solve(tol = 1e-25)} would let it through with meaningless numbers); Royston outside 4 to 2000 rows stops; \code{for\_\allowbreak{}each\_\allowbreak{}group\_\allowbreak{}in=}, \code{samples=} and \code{with\_\allowbreak{}seed=} stop with advice; needs MVN 6.0 or newer.}
+\wordfield{References}{Henze \& Zirkler 1990; Korkmaz et al. 2014; Mardia 1970; Royston 1983; Royston 1992}
+\wordfield{In the dictionary}{\hyperref[word:table.compare-shape-to]{page \pageref{word:table.compare-shape-to}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.add-adjusted-p-value-column}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}add\_\allowbreak{}adjusted\_\allowbreak{}p\_\allowbreak{}value\_\allowbreak{}column()}}\par\nopagebreak
 \wordfield{Default}{Holm's method (as R \code{p.\allowbreak{}adjust(method = \textquotedbl{}holm\textquotedbl{})}).}
 \wordfield{Alternatives}{\code{test\_\allowbreak{}method=\textquotedbl{}bonferroni\textquotedbl{}}, \code{\textquotedbl{}benjamini-hochberg\textquotedbl{}}, \code{\textquotedbl{}benjamini-yekutieli\textquotedbl{}}, \code{\textquotedbl{}hochberg\textquotedbl{}}, \code{\textquotedbl{}hommel\textquotedbl{}}; \code{\textquotedbl{}storey\textquotedbl{}} (q-values) and \code{\textquotedbl{}local fdr\textquotedbl{}} (R qvalue).}
@@ -58099,6 +58209,13 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \wordfield{Why (P3)}{The one-standard-error rule, which its authors call a rule of thumb, picks a simpler model that predicts about as well (Hastie, Tibshirani \& Friedman 2009; Friedman, Hastie \& Tibshirani 2010). Ordinary p-values are not valid after selection, so none are printed (Whittingham et al. 2006; Berk et al. 2013). The elastic net mixes the lasso with ridge regression (Zou \& Hastie 2005; Hoerl \& Kennard 1970). \textit{Basis: convention.}}
 \wordfield{Checks}{Ridge (it keeps every column), fewer than 2 columns and fewer than 20 rows are refused.}
 \wordfield{References}{Tibshirani 1996; Friedman et al. 2010; Hastie et al. 2009; Whittingham et al. 2006; Berk et al. 2013; Zou \& Hastie 2005; Hoerl \& Kennard 1970}
+\wordfield{In the dictionary}{\hyperref[word:table.find-columns-that-predict]{page \pageref{word:table.find-columns-that-predict}}}
+\par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-columns-that-predict-test-method-eq-step-by-step}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}predict()} \code{test\_\allowbreak{}method=\textquotedbl{}step by step\textquotedbl{}}}\par\nopagebreak
+\wordfield{Default}{Stepwise selection by AIC: R stats::\code{step(direction = \textquotedbl{}both\textquotedbl{},\allowbreak{} k = 2)} from the model with every \code{using=} column (lm, or glm for \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} and \code{\textquotedbl{}counts\textquotedbl{}}), the same steps as MASS::\code{stepAIC()}; each step and the final model's effects with their p-values (\code{summary()}).}
+\wordfield{Alternatives}{The lasso (the default), which shrinks instead of choosing in steps; the elastic net.}
+\wordfield{Why (P3)}{Stepwise selection by AIC is the textbook procedure (Akaike 1974; Venables \& Ripley 2002), and direction = \code{\textquotedbl{}both\textquotedbl{}} lets a column taken out come back. Its p-values and effects are biased after the search, because the same data chose the columns (Whittingham et al. 2006; Harrell 2015), which the printout says, pointing to the lasso.}
+\wordfield{Checks}{At least two columns in \code{using=}; \code{with\_\allowbreak{}seed=} stops (there is no random part); a text column goes in or out as one term.}
+\wordfield{References}{Akaike 1974; Venables \& Ripley 2002; Whittingham et al. 2006; Harrell 2015}
 \wordfield{In the dictionary}{\hyperref[word:table.find-columns-that-predict]{page \pageref{word:table.find-columns-that-predict}}}
 \par\needspace{6\baselineskip}\vspace{0.7em}\phantomsection\label{basis:table.find-group-levels-of}\noindent{\sffamily\bfseries\color{brand}\code{table.\allowbreak{}find\_\allowbreak{}group\_\allowbreak{}levels\_\allowbreak{}of()}}\par\nopagebreak
 \wordfield{Default}{Each group's level from R lme4 \code{ranef(condVar = TRUE)}, with level plus and minus 1.96 conditional standard deviations.}
@@ -60791,6 +60908,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Helsel DR (2011). Statistics for Censored Environmental Data Using Minitab and R, 2nd edition. Wiley. \href{https://doi.org/10.1002/9781118162729}{doi:10.1002/9781118162729}
 \par\noindent\hangindent=1.5em Helsel DR, Cohn TA (1988). Estimation of descriptive statistics for multiply censored water quality data. Water Resources Research 24(12):1997-2004. \href{https://doi.org/10.1029/wr024i012p01997}{doi:10.1029/wr024i012p01997}
 \par\noindent\hangindent=1.5em Hendricks W, Koenker R (1992). Hierarchical Spline Models for Conditional Quantiles and the Demand for Electricity. Journal of the American Statistical Association 87:58-68. \href{https://doi.org/10.1080/01621459.1992.10475175}{doi:10.1080/01621459.1992.10475175}
+\par\noindent\hangindent=1.5em Henze N, Zirkler B (1990). A class of invariant consistent tests for multivariate normality. Communications in Statistics - Theory and Methods 19(10):3595-3617. \href{https://doi.org/10.1080/03610929008830400}{doi:10.1080/03610929008830400}
 \par\noindent\hangindent=1.5em Hertz-Picciotto I, Rockhill B (1997). Validity and Efficiency of Approximation Methods for Tied Survival Times in Cox Regression. Biometrics 53:1151. \href{https://doi.org/10.2307/2533573}{doi:10.2307/2533573}
 \par\noindent\hangindent=1.5em Hesterberg TC (2015). What Teachers Should Know About the Bootstrap: Resampling in the Undergraduate Statistics Curriculum. The American Statistician 69(4):371-386. \href{https://doi.org/10.1080/00031305.2015.1089789}{doi:10.1080/00031305.2015.1089789}
 \par\noindent\hangindent=1.5em Higgins JPT, Thompson SG, Spiegelhalter DJ (2009). A Re-Evaluation of Random-Effects Meta-Analysis. Journal of the Royal Statistical Society Series A: Statistics in Society 172(1):137-159. \href{https://doi.org/10.1111/j.1467-985X.2008.00552.x}{doi:10.1111/j.1467-985X.2008.00552.x}
@@ -60881,6 +60999,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Koenker R, Bassett G (1978). Regression Quantiles. Econometrica 46(1):33-50. \href{https://doi.org/10.2307/1913643}{doi:10.2307/1913643}
 \par\noindent\hangindent=1.5em Koenker R, Yoon J (2009). Parametric links for binary choice models: a Fisherian-Bayesian colloquy. Journal of Econometrics 152(2):120-130. \href{https://doi.org/10.1016/j.jeconom.2009.01.009}{doi:10.1016/j.jeconom.2009.01.009}
 \par\noindent\hangindent=1.5em Koo TK, Li MY (2016). A Guideline of Selecting and Reporting Intraclass Correlation Coefficients for Reliability Research. Journal of Chiropractic Medicine 15(2):155-163. \href{https://doi.org/10.1016/j.jcm.2016.02.012}{doi:10.1016/j.jcm.2016.02.012}
+\par\noindent\hangindent=1.5em Korkmaz S, Goksuluk D, Zararsiz G (2014). MVN: An R package for assessing multivariate normality. The R Journal 6(2):151-162. \href{https://doi.org/10.32614/RJ-2014-031}{doi:10.32614/RJ-2014-031}
 \par\noindent\hangindent=1.5em Korn EL, Graubard BI (1999). Analysis of Health Surveys. Wiley Series in Probability and Statistics. New York: Wiley. \href{https://doi.org/10.1002/9781118032619}{doi:10.1002/9781118032619}
 \par\noindent\hangindent=1.5em Kosmidis I, Zeileis A (2026). Extended-support beta regression for [0, 1] responses. Journal of the Royal Statistical Society Series C: Applied Statistics 75(1):139-157. \href{https://doi.org/10.1093/jrsssc/qlaf039}{doi:10.1093/jrsssc/qlaf039}
 \par\noindent\hangindent=1.5em Kramer CY (1956). Extension of Multiple Range Tests to Group Means with Unequal Numbers of Replications. Biometrics 12(3):307-310. \href{https://doi.org/10.2307/3001469}{doi:10.2307/3001469}
@@ -60940,6 +61059,7 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Mann HB, Whitney DR (1947). On a Test of Whether one of Two Random Variables is Stochastically Larger than the Other. The Annals of Mathematical Statistics 18(1):50-60. \href{https://doi.org/10.1214/aoms/1177730491}{doi:10.1214/aoms/1177730491}
 \par\noindent\hangindent=1.5em Mantel N (1966). Evaluation of survival data and two new rank order statistics arising in its consideration. Cancer Chemotherapy Reports 50(3):163-170. \href{https://pubmed.ncbi.nlm.nih.gov/5910392/}{https://pubmed.ncbi.nlm.nih.gov/5910392/}
 \par\noindent\hangindent=1.5em Mantel N, Haenszel W (1959). Statistical Aspects of the Analysis of Data From Retrospective Studies of Disease. Journal of the National Cancer Institute 22(4):719-748. \href{https://doi.org/10.1093/jnci/22.4.719}{doi:10.1093/jnci/22.4.719}
+\par\noindent\hangindent=1.5em Mardia KV (1970). Measures of multivariate skewness and kurtosis with applications. Biometrika 57(3):519-530. \href{https://doi.org/10.1093/biomet/57.3.519}{doi:10.1093/biomet/57.3.519}
 \par\noindent\hangindent=1.5em Mardia KV, Jupp PE (1999). Directional Statistics. 1st ed. (Wiley Series in Probability and Statistics). Wiley, Chichester. \href{https://doi.org/10.1002/9780470316979}{doi:10.1002/9780470316979}
 \par\noindent\hangindent=1.5em Marsh HW, Hau KT, Wen Z (2004). In Search of Golden Rules: Comment on Hypothesis-Testing Approaches to Setting Cutoff Values for Fit Indexes and Dangers in Overgeneralizing Hu and Bentler's (1999) Findings. Structural Equation Modeling: A Multidisciplinary Journal 11(3):320-341. \href{https://doi.org/10.1207/s15328007sem1103_2}{doi:10.1207/s15328007sem1103\_2}
 \par\noindent\hangindent=1.5em Mart\'{\i}n-Fern\'andez JA, Hron K, Templ M et al. (2015). Bayesian-multiplicative treatment of count zeros in compositional data sets. Statistical Modelling 15(2):134-158. \href{https://doi.org/10.1177/1471082X14535524}{doi:10.1177/1471082X14535524}
@@ -61055,6 +61175,8 @@ simplydata often chooses a method, an option value or a setting for you. This ap
 \par\noindent\hangindent=1.5em Rousseeuw PJ (1984). Least median of squares regression. Journal of the American Statistical Association 79:871-880. \href{https://doi.org/10.1080/01621459.1984.10477105}{doi:10.1080/01621459.1984.10477105}
 \par\noindent\hangindent=1.5em Rousseeuw PJ (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. Journal of Computational and Applied Mathematics 20:53-65. \href{https://doi.org/10.1016/0377-0427(87)90125-7}{doi:10.1016/0377-0427(87)90125-7}
 \par\noindent\hangindent=1.5em Rousseeuw PJ, Croux C (1993). Alternatives to the Median Absolute Deviation. Journal of the American Statistical Association 88:1273-1283. \href{https://doi.org/10.1080/01621459.1993.10476408}{doi:10.1080/01621459.1993.10476408}
+\par\noindent\hangindent=1.5em Royston JP (1983). Some techniques for assessing multivariate normality based on the Shapiro-Wilk W. Applied Statistics 32(2):121-133. \href{https://doi.org/10.2307/2347291}{doi:10.2307/2347291}
+\par\noindent\hangindent=1.5em Royston P (1992). Approximating the Shapiro-Wilk W-test for non-normality. Statistics and Computing 2:117-119. \href{https://doi.org/10.1007/BF01891203}{doi:10.1007/BF01891203}
 \par\noindent\hangindent=1.5em Royston P, Parmar MK (2013). Restricted mean survival time: an alternative to the hazard ratio for the design and analysis of randomized trials with a time-to-event outcome. BMC Medical Research Methodology 13(1):152. \href{https://doi.org/10.1186/1471-2288-13-152}{doi:10.1186/1471-2288-13-152}
 \par\noindent\hangindent=1.5em Rubin DB (1976). Inference and missing data. Biometrika 63(3):581-592. \href{https://doi.org/10.1093/biomet/63.3.581}{doi:10.1093/biomet/63.3.581}
 \par\noindent\hangindent=1.5em Rubin DB (1987). Multiple Imputation for Nonresponse in Surveys. Wiley Series in Probability and Statistics. \href{https://doi.org/10.1002/9780470316696}{doi:10.1002/9780470316696}
@@ -61581,6 +61703,7 @@ Every word and option, A to Z, with the page of its dictionary entry. Other spel
 \indexline{word:table.find-interval-of}{table.find\_interval\_of()}
 \indexline{word:sdata.find-inverse-fourier-transform}{sdata.find\_inverse\_fourier\_transform()}
 \indexline{word:nums.find-kind-of-numbers}{numbers.find\_kind\_of\_numbers()}
+\indexline{word:f.find-length-of-curve}{formula.find\_length\_of\_curve()}
 \indexline{word:table.find-likely-values-below-limit-of}{table.find\_likely\_values\_below\_limit\_of()}
 \indexline{word:f.find-limit-as}{formula.find\_limit\_as()}
 \indexline{word:table.find-limits-of-agreement}{table.find\_limits\_of\_agreement()}

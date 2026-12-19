@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-19. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**51430 checks passed, 13 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**51494 checks passed, 13 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -2330,15 +2330,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173449 | 0.512528192121069 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.748735160386899 | 0.748735281005242 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729753 | 0.542774325279849 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920191 | 0.279192928630816 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676011 | 0.24287737692172 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215594326029 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.50220722191608 | 0.502208658850488 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794592 | 0.468549509421293 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.54324768648344 | 0.543246455852759 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173449 | 0.512528009401117 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.748735160386899 | 0.748735823683457 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729753 | 0.542774391808037 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920191 | 0.27919309366953 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676011 | 0.24287732322321 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215719798655 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.50220722191608 | 0.502208384874962 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794592 | 0.468549272233884 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.54324768648344 | 0.543246918605983 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173449 | 0.512528062224596 | relative 1e-05 | pass |
 | own part of x2 | R | 0.748735160386899 | 0.748735775111145 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729753 | 0.542774360020361 | relative 1e-05 | pass |
@@ -62218,6 +62218,136 @@ Note: Python has no polyserial correlation; the check is polycor's own polyseria
 
 Note: The ratio itself is checked by plain arithmetic; its p-value, from Hartley's distribution, by PMCMRplus.
 
+### `table.compare_shape_to a list of columns`
+
+**Anderson's irises: the four measures of the 50 setosa flowers together, Henze-Zirkler (MVN's own example)** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| HZ | Henze & Zirkler's (1990) statistic and its lognormal p-value, worked out in NumPy and SciPy | 0.948845316001659 | 0.948845316001658 | relative 1e-10 | pass |
+| p-value | Henze & Zirkler's (1990) statistic and its lognormal p-value, worked out in NumPy and SciPy | 0.0499535561792252 | 0.0499535561792256 | relative 1e-10 | pass |
+| HZ | R | 0.948845316001659 | 0.948845316001659 | relative 1e-10 | pass |
+| p-value | R | 0.0499535561792252 | 0.0499535561792252 | relative 1e-10 | pass |
+
+Note: R runs MVN::mvn(mvn_test = "hz") itself, the dispatcher simplydata does not use (it calls MVN::hz() directly because mvn()'s default tidy = TRUE rounds to 3 digits); the parent check works the statistic out from Henze & Zirkler's formula. HZ = 0.949, p = 0.050: the four measures together are just at the edge of a bell shape.
+
+**Anderson's irises: Mardia's skewness and kurtosis of the 50 setosa flowers** (real data; data: iris)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| skewness | Mardia's (1970) skewness and kurtosis, worked out in NumPy and SciPy | 25.6643445196298 | 25.6643445196298 | relative 1e-10 | pass |
+| p of skewness | Mardia's (1970) skewness and kurtosis, worked out in NumPy and SciPy | 0.177185884467651 | 0.177185884467651 | relative 1e-10 | pass |
+| kurtosis | Mardia's (1970) skewness and kurtosis, worked out in NumPy and SciPy | 1.29499223711606 | 1.29499223711605 | relative 1e-10 | pass |
+| p of kurtosis | Mardia's (1970) skewness and kurtosis, worked out in NumPy and SciPy | 0.195322907441934 | 0.195322907441936 | relative 1e-10 | pass |
+| skewness | R | 25.6643445196298 | 25.6643445196298 | relative 1e-10 | pass |
+| p of skewness | R | 0.177185884467651 | 0.177185884467651 | relative 1e-10 | pass |
+| kurtosis | R | 1.29499223711606 | 1.29499223711606 | relative 1e-10 | pass |
+| p of kurtosis | R | 0.195322907441934 | 0.195322907441934 | relative 1e-10 | pass |
+
+Note: Skewness 25.66 (p = 0.18) and kurtosis 1.29 (p = 0.20): by Mardia's tests the setosa measures could well be bell-shaped together, while Henze-Zirkler's p is 0.050, so the tests look at different things.
+
+**Holzinger & Swineford's ability tests: the three visual tests (x1-x3) of 301 pupils together, Henze-Zirkler and Royston** (real data; data: Holzinger & Swineford 1939 (lavaan))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| HZ | R | 2.19877806580917 | 2.19877806580917 | relative 1e-10 | pass |
+| p of HZ | R | 1.36083732347802e-09 | 1.36083732347802e-09 | relative 1e-10 | pass |
+| H | R | 54.7920859629148 | 54.7920859629148 | relative 1e-10 | pass |
+| p of H | R | 7.79987210220247e-12 | 7.79987210220247e-12 | relative 1e-10 | pass |
+
+Note: Royston's test joins the Shapiro-Wilk (or, for a column with kurtosis above 3, Shapiro-Francia) test of each column; no Python package has it, so R is the only reference.
+
+### `table.find_columns_that_predict test_method="step by step"`
+
+**step by step: which social measures predict fertility (1888), from all five by AIC** (real data; data: swiss)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| AIC at the start | statsmodels OLS of the full and the final model, with R's extractAIC formula | 190.691346319309 | 190.691346319309 | relative 1e-10 | pass |
+| AIC at the end | statsmodels OLS of the full and the final model, with R's extractAIC formula | 189.860621942743 | 189.860621942743 | relative 1e-10 | pass |
+| Education | statsmodels OLS of the full and the final model, with R's extractAIC formula | -0.980263828953537 | -0.980263828953539 | relative 1e-10 | pass |
+| Infant.Mortality | statsmodels OLS of the full and the final model, with R's extractAIC formula | 1.07844217011767 | 1.07844217011768 | relative 1e-10 | pass |
+| columns kept | statsmodels OLS of the full and the final model, with R's extractAIC formula | 4 | 4 | relative 1e-10 | pass |
+| AIC at the start | R | 190.691346319309 | 190.691346319309 | relative 1e-10 | pass |
+| AIC at the end | R | 189.860621942743 | 189.860621942743 | relative 1e-10 | pass |
+| Education | R | -0.980263828953537 | -0.980263828953537 | relative 1e-10 | pass |
+| Infant.Mortality | R | 1.07844217011767 | 1.07844217011767 | relative 1e-10 | pass |
+| columns kept | R | 4 | 4 | relative 1e-10 | pass |
+
+Note: The search takes out Examination (AIC 190.69 to 189.86) and then stops. R's reference is MASS's stepAIC(), not the stats::step() simplydata runs; the parent check refits the start and the end with statsmodels.
+
+**step by step: low birth weight from eight columns, logistic (Venables & Ripley's stepAIC example)** (real data; data: birthwt)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| AIC at the end | statsmodels GLM (binomial) of the final model | 217.985587197454 | 217.985587197454 | relative 1e-08 | pass |
+| lwt | statsmodels GLM (binomial) of the final model | -0.0159052863757227 | -0.0159052863847848 | relative 1e-08 | pass |
+| smoke | statsmodels GLM (binomial) of the final model | 0.938726791272981 | 0.938726791618141 | relative 1e-08 | pass |
+| ht | statsmodels GLM (binomial) of the final model | 1.85504156875744 | 1.85504156924333 | relative 1e-08 | pass |
+| steps | statsmodels GLM (binomial) of the final model | 2 | 2 | relative 1e-08 | pass |
+| AIC at the end | R | 217.985587197454 | 217.985587197454 | relative 1e-08 | pass |
+| lwt | R | -0.0159052863757227 | -0.0159052863757227 | relative 1e-08 | pass |
+| smoke | R | 0.938726791272981 | 0.938726791272981 | relative 1e-08 | pass |
+| ht | R | 1.85504156875744 | 1.85504156875744 | relative 1e-08 | pass |
+| steps | R | 2 | 2 | relative 1e-08 | pass |
+
+Note: Venables & Ripley (2002, section 7.1) run stepAIC on this model: ftv and age go, and the final model is low ~ lwt + race + smoke + ptl + ht + ui. The race groups are in sorted order (black first), as simplydata sorts text groups.
+
+### `sdata.list_ways_to_choose how_many="all sizes"`
+
+**the power set of 5 things: 32 ways, of every size from none to all, in SymPy's order** (published; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| ways | 2**5 | 32 | 32 | within 0 (printed rounding) | pass |
+| ways of size 2 | 5 choose 2 | 10 | 10 | within 0 (printed rounding) | pass |
+| ways of size 4 | 5 choose 4 | 5 | 5 | within 0 (printed rounding) | pass |
+| ways | SymPy FiniteSet.powerset() and subsets, against Python itertools.combinations | 32 | 32 | exact | pass |
+| ways of size 2 | SymPy FiniteSet.powerset() and subsets, against Python itertools.combinations | 10 | 10 | exact | pass |
+| ways of size 4 | SymPy FiniteSet.powerset() and subsets, against Python itertools.combinations | 5 | 5 | exact | pass |
+| the same ways as itertools, in order | SymPy FiniteSet.powerset() and subsets, against Python itertools.combinations | 1 | 1 | exact | pass |
+| ways | R | 32 | 32 | exact | pass |
+| ways of size 2 | R | 10 | 10 | exact | pass |
+| ways of size 4 | R | 5 | 5 | exact | pass |
+
+Note: Within each size the ways come in the order of itertools.combinations (SymPy subsets), the smallest size first.
+
+### `sdata.count_ways_to_choose how_many="all sizes"`
+
+**the power set of 20 and of 64 things: 2**20 and 2**64 ways, exactly** (published; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| 2**20 | 2**20 | 1048576 | 1048576 | within 0 (printed rounding) | pass |
+| 2**64 | 2**64 | 1.84467440737096e+19 | 1.84467440737096e+19 | within 0 (printed rounding) | pass |
+| 2**20 | R | 1048576 | 1048576 | exact | pass |
+
+Note: 2**64 is beyond R's exact doubles (2**53), so R checks only 2**20; Python's exact integer is the published value.
+
+### `f.find_length_of_curve`
+
+**the parabola y = x**2 from 0 to 1: (2 sqrt(5) + asinh(2)) / 4** (published; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| length | (2 sqrt(5) + asinh(2)) / 4, the arc length of a parabola worked out by hand | 1.4789428575446 | 1.4789428575446 | within 1e-15 (printed rounding) | pass |
+| length | SciPy quad of the length element sqrt(1 + (2x)**2) | 1.4789428575446 | 1.4789428575446 | relative 1e-12 | pass |
+| length | R | 1.4789428575446 | 1.4789428575446 | relative 1e-08 | pass |
+
+Note: pracma's arclength() adds up chords with Richardson extrapolation (its default tol = 1e-5 gives only 7 digits, so the check asks for 1e-12).
+
+**the semicubical parabola y = x**(3/2) from 0 to 1: (13 sqrt(13) - 8) / 27, and the exponential curve from 0 to 1** (published; data: closed form (no data))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| x**(3/2) | (13 sqrt(13) - 8) / 27, Neile's parabola (1657) | 1.43970987337155 | 1.43970987337155 | within 1e-15 (printed rounding) | pass |
+| x**(3/2) | SciPy quad of each length element | 1.43970987337155 | 1.43970987337155 | relative 1e-12 | pass |
+| exp(x) | SciPy quad of each length element | 2.00349711162735 | 2.00349711162735 | relative 1e-12 | pass |
+| x**(3/2) | R | 1.43970987337155 | 1.43970987337131 | relative 1e-08 | pass |
+| exp(x) | R | 2.00349711162735 | 2.00349711162735 | relative 1e-08 | pass |
+
+Note: SymPy finds both lengths exactly (for exp(x) with logs and square roots).
+
 ## 2. The same underneath (the manual's boxes)
 
 Each box's library code is run next to the simplydata word and compared. Table words run on a pandas and on a Polars table.
@@ -64738,6 +64868,13 @@ Each box's library code is run next to the simplydata word and compared. Table w
 | `table.find_correlation_between test_method="hidden bell curves"` | R + Python | polars | value | relative 1e-06 | pass |
 | `table.compare_spreads_of test_method="biggest over smallest spread"` | R + Python | pandas | result | relative 1e-12 | pass |
 | `table.compare_spreads_of test_method="biggest over smallest spread"` | R + Python | polars | result | relative 1e-12 | pass |
+| `table.compare_shape_to a list of columns` | R + Python | pandas | result | relative 1e-10 | pass |
+| `table.compare_shape_to a list of columns` | R + Python | polars | result | relative 1e-10 | pass |
+| `table.find_columns_that_predict test_method="step by step"` | R + Python | pandas | result | relative 1e-09 | pass |
+| `table.find_columns_that_predict test_method="step by step"` | R + Python | polars | result | relative 1e-09 | pass |
+| `sdata.list_ways_to_choose how_many="all sizes"` | SymPy | pandas | value | relative 1e-09 | pass |
+| `sdata.count_ways_to_choose how_many="all sizes"` | SymPy | pandas | value | relative 0 | pass |
+| `f.find_length_of_curve` | SymPy | pandas | value | relative 1e-15 | pass |
 
 How each kind is compared:
 
@@ -66211,6 +66348,8 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `table.compare_averages_of p_value_by="bootstrap"` (1): 599 resamples (resamples=) with R seed 1 (with_seed=), WRS2's own default number; 2 groups yuenbt, 3 or more t1waybt, with allowing_for= ancboot (which always uses its own fixed seed, set.seed(2) inside WRS2's linconb, so with_seed= stops there).
 - `table.find_correlation_between test_method="hidden bell curves"` (1): polycor's maximum-likelihood estimate (ML = TRUE) with its standard error; two groups columns give the polychoric correlation (tetrachoric for two columns of two values), a number column and a groups column the polyserial (biserial for two values).
 - `table.compare_spreads_of test_method="biggest over smallest spread"` (1): Hartley's Fmax, the biggest variance over the smallest, with its p-value from Hartley's distribution (PMCMRplus hartleyTest); groups of the same size only.
+- `table.compare_shape_to a list of columns` (1): the Henze-Zirkler test, MVN's own default (MVN::mvn(mvn_test = "hz") runs MVN::hz()); test_method="mardia" and "royston" run MVN::mardia() and MVN::royston(). simplydata calls them directly, because MVN::mvn() with its default tidy = TRUE rounds to 3 digits.
+- `table.find_columns_that_predict test_method="step by step"` (1): direction = "both" from the model with every column, by AIC (k = 2), as R step() and MASS::stepAIC() do by default.
 
 ## Datasets
 

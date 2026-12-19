@@ -1,4 +1,4 @@
-"""Understanding 102 Packages, chapter 11: simplydata and R: Tests, pairs and effect sizes
+"""Understanding 103 Packages, chapter 11: simplydata and R: Tests, pairs and effect sizes
 Program 2 of 4: Exact tests, shapes and outliers
 
 What these R packages are for: These R packages give the tests and measures that Python lacks: exact tests of
@@ -80,6 +80,13 @@ table.compare_average_to("crp", 5, test_method="z", standard_deviation=2)
 # links one at a time, from the three-way link down, and tests each.
 # R (MASS) job: the hierarchical loglinear analysis (loglm and anova).
 table.compare_counts_of("infected", for_each_group_in=["ward", "age_group"])
+
+# ---- Step 12: Several columns bell-shaped together
+# Each test score can look bell-shaped on its own while the three together do not. The Henze-Zirkler test
+# looks at them together.
+# R (MVN) job: a multivariate normality test (hz).
+abilities = sdata.get_example("ability_tests")
+abilities.compare_shape_to(["x1", "x2", "x3"], "normal")
 
 
 # ---- What you learned

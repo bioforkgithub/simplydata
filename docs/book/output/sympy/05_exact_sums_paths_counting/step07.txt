@@ -1,0 +1,1 @@
+1,024 ways to choose some of 10, every size from none to all (order does not matter: the power set, 2**10). SymPy Pow(2, 10)

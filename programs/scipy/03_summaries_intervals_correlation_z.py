@@ -1,4 +1,4 @@
-"""Understanding 102 Packages, chapter 8: simplydata and SciPy
+"""Understanding 103 Packages, chapter 8: simplydata and SciPy
 Program 3 of 21: Summaries with intervals, correlation and z-scores
 
 What SciPy is for: SciPy is a toolbox for science. It has the statistical tests, the named distributions (like

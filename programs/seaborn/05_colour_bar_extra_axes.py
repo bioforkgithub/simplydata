@@ -1,4 +1,4 @@
-"""Understanding 102 Packages, chapter 4: simplydata and seaborn
+"""Understanding 103 Packages, chapter 4: simplydata and seaborn
 Program 5 of 5: The colour bar, extra axes and a chart inside a chart
 
 What seaborn is for: seaborn draws the everyday charts of statistics: bars, lines, dots, histograms, boxes,

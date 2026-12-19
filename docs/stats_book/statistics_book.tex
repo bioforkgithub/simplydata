@@ -254,21 +254,21 @@ Statistics is large, and simplydata does not do all of it yet. The appendix `{}`
 
 \unsection{What is in this edition}{start:edition}
 
-The book has 21 chapters, in the order of a statistics course. Together they explain 363 methods (119 taught in standard courses and used in most papers, 175 common in some fields, 69 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival), chapter 12 (Repeated measures and mixed models), chapter 13 (Agreement, reliability and diagnostic accuracy), chapter 14 (Resampling, many tests at once, and equivalence), chapter 15 (Power, sample size, study designs and surveys), chapter 16 (Combining studies), chapter 17 (Patterns across many columns), chapter 18 (Time series and forecasts), chapter 19 (Directions, places and extremes), chapter 20 (Cause and effect from observational data) and chapter 21 (Bayesian answers). The chapters come one at a time, in this order:
+The book has 21 chapters, in the order of a statistics course. Together they explain 367 methods (119 taught in standard courses and used in most papers, 175 common in some fields, 73 for specialists). This edition holds chapter 1 (Describing data), chapter 2 (Probability and distributions), chapter 3 (Samples, confidence intervals and the idea of a test), chapter 4 (One and two groups), chapter 5 (Several groups), chapter 6 (Counts and tables, risks and rates), chapter 7 (Correlation, lines and curves), chapter 8 (Multiple regression, ANOVA tables and multiple imputation), chapter 9 (Checking, comparing and choosing models), chapter 10 (Other outcomes: yes or no, counts, shares and ordered groups), chapter 11 (Survival), chapter 12 (Repeated measures and mixed models), chapter 13 (Agreement, reliability and diagnostic accuracy), chapter 14 (Resampling, many tests at once, and equivalence), chapter 15 (Power, sample size, study designs and surveys), chapter 16 (Combining studies), chapter 17 (Patterns across many columns), chapter 18 (Time series and forecasts), chapter 19 (Directions, places and extremes), chapter 20 (Cause and effect from observational data) and chapter 21 (Bayesian answers). The chapters come one at a time, in this order:
 
 \begin{center}\small\begin{tabular}{@{}rp{0.62\textwidth}rl@{}}
 \toprule
 \textbf{Chapter} & & \textbf{Methods} & \textbf{In this edition} \\
 \midrule
 1 & Describing data & 26 & written \\
-2 & Probability and distributions & 8 & written \\
+2 & Probability and distributions & 10 & written \\
 3 & Samples, confidence intervals and the idea of a test & 15 & written \\
 4 & One and two groups & 19 & written \\
 5 & Several groups & 23 & written \\
 6 & Counts and tables, risks and rates & 19 & written \\
 7 & Correlation, lines and curves & 27 & written \\
 8 & Multiple regression, ANOVA tables and multiple imputation & 28 & written \\
-9 & Checking, comparing and choosing models & 18 & written \\
+9 & Checking, comparing and choosing models & 19 & written \\
 10 & Other outcomes: yes or no, counts, shares and ordered groups & 19 & written \\
 11 & Survival & 17 & written \\
 12 & Repeated measures and mixed models & 24 & written \\
@@ -276,7 +276,7 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 14 & Resampling, many tests at once, and equivalence & 15 & written \\
 15 & Power, sample size, study designs and surveys & 23 & written \\
 16 & Combining studies & 8 & written \\
-17 & Patterns across many columns & 21 & written \\
+17 & Patterns across many columns & 22 & written \\
 18 & Time series and forecasts & 18 & written \\
 19 & Directions, places and extremes & 10 & written \\
 20 & Cause and effect from observational data & 4 & written \\
@@ -284,7 +284,7 @@ The book has 21 chapters, in the order of a statistics course. Together they exp
 \bottomrule
 \end{tabular}\end{center}
 
-The appendix `{}`Not in simplydata yet'{}' lists 86 more topics. Each line names a package that does it today.
+The appendix `{}`Not in simplydata yet'{}' lists 84 more topics. Each line names a package that does it today.
 
 \tableofcontents
 
@@ -528,7 +528,7 @@ Do you know your question, but not the name of the method? Find the question her
 \item Does the vaccine work better in trials further from the equator? \textbf{Does the effect change with a feature of the studies: meta-regression}: \code{table.\allowbreak{}combine\_\allowbreak{}studies} (chapter 16, page \pageref{entry:ch16_combining_studies:9})
 \item Are small studies that found nothing missing from my meta-analysis? \textbf{Do small studies find bigger effects: the funnel plot, Egger's and Peters' tests, and trim and fill}: \code{draw\_\allowbreak{}funnel\_\allowbreak{}plot} (chapter 16, page \pageref{entry:ch16_combining_studies:10})
 \item I counted ten plants in each plot. Can a few new columns sum up most of what the ten show? \textbf{A few columns that hold most of the spread: principal component analysis (PCA)}: \code{table.\allowbreak{}add\_\allowbreak{}principal\_\allowbreak{}components}, \code{table.\allowbreak{}find\_\allowbreak{}principal\_\allowbreak{}components\_\allowbreak{}of} (chapter 17, page \pageref{entry:ch17_many_columns:1})
-\item Before I look for hidden factors, are my test scores linked at all? \textbf{Are the columns linked at all: Bartlett's test of sphericity and other tests of a covariance matrix}: \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of} (chapter 17, page \pageref{entry:ch17_many_columns:2})
+\item Before I look for hidden factors, are my test scores linked at all? \textbf{Are the columns linked at all: Bartlett's test of sphericity and other tests of a covariance matrix}: \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to}, \code{table.\allowbreak{}compare\_\allowbreak{}spreads\_\allowbreak{}of} (chapter 17, page \pageref{entry:ch17_many_columns:2})
 \item Nine tests were given to 301 pupils. Do a few hidden abilities lie behind the nine scores? \textbf{Hidden factors behind many columns: exploratory factor analysis}: \code{table.\allowbreak{}find\_\allowbreak{}hidden\_\allowbreak{}factors\_\allowbreak{}behind} (chapter 17, page \pageref{entry:ch17_many_columns:3})
 \item I think x1 to x3 measure one ability, x4 to x6 another and x7 to x9 a third. Do the data agree? \textbf{Checking a model of hidden factors: confirmatory factor analysis and structural equation models}: \code{table.\allowbreak{}check\_\allowbreak{}hidden\_\allowbreak{}factors} (chapter 17, page \pageref{entry:ch17_many_columns:4})
 \item Are three visual tests, taken together, linked to three speed tests of the same pupils? \textbf{How two sets of columns are linked: canonical correlation}: \code{table.\allowbreak{}find\_\allowbreak{}correlation\_\allowbreak{}between} (chapter 17, page \pageref{entry:ch17_many_columns:5})
@@ -5723,6 +5723,10 @@ table.find_columns_that_predict("passed", using=["hours", "sleep", "breakfast", 
 
 \par\noindent\textbf{Why simplydata chose this.} The lasso (R glmnet, alpha = 1), its penalty by 10-fold cross-validation (seed 1), the largest penalty within one standard error of the best (lambda.1se); columns standardised; no p-values. The one-standard-error rule, which its authors call a rule of thumb, picks a simpler model that predicts about as well (Hastie, Tibshirani \& Friedman 2009; Friedman, Hastie \& Tibshirani 2010). Ordinary p-values are not valid after selection, so none are printed (Whittingham et al. 2006; Berk et al. 2013). The elastic net mixes the lasso with ridge regression (Zou \& Hastie 2005; Hoerl \& Kennard 1970).
 
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}find\_\allowbreak{}columns\_\allowbreak{}that\_\allowbreak{}predict test\_\allowbreak{}method=\textquotedbl{}step by step\textquotedbl{}}: R stats::\code{step()}
+
+\par\noindent\textbf{Why simplydata chose this.} Stepwise selection by AIC: R stats::\code{step(direction = \textquotedbl{}both\textquotedbl{},\allowbreak{} k = 2)} from the model with every \code{using=} column (lm, or glm for \code{outcome=\textquotedbl{}yes or no\textquotedbl{}} and \code{\textquotedbl{}counts\textquotedbl{}}), the same steps as MASS::\code{stepAIC()}; each step and the final model's effects with their p-values (\code{summary()}). Stepwise selection by AIC is the textbook procedure (Akaike 1974; Venables \& Ripley 2002), and direction = \code{\textquotedbl{}both\textquotedbl{}} lets a column taken out come back. Its p-values and effects are biased after the search, because the same data chose the columns (Whittingham et al. 2006; Harrell 2015), which the printout says, pointing to the lasso.
+
 \par\noindent\textbf{Sources.} Tibshirani R (1996). Regression Shrinkage and Selection Via the Lasso. Journal of the Royal Statistical Society Series B: Statistical Methodology 58:267-288. \url{https://doi.org/10.1111/j.2517-6161.1996.tb02080.x}; Hoerl AE, Kennard RW (1970). Ridge Regression: Biased Estimation for Nonorthogonal Problems. Technometrics 12(1):55-67. \url{https://doi.org/10.1080/00401706.1970.10488634}; Whittingham MJ, Stephens PA, Bradbury RB et al. (2006). Why do we still use stepwise modelling in ecology and behaviour? Journal of Animal Ecology 75:1182-1189. \url{https://doi.org/10.1111/j.1365-2656.2006.01141.x}; Hastie T, Tibshirani R, Friedman J (2009). The Elements of Statistical Learning. Springer Series in Statistics. \url{https://doi.org/10.1007/978-0-387-84858-7}
 
 \setcounter{chapter}{9}
@@ -9104,6 +9108,10 @@ table.compare_spreads_of(["x1", "x2", "x3", "x4"], against=[["x1", "x3"], ["x2",
 
 \par\noindent\textbf{Why simplydata chose this.} The columns put in the order of the blocks, then the test of a block-diagonal covariance matrix (statsmodels \code{test\_\allowbreak{}cov\_\allowbreak{}blockdiagonal}); a grid is \code{test\_\allowbreak{}cov}. The parent's own method and settings (the package named), so the numbers agree with it; no published comparison fixes these settings, and the printout names the method.
 
+\par\noindent\textbf{Underneath.} \code{table.\allowbreak{}compare\_\allowbreak{}shape\_\allowbreak{}to a list of columns}: R MVN::\code{hz()}
+
+\par\noindent\textbf{Why simplydata chose this.} The Henze-Zirkler test of the columns together (R MVN::\code{hz()}, MVN's own default, the test MVN::\code{mvn(mvn\_\allowbreak{}test = \textquotedbl{}hz\textquotedbl{})} runs), on the rows with every cell given. Henze-Zirkler's test is consistent against every alternative and does not change with the units of the columns (Henze \& Zirkler 1990), and it is MVN's default (Korkmaz et al. 2014). Mardia's test looks at skewness and kurtosis separately (Mardia 1970); Royston's extends Shapiro-Wilk to several columns (Royston 1983, with the approximation of Royston 1992). The MVN functions are called directly because MVN::\code{mvn()} with tidy = TRUE rounds its results to 3 digits.
+
 \par\noindent\textbf{Sources.} Bartlett MS (1954). A note on the multiplying factors for various $\chi$2 approximations. Journal of the Royal Statistical Society Series B 16(2):296-298. \url{https://doi.org/10.1111/j.2517-6161.1954.tb00174.x}; Mauchly JW (1940). Significance test for sphericity of a normal n-variate distribution. The Annals of Mathematical Statistics 11(2):204-209. \url{https://doi.org/10.1214/aoms/1177731915}; Rencher AC, Christensen WF (2012). Methods of Multivariate Analysis (3rd ed.). Wiley, Hoboken, NJ. \url{https://doi.org/10.1002/9781118391686}
 
 \needspace{16\baselineskip}\section{Hidden factors behind many columns: exploratory factor analysis}\label{entry:ch17_many_columns:3}
@@ -11453,8 +11461,6 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 
 \item L09. Ridge regression: pure ridge regression (the rest is in chapter 9). Importance 3. \textit{Who does it today:} R glmnet \code{glmnet(alpha = 0)}.
 
-\item L11. Stepwise selection by AIC. Importance 3. \textit{Who does it today:} R \code{step()}, MASS \code{stepAIC()}.
-
 \item O15. Simulated (quantile) residuals for GLM / GLMM. Importance 3. \textit{Who does it today:} R DHARMa.
 
 \item O19. Outlier test (Bonferroni studentised). Importance 3. \textit{Who does it today:} statsmodels \code{outlier\_\allowbreak{}test}; R car \code{outlierTest()}.
@@ -11582,8 +11588,6 @@ These are the topics of statistics that simplydata does not do yet. Each line na
 \item Y15. Mahalanobis distance / multivariate outliers: the Mahalanobis distance of each row to the centre, for screening outliers (the rest is in chapter 17). Importance 3. \textit{Who does it today:} R stats::\code{mahalanobis()}; scikit-learn EllipticEnvelope.
 
 \item Y17. Partial least squares regression. Importance 3. \textit{Who does it today:} R pls \code{plsr()}; scikit-learn PLSRegression.
-
-\item Y18. Multivariate normality tests. Importance 3. \textit{Who does it today:} R MVN.
 
 \item Y19. Gaussian mixture / model-based clustering. Importance 3. \textit{Who does it today:} R mclust; scikit-learn GaussianMixture.
 

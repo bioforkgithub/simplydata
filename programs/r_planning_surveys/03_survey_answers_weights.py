@@ -1,4 +1,4 @@
-"""Understanding 102 Packages, chapter 18: simplydata and R: Planning studies, experiments and surveys
+"""Understanding 103 Packages, chapter 18: simplydata and R: Planning studies, experiments and surveys
 Program 3 of 3: Survey answers with weights
 
 What these R packages are for: These R packages help before and around the data: how many people a study

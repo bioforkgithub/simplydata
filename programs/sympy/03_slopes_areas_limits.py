@@ -1,4 +1,4 @@
-"""Understanding 102 Packages, chapter 10: simplydata and SymPy
+"""Understanding 103 Packages, chapter 10: simplydata and SymPy
 Program 3 of 7: Slopes, areas and limits
 
 What SymPy is for: SymPy does exact maths with letters, the way you do it on paper. It keeps 1/3 as 1/3, not
@@ -65,6 +65,12 @@ surface.find_hessian()
 # SymPy job: the Wronskian (wronskian).
 first = sdata.formula("exp(x)")
 first.find_wronskian(["exp(2*x)"])
+
+# ---- Step 10: The length of a curve
+# How long is the curve y = x**2 from x = 0 to x = 1, as a piece of string laid along it would measure?
+# SymPy job: an arc length (line_integrate of 1 along a Curve).
+bowl = sdata.formula("x**2")
+bowl.find_length_of_curve(between=[0, 1])
 
 
 # ---- What you learned
