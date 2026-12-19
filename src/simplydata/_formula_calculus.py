@@ -369,6 +369,13 @@ class _CalculusWords:
                                   f"For example:  {example}")
         x = self._symbol(letters[0]) if letters else sp.Symbol("x")
         where = f"from {x} = {_show(ends[0])} to {x} = {_show(ends[1])}"
+        # SymPy's integration tries random points (sympy.core.random), and in the helper process that kept for the
+        # session their state is whatever earlier jobs left: the same length took 0.3 s or 2.8 s, and on a slow
+        # computer ran past the time limit (PR #165 CI, windows 3.12). SymPy's own seed fixes its path; the length is
+        # the same for every seed.
+        from sympy.core import random as sympy_random
+
+        _guarded(sympy_random.seed, 0, what="SymPy random seed")
         self._check_unbroken_curve(sp, x, ends, where)
         across, up = sp.Dummy("across"), sp.Dummy("up")  # the plane's two letters; the length element needs no field
         curve = sp.Curve([x, self._expr], (x, *ends))

@@ -615,3 +615,39 @@ def test_step_by_step_with_an_interaction_matches_r_step_and_reads_well(needs_r,
     assert "4 terms to choose from (3 columns and 1 interaction)" in out
     assert 'took out the interaction of "hours" and "breakfast"' in out
     assert "kept 3 of 4 terms" in out
+
+
+# ---------------------------------------------------------------- S7: the same SymPy path every time (PR #165 CI)
+def test_length_of_curve_fixes_sympys_random_path_first(needs_sympy, monkeypatch):
+    """SymPy's integration tries random points, and the helper process keeps their state from earlier jobs: exp(x) on
+    [0, 1] took 0.3 s or 2.8 s with SymPy's seed, and once on a slow CI runner ran past the 60-second limit. The word
+    sets SymPy's own seed (sympy.core.random.seed(0)) before its first SymPy call, so its path does not depend on what
+    ran before."""
+    from sympy.core import random as sympy_random
+
+    from simplydata import _time_limit
+
+    calls = []
+    real = _time_limit.run_with_time_limit
+
+    def spy(call, *values, **named):
+        calls.append((call, values))
+        return real(call, *values, **named)
+
+    monkeypatch.setattr(_time_limit, "run_with_time_limit", spy)
+    quiet(sdata.formula("exp(x)").find_length_of_curve, between=[0, 1])
+    assert calls[0] == (sympy_random.seed, (0,))
+    assert any(getattr(call, "__name__", "") == "line_integrate" for call, _ in calls)
+
+
+def test_length_of_curve_case_of_the_reliability_study_is_quick(needs_sympy):
+    """The reliability-study case (x**(3/2) and exp(x) on [0, 1]) takes about 2 s here; a third of the time limit is
+    the bar, so a slow SymPy path shows up here before it reaches the limit."""
+    import time
+
+    from simplydata import _time_limit
+
+    started = time.monotonic()
+    quiet(sdata.formula("x**(3/2)").find_length_of_curve, between=[0, 1])
+    quiet(sdata.formula("exp(x)").find_length_of_curve, between=[0, 1])
+    assert time.monotonic() - started < _time_limit.TIME_LIMIT / 3
