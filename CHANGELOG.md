@@ -5,6 +5,9 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Statistics book, "Not in simplydata yet": each of the 86 topics now gives "Learn it", the official page of the
+  function that does it, and "How to do it today", one line on carrying the table over with table.as_pandas() or
+  table.save() and going on in that package. A test checks every link is there and the line uses only simplydata words.
 - Book gaps, batch D (the statistics book's topic checklist): `compare_shape_to([list of columns], "normal")` tests
   whether several columns are bell-shaped together, by Henze-Zirkler (the default), `test_method="mardia"` (skewness
   and kurtosis) or `"royston"` (R MVN `hz()`, `mardia()`, `royston()`, called directly because `mvn()`'s default

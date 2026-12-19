@@ -111,6 +111,24 @@ def test_the_appendix_holds_every_gap_and_every_missing_part():
         assert make_stats_book.esc(f"{r['id']}. ") in tex, r["id"]
 
 
+def test_each_appendix_topic_says_where_to_learn_it_and_how_to_do_it_today():
+    """learn_here: the official page of the function that does it; how_today: simplydata's hand-over words only."""
+    words = _word_functions()
+    tex = make_stats_book._appendix()
+    for r in plan.appendix():
+        where = f"{r['id']} ({r['topic']})"
+        assert re.fullmatch(r"https://\S+", r.get("learn_here") or ""), f"{where}: no https learn_here"
+        how = r.get("how_today") or ""
+        assert how.endswith(".") and _words(how) <= 25, f"{where}: how_today is empty or over 25 words"
+        named = re.findall(r"\b(?:table|numbers|formula|chart|sdata)\.(\w+)\(", how)
+        assert named, f"{where}: how_today names no simplydata word"
+        assert not [w for w in named if w not in words], f"{where}: {named} are not all current simplydata words"
+        assert r"\url{" + r["learn_here"] + "}" in tex, f"{where}: the appendix does not print its link"
+    for r in plan.checklist():
+        if r["status"] == "covered":  # a topic simplydata does has no pointer elsewhere
+            assert not r.get("learn_here") and not r.get("how_today"), r["id"]
+
+
 # ---------------------------------------------------------------- the entries of the written chapters
 @pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
 def test_the_entries_explain_each_word_and_option_of_the_chapter_once(chapter):

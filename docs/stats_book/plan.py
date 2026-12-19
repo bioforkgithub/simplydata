@@ -13,7 +13,9 @@ Three things are kept here, by hand:
   of those groups that is not a statistics method, with the reason.
 * checklist.csv (beside this file): the topic checklist of statistics, one row per topic, with the chapter it belongs
   to. status "covered" or "partly": simplydata does it (an entry of that chapter explains it); "gap": simplydata does
-  not do it yet, and the appendix "Not in simplydata yet" names the package that does it today. "partly" topics are
+  not do it yet, and the appendix "Not in simplydata yet" names the package that does it today (who_does_it_today),
+  the official page of that function (learn_here) and how to carry on there with simplydata's hand-over words
+  (how_today). "partly" topics are
   in their chapter, and the part that is missing is in the appendix too. When simplydata gains a method, its row
   changes from "gap" to "covered" and an entry of its chapter lists its ID.
 
@@ -70,8 +72,10 @@ FRONT = {
         "Do you know your question, but not the name of the method? Find the question here. It points to the "
         "method, the simplydata word and the page."),
     "appendix": (
-        "These are the topics of statistics that simplydata does not do yet. Each line names a package that does it "
-        "today. A topic leaves this list when simplydata gains it, and its chapter then explains it. The importance "
+        "These topics of statistics are not in simplydata yet. Each line names a package that does it today. "
+        "“Learn it” gives the official page of that function. “How to do it today” shows how to carry your table "
+        "over and carry on in that package. Coming soon: a topic leaves this list when simplydata gains it, and its "
+        "chapter then explains it. The importance "
         "is 1 for topics taught in most courses, 2 for topics common in some fields and 3 for specialist topics."),
 }
 

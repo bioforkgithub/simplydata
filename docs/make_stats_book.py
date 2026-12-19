@@ -369,7 +369,9 @@ def _appendix() -> str:
             topic = r["topic"] if r["status"] == "gap" else f"{r['topic']}: {r['missing']} (the rest is in chapter " \
                                                              f"{c.number})"
             lines.append(r"\item " + esc(f"{r['id']}. {topic}. Importance {r['importance']}. ")
-                         + r"\textit{Who does it today:} " + rich(r["who_does_it_today"]) + ".")
+                         + r"\textit{Who does it today:} " + rich(r["who_does_it_today"]) + ". "
+                         + r"\textit{Learn it:} \url{" + r["learn_here"] + "}. "
+                         + r"\textit{How to do it today:} " + rich(r["how_today"]))
         lines.append(r"\end{itemize}")
     return "\n\n".join(lines)
 
