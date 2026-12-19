@@ -526,9 +526,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
-| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
+| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
+| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -2328,15 +2328,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528182763105 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.74873515331514 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774271599124 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279192960658706 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877365203982 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215653701486 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208538555167 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549571344675 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246507906718 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512527854260243 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748736365164718 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542773989577118 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193227589695 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877212287052 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215942553692 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208338927539 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549542596095 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246813398494 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -61524,9 +61524,9 @@ Note: simplydata fits the nested model with statsmodels MixedLM (a variance comp
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| age | R | -0.176766997246395 | -0.176766997246395 | relative 1e-05 | pass |
-| smoke | R | 0.414784836476877 | 0.414784836476877 | relative 1e-05 | pass |
-| smoke SE | R | 0.287048825827233 | 0.287048825827233 | relative 1e-05 | pass |
+| age | R | -0.176766997228248 | -0.176766997228248 | relative 1e-05 | pass |
+| smoke | R | 0.414784836436041 | 0.414784836436041 | relative 1e-05 | pass |
+| smoke SE | R | 0.287061087135658 | 0.287061087135658 | relative 1e-05 | pass |
 
 Note: simplydata runs lme4 itself (Laplace approximation); this case checks the model R gets from explain() against R's own formula.
 
@@ -66171,10 +66171,10 @@ Where simplydata's default differs from the package underneath, it is listed her
 - `sdata.find_correlation_from` (1): r = t / sqrt(t^2 + df), with the 95 % interval from the noncentral t distribution, as effectsize's default; z= with rows=, d= and odds_ratio= use z_to_r, d_to_r and oddsratio_to_r (for z, effectsize's z / sqrt(z^2 + rows), which keeps r between -1 and 1; Rosenthal's (1991) z / sqrt(rows), used in many textbooks, Field's among them, gives a slightly larger r: z = 2.1 on 40 rows gives 0.332 against 0.315).
 - `table.compare_averages_of based_on="trimmed averages", for_each_group_in= a list` (1): 2 group columns: WRS2 t2way, 3: t3way, 20 % trimmed ("trimmed averages 10": 10 %); the p-values are WRS2's, which come in steps of 0.001 (0.001 means 0.001 or less).
 - `table.compare_averages_of based_on="trimmed averages", matched_by=` (1): 20 % trimmed; the degrees of freedom corrected by WRS2's own estimate from the Winsorised values (so no separate check of sphericity); names not in every group are left out first, with a note.
-- `table.compare_each_pair_of based_on="trimmed averages", matched_by=` (1): the 20 % trimmed average of each person's differences, with rmmcp's Bonferroni intervals and Hochberg-adjusted p-values (R p.adjust(method = "hochberg"), the adjustment rmmcp's own significance column uses); the groups sorted first (by value when every name is a number, else alphabetically), so the pairs and the signs of their differences do not depend on the order of the rows.
-- `table.compare_averages_of based_on="trimmed averages", matched_by=, for_each_group_in= a list` (1): the column with more than one row for each name is the matched one, the other the between column; rows are sorted first (bwtrim reads each person at the same place in every group); 20 % trimmed.
-- `table.compare_averages_of allowing_for=` (1): WRS2 ancova's own 5 points of the other column (where both groups have at least 12 rows close by), 20 % trimmed, intervals that hold for the 5 points at once, p-values not adjusted; the groups in WRS2's order.
-- `table.compare_averages_of p_value_by="bootstrap"` (1): 599 resamples (resamples=) with R seed 1 (with_seed=), WRS2's own default number; 2 groups yuenbt, 3 or more t1waybt, with allowing_for= ancboot.
+- `table.compare_each_pair_of based_on="trimmed averages", matched_by=` (1): the 20 % trimmed average of each person's differences, with rmmcp's Bonferroni intervals and Hochberg-adjusted p-values (R p.adjust(method = "hochberg"); rmmcp's own significance column intends Rom's step-up method (Rom 1990), but in WRS2 1.1.7 its critical values are worked out from the wrong column, so they are not used); the groups sorted first (by value when every name is a number, else alphabetically), so the pairs and the signs of their differences do not depend on the order of the rows.
+- `table.compare_averages_of based_on="trimmed averages", matched_by=, for_each_group_in= a list` (1): the column with more than one row for each name is the matched one, the other the between column; rows are sorted first (bwtrim reads each person at the same place in every group); 20 % trimmed; between groups with different numbers of people stop with advice (WRS2 1.1.7 bwtrim takes every group's size from the first group then).
+- `table.compare_averages_of allowing_for=` (1): WRS2 ancova's own points of the other column (up to 5, from the larger group: the lowest and highest where both groups have at least 12 rows close by, within one R mad() (the median absolute deviation times 1.4826), and 3 spread by rank between them), 20 % trimmed, intervals that hold for all the points at once, p-values not adjusted; the groups in WRS2's order.
+- `table.compare_averages_of p_value_by="bootstrap"` (1): 599 resamples (resamples=) with R seed 1 (with_seed=), WRS2's own default number; 2 groups yuenbt, 3 or more t1waybt, with allowing_for= ancboot (which always uses its own fixed seed, set.seed(2) inside WRS2's linconb, so with_seed= stops there).
 - `table.find_correlation_between test_method="hidden bell curves"` (1): polycor's maximum-likelihood estimate (ML = TRUE) with its standard error; two groups columns give the polychoric correlation (tetrachoric for two columns of two values), a number column and a groups column the polyserial (biserial for two values).
 - `table.compare_spreads_of test_method="biggest over smallest spread"` (1): Hartley's Fmax, the biggest variance over the smallest, with its p-value from Hartley's distribution (PMCMRplus hartleyTest); groups of the same size only.
 
