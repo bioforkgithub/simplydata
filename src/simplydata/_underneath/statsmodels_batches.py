@@ -172,18 +172,18 @@ ENTRIES = [
     ),
     Entry(
         word="table.find_correlation_between", option="two lists",
-        data="school",
+        data="ability_tests",
         ours="""
-            table = sdata.get_example("school")
-            table.find_correlation_between(["hours", "sleep"], ["marks", "days_absent"])
+            table = sdata.get_example("ability_tests")
+            table.find_correlation_between(["x1", "x2", "x3"], ["x7", "x8", "x9"])
         """,
         code={"statsmodels": """
             import pandas as pd
             from statsmodels.multivariate.cancorr import CanCorr
-            df = pd.read_csv("school.csv")
-            # find_correlation_between(["hours", "sleep"], ["marks", "days_absent"])
-            x = df[["hours", "sleep", "marks", "days_absent"]].dropna().to_numpy(float)   # (1)
-            s = CanCorr(x[:, :2], x[:, 2:]).corr_test().stats
+            df = pd.read_csv("ability_tests.csv")
+            # find_correlation_between(["x1", "x2", "x3"], ["x7", "x8", "x9"])
+            x = df[["x1", "x2", "x3", "x7", "x8", "x9"]].dropna().to_numpy(float)   # (1)
+            s = CanCorr(x[:, :3], x[:, 3:]).corr_test().stats
             {"correlation": float(s["Canonical Correlation"].iloc[0]), "p-value": float(s["Pr > F"].iloc[0])}
         """},
         compare="result", fields=("correlation", "p-value"), tolerance=1e-10,

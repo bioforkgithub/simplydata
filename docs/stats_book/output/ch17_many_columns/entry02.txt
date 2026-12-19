@@ -1,0 +1,6 @@
+Comparing the covariance matrix of "x1", "x2" and "x3" (301 rows) with no links between the columns (a diagonal covariance matrix): chi-square = 139, df = 3; fewer than 1 in 10,000 studies would show this much if it truly was so (p < 0.0001).
+Method: statsmodels test_cov_diagonal() on the covariance matrix of the columns (n - 1), a chi-square approximation (the same test as R psych::cortest.bartlett(), Bartlett's test of sphericity of the correlation matrix).
+Note: these tests assume bell-shaped values; a small p-value may come from the shape of the values too.
+Comparing the covariance matrix of "x1", "x3", "x2" and "x4" (301 rows) with no links between the blocks ("x1", "x3") and ("x2", "x4"): chi-square = 95.5, df = 4; fewer than 1 in 10,000 studies would show this much if it truly was so (p < 0.0001).
+Method: statsmodels test_cov_blockdiagonal() on the covariance matrix of the columns (n - 1), a chi-square approximation.
+Note: these tests assume bell-shaped values; a small p-value may come from the shape of the values too.

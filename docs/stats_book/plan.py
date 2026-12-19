@@ -407,7 +407,20 @@ CHAPTERS = [
         "table.add_principal_coordinates", "table.explain_profiles_of",
         "table.find_correlation_between_profiles", "table.add_axes_that_separate_groups",
         "table.add_correspondence_axes", "table.find_hidden_factors_behind", "table.check_hidden_factors",
-        "draw_cluster_tree", "draw_richness_curves")),
+        "draw_cluster_tree", "draw_richness_curves"),
+        opening=(
+            "Earlier chapters looked at one column, or two, at a time. This chapter looks at many columns about "
+            "the same rows at once. Ten plant counts in each plot are one example. The reads of 14 genes in each "
+            "water sample are another. The entries answer seven questions. Can a few new columns sum up many? Do "
+            "a few hidden factors lie behind them? Do the rows fall into groups? How far apart are two rows? Can the rows be drawn on a map? Do known "
+            "groups differ across all the columns? How diverse is each row, and how do you handle parts of a "
+            "whole? Many of these methods start from a distance between rows. Choosing it means choosing what "
+            "alike means. Several methods use random starts or shuffles. Their code gives the seed, so the "
+            "numbers come out the same each time. Two words need care. A cluster here is a group of similar rows "
+            "that the computer finds. A hidden factor is an ability or cause that nobody measured directly. "
+            "Neither is the grouping column or the cluster of a design from earlier chapters. The examples use "
+            "the practice tables \"meadow\", \"resistome\", \"ability_tests\" and \"stations\". Chapter 18 turns to time series."),
+        built=True),
     Chapter(18, "ch18_time_series", "Time series and forecasts", (
         "table.add_smoothed_column", "nums.smooth", "table.find_trend_of", "nums.remove_trend",
         "table.add_trend_and_season", "table.find_autocorrelation_of", "nums.find_autocorrelation",

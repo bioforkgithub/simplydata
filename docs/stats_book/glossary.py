@@ -1277,4 +1277,132 @@ TERMS: dict[str, Term] = {
                                        "model. If the model fits, the real data look like one more set.", 21),
     "prior predictive check": Term("A picture of data made up from the priors alone, before the data, to see "
                                    "what the priors allow.", 21),
+    # chapter 17: patterns across many columns
+    "principal component analysis": Term("A method that turns many linked number columns into a few new columns "
+                                         "that hold most of their spread.", 17),
+    "principal component": Term("One of the new columns of a principal component analysis: a weighted sum of the "
+                                "old columns, along a direction in which the rows spread a lot.", 17),
+    "component weight": Term("How much one old column counts in a principal component.", 17),
+    "share of the spread explained": Term("The part of the total spread of the columns that one component or "
+                                          "axis holds, in %.", 17),
+    "covariance matrix": Term("A square table with the spread of each column and the covariance of every pair of "
+                              "columns.", 17),
+    "Bartlett's test of sphericity": Term("A test of whether a set of columns is linked at all, against the "
+                                          "claim that every correlation between them is 0. It is neither "
+                                          "Bartlett's test of equal spreads nor the sphericity of repeated measures.",
+                                          17),
+    "hidden factor": Term("In factor analysis, an ability or cause that nobody measured directly, seen only "
+                          "through the columns it drives. It is not a grouping column.", 17),
+    "factor analysis": Term("A method that looks for a few hidden factors behind many linked columns, and splits "
+                            "each column into a shared part and its own part.", 17),
+    "loading": Term("How strongly one column goes with one hidden factor, usually between -1 and 1.", 17),
+    "shared part": Term("The share of a column's spread that comes from the hidden factors.", 17, "communality"),
+    "parallel analysis": Term("A way to choose the number of hidden factors: keep those that stand out more than "
+                              "in random data of the same size.", 17),
+    "rotation": Term("Turning the hidden factors so that each column loads on few of them. It changes the "
+                     "loadings, not the fit.", 17),
+    "confirmatory factor analysis": Term("Factor analysis in which you say beforehand which column goes with "
+                                         "which hidden factor, and then test how well that fits.", 17),
+    "structural equation model": Term("A model of hidden factors with paths between them, such as one factor "
+                                      "explaining another.", 17),
+    "CFI": Term("The comparative fit index: how much better a model fits than one in which the columns are "
+                "unrelated, up to 1.", 17),
+    "TLI": Term("The Tucker-Lewis index: like the CFI, but with a penalty for each value the model estimates.",
+                17),
+    "RMSEA": Term("The root mean square error of approximation: the misfit of a model for each degree of "
+                  "freedom. 0 means none.", 17),
+    "SRMR": Term("The standardised root mean square residual: the average gap between the correlations a model "
+                 "implies and those in the data.", 17),
+    "modification index": Term("How much the chi-square of a model would drop if one more path were added.", 17),
+    "canonical correlation": Term("The correlation between a weighted sum of one set of columns and a weighted "
+                                  "sum of another, with the weights chosen to make it as large as it can be.", 17),
+    "cluster of similar rows": Term("A group of rows that a clustering method puts together because they are "
+                                    "alike. Not a cluster of a study design, such as a school.", 17),
+    "k-means": Term("A clustering method that puts each row in the cluster with the nearest average. You choose "
+                    "the number of clusters beforehand.", 17),
+    "silhouette width": Term("How well a row sits in its cluster: near 1 well inside, near 0 between two "
+                             "clusters, below 0 probably in the wrong one.", 17),
+    "hierarchical clustering": Term("Clustering that joins the closest rows or groups step by step until all "
+                                    "rows are in one group.", 17),
+    "cluster tree": Term("A picture of hierarchical clustering: the height of each join is the distance at "
+                         "which two groups meet.", 17, "dendrogram"),
+    "linkage": Term("How hierarchical clustering measures the distance between two groups of rows, such as the "
+                    "average distance between their rows.", 17),
+    "inversion": Term("A join in a cluster tree that is lower than an earlier one. Centroid and median linkage "
+                      "can give it.", 17),
+    "cophenetic correlation": Term("The correlation between the distances of the rows and the heights at which "
+                                   "the cluster tree joins them: how well the tree keeps the distances.", 17),
+    "distance": Term("A number for how different two rows are across many columns. 0 means the same.", 17),
+    "Euclidean distance": Term("The straight-line distance between two rows, as with a ruler.", 17),
+    "double zero": Term("A kind that two rows both lack. For species it says little about how alike the rows "
+                        "are.", 17),
+    "Bray-Curtis distance": Term("A distance for counts, from 0 (the same counts) to 1 (nothing shared). It "
+                                 "ignores double zeros.", 17),
+    "Jaccard distance": Term("A distance from present or absent only: the share of the kinds found in either "
+                             "row that are found in only one.", 17),
+    "Mahalanobis distance": Term("A straight-line distance that allows for the spread and the links of the "
+                                 "columns.", 17),
+    "Hausdorff distance": Term("How far apart two sets of points are: the longest way from a point of one set "
+                               "to its nearest point of the other.", 17),
+    "NMDS": Term("Non-metric multidimensional scaling: a map of the rows that keeps the order of their "
+                 "distances.", 17),
+    "stress": Term("How badly an NMDS map keeps the order of the distances. 0 is perfect.", 17),
+    "principal coordinate analysis": Term("A map of the rows that keeps the size of their distances as well as "
+                                          "it can. With straight-line distances it is the same as PCA.", 17),
+    "eigenvalue": Term("The amount of the differences between rows that one axis of a map holds.", 17),
+    "compositional data": Term("Columns that are parts of a whole, such as shares or reads, so that only how "
+                               "they compare within a row means something.", 17),
+    "Aitchison distance": Term("The straight-line distance between the centred log ratios of two rows. It suits "
+                               "compositional data.", 17),
+    "correspondence analysis": Term("A map of the rows of a table of counts by their profiles, using "
+                                    "chi-square distances.", 17),
+    "profile": Term("A row of counts turned into shares of its total.", 17),
+    "chi-square distance": Term("A distance between two profiles in which the gap in each column is weighed by "
+                                "how rare that column is.", 17),
+    "total inertia": Term("How different the profiles of a table are in all. Each axis of a correspondence "
+                          "analysis holds a share of it.", 17),
+    "multiple correspondence analysis": Term("Correspondence analysis of several columns of groups, such as the "
+                                             "answers to a survey.", 17),
+    "make-up": Term("The whole set of counts of a row, such as all the plants of a plot.", 17),
+    "PERMANOVA": Term("A test of whether groups differ in make-up, from the distances between rows and a "
+                      "p-value from shuffles.", 17),
+    "pseudo-F": Term("The number PERMANOVA and redundancy analysis test: the explained differences next to the "
+                     "leftover ones.", 17),
+    "spread check": Term("A test of whether groups differ in the spread of their rows around each group's "
+                         "centre, as with vegan's betadisper.", 17),
+    "ANOSIM": Term("A test of whether groups differ, from the ranks of the distances between rows. Its R runs "
+                   "from -1 to 1, and is usually between 0 and 1.", 17),
+    "SIMPER": Term("A list of how much each column adds to the Bray-Curtis difference between two groups. A "
+                   "description, not a test.", 17),
+    "linear discriminant analysis": Term("A method that finds the mixes of columns that best separate known "
+                                         "groups, and a rule to place new rows in them.", 17),
+    "leave-one-out": Term("Checking a rule by making it without one row, testing it on that row, and doing this "
+                          "for every row.", 17),
+    "redundancy analysis": Term("A regression with a whole make-up as the outcome: how much of the differences "
+                                "between rows some number columns explain.", 17),
+    "Hellinger transformation": Term("Turning each row's counts into the square roots of their shares, so that "
+                                     "straight-line methods suit species counts.", 17),
+    "canonical correspondence analysis": Term("Redundancy analysis on the profiles of a table of counts, as in "
+                                              "correspondence analysis.", 17),
+    "Mantel test": Term("A test of whether two tables of distances between the same rows are correlated.", 17),
+    "Procrustes analysis": Term("Turning and scaling one map of the rows to fit another, and saying how well "
+                                "they match.", 17),
+    "richness": Term("The number of kinds present in a row.", 17),
+    "evenness": Term("How equally the counts of a row are spread over its kinds.", 17),
+    "Shannon diversity": Term("A diversity number from the logs of the shares, which grows with both richness "
+                              "and evenness.", 17),
+    "Simpson's index": Term("The chance that two counts drawn at random from a row are of different kinds. "
+                            "Simpson's own number is 1 minus this.", 17),
+    "Hill number": Term("A diversity number given as a number of equally common kinds. Order 0 is the richness, "
+                        "order 1 comes from Shannon and order 2 from Simpson.", 17),
+    "effective number of kinds": Term("The number of equally common kinds that would give the same diversity.",
+                                      17),
+    "rarefaction": Term("The richness a row would be expected to show at a smaller, fixed total count.", 17),
+    "richness curve": Term("A curve of the expected richness of a row at each total count.", 17),
+    "Chao1": Term("An estimate of how many kinds there are in all, seen and unseen, from the kinds seen once or "
+                  "twice. It is a lower bound.", 17),
+    "log ratio": Term("The log of one part over another, or over the typical part of the row.", 17),
+    "centred log ratio": Term("The log of each part of a row over the geometric mean of the row (clr).", 17),
+    "zero replacement": Term("Putting a small value in place of a zero count, so that its log exists.", 17),
+    "pseudocount": Term("A number, such as 1, added to every count so that no count is zero.", 17),
 }

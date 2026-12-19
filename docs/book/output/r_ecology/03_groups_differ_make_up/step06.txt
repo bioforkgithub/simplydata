@@ -6,4 +6,4 @@ Each column tested after all the others (so the order of using= does not matter)
 Test: distance-based redundancy analysis (db-RDA), run in R: d <- vegan::vegdist(x, "bray"); m <- vegan::dbrda(d ~ `temperature` + `salinity`, data = env); vegan::RsquareAdj(m); set.seed(1); anova(m, permutations = 999); set.seed(1); anova(m, by = "margin", permutations = 999).
 simplydata chooses distance-based RDA on Bray-Curtis distances (the distance of compare_profiles_of), each column tested after the others and the adjusted R squared first.
 A link is not proof that a column changes the make-up: the data are observational.
-Note: the rows have very different totals (from 1,285 to 59,389); Bray-Curtis on raw counts mixes those totals (such as sequencing depth) with the make-up. Turn the counts into shares first, or use measure="aitchison".
+Note: the rows have very different totals (from 1,285 to 59,389). If the totals come from the effort of sampling (such as sequencing depth), Bray-Curtis on raw counts mixes them with the make-up: turn the counts into shares first, or use measure="aitchison". If they are real amounts (such as plants in a plot), raw counts are right.

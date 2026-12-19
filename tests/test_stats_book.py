@@ -279,6 +279,16 @@ def test_the_sources_of_an_entry_are_known_references(chapter):
         assert not unknown, f"{e.title}: not in simplydata._method_basis.REFERENCES: {unknown}"
 
 
+@pytest.mark.parametrize("chapter", plan.CHAPTERS, ids=lambda c: c.folder)
+def test_a_printed_source_has_no_double_full_stop(chapter):
+    """Review of chapter 17: titles that end in ".", "?" or "!" were printed with a second full stop ("research..",
+    "Criterion?.", "Use R!.")."""
+    _need_written(chapter)
+    for n, e in enumerate(plan.entries(chapter), 1):
+        sources = make_stats_book._entry_tex(chapter, n, e).split(r"\textbf{Sources.}", 1)[1]
+        assert not re.search(r"[.?!]\.(\s|$)", sources), f"{e.title}: {sources}"
+
+
 # Numbers a reading quotes that its own output does not print: worked out from other entries, the data or the code
 # (chapter number -> entry number -> the quoted numbers). Every other decimal in a reading must be a printed number.
 QUOTED_ELSEWHERE = {
@@ -295,6 +305,7 @@ QUOTED_ELSEWHERE = {
     16: {4: {"1.23", "1.43"},               # the random-effects interval of entry 3, beside the common effect
          5: {"0.472", "0.358", "0.623", "0.162"},  # REML (entry 1), beside DerSimonian-Laird
          6: {"0.358", "0.623", "0.188", "1.19", "0.36", "0.62"}},  # Hartung-Knapp (entry 1), beside the normal
+    17: {17: {"0.68"}},                     # the Mantel p-value with shuffles only within sites, run in R
     19: {4: {"0.199"}},                     # Moran's I with straight lines on the degrees, worked out from the
                                             # data (test_s3c3_places.py asserts 0.19950 in
                                             # test_moran_on_the_globe_uses_great_circle_distances)

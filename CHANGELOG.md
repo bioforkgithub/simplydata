@@ -149,6 +149,39 @@ names the new word; a renamed option keeps working for one release and prints a 
 - Tied values in three rank tests now follow the parent package or say what they do: the Wilcoxon signed-rank test (compare_before_and_after and compare_average_to with based_on="ranks", compare_each_pair_of with matched_by=) below 50 values with ties or zero changes gives R 4.6 wilcox.test()'s exact p-value and V, run in R (Student's sleep data: p = 0.003906, was 0.00909), and without R says it is the normal approximation; compare_spreads_of(test_method="ansari") with ties, or with 50 to 54 values in a group (SciPy exact, R not), runs R ansari.test() (iris sepal widths: p = 0.7385, SciPy 0.6626), and without R names SciPy and no longer says "as R"; the runs tests (compare_shapes_of(test_method="runs"), check_random_order) give a note with advice when values are tied, and check_random_order reads a large p-value as "no clear sign of a pattern".
 - Colab first steps: says that red or yellow messages from Colab's own older packages are harmless, that Colab *may* ask for a restart, and step 5 now shows only the first 5 kept rows instead of all 43.
 
+### Added: the statistics book, chapter 17: Patterns across many columns (2026-12-17)
+
+- `docs/stats_book/ch17_many_columns.py`: 20 entries (principal components; Bartlett's test of sphericity and
+  other covariance-matrix tests; exploratory and confirmatory factor analysis; canonical correlation; k-means and
+  hierarchical clustering with silhouettes and the cophenetic correlation; distances between rows and between two
+  tables, with the Hausdorff distance; NMDS; principal coordinates with Aitchison distances; correspondence
+  analysis; PERMANOVA with the spread check; ANOSIM and SIMPER; linear discriminant analysis; redundancy and
+  canonical correspondence analysis; Mantel and Procrustes; richness, Shannon, Simpson and Hill numbers;
+  rarefaction and Chao1; log-ratio columns), with the chapter's opening, 70 glossary terms and a "Further
+  explanation" box for each entry. Partial least squares (Y17), tests of multivariate normality (Y18), Gaussian
+  mixture clustering (Y19) and indicator species (Y20) stay missing parts, and the Mahalanobis distance of each row
+  to the centre (Y15) a partly covered one, said plainly in the text.
+- Printouts: an average silhouette width is shown with enough decimals to stay in the band its label names
+  (0.253 printed as "0.25" read as "no real structure" next to "weak structure"); a cluster tree cut with
+  how_many= now says fcluster(t=N) gives at most N clusters, instead of "cut into N" when it made fewer.
+  Regression tests fail on the old code.
+- The help example of chart.draw_cluster_tree uses the meadow plots (Bray-Curtis suits their counts) instead of
+  the resistome, whose read totals differ up to 55-fold.
+- Fix round after three checks of the chapter. Printouts: the silhouette guide now uses the cut-offs of its labels
+  ("above 0.25 to 0.50 weak", not "0.26 to 0.50", so 0.253 lies in the band it is called), and a width just above
+  a cut-off keeps the decimals that show it (0.25001, not 0.2500); ANOSIM says its R runs from -1 to 1; the note
+  on very different row totals says raw counts are right when the totals are real amounts (plants in a plot), and
+  shares or Aitchison distances when they come from sampling effort (sequencing depth); Chao1 is called an
+  estimate of the kinds in all and a lower bound, not "the number there would be if sampling went on"; the SIMPER
+  ratio line says the ratio is a column of the table given back. Regression tests fail on the old code. No new
+  word or option.
+- Examples (the same underneath boxes): canonical correlation on ability_tests (visual against speed tests, 301
+  independent pupils) instead of the school table, whose pupils are clustered in schools; ANOSIM and SIMPER on the
+  meadow plots instead of raw reads; Mantel and Procrustes with measure="aitchison"; rarefaction at the smallest
+  total, 1,285 reads, so no sample is left out. The book prints a source without a second full stop after a
+  title's own "." or "?". Reliability study: two cases on the published Holzinger and Swineford scores
+  (compare_spreads_of against="no links" against R psych::cortest.bartlett, and find_correlation_between with two
+  lists against R cancor and the Wilks test).
 ### Added: the statistics book, chapter 16: Combining studies (2026-12-17)
 
 - `docs/stats_book/ch16_combining_studies.py`: 10 entries (random-effects meta-analysis with REML, Hartung-Knapp

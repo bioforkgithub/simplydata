@@ -1,7 +1,8 @@
 """Communities and resistomes (phase S3c-1): the new words add_diversity_columns, draw_richness_curves,
 add_log_ratio_columns, add_principal_coordinates, explain_profiles_of, find_correlation_between_profiles,
 draw_cluster_tree, add_axes_that_separate_groups and add_correspondence_axes, and one entry for each new option or
-value that changes what a word calls in R (keyed by word and option), on the made-up practice table "resistome".
+value that changes what a word calls in R (keyed by word and option), on the made-up practice table "resistome" (ANOSIM and SIMPER on the made-up
+plants of "meadow", whose totals are real amounts).
 """
 
 from . import Entry
@@ -21,6 +22,29 @@ START = """
             genes = {genes}
             table = sdata.get_example("resistome")
 """
+
+
+PLANTS = ('["clover", "daisy", "buttercup", "dandelion", "nettle", "thistle", "moss", "fern", "orchid", '
+          '"yarrow"]')
+# the plants of the meadow plots: real amounts, so Bray-Curtis on raw counts suits them (ANOSIM and SIMPER; the read
+# totals of the resistome differ 46-fold, and its own note asks for shares there; statistics book, chapter 17)
+MEADOW = """
+    import pandas as pd
+    df = pd.read_csv("meadow.csv")
+    x = df[""" + PLANTS + """].to_numpy(dtype=float)
+    grazed = df["grazed"].to_numpy(dtype=object)
+"""
+MEADOW_START = """
+            plants = {plants}
+            table = sdata.get_example("meadow")
+"""
+
+
+def _ours_meadow(body):
+    import textwrap
+
+    lines = textwrap.dedent(body).strip("\n").splitlines()
+    return MEADOW_START.format(plants=PLANTS) + "".join("            " + line + "\n" for line in lines)
 
 
 def _ours(body):
@@ -83,19 +107,19 @@ ENTRIES = [
         word="table.add_diversity_columns", option="at_total_count=",
         data="resistome",
         ours=_ours("""
-            table.add_diversity_columns(columns=genes, show="richness", at_total_count=2000)
-            table.keep_columns(*["richness", "expected richness at 2000"])
+            table.add_diversity_columns(columns=genes, show="richness", at_total_count=1285)
+            table.keep_columns(*["richness", "expected richness at 1285"])
         """),
         code={
             "R": """
-                # add_diversity_columns(columns=genes, show="richness", at_total_count=2000)
-                r <- suppressWarnings(vegan::rarefy(x, sample = 2000))   # (1)
-                r[rowSums(x) < 2000] <- NA                               # (2)
+                # add_diversity_columns(columns=genes, show="richness", at_total_count=1285)
+                r <- suppressWarnings(vegan::rarefy(x, sample = 1285))   # (1)
+                r[rowSums(x) < 1285] <- NA                               # (2)
                 list(richness = vegan::specnumber(x), rarefied = r)
             """,
             "Python": """
                 import pandas as pd
-                pd.DataFrame({"richness": richness, "expected richness at 2000": rarefied})
+                pd.DataFrame({"richness": richness, "expected richness at 1285": rarefied})
             """,
         },
         r_inputs=RESISTOME, r_packages=("vegan",), compare="table", tolerance=1e-9,
@@ -470,14 +494,18 @@ ENTRIES = [
         word="table.find_correlation_between_profiles",
         data="resistome",
         ours=_ours("""
-            result = table.find_correlation_between_profiles(first=genes, second=["temperature", "salinity"])
+            result = table.find_correlation_between_profiles(first=genes, second=["temperature", "salinity"],
+                                                             measure="aitchison")
             result
         """),
         code={
             "R": """
-                # find_correlation_between_profiles(first=genes, second=["temperature", "salinity"])
+                # find_correlation_between_profiles(first=genes, second=["temperature", "salinity"],
+                #                                   measure="aitchison")
                 set.seed(1)
-                d1 <- vegan::vegdist(x, method = "bray")
+                r <- zCompositions::cmultRepl(x, method = "GBM", output = "p-counts",  # (3)
+                                              z.delete = FALSE, suppress.print = TRUE)
+                d1 <- vegan::vegdist(as.matrix(r), method = "aitchison")
                 d2 <- stats::dist(scale(cbind(temperature, salinity)))       # (1)
                 t <- vegan::mantel(d1, d2, method = "pearson", permutations = 999)  # (2)
                 list(r = t$statistic, p = t$signif)
@@ -486,10 +514,13 @@ ENTRIES = [
                 {"statistic": r, "p-value": p}
             """,
         },
-        r_inputs=RESISTOME, r_packages=("vegan",), compare="result", fields=("statistic", "p-value"), tolerance=1e-9,
+        r_inputs=RESISTOME, r_packages=("vegan", "zCompositions"), compare="result", fields=("statistic", "p-value"),
+        tolerance=1e-9,
         choices=("measurements (not counts) in second= get straight-line distances after each column is put on the "
                  "same scale; counts would get measure=.",
-                 "the Pearson Mantel correlation with 999 permutations after set.seed(1)."),
+                 "the Pearson Mantel correlation with 999 permutations after set.seed(1).",
+                 "measure=\"aitchison\" (the read totals differ 46-fold, so not Bray-Curtis on raw reads): zeros "
+                 "replaced by estimated small values (GBM, no column deleted), then the Aitchison distance."),
         python_note="scikit-bio has a Mantel test, but it is not a simplydata dependency, so the numbers come from R "
                     "vegan.",
         also="simplydata also says which distance each set used and Legendre et al.'s caveat: Mantel is about "
@@ -500,14 +531,16 @@ ENTRIES = [
         data="resistome",
         ours=_ours("""
             result = table.find_correlation_between_profiles(first=genes, second=["temperature", "salinity"],
-                                                             test_method="procrustes")
+                                                             measure="aitchison", test_method="procrustes")
             result
         """),
         code={
             "R": """
-                # find_correlation_between_profiles(..., test_method="procrustes")
+                # find_correlation_between_profiles(..., measure="aitchison", test_method="procrustes")
                 set.seed(1)
-                d1 <- vegan::vegdist(x, method = "bray")
+                r <- zCompositions::cmultRepl(x, method = "GBM", output = "p-counts",
+                                              z.delete = FALSE, suppress.print = TRUE)
+                d1 <- vegan::vegdist(as.matrix(r), method = "aitchison")
                 d2 <- stats::dist(scale(cbind(temperature, salinity)))
                 t <- vegan::protest(stats::cmdscale(d1, k = 2), stats::cmdscale(d2, k = 2),  # (1)
                                     permutations = 999)
@@ -517,7 +550,8 @@ ENTRIES = [
                 {"statistic": r, "p-value": p}
             """,
         },
-        r_inputs=RESISTOME, r_packages=("vegan",), compare="result", fields=("statistic", "p-value"), tolerance=1e-9,
+        r_inputs=RESISTOME, r_packages=("vegan", "zCompositions"), compare="result", fields=("statistic", "p-value"),
+        tolerance=1e-9,
         choices=("PROTEST on the first two principal coordinates of each set: the Procrustes correlation and its "
                  "permutation p-value.",),
         python_note="SciPy has procrustes (the fit, without the permutation test), so the numbers come from R vegan.",
@@ -526,38 +560,38 @@ ENTRIES = [
     # ------------------------------------------------------------------ PERMANOVA family
     Entry(
         word="table.compare_profiles_of", option='test_method="anosim"',
-        data="resistome",
-        ours=_ours("""
-            table.compare_profiles_of(genes, for_each_group_in="site", test_method="anosim")
+        data="meadow",
+        ours=_ours_meadow("""
+            table.compare_profiles_of(plants, for_each_group_in="grazed", test_method="anosim")
         """),
         code={
             "R": """
-                # compare_profiles_of(genes, for_each_group_in="site", test_method="anosim")
+                # compare_profiles_of(plants, for_each_group_in="grazed", test_method="anosim")
                 set.seed(1)
                 d <- vegan::vegdist(x, method = "bray")
-                a <- vegan::anosim(d, factor(site), permutations = 999)       # (1)
+                a <- vegan::anosim(d, factor(grazed), permutations = 999)     # (1)
                 list(r = a$statistic, p = a$signif)
             """,
             "Python": """
                 {"statistic": r, "p-value": p}
             """,
         },
-        r_inputs=RESISTOME, r_packages=("vegan",), compare="result", fields=("statistic", "p-value"), tolerance=1e-9,
+        r_inputs=MEADOW, r_packages=("vegan",), compare="result", fields=("statistic", "p-value"), tolerance=1e-9,
         choices=("Clarke's ANOSIM R from ranked distances, 999 permutations after set.seed(1).",),
         python_note="scikit-bio has anosim, but it is not a simplydata dependency, so the numbers come from R vegan.",
         also="simplydata also runs the spread check (betadisper) and says what ANOSIM cannot show.",
     ),
     Entry(
         word="table.compare_profiles_of", option='show="contributions"',
-        data="resistome",
-        ours=_ours("""
-            table.compare_profiles_of(genes, for_each_group_in="site", show="contributions")
+        data="meadow",
+        ours=_ours_meadow("""
+            table.compare_profiles_of(plants, for_each_group_in="grazed", show="contributions")
         """),
         code={
             "R": """
-                # compare_profiles_of(genes, for_each_group_in="site", show="contributions")
+                # compare_profiles_of(plants, for_each_group_in="grazed", show="contributions")
                 set.seed(1)
-                s <- summary(vegan::simper(x, factor(site), permutations = 999))[[1]]  # (1)
+                s <- summary(vegan::simper(x, factor(grazed), permutations = 999))[[1]]  # (1)
                 list(a = s$average[1], sd = s$sd[1], ratio = s$ratio[1], cum = s$cumsum[1], p = s$p[1])
             """,
             "Python": """
@@ -565,7 +599,7 @@ ENTRIES = [
                  "p-value": p}
             """,
         },
-        r_inputs=RESISTOME, r_packages=("vegan",), compare="result",
+        r_inputs=MEADOW, r_packages=("vegan",), compare="result",
         fields=("average contribution", "standard deviation", "ratio", "cumulative share", "p-value"), tolerance=1e-9,
         choices=("permutations= (999, vegan's own default) shuffles after set.seed(1) give each column its p-value, "
                  "as vegan::simper does; Warton et al. 2012 show that SIMPER and its p-values can mislead, so the "
