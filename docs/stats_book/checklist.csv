@@ -344,7 +344,7 @@ Y11,Multivariate statistics,"Constrained ordination (RDA, CCA)",2,covered,17,,
 Y12,Multivariate statistics,PCoA,2,covered,17,,
 Y13,Multivariate statistics,"ANOSIM, SIMPER, Mantel, Procrustes",2,covered,17,,
 Y14,Multivariate statistics,Cluster validation (silhouette) and dendrograms,2,covered,17,,
-Y15,Multivariate statistics,Mahalanobis distance / multivariate outliers,3,covered,17,,
+Y15,Multivariate statistics,Mahalanobis distance / multivariate outliers,3,partly,17,"the Mahalanobis distance of each row to the centre, for screening outliers","R stats::mahalanobis(); scikit-learn EllipticEnvelope"
 Y16,Multivariate statistics,"Diversity indices (Shannon, Simpson), rarefaction, Chao1",2,covered,17,,
 Y17,Multivariate statistics,Partial least squares regression,3,gap,17,,R pls plsr(); scikit-learn PLSRegression
 Y18,Multivariate statistics,Multivariate normality tests,3,gap,17,,R MVN

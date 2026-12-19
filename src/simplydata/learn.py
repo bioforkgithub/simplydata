@@ -1396,8 +1396,11 @@ HELP_EXAMPLES = {
     "table.add_correspondence_axes": _tx("resistome", f'table.add_correspondence_axes(columns={_SIX_GENES})'),
     "draw_richness_curves": _ex("resistome", f'chart.draw_richness_curves(columns={_SIX_GENES}, colour="site")',
                                 "resistome_richness"),
-    "draw_cluster_tree": _ex("resistome", f'chart.draw_cluster_tree(columns={_SIX_GENES}, measure="bray-curtis", '
-                                          'names="sample")', "resistome_tree"),
+    # the plants of the meadow plots: Bray-Curtis on raw counts suits them (the read totals of the resistome differ
+    # up to 55-fold, and its own note asks for shares or Aitchison distances there; statistics book, chapter 17)
+    "draw_cluster_tree": _ex("meadow", 'chart.draw_cluster_tree(columns=["clover", "daisy", "buttercup", "dandelion", '
+                                       '"nettle", "thistle", "moss", "fern", "orchid", "yarrow"], measure="bray-curtis", '
+                                       'names="plot")', "meadow_tree"),
     # S3c-2: hidden factors
     "table.find_hidden_factors_behind": _tx("ability_tests", """        table.find_hidden_factors_behind(["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9"])"""),
     "table.check_hidden_factors": _tx("ability_tests", 'table.check_hidden_factors(measured_by={"visual": ["x1", "x2", '

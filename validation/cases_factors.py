@@ -1,5 +1,6 @@
 """The reliability study for phase S3c-2, hidden factors: table.find_hidden_factors_behind (R psych) and
-table.check_hidden_factors (R lavaan).
+table.check_hidden_factors (R lavaan); and, for chapter 17 of the statistics book, table.compare_spreads_of
+against="no links" and table.find_correlation_between with two lists (statsmodels) on the same published scores.
 
 The data are the nine mental ability tests of Holzinger & Swineford (1939), published test scores (facts). The
 cases read them from R lavaan, where the nine-test version is published (the practice table ability_tests is made up,
@@ -178,6 +179,51 @@ def _cases(Case):
              """, r_packages=("lavaan",), r_tolerance=1e-8,
              note="Real data with 30 cells emptied on purpose (the first 30 rows of x1): every row stays in, as with "
                   "lavaan's missing = \"ml\"; lavaan's own default would leave the 30 rows out."),
+        # statistics book, chapter 17: the two words whose numbers come from statsmodels, on the published scores the
+        # practice table ability_tests is made up after
+        Case("table.compare_spreads_of", 'against="no links": are the three visual tests (x1 to x3) unlinked? '
+                                         "(Bartlett's test of sphericity)", HS, "real data",
+             option='against="no links"',
+             ours="""
+                 r = sdata.table(data).compare_spreads_of(["x1", "x2", "x3"], against="no links").as_pandas()
+                 {"chi-square": r.loc[0, "statistic"], "df": r.loc[0, "degrees of freedom 1"],
+                  "p-value": r.loc[0, "p-value"]}
+             """,
+             parent="""
+                 import numpy as np
+                 from statsmodels.stats.multivariate import test_cov_diagonal
+                 z = data[["x1", "x2", "x3"]].to_numpy(float)
+                 t = test_cov_diagonal(np.cov(z, rowvar=False, ddof=1), len(z))
+                 {"chi-square": t.statistic, "df": t.df, "p-value": t.pvalue}
+             """, parent_label="statsmodels test_cov_diagonal",
+             r="""
+                 t <- psych::cortest.bartlett(cor(cbind(x1, x2, x3)), n = length(x1))
+                 list(`chi-square` = t$chisq, df = t$df, `p-value` = t$p.value)
+             """, r_packages=("psych",), r_tolerance=1e-9,
+             note="Bartlett's test of sphericity of the correlation matrix (psych::cortest.bartlett) is the same "
+                  "test as statsmodels' test of a diagonal covariance matrix."),
+        Case("table.find_correlation_between", "two lists: canonical correlation of the visual tests (x1 to x3) and "
+                                               "the speed tests (x7 to x9)", HS, "real data", option="two lists",
+             ours="""
+                 r = sdata.table(data).find_correlation_between(["x1", "x2", "x3"], ["x7", "x8", "x9"]).as_pandas()
+                 {"first": r["correlation"][0], "second": r["correlation"][1], "third": r["correlation"][2],
+                  "first p-value": r["p-value"][0]}
+             """,
+             parent="""
+                 from statsmodels.multivariate.cancorr import CanCorr
+                 s = CanCorr(data[["x1", "x2", "x3"]].to_numpy(float), data[["x7", "x8", "x9"]].to_numpy(float)
+                             ).corr_test().stats
+                 {"first": float(s["Canonical Correlation"].iloc[0]), "second": float(s["Canonical Correlation"].iloc[1]),
+                  "third": float(s["Canonical Correlation"].iloc[2]), "first p-value": float(s["Pr > F"].iloc[0])}
+             """, parent_label="statsmodels CanCorr",
+             r="""
+                 x <- cbind(x1, x2, x3); y <- cbind(x7, x8, x9)
+                 r <- cancor(x, y)$cor
+                 w <- anova(lm(y ~ x), lm(y ~ 1), test = "Wilks")
+                 list(first = r[1], second = r[2], third = r[3], `first p-value` = w[["Pr(>F)"]][2])
+             """, r_tolerance=1e-9,
+             note="The first p-value tests that all three pairs are 0: Wilks' lambda with Rao's F, which R gives as "
+                  "the test of the multivariate regression of one set on the other (anova.mlm, test = \"Wilks\")."),
     ]
 
 
@@ -189,6 +235,9 @@ def add_to(namespace) -> None:
     for d in _datasets(Dataset):
         namespace["DATASETS"][d.name] = d
     for c in _cases(Case):
+        if c.word not in ("table.find_hidden_factors_behind", "table.check_hidden_factors"):
+            namespace["CASES"].append(c)  # chapter 17: these words run in statsmodels, not R; the data come from R
+            continue
         head = c.title.split(":")[0]
         option = head if head.endswith("=") and " " not in head else ""
         ours_r = ("lavaan",) if c.word == "table.check_hidden_factors" else ("psych", "GPArotation")

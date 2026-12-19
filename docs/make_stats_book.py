@@ -305,6 +305,12 @@ def further_text(chapter: plan.Chapter) -> str:
     return "\n".join(p for e in plan.entries(chapter) for p in e.further)
 
 
+def source_text(text: str) -> str:
+    """A reference as the book prints it: no full stop right after a title's own ".", "?" or "!" ("research..",
+    "Criterion?." and "Use R!." came from adding the full stop that ends each part of a reference)."""
+    return re.sub(r"([.?!])\.(?=\s|$)", r"\1", text)
+
+
 def _entry_tex(chapter: plan.Chapter, n: int, entry: plan.Entry) -> str:
     from simplydata._method_basis import REFERENCES
 
@@ -337,7 +343,8 @@ def _entry_tex(chapter: plan.Chapter, n: int, entry: plan.Entry) -> str:
                    + pic.name + r"}\end{center}")
     out += [r"\par\noindent\textbf{Reading the answer.} " + rich(entry.reading), *_underneath_lines(entry),
             r"\par\noindent\textbf{Sources.} " + "; ".join(
-                esc(REFERENCES[k].text) + " " + r"\url{" + REFERENCES[k].link + "}" for k in entry.references)]
+                esc(source_text(REFERENCES[k].text)) + " " + r"\url{" + REFERENCES[k].link + "}"
+                for k in entry.references)]
     return "\n\n".join(out)
 
 

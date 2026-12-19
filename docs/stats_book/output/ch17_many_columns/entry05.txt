@@ -1,0 +1,5 @@
+Canonical correlation between "x1", "x2" and "x3" and "x7", "x8" and "x9" (301 rows): each pair of combinations is one combination of each set of columns, chosen so that the two are as strongly correlated as they can be; the next pair is the best one left that is not correlated with the ones before.
+  pair 1: correlation 0.430, p < 0.0001 (this pair and the ones after it all 0?)
+  pair 2: correlation 0.0699, p = 0.819 (this pair and the ones after it all 0?)
+  pair 3: correlation 0.0175, p = 0.763 (this pair and the ones after it all 0?)
+Method: statsmodels CanCorr (as R cancor()), with the p-values of its corr_test(): Wilks' lambda of this pair and the ones after it, with an F approximation. A correlation does not show that one thing causes the other.

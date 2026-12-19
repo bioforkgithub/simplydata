@@ -113,6 +113,10 @@ MEADOW_PLANTS = ('["clover", "daisy", "buttercup", "dandelion", "nettle", "thist
                  '"yarrow"]')
 PROFILE_SHOW = ("contributions",)
 DEPTH_FOLD = 2  # row totals more than two-fold apart: the depth note
+# Kaufman & Rousseeuw (1990) give the bands at two decimals (0.71-1.00, 0.51-0.70, 0.26-0.50, 0.25 or less); said
+# with the cut-offs _silhouette_reading uses, so that every width falls in the band its label names (0.253 is weak)
+SILHOUETTE_GUIDE = ("above 0.70 strong, above 0.50 to 0.70 reasonable, above 0.25 to 0.50 weak and could be made by "
+                    "the method, 0.25 or less no real structure")
 KMEANS_STARTS = 25
 R_SEED_MAX = 2 ** 31 - 1  # the largest seed R set.seed() takes
 NMDS_TRIES_UP_TO = 100  # metaMDS trymax: more starts, until the best map repeats
@@ -218,9 +222,10 @@ def _depth_note(measure, x):
         return
     totals = x.sum(axis=1)
     if totals.min() > 0 and totals.max() > DEPTH_FOLD * totals.min():
-        print(f"Note: the rows have very different totals (from {totals.min():,.0f} to {totals.max():,.0f}); "
-              "Bray-Curtis on raw counts mixes those totals (such as sequencing depth) with the make-up. Turn the "
-              'counts into shares first, or use measure="aitchison".')
+        print(f"Note: the rows have very different totals (from {totals.min():,.0f} to {totals.max():,.0f}). If the "
+              "totals come from the effort of sampling (such as sequencing depth), Bray-Curtis on raw counts mixes "
+              'them with the make-up: turn the counts into shares first, or use measure="aitchison". If they are real '
+              "amounts (such as plants in a plot), raw counts are right.")
 
 
 def _permutation_p_sentence(p, permutations, if_none, this, not_shown):
@@ -563,6 +568,16 @@ class PatternWords:
             return "weak structure that could be made by the method"
         return "no real structure"
 
+    @classmethod
+    def _silhouette_width_text(cls, width):
+        """The width with 2 decimals, or more when 2 would put it in another band of the guide (0.253 shows as 0.253,
+        not as 0.25, which the guide calls no real structure; 0.25001 shows as 0.25001, not as 0.2500)."""
+        for digits in range(2, 16):
+            text = f"{width:.{digits}f}"
+            if cls._silhouette_reading(float(text)) == cls._silhouette_reading(width):
+                return text
+        return repr(float(width))
+
     @friendly(renamed={"method": "test_method", "seed": "with_seed"})
     def add_clusters(self: _Same, columns=None, how_many=3, test_method="k-means", same_scale=True, with_seed=1, name="cluster",
                      linkage=None, measure=None, show=None) -> _Same:
@@ -694,7 +709,8 @@ class PatternWords:
             how = (f"hierarchical clustering on Euclidean distances with {linkage} linkage (SciPy "
                    f'cluster.hierarchy.linkage), the tree of R hclust(dist(x)^2, method = "{LINKAGES[linkage]}") (R '
                    "takes squared distances, and its heights are the squares of SciPy's), "
-                   + (f'cut into {how_many} by SciPy fcluster(criterion="maxclust")' if inverted
+                   + (f'cut by SciPy fcluster(t={how_many}, criterion="maxclust"), which gives at most '
+                      f"{how_many} clusters" if inverted
                       else f"and cutree(k = {how_many})"))
         elif plain:
             how = (f"hierarchical clustering on Euclidean distances with {linkage} linkage, as R "
@@ -703,7 +719,8 @@ class PatternWords:
             how = (f"hierarchical clustering on {MEASURES[measure]} distances with {linkage} linkage (SciPy "
                    f"cluster.hierarchy.linkage), the tree of R hclust(vegan::{MEASURE_R[measure]}^2, method = "
                    f'"{LINKAGES[linkage]}"), '
-                   + (f'cut into {how_many} by SciPy fcluster(criterion="maxclust")' if inverted
+                   + (f'cut by SciPy fcluster(t={how_many}, criterion="maxclust"), which gives at most '
+                      f"{how_many} clusters" if inverted
                       else f"and cutree(k = {how_many})"))
         else:
             how = (f"hierarchical clustering on {MEASURES[measure]} distances with {linkage} linkage, as R "
@@ -740,9 +757,9 @@ class PatternWords:
         if left_out is not None:  # too big for the memory one word may use: an extra figure, so left out
             print(left_out)
         elif sil is not None:
-            print(f"Average silhouette width {sil['average']:.2f}: {self._silhouette_reading(sil['average'])} "
-                  "(Kaufman & Rousseeuw's guide: above 0.70 strong, 0.51 to 0.70 reasonable, 0.26 to 0.50 weak and "
-                  "could be made by the method, 0.25 or less no real structure; R cluster::silhouette). Clusters "
+            print(f"Average silhouette width {self._silhouette_width_text(sil['average'])}: "
+                  f"{self._silhouette_reading(sil['average'])} "
+                  f"(Kaufman & Rousseeuw's guide: {SILHOUETTE_GUIDE}; R cluster::silhouette). Clusters "
                   "always appear, even in random data.")
         else:
             print("Note: the silhouette width, which says whether the clusters are real, needs R (cluster package).")
@@ -1040,7 +1057,8 @@ class PatternWords:
         time). It also checks whether the groups differ in spread (vegan::betadisper and
         permutest), because PERMANOVA can then mistake a difference in spread for a difference
         in make-up. Gives back a one-row table. test_method="anosim" gives Clarke's ANOSIM R instead
-        (vegan::anosim: 0 = groups as different as rows within them, 1 = completely apart), with
+        (vegan::anosim: from -1 to 1; 0 = groups as different as rows within them, 1 = completely apart,
+        below 0 = rows less alike within groups than between them), with
         the same spread check. show="contributions" gives SIMPER (vegan::simper): how much each
         column adds to the Bray-Curtis difference between each pair of groups, one row per pair
         and column, with the permutation p-value of each column from permutations= shuffles (as
@@ -1101,8 +1119,9 @@ class PatternWords:
 
             result = anosim(x, measure, labels, permutations, with_seed)
             r, p = result["r"], result["p"]
-            print(f'ANOSIM R = {_num(r)} (the ANOSIM statistic, not R squared) for the groups of "{for_each_group_in}" ({groups_text}): 0 means the groups are '
-                  "as different as the rows within them, 1 that they are completely apart "
+            print(f'ANOSIM R = {_num(r)} (the ANOSIM statistic, not R squared) for the groups of "{for_each_group_in}" ({groups_text}): R runs from -1 to 1 '
+                  "and is usually between 0 and 1; 0 means the groups are as different as the rows within them, 1 that "
+                  "they are completely apart, and below 0 that rows are less alike within groups than between them "
                   f"({MEASURES[measure]} distances over {_columns_used(columns)}, ranked; {permutations} permutations).")
             print(_permutation_p_sentence(
                 p, permutations, "the groups did not differ in make-up (rows no more alike within groups than between "
@@ -1189,6 +1208,6 @@ class PatternWords:
               "variable counts rise to the top even when they do not differ, and its p-values can mislead for the "
               "same reason (Warton, Wright & Wang 2012). Check them one by one (compare_averages_of), and use "
               "compare_profiles_of without show= for the test.")
-        print("The ratio is the average contribution over its standard deviation; a column that adds steadily has a "
-              "ratio above 1.")
+        print('The table given back also has each column\'s "ratio": the average contribution over its standard '
+              "deviation; a column that adds steadily has a ratio above 1.")
         return self._new_table(nw.from_dict(data, backend=self._frame.implementation))
