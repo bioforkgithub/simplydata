@@ -971,7 +971,7 @@ ENTRIES = [
             "ED50 of chemical A was 3.92 (95 % CI 3.11 to 4.73; four-parameter log-logistic model, R drc).\""
         ),
         references=("ritz2015", "oecd2006"),
-        terms=("dose-response curve", "ED50"),
+        terms=("dose-response curve", "ED50", "log scale"),
         further=(
             "Give plants a little of a weed killer, and they barely notice. Give a lot, and they die. In between, "
             "the effect grows with the dose.",

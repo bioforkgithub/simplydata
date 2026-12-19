@@ -386,7 +386,20 @@ CHAPTERS = [
             "others use the practice tables \"marks\", \"clinic\" and \"sampled_schools\". Chapter 16 turns to combining studies."),
         built=True),
     Chapter(16, "ch16_combining_studies", "Combining studies", (
-        "table.combine_studies", "draw_forest_plot", "draw_funnel_plot")),
+        "table.combine_studies", "draw_forest_plot", "draw_funnel_plot"),
+        opening=(
+            "Earlier chapters looked at one study at a time. This chapter puts several finished studies together. This is a "
+            "meta-analysis. One study rarely settles a question. Ten studies of the same question will each give "
+            "a somewhat different answer. Part of that is chance, and part is real. The first entry combines the "
+            "studies with random effects. It gives the average effect, how much the studies differ, and the range "
+            "for a new study. A forest plot shows it all in one picture. Then come the ways in: counts, or "
+            "estimates with their intervals. Later entries cover one common effect, other ways to find the spread, "
+            "and the choice of interval. Mantel-Haenszel and Peto combine counts of rare events. Subgroups and "
+            "meta-regression ask why studies differ. The funnel plot asks whether small studies are missing. "
+            "Chapter 14 combined bare p-values; this chapter combines effects. The examples use the practice "
+            "tables \"bcg\" and \"passive_smoking\". Both are made up, in the shape of real, published sets of "
+            "studies. Chapter 17 turns to patterns across many columns."),
+        built=True),
     Chapter(17, "ch17_many_columns", "Patterns across many columns", (
         "table.add_principal_components", "table.find_principal_components_of", "table.add_clusters",
         "table.find_distances_between_rows", "table.find_distances_to_rows_of", "table.add_nmds",
