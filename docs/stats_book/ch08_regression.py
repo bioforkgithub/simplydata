@@ -197,8 +197,9 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=("table.explain table_of_tests=",),
-        checklist=("N02", "N03", "F06", "N08"),
+        keys=("table.explain table_of_tests=",
+              'table.compare_averages_of based_on="trimmed averages", for_each_group_in= a list'),  # book gaps, batch C: entry text follows with the chapter extensions
+        checklist=("N02", "N03", "F06", "N08", "N16"),
         title="One test for each column: ANOVA tables of type 2 and type 3",
         question="Does each column of a model matter, tested as a whole?",
         idea=(
@@ -261,8 +262,8 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=("table.find_model_averages_of",),
-        checklist=("N04", "N11", "G12"),
+        keys=("table.find_model_averages_of", "table.compare_averages_of allowing_for="),  # book gaps, batch C: entry text follows with the chapter extensions
+        checklist=("N04", "N11", "G12", "N17"),
         title="Group averages with other columns held fixed: model averages and ANCOVA",
         question="What is the average of each group once another column is held at the same value?",
         idea=(

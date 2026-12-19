@@ -1,4 +1,4 @@
-"""Understanding 101 Packages, chapter 8: simplydata and SciPy
+"""Understanding 102 Packages, chapter 8: simplydata and SciPy
 Program 8 of 21: A smooth curve through points, and what it tells you
 
 What SciPy is for: SciPy is a toolbox for science. It has the statistical tests, the named distributions (like

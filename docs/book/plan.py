@@ -428,7 +428,7 @@ R = [
      "These R packages give the tests and measures that Python lacks: exact tests of small tables, pair tests after "
      "an ANOVA or Friedman's test, outlier tests, partial correlation, effect sizes and q-values for many tests.",
      ["effectsize", "Exact", "exact2x2", "BSDA", "nortest", "DescTools", "rstatix", "FSA", "PMCMRplus",
-      "multcompView", "ppcor", "cocor", "outliers", "EnvStats", "qvalue", "WRS2", "MVN"], [
+      "multcompView", "ppcor", "cocor", "outliers", "EnvStats", "qvalue", "WRS2", "polycor", "MVN"], [
         ("Comparing groups in pairs, and effect sizes", "clinic",
          ["doc:effect sizes with intervals (Hedges' g, omega-squared, Cramer's V) - effectsize",
           "table.compare_each_pair_of test_method=\"games-howell\"", "table.compare_each_pair_of test_method=\"scheffe\"",
@@ -456,6 +456,14 @@ R = [
           "table.find_correlation_between test_method=\"gamma\"",
           "table.add_adjusted_p_value_column test_method=\"storey\"",
           "table.add_adjusted_p_value_column test_method=\"local fdr\"", "sdata.find_correlation_from"]),
+        ("Trimmed averages in more designs, hidden scales and the spread ratio", "school",
+         ['table.compare_averages_of based_on="trimmed averages", for_each_group_in= a list',
+          "table.compare_averages_of allowing_for=", 'table.compare_averages_of p_value_by="bootstrap"',
+          'table.compare_averages_of based_on="trimmed averages", matched_by=',
+          'table.compare_each_pair_of based_on="trimmed averages", matched_by=',
+          'table.compare_averages_of based_on="trimmed averages", matched_by=, for_each_group_in= a list',
+          'table.find_correlation_between test_method="hidden bell curves"',
+          'table.compare_spreads_of test_method="biggest over smallest spread"']),
     ]),
     ("R4", "Agreement, diagnostic tests and questionnaires",
      "These R packages answer: is a test right, do two raters or two methods agree, is a questionnaire reliable, "

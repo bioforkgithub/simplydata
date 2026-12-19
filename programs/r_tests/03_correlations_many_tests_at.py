@@ -1,5 +1,5 @@
-"""Understanding 101 Packages, chapter 11: simplydata and R: Tests, pairs and effect sizes
-Program 3 of 3: Correlations and many tests at once
+"""Understanding 102 Packages, chapter 11: simplydata and R: Tests, pairs and effect sizes
+Program 3 of 4: Correlations and many tests at once
 
 What these R packages are for: These R packages give the tests and measures that Python lacks: exact tests of
 small tables, pair tests after an ANOVA or Friedman's test, outlier tests, partial correlation, effect sizes

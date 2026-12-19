@@ -1478,6 +1478,18 @@ def _add_book_gaps_b():
 _add_book_gaps_b()
 
 
+def _add_book_gaps_c():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("simplydata_validation_book_gaps_c", HERE / "cases_book_gaps_c.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.add_to(globals())
+
+
+_add_book_gaps_c()
+
+
 # ---------------------------------------------------------------- 2026-12-19: book gaps, batch D (validation/cases_book_gaps_d.py)
 def _add_book_gaps_d():
     import importlib.util

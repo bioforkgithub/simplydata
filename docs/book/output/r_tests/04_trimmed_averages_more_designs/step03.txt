@@ -1,0 +1,8 @@
+Comparing the 20 % trimmed average "marks" of yes and no at 5 values of "hours" chosen by WRS2 (an ANCOVA on trimmed averages, R WRS2::ancova(tr = 0.2)). At each value, the rows whose "hours" lies close by are compared with Yuen's test, so the two groups need not follow straight or parallel lines.
+WRS2 takes the values from the larger group's "hours": the lowest and the highest at which both groups have at least 12 rows close by, and 3 more spread evenly by rank between them (fewer than 5 when a value comes twice, as it is kept once). A row is close by when its "hours" is within one R mad() of the value: the median absolute deviation of its own group's "hours", times 1.4826, so that for bell-shaped data it matches the standard deviation.
+  hours = 0.700: yes is 5.33 higher (95 % CI -2.46 to 13.1); p = 0.067 (35 and 13 rows close by).
+  hours = 2.90: yes is 3.45 higher (95 % CI -2.09 to 8.99); p = 0.100 (76 and 35 rows close by).
+  hours = 4.20: yes is 2.14 higher (95 % CI -3.22 to 7.50); p = 0.290 (85 and 44 rows close by).
+  hours = 5.80: yes is 2.45 higher (95 % CI -3.35 to 8.26); p = 0.265 (69 and 41 rows close by).
+  hours = 9.00: yes is 3.07 higher (95 % CI -6.58 to 12.7); p = 0.372 (27 and 12 rows close by).
+Each p-value is for its own value of "hours", not adjusted for the 5 comparisons; the 95 % intervals hold for all of them at once (the studentized maximum modulus), so an interval can include 0 while its p-value is below 0.05.

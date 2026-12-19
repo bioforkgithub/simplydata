@@ -260,6 +260,8 @@ R_PACKAGES = ("survival", "vegan", "mice", "lme4", "betareg", "pscl", "car", "ef
               "WRS2",
               # book gaps, batch B: within-subject error bars (Rmisc::summarySEwithin)
               "Rmisc",
+              # book gaps, batch C: polychoric and polyserial correlations (polycor::polychor, polyserial)
+              "polycor",
               # book gaps, batch D: several columns bell-shaped together (MVN::hz, mardia, royston)
               "MVN")
 # S3d-3: the large optional packages of the Bayesian models (rstanarm with Stan). CI installs them in a step of their
@@ -413,6 +415,12 @@ R_ENTRY_POINTS = {
     # (nlme) and r from a reported statistic (effectsize)
     ("table/loglinear.py", "loglinear"), ("words/stats.py", "within_errors"), ("table/checking_r.py", "lme_ar1"),
     ("_sdata_tests.py", "find_correlation_from"),
+    # book gaps, batch C: the rest of the trimmed-average family (WRS2), hidden bell curves (polycor), Hartley's Fmax
+    # (PMCMRplus)
+    ("table/trimmed_more.py", "factorial"), ("table/trimmed_more.py", "_rmanova"), ("table/trimmed_more.py", "_bwtrim"),
+    ("table/trimmed_more.py", "matched_pairs"), ("table/trimmed_more.py", "ancova"),
+    ("table/trimmed_more.py", "bootstrap_groups"), ("table/hidden_bell.py", "hidden_bell_curves"),
+    ("table/stat_tests.py", "_hartley"),
     # book gaps, batch D: several columns bell-shaped together (MVN) and stepwise selection by AIC (stats::step)
     ("table/joint_shape.py", "joint_shape"), ("table/checking_r.py", "stepwise"),
     # book gaps, batch A: trimmed averages (WRS2) and the influence measures of a GLM

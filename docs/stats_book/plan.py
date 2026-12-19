@@ -507,6 +507,16 @@ OPTION_CHAPTERS = {
     # book gaps, batch A: trimmed averages of 3 or more groups (Wilcox's ANOVA), beside the other tests of several
     # groups; with 2 groups it is Yuen's test of chapter 4
     'table.compare_averages_of based_on="trimmed averages"': 5,
+    # book gaps, batch C: the factorial and ANCOVA forms on trimmed averages beside the ANOVA tables and ANCOVA of
+    # chapter 8, the matched and mixed forms beside the repeated-measures ANOVA of chapter 12, the bootstrap test
+    # beside the other resampling tests of chapter 14 (Hartley's Fmax and the hidden bell curves stay in their
+    # words' own chapters, 5 and 7)
+    'table.compare_averages_of based_on="trimmed averages", for_each_group_in= a list': 8,
+    "table.compare_averages_of allowing_for=": 8,
+    'table.compare_averages_of based_on="trimmed averages", matched_by=': 12,
+    'table.compare_each_pair_of based_on="trimmed averages", matched_by=': 12,
+    'table.compare_averages_of based_on="trimmed averages", matched_by=, for_each_group_in= a list': 12,
+    'table.compare_averages_of p_value_by="bootstrap"': 14,
     # chapter 6: counts (the share of each value with intervals that hold for all of them at once)
     "table.count_each interval=": 6,
     # chapter 6: counts (each pair of percents, beside the other tests of percents)

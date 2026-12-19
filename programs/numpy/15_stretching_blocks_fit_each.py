@@ -1,4 +1,4 @@
-"""Understanding 101 Packages, chapter 6: simplydata and NumPy
+"""Understanding 102 Packages, chapter 6: simplydata and NumPy
 Program 15 of 16: Stretching blocks to fit each other
 
 What NumPy is for: NumPy works with numbers that are not in a table: a list of numbers, a grid of numbers

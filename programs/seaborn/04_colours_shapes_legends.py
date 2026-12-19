@@ -1,4 +1,4 @@
-"""Understanding 101 Packages, chapter 4: simplydata and seaborn
+"""Understanding 102 Packages, chapter 4: simplydata and seaborn
 Program 4 of 5: Colours, shapes and legends
 
 What seaborn is for: seaborn draws the everyday charts of statistics: bars, lines, dots, histograms, boxes,
