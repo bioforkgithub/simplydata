@@ -222,7 +222,9 @@ GROUPS = [
                                     "f.take_transform", "f.find_area_along_path", "f.check_if_always",
                                     "f.find_turning_points", "f.find_where_undefined", "f.find_period",
                                     "f.find_fourier_series", "f.find_residue_at", "f.list_terms", "f.find_hessian",
-                                    "f.find_wronskian", "f.show_as_code", "f.show_as_tree"]),
+                                    "f.find_wronskian", "f.show_as_code", "f.show_as_tree",
+                                    # book gaps, batch D (2026-12-19): the length of a curve
+                                    "f.find_length_of_curve"]),
     ("Areas and paths over time", ["sdata.find_area_under", "sdata.find_volume_under", "sdata.find_path_over_time",
                                    "nums.turn_into_running_area",
                                    # numbers phase, batch 4
@@ -2240,6 +2242,7 @@ HELP_EXAMPLES.update({
                             'back.take_transform("inverse laplace")', "exp(-2*t)"),
     "f.find_area_along_path": _fx('formula.find_area_along_path(path="x = cos(t), y = sin(t)", between=[0, "2*pi"])',
                                   "x**2 + y**2"),
+    "f.find_length_of_curve": _fx("formula.find_length_of_curve(between=[0, 1])", "x**2"),
     "f.check_if_always": _fx('formula.check_if_always("rising", between=[-1, 1])\n'
                              'formula.check_if_always("bending up")', "x**3"),
     "f.find_turning_points": _fx("points = formula.find_turning_points()\npoints.show()", "x**3 - 3*x"),

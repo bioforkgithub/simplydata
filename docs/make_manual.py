@@ -765,6 +765,7 @@ UNDERNEATH = {
     # families for 100 %, batches 24-26 (each also has a tested entry in simplydata._underneath)
     "f.take_transform": "SymPy (laplace_transform, fourier_transform, mellin_transform ... and their inverses)",
     "f.find_area_along_path": "SymPy (line_integrate along a Curve)",
+    "f.find_length_of_curve": "SymPy (line_integrate of 1 along the Curve (x, f(x)))",
     "f.check_if_always": "SymPy (is_increasing, is_decreasing, is_strictly_increasing, is_monotonic, is_convex)",
     "f.find_turning_points": "SymPy (stationary_points)",
     "f.find_where_undefined": "SymPy (singularities)",

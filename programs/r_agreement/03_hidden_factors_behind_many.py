@@ -1,4 +1,4 @@
-"""Understanding 102 Packages, chapter 15: simplydata and R: Agreement, diagnostic tests and questionnaires
+"""Understanding 103 Packages, chapter 15: simplydata and R: Agreement, diagnostic tests and questionnaires
 Program 3 of 3: Hidden factors behind many questions
 
 What these R packages are for: These R packages answer: is a test right, do two raters or two methods agree,

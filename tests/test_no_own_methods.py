@@ -73,6 +73,8 @@ ALLOWED = {
                                                 "for inv(R) inv(R)'; statsmodels' own inv(R'R) lost 4 to 5 digits on "
                                                 "NIST Longley (data-and-fixes, A1). Approved by Manish 2026-11-22",
     "table/models.py::ModelWords._fit_model": "matrix_rank: checks the columns before fitting",
+    "table/joint_shape.py::joint_shape": "matrix_rank: checks the columns before R MVN (its solve(tol = 1e-25) lets a "
+                                         "straight-line mix through), as _fit_model does (book gaps, batch D)",
     "table/models.py::ModelWords._more_model": "matrix_rank: the same column check before fitting",
     "table/models.py::ModelWords._explain_matched": "matrix_rank: the same column check before conditional logistic "
                                                     "regression (statsmodels ConditionalLogit)",

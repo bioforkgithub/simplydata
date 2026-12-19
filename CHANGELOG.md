@@ -5,9 +5,37 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
-- Statistics book, "Not in simplydata yet": each of the 88 topics now gives "Learn it", the official page of the
+- Statistics book, "Not in simplydata yet": each of the 86 topics now gives "Learn it", the official page of the
   function that does it, and "How to do it today", one line on carrying the table over with table.as_pandas() or
   table.save() and going on in that package. A test checks every link is there and the line uses only simplydata words.
+- Book gaps, batch D (the statistics book's topic checklist): `compare_shape_to([list of columns], "normal")` tests
+  whether several columns are bell-shaped together, by Henze-Zirkler (the default), `test_method="mardia"` (skewness
+  and kurtosis) or `"royston"` (R MVN `hz()`, `mardia()`, `royston()`, called directly because `mvn()`'s default
+  rounds to 3 digits; rows with an empty cell are left out with a note; a column that is a straight-line mix of the
+  others stops); `find_columns_that_predict(test_method="step by step")` does stepwise selection by AIC (R stats
+  `step(direction = "both")` from the model with every `using=` column, the same steps as MASS `stepAIC()`, lm or glm
+  for `outcome="yes or no"` and `"counts"`), prints every step and warns that the final p-values are too small;
+  `list_ways_to_choose("all sizes", out_of=[...])` lists the power set (SymPy `subsets` for each size, the 100,000-way
+  limit applies) and `count_ways_to_choose("all sizes", out_of=n)` counts it (2**n, exact); and the new word
+  `formula.find_length_of_curve(between=[a, b])` gives the exact length of a curve (SymPy `line_integrate` of 1 along
+  the curve), or stops with the `sdata.find_area_under(...)` call that gives the number. MVN (MIT, a separate R
+  program) joins the R packages CI installs and environment-full.yml. Nine new reliability-study cases
+  (validation/cases_book_gaps_d.py), on Anderson's irises, Holzinger & Swineford's ability tests, swiss, MASS
+  birthwt and closed forms, checked against NumPy/SciPy formulas, statsmodels, SymPy, MVN, MASS and pracma; checklist
+  rows L11 and Y18 are now covered, with new rows AE04 (power sets) and AE07 (length of a curve). With a list of
+  columns and "normal", `compare_shape_to` used to stop with one call per column; it now tests them together
+  (with another shape it still stops with one call per column). Review fix round: `find_length_of_curve` checks with
+  SymPy `continuous_domain` that the curve is real, unbroken and smooth on the range, and stops with the pieces to
+  measure (it used to add up across the break of 1/x at 0, give a complex "length" for sqrt(x) on [-1, 0], and stop
+  with a raw TypeError for abs(x)); its decimal advice is the length element sqrt(1 + slope**2); a column with the
+  same value in every row now stops with that reason in all three joint tests, the joint tests' rank guard works on
+  the columns put on one scale, and an R "singular" stop gives advice on units; `"gaussian"`, `"bell"` and the other
+  names of `"normal"` now do exactly what `"normal"` does in `compare_shape_to` (one column: Shapiro-Wilk, not the
+  simulated Anderson-Darling test of another shape; a list: the joint test); the step-by-step rows say "start" /
+  "all columns" and "model left" (was "final model"), and an interaction in `using=` is named once ("hours :
+  breakfast"; the interaction of "hours" and "breakfast" in the printout) and counted as a term; counts of more than
+  4,000 digits print how many digits they have instead of stopping with Python's ValueError (the exact whole number
+  still comes back).
 - Statistics book, book gaps A, B and C: new or extended entries for every item of the three batches. These are
   trimmed averages (chapters 4, 5, 8, 12 and 14), the mosaic plot and log-linear analysis (chapter 6), hidden bell
   curves and the semi-partial correlation (chapter 7), Box-Tidwell and the influence measures (chapter 9),

@@ -172,7 +172,7 @@ L07,"Robust, quantile, penalised and smooth regression","LOESS as a model (predi
 L08,"Robust, quantile, penalised and smooth regression",Smoothing spline through points,2,covered,7,,,,
 L09,"Robust, quantile, penalised and smooth regression",Ridge regression,3,partly,9,pure ridge regression,R glmnet glmnet(alpha = 0),https://glmnet.stanford.edu/reference/glmnet.html,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then glmnet glmnet(alpha = 0)."
 L10,"Robust, quantile, penalised and smooth regression",Lasso / elastic net with cross-validated penalty,2,covered,9,,,,
-L11,"Robust, quantile, penalised and smooth regression",Stepwise selection by AIC,3,gap,9,,"R step(), MASS stepAIC()",https://stat.ethz.ch/R-manual/R-patched/library/stats/html/step.html,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then step()."
+L11,"Robust, quantile, penalised and smooth regression",Stepwise selection by AIC,3,covered,9,,,,
 L12,"Robust, quantile, penalised and smooth regression",Robust ANOVA on trimmed means,3,covered,5,,,,
 M01,Mixed / multilevel models and GEE,"Linear mixed model, random intercept (REML)",1,covered,12,,,,
 M02,Mixed / multilevel models and GEE,ICC from a mixed model,2,covered,12,,,,
@@ -356,7 +356,7 @@ Y14,Multivariate statistics,Cluster validation (silhouette) and dendrograms,2,co
 Y15,Multivariate statistics,Mahalanobis distance / multivariate outliers,3,partly,17,"the Mahalanobis distance of each row to the centre, for screening outliers",R stats::mahalanobis(); scikit-learn EllipticEnvelope,https://stat.ethz.ch/R-manual/R-patched/library/stats/html/mahalanobis.html,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then mahalanobis()."
 Y16,Multivariate statistics,"Diversity indices (Shannon, Simpson), rarefaction, Chao1",2,covered,17,,,,
 Y17,Multivariate statistics,Partial least squares regression,3,gap,17,,R pls plsr(); scikit-learn PLSRegression,https://scikit-learn.org/stable/modules/generated/sklearn.cross_decomposition.PLSRegression.html,"table.as_pandas(), then scikit-learn PLSRegression on that data frame."
-Y18,Multivariate statistics,Multivariate normality tests,3,gap,17,,R MVN,https://cran.r-project.org/web/packages/MVN/refman/MVN.html#topic+mvn,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then MVN mvn()."
+Y18,Multivariate statistics,Multivariate normality tests,3,covered,17,,,,
 Y19,Multivariate statistics,Gaussian mixture / model-based clustering,3,gap,17,,R mclust; scikit-learn GaussianMixture,https://scikit-learn.org/stable/modules/generated/sklearn.mixture.GaussianMixture.html,"table.as_pandas(), then scikit-learn GaussianMixture on that data frame."
 Y20,Multivariate statistics,Indicator species analysis,3,gap,17,,R indicspecies multipatt(),https://cran.r-project.org/web/packages/indicspecies/refman/indicspecies.html#topic+multipatt,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then indicspecies multipatt()."
 Y21,Multivariate statistics,Robust MANOVA (not in simplydata yet; PERMANOVA is a distance-based alternative),3,gap,5,,"R rrcov Wilks.test(method = ""mcd""); R WRS cmanova(), mulrank() (not on CRAN)",https://cran.r-project.org/web/packages/rrcov/refman/rrcov.html#topic+Wilks.test,"table.save(""my_table.csv""); in R, read.csv(""my_table.csv""), then rrcov Wilks.test(method = ""mcd"")."
@@ -435,3 +435,5 @@ SM08,statsmodels tasks with no simplydata word,State-space models (unobserved co
 AE01,Probability and maths basics (Saha),Chance of an event from a list of every outcome (sample space),2,covered,2,,,,
 AE02,Probability and maths basics (Saha),Venn diagram of the values groups share,2,covered,2,,,,
 AE03,Probability and maths basics (Saha),Unit conversion,2,covered,1,,,,
+AE04,Probability and maths basics (Saha),Power set (every subset of every size),3,covered,2,,,,
+AE07,Probability and maths basics (Saha),Length of a curve,3,covered,2,,,,

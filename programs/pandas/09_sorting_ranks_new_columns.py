@@ -1,4 +1,4 @@
-"""Understanding 102 Packages, chapter 1: simplydata and pandas
+"""Understanding 103 Packages, chapter 1: simplydata and pandas
 Program 9 of 16: Sorting, ranks and new columns
 
 What pandas is for: pandas works with tables. A table has rows and columns, like a sheet in Excel. With pandas

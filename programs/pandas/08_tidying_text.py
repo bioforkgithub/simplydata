@@ -1,4 +1,4 @@
-"""Understanding 102 Packages, chapter 1: simplydata and pandas
+"""Understanding 103 Packages, chapter 1: simplydata and pandas
 Program 8 of 16: Tidying text
 
 What pandas is for: pandas works with tables. A table has rows and columns, like a sheet in Excel. With pandas

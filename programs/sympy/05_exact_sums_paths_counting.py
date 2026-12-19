@@ -1,4 +1,4 @@
-"""Understanding 102 Packages, chapter 10: simplydata and SymPy
+"""Understanding 103 Packages, chapter 10: simplydata and SymPy
 Program 5 of 7: Exact sums, paths and counting
 
 What SymPy is for: SymPy does exact maths with letters, the way you do it on paper. It keeps 1/3 as 1/3, not
@@ -44,6 +44,17 @@ teams.show()
 # SymPy job: listing ordered choices (variations).
 prizes = sdata.list_ways_to_order(2, out_of=["Ana", "Ben", "Chen"])
 prizes.show()
+
+# ---- Step 6: Every size at once
+# Every team that can be made from 3 people, from nobody to all three: 8 ways, the smallest first.
+# SymPy job: the power set (subsets for each size).
+teams = sdata.list_ways_to_choose(how_many="all sizes", out_of=["Ana", "Ben", "Chen"])
+teams.show()
+
+# ---- Step 7: Count every size at once
+# With 10 toppings, how many different pizzas can be made, from none to all ten? 2 to the power 10.
+# SymPy job: counting the power set (2**n).
+sdata.count_ways_to_choose(how_many="all sizes", out_of=10)
 
 
 # ---- What you learned

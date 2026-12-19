@@ -736,8 +736,9 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=("table.find_columns_that_predict",),
-        checklist=("L09", "L10"),
+        keys=("table.find_columns_that_predict",
+              'table.find_columns_that_predict test_method="step by step"'),  # book gaps, batch D: entry text follows with the chapter extensions
+        checklist=("L09", "L10", "L11"),  # L11 (stepwise selection by AIC): entry text follows with the chapter extensions
         title="Letting the data choose columns, with care: the lasso and the elastic net",
         question="Which of many columns help to predict the outcome?",
         idea=(

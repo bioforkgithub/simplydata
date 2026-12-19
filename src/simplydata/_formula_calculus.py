@@ -9,7 +9,8 @@ named in what is printed:
 * take_transform: SymPy's laplace_transform and its kin for the Fourier, Mellin, sine, cosine and Hankel
   transforms, and their inverses (Laplace with where it holds, Mellin with its strip, the others with
   noconds=True);
-* find_area_along_path: line_integrate along SymPy's Curve; check_if_always: is_increasing, is_decreasing,
+* find_area_along_path: line_integrate along SymPy's Curve; find_length_of_curve (book gaps, batch D, S7): line_integrate
+  of 1 along the Curve (x, f(x)); check_if_always: is_increasing, is_decreasing,
   is_strictly_increasing, is_strictly_decreasing, is_monotonic, is_convex; find_turning_points: stationary_points;
   find_where_undefined: singularities; find_period: periodicity;
 * find_fourier_series: fourier_series, then truncate; find_residue_at: residue; list_terms: sequence;
@@ -336,6 +337,123 @@ class _CalculusWords:
         print(f"The area under {_show(self._expr)} along the path {said}, {t} from {_show(ends[0])} to "
               f"{_show(ends[1])}: {_show(found)}   (SymPy line_integrate)")
         return _back(sp, found)
+
+    @friendly
+    @one_deadline
+    def find_length_of_curve(self, between=None):
+        """The length of the curve y = formula between two values of its letter (the arc length).
+        length = formula.find_length_of_curve(between=[0, 1])
+
+        formula = sdata.formula("x**2"), then formula.find_length_of_curve(between=[0, 1]) gives 1.4789, exactly
+        asinh(2)/4 + sqrt(5)/2: the length of the curve y = x**2 from x = 0 to x = 1, as a piece of string laid
+        along it would measure (SymPy line_integrate of 1 along the Curve (x, x**2), which builds the length element
+        sqrt(1 + slope**2) and adds it up). The formula has one letter; between= is where that letter starts and
+        ends (numbers, or formulas of numbers such as "pi"). When SymPy finds no exact length, it stops and gives the
+        sdata.find_area_under(...) call that adds up the same length element as a decimal (SciPy quad). Gives a
+        number. Sibling: find_area_along_path. Other names: arc length, arclength, curve length.
+        """
+        from ._errors import SimplydataError
+        from ._formula import _guarded, _show, need_sympy
+        from ._formula_algebra import _back
+
+        sp = need_sympy("formula.find_length_of_curve()")
+        example = 'formula.find_length_of_curve(between=[0, 1])   (with formula = sdata.formula("x**2"))'
+        letters = self._letters()
+        if len(letters) > 1:
+            raise SimplydataError(f"find_length_of_curve() measures the curve y = formula of one letter; "
+                                  f"{_show(self._expr)} has {len(letters)} letters ({', '.join(letters)}). Give the "
+                                  "others numbers first with formula.put_in(...).")
+        ends = _range(sp, between, "between=", example)
+        if ends is None:
+            raise SimplydataError(f"find_length_of_curve() needs between=, where the letter starts and ends.\n"
+                                  f"For example:  {example}")
+        x = self._symbol(letters[0]) if letters else sp.Symbol("x")
+        where = f"from {x} = {_show(ends[0])} to {x} = {_show(ends[1])}"
+        # SymPy's integration tries random points (sympy.core.random), and in the helper process that kept for the
+        # session their state is whatever earlier jobs left: the same length took 0.3 s or 2.8 s, and on a slow
+        # computer ran past the time limit (PR #165 CI, windows 3.12). SymPy's own seed fixes its path; the length is
+        # the same for every seed.
+        from sympy.core import random as sympy_random
+
+        _guarded(sympy_random.seed, 0, what="SymPy random seed")
+        self._check_unbroken_curve(sp, x, ends, where)
+        across, up = sp.Dummy("across"), sp.Dummy("up")  # the plane's two letters; the length element needs no field
+        curve = sp.Curve([x, self._expr], (x, *ends))
+        found = _guarded(sp.line_integrate, sp.Integer(1), curve, [across, up], what="SymPy line_integrate")
+        if found == sp.oo:
+            print(f"The curve y = {_show(self._expr)} {where} is endlessly long   (SymPy line_integrate)")
+            return math.inf
+        value = _guarded(found.evalf, what="SymPy evalf")
+        if found.has(sp.Integral) or not value.is_number or value.has(sp.Subs, sp.Derivative):
+            # the length element itself, sqrt(1 + slope**2) with the slope from SymPy diff: the integrand line_integrate
+            # leaves can come back rewritten with the wrong sign (sqrt(...)/x for (x**2)**(1/3) on [-1, 0])
+            element = _guarded(sp.sqrt, 1 + _guarded(sp.diff, self._expr, x, what="SymPy diff") ** 2, what="SymPy sqrt")
+            low, high = (f'"{_show(e)}"' if not e.is_Number else _show(e) for e in ends)
+            raise SimplydataError(f"SymPy found no exact length of the curve y = {_show(self._expr)} {where} (SymPy "
+                                  f"line_integrate left the integral of {_show(element)}). As a decimal, add up that "
+                                  f'length element: sdata.find_area_under("{_show(element)}", between=[{low}, '
+                                  f"{high}])\n(SciPy quad).")
+        if _guarded(sp.im, value, what="SymPy im") != 0:
+            raise SimplydataError(f"SymPy gives a complex number for the length of the curve y = {_show(self._expr)} "
+                                  f"{where} ({_show(found)}): SymPy reads the formula as a complex number for part of "
+                                  "the range (for example x**(2/3) of a negative x). A length is a real number, so "
+                                  "simplydata stops. Choose between= where the formula gives real numbers, or write "
+                                  "it so that it does (for example real_root(x, 3)**2 for the real cube root squared).")
+        shown = _show(found)
+        decimal = _back(sp, found)
+        about = "" if found.is_Integer or not isinstance(decimal, float) else f" (about {decimal:.6g})"
+        print(f"The length of the curve y = {_show(self._expr)} {where}: {shown}{about}   (SymPy line_integrate of 1 "
+              f"along Curve([{x}, {_show(self._expr)}]))")
+        return decimal
+
+    def _check_unbroken_curve(self, sp, x, ends, where: str) -> None:
+        """find_length_of_curve: SymPy continuous_domain says where y = formula is real and unbroken, and where its slope
+        is; a break or a corner inside the range stops with the pieces to measure (review fix round, PR #165)."""
+        from sympy.calculus.util import continuous_domain
+
+        from ._errors import SimplydataError
+        from ._formula import _guarded, _show
+
+        whole = sp.Interval(*ends)
+        inside = sp.Interval.open(*ends)
+        shown = _show(self._expr)
+        cannot = (f"SymPy cannot check that y = {shown} is one unbroken, smooth curve {where} (calculus "
+                  "continuous_domain), so simplydata does not measure it. For a formula with abs(), corners or pieces, "
+                  "measure each smooth piece on its own, written without abs() or Piecewise, and add the lengths: for "
+                  "abs(x) from -1 to 1, sdata.formula('-x') between=[-1, 0] and sdata.formula('x') between=[0, 1].")
+        try:
+            real = _guarded(continuous_domain, self._expr, x, whole, what="SymPy continuous_domain")
+        except (NotImplementedError, TypeError, ValueError):
+            raise SimplydataError(cannot) from None
+        missing = whole - real
+        gaps = missing & inside
+        if missing != sp.S.EmptySet and not isinstance(missing, sp.FiniteSet):
+            raise SimplydataError(f"y = {shown} has no real value for {x} in {_show(missing)} (for example the square "
+                                  f"root or the log of a negative number), so there is no curve there to measure. "
+                                  f"Choose between= where the formula gives real numbers (SymPy continuous_domain: "
+                                  f"{_show(real)}).")
+        if gaps != sp.S.EmptySet:
+            points = ", ".join(f"{x} = {_show(p)}" for p in sorted(gaps, key=float))
+            raise SimplydataError(f"y = {shown} is not defined at {points}, inside between=[{_show(ends[0])}, "
+                                  f"{_show(ends[1])}], so the curve breaks there (SymPy continuous_domain): near such a "
+                                  "break a curve can run off endlessly, and its length across the break has no "
+                                  "meaning. Measure a piece on one side of the break, with between= ending before it.")
+        try:
+            slope = _guarded(sp.diff, self._expr, x, what="SymPy diff")
+            smooth = _guarded(continuous_domain, slope, x, inside, what="SymPy continuous_domain")
+        except (NotImplementedError, TypeError, ValueError):
+            raise SimplydataError(cannot) from None
+        corners = inside - smooth
+        if corners == sp.S.EmptySet:
+            return
+        if not isinstance(corners, sp.FiniteSet):
+            raise SimplydataError(cannot)
+        cuts = [ends[0], *sorted(corners, key=float), ends[1]]
+        pieces = " and ".join(f"between=[{_show(a)}, {_show(b)}]" for a, b in zip(cuts, cuts[1:]))
+        points = ", ".join(f"{x} = {_show(p)}" for p in cuts[1:-1])
+        raise SimplydataError(f"The slope of y = {shown} jumps or runs off at {points} (a corner or a sharp point; "
+                              f"SymPy continuous_domain of the slope), inside the range, so simplydata does not measure "
+                              f"across it in one go. Measure each smooth piece and add the lengths: {pieces}.")
 
     def _path_pieces(self, path, example: str) -> dict:
         from ._errors import SimplydataError

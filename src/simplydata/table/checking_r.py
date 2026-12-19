@@ -153,6 +153,25 @@ def lasso(X, y, family, alpha, seed):
                                    "simplydata leaves out", **values))
 
 
+# ---------------------------------------------------------------- find_columns_that_predict(test_method="step by step")
+def stepwise(model):
+    """R stats::step(m, direction = "both", trace = 0) from the model with every column (book gaps, batch D, F22):
+    the steps (s$anova: Step and AIC), the terms kept, the coefficient names of the full model (to name the columns)
+    and the final model's estimates, standard errors and p-values (summary())."""
+    safe = {}
+    values, code = r_data(model, safe)
+    code += r_fit(model, safe)
+    code += ("s <- stats::step(m, direction = 'both', trace = 0); a <- s$anova; "
+             "cs <- summary(s)$coefficients; "
+             "list(steps = as.character(a$Step), aic = a$AIC, kept = attr(stats::terms(s), 'term.labels'), "
+             "start_terms = attr(stats::terms(m), 'term.labels'), full_names = names(stats::coef(m)), "
+             "names = rownames(cs), coef = unname(cs[, 1]), se = unname(cs[, 2]), p = unname(cs[, 4]))")
+    return _flat(_call(code, FIT_PACKAGES.get(model["kind"], ()), source="stats::step",
+                       what="Choosing columns step by step (R stats::step())",
+                       python_note="statsmodels has no stepwise selection, so the steps come from R's own step()",
+                       **values))
+
+
 # ---------------------------------------------------------------- compare_models(check_on_left_out_rows=True)
 def left_out_rows(models, seed, parts=10):
     """R boot::cv.glm(d, m, K = parts) of each model after the same set.seed(seed), so every model is checked on the

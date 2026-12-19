@@ -1,8 +1,16 @@
-Best power (Box-Cox): 0.893 (95 % CI 0.398 to 1.39): the power that brings the leftovers of the model explain("marks", using=['breakfast']) closest to a normal shape.
-A nearby simple choice: no change (power 1).
-  Log (power 0) is outside the interval.
-  No change (power 1) is inside the interval.
-Log: If the log (power 0) were truly right, a best power this far from 0 would turn up in fewer than 1 in 1000 studies like this one (p = 0.0002).
-No change: If no change (power 1) were truly right, a best power this far from 1 would turn up in about 67 of 100 studies like this one (p = 0.673). This does not show that no change is needed.
-Method: R car::powerTransform(lm(marks ~ breakfast), family = "bcPower"): the power by maximum likelihood with its Wald 95 % interval, the rounded power car suggests, and likelihood-ratio tests of power 0 and 1 (car::testTransform).
-Note: for counts or shares, a model made for them (explain(..., outcome="counts" or "shares")) is usually better than a power.
+Note: 19 rows with an empty cell in "marks" or "hours" or "sleep" or "days_absent" were skipped.
+Checking the model of "marks" (161 rows) in four pictures, as R plot(lm(marks ~ hours + sleep + days_absent)):
+  1. residuals against fitted values: an even band around 0, with no curve, means the form fits;
+  2. normal Q-Q: dots on the line mean the residuals follow a bell curve;
+  3. scale-location: a flat line means the spread is the same everywhere;
+  4. residuals against leverage: rows beyond the dashed lines (Cook's distance 0.5 and 1) pull the model strongly.
+Numbers from statsmodels (OLSInfluence or GLMInfluence); the smooth lines are LOWESS, as R panel.smooth. Pictures help judge a model better than tests of the residuals.
+Under picture 3, two tests of equal spread (notes only: with many rows they flag even small, harmless differences, so judge by the picture):
+  Breusch-Pagan test (Koenker's studentised form, as R lmtest::bptest()): chi-square = 3.07, df = 3; about 38 of 100 studies would show this much if the spread were truly the same everywhere (p = 0.380).
+  White's test (the columns, their squares and products, as R lmtest::bptest(m, ~ the same)): chi-square = 4.25, df = 9; about 89 of 100 studies would show this much if the spread were truly the same everywhere (p = 0.894).
+  A large p-value does not show that the spread is the same everywhere, only that the test cannot tell.
+Further checks (rows in table order; sorted_by= adds the tests of time order) that flag a problem (p below 0.05); show="numbers" gives all 7:
+  Harvey-Collier test (t): does a straight line fit? (the recursive residuals should average 0) about 1 of 1000 studies would show this much if all were fine (p = 0.001).
+Note: the Harvey-Collier test reads the rows in table order, so its answer can change when the table is sorted another way. If the table is sorted by group or by time, a flag may come from that order, not from the model's form. If the table is sorted by group, a flag can mean the rows of a group are alike: use grouped_by= (or robust_errors=). The RESET test, White's tests and the Lagrange multiplier test of linearity do not depend on the order of the rows.
+Further checks: statsmodels.stats.diagnostic (durbin_watson, het_goldfeldquandt, spec_white, linear_reset, linear_rainbow, linear_lm); R lmtest gives the same numbers for most of them. The Harvey-Collier test: R lmtest::harvtest() (statsmodels' own linear_harvey_collier() takes its t-test from the wrong row unless the model has 3 values).
+How strongly each column is linked with the others (variance inflation factor, statsmodels variance_inflation_factor, as R car::vif()): "hours" 1.25, "sleep" 1.04 and "days_absent" 1.29. Above 5 a column's effect is hard to tell apart from the others'.
