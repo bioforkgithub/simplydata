@@ -404,6 +404,35 @@ class MoreNumberWords:
         print(f"Angles changed from {other} to {unit}. NumPy: np.{func.__name__}({self._name})")
         return self._change(f"change angles to {unit}", new)
 
+    @friendly(others={"from_unit": "recorded_in", "from_units": "recorded_in", "to_unit": "to", "to_units": "to",
+                      "into_unit": "to", "into": "to"})
+    def change_unit(self: _Same, to=None, recorded_in=None) -> _Same:
+        """Change the numbers into another unit, such as miles into km. numbers.change_unit(to="km", recorded_in="miles")
+
+        The numbers change in place (numbers.undo() takes them back), and the sentence shows one number before and
+        after. Temperatures (celsius, fahrenheit, kelvin, rankine; also C, F, K) by SciPy
+        scipy.constants.convert_temperature, as readings (the zero point moves too; differences of temperature are
+        multiplied instead, numbers.times(1.8) for celsius into fahrenheit); lengths, masses, times, volumes, areas
+        and speeds (km/h, m/s, mph) by the exact factor of SymPy sympy.physics.units.convert_to (simplydata[exact]).
+        Unit symbols keep their letter case ("Mm" is not "mm"). Units of different kinds stop and list the units of
+        the same kind, as table.change_unit_in does for a column. Empty numbers stay empty.
+        """
+        from .. import _unit_change
+
+        if to is None or recorded_in is None:
+            raise SimplydataError("change_unit() needs to= (the unit the numbers should be in) and recorded_in= (the "
+                                  "unit they are in now)." + self._example('change_unit(to="km", '
+                                                                           'recorded_in="miles")'))
+        convert, how, said, note = _unit_change.conversion(recorded_in, to)
+        old = self._values.astype(float)
+        new = convert(old)
+        print(f"The numbers are now in {said[1][1]} (they were in {said[0][1]})."
+              + _unit_change.example_sentence(old.ravel(), np.asarray(new).ravel(), said))
+        if note:
+            print(note)
+        print(f"Method: {how}.")
+        return self._change(f"change unit to {said[1][1]} (recorded in {said[0][1]})", np.asarray(new, dtype=float))
+
     def _floor_divide(self, number, over=None):
         if hasattr(self, "_lined_up"):
             lined, b, _ = self._lined_up(number, "divide_by", over)

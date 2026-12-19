@@ -73,6 +73,7 @@ LAYER_KINDS.update({"answer_bars": "draw_answer_bars", "cluster_tree": "draw_clu
 LAYER_KINDS.update({"draw_bars_3d": "bars_3d", "draw_sticks": "draw_sticks", "draw_flow_arrows": "flow_arrows",
                     "draw_spectrum_over_time": "draw_spectrum_over_time"})
 LAYER_KINDS["draw_share_tiles"] = "share_tiles"  # book gaps, batch A (F11): the mosaic plot
+LAYER_KINDS["draw_shared_circles"] = "shared_circles"  # book gaps, batch B (S2): the Venn diagram
 NEEDS_LAYER = {"fit_line": {"dots"}, "fit_curve": {"dots"}, "fit_formula": {"dots"}, "fit_dose_response": {"dots"},
                "side_histograms": {"dots"}, "smooth_line": {"dots", "lines"},
                "error_bars": {"dots", "lines", "polar", "dots_3d"}, "fit_distribution": {"histogram", "density"}}

@@ -22,7 +22,7 @@ jobs:
           python-version: "3.11"
       - uses: astral-sh/setup-uv@v7
       - name: Install the oldest allowed versions (no R, no rpy2)
-        run: uv pip install --system --resolution lowest-direct -e ".[test,systems,files,sql,web,xarray,exact]"
+        run: uv pip install --system --resolution lowest-direct -e ".[test,systems,files,sql,web,xarray,exact,venn]"
       - name: Show the versions installed
         run: |
           echo '### Oldest allowed versions' >> "$GITHUB_STEP_SUMMARY"
@@ -45,3 +45,4 @@ jobs:
           SIMPLYDATA_REQUIRE_CONTROL: "1"
           SIMPLYDATA_REQUIRE_PLOTLY: "1"
           SIMPLYDATA_REQUIRE_SYMPY: "1"
+          SIMPLYDATA_REQUIRE_VENN: "1"

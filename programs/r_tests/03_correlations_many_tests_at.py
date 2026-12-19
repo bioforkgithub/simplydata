@@ -1,4 +1,4 @@
-"""Understanding 100 Packages, chapter 11: simplydata and R: Tests, pairs and effect sizes
+"""Understanding 101 Packages, chapter 11: simplydata and R: Tests, pairs and effect sizes
 Program 3 of 3: Correlations and many tests at once
 
 What these R packages are for: These R packages give the tests and measures that Python lacks: exact tests of
@@ -65,6 +65,12 @@ genes.show_first_rows(5)
 # R (qvalue) job: the local false discovery rate (lfdr of qvalue).
 genes.add_adjusted_p_value_column("local_fdr", test_method="local fdr")
 genes.show_first_rows(5)
+
+# ---- Step 9: A correlation from a paper's t-value
+# A paper gives only t = 2.31 with 28 degrees of freedom. That is enough for the correlation r and its 95 %
+# interval, to compare with other studies.
+# R (effectsize) job: turning a t-value into r (t_to_r).
+sdata.find_correlation_from(t=2.31, degrees_of_freedom=28)
 
 
 # ---- What you learned

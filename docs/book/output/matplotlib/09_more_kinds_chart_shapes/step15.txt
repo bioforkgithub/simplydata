@@ -1,0 +1,1 @@
+Circles: the different values of "fruit" in each "shop" group, the overlaps the values they share, with the counts written in (matplotlib-venn venn2 / venn3; sizes follow the counts).

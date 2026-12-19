@@ -5,6 +5,43 @@ names the new word; a renamed option keeps working for one release and prints a 
 
 ## Unreleased
 
+- Book gaps, batch B (the statistics book's topic checklist): `compare_counts_of(column, for_each_group_in=[two or
+  more columns])` does the hierarchical loglinear analysis by backward elimination, one interaction at a time
+  with the likelihood-ratio test of nested R MASS `loglm()` fits (fitted to 1e-10, the same deviances as a Poisson
+  GLM; `show="cells"` with a list stops with advice); `draw_error_bars(matched_by=)` draws within-subject bars
+  (Cousineau 2005 with Morey's 2008 correction, R Rmisc `summarySEwithin`; "standard deviation" stops with advice);
+  `explain(grouped_by=, neighbours_alike_in_order_of=)` fits AR(1) inside a mixed model (R nlme `lme` with `corAR1`,
+  or `corCAR1` for uneven gaps; `own_slope_for=` gives the random slope), compared with the same model without it;
+  the new chart word `draw_shared_circles` draws a Venn diagram of 2 or 3 groups (matplotlib-venn, MIT, in the new
+  optional extra `simplydata[venn]`; the light install is unchanged); the new words `table.change_unit_in` and
+  `numbers.change_unit` change units, temperatures by SciPy `convert_temperature` and the others by SymPy's exact
+  `convert_to` factor (simplydata[exact]), with undo, and units of different kinds stop with the units of the same
+  kind; and the new word `sdata.find_correlation_from(t= | z= | d= | odds_ratio=)` turns a reported statistic into r
+  (R effectsize `t_to_r`, `z_to_r`, `d_to_r`, `oddsratio_to_r`). Rmisc (GPL-3, a separate R program) joins the R
+  packages CI installs and environment-full.yml. Eleven new reliability-study cases (validation/cases_book_gaps_b.py),
+  on HairEyeColor, UCBAdmissions, Student's sleep data, nlme's BodyWeight, mtcars, Lake Huron, nottem and the exact
+  factors of NIST SP 811; checklist rows D15, M13 are now covered, F10 partly (conversions into r), with new rows
+  M16, AE02 and AE03.
+  Review fixes: the loglinear analysis is now true backward elimination (from the saturated model, the interaction
+  with the largest p-value of 0.05 or more taken out one at a time, the model fitted again, the hierarchy kept),
+  with the joint tests of all interactions of K columns and more, every step's tests, and the final model, every
+  column named, with its likelihood-ratio and Pearson chi-square against the saturated model; a note when a whole
+  combination of two columns is empty; the result table has the columns step, term, statistic name, statistic,
+  degrees of freedom, p-value and "what happened" ("all at once", "step 1" ... "model left"; "taken out", "kept"). The AR(1) inside a mixed model counts its steps from each group's own
+  start (groups evenly spaced but starting part of a step later made R stop), says why R `intervals()` gave no
+  interval, and says when uneven gaps switch every group to `corCAR1`. The units words are now
+  `table.change_unit_in(column, to=, recorded_in=)` and `numbers.change_unit(to=, recorded_in=)`, as
+  `change_time_zone_in` (renamed before release by the naming method; `from_unit=` and `to_unit=` are other
+  names); unit symbols keep their letter case ("Mm" stops instead of becoming "mm"), the sentences say "1 mile",
+  "degrees Celsius", the exact factor is printed as a decimal too, and temperatures say how to change a column of
+  differences (multiplied, without the offset). `find_correlation_from(z=)` says that Rosenthal's z / sqrt(N) of many
+  textbooks gives a slightly larger r than effectsize's z / sqrt(z^2 + N); the odds-ratio note names the logistic
+  distribution it assumes (Chinn 2000). `draw_error_bars(matched_by=)` says when colour= is a between-subjects column
+  (the bars are not for comparing those groups), stops when a whole x-by-colour combination is missing (Morey's
+  correction would be wrong), and says the bars come from the chart's own table. `draw_shared_circles` counts the
+  groups after leaving out rows with an empty cell. One more reliability-study case (HairEyeColor: the final model
+  and its fit).
+
 - Statistics book chapter 21, "Bayesian answers", the last chapter: 8 entries from tested examples (credible intervals, Bayes factors for two averages, before and after, one average, counts and a correlation, Bayesian
   regression and mixed models, and posterior and prior predictive checks), 23 glossary terms and the references Kass & Raftery 1995,
   Lee & Wagenmakers 2013, Morey et al. 2016 and Gelman et al. 2013. Examples made to suit their methods: the Bayesian

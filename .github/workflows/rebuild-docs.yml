@@ -91,7 +91,7 @@ jobs:
       - uses: ./.github/actions/setup-simplydata
         with:
           r: "true"
-          extras: test,r,systems,files,sql,web,xarray,exact
+          extras: test,r,systems,files,sql,web,xarray,exact,venn
       - name: Run part ${{ matrix.part }} of the examples
         run: python docs/make_manual.py --only-run "${{ matrix.part }}"
         env:
@@ -151,7 +151,7 @@ jobs:
       - uses: ./.github/actions/setup-simplydata
         with:
           r: "true"
-          extras: test,r,systems,files,sql,web,xarray,exact
+          extras: test,r,systems,files,sql,web,xarray,exact,venn
       - name: Reliability report
         run: python validation/make_report.py
         env:

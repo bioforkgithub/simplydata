@@ -1,4 +1,4 @@
-"""Understanding 100 Packages, chapter 5: simplydata and matplotlib
+"""Understanding 101 Packages, chapter 5: simplydata and matplotlib
 Program 9 of 13: More kinds of chart, and shapes
 
 What matplotlib is for: matplotlib draws charts. It gives every chart its canvas, its axes, its titles and its
@@ -124,6 +124,14 @@ shapes.save("arrow.png")
 mesh = sdata.chart(table)
 mesh.draw_triangles_between_points(x="price", y="count")
 mesh.save("triangles.png")
+
+# ---- Step 15: Circles that share their values
+# Each shop is a circle holding the kinds of fruit it sold. Where the circles overlap are the kinds both shops
+# sold, and each part has its count written in.
+# matplotlib job: a Venn diagram (venn2 of matplotlib-venn, drawn on matplotlib's axes).
+circles = sdata.chart(table)
+circles.draw_shared_circles("fruit", colour="shop")
+circles.save("shared_circles.png")
 
 
 # ---- What you learned

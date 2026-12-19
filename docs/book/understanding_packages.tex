@@ -199,7 +199,7 @@
 \renewcommand{\sectionmark}[1]{}
 \fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\sffamily\small\thepage}\renewcommand{\headrulewidth}{0pt}}
 
-\hypersetup{pdftitle={Understanding 100 Packages},pdfsubject={One program for every library underneath simplydata}}
+\hypersetup{pdftitle={Understanding 101 Packages},pdfsubject={One program for every library underneath simplydata}}
 
 \newtcolorbox{learnedbox}{boxbase,colback=brandlight,colframe=brand,title={What you learned\par}}
 
@@ -216,7 +216,7 @@
 \end{tikzpicture}
 \vspace*{1.2cm}
 {\color{white}\sffamily
-{\fontsize{40}{46}\selectfont\bfseries Understanding 100 Packages\par}
+{\fontsize{40}{46}\selectfont\bfseries Understanding 101 Packages\par}
 \vspace{0.6cm}
 {\LARGE One program for every library underneath simplydata\par}}
 \vspace{3.6cm}
@@ -255,9 +255,9 @@ table.keep_rows_where("marks", is_above=50)
 
 Most simplydata words print their own answer in a sentence, such as \code{\textquotedbl{}Kept 43 of 54 rows where marks is above 50.\allowbreak{}\textquotedbl{}} A word that only gives back a value, such as a list of column names, has \code{print(.\allowbreak{}.\allowbreak{}.\allowbreak{})} around it, so you see the value. Under each step, the book shows what the step printed when the book was made.
 
-\unsection{Why 100 packages}{start:n}
+\unsection{Why 101 packages}{start:n}
 
-This book teaches 100 packages: 11 Python packages (pandas, Polars, DuckDB, seaborn, matplotlib, NumPy, xarray, SciPy, statsmodels, patsy and SymPy) and 89 R packages. A package counts when it has a chapter, a program or a step of its own. The number is counted from the plan of the book each time the book is made, so it always matches what is inside. Small helper packages that only read or write a kind of file are not counted. The R packages are named in the chapters about R.
+This book teaches 101 packages: 11 Python packages (pandas, Polars, DuckDB, seaborn, matplotlib, NumPy, xarray, SciPy, statsmodels, patsy and SymPy) and 90 R packages. A package counts when it has a chapter, a program or a step of its own. The number is counted from the plan of the book each time the book is made, so it always matches what is inside. Small helper packages that only read or write a kind of file are not counted. The R packages are named in the chapters about R.
 
 \unsection{What is in this edition}{start:edition}
 
@@ -3690,6 +3690,17 @@ mesh.save("triangles.png")
 \end{lstlisting}
 \begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_09_more_kinds_chart_shapes_step14_triangles.pdf}\end{center}
 
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 15: Circles that share their values}\par\nopagebreak
+Each shop is a circle holding the kinds of fruit it sold. Where the circles overlap are the kinds both shops sold, and each part has its count written in.
+\par\noindent{\sffamily\small\color{inkgrey}matplotlib job: a Venn diagram (venn2 of matplotlib-venn, drawn on matplotlib's axes).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+circles = sdata.chart(table)
+circles.draw_shared_circles("fruit", colour="shop")
+circles.save("shared_circles.png")
+\end{lstlisting}
+\printedoutput{output/matplotlib/09_more_kinds_chart_shapes/step15.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/matplotlib_09_more_kinds_chart_shapes_step15_shared_circles.pdf}\end{center}
+
 \begin{learnedbox}You can draw a pie, areas, sticks, short event lines, a band, a round chart and bars from a start to an end, mark places with a rectangle, a circle, an oval or a shape, draw an arrow, and join dots into triangles.\end{learnedbox}
 
 \section{Maps of values and the colour bar}
@@ -6229,6 +6240,15 @@ marks.show_first_numbers(5)
 \end{lstlisting}
 \printedoutput{output/scipy/03_summaries_intervals_correlation_z/step07.txt}
 
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Change the unit of a column}\par\nopagebreak
+The temperatures are in degrees Celsius. This changes them into Fahrenheit, with SciPy's own formula, and \code{undo()} would take them back.
+\par\noindent{\sffamily\small\color{inkgrey}SciPy job: changing temperatures (\code{convert\_\allowbreak{}temperature}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+weather = sdata.get_example("weather")
+weather.change_unit_in("temperature", to="fahrenheit", recorded_in="celsius")
+\end{lstlisting}
+\printedoutput{output/scipy/03_summaries_intervals_correlation_z/step08.txt}
+
 \begin{learnedbox}You can find several summaries at once, an interval for a summary of a column or a list, the correlation of two columns or two lists, and the z-score of each number.\end{learnedbox}
 
 \section{Fitting lines and curves}
@@ -8538,6 +8558,15 @@ perfect.find_number_fact("divisors")
 \end{lstlisting}
 \printedoutput{output/sympy/06_exact_fractions_whole_numbers/step05.txt}
 
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 6: Change miles into kilometres, exactly}\par\nopagebreak
+SymPy knows that a mile is exactly 1.609344 km, so a marathon of 26.2 miles comes out right to the last digit.
+\par\noindent{\sffamily\small\color{inkgrey}SymPy job: changing units with the exact factor (\code{convert\_\allowbreak{}to}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+race = sdata.number_list([1, 13.1, 26.2])
+race.change_unit(to="km", recorded_in="miles")
+\end{lstlisting}
+\printedoutput{output/sympy/06_exact_fractions_whole_numbers/step06.txt}
+
 \begin{learnedbox}You can show numbers as fractions, check which are prime, find their prime factors, with or without how many times each divides, and find facts such as the divisors.\end{learnedbox}
 
 \section{Exact grids}
@@ -8818,6 +8847,14 @@ table.compare_average_to("crp", 5, test_method="z", standard_deviation=2)
 \end{lstlisting}
 \printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step10.txt}
 
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 11: Three columns of kinds at once}\par\nopagebreak
+Is infection linked to the ward, to the age group, or to both together? The loglinear analysis takes out the links one at a time, from the three-way link down, and tests each.
+\par\noindent{\sffamily\small\color{inkgrey}R (MASS) job: the hierarchical loglinear analysis (loglm and anova).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+table.compare_counts_of("infected", for_each_group_in=["ward", "age_group"])
+\end{lstlisting}
+\printedoutput{output/r_tests/02_exact_tests_shapes_outliers/step11.txt}
+
 \begin{learnedbox}You can test averages from summary numbers, use exact tests for small tables and for yes or no before and after, check for a bell shape, test an outlier, and compare the shapes of two groups.\end{learnedbox}
 
 \section{Correlations and many tests at once}
@@ -8894,6 +8931,14 @@ genes.add_adjusted_p_value_column("local_fdr", test_method="local fdr")
 genes.show_first_rows(5)
 \end{lstlisting}
 \printedoutput{output/r_tests/03_correlations_many_tests_at/step08.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 9: A correlation from a paper's t-value}\par\nopagebreak
+A paper gives only t = 2.31 with 28 degrees of freedom. That is enough for the correlation r and its 95 \% interval, to compare with other studies.
+\par\noindent{\sffamily\small\color{inkgrey}R (effectsize) job: turning a t-value into r (\code{t\_\allowbreak{}to\_\allowbreak{}r}).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+sdata.find_correlation_from(t=2.31, degrees_of_freedom=28)
+\end{lstlisting}
+\printedoutput{output/r_tests/03_correlations_many_tests_at/step09.txt}
 
 \begin{learnedbox}You can compare two correlations, find a partial correlation, measure how ordered scores go together, find the interval of a median, and turn many p-values into q-values and local false discovery rates.\end{learnedbox}
 
@@ -9027,6 +9072,19 @@ patients.explain("pain", using=["week"], grouped_by="patient", effects="for the 
 \end{lstlisting}
 \printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step14.txt}
 
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 15: Error bars when the same people are measured again}\par\nopagebreak
+Each pupil has a mark in every subject. These bars leave out how much the pupils differ from each other, so they show how sure the comparison of the subjects is.
+\par\noindent{\sffamily\small\color{inkgrey}R (Rmisc) job: within-subject intervals (summarySEwithin).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+marks = sdata.get_example("marks")
+bars = sdata.chart(marks)
+bars.draw_dots(x="subject", y="marks")
+bars.draw_error_bars("confidence interval", matched_by="name")
+bars.save("within_bars.png")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/01_groups_pupils_schools_patients/step15.txt}
+\begin{center}\includegraphics[width=0.62\textwidth,height=0.3\textheight]{figures/r_mixed_models_01_groups_pupils_schools_patients_step15_within_bars.pdf}\end{center}
+
 \begin{learnedbox}You can fit a mixed model, with own slopes, nested or crossed groups, safer tests, model comparisons and yes/no or count outcomes, see each group's level and the groups that pull the model, and compare measurements of the same people over time.\end{learnedbox}
 
 \section{Model averages, unequal spread and rows in time order}
@@ -9093,6 +9151,15 @@ table.add_row_number_column("order")
 table.explain("marks", using=["hours"], neighbours_alike_in_order_of="order")
 \end{lstlisting}
 \printedoutput{output/r_mixed_models/02_model_averages_unequal_spread/step07.txt}
+
+\par\needspace{8\baselineskip}\vspace{0.5em}\noindent{\sffamily\bfseries\color{brand}Step 8: Neighbours alike inside each group}\par\nopagebreak
+Each flask is measured every hour, so readings close in time are alike, and each flask has its own level. The mixed model allows for both.
+\par\noindent{\sffamily\small\color{inkgrey}R (nlme) job: a mixed model with \code{AR(1)} inside each group (lme with corAR1).}\par\nopagebreak
+\begin{lstlisting}[style=py]
+culture = sdata.get_example("culture")
+culture.explain("density", using=["hour"], grouped_by="flask", neighbours_alike_in_order_of="hour")
+\end{lstlisting}
+\printedoutput{output/r_mixed_models/02_model_averages_unequal_spread/step08.txt}
 
 \begin{learnedbox}You can find model averages and compare them in pairs, against the first group or within other groups, follow them along a number column, and allow for unequal spread and for neighbours that are alike.\end{learnedbox}
 

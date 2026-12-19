@@ -11,7 +11,8 @@ from stats_book.plan import Entry
 ENTRIES = [
     # ---------------------------------------------------------------- tables of counts: is there a link?
     Entry(
-        keys=("table.compare_counts_of", "draw_share_tiles"),  # book gaps, batch A: entry text follows with the chapter extensions
+        keys=("table.compare_counts_of", "draw_share_tiles",  # book gaps, batch A: entry text follows with the chapter extensions
+              "table.compare_counts_of for_each_group_in= with a list of columns"),  # book gaps, batch B: the same
         checklist=("D01", "E12", "D16"),
         title="Two columns of kinds: the chi-square test of independence and Cramér's V",
         question="Is one column of kinds linked to another, such as infection to age group?",
