@@ -1,15 +1,19 @@
-Comparing the 20 % trimmed average "marks" across "breakfast" and "class" (180 rows in 6 groups), with a two-way ANOVA on trimmed averages, run in R as WRS2::t2way(tr = 0.2).
-  trimmed average in each group: no and blue 44.9, yes and blue 49.3, no and green 45.1, yes and green 49.9, no and red 48.0, yes and red 48.2
-  "breakfast": Q = 2.81; about 10 of 100 studies would show this much if the trimmed averages truly did not differ (p = 0.098).
-  "class": Q = 0.171; about 92 of 100 studies would show this much if the trimmed averages truly did not differ (p = 0.919).
-  the interaction breakfast : class: Q = 1.52; about 48 of 100 studies would show this much if the differences were truly the same in every group (p = 0.477).
+Loaded "warpbreaks" from the R package datasets: 54 rows, 3 columns (R utils::data(warpbreaks, package = "datasets")). Groups (factors) became categories in the order of R's levels, so R's first level is the baseline ("tension" not in A to Z order).
+Comparing the 20 % trimmed average "breaks" across "wool" and "tension" (54 rows in 6 groups), with a two-way ANOVA on trimmed averages, run in R as WRS2::t2way(tr = 0.2).
+  trimmed average in each group: A and H 24.0, B and H 18.3, A and L 43.7, B and L 28.0, A and M 24.0, B and M 28.7
+  "wool": Q = 2.50; about 13 of 100 studies would show this much if the trimmed averages truly did not differ (p = 0.130).
+  "tension": Q = 10.8; about 2 of 100 studies would show this much if the trimmed averages truly did not differ (p = 0.015).
+  the interaction wool : tension: Q = 5.10; about 11 of 100 studies would show this much if the differences were truly the same in every group (p = 0.112).
 Method: Johansen's test of each term (Q), which sets aside the lowest and highest 20 % of each group, so a few extreme values matter less, and does not assume the groups have the same spread. WRS2 finds each p-value in steps of 0.001 (it tries 0.001, 0.002 ... until the test passes its critical value), so 0.001 stands for 0.001 or less.
 A large p-value does not show that there is no difference, only that the data cannot tell.
-Comparing the 20 % trimmed average "marks" of yes and no at 5 values of "hours" chosen by WRS2 (an ANCOVA on trimmed averages, R WRS2::ancova(tr = 0.2)). At each value, the rows whose "hours" lies close by are compared with Yuen's test, so the two groups need not follow straight or parallel lines.
-WRS2 takes the values from the larger group's "hours": the lowest and the highest at which both groups have at least 12 rows close by, and 3 more spread evenly by rank between them (fewer than 5 when a value comes twice, as it is kept once). A row is close by when its "hours" is within one R mad() of the value: the median absolute deviation of its own group's "hours", times 1.4826, so that for bell-shaped data it matches the standard deviation.
-  hours = 0.700: yes is 5.33 higher (95 % CI -2.46 to 13.1); p = 0.067 (35 and 13 rows close by).
-  hours = 2.90: yes is 3.45 higher (95 % CI -2.09 to 8.99); p = 0.100 (76 and 35 rows close by).
-  hours = 4.20: yes is 2.14 higher (95 % CI -3.22 to 7.50); p = 0.290 (85 and 44 rows close by).
-  hours = 5.80: yes is 2.45 higher (95 % CI -3.35 to 8.26); p = 0.265 (69 and 41 rows close by).
-  hours = 9.00: yes is 3.07 higher (95 % CI -6.58 to 12.7); p = 0.372 (27 and 12 rows close by).
-Each p-value is for its own value of "hours", not adjusted for the 5 comparisons; the 95 % intervals hold for all of them at once (the studentized maximum modulus), so an interval can include 0 while its p-value is below 0.05.
+{'wool statistic': 2.4995468931749967, 'wool p-value': 0.13, 'tension statistic': 10.7555546852474, 'tension p-value': 0.015, 'wool : tension statistic': 5.096588734705172, 'wool : tension p-value': 0.112}
+Loaded "birthwt" from the R package MASS: 189 rows, 11 columns (R utils::data(birthwt, package = "MASS")). Its row names are the first column, "row name".
+Comparing the 20 % trimmed average "bwt" of 0 and 1 at 5 values of "lwt" chosen by WRS2 (an ANCOVA on trimmed averages, R WRS2::ancova(tr = 0.2)). At each value, the rows whose "lwt" lies close by are compared with Yuen's test, so the two groups need not follow straight or parallel lines.
+WRS2 takes the values from the larger group's "lwt": the lowest and the highest at which both groups have at least 12 rows close by, and 3 more spread evenly by rank between them (fewer than 5 when a value comes twice, as it is kept once). A row is close by when its "lwt" is within one R mad() of the value: the median absolute deviation of its own group's "lwt", times 1.4826, so that for bell-shaped data it matches the standard deviation.
+  lwt = 85.0: 0 is 192 lower (95 % CI -645 to 261); p = 0.252 (19 and 19 rows close by).
+  lwt = 110: 0 is 358 higher (95 % CI -0.387 to 716); p = 0.010 (70 and 49 rows close by).
+  lwt = 120: 0 is 407 higher (95 % CI 44.2 to 770); p = 0.004 (77 and 47 rows close by).
+  lwt = 133: 0 is 287 higher (95 % CI -156 to 729); p = 0.090 (62 and 38 rows close by).
+  lwt = 169: 0 is 465 higher (95 % CI -552 to 1482); p = 0.194 (22 and 13 rows close by).
+Each p-value is for its own value of "lwt", not adjusted for the 5 comparisons; the 95 % intervals hold for all of them at once (the studentized maximum modulus), so an interval can include 0 while its p-value is below 0.05.
+{'lwt 0': 85.0, 'difference 0': -192.15384615384573, 'p-value 0': 0.25178079273682696, 'lwt 1': 110.0, 'difference 1': 357.7188940092169, 'p-value 1': 0.010465750586209355, 'lwt 2': 120.0, 'difference 2': 407.02274394717506, 'p-value 2': 0.004260341054370453, 'lwt 3': 133.0, 'difference 3': 286.6293859649122, 'p-value 3': 0.09032789958079324, 'lwt 4': 169.0, 'difference 4': 464.8888888888887, 'p-value 4': 0.19438853200028827}

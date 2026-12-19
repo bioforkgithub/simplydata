@@ -1,1 +1,8 @@
-Error bars: the within-subject 95 % confidence interval of the average: each "name"'s own average is taken out and the grand average put back (Cousineau 2005), with Morey's (2008) correction, as R Rmisc::summarySEwithin(). They show how sure the differences between the x groups are, not how spread out the values are. They come from the chart's own table.
+Loaded "sleep" from the R package datasets: 20 rows, 3 columns (R utils::data(sleep, package = "datasets")). Groups (factors) became categories in the order of R's levels, so R's first level is the baseline ("ID" not in A to Z order).
+Error bars: the 95 % confidence interval of the average (where the true average very likely is).
+Error bars: the within-subject 95 % confidence interval of the average: each "ID"'s own average is taken out and the grand average put back (Cousineau 2005), with Morey's (2008) correction, as R Rmisc::summarySEwithin(). They show how sure the differences between the x groups are, not how spread out the values are. They come from the chart's own table.
+Read 28 drawn points in 5 layers: 2 groups of dots, 2 sets of error bar caps, 1 set of error bars.
+Kept 2 of 28 rows where kind is "error bar". The table was changed (table.undo() takes it back).
+Read 28 drawn points in 5 layers: 2 groups of dots, 2 sets of error bar caps, 1 set of error bars.
+Kept 2 of 28 rows where kind is "error bar". The table was changed (table.undo() takes it back).
+{'plain half width, drug 1': 1.2797804135262316, 'plain half width, drug 2': 1.4323224606232943, 'within-subject half width, drug 1': 0.6221731898826555, 'within-subject half width, drug 2': 0.6221731898826555}

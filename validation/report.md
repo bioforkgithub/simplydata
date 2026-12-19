@@ -4,7 +4,7 @@ Made by `python validation/make_report.py` on 2026-12-19. Generated: do not edit
 
 Each case runs a simplydata word on real or published data and compares it with the published answer, with the package simplydata uses underneath called directly, and with R where R has the method. Each "same underneath" box of the manual is run next to its word and compared too. How it works, and the datasets with their licences: [validation/README.md](README.md); which words are compared here, which have nothing to compare and which are not compared yet: its section "Which words are compared, and where".
 
-**51437 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
+**51469 checks passed, 15 explained differences, 0 failed, 3 skipped** (skipped: R or an R package is not installed on this computer, or, for 3, the data may not be passed on and no file was given; an explained difference falls short of its tolerance for a stated reason, a limit of precision or R reading a different copy of the time-zone data (R, on simplydata's rules, then gives simplydata's numbers), and is listed with that reason).
 
 **Digits that depend on the computer.** The maths library under NumPy and R (OpenBLAS) chooses its routines for the processor it runs on, and different routines round the last digits a little differently. For most words this never shows. Two kinds of answer can change in the second or third digit from one computer to another: multiple imputation (`empty_cells="multiple imputation"`), where a tiny change can make another row the nearest donor of a filled-in value, and the intervals of each group's spread from R nlme (`explain(spread_changes_with=)`), which R works out from numerical slopes. The book "Understanding N Packages" makes its numbers with one fixed setting of that library, so they stay the same from run to run.
 
@@ -12,7 +12,7 @@ Each case runs a simplydata word on real or published data and compares it with 
 
 | | |
 |---|---|
-| system | Linux 7.0.0-1021-aws (x86_64) |
+| system | Linux 7.0.0-1024-azure (x86_64) |
 | Python | 3.12.16 |
 | simplydata | 0.3.0 (imported from src/simplydata of this copy) |
 | pandas | 3.1.2 |
@@ -526,9 +526,9 @@ Note: The standard errors use R summary.lm()'s inv(R) inv(R)' from the QR factor
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| anger | R | 0.0574458838988813 | 0.0574458838988813 | relative 1e-06 | pass |
-| anger standard error | R | 0.0168463055675871 | 0.0168463055675871 | relative 1e-06 | pass |
-| gender | R | 0.320648189300347 | 0.320648189300347 | relative 1e-06 | pass |
+| anger | R | 0.0574458844202677 | 0.0574458844202677 | relative 1e-06 | pass |
+| anger standard error | R | 0.0168501576116689 | 0.0168501576116689 | relative 1e-06 | pass |
+| gender | R | 0.3206482938272 | 0.3206482938272 | relative 1e-06 | pass |
 
 Note: simplydata runs lme4 itself (statsmodels cannot fit crossed groupings); this case checks the model R gets from explain() against R's own formula. simplydata hands the groups to R as text, so their order is that of text ("1", "10", "100" ...); R's reference does the same. A user's own R run on the whole-number ids orders them as numbers, and its glmer standard errors (from a numerical Hessian) then differ in the fourth digit.
 
@@ -2330,15 +2330,15 @@ Note: The oblimin rotation of GPArotation starts from random numbers, so both si
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528234039011 | relative 1e-05 | pass |
-| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735058013633 | relative 1e-05 | pass |
-| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774007986141 | relative 1e-05 | pass |
-| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.27919301219328 | relative 1e-05 | pass |
-| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.24287759113111 | relative 1e-05 | pass |
-| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215768435662 | relative 1e-05 | pass |
-| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208728716706 | relative 1e-05 | pass |
-| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549411125465 | relative 1e-05 | pass |
-| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.54324634805799 | relative 1e-05 | pass |
+| own part of x1 | statsmodels Factor (method="ml"), run to 1e-14 | 0.512529527173444 | 0.512528271448671 | relative 1e-05 | pass |
+| own part of x2 | statsmodels Factor (method="ml"), run to 1e-14 | 0.7487351603869 | 0.748735047234683 | relative 1e-05 | pass |
+| own part of x3 | statsmodels Factor (method="ml"), run to 1e-14 | 0.542773290729758 | 0.542774248979987 | relative 1e-05 | pass |
+| own part of x4 | statsmodels Factor (method="ml"), run to 1e-14 | 0.279193093920193 | 0.279193004598995 | relative 1e-05 | pass |
+| own part of x5 | statsmodels Factor (method="ml"), run to 1e-14 | 0.242877320676014 | 0.242877490568091 | relative 1e-05 | pass |
+| own part of x6 | statsmodels Factor (method="ml"), run to 1e-14 | 0.305215855558411 | 0.305215704673036 | relative 1e-05 | pass |
+| own part of x7 | statsmodels Factor (method="ml"), run to 1e-14 | 0.502207221916073 | 0.502208738844934 | relative 1e-05 | pass |
+| own part of x8 | statsmodels Factor (method="ml"), run to 1e-14 | 0.468550489794598 | 0.468549515255735 | relative 1e-05 | pass |
+| own part of x9 | statsmodels Factor (method="ml"), run to 1e-14 | 0.543247686483438 | 0.543246372490203 | relative 1e-05 | pass |
 | own part of x1 | R | 0.512529527173444 | 0.512528062225809 | relative 1e-05 | pass |
 | own part of x2 | R | 0.7487351603869 | 0.748735775106279 | relative 1e-05 | pass |
 | own part of x3 | R | 0.542773290729758 | 0.542774360019973 | relative 1e-05 | pass |
@@ -61567,9 +61567,9 @@ Note: simplydata fits the nested model with statsmodels MixedLM (a variance comp
 
 | number | compared with | simplydata | reference | tolerance | result |
 |---|---|---|---|---|---|
-| age | R | -0.176766997246395 | -0.176766997246395 | relative 1e-05 | pass |
-| smoke | R | 0.414784836476877 | 0.414784836476877 | relative 1e-05 | pass |
-| smoke SE | R | 0.287048825827233 | 0.287048825827233 | relative 1e-05 | pass |
+| age | R | -0.176766997228248 | -0.176766997228248 | relative 1e-05 | pass |
+| smoke | R | 0.414784836436041 | 0.414784836436041 | relative 1e-05 | pass |
+| smoke SE | R | 0.287061087135658 | 0.287061087135658 | relative 1e-05 | pass |
 
 Note: simplydata runs lme4 itself (Laplace approximation); this case checks the model R gets from explain() against R's own formula.
 
@@ -61987,6 +61987,17 @@ Note: The link of admission to gender differs between the departments (Simpson's
 
 Note: The bars are read back from the drawn chart. With two conditions Morey's correction is sqrt(2).
 
+**sleep, as the book reads it from R: the same 10 patients with each of two drugs, plain and within-subject 95 % intervals, read back from the charts** (real data; data: Student's sleep data)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| plain half width, drug 1 | R | 1.27978041352623 | 1.27978041352623 | relative 1e-09 | pass |
+| plain half width, drug 2 | R | 1.43232246062329 | 1.43232246062329 | relative 1e-09 | pass |
+| within-subject half width, drug 1 | R | 0.622173189882655 | 0.622173189882656 | relative 1e-09 | pass |
+| within-subject half width, drug 2 | R | 0.622173189882655 | 0.622173189882656 | relative 1e-09 | pass |
+
+Note: The book's example (chapter 12): plain and within-subject bars read back with get_numbers_drawn(), the table read from R's datasets package; the plain bars are t intervals of each group.
+
 ### `table.explain neighbours_alike_in_order_of= with grouped_by=`
 
 **BodyWeight: the weights of 16 rats over 64 days, weighed on uneven days (Hand & Crowder 1996), a random intercept for each rat and continuous-time AR(1) inside each rat** (real data; data: BodyWeight (nlme))
@@ -61998,6 +62009,16 @@ Note: The bars are read back from the drawn chart. With two conditions Morey's c
 | correlation of neighbours | R | 0.999824111436071 | 0.999824109363925 | relative 1e-05 | pass |
 
 Note: The rats were weighed on days 1, 8, 15 ... 43, 44 ... 64, so the gaps are uneven and simplydata uses corCAR1, as Pinheiro & Bates (2000, section 6.3.2) do for these data. Python has no mixed model with correlated neighbours, so the check is R alone.
+
+**sleepstudy, as the book reads it from R: reaction times of 18 people over 10 days, a random intercept for each person and AR(1) inside each person** (real data; data: sleepstudy (lme4))
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| Days | R | 10.4668736949421 | 10.4668736949421 | relative 1e-05 | pass |
+| Days standard error | R | 1.34408015525656 | 1.34408015525656 | relative 1e-05 | pass |
+| correlation of neighbours | R | 0.653133294510028 | 0.653133294510028 | relative 1e-05 | pass |
+
+Note: The book's example (chapter 12): days are evenly spaced, so simplydata uses corAR1. Python has no mixed model with correlated neighbours, so the check is R alone.
 
 ### `draw_shared_circles`
 
@@ -62106,6 +62127,19 @@ Note: Python has no factorial ANOVA on trimmed averages, so the check is WRS2's 
 
 Note: The three-way form, WRS2's own t3way; the six blocks of the field trial are left aside, as t3way has no blocks.
 
+**warpbreaks, as the book reads it from R: breaks of warp yarn by wool and by tension, Wilcox's two-way ANOVA on 20 % trimmed averages** (real data; data: warpbreaks)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| wool statistic | R | 2.499546893175 | 2.499546893175 | relative 1e-09 | pass |
+| wool p-value | R | 0.13 | 0.13 | relative 1e-09 | pass |
+| tension statistic | R | 10.7555546852474 | 10.7555546852474 | relative 1e-09 | pass |
+| tension p-value | R | 0.015 | 0.015 | relative 1e-09 | pass |
+| wool : tension statistic | R | 5.09658873470517 | 5.09658873470517 | relative 1e-09 | pass |
+| wool : tension p-value | R | 0.112 | 0.112 | relative 1e-09 | pass |
+
+Note: The book's example (chapter 8): the same check as the case above, with the table read from R's datasets package by sdata.get_example(from_r_package=).
+
 ### `table.compare_averages_of based_on="trimmed averages", matched_by=`
 
 **hangover: symptoms of the 20 sons of alcoholics, each measured three times, Wilcox's repeated-measures ANOVA on 20 % trimmed averages** (real data; data: hangover (WRS2))
@@ -62184,6 +62218,28 @@ Note: WRS2's own bwtrim on the table as WRS2 ships it; simplydata sorts the rows
 
 Note: Python has no ANCOVA on trimmed averages; the check is WRS2's own ancova at its own 5 points of the mother's weight.
 
+**birthwt, as the book reads it from R: birth weights of babies of mothers who did and did not smoke, allowing for the mother's weight, Wilcox's ANCOVA on 20 % trimmed averages** (real data; data: birthwt)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| lwt 0 | R | 85 | 85 | relative 1e-09 | pass |
+| difference 0 | R | -192.153846153846 | -192.153846153846 | relative 1e-09 | pass |
+| p-value 0 | R | 0.251780792736827 | 0.251780792736827 | relative 1e-09 | pass |
+| lwt 1 | R | 110 | 110 | relative 1e-09 | pass |
+| difference 1 | R | 357.718894009217 | 357.718894009217 | relative 1e-09 | pass |
+| p-value 1 | R | 0.0104657505862094 | 0.0104657505862094 | relative 1e-09 | pass |
+| lwt 2 | R | 120 | 120 | relative 1e-09 | pass |
+| difference 2 | R | 407.022743947175 | 407.022743947175 | relative 1e-09 | pass |
+| p-value 2 | R | 0.00426034105437045 | 0.00426034105437045 | relative 1e-09 | pass |
+| lwt 3 | R | 133 | 133 | relative 1e-09 | pass |
+| difference 3 | R | 286.629385964912 | 286.629385964912 | relative 1e-09 | pass |
+| p-value 3 | R | 0.0903278995807932 | 0.0903278995807932 | relative 1e-09 | pass |
+| lwt 4 | R | 169 | 169 | relative 1e-09 | pass |
+| difference 4 | R | 464.888888888889 | 464.888888888889 | relative 1e-09 | pass |
+| p-value 4 | R | 0.194388532000288 | 0.194388532000288 | relative 1e-09 | pass |
+
+Note: The book's example (chapter 8), with smoke as MASS ships it (0 no, 1 yes).
+
 ### `table.compare_averages_of p_value_by="bootstrap"`
 
 **warpbreaks: breaks of warp yarn of wool A and wool B, the bootstrap test of 20 % trimmed averages (599 resamples, R seed 1)** (real data; data: warpbreaks)
@@ -62196,6 +62252,17 @@ Note: Python has no ANCOVA on trimmed averages; the check is WRS2's own ancova a
 | difference 95 % CI high | R | 10.898672390628 | 10.898672390628 | relative 1e-09 | pass |
 
 Note: The result is random; with the same seed (R set.seed(1)) and the same 599 resamples WRS2 gives the same numbers.
+
+**meadow: clover in the 10 plots of North field and the 10 of River field, the bootstrap test of 10 % trimmed averages (599 resamples, R seed 1)** (made-up; data: made-up)
+
+| number | compared with | simplydata | reference | tolerance | result |
+|---|---|---|---|---|---|
+| statistic | R | -0.489557190291296 | -0.489557190291296 | relative 1e-09 | pass |
+| p-value | R | 0.646076794657763 | 0.646076794657763 | relative 1e-09 | pass |
+| difference 95 % CI low | R | -19.1532943052216 | -19.1532943052216 | relative 1e-09 | pass |
+| difference 95 % CI high | R | 11.6532943052216 | 11.6532943052216 | relative 1e-09 | pass |
+
+Note: The book's example (chapter 14): two small, lopsided made-up fields and little trimming, where WRS2 suggests the bootstrap-t; the counts are typed into R in the table's own row order.
 
 ### `table.find_correlation_between test_method="hidden bell curves"`
 
@@ -62241,7 +62308,7 @@ Note: The ratio itself is checked by plain arithmetic; its p-value, from Hartley
 | pupil 1, centred in school | pandas groupby().transform("mean") | -1.46666666666667 | -1.46666666666667 | relative 1e-12 | pass |
 | pupil 1, school average | pandas groupby().transform("mean") | 5.76666666666667 | 5.76666666666667 | relative 1e-12 | pass |
 
-Note: The book's example of centring for a mixed model (chapter 12), on the made-up practice table school: the centred columns are checked against pandas on the same table.
+Note: The book's example of centring for a mixed model (chapter 12), on the made-up practice table school: the centred columns are checked against pandas on the same table. The model uses Satterthwaite degrees of freedom, as the book advises with 12 schools.
 
 ## 2. The same underneath (the manual's boxes)
 

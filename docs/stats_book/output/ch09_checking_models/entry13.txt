@@ -1,18 +1,4 @@
-Note: 19 rows with an empty cell in "marks" or "hours" or "sleep" or "breakfast" or "class" were skipped.
-Choosing the columns that predict "marks" with the lasso (161 rows, 5 columns to choose from):
-  kept 2 of 5: "hours" 2.07 and "sleep" 0.603 (effects shrunk towards 0)
-  left out (effect 0): "breakfast (yes)", "class (green)" and "class (red)"
-  text columns turned into 0/1 columns (each group against the first group, in sorted order; which of them are kept can depend on that choice): "breakfast" and "class"
-How: the rows were split into 10 parts at random (with_seed=1); each part was left out once and predicted by models fitted to the other 9, for 65 penalties. The penalty chosen is the largest within one standard error of the best (lambda = 1.68; the best was 0.0281): it keeps fewer columns and is steadier.
-Cross-validated mean-squared error at that penalty: 81.3 (at the best: 73.9).
-No p-values or confidence intervals: the columns were chosen by the data, so ordinary p-values would be too small. To test effects, use explain() on rows that were not used to choose the columns.
-Method: R glmnet::cv.glmnet(x, y, family = "gaussian", alpha = 1.00, nfolds = 10) after set.seed(1), effects from coef(fit, s = "lambda.1se"); glmnet puts every column on the same scale before shrinking (standardize = TRUE) and gives the effects in each column's own units.
-Note: 19 rows with an empty cell in "passed" or "hours" or "sleep" or "breakfast" or "class" were skipped.
-Choosing the columns that predict "passed" with the lasso (161 rows, 5 columns to choose from):
-  kept 2 of 5: "hours" 1.31 and "sleep" 1.16 (odds ratios, shrunk towards 1)
-  left out (effect 0): "breakfast (yes)", "class (green)" and "class (red)"
-  text columns turned into 0/1 columns (each group against the first group, in sorted order; which of them are kept can depend on that choice): "breakfast" and "class"
-How: the rows were split into 10 parts at random (with_seed=1); each part was left out once and predicted by models fitted to the other 9, for 59 penalties. The penalty chosen is the largest within one standard error of the best (lambda = 0.0849; the best was 0.0231): it keeps fewer columns and is steadier.
-Cross-validated binomial deviance at that penalty: 1.17 (at the best: 1.10).
-No p-values or confidence intervals: the columns were chosen by the data, so ordinary p-values would be too small. To test effects, use explain() on rows that were not used to choose the columns.
-Method: R glmnet::cv.glmnet(x, y, family = "binomial", alpha = 1.00, nfolds = 10) after set.seed(1), effects from coef(fit, s = "lambda.1se") (counted as yes: "passed" = "yes"); glmnet puts every column on the same scale before shrinking (standardize = TRUE) and gives the effects in each column's own units.
+Checking the model of "marks" on rows it did not see (180 rows): the rows were split into 10 parts at random (with_seed=1); each part was left out once and predicted by a model fitted to the other 9.
+  marks ~ hours: mean squared error 78.0 on the left-out rows (bias-corrected 77.9), 75.9 on the rows it was fitted to
+Mean squared error: the average squared distance between the value and the prediction; lower is better. A model that does much better on its own rows than on the left-out rows follows chance details of these rows (overfitting).
+Method: R boot::cv.glm(d, glm(..., family = gaussian), K = 10) after set.seed(1) for each model (the same split for every model): delta[1] is the error on the left-out rows, delta[2] that error adjusted for fitting to 9 parts of the rows instead of all (Davison & Hinkley 1997). cv.glm's own default leaves out one row at a time; simplydata sets K = 10.
