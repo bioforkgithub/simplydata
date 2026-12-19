@@ -197,9 +197,8 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=("table.explain table_of_tests=",
-              'table.compare_averages_of based_on="trimmed averages", for_each_group_in= a list'),  # book gaps, batch C: entry text follows with the chapter extensions
-        checklist=("N02", "N03", "F06", "N08", "N16"),
+        keys=("table.explain table_of_tests=",),
+        checklist=("N02", "N03", "F06", "N08"),
         title="One test for each column: ANOVA tables of type 2 and type 3",
         question="Does each column of a model matter, tested as a whole?",
         idea=(
@@ -262,8 +261,8 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=("table.find_model_averages_of", "table.compare_averages_of allowing_for="),  # book gaps, batch C: entry text follows with the chapter extensions
-        checklist=("N04", "N11", "G12", "N17"),
+        keys=("table.find_model_averages_of",),
+        checklist=("N04", "N11", "G12"),
         title="Group averages with other columns held fixed: model averages and ANCOVA",
         question="What is the average of each group once another column is held at the same value?",
         idea=(
@@ -372,6 +371,69 @@ ENTRIES = [
             "This only works if you chose the old plan as the yardstick before you saw the marks. Picking the "
             "yardstick after you see which gap is biggest would fool you. The biggest gap of many always looks "
             "impressive.",
+        ),
+    ),
+    # ---------------------------------------------------------------- book gaps: F4 and F7 (WRS2 t2way, ancova)
+    Entry(
+        keys=('table.compare_averages_of based_on="trimmed averages", for_each_group_in= a list',
+              "table.compare_averages_of allowing_for="),
+        checklist=("N16", "N17"),
+        title="Two group columns, or a number column, on trimmed averages: Wilcox's two-way ANOVA and robust "
+              "ANCOVA",
+        question="Do two group columns change the trimmed averages, or do two groups differ at the same value of "
+                 "a number column?",
+        idea=(
+            "The ANOVA tables earlier in this chapter compare averages. based_on=\"trimmed averages\" asks the "
+            "same questions of 20 % trimmed averages. With two group columns, such as breakfast and class, it "
+            "runs Wilcox's two-way ANOVA on trimmed averages. It tests each column and their interaction with "
+            "Johansen's test, which lets each group keep its own spread. Three group columns give the three-way "
+            "form. WRS2 finds each p-value in steps of 0.001. allowing_for=\"hours\" gives an ANCOVA on trimmed "
+            "averages of two groups. It fits no straight lines. Instead, WRS2 picks up to 5 values of hours. At "
+            "each value, it compares the two groups on the rows close by, with Yuen's test. A row is close by "
+            "when its hours lie within one median absolute deviation of the value, scaled by 1.4826. So the "
+            "groups need not follow straight or parallel lines. Each p-value is for its own value of hours. Both "
+            "words need R and its package WRS2. These tests assume that the rows are independent. The pupils of "
+            "the made-up table \"school\" come from 12 schools, and pupils of one school are alike. So the "
+            "examples only show how to read the printouts."
+        ),
+        use_when=(
+            "You compare groups formed by two or three group columns, and a few values lie far out.",
+            "You compare two groups at the same values of a number column, without assuming straight, parallel "
+            "lines.",
+            "Each row comes from a different person or thing, and the rows are independent.",
+        ),
+        not_when=(
+            "The values are close to bell-shaped. Use table_of_tests=\"type 2\" in table.explain (this chapter).",
+            "You want the classic ANCOVA of averages. Use table.explain with the group and the number column "
+            "(this chapter).",
+            "There are more than two groups with allowing_for=. WRS2's ANCOVA takes two; use table.explain "
+            "(this chapter).",
+            "The rows come in groups, such as pupils of one school. Use grouped_by= in table.explain (chapter 12).",
+        ),
+        code=('underneath:table.compare_averages_of based_on="trimmed averages", for_each_group_in= a list',
+              "underneath:table.compare_averages_of allowing_for="),
+        reading=(
+            "The first code compares the marks of 180 pupils in 6 groups: breakfast by class. The 20 % trimmed "
+            "averages run from 44.9, without breakfast in blue, to 49.9, with breakfast in green. Breakfast gives "
+            "Q = 2.81 and p = 0.098. Class gives p = 0.919, and the interaction p = 0.477. So the data cannot tell "
+            "whether breakfast, class or their mix changes the trimmed averages. The second code compares the "
+            "two breakfast groups at 5 values of hours. At 0.700 hours, pupils with breakfast score 5.33 higher "
+            "(95 % CI -2.46 to 13.1; p = 0.067). At 9.00 hours, they score 3.07 higher (p = 0.372). No p-value is "
+            "below 0.05, and every interval holds 0. The intervals hold for all 5 values at once. Each line also "
+            "gives the rows close by, such as 35 and 13 at 0.700 hours. The pupils come from 12 schools, so these "
+            "p-values may be too small. In a report, write: \"On 20 % trimmed averages, marks did not clearly "
+            "differ by breakfast (two-way ANOVA, Q = 2.81, p = 0.098).\""
+        ),
+        references=("mair2020", "wilcox2003"),
+        terms=("Johansen's test", "ANCOVA on trimmed averages"),
+        further=(
+            "Earlier entries asked whether breakfast and class change the average mark. Here the same question "
+            "is asked of trimmed averages, which far-out marks pull less.",
+            "An ANCOVA compares groups while a number column, such as hours of study, is held in view. The usual "
+            "ANCOVA fits a straight line for each group. This one does not. It looks at a few chosen values of "
+            "hours. At each, it compares the pupils whose hours lie close to it.",
+            "So the groups may differ in a curved way, or differ more at some hours than at others. The price is "
+            "that each comparison uses fewer pupils, so each says less.",
         ),
     ),
     Entry(

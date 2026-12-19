@@ -2027,9 +2027,11 @@ BASIS["table.explain grouped_by="] = _b(
     "They are anti-conservative with few groups, and Satterthwaite or Kenward-Roger degrees of freedom keep the "
     "error rate near 5 % (Luke 2017), which p_value_by=\"satterthwaite\" gives (lmerTest's own default). The "
     "random-intercept model is that of Laird & Ware 1982; the marginal and conditional R squared are Nakagawa & "
-    "Schielzeth 2013's, as R performance::r2_nakagawa() gives them.",
+    "Schielzeth 2013's, as R performance::r2_nakagawa() gives them. A column that varies within and between groups "
+    "mixes two effects; centring it within groups with add_column(for_each_group_in=) and adding the group "
+    "averages separates them (Kreft et al. 1995; Enders & Tofighi 2007).",
     ("harville1977", "bates2015", "luke2017", "satterthwaite1946", "kenward1997", "harrison2018", "bolker2009",
-     "laird1982", "nakagawa2013"), "P5",
+     "laird1982", "nakagawa2013", "kreft1995", "enders2007"), "P5",
     "Fewer than 5 groups get a note (poorly estimated; Harrison et al. 2018); groups at least as many as rows, "
     "fewer than 2 groups and other outcomes are refused; a singular fit and a fit that did not settle get notes.",
     "starting value")
@@ -9217,6 +9219,13 @@ REFERENCES.update({
     "chinn2000": _ref("Chinn 2000", "Chinn S (2000). A simple method for converting an odds ratio to effect size for use "
                       "in meta-analysis. Statistics in Medicine 19(22):3127-3131.",
                       doi="10.1002/1097-0258(20001130)19:22<3127::AID-SIM784>3.0.CO;2-M"),
+    # centring within groups (the statistics book, chapter 12; cited by table.explain grouped_by=)
+    "enders2007": _ref("Enders & Tofighi 2007", "Enders CK, Tofighi D (2007). Centering predictor variables in "
+                       "cross-sectional multilevel models: a new look at an old issue. Psychological Methods "
+                       "12(2):121-138.", doi="10.1037/1082-989X.12.2.121"),
+    "kreft1995": _ref("Kreft et al. 1995", "Kreft IGG, de Leeuw J, Aiken LS (1995). The effect of different forms of "
+                      "centering in hierarchical linear models. Multivariate Behavioral Research 30(1):1-21.",
+                      doi="10.1207/s15327906mbr3001_1"),
 })
 BASIS["table.compare_counts_of for_each_group_in= with a list of columns"] = _b(
     "A hierarchical loglinear analysis of the column and the group columns by backward elimination: from the model "

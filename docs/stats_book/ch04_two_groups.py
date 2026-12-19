@@ -319,7 +319,7 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=("sdata.compare_averages", "sdata.find_correlation_from"),  # book gaps, batch B: entry text follows with the chapter extensions
+        keys=("sdata.compare_averages", "sdata.find_correlation_from"),
         checklist=("B13", "F10"),
         title="Two averages from a paper's numbers: Welch's t-test from summary numbers",
         question="I only have the averages, standard deviations and counts of two groups. Can I still compare them?",
@@ -333,12 +333,16 @@ ENTRIES = [
             "papers give the wobble instead, so read their table with care. Without the rows, simplydata cannot "
             "check the shape of each group, or give Hedges' g with its interval. test_method=\"student\" gives "
             "Student's t-test instead. With three groups or more, the word gives Welch's analysis of variance "
-            "(chapter 5)."
+            "(chapter 5). Some papers give only t and its degrees of freedom. sdata.find_correlation_from turns "
+            "that into r, a correlation used as an effect size (chapter 7). From t, r is t divided by the square "
+            "root of t squared plus the degrees of freedom. From z, Rosenthal's rule divides z by the square root "
+            "of the number of rows. The two rules can give different r for one study, so say which you used."
         ),
         use_when=(
             "You have each group's average, standard deviation and count, but not the rows.",
             "You want to check a test reported in a paper.",
             "The groups are independent, and each is close to bell-shaped or large.",
+            "A paper gives only t, z, d or an odds ratio, and you want r: use sdata.find_correlation_from.",
         ),
         not_when=(
             "You have the rows. Use table.compare_averages_of (this chapter), which also gives Hedges' g.",
@@ -349,7 +353,7 @@ ENTRIES = [
             "use table.compare_before_and_after with the rows (this chapter).",
             "You want to plan how many people a new study needs. Use sdata.find_how_many_needed (chapter 15).",
         ),
-        code=("help:sdata.compare_averages",),
+        code=("help:sdata.compare_averages", "help:sdata.find_correlation_from"),
         reading=(
             "The code gives the averages 63.2 and 68.9, the standard deviations 8.1 and 9.0, and the counts 20 and "
             "22. Line 1 says group 1 is 5.70 lower. The 95 % interval of the gap runs from -11.0 to -0.367. It "
@@ -359,10 +363,13 @@ ENTRIES = [
             "There is no effect size, because the word does not have the rows. Say that the test used summary "
             "numbers, not the rows. A reader then knows that the shape of each group was not checked. In a report, "
             "write: \"From the published summary numbers, group 1 averaged 5.7 lower (95 % CI -11.0 to -0.4). "
-            "Welch's t-test gave t = -2.16, df = 40.0, p = 0.037.\""
+            "Welch's t-test gave t = -2.16, df = 40.0, p = 0.037.\" The second code turns t = 2.31 with 28 "
+            "degrees of freedom into r = 0.400. Its 95 % interval runs from 0.0455 to 0.634. By Cohen's marks, "
+            "0.3 is medium and 0.5 large, so the line calls it medium. The last line names the rule and the same "
+            "call in R, effectsize::t_to_r."
         ),
-        references=("welch1947", "delacre2017"),
-        terms=("summary numbers",),
+        references=("welch1947", "delacre2017", "rosenthal1991", "cohen1988"),
+        terms=("summary numbers", "effect size conversion"),
         further=(
             "A test of two averages does not need every single value. It needs three numbers from each group: the "
             "average, how far the values spread around it, and how many values there are.",
@@ -371,12 +378,15 @@ ENTRIES = [
             "Take care with one thing. Papers show the spread in two ways. One is how far single values spread. "
             "The other is how much the average itself would move. The second is much smaller. Mixing them up makes "
             "a gap look far more certain than it is. Check which one the paper gives.",
+            "Some papers report only a test result, such as t. That number grows with the size of the study, so it "
+            "does not say how strong the effect is. A correlation does. A short rule turns one into the other, so "
+            "studies of different sizes can be set side by side.",
         ),
     ),
     # ---------------------------------------------------------------- the same rows measured twice
     Entry(
-        keys=("table.compare_before_and_after",),
-        checklist=("B04",),
+        keys=("table.compare_before_and_after", 'table.compare_before_and_after based_on="trimmed averages"'),
+        checklist=("B04", "B15"),
         title="The same rows measured twice: the paired t-test",
         question="Did the values change from one column to the other, row by row?",
         idea=(
@@ -388,13 +398,18 @@ ENTRIES = [
             "between children drop out, because each child is compared with themselves. So a paired test often "
             "finds a real change that a test of two groups would miss. The effect size is Cohen's d_z. It is the "
             "average change divided by the standard deviation of the changes. simplydata gives it with its "
-            "interval. Rows with an empty cell in either column are left out."
+            "interval. Rows with an empty cell in either column are left out. Another way is "
+            "based_on=\"trimmed averages\", Yuen's test for paired values. It sets aside the lowest and highest "
+            "20 % of each column. Then it compares the trimmed averages, allowing for the pairing. A few extreme "
+            "values then matter less. It asks whether the middles of the two columns differ, and it needs R."
         ),
         use_when=(
             "The same people or things are measured twice, such as before and after a course.",
             "Each row holds both values, side by side in two columns.",
             "The changes are close to bell-shaped, or there are 30 rows or more and the changes are not strongly "
             "lopsided.",
+            "The columns have a few extreme values, and you want to compare their middles: use "
+            "based_on=\"trimmed averages\".",
         ),
         not_when=(
             "The two columns hold different people. Use table.compare_averages_of (this chapter).",
@@ -407,7 +422,8 @@ ENTRIES = [
             "The data are in one column with a column for the time. Use spread_into_columns() first, as in the "
             "code (this chapter).",
         ),
-        code=("help:table.compare_before_and_after",),
+        code=("help:table.compare_before_and_after",
+              'underneath:table.compare_before_and_after based_on="trimmed averages"'),
         reading=(
             "The code keeps the name, subject and marks. Then spread_into_columns puts each subject in its own "
             "column, one row for each child. Line 3 says that on average Science is 6.89 marks higher than Maths. "
@@ -417,10 +433,13 @@ ENTRIES = [
             "change this big or bigger would turn up in about 16 studies of 100. The last line gives t = 1.46 with "
             "17 degrees of freedom: 18 children minus 1. So these marks give no clear sign that the children do "
             "better in one subject. In a report, write: \"In the same children, Science marks averaged 6.9 more "
-            "than Maths marks (95 % CI -3.1 to 16.9). A paired t-test gave t = 1.46, df = 17, p = 0.164.\""
+            "than Maths marks (95 % CI -3.1 to 16.9). A paired t-test gave t = 1.46, df = 17, p = 0.164.\" The "
+            "second code takes pain at weeks 0 and 4 of the 200 made-up patients of \"clinic\". The 20 % trimmed "
+            "average fell from 6.03 to 4.93, or 1.10 lower (95 % CI -1.31 to -0.892). With no true change, fewer "
+            "than 1 study in 10,000 would show this. The effect size is 0.425, between medium and large."
         ),
-        references=("student1908", "lakens2013"),
-        terms=("paired data", "paired t-test", "Cohen's d_z"),
+        references=("student1908", "lakens2013", "mair2020", "wilcox2011"),
+        terms=("paired data", "paired t-test", "Cohen's d_z", "explanatory measure of effect size"),
         further=(
             "Suppose you want to know whether a course helps. One way is to test some people who took it and some "
             "who did not. But people differ a lot to start with. A strong group may score high whatever the course "
@@ -431,12 +450,14 @@ ENTRIES = [
             "Since people differ less in how much they change than in where they start, the test sees a real "
             "change more easily. But it only works if you keep each pair together. Mixing up whose value is whose "
             "breaks it.",
+            "Sometimes a few people give wild values, perhaps from a mistake or a rare reaction. A trimmed average "
+            "sets aside the most extreme values at each end before it averages. Then those few people cannot drag "
+            "the answer far.",
         ),
     ),
     Entry(
-        keys=("table.compare_before_and_after based_on=", 'table.compare_before_and_after test_method="sign"',
-              'table.compare_before_and_after based_on="trimmed averages"'),  # book gaps, batch A: entry text follows with the chapter extensions
-        checklist=("B06", "B08", "B15"),
+        keys=("table.compare_before_and_after based_on=", 'table.compare_before_and_after test_method="sign"'),
+        checklist=("B06", "B08"),
         title="Changes without a bell shape: the Wilcoxon signed-rank test and the sign test",
         question="Did the values change, row by row, when the changes are not close to bell-shaped?",
         idea=(

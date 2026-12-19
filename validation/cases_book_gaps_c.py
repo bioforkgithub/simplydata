@@ -5,6 +5,10 @@ PMCMRplus, or NumPy for Hartley's ratio), never with simplydata's own code path.
 The data: warpbreaks, npk and PlantGrowth (R datasets), WRS2's own hangover and the study's birthwt (both read from
 the installed packages, as r_data.py reads every table of a GPL package) and MASS's survey of students.
 
+Two more cases are the statistics book's own examples of the book-only topics, which need no new word: chances from a
+list of every outcome (two dice, a closed form) and centring a column within groups (the made-up practice table
+school, checked against pandas).
+
 cases.py loads this file and calls add_to(), which adds the cases below to its own CASES.
 """
 
@@ -233,6 +237,55 @@ def _cases(Case):
              """, r_packages=("PMCMRplus",), r_tolerance=1e-12,
              note="The ratio itself is checked by plain arithmetic; its p-value, from Hartley's distribution, by "
                   "PMCMRplus."),
+        # ---------------------------------------------------------------- book-only topics: the statistics book's
+        # own examples of S1 (chances from a list of every outcome) and F12 (centring), which need no new word
+        Case("sdata.list_ways_to_choose", "two dice: a total of 7 in 6 of the 36 outcomes, and 7 or 11 in 8",
+             "closed form (no data)", "closed form", option="one_from_each=",
+             ours="""
+                 dice = sdata.list_ways_to_choose(one_from_each=[[1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6]])
+                 dice.add_row_summary_column("total", columns=["1st", "2nd"], show="total")
+                 seven = dice.find_percent_of_rows_where("total", is_equal_to=7)
+                 seven_or_eleven = dice.find_percent_of_rows_where("total", is_one_of=[7, 11])
+                 {"seven": seven, "seven or eleven": seven_or_eleven}
+             """,
+             published={"seven": (100 * 6 / 36, 1e-12, "exact: worked out by hand, 6 of the 36 outcomes"),
+                        "seven or eleven": (100 * 8 / 36, 1e-12, "exact: worked out by hand, 6 + 2 of the 36 "
+                                                                 "outcomes")},
+             parent="""
+                 import sympy as sp
+                 from sympy.stats import Die, P
+                 a, b = Die("a", 6), Die("b", 6)
+                 {"seven": float(100 * P(sp.Eq(a + b, 7))),
+                  "seven or eleven": float(100 * (P(sp.Eq(a + b, 7)) + P(sp.Eq(a + b, 11))))}
+             """, parent_label="SymPy sympy.stats (two fair dice)", parent_tolerance=1e-12,
+             r="""
+                 s <- rowSums(expand.grid(1:6, 1:6))
+                 list(seven = 100 * mean(s == 7), `seven or eleven` = 100 * mean(s %in% c(7, 11)))
+             """, r_tolerance=1e-12,
+             note="The book's example of chances from a list of every outcome (chapter 2): each of the 36 rows is "
+                  "equally likely, so a chance is the percent of rows."),
+        Case("table.add_column", "school: each pupil's hours less the school's average (group-mean centring), and "
+             "the school's average itself", "made-up", "made-up", option="for_each_group_in=",
+             ours="""
+                 table = sdata.get_example("school")
+                 table.add_column("hours_overall", "hours - average(hours)")
+                 table.add_column("hours_in_school", "hours - average(hours)", for_each_group_in="school")
+                 table.add_column("school_hours", "average(hours)", for_each_group_in="school")
+                 table.explain("marks", using=["hours_in_school", "school_hours"], grouped_by="school")
+                 {"pupil 1, centred overall": table.get_cell_at(row=0, column="hours_overall"),
+                  "pupil 1, centred in school": table.get_cell_at(row=0, column="hours_in_school"),
+                  "pupil 1, school average": table.get_cell_at(row=0, column="school_hours")}
+             """,
+             parent="""
+                 import simplydata as sdata
+                 d = sdata.get_example("school").as_pandas()
+                 school = d.groupby("school")["hours"].transform("mean")
+                 {"pupil 1, centred overall": d["hours"].iloc[0] - d["hours"].mean(),
+                  "pupil 1, centred in school": d["hours"].iloc[0] - school.iloc[0],
+                  "pupil 1, school average": school.iloc[0]}
+             """, parent_label="pandas groupby().transform(\"mean\")", parent_tolerance=1e-12,
+             note="The book's example of centring for a mixed model (chapter 12), on the made-up practice table "
+                  "school: the centred columns are checked against pandas on the same table."),
     ]
 
 

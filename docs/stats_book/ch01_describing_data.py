@@ -807,8 +807,7 @@ ENTRIES = [
     Entry(
         keys=(),
         # AE03 (unit conversion, table.change_unit_in, a manual word) sits here, the entry on putting columns in
-        # different units on one scale (review of batch B: it was on "Filling empty cells"). Book gaps, batch B:
-        # entry text for AE03 follows with the chapter extensions (marked covered as batch A left its rows).
+        # different units on one scale (review of batch B: it was on "Filling empty cells")
         checklist=("A24", "AE03"),
         title="Distance from the average in standard deviations: z-scores",
         question="How far is each value from the average, measured in standard deviations?",
@@ -820,7 +819,10 @@ ENTRIES = [
             "below. Now marks from different subjects can be compared. So can columns in different units. For "
             "bell-shaped values, z-scores beyond 2 or -2 are uncommon: about 1 value in 20. Beyond 3 or -3 they "
             "are rare. z-scores are also used before methods that need columns on the same scale. They change the "
-            "scale of a column, not its shape: lopsided values stay lopsided."
+            "scale of a column, not its shape: lopsided values stay lopsided. Sometimes you need the same unit "
+            "instead, such as degrees Fahrenheit for every temperature. table.change_unit_in turns a column into "
+            "another unit. A temperature reading moves its zero point too. A difference of temperatures does not. "
+            "Unit symbols keep their capitals: \"mm\" is a millimetre, but \"Mm\" is a megametre."
         ),
         use_when=(
             "You compare values from groups with different averages or spreads, such as marks in different "
@@ -828,6 +830,7 @@ ENTRIES = [
             "You put columns in different units on one scale.",
             "You prepare columns for a method that needs a common scale, such as principal components (a few new columns that sum up many).",
             "You want a first, rough look at how unusual a value is.",
+            "You need a column in another unit, such as km/h in m/s: use table.change_unit_in.",
         ),
         not_when=(
             "You want to find unusual values. Use table.show_rows_with_outliers (this chapter): extreme values "
@@ -836,7 +839,7 @@ ENTRIES = [
             "use table.find_percentile_of (this chapter).",
             "You want to compare groups. Use table.compare_averages_of (chapter 4).",
         ),
-        code=("help:table.add_z_score_column",),
+        code=("help:table.add_z_score_column", "help:table.change_unit_in"),
         reading=(
             "The first line says what the new column \"marks_z\" holds. It is the distance of each mark from the "
             "average of its subject, in standard deviations. It also names the same work in SciPy and R. The "
@@ -846,9 +849,13 @@ ENTRIES = [
             "mark, 98, has a z-score of 1.90. That is high, but not beyond 2. A z-score depends on the group it "
             "is taken in. Here each subject is its own group, because of for_each_group_in=\"subject\". Without "
             "it, the z-scores would use the average of all the marks. In a report, say which groups the averages "
-            "came from."
+            "came from. The second code changes two columns of the made-up table \"weather\". The temperatures go "
+            "from degrees Celsius into degrees Fahrenheit: 8.3 becomes 46.94. A note says that the zero point "
+            "moved too. A column of rises in temperature would only be multiplied by 1.8. The wind speeds go from "
+            "km/h into m/s: 21 km/h is 5.833333333 m/s. SymPy gives the exact factor, 5/18. The table shows the "
+            "first three rows in the new units."
         ),
-        references=("leys2013",),
+        references=("leys2013", "thompson2008si"),
         terms=("z-score",),
         further=(
             "You are 185 cm tall, and your cousin weighs 90 kg. Who is more unusual? Height and weight are in "
@@ -861,6 +868,10 @@ ENTRIES = [
             "A z-score moves the zero to the average and changes the unit. It does not change the shape. Values that "
             "were lopsided stay lopsided. And a z-score depends on its group: 185 cm is ordinary among basketball "
             "players.",
+            "Changing a unit is a different job. A length in miles becomes a length in kilometres when you "
+            "multiply it by one number. Temperature is trickier. Zero degrees Celsius is 32 degrees Fahrenheit, so "
+            "the zero moves as well. But a rise of 1 degree Celsius is a rise of 1.8 degrees Fahrenheit, with no "
+            "shift.",
         ),
     ),
     Entry(

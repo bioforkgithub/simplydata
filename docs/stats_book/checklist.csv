@@ -190,6 +190,7 @@ M13,Mixed / multilevel models and GEE,Residual correlation structures in mixed m
 M15,Mixed / multilevel models and GEE,Repeated measures on trimmed means,3,covered,12,,
 M14,Mixed / multilevel models and GEE,Nonlinear mixed models,3,gap,12,,R nlme nlme()
 M16,Mixed / multilevel models and GEE,Error bars for repeated measures,2,covered,12,,
+M17,Mixed / multilevel models and GEE,Centring within groups and on the grand average,2,covered,12,,
 M18,Mixed / multilevel models and GEE,Mixed design on trimmed means,3,covered,12,,
 N02,ANOVA family,"Factorial (two-way +) ANOVA table, type II",1,covered,8,,
 N03,ANOVA family,Type III sums of squares (sum-to-zero contrasts),1,covered,8,,
@@ -237,6 +238,7 @@ O27,Model diagnostics and comparison,Vuong test of non-nested models,3,gap,9,,R 
 O28,Model diagnostics and comparison,Cross-validated search over tuning settings and learning curves,3,gap,9,,"scikit-learn GridSearchCV, learning_curve"
 O29,Model diagnostics and comparison,"Influence per coefficient: DFBETAS, DFFITS, covariance ratio",1,covered,9,,
 O31,Model diagnostics and comparison,Straight log-odds check (Box-Tidwell),2,covered,9,,
+O32,Model diagnostics and comparison,Stein's shrunken R-squared (left out: no parent; cross-validation instead),3,gap,9,,"no maintained R or Python function; simplydata: table.compare_models(check_on_left_out_rows=True)"
 P01,Survival analysis,"Kaplan-Meier with log CI, survival curve chart",1,covered,11,,
 P02,Survival analysis,Median survival with CI,1,covered,11,,
 P03,Survival analysis,Log-rank test,1,covered,11,,
@@ -357,6 +359,7 @@ Y17,Multivariate statistics,Partial least squares regression,3,gap,17,,R pls pls
 Y18,Multivariate statistics,Multivariate normality tests,3,gap,17,,R MVN
 Y19,Multivariate statistics,Gaussian mixture / model-based clustering,3,gap,17,,R mclust; scikit-learn GaussianMixture
 Y20,Multivariate statistics,Indicator species analysis,3,gap,17,,R indicspecies multipatt()
+Y21,Multivariate statistics,Robust MANOVA (left out: no CRAN parent; PERMANOVA instead),3,gap,5,,"R WRS cmanova(), mulrank() (not on CRAN); simplydata: table.compare_profiles_of (PERMANOVA)"
 Z01,Bayesian statistics,"Bayesian estimation of averages and differences (posterior, credible interval)",2,covered,21,,
 Z02,Bayesian statistics,"Bayes factors for t-test, correlation, contingency (JZS)",2,covered,21,,
 Z03,Bayesian statistics,Bayesian regression and GLM,2,covered,21,,
@@ -429,5 +432,6 @@ SM05,statsmodels tasks with no simplydata word,Hamilton filter and X-13 seasonal
 SM06,statsmodels tasks with no simplydata word,Local projections,3,gap,18,,statsmodels LocalProjection
 SM07,statsmodels tasks with no simplydata word,Regime-switching models,3,gap,18,,"statsmodels MarkovRegression, MarkovAutoregression"
 SM08,statsmodels tasks with no simplydata word,State-space models (unobserved components),3,gap,18,,statsmodels UnobservedComponents
+AE01,Probability and maths basics (Saha),Chance of an event from a list of every outcome (sample space),2,covered,2,,
 AE02,Probability and maths basics (Saha),Venn diagram of the values groups share,2,covered,2,,
 AE03,Probability and maths basics (Saha),Unit conversion,2,covered,1,,

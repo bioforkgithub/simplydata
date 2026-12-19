@@ -267,9 +267,8 @@ ENTRIES = [
     ),
     Entry(
         keys=('table.compare_before_and_after p_value_by="shuffling"',
-              'table.find_correlation_between p_value_by="shuffling"',
-              'table.compare_averages_of p_value_by="bootstrap"'),  # book gaps, batch C: entry text follows with the chapter extensions
-        checklist=("H02", "H08"),
+              'table.find_correlation_between p_value_by="shuffling"'),
+        checklist=("H02",),
         title="Shuffling for matched rows and for a correlation: shuffling tests",
         question="Can I get a p-value for a change in the same people, or for a correlation, without the t "
                  "distribution?",
@@ -329,6 +328,60 @@ ENTRIES = [
             "If the real gain sits far out in the pile, luck is a poor reason for it.",
             "A correlation works the same way. Deal one column out again in a random order. Any real link is now "
             "broken. Count how often the shuffled link is as strong as the real one.",
+        ),
+    ),
+    # ---------------------------------------------------------------- book gaps: F9 (WRS2 yuenbt, t1waybt, ancboot)
+    Entry(
+        keys=('table.compare_averages_of p_value_by="bootstrap"',),
+        checklist=("H08",),
+        title="Trimmed averages with a bootstrap p-value: the bootstrap-t test of Yuen and Wilcox",
+        question="Can I compare trimmed averages without leaning on the t distribution, when groups are small and "
+                 "lopsided?",
+        idea=(
+            "Chapter 4 compared two trimmed averages with Yuen's test. Its p-value comes from the t distribution. "
+            "With small, lopsided groups, that formula can be off. p_value_by=\"bootstrap\" finds the p-value "
+            "and the interval by resampling instead. First each group is shifted so that its trimmed average is "
+            "0. Then rows are drawn from each group with replacement, 599 times, and Yuen's t is worked out each "
+            "time. These t values show how far t strays by luck when there is truly no difference. The real t is "
+            "set against them. This is the bootstrap-t. Two groups use WRS2's yuenbt, and three or more use "
+            "t1waybt. With allowing_for=, the bootstrap ANCOVA comes from WRS2's ancboot. It always uses its "
+            "own fixed seed, 2, so its numbers repeat whatever seed you give. So with_seed= stops there with "
+            "advice; change resamples= instead. Otherwise the seed is 1, and the printout names it."
+        ),
+        use_when=(
+            "You compare trimmed averages, and the groups are small or lopsided.",
+            "You want a p-value and an interval that do not lean on the t distribution.",
+            "Each row comes from a different person or thing, and the rows are independent.",
+        ),
+        not_when=(
+            "The groups are large and roughly even. The formula of based_on=\"trimmed averages\" is then enough "
+            "(chapter 4).",
+            "You compare plain averages. Use p_value_by=\"shuffling\" in table.compare_averages_of (chapter 4).",
+            "The rows come in groups, such as pupils of one school. Resampling single rows ignores the groups; use "
+            "grouped_by= in table.explain (chapter 12).",
+            "You want an interval for any summary of one column. Use interval_by=\"bootstrap\" (this chapter).",
+        ),
+        code=('underneath:table.compare_averages_of p_value_by="bootstrap"',),
+        reading=(
+            "The code compares the marks of the 180 pupils of the made-up table \"school\", with and without "
+            "breakfast. The 20 % trimmed averages are 46.5 without breakfast and 49.1 with it. So no is 2.65 "
+            "lower. The 95 % bootstrap interval runs from -6.32 to 1.01, which holds 0. The p-value is 0.179. If "
+            "there were truly no difference, a gap this big or bigger would turn up in about 18 studies of 100. "
+            "So the data cannot tell. The line gives t = -1.39, and names R WRS2::yuenbt with 599 resamples and "
+            "seed 1. Another seed gives slightly different numbers. Yuen's test of chapter 4 gave much the same "
+            "answer from the formula. These pupils come from 12 schools, so the test is only an example. In a "
+            "report, write: \"The 20 % trimmed average of marks was 2.65 lower without breakfast. The 95 % "
+            "bootstrap-t CI ran from -6.32 to 1.01 (599 resamples, seed 1).\""
+        ),
+        references=("mair2020", "wilcox2003"),
+        terms=("bootstrap-t",),
+        further=(
+            "A test needs to know how far its number would stray by luck alone. A formula gives that for "
+            "well-behaved data. Small, lopsided groups may not be well behaved.",
+            "The bootstrap asks the data instead. First it moves each group so that both have the same middle. "
+            "Now there is truly no difference. Then it draws new samples from those rows, again and again.",
+            "Each new sample gives a test number made by luck alone. If the real number lies far out among them, "
+            "luck is a poor reason for it.",
         ),
     ),
     Entry(

@@ -76,9 +76,8 @@ ENTRIES = [
     ),
     Entry(
         keys=('table.find_correlation_between test_method="spearman"',
-              'table.find_correlation_between test_method="kendall"',
-              'table.find_correlation_between test_method="hidden bell curves"'),  # book gaps, batch C: entry text follows with the chapter extensions
-        checklist=("E02", "E03", "E10", "E14"),
+              'table.find_correlation_between test_method="kendall"'),
+        checklist=("E02", "E03"),
         title="Ranks instead of values: Spearman's and Kendall's correlations",
         question="How closely do two columns go up together, when the link is not straight or has outliers?",
         idea=(
@@ -188,6 +187,64 @@ ENTRIES = [
             "Pain scores have few steps, from 0 to 10. So many patients share a score. A pair with the same score "
             "cannot go either way. The two measures treat such pairs a little differently.",
             "That is why the two numbers differ. Neither is wrong. Say which one you used.",
+        ),
+    ),
+    # ---------------------------------------------------------------- book gaps: F14 and F15 (R polycor)
+    Entry(
+        keys=('table.find_correlation_between test_method="hidden bell curves"',),
+        checklist=("E10", "E14"),
+        title="Ordered groups as hidden bell curves: polychoric, polyserial, tetrachoric and biserial correlations",
+        question="How strongly are two ordered answers linked, if each comes from a hidden bell-shaped scale?",
+        idea=(
+            "Students rate the teaching from strongly disagree to strongly agree. Behind the five answers may lie "
+            "a smooth opinion that nobody sees. Each answer is a stretch of that hidden scale. "
+            "test_method=\"hidden bell curves\" assumes that the two hidden scales are bell-shaped together. Then "
+            "it finds the correlation of the two hidden scales. For two columns of ordered groups, this is the "
+            "polychoric correlation. For two yes-or-no columns it is called tetrachoric. For a number column with "
+            "ordered groups it is polyserial, and with a yes-or-no column biserial. The kinds of the two columns "
+            "choose the measure. Text groups need an order, given with turn_into_categories(in_order=). The answer "
+            "comes with its wobble and a test of the bell-curve assumption. A large p-value there does not prove "
+            "the assumption. Sometimes the groups split each other almost perfectly. Then the search runs off "
+            "towards 1, and simplydata stops and suggests Spearman's rho. The numbers come from R's package "
+            "polycor, which gives no p-value for r."
+        ),
+        use_when=(
+            "Both columns are ordered groups, such as answers on a scale, or yes or no.",
+            "One column holds numbers, and the other ordered groups or yes or no.",
+            "You can believe that a smooth, bell-shaped quantity lies behind each set of groups.",
+        ),
+        not_when=(
+            "You do not believe in a hidden bell-shaped scale. Use test_method=\"spearman\" or \"kendall\" "
+            "(this chapter).",
+            "You want a measure of pairs in the same order, with no hidden scale. Use test_method=\"somers\" or "
+            "\"gamma\" (this chapter).",
+            "The groups have no order, such as colours. Use Cramér's V from table.compare_counts_of (chapter 6).",
+            "Both columns hold plain numbers. Use Pearson's r, the default of table.find_correlation_between (this "
+            "chapter).",
+        ),
+        code=('underneath:table.find_correlation_between test_method="hidden bell curves"',),
+        reading=(
+            "The code first gives both columns their order, from strongly disagree to strongly agree. Then it "
+            "asks for the correlation of the hidden bell curves. Both columns are ordered groups, so simplydata "
+            "gives the polychoric correlation. A note says 3 rows had an empty cell, so 117 of the 120 made-up "
+            "students are used. The correlation is r = 0.04, very weak. Its wobble is 0.104, more than twice r "
+            "itself. So the data cannot even tell the direction of the link. The next line names the groups, from "
+            "low to high. The check of the bell curves gives chi-square = 8.52 with 15 degrees of freedom, and "
+            "p = 0.901. So nothing argues against the hidden bell curves. That does not prove they are there. The "
+            "method line names R polycor::polychor, by maximum likelihood. In a report, write: \"The polychoric "
+            "correlation of the ratings of teaching and of materials was 0.04 (SE 0.10, n = 117).\""
+        ),
+        references=("olsson1979", "olsson1982"),
+        terms=("polychoric correlation", "tetrachoric correlation", "polyserial correlation", "biserial correlation"),
+        further=(
+            "Think of a question with five answers, from strongly disagree to strongly agree. Behind it may lie a "
+            "smooth feeling, from very negative to very positive. The five answers cut that feeling into five "
+            "stretches.",
+            "Two such questions each have their hidden feeling. If the two feelings are linked, the answers are "
+            "linked too. But the cuts blur the link, so a plain correlation of the answers comes out weaker.",
+            "This method guesses where the cuts lie. Then it works out the link between the two hidden feelings. "
+            "It only makes sense if those feelings exist and follow a bell shape.",
+            "A yes or no question cuts its hidden feeling into just two stretches. The same idea still works.",
         ),
     ),
     Entry(
@@ -308,9 +365,9 @@ ENTRIES = [
     ),
     Entry(
         keys=('table.find_correlation_between allowing_for=, show="result table"',
-              "table.find_correlation_between allowing_for=, taken_out_of="),  # book gaps, batch A: entry text follows with the chapter extensions
+              "table.find_correlation_between allowing_for=, taken_out_of="),
         checklist=("E07", "E13"),
-        title="Taking out a third column: the partial correlation",
+        title="Taking out a third column: the partial and semi-partial correlations",
         question="Are two columns still linked after taking out what both share with a third?",
         idea=(
             "Ice cream sales and sunburn go up together. Hot weather drives both. To see what links them beyond "
@@ -321,12 +378,16 @@ ENTRIES = [
             "study more and score higher. allowing_for=\"height\" asks whether hours and marks still go together "
             "once a straight-line effect of height is taken out. The numbers come from R's ppcor package. It gives a p-value, but no "
             "interval. The partial correlation only takes out a straight-line effect of the third "
-            "column. It cannot take out columns you did not measure."
+            "column. It cannot take out columns you did not measure. Another way takes the third column out of "
+            "one column only. taken_out_of=\"marks\" takes height out of marks, but not out of hours. This is the "
+            "semi-partial correlation, also called the part correlation. It is the correlation of hours with "
+            "what is left of marks once height is taken out."
         ),
         use_when=(
             "A third column could explain the link between two others.",
             "All three columns hold numbers, measured on the same rows.",
             "The third column acts on the other two in a roughly straight-line way.",
+            "You want to take the third column out of one column only: use taken_out_of=.",
         ),
         not_when=(
             "You want to predict one column from several others. Use table.explain (chapter 8).",
@@ -335,7 +396,8 @@ ENTRIES = [
             "You want to know what causes what. Use table.compare_balanced_groups_of (chapter 20), and think hard "
             "about what you did not measure.",
         ),
-        code=('underneath:table.find_correlation_between allowing_for=, show="result table"',),
+        code=('underneath:table.find_correlation_between allowing_for=, show="result table"',
+              "underneath:table.find_correlation_between allowing_for=, taken_out_of="),
         reading=(
             "Line 1 keeps the 18 children of Maths. The next line gives the partial correlation of hours and marks, "
             "allowing for height. It is r = 0.88, very strong and going up. The line also gives the plain "
@@ -345,10 +407,12 @@ ENTRIES = [
             "strong or stronger would turn up in fewer than 1 in 10,000 studies like this one. The method line "
             "repeats that a correlation does not show cause. The last line says that show=\"result table\" gives the "
             "answer back as a one-row table. In a report, write it like this. \"Allowing for height, study hours and "
-            "Maths marks stayed correlated (partial r = 0.88, n = 18, p < 0.0001).\""
+            "Maths marks stayed correlated (partial r = 0.88, n = 18, p < 0.0001).\" The second code takes height "
+            "out of marks only. The semi-partial correlation is again r = 0.88, with p < 0.0001. Height adds "
+            "nothing here, so all three correlations agree."
         ),
         references=("kim2015",),
-        terms=("partial correlation",),
+        terms=("partial correlation", "semi-partial correlation"),
         further=(
             "On hot days, people buy more ice cream. On hot days, more people get sunburnt. So ice cream and "
             "sunburn go up together. But ice cream does not cause sunburn. The sun causes both.",
@@ -357,6 +421,8 @@ ENTRIES = [
             "If the leftovers are not linked, the sun explained the whole link. If they still go together, "
             "something more is going on.",
             "This only works for things you measured. A cause you never measured stays hidden.",
+            "Sometimes you take the third column out of one column only. Ask how much ice cream sold beyond what "
+            "the heat explains. Then see how that leftover goes with sunburn itself.",
         ),
     ),
     Entry(

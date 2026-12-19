@@ -9,11 +9,71 @@ from __future__ import annotations
 from stats_book.plan import Entry
 
 ENTRIES = [
+    # ---------------------------------------------------------------- book gaps: S1, S4 (one from each) and S2
+    Entry(
+        keys=("draw_shared_circles",),
+        checklist=("AE01", "AE02"),
+        title="Chances from a list of every outcome: sample spaces and Venn diagrams",
+        question="How likely is a result, when you can list every outcome and each is equally likely?",
+        idea=(
+            "Throw two dice. What is the chance that they add up to 7? Start by listing every way the dice can "
+            "land. The first die shows 1 to 6, and so does the second. Each face of the first goes with each face "
+            "of the second. That makes 6 times 6, or 36 outcomes. sdata.list_ways_to_choose(one_from_each=) makes such a list, with SymPy underneath. Textbooks call such a list of every outcome the "
+            "sample space. With fair dice, the 36 outcomes are equally likely. So the chance of a result is the "
+            "share of the outcomes that give it. Six outcomes add up to 7, so the chance is 6 in 36. Results can "
+            "be joined. \"7 or 11\" counts the outcomes that give either total. The two totals cannot both happen "
+            "in one throw, so their chances simply add. \"A and B\" counts only the outcomes that give both. A "
+            "Venn diagram draws such sets as circles. The overlap of two circles holds what both share. "
+            "Everything inside either circle is \"A or B\"."
+        ),
+        use_when=(
+            "You can list every outcome, and each is equally likely, as with fair dice, coins or cards.",
+            "You want the chance of a result that several outcomes give, such as a total of 7.",
+            "You want to see which values two or three groups share, as circles that overlap.",
+        ),
+        not_when=(
+            "The outcomes are not equally likely, such as the number of heads in 10 throws. Use "
+            "sdata.distribution (this chapter).",
+            "The list would be too long: simplydata lists up to 100,000 outcomes. Simulate the throws with "
+            "dist.make_random_numbers instead (this chapter).",
+            "You want the share of your own rows, not a chance worked out from outcomes. Use "
+            "table.find_percent_of_rows_where (chapter 1).",
+            "You have more than three groups. draw_shared_circles takes two or three; count each group's values "
+            "with table.count_different_values_in (chapter 1).",
+        ),
+        code=("case:sdata.list_ways_to_choose|two dice: a total of 7 in 6 of the 36 outcomes, and 7 or 11 in 8",
+              "help:draw_shared_circles"),
+        reading=(
+            "The first line says the list has 36 rows: one face from each die. The next line adds the column "
+            "\"total\". The third line gives 16.7 % for a total of 7: 6 of the 36 rows. That is the chance, one in "
+            "six. The line also gives a 95 % interval. Ignore it here. It treats the rows as a sample, but these "
+            "36 rows are every outcome. The fourth line gives 22.2 % for 7 or 11: 8 of 36. A total of 11 comes "
+            "from 5 and 6, or from 6 and 5. So 6 rows and 2 rows make 8. The next line shows both chances with "
+            "all their digits. The second code keeps Monday, Tuesday and Friday of the made-up table \"fruit\". "
+            "It draws one circle for each day, holding the kinds of fruit sold that day. The 2 in the middle are "
+            "apple and banana: all three days sold them. The 1 in Monday's circle alone is pear. The circles need "
+            "an extra package: pip install \"simplydata[venn]\". In a report, write: \"With two fair dice, a total "
+            "of 7 has a chance of 6 in 36 (16.7 %).\""
+        ),
+        references=("meurer2017", "venn1880"),
+        terms=("list of every outcome", "Venn diagram"),
+        further=(
+            "Some chances can be worked out by counting. Think of a fair coin. It has two sides, and neither is "
+            "more likely. So heads has a chance of 1 in 2.",
+            "Two dice work the same way, with more outcomes. Write down every pair of faces: 1 and 1, 1 and 2, up "
+            "to 6 and 6. There are 36 pairs, and with fair dice each is as likely as any other. To find a chance, "
+            "count the pairs that give the result, and divide by 36.",
+            "This only works when every outcome is equally likely. A total of 7 is not as likely as a total of 2. "
+            "Many pairs give 7, but only one pair gives 2. That is why you count pairs, not totals.",
+            "Sets of outcomes can overlap. Picture two circles on paper. One holds the throws whose total is even. "
+            "The other holds the throws with a 6 on the first die. Throws in both circles are even and have a 6. "
+            "Throws in either circle are even, or have a 6, or both.",
+        ),
+    ),
     # ---------------------------------------------------------------- a distribution and what it tells you
     Entry(
-        keys=("sdata.distribution", "dist.find_chance_that_value", "dist.find_density_at", "dist.draw_chart",
-              "draw_shared_circles"),  # book gaps, batch B: entry text follows with the chapter extensions
-        checklist=("AB01", "AE02"),
+        keys=("sdata.distribution", "dist.find_chance_that_value", "dist.find_density_at", "dist.draw_chart"),
+        checklist=("AB01",),
         title="Chances from a distribution: probability distributions",
         question="If values follow a known shape, how likely is a value in a given stretch?",
         idea=(

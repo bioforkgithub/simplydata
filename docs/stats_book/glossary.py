@@ -74,6 +74,11 @@ TERMS: dict[str, Term] = {
                              7),
     "Box-Cox power": Term("The power to raise values to, such as 0.5 for the square root, that makes them closest "
                           "to bell-shaped.", 7),
+    "semi-partial correlation": Term("The correlation of one column with what is left of another, once a third column is taken out of that other column only. It is also called the part correlation.", 7),
+    "polychoric correlation": Term("The correlation of two hidden bell-shaped scales behind two columns of ordered groups.", 7),
+    "tetrachoric correlation": Term("The polychoric correlation of two yes-or-no columns.", 7),
+    "polyserial correlation": Term("The correlation of a number column with the hidden bell-shaped scale behind a column of ordered groups.", 7),
+    "biserial correlation": Term("The polyserial correlation of a number column with a yes-or-no column.", 7),
     # chapter 1: describing data
     "frequency table": Term("A list of each value of a column with how many rows have it.", 1),
     "cross table": Term("A table that counts the rows of each pair of groups of two columns, such as each shop with "
@@ -200,6 +205,8 @@ TERMS: dict[str, Term] = {
                                  "group, in the units of the values.", 2),
     "energy distance": Term("A distance between two groups' values from the gaps between values within and "
                             "across the groups. 0 means the same values.", 2),
+    "list of every outcome": Term("Every way a chance event can turn out, such as the 36 ways two dice can land.", 2, textbook="sample space"),
+    "Venn diagram": Term("Circles that overlap, one for each set. The overlap holds what the sets share.", 2),
     # chapter 3
     "sample": Term("The rows you measured: a few of the people or things you want to learn about.", 3),
     "population": Term("All the people or things you want to learn about, of which your rows are a sample.", 3),
@@ -321,6 +328,8 @@ TERMS: dict[str, Term] = {
     "percentage point": Term("One step on the percent scale: from 50 % to 40 % is a fall of 10 percentage points.",
                              4),
     "k-sample": Term("Of any number of groups; k stands for the number of groups.", 4),
+    "effect size conversion": Term("Turning one effect size into another, such as t into a correlation r, so studies can be set side by side.", 4),
+    "explanatory measure of effect size": Term("Wilcox and Tian's effect size for trimmed averages. 0 means no difference, and about 0.10, 0.30 and 0.50 are small, medium and large.", 4),
     # chapter 5: several groups
     "one-way ANOVA": Term("The analysis of variance with one column that sorts the rows into groups. The classic "
                           "form pools one spread for all the groups.", 5),
@@ -388,6 +397,8 @@ TERMS: dict[str, Term] = {
                                 "same middle.", 5),
     "Mood's test of scale": Term("A rank test of whether one of two groups spreads more, from squared distances to "
                                  "the middle rank.", 5),
+    "ANOVA on trimmed averages": Term("An analysis of variance that compares trimmed averages and lets each group keep its own spread.", 5),
+    "Hartley's Fmax": Term("The biggest group variance divided by the smallest. It needs equal group sizes and bell-shaped values.", 5),
     # chapter 6: counts and tables, risks and rates
     "independent": Term("Two columns are independent when knowing one tells you nothing about the other.", 6),
     "chi-square test of independence": Term("A test of whether two columns of kinds are linked, from the gaps "
@@ -450,6 +461,9 @@ TERMS: dict[str, Term] = {
                                          "it.", 6),
     "simultaneous intervals": Term("Intervals made to hold the truth all together, not each on its own, 95 times "
                                    "in 100.", 6),
+    "saturated model": Term("A model with every possible link, so it fits the counts exactly.", 6),
+    "backward elimination": Term("Starting from a full model and taking out the weakest part, one step at a time, while the fit stays good enough.", 6),
+    "mosaic plot": Term("A chart of a cross table as tiles. Widths show the size of each group, and heights the share of each kind in it.", 6),
     # chapter 8: multiple regression, ANOVA tables and multiple imputation
     "multiple regression": Term("A model that explains one column of numbers from several columns at once. Each "
                                 "effect holds the other columns fixed.", 8),
@@ -511,6 +525,8 @@ TERMS: dict[str, Term] = {
     "missing at random": Term("Cells are missing at random when, once you know the other columns, whether a cell is "
                               "empty has nothing more to do with what would have been in it. It cannot be checked "
                               "from the data.", 8),
+    "Johansen's test": Term("A test of a term on trimmed averages that lets each group keep its own spread.", 8),
+    "ANCOVA on trimmed averages": Term("A comparison of two groups at a few chosen values of a number column, on the rows close to each value, with no straight lines.", 8),
     # chapter 9: checking, comparing and choosing models
     "scale-location picture": Term("A chart of the size of each residual against the model's guess. A flat line "
                                    "means the spread is the same everywhere.", 9),
@@ -573,6 +589,10 @@ TERMS: dict[str, Term] = {
     "elastic net": Term("A mix of the lasso and ridge regression.", 9),
     "ridge regression": Term("A model fit with a penalty that shrinks effects towards 0 but never drops a "
                              "column.", 9),
+    "Box-Tidwell test": Term("A test of whether a number column is straight on the log-odds scale, by adding the column times its log.", 9),
+    "DFBETAS": Term("How far one effect of a model would move without a row, in wobbles of that effect.", 9),
+    "DFFITS": Term("How far a row's own predicted value would move without that row, in wobbles.", 9),
+    "covariance ratio": Term("Whether a row makes the wobbles of the effects smaller (above 1) or bigger (below 1).", 9),
     # chapter 10: other outcomes: yes or no, counts, shares and ordered groups
     "logistic regression": Term("A model for a yes-or-no outcome. It fits a straight line to the log of the odds, so "
                                 "each effect is an odds ratio.", 10),
@@ -809,6 +829,10 @@ TERMS: dict[str, Term] = {
                          "differences between units.", 12),
     "pseudoreplication": Term("Counting repeated samples from one unit as if they were separate units. It makes "
                               "p-values far too small.", 12),
+    "Huynh-Feldt correction": Term("A milder shrinking of the degrees of freedom than Greenhouse-Geisser's, for when sphericity fails.", 12),
+    "within-subject confidence interval": Term("An error bar for repeated measures that takes each person's own level away first, so it matches the test.", 12),
+    "group-mean centring": Term("Taking each group's average away from a column, so it says how far a row lies from its group.", 12),
+    "grand-mean centring": Term("Taking the average of all rows away from a column, which moves its zero to the average.", 12),
     # chapter 13: agreement, reliability and diagnostic accuracy
     "rater": Term("A person or a device that scores or sorts the same rows as others, such as a nurse who rates "
                   "each patient.", 13),
@@ -915,6 +939,7 @@ TERMS: dict[str, Term] = {
     "non-inferiority test": Term("A one-sided test of whether a new treatment is not worse than another by more "
                                  "than a margin set beforehand.", 14),
     "Cmax": Term("The highest level of a drug in the blood after one dose.", 14),
+    "bootstrap-t": Term("A bootstrap that resamples the test number t itself, from groups shifted to have no difference.", 14),
     # chapter 15: power, sample size, study designs and surveys
     "sample size": Term("The number of people, rows or things a study measures.", 15),
     "smallest difference that matters": Term("The smallest effect that would change what people do, chosen from "

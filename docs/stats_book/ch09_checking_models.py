@@ -71,7 +71,7 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=('table.check_model_of show="numbers"', 'table.check_model_of outcome="yes or no" (Box-Tidwell)'),  # book gaps, batch A: entry text follows with the chapter extensions
+        keys=('table.check_model_of show="numbers"', 'table.check_model_of outcome="yes or no" (Box-Tidwell)'),
         checklist=("O02", "O05", "O31"),
         title="The check as numbers: tests of equal spread and variance inflation factors",
         question="Is the spread of the residuals the same everywhere, and are my columns too much alike?",
@@ -88,12 +88,14 @@ ENTRIES = [
             "A factor of 1 means no link with the other columns. A factor of 4 means the wobble of the effect is "
             "twice what it would be with no link. Many books take a factor above 5 or 10 as a warning. That is only a "
             "rule of thumb: with many rows, an effect can still be pinned down well. The model as a whole can still "
-            "predict well."
+            "predict well. For a model of yes or no, the check adds the Box-Tidwell test. It asks if each number "
+            "column is straight on the log-odds scale (chapter 10)."
         ),
         use_when=(
             "You want the numbers of the check in a table, to keep or to report.",
             "You want to know if columns of the model are linked with each other.",
             "The model is fitted by least squares, or is a model for yes or no.",
+            "A model for yes or no should be straight on the log-odds scale, and you want a test of that.",
         ),
         not_when=(
             "The model has grouped_by=. Its check is pictures only: use table.check_model_of without show= "
@@ -103,7 +105,8 @@ ENTRIES = [
             "Two columns are linked because one is made from the other, such as hours and hours squared. A high "
             "factor is expected then; use with_knots= on table.explain for curves (chapter 8).",
         ),
-        code=('underneath:table.check_model_of show="numbers"',),
+        code=('underneath:table.check_model_of show="numbers"',
+              'underneath:table.check_model_of outcome="yes or no" (Box-Tidwell)'),
         reading=(
             "This model has hours and sleep. 19 rows have an empty cell, so 161 rows are used. The Breusch-Pagan "
             "test gives chi-square = 2.11 with 2 degrees of freedom. If the spread were truly even, a "
@@ -113,10 +116,13 @@ ENTRIES = [
             "have a variance inflation factor of 1.01. So they are hardly linked at all. The Harvey-Collier flag "
             "is the subject of the next entry. The last line says the table holds 12 numbers. The code then keeps "
             "only the row of the Breusch-Pagan test. In a report, write it like this. \"There was no sign of uneven spread "
-            "(Breusch-Pagan test: chi-square = 2.11, df = 2, p = 0.348).\""
+            "(Breusch-Pagan test: chi-square = 2.11, df = 2, p = 0.348).\" The second code models passed from "
+            "hours and sleep, on the same 161 rows. The Box-Tidwell test adds each column times its log. The line "
+            "says that no column bends: each p-value is 0.05 or above, for 2 columns. The code keeps the row for hours."
         ),
-        references=("breusch1979", "koenker1981", "white1980", "obrien2007"),
-        terms=("Breusch-Pagan test", "White's test", "linked columns", "variance inflation factor"),
+        references=("koenker1981", "white1980", "obrien2007", "box1962"),
+        terms=("Breusch-Pagan test", "White's test", "linked columns", "variance inflation factor",
+               "Box-Tidwell test"),
         further=(
             "The spread of the residuals is how far the dots lie from the model's line. In a good model, that "
             "distance is about the same at every part of the line.",
@@ -126,6 +132,8 @@ ENTRIES = [
             "Columns can also get in each other's way. Say two columns almost always move together, like height "
             "in centimetres and height in inches. Then the model cannot tell which one does the work. It can split "
             "the effect between them in many ways that fit almost equally well. So each effect wobbles a lot.",
+            "A model for yes or no turns its line into chances. It still assumes a straight line, on a hidden "
+            "scale. One more check asks whether a column bends on that scale.",
         ),
     ),
     Entry(
@@ -243,7 +251,7 @@ ENTRIES = [
         ),
     ),
     Entry(
-        keys=("table.show_rows_that_pull_model", 'table.show_rows_that_pull_model show="all measures"'),  # book gaps, batch A: entry text follows with the chapter extensions
+        keys=("table.show_rows_that_pull_model", 'table.show_rows_that_pull_model show="all measures"'),
         checklist=("O04", "O29"),
         title="Rows that pull the model: leverage, studentised residuals and Cook's distance",
         question="Which rows change my model the most, and should I worry about them?",
@@ -257,12 +265,15 @@ ENTRIES = [
             "Cook's distance above 4 divided by the number of rows, the biggest first. That cut-off is a rule of "
             "thumb, not a test. Above 1, a row pulls very strongly. A row that pulls is a row to look at, not a row "
             "to drop. Check it for a typing mistake first. If it is real, fit the model with and without it, and "
-            "report both."
+            "report both. show=\"all measures\" adds three more measures for every row. DFBETAS says how far each "
+            "effect would move without the row. DFFITS says the same of the row's own predicted value. The "
+            "covariance ratio says whether the row makes the wobbles of the effects smaller or bigger."
         ),
         use_when=(
             "You want to know if a few rows decide the answer of a model.",
             "You want to find typing mistakes that matter.",
             "The model comes from table.explain, with or without grouped_by=.",
+            "You want to know which effect a row moves, not only the model as a whole: use show=\"all measures\".",
         ),
         not_when=(
             "You want to drop rows to get a nicer answer. Do not; report the model with all rows, and use "
@@ -271,7 +282,7 @@ ENTRIES = [
             "(chapter 1).",
             "You want the whole set of checks. Use table.check_model_of (this chapter).",
         ),
-        code=("help:table.show_rows_that_pull_model",),
+        code=("help:table.show_rows_that_pull_model", 'underneath:table.show_rows_that_pull_model show="all measures"'),
         reading=(
             "The model is marks from hours and breakfast, on 180 rows. The cut-off is 4 divided by 180, or 0.0222. "
             "12 rows lie above it, and the ten biggest are shown. Row 47 pulls most. That pupil studied 2.40 hours "
@@ -281,10 +292,13 @@ ENTRIES = [
             "is 0.0167. No row has a Cook's distance near 1, so no row pulls very strongly. The row numbers count "
             "from 0, as in Python. The method line names the statsmodels call and the R functions that agree. "
             "In a report, write it like this. \"No row had a large influence on the model (largest Cook's distance 0.046, row "
-            "47).\""
+            "47).\" The second code models marks from hours and sleep, on 161 rows with 3 effects. 17 rows move "
+            "at least one effect by more than 2 divided by the square root of 161, or 0.158. 9 rows move their "
+            "own prediction by more than 0.273. 16 rows have a covariance ratio further from 1 than 0.0559. These "
+            "cut-offs come from Belsley, Kuh and Welsch, and they flag rows to look at."
         ),
-        references=("cook1977", "hoaglin1978", "bollen1990"),
-        terms=("leverage", "studentised residual", "Cook's distance"),
+        references=("cook1977", "hoaglin1978", "bollen1990", "belsley1980"),
+        terms=("leverage", "studentised residual", "Cook's distance", "DFBETAS", "DFFITS", "covariance ratio"),
         further=(
             "Imagine a seesaw with a line of children on it. A child far from the middle moves the seesaw more "
             "than a child near the middle. That is leverage: being far out in the columns the model uses.",
@@ -294,6 +308,8 @@ ENTRIES = [
             "change? A big change means the answer leans on that one row.",
             "Such a row may be a typing mistake. Or it may be the most interesting row you have. Either way, look "
             "at it. Never remove it just because it is in the way.",
+            "You can also ask a narrower question. Which effect would this row move? A row may shift the effect of "
+            "hours a lot and leave sleep alone.",
         ),
     ),
     # ---------------------------------------------------------------- comparing models
@@ -481,6 +497,8 @@ ENTRIES = [
             "You want to know if one column helps. Use table.compare_models (this chapter).",
             "You want to know how well the model predicts new rows. Use check_on_left_out_rows=True on "
             "table.compare_models (this chapter).",
+            "You want Stein's shrunken R squared, a guess of the R squared in new rows. simplydata does not give "
+            "it; check_on_left_out_rows=True on table.compare_models measures that directly (this chapter).",
             "You want to know if the model keeps its promises. A good fit does not show that; use "
             "table.check_model_of (this chapter).",
         ),
